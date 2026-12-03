@@ -7,11 +7,11 @@ public class SwiftSneakEnchantment extends Enchantment {
         super(pRarity, EnchantmentCategory.ARMOR_LEGS, pApplicableSlots);
     }
 
-    public int getMinCost(int pLevel) {
-        return pLevel * 25;
+    public int getMinCost(long pLevel) {
+        return (int) (pLevel * 25L);
     }
 
-    public int getMaxCost(int pLevel) {
+    public int getMaxCost(long pLevel) {
         return this.getMinCost(pLevel) + 50;
     }
 
@@ -27,7 +27,7 @@ public class SwiftSneakEnchantment extends Enchantment {
         return false;
     }
 
-    public int getMaxLevel() {
+    public long getMaxLevel() {
         return 3;
     }
 }

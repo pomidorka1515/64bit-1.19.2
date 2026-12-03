@@ -7,15 +7,15 @@ public class QuickChargeEnchantment extends Enchantment {
         super(pRarity, EnchantmentCategory.CROSSBOW, pApplicableSlots);
     }
 
-    public int getMinCost(int pEnchantmentLevel) {
-        return 12 + (pEnchantmentLevel - 1) * 20;
+    public int getMinCost(long pEnchantmentLevel) {
+        return (int) (12L + (pEnchantmentLevel - 1L) * 20L);
     }
 
-    public int getMaxCost(int pEnchantmentLevel) {
+    public int getMaxCost(long pEnchantmentLevel) {
         return 50;
     }
 
-    public int getMaxLevel() {
+    public long getMaxLevel() {
         return 3;
     }
 }

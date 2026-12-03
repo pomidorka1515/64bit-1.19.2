@@ -165,8 +165,8 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
         if (pRandom.nextInt(300) == 0) {
             ItemStack itemstack = this.getMainHandItem();
             if (itemstack.is(Items.CROSSBOW)) {
-                Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(itemstack);
-                map.putIfAbsent(Enchantments.PIERCING, 1);
+                Map<Enchantment, Long> map = EnchantmentHelper.getEnchantments(itemstack);
+                map.putIfAbsent(Enchantments.PIERCING, 1L);
                 EnchantmentHelper.setEnchantments(map, itemstack);
                 this.setItemSlot(EquipmentSlot.MAINHAND, itemstack);
             }
@@ -236,14 +236,14 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
         boolean flag = this.random.nextFloat() <= raid.getEnchantOdds();
         if (flag) {
             ItemStack itemstack = new ItemStack(Items.CROSSBOW);
-            Map<Enchantment, Integer> map = Maps.newHashMap();
+            Map<Enchantment, Long> map = Maps.newHashMap();
             if (pWave > raid.getNumGroups(Difficulty.NORMAL)) {
-                map.put(Enchantments.QUICK_CHARGE, 2);
+                map.put(Enchantments.QUICK_CHARGE, 2L);
             } else if (pWave > raid.getNumGroups(Difficulty.EASY)) {
-                map.put(Enchantments.QUICK_CHARGE, 1);
+                map.put(Enchantments.QUICK_CHARGE, 1L);
             }
 
-            map.put(Enchantments.MULTISHOT, 1);
+            map.put(Enchantments.MULTISHOT, 1L);
             EnchantmentHelper.setEnchantments(map, itemstack);
             this.setItemSlot(EquipmentSlot.MAINHAND, itemstack);
         }

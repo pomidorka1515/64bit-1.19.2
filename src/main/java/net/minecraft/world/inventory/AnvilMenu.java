@@ -96,7 +96,7 @@ public class AnvilMenu extends ItemCombinerMenu {
         } else {
             ItemStack itemstack1 = itemstack.copy();
             ItemStack itemstack2 = this.inputSlots.getItem(1);
-            Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(itemstack1);
+            Map<Enchantment, Long> map = EnchantmentHelper.getEnchantments(itemstack1);
             j += itemstack.getBaseRepairCost() + (itemstack2.isEmpty() ? 0 : itemstack2.getBaseRepairCost());
             this.repairItemCountCost = 0;
             if (!itemstack2.isEmpty()) {
@@ -141,15 +141,15 @@ public class AnvilMenu extends ItemCombinerMenu {
                         }
                     }
 
-                    Map<Enchantment, Integer> map1 = EnchantmentHelper.getEnchantments(itemstack2);
+                    Map<Enchantment, Long> map1 = EnchantmentHelper.getEnchantments(itemstack2);
                     boolean flag2 = false;
                     boolean flag3 = false;
 
                     for (Enchantment enchantment1 : map1.keySet()) {
                         if (enchantment1 != null) {
-                            int i2 = map.getOrDefault(enchantment1, 0);
-                            int j2 = map1.get(enchantment1);
-                            j2 = i2 == j2 ? j2 + 1 : Math.max(j2, i2);
+                            long i2 = map.getOrDefault(enchantment1, 0L);
+                            long j2 = map1.get(enchantment1);
+                            j2 = i2 == j2 && j2 < Long.MAX_VALUE ? j2 + 1L : Math.max(j2, i2);
                             boolean flag1 = enchantment1.canEnchant(itemstack);
                             if (this.player.getAbilities().instabuild || itemstack.is(Items.ENCHANTED_BOOK)) {
                                 flag1 = true;

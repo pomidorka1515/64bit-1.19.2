@@ -13,31 +13,31 @@ public class ProtectionEnchantment extends Enchantment {
         this.type = pType;
     }
 
-    public int getMinCost(int pEnchantmentLevel) {
-        return this.type.getMinCost() + (pEnchantmentLevel - 1) * this.type.getLevelCost();
+    public int getMinCost(long pEnchantmentLevel) {
+        return (int) (this.type.getMinCost() + (pEnchantmentLevel - 1L) * this.type.getLevelCost());
     }
 
-    public int getMaxCost(int pEnchantmentLevel) {
+    public int getMaxCost(long pEnchantmentLevel) {
         return this.getMinCost(pEnchantmentLevel) + this.type.getLevelCost();
     }
 
-    public int getMaxLevel() {
+    public long getMaxLevel() {
         return 4;
     }
 
-    public int getDamageProtection(int pLevel, DamageSource pSource) {
+    public int getDamageProtection(long pLevel, DamageSource pSource) {
         if (pSource.isBypassInvul()) {
             return 0;
         } else if (this.type == ProtectionEnchantment.Type.ALL) {
-            return pLevel;
+            return (int) pLevel;
         } else if (this.type == ProtectionEnchantment.Type.FIRE && pSource.isFire()) {
-            return pLevel * 2;
+            return (int) (pLevel * 2L);
         } else if (this.type == ProtectionEnchantment.Type.FALL && pSource.isFall()) {
-            return pLevel * 3;
+            return (int) (pLevel * 3L);
         } else if (this.type == ProtectionEnchantment.Type.EXPLOSION && pSource.isExplosion()) {
-            return pLevel * 2;
+            return (int) (pLevel * 2L);
         } else {
-            return this.type == ProtectionEnchantment.Type.PROJECTILE && pSource.isProjectile() ? pLevel * 2 : 0;
+            return this.type == ProtectionEnchantment.Type.PROJECTILE && pSource.isProjectile() ? (int) (pLevel * 2L) : 0;
         }
     }
 
@@ -54,7 +54,7 @@ public class ProtectionEnchantment extends Enchantment {
     }
 
     public static int getFireAfterDampener(LivingEntity pLivingEntity, int pLevel) {
-        int i = EnchantmentHelper.getEnchantmentLevel(Enchantments.FIRE_PROTECTION, pLivingEntity);
+        long i = EnchantmentHelper.getEnchantmentLevel(Enchantments.FIRE_PROTECTION, pLivingEntity);
         if (i > 0) {
             pLevel -= Mth.floor((float) pLevel * (float) i * 0.15F);
         }
@@ -63,7 +63,7 @@ public class ProtectionEnchantment extends Enchantment {
     }
 
     public static double getExplosionKnockbackAfterDampener(LivingEntity pLivingEntity, double pDamage) {
-        int i = EnchantmentHelper.getEnchantmentLevel(Enchantments.BLAST_PROTECTION, pLivingEntity);
+        long i = EnchantmentHelper.getEnchantmentLevel(Enchantments.BLAST_PROTECTION, pLivingEntity);
         if (i > 0) {
             pDamage -= (double) Mth.floor(pDamage * (double) ((float) i * 0.15F));
         }

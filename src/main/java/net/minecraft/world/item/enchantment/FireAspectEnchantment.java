@@ -7,15 +7,15 @@ public class FireAspectEnchantment extends Enchantment {
         super(pRarity, EnchantmentCategory.WEAPON, pApplicableSlots);
     }
 
-    public int getMinCost(int pEnchantmentLevel) {
-        return 10 + 20 * (pEnchantmentLevel - 1);
+    public int getMinCost(long pEnchantmentLevel) {
+        return (int) (10L + 20L * (pEnchantmentLevel - 1L));
     }
 
-    public int getMaxCost(int pEnchantmentLevel) {
+    public int getMaxCost(long pEnchantmentLevel) {
         return super.getMinCost(pEnchantmentLevel) + 50;
     }
 
-    public int getMaxLevel() {
+    public long getMaxLevel() {
         return 2;
     }
 }

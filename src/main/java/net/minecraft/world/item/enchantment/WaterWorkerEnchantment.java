@@ -7,15 +7,15 @@ public class WaterWorkerEnchantment extends Enchantment {
         super(pRarity, EnchantmentCategory.ARMOR_HEAD, pApplicableSlots);
     }
 
-    public int getMinCost(int pEnchantmentLevel) {
+    public int getMinCost(long pEnchantmentLevel) {
         return 1;
     }
 
-    public int getMaxCost(int pEnchantmentLevel) {
+    public int getMaxCost(long pEnchantmentLevel) {
         return this.getMinCost(pEnchantmentLevel) + 40;
     }
 
-    public int getMaxLevel() {
+    public long getMaxLevel() {
         return 1;
     }
 }

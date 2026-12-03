@@ -24,19 +24,19 @@ public class DamageEnchantment extends Enchantment {
         this.type = pType;
     }
 
-    public int getMinCost(int pEnchantmentLevel) {
-        return MIN_COST[this.type] + (pEnchantmentLevel - 1) * LEVEL_COST[this.type];
+    public int getMinCost(long pEnchantmentLevel) {
+        return (int) (MIN_COST[this.type] + (pEnchantmentLevel - 1L) * LEVEL_COST[this.type]);
     }
 
-    public int getMaxCost(int pEnchantmentLevel) {
+    public int getMaxCost(long pEnchantmentLevel) {
         return this.getMinCost(pEnchantmentLevel) + LEVEL_COST_SPAN[this.type];
     }
 
-    public int getMaxLevel() {
+    public long getMaxLevel() {
         return 5;
     }
 
-    public float getDamageBonus(int pLevel, MobType pCreatureType) {
+    public float getDamageBonus(long pLevel, MobType pCreatureType) {
         if (this.type == 0) {
             return 1.0F + (float) Math.max(0, pLevel - 1) * 0.5F;
         } else if (this.type == 1 && pCreatureType == MobType.UNDEAD) {
@@ -54,10 +54,11 @@ public class DamageEnchantment extends Enchantment {
         return pStack.getItem() instanceof AxeItem ? true : super.canEnchant(pStack);
     }
 
-    public void doPostAttack(LivingEntity pUser, Entity pTarget, int pLevel) {
+    public void doPostAttack(LivingEntity pUser, Entity pTarget, long pLevel) {
         if (pTarget instanceof LivingEntity livingentity) {
             if (this.type == 2 && pLevel > 0 && livingentity.getMobType() == MobType.ARTHROPOD) {
-                int i = 20 + pUser.getRandom().nextInt(10 * pLevel);
+                int bound = pLevel > (Integer.MAX_VALUE - 20L) / 10L ? Integer.MAX_VALUE - 20 : (int) (10L * pLevel);
+                int i = 20 + pUser.getRandom().nextInt(bound);
                 livingentity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, i, 3));
             }
         }

@@ -7,15 +7,15 @@ public class ArrowPiercingEnchantment extends Enchantment {
         super(pRarity, EnchantmentCategory.CROSSBOW, pApplicableSlots);
     }
 
-    public int getMinCost(int pEnchantmentLevel) {
-        return 1 + (pEnchantmentLevel - 1) * 10;
+    public int getMinCost(long pEnchantmentLevel) {
+        return (int) (1L + (pEnchantmentLevel - 1L) * 10L);
     }
 
-    public int getMaxCost(int pEnchantmentLevel) {
+    public int getMaxCost(long pEnchantmentLevel) {
         return 50;
     }
 
-    public int getMaxLevel() {
+    public long getMaxLevel() {
         return 4;
     }
 

@@ -1313,9 +1313,9 @@ public abstract class Mob extends LivingEntity {
             f1 += (float) EnchantmentHelper.getKnockbackBonus(this);
         }
 
-        int i = EnchantmentHelper.getFireAspect(this);
+        long i = EnchantmentHelper.getFireAspect(this);
         if (i > 0) {
-            pEntity.setSecondsOnFire(i * 4);
+            pEntity.setSecondsOnFire(i >= Integer.MAX_VALUE / 4L ? Integer.MAX_VALUE : (int) (i * 4L));
         }
 
         boolean flag = pEntity.hurt(DamageSource.mobAttack(this), f);

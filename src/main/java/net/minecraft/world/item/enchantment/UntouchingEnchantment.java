@@ -7,15 +7,15 @@ public class UntouchingEnchantment extends Enchantment {
         super(pRarity, EnchantmentCategory.DIGGER, pApplicableSlots);
     }
 
-    public int getMinCost(int pEnchantmentLevel) {
+    public int getMinCost(long pEnchantmentLevel) {
         return 15;
     }
 
-    public int getMaxCost(int pEnchantmentLevel) {
+    public int getMaxCost(long pEnchantmentLevel) {
         return super.getMinCost(pEnchantmentLevel) + 50;
     }
 
-    public int getMaxLevel() {
+    public long getMaxLevel() {
         return 1;
     }
 

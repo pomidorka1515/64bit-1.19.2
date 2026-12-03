@@ -34,24 +34,24 @@ public class EnchantmentHelper {
     private static final String TAG_ENCH_LEVEL = "lvl";
     private static final float SWIFT_SNEAK_EXTRA_FACTOR = 0.15F;
 
-    public static CompoundTag storeEnchantment(@Nullable ResourceLocation pId, int pLevel) {
+    public static CompoundTag storeEnchantment(@Nullable ResourceLocation pId, long pLevel) {
         CompoundTag compoundtag = new CompoundTag();
-        compoundtag.putString("id", String.valueOf((Object) pId));
-        compoundtag.putShort("lvl", (short) pLevel);
+        compoundtag.putString(TAG_ENCH_ID, String.valueOf((Object) pId));
+        compoundtag.putLong(TAG_ENCH_LEVEL, pLevel);
         return compoundtag;
     }
 
-    public static void setEnchantmentLevel(CompoundTag pCompoundTag, int pLevel) {
-        pCompoundTag.putShort("lvl", (short) pLevel);
+    public static void setEnchantmentLevel(CompoundTag pCompoundTag, long pLevel) {
+        pCompoundTag.putLong(TAG_ENCH_LEVEL, pLevel);
     }
 
-    public static int getEnchantmentLevel(CompoundTag pCompoundTag) {
-        return Mth.clamp(pCompoundTag.getInt("lvl"), 0, 255);
+    public static long getEnchantmentLevel(CompoundTag pCompoundTag) {
+        return pCompoundTag.getLong(TAG_ENCH_LEVEL);
     }
 
     @Nullable
     public static ResourceLocation getEnchantmentId(CompoundTag pCompoundTag) {
-        return ResourceLocation.tryParse(pCompoundTag.getString("id"));
+        return ResourceLocation.tryParse(pCompoundTag.getString(TAG_ENCH_ID));
     }
 
     @Nullable
@@ -59,7 +59,7 @@ public class EnchantmentHelper {
         return Registry.ENCHANTMENT.getKey(pEnchantment);
     }
 
-    public static int getItemEnchantmentLevel(Enchantment pEnchantment, ItemStack pStack) {
+    public static long getItemEnchantmentLevel(Enchantment pEnchantment, ItemStack pStack) {
         if (pStack.isEmpty()) {
             return 0;
         } else {
@@ -78,13 +78,13 @@ public class EnchantmentHelper {
         }
     }
 
-    public static Map<Enchantment, Integer> getEnchantments(ItemStack pStack) {
+    public static Map<Enchantment, Long> getEnchantments(ItemStack pStack) {
         ListTag listtag = pStack.is(Items.ENCHANTED_BOOK) ? EnchantedBookItem.getEnchantments(pStack) : pStack.getEnchantmentTags();
         return deserializeEnchantments(listtag);
     }
 
-    public static Map<Enchantment, Integer> deserializeEnchantments(ListTag pSerialized) {
-        Map<Enchantment, Integer> map = Maps.newLinkedHashMap();
+    public static Map<Enchantment, Long> deserializeEnchantments(ListTag pSerialized) {
+        Map<Enchantment, Long> map = Maps.newLinkedHashMap();
 
         for (int i = 0; i < pSerialized.size(); ++i) {
             CompoundTag compoundtag = pSerialized.getCompound(i);
@@ -96,13 +96,13 @@ public class EnchantmentHelper {
         return map;
     }
 
-    public static void setEnchantments(Map<Enchantment, Integer> pEnchantmentsMap, ItemStack pStack) {
+    public static void setEnchantments(Map<Enchantment, Long> pEnchantmentsMap, ItemStack pStack) {
         ListTag listtag = new ListTag();
 
-        for (Map.Entry<Enchantment, Integer> entry : pEnchantmentsMap.entrySet()) {
+        for (Map.Entry<Enchantment, Long> entry : pEnchantmentsMap.entrySet()) {
             Enchantment enchantment = entry.getKey();
             if (enchantment != null) {
-                int i = entry.getValue();
+                long i = entry.getValue();
                 listtag.add(storeEnchantment(getEnchantmentId(enchantment), i));
                 if (pStack.is(Items.ENCHANTED_BOOK)) {
                     EnchantedBookItem.addEnchantment(pStack, new EnchantmentInstance(enchantment, i));
@@ -153,7 +153,7 @@ public class EnchantmentHelper {
     }
 
     public static float getSweepingDamageRatio(LivingEntity pEntity) {
-        int i = getEnchantmentLevel(Enchantments.SWEEPING_EDGE, pEntity);
+        long i = getEnchantmentLevel(Enchantments.SWEEPING_EDGE, pEntity);
         return i > 0 ? SweepingEdgeEnchantment.getSweepingDamageRatio(i) : 0.0F;
     }
 
@@ -183,21 +183,23 @@ public class EnchantmentHelper {
         }
     }
 
-    public static int getEnchantmentLevel(Enchantment pEnchantment, LivingEntity pEntity) {
+    public static long getEnchantmentLevel(Enchantment pEnchantment, LivingEntity pEntity) {
         Iterable<ItemStack> iterable = pEnchantment.getSlotItems(pEntity).values();
         if (iterable == null) {
             return 0;
         } else {
-            int i = 0;
+            long i = 0L;
+            boolean found = false;
 
             for (ItemStack itemstack : iterable) {
-                int j = getItemEnchantmentLevel(pEnchantment, itemstack);
-                if (j > i) {
+                long j = getItemEnchantmentLevel(pEnchantment, itemstack);
+                if (!found || j > i) {
                     i = j;
+                    found = true;
                 }
             }
 
-            return i;
+            return found ? i : 0L;
         }
     }
 
@@ -205,35 +207,35 @@ public class EnchantmentHelper {
         return (float) getEnchantmentLevel(Enchantments.SWIFT_SNEAK, p_220303_) * 0.15F;
     }
 
-    public static int getKnockbackBonus(LivingEntity pPlayer) {
+    public static long getKnockbackBonus(LivingEntity pPlayer) {
         return getEnchantmentLevel(Enchantments.KNOCKBACK, pPlayer);
     }
 
-    public static int getFireAspect(LivingEntity pPlayer) {
+    public static long getFireAspect(LivingEntity pPlayer) {
         return getEnchantmentLevel(Enchantments.FIRE_ASPECT, pPlayer);
     }
 
-    public static int getRespiration(LivingEntity pEntity) {
+    public static long getRespiration(LivingEntity pEntity) {
         return getEnchantmentLevel(Enchantments.RESPIRATION, pEntity);
     }
 
-    public static int getDepthStrider(LivingEntity pEntity) {
+    public static long getDepthStrider(LivingEntity pEntity) {
         return getEnchantmentLevel(Enchantments.DEPTH_STRIDER, pEntity);
     }
 
-    public static int getBlockEfficiency(LivingEntity pEntity) {
+    public static long getBlockEfficiency(LivingEntity pEntity) {
         return getEnchantmentLevel(Enchantments.BLOCK_EFFICIENCY, pEntity);
     }
 
-    public static int getFishingLuckBonus(ItemStack pStack) {
+    public static long getFishingLuckBonus(ItemStack pStack) {
         return getItemEnchantmentLevel(Enchantments.FISHING_LUCK, pStack);
     }
 
-    public static int getFishingSpeedBonus(ItemStack pStack) {
+    public static long getFishingSpeedBonus(ItemStack pStack) {
         return getItemEnchantmentLevel(Enchantments.FISHING_SPEED, pStack);
     }
 
-    public static int getMobLooting(LivingEntity pEntity) {
+    public static long getMobLooting(LivingEntity pEntity) {
         return getEnchantmentLevel(Enchantments.MOB_LOOTING, pEntity);
     }
 
@@ -257,11 +259,11 @@ public class EnchantmentHelper {
         return getItemEnchantmentLevel(Enchantments.VANISHING_CURSE, pStack) > 0;
     }
 
-    public static int getLoyalty(ItemStack pStack) {
+    public static long getLoyalty(ItemStack pStack) {
         return getItemEnchantmentLevel(Enchantments.LOYALTY, pStack);
     }
 
-    public static int getRiptide(ItemStack pStack) {
+    public static long getRiptide(ItemStack pStack) {
         return getItemEnchantmentLevel(Enchantments.RIPTIDE, pStack);
     }
 
@@ -391,7 +393,7 @@ public class EnchantmentHelper {
 
         for (Enchantment enchantment : Registry.ENCHANTMENT) {
             if ((!enchantment.isTreasureOnly() || pAllowTreasure) && enchantment.isDiscoverable() && (enchantment.category.canEnchant(item) || flag)) {
-                for (int i = enchantment.getMaxLevel(); i > enchantment.getMinLevel() - 1; --i) {
+                for (long i = enchantment.getMaxLevel(); i >= enchantment.getMinLevel(); --i) {
                     if (pLevel >= enchantment.getMinCost(i) && pLevel <= enchantment.getMaxCost(i)) {
                         list.add(new EnchantmentInstance(enchantment, i));
                         break;
@@ -405,6 +407,6 @@ public class EnchantmentHelper {
 
     @FunctionalInterface
     interface EnchantmentVisitor {
-        void accept(Enchantment pEnchantment, int pLevel);
+        void accept(Enchantment pEnchantment, long pLevel);
     }
 }

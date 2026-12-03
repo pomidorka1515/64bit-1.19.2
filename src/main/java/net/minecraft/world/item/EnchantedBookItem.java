@@ -73,7 +73,9 @@ public class EnchantedBookItem extends Item {
         if (pGroup == CreativeModeTab.TAB_SEARCH) {
             for (Enchantment enchantment : Registry.ENCHANTMENT) {
                 if (enchantment.category != null) {
-                    for (int i = enchantment.getMinLevel(); i <= enchantment.getMaxLevel(); ++i) {
+                    long minLevel = enchantment.getMinLevel();
+                    long maxLevel = enchantment.getMaxLevel();
+                    for (long i = minLevel; i <= maxLevel; ++i) {
                         pItems.add(createForEnchantment(new EnchantmentInstance(enchantment, i)));
                     }
                 }

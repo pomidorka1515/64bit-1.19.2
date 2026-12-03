@@ -7,15 +7,15 @@ public class MultiShotEnchantment extends Enchantment {
         super(pRarity, EnchantmentCategory.CROSSBOW, pApplicableSlots);
     }
 
-    public int getMinCost(int pEnchantmentLevel) {
+    public int getMinCost(long pEnchantmentLevel) {
         return 20;
     }
 
-    public int getMaxCost(int pEnchantmentLevel) {
+    public int getMaxCost(long pEnchantmentLevel) {
         return 50;
     }
 
-    public int getMaxLevel() {
+    public long getMaxLevel() {
         return 1;
     }
 

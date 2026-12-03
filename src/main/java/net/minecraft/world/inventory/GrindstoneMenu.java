@@ -83,11 +83,11 @@ public class GrindstoneMenu extends AbstractContainerMenu {
 
             private int getExperienceFromItem(ItemStack p_39637_) {
                 int l = 0;
-                Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(p_39637_);
+                Map<Enchantment, Long> map = EnchantmentHelper.getEnchantments(p_39637_);
 
-                for (Map.Entry<Enchantment, Integer> entry : map.entrySet()) {
+                for (Map.Entry<Enchantment, Long> entry : map.entrySet()) {
                     Enchantment enchantment = entry.getKey();
-                    Integer integer = entry.getValue();
+                    Long integer = entry.getValue();
                     if (!enchantment.isCurse()) {
                         l += enchantment.getMinCost(integer);
                     }
@@ -169,9 +169,9 @@ public class GrindstoneMenu extends AbstractContainerMenu {
 
     private ItemStack mergeEnchants(ItemStack pCopyTo, ItemStack pCopyFrom) {
         ItemStack itemstack = pCopyTo.copy();
-        Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(pCopyFrom);
+        Map<Enchantment, Long> map = EnchantmentHelper.getEnchantments(pCopyFrom);
 
-        for (Map.Entry<Enchantment, Integer> entry : map.entrySet()) {
+        for (Map.Entry<Enchantment, Long> entry : map.entrySet()) {
             Enchantment enchantment = entry.getKey();
             if (!enchantment.isCurse() || EnchantmentHelper.getItemEnchantmentLevel(enchantment, itemstack) == 0) {
                 itemstack.enchant(enchantment, entry.getValue());
@@ -192,7 +192,7 @@ public class GrindstoneMenu extends AbstractContainerMenu {
         }
 
         itemstack.setCount(pCount);
-        Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(pStack).entrySet().stream().filter((p_39584_) -> {
+        Map<Enchantment, Long> map = EnchantmentHelper.getEnchantments(pStack).entrySet().stream().filter((p_39584_) -> {
                                                                                                            return p_39584_.getKey().isCurse();
                                                                                                        })
                                                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));

@@ -459,7 +459,7 @@ public abstract class LivingEntity extends Entity {
 
     protected void tryAddSoulSpeed() {
         if (!this.getBlockStateOnLegacy().isAir()) {
-            int i = EnchantmentHelper.getEnchantmentLevel(Enchantments.SOUL_SPEED, this);
+            long i = EnchantmentHelper.getEnchantmentLevel(Enchantments.SOUL_SPEED, this);
             if (i > 0 && this.onSoulSpeedBlock()) {
                 AttributeInstance attributeinstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
                 if (attributeinstance == null) {
@@ -502,7 +502,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     protected void onChangedBlock(BlockPos pPos) {
-        int i = EnchantmentHelper.getEnchantmentLevel(Enchantments.FROST_WALKER, this);
+        long i = EnchantmentHelper.getEnchantmentLevel(Enchantments.FROST_WALKER, this);
         if (i > 0) {
             FrostWalkerEnchantment.onEntityMoved(this, this.level, pPos, i);
         }
@@ -547,8 +547,8 @@ public abstract class LivingEntity extends Entity {
     }
 
     protected int decreaseAirSupply(int pCurrentAir) {
-        int i = EnchantmentHelper.getRespiration(this);
-        return i > 0 && this.random.nextInt(i + 1) > 0 ? pCurrentAir : pCurrentAir - 1;
+        long i = EnchantmentHelper.getRespiration(this);
+        return i > 0 && this.random.nextInt((int) Math.min(i + 1L, Integer.MAX_VALUE)) > 0 ? pCurrentAir : pCurrentAir - 1;
     }
 
     protected int increaseAirSupply(int pCurrentAir) {
@@ -1308,7 +1308,7 @@ public abstract class LivingEntity extends Entity {
         Entity entity = pDamageSource.getEntity();
         int i;
         if (entity instanceof Player) {
-            i = EnchantmentHelper.getMobLooting((LivingEntity) entity);
+            i = (int) Math.min(EnchantmentHelper.getMobLooting((LivingEntity) entity), Integer.MAX_VALUE);
         } else {
             i = 0;
         }

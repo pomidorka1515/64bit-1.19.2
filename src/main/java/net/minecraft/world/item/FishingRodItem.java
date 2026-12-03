@@ -31,9 +31,9 @@ public class FishingRodItem extends Item implements Vanishable {
         } else {
             pLevel.playSound((Player) null, pPlayer.sectorPosition(), SoundEvents.FISHING_BOBBER_THROW, SoundSource.NEUTRAL, 0.5F, 0.4F / (pLevel.getRandom().nextFloat() * 0.4F + 0.8F));
             if (!pLevel.isClientSide) {
-                int k = EnchantmentHelper.getFishingSpeedBonus(itemstack);
-                int j = EnchantmentHelper.getFishingLuckBonus(itemstack);
-                pLevel.addFreshEntity(new FishingHook(pPlayer, pLevel, j, k));
+                long k = EnchantmentHelper.getFishingSpeedBonus(itemstack);
+                long j = EnchantmentHelper.getFishingLuckBonus(itemstack);
+                pLevel.addFreshEntity(new FishingHook(pPlayer, pLevel, (int) Math.min(j, Integer.MAX_VALUE), (int) Math.min(k, Integer.MAX_VALUE)));
             }
 
             pPlayer.awardStat(Stats.ITEM_USED.get(this));

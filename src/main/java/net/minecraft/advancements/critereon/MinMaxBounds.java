@@ -302,4 +302,58 @@ public abstract class MinMaxBounds<T extends Number> {
             return fromReader(pReader, MinMaxBounds.Ints::create, Integer::parseInt, CommandSyntaxException.BUILT_IN_EXCEPTIONS::readerInvalidInt, pValueFunction);
         }
     }
+
+    public static class Longs extends MinMaxBounds<Long> {
+        public static final MinMaxBounds.Longs ANY = new MinMaxBounds.Longs((Long) null, (Long) null);
+
+        private static MinMaxBounds.Longs create(StringReader pReader, @Nullable Long pMin, @Nullable Long pMax) throws CommandSyntaxException {
+            if (pMin != null && pMax != null && pMin > pMax) {
+                throw ERROR_SWAPPED.createWithContext(pReader);
+            } else {
+                return new MinMaxBounds.Longs(pMin, pMax);
+            }
+        }
+
+        private Longs(@Nullable Long pMin, @Nullable Long pMax) {
+            super(pMin, pMax);
+        }
+
+        public static MinMaxBounds.Longs exactly(long pValue) {
+            return new MinMaxBounds.Longs(pValue, pValue);
+        }
+
+        public static MinMaxBounds.Longs between(long pMin, long pMax) {
+            return new MinMaxBounds.Longs(pMin, pMax);
+        }
+
+        public static MinMaxBounds.Longs atLeast(long pMin) {
+            return new MinMaxBounds.Longs(pMin, (Long) null);
+        }
+
+        public static MinMaxBounds.Longs atMost(long pMax) {
+            return new MinMaxBounds.Longs((Long) null, pMax);
+        }
+
+        public boolean matches(long pValue) {
+            if (this.min != null && this.min > pValue) {
+                return false;
+            } else {
+                return this.max == null || this.max >= pValue;
+            }
+        }
+
+        public static MinMaxBounds.Longs fromJson(@Nullable JsonElement pJson) {
+            return fromJson(pJson, ANY, GsonHelper::convertToLong, MinMaxBounds.Longs::new);
+        }
+
+        public static MinMaxBounds.Longs fromReader(StringReader pReader) throws CommandSyntaxException {
+            return fromReader(pReader, (pValue) -> {
+                return pValue;
+            });
+        }
+
+        public static MinMaxBounds.Longs fromReader(StringReader pReader, Function<Long, Long> pFormatter) throws CommandSyntaxException {
+            return fromReader(pReader, MinMaxBounds.Longs::create, Long::parseLong, CommandSyntaxException.BUILT_IN_EXCEPTIONS::readerInvalidLong, pFormatter);
+        }
+    }
 }

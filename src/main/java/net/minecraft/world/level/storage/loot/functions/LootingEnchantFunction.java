@@ -43,8 +43,8 @@ public class LootingEnchantFunction extends LootItemConditionalFunction {
     public ItemStack run(ItemStack pStack, LootContext pContext) {
         Entity entity = pContext.getParamOrNull(LootContextParams.KILLER_ENTITY);
         if (entity instanceof LivingEntity) {
-            int i = EnchantmentHelper.getMobLooting((LivingEntity) entity);
-            if (i == 0) {
+            long i = EnchantmentHelper.getMobLooting((LivingEntity) entity);
+            if (i == 0L) {
                 return pStack;
             }
 

@@ -169,8 +169,8 @@ public class Vindicator extends AbstractIllager {
 
         boolean flag = this.random.nextFloat() <= raid.getEnchantOdds();
         if (flag) {
-            Map<Enchantment, Integer> map = Maps.newHashMap();
-            map.put(Enchantments.SHARPNESS, i);
+            Map<Enchantment, Long> map = Maps.newHashMap();
+            map.put(Enchantments.SHARPNESS, (long) i);
             EnchantmentHelper.setEnchantments(map, itemstack);
         }
 

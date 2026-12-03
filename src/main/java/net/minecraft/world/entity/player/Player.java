@@ -658,7 +658,7 @@ public abstract class Player extends LivingEntity {
     public float getDestroySpeed(BlockState pState) {
         float f = this.inventory.getDestroySpeed(pState);
         if (f > 1.0F) {
-            int i = EnchantmentHelper.getBlockEfficiency(this);
+            long i = EnchantmentHelper.getBlockEfficiency(this);
             ItemStack itemstack = this.getMainHandItem();
             if (i > 0 && !itemstack.isEmpty()) {
                 f += (float) (i * i + 1);
@@ -1064,7 +1064,7 @@ public abstract class Player extends LivingEntity {
                     boolean flag = f2 > 0.9F;
                     boolean flag1 = false;
                     int i = 0;
-                    i += EnchantmentHelper.getKnockbackBonus(this);
+                    i += (int) Math.min(EnchantmentHelper.getKnockbackBonus(this), Integer.MAX_VALUE - (long) i);
                     if (this.isSprinting() && flag) {
                         this.level.playSound((Player) null, this.sectorPosition(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, this.getSoundSource(), 1.0F, 1.0F);
                         ++i;
@@ -1089,7 +1089,7 @@ public abstract class Player extends LivingEntity {
 
                     float f4 = 0.0F;
                     boolean flag4 = false;
-                    int j = EnchantmentHelper.getFireAspect(this);
+                    long j = EnchantmentHelper.getFireAspect(this);
                     if (pTarget instanceof LivingEntity) {
                         f4 = ((LivingEntity) pTarget).getHealth();
                         if (j > 0 && !pTarget.isOnFire()) {
@@ -1172,7 +1172,7 @@ public abstract class Player extends LivingEntity {
                             float f5 = f4 - ((LivingEntity) pTarget).getHealth();
                             this.awardStat(Stats.DAMAGE_DEALT, Math.round(f5 * 10.0F));
                             if (j > 0) {
-                                pTarget.setSecondsOnFire(j * 4);
+                                pTarget.setSecondsOnFire(j >= Integer.MAX_VALUE / 4L ? Integer.MAX_VALUE : (int) (j * 4L));
                             }
 
                             if (this.level instanceof ServerLevel && f5 > 2.0F) {

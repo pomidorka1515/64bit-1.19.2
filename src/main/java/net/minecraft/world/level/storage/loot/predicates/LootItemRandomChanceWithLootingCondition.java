@@ -32,7 +32,7 @@ public class LootItemRandomChanceWithLootingCondition implements LootItemConditi
 
     public boolean test(LootContext p_81967_) {
         Entity entity = p_81967_.getParamOrNull(LootContextParams.KILLER_ENTITY);
-        int i = 0;
+        long i = 0L;
         if (entity instanceof LivingEntity) {
             i = EnchantmentHelper.getMobLooting((LivingEntity) entity);
         }

@@ -9,15 +9,15 @@ public class DiggingEnchantment extends Enchantment {
         super(pRarity, EnchantmentCategory.DIGGER, pApplicableSlots);
     }
 
-    public int getMinCost(int pEnchantmentLevel) {
-        return 1 + 10 * (pEnchantmentLevel - 1);
+    public int getMinCost(long pEnchantmentLevel) {
+        return (int) (1L + 10L * (pEnchantmentLevel - 1L));
     }
 
-    public int getMaxCost(int pEnchantmentLevel) {
+    public int getMaxCost(long pEnchantmentLevel) {
         return super.getMinCost(pEnchantmentLevel) + 50;
     }
 
-    public int getMaxLevel() {
+    public long getMaxLevel() {
         return 5;
     }
 

@@ -50,27 +50,27 @@ public abstract class Enchantment {
         return this.rarity;
     }
 
-    public int getMinLevel() {
-        return 1;
+    public long getMinLevel() {
+        return 1L;
     }
 
-    public int getMaxLevel() {
-        return 1;
+    public long getMaxLevel() {
+        return 1L;
     }
 
-    public int getMinCost(int pLevel) {
-        return 1 + pLevel * 10;
+    public int getMinCost(long pLevel) {
+        return (int) (1L + pLevel * 10L);
     }
 
-    public int getMaxCost(int pLevel) {
+    public int getMaxCost(long pLevel) {
         return this.getMinCost(pLevel) + 5;
     }
 
-    public int getDamageProtection(int pLevel, DamageSource pSource) {
+    public int getDamageProtection(long pLevel, DamageSource pSource) {
         return 0;
     }
 
-    public float getDamageBonus(int pLevel, MobType pType) {
+    public float getDamageBonus(long pLevel, MobType pType) {
         return 0.0F;
     }
 
@@ -94,7 +94,7 @@ public abstract class Enchantment {
         return this.getOrCreateDescriptionId();
     }
 
-    public Component getFullname(int pLevel) {
+    public Component getFullname(long pLevel) {
         MutableComponent mutablecomponent = Component.translatable(this.getDescriptionId());
         if (this.isCurse()) {
             mutablecomponent.withStyle(ChatFormatting.RED);
@@ -102,9 +102,7 @@ public abstract class Enchantment {
             mutablecomponent.withStyle(ChatFormatting.GRAY);
         }
 
-        if (pLevel != 1 || this.getMaxLevel() != 1) {
-            mutablecomponent.append(" ").append(Component.translatable("enchantment.level." + pLevel));
-        }
+        mutablecomponent.append(" ").append(Component.literal(Long.toString(pLevel)));
 
         return mutablecomponent;
     }
@@ -113,10 +111,10 @@ public abstract class Enchantment {
         return this.category.canEnchant(pStack.getItem());
     }
 
-    public void doPostAttack(LivingEntity pAttacker, Entity pTarget, int pLevel) {
+    public void doPostAttack(LivingEntity pAttacker, Entity pTarget, long pLevel) {
     }
 
-    public void doPostHurt(LivingEntity pTarget, Entity pAttacker, int pLevel) {
+    public void doPostHurt(LivingEntity pTarget, Entity pAttacker, long pLevel) {
     }
 
     public boolean isTreasureOnly() {

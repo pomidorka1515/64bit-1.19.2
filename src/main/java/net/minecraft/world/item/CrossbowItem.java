@@ -88,7 +88,7 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
     }
 
     private static boolean tryLoadProjectiles(LivingEntity pShooter, ItemStack pCrossbowStack) {
-        int i = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.MULTISHOT, pCrossbowStack);
+        long i = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.MULTISHOT, pCrossbowStack);
         int j = i == 0 ? 1 : 3;
         boolean flag = pShooter instanceof Player && ((Player) pShooter).getAbilities().instabuild;
         ItemStack itemstack = pShooter.getProjectile(pCrossbowStack);
@@ -231,9 +231,9 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
 
         abstractarrow.setSoundEvent(SoundEvents.CROSSBOW_HIT);
         abstractarrow.setShotFromCrossbow(true);
-        int i = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.PIERCING, pCrossbowStack);
+        long i = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.PIERCING, pCrossbowStack);
         if (i > 0) {
-            abstractarrow.setPierceLevel((byte) i);
+            abstractarrow.setPierceLevel((byte) Math.min(i, Byte.MAX_VALUE));
         }
 
         return abstractarrow;
@@ -284,8 +284,8 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
 
     public void onUseTick(Level pLevel, LivingEntity pLivingEntity, ItemStack pStack, int pCount) {
         if (!pLevel.isClientSide) {
-            int i = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.QUICK_CHARGE, pStack);
-            SoundEvent soundevent = this.getStartSound(i);
+            long i = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.QUICK_CHARGE, pStack);
+            SoundEvent soundevent = this.getStartSound((int) Math.min(i, Integer.MAX_VALUE));
             SoundEvent soundevent1 = i == 0 ? SoundEvents.CROSSBOW_LOADING_MIDDLE : null;
             float f = (float) (pStack.getUseDuration() - pCount) / (float) getChargeDuration(pStack);
             if (f < 0.2F) {
@@ -310,8 +310,8 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
     }
 
     public static int getChargeDuration(ItemStack pCrossbowStack) {
-        int i = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.QUICK_CHARGE, pCrossbowStack);
-        return i == 0 ? 25 : 25 - 5 * i;
+        long i = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.QUICK_CHARGE, pCrossbowStack);
+        return i == 0 ? 25 : i < 0 ? Integer.MAX_VALUE : i > 4 ? 1 : (int) (25L - 5L * i);
     }
 
     public UseAnim getUseAnimation(ItemStack pStack) {

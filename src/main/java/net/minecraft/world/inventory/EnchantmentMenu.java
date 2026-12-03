@@ -111,7 +111,7 @@ public class EnchantmentMenu extends AbstractContainerMenu {
                             if (list != null && !list.isEmpty()) {
                                 EnchantmentInstance enchantmentinstance = list.get(this.random.nextInt(list.size()));
                                 this.enchantClue[l] = Registry.ENCHANTMENT.getId(enchantmentinstance.enchantment);
-                                this.levelClue[l] = enchantmentinstance.level;
+                                this.levelClue[l] = (int) enchantmentinstance.level;
                             }
                         }
                     }

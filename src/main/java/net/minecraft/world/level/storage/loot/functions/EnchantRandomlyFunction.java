@@ -18,7 +18,6 @@ import java.util.stream.Collectors;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
@@ -65,7 +64,9 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
     }
 
     private static ItemStack enchantItem(ItemStack pStack, Enchantment pEnchantment, RandomSource pRandom) {
-        int i = Mth.nextInt(pRandom, pEnchantment.getMinLevel(), pEnchantment.getMaxLevel());
+        long minLevel = pEnchantment.getMinLevel();
+        long maxLevel = pEnchantment.getMaxLevel();
+        long i = minLevel + (long) pRandom.nextInt((int) (maxLevel - minLevel + 1L));
         if (pStack.is(Items.BOOK)) {
             pStack = new ItemStack(Items.ENCHANTED_BOOK);
             EnchantedBookItem.addEnchantment(pStack, new EnchantmentInstance(pEnchantment, i));

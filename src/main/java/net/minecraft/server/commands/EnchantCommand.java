@@ -1,9 +1,8 @@
 package net.minecraft.server.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
@@ -28,9 +27,6 @@ public class EnchantCommand {
     private static final DynamicCommandExceptionType ERROR_INCOMPATIBLE = new DynamicCommandExceptionType((p_137020_) -> {
         return Component.translatable("commands.enchant.failed.incompatible", p_137020_);
     });
-    private static final Dynamic2CommandExceptionType ERROR_LEVEL_TOO_HIGH = new Dynamic2CommandExceptionType((p_137022_, p_137023_) -> {
-        return Component.translatable("commands.enchant.failed.level", p_137022_, p_137023_);
-    });
     private static final SimpleCommandExceptionType ERROR_NOTHING_HAPPENED = new SimpleCommandExceptionType(Component.translatable("commands.enchant.failed"));
 
     public static void register(CommandDispatcher<CommandSourceStack> pDispatcher) {
@@ -40,15 +36,12 @@ public class EnchantCommand {
                         .then(Commands.argument("targets", EntityArgument.entities()).then(Commands.argument("enchantment", ItemEnchantmentArgument.enchantment()).executes((p_137025_) -> {
                                                                                                                                                                       return enchant(p_137025_.getSource(), EntityArgument.getEntities(p_137025_, "targets"), ItemEnchantmentArgument.getEnchantment(p_137025_, "enchantment"), 1);
                                                                                                                                                                   })
-                                        .then(Commands.argument("level", IntegerArgumentType.integer(0)).executes((p_137011_) -> {
-                                            return enchant(p_137011_.getSource(), EntityArgument.getEntities(p_137011_, "targets"), ItemEnchantmentArgument.getEnchantment(p_137011_, "enchantment"), IntegerArgumentType.getInteger(p_137011_, "level"));
+                                                                                                                                                                        .then(Commands.argument("level", LongArgumentType.longArg()).executes((p_137011_) -> {
+                                                                                                                                                                            return enchant(p_137011_.getSource(), EntityArgument.getEntities(p_137011_, "targets"), ItemEnchantmentArgument.getEnchantment(p_137011_, "enchantment"), LongArgumentType.getLong(p_137011_, "level"));
                                         })))));
     }
 
-    private static int enchant(CommandSourceStack pSource, Collection<? extends Entity> pTargets, Enchantment pEnchantment, int pLevel) throws CommandSyntaxException {
-        if (pLevel > pEnchantment.getMaxLevel()) {
-            throw ERROR_LEVEL_TOO_HIGH.create(pLevel, pEnchantment.getMaxLevel());
-        } else {
+    private static int enchant(CommandSourceStack pSource, Collection<? extends Entity> pTargets, Enchantment pEnchantment, long pLevel) throws CommandSyntaxException {
             int i = 0;
 
             for (Entity entity : pTargets) {
@@ -81,6 +74,5 @@ public class EnchantCommand {
 
                 return i;
             }
-        }
     }
 }

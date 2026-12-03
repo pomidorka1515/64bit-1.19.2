@@ -300,7 +300,7 @@ public final class ItemStack {
             return false;
         } else {
             if (pAmount > 0) {
-                int i = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.UNBREAKING, this);
+                long i = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.UNBREAKING, this);
                 int j = 0;
 
                 for (int k = 0; i > 0 && k < pAmount; ++k) {
@@ -800,14 +800,14 @@ public final class ItemStack {
         }
     }
 
-    public void enchant(Enchantment pEnchantment, int pLevel) {
+    public void enchant(Enchantment pEnchantment, long pLevel) {
         this.getOrCreateTag();
         if (!this.tag.contains("Enchantments", 9)) {
             this.tag.put("Enchantments", new ListTag());
         }
 
         ListTag listtag = this.tag.getList("Enchantments", 10);
-        listtag.add(EnchantmentHelper.storeEnchantment(EnchantmentHelper.getEnchantmentId(pEnchantment), (byte) pLevel));
+        listtag.add(EnchantmentHelper.storeEnchantment(EnchantmentHelper.getEnchantmentId(pEnchantment), pLevel));
     }
 
     public boolean isEnchanted() {

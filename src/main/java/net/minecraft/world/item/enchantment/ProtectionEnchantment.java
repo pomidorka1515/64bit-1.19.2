@@ -26,6 +26,9 @@ public class ProtectionEnchantment extends Enchantment {
     }
 
     public int getDamageProtection(long pLevel, DamageSource pSource) {
+        // Protection is ultimately capped at 20 by CombatRules. Saturate before
+        // multiplying/narrowing so large levels cannot wrap back to zero.
+        pLevel = Math.max(0L, Math.min(pLevel, Integer.MAX_VALUE / 3));
         if (pSource.isBypassInvul()) {
             return 0;
         } else if (this.type == ProtectionEnchantment.Type.ALL) {
@@ -56,7 +59,7 @@ public class ProtectionEnchantment extends Enchantment {
     public static int getFireAfterDampener(LivingEntity pLivingEntity, int pLevel) {
         long i = EnchantmentHelper.getEnchantmentLevel(Enchantments.FIRE_PROTECTION, pLivingEntity);
         if (i > 0) {
-            pLevel -= Mth.floor((float) pLevel * (float) i * 0.15F);
+            pLevel = i >= 7L ? 0 : Math.max(0, pLevel - Mth.floor((float) pLevel * (float) i * 0.15F));
         }
 
         return pLevel;
@@ -65,7 +68,7 @@ public class ProtectionEnchantment extends Enchantment {
     public static double getExplosionKnockbackAfterDampener(LivingEntity pLivingEntity, double pDamage) {
         long i = EnchantmentHelper.getEnchantmentLevel(Enchantments.BLAST_PROTECTION, pLivingEntity);
         if (i > 0) {
-            pDamage -= (double) Mth.floor(pDamage * (double) ((float) i * 0.15F));
+            pDamage = i >= 7L ? 0.0D : Math.max(0.0D, pDamage - (double) Mth.floor(pDamage * (double) ((float) i * 0.15F)));
         }
 
         return pDamage;

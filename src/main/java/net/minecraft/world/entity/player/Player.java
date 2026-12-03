@@ -661,7 +661,7 @@ public abstract class Player extends LivingEntity {
             long i = EnchantmentHelper.getBlockEfficiency(this);
             ItemStack itemstack = this.getMainHandItem();
             if (i > 0 && !itemstack.isEmpty()) {
-                f += (float) (i * i + 1);
+                f += (float) i * (float) i + 1.0F;
             }
         }
 
@@ -1063,8 +1063,7 @@ public abstract class Player extends LivingEntity {
                 if (f > 0.0F || f1 > 0.0F) {
                     boolean flag = f2 > 0.9F;
                     boolean flag1 = false;
-                    int i = 0;
-                    i += (int) Math.min(EnchantmentHelper.getKnockbackBonus(this), Integer.MAX_VALUE - (long) i);
+                    float i = (float) EnchantmentHelper.getKnockbackBonus(this);
                     if (this.isSprinting() && flag) {
                         this.level.playSound((Player) null, this.sectorPosition(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, this.getSoundSource(), 1.0F, 1.0F);
                         ++i;

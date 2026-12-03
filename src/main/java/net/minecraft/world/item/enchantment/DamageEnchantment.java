@@ -38,7 +38,7 @@ public class DamageEnchantment extends Enchantment {
 
     public float getDamageBonus(long pLevel, MobType pCreatureType) {
         if (this.type == 0) {
-            return 1.0F + (float) Math.max(0, pLevel - 1) * 0.5F;
+            return 1.0F + (pLevel <= 1L ? 0.0F : (float) (pLevel - 1L)) * 0.5F;
         } else if (this.type == 1 && pCreatureType == MobType.UNDEAD) {
             return (float) pLevel * 2.5F;
         } else {

@@ -46,6 +46,22 @@ public class EnchantmentHelper {
     }
 
     public static long getEnchantmentLevel(CompoundTag pCompoundTag) {
+        // Older command parsers stored overflowing numeric literals as strings.
+        // Read those items too, without changing general-purpose NBT string semantics.
+        if (pCompoundTag.contains(TAG_ENCH_LEVEL, 8)) {
+            String value = pCompoundTag.getString(TAG_ENCH_LEVEL);
+            if (value.matches("[-+]?[0-9]+[bBsSlL]?")) {
+                char last = value.charAt(value.length() - 1);
+                if (Character.isLetter(last)) {
+                    value = value.substring(0, value.length() - 1);
+                }
+                try {
+                    return Long.parseLong(value);
+                } catch (NumberFormatException ignored) {
+                    // Out-of-range and malformed levels retain the missing-level default.
+                }
+            }
+        }
         return pCompoundTag.getLong(TAG_ENCH_LEVEL);
     }
 
@@ -139,7 +155,8 @@ public class EnchantmentHelper {
     public static int getDamageProtection(Iterable<ItemStack> pStacks, DamageSource pSource) {
         MutableInt mutableint = new MutableInt();
         runIterationOnInventory((p_44892_, p_44893_) -> {
-            mutableint.add(p_44892_.getDamageProtection(p_44893_, pSource));
+            mutableint.setValue((int) Math.min(Integer.MAX_VALUE,
+                (long) mutableint.intValue() + Math.max(0, p_44892_.getDamageProtection(p_44893_, pSource))));
         }, pStacks);
         return mutableint.intValue();
     }

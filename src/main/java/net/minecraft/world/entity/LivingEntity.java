@@ -548,7 +548,7 @@ public abstract class LivingEntity extends Entity {
 
     protected int decreaseAirSupply(int pCurrentAir) {
         long i = EnchantmentHelper.getRespiration(this);
-        return i > 0 && this.random.nextInt((int) Math.min(i + 1L, Integer.MAX_VALUE)) > 0 ? pCurrentAir : pCurrentAir - 1;
+        return i > 0 && this.random.nextInt(i >= Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) (i + 1L)) > 0 ? pCurrentAir : pCurrentAir - 1;
     }
 
     protected int increaseAirSupply(int pCurrentAir) {

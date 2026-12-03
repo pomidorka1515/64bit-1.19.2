@@ -306,7 +306,7 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
     }
 
     public int getUseDuration(ItemStack pStack) {
-        return getChargeDuration(pStack) + 3;
+        return (int) Math.min(Integer.MAX_VALUE, (long) getChargeDuration(pStack) + 3L);
     }
 
     public static int getChargeDuration(ItemStack pCrossbowStack) {

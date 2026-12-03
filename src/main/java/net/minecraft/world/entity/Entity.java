@@ -630,7 +630,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     public void setSecondsOnFire(int pSeconds) {
-        int i = pSeconds * 20;
+        int i = (int) Mth.clamp((long) pSeconds * 20L, Integer.MIN_VALUE, Integer.MAX_VALUE);
         if (this instanceof LivingEntity) {
             i = ProtectionEnchantment.getFireAfterDampener((LivingEntity) this, i);
         }

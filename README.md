@@ -44,6 +44,7 @@ the original unfinished mod was written by mckuhei, whose sites are dead now. co
 - outer end rings are optional. `/endrings` flips them on or off; turning them off asks for `/endrings confirm`.
 - debug that isn't lying to you at range. F3 shows precision, splits block vs region coords, and prints the generator mode. `/wraprouter` dumps NoiseRouter overflow.
 - 64-bit enchantment levels. enchantments use signed `long` levels throughout, preserving the full `-2^63` through `2^63 - 1` range in item and enchanted-book NBT. Tooltips always show the regular decimal level, and `/enchant` accepts any signed 64-bit value without vanilla level limits, including negative levels.
+  `/give` NBT accepts unsuffixed integer levels beyond the 32-bit range too (for example `lvl:4294967296` or `lvl:9223372036854775807L`). Existing items whose overflowing command literals were stored as decimal strings are also readable. Protection, Efficiency, Respiration, and combat timer calculations avoid integer wraparound at high levels.
 
 ## what got redone
 

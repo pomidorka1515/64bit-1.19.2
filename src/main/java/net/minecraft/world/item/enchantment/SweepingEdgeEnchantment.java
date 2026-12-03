@@ -20,6 +20,6 @@ public class SweepingEdgeEnchantment extends Enchantment {
     }
 
     public static float getSweepingDamageRatio(long pLevel) {
-        return 1.0F - 1.0F / (float) (pLevel + 1);
+        return 1.0F - 1.0F / ((float) pLevel + 1.0F);
     }
 }

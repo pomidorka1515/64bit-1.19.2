@@ -102,7 +102,9 @@ public class TagParser {
             }
 
             if (INT_PATTERN.matcher(pValue).matches()) {
-                return IntTag.valueOf(Integer.parseInt(pValue));
+                long value = Long.parseLong(pValue);
+                return value >= Integer.MIN_VALUE && value <= Integer.MAX_VALUE
+                    ? IntTag.valueOf((int) value) : LongTag.valueOf(value);
             }
 
             if (DOUBLE_PATTERN.matcher(pValue).matches()) {

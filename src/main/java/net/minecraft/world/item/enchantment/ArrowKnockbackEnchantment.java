@@ -7,15 +7,15 @@ public class ArrowKnockbackEnchantment extends Enchantment {
         super(pRarity, EnchantmentCategory.BOW, pApplicableSlots);
     }
 
-    public int getMinCost(int pEnchantmentLevel) {
-        return 12 + (pEnchantmentLevel - 1) * 20;
+    public int getMinCost(long pEnchantmentLevel) {
+        return (int) (12L + (pEnchantmentLevel - 1L) * 20L);
     }
 
-    public int getMaxCost(int pEnchantmentLevel) {
+    public int getMaxCost(long pEnchantmentLevel) {
         return this.getMinCost(pEnchantmentLevel) + 25;
     }
 
-    public int getMaxLevel() {
+    public long getMaxLevel() {
         return 2;
     }
 }

@@ -582,7 +582,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
             Item item = pItemStack.getItem();
             CreativeModeTab creativemodetab = item.getItemCategory();
             if (creativemodetab == null && pItemStack.is(Items.ENCHANTED_BOOK)) {
-                Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(pItemStack);
+                Map<Enchantment, Long> map = EnchantmentHelper.getEnchantments(pItemStack);
                 if (map.size() == 1) {
                     Enchantment enchantment = map.keySet().iterator().next();
 

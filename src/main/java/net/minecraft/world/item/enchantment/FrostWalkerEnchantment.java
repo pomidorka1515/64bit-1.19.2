@@ -16,11 +16,11 @@ public class FrostWalkerEnchantment extends Enchantment {
         super(pRarity, EnchantmentCategory.ARMOR_FEET, pApplicableSlots);
     }
 
-    public int getMinCost(int pEnchantmentLevel) {
-        return pEnchantmentLevel * 10;
+    public int getMinCost(long pEnchantmentLevel) {
+        return (int) (pEnchantmentLevel * 10L);
     }
 
-    public int getMaxCost(int pEnchantmentLevel) {
+    public int getMaxCost(long pEnchantmentLevel) {
         return this.getMinCost(pEnchantmentLevel) + 15;
     }
 
@@ -28,14 +28,14 @@ public class FrostWalkerEnchantment extends Enchantment {
         return true;
     }
 
-    public int getMaxLevel() {
+    public long getMaxLevel() {
         return 2;
     }
 
-    public static void onEntityMoved(LivingEntity pLiving, Level pLevel, BlockPos pPos, int pLevelConflicting) {
+    public static void onEntityMoved(LivingEntity pLiving, Level pLevel, BlockPos pPos, long pLevelConflicting) {
         if (pLiving.isOnGround()) {
             BlockState blockstate = Blocks.FROSTED_ICE.defaultBlockState();
-            float f = (float) Math.min(16, 2 + pLevelConflicting);
+            float f = (float) (pLevelConflicting >= 14L ? 16L : 2L + pLevelConflicting);
             BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
 
             for (BlockPos blockpos : BlockPos.betweenClosed(pPos.offset((double) (-f), -1.0D, (double) (-f)), pPos.offset((double) f, -1.0D, (double) f))) {

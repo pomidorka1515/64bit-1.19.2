@@ -80,7 +80,7 @@ public class ItemPredicate {
             return false;
         } else {
             if (this.enchantments.length > 0) {
-                Map<Enchantment, Integer> map = EnchantmentHelper.deserializeEnchantments(pItem.getEnchantmentTags());
+                Map<Enchantment, Long> map = EnchantmentHelper.deserializeEnchantments(pItem.getEnchantmentTags());
 
                 for (EnchantmentPredicate enchantmentpredicate : this.enchantments) {
                     if (!enchantmentpredicate.containedIn(map)) {
@@ -90,7 +90,7 @@ public class ItemPredicate {
             }
 
             if (this.storedEnchantments.length > 0) {
-                Map<Enchantment, Integer> map1 = EnchantmentHelper.deserializeEnchantments(EnchantedBookItem.getEnchantments(pItem));
+                Map<Enchantment, Long> map1 = EnchantmentHelper.deserializeEnchantments(EnchantedBookItem.getEnchantments(pItem));
 
                 for (EnchantmentPredicate enchantmentpredicate1 : this.storedEnchantments) {
                     if (!enchantmentpredicate1.containedIn(map1)) {

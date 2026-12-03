@@ -38,7 +38,7 @@ public class ThrownTrident extends AbstractArrow {
     public ThrownTrident(Level pLevel, LivingEntity pShooter, ItemStack pStack) {
         super(EntityType.TRIDENT, pShooter, pLevel);
         this.tridentItem = pStack.copy();
-        this.entityData.set(ID_LOYALTY, (byte) EnchantmentHelper.getLoyalty(pStack));
+        this.entityData.set(ID_LOYALTY, (byte) Math.min(EnchantmentHelper.getLoyalty(pStack), Byte.MAX_VALUE));
         this.entityData.set(ID_FOIL, pStack.hasFoil());
     }
 
@@ -174,7 +174,7 @@ public class ThrownTrident extends AbstractArrow {
         }
 
         this.dealtDamage = pCompound.getBoolean("DealtDamage");
-        this.entityData.set(ID_LOYALTY, (byte) EnchantmentHelper.getLoyalty(this.tridentItem));
+        this.entityData.set(ID_LOYALTY, (byte) Math.min(EnchantmentHelper.getLoyalty(this.tridentItem), Byte.MAX_VALUE));
     }
 
     public void addAdditionalSaveData(CompoundTag pCompound) {

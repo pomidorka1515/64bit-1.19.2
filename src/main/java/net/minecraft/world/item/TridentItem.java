@@ -54,7 +54,7 @@ public class TridentItem extends Item implements Vanishable {
         if (pEntityLiving instanceof Player player) {
             int i = this.getUseDuration(pStack) - pTimeLeft;
             if (i >= 10) {
-                int j = EnchantmentHelper.getRiptide(pStack);
+                long j = EnchantmentHelper.getRiptide(pStack);
                 if (j <= 0 || player.isInWaterOrRain()) {
                     if (!pLevel.isClientSide) {
                         pStack.hurtAndBreak(1, player, (p_43388_) -> {

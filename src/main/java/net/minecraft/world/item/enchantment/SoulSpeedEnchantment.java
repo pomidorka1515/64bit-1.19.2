@@ -7,11 +7,11 @@ public class SoulSpeedEnchantment extends Enchantment {
         super(pRarity, EnchantmentCategory.ARMOR_FEET, pApplicableSlots);
     }
 
-    public int getMinCost(int pEnchantmentLevel) {
-        return pEnchantmentLevel * 10;
+    public int getMinCost(long pEnchantmentLevel) {
+        return (int) (pEnchantmentLevel * 10L);
     }
 
-    public int getMaxCost(int pEnchantmentLevel) {
+    public int getMaxCost(long pEnchantmentLevel) {
         return this.getMinCost(pEnchantmentLevel) + 15;
     }
 
@@ -27,7 +27,7 @@ public class SoulSpeedEnchantment extends Enchantment {
         return false;
     }
 
-    public int getMaxLevel() {
+    public long getMaxLevel() {
         return 3;
     }
 }

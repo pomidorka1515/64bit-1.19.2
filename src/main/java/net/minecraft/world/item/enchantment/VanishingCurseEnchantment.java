@@ -7,15 +7,15 @@ public class VanishingCurseEnchantment extends Enchantment {
         super(pRarity, EnchantmentCategory.VANISHABLE, pApplicableSlots);
     }
 
-    public int getMinCost(int pEnchantmentLevel) {
+    public int getMinCost(long pEnchantmentLevel) {
         return 25;
     }
 
-    public int getMaxCost(int pEnchantmentLevel) {
+    public int getMaxCost(long pEnchantmentLevel) {
         return 50;
     }
 
-    public int getMaxLevel() {
+    public long getMaxLevel() {
         return 1;
     }
 

@@ -7,11 +7,11 @@ public class MendingEnchantment extends Enchantment {
         super(pRarity, EnchantmentCategory.BREAKABLE, pApplicableSlots);
     }
 
-    public int getMinCost(int pEnchantmentLevel) {
-        return pEnchantmentLevel * 25;
+    public int getMinCost(long pEnchantmentLevel) {
+        return (int) (pEnchantmentLevel * 25L);
     }
 
-    public int getMaxCost(int pEnchantmentLevel) {
+    public int getMaxCost(long pEnchantmentLevel) {
         return this.getMinCost(pEnchantmentLevel) + 50;
     }
 
@@ -19,7 +19,7 @@ public class MendingEnchantment extends Enchantment {
         return true;
     }
 
-    public int getMaxLevel() {
+    public long getMaxLevel() {
         return 1;
     }
 }

@@ -7,15 +7,15 @@ public class TridentRiptideEnchantment extends Enchantment {
         super(pRarity, EnchantmentCategory.TRIDENT, pApplicableSlots);
     }
 
-    public int getMinCost(int pEnchantmentLevel) {
-        return 10 + pEnchantmentLevel * 7;
+    public int getMinCost(long pEnchantmentLevel) {
+        return (int) (10L + pEnchantmentLevel * 7L);
     }
 
-    public int getMaxCost(int pEnchantmentLevel) {
+    public int getMaxCost(long pEnchantmentLevel) {
         return 50;
     }
 
-    public int getMaxLevel() {
+    public long getMaxLevel() {
         return 3;
     }
 

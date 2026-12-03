@@ -42,7 +42,7 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
     public ItemStack run(ItemStack pStack, LootContext pContext) {
         ItemStack itemstack = pContext.getParamOrNull(LootContextParams.TOOL);
         if (itemstack != null) {
-            int i = EnchantmentHelper.getItemEnchantmentLevel(this.enchantment, itemstack);
+            long i = EnchantmentHelper.getItemEnchantmentLevel(this.enchantment, itemstack);
             int j = this.formula.calculateNewCount(pContext.getRandom(), pStack.getCount(), i);
             pStack.setCount(j);
         }
@@ -90,7 +90,7 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
             this.probability = pProbability;
         }
 
-        public int calculateNewCount(RandomSource pRandom, int pOriginalCount, int pEnchantmentLevel) {
+        public int calculateNewCount(RandomSource pRandom, int pOriginalCount, long pEnchantmentLevel) {
             for (int i = 0; i < pEnchantmentLevel + this.extraRounds; ++i) {
                 if (pRandom.nextFloat() < this.probability) {
                     ++pOriginalCount;
@@ -117,7 +117,7 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
     }
 
     interface Formula {
-        int calculateNewCount(RandomSource pRandom, int pOriginalCount, int pEnchantmentLevel);
+        int calculateNewCount(RandomSource pRandom, int pOriginalCount, long pEnchantmentLevel);
 
         void serializeParams(JsonObject pJson, JsonSerializationContext pSerializationContext);
 
@@ -131,9 +131,10 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
     static final class OreDrops implements ApplyBonusCount.Formula {
         public static final ResourceLocation TYPE = new ResourceLocation("ore_drops");
 
-        public int calculateNewCount(RandomSource pRandom, int pOriginalCount, int pEnchantmentLevel) {
+        public int calculateNewCount(RandomSource pRandom, int pOriginalCount, long pEnchantmentLevel) {
             if (pEnchantmentLevel > 0) {
-                int i = pRandom.nextInt(pEnchantmentLevel + 2) - 1;
+                int bound = pEnchantmentLevel >= Integer.MAX_VALUE - 2L ? Integer.MAX_VALUE : (int) (pEnchantmentLevel + 2L);
+                int i = pRandom.nextInt(bound) - 1;
                 if (i < 0) {
                     i = 0;
                 }
@@ -198,8 +199,9 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
             this.bonusMultiplier = pBonusMultiplier;
         }
 
-        public int calculateNewCount(RandomSource pRandom, int pOriginalCount, int pEnchantmentLevel) {
-            return pOriginalCount + pRandom.nextInt(this.bonusMultiplier * pEnchantmentLevel + 1);
+        public int calculateNewCount(RandomSource pRandom, int pOriginalCount, long pEnchantmentLevel) {
+            long bound = pEnchantmentLevel <= 0L ? 1L : this.bonusMultiplier > 0 && pEnchantmentLevel > (Integer.MAX_VALUE - 1L) / this.bonusMultiplier ? Integer.MAX_VALUE : (long) this.bonusMultiplier * pEnchantmentLevel + 1L;
+            return pOriginalCount + pRandom.nextInt((int) bound);
         }
 
         public void serializeParams(JsonObject pJson, JsonSerializationContext pSerializationContext) {

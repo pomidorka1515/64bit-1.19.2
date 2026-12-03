@@ -35,8 +35,8 @@ public class BonusLevelTableCondition implements LootItemCondition {
 
     public boolean test(LootContext p_81521_) {
         ItemStack itemstack = p_81521_.getParamOrNull(LootContextParams.TOOL);
-        int i = itemstack != null ? EnchantmentHelper.getItemEnchantmentLevel(this.enchantment, itemstack) : 0;
-        float f = this.values[Math.min(i, this.values.length - 1)];
+        long i = itemstack != null ? EnchantmentHelper.getItemEnchantmentLevel(this.enchantment, itemstack) : 0L;
+        float f = this.values[(int) Math.min(Math.max(i, 0L), this.values.length - 1L)];
         return p_81521_.getRandom().nextFloat() < f;
     }
 

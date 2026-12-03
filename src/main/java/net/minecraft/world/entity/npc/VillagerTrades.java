@@ -185,9 +185,11 @@ public class VillagerTrades {
         public MerchantOffer getOffer(Entity pTrader, RandomSource pRandom) {
             List<Enchantment> list = Registry.ENCHANTMENT.stream().filter(Enchantment::isTradeable).collect(Collectors.toList());
             Enchantment enchantment = list.get(pRandom.nextInt(list.size()));
-            int i = Mth.nextInt(pRandom, enchantment.getMinLevel(), enchantment.getMaxLevel());
+            long minLevel = enchantment.getMinLevel();
+            long maxLevel = enchantment.getMaxLevel();
+            long i = minLevel + (long) pRandom.nextInt((int) (maxLevel - minLevel + 1L));
             ItemStack itemstack = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, i));
-            int j = 2 + pRandom.nextInt(5 + i * 10) + 3 * i;
+            int j = 2 + pRandom.nextInt(5 + (int) i * 10) + 3 * (int) i;
             if (enchantment.isTreasureOnly()) {
                 j *= 2;
             }

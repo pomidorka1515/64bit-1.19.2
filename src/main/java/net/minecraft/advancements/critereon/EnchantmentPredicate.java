@@ -17,30 +17,30 @@ public class EnchantmentPredicate {
     public static final EnchantmentPredicate[] NONE = new EnchantmentPredicate[0];
     @Nullable
     private final Enchantment enchantment;
-    private final MinMaxBounds.Ints level;
+    private final MinMaxBounds.Longs level;
 
     public EnchantmentPredicate() {
         this.enchantment = null;
-        this.level = MinMaxBounds.Ints.ANY;
+        this.level = MinMaxBounds.Longs.ANY;
     }
 
-    public EnchantmentPredicate(@Nullable Enchantment pEnchantment, MinMaxBounds.Ints pLevel) {
+    public EnchantmentPredicate(@Nullable Enchantment pEnchantment, MinMaxBounds.Longs pLevel) {
         this.enchantment = pEnchantment;
         this.level = pLevel;
     }
 
-    public boolean containedIn(Map<Enchantment, Integer> pEnchantments) {
+    public boolean containedIn(Map<Enchantment, Long> pEnchantments) {
         if (this.enchantment != null) {
             if (!pEnchantments.containsKey(this.enchantment)) {
                 return false;
             }
 
-            int i = pEnchantments.get(this.enchantment);
-            if (this.level != MinMaxBounds.Ints.ANY && !this.level.matches(i)) {
+            long i = pEnchantments.get(this.enchantment);
+            if (this.level != MinMaxBounds.Longs.ANY && !this.level.matches(i)) {
                 return false;
             }
-        } else if (this.level != MinMaxBounds.Ints.ANY) {
-            for (Integer integer : pEnchantments.values()) {
+        } else if (this.level != MinMaxBounds.Longs.ANY) {
+            for (Long integer : pEnchantments.values()) {
                 if (this.level.matches(integer)) {
                     return true;
                 }
@@ -77,8 +77,8 @@ public class EnchantmentPredicate {
                 });
             }
 
-            MinMaxBounds.Ints minmaxbounds$ints = MinMaxBounds.Ints.fromJson(jsonobject.get("levels"));
-            return new EnchantmentPredicate(enchantment, minmaxbounds$ints);
+            MinMaxBounds.Longs minmaxbounds$longs = MinMaxBounds.Longs.fromJson(jsonobject.get("levels"));
+            return new EnchantmentPredicate(enchantment, minmaxbounds$longs);
         } else {
             return ANY;
         }

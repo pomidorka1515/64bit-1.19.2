@@ -7,15 +7,15 @@ public class ArrowDamageEnchantment extends Enchantment {
         super(pRarity, EnchantmentCategory.BOW, pApplicableSlots);
     }
 
-    public int getMinCost(int pEnchantmentLevel) {
-        return 1 + (pEnchantmentLevel - 1) * 10;
+    public int getMinCost(long pEnchantmentLevel) {
+        return (int) (1L + (pEnchantmentLevel - 1L) * 10L);
     }
 
-    public int getMaxCost(int pEnchantmentLevel) {
+    public int getMaxCost(long pEnchantmentLevel) {
         return this.getMinCost(pEnchantmentLevel) + 15;
     }
 
-    public int getMaxLevel() {
+    public long getMaxLevel() {
         return 5;
     }
 }

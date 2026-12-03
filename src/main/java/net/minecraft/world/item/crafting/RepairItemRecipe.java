@@ -68,12 +68,12 @@ public class RepairItemRecipe extends CustomRecipe {
 
                 ItemStack itemstack2 = new ItemStack(itemstack3.getItem());
                 itemstack2.setDamageValue(i1);
-                Map<Enchantment, Integer> map = Maps.newHashMap();
-                Map<Enchantment, Integer> map1 = EnchantmentHelper.getEnchantments(itemstack3);
-                Map<Enchantment, Integer> map2 = EnchantmentHelper.getEnchantments(itemstack4);
+                Map<Enchantment, Long> map = Maps.newHashMap();
+                Map<Enchantment, Long> map1 = EnchantmentHelper.getEnchantments(itemstack3);
+                Map<Enchantment, Long> map2 = EnchantmentHelper.getEnchantments(itemstack4);
                 Registry.ENCHANTMENT.stream().filter(Enchantment::isCurse).forEach((p_44144_) -> {
-                    int j1 = Math.max(map1.getOrDefault(p_44144_, 0), map2.getOrDefault(p_44144_, 0));
-                    if (j1 > 0) {
+                    long j1 = Math.max(map1.getOrDefault(p_44144_, 0L), map2.getOrDefault(p_44144_, 0L));
+                    if (j1 > 0L) {
                         map.put(p_44144_, j1);
                     }
                 });

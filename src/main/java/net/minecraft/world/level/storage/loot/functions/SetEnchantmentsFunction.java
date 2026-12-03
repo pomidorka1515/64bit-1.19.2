@@ -8,8 +8,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSyntaxException;
-import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.Registry;
@@ -48,25 +46,25 @@ public class SetEnchantmentsFunction extends LootItemConditionalFunction {
     }
 
     public ItemStack run(ItemStack pStack, LootContext pContext) {
-        Object2IntMap<Enchantment> object2intmap = new Object2IntOpenHashMap<>();
+        Map<Enchantment, Long> enchantmentLevels = Maps.newHashMap();
         this.enchantments.forEach((p_165353_, p_165354_) -> {
-            object2intmap.put(p_165353_, p_165354_.getInt(pContext));
+            enchantmentLevels.put(p_165353_, (long) p_165354_.getInt(pContext));
         });
         if (pStack.getItem() == Items.BOOK) {
             ItemStack itemstack = new ItemStack(Items.ENCHANTED_BOOK);
-            object2intmap.forEach((p_165343_, p_165344_) -> {
+            enchantmentLevels.forEach((p_165343_, p_165344_) -> {
                 EnchantedBookItem.addEnchantment(itemstack, new EnchantmentInstance(p_165343_, p_165344_));
             });
             return itemstack;
         } else {
-            Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(pStack);
+            Map<Enchantment, Long> map = EnchantmentHelper.getEnchantments(pStack);
             if (this.add) {
-                object2intmap.forEach((p_165366_, p_165367_) -> {
-                    updateEnchantment(map, p_165366_, Math.max(map.getOrDefault(p_165366_, 0) + p_165367_, 0));
+                enchantmentLevels.forEach((p_165366_, p_165367_) -> {
+                    updateEnchantment(map, p_165366_, Math.max(map.getOrDefault(p_165366_, 0L) + p_165367_, 0L));
                 });
             } else {
-                object2intmap.forEach((p_165361_, p_165362_) -> {
-                    updateEnchantment(map, p_165361_, Math.max(p_165362_, 0));
+                enchantmentLevels.forEach((p_165361_, p_165362_) -> {
+                    updateEnchantment(map, p_165361_, Math.max(p_165362_, 0L));
                 });
             }
 
@@ -75,8 +73,8 @@ public class SetEnchantmentsFunction extends LootItemConditionalFunction {
         }
     }
 
-    private static void updateEnchantment(Map<Enchantment, Integer> pExistingEnchantments, Enchantment pEnchantment, int pLevel) {
-        if (pLevel == 0) {
+    private static void updateEnchantment(Map<Enchantment, Long> pExistingEnchantments, Enchantment pEnchantment, long pLevel) {
+        if (pLevel == 0L) {
             pExistingEnchantments.remove(pEnchantment);
         } else {
             pExistingEnchantments.put(pEnchantment, pLevel);

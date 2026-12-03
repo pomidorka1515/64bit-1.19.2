@@ -7,15 +7,15 @@ public class OxygenEnchantment extends Enchantment {
         super(pRarity, EnchantmentCategory.ARMOR_HEAD, pApplicableSlots);
     }
 
-    public int getMinCost(int pEnchantmentLevel) {
-        return 10 * pEnchantmentLevel;
+    public int getMinCost(long pEnchantmentLevel) {
+        return (int) (10L * pEnchantmentLevel);
     }
 
-    public int getMaxCost(int pEnchantmentLevel) {
+    public int getMaxCost(long pEnchantmentLevel) {
         return this.getMinCost(pEnchantmentLevel) + 30;
     }
 
-    public int getMaxLevel() {
+    public long getMaxLevel() {
         return 3;
     }
 }

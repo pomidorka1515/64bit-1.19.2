@@ -16,15 +16,15 @@ public class ThornsEnchantment extends Enchantment {
         super(pRarity, EnchantmentCategory.ARMOR_CHEST, pApplicableSlots);
     }
 
-    public int getMinCost(int pEnchantmentLevel) {
-        return 10 + 20 * (pEnchantmentLevel - 1);
+    public int getMinCost(long pEnchantmentLevel) {
+        return (int) (10L + 20L * (pEnchantmentLevel - 1L));
     }
 
-    public int getMaxCost(int pEnchantmentLevel) {
+    public int getMaxCost(long pEnchantmentLevel) {
         return super.getMinCost(pEnchantmentLevel) + 50;
     }
 
-    public int getMaxLevel() {
+    public long getMaxLevel() {
         return 3;
     }
 
@@ -32,7 +32,7 @@ public class ThornsEnchantment extends Enchantment {
         return pStack.getItem() instanceof ArmorItem ? true : super.canEnchant(pStack);
     }
 
-    public void doPostHurt(LivingEntity pUser, Entity pAttacker, int pLevel) {
+    public void doPostHurt(LivingEntity pUser, Entity pAttacker, long pLevel) {
         RandomSource randomsource = pUser.getRandom();
         Map.Entry<EquipmentSlot, ItemStack> entry = EnchantmentHelper.getRandomItemWith(Enchantments.THORNS, pUser);
         if (shouldHit(pLevel, randomsource)) {
@@ -48,7 +48,7 @@ public class ThornsEnchantment extends Enchantment {
         }
     }
 
-    public static boolean shouldHit(int pLevel, RandomSource pRandom) {
+    public static boolean shouldHit(long pLevel, RandomSource pRandom) {
         if (pLevel <= 0) {
             return false;
         } else {
@@ -56,7 +56,7 @@ public class ThornsEnchantment extends Enchantment {
         }
     }
 
-    public static int getDamage(int pLevel, RandomSource pRandom) {
-        return pLevel > 10 ? pLevel - 10 : 1 + pRandom.nextInt(4);
+    public static int getDamage(long pLevel, RandomSource pRandom) {
+        return pLevel > 10L ? (int) Math.min(pLevel - 10L, Integer.MAX_VALUE) : 1 + pRandom.nextInt(4);
     }
 }

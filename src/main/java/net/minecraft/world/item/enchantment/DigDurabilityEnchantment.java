@@ -10,15 +10,15 @@ public class DigDurabilityEnchantment extends Enchantment {
         super(pRarity, EnchantmentCategory.BREAKABLE, pApplicableSlots);
     }
 
-    public int getMinCost(int pEnchantmentLevel) {
-        return 5 + (pEnchantmentLevel - 1) * 8;
+    public int getMinCost(long pEnchantmentLevel) {
+        return (int) (5L + (pEnchantmentLevel - 1L) * 8L);
     }
 
-    public int getMaxCost(int pEnchantmentLevel) {
+    public int getMaxCost(long pEnchantmentLevel) {
         return super.getMinCost(pEnchantmentLevel) + 50;
     }
 
-    public int getMaxLevel() {
+    public long getMaxLevel() {
         return 3;
     }
 
@@ -26,11 +26,12 @@ public class DigDurabilityEnchantment extends Enchantment {
         return pStack.isDamageableItem() ? true : super.canEnchant(pStack);
     }
 
-    public static boolean shouldIgnoreDurabilityDrop(ItemStack pStack, int pLevel, RandomSource pRandom) {
+    public static boolean shouldIgnoreDurabilityDrop(ItemStack pStack, long pLevel, RandomSource pRandom) {
         if (pStack.getItem() instanceof ArmorItem && pRandom.nextFloat() < 0.6F) {
             return false;
         } else {
-            return pRandom.nextInt(pLevel + 1) > 0;
+            int bound = pLevel >= Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) Math.max(pLevel + 1L, 1L);
+            return pRandom.nextInt(bound) > 0;
         }
     }
 }

@@ -7,19 +7,19 @@ public class SweepingEdgeEnchantment extends Enchantment {
         super(pRarity, EnchantmentCategory.WEAPON, pApplicableSlots);
     }
 
-    public int getMinCost(int pEnchantmentLevel) {
-        return 5 + (pEnchantmentLevel - 1) * 9;
+    public int getMinCost(long pEnchantmentLevel) {
+        return (int) (5L + (pEnchantmentLevel - 1L) * 9L);
     }
 
-    public int getMaxCost(int pEnchantmentLevel) {
+    public int getMaxCost(long pEnchantmentLevel) {
         return this.getMinCost(pEnchantmentLevel) + 15;
     }
 
-    public int getMaxLevel() {
+    public long getMaxLevel() {
         return 3;
     }
 
-    public static float getSweepingDamageRatio(int pLevel) {
+    public static float getSweepingDamageRatio(long pLevel) {
         return 1.0F - 1.0F / (float) (pLevel + 1);
     }
 }

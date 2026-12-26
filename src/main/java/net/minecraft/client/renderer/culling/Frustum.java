@@ -2,6 +2,7 @@ package net.minecraft.client.renderer.culling;
 
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector4f;
+import java.util.IdentityHashMap;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.CameraRelativePosition;
 import net.minecraft.core.BlockPos;
@@ -18,11 +19,17 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 public class Frustum {
     public static final int OFFSET_STEP = 4;
     private final Vector4f[] frustumData = new Vector4f[6];
+    private final float[] sectionPlanes = new float[24];
     private Vector4f viewVector;
     private double camX;
     private double camY;
     private double camZ;
     private CameraRelativePosition cameraRelativePosition = CameraRelativePosition.of(SectorVec3.fromApproximate(0.0D, 0.0D, 0.0D));
+    private RenderOrigin renderOrigin = new RenderOrigin(SectorVec3.fromApproximate(0.0D, 0.0D, 0.0D));
+    private final IdentityHashMap<RenderOrigin, OriginOffset> originOffsets = new IdentityHashMap<>();
+    private RenderOrigin lastOrigin;
+    private OriginOffset lastOffset;
+    private Object classificationToken = new Object();
     // Subtract exact camera bases before narrowing local distances to float.
 
     public Frustum(Matrix4f pProjection, Matrix4f pFrustum) {
@@ -31,10 +38,12 @@ public class Frustum {
 
     public Frustum(Frustum pOther) {
         System.arraycopy(pOther.frustumData, 0, this.frustumData, 0, pOther.frustumData.length);
+        System.arraycopy(pOther.sectionPlanes, 0, this.sectionPlanes, 0, 24);
         this.camX = pOther.camX;
         this.camY = pOther.camY;
         this.camZ = pOther.camZ;
         this.cameraRelativePosition = pOther.cameraRelativePosition;
+        this.renderOrigin = pOther.renderOrigin;
         this.viewVector = pOther.viewVector;
     }
 
@@ -59,7 +68,10 @@ public class Frustum {
         this.camX = pCamX;
         this.camY = pCamY;
         this.camZ = pCamZ;
-        this.cameraRelativePosition = CameraRelativePosition.of(SectorVec3.fromApproximate(pCamX, pCamY, pCamZ));
+        SectorVec3 position = SectorVec3.fromApproximate(pCamX, pCamY, pCamZ);
+        this.cameraRelativePosition = CameraRelativePosition.of(position);
+        if (!this.renderOrigin.contains(position)) this.renderOrigin = new RenderOrigin(position);
+        this.resetOriginOffsets();
     }
 
     /**
@@ -75,9 +87,129 @@ public class Frustum {
             this.camX = camera.getExactPosition().subX();
             this.camY = camera.getExactPosition().y();
             this.camZ = camera.getExactPosition().subZ();
+            this.renderOrigin = camera.getFrustumOrigin(camera.getExactPosition());
+            this.resetOriginOffsets();
         } else {
             this.prepare(camera.getPosition().x, camera.getPosition().y, camera.getPosition().z);
         }
+    }
+
+    private void resetOriginOffsets() {
+        this.classificationToken = new Object();
+        this.originOffsets.clear();
+        this.lastOrigin = null;
+        this.lastOffset = null;
+    }
+
+    /** Immutable primitive bounds. Rebuild only when a view-ring slot changes origin. */
+    public static final class SectionBounds {
+        private final RenderOrigin origin;
+        private final BlockPos position;
+        private final long x;
+        private final int y;
+        private final long z;
+        private final RenderOrigin.Tile tile;
+
+        private SectionBounds(RenderOrigin origin, BlockPos position, long x, int y, long z) {
+            this.origin = origin;
+            this.position = position.immutable();
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.tile = origin.tile(x, y, z);
+        }
+    }
+
+    public SectionBounds createSectionBounds(BlockPos position) {
+        return new SectionBounds(this.renderOrigin, position,
+                WorldBounds.signedDifferenceAsLong(position.getX(), this.renderOrigin.x()), position.getY(),
+                WorldBounds.signedDifferenceAsLong(position.getZ(), this.renderOrigin.z()));
+    }
+
+    private record OriginOffset(long x, long z) {}
+
+    private OriginOffset originOffset(RenderOrigin origin) {
+        if (this.lastOrigin == origin) return this.lastOffset;
+        OriginOffset offset = this.originOffsets.get(origin);
+        if (offset == null) {
+            offset = new OriginOffset(WorldBounds.signedDifferenceAsLong(origin.x(), this.cameraRelativePosition.baseX()),
+                    WorldBounds.signedDifferenceAsLong(origin.z(), this.cameraRelativePosition.baseZ()));
+            this.originOffsets.put(origin, offset);
+        }
+        this.lastOrigin = origin;
+        this.lastOffset = offset;
+        return offset;
+    }
+
+    /** No exact coordinates, shifts or allocations in the warmed section-culling loop. */
+    public boolean isRenderSectionVisible(SectionBounds bounds) {
+        OriginOffset offset = this.originOffset(bounds.origin);
+        // Out-of-range differences saturate to long extrema. Check before adding
+        // local bounds to avoid overflow. Unusual distant caches use the exact
+        // fallback so that a later teleport can still bring them into view.
+        long span = WorldBounds.MAX_SAFE_LOCAL_SPAN;
+        if (offset.x < -span * 2 || offset.x > span * 2 || offset.z < -span * 2 || offset.z > span * 2
+                || bounds.x < -span || bounds.x > span || bounds.z < -span || bounds.z > span)
+            return this.isRenderSectionVisible(bounds.position);
+        long dx = bounds.x + offset.x;
+        long dz = bounds.z + offset.z;
+        if (dx < -span || dx > span || dz < -span || dz > span) return false;
+        RenderOrigin.Tile tile = bounds.tile;
+        if (tile != null) {
+            if (tile.classificationToken != this.classificationToken) {
+                tile.classification = this.classifyTile(tile, offset);
+                tile.classificationToken = this.classificationToken;
+            }
+            if (tile.classification != 0) return tile.classification > 0;
+        }
+        float x = (float) ((double) dx - this.cameraRelativePosition.fractionX());
+        float y = (float) this.cameraRelativePosition.relativeY(bounds.y);
+        float z = (float) ((double) dz - this.cameraRelativePosition.fractionZ());
+        // Narrow each endpoint independently, matching the exact fallback.
+        return this.sectionInFrustum(x, y, z,
+                (float) ((double) dx - this.cameraRelativePosition.fractionX() + 16.0D),
+                (float) (this.cameraRelativePosition.relativeY(bounds.y) + 16.0D),
+                (float) ((double) dz - this.cameraRelativePosition.fractionZ() + 16.0D));
+    }
+
+    private int classifyTile(RenderOrigin.Tile tile, OriginOffset offset) {
+        double x = (double) (tile.x + offset.x) - this.cameraRelativePosition.fractionX();
+        double y = this.cameraRelativePosition.relativeY(tile.y);
+        double z = (double) (tile.z + offset.z) - this.cameraRelativePosition.fractionZ();
+        // Origins in this tile span [0,127], even for unaligned callers; include
+        // their full 16-block extent. Round the two endpoints independently.
+        float minX = (float) x, minY = (float) y, minZ = (float) z;
+        float maxX = (float) (x + 143), maxY = (float) (y + 143), maxZ = (float) (z + 143);
+        boolean inside = true;
+        for (int i = 0; i < 24; i += 4) {
+            float a = this.sectionPlanes[i], b = this.sectionPlanes[i + 1];
+            float c = this.sectionPlanes[i + 2], d = this.sectionPlanes[i + 3];
+            float far = a * (a >= 0 ? maxX : minX) + b * (b >= 0 ? maxY : minY)
+                    + c * (c >= 0 ? maxZ : minZ) + d;
+            if (!(far > 0)) return -1;
+            float near = a * (a >= 0 ? minX : maxX) + b * (b >= 0 ? minY : maxY)
+                    + c * (c >= 0 ? minZ : maxZ) + d;
+            if (!(near > 0)) inside = false;
+        }
+        return inside ? 1 : 0;
+    }
+
+    private boolean sectionInFrustum(float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
+        // Cached section bounds are ordered and finite. Unlike arbitrary legacy
+        // AABBs they need neither eight-corner fallbacks nor finiteness checks.
+        float[] p = this.sectionPlanes;
+        return sectionPlane(p, 0, minX, minY, minZ, maxX, maxY, maxZ)
+                && sectionPlane(p, 4, minX, minY, minZ, maxX, maxY, maxZ)
+                && sectionPlane(p, 8, minX, minY, minZ, maxX, maxY, maxZ)
+                && sectionPlane(p, 12, minX, minY, minZ, maxX, maxY, maxZ)
+                && sectionPlane(p, 16, minX, minY, minZ, maxX, maxY, maxZ)
+                && sectionPlane(p, 20, minX, minY, minZ, maxX, maxY, maxZ);
+    }
+
+    private static boolean sectionPlane(float[] p, int i, float x, float y, float z, float xx, float yy, float zz) {
+        if (p[i] * x + p[i + 1] * y + p[i + 2] * z + p[i + 3] > 0.0F) return true;
+        return p[i] * (p[i] >= 0 ? xx : x) + p[i + 1] * (p[i + 1] >= 0 ? yy : y)
+                + p[i + 2] * (p[i + 2] >= 0 ? zz : z) + p[i + 3] > 0.0F;
     }
 
     private void calculateFrustum(Matrix4f pProjection, Matrix4f pFrustumMatrix) {
@@ -99,6 +231,11 @@ public class Frustum {
         vector4f.transform(pFrustrumMatrix);
         vector4f.normalize();
         this.frustumData[pId] = vector4f;
+        int index = pId * 4;
+        this.sectionPlanes[index] = vector4f.x();
+        this.sectionPlanes[index + 1] = vector4f.y();
+        this.sectionPlanes[index + 2] = vector4f.z();
+        this.sectionPlanes[index + 3] = vector4f.w();
     }
 
     public boolean isVisible(AABB pAabb) {

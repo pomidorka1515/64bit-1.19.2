@@ -40,13 +40,28 @@ public final class RenderPerformanceProbe {
                 originField.set(chunk, originField.getType() == BlockPos.MutableBlockPos.class ? origin.mutable() : origin);
                 chunks[index++] = chunk;
             }
-            for (int i = 0; i < 30; ++i) sink = cull(chunks, frustum);
+            for (int i = 0; i < 300; ++i) sink = cull(chunks, frustum);
             long allocated = memory.getThreadAllocatedBytes(Thread.currentThread().getId());
             long start = System.nanoTime();
-            for (int i = 0; i < 30; ++i) sink = cull(chunks, frustum);
+            for (int i = 0; i < 300; ++i) sink = cull(chunks, frustum);
             System.out.printf("bits=%d sections=%d ms/cull=%.3f MB/cull=%.6f visible=%d%n", bits, chunks.length,
-                    (System.nanoTime() - start) / 30e6,
-                    (memory.getThreadAllocatedBytes(Thread.currentThread().getId()) - allocated) / 30e6, sink);
+                    (System.nanoTime() - start) / 300e6,
+                    (memory.getThreadAllocatedBytes(Thread.currentThread().getId()) - allocated) / 300e6, sink);
+            // Include per-frame preparation and tile classification; do not
+            // measure only the repeated, already-classified frustum case.
+            for (int i = 0; i < 300; ++i) {
+                frustum.prepare(camera);
+                sink = cull(chunks, frustum);
+            }
+            allocated = memory.getThreadAllocatedBytes(Thread.currentThread().getId());
+            start = System.nanoTime();
+            for (int i = 0; i < 300; ++i) {
+                frustum.prepare(camera);
+                sink = cull(chunks, frustum);
+            }
+            System.out.printf("bits=%d fresh-frame ms/cull=%.3f MB/cull=%.6f visible=%d%n", bits,
+                    (System.nanoTime() - start) / 300e6,
+                    (memory.getThreadAllocatedBytes(Thread.currentThread().getId()) - allocated) / 300e6, sink);
         }
     }
 

@@ -6,6 +6,7 @@ import java.util.Arrays;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.client.renderer.culling.RenderOrigin;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -29,6 +30,15 @@ public class Camera {
     private Entity entity;
     @Nullable
     private SectorVec3 exactPosition;
+    private RenderOrigin frustumOrigin;
+
+    /** Keep the section coordinate frame alive across the per-frame Frustum instances. */
+    public RenderOrigin getFrustumOrigin(SectorVec3 position) {
+        if (this.frustumOrigin == null || !this.frustumOrigin.contains(position)) {
+            this.frustumOrigin = new RenderOrigin(position);
+        }
+        return this.frustumOrigin;
+    }
     private final BlockPos.MutableBlockPos blockPosition = new BlockPos.MutableBlockPos();
     private final Vector3f forwards = new Vector3f(0.0F, 0.0F, 1.0F);
     private final Vector3f up = new Vector3f(0.0F, 1.0F, 0.0F);

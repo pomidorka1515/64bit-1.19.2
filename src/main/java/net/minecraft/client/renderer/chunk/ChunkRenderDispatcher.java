@@ -328,6 +328,7 @@ public class ChunkRenderDispatcher {
         // Origins change only when the view ring is repositioned. Keep a stable
         // snapshot, rather than copying 1088-bit mutable axes on every read.
         private BlockPos origin = new BlockPos(-1, -1, -1);
+        private Frustum.SectionBounds frustumBounds;
         private final BlockPos.MutableBlockPos[] relativeOrigins = Util.make(new BlockPos.MutableBlockPos[6], (p_112831_) -> {
             for (int i = 0; i < p_112831_.length; ++i) {
                 p_112831_[i] = new BlockPos.MutableBlockPos();
@@ -363,7 +364,8 @@ public class ChunkRenderDispatcher {
         }
 
         public boolean isVisible(Frustum p_234467_) {
-            return p_234467_.isRenderSectionVisible(this.origin);
+            if (this.frustumBounds == null) this.frustumBounds = p_234467_.createSectionBounds(this.origin);
+            return p_234467_.isRenderSectionVisible(this.frustumBounds);
         }
 
         public VertexBuffer getBuffer(RenderType pRenderType) {
@@ -377,6 +379,7 @@ public class ChunkRenderDispatcher {
         public void setOrigin(net.minecraft.core.Int1088 pX, int pY, net.minecraft.core.Int1088 pZ) {
             this.reset();
             this.origin = new BlockPos(pX, pY, pZ);
+            this.frustumBounds = null;
             this.bb = AABB.fromSectorBounds(new net.minecraft.world.phys.SectorAABB(
                     pX, 0.0D, pY, pZ, 0.0D, pX, 0.0D, (double) pY + 16.0D, pZ, 0.0D)
                     .expandTowards(16.0D, 0.0D, 16.0D));

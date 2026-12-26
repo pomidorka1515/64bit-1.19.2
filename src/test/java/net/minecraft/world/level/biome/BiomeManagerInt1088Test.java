@@ -21,14 +21,20 @@ class BiomeManagerInt1088Test {
                 sampled[0] = new BlockPos(x, y, z);
                 return null;
             }, seed);
+            BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
             for (Int1088 anchor : new Int1088[] {Int1088.ZERO, Int1088.of(-1, 7), Int1088.of(0, -7),
-                    Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX}) {
+                    Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX,
+                    Int1088.of(Long.MAX_VALUE, 7).shiftLeftSaturated(2),
+                    Int1088.of(-1L, 7).shiftLeftSaturated(2)}) {
                 for (int offset = -8; offset <= 8; ++offset) {
                     BlockPos pos = new BlockPos(anchor.addSaturated(offset), offset - 64, anchor.addSaturated(-offset));
                     BlockPos expected = originalSelection(pos, seed);
                     manager.getBiome(pos);
                     assertEquals(expected, sampled[0]);
                     manager.getBiome(pos.mutable());
+                    assertEquals(expected, sampled[0]);
+                    mutable.set(pos);
+                    manager.getBiome(mutable);
                     assertEquals(expected, sampled[0]);
                 }
             }

@@ -109,6 +109,7 @@ public final class WorldgenCoordinate {
     }
 
     private static void scaleWide(long[] magnitude, int length, long signMask, double scale, int octave, long[] product, PreciseNoiseCoordinate.Split out) {
+        out.verticesReady = false;
         out.failureMagnitude = Double.NaN;
         out.extendedLength = 0;
         if (!Double.isFinite(scale) || scale == 0.0D) { out.lattice = 0; out.fraction = 0; return; }
@@ -255,6 +256,7 @@ public final class WorldgenCoordinate {
 
     /** Narrow path: retain the established 64-by-53-bit arithmetic. */
     public static void scale(long coordinate, double scale, int octave, PreciseNoiseCoordinate.Split out) {
+        out.verticesReady = false;
         out.failureMagnitude = Double.NaN;
         out.extendedLength = 0;
         if (!Double.isFinite(scale) || scale == 0.0D) {

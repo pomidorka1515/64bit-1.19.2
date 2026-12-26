@@ -19,6 +19,8 @@ public class BiomeManager {
     private final long biomeZoomSeed;
     private static final long[] MINUS_TWO = {-2L};
     private static final long[] PLUS_ONE = {1L};
+    private static final ThreadLocal<AxisCache[]> WIDE_AXES = ThreadLocal.withInitial(
+            () -> new AxisCache[] {new AxisCache(), new AxisCache()});
 
     public BiomeManager(BiomeManager.NoiseBiomeSource pNoiseBiomeSource, long pBiomeZoomSeed) {
         this.noiseBiomeSource = pNoiseBiomeSource;
@@ -41,6 +43,9 @@ public class BiomeManager {
     }
 
     private Holder<Biome> getBiome(BlockPos pPos, long[] x, long[] z, long[] nx, long[] nz) {
+        if (pPos.xLimbCount() > 1 || pPos.zLimbCount() > 1) {
+            return getBiomeWide(pPos, x, z, nx, nz);
+        }
         for (int word = 0; word < pPos.xLimbCount(); ++word) nx[word] = pPos.xLimb(word);
         for (int word = 0; word < pPos.zLimbCount(); ++word) nz[word] = pPos.zLimb(word);
         int xl = Int1088Math.addSaturated(nx, 0, pPos.xLimbCount(), MINUS_TWO, 0, 1, x, 0);
@@ -49,16 +54,36 @@ public class BiomeManager {
         double d0 = (double) (x[0] & 3) / 4.0D;
         double d2 = (double) (z[0] & 3) / 4.0D;
         xl = Int1088Math.shiftRight(x, 0, xl, 2, x, 0);
-        int i1 = j >> 2;
         zl = Int1088Math.shiftRight(z, 0, zl, 2, z, 0);
         // The eight corners use only two coordinates on each horizontal axis.
         // In particular, do not re-hash every upper limb four times per corner.
         int nxl = Int1088Math.addSaturated(x, 0, xl, PLUS_ONE, 0, 1, nx, 0);
         int nzl = Int1088Math.addSaturated(z, 0, zl, PLUS_ONE, 0, 1, nz, 0);
         long seedX = net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(x, 0, xl);
-        long seedNextX = net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(nx, 0, nxl);
+        long seedNextX = adjacentSeed(x, nx, nxl, seedX);
         long seedZ = net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(z, 0, zl);
-        long seedNextZ = net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(nz, 0, nzl);
+        long seedNextZ = adjacentSeed(z, nz, nzl, seedZ);
+        return chooseBiome(j, x, xl, z, zl, nx, nxl, nz, nzl, d0, d2, seedX, seedNextX, seedZ, seedNextZ);
+    }
+
+    private Holder<Biome> getBiomeWide(BlockPos pos, long[] x, long[] z, long[] nx, long[] nz) {
+        AxisCache[] caches = WIDE_AXES.get();
+        AxisEntry ax = caches[0].prepare(pos, true);
+        AxisEntry az = caches[1].prepare(pos, false);
+        // The provider may reenter biome lookup. Lend stack scratch, never
+        // cache storage, to preserve the lifetime of the borrowed views.
+        System.arraycopy(ax.quart, 0, x, 0, ax.length);
+        System.arraycopy(ax.next, 0, nx, 0, ax.nextLength);
+        System.arraycopy(az.quart, 0, z, 0, az.length);
+        System.arraycopy(az.next, 0, nz, 0, az.nextLength);
+        return chooseBiome(pos.getY() - 2, x, ax.length, z, az.length, nx, ax.nextLength,
+                nz, az.nextLength, ax.fraction, az.fraction, ax.seed, ax.nextSeed, az.seed, az.nextSeed);
+    }
+
+    private Holder<Biome> chooseBiome(int j, long[] x, int xl, long[] z, int zl,
+            long[] nx, int nxl, long[] nz, int nzl, double d0, double d2,
+            long seedX, long seedNextX, long seedZ, long seedNextZ) {
+        int i1 = j >> 2;
         double d1 = (double) (j & 3) / 4.0D;
         int k1 = 0;
         double d3 = Double.POSITIVE_INFINITY;
@@ -89,6 +114,49 @@ public class BiomeManager {
         int j = QuartPos.fromBlock(Mth.floor(pY));
         long k = QuartPos.fromBlock(Mth.lfloor(pZ));
         return this.getNoiseBiomeAtQuart(i, j, k);
+    }
+
+    private static long adjacentSeed(long[] coordinate, long[] next, int length, long seed) {
+        // No carry into the upper words, and no change in their sign-extension
+        // correction: only the unhashed low word differs between these corners.
+        long low = coordinate[0];
+        if (low != -1L && low != Long.MAX_VALUE) return seed ^ low ^ next[0];
+        return net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(next, 0, length);
+    }
+
+    /** Exact horizontal transforms repeat for all heights and blocks in a column. */
+    private static final class AxisCache {
+        private final AxisEntry[] entries = new AxisEntry[64];
+
+        AxisEntry prepare(BlockPos pos, boolean xAxis) {
+            int count = xAxis ? pos.xLimbCount() : pos.zLimbCount();
+            long low = xAxis ? pos.xLimb(0) : pos.zLimb(0);
+            int slot = (int) net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(low) & 63;
+            AxisEntry entry = entries[slot];
+            if (entry == null) entries[slot] = entry = new AxisEntry();
+            boolean hit = entry.inputLength == count;
+            for (int i = 0; hit && i < count; ++i)
+                hit = entry.input[i] == (xAxis ? pos.xLimb(i) : pos.zLimb(i));
+            if (hit) return entry;
+            for (int i = 0; i < count; ++i) entry.input[i] = xAxis ? pos.xLimb(i) : pos.zLimb(i);
+            entry.inputLength = count;
+            int length = Int1088Math.addSaturated(entry.input, 0, count, MINUS_TWO, 0, 1, entry.quart, 0);
+            entry.fraction = (entry.quart[0] & 3) / 4.0D;
+            entry.length = Int1088Math.shiftRight(entry.quart, 0, length, 2, entry.quart, 0);
+            entry.nextLength = Int1088Math.addSaturated(entry.quart, 0, entry.length, PLUS_ONE, 0, 1, entry.next, 0);
+            entry.seed = net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(entry.quart, 0, entry.length);
+            entry.nextSeed = adjacentSeed(entry.quart, entry.next, entry.nextLength, entry.seed);
+            return entry;
+        }
+    }
+
+    private static final class AxisEntry {
+        final long[] input = new long[Int1088.LIMBS];
+        final long[] quart = new long[Int1088.LIMBS];
+        final long[] next = new long[Int1088.LIMBS];
+        int inputLength, length, nextLength;
+        double fraction;
+        long seed, nextSeed;
     }
 
     public Holder<Biome> getNoiseBiomeAtPosition(BlockPos pPos) {

@@ -200,9 +200,11 @@ public final class PreciseNoiseCoordinate {
         int extendedLength;
         long vertex0;
         long vertex1;
+        boolean verticesReady;
 
         /** Compute adjoining vertices together; their upper words usually match. */
         void computeVertices() {
+            if (verticesReady) return;
             if (extendedLength == 0) {
                 vertex0 = lattice;
                 vertex1 = lattice + 1;

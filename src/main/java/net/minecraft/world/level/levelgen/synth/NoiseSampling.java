@@ -66,12 +66,10 @@ public final class NoiseSampling {
             return sample(noise, x.lowLimb(), xScale, shiftX, y.lowLimb(), yScale, shiftY,
                     z.lowLimb(), zScale, shiftZ, octave, smear, smearOffset);
         Axes axes = SCRATCH.get();
-        WorldgenCoordinate.scale(x, xScale, octave, axes.x);
-        WorldgenCoordinate.scale(y, yScale, octave, axes.y);
-        WorldgenCoordinate.scale(z, zScale, octave, axes.z);
-        route(axes.x, Math.scalb(shiftX, octave) + noise.xo);
-        route(axes.y, Math.scalb(shiftY, octave) + noise.yo);
-        route(axes.z, Math.scalb(shiftZ, octave) + noise.zo);
+        axes.prepareCaches();
+        axes.cx.sample(x, xScale, octave, Math.scalb(shiftX, octave) + noise.xo, axes.x);
+        axes.cy.sample(y, yScale, octave, Math.scalb(shiftY, octave) + noise.yo, axes.y);
+        axes.cz.sample(z, zScale, octave, Math.scalb(shiftZ, octave) + noise.zo, axes.z);
         return noise.sampleRouted(axes.x, axes.y, axes.z, smear, smearOffset);
     }
 
@@ -85,12 +83,10 @@ public final class NoiseSampling {
             return sample(noise, x[xo], xScale, shiftX, y[yo], yScale, shiftY,
                     z[zo], zScale, shiftZ, octave, smear, smearOffset);
         Axes axes = SCRATCH.get();
-        WorldgenCoordinate.scale(x, xo, xl, xScale, octave, axes.x);
-        WorldgenCoordinate.scale(y, yo, yl, yScale, octave, axes.y);
-        WorldgenCoordinate.scale(z, zo, zl, zScale, octave, axes.z);
-        route(axes.x, Math.scalb(shiftX, octave) + noise.xo);
-        route(axes.y, Math.scalb(shiftY, octave) + noise.yo);
-        route(axes.z, Math.scalb(shiftZ, octave) + noise.zo);
+        axes.prepareCaches();
+        axes.cx.sample(x, xo, xl, xScale, octave, Math.scalb(shiftX, octave) + noise.xo, axes.x);
+        axes.cy.sample(y, yo, yl, yScale, octave, Math.scalb(shiftY, octave) + noise.yo, axes.y);
+        axes.cz.sample(z, zo, zl, zScale, octave, Math.scalb(shiftZ, octave) + noise.zo, axes.z);
         return noise.sampleRouted(axes.x, axes.y, axes.z, smear, smearOffset);
     }
 
@@ -115,8 +111,99 @@ public final class NoiseSampling {
     }
 
     private static final class Axes {
+        AxisCache cx, cy, cz;
+        void prepareCaches() {
+            if (cx == null) {
+                cx = new AxisCache();
+                cy = new AxisCache();
+                cz = new AxisCache();
+            }
+        }
         final PreciseNoiseCoordinate.Split x = new PreciseNoiseCoordinate.Split();
         final PreciseNoiseCoordinate.Split y = new PreciseNoiseCoordinate.Split();
         final PreciseNoiseCoordinate.Split z = new PreciseNoiseCoordinate.Split();
+    }
+
+    /** Bounded per-thread memo of exact routed axes, shared by neighbouring samples.
+     * Never reduce coordinates modulo a period: upper words affect the gradients.
+     * Cache only the final vertex pair, not mutable extended-lattice scratch.
+     */
+    private static final class AxisCache {
+        private static final int SIZE = 2048;
+        final long[] keys = new long[SIZE * Int1088.LIMBS];
+        final int[] lengths = new int[SIZE], octaves = new int[SIZE];
+        final long[] scales = new long[SIZE], shifts = new long[SIZE];
+        final long[] lattice = new long[SIZE], vertex0 = new long[SIZE], vertex1 = new long[SIZE];
+        final double[] fractions = new double[SIZE];
+        final GeneratorConfig[] configs = new GeneratorConfig[SIZE];
+
+        private int slot(long low, double scale, int octave, double shift) {
+            long hash = low * 0x9e3779b97f4a7c15L ^ Double.doubleToRawLongBits(scale)
+                    ^ Long.rotateLeft(Double.doubleToRawLongBits(shift), 23) ^ octave * 0x632be59bd9b4e019L;
+            return (int) net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(hash) & (SIZE - 1);
+        }
+
+        private boolean matches(int slot, int length, double scale, int octave, double shift) {
+            return lengths[slot] == length && configs[slot] == GenerationContext.current()
+                    && scales[slot] == Double.doubleToRawLongBits(scale) && octaves[slot] == octave
+                    && shifts[slot] == Double.doubleToRawLongBits(shift);
+        }
+
+        void sample(long value, double scale, int octave, double shift, PreciseNoiseCoordinate.Split out) {
+            int slot = slot(value, scale, octave, shift);
+            if (matches(slot, 1, scale, octave, shift) && keys[slot * Int1088.LIMBS] == value) {
+                load(slot, out);
+                return;
+            }
+            WorldgenCoordinate.scale(value, scale, octave, out);
+            save(slot, 1, scale, octave, shift, out);
+            keys[slot * Int1088.LIMBS] = value;
+        }
+
+        void sample(Int1088 value, double scale, int octave, double shift, PreciseNoiseCoordinate.Split out) {
+            int length = value.limbCount(), slot = slot(value.lowLimb(), scale, octave, shift);
+            boolean hit = matches(slot, length, scale, octave, shift);
+            for (int i = 0; hit && i < length; ++i) hit = keys[slot * Int1088.LIMBS + i] == value.limb(i);
+            if (hit) { load(slot, out); return; }
+            WorldgenCoordinate.scale(value, scale, octave, out);
+            save(slot, length, scale, octave, shift, out);
+            for (int i = 0; i < length; ++i) keys[slot * Int1088.LIMBS + i] = value.limb(i);
+        }
+
+        void sample(long[] value, int offset, int length, double scale, int octave, double shift, PreciseNoiseCoordinate.Split out) {
+            length = net.minecraft.core.Int1088Math.canonicalLength(value, offset, length);
+            int slot = slot(value[offset], scale, octave, shift);
+            boolean hit = matches(slot, length, scale, octave, shift);
+            for (int i = 0; hit && i < length; ++i) hit = keys[slot * Int1088.LIMBS + i] == value[offset + i];
+            if (hit) { load(slot, out); return; }
+            WorldgenCoordinate.scale(value, offset, length, scale, octave, out);
+            save(slot, length, scale, octave, shift, out);
+            System.arraycopy(value, offset, keys, slot * Int1088.LIMBS, length);
+        }
+
+        private void save(int slot, int length, double scale, int octave, double shift, PreciseNoiseCoordinate.Split out) {
+            route(out, shift);
+            out.computeVertices();
+            out.verticesReady = true;
+            lattice[slot] = out.lattice;
+            fractions[slot] = out.fraction;
+            vertex0[slot] = out.vertex0;
+            vertex1[slot] = out.vertex1;
+            lengths[slot] = length;
+            scales[slot] = Double.doubleToRawLongBits(scale);
+            shifts[slot] = Double.doubleToRawLongBits(shift);
+            octaves[slot] = octave;
+            configs[slot] = GenerationContext.current();
+        }
+
+        private void load(int slot, PreciseNoiseCoordinate.Split out) {
+            out.lattice = lattice[slot];
+            out.fraction = fractions[slot];
+            out.vertex0 = vertex0[slot];
+            out.vertex1 = vertex1[slot];
+            out.extendedLength = 0;
+            out.failureMagnitude = Double.NaN;
+            out.verticesReady = true;
+        }
     }
 }

@@ -22,6 +22,9 @@ public final class Shapes {
     });
     public static final VoxelShape INFINITY = box(Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY);
     private static final VoxelShape EMPTY = new ArrayVoxelShape(new BitSetDiscreteVoxelShape(0, 0, 0), (DoubleList) (new DoubleArrayList(new double[] {0.0D})), (DoubleList) (new DoubleArrayList(new double[] {0.0D})), (DoubleList) (new DoubleArrayList(new double[] {0.0D})));
+    // Bounded, thread-confined identity cache: no entry/key allocations or shared locks.
+    private static final ThreadLocal<FaceOcclusionCache> FACE_OCCLUSION_CACHE = ThreadLocal.withInitial(FaceOcclusionCache::new);
+    private static final DiscreteVoxelShape EMPTY_CUBE = new BitSetDiscreteVoxelShape(1, 1, 1);
 
     public static VoxelShape empty() {
         return EMPTY;
@@ -147,6 +150,25 @@ public final class Shapes {
                         }
                     }
 
+                    // Cube grids cover [0,1] on every axis. Walking their common
+                    // integer grid avoids three mergers and nested capturing lambdas.
+                    if (pShape1 instanceof CubeVoxelShape && pShape2 instanceof CubeVoxelShape) {
+                        if (pResultOperator == BooleanOp.AND
+                                && pShape1.shape instanceof BitSetDiscreteVoxelShape first && first.isFilledBox()
+                                && pShape2.shape instanceof BitSetDiscreteVoxelShape second && second.isFilledBox()) {
+                            for (Direction.Axis axis : AxisCycle.AXIS_VALUES) {
+                                if (pShape1.max(axis) <= pShape2.min(axis) || pShape2.max(axis) <= pShape1.min(axis)) return false;
+                            }
+                            return true;
+                        }
+                        int x = (int) lcm(pShape1.shape.xSize, pShape2.shape.xSize);
+                        int y = (int) lcm(pShape1.shape.ySize, pShape2.shape.ySize);
+                        int z = (int) lcm(pShape1.shape.zSize, pShape2.shape.zSize);
+                        if ((long) x * y * z <= 256L) {
+                            return joinCubeIsNotEmpty(pShape1.shape, pShape2.shape, x, y, z, pResultOperator);
+                        }
+                    }
+
                     IndexMerger indexmerger = createIndexMerger(1, pShape1.getCoords(Direction.Axis.X), pShape2.getCoords(Direction.Axis.X), flag2, flag3);
                     IndexMerger indexmerger1 = createIndexMerger(indexmerger.size() - 1, pShape1.getCoords(Direction.Axis.Y), pShape2.getCoords(Direction.Axis.Y), flag2, flag3);
                     IndexMerger indexmerger2 = createIndexMerger((indexmerger.size() - 1) * (indexmerger1.size() - 1), pShape1.getCoords(Direction.Axis.Z), pShape2.getCoords(Direction.Axis.Z), flag2, flag3);
@@ -166,6 +188,26 @@ public final class Shapes {
                 });
             });
         });
+    }
+
+    private static boolean joinCubeIsNotEmpty(DiscreteVoxelShape first, DiscreteVoxelShape second, int xSize, int ySize, int zSize, BooleanOp operation) {
+        int ax = xSize / first.xSize, ay = ySize / first.ySize, az = zSize / first.zSize;
+        int bx = xSize / second.xSize, by = ySize / second.ySize, bz = zSize / second.zSize;
+        boolean intersection = operation == BooleanOp.AND;
+        int minX = intersection ? Math.max(first.firstFull(Direction.Axis.X) * ax, second.firstFull(Direction.Axis.X) * bx) : 0;
+        int minY = intersection ? Math.max(first.firstFull(Direction.Axis.Y) * ay, second.firstFull(Direction.Axis.Y) * by) : 0;
+        int minZ = intersection ? Math.max(first.firstFull(Direction.Axis.Z) * az, second.firstFull(Direction.Axis.Z) * bz) : 0;
+        int maxX = intersection ? Math.min(first.lastFull(Direction.Axis.X) * ax, second.lastFull(Direction.Axis.X) * bx) : xSize;
+        int maxY = intersection ? Math.min(first.lastFull(Direction.Axis.Y) * ay, second.lastFull(Direction.Axis.Y) * by) : ySize;
+        int maxZ = intersection ? Math.min(first.lastFull(Direction.Axis.Z) * az, second.lastFull(Direction.Axis.Z) * bz) : zSize;
+        for (int x = minX; x < maxX; ++x) {
+            for (int y = minY; y < maxY; ++y) {
+                for (int z = minZ; z < maxZ; ++z) {
+                    if (operation.apply(first.isFull(x / ax, y / ay, z / az), second.isFull(x / bx, y / by, z / bz))) return true;
+                }
+            }
+        }
+        return false;
     }
 
     public static double collide(Direction.Axis pMovementAxis, AABB pCollisionBox, Iterable<VoxelShape> pPossibleHits, double pDesiredOffset) {
@@ -215,6 +257,40 @@ public final class Shapes {
     }
 
     public static boolean mergedFaceOccludes(VoxelShape pShape, VoxelShape pAdjacentShape, Direction pSide) {
+        if (pShape == block() || pAdjacentShape == block()) return true;
+        if (pShape.isEmpty() && pAdjacentShape.isEmpty()) return false;
+        // Only ordinary, immutable shapes may outlive this call. In particular,
+        // TranslationPool shapes are rebound and must never become cache keys.
+        if (isFaceCacheable(pShape) && isFaceCacheable(pAdjacentShape)) {
+            FaceOcclusionCache cache = FACE_OCCLUSION_CACHE.get();
+            int slot = (System.identityHashCode(pShape) * 31 + System.identityHashCode(pAdjacentShape) * 7 + pSide.ordinal()) & (FaceOcclusionCache.SIZE - 1);
+            if (cache.first[slot] == pShape && cache.second[slot] == pAdjacentShape && cache.side[slot] == pSide) return cache.result[slot];
+            boolean result = mergedFaceOccludesUncached(pShape, pAdjacentShape, pSide);
+            cache.first[slot] = pShape;
+            cache.second[slot] = pAdjacentShape;
+            cache.side[slot] = pSide;
+            cache.result[slot] = result;
+            return result;
+        }
+        return mergedFaceOccludesUncached(pShape, pAdjacentShape, pSide);
+    }
+
+    private static boolean isFaceCacheable(VoxelShape shape) {
+        return shape.getClass() == CubeVoxelShape.class || shape.getClass() == ArrayVoxelShape.class;
+    }
+
+    private static final class FaceOcclusionCache {
+        private static final int SIZE = 512;
+        final VoxelShape[] first = new VoxelShape[SIZE];
+        final VoxelShape[] second = new VoxelShape[SIZE];
+        final Direction[] side = new Direction[SIZE];
+        final boolean[] result = new boolean[SIZE];
+    }
+
+    private static boolean mergedFaceOccludesUncached(VoxelShape pShape, VoxelShape pAdjacentShape, Direction pSide) {
+        if ((pShape instanceof CubeVoxelShape || pShape.isEmpty()) && (pAdjacentShape instanceof CubeVoxelShape || pAdjacentShape.isEmpty())) {
+            return mergedCubeFaceOccludes(pShape.isEmpty() ? EMPTY_CUBE : pShape.shape, pAdjacentShape.isEmpty() ? EMPTY_CUBE : pAdjacentShape.shape, pSide);
+        }
         if (pShape != block() && pAdjacentShape != block()) {
             Direction.Axis direction$axis = pSide.getAxis();
             Direction.AxisDirection direction$axisdirection = pSide.getAxisDirection();
@@ -232,6 +308,28 @@ public final class Shapes {
         } else {
             return true;
         }
+    }
+
+    private static boolean mergedCubeFaceOccludes(DiscreteVoxelShape first, DiscreteVoxelShape second, Direction side) {
+        Direction.Axis axis = side.getAxis();
+        boolean positive = side.getAxisDirection() == Direction.AxisDirection.POSITIVE;
+        int xs = axis == Direction.Axis.X ? 1 : (int) lcm(first.xSize, second.xSize);
+        int ys = axis == Direction.Axis.Y ? 1 : (int) lcm(first.ySize, second.ySize);
+        int zs = axis == Direction.Axis.Z ? 1 : (int) lcm(first.zSize, second.zSize);
+        for (int x = 0; x < xs; ++x) {
+            int ax = axis == Direction.Axis.X ? (positive ? first.xSize - 1 : 0) : x / (xs / first.xSize);
+            int bx = axis == Direction.Axis.X ? (positive ? 0 : second.xSize - 1) : x / (xs / second.xSize);
+            for (int y = 0; y < ys; ++y) {
+                int ay = axis == Direction.Axis.Y ? (positive ? first.ySize - 1 : 0) : y / (ys / first.ySize);
+                int by = axis == Direction.Axis.Y ? (positive ? 0 : second.ySize - 1) : y / (ys / second.ySize);
+                for (int z = 0; z < zs; ++z) {
+                    int az = axis == Direction.Axis.Z ? (positive ? first.zSize - 1 : 0) : z / (zs / first.zSize);
+                    int bz = axis == Direction.Axis.Z ? (positive ? 0 : second.zSize - 1) : z / (zs / second.zSize);
+                    if (!first.isFull(ax, ay, az) && !second.isFull(bx, by, bz)) return false;
+                }
+            }
+        }
+        return true;
     }
 
     public static boolean faceShapeOccludes(VoxelShape pVoxelShape1, VoxelShape pVoxelShape2) {

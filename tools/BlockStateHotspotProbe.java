@@ -15,6 +15,8 @@ public final class BlockStateHotspotProbe {
     public static void main(String[] args) {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
+        // The game builds these after loading tags; bootstrap alone does not.
+        Blocks.rebuildCache();
         BlockState[] palette = {Blocks.AIR.defaultBlockState(), Blocks.STONE.defaultBlockState(),
                 Blocks.WATER.defaultBlockState(), Blocks.OAK_SLAB.defaultBlockState(),
                 Blocks.GLASS.defaultBlockState(), Blocks.OAK_LEAVES.defaultBlockState(),

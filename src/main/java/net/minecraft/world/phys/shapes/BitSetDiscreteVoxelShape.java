@@ -103,6 +103,10 @@ public final class BitSetDiscreteVoxelShape extends DiscreteVoxelShape {
         return this.storage.isEmpty();
     }
 
+    boolean isFilledBox() {
+        return this.storage.cardinality() == (this.xMax - this.xMin) * (this.yMax - this.yMin) * (this.zMax - this.zMin);
+    }
+
     public int firstFull(Direction.Axis pAxis) {
         return (int) pAxis.choose(this.xMin, this.yMin, this.zMin);
     }

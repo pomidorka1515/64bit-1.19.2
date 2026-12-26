@@ -36,6 +36,18 @@ public class ModelBlockRenderer {
     private final BlockColors blockColors;
     private static final int CACHE_SIZE = 100;
     static final ThreadLocal<ModelBlockRenderer.Cache> CACHE = ThreadLocal.withInitial(ModelBlockRenderer.Cache::new);
+    /** Per-render-thread scratch. These arrays are written immediately before use and never escape. */
+    private static final ThreadLocal<RenderScratch> SCRATCH = ThreadLocal.withInitial(RenderScratch::new);
+
+    private static final class RenderScratch {
+        final float[] shape = new float[DIRECTIONS.length * 2];
+        final float[] brightness = new float[4];
+        final int[] lightmap = new int[4];
+        final BitSet shapeFlags = new BitSet(3);
+        final BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
+        final BlockPos.MutableBlockPos aoBase = new BlockPos.MutableBlockPos();
+        final AmbientOcclusionFace aoFace = new AmbientOcclusionFace(mutable, aoBase);
+    }
 
     public ModelBlockRenderer(BlockColors pBlockColors) {
         this.blockColors = pBlockColors;
@@ -63,10 +75,13 @@ public class ModelBlockRenderer {
     }
 
     public void tesselateWithAO(BlockAndTintGetter pLevel, BakedModel pModel, BlockState pState, BlockPos pPos, PoseStack pPoseStack, VertexConsumer pConsumer, boolean pCheckSides, RandomSource pRandom, long pSeed, int pPackedOverlay) {
-        float[] afloat = new float[DIRECTIONS.length * 2];
-        BitSet bitset = new BitSet(3);
-        ModelBlockRenderer.AmbientOcclusionFace modelblockrenderer$ambientocclusionface = new ModelBlockRenderer.AmbientOcclusionFace();
-        BlockPos.MutableBlockPos blockpos$mutableblockpos = pPos.mutable();
+        RenderScratch scratch = SCRATCH.get();
+        float[] afloat = scratch.shape;
+        BitSet bitset = scratch.shapeFlags;
+        bitset.clear();
+        ModelBlockRenderer.AmbientOcclusionFace modelblockrenderer$ambientocclusionface = scratch.aoFace;
+        BlockPos.MutableBlockPos blockpos$mutableblockpos = scratch.mutable;
+        blockpos$mutableblockpos.set(pPos);
 
         for (Direction direction : DIRECTIONS) {
             pRandom.setSeed(pSeed);
@@ -87,8 +102,11 @@ public class ModelBlockRenderer {
     }
 
     public void tesselateWithoutAO(BlockAndTintGetter pLevel, BakedModel pModel, BlockState pState, BlockPos pPos, PoseStack pPoseStack, VertexConsumer pConsumer, boolean pCheckSides, RandomSource pRandom, long pSeed, int pPackedOverlay) {
-        BitSet bitset = new BitSet(3);
-        BlockPos.MutableBlockPos blockpos$mutableblockpos = pPos.mutable();
+        RenderScratch scratch = SCRATCH.get();
+        BitSet bitset = scratch.shapeFlags;
+        bitset.clear();
+        BlockPos.MutableBlockPos blockpos$mutableblockpos = scratch.mutable;
+        blockpos$mutableblockpos.set(pPos);
 
         for (Direction direction : DIRECTIONS) {
             pRandom.setSeed(pSeed);
@@ -143,7 +161,16 @@ public class ModelBlockRenderer {
             f2 = 1.0F;
         }
 
-        pConsumer.putBulkData(pPose, pQuad, new float[] {pBrightness0, pBrightness1, pBrightness2, pBrightness3}, f, f1, f2, new int[] {pLightmap0, pLightmap1, pLightmap2, pLightmap3}, pPackedOverlay, true);
+        RenderScratch scratch = SCRATCH.get();
+        scratch.brightness[0] = pBrightness0;
+        scratch.brightness[1] = pBrightness1;
+        scratch.brightness[2] = pBrightness2;
+        scratch.brightness[3] = pBrightness3;
+        scratch.lightmap[0] = pLightmap0;
+        scratch.lightmap[1] = pLightmap1;
+        scratch.lightmap[2] = pLightmap2;
+        scratch.lightmap[3] = pLightmap3;
+        pConsumer.putBulkData(pPose, pQuad, scratch.brightness, f, f1, f2, scratch.lightmap, pPackedOverlay, true);
     }
 
     private void calculateShape(BlockAndTintGetter pLevel, BlockState pState, BlockPos pPos, int[] pVertices, Direction pDirection, @Nullable float[] pShape, BitSet pShapeFlags) {
@@ -306,14 +333,27 @@ public class ModelBlockRenderer {
     static class AmbientOcclusionFace {
         final float[] brightness = new float[4];
         final int[] lightmap = new int[4];
+        private final BlockPos.MutableBlockPos mutableBlockPos;
+        private final BlockPos.MutableBlockPos baseBlockPos;
 
         public AmbientOcclusionFace() {
+            this(new BlockPos.MutableBlockPos(), new BlockPos.MutableBlockPos());
+        }
+
+        AmbientOcclusionFace(BlockPos.MutableBlockPos mutableBlockPos, BlockPos.MutableBlockPos baseBlockPos) {
+            this.mutableBlockPos = mutableBlockPos;
+            this.baseBlockPos = baseBlockPos;
         }
 
         public void calculate(BlockAndTintGetter pLevel, BlockState pState, BlockPos pPos, Direction pDirection, float[] pShape, BitSet pShapeFlags, boolean pShade) {
-            BlockPos blockpos = pShapeFlags.get(0) ? pPos.relative(pDirection) : pPos;
+            BlockPos blockpos = pPos;
+            if (pShapeFlags.get(0)) {
+                // Keep the face base in thread-local storage. pPos.relative()
+                // allocates a wide BlockPos on every AO quad at distant coords.
+                blockpos = this.baseBlockPos.setWithOffset(pPos, pDirection);
+            }
             ModelBlockRenderer.AdjacencyInfo modelblockrenderer$adjacencyinfo = ModelBlockRenderer.AdjacencyInfo.fromFacing(pDirection);
-            BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
+            BlockPos.MutableBlockPos blockpos$mutableblockpos = this.mutableBlockPos;
             ModelBlockRenderer.Cache modelblockrenderer$cache = ModelBlockRenderer.CACHE.get();
             blockpos$mutableblockpos.setWithOffset(blockpos, modelblockrenderer$adjacencyinfo.corners[0]);
             BlockState blockstate = pLevel.getBlockState(blockpos$mutableblockpos);

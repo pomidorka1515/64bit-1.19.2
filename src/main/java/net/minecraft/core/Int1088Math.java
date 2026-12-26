@@ -183,6 +183,43 @@ public final class Int1088Math {
         return sum(a, ao, alen, b, bo, blen, out, oo, true, true);
     }
 
+    /** Object form of the arithmetic API: does not materialize either inline limb view. */
+    private static int sum(Int1088 a, Int1088 b, long[] out, boolean subtract, boolean saturate) {
+        long carry = subtract ? 1L : 0L;
+        long at = a.limb(a.limbCount() - 1);
+        long bt = b.limb(b.limbCount() - 1);
+        int length = Math.min(N, Math.max(a.limbCount(), b.limbCount()) + 1);
+        for (int i = 0; i < length; ++i) {
+            long x = a.limb(i);
+            long y = b.limb(i);
+            if (subtract) y = ~y;
+            long s = x + y;
+            long r = s + carry;
+            carry = Long.compareUnsigned(s, x) < 0 || Long.compareUnsigned(r, s) < 0 ? 1L : 0L;
+            out[i] = r;
+        }
+        long top = out[length - 1];
+        boolean overflow = subtract ? ((at ^ bt) & (at ^ top)) < 0 : ((at ^ top) & (bt ^ top)) < 0;
+        if (saturate && overflow) return limit(at < 0, out, 0);
+        return canonicalLength(out, 0, length);
+    }
+
+    public static int add(Int1088 a, Int1088 b, long[] out) {
+        return sum(a, b, out, false, false);
+    }
+
+    public static int addSaturated(Int1088 a, Int1088 b, long[] out) {
+        return sum(a, b, out, false, true);
+    }
+
+    public static int subtract(Int1088 a, Int1088 b, long[] out) {
+        return sum(a, b, out, true, false);
+    }
+
+    public static int subtractSaturated(Int1088 a, Int1088 b, long[] out) {
+        return sum(a, b, out, true, true);
+    }
+
     /** Wrapping addition of a signed long. */
     public static int addLong(long[] a, int ao, int alen, long value, long[] out, int oo) {
         if (alen == 1) {

@@ -89,7 +89,11 @@ public final class Int1088 implements Comparable<Int1088> {
     }
 
     private static Int1088 result(long[] words, int length) {
-        return fromLimbs(words, 0, length);
+        // Arithmetic owns its freshly allocated buffer; do not defensively copy
+        // it again when the canonical result is one or two limbs.
+        if (length == 1) return fromLong(words[0]);
+        if (length == 2) return new Int1088(words[0], words[1]);
+        return new Int1088(length == words.length ? words : Arrays.copyOf(words, length));
     }
 
     /** Takes ownership of a newly allocated result, avoiding a second wide-array copy. */
@@ -116,7 +120,26 @@ public final class Int1088 implements Comparable<Int1088> {
 
     /** Number of bits in the unsigned absolute magnitude (MIN has bit length 1088). */
     public int bitLength() {
-        return Int1088Math.magnitudeBits(this.words(), 0, this.length);
+        // words() used to allocate a short view for the two-limb inline form.
+        // Keep this common query entirely in the inline representation.
+        if (this.length == 1) {
+            long value = this.l0;
+            return value == 0 ? 0 : 64 - Long.numberOfLeadingZeros(value < 0 ? -value : value);
+        }
+        if (this.length == 2) {
+            long high = this.l1;
+            long low = this.l0;
+            if (high == (low >> 63)) {
+                return low == 0 ? 0 : 64 - Long.numberOfLeadingZeros(low < 0 ? -low : low);
+            }
+            if (high < 0) {
+                high = ~high;
+                low = ~low + 1;
+                if (low == 0) ++high;
+            }
+            return 64 + (high == 0 ? 0 : 64 - Long.numberOfLeadingZeros(high));
+        }
+        return Int1088Math.magnitudeBits(this.rest, 0, this.length);
     }
 
     public int signum() {
@@ -148,15 +171,13 @@ public final class Int1088 implements Comparable<Int1088> {
     /** Internal wrapping arithmetic modulo 2^1088; use addSaturated for coordinates. */
     public Int1088 add(Int1088 other) {
         if (this.fitsLong() && other.fitsLong()) return this.addSaturated(other);
-        long[] out = new long[LIMBS];
-        return result(out, Int1088Math.add(this.words(), 0, this.limbCount(), other.words(), 0, other.limbCount(), out, 0));
+        return this.binaryArithmetic(other, false, false);
     }
 
     public Int1088 addSaturated(Int1088 other) {
         if (other.fitsLong()) return this.addSaturated(other.l0);
         if (this.fitsLong()) return other.addSaturated(this.l0);
-        long[] out = new long[LIMBS];
-        return result(out, Int1088Math.addSaturated(this.words(), 0, this.limbCount(), other.words(), 0, other.limbCount(), out, 0));
+        return this.binaryArithmetic(other, false, true);
     }
 
     /** Adds a local offset without first boxing it as a coordinate. */
@@ -180,7 +201,10 @@ public final class Int1088 implements Comparable<Int1088> {
     }
 
     private Int1088 addLongSaturated(long offset) {
-        long[] out = this.words().clone();
+        // Do not call words().clone(): the inline two-limb representation would
+        // otherwise allocate both a temporary view and the result buffer.
+        long[] out = new long[this.length];
+        for (int i = 0; i < this.length; ++i) out[i] = this.limb(i);
         long previous = out[0];
         out[0] = previous + offset;
         // Adding a negative offset propagates a borrow, a positive one a carry.
@@ -204,8 +228,7 @@ public final class Int1088 implements Comparable<Int1088> {
     /** Internal wrapping arithmetic modulo 2^1088. */
     public Int1088 subtract(Int1088 other) {
         if (this.fitsLong() && other.fitsLong()) return this.subtractSaturated(other);
-        long[] out = new long[LIMBS];
-        return result(out, Int1088Math.subtract(this.words(), 0, this.limbCount(), other.words(), 0, other.limbCount(), out, 0));
+        return this.binaryArithmetic(other, true, false);
     }
 
     public Int1088 subtractSaturated(Int1088 other) {
@@ -213,8 +236,22 @@ public final class Int1088 implements Comparable<Int1088> {
             long a = this.lowLimb(), b = other.lowLimb(), r = a - b;
             if (((a ^ b) & (a ^ r)) >= 0) return fromLong(r);
         }
+        return this.binaryArithmetic(other, true, true);
+    }
+
+    /**
+     * Binary arithmetic directly over the inline limbs.  The old implementation
+     * passed {@link #words()} to Int1088Math; that creates a short temporary
+     * array for every two-limb operand even though all arithmetic already reads
+     * sign-extended limbs.  This path allocates only the immutable result's
+     * backing array (and only when the result is genuinely wide).
+     */
+    private Int1088 binaryArithmetic(Int1088 other, boolean subtract, boolean saturate) {
         long[] out = new long[LIMBS];
-        return result(out, Int1088Math.subtractSaturated(this.words(), 0, this.limbCount(), other.words(), 0, other.limbCount(), out, 0));
+        int length = subtract
+                ? (saturate ? Int1088Math.subtractSaturated(this, other, out) : Int1088Math.subtract(this, other, out))
+                : (saturate ? Int1088Math.addSaturated(this, other, out) : Int1088Math.add(this, other, out));
+        return result(out, length);
     }
 
     public Int1088 negate() {

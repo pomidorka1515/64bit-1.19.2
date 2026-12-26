@@ -29,10 +29,15 @@ public class WeightedBakedModel implements BakedModel {
     }
 
     public List<BakedQuad> getQuads(@Nullable BlockState pState, @Nullable Direction pDirection, RandomSource pRandom) {
-        return WeightedRandom.getWeightedItem(this.list, Math.abs((int) pRandom.nextLong()) % this.totalWeight).map((p_235065_) -> {
-                                                                                                                     return p_235065_.getData().getQuads(pState, pDirection, pRandom);
-                                                                                                                 })
-                .orElse(Collections.emptyList());
+        int index = Math.abs((int) pRandom.nextLong()) % this.totalWeight;
+        // This method is called for every face during chunk rebuilds. Avoid the
+        // Optional and enhanced-for iterator on the render hot path.
+        for (int i = 0; i < this.list.size(); ++i) {
+            WeightedEntry.Wrapper<BakedModel> entry = this.list.get(i);
+            index -= entry.getWeight().asInt();
+            if (index < 0) return entry.getData().getQuads(pState, pDirection, pRandom);
+        }
+        return Collections.emptyList();
     }
 
     public boolean useAmbientOcclusion() {

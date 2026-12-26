@@ -411,15 +411,25 @@ public final class Int1088Math {
         int length = magnitudeBits(a, ao, alen);
         if (length == 0) return 0;
         int discard = Math.max(0, length - precision);
-        long significant = 0;
-        for (int bit = length - 1; bit >= discard; --bit) {
-            significant = (significant << 1) | ((magnitudeWord(a, ao, alen, bit >>> 6) >>> (bit & 63)) & 1);
+        // The retained significand spans at most two words. Extract it in bulk;
+        // bit-at-a-time magnitudeWord calls repeatedly scan negative carries.
+        int wordIndex = discard >>> 6;
+        int shift = discard & 63;
+        long significant = magnitudeWord(a, ao, alen, wordIndex) >>> shift;
+        if (shift != 0 && wordIndex + 1 < N) {
+            significant |= magnitudeWord(a, ao, alen, wordIndex + 1) << (64 - shift);
         }
         if (discard > 0) {
-            boolean guard = ((magnitudeWord(a, ao, alen, (discard - 1) >>> 6) >>> ((discard - 1) & 63)) & 1) != 0;
+            int guardWord = (discard - 1) >>> 6;
+            int guardBit = (discard - 1) & 63;
+            long remainder = magnitudeWord(a, ao, alen, guardWord);
+            boolean guard = ((remainder >>> guardBit) & 1) != 0;
             boolean sticky = false;
-            for (int bit = 0; bit < discard - 1 && !sticky; ++bit) {
-                sticky = ((magnitudeWord(a, ao, alen, bit >>> 6) >>> (bit & 63)) & 1) != 0;
+            if (guard) {
+                sticky = (remainder & ((1L << guardBit) - 1L)) != 0;
+                for (int i = 0; i < guardWord && !sticky; ++i) {
+                    sticky = magnitudeWord(a, ao, alen, i) != 0;
+                }
             }
             if (guard && (sticky || (significant & 1) != 0)) ++significant;
         }

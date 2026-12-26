@@ -199,10 +199,7 @@ public class Block extends BlockBehaviour implements ItemLike {
     public static boolean shouldRenderFace(BlockState pState, BlockGetter pLevel, BlockPos pOffset, Direction pFace, BlockPos pPos) {
         // Neighbor positions saturate at the Int1088 limits. Such a neighbor is
         // actually void, not the boundary block itself.
-        if ((pFace == Direction.WEST && pOffset.getX().equals(net.minecraft.core.Int1088.MIN))
-                || (pFace == Direction.EAST && pOffset.getX().equals(net.minecraft.core.Int1088.MAX))
-                || (pFace == Direction.NORTH && pOffset.getZ().equals(net.minecraft.core.Int1088.MIN))
-                || (pFace == Direction.SOUTH && pOffset.getZ().equals(net.minecraft.core.Int1088.MAX))) {
+        if (isWorldBoundaryFace(pOffset, pFace)) {
             return true;
         }
         BlockState blockstate = pLevel.getBlockState(pPos);
@@ -232,6 +229,21 @@ public class Block extends BlockBehaviour implements ItemLike {
         } else {
             return true;
         }
+    }
+
+    private static boolean isWorldBoundaryFace(BlockPos pos, Direction face) {
+        boolean x = face == Direction.WEST || face == Direction.EAST;
+        if (!x && face != Direction.NORTH && face != Direction.SOUTH) return false;
+        boolean minimum = face == Direction.WEST || face == Direction.NORTH;
+        // Reject ordinary positions before inspecting the remaining limbs. In
+        // particular, do not materialize an Int1088 from a mutable render cursor.
+        long low = x ? pos.xLimb(0) : pos.zLimb(0);
+        if (low != (minimum ? 0L : -1L)) return false;
+        for (int i = 1; i < 16; ++i) {
+            if ((x ? pos.xLimb(i) : pos.zLimb(i)) != (minimum ? 0L : -1L)) return false;
+        }
+        return (x ? pos.xLimb(16) : pos.zLimb(16)) == (minimum
+                ? net.minecraft.core.Int1088.MIN.limb(16) : net.minecraft.core.Int1088.MAX.limb(16));
     }
 
     public static boolean canSupportRigidBlock(BlockGetter pLevel, BlockPos pPos) {

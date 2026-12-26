@@ -11,6 +11,36 @@ import java.util.Random;
 import org.junit.jupiter.api.Test;
 
 class Int1088MathTest {
+    @Test
+    void roundingTiesStickyBitsAndWordSeamsMatchBigInteger() {
+        for (int precision : new int[] {24, 53}) {
+            for (int bits = precision + 1; bits <= 1087; ++bits) {
+                int discarded = bits - precision;
+                for (int parity = 0; parity < 2; ++parity) {
+                    BigInteger tie = BigInteger.ONE.shiftLeft(bits - 1)
+                            .add(BigInteger.valueOf(parity).shiftLeft(discarded))
+                            .add(BigInteger.ONE.shiftLeft(discarded - 1));
+                    for (int delta : new int[] {-1, 0, 1}) {
+                        for (int sign : new int[] {-1, 1}) {
+                            BigInteger n = tie.add(BigInteger.valueOf(delta)).multiply(BigInteger.valueOf(sign));
+                            Int1088 value = value(n);
+                            for (boolean redundant : new boolean[] {false, true}) {
+                                long[] limbs = view(value, 2, redundant);
+                                int length = redundant ? 17 : value.limbCount();
+                                assertEquals(Double.doubleToRawLongBits(n.doubleValue()),
+                                        Double.doubleToRawLongBits(Int1088Math.toDoubleWithOverflow(limbs, 2, length)));
+                                assertEquals(finiteDouble(n), Int1088Math.toDoubleRounded(limbs, 2, length));
+                                float expected = n.floatValue();
+                                if (Float.isInfinite(expected)) expected = Math.copySign(Float.MAX_VALUE, expected);
+                                assertEquals(expected, Int1088Math.toFloatRounded(limbs, 2, length));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     private static final long SENTINEL = 0x123456789abcdefL;
 
     private static long[] view(Int1088 value, int offset, boolean redundant) {

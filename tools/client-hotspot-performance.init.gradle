@@ -11,12 +11,14 @@ allprojects {
                         'tools/ChunkStorageHotspotProbe.java', 'tools/RenderRegionHotspotProbe.java',
                         'tools/VisibilityGraphHotspotProbe.java', 'tools/VoxelShapeHotspotProbe.java',
                         'tools/NoiseSamplingHotspotProbe.java', 'tools/HeightmapHotspotProbe.java',
-                        'tools/CoordinatePacketHotspotProbe.java', 'tools/BlockStateHotspotProbe.java')
+                        'tools/CoordinatePacketHotspotProbe.java', 'tools/BlockStateHotspotProbe.java',
+                        'tools/LiveClientHotspotProbe.java')
                 classpath = sourceSets.main.runtimeClasspath
                 destinationDirectory = layout.buildDirectory.dir('classes/java/clientHotspotPerformance')
                 javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(17) }
             }
-            def entries = [clientHotspotPerformanceProbe: 'net.minecraft.client.renderer.ClientHotspotPerformanceProbe',
+            def entries = [liveClientHotspotProbe: 'net.minecraft.client.renderer.LiveClientHotspotProbe',
+              clientHotspotPerformanceProbe: 'net.minecraft.client.renderer.ClientHotspotPerformanceProbe',
              noiseVertexPerformanceProbe: 'net.minecraft.world.level.levelgen.synth.NoiseVertexPerformanceProbe',
              biomeLookupPerformanceProbe: 'net.minecraft.client.renderer.BiomeLookupPerformanceProbe',
              frustumPerformanceProbe: 'net.minecraft.client.renderer.RenderPerformanceProbe',

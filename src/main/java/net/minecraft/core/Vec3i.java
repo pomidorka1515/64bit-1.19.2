@@ -123,6 +123,10 @@ public class Vec3i implements Comparable<Vec3i> {
     public long xLow() { return this.getX().lowLimb(); }
     public long zLow() { return this.getZ().lowLimb(); }
 
+    /** Copies a sign-extended axis without materializing mutable coordinate values. */
+    public void copyX(long[] target) { this.getX().copyFixed(target, 0); }
+    public void copyZ(long[] target) { this.getZ().copyFixed(target, 0); }
+
     /**
      * Local section slot in precomputed inclusive block bounds, or -1; no mutable axis materialization.
      * The first block must be section-aligned, and size is the exact inclusive span in blocks,
@@ -471,17 +475,19 @@ public class Vec3i implements Comparable<Vec3i> {
         return this.getZ().equals(value);
     }
 
-    private static int compareX(Vec3i first, Vec3i second) {
-        int result = Long.compare(first.xLimb(Int1088.LIMBS - 1), second.xLimb(Int1088.LIMBS - 1));
-        for (int i = Int1088.LIMBS - 2; result == 0 && i >= 0; --i) {
+    public static int compareX(Vec3i first, Vec3i second) {
+        int top = Math.max(first.xLimbCount(), second.xLimbCount()) - 1;
+        int result = Long.compare(first.xLimb(top), second.xLimb(top));
+        for (int i = top - 1; result == 0 && i >= 0; --i) {
             result = Long.compareUnsigned(first.xLimb(i), second.xLimb(i));
         }
         return result;
     }
 
-    private static int compareZ(Vec3i first, Vec3i second) {
-        int result = Long.compare(first.zLimb(Int1088.LIMBS - 1), second.zLimb(Int1088.LIMBS - 1));
-        for (int i = Int1088.LIMBS - 2; result == 0 && i >= 0; --i) {
+    public static int compareZ(Vec3i first, Vec3i second) {
+        int top = Math.max(first.zLimbCount(), second.zLimbCount()) - 1;
+        int result = Long.compare(first.zLimb(top), second.zLimb(top));
+        for (int i = top - 1; result == 0 && i >= 0; --i) {
             result = Long.compareUnsigned(first.zLimb(i), second.zLimb(i));
         }
         return result;

@@ -230,7 +230,13 @@ public final class Int1088 implements Comparable<Int1088> {
 
     public void copyFixed(long[] dst, int offset) {
         Objects.checkFromIndexSize(offset, LIMBS, dst.length);
-        for (int i = 0; i < LIMBS; ++i) dst[offset + i] = this.limb(i);
+        if (this.rest != null) {
+            System.arraycopy(this.rest, 0, dst, offset, this.length);
+        } else {
+            dst[offset] = this.l0;
+            if (this.length == 2) dst[offset + 1] = this.l1;
+        }
+        Arrays.fill(dst, offset + this.length, offset + LIMBS, this.limb(this.length - 1) >> 63);
     }
 
     /** Internal wrapping arithmetic modulo 2^1088; use addSaturated for coordinates. */

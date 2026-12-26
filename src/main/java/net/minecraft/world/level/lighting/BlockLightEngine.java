@@ -3,6 +3,7 @@ package net.minecraft.world.level.lighting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
@@ -15,6 +16,7 @@ import org.apache.commons.lang3.mutable.MutableInt;
 public final class BlockLightEngine extends LayerLightEngine<BlockLightSectionStorage.BlockDataLayerStorageMap, BlockLightSectionStorage> {
     private static final Direction[] DIRECTIONS = Direction.values();
     private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+    private final BlockPos.MutableBlockPos computedNeighbor = new BlockPos.MutableBlockPos();
 
     public BlockLightEngine(LightChunkGetter chunkSource) {
         super(chunkSource, LightLayer.BLOCK, new BlockLightSectionStorage(chunkSource));
@@ -33,7 +35,7 @@ public final class BlockLightEngine extends LayerLightEngine<BlockLightSectionSt
         if (level >= 15)
             return level;
 
-        Direction direction = Direction.fromNormal(target.getX().compareTo(source.getX()), Integer.compare(target.getY(), source.getY()), target.getZ().compareTo(source.getZ()));
+        Direction direction = Direction.fromNormal(Vec3i.compareX(target, source), Integer.compare(target.getY(), source.getY()), Vec3i.compareZ(target, source));
         if (direction == null)
             return 15;
 
@@ -69,12 +71,17 @@ public final class BlockLightEngine extends LayerLightEngine<BlockLightSectionSt
 
         SectionPos sectionPos = this.storage.updatingSectionData.sectionForBlock(blockPos);
         DataLayer layer = this.storage.getDataLayer(sectionPos, true);
+        int localX = (int) blockPos.xLow() & 15;
+        int localY = blockPos.getY() & 15;
+        int localZ = (int) blockPos.zLow() & 15;
         for (Direction direction : DIRECTIONS) {
-            BlockPos neighbor = blockPos.relative(direction);
+            int x = localX + (int) direction.getStepX(), y = localY + direction.getStepY(), z = localZ + (int) direction.getStepZ();
+            boolean inside = (x | y | z) >= 0 && (x | y | z) < 16;
+            BlockPos neighbor = this.computedNeighbor.setWithOffset(blockPos, direction);
             if (!neighbor.equals(blockPos) && !neighbor.equals(excludedNeighbor)) {
-                DataLayer neighborLayer = sectionPos.contains(neighbor) ? layer : this.storage.getDataLayer(SectionPos.of(neighbor), true);
+                DataLayer neighborLayer = inside ? layer : this.storage.getDataLayer(SectionPos.of(neighbor), true);
                 if (neighborLayer != null) {
-                    int neighborLevel = this.computeLevelFromNeighbor(neighbor, blockPos, this.getLevel(neighborLayer, neighbor));
+                    int neighborLevel = this.computeLevelFromNeighbor(neighbor, blockPos, 15 - neighborLayer.get(x & 15, y & 15, z & 15));
                     if (computedLevel > neighborLevel)
                         computedLevel = neighborLevel;
                     if (computedLevel == 0)

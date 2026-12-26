@@ -87,7 +87,9 @@ class LightingOptimizationTest {
     void skylightSourcesPropagateAtWorldEdges() {
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
-        for (Int1088 x : new Int1088[] {Int1088.ZERO, Int1088.of(-8, 1), Int1088.MIN, Int1088.MAX}) {
+        for (Int1088 x : new Int1088[] {Int1088.ZERO, Int1088.of(-8, 1),
+                Int1088.ONE.shiftLeftSaturated(160).addSaturated(15),
+                Int1088.ONE.shiftLeftSaturated(1024).negate(), Int1088.MIN, Int1088.MAX}) {
             LightChunkGetter source = new LightChunkGetter() {
                 public BlockGetter getChunkForLighting(Int1088 cx, Int1088 cz) { return EmptyBlockGetter.INSTANCE; }
                 public BlockGetter getLevel() { return EmptyBlockGetter.INSTANCE; }
@@ -107,7 +109,9 @@ class LightingOptimizationTest {
     void blockLightPropagatesAndRetractsAtFullWidthCoordinates() {
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
-        for (Int1088 x : new Int1088[] {Int1088.ZERO, Int1088.of(-8, 1), Int1088.MIN, Int1088.MAX}) {
+        for (Int1088 x : new Int1088[] {Int1088.ZERO, Int1088.of(-8, 1),
+                Int1088.ONE.shiftLeftSaturated(160).addSaturated(15),
+                Int1088.ONE.shiftLeftSaturated(1024).negate(), Int1088.MIN, Int1088.MAX}) {
             BlockPos emitter = new BlockPos(x, 8, Int1088.of(8, -2));
             boolean[] emitting = {true};
             BlockGetter blocks = new BlockGetter() {

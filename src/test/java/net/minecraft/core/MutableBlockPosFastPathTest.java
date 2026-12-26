@@ -11,6 +11,43 @@ class MutableBlockPosFastPathTest {
     private static final BigInteger MAX = MIN.negate().subtract(BigInteger.ONE);
 
     @Test
+    void directionNeighborsPreserveEveryLimbAcrossLocalSeamsAndSaturation() throws Exception {
+        Random random = new Random(561902);
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int bits : new int[]{0, 63, 64, 127, 160, 1024, 1086}) {
+            for (int sign : new int[]{-1, 1}) for (int local = -17; local <= 17; ++local) {
+                Int1088 base = Int1088.ONE.shiftLeftSaturated(bits).multiplySaturated(sign).addSaturated(local);
+                BlockPos source = new BlockPos(base, random.nextInt(), base.negate());
+                for (Direction direction : Direction.values()) {
+                    Int1088 x = sum(source.getX(), Int1088.fromLong(direction.getStepX()));
+                    Int1088 z = sum(source.getZ(), Int1088.fromLong(direction.getStepZ()));
+                    int y = addY(source.getY(), direction.getStepY());
+                    check(cursor.setWithOffset(source, direction), x, y, z);
+                    check(cursor.set(source).setWithOffset(cursor, direction), x, y, z);
+                    assertEquals(new BlockPos(x, y, z), source.relative(direction));
+                }
+            }
+        }
+        for (Int1088 edge : new Int1088[]{Int1088.MIN, Int1088.MAX}) {
+            for (int y : new int[]{Integer.MIN_VALUE, Integer.MAX_VALUE}) {
+                BlockPos source = new BlockPos(edge, y, edge);
+                for (Direction direction : Direction.values()) {
+                    check(cursor.setWithOffset(source, direction),
+                            sum(edge, Int1088.fromLong(direction.getStepX())), addY(y, direction.getStepY()),
+                            sum(edge, Int1088.fromLong(direction.getStepZ())));
+                }
+            }
+        }
+        // Bulk copies and scalar offsets no longer require the three temporary
+        // full-width arithmetic arrays, even after visiting wide coordinates.
+        for (String name : new String[]{"scratchX", "scratchZ", "scratchOther"}) {
+            var field = BlockPos.MutableBlockPos.class.getDeclaredField(name);
+            field.setAccessible(true);
+            assertNull(field.get(cursor));
+        }
+    }
+
+    @Test
     void narrowOffsetsAndAliasingMatchIndependentSaturatedArithmetic() {
         Random random = new Random(14004);
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();

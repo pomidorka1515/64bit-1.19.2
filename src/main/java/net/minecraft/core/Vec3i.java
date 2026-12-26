@@ -123,6 +123,14 @@ public class Vec3i implements Comparable<Vec3i> {
     public long xLow() { return this.getX().lowLimb(); }
     public long zLow() { return this.getZ().lowLimb(); }
 
+    /**
+     * Local section slot in precomputed inclusive block bounds, or -1; no mutable axis materialization.
+     * The first block must be section-aligned, and size is the exact inclusive span in blocks,
+     * positive and less than 2^63. Bounds must not wrap the signed coordinate domain.
+     */
+    public int xSectionIndex(Int1088 first, Int1088 last, long size) { return this.getX().boundedSectionIndex(first, last, size); }
+    public int zSectionIndex(Int1088 first, Int1088 last, long size) { return this.getZ().boundedSectionIndex(first, last, size); }
+
     protected Vec3i setX(long pX) {
         this.xValue = Int1088.fromLong(pX);
         return this;

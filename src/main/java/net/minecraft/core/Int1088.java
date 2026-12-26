@@ -154,6 +154,32 @@ public final class Int1088 implements Comparable<Int1088> {
                 && Arrays.equals(this.rest, 2, this.length, other.rest, 2, other.length));
     }
 
+    /** Compares all bits above the low word with a canonical, sign-extended limb view. */
+    boolean sameUpperLimbs(long[] other, int otherLength) {
+        if (this.length <= 2 && otherLength <= 2) return this.l1 == other[1];
+        return this.length == otherLength && (this.length == 1 || this.l1 == other[1]
+                && (this.length == 2 || Arrays.equals(this.rest, 2, this.length, other, 2, otherLength)));
+    }
+
+    boolean sameBitsAboveLowWord(Int1088 other) {
+        return this.length <= 2 && other.length <= 2 ? this.l1 == other.l1 : this.sameUpperLimbs(other);
+    }
+
+    int boundedSectionIndex(Int1088 first, Int1088 last, long size) {
+        long offset = this.l0 - first.l0;
+        if (offset < 0 || offset >= size) return -1;
+        Int1088 expected = Long.compareUnsigned(this.l0, first.l0) < 0 ? last : first;
+        return this.sameBitsAboveLowWord(expected) ? (int) (offset >>> 4) : -1;
+    }
+
+    static int boundedSectionIndex(long[] words, int length, Int1088 first, Int1088 last, long size) {
+        long low = words[0];
+        long offset = low - first.l0;
+        if (offset < 0 || offset >= size) return -1;
+        Int1088 expected = Long.compareUnsigned(low, first.l0) < 0 ? last : first;
+        return expected.sameUpperLimbs(words, length) ? (int) (offset >>> 4) : -1;
+    }
+
     /** Tests a signed-long subtraction result, including a carry/borrow across the low word. */
     boolean hasLocalDifference(Int1088 origin, long low, long borrow) {
         long step = borrow + (low >> 63);

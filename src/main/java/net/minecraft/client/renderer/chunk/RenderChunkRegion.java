@@ -19,17 +19,20 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 public class RenderChunkRegion implements BlockAndTintGetter {
-    /** Lowest X/Z section coordinates represented by {@link #chunks}. */
-    private final Int1088 minChunkX;
-    private final Int1088 minChunkZ;
+    private final BlockIndex xIndex;
+    private final BlockIndex zIndex;
     protected final RenderChunk[][] chunks;
     protected final Level level;
 
     RenderChunkRegion(Level pLevel, Int1088 pCenterX, Int1088 pCenterZ, RenderChunk[][] pChunks) {
         this.level = pLevel;
-        this.minChunkX = pCenterX;
-        this.minChunkZ = pCenterZ;
         this.chunks = pChunks;
+        this.xIndex = new BlockIndex(pCenterX, pChunks.length);
+        int maxColumns = 0;
+        for (RenderChunk[] row : pChunks) {
+            if (row != null) maxColumns = Math.max(maxColumns, row.length);
+        }
+        this.zIndex = new BlockIndex(pCenterZ, maxColumns);
     }
 
     public BlockState getBlockState(BlockPos pPos) {
@@ -58,13 +61,43 @@ public class RenderChunkRegion implements BlockAndTintGetter {
 
     @Nullable
     private RenderChunk getChunk(BlockPos pos) {
-        int i = localBlockIndex(pos, true, this.minChunkX, this.chunks.length);
+        int i = this.xIndex.index(pos, true);
         if (i < 0 || this.chunks[i] == null) {
             return null;
         }
 
-        int j = localBlockIndex(pos, false, this.minChunkZ, this.chunks[i].length);
-        return j < 0 ? null : this.chunks[i][j];
+        int j = this.zIndex.index(pos, false);
+        return j < 0 || j >= this.chunks[i].length ? null : this.chunks[i][j];
+    }
+
+    /** Immutable per-axis bounds. Only construction performs full-width shifts/addition. */
+    static final class BlockIndex {
+        private final Int1088 origin;
+        private final int size;
+        private final Int1088 first;
+        private final Int1088 last;
+        private final long sizeInBlocks;
+        private final boolean valid;
+
+        BlockIndex(Int1088 origin, int size) {
+            this.origin = origin;
+            this.size = size;
+            this.first = origin.shiftLeftSaturated(4);
+            long requestedBlocks = Math.max(0L, (long) size * 16);
+            this.last = this.first.addSaturated(Math.max(0L, requestedBlocks - 1));
+            this.sizeInBlocks = size <= 0 ? 0 : this.last.lowLimb() - this.first.lowLimb() + 1;
+            // Reject section origins outside the representable block domain, rather than
+            // accepting the saturated endpoint as an alias for that section.
+            this.valid = size > 0 && this.first.shiftRight(4).equals(origin);
+        }
+
+        int index(BlockPos block, boolean x) {
+            if (!this.valid) return this.size <= 0 ? -1 : localBlockIndex(block, x, this.origin, this.size);
+            // A small region crosses at most one low-word seam. The subtraction is
+            // deliberately modulo 2^64; the upper comparison proves the full value.
+            return x ? block.xSectionIndex(this.first, this.last, this.sizeInBlocks)
+                    : block.zSectionIndex(this.first, this.last, this.sizeInBlocks);
+        }
     }
 
     static int localIndex(Int1088 section, Int1088 origin, int size) {

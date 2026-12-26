@@ -10,6 +10,7 @@ public final class RenderRegionHotspotProbe {
         for (int bits : new int[] {0, 160, 1024}) for (int sign : new int[] {-1, 1}) {
             Int1088 base = bits == 0 ? Int1088.fromLong(-32) : Int1088.ONE.shiftLeftSaturated(bits).multiplySaturated(sign);
             Int1088 origin = base.shiftRight(4);
+            RenderChunkRegion.BlockIndex index = new RenderChunkRegion.BlockIndex(origin, 4);
             for (boolean mutable : new boolean[] {false, true}) for (boolean misses : new boolean[] {false, true}) {
                 BlockPos[] positions = new BlockPos[1024];
                 for (int i = 0; i < positions.length; ++i) {
@@ -33,6 +34,14 @@ public final class RenderRegionHotspotProbe {
                     return sum;
                 });
                 if (reference != direct) throw new AssertionError("Region checksum mismatch");
+                long bounded = ClientHotspotPerformanceProbe.measure(label + " bounded", () -> {
+                    long sum = 0;
+                    for (int i = 0; i < ClientHotspotPerformanceProbe.OPERATIONS; ++i) {
+                        sum += index.index(positions[i & 1023], true);
+                    }
+                    return sum;
+                });
+                if (reference != bounded) throw new AssertionError("Bounded region checksum mismatch");
             }
         }
     }

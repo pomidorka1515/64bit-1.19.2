@@ -522,6 +522,8 @@ public class BlockPos extends Vec3i {
         @Override public boolean zFitsLong() { return zLimbCount() == 1; }
         @Override public long xLow() { return this.mutableX[0]; }
         @Override public long zLow() { return this.mutableZ[0]; }
+        @Override public int xSectionIndex(Int1088 first, Int1088 last, long size) { return Int1088.boundedSectionIndex(this.mutableX, this.mutableXLength, first, last, size); }
+        @Override public int zSectionIndex(Int1088 first, Int1088 last, long size) { return Int1088.boundedSectionIndex(this.mutableZ, this.mutableZLength, first, last, size); }
         @Override protected int xHash() { return Int1088Math.hashXZ(this.mutableX, 0, this.mutableXLength); }
         @Override protected int zHash() { return Int1088Math.hashXZ(this.mutableZ, 0, this.mutableZLength); }
 

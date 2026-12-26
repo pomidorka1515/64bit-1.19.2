@@ -1,3 +1,4 @@
 __pycache__/
 .blended-transition-classes/
 .stage-classes/
+!client-hotspot-performance.md

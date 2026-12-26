@@ -1,0 +1,52 @@
+package net.minecraft.client.renderer;
+
+import net.minecraft.core.Int1088;
+import net.minecraft.world.phys.SectorVec3;
+import net.minecraft.world.phys.Vec3;
+
+/** Camera-relative conversion, entity interpolation and movement normalization. */
+public final class SectorPositionHotspotProbe {
+    public static void main(String[] args) {
+        int count = ClientHotspotPerformanceProbe.OPERATIONS;
+        for (int bits : new int[] {0, 160, 1024}) for (int sign : new int[] {-1, 1}) {
+            Int1088 base = bits == 0 ? Int1088.ZERO : Int1088.ONE.shiftLeftSaturated(bits).multiplySaturated(sign);
+            SectorVec3 camera = SectorVec3.fromBlockAndFraction(base, 0.5, 80, base.negate(), 0.5);
+            SectorVec3[] positions = new SectorVec3[1024];
+            for (int i = 0; i < positions.length; ++i) positions[i] = SectorVec3.fromBlockAndFraction(
+                    base.addSaturated((i & 31) - 16), 0.75, 64 + (i & 15),
+                    base.negate().addSaturated((i >>> 5) - 16), 0.25);
+            String label = "sector bits=" + bits + " sign=" + sign;
+            ClientHotspotPerformanceProbe.measure(label + " relativeTo", () -> {
+                double sum = 0;
+                for (int i = 0; i < count; ++i) {
+                    Vec3 p = positions[i & 1023].relativeTo(camera);
+                    sum += p.x + p.y + p.z;
+                }
+                return Double.doubleToLongBits(sum);
+            });
+            ClientHotspotPerformanceProbe.measure(label + " lerpTo", () -> {
+                double sum = 0;
+                for (int i = 0; i < count; ++i) {
+                    SectorVec3 p = positions[i & 1023].lerpTo(positions[(i + 1) & 1023], (i & 15) / 16.0);
+                    sum += p.relativeX(camera) + p.relativeZ(camera) + p.y();
+                }
+                return Double.doubleToLongBits(sum);
+            });
+            for (double step : new double[] {0.125, 17.25}) {
+                ClientHotspotPerformanceProbe.measure(label + " add step=" + step, () -> {
+                    double sum = 0;
+                    for (int i = 0; i < count; ++i) {
+                        SectorVec3 p = positions[i & 1023].add(step, -0.25, -step);
+                        sum += p.relativeX(camera) - p.relativeZ(camera) + p.y();
+                    }
+                    return Double.doubleToLongBits(sum);
+                });
+            }
+            ClientHotspotPerformanceProbe.measure(label + " blockPosition", () -> {
+                long sum = 0;
+                for (int i = 0; i < count; ++i) sum += positions[i & 1023].blockPosition().hashCode();
+                return sum;
+            });
+        }
+    }
+}

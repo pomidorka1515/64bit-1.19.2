@@ -16,6 +16,15 @@ buildscript {
 import net.minecraftforge.forge.tasks.*
 import org.jetbrains.gradle.ext.*
 
+// Short entry point for the standalone client hotspot suite.
+apply from: 'tools/client-hotspot-performance.init.gradle'
+
+tasks.register('hotspots') {
+    group = 'performance'
+    description = 'Runs every client hotspot performance probe'
+    dependsOn 'clientHotspotPerformance'
+}
+
 apply plugin: 'eclipse'
 apply plugin: 'net.minecraftforge.gradle.patcher'
 apply plugin: 'org.parchmentmc.librarian.forgegradle'

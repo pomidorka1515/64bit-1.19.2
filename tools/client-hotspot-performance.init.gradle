@@ -1,20 +1,47 @@
 allprojects {
     afterEvaluate {
-        if (project == rootProject && plugins.hasPlugin('java')) {
+        if (project == rootProject && plugins.hasPlugin('java')
+                && !tasks.names.contains('compileClientHotspotPerformanceProbe')) {
             def probe = tasks.register('compileClientHotspotPerformanceProbe', JavaCompile) {
                 dependsOn classes
                 source = project.files('tools/ClientHotspotPerformanceProbe.java',
                         'tools/NoiseVertexPerformanceProbe.java', 'tools/RenderPerformanceProbe.java',
-                        'tools/BiomeLookupPerformanceProbe.java')
+                        'tools/BiomeLookupPerformanceProbe.java',
+                        'tools/BlockCoordinateHotspotProbe.java', 'tools/SectorPositionHotspotProbe.java',
+                        'tools/ChunkStorageHotspotProbe.java', 'tools/RenderRegionHotspotProbe.java',
+                        'tools/VisibilityGraphHotspotProbe.java', 'tools/VoxelShapeHotspotProbe.java',
+                        'tools/NoiseSamplingHotspotProbe.java', 'tools/HeightmapHotspotProbe.java',
+                        'tools/CoordinatePacketHotspotProbe.java', 'tools/BlockStateHotspotProbe.java')
                 classpath = sourceSets.main.runtimeClasspath
                 destinationDirectory = layout.buildDirectory.dir('classes/java/clientHotspotPerformance')
                 javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(17) }
             }
-            [clientHotspotPerformanceProbe: 'net.minecraft.client.renderer.ClientHotspotPerformanceProbe',
+            def entries = [clientHotspotPerformanceProbe: 'net.minecraft.client.renderer.ClientHotspotPerformanceProbe',
              noiseVertexPerformanceProbe: 'net.minecraft.world.level.levelgen.synth.NoiseVertexPerformanceProbe',
              biomeLookupPerformanceProbe: 'net.minecraft.client.renderer.BiomeLookupPerformanceProbe',
-             frustumPerformanceProbe: 'net.minecraft.client.renderer.RenderPerformanceProbe'].each { name, entry ->
-                tasks.register(name, JavaExec) {
+             frustumPerformanceProbe: 'net.minecraft.client.renderer.RenderPerformanceProbe',
+             blockNeighborPerformanceProbe: 'net.minecraft.client.renderer.BlockCoordinateHotspotProbe',
+             sectionCoordinatePerformanceProbe: 'net.minecraft.client.renderer.BlockCoordinateHotspotProbe',
+             chunkMapPerformanceProbe: 'net.minecraft.client.renderer.BlockCoordinateHotspotProbe',
+             sectorPositionPerformanceProbe: 'net.minecraft.client.renderer.SectorPositionHotspotProbe',
+             chunkStoragePerformanceProbe: 'net.minecraft.client.renderer.ChunkStorageHotspotProbe',
+             sectionStoragePerformanceProbe: 'net.minecraft.client.renderer.ChunkStorageHotspotProbe',
+             packedStoragePerformanceProbe: 'net.minecraft.client.renderer.ChunkStorageHotspotProbe',
+             renderRegionPerformanceProbe: 'net.minecraft.client.renderer.chunk.RenderRegionHotspotProbe',
+             visibilityGraphPerformanceProbe: 'net.minecraft.client.renderer.VisibilityGraphHotspotProbe',
+             voxelShapePerformanceProbe: 'net.minecraft.client.renderer.VoxelShapeHotspotProbe',
+             noiseSamplingPerformanceProbe: 'net.minecraft.world.level.levelgen.synth.NoiseSamplingHotspotProbe',
+             heightmapPerformanceProbe: 'net.minecraft.client.renderer.HeightmapHotspotProbe',
+             blockStatePerformanceProbe: 'net.minecraft.client.renderer.BlockStateHotspotProbe',
+             blockPacketPerformanceProbe: 'net.minecraft.client.renderer.CoordinatePacketHotspotProbe',
+             chunkPacketPerformanceProbe: 'net.minecraft.client.renderer.CoordinatePacketHotspotProbe',
+             sectionPacketPerformanceProbe: 'net.minecraft.client.renderer.CoordinatePacketHotspotProbe']
+            def previous
+            def runs = entries.collect { name, entry ->
+                def predecessor = previous
+                def run = tasks.register(name, JavaExec) {
+                    group = 'performance'
+                    description = "Runs the headless ${name} workload (not an FPS benchmark)"
                     dependsOn probe
                     classpath = project.files(probe.flatMap { it.destinationDirectory }) +
                             (findProperty('baselineClasses') ? project.files(findProperty('baselineClasses')) : project.files()) +
@@ -22,7 +49,24 @@ allprojects {
                     mainClass = entry
                     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
                     maxHeapSize = '512M'
+                    def modes = [blockNeighborPerformanceProbe: 'neighbors', sectionCoordinatePerformanceProbe: 'sections',
+                                 chunkMapPerformanceProbe: 'chunk-map', chunkStoragePerformanceProbe: 'chunks',
+                                 sectionStoragePerformanceProbe: 'sections', packedStoragePerformanceProbe: 'packed',
+                                 blockPacketPerformanceProbe: 'blocks', chunkPacketPerformanceProbe: 'chunks',
+                                 sectionPacketPerformanceProbe: 'sections']
+                    if (modes.containsKey(name)) args modes[name]
+                    systemProperty 'hotspot.warmup', findProperty('hotspotWarmup') ?: '10'
+                    systemProperty 'hotspot.samples', findProperty('hotspotSamples') ?: '7'
+                    // Serialize microbenchmarks even when Gradle parallel execution is enabled.
+                    if (predecessor != null) mustRunAfter predecessor
                 }
+                previous = run
+                return run
+            }
+            tasks.register('clientHotspotPerformance') {
+                group = 'performance'
+                description = 'Runs every client hotspot performance probe sequentially'
+                dependsOn runs
             }
             tasks.register('compileClientHotspotBaseline', JavaCompile) {
                 dependsOn classes

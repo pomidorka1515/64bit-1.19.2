@@ -141,7 +141,10 @@ public class Camera {
 
     protected void setPosition(SectorVec3 pPos) {
         this.exactPosition = pPos;
-        this.blockPosition.set(pPos.blockPosition());
+        double blockY = Math.floor(pPos.y());
+        if (blockY < Integer.MIN_VALUE || blockY > (double) Integer.MAX_VALUE)
+            throw new IllegalStateException("Y coordinate is outside BlockPos's integer range: " + pPos.y());
+        this.blockPosition.set(pPos.blockX(), (int) blockY, pPos.blockZ());
     }
 
     /** Local X/Z offsets from the exact horizontal block base; Y remains vertical world height. */

@@ -11,6 +11,18 @@ class Int1088LocalDifferenceTest {
     private static final BigInteger LONG_MAX = BigInteger.valueOf(Long.MAX_VALUE);
 
     @Test
+    void localOffsetsAcrossEveryCarryChainRetainTheFullWorldIdentity() {
+        for (int bit = 64; bit <= 1024; bit += 64) for (int sign : new int[] {-1, 1}) {
+            Int1088 seam = Int1088.ONE.shiftLeftSaturated(bit).multiplySaturated(sign);
+            for (long offset : new long[] {Long.MIN_VALUE, -17, -1, 0, 1, 17, Long.MAX_VALUE}) {
+                Int1088 nearby = seam.addSaturated(offset);
+                check(seam, nearby);
+                check(nearby, seam);
+            }
+        }
+    }
+
+    @Test
     void differencesAndDistancesMatchIndependentOracle() {
         long seed = 108806;
         System.out.println("local-difference seed=" + seed);

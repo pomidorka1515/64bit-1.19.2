@@ -154,6 +154,49 @@ public final class Int1088 implements Comparable<Int1088> {
                 && Arrays.equals(this.rest, 2, this.length, other.rest, 2, other.length));
     }
 
+    /** Tests a signed-long subtraction result, including a carry/borrow across the low word. */
+    boolean hasLocalDifference(Int1088 origin, long low, long borrow) {
+        long step = borrow + (low >> 63);
+        if (step == 0) return this.sameUpperLimbs(origin);
+        if (this.length == origin.length && this.rest != null) {
+            // Wide local positions usually differ only by a carry through a
+            // run of zero/all-one words. Access canonical arrays directly:
+            // limb() would repeat bounds and sign-extension checks per word.
+            long word = origin.l1;
+            if (this.l1 != word + step) return false;
+            int i = 2;
+            boolean propagate = step > 0 ? word == -1L : word == 0L;
+            while (propagate && i < this.length) {
+                word = origin.rest[i];
+                if (this.rest[i] != word + step) return false;
+                propagate = step > 0 ? word == -1L : word == 0L;
+                ++i;
+            }
+            if (i < this.length)
+                return Arrays.equals(this.rest, i, this.length, origin.rest, i, this.length);
+            return (this.rest[this.length - 1] >> 63)
+                    == (origin.rest[this.length - 1] >> 63) + (propagate ? step : 0L);
+        }
+        int end = Math.max(this.length, origin.length);
+        for (int i = 1; i < end; ++i) {
+            long word = origin.limb(i);
+            long expected = word + step;
+            if (this.limb(i) != expected) return false;
+            if (step > 0 ? expected != 0L : word != 0L) {
+                // The remaining words are unchanged; use the bulk comparison
+                // when both values have the same canonical width.
+                if (this.length == origin.length && i + 1 < end) {
+                    return this.rest == origin.rest
+                            || java.util.Arrays.equals(this.rest, i + 1, end, origin.rest, i + 1, end);
+                }
+                step = 0;
+            }
+        }
+        // Compare a virtual sign word as well: the full-width endpoints must
+        // not wrap into an apparently small displacement.
+        return (this.limb(end - 1) >> 63) == (origin.limb(end - 1) >> 63) + step;
+    }
+
     public Int1088 copy() {
         return this.fitsLong() ? new Int1088(this.l0) : this.length == 2 ? new Int1088(this.l0, this.l1)
                 : new Int1088(this.rest.clone());
@@ -199,8 +242,12 @@ public final class Int1088 implements Comparable<Int1088> {
     private Int1088 addLongSaturated(long offset) {
         // Do not call words().clone(): the inline two-limb representation would
         // otherwise allocate both a temporary view and the result buffer.
-        long[] out = new long[this.length];
-        for (int i = 0; i < this.length; ++i) out[i] = this.limb(i);
+        long[] out;
+        if (this.rest != null) {
+            out = this.rest.clone();
+        } else {
+            out = new long[] {this.l0, this.l1};
+        }
         long previous = out[0];
         out[0] = previous + offset;
         // Adding a negative offset propagates a borrow, a positive one a carry.

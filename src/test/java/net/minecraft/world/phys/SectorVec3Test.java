@@ -11,6 +11,48 @@ import org.junit.jupiter.api.Test;
 
 class SectorVec3Test {
     @Test
+    void localRenderInterpolationMatchesWorldInterpolationAcrossEveryLimbSeam() {
+        for (int bit = 64; bit <= 1024; bit += 64) for (int sign : new int[] {-1, 1}) {
+            Int1088 base = Int1088.ONE.shiftLeftSaturated(bit).multiplySaturated(sign);
+            SectorVec3 camera = SectorVec3.fromBlockAndFraction(base, 0.5, 80, base.negate(), 0.5);
+            SectorVec3 start = camera.add(-17.75, -3, 16.25);
+            SectorVec3 end = camera.add(18.25, 5, -18.75);
+            for (double amount : new double[] {0, 0.125, 0.5, 0.875, 1}) {
+                SectorVec3 exact = start.lerpTo(end, amount);
+                assertEquals(exact.relativeX(camera), start.lerpRelativeX(end, amount, camera), 1.0E-12);
+                assertEquals(exact.relativeY(camera), start.lerpRelativeY(end, amount, camera), 1.0E-12);
+                assertEquals(exact.relativeZ(camera), start.lerpRelativeZ(end, amount, camera), 1.0E-12);
+            }
+        }
+    }
+
+    @Test
+    void localLongCarriesSaturateFractionsOnlyWhenTheyOverflow() {
+        for (Int1088 block : new Int1088[] {Int1088.MIN,
+                Int1088.MIN.addSaturated(Long.MAX_VALUE),
+                Int1088.MIN.addSaturated(Long.MAX_VALUE).addSaturated(1)}) {
+            SectorVec3 start = SectorVec3.fromBlockAndFraction(block, 0, 0, block, 0);
+            SectorVec3 moved = start.add(-0x1.0p63, 0, -0x1.0p63);
+            assertEquals(Int1088.MIN, moved.blockX());
+            assertEquals(0.0, moved.subX());
+        }
+        for (int carry : new int[] {2, 17, 1024}) {
+            SectorVec3 high = SectorVec3.fromBlockAndFraction(Int1088.MAX.addSaturated(-carry), 0.25,
+                    0, Int1088.MIN.addSaturated(carry), 0.75);
+            SectorVec3 edge = high.add(carry, 0, -carry);
+            assertEquals(Int1088.MAX, edge.blockX());
+            assertEquals(0.25, edge.subX());
+            assertEquals(Int1088.MIN, edge.blockZ());
+            assertEquals(0.75, edge.subZ());
+            SectorVec3 overflow = high.add(carry + 1, 0, -carry - 1);
+            assertEquals(Int1088.MAX, overflow.blockX());
+            assertEquals(Math.nextDown(1.0), overflow.subX());
+            assertEquals(Int1088.MIN, overflow.blockZ());
+            assertEquals(0.0, overflow.subZ());
+        }
+    }
+
+    @Test
     void commonFractionNormalizationMatchesWideArithmeticAtBoundaries() {
         Int1088 seam = Int1088.ONE.shiftLeftSaturated(127);
         Int1088[] blocks = {Int1088.MIN, Int1088.MIN.addSaturated(Int1088.ONE),

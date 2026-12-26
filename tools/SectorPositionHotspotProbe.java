@@ -24,7 +24,7 @@ public final class SectorPositionHotspotProbe {
                 }
                 return Double.doubleToLongBits(sum);
             });
-            ClientHotspotPerformanceProbe.measure(label + " lerpTo", () -> {
+            long worldInterpolation = ClientHotspotPerformanceProbe.measure(label + " lerpTo", () -> {
                 double sum = 0;
                 for (int i = 0; i < count; ++i) {
                     SectorVec3 p = positions[i & 1023].lerpTo(positions[(i + 1) & 1023], (i & 15) / 16.0);
@@ -32,6 +32,19 @@ public final class SectorPositionHotspotProbe {
                 }
                 return Double.doubleToLongBits(sum);
             });
+            long localInterpolation = ClientHotspotPerformanceProbe.measure(label + " lerpRelative", () -> {
+                double sum = 0;
+                for (int i = 0; i < count; ++i) {
+                    SectorVec3 start = positions[i & 1023];
+                    SectorVec3 end = positions[(i + 1) & 1023];
+                    double amount = (i & 15) / 16.0;
+                    sum += start.lerpRelativeX(end, amount, camera)
+                            + start.lerpRelativeZ(end, amount, camera)
+                            + (start.y() + end.relativeY(start) * amount);
+                }
+                return Double.doubleToLongBits(sum);
+            });
+            if (worldInterpolation != localInterpolation) throw new AssertionError("Interpolation checksum mismatch");
             for (double step : new double[] {0.125, 17.25}) {
                 ClientHotspotPerformanceProbe.measure(label + " add step=" + step, () -> {
                     double sum = 0;

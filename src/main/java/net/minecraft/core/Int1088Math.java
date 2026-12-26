@@ -56,7 +56,7 @@ public final class Int1088Math {
         }
         long low = value.limb(0) - origin.limb(0);
         long borrow = Long.compareUnsigned(value.limb(0), origin.limb(0)) < 0 ? 1 : 0;
-        if (borrow == (low >>> 63) && value.sameUpperLimbs(origin)) return low;
+        if (value.hasLocalDifference(origin, low, borrow)) return low;
         long extension = low >> 63;
         boolean fits = true;
         long top = low;

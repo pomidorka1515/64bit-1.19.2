@@ -63,12 +63,28 @@ public final class SectorVec3 {
             return new Axis(block.addSaturated(Int1088.fromLong(-1L)), clampFraction(fraction + 1.0D));
         }
         double floor = Math.floor(fraction);
+        if (floor >= -TWO_TO_THE_63 && floor < TWO_TO_THE_63) {
+            long carry = (long) floor;
+            Int1088 result = block.addSaturated(carry);
+            return new Axis(result, carriedFraction(block, result, carry, fraction - floor));
+        }
         Int1088 carry = Int1088.fromDoubleFloorSaturated(floor);
         if (carry.signum() > 0 && block.compareTo(Int1088.MAX.subtract(carry)) > 0)
             return new Axis(Int1088.MAX, Math.nextDown(1.0D));
         if (carry.signum() < 0 && block.compareTo(Int1088.MIN.subtract(carry)) < 0)
             return new Axis(Int1088.MIN, 0.0D);
         return new Axis(block.addSaturated(carry), clampFraction(fraction - floor));
+    }
+
+    private static double carriedFraction(Int1088 block, Int1088 result, long carry, double fraction) {
+        // Only a saturated endpoint needs an overflow check. Ordinary local
+        // movement never constructs MAX - carry / MIN - carry thresholds.
+        if (carry > 0 && result == Int1088.MAX && WorldBounds.signedDifferenceAsLong(result, block) < carry)
+            return Math.nextDown(1.0D);
+        if (carry < 0 && result == Int1088.MIN && (carry == Long.MIN_VALUE
+                ? block.lowLimb() >= 0L : WorldBounds.signedDifferenceAsLong(block, result) < -carry))
+            return 0.0D;
+        return clampFraction(fraction);
     }
 
     private static double finiteFractionOrZero(double fraction) {
@@ -289,6 +305,19 @@ public final class SectorVec3 {
         double newSubZ = this.subZ + dz;
         double newY = this.y + dy;
         requireFinite(newY, "normalized y movement");
+        // Keep the hot path primitive: Axis carriers in a shared, general
+        // normalizer otherwise escape when the JIT cannot inline that method.
+        double floorX = Math.floor(newSubX);
+        double floorZ = Math.floor(newSubZ);
+        if (floorX >= -TWO_TO_THE_63 && floorX < TWO_TO_THE_63
+                && floorZ >= -TWO_TO_THE_63 && floorZ < TWO_TO_THE_63) {
+            long carryX = (long) floorX;
+            long carryZ = (long) floorZ;
+            Int1088 x = this.blockX.addSaturated(carryX);
+            Int1088 z = this.blockZ.addSaturated(carryZ);
+            return new SectorVec3(x, carriedFraction(this.blockX, x, carryX, newSubX - floorX),
+                    newY, z, carriedFraction(this.blockZ, z, carryZ, newSubZ - floorZ));
+        }
         Axis x = Double.isInfinite(newSubX) ? new Axis(newSubX > 0 ? Int1088.MAX : Int1088.MIN, newSubX > 0 ? Math.nextDown(1.0D) : 0.0D) : normalize(this.blockX, newSubX);
         Axis z = Double.isInfinite(newSubZ) ? new Axis(newSubZ > 0 ? Int1088.MAX : Int1088.MIN, newSubZ > 0 ? Math.nextDown(1.0D) : 0.0D) : normalize(this.blockZ, newSubZ);
         return new SectorVec3(x.block, x.fraction, newY, z.block, z.fraction);
@@ -358,8 +387,25 @@ public final class SectorVec3 {
             throw new NullPointerException("target");
         if (!Double.isFinite(amount))
             throw new IllegalArgumentException("amount must be finite");
-        Vec3 delta = target.relativeTo(this);
-        return this.add(delta.x * amount, delta.y * amount, delta.z * amount);
+        return this.add(target.relativeX(this) * amount, target.relativeY(this) * amount,
+                target.relativeZ(this) * amount);
+    }
+
+    /**
+     * Render interpolation in a local frame, without allocating or normalizing
+     * a world position. Callers must use local endpoints and an amount in [0, 1];
+     * extrapolation requiring world-edge saturation must use {@link #lerpTo}.
+     */
+    public double lerpRelativeX(SectorVec3 target, double amount, SectorVec3 origin) {
+        return this.relativeX(origin) + target.relativeX(this) * amount;
+    }
+
+    public double lerpRelativeY(SectorVec3 target, double amount, SectorVec3 origin) {
+        return this.relativeY(origin) + target.relativeY(this) * amount;
+    }
+
+    public double lerpRelativeZ(SectorVec3 target, double amount, SectorVec3 origin) {
+        return this.relativeZ(origin) + target.relativeZ(this) * amount;
     }
 
     public double relativeX(SectorVec3 other) {

@@ -9,6 +9,19 @@ import org.junit.jupiter.api.Test;
 
 class Int1088LongOffsetTest {
     @Test
+    void wideOffsetResultsNeverMutateTheirSharedInput() {
+        for (int bit : new int[] {160, 1024, 1086}) for (int sign : new int[] {-1, 1}) {
+            BigInteger original = BigInteger.ONE.shiftLeft(bit).multiply(BigInteger.valueOf(sign));
+            Int1088 coordinate = value(original);
+            for (long offset : new long[] {-17, -1, 1, 17, Long.MIN_VALUE, Long.MAX_VALUE}) {
+                Int1088 result = coordinate.addSaturated(offset);
+                exact(clamp(original.add(BigInteger.valueOf(offset))), result);
+                exact(original, coordinate);
+            }
+        }
+    }
+
+    @Test
     void primitiveOffsetsMatchOracleAcrossCarriesAndSaturation() {
         for (BigInteger n : boundaries()) {
             Int1088 coordinate = value(n);

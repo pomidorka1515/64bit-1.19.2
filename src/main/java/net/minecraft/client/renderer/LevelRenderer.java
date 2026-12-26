@@ -1504,11 +1504,23 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     }
 
     private void renderEntity(Entity pEntity, double pCamX, double pCamY, double pCamZ, float pPartialTick, PoseStack pPoseStack, MultiBufferSource pBufferSource) {
-        SectorVec3 exact = pEntity.interpolatedExactPosition(pPartialTick);
-        SectorVec3 camera = this.exactRenderCameraPosition;
-        Vec3 local = exact.relativeTo(java.util.Objects.requireNonNull(camera, "exact render camera"));
+        SectorVec3 current = pEntity.sectorPosition();
+        SectorVec3 old = pEntity.oldExactPosition();
+        if (old == null) old = current;
+        SectorVec3 camera = java.util.Objects.requireNonNull(this.exactRenderCameraPosition, "exact render camera");
+        double x = old.lerpRelativeX(current, pPartialTick, camera);
+        double y = old.lerpRelativeY(current, pPartialTick, camera);
+        double z = old.lerpRelativeZ(current, pPartialTick, camera);
+        if (!(pPartialTick >= 0.0F && pPartialTick <= 1.0F) || old.localSpanExceeds(current)) {
+            // Retain the saturating world-space behavior for teleports and
+            // extrapolation; only ordinary local render motion bypasses it.
+            SectorVec3 exact = old.lerpTo(current, pPartialTick);
+            x = exact.relativeX(camera);
+            y = exact.relativeY(camera);
+            z = exact.relativeZ(camera);
+        }
         float f = Mth.lerp(pPartialTick, pEntity.yRotO, pEntity.getYRot());
-        this.entityRenderDispatcher.render(pEntity, local.x, local.y, local.z, f, pPartialTick, pPoseStack, pBufferSource, this.entityRenderDispatcher.getPackedLightCoords(pEntity, pPartialTick));
+        this.entityRenderDispatcher.render(pEntity, x, y, z, f, pPartialTick, pPoseStack, pBufferSource, this.entityRenderDispatcher.getPackedLightCoords(pEntity, pPartialTick));
     }
 
     private void renderChunkLayer(RenderType pRenderType, PoseStack pPoseStack, double pCamX, double pCamY, double pCamZ, Matrix4f pProjectionMatrix) {

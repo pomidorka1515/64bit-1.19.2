@@ -58,10 +58,6 @@ public final class Int1088 implements Comparable<Int1088> {
         this.rest = null;
     }
 
-    private long[] words() {
-        return this.rest != null ? this.rest : this.length == 1 ? new long[]{this.l0} : new long[]{this.l0, this.l1};
-    }
-
     public static Int1088 of(long... limbs) {
         return fromLimbs(limbs, 0, limbs.length);
     }
@@ -239,19 +235,15 @@ public final class Int1088 implements Comparable<Int1088> {
         return this.binaryArithmetic(other, true, true);
     }
 
-    /**
-     * Binary arithmetic directly over the inline limbs.  The old implementation
-     * passed {@link #words()} to Int1088Math; that creates a short temporary
-     * array for every two-limb operand even though all arithmetic already reads
-     * sign-extended limbs.  This path allocates only the immutable result's
-     * backing array (and only when the result is genuinely wide).
-     */
+    /** Only the escaping immutable result owns an allocation; temporary limbs are borrowed. */
     private Int1088 binaryArithmetic(Int1088 other, boolean subtract, boolean saturate) {
-        long[] out = new long[LIMBS];
-        int length = subtract
-                ? (saturate ? Int1088Math.subtractSaturated(this, other, out) : Int1088Math.subtract(this, other, out))
-                : (saturate ? Int1088Math.addSaturated(this, other, out) : Int1088Math.add(this, other, out));
-        return result(out, length);
+        try (Int1088Scratch scratch = Int1088Scratch.acquire()) {
+            long[] out = scratch.limbs();
+            int length = subtract
+                    ? (saturate ? Int1088Math.subtractSaturated(this, other, out) : Int1088Math.subtract(this, other, out))
+                    : (saturate ? Int1088Math.addSaturated(this, other, out) : Int1088Math.add(this, other, out));
+            return fromLimbs(out, 0, length);
+        }
     }
 
     public Int1088 negate() {
@@ -296,8 +288,11 @@ public final class Int1088 implements Comparable<Int1088> {
             long r = this.lowLimb() << bits;
             if ((r >> bits) == this.lowLimb()) return fromLong(r);
         }
-        long[] out = new long[LIMBS];
-        return result(out, Int1088Math.shiftLeftSaturated(this.words(), 0, this.limbCount(), bits, out, 0));
+        try (Int1088Scratch input = Int1088Scratch.acquire(); Int1088Scratch output = Int1088Scratch.acquire()) {
+            input.copyFrom(this);
+            long[] out = output.limbs();
+            return fromLimbs(out, 0, Int1088Math.shiftLeftSaturated(input.limbs(), 0, this.length, bits, out, 0));
+        }
     }
 
     /** Logical shift of the full 1088-bit pattern, for magnitude helpers only. */
@@ -312,17 +307,21 @@ public final class Int1088 implements Comparable<Int1088> {
             long hi = i + words + 1 < LIMBS ? this.limb(i + words + 1) : 0;
             out[i] = shift == 0 ? lo : (lo >>> shift) | (hi << (64 - shift));
         }
-        return fromFixedLimbs(out);
+        return ownedResult(out);
     }
 
     private Int1088 bitwise(Int1088 other, int operation) {
         int length = Math.max(this.limbCount(), other.limbCount());
+        long low = operation == 0 ? this.l0 & other.l0 : operation == 1 ? this.l0 | other.l0 : this.l0 ^ other.l0;
+        if (length == 1) return fromLong(low);
+        long high = operation == 0 ? this.l1 & other.l1 : operation == 1 ? this.l1 | other.l1 : this.l1 ^ other.l1;
+        if (length == 2) return high == (low >> 63) ? fromLong(low) : new Int1088(low, high);
         long[] out = new long[length];
         for (int i = 0; i < length; ++i) {
             long a = this.limb(i), b = other.limb(i);
             out[i] = operation == 0 ? a & b : operation == 1 ? a | b : a ^ b;
         }
-        return fromLimbs(out, 0, length);
+        return ownedResult(out);
     }
 
     public Int1088 and(Int1088 other) {
@@ -339,6 +338,7 @@ public final class Int1088 implements Comparable<Int1088> {
 
     public Int1088 not() {
         if (this.fitsLong()) return fromLong(~this.l0);
+        if (this.length == 2) return new Int1088(~this.l0, ~this.l1);
         long[] out = new long[this.limbCount()];
         for (int i = 0; i < out.length; ++i) out[i] = ~this.limb(i);
         return new Int1088(out);
@@ -354,12 +354,17 @@ public final class Int1088 implements Comparable<Int1088> {
     }
 
     public Int1088 multiplySaturated(long factor) {
+        if (factor == 0) return ZERO;
+        if (factor == 1) return this;
         if (this.fitsLong()) {
             long a = this.lowLimb(), r = a * factor;
             if (Math.multiplyHigh(a, factor) == (r >> 63)) return fromLong(r);
         }
-        long[] out = new long[LIMBS];
-        return result(out, Int1088Math.multiplySaturated(this.words(), 0, this.limbCount(), factor, out, 0));
+        try (Int1088Scratch input = Int1088Scratch.acquire(); Int1088Scratch output = Int1088Scratch.acquire()) {
+            input.copyFrom(this);
+            long[] out = output.limbs();
+            return fromLimbs(out, 0, Int1088Math.multiplySaturated(input.limbs(), 0, this.length, factor, out, 0));
+        }
     }
 
     public static Int1088 fromDoubleFloorSaturated(double value) {
@@ -374,22 +379,36 @@ public final class Int1088 implements Comparable<Int1088> {
 
     /** Lossy, ties-to-even projection, clamped to finite double range. */
     public double toDoubleRounded() {
-        return this.fitsLong() ? (double) this.l0 : Int1088Math.toDoubleRounded(this.words(), 0, this.limbCount());
+        if (this.fitsLong()) return (double) this.l0;
+        if (this.rest != null) return Int1088Math.toDoubleRounded(this.rest, 0, this.length);
+        try (Int1088Scratch input = Int1088Scratch.acquire()) {
+            input.copyFrom(this);
+            return Int1088Math.toDoubleRounded(input.limbs(), 0, this.length);
+        }
     }
 
     public double toDoubleSaturated() {
-        return this.fitsLong() ? (double) this.l0 : Int1088Math.toDoubleSaturated(this.words(), 0, this.limbCount());
+        return this.toDoubleRounded();
     }
 
     public float toFloatRounded() {
-        return this.fitsLong() ? (float) this.l0 : Int1088Math.toFloatRounded(this.words(), 0, this.limbCount());
+        if (this.fitsLong()) return (float) this.l0;
+        if (this.rest != null) return Int1088Math.toFloatRounded(this.rest, 0, this.length);
+        try (Int1088Scratch input = Int1088Scratch.acquire()) {
+            input.copyFrom(this);
+            return Int1088Math.toFloatRounded(input.limbs(), 0, this.length);
+        }
     }
 
     public Int1088 floorDivideSaturated(int divisor) {
         if (divisor <= 0) throw new IllegalArgumentException("Divisor must be positive");
+        if (divisor == 1) return this;
         if (this.fitsLong()) return fromLong(Math.floorDiv(this.lowLimb(), (long) divisor));
-        long[] out = new long[LIMBS];
-        return result(out, Int1088Math.floorDivide(this.words(), 0, this.limbCount(), divisor, out, 0));
+        try (Int1088Scratch input = Int1088Scratch.acquire(); Int1088Scratch output = Int1088Scratch.acquire()) {
+            input.copyFrom(this);
+            long[] out = output.limbs();
+            return fromLimbs(out, 0, Int1088Math.floorDivide(input.limbs(), 0, this.length, divisor, out, 0));
+        }
     }
 
     /** Cold signed floor division. Zero is rejected; MIN / -1 saturates to MAX. */

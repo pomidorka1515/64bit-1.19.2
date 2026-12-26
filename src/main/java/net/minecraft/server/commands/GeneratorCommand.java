@@ -54,7 +54,7 @@ public final class GeneratorCommand {
         GeneratorConfig previous = data.generatorConfig();
         data.setGeneratorConfig(change.mode != null ? previous.withMode(change.mode) : previous.withPrecision(change.precision));
         try {
-            if (!source.getServer().saveEverything(false, true, true)) throw new IllegalStateException("World save did not complete");
+            source.getServer().saveWorldData();
         } catch (RuntimeException exception) {
             data.setGeneratorConfig(previous);
             com.mojang.logging.LogUtils.getLogger().error("Could not save generator settings", exception);

@@ -518,6 +518,17 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return flag;
     }
 
+    /**
+     * Saves only the world metadata, without flushing players or chunks.
+     *
+     * This is used for settings that are stored in level.dat and do not change
+     * any world contents. Keeping it separate from saveEverything prevents a
+     * metadata-only command from synchronously walking every loaded chunk.
+     */
+    public void saveWorldData() {
+        this.storageSource.saveDataTag(this.registryAccess(), this.worldData, this.getPlayerList().getSingleplayerData());
+    }
+
     public void close() {
         this.stopServer();
     }

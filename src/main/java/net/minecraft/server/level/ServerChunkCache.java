@@ -202,6 +202,20 @@ public class ServerChunkCache extends ChunkSource {
         return chunk;
     }
 
+    @Nullable
+    public ChunkAccess getChunkNow(long[] x, int xl, long[] z, int zl, ChunkStatus status) {
+        if (Thread.currentThread() != this.mainThread) return null;
+        for (int i = 0; i < 4; ++i) {
+            ChunkPos pos = this.lastChunkPos[i];
+            if (pos != null && this.lastChunkStatus[i] == status
+                    && pos.equals(x, xl, z, zl)) {
+                this.level.getProfiler().incrementCounter("getChunkNow");
+                return this.lastChunk[i];
+            }
+        }
+        return this.getChunkNow(Int1088.fromLimbs(x, 0, xl), Int1088.fromLimbs(z, 0, zl), status);
+    }
+
     private void clearCache() {
         Arrays.fill(this.lastChunkPos, null);
         Arrays.fill(this.lastChunkStatus, (Object) null);

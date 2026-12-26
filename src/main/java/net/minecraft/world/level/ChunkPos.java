@@ -89,6 +89,13 @@ public class ChunkPos {
                 && (this.z == null ? z.fitsLong() && this.narrowZ == z.lowLimb() : this.z.equals(z));
     }
     public boolean equals(long x, long z) { return this.x == null && this.z == null && this.narrowX == x && this.narrowZ == z; }
+    /** Exact comparison with canonical borrowed limb views, without boxing inline axes. */
+    public boolean equals(long[] x, int xl, long[] z, int zl) {
+        if (this.xLimbCount() != xl || this.zLimbCount() != zl) return false;
+        for (int i = 0; i < xl; ++i) if (this.xLimb(i) != x[i]) return false;
+        for (int i = 0; i < zl; ++i) if (this.zLimb(i) != z[i]) return false;
+        return true;
+    }
     @Override public boolean equals(Object other) {
         if (this == other) return true;
         if (!(other instanceof ChunkPos)) return false;

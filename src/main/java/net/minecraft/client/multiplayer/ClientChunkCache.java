@@ -105,6 +105,25 @@ public class ClientChunkCache extends ChunkSource {
     }
 
     @Nullable
+    public LevelChunk getChunk(long[] x, int xl, long[] z, int zl, ChunkStatus status, boolean load) {
+        Storage current = this.storage;
+        int ix = Math.floorMod(net.minecraft.core.Int1088Math.remainder(x, 0, xl, current.viewRange), current.viewRange);
+        int iz = Math.floorMod(net.minecraft.core.Int1088Math.remainder(z, 0, zl, current.viewRange), current.viewRange);
+        LevelChunk chunk = current.getChunk(iz * current.viewRange + ix);
+        if (chunk != null && chunk.getPos().equals(x, xl, z, zl)) {
+            try (net.minecraft.core.Int1088Scratch center = net.minecraft.core.Int1088Scratch.acquire()) {
+                center.copyFrom(current.viewCenterX);
+                long dx = net.minecraft.core.Int1088Math.signedDifferenceAsLong(x, 0, xl, center.limbs(), 0, center.length());
+                center.copyFrom(current.viewCenterZ);
+                long dz = net.minecraft.core.Int1088Math.signedDifferenceAsLong(z, 0, zl, center.limbs(), 0, center.length());
+                if (dx >= -current.chunkRadius && dx <= current.chunkRadius
+                        && dz >= -current.chunkRadius && dz <= current.chunkRadius) return chunk;
+            }
+        }
+        return load ? this.emptyChunk : null;
+    }
+
+    @Nullable
     public LevelChunk replaceWithPacketData(long pX, long pZ, FriendlyByteBuf pBuffer, CompoundTag pTag, Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> pConsumer) {
         return this.replaceWithPacketData(net.minecraft.core.Int1088.fromLong(pX), net.minecraft.core.Int1088.fromLong(pZ), pBuffer, pTag, pConsumer);
     }

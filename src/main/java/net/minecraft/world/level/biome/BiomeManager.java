@@ -4,10 +4,11 @@ import com.google.common.hash.Hashing;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Int1088;
+import net.minecraft.core.Int1088Math;
+import net.minecraft.core.Int1088Scratch;
 import net.minecraft.core.QuartPos;
 import net.minecraft.util.LinearCongruentialGenerator;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.WorldBounds;
 
 public class BiomeManager {
     public static final int CHUNK_CENTER_QUART = QuartPos.fromBlock(8);
@@ -16,6 +17,8 @@ public class BiomeManager {
     private static final int ZOOM_MASK = 3;
     private final BiomeManager.NoiseBiomeSource noiseBiomeSource;
     private final long biomeZoomSeed;
+    private static final long[] MINUS_TWO = {-2L};
+    private static final long[] PLUS_ONE = {1L};
 
     public BiomeManager(BiomeManager.NoiseBiomeSource pNoiseBiomeSource, long pBiomeZoomSeed) {
         this.noiseBiomeSource = pNoiseBiomeSource;
@@ -31,23 +34,32 @@ public class BiomeManager {
     }
 
     public Holder<Biome> getBiome(BlockPos pPos) {
-        Int1088 i = WorldBounds.subtractBlockOffset(pPos.getX(), 2);
+        try (Int1088Scratch xs = Int1088Scratch.acquire(); Int1088Scratch zs = Int1088Scratch.acquire();
+                Int1088Scratch nxs = Int1088Scratch.acquire(); Int1088Scratch nzs = Int1088Scratch.acquire()) {
+            return this.getBiome(pPos, xs.limbs(), zs.limbs(), nxs.limbs(), nzs.limbs());
+        }
+    }
+
+    private Holder<Biome> getBiome(BlockPos pPos, long[] x, long[] z, long[] nx, long[] nz) {
+        for (int word = 0; word < pPos.xLimbCount(); ++word) nx[word] = pPos.xLimb(word);
+        for (int word = 0; word < pPos.zLimbCount(); ++word) nz[word] = pPos.zLimb(word);
+        int xl = Int1088Math.addSaturated(nx, 0, pPos.xLimbCount(), MINUS_TWO, 0, 1, x, 0);
+        int zl = Int1088Math.addSaturated(nz, 0, pPos.zLimbCount(), MINUS_TWO, 0, 1, z, 0);
         int j = pPos.getY() - 2;
-        Int1088 k = WorldBounds.subtractBlockOffset(pPos.getZ(), 2);
-        Int1088 l = i.shiftRight(2);
+        double d0 = (double) (x[0] & 3) / 4.0D;
+        double d2 = (double) (z[0] & 3) / 4.0D;
+        xl = Int1088Math.shiftRight(x, 0, xl, 2, x, 0);
         int i1 = j >> 2;
-        Int1088 j1 = k.shiftRight(2);
+        zl = Int1088Math.shiftRight(z, 0, zl, 2, z, 0);
         // The eight corners use only two coordinates on each horizontal axis.
         // In particular, do not re-hash every upper limb four times per corner.
-        Int1088 nextX = WorldBounds.addBlockOffset(l, 1);
-        Int1088 nextZ = WorldBounds.addBlockOffset(j1, 1);
-        long seedX = net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(l);
-        long seedNextX = net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(nextX);
-        long seedZ = net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(j1);
-        long seedNextZ = net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(nextZ);
-        double d0 = (double) (i.lowLimb() & 3) / 4.0D;
+        int nxl = Int1088Math.addSaturated(x, 0, xl, PLUS_ONE, 0, 1, nx, 0);
+        int nzl = Int1088Math.addSaturated(z, 0, zl, PLUS_ONE, 0, 1, nz, 0);
+        long seedX = net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(x, 0, xl);
+        long seedNextX = net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(nx, 0, nxl);
+        long seedZ = net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(z, 0, zl);
+        long seedNextZ = net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(nz, 0, nzl);
         double d1 = (double) (j & 3) / 4.0D;
-        double d2 = (double) (k.lowLimb() & 3) / 4.0D;
         int k1 = 0;
         double d3 = Double.POSITIVE_INFINITY;
 
@@ -67,10 +79,9 @@ public class BiomeManager {
             }
         }
 
-        Int1088 l2 = (k1 & 4) == 0 ? l : nextX;
         int i3 = (k1 & 2) == 0 ? i1 : i1 + 1;
-        Int1088 j3 = (k1 & 1) == 0 ? j1 : nextZ;
-        return this.noiseBiomeSource.getNoiseBiome(l2, i3, j3);
+        return this.noiseBiomeSource.getNoiseBiome((k1 & 4) == 0 ? x : nx, (k1 & 4) == 0 ? xl : nxl,
+                i3, (k1 & 1) == 0 ? z : nz, (k1 & 1) == 0 ? zl : nzl);
     }
 
     public Holder<Biome> getNoiseBiomeAtPosition(double pX, double pY, double pZ) {
@@ -81,10 +92,14 @@ public class BiomeManager {
     }
 
     public Holder<Biome> getNoiseBiomeAtPosition(BlockPos pPos) {
-        Int1088 i = pPos.getX().shiftRight(2);
-        int j = QuartPos.fromBlock(pPos.getY());
-        Int1088 k = pPos.getZ().shiftRight(2);
-        return this.getNoiseBiomeAtQuart(i, j, k);
+        try (Int1088Scratch xs = Int1088Scratch.acquire(); Int1088Scratch zs = Int1088Scratch.acquire()) {
+            long[] x = xs.limbs(), z = zs.limbs();
+            for (int word = 0; word < pPos.xLimbCount(); ++word) x[word] = pPos.xLimb(word);
+            for (int word = 0; word < pPos.zLimbCount(); ++word) z[word] = pPos.zLimb(word);
+            int xl = Int1088Math.shiftRight(x, 0, pPos.xLimbCount(), 2, x, 0);
+            int zl = Int1088Math.shiftRight(z, 0, pPos.zLimbCount(), 2, z, 0);
+            return this.noiseBiomeSource.getNoiseBiome(x, xl, QuartPos.fromBlock(pPos.getY()), z, zl);
+        }
     }
 
     public Holder<Biome> getNoiseBiomeAtQuart(long pX, int pY, long pZ) {
@@ -116,6 +131,11 @@ public class BiomeManager {
     }
 
     public interface NoiseBiomeSource {
+        /** Borrowed canonical limb views, valid only for this call. Never retain the arrays. */
+        default Holder<Biome> getNoiseBiome(long[] x, int xl, int y, long[] z, int zl) {
+            return this.getNoiseBiome(Int1088.fromLimbs(x, 0, xl), y, Int1088.fromLimbs(z, 0, zl));
+        }
+
         default Holder<Biome> getNoiseBiome(long pX, int pY, long pZ) {
             return this.getNoiseBiome(Int1088.fromLong(pX), pY, Int1088.fromLong(pZ));
         }

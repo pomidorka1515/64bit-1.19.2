@@ -6,6 +6,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Int1088;
+import net.minecraft.core.Int1088Math;
+import net.minecraft.core.Int1088Scratch;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.tags.FluidTags;
@@ -27,6 +29,12 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
 
     @Nullable
     ChunkAccess getChunk(net.minecraft.core.Int1088 pX, net.minecraft.core.Int1088 pZ, ChunkStatus pRequiredStatus, boolean pNonnull);
+
+    /** Borrowed canonical coordinate views; implementations must not retain them. */
+    @Nullable
+    default ChunkAccess getChunk(long[] x, int xl, long[] z, int zl, ChunkStatus status, boolean load) {
+        return this.getChunk(Int1088.fromLimbs(x, 0, xl), Int1088.fromLimbs(z, 0, zl), status, load);
+    }
 
     /** @deprecated */
     @Deprecated
@@ -75,15 +83,30 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
     }
 
     default Holder<Biome> getNoiseBiome(long pX, int pY, long pZ) {
-        return this.getNoiseBiome(Int1088.fromLong(pX), pY, Int1088.fromLong(pZ));
+        try (Int1088Scratch x = Int1088Scratch.acquire(); Int1088Scratch z = Int1088Scratch.acquire()) {
+            x.limbs()[0] = pX;
+            z.limbs()[0] = pZ;
+            return this.getNoiseBiome(x.limbs(), 1, pY, z.limbs(), 1);
+        }
     }
 
     default Holder<Biome> getNoiseBiome(Int1088 pX, int pY, Int1088 pZ) {
-        Int1088 sectionX = pX.shiftRight(2);
-        Int1088 sectionZ = pZ.shiftRight(2);
-        ChunkAccess chunkaccess = this.getChunk(sectionX, sectionZ, ChunkStatus.BIOMES, false);
-        // Resolve exact chunk identity before projecting palette/noise sampling coordinates.
-        return chunkaccess != null ? chunkaccess.getNoiseBiome(pX.lowLimb(), pY, pZ.lowLimb()) : this.getUncachedNoiseBiome(pX, pY, pZ);
+        try (Int1088Scratch x = Int1088Scratch.acquire(); Int1088Scratch z = Int1088Scratch.acquire()) {
+            x.copyFrom(pX);
+            z.copyFrom(pZ);
+            return this.getNoiseBiome(x.limbs(), x.length(), pY, z.limbs(), z.length());
+        }
+    }
+
+    default Holder<Biome> getNoiseBiome(long[] x, int xl, int y, long[] z, int zl) {
+        try (Int1088Scratch sx = Int1088Scratch.acquire(); Int1088Scratch sz = Int1088Scratch.acquire()) {
+            int sxl = Int1088Math.shiftRight(x, 0, xl, 2, sx.limbs(), 0);
+            int szl = Int1088Math.shiftRight(z, 0, zl, 2, sz.limbs(), 0);
+            ChunkAccess chunk = this.getChunk(sx.limbs(), sxl, sz.limbs(), szl, ChunkStatus.BIOMES, false);
+            // Only palette-local coordinates may be projected after exact chunk lookup.
+            return chunk != null ? chunk.getNoiseBiome(x[0], y, z[0])
+                    : this.getUncachedNoiseBiome(Int1088.fromLimbs(x, 0, xl), y, Int1088.fromLimbs(z, 0, zl));
+        }
     }
 
     default Holder<Biome> getUncachedNoiseBiome(long pX, int pY, long pZ) {

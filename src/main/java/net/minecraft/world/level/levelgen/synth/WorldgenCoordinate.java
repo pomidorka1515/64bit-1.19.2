@@ -62,6 +62,16 @@ public final class WorldgenCoordinate {
         return seed;
     }
 
+    public static long seedCoordinate(long[] value, int offset, int length) {
+        length = Int1088Math.canonicalLength(value, offset, length);
+        long seed = value[offset];
+        for (int i = 1; i < length; ++i) {
+            long extra = value[offset + i] ^ (value[offset + i - 1] >> 63);
+            if (extra != 0) seed ^= RandomSupport.mixStafford13(extra + i * 0x9e3779b97f4a7c15L);
+        }
+        return seed;
+    }
+
     public static boolean squareSumExceeds(Int1088 x, Int1088 z, long limit) {
         if (limit < 0) return true;
         long root = (long)Math.sqrt(limit);

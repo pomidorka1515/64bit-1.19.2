@@ -50,6 +50,12 @@ public abstract class ChunkSource implements LightChunkGetter, AutoCloseable {
     @Nullable
     public abstract ChunkAccess getChunk(Int1088 pChunkX, Int1088 pChunkZ, ChunkStatus pRequiredStatus, boolean pLoad);
 
+    /** Borrowed limb views; the default materializes values at the retaining API boundary. */
+    @Nullable
+    public ChunkAccess getChunk(long[] x, int xl, long[] z, int zl, ChunkStatus status, boolean load) {
+        return this.getChunk(Int1088.fromLimbs(x, 0, xl), Int1088.fromLimbs(z, 0, zl), status, load);
+    }
+
     public abstract void tick(BooleanSupplier pHasTimeLeft, boolean pTickChunks);
 
     public abstract String gatherStats();

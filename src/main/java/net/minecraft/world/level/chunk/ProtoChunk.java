@@ -226,6 +226,14 @@ public class ProtoChunk extends ChunkAccess {
         }
     }
 
+    @Override
+    public Holder<Biome> getNoiseBiome(long pX, int pY, long pZ) {
+        if (!this.getStatus().isOrAfter(ChunkStatus.BIOMES) && (this.belowZeroRetrogen == null || !this.belowZeroRetrogen.targetStatus().isOrAfter(ChunkStatus.BIOMES))) {
+            throw new IllegalStateException("Asking for biomes before we have biomes");
+        }
+        return super.getNoiseBiome(pX, pY, pZ);
+    }
+
     public static short packOffsetCoordinates(BlockPos pPos) {
         long i = pPos.getX().lowLimb();
         int j = pPos.getY();

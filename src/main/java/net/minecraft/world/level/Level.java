@@ -189,6 +189,16 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         }
     }
 
+    @Nullable
+    public ChunkAccess getChunk(long[] x, int xl, long[] z, int zl, ChunkStatus status, boolean load) {
+        if (!load && this instanceof ServerLevel serverLevel) {
+            return serverLevel.getChunkSource().getChunkNow(x, xl, z, zl, status);
+        }
+        ChunkAccess chunk = this.getChunkSource().getChunk(x, xl, z, zl, status, load);
+        if (chunk == null && load) throw new IllegalStateException("Should always be able to create a chunk!");
+        return chunk;
+    }
+
     public boolean setBlock(BlockPos pPos, BlockState pNewState, int pFlags) {
         return this.setBlock(pPos, pNewState, pFlags, 512);
     }

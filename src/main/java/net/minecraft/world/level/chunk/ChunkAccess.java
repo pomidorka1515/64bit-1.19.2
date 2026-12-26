@@ -366,6 +366,21 @@ public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiom
         return this.carverBiomeSettings;
     }
 
+    /** Palette sampling uses only the local two bits, never absolute chunk identity. */
+    public Holder<Biome> getNoiseBiome(long pX, int pY, long pZ) {
+        try {
+            int min = QuartPos.fromBlock(this.getMinBuildHeight());
+            int max = min + QuartPos.fromBlock(this.getHeight()) - 1;
+            int y = Mth.clamp(pY, min, max);
+            return this.sections[this.getSectionIndex(QuartPos.toBlock(y))].getNoiseBiome(pX & 3, y & 3, pZ & 3);
+        } catch (Throwable throwable) {
+            CrashReport report = CrashReport.forThrowable(throwable, "Getting biome");
+            report.addCategory("Biome being got").setDetail("Location", () ->
+                    CrashReportCategory.formatLocation(this, new BlockPos(pX, pY, pZ)));
+            throw new ReportedException(report);
+        }
+    }
+
     public Holder<Biome> getNoiseBiome(net.minecraft.core.Int1088 pX, int pY, net.minecraft.core.Int1088 pZ) {
         try {
             int i = QuartPos.fromBlock(this.getMinBuildHeight());

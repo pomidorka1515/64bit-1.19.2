@@ -1,10 +1,5 @@
 package net.minecraft.client.renderer.chunk;
 
-import it.unimi.dsi.fastutil.ints.IntArrayFIFOQueue;
-import it.unimi.dsi.fastutil.ints.IntPriorityQueue;
-import java.util.BitSet;
-import java.util.EnumSet;
-import java.util.Set;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,151 +8,82 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 public class VisGraph {
-    private static final int SIZE_IN_BITS = 4;
-    private static final int LEN = 16;
-    private static final int MASK = 15;
     private static final int SIZE = 4096;
-    private static final int X_SHIFT = 0;
-    private static final int Z_SHIFT = 4;
-    private static final int Y_SHIFT = 8;
-    private static final int DX = (int) Math.pow(16.0D, 0.0D);
-    private static final int DZ = (int) Math.pow(16.0D, 1.0D);
-    private static final int DY = (int) Math.pow(16.0D, 2.0D);
-    private static final int INVALID_INDEX = -1;
-    private static final Direction[] DIRECTIONS = Direction.values();
-    private final BitSet bitSet = new BitSet(4096);
-    private static final int[] INDEX_OF_EDGES = Util.make(new int[1352], (p_112974_) -> {
-        int i = 0;
-        int j = 15;
-        int k = 0;
-
-        for (int l = 0; l < 16; ++l) {
-            for (int i1 = 0; i1 < 16; ++i1) {
-                for (int j1 = 0; j1 < 16; ++j1) {
-                    if (l == 0 || l == 15 || i1 == 0 || i1 == 15 || j1 == 0 || j1 == 15) {
-                        p_112974_[k++] = getIndex(l, i1, j1);
-                    }
-                }
-            }
+    private static final int MASK = 15;
+    // Resolves are synchronous and do not call out to other graphs. Reuse scratch per
+    // worker, not per graph/component: section rebuilds create a fresh graph each time.
+    private static final ThreadLocal<int[]> QUEUE = ThreadLocal.withInitial(() -> new int[SIZE]);
+    private static final int[] FACE_MASKS = Util.make(new int[SIZE], masks -> {
+        for (int index = 0; index < SIZE; ++index) {
+            int x = index & MASK, y = index >>> 8, z = index >>> 4 & MASK;
+            if (x == 0) masks[index] |= 1 << Direction.WEST.ordinal();
+            if (x == MASK) masks[index] |= 1 << Direction.EAST.ordinal();
+            if (y == 0) masks[index] |= 1 << Direction.DOWN.ordinal();
+            if (y == MASK) masks[index] |= 1 << Direction.UP.ordinal();
+            if (z == 0) masks[index] |= 1 << Direction.NORTH.ordinal();
+            if (z == MASK) masks[index] |= 1 << Direction.SOUTH.ordinal();
         }
     });
-    private int empty = 4096;
+    private static final int[] INDEX_OF_EDGES = Util.make(new int[1352], edges -> {
+        int count = 0;
+        for (int index = 0; index < SIZE; ++index) {
+            if (FACE_MASKS[index] != 0) edges[count++] = index;
+        }
+    });
+    // Opaque and visited cells share the same section-local bitset.
+    private final long[] occupied = new long[SIZE / Long.SIZE];
+    private int empty = SIZE;
 
     public void setOpaque(BlockPos pPos) {
-        this.bitSet.set(getIndex(pPos), true);
+        int index = (int) (pPos.xLow() & MASK) | (pPos.getY() & MASK) << 8
+                | (int) (pPos.zLow() & MASK) << 4;
+        this.setOpaque(index);
+    }
+
+    /** Marks a packed section-local index (x | z << 4 | y << 8), in 0..4095. */
+    public void setOpaque(int index) {
+        this.occupied[index >>> 6] |= 1L << index;
         --this.empty;
     }
 
-    private static int getIndex(BlockPos pPos) {
-        return getIndex((int) (pPos.getX().lowLimb() & 15), pPos.getY() & 15, (int) (pPos.getZ().lowLimb() & 15));
-    }
-
-    private static int getIndex(int pX, int pY, int pZ) {
-        return pX << 0 | pY << 8 | pZ << 4;
-    }
-
     public VisibilitySet resolve() {
-        VisibilitySet visibilityset = new VisibilitySet();
-        if (4096 - this.empty < 256) {
-            visibilityset.setAll(true);
-        } else if (this.empty == 0) {
-            visibilityset.setAll(false);
-        } else {
-            for (int i : INDEX_OF_EDGES) {
-                if (!this.bitSet.get(i)) {
-                    visibilityset.add(this.floodFill(i));
-                }
+        VisibilitySet visibility = new VisibilitySet();
+        if (SIZE - this.empty < 256) {
+            visibility.setAll(true);
+        } else if (this.empty != 0) {
+            int[] queue = QUEUE.get();
+            for (int index : INDEX_OF_EDGES) {
+                if (this.visit(index)) visibility.add(this.floodFill(index, queue));
             }
         }
-
-        return visibilityset;
+        return visibility;
     }
 
-    private Set<Direction> floodFill(int pIndex) {
-        Set<Direction> set = EnumSet.noneOf(Direction.class);
-        IntPriorityQueue intpriorityqueue = new IntArrayFIFOQueue();
-        intpriorityqueue.enqueue(pIndex);
-        this.bitSet.set(pIndex, true);
-
-        while (!intpriorityqueue.isEmpty()) {
-            int i = intpriorityqueue.dequeueInt();
-            this.addEdges(i, set);
-
-            for (Direction direction : DIRECTIONS) {
-                int j = this.getNeighborIndexAtFace(i, direction);
-                if (j >= 0 && !this.bitSet.get(j)) {
-                    this.bitSet.set(j, true);
-                    intpriorityqueue.enqueue(j);
-                }
-            }
-        }
-
-        return set;
+    /** Marks before enqueuing, so a cell enters the ring at most once. */
+    private boolean visit(int index) {
+        int word = index >>> 6;
+        long bit = 1L << index;
+        long previous = this.occupied[word];
+        if ((previous & bit) != 0) return false;
+        this.occupied[word] = previous | bit;
+        return true;
     }
 
-    private void addEdges(int pIndex, Set<Direction> pFaces) {
-        int i = pIndex >> 0 & 15;
-        if (i == 0) {
-            pFaces.add(Direction.WEST);
-        } else if (i == 15) {
-            pFaces.add(Direction.EAST);
+    private int floodFill(int start, int[] queue) {
+        int head = 0, tail = 1, faces = 0;
+        queue[0] = start;
+        while (head != tail) {
+            int index = queue[head++ & (SIZE - 1)];
+            faces |= FACE_MASKS[index];
+            // Local nibble bounds prevent wrapping across section faces. Monotonic
+            // counters distinguish a full ring from empty without a separate size.
+            if ((index & 0xf00) != 0 && this.visit(index - 256)) queue[tail++ & (SIZE - 1)] = index - 256;
+            if ((index & 0xf00) != 0xf00 && this.visit(index + 256)) queue[tail++ & (SIZE - 1)] = index + 256;
+            if ((index & 0xf0) != 0 && this.visit(index - 16)) queue[tail++ & (SIZE - 1)] = index - 16;
+            if ((index & 0xf0) != 0xf0 && this.visit(index + 16)) queue[tail++ & (SIZE - 1)] = index + 16;
+            if ((index & MASK) != 0 && this.visit(index - 1)) queue[tail++ & (SIZE - 1)] = index - 1;
+            if ((index & MASK) != MASK && this.visit(index + 1)) queue[tail++ & (SIZE - 1)] = index + 1;
         }
-
-        int j = pIndex >> 8 & 15;
-        if (j == 0) {
-            pFaces.add(Direction.DOWN);
-        } else if (j == 15) {
-            pFaces.add(Direction.UP);
-        }
-
-        int k = pIndex >> 4 & 15;
-        if (k == 0) {
-            pFaces.add(Direction.NORTH);
-        } else if (k == 15) {
-            pFaces.add(Direction.SOUTH);
-        }
-    }
-
-    private int getNeighborIndexAtFace(int pIndex, Direction pFace) {
-        switch (pFace) {
-            case DOWN:
-                if ((pIndex >> 8 & 15) == 0) {
-                    return -1;
-                }
-
-                return pIndex - DY;
-            case UP:
-                if ((pIndex >> 8 & 15) == 15) {
-                    return -1;
-                }
-
-                return pIndex + DY;
-            case NORTH:
-                if ((pIndex >> 4 & 15) == 0) {
-                    return -1;
-                }
-
-                return pIndex - DZ;
-            case SOUTH:
-                if ((pIndex >> 4 & 15) == 15) {
-                    return -1;
-                }
-
-                return pIndex + DZ;
-            case WEST:
-                if ((pIndex >> 0 & 15) == 0) {
-                    return -1;
-                }
-
-                return pIndex - DX;
-            case EAST:
-                if ((pIndex >> 0 & 15) == 15) {
-                    return -1;
-                }
-
-                return pIndex + DX;
-            default:
-                return -1;
-        }
+        return faces;
     }
 }

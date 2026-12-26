@@ -608,10 +608,15 @@ public class ChunkRenderDispatcher {
                     RandomSource randomsource = RandomSource.create();
                     BlockRenderDispatcher blockrenderdispatcher = Minecraft.getInstance().getBlockRenderer();
 
+                    int sectionOrdinal = 0;
                     for (BlockPos blockpos2 : BlockPos.betweenClosed(blockpos, blockpos1)) {
+                        // betweenClosed walks X, then Y, then Z. VisGraph packs X/Z/Y;
+                        // section origins are aligned, so no world-coordinate reads are needed.
+                        int ordinal = sectionOrdinal++;
+                        int visibilityIndex = (ordinal & 15) | (ordinal & 240) << 4 | (ordinal >>> 8) << 4;
                         BlockState blockstate = renderchunkregion.getBlockState(blockpos2);
                         if (blockstate.isSolidRender(renderchunkregion, blockpos2)) {
-                            visgraph.setOpaque(blockpos2);
+                            visgraph.setOpaque(visibilityIndex);
                         }
 
                         if (blockstate.hasBlockEntity()) {

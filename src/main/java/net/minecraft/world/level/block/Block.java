@@ -5,7 +5,7 @@ import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.logging.LogUtils;
-import it.unimi.dsi.fastutil.objects.Object2ByteLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ByteLinkedOpenHashMap;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -93,15 +93,31 @@ public class Block extends BlockBehaviour implements ItemLike {
     private String descriptionId;
     @Nullable
     private Item item;
-    private static final int CACHE_SIZE = 2048;
-    private static final ThreadLocal<Object2ByteLinkedOpenHashMap<Block.BlockStatePairKey>> OCCLUSION_CACHE = ThreadLocal.withInitial(() -> {
-        Object2ByteLinkedOpenHashMap<Block.BlockStatePairKey> object2bytelinkedopenhashmap = new Object2ByteLinkedOpenHashMap<Block.BlockStatePairKey>(2048, 0.25F) {
-            protected void rehash(int p_49979_) {
+    /*
+     * The old cache used BlockStatePairKey, which meant that every lookup
+     * allocated an object before the map could even determine whether it was a
+     * hit. Keep one primitive cache per direction so the direction does not
+     * have to be packed into the state-id key. The maps are deliberately
+     * non-resizing, like the old cache: this is a hot render path and its
+     * bounded LRU must not allocate after initialization.
+     */
+    private static final int OCCLUSION_CACHE_SIZE = 2048;
+    private static final int OCCLUSION_CACHE_SIZE_PER_FACE = (OCCLUSION_CACHE_SIZE + 5) / 6;
+    private static final ThreadLocal<LongOcclusionCache> OCCLUSION_CACHE = ThreadLocal.withInitial(LongOcclusionCache::new);
+
+    private static final class LongOcclusionCache {
+        private final Long2ByteLinkedOpenHashMap[] byFace = new Long2ByteLinkedOpenHashMap[6];
+
+        private LongOcclusionCache() {
+            for (int i = 0; i < this.byFace.length; ++i) {
+                this.byFace[i] = new Long2ByteLinkedOpenHashMap(OCCLUSION_CACHE_SIZE_PER_FACE, 0.25F) {
+                    protected void rehash(int p_49979_) {
+                    }
+                };
+                this.byFace[i].defaultReturnValue((byte) 127);
             }
-        };
-        object2bytelinkedopenhashmap.defaultReturnValue((byte) 127);
-        return object2bytelinkedopenhashmap;
-    });
+        }
+    }
 
     public static int getId(@Nullable BlockState pState) {
         if (pState == null) {
@@ -206,9 +222,12 @@ public class Block extends BlockBehaviour implements ItemLike {
         if (pState.skipRendering(blockstate, pFace)) {
             return false;
         } else if (blockstate.canOcclude()) {
-            Block.BlockStatePairKey block$blockstatepairkey = new Block.BlockStatePairKey(pState, blockstate, pFace);
-            Object2ByteLinkedOpenHashMap<Block.BlockStatePairKey> object2bytelinkedopenhashmap = OCCLUSION_CACHE.get();
-            byte b0 = object2bytelinkedopenhashmap.getAndMoveToFirst(block$blockstatepairkey);
+            // Block states are registered before rendering starts, so their
+            // integer ids are stable and let this lookup avoid a temporary key.
+            long key = ((long) BLOCK_STATE_REGISTRY.getId(pState) << 32)
+                    | (BLOCK_STATE_REGISTRY.getId(blockstate) & 0xffffffffL);
+            Long2ByteLinkedOpenHashMap cache = OCCLUSION_CACHE.get().byFace[pFace.ordinal()];
+            byte b0 = cache.getAndMoveToFirst(key);
             if (b0 != 127) {
                 return b0 != 0;
             } else {
@@ -218,11 +237,11 @@ public class Block extends BlockBehaviour implements ItemLike {
                 } else {
                     VoxelShape voxelshape1 = blockstate.getFaceOcclusionShape(pLevel, pPos, pFace.getOpposite());
                     boolean flag = Shapes.joinIsNotEmpty(voxelshape, voxelshape1, BooleanOp.ONLY_FIRST);
-                    if (object2bytelinkedopenhashmap.size() == 2048) {
-                        object2bytelinkedopenhashmap.removeLastByte();
+                    if (cache.size() == OCCLUSION_CACHE_SIZE_PER_FACE) {
+                        cache.removeLastByte();
                     }
 
-                    object2bytelinkedopenhashmap.putAndMoveToFirst(block$blockstatepairkey, (byte) (flag ? 1 : 0));
+                    cache.putAndMoveToFirst(key, (byte) (flag ? 1 : 0));
                     return flag;
                 }
             }

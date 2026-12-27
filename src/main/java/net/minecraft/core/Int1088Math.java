@@ -190,6 +190,14 @@ public final class Int1088Math {
 
     /** Object form of the arithmetic API: does not materialize either inline limb view. */
     private static int sum(Int1088 a, Int1088 b, long[] out, boolean subtract, boolean saturate) {
+        if (a.fitsLong() && b.fitsLong()) {
+            long x = a.lowLimb(), y = b.lowLimb(), r = subtract ? x - y : x + y;
+            boolean overflow = subtract ? ((x ^ y) & (x ^ r)) < 0 : ((x ^ r) & (y ^ r)) < 0;
+            if (!overflow) {
+                out[0] = r;
+                return 1;
+            }
+        }
         long carry = subtract ? 1L : 0L;
         long at = a.limbUnchecked(a.limbCount() - 1);
         long bt = b.limbUnchecked(b.limbCount() - 1);
@@ -332,7 +340,9 @@ public final class Int1088Math {
             out[oo + i] = result;
         }
         out[oo + alen] = carry;
-        java.util.Arrays.fill(out, oo + alen + 1, oo + N + 1, 0L);
+        // The contract deliberately leaves unused output words unspecified.
+        // Do not clear the remainder of the caller-owned scratch buffer: this
+        // routine is used by decimal parsing and multiplication hot paths.
         int len = alen + 1;
         while (len > 1 && out[oo + len - 1] == 0) --len;
         return len;

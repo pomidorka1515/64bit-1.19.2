@@ -593,36 +593,59 @@ public final class Int1088 implements Comparable<Int1088> {
     public Int1088 floorDivideSaturated(Int1088 divisor) {
         if (divisor.signum() == 0) throw new ArithmeticException("Division by zero");
         boolean negative = this.signum() != 0 && this.signum() != divisor.signum();
-        long[] dividend = this.magnitude(), denominator = divisor.magnitude();
-        long[] quotient = new long[LIMBS], rem = new long[LIMBS];
-        for (int bit = BITS - 1; bit >= 0; --bit) {
-            long carry = (dividend[bit >>> 6] >>> (bit & 63)) & 1;
-            for (int i = 0; i < LIMBS; ++i) {
-                long next = rem[i] >>> 63;
-                rem[i] = (rem[i] << 1) | carry;
-                carry = next;
-            }
-            int comparison = 0;
-            for (int i = LIMBS - 1; comparison == 0 && i >= 0; --i) comparison = Long.compareUnsigned(rem[i], denominator[i]);
-            if (comparison >= 0) {
-                long borrow = 0;
+        // This used to allocate four 17-word arrays on every call. Division is
+        // cold, but it is also used by command/data conversion paths where a
+        // large batch can make those arrays visible in profiles. Borrow the
+        // thread-local scratch slots instead; the escaping value snapshots the
+        // quotient before the slots are returned.
+        try (Int1088Scratch dividendScratch = Int1088Scratch.acquire();
+             Int1088Scratch denominatorScratch = Int1088Scratch.acquire();
+             Int1088Scratch quotientScratch = Int1088Scratch.acquire();
+             Int1088Scratch remainderScratch = Int1088Scratch.acquire()) {
+            long[] dividend = dividendScratch.limbs();
+            long[] denominator = denominatorScratch.limbs();
+            long[] quotient = quotientScratch.limbs();
+            long[] rem = remainderScratch.limbs();
+            this.copyFixed(dividend, 0);
+            divisor.copyFixed(denominator, 0);
+            if (this.signum() < 0) Int1088Math.negateFixed(dividend, 0);
+            if (divisor.signum() < 0) Int1088Math.negateFixed(denominator, 0);
+            // Scratch is guaranteed zero on acquire, but clear the two
+            // accumulators explicitly so this remains correct if the pool
+            // implementation changes its clearing policy.
+            java.util.Arrays.fill(quotient, 0L);
+            java.util.Arrays.fill(rem, 0L);
+            for (int bit = BITS - 1; bit >= 0; --bit) {
+                long carry = (dividend[bit >>> 6] >>> (bit & 63)) & 1;
                 for (int i = 0; i < LIMBS; ++i) {
-                    long a = rem[i], b = denominator[i], difference = a - b;
-                    rem[i] = difference - borrow;
-                    borrow = Long.compareUnsigned(a, b) < 0 || Long.compareUnsigned(difference, borrow) < 0 ? 1 : 0;
+                    long next = rem[i] >>> 63;
+                    rem[i] = (rem[i] << 1) | carry;
+                    carry = next;
                 }
-                quotient[bit >>> 6] |= 1L << (bit & 63);
+                int comparison = 0;
+                for (int i = LIMBS - 1; comparison == 0 && i >= 0; --i)
+                    comparison = Long.compareUnsigned(rem[i], denominator[i]);
+                if (comparison >= 0) {
+                    long borrow = 0;
+                    for (int i = 0; i < LIMBS; ++i) {
+                        long a = rem[i], b = denominator[i], difference = a - b;
+                        rem[i] = difference - borrow;
+                        borrow = Long.compareUnsigned(a, b) < 0
+                                || Long.compareUnsigned(difference, borrow) < 0 ? 1 : 0;
+                    }
+                    quotient[bit >>> 6] |= 1L << (bit & 63);
+                }
             }
+            boolean nonzeroRemainder = false;
+            for (int i = 0; i < LIMBS; ++i) nonzeroRemainder |= rem[i] != 0;
+            if (negative) {
+                if (nonzeroRemainder) for (int i = 0; i < LIMBS; ++i) if (++quotient[i] != 0) break;
+                Int1088Math.negateFixed(quotient, 0);
+            } else if (quotient[LIMBS - 1] < 0) {
+                return MAX;
+            }
+            return fromLimbs(quotient, 0, LIMBS);
         }
-        boolean nonzeroRemainder = false;
-        for (long w : rem) nonzeroRemainder |= w != 0;
-        if (negative) {
-            if (nonzeroRemainder) for (int i = 0; i < LIMBS; ++i) if (++quotient[i] != 0) break;
-            Int1088Math.negateFixed(quotient, 0);
-        } else if (quotient[LIMBS - 1] < 0) {
-            return MAX;
-        }
-        return fromFixedLimbs(quotient);
     }
 
     public int remainder(int divisor) {
@@ -641,80 +664,85 @@ public final class Int1088 implements Comparable<Int1088> {
         return (int) (negative ? -remainder : remainder);
     }
 
-    private long[] magnitude() {
-        long[] out = new long[LIMBS];
-        this.copyFixed(out, 0);
-        if (this.signum() < 0) Int1088Math.negateFixed(out, 0);
-        return out;
-    }
-
     public static Int1088 parseDecimal(String text) {
         if (text == null || text.isEmpty()) throw new NumberFormatException("Empty Int1088 decimal");
         boolean negative = text.charAt(0) == '-';
         int index = negative || text.charAt(0) == '+' ? 1 : 0;
         if (index == text.length()) throw new NumberFormatException("Missing decimal digits");
-        long[] magnitude = new long[LIMBS], product = new long[LIMBS + 1];
-        while (index < text.length()) {
-            int end = index + Math.min(9, text.length() - index);
-            long chunk = 0, scale = 1;
-            while (index < end) {
-                char c = text.charAt(index++);
-                if (c < '0' || c > '9') throw new NumberFormatException("Invalid Int1088 decimal digit");
-                chunk = chunk * 10 + c - '0';
-                scale *= 10;
+        try (Int1088Scratch magnitudeScratch = Int1088Scratch.acquire();
+             Int1088Scratch productScratch = Int1088Scratch.acquire()) {
+            long[] magnitude = magnitudeScratch.limbs();
+            long[] product = productScratch.limbs();
+            java.util.Arrays.fill(magnitude, 0, LIMBS, 0L);
+            while (index < text.length()) {
+                int end = index + Math.min(9, text.length() - index);
+                long chunk = 0, scale = 1;
+                while (index < end) {
+                    char c = text.charAt(index++);
+                    if (c < '0' || c > '9') throw new NumberFormatException("Invalid Int1088 decimal digit");
+                    chunk = chunk * 10 + c - '0';
+                    scale *= 10;
+                }
+                Int1088Math.multiplyUnsigned(magnitude, 0, LIMBS, scale, product, 0);
+                long carry = chunk;
+                for (int i = 0; i <= LIMBS; ++i) {
+                    long a = product[i], r = a + carry;
+                    product[i] = r;
+                    carry = Long.compareUnsigned(r, a) < 0 ? 1 : 0;
+                }
+                boolean lowerZero = true;
+                for (int i = 0; i < LIMBS - 1; ++i) lowerZero &= product[i] == 0;
+                long top = product[LIMBS - 1];
+                if (carry != 0 || product[LIMBS] != 0 || top < 0 && !(negative && top == Long.MIN_VALUE && lowerZero)) {
+                    throw new NumberFormatException("Int1088 decimal outside signed 1088-bit domain");
+                }
+                System.arraycopy(product, 0, magnitude, 0, LIMBS);
             }
-            Int1088Math.multiplyUnsigned(magnitude, 0, LIMBS, scale, product, 0);
-            long carry = chunk;
-            for (int i = 0; i <= LIMBS; ++i) {
-                long a = product[i], r = a + carry;
-                product[i] = r;
-                carry = Long.compareUnsigned(r, a) < 0 ? 1 : 0;
-            }
-            boolean lowerZero = true;
-            for (int i = 0; i < LIMBS - 1; ++i) lowerZero &= product[i] == 0;
-            long top = product[LIMBS - 1];
-            if (carry != 0 || product[LIMBS] != 0 || top < 0 && !(negative && top == Long.MIN_VALUE && lowerZero)) {
-                throw new NumberFormatException("Int1088 decimal outside signed 1088-bit domain");
-            }
-            System.arraycopy(product, 0, magnitude, 0, LIMBS);
+            if (negative) Int1088Math.negateFixed(magnitude, 0);
+            return fromLimbs(magnitude, 0, LIMBS);
         }
-        if (negative) Int1088Math.negateFixed(magnitude, 0);
-        return fromFixedLimbs(magnitude);
     }
 
     public String toDecimalString() {
         if (this.fitsLong()) return Long.toString(this.lowLimb());
-        long[] magnitude = this.magnitude();
-        int[] chunks = new int[37];
-        int count = 0;
-        boolean nonzero;
-        do {
-            chunks[count++] = Int1088Math.divideMagnitude(magnitude, 0, 1000000000);
-            nonzero = false;
-            for (long w : magnitude) nonzero |= w != 0;
-        } while (nonzero);
-        StringBuilder text = new StringBuilder(329);
-        if (this.signum() < 0) text.append('-');
-        text.append(chunks[--count]);
-        while (count > 0) {
-            String chunk = Integer.toString(chunks[--count]);
-            for (int i = chunk.length(); i < 9; ++i) text.append('0');
-            text.append(chunk);
+        try (Int1088Scratch scratch = Int1088Scratch.acquire()) {
+            long[] magnitude = scratch.limbs();
+            this.copyFixed(magnitude, 0);
+            if (this.signum() < 0) Int1088Math.negateFixed(magnitude, 0);
+            int[] chunks = new int[37];
+            int count = 0;
+            boolean nonzero;
+            do {
+                chunks[count++] = Int1088Math.divideMagnitude(magnitude, 0, 1000000000);
+                nonzero = false;
+                for (int i = 0; i < LIMBS; ++i) nonzero |= magnitude[i] != 0;
+            } while (nonzero);
+            StringBuilder text = new StringBuilder(329);
+            if (this.signum() < 0) text.append('-');
+            text.append(chunks[--count]);
+            while (count > 0) {
+                String chunk = Integer.toString(chunks[--count]);
+                for (int i = chunk.length(); i < 9; ++i) text.append('0');
+                text.append(chunk);
+            }
+            return text.toString();
         }
-        return text.toString();
     }
 
     public static Int1088 parseHex(String text) {
         if (text == null || text.length() != BITS / 4) throw new NumberFormatException("Int1088 hex requires 272 digits");
-        long[] out = new long[LIMBS];
-        for (int i = 0; i < text.length(); ++i) {
-            char c = text.charAt(i);
-            int digit = c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1;
-            if (digit < 0) throw new NumberFormatException("Invalid Int1088 hex digit");
-            int word = LIMBS - 1 - i / 16;
-            out[word] = (out[word] << 4) | digit;
+        try (Int1088Scratch scratch = Int1088Scratch.acquire()) {
+            long[] out = scratch.limbs();
+            java.util.Arrays.fill(out, 0, LIMBS, 0L);
+            for (int i = 0; i < text.length(); ++i) {
+                char c = text.charAt(i);
+                int digit = c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1;
+                if (digit < 0) throw new NumberFormatException("Invalid Int1088 hex digit");
+                int word = LIMBS - 1 - i / 16;
+                out[word] = (out[word] << 4) | digit;
+            }
+            return fromLimbs(out, 0, LIMBS);
         }
-        return fromFixedLimbs(out);
     }
 
     public String toHex() {

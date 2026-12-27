@@ -18,6 +18,7 @@ public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorag
     private final BlockPos.MutableBlockPos computedNeighbor = new BlockPos.MutableBlockPos();
     private final BlockPos.MutableBlockPos updateNeighbor = new BlockPos.MutableBlockPos();
     private final BlockPos.MutableBlockPos updateSource = new BlockPos.MutableBlockPos();
+    private final MutableInt opacity = new MutableInt();
 
     public SkyLightEngine(LightChunkGetter chunkSource) {
         super(chunkSource, LightLayer.SKY, new SkyLightSectionStorage(chunkSource));
@@ -29,16 +30,15 @@ public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorag
         if (level >= 15)
             return level;
 
-        MutableInt opacity = new MutableInt();
-        BlockState targetState = this.getStateAndOpacity(target, opacity);
-        if (opacity.getValue() >= 15)
+        BlockState targetState = this.getStateAndOpacity(target, this.opacity);
+        if (this.opacity.getValue() >= 15)
             return 15;
 
         Direction direction = Direction.fromNormal(Vec3i.compareX(target, source), Integer.compare(target.getY(), source.getY()), Vec3i.compareZ(target, source));
         if (direction == null)
             return level;
 
-        return this.computeLevelFromNeighbor(source, target, level, targetState, opacity.intValue(), direction);
+        return this.computeLevelFromNeighbor(source, target, level, targetState, this.opacity.intValue(), direction);
     }
 
     private int computeLevelFromNeighbor(BlockPos source, BlockPos target, int level, BlockState targetState, int opacity, Direction direction) {
@@ -52,7 +52,7 @@ public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorag
     }
 
     protected void checkNeighborsAfterUpdate(BlockPos blockPos, int level, boolean decreasing) {
-        SectionPos sectionPos = this.storage.updatingSectionData.sectionForBlock(blockPos);
+        SectionPos sectionPos = this.sectionForBlock(blockPos);
         int relativeY = SectionPos.sectionRelative(blockPos.getY());
         int sectionY = SectionPos.blockToSectionCoord(blockPos.getY());
         int emptySectionsBelow = 0;
@@ -97,10 +97,10 @@ public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorag
 
     protected int getComputedLevel(BlockPos blockPos, BlockPos excludedNeighbor, int level) {
         int computedLevel = level;
-        SectionPos sectionPos = this.storage.updatingSectionData.sectionForBlock(blockPos);
+        SectionPos sectionPos = this.sectionForBlock(blockPos);
         DataLayer layer = this.storage.getDataLayer(sectionPos, true);
         BlockState targetState = null;
-        MutableInt opacity = new MutableInt();
+        MutableInt opacity = this.opacity;
         int localX = (int) blockPos.xLow() & 15;
         int localY = blockPos.getY() & 15;
         int localZ = (int) blockPos.zLow() & 15;
@@ -109,7 +109,7 @@ public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorag
             boolean inside = (x | y | z) >= 0 && (x | y | z) < 16;
             BlockPos neighbor = this.computedNeighbor.setWithOffset(blockPos, direction);
             if (!neighbor.equals(blockPos) && !neighbor.equals(excludedNeighbor)) {
-                DataLayer neighborLayer = inside ? layer : this.storage.getDataLayer(SectionPos.of(neighbor), true);
+                DataLayer neighborLayer = inside ? layer : this.storage.getDataLayer(this.sectionForBlock(neighbor), true);
                 int neighborLevel;
                 if (neighborLayer != null) {
                     neighborLevel = 15 - neighborLayer.get(x & 15, y & 15, z & 15);

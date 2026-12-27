@@ -85,7 +85,7 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
 
         DataLayer datalayer = this.getDataLayer(i, true);
         datalayer.set(SectionPos.sectionRelative(pLevelPos.xLimb(0)), SectionPos.sectionRelative(pLevelPos.getY()), SectionPos.sectionRelative(pLevelPos.zLimb(0)), pLightLevel);
-        SectionPos.aroundAndAtBlockPos(pLevelPos, this.sectionsAffectedByLightUpdates::add);
+        SectionPos.aroundAndAtBlockPos(pLevelPos, this.sectionsAffectedByLightUpdates);
     }
 
     protected int getLevel(SectionPos pSectionPos) {

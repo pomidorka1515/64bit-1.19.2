@@ -18,6 +18,7 @@ public final class BlockLightEngine extends LayerLightEngine<BlockLightSectionSt
     private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
     private final BlockPos.MutableBlockPos computedNeighbor = new BlockPos.MutableBlockPos();
     private final BlockPos.MutableBlockPos updateNeighbor = new BlockPos.MutableBlockPos();
+    private final MutableInt opacity = new MutableInt();
 
     public BlockLightEngine(LightChunkGetter chunkSource) {
         super(chunkSource, LightLayer.BLOCK, new BlockLightSectionStorage(chunkSource));
@@ -40,21 +41,20 @@ public final class BlockLightEngine extends LayerLightEngine<BlockLightSectionSt
         if (direction == null)
             return 15;
 
-        MutableInt opacity = new MutableInt();
-        BlockState targetState = this.getStateAndOpacity(target, opacity);
-        if (opacity.getValue() >= 15)
+        BlockState targetState = this.getStateAndOpacity(target, this.opacity);
+        if (this.opacity.getValue() >= 15)
             return 15;
         BlockState sourceState = this.getStateAndOpacity(source, null);
         VoxelShape sourceShape = this.getShape(sourceState, source, direction);
         VoxelShape targetShape = this.getShape(targetState, target, direction.getOpposite());
-        return Shapes.faceShapeOccludes(sourceShape, targetShape) ? 15 : level + Math.max(1, opacity.getValue());
+        return Shapes.faceShapeOccludes(sourceShape, targetShape) ? 15 : level + Math.max(1, this.opacity.getValue());
     }
 
     protected void checkNeighborsAfterUpdate(BlockPos blockPos, int level, boolean decreasing) {
         SectionPos sectionPos = this.storage.updatingSectionData.sectionForBlock(blockPos);
         for (Direction direction : DIRECTIONS) {
             BlockPos neighbor = this.updateNeighbor.setWithOffset(blockPos, direction);
-            if (!neighbor.equals(blockPos) && (sectionPos.contains(neighbor) || this.storage.storingLightForSection(SectionPos.of(neighbor)))) {
+            if (!neighbor.equals(blockPos) && (sectionPos.contains(neighbor) || this.storage.storingLightForSection(this.sectionForBlock(neighbor)))) {
                 this.checkNeighbor(blockPos, neighbor, level, decreasing);
             }
         }
@@ -80,7 +80,7 @@ public final class BlockLightEngine extends LayerLightEngine<BlockLightSectionSt
             boolean inside = (x | y | z) >= 0 && (x | y | z) < 16;
             BlockPos neighbor = this.computedNeighbor.setWithOffset(blockPos, direction);
             if (!neighbor.equals(blockPos) && !neighbor.equals(excludedNeighbor)) {
-                DataLayer neighborLayer = inside ? layer : this.storage.getDataLayer(SectionPos.of(neighbor), true);
+                DataLayer neighborLayer = inside ? layer : this.storage.getDataLayer(this.sectionForBlock(neighbor), true);
                 if (neighborLayer != null) {
                     int neighborLevel = this.computeLevelFromNeighbor(neighbor, blockPos, 15 - neighborLayer.get(x & 15, y & 15, z & 15));
                     if (computedLevel > neighborLevel)

@@ -89,6 +89,10 @@ public abstract class LayerLightEngine<M extends DataLayerStorageMap<M>, S exten
         return useShape ? state : Blocks.AIR.defaultBlockState();
     }
 
+    protected final SectionPos sectionForBlock(BlockPos pos) {
+        return this.storage.updatingSectionData.sectionForBlock(pos);
+    }
+
     protected VoxelShape getShape(BlockState state, BlockPos blockPos, Direction direction) {
         return state.canOcclude() ? state.getFaceOcclusionShape(this.chunkSource.getLevel(), blockPos, direction) : Shapes.empty();
     }
@@ -112,7 +116,7 @@ public abstract class LayerLightEngine<M extends DataLayerStorageMap<M>, S exten
 
     protected void checkNode(BlockPos blockPos) {
         this.storage.runAllUpdates();
-        if (this.storage.storingLightForSection(SectionPos.of(blockPos))) {
+        if (this.storage.storingLightForSection(this.sectionForBlock(blockPos))) {
             super.checkNode(blockPos);
         }
     }

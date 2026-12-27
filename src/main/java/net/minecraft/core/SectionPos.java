@@ -3,6 +3,7 @@ package net.minecraft.core;
 import com.mojang.serialization.Codec;
 import java.util.Spliterators;
 import java.util.function.Consumer;
+import java.util.Set;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
@@ -386,6 +387,33 @@ public class SectionPos extends Vec3i {
 
     public static void aroundAndAtBlockPos(BlockPos pPos, Consumer<SectionPos> pConsumer) {
         aroundAndAtBlockPos(pPos.getX(), pPos.getY(), pPos.getZ(), pConsumer);
+    }
+
+    /** Direct set sink used by lighting; avoids allocating a method-reference adapter. */
+    public static void aroundAndAtBlockPos(BlockPos pPos, Set<SectionPos> sections) {
+        aroundAndAtBlockPos(pPos.getX(), pPos.getY(), pPos.getZ(), sections);
+    }
+
+    public static void aroundAndAtBlockPos(long pX, int pY, long pZ, Set<SectionPos> sections) {
+        aroundAndAtBlockPos(Int1088.fromLong(pX), pY, Int1088.fromLong(pZ), sections);
+    }
+
+    public static void aroundAndAtBlockPos(Int1088 pX, int pY, Int1088 pZ, Set<SectionPos> sections) {
+        Int1088 x0 = blockToSectionCoord(WorldBounds.addBlockOffset(pX, -1L));
+        Int1088 x1 = blockToSectionCoord(WorldBounds.addBlockOffset(pX, 1L));
+        int y0 = blockToSectionCoord(pY == Integer.MIN_VALUE ? pY : pY - 1);
+        int y1 = blockToSectionCoord(pY == Integer.MAX_VALUE ? pY : pY + 1);
+        Int1088 z0 = blockToSectionCoord(WorldBounds.addBlockOffset(pZ, -1L));
+        Int1088 z1 = blockToSectionCoord(WorldBounds.addBlockOffset(pZ, 1L));
+        for (Int1088 x = x0;; x = WorldBounds.addChunkOffset(x, 1L)) {
+            for (int y = y0; y <= y1; ++y) {
+                for (Int1088 z = z0;; z = WorldBounds.addChunkOffset(z, 1L)) {
+                    sections.add(new SectionPos(x, y, z));
+                    if (!WorldBounds.canAdvanceBlock(z, z1)) break;
+                }
+            }
+            if (!WorldBounds.canAdvanceBlock(x, x1)) break;
+        }
     }
 
     public static void aroundAndAtBlockPos(long pX, int pY, long pZ, Consumer<SectionPos> pConsumer) {

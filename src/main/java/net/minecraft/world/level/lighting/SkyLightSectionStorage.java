@@ -154,7 +154,13 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
         super.markNewInconsistencies(engine, updateSkyLight, skipEdgeChecks);
         if (!updateSkyLight)
             return;
+        if (this.sectionsToAddSourcesTo.isEmpty() && this.sectionsToRemoveSourcesFrom.isEmpty()) {
+            this.hasSourceInconsistencies = false;
+            return;
+        }
 
+        BlockPos.MutableBlockPos from = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos to = new BlockPos.MutableBlockPos();
         for (SectionPos sectionPos : this.sectionsToAddSourcesTo) {
             int level = this.getLevel(sectionPos);
             if (level != 2 && !this.sectionsToRemoveSourcesFrom.contains(sectionPos) && this.sectionsWithSources.add(sectionPos)) {
@@ -170,22 +176,20 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
                         if (!neighbor.equals(sectionPos) && (this.sectionsToRemoveSourcesFrom.contains(neighbor) || (!this.sectionsWithSources.contains(neighbor) && !this.sectionsToAddSourcesTo.contains(neighbor))) && this.storingLightForSection(neighbor)) {
                             for (int first = 0; first < 16; ++first) {
                                 for (int second = 0; second < 16; ++second) {
-                                    BlockPos from;
-                                    BlockPos to;
                                     switch (direction) {
                                         case NORTH:
-                                            from = origin.offset(first, second, 0);
+                                            from.setWithOffset(origin, first, second, 0);
                                             break;
                                         case SOUTH:
-                                            from = origin.offset(first, second, 15);
+                                            from.setWithOffset(origin, first, second, 15);
                                             break;
                                         case WEST:
-                                            from = origin.offset(0, first, second);
+                                            from.setWithOffset(origin, 0, first, second);
                                             break;
                                         default:
-                                            from = origin.offset(15, first, second);
+                                            from.setWithOffset(origin, 15, first, second);
                                     }
-                                    to = from.relative(direction);
+                                    to.setWithOffset(from, direction);
                                     engine.checkEdge(from, to, engine.computeLevelFromNeighbor(from, to, 0), true);
                                 }
                             }
@@ -194,15 +198,16 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
 
                     for (int xOffset = 0; xOffset < 16; ++xOffset) {
                         for (int zOffset = 0; zOffset < 16; ++zOffset) {
-                            BlockPos from = new BlockPos(SectionPos.sectionToBlockCoord(sectionPos.x(), xOffset), SectionPos.sectionToBlockCoord(sectionPos.y()), SectionPos.sectionToBlockCoord(sectionPos.z(), zOffset));
-                            BlockPos to = from.below();
+                            from.setWithOffset(origin, xOffset, 0, zOffset);
+                            to.setWithOffset(from, Direction.DOWN);
                             engine.checkEdge(from, to, engine.computeLevelFromNeighbor(from, to, 0), true);
                         }
                     }
                 } else {
+                    BlockPos origin = sectionPos.origin();
                     for (int xOffset = 0; xOffset < 16; ++xOffset) {
                         for (int zOffset = 0; zOffset < 16; ++zOffset) {
-                            BlockPos blockPos = new BlockPos(SectionPos.sectionToBlockCoord(sectionPos.x(), xOffset), SectionPos.sectionToBlockCoord(sectionPos.y(), 15), SectionPos.sectionToBlockCoord(sectionPos.z(), zOffset));
+                            BlockPos blockPos = from.setWithOffset(origin, xOffset, 15, zOffset);
                             engine.checkEdge(null, blockPos, 0, true);
                         }
                     }
@@ -213,9 +218,10 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
 
         for (SectionPos sectionPos : this.sectionsToRemoveSourcesFrom) {
             if (this.sectionsWithSources.remove(sectionPos) && this.storingLightForSection(sectionPos)) {
+                BlockPos origin = sectionPos.origin();
                 for (int xOffset = 0; xOffset < 16; ++xOffset) {
                     for (int zOffset = 0; zOffset < 16; ++zOffset) {
-                        BlockPos blockPos = new BlockPos(SectionPos.sectionToBlockCoord(sectionPos.x(), xOffset), SectionPos.sectionToBlockCoord(sectionPos.y(), 15), SectionPos.sectionToBlockCoord(sectionPos.z(), zOffset));
+                        BlockPos blockPos = from.setWithOffset(origin, xOffset, 15, zOffset);
                         engine.checkEdge(null, blockPos, 15, false);
                     }
                 }

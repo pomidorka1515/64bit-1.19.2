@@ -57,17 +57,22 @@ public abstract class FlowingFluid extends Fluid {
     }
 
     public Vec3 getFlow(BlockGetter pBlockReader, BlockPos pPos, FluidState pFluidState) {
+        FlowScratch scratch = acquireFlowScratch();
+        try {
+            return this.getFlow(pBlockReader, pPos, pFluidState, scratch);
+        } finally {
+            scratch.inUse = false;
+        }
+    }
+
+    private static FlowScratch acquireFlowScratch() {
         FlowScratch scratch = FLOW_SCRATCH.get();
         while (scratch.inUse) {
             if (scratch.nested == null) scratch.nested = new FlowScratch();
             scratch = scratch.nested;
         }
         scratch.inUse = true;
-        try {
-            return this.getFlow(pBlockReader, pPos, pFluidState, scratch);
-        } finally {
-            scratch.inUse = false;
-        }
+        return scratch;
     }
 
     private Vec3 getFlow(BlockGetter pBlockReader, BlockPos pPos, FluidState pFluidState, FlowScratch scratch) {
@@ -172,11 +177,20 @@ public abstract class FlowingFluid extends Fluid {
     }
 
     protected FluidState getNewLiquid(LevelReader pLevel, BlockPos pPos, BlockState pBlockState) {
+        FlowScratch scratch = acquireFlowScratch();
+        try {
+            return this.getNewLiquid(pLevel, pPos, pBlockState, scratch);
+        } finally {
+            scratch.inUse = false;
+        }
+    }
+
+    private FluidState getNewLiquid(LevelReader pLevel, BlockPos pPos, BlockState pBlockState, FlowScratch scratch) {
         int i = 0;
         int j = 0;
 
-        for (Direction direction : Direction.Plane.HORIZONTAL) {
-            BlockPos blockpos = pPos.relative(direction);
+        for (Direction direction : FLOW_DIRECTIONS) {
+            BlockPos blockpos = scratch.neighbor.setWithOffset(pPos, direction);
             BlockState blockstate = pLevel.getBlockState(blockpos);
             FluidState fluidstate = blockstate.getFluidState();
             if (fluidstate.getType().isSame(this) && this.canPassThroughWall(direction, pLevel, pPos, pBlockState, blockpos, blockstate)) {
@@ -189,14 +203,14 @@ public abstract class FlowingFluid extends Fluid {
         }
 
         if (this.canConvertToSource() && j >= 2) {
-            BlockState blockstate1 = pLevel.getBlockState(pPos.below());
+            BlockState blockstate1 = pLevel.getBlockState(scratch.vertical.setWithOffset(pPos, Direction.DOWN));
             FluidState fluidstate1 = blockstate1.getFluidState();
             if (blockstate1.getMaterial().isSolid() || this.isSourceBlockOfThisType(fluidstate1)) {
                 return this.getSource(false);
             }
         }
 
-        BlockPos blockpos1 = pPos.above();
+        BlockPos blockpos1 = scratch.vertical.setWithOffset(pPos, Direction.UP);
         BlockState blockstate2 = pLevel.getBlockState(blockpos1);
         FluidState fluidstate2 = blockstate2.getFluidState();
         if (!fluidstate2.isEmpty() && fluidstate2.getType().isSame(this) && this.canPassThroughWall(Direction.UP, pLevel, pPos, pBlockState, blockpos1, blockstate2)) {

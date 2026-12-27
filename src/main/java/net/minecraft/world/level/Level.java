@@ -938,9 +938,14 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public abstract RecipeManager getRecipeManager();
 
     public BlockPos getBlockRandomPos(long pX, int pY, long pZ, int pYMask) {
-        this.randValue = this.randValue * 3 + 1013904223;
-        int i = this.randValue >> 2;
+        int i = this.nextBlockRandomBits();
         return new BlockPos(pX + (i & 15), pY + (i >> 16 & pYMask), pZ + (i >> 8 & 15));
+    }
+
+    /** Advance exactly once per sampled block, including samples that do not tick. */
+    protected final int nextBlockRandomBits() {
+        this.randValue = this.randValue * 3 + 1013904223;
+        return this.randValue >> 2;
     }
 
     public boolean noSave() {

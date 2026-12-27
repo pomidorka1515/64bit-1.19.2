@@ -432,14 +432,18 @@ public class ServerLevel extends Level implements WorldGenLevel {
                     int l = levelchunksection.bottomBlockY();
 
                     for (int k = 0; k < pRandomTickSpeed; ++k) {
-                        BlockPos blockpos1 = this.getBlockRandomPos(i, l, j, 15);
+                        int randomBits = this.nextBlockRandomBits();
                         profilerfiller.push("randomTick");
-                        BlockState blockstate = levelchunksection.getBlockState((int) (blockpos1.getX().lowLimb() & 15L), blockpos1.getY() - l, (int) (blockpos1.getZ().lowLimb() & 15L));
+                        BlockState blockstate = levelchunksection.getBlockState(randomBits & 15, randomBits >> 16 & 15, randomBits >> 8 & 15);
+                        FluidState fluidstate = blockstate.getFluidState();
+                        // Callbacks may retain their argument. Only allocate when needed,
+                        // but keep the position immutable and shared by both callbacks.
+                        BlockPos blockpos1 = blockstate.isRandomlyTicking() || fluidstate.isRandomlyTicking()
+                                ? this.blockRandomPos(i, l, j, 15, randomBits) : null;
                         if (blockstate.isRandomlyTicking()) {
                             blockstate.randomTick(this, blockpos1, this.random);
                         }
 
-                        FluidState fluidstate = blockstate.getFluidState();
                         if (fluidstate.isRandomlyTicking()) {
                             fluidstate.randomTick(this, blockpos1, this.random);
                         }
@@ -454,10 +458,17 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     public BlockPos getBlockRandomPos(Int1088 pX, int pY, Int1088 pZ, int pYMask) {
-        // Sample in a local frame to preserve Level's random sequence without narrowing the origin.
-        BlockPos offset = super.getBlockRandomPos(0L, pY, 0L, pYMask);
-        return new BlockPos(WorldBounds.addBlockOffset(pX, offset.getX().lowLimb()), offset.getY(),
-                WorldBounds.addBlockOffset(pZ, offset.getZ().lowLimb()));
+        return this.blockRandomPos(pX, pY, pZ, pYMask, this.nextBlockRandomBits());
+    }
+
+    private BlockPos blockRandomPos(Int1088 x, int y, Int1088 z, int yMask, int bits) {
+        int dx = bits & 15, dz = bits >> 8 & 15;
+        int blockY = y + (bits >> 16 & yMask);
+        if (x.fitsLong() && z.fitsLong() && x.lowLimb() <= Long.MAX_VALUE - dx
+                && z.lowLimb() <= Long.MAX_VALUE - dz) {
+            return new BlockPos(x.lowLimb() + dx, blockY, z.lowLimb() + dz);
+        }
+        return new BlockPos(WorldBounds.addBlockOffset(x, dx), blockY, WorldBounds.addBlockOffset(z, dz));
     }
 
     private Optional<BlockPos> findLightningRod(BlockPos pPos) {

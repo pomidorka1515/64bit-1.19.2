@@ -18,6 +18,7 @@ public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorag
     private final BlockPos.MutableBlockPos computedNeighbor = new BlockPos.MutableBlockPos();
     private final BlockPos.MutableBlockPos updateNeighbor = new BlockPos.MutableBlockPos();
     private final BlockPos.MutableBlockPos updateSource = new BlockPos.MutableBlockPos();
+    private final BlockPos.MutableBlockPos checkNodeSearch = new BlockPos.MutableBlockPos();
     private final MutableInt opacity = new MutableInt();
 
     public SkyLightEngine(LightChunkGetter chunkSource) {
@@ -153,9 +154,9 @@ public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorag
             return;
         }
 
-        BlockPos searchPos = new BlockPos(blockPos.getX(), blockPos.getY() & ~15, blockPos.getZ());
+        BlockPos.MutableBlockPos searchPos = this.checkNodeSearch.set(blockPos).setY(blockPos.getY() & ~15);
         while (!this.storage.storingLightForSection(sectionPos) && !this.storage.isAboveData(sectionPos)) {
-            searchPos = searchPos.above(16);
+            searchPos.move(Direction.UP, 16);
             sectionPos = sectionPos.offset(Direction.UP);
         }
         if (this.storage.storingLightForSection(sectionPos))

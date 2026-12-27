@@ -211,12 +211,13 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
                 Int1088 i = SectionPos.sectionToBlockCoord(pSectionPos.x());
                 int j = SectionPos.sectionToBlockCoord(pSectionPos.y());
                 Int1088 k = SectionPos.sectionToBlockCoord(pSectionPos.z());
+                BlockPos origin = new BlockPos(i, j, k);
+                BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 
                 for (int l = 0; l < 16; ++l) {
                     for (int i1 = 0; i1 < 16; ++i1) {
                         for (int j1 = 0; j1 < 16; ++j1) {
-                            BlockPos k1 = new BlockPos(WorldBounds.addBlockOffset(i, l), j + i1, WorldBounds.addBlockOffset(k, j1));
-                            pEngine.removeFromQueue(k1);
+                            pEngine.removeFromQueue(cursor.setWithOffset(origin, l, i1, j1));
                         }
                     }
                 }
@@ -289,6 +290,8 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
             return;
 
         BlockPos origin = sectionPos.origin();
+        BlockPos.MutableBlockPos from = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos to = new BlockPos.MutableBlockPos();
         for (Direction direction : DIRECTIONS) {
             SectionPos neighborSection = sectionPos.offset(direction);
             // Section offsets saturate at the world edge. There is no adjacent
@@ -298,28 +301,26 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
 
             for (int first = 0; first < 16; ++first) {
                 for (int second = 0; second < 16; ++second) {
-                    BlockPos from;
-                    BlockPos to;
                     switch (direction) {
                         case DOWN:
-                            from = origin.offset(second, 0, first);
+                            from.setWithOffset(origin, second, 0, first);
                             break;
                         case UP:
-                            from = origin.offset(second, 15, first);
+                            from.setWithOffset(origin, second, 15, first);
                             break;
                         case NORTH:
-                            from = origin.offset(first, second, 0);
+                            from.setWithOffset(origin, first, second, 0);
                             break;
                         case SOUTH:
-                            from = origin.offset(first, second, 15);
+                            from.setWithOffset(origin, first, second, 15);
                             break;
                         case WEST:
-                            from = origin.offset(0, first, second);
+                            from.setWithOffset(origin, 0, first, second);
                             break;
                         default:
-                            from = origin.offset(15, first, second);
+                            from.setWithOffset(origin, 15, first, second);
                     }
-                    to = from.relative(direction);
+                    to.setWithOffset(from, direction);
                     engine.checkEdge(from, to, engine.computeLevelFromNeighbor(from, to, engine.getLevel(from)), false);
                     engine.checkEdge(to, from, engine.computeLevelFromNeighbor(to, from, engine.getLevel(to)), false);
                 }

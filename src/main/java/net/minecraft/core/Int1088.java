@@ -44,6 +44,9 @@ public final class Int1088 implements Comparable<Int1088> {
     private static final class LimbCache {
         private static final int SET_MASK = 2047;
         private final Int1088[] values = new Int1088[(SET_MASK + 1) * 2];
+        // Only used by leaf arithmetic below, without callbacks or nested borrows.
+        // get() snapshots this storage on a miss; cached values never retain it.
+        private final long[] arithmetic = new long[LIMBS];
 
         Int1088 getLong(long low) {
             int slot = ((int) (low ^ (low >>> 32)) & SET_MASK) * 2;
@@ -116,7 +119,7 @@ public final class Int1088 implements Comparable<Int1088> {
     public static Int1088 fromLong(long value) {
         if (value == 0) return ZERO;
         if (value == 1) return ONE;
-        return new Int1088(value);
+        return LIMB_CACHE.get().getLong(value);
     }
 
     public static Int1088 fromUnsignedLong(long value) {
@@ -212,7 +215,7 @@ public final class Int1088 implements Comparable<Int1088> {
 
     /** Common local-distance case; compare the immutable high words in bulk. */
     boolean sameUpperLimbs(Int1088 other) {
-        return this.length == other.length && this.l1 == other.l1
+        return this == other || this.length == other.length && this.l1 == other.l1
                 && (this.rest == other.rest || this.rest != null
                 && Arrays.equals(this.rest, 2, this.length, other.rest, 2, other.length));
     }
@@ -231,6 +234,10 @@ public final class Int1088 implements Comparable<Int1088> {
     int boundedSectionIndex(Int1088 first, Int1088 last, long size) {
         long offset = this.l0 - first.l0;
         if (offset < 0 || offset >= size) return -1;
+        if (this.length == 1 && first.length == 1 && last.length == 1) {
+            // Modulo subtraction alone would alias opposite signed endpoints.
+            return ((this.l0 ^ first.l0) & (this.l0 ^ offset)) < 0 ? -1 : (int) (offset >>> 4);
+        }
         Int1088 expected = Long.compareUnsigned(this.l0, first.l0) < 0 ? last : first;
         return this.sameBitsAboveLowWord(expected) ? (int) (offset >>> 4) : -1;
     }
@@ -239,6 +246,9 @@ public final class Int1088 implements Comparable<Int1088> {
         long low = words[0];
         long offset = low - first.l0;
         if (offset < 0 || offset >= size) return -1;
+        if (length == 1 && first.length == 1 && last.length == 1) {
+            return ((low ^ first.l0) & (low ^ offset)) < 0 ? -1 : (int) (offset >>> 4);
+        }
         Int1088 expected = Long.compareUnsigned(low, first.l0) < 0 ? last : first;
         return expected.sameUpperLimbs(words, length) ? (int) (offset >>> 4) : -1;
     }
@@ -335,32 +345,33 @@ public final class Int1088 implements Comparable<Int1088> {
     }
 
     private Int1088 addLongSaturated(long offset) {
-        // Do not call words().clone(): the inline two-limb representation would
-        // otherwise allocate both a temporary view and the result buffer.
-        long[] out;
+        LimbCache cache = LIMB_CACHE.get();
+        long[] out = cache.arithmetic;
         if (this.rest != null) {
-            out = this.rest.clone();
+            System.arraycopy(this.rest, 0, out, 0, this.length);
         } else {
-            out = new long[] {this.l0, this.l1};
+            out[0] = this.l0;
+            out[1] = this.l1;
         }
+        int length = this.length;
         long previous = out[0];
         out[0] = previous + offset;
         // Adding a negative offset propagates a borrow, a positive one a carry.
         boolean propagate = offset < 0 ? Long.compareUnsigned(out[0], previous) > 0
                 : Long.compareUnsigned(out[0], previous) < 0;
         long step = offset < 0 ? -1L : 1L;
-        for (int i = 1; propagate && i < out.length; ++i) {
+        for (int i = 1; propagate && i < length; ++i) {
             previous = out[i];
             out[i] = previous + step;
             propagate = offset < 0 ? previous == 0L : out[i] == 0L;
         }
         long top = this.limb(this.length - 1);
-        if (((top ^ out[out.length - 1]) & (offset ^ out[out.length - 1])) < 0L) {
+        if (((top ^ out[length - 1]) & (offset ^ out[length - 1])) < 0L) {
             if (this.length == LIMBS) return offset < 0 ? MIN : MAX;
-            out = Arrays.copyOf(out, out.length + 1);
-            out[out.length - 1] = top >> 63;
+            out[length++] = top >> 63;
         }
-        return ownedResult(out);
+        length = Int1088Math.canonicalLength(out, 0, length);
+        return length == 1 ? fromLong(out[0]) : cache.get(out, 0, length);
     }
 
     /** Internal wrapping arithmetic modulo 2^1088. */
@@ -409,11 +420,12 @@ public final class Int1088 implements Comparable<Int1088> {
                 == (this.rightShiftWord(this.length - 2, shift) >> 63)) --length;
         if (length == 1) return fromLong(this.rightShiftWord(words, shift));
         if (length == 2) return new Int1088(this.rightShiftWord(words, shift), this.rightShiftWord(words + 1, shift));
-        long[] out = new long[length];
-        for (int i = 0; i < out.length; ++i) {
+        LimbCache cache = LIMB_CACHE.get();
+        long[] out = cache.arithmetic;
+        for (int i = 0; i < length; ++i) {
             out[i] = this.rightShiftWord(i + words, shift);
         }
-        return new Int1088(out);
+        return cache.get(out, 0, length);
     }
 
     private long rightShiftWord(int index, int shift) {

@@ -38,6 +38,8 @@ public class Vec3i implements Comparable<Vec3i> {
     private Int1088 xValue;
     private int y;
     private Int1088 zValue;
+    // Null axes are complete inline signed longs, not truncated wide values.
+    private long narrowX, narrowZ;
 
     private static Function<Vec3i, DataResult<Vec3i>> checkOffsetAxes(int p_194646_) {
         return (p_194649_) -> {
@@ -52,7 +54,9 @@ public class Vec3i implements Comparable<Vec3i> {
     }
 
     public Vec3i(long pX, int pY, long pZ) {
-        this(Int1088.fromLong(pX), pY, Int1088.fromLong(pZ));
+        this.narrowX = pX;
+        this.y = pY;
+        this.narrowZ = pZ;
     }
 
     public Vec3i(Int1088 pX, int pY, Int1088 pZ) {
@@ -98,6 +102,7 @@ public class Vec3i implements Comparable<Vec3i> {
 
     /** Value-object API boundary; internal arithmetic should use the limb accessors. */
     public Int1088 getX() {
+        if (this.xValue == null) this.xValue = Int1088.fromLong(this.narrowX);
         return this.xValue;
     }
 
@@ -107,6 +112,7 @@ public class Vec3i implements Comparable<Vec3i> {
 
     /** Value-object API boundary; internal arithmetic should use the limb accessors. */
     public Int1088 getZ() {
+        if (this.zValue == null) this.zValue = Int1088.fromLong(this.narrowZ);
         return this.zValue;
     }
 
@@ -114,14 +120,20 @@ public class Vec3i implements Comparable<Vec3i> {
     public int y() { return this.getY(); }
     public Int1088 z() { return this.getZ(); }
 
-    public long xLimb(int pIndex) { return this.getX().limb(pIndex); }
-    public long zLimb(int pIndex) { return this.getZ().limb(pIndex); }
-    public int xLimbCount() { return this.getX().limbCount(); }
-    public int zLimbCount() { return this.getZ().limbCount(); }
-    public boolean xFitsLong() { return this.getX().fitsLong(); }
-    public boolean zFitsLong() { return this.getZ().fitsLong(); }
-    public long xLow() { return this.getX().lowLimb(); }
-    public long zLow() { return this.getZ().lowLimb(); }
+    public long xLimb(int pIndex) {
+        java.util.Objects.checkIndex(pIndex, Int1088.LIMBS);
+        return this.xValue == null ? (pIndex == 0 ? this.narrowX : this.narrowX >> 63) : this.xValue.limb(pIndex);
+    }
+    public long zLimb(int pIndex) {
+        java.util.Objects.checkIndex(pIndex, Int1088.LIMBS);
+        return this.zValue == null ? (pIndex == 0 ? this.narrowZ : this.narrowZ >> 63) : this.zValue.limb(pIndex);
+    }
+    public int xLimbCount() { return this.xValue == null ? 1 : this.xValue.limbCount(); }
+    public int zLimbCount() { return this.zValue == null ? 1 : this.zValue.limbCount(); }
+    public boolean xFitsLong() { return this.xValue == null || this.xValue.fitsLong(); }
+    public boolean zFitsLong() { return this.zValue == null || this.zValue.fitsLong(); }
+    public long xLow() { return this.xValue == null ? this.narrowX : this.xValue.lowLimb(); }
+    public long zLow() { return this.zValue == null ? this.narrowZ : this.zValue.lowLimb(); }
 
     /** Copies a sign-extended axis without materializing mutable coordinate values. */
     public void copyX(long[] target) { this.getX().copyFixed(target, 0); }
@@ -136,7 +148,8 @@ public class Vec3i implements Comparable<Vec3i> {
     public int zSectionIndex(Int1088 first, Int1088 last, long size) { return this.getZ().boundedSectionIndex(first, last, size); }
 
     protected Vec3i setX(long pX) {
-        this.xValue = Int1088.fromLong(pX);
+        this.xValue = null;
+        this.narrowX = pX;
         return this;
     }
 
@@ -151,7 +164,8 @@ public class Vec3i implements Comparable<Vec3i> {
     }
 
     protected Vec3i setZ(long pZ) {
-        this.zValue = Int1088.fromLong(pZ);
+        this.zValue = null;
+        this.narrowZ = pZ;
         return this;
     }
 

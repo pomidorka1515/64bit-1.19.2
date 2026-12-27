@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.ChunkPosMap;
 
 /** Coordinate operations used by mesh building, light propagation and chunk caches. */
 public final class BlockCoordinateHotspotProbe {
@@ -21,6 +22,7 @@ public final class BlockCoordinateHotspotProbe {
             for (boolean mutable : new boolean[] {false, true}) {
                 BlockPos[] positions = new BlockPos[1024];
                 Map<ChunkPos, Integer> chunks = new HashMap<>();
+                ChunkPosMap<Integer> rawChunks = new ChunkPosMap<>();
                 ChunkPos[] keys = new ChunkPos[1024];
                 for (int i = 0; i < positions.length; ++i) {
                     BlockPos pos = new BlockPos(base.addSaturated((i & 31) - 16), 64 + (i & 15),
@@ -28,6 +30,7 @@ public final class BlockCoordinateHotspotProbe {
                     positions[i] = mutable ? pos.mutable() : pos;
                     ChunkPos key = new ChunkPos(pos);
                     chunks.put(key, 1);
+                    rawChunks.put(key, Integer.valueOf(1));
                     keys[i] = new ChunkPos(pos); // Equal, not identical, lookup keys.
                 }
                 BlockPos.MutableBlockPos scratch = new BlockPos.MutableBlockPos();
@@ -76,6 +79,12 @@ public final class BlockCoordinateHotspotProbe {
                             return sum;
                         });
                         if (actual != expected || actual != COUNT) throw new AssertionError("Chunk lookup mismatch");
+                        long cached = ClientHotspotPerformanceProbe.measure(label + " cached-block-key", () -> {
+                            long sum = 0;
+                            for (int i = 0; i < COUNT; ++i) sum += chunks.get(positions[i & 1023].chunkPosition());
+                            return sum;
+                        });
+                        if (cached != expected) throw new AssertionError("Cached chunk lookup mismatch");
                         ClientHotspotPerformanceProbe.measure(label + " miss", () -> {
                             long sum = 0;
                             for (int i = 0; i < COUNT; ++i) {
@@ -83,6 +92,14 @@ public final class BlockCoordinateHotspotProbe {
                             }
                             return sum;
                         });
+                        long rawMisses = ClientHotspotPerformanceProbe.measure(label + " raw-offset-miss", () -> {
+                            long sum = 0;
+                            for (int i = 0; i < COUNT; ++i) {
+                                if (rawChunks.getContaining(positions[i & 1023], 4096L, 4096L) == null) ++sum;
+                            }
+                            return sum;
+                        });
+                        if (rawMisses != COUNT) throw new AssertionError("Raw chunk miss mismatch");
                     }
                     default -> throw new IllegalArgumentException(mode);
                 }

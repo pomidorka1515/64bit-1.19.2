@@ -50,7 +50,24 @@ public class ChunkPos {
         this.narrowZ = this.z == null ? z.lowLimb() : 0;
         this.wideHash = this.x == null && this.z == null ? 0 : hash(x, z);
     }
-    public ChunkPos(BlockPos pos) { this(pos.getX().shiftRight(4), pos.getZ().shiftRight(4)); }
+    public ChunkPos(BlockPos pos) {
+        if (pos.xFitsLong() && pos.zFitsLong()) {
+            // Read the primitive view: mutable axes need not be boxed, and no
+            // shifted Int1088 values or world-bound comparisons are needed.
+            this.x = this.z = null;
+            this.narrowX = pos.xLow() >> 4;
+            this.narrowZ = pos.zLow() >> 4;
+            this.wideHash = 0;
+        } else {
+            // Share immutable shifted axes and their hash, never mutable limbs.
+            ChunkPos snapshot = pos.chunkPosition();
+            this.x = snapshot.x;
+            this.z = snapshot.z;
+            this.narrowX = snapshot.narrowX;
+            this.narrowZ = snapshot.narrowZ;
+            this.wideHash = snapshot.wideHash;
+        }
+    }
     public Int1088 x() { return this.x == null ? Int1088.fromLong(this.narrowX) : this.x; }
     public Int1088 z() { return this.z == null ? Int1088.fromLong(this.narrowZ) : this.z; }
     public long xLimb(int index) {

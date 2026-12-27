@@ -12,6 +12,7 @@ import javax.annotation.concurrent.Immutable;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldBounds;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
@@ -26,6 +27,18 @@ public class BlockPos extends Vec3i {
     public static final BlockPos ZERO = new BlockPos(0, 0, 0);
     // Immutable snapshot, also invalidated by every MutableBlockPos axis writer.
     SectionPos cachedSection;
+    ChunkPos cachedChunk;
+
+    /** Immutable horizontal snapshot; mutable writers invalidate it with the section snapshot. */
+    public ChunkPos chunkPosition() {
+        ChunkPos chunk = this.cachedChunk;
+        if (chunk == null) {
+            this.cachedChunk = chunk = this.xFitsLong() && this.zFitsLong()
+                    ? new ChunkPos(this.xLow() >> 4, this.zLow() >> 4)
+                    : new ChunkPos(this.getX().shiftRight(4), this.getZ().shiftRight(4));
+        }
+        return chunk;
+    }
 
     public BlockPos(long pX, int pY, long pZ) {
         super(pX, pY, pZ);
@@ -57,8 +70,16 @@ public class BlockPos extends Vec3i {
                 WorldBounds.addDoubleBlockOffset(getZ(), dz));
     }
     public BlockPos offset(long dx, int dy, long dz) {
-        return dx == 0 && dy == 0 && dz == 0 ? this : new BlockPos(
-                getX().addSaturated(dx), WorldBounds.addSaturated(getY(), dy), getZ().addSaturated(dz));
+        if (dx == 0 && dy == 0 && dz == 0) return this;
+        if (this.xFitsLong() && this.zFitsLong()) {
+            long x = this.xLow(), z = this.zLow();
+            long nextX = x + dx, nextZ = z + dz;
+            // Long overflow promotes to full-width arithmetic; it must never wrap.
+            if (((x ^ nextX) & (dx ^ nextX)) >= 0 && ((z ^ nextZ) & (dz ^ nextZ)) >= 0) {
+                return new BlockPos(nextX, WorldBounds.addSaturated(getY(), dy), nextZ);
+            }
+        }
+        return new BlockPos(getX().addSaturated(dx), WorldBounds.addSaturated(getY(), dy), getZ().addSaturated(dz));
     }
     public BlockPos offset(Vec3i other) { return offset(other.getX(), other.getY(), other.getZ()); }
     public BlockPos offset(Int1088 dx, int dy, Int1088 dz) {
@@ -657,6 +678,7 @@ public class BlockPos extends Vec3i {
 
         public BlockPos.MutableBlockPos setWithOffset(Vec3i pPos, Direction pDirection) {
             this.cachedSection = null;
+            this.cachedChunk = null;
             if (pPos.xFitsLong() && pPos.zFitsLong()) {
                 return this.setWithOffset(pPos, pDirection.getStepX(), pDirection.getStepY(), pDirection.getStepZ());
             }
@@ -776,6 +798,7 @@ public class BlockPos extends Vec3i {
         public BlockPos.MutableBlockPos setX(long pX) {
             if (this.mutableXLength == 1 && this.mutableX[0] == pX) return this;
             this.cachedSection = null;
+            this.cachedChunk = null;
             this.mutableX[0] = pX;
             java.util.Arrays.fill(this.mutableX, 1, Int1088.LIMBS, pX >> 63);
             this.mutableXLength = 1;
@@ -785,6 +808,7 @@ public class BlockPos extends Vec3i {
 
         public BlockPos.MutableBlockPos setX(Int1088 pX) {
             this.cachedSection = null;
+            this.cachedChunk = null;
             pX.copyFixed(this.mutableX, 0);
             this.mutableXLength = pX.limbCount();
             this.cachedX = pX;
@@ -793,6 +817,7 @@ public class BlockPos extends Vec3i {
 
         public BlockPos.MutableBlockPos setY(int pY) {
             this.cachedSection = null;
+            this.cachedChunk = null;
             super.setY(pY);
             return this;
         }
@@ -800,6 +825,7 @@ public class BlockPos extends Vec3i {
         public BlockPos.MutableBlockPos setZ(long pZ) {
             if (this.mutableZLength == 1 && this.mutableZ[0] == pZ) return this;
             this.cachedSection = null;
+            this.cachedChunk = null;
             this.mutableZ[0] = pZ;
             java.util.Arrays.fill(this.mutableZ, 1, Int1088.LIMBS, pZ >> 63);
             this.mutableZLength = 1;
@@ -809,6 +835,7 @@ public class BlockPos extends Vec3i {
 
         public BlockPos.MutableBlockPos setZ(Int1088 pZ) {
             this.cachedSection = null;
+            this.cachedChunk = null;
             pZ.copyFixed(this.mutableZ, 0);
             this.mutableZLength = pZ.limbCount();
             this.cachedZ = pZ;

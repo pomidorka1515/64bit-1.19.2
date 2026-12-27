@@ -49,6 +49,19 @@ public class ChunkPosMap<V> extends Object2ObjectOpenHashMap<ChunkPos, V> {
 
     /** Looks up the chunk containing a block, including negative and full-width positions. */
     public V getContaining(BlockPos pos) {
-        return this.get(pos.getX().shiftRight(4), pos.getZ().shiftRight(4));
+        if (pos.xFitsLong() && pos.zFitsLong()) return this.get(pos.xLow() >> 4, pos.zLow() >> 4);
+        return this.get(pos.chunkPosition());
+    }
+
+    /** Offset-and-probe without temporary blocks or keys on the signed-long fast path. */
+    public V getContaining(BlockPos pos, long dx, long dz) {
+        if (pos.xFitsLong() && pos.zFitsLong()) {
+            long x = pos.xLow(), z = pos.zLow();
+            long nextX = x + dx, nextZ = z + dz;
+            if (((x ^ nextX) & (dx ^ nextX)) >= 0 && ((z ^ nextZ) & (dz ^ nextZ)) >= 0) {
+                return this.get(nextX >> 4, nextZ >> 4);
+            }
+        }
+        return this.getContaining(pos.offset(dx, 0, dz));
     }
 }

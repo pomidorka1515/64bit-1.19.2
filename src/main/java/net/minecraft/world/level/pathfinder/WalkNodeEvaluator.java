@@ -8,6 +8,7 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.EnumSet;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -241,9 +242,11 @@ public class WalkNodeEvaluator extends NodeEvaluator {
     }
 
     public static double getFloorLevel(BlockGetter pLevel, BlockPos pPos) {
-        BlockPos blockpos = pPos.below();
-        VoxelShape voxelshape = pLevel.getBlockState(blockpos).getCollisionShape(pLevel, blockpos);
-        return (double) blockpos.getY() + (voxelshape.isEmpty() ? 0.0D : voxelshape.max(Direction.Axis.Y));
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+            BlockPos blockpos = scratch.pos().setWithOffset(pPos, Direction.DOWN);
+            VoxelShape voxelshape = pLevel.getBlockState(blockpos).getCollisionShape(pLevel, blockpos);
+            return (double) blockpos.getY() + (voxelshape.isEmpty() ? 0.0D : voxelshape.max(Direction.Axis.Y));
+        }
     }
 
     protected boolean isAmphibious() {
@@ -252,8 +255,14 @@ public class WalkNodeEvaluator extends NodeEvaluator {
 
     @Nullable
     protected Node findAcceptedNode(Int1088 p_164726_, int p_164727_, Int1088 p_164728_, int p_164729_, double p_164730_, Direction p_164731_, BlockPathTypes p_164732_) {
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+            return this.findAcceptedNode(p_164726_, p_164727_, p_164728_, p_164729_, p_164730_, p_164731_, p_164732_, scratch.pos());
+        }
+    }
+
+    @Nullable
+    private Node findAcceptedNode(Int1088 p_164726_, int p_164727_, Int1088 p_164728_, int p_164729_, double p_164730_, Direction p_164731_, BlockPathTypes p_164732_, BlockPos.MutableBlockPos blockpos$mutableblockpos) {
         Node node = null;
-        BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
         double d0 = this.getFloorLevel(blockpos$mutableblockpos.set(p_164726_, p_164727_, p_164728_));
         if (d0 - p_164730_ > 1.125D) {
             return null;
@@ -463,22 +472,27 @@ public class WalkNodeEvaluator extends NodeEvaluator {
     }
 
     protected BlockPathTypes getCachedBlockType(Mob pEntity, Int1088 pX, int pY, Int1088 pZ) {
-        return this.pathTypesByPosCache.computeIfAbsent(new BlockPos(pX, pY, pZ), (p_77566_) -> {
-            return this.getBlockPathType(this.level, pX, pY, pZ, pEntity, this.entityWidth, this.entityHeight, this.entityDepth, this.canOpenDoors(), this.canPassDoors());
-        });
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+            BlockPos.MutableBlockPos probe = scratch.pos().set(pX, pY, pZ);
+            BlockPathTypes cached = this.pathTypesByPosCache.get(probe);
+            if (cached != null) return cached;
+            BlockPathTypes type = this.getBlockPathType(this.level, pX, pY, pZ, pEntity, this.entityWidth, this.entityHeight, this.entityDepth, this.canOpenDoors(), this.canPassDoors());
+            this.pathTypesByPosCache.put(new BlockPos(probe), type);
+            return type;
+        }
     }
 
     public BlockPathTypes getBlockPathType(BlockGetter pLevel, Int1088 pX, int pY, Int1088 pZ) {
-        return getBlockPathTypeStatic(pLevel, new BlockPos.MutableBlockPos(pX, pY, pZ));
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+            return getBlockPathTypeStatic(pLevel, scratch.pos().set(pX, pY, pZ));
+        }
     }
 
     public static BlockPathTypes getBlockPathTypeStatic(BlockGetter pLevel, BlockPos.MutableBlockPos pPos) {
-        Int1088 i = pPos.getX();
         int j = pPos.getY();
-        Int1088 k = pPos.getZ();
         BlockPathTypes blockpathtypes = getBlockPathTypeRaw(pLevel, pPos);
         if (blockpathtypes == BlockPathTypes.OPEN && j >= pLevel.getMinBuildHeight() + 1) {
-            BlockPathTypes blockpathtypes1 = getBlockPathTypeRaw(pLevel, pPos.set(i, j - 1, k));
+            BlockPathTypes blockpathtypes1 = getBlockPathTypeRaw(pLevel, pPos.setY(j - 1));
             blockpathtypes = blockpathtypes1 != BlockPathTypes.WALKABLE && blockpathtypes1 != BlockPathTypes.OPEN && blockpathtypes1 != BlockPathTypes.WATER && blockpathtypes1 != BlockPathTypes.LAVA ? BlockPathTypes.WALKABLE : BlockPathTypes.OPEN;
             if (blockpathtypes1 == BlockPathTypes.DAMAGE_FIRE) {
                 blockpathtypes = BlockPathTypes.DAMAGE_FIRE;
@@ -502,22 +516,26 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         }
 
         if (blockpathtypes == BlockPathTypes.WALKABLE) {
-            blockpathtypes = checkNeighbourBlocks(pLevel, pPos.set(i, j, k), blockpathtypes);
+            blockpathtypes = checkNeighbourBlocks(pLevel, pPos.setY(j), blockpathtypes);
         }
 
         return blockpathtypes;
     }
 
     public static BlockPathTypes checkNeighbourBlocks(BlockGetter pLevel, BlockPos.MutableBlockPos pCenterPos, BlockPathTypes pNodeType) {
-        Int1088 i = pCenterPos.getX();
-        int j = pCenterPos.getY();
-        Int1088 k = pCenterPos.getZ();
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+            return checkNeighbourBlocks(pLevel, pCenterPos, pNodeType, scratch.pos().set(pCenterPos));
+        }
+    }
+
+    private static BlockPathTypes checkNeighbourBlocks(BlockGetter pLevel, BlockPos.MutableBlockPos pCenterPos, BlockPathTypes pNodeType, BlockPos origin) {
+        int j = origin.getY();
 
         for (int l = -1; l <= 1; ++l) {
             for (int i1 = -1; i1 <= 1; ++i1) {
                 for (int j1 = -1; j1 <= 1; ++j1) {
                     if (l != 0 || j1 != 0) {
-                        pCenterPos.set(WorldBounds.addBlockOffset(i, l), j + i1, WorldBounds.addBlockOffset(k, j1));
+                        pCenterPos.setWithOffset(origin, l, 0, j1).setY(j + i1);
                         BlockState blockstate = pLevel.getBlockState(pCenterPos);
                         if (blockstate.is(Blocks.CACTUS)) {
                             return BlockPathTypes.DANGER_CACTUS;

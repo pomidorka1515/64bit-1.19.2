@@ -159,7 +159,11 @@ public final class WorldgenCoordinate {
         }
         long lattice = negative ? -integer - (remainder ? 1 : 0) : integer;
         if (negative && remainder && shift <= 1152) {
-            fractionLength = (int)((shift + 63) >>> 6);
+            int complementedLength = (int)((shift + 63) >>> 6);
+            // The product buffer is reused. Words above this multiplication's
+            // length are not part of its remainder and can contain old products.
+            java.util.Arrays.fill(product, fractionLength, complementedLength, 0L);
+            fractionLength = complementedLength;
             long carry = 1;
             for (int i = 0; i < fractionLength; ++i) {
                 long v = ~product[i] + carry;

@@ -13,6 +13,7 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Int1088;
@@ -667,33 +668,13 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     public int getDirectSignalTo(BlockPos pPos) {
-        int i = 0;
-        i = Math.max(i, this.getDirectSignal(pPos.below(), Direction.DOWN));
-        if (i >= 15) {
-            return i;
-        } else {
-            i = Math.max(i, this.getDirectSignal(pPos.above(), Direction.UP));
-            if (i >= 15) {
-                return i;
-            } else {
-                i = Math.max(i, this.getDirectSignal(pPos.north(), Direction.NORTH));
-                if (i >= 15) {
-                    return i;
-                } else {
-                    i = Math.max(i, this.getDirectSignal(pPos.south(), Direction.SOUTH));
-                    if (i >= 15) {
-                        return i;
-                    } else {
-                        i = Math.max(i, this.getDirectSignal(pPos.west(), Direction.WEST));
-                        if (i >= 15) {
-                            return i;
-                        } else {
-                            i = Math.max(i, this.getDirectSignal(pPos.east(), Direction.EAST));
-                            return i >= 15 ? i : i;
-                        }
-                    }
-                }
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+            int signal = 0;
+            for (Direction direction : DIRECTIONS) {
+                signal = Math.max(signal, this.getDirectSignal(scratch.pos().setWithOffset(pPos, direction), direction));
+                if (signal >= 15) return signal;
             }
+            return signal;
         }
     }
 
@@ -708,36 +689,24 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     public boolean hasNeighborSignal(BlockPos pPos) {
-        if (this.getSignal(pPos.below(), Direction.DOWN) > 0) {
-            return true;
-        } else if (this.getSignal(pPos.above(), Direction.UP) > 0) {
-            return true;
-        } else if (this.getSignal(pPos.north(), Direction.NORTH) > 0) {
-            return true;
-        } else if (this.getSignal(pPos.south(), Direction.SOUTH) > 0) {
-            return true;
-        } else if (this.getSignal(pPos.west(), Direction.WEST) > 0) {
-            return true;
-        } else {
-            return this.getSignal(pPos.east(), Direction.EAST) > 0;
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+            for (Direction direction : DIRECTIONS) {
+                if (this.getSignal(scratch.pos().setWithOffset(pPos, direction), direction) > 0) return true;
+            }
+            return false;
         }
     }
 
     public int getBestNeighborSignal(BlockPos pPos) {
-        int i = 0;
-
-        for (Direction direction : DIRECTIONS) {
-            int j = this.getSignal(pPos.relative(direction), direction);
-            if (j >= 15) {
-                return 15;
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+            int i = 0;
+            for (Direction direction : DIRECTIONS) {
+                int j = this.getSignal(scratch.pos().setWithOffset(pPos, direction), direction);
+                if (j >= 15) return 15;
+                if (j > i) i = j;
             }
-
-            if (j > i) {
-                i = j;
-            }
+            return i;
         }
-
-        return i;
     }
 
     public void disconnect() {

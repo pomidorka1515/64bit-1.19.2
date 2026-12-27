@@ -565,12 +565,12 @@ public class BlockPos extends Vec3i {
         }
 
         public MutableBlockPos(Int1088 pX, int pY, Int1088 pZ) {
-            super(pX, pY, pZ);
+            super(0L, pY, 0L);
             this.set(pX, pY, pZ);
         }
 
         public MutableBlockPos(double pX, double pY, double pZ) {
-            super(pX, pY, pZ);
+            super(0L, 0, 0L);
             this.set(pX, pY, pZ);
         }
 

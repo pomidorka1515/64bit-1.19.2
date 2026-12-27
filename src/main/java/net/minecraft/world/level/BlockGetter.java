@@ -7,6 +7,7 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -113,10 +114,13 @@ public interface BlockGetter extends LevelHeightAccessor {
     }
 
     default double getBlockFloorHeight(BlockPos pPos) {
-        return this.getBlockFloorHeight(this.getBlockState(pPos).getCollisionShape(this, pPos), () -> {
-            BlockPos blockpos = pPos.below();
-            return this.getBlockState(blockpos).getCollisionShape(this, blockpos);
-        });
+        VoxelShape shape = this.getBlockState(pPos).getCollisionShape(this, pPos);
+        if (!shape.isEmpty()) return shape.max(Direction.Axis.Y);
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+            BlockPos below = scratch.pos().setWithOffset(pPos, Direction.DOWN);
+            double height = this.getBlockState(below).getCollisionShape(this, below).max(Direction.Axis.Y);
+            return height >= 1.0D ? height - 1.0D : Double.NEGATIVE_INFINITY;
+        }
     }
 
     static <T, C> T traverseBlocks(Vec3 pFrom, Vec3 pTo, C pContext, BiFunction<C, BlockPos, T> pTester, Function<C, T> pOnFail) {

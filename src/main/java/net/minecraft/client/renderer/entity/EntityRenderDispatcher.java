@@ -31,6 +31,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Int1088;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -276,25 +277,27 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
         PoseStack.Pose posestack$pose = pMatrixStack.last();
         VertexConsumer vertexconsumer = pBuffer.getBuffer(SHADOW_RENDER_TYPE);
 
-        for (int z = i1; z <= j1; ++z) {
-            Int1088 blockZ = position.blockZ().addSaturated(Int1088.fromLong(z));
-            if (WorldBounds.signedDifference(blockZ, position.blockZ()) != z) continue;
-            for (int x = i; x <= j; ++x) {
-                Int1088 blockX = position.blockX().addSaturated(Int1088.fromLong(x));
-                if (WorldBounds.signedDifference(blockX, position.blockX()) != x) continue;
-                for (int y = k; y <= l; ++y) {
-                    renderBlockShadow(posestack$pose, vertexconsumer, pLevel, new BlockPos(blockX, y, blockZ), position, f, pWeight);
+        try (BlockPosScratch sample = BlockPosScratch.acquire(); BlockPosScratch below = BlockPosScratch.acquire()) {
+            for (int z = i1; z <= j1; ++z) {
+                Int1088 blockZ = position.blockZ().addSaturated(Int1088.fromLong(z));
+                if (WorldBounds.signedDifference(blockZ, position.blockZ()) != z) continue;
+                for (int x = i; x <= j; ++x) {
+                    Int1088 blockX = position.blockX().addSaturated(Int1088.fromLong(x));
+                    if (WorldBounds.signedDifference(blockX, position.blockX()) != x) continue;
+                    for (int y = k; y <= l; ++y) {
+                        renderBlockShadow(posestack$pose, vertexconsumer, pLevel, sample.pos().set(blockX, y, blockZ), below.pos(), position, f, pWeight);
+                    }
                 }
             }
         }
     }
 
-    private static void renderBlockShadow(PoseStack.Pose pMatrixEntry, VertexConsumer pBuffer, LevelReader pLevel, BlockPos pBlockPos, SectorVec3 position, float pSize, float pWeight) {
-        BlockPos blockpos = pBlockPos.below();
+    private static void renderBlockShadow(PoseStack.Pose pMatrixEntry, VertexConsumer pBuffer, LevelReader pLevel, BlockPos pBlockPos, BlockPos.MutableBlockPos below, SectorVec3 position, float pSize, float pWeight) {
+        BlockPos blockpos = below.setWithOffset(pBlockPos, net.minecraft.core.Direction.DOWN);
         BlockState blockstate = pLevel.getBlockState(blockpos);
         if (blockstate.getRenderShape() != RenderShape.INVISIBLE && pLevel.getMaxLocalRawBrightness(pBlockPos) > 3) {
             if (blockstate.isCollisionShapeFullBlock(pLevel, blockpos)) {
-                VoxelShape voxelshape = blockstate.getShape(pLevel, pBlockPos.below());
+                VoxelShape voxelshape = blockstate.getShape(pLevel, blockpos);
                 if (!voxelshape.isEmpty()) {
                     float f = LightTexture.getBrightness(pLevel.dimensionType(), pLevel.getMaxLocalRawBrightness(pBlockPos));
                     float f1 = (float) (((double) pWeight - (position.y() - (double) pBlockPos.getY()) / 2.0D) * 0.5D * (double) f);

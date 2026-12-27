@@ -3,6 +3,7 @@ package net.minecraft.world.level;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Int1088;
@@ -144,18 +145,20 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
         if (pPos.getY() >= this.getSeaLevel()) {
             return this.canSeeSky(pPos);
         } else {
-            BlockPos blockpos = new BlockPos(pPos.getX(), this.getSeaLevel(), pPos.getZ());
-            if (!this.canSeeSky(blockpos)) {
-                return false;
-            } else {
-                for (BlockPos blockpos1 = blockpos.below(); blockpos1.getY() > pPos.getY(); blockpos1 = blockpos1.below()) {
-                    BlockState blockstate = this.getBlockState(blockpos1);
-                    if (blockstate.getLightBlock(this, blockpos1) > 0 && !blockstate.getMaterial().isLiquid()) {
-                        return false;
+            try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+                BlockPos.MutableBlockPos blockpos = scratch.pos().set(pPos).setY(this.getSeaLevel());
+                if (!this.canSeeSky(blockpos)) {
+                    return false;
+                } else {
+                    for (blockpos.move(Direction.DOWN); blockpos.getY() > pPos.getY(); blockpos.move(Direction.DOWN)) {
+                        BlockState blockstate = this.getBlockState(blockpos);
+                        if (blockstate.getLightBlock(this, blockpos) > 0 && !blockstate.getMaterial().isLiquid()) {
+                            return false;
+                        }
                     }
-                }
 
-                return true;
+                    return true;
+                }
             }
         }
     }

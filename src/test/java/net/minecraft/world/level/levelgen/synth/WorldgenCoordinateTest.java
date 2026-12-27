@@ -10,6 +10,27 @@ import net.minecraft.core.Int1088;
 import org.junit.jupiter.api.Test;
 
 class WorldgenCoordinateTest {
+    @Test
+    void tinyNegativeFractionsIgnorePreviousWideProducts() {
+        PreciseNoiseCoordinate.Split out = new PreciseNoiseCoordinate.Split();
+        Int1088 negative = Int1088.ONE.shiftLeftSaturated(100).negate();
+        long[] limbs = new long[Int1088.LIMBS];
+        negative.copyFixed(limbs, 0);
+        for (int octave : new int[] {0, -17, -78, -79, -100}) {
+            // Poison every product word before a shorter multiplication. The
+            // negative result is tiny enough that its fraction rounds up to 1,
+            // carrying the floored lattice from -1 to 0.
+            WorldgenCoordinate.scale(Int1088.MAX, 1.0181268882175227D, 0, out);
+            WorldgenCoordinate.scale(negative, Double.MIN_VALUE, octave, out);
+            assertEquals(0L, out.lattice, "value lattice at octave " + octave);
+            assertEquals(0.0D, out.fraction);
+            WorldgenCoordinate.scale(Int1088.MAX, 684.412D, 0, out);
+            WorldgenCoordinate.scale(limbs, 0, limbs.length, Double.MIN_VALUE, octave, out);
+            assertEquals(0L, out.lattice, "limb lattice at octave " + octave);
+            assertEquals(0.0D, out.fraction);
+        }
+    }
+
     private static BigInteger integer(long hi, long lo) {
         return BigInteger.valueOf(hi).shiftLeft(64).add(new BigInteger(Long.toUnsignedString(lo)));
     }

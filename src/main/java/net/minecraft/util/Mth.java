@@ -387,9 +387,12 @@ public class Mth {
     /** Folds a coordinate into a seed word, preserving sign-extended 64-bit values. */
     public static long mixCoordinate(net.minecraft.core.Int1088 coordinate) {
         long seed = coordinate.lowLimb();
+        long previous = seed >> 63;
         for (int i = 1; i < net.minecraft.core.Int1088.LIMBS; ++i) {
-            long extra = coordinate.limb(i) ^ (coordinate.limb(i - 1) >> 63);
+            long word = coordinate.limb(i);
+            long extra = word ^ previous;
             if (extra != 0L) seed ^= HashCommon.mix(extra + i * 0x9e3779b97f4a7c15L);
+            previous = word >> 63;
         }
         return seed;
     }

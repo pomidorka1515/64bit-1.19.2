@@ -54,10 +54,13 @@ public final class WorldgenCoordinate {
 
     public static long seedCoordinate(Int1088 value) {
         if (value.fitsLong()) return value.lowLimb();
-        long seed = value.limb(0);
+        long seed = value.lowLimb();
+        long previous = seed >> 63;
         for (int i = 1; i < value.limbCount(); ++i) {
-            long extra = value.limb(i) ^ (value.limb(i - 1) >> 63);
+            long word = value.limb(i);
+            long extra = word ^ previous;
             if (extra != 0) seed ^= RandomSupport.mixStafford13(extra + i * 0x9e3779b97f4a7c15L);
+            previous = word >> 63;
         }
         return seed;
     }
@@ -92,7 +95,7 @@ public final class WorldgenCoordinate {
         ScalingScratch scratch = SCALING.get();
         int length = value.limbCount();
         for (int i = 0; i < length; ++i) scratch.magnitude[i] = value.limb(i);
-        scaleWide(scratch.magnitude, length, value.limb(length - 1) >> 63, scale, octave, scratch.product, out);
+        scaleWide(scratch.magnitude, length, scratch.magnitude[length - 1] >> 63, scale, octave, scratch.product, out);
     }
 
     public static void scale(long[] limbs, int offset, int length, double scale, int octave, PreciseNoiseCoordinate.Split out) {

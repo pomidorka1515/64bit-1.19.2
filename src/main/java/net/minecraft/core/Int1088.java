@@ -171,9 +171,19 @@ public final class Int1088 implements Comparable<Int1088> {
     }
 
     public long limb(int index) {
-        Objects.checkIndex(index, LIMBS);
-        return index == 0 ? this.l0 : index == 1 ? this.l1 : this.rest != null
-                ? (index < this.length ? this.rest[index] : this.rest[this.length - 1] >> 63) : this.l1 >> 63;
+        // This is deliberately kept on the hot path instead of using Objects.checkIndex.
+        // The latter builds a range-check exception message on the cold failure path and
+        // is noticeably more expensive in profiles which sample this method heavily.
+        if (index < 0 || index >= LIMBS) throw new IndexOutOfBoundsException(index);
+        return limbUnchecked(index);
+    }
+
+    /** Package-private, validated-index form for fixed-width arithmetic loops. */
+    long limbUnchecked(int index) {
+        if (index == 0) return this.l0;
+        if (index == 1) return this.l1;
+        long[] tail = this.rest;
+        return tail != null ? index < this.length ? tail[index] : tail[this.length - 1] >> 63 : this.l1 >> 63;
     }
 
     public boolean fitsLong() {
@@ -205,7 +215,8 @@ public final class Int1088 implements Comparable<Int1088> {
     }
 
     public int signum() {
-        return this.limb(this.length - 1) < 0 ? -1 : this.fitsLong() && this.l0 == 0 ? 0 : 1;
+        long top = this.length > 2 ? this.rest[this.length - 1] : this.l1;
+        return top < 0 ? -1 : this.fitsLong() && this.l0 == 0 ? 0 : 1;
     }
 
     /** Low word only; never use this as the identity of a wide coordinate. */
@@ -280,7 +291,7 @@ public final class Int1088 implements Comparable<Int1088> {
         for (int i = 1; i < end; ++i) {
             long word = origin.limb(i);
             long expected = word + step;
-            if (this.limb(i) != expected) return false;
+            if (this.limbUnchecked(i) != expected) return false;
             if (step > 0 ? expected != 0L : word != 0L) {
                 // The remaining words are unchanged; use the bulk comparison
                 // when both values have the same canonical width.
@@ -293,7 +304,7 @@ public final class Int1088 implements Comparable<Int1088> {
         }
         // Compare a virtual sign word as well: the full-width endpoints must
         // not wrap into an apparently small displacement.
-        return (this.limb(end - 1) >> 63) == (origin.limb(end - 1) >> 63) + step;
+        return (this.limbUnchecked(end - 1) >> 63) == (origin.limbUnchecked(end - 1) >> 63) + step;
     }
 
     public Int1088 copy() {
@@ -309,7 +320,8 @@ public final class Int1088 implements Comparable<Int1088> {
             dst[offset] = this.l0;
             if (this.length == 2) dst[offset + 1] = this.l1;
         }
-        Arrays.fill(dst, offset + this.length, offset + LIMBS, this.limb(this.length - 1) >> 63);
+        long sign = this.length > 2 ? this.rest[this.length - 1] >> 63 : this.l1 >> 63;
+        Arrays.fill(dst, offset + this.length, offset + LIMBS, sign);
     }
 
     /** Internal wrapping arithmetic modulo 2^1088; use addSaturated for coordinates. */
@@ -365,7 +377,7 @@ public final class Int1088 implements Comparable<Int1088> {
             out[i] = previous + step;
             propagate = offset < 0 ? previous == 0L : out[i] == 0L;
         }
-        long top = this.limb(this.length - 1);
+        long top = this.limbUnchecked(this.length - 1);
         if (((top ^ out[length - 1]) & (offset ^ out[length - 1])) < 0L) {
             if (this.length == LIMBS) return offset < 0 ? MIN : MAX;
             out[length++] = top >> 63;
@@ -429,9 +441,9 @@ public final class Int1088 implements Comparable<Int1088> {
     }
 
     private long rightShiftWord(int index, int shift) {
-        long lo = this.limb(index);
+        long lo = this.limbUnchecked(index);
         if (shift == 0) return lo;
-        long hi = index + 1 < this.length ? this.limb(index + 1) : lo >> 63;
+        long hi = index + 1 < this.length ? this.limbUnchecked(index + 1) : lo >> 63;
         return (lo >>> shift) | (hi << (64 - shift));
     }
 
@@ -457,8 +469,8 @@ public final class Int1088 implements Comparable<Int1088> {
         long[] out = new long[LIMBS];
         int words = bits >>> 6, shift = bits & 63;
         for (int i = 0; i + words < LIMBS; ++i) {
-            long lo = this.limb(i + words);
-            long hi = i + words + 1 < LIMBS ? this.limb(i + words + 1) : 0;
+            long lo = this.limbUnchecked(i + words);
+            long hi = i + words + 1 < LIMBS ? this.limbUnchecked(i + words + 1) : 0;
             out[i] = shift == 0 ? lo : (lo >>> shift) | (hi << (64 - shift));
         }
         return ownedResult(out);
@@ -472,7 +484,7 @@ public final class Int1088 implements Comparable<Int1088> {
         if (length == 2) return high == (low >> 63) ? fromLong(low) : new Int1088(low, high);
         long[] out = new long[length];
         for (int i = 0; i < length; ++i) {
-            long a = this.limb(i), b = other.limb(i);
+            long a = this.limbUnchecked(i), b = other.limbUnchecked(i);
             out[i] = operation == 0 ? a & b : operation == 1 ? a | b : a ^ b;
         }
         return ownedResult(out);
@@ -494,7 +506,7 @@ public final class Int1088 implements Comparable<Int1088> {
         if (this.fitsLong()) return fromLong(~this.l0);
         if (this.length == 2) return new Int1088(~this.l0, ~this.l1);
         long[] out = new long[this.limbCount()];
-        for (int i = 0; i < out.length; ++i) out[i] = ~this.limb(i);
+        for (int i = 0; i < out.length; ++i) out[i] = ~this.limbUnchecked(i);
         return new Int1088(out);
     }
 
@@ -606,10 +618,10 @@ public final class Int1088 implements Comparable<Int1088> {
         if (this.fitsLong()) return (int) (this.l0 % divisor);
         boolean negative = this.signum() < 0;
         int firstNonzero = 0;
-        if (negative) while (this.limb(firstNonzero) == 0L) ++firstNonzero;
+        if (negative) while (this.limbUnchecked(firstNonzero) == 0L) ++firstNonzero;
         long remainder = 0L;
         for (int i = this.length - 1; i >= 0; --i) {
-            long word = this.limb(i);
+            long word = this.limbUnchecked(i);
             if (negative) word = ~word + (i <= firstNonzero ? 1L : 0L);
             remainder = ((remainder << 32) | (word >>> 32)) % divisor;
             remainder = ((remainder << 32) | (word & 0xffffffffL)) % divisor;
@@ -696,7 +708,7 @@ public final class Int1088 implements Comparable<Int1088> {
     public String toHex() {
         char[] text = new char[BITS / 4];
         String digits = "0123456789abcdef";
-        for (int i = 0; i < text.length; ++i) text[i] = digits.charAt((int) (this.limb(LIMBS - 1 - i / 16) >>> ((15 - i % 16) * 4)) & 15);
+        for (int i = 0; i < text.length; ++i) text[i] = digits.charAt((int) (this.limbUnchecked(LIMBS - 1 - i / 16) >>> ((15 - i % 16) * 4)) & 15);
         return new String(text);
     }
 
@@ -708,7 +720,7 @@ public final class Int1088 implements Comparable<Int1088> {
         if (sign != 0) return sign;
         if (this.length != other.length) return this.signum() * Integer.compare(this.length, other.length);
         for (int i = Math.max(this.length, other.length) - 1; i >= 0; --i) {
-            int comparison = Long.compareUnsigned(this.limb(i), other.limb(i));
+            int comparison = Long.compareUnsigned(this.limbUnchecked(i), other.limbUnchecked(i));
             if (comparison != 0) return comparison;
         }
         return 0;
@@ -744,7 +756,7 @@ public final class Int1088 implements Comparable<Int1088> {
         if (this.rest != null) return Int1088Math.hash(this.rest, 0, this.length);
         long h = 0xcbf29ce484222325L;
         for (int i = 0; i < LIMBS; ++i) {
-            long mixed = it.unimi.dsi.fastutil.HashCommon.murmurHash3(this.limb(i) + 0x9e3779b97f4a7c15L * (i + 1));
+            long mixed = it.unimi.dsi.fastutil.HashCommon.murmurHash3(this.limbUnchecked(i) + 0x9e3779b97f4a7c15L * (i + 1));
             h = (h ^ mixed) * 0x100000001b3L;
         }
         return it.unimi.dsi.fastutil.HashCommon.murmurHash3(h);

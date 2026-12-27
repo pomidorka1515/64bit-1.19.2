@@ -82,7 +82,9 @@ public final class Int1088Scratch implements AutoCloseable {
     public void copyFrom(Int1088 value) {
         this.checkBorrowed();
         value.copyFixed(this.limbs, 0);
-        Arrays.fill(this.limbs, Int1088.LIMBS, CAPACITY, value.limb(Int1088.LIMBS - 1) >> 63);
+        // copyFixed already wrote the canonical sign word at LIMBS - 1.  Avoid
+        // routing this very common copy through the checked limb API again.
+        Arrays.fill(this.limbs, Int1088.LIMBS, CAPACITY, this.limbs[Int1088.LIMBS - 1] >> 63);
         this.length = value.limbCount();
     }
 

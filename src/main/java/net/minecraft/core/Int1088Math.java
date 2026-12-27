@@ -57,21 +57,23 @@ public final class Int1088Math {
         if (value.fitsLong() && origin.fitsLong()) {
             return longDifference(value.lowLimb(), origin.lowLimb());
         }
-        long low = value.limb(0) - origin.limb(0);
-        long borrow = Long.compareUnsigned(value.limb(0), origin.limb(0)) < 0 ? 1 : 0;
+        long valueLow = value.lowLimb();
+        long originLow = origin.lowLimb();
+        long low = valueLow - originLow;
+        long borrow = Long.compareUnsigned(valueLow, originLow) < 0 ? 1 : 0;
         if (value.hasLocalDifference(origin, low, borrow)) return low;
         long extension = low >> 63;
         boolean fits = true;
         long top = low;
         int length = Math.min(N, Math.max(value.limbCount(), origin.limbCount()) + 1);
         for (int i = 1; i < length; ++i) {
-            long a = value.limb(i), b = origin.limb(i);
+            long a = value.limbUnchecked(i), b = origin.limbUnchecked(i);
             long difference = a - b;
             top = difference - borrow;
             borrow = Long.compareUnsigned(a, b) < 0 || Long.compareUnsigned(difference, borrow) < 0 ? 1 : 0;
             fits &= top == extension;
         }
-        long a = value.limb(N - 1), b = origin.limb(N - 1);
+        long a = value.limbUnchecked(N - 1), b = origin.limbUnchecked(N - 1);
         if (((a ^ b) & (a ^ top)) < 0) return a < 0 ? Long.MIN_VALUE : Long.MAX_VALUE;
         return fits ? low : top < 0 ? Long.MIN_VALUE : Long.MAX_VALUE;
     }
@@ -189,12 +191,12 @@ public final class Int1088Math {
     /** Object form of the arithmetic API: does not materialize either inline limb view. */
     private static int sum(Int1088 a, Int1088 b, long[] out, boolean subtract, boolean saturate) {
         long carry = subtract ? 1L : 0L;
-        long at = a.limb(a.limbCount() - 1);
-        long bt = b.limb(b.limbCount() - 1);
+        long at = a.limbUnchecked(a.limbCount() - 1);
+        long bt = b.limbUnchecked(b.limbCount() - 1);
         int length = Math.min(N, Math.max(a.limbCount(), b.limbCount()) + 1);
         for (int i = 0; i < length; ++i) {
-            long x = a.limb(i);
-            long y = b.limb(i);
+            long x = a.limbUnchecked(i);
+            long y = b.limbUnchecked(i);
             if (subtract) y = ~y;
             long s = x + y;
             long r = s + carry;

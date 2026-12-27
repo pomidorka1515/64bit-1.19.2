@@ -131,11 +131,11 @@ public class Vec3i implements Comparable<Vec3i> {
 
     public long xLimb(int pIndex) {
         if (pIndex < 0 || pIndex >= Int1088.LIMBS) throw new IndexOutOfBoundsException(pIndex);
-        return this.xValue == null ? (pIndex == 0 ? this.narrowX : this.narrowX >> 63) : this.xValue.limb(pIndex);
+        return this.xValue == null ? (pIndex == 0 ? this.narrowX : this.narrowX >> 63) : this.xValue.limbUnchecked(pIndex);
     }
     public long zLimb(int pIndex) {
         if (pIndex < 0 || pIndex >= Int1088.LIMBS) throw new IndexOutOfBoundsException(pIndex);
-        return this.zValue == null ? (pIndex == 0 ? this.narrowZ : this.narrowZ >> 63) : this.zValue.limb(pIndex);
+        return this.zValue == null ? (pIndex == 0 ? this.narrowZ : this.narrowZ >> 63) : this.zValue.limbUnchecked(pIndex);
     }
     public int xLimbCount() { return this.xValue == null ? 1 : this.xValue.limbCount(); }
     public int zLimbCount() { return this.zValue == null ? 1 : this.zValue.limbCount(); }

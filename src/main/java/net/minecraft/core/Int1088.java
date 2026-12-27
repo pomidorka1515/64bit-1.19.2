@@ -771,16 +771,11 @@ public final class Int1088 implements Comparable<Int1088> {
         if (this == other) return true;
         if (!(other instanceof Int1088)) return false;
         Int1088 value = (Int1088) other;
-        if (this.length != value.length || this.l0 != value.l0 || this.l1 != value.l1) return false;
-        // Arrays.equals delegates to ArraysSupport.mismatch.  This representation has only
-        // fifteen possible tail words, and the explicit loop is cheaper for these short,
-        // usually unequal coordinate values while retaining the no-allocation contract.
-        if (this.rest == null) return value.rest == null;
-        if (value.rest == null) return false;
-        for (int i = 0; i < this.rest.length; ++i) {
-            if (this.rest[i] != value.rest[i]) return false;
-        }
-        return true;
+        if (this.l0 != value.l0 || this.length != value.length || this.l1 != value.l1) return false;
+        // Canonical lengths make inline values complete here and guarantee equally sized,
+        // non-null arrays for wide values. Skip the two limbs already checked above;
+        // Arrays.equals uses the JVM's allocation-free vectorized mismatch intrinsic.
+        return this.length <= 2 || Arrays.equals(this.rest, 2, this.length, value.rest, 2, value.length);
     }
 
     public long hash() {

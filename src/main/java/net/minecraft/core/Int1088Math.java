@@ -30,7 +30,10 @@ public final class Int1088Math {
 
     public static int canonicalLength(long[] a, int off, int len) {
         if (len < 1 || len > CAPACITY) throw new IllegalArgumentException("Invalid limb count: " + len);
-        java.util.Objects.checkFromIndexSize(off, len, a.length);
+        // Keep this check local.  These views are overwhelmingly fixed-size, caller-owned
+        // buffers; avoiding Objects.checkFromIndexSize also avoids its range-mismatch helper
+        // (ArraysSupport) in the coordinate hot path.
+        if (off < 0 || off > a.length - len) throw new IndexOutOfBoundsException();
         while (len > 1 && a[off + len - 1] == (a[off + len - 2] >> 63)) --len;
         return len;
     }

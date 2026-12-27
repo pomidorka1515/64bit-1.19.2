@@ -429,6 +429,8 @@ public class BlockPos extends Vec3i {
                     this.cursor.mutableZLength = 1;
                     this.cursor.cachedX = null;
                     this.cursor.cachedZ = null;
+                    this.cursor.xHashValid = false;
+                    this.cursor.zHashValid = false;
                     this.cursor.setY(this.y);
                     this.ready = true;
                 }
@@ -467,6 +469,8 @@ public class BlockPos extends Vec3i {
                 this.cursor.mutableZLength = Int1088Math.canonicalLength(this.cursor.mutableZ, 0, Int1088.LIMBS);
                 this.cursor.cachedX = null;
                 this.cursor.cachedZ = null;
+                this.cursor.xHashValid = false;
+                this.cursor.zHashValid = false;
                 this.cursor.setY(this.range.nextY());
                 return this.cursor;
             }
@@ -538,6 +542,10 @@ public class BlockPos extends Vec3i {
         // invalidate these even when updating the limb arrays directly.
         private Int1088 cachedX;
         private Int1088 cachedZ;
+        private int cachedXHash;
+        private int cachedZHash;
+        private boolean xHashValid;
+        private boolean zHashValid;
 
         private void ensureScratch() {
             if (this.scratchX == null) {
@@ -588,8 +596,20 @@ public class BlockPos extends Vec3i {
         @Override public void copyZ(long[] target) { System.arraycopy(this.mutableZ, 0, target, 0, Int1088.LIMBS); }
         @Override public int xSectionIndex(Int1088 first, Int1088 last, long size) { return Int1088.boundedSectionIndex(this.mutableX, this.mutableXLength, first, last, size); }
         @Override public int zSectionIndex(Int1088 first, Int1088 last, long size) { return Int1088.boundedSectionIndex(this.mutableZ, this.mutableZLength, first, last, size); }
-        @Override protected int xHash() { return Int1088Math.hashXZ(this.mutableX, 0, this.mutableXLength); }
-        @Override protected int zHash() { return Int1088Math.hashXZ(this.mutableZ, 0, this.mutableZLength); }
+        @Override protected int xHash() {
+            if (!this.xHashValid) {
+                this.cachedXHash = Int1088Math.hashXZ(this.mutableX, 0, this.mutableXLength);
+                this.xHashValid = true;
+            }
+            return this.cachedXHash;
+        }
+        @Override protected int zHash() {
+            if (!this.zHashValid) {
+                this.cachedZHash = Int1088Math.hashXZ(this.mutableZ, 0, this.mutableZLength);
+                this.zHashValid = true;
+            }
+            return this.cachedZHash;
+        }
 
         // Never materialize Int1088 values when either side of equality is mutable.
         @Override protected boolean sameX(Vec3i other) {
@@ -623,6 +643,8 @@ public class BlockPos extends Vec3i {
             this.mutableZLength = Int1088Math.canonicalLength(this.mutableZ, 0, Int1088.LIMBS);
             this.cachedX = null;
             this.cachedZ = null;
+            this.xHashValid = false;
+            this.zHashValid = false;
             this.setY(y);
             return this;
         }
@@ -689,6 +711,8 @@ public class BlockPos extends Vec3i {
             this.mutableZLength = zLength;
             this.cachedX = null;
             this.cachedZ = null;
+            this.xHashValid = false;
+            this.zHashValid = false;
             return this.setY(vector.getY());
         }
 
@@ -707,11 +731,13 @@ public class BlockPos extends Vec3i {
                 case X -> {
                     this.mutableXLength = offsetAxis(this.mutableX, this.mutableXLength, pDirection.getStepX());
                     this.cachedX = null;
+                    this.xHashValid = false;
                 }
                 case Y -> this.setY(WorldBounds.addSaturated(this.getY(), pDirection.getStepY()));
                 case Z -> {
                     this.mutableZLength = offsetAxis(this.mutableZ, this.mutableZLength, pDirection.getStepZ());
                     this.cachedZ = null;
+                    this.zHashValid = false;
                 }
             }
             return this;
@@ -735,6 +761,8 @@ public class BlockPos extends Vec3i {
             this.mutableZLength = offsetAxis(this.mutableZ, zLength, z);
             this.cachedX = null;
             this.cachedZ = null;
+            this.xHashValid = false;
+            this.zHashValid = false;
             this.setY(newY);
             return this;
         }
@@ -764,6 +792,8 @@ public class BlockPos extends Vec3i {
             this.mutableZLength = Int1088Math.addSaturated(this.scratchZ, 0, Int1088.LIMBS, this.scratchOther, 0, Int1088.LIMBS, this.mutableZ, 0);
             this.cachedX = null;
             this.cachedZ = null;
+            this.xHashValid = false;
+            this.zHashValid = false;
             this.setY(y);
             return this;
         }
@@ -823,6 +853,7 @@ public class BlockPos extends Vec3i {
             java.util.Arrays.fill(this.mutableX, 1, Int1088.LIMBS, pX >> 63);
             this.mutableXLength = 1;
             this.cachedX = null;
+            this.xHashValid = false;
             return this;
         }
 
@@ -832,6 +863,7 @@ public class BlockPos extends Vec3i {
             pX.copyFixed(this.mutableX, 0);
             this.mutableXLength = pX.limbCount();
             this.cachedX = pX;
+            this.xHashValid = false;
             return this;
         }
 
@@ -850,6 +882,7 @@ public class BlockPos extends Vec3i {
             java.util.Arrays.fill(this.mutableZ, 1, Int1088.LIMBS, pZ >> 63);
             this.mutableZLength = 1;
             this.cachedZ = null;
+            this.zHashValid = false;
             return this;
         }
 
@@ -859,6 +892,7 @@ public class BlockPos extends Vec3i {
             pZ.copyFixed(this.mutableZ, 0);
             this.mutableZLength = pZ.limbCount();
             this.cachedZ = pZ;
+            this.zHashValid = false;
             return this;
         }
 

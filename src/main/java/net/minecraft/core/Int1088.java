@@ -129,7 +129,7 @@ public final class Int1088 implements Comparable<Int1088> {
     /** Defensive immutable snapshot; recurring values reuse a bounded per-thread cache. */
     public static Int1088 fromLimbs(long[] src, int off, int len) {
         if (len < 1 || len > LIMBS) throw new IllegalArgumentException("Int1088 requires 1..17 limbs");
-        Objects.checkFromIndexSize(off, len, src.length);
+        if (off < 0 || off > src.length - len) throw new IndexOutOfBoundsException();
         while (len > 1 && src[off + len - 1] == (src[off + len - 2] >> 63)) --len;
         return fromCanonicalLimbs(src, off, len);
     }
@@ -719,8 +719,16 @@ public final class Int1088 implements Comparable<Int1088> {
         if (this == other) return true;
         if (!(other instanceof Int1088)) return false;
         Int1088 value = (Int1088) other;
-        return this.length == value.length && this.l0 == value.l0 && this.l1 == value.l1
-                && Arrays.equals(this.rest, value.rest);
+        if (this.length != value.length || this.l0 != value.l0 || this.l1 != value.l1) return false;
+        // Arrays.equals delegates to ArraysSupport.mismatch.  This representation has only
+        // fifteen possible tail words, and the explicit loop is cheaper for these short,
+        // usually unequal coordinate values while retaining the no-allocation contract.
+        if (this.rest == null) return value.rest == null;
+        if (value.rest == null) return false;
+        for (int i = 0; i < this.rest.length; ++i) {
+            if (this.rest[i] != value.rest[i]) return false;
+        }
+        return true;
     }
 
     public long hash() {

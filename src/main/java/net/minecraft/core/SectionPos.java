@@ -23,6 +23,9 @@ public class SectionPos extends Vec3i {
     private static final int RELATIVE_Y_SHIFT = 0;
     private static final int RELATIVE_Z_SHIFT = 4;
     private final int sectionHash;
+    private SectionPos zeroNode;
+    // Bounded per-worker identity cache. Never store mutable lookup keys here.
+    private static final ThreadLocal<SectionPos[]> BLOCK_SECTIONS = ThreadLocal.withInitial(() -> new SectionPos[4096]);
 
     SectionPos(long pX, int pY, long pZ) {
         this(Int1088.fromLong(pX), pY, Int1088.fromLong(pZ));
@@ -39,6 +42,11 @@ public class SectionPos extends Vec3i {
         this.sectionHash = super.hashCode();
     }
 
+    private SectionPos(long x, int y, long z, boolean fromBlock) {
+        super(x, y, z);
+        this.sectionHash = super.hashCode();
+    }
+
     public static SectionPos of(Int1088 pChunkX, int pChunkY, Int1088 pChunkZ) {
         return new SectionPos(pChunkX, pChunkY, pChunkZ);
     }
@@ -49,8 +57,25 @@ public class SectionPos extends Vec3i {
 
     public static SectionPos of(BlockPos pPos) {
         SectionPos section = pPos.cachedSection;
-        if (section == null) pPos.cachedSection = section = new SectionPos(pPos);
+        if (section == null) {
+            SectionPos[] cache = BLOCK_SECTIONS.get();
+            int slot = blockCacheSlot(pPos);
+            section = cache[slot];
+            if (section == null || !section.containsUncached(pPos)) {
+                section = pPos.xFitsLong() && pPos.zFitsLong()
+                        ? new SectionPos(pPos.xLow() >> 4, pPos.getY() >> 4, pPos.zLow() >> 4, true)
+                        : new SectionPos(pPos);
+                cache[slot] = section;
+            }
+            pPos.cachedSection = section;
+        }
         return section;
+    }
+
+    private static int blockCacheSlot(BlockPos pos) {
+        long hash = (pos.xLow() >> 4) * 0x9e3779b97f4a7c15L
+                + (pos.zLow() >> 4) * 0xc2b2ae3d27d4eb4fL + (pos.getY() >> 4) * 0x165667b19e3779f9L;
+        return (int) (hash ^ (hash >>> 32)) & 4095;
     }
 
     @Override
@@ -64,6 +89,10 @@ public class SectionPos extends Vec3i {
     }
 
     private boolean containsUncached(BlockPos pos) {
+        if (this.xFitsLong() && this.zFitsLong() && pos.xFitsLong() && pos.zFitsLong()) {
+            return this.getY() == (pos.getY() >> 4) && this.xLow() == (pos.xLow() >> 4)
+                    && this.zLow() == (pos.zLow() >> 4);
+        }
         return this.getY() == (pos.getY() >> 4)
                 && matchesBlockCoordinate(this.getX(), pos, true)
                 && matchesBlockCoordinate(this.getZ(), pos, false);
@@ -71,6 +100,8 @@ public class SectionPos extends Vec3i {
 
     /** Compare an exact section identity with a block's primitive, possibly mutable limb view. */
     public static boolean matchesBlockCoordinate(Int1088 section, BlockPos block, boolean x) {
+        if (x ? block.xFitsLong() : block.zFitsLong())
+            return section.fitsLong() && section.lowLimb() == ((x ? block.xLow() : block.zLow()) >> SECTION_BITS);
         // Immutable positions already own canonical coordinates. Read them once,
         // rather than dispatching through BlockPos for every sign-extended limb.
         // MutableBlockPos must retain its primitive path: getX/getZ would allocate.
@@ -246,7 +277,10 @@ public class SectionPos extends Vec3i {
     }
 
     public static SectionPos getZeroNode(SectionPos sectionPos) {
-        return sectionPos.y() == 0 ? sectionPos : new SectionPos(sectionPos.getX(), 0, sectionPos.getZ());
+        if (sectionPos.y() == 0) return sectionPos;
+        SectionPos zero = sectionPos.zeroNode;
+        if (zero == null) sectionPos.zeroNode = zero = new SectionPos(sectionPos.getX(), 0, sectionPos.getZ());
+        return zero;
     }
 
     public BlockPos origin() {

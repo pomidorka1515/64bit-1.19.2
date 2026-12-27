@@ -65,6 +65,15 @@ public class Vec3i implements Comparable<Vec3i> {
         this.zValue = pZ;
     }
 
+    /** Snapshot without forcing primitive/mutable axes through Int1088 first. */
+    protected Vec3i(Vec3i source) {
+        this.y = source.getY();
+        if (source.xFitsLong()) this.narrowX = source.xLow();
+        else this.xValue = source.getX();
+        if (source.zFitsLong()) this.narrowZ = source.zLow();
+        else this.zValue = source.getZ();
+    }
+
     /** Copies a fixed-width little-endian limb view, sign-extending any unused words. */
     protected Vec3i(long[] pX, int pY, long[] pZ) {
         this(Int1088.fromFixedLimbs(pX), pY, Int1088.fromFixedLimbs(pZ));
@@ -429,6 +438,10 @@ public class Vec3i implements Comparable<Vec3i> {
     }
 
     public double distToCenterSqr(Position pPosition) {
+        if (pPosition instanceof net.minecraft.world.phys.Vec3 vector
+                && !(vector instanceof net.minecraft.world.phys.ExactVec3)) {
+            return this.distToCenterSqr(vector.x, vector.y, vector.z);
+        }
         return this.distToCenterSqr(pPosition.exactPosition());
     }
 

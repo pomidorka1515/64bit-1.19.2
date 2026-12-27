@@ -53,15 +53,34 @@ public class BlockPos extends Vec3i {
     }
 
     public BlockPos(Vec3 pVector) {
-        this(net.minecraft.world.phys.SectorVec3.fromApproximate(pVector).blockPosition());
+        this(pVector instanceof net.minecraft.world.phys.ExactVec3 ? pVector.exactPosition().blockX() : finiteBlock(pVector.x),
+                checkedBlockY(pVector.y),
+                pVector instanceof net.minecraft.world.phys.ExactVec3 ? pVector.exactPosition().blockZ() : finiteBlock(pVector.z));
+    }
+
+    private static Int1088 finiteBlock(double coordinate) {
+        if (!Double.isFinite(coordinate)) throw new IllegalArgumentException("coordinate must be finite: " + coordinate);
+        return Int1088.fromDoubleFloorSaturated(coordinate);
+    }
+
+    public BlockPos(net.minecraft.world.phys.SectorVec3 position) {
+        this(position.blockX(), checkedBlockY(position.y()), position.blockZ());
+    }
+
+    private static int checkedBlockY(double y) {
+        if (!Double.isFinite(y)) throw new IllegalArgumentException("y must be finite: " + y);
+        double floor = Math.floor(y);
+        if (floor < Integer.MIN_VALUE || floor > Integer.MAX_VALUE)
+            throw new IllegalStateException("Y coordinate is outside BlockPos's integer range: " + y);
+        return (int) floor;
     }
 
     public BlockPos(Position pPos) {
-        this(pPos.exactPosition().blockPosition());
+        this(pPos.exactPosition());
     }
 
     public BlockPos(Vec3i pVector) {
-        this(pVector.getX(), pVector.getY(), pVector.getZ());
+        super(pVector);
     }
 
     public BlockPos offset(double dx, double dy, double dz) {
@@ -507,6 +526,7 @@ public class BlockPos extends Vec3i {
     }
 
     public static class MutableBlockPos extends BlockPos {
+        private static final ThreadLocal<BlockPos[]> SNAPSHOTS = ThreadLocal.withInitial(() -> new BlockPos[16384]);
         private final long[] mutableX = new long[Int1088.LIMBS];
         private final long[] mutableZ = new long[Int1088.LIMBS];
         private long[] scratchX;
@@ -843,7 +863,17 @@ public class BlockPos extends Vec3i {
         }
 
         public BlockPos immutable() {
-            return new BlockPos(this.getX(), this.getY(), this.getZ());
+            BlockPos[] cache = SNAPSHOTS.get();
+            long hash = this.xLow() * 0x9e3779b97f4a7c15L + this.zLow() * 0xc2b2ae3d27d4eb4fL
+                    + this.getY() * 0x165667b19e3779f9L;
+            int slot = ((int) (hash ^ (hash >>> 32)) & ((cache.length >> 1) - 1)) << 1;
+            BlockPos snapshot = cache[slot];
+            if (snapshot != null && this.equals(snapshot)) return snapshot;
+            BlockPos second = cache[slot + 1];
+            if (second == null || !this.equals(second)) second = new BlockPos(this);
+            cache[slot + 1] = snapshot;
+            cache[slot] = second;
+            return second;
         }
     }
 }

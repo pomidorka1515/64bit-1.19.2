@@ -16,6 +16,33 @@ public final class SectorPositionHotspotProbe {
                     base.addSaturated((i & 31) - 16), 0.75, 64 + (i & 15),
                     base.negate().addSaturated((i >>> 5) - 16), 0.25);
             String label = "sector bits=" + bits + " sign=" + sign;
+            net.minecraft.core.BlockPos.MutableBlockPos cursor = new net.minecraft.core.BlockPos.MutableBlockPos();
+            ClientHotspotPerformanceProbe.measure(label + " moving section+snapshot", () -> {
+                long sum = 0;
+                for (int i = 0; i < count; ++i) {
+                    SectorVec3 p = positions[i & 1023];
+                    cursor.set(p.blockX(), (int) p.y(), p.blockZ());
+                    sum += cursor.immutable().hashCode();
+                    sum += net.minecraft.core.SectionPos.getZeroNode(net.minecraft.core.SectionPos.of(cursor)).hashCode();
+                }
+                return sum;
+            });
+            ClientHotspotPerformanceProbe.measure(label + " bounds", () -> {
+                double sum = 0;
+                for (int i = 0; i < count; ++i) {
+                    net.minecraft.world.phys.SectorAABB box = net.minecraft.world.phys.SectorAABB.around(positions[i & 1023], 0.6, 1.8);
+                    sum += box.getXsize() + box.getZsize();
+                }
+                return Double.doubleToLongBits(sum);
+            });
+            Vec3 ordinary = new Vec3(12.25, 65, -23.75);
+            ClientHotspotPerformanceProbe.measure(label + " ordinary distance", () -> {
+                long sum = 0;
+                for (int i = 0; i < count; ++i) {
+                    if (ordinary.closerThan(new Vec3(i & 31, 64, -(i & 15)), 20)) ++sum;
+                }
+                return sum;
+            });
             ClientHotspotPerformanceProbe.measure(label + " relativeTo", () -> {
                 double sum = 0;
                 for (int i = 0; i < count; ++i) {
@@ -58,6 +85,14 @@ public final class SectorPositionHotspotProbe {
             ClientHotspotPerformanceProbe.measure(label + " blockPosition", () -> {
                 long sum = 0;
                 for (int i = 0; i < count; ++i) sum += positions[i & 1023].blockPosition().hashCode();
+                return sum;
+            });
+            ClientHotspotPerformanceProbe.measure(label + " traversal scratch", () -> {
+                long sum = 0;
+                for (int i = 0; i < count; ++i) {
+                    positions[i & 1023].blockPositionAfterOffset((i & 15) * 0.25, -0.75, -(i & 15) * 0.25, cursor);
+                    sum += cursor.xLow() ^ cursor.zLow() ^ cursor.getY();
+                }
                 return sum;
             });
         }

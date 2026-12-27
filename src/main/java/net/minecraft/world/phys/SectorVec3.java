@@ -27,6 +27,7 @@ public final class SectorVec3 {
     private final double y;
     private final Int1088 blockZ;
     private final double subZ;
+    private BlockPos cachedBlockPosition;
 
     private SectorVec3(Int1088 blockX, double subX, double y, Int1088 blockZ, double subZ) {
         this.blockX = blockX;
@@ -41,6 +42,10 @@ public final class SectorVec3 {
     }
 
     public static SectorVec3 fromBlockAndFraction(Int1088 blockX, double subX, double y, Int1088 blockZ, double subZ) {
+        if (subX >= 0.0D && subX < 1.0D && subZ >= 0.0D && subZ < 1.0D) {
+            return new SectorVec3(blockX, subX == 0.0D ? 0.0D : subX,
+                    Double.isFinite(y) ? y : 0.0D, blockZ, subZ == 0.0D ? 0.0D : subZ);
+        }
         Axis x = normalize(blockX, finiteFractionOrZero(subX));
         Axis z = normalize(blockZ, finiteFractionOrZero(subZ));
         return new SectorVec3(x.block, x.fraction, Double.isFinite(y) ? y : 0.0D, z.block, z.fraction);
@@ -76,7 +81,7 @@ public final class SectorVec3 {
         return new Axis(block.addSaturated(carry), clampFraction(fraction - floor));
     }
 
-    private static double carriedFraction(Int1088 block, Int1088 result, long carry, double fraction) {
+    static double carriedFraction(Int1088 block, Int1088 result, long carry, double fraction) {
         // Only a saturated endpoint needs an overflow check. Ordinary local
         // movement never constructs MAX - carry / MIN - carry thresholds.
         if (carry > 0 && result == Int1088.MAX && WorldBounds.signedDifferenceAsLong(result, block) < carry)
@@ -289,11 +294,27 @@ public final class SectorVec3 {
     }
 
     public BlockPos blockPosition() {
+        BlockPos cached = this.cachedBlockPosition;
+        if (cached != null) return cached;
         double blockY = Math.floor(this.y);
         if (blockY < Integer.MIN_VALUE || blockY > (double) Integer.MAX_VALUE) {
             throw new IllegalStateException("Y coordinate is outside BlockPos's integer range: " + this.y);
         }
-        return new BlockPos(this.blockX, (int) blockY, this.blockZ);
+        return this.cachedBlockPosition = new BlockPos(this.blockX, (int) blockY, this.blockZ);
+    }
+
+    /** Writes a local traversal sample without allocating an intermediate world vector or block. */
+    public BlockPos.MutableBlockPos blockPositionAfterOffset(double dx, double dy, double dz, BlockPos.MutableBlockPos target) {
+        requireFinite(dy, "dy");
+        double x = Math.floor(this.subX + dx), z = Math.floor(this.subZ + dz);
+        double blockY = Math.floor(this.y + dy);
+        if (blockY < Integer.MIN_VALUE || blockY > Integer.MAX_VALUE)
+            throw new IllegalStateException("Y coordinate is outside BlockPos's integer range: " + (this.y + dy));
+        if (x >= -TWO_TO_THE_63 && x < TWO_TO_THE_63 && z >= -TWO_TO_THE_63 && z < TWO_TO_THE_63) {
+            target.set(this.blockX, (int) blockY, this.blockZ);
+            return target.setWithOffset(target, (long) x, 0, (long) z);
+        }
+        return target.set(this.add(dx, dy, dz).blockPosition());
     }
 
     /** Adds a local movement delta; no large global double is ever reconstructed. */
@@ -325,6 +346,7 @@ public final class SectorVec3 {
 
     public SectorVec3 withY(double y) {
         requireFinite(y, "y");
+        if (Double.doubleToLongBits(this.y) == Double.doubleToLongBits(y)) return this;
         return new SectorVec3(this.blockX, this.subX, y, this.blockZ, this.subZ);
     }
 
@@ -351,8 +373,8 @@ public final class SectorVec3 {
     }
 
     public SectorVec3 withX(Int1088 blockX, double subX) {
-        SectorVec3 normalized = fromBlockAndFraction(blockX, subX, this.y, this.blockZ, this.subZ);
-        return new SectorVec3(normalized.blockX, normalized.subX, this.y, this.blockZ, this.subZ);
+        Axis x = normalize(blockX, finiteFractionOrZero(subX));
+        return new SectorVec3(x.block, x.fraction, this.y, this.blockZ, this.subZ);
     }
 
     /** Replaces X from its decimal command spelling without reconstructing the other axis. */
@@ -367,8 +389,8 @@ public final class SectorVec3 {
     }
 
     public SectorVec3 withZ(Int1088 blockZ, double subZ) {
-        SectorVec3 normalized = fromBlockAndFraction(this.blockX, this.subX, this.y, blockZ, subZ);
-        return new SectorVec3(this.blockX, this.subX, this.y, normalized.blockZ, normalized.subZ);
+        Axis z = normalize(blockZ, finiteFractionOrZero(subZ));
+        return new SectorVec3(this.blockX, this.subX, this.y, z.block, z.fraction);
     }
 
     /** Replaces Z from its decimal command spelling without reconstructing the other axis. */

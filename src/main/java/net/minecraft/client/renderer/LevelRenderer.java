@@ -976,6 +976,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         Int1088 cameraSectionZ = cameraBlockZ.shiftRight(4).shiftLeftSaturated(4);
         BlockPos blockpos = new BlockPos(cameraSectionX, cameraSectionY, cameraSectionZ);
         BlockPos blockpos1 = blockpos.offset(8, 8, 8);
+        BlockPos.MutableBlockPos traversalBlock = new BlockPos.MutableBlockPos();
+        SectorVec3 traversalCamera = camExact != null ? camExact
+                : SectorVec3.fromApproximate(pViewVector.x, pViewVector.y, pViewVector.z);
         Entity.setViewScale(Mth.clamp((double) this.minecraft.options.getEffectiveRenderDistance() / 8.0D, 1.0D, 2.5D) * this.minecraft.options.entityDistanceScaling().get());
 
         // Mark roots before visiting their neighbors too. Otherwise a walk can
@@ -1069,22 +1072,26 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     }
 
                         BlockPos blockpos3 = blockpos2.offset(b0, b1, b2);
-                        SectorVec3 traversalCamera = camExact != null ? camExact
-                                : SectorVec3.fromApproximate(pViewVector.x, pViewVector.y, pViewVector.z);
-                        SectorVec3 traversalOrigin = SectorVec3.fromBlockAndFraction(blockpos3.getX(), 0.0D,
-                                blockpos3.getY(), blockpos3.getZ(), 0.0D);
-                        Vec3 vec31 = traversalOrigin.relativeTo(traversalCamera);
-                        Vec3 vec3 = vec31.scale(-1.0D).normalize().scale(CEILED_SECTION_DIAGONAL);
+                        double traversalX = WorldBounds.signedDifference(blockpos3.getX(), traversalCamera.blockX()) - traversalCamera.subX();
+                        double traversalY = blockpos3.getY() - traversalCamera.y();
+                        double traversalZ = WorldBounds.signedDifference(blockpos3.getZ(), traversalCamera.blockZ()) - traversalCamera.subZ();
+                        double length = Math.sqrt(traversalX * traversalX + traversalY * traversalY + traversalZ * traversalZ);
+                        double stepX = length < 1.0E-4D ? 0.0D : (-traversalX / length) * CEILED_SECTION_DIAGONAL;
+                        double stepY = length < 1.0E-4D ? 0.0D : (-traversalY / length) * CEILED_SECTION_DIAGONAL;
+                        double stepZ = length < 1.0E-4D ? 0.0D : (-traversalZ / length) * CEILED_SECTION_DIAGONAL;
                         boolean flag2 = true;
 
-                        while (vec31.lengthSqr() > 3600.0D) {
-                            vec31 = vec31.add(vec3);
-                            SectorVec3 traversalPosition = traversalCamera.add(vec31.x, vec31.y, vec31.z);
-                            if (traversalPosition.y() > (double) this.level.getMaxBuildHeight() || traversalPosition.y() < (double) this.level.getMinBuildHeight()) {
+                        while (traversalX * traversalX + traversalY * traversalY + traversalZ * traversalZ > 3600.0D) {
+                            traversalX += stepX;
+                            traversalY += stepY;
+                            traversalZ += stepZ;
+                            double worldY = traversalCamera.y() + traversalY;
+                            if (worldY > (double) this.level.getMaxBuildHeight() || worldY < (double) this.level.getMinBuildHeight()) {
                                 break;
                             }
 
-                            ChunkRenderDispatcher.RenderChunk chunkrenderdispatcher$renderchunk2 = this.viewArea.getRenderChunkAt(traversalPosition.blockPosition());
+                            traversalCamera.blockPositionAfterOffset(traversalX, traversalY, traversalZ, traversalBlock);
+                            ChunkRenderDispatcher.RenderChunk chunkrenderdispatcher$renderchunk2 = this.viewArea.getRenderChunkAt(traversalBlock);
                             if (chunkrenderdispatcher$renderchunk2 == null || pInfoMap.get(chunkrenderdispatcher$renderchunk2) == null) {
                                 flag2 = false;
                                 break;

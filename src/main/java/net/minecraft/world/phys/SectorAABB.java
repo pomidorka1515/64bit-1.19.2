@@ -18,6 +18,18 @@ public final class SectorAABB {
     private final double maxY;
     private final Endpoint maxZ;
 
+    /** Already-normalized immutable endpoints can be shared without copying. */
+    private SectorAABB(Endpoint x0, double y0, Endpoint z0, Endpoint x1, double y1, Endpoint z1) {
+        if (!Double.isFinite(y0) || !Double.isFinite(y1)) throw new IllegalArgumentException("Y endpoints must be finite");
+        int xOrder = x0.compareTo(x1), zOrder = z0.compareTo(z1);
+        this.minX = xOrder <= 0 ? x0 : x1;
+        this.maxX = xOrder <= 0 ? x1 : x0;
+        this.minZ = zOrder <= 0 ? z0 : z1;
+        this.maxZ = zOrder <= 0 ? z1 : z0;
+        this.minY = Math.min(y0, y1);
+        this.maxY = Math.max(y0, y1);
+    }
+
     public SectorAABB(long minBlockX, double minSubX, double minY, long minBlockZ, double minSubZ,
             long maxBlockX, double maxSubX, double maxY, long maxBlockZ, double maxSubZ) {
         this(Int1088.fromLong(minBlockX), minSubX, minY, Int1088.fromLong(minBlockZ), minSubZ,
@@ -48,12 +60,12 @@ public final class SectorAABB {
             throw new IllegalArgumentException("Width and height must be finite and non-negative");
         }
         double halfWidth = width * 0.5D;
-        Endpoint minX = Endpoint.from(position.blockX(), position.subX()).add(-halfWidth);
-        Endpoint maxX = Endpoint.from(position.blockX(), position.subX()).add(halfWidth);
-        Endpoint minZ = Endpoint.from(position.blockZ(), position.subZ()).add(-halfWidth);
-        Endpoint maxZ = Endpoint.from(position.blockZ(), position.subZ()).add(halfWidth);
-        return new SectorAABB(minX.block, minX.fraction, position.y(), minZ.block, minZ.fraction,
-                maxX.block, maxX.fraction, position.y() + height, maxZ.block, maxZ.fraction);
+        if (!position.isInsideWorld()) position = SectorVec3.fromBlockAndFraction(position.blockX(), position.subX(),
+                position.y(), position.blockZ(), position.subZ());
+        return new SectorAABB(Endpoint.of(position.blockX(), position.subX() - halfWidth), position.y(),
+                Endpoint.of(position.blockZ(), position.subZ() - halfWidth),
+                Endpoint.of(position.blockX(), position.subX() + halfWidth), position.y() + height,
+                Endpoint.of(position.blockZ(), position.subZ() + halfWidth));
     }
 
     public SectorAABB intersect(SectorAABB other) {
@@ -110,8 +122,7 @@ public final class SectorAABB {
 
     private static SectorAABB fromEndpoints(Endpoint minX, double minY, Endpoint minZ,
             Endpoint maxX, double maxY, Endpoint maxZ) {
-        return new SectorAABB(minX.block, minX.fraction, minY, minZ.block, minZ.fraction,
-                maxX.block, maxX.fraction, maxY, maxZ.block, maxZ.fraction);
+        return new SectorAABB(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
     public Int1088 minBlockX() {
@@ -340,8 +351,7 @@ public final class SectorAABB {
 
     private SectorAABB withEndpoints(Endpoint minX, double minY, Endpoint minZ,
             Endpoint maxX, double maxY, Endpoint maxZ) {
-        return new SectorAABB(minX.block, minX.fraction, minY, minZ.block, minZ.fraction,
-                maxX.block, maxX.fraction, maxY, maxZ.block, maxZ.fraction);
+        return new SectorAABB(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
     private static int floorMinusEpsilon(double value) {
@@ -370,6 +380,16 @@ public final class SectorAABB {
         }
 
         private static Endpoint of(Int1088 block, double fraction) {
+            if (fraction >= 0.0D && fraction < 1.0D)
+                return new Endpoint(block, fraction == 0.0D ? 0.0D : fraction);
+            if (Double.isFinite(fraction)) {
+                double floor = Math.floor(fraction);
+                if (floor >= -0x1.0p63 && floor < 0x1.0p63) {
+                    long carry = (long) floor;
+                    Int1088 result = block.addSaturated(carry);
+                    return new Endpoint(result, SectorVec3.carriedFraction(block, result, carry, fraction - floor));
+                }
+            }
             SectorVec3 value = SectorVec3.fromBlockAndFraction(block, fraction, 0.0D, Int1088.ZERO, 0.0D);
             return new Endpoint(value.blockX(), value.subX());
         }

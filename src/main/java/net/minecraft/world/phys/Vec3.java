@@ -99,7 +99,11 @@ public class Vec3 implements Position {
     }
 
     public boolean closerThan(Position pPos, double pDistance) {
-        return this.exactPosition().relativeTo(pPos.exactPosition()).lengthSqr() < pDistance * pDistance;
+        if (pPos instanceof Vec3 vector) return this.distanceToSqr(vector) < pDistance * pDistance;
+        SectorVec3 a = this.exactPosition();
+        SectorVec3 b = pPos.exactPosition();
+        double dx = a.relativeX(b), dy = a.relativeY(b), dz = a.relativeZ(b);
+        return dx * dx + dy * dy + dz * dz < pDistance * pDistance;
     }
 
     public double distanceTo(Vec3 pVec) {
@@ -108,7 +112,9 @@ public class Vec3 implements Position {
 
     public double distanceToSqr(Vec3 pVec) {
         if (this instanceof ExactVec3 || pVec instanceof ExactVec3) {
-            return ExactVec3.position(this).relativeTo(ExactVec3.position(pVec)).lengthSqr();
+            SectorVec3 a = ExactVec3.position(this), b = ExactVec3.position(pVec);
+            double dx = a.relativeX(b), dy = a.relativeY(b), dz = a.relativeZ(b);
+            return dx * dx + dy * dy + dz * dz;
         }
         double d0 = pVec.x - this.x;
         double d1 = pVec.y - this.y;

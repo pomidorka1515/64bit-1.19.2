@@ -50,6 +50,30 @@ public class SectionPos extends Vec3i {
         this.sectionHash = super.hashCode();
     }
 
+    /**
+     * Reusable HashSet probe for hot section lookups.  It is deliberately not
+     * inserted into a set: unlike a normal SectionPos its coordinates may be
+     * changed between probes.  Keeping the probe here avoids constructing a
+     * short-lived SectionPos for every light-neighbor test.
+     */
+    public static final class MutableProbe extends SectionPos {
+        public MutableProbe() {
+            super(0L, 0, 0L, true);
+        }
+
+        public MutableProbe set(Int1088 x, int y, Int1088 z) {
+            this.setX(x);
+            this.setY(y);
+            this.setZ(z);
+            return this;
+        }
+
+        @Override
+        public int hashCode() {
+            return (this.getY() + this.zHash() * 31) * 31 + this.xHash();
+        }
+    }
+
     public static SectionPos of(Int1088 pChunkX, int pChunkY, Int1088 pChunkZ) {
         return new SectionPos(pChunkX, pChunkY, pChunkZ);
     }

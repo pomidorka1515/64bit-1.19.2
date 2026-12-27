@@ -36,6 +36,9 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
     private final Set<SectionPos> untrustedSections = new HashSet<>();
     private final Set<SectionPos> columnsToRetainQueuedDataFor = new HashSet<>();
     private final Set<SectionPos> toRemove = new HashSet<>();
+    // Lighting is thread-confined. Reuse the HashSet probe instead of
+    // allocating a SectionPos for every one of the 26 neighbor checks.
+    private final SectionPos.MutableProbe sectionLookup = new SectionPos.MutableProbe();
     protected volatile boolean hasToRemove;
 
     protected LayerLightSectionStorage(LightLayer pLayer, LightChunkGetter pChunkSource, M pUpdatingSectionData) {
@@ -137,7 +140,7 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
                     int neighborY = section.y() + y;
                     if (excludedColumn && neighborY == excludedNeighbor.y())
                         continue;
-                    if (this.dataSectionSet.contains(SectionPos.of(neighborX, neighborY, neighborZ)))
+                    if (this.dataSectionSet.contains(this.sectionLookup.set(neighborX, neighborY, neighborZ)))
                         return LIGHT_ONLY;
                 }
             }

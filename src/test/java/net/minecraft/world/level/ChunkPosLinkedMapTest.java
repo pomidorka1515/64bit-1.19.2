@@ -22,10 +22,16 @@ class ChunkPosLinkedMapTest {
                 assertEquals(i, copy.get(x, z));
                 assertEquals(i, copy.get(xl, x.limbCount(), zl, z.limbCount()));
                 if (x.fitsLong() && z.fitsLong()) assertEquals(i, copy.get(x.lowLimb(), z.lowLimb()));
-                if ((i & 1) == 0) map.remove(new ChunkPos(x, z));
+                if ((i & 1) == 0) {
+                    assertEquals(i, map.remove(x, z));
+                    assertNull(map.remove(x, z));
+                }
             }
+            assertEquals(copy.keySet().stream().filter(key -> (copy.get(key) & 1) != 0).toList(),
+                    map.keySet().stream().toList());
             assertEquals(copy.keySet().stream().toList(), copy.clone().keySet().stream().toList());
             assertNull(copy.get(base.addSaturated(1024), base));
+            map.clear();
         }
     }
 }

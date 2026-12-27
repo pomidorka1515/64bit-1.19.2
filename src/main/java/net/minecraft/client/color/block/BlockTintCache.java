@@ -1,7 +1,6 @@
 package net.minecraft.client.color.block;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
-import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 
 import java.util.Arrays;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
@@ -12,6 +11,7 @@ import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.ChunkPosLinkedMap;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -20,7 +20,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 public class BlockTintCache {
     private static final int MAX_CACHE_ENTRIES = 256;
     private final ThreadLocal<BlockTintCache.LatestCacheInfo> latestChunkOnThread = ThreadLocal.withInitial(BlockTintCache.LatestCacheInfo::new);
-    private final Object2ObjectLinkedOpenHashMap<ChunkPos, BlockTintCache.CacheData> cache = new Object2ObjectLinkedOpenHashMap<>(256, 0.25F);
+    private final ChunkPosLinkedMap<BlockTintCache.CacheData> cache = new ChunkPosLinkedMap<>(256, 0.25F);
     private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
     private final ToIntFunction<BlockPos> source;
 
@@ -77,7 +77,7 @@ public class BlockTintCache {
                     Int1088 x = WorldBounds.tryAddChunkOffset(pChunkX, i);
                     Int1088 z = WorldBounds.tryAddChunkOffset(pChunkZ, j);
                     if (x != null && z != null) {
-                        CacheData removed = this.cache.remove(new ChunkPos(x, z));
+                        CacheData removed = this.cache.remove(x, z);
                         if (removed != null)
                             removed.invalid = true;
                     }
@@ -99,11 +99,10 @@ public class BlockTintCache {
     }
 
     private BlockTintCache.CacheData findOrCreateChunkCache(Int1088 pChunkX, Int1088 pChunkZ) {
-        ChunkPos i = new ChunkPos(pChunkX, pChunkZ);
         this.lock.readLock().lock();
 
         try {
-            BlockTintCache.CacheData blocktintcache$cachedata = this.cache.get(i);
+            BlockTintCache.CacheData blocktintcache$cachedata = this.cache.get(pChunkX, pChunkZ);
             if (blocktintcache$cachedata != null) {
                 return blocktintcache$cachedata;
             }
@@ -115,14 +114,14 @@ public class BlockTintCache {
 
         BlockTintCache.CacheData blocktintcache$cachedata2;
         try {
-            BlockTintCache.CacheData blocktintcache$cachedata1 = this.cache.get(i);
+            BlockTintCache.CacheData blocktintcache$cachedata1 = this.cache.get(pChunkX, pChunkZ);
             if (blocktintcache$cachedata1 == null) {
                 blocktintcache$cachedata2 = new BlockTintCache.CacheData();
                 if (this.cache.size() >= 256) {
                     this.cache.removeFirst().invalid = true;
                 }
 
-                this.cache.put(i, blocktintcache$cachedata2);
+                this.cache.put(new ChunkPos(pChunkX, pChunkZ), blocktintcache$cachedata2);
                 return blocktintcache$cachedata2;
             }
 

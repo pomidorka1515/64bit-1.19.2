@@ -6,6 +6,22 @@ import net.minecraft.core.Int1088;
 
 /** Insertion-ordered chunk map with borrowed-coordinate, allocation-free reads. */
 public class ChunkPosLinkedMap<V> extends Object2ObjectLinkedOpenHashMap<ChunkPos, V> {
+    public ChunkPosLinkedMap() { super(); }
+
+    public ChunkPosLinkedMap(int expected, float loadFactor) { super(expected, loadFactor); }
+
+    /** Removes the stored key, preserving fastutil's linked order and shift bookkeeping. */
+    public V remove(Int1088 x, Int1088 z) {
+        int slot = HashCommon.mix(ChunkPos.hash(x, z)) & this.mask;
+        Object[] keys = this.key;
+        ChunkPos current;
+        while ((current = (ChunkPos) keys[slot]) != null) {
+            if (current.equals(x, z)) return super.remove(current);
+            slot = (slot + 1) & this.mask;
+        }
+        return this.defRetValue;
+    }
+
     public V get(Int1088 x, Int1088 z) {
         int slot = HashCommon.mix(ChunkPos.hash(x, z)) & this.mask;
         Object[] keys = this.key;

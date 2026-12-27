@@ -625,7 +625,7 @@ public class LevelChunk extends ChunkAccess {
         public void tick() {
             if (!this.blockEntity.isRemoved() && this.blockEntity.hasLevel()) {
                 BlockPos blockpos = this.blockEntity.getBlockPos();
-                if (LevelChunk.this.isTicking(new ChunkPos(blockpos))) {
+                if (LevelChunk.this.isTicking(blockpos.chunkPosition())) {
                     try {
                         ProfilerFiller profilerfiller = LevelChunk.this.level.getProfiler();
                         profilerfiller.push(this::getType);

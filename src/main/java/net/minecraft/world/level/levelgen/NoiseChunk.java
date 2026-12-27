@@ -51,7 +51,7 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
     private final NoiseChunk.FlatCache blendAlpha;
     private final NoiseChunk.FlatCache blendOffset;
     private final DensityFunctions.BeardifierOrMarker beardifier;
-    private ChunkPos lastBlendingDataPos = ChunkPos.INVALID_CHUNK_POS;
+    private Int1088 lastBlendingDataX, lastBlendingDataZ;
     private Blender.BlendingOutput lastBlendingOutput = new Blender.BlendingOutput(1.0D, 0.0D);
     final int noiseSizeXZ;
     final int cellWidth;
@@ -431,11 +431,13 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
     }
 
     Blender.BlendingOutput getOrComputeBlendingOutput(Int1088 pChunkX, Int1088 pChunkZ) {
-        ChunkPos i = new ChunkPos(pChunkX, pChunkZ);
-        if (this.lastBlendingDataPos.equals(i)) {
+        Int1088 x = WorldBounds.clampChunk(pChunkX);
+        Int1088 z = WorldBounds.clampChunk(pChunkZ);
+        if (x.equals(this.lastBlendingDataX) && z.equals(this.lastBlendingDataZ)) {
             return this.lastBlendingOutput;
         } else {
-            this.lastBlendingDataPos = i;
+            this.lastBlendingDataX = x;
+            this.lastBlendingDataZ = z;
             Blender.BlendingOutput blender$blendingoutput = this.blender.blendOffsetAndFactor(pChunkX, pChunkZ);
             this.lastBlendingOutput = blender$blendingoutput;
             return blender$blendingoutput;

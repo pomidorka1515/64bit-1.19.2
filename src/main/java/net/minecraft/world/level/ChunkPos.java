@@ -106,6 +106,20 @@ public class ChunkPos {
                 && (this.z == null ? z.fitsLong() && this.narrowZ == z.lowLimb() : this.z.equals(z));
     }
     public boolean equals(long x, long z) { return this.x == null && this.z == null && this.narrowX == x && this.narrowZ == z; }
+    /** Tests chunk membership without allocating a key or shifted coordinates. */
+    public boolean contains(BlockPos pos) {
+        if (pos.xFitsLong() && pos.zFitsLong()) return this.equals(pos.xLow() >> 4, pos.zLow() >> 4);
+        for (int i = 0; i < Int1088.LIMBS; ++i) {
+            long x = pos.xLimb(i) >> 4;
+            long z = pos.zLimb(i) >> 4;
+            if (i + 1 < Int1088.LIMBS) {
+                x = (pos.xLimb(i) >>> 4) | (pos.xLimb(i + 1) << 60);
+                z = (pos.zLimb(i) >>> 4) | (pos.zLimb(i + 1) << 60);
+            }
+            if (this.xLimb(i) != x || this.zLimb(i) != z) return false;
+        }
+        return true;
+    }
     /** Exact comparison with canonical borrowed limb views, without boxing inline axes. */
     public boolean equals(long[] x, int xl, long[] z, int zl) {
         if (this.xLimbCount() != xl || this.zLimbCount() != zl) return false;

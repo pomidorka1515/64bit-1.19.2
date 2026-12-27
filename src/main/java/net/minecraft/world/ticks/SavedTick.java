@@ -42,7 +42,7 @@ public record SavedTick<T>(T type, BlockPos pos, int delay, TickPriority priorit
         for (int j = 0; j < p_193351_.size(); ++j) {
             CompoundTag compoundtag = p_193351_.getCompound(j);
             loadTick(compoundtag, p_193352_).ifPresent((p_210665_) -> {
-                if (new ChunkPos(p_210665_.pos()).equals(p_193353_)) {
+                if (p_193353_ != null && p_193353_.contains(p_210665_.pos())) {
                     p_193354_.accept(p_210665_);
                 }
             });

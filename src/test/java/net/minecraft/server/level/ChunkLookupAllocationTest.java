@@ -99,6 +99,8 @@ class ChunkLookupAllocationTest {
         for (int i = 0; i < count; ++i) {
             int n = i & 15;
             sink = cache.getChunkNow(xs[n], base, ChunkStatus.FULL);
+            sink = cache.getChunk(xs[n], base, ChunkStatus.FULL, true);
+            if (base.fitsLong()) sink = cache.getChunk(xs[n].lowLimb(), base.lowLimb(), ChunkStatus.FULL, true);
             sink = cache.getChunkNow(limbs[n], xs[n].limbCount(), z, base.limbCount(), ChunkStatus.FULL);
             sink = cache.getChunkNow(missing, base, ChunkStatus.FULL);
             if (base.fitsLong()) sink = cache.getChunkNow(xs[n].lowLimb(), base.lowLimb());

@@ -86,9 +86,10 @@ public class Blender {
                             Int1088 i1 = WorldBounds.addChunkOffset(chunkpos.z(), k);
                             BlendingData blendingdata = BlendingData.getOrUpdateBlendingData(p_190203_, l, i1);
                             if (blendingdata != null) {
-                                long2objectopenhashmap.put(new ChunkPos(l, i1), blendingdata);
+                                ChunkPos key = new ChunkPos(l, i1);
+                                long2objectopenhashmap.put(key, blendingdata);
                                 if (j >= -DENSITY_BLENDING_RANGE_CHUNKS && j <= DENSITY_BLENDING_RANGE_CHUNKS && k >= -DENSITY_BLENDING_RANGE_CHUNKS && k <= DENSITY_BLENDING_RANGE_CHUNKS) {
-                                    long2objectopenhashmap1.put(new ChunkPos(l, i1), blendingdata);
+                                    long2objectopenhashmap1.put(key, blendingdata);
                                 }
                             }
                         }
@@ -216,7 +217,7 @@ public class Blender {
     }
 
     private double getBlendingDataValue(Blender.CellValueGetter getter, Int1088 chunkX, Int1088 chunkZ, Int1088 x, int y, Int1088 z) {
-        BlendingData data = this.heightAndBiomeBlendingData.get(new ChunkPos(chunkX, chunkZ));
+        BlendingData data = this.heightAndBiomeBlendingData.get(WorldBounds.clampChunk(chunkX), WorldBounds.clampChunk(chunkZ));
         return data == null ? Double.MAX_VALUE : getter.get(data, (int) WorldBounds.signedDifferenceAsLong(x, chunkX.shiftLeftSaturated(2)), y, (int) WorldBounds.signedDifferenceAsLong(z, chunkZ.shiftLeftSaturated(2)));
     }
 

@@ -85,7 +85,9 @@ public class ServerChunkCache extends ChunkSource {
 
     @Nullable
     private ChunkHolder getVisibleChunkIfPresent(BlockPos p_8365_) {
-        return this.chunkMap.getVisibleChunkIfPresent(new ChunkPos(p_8365_));
+        if (p_8365_.xFitsLong() && p_8365_.zFitsLong())
+            return this.chunkMap.getVisibleChunkIfPresent(p_8365_.xLow() >> 4, p_8365_.zLow() >> 4);
+        return this.chunkMap.getVisibleChunkIfPresent(p_8365_.chunkPosition());
     }
 
     @Nullable
@@ -111,6 +113,18 @@ public class ServerChunkCache extends ChunkSource {
 
     @Nullable
     public ChunkAccess getChunk(long pChunkX, long pChunkZ, ChunkStatus pRequiredStatus, boolean pLoad) {
+        if (Thread.currentThread() == this.mainThread) {
+            for (int j = 0; j < CACHE_SIZE; ++j) {
+                ChunkPos pos = this.lastChunkPos[j];
+                if (pos != null && pos.equals(pChunkX, pChunkZ) && pRequiredStatus == this.lastChunkStatus[j]) {
+                    ChunkAccess chunk = this.lastChunk[j];
+                    if (chunk != null || !pLoad) {
+                        this.level.getProfiler().incrementCounter("getChunk");
+                        return chunk;
+                    }
+                }
+            }
+        }
         return this.getChunk(Int1088.fromLong(pChunkX), Int1088.fromLong(pChunkZ), pRequiredStatus, pLoad);
     }
 
@@ -123,10 +137,11 @@ public class ServerChunkCache extends ChunkSource {
         } else {
             ProfilerFiller profilerfiller = this.level.getProfiler();
             profilerfiller.incrementCounter("getChunk");
-            ChunkPos i = new ChunkPos(pChunkX, pChunkZ);
+            Int1088 x = net.minecraft.world.level.WorldBounds.clampChunk(pChunkX);
+            Int1088 z = net.minecraft.world.level.WorldBounds.clampChunk(pChunkZ);
 
             for (int j = 0; j < 4; ++j) {
-                if (i.equals(this.lastChunkPos[j]) && pRequiredStatus == this.lastChunkStatus[j]) {
+                if (this.lastChunkPos[j] != null && this.lastChunkPos[j].equals(x, z) && pRequiredStatus == this.lastChunkStatus[j]) {
                     ChunkAccess chunkaccess = this.lastChunk[j];
                     if (chunkaccess != null || !pLoad) {
                         return chunkaccess;
@@ -143,7 +158,7 @@ public class ServerChunkCache extends ChunkSource {
             } else {
                return null;
             } });
-            this.storeInCache(i, chunkaccess1, pRequiredStatus);
+            this.storeInCache(chunkaccess1 == null ? new ChunkPos(x, z) : chunkaccess1.getPos(), chunkaccess1, pRequiredStatus);
             return chunkaccess1;
         }
     }
@@ -290,22 +305,27 @@ public class ServerChunkCache extends ChunkSource {
     }
 
     public boolean hasChunk(long pX, long pZ) {
-        return this.hasChunk(Int1088.fromLong(pX), Int1088.fromLong(pZ));
+        return !this.chunkAbsent(this.chunkMap.getVisibleChunkIfPresent(pX, pZ), 33 + ChunkStatus.getDistance(ChunkStatus.FULL));
     }
 
     public boolean hasChunk(Int1088 pX, Int1088 pZ) {
-        ChunkHolder chunkholder = this.getVisibleChunkIfPresent(new ChunkPos(pX, pZ));
+        ChunkHolder chunkholder = this.chunkMap.getVisibleChunkIfPresent(
+                net.minecraft.world.level.WorldBounds.clampChunk(pX), net.minecraft.world.level.WorldBounds.clampChunk(pZ));
         int i = 33 + ChunkStatus.getDistance(ChunkStatus.FULL);
         return !this.chunkAbsent(chunkholder, i);
     }
 
     public BlockGetter getChunkForLighting(long pChunkX, long pChunkZ) {
-        return this.getChunkForLighting(Int1088.fromLong(pChunkX), Int1088.fromLong(pChunkZ));
+        return this.getChunkForLighting(this.chunkMap.getVisibleChunkIfPresent(pChunkX, pChunkZ));
     }
 
     public BlockGetter getChunkForLighting(Int1088 pChunkX, Int1088 pChunkZ) {
-        ChunkPos i = new ChunkPos(pChunkX, pChunkZ);
-        ChunkHolder chunkholder = this.getVisibleChunkIfPresent(i);
+        return this.getChunkForLighting(this.chunkMap.getVisibleChunkIfPresent(
+                net.minecraft.world.level.WorldBounds.clampChunk(pChunkX), net.minecraft.world.level.WorldBounds.clampChunk(pChunkZ)));
+    }
+
+    @Nullable
+    private BlockGetter getChunkForLighting(@Nullable ChunkHolder chunkholder) {
         if (chunkholder == null) {
             return null;
         } else {

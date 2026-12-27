@@ -5,7 +5,6 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMaps;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.Iterator;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
@@ -209,7 +208,7 @@ public final class NaturalSpawner {
         } else if (pLevel.getSharedSpawnPos().closerToCenterThan(spawnPosition, 24.0D)) {
             return false;
         } else {
-            return Objects.equals(new ChunkPos(pPos), pChunk.getPos()) || pLevel.isNaturalSpawningAllowed(pPos);
+            return pChunk.getPos().contains(pPos) || pLevel.isNaturalSpawningAllowed(pPos);
         }
     }
 

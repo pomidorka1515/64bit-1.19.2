@@ -13,7 +13,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 /** Packed column lookup and incremental heightmap maintenance, without world generation. */
 public final class HeightmapHotspotProbe {
-    private static final int COUNT = ClientHotspotPerformanceProbe.OPERATIONS;
+    private static final int COUNT = HotspotMeasurement.OPERATIONS;
 
     public static void main(String[] args) {
         SharedConstants.tryDetectVersion();
@@ -27,7 +27,7 @@ public final class HeightmapHotspotProbe {
         Heightmap.primeHeightmaps(chunk, java.util.EnumSet.of(Heightmap.Types.WORLD_SURFACE));
         verify(map);
         for (boolean scattered : new boolean[] {false, true}) {
-            long actual = ClientHotspotPerformanceProbe.measure("heightmap lookup scattered=" + scattered, () -> {
+            long actual = HotspotMeasurement.measure("heightmap lookup scattered=" + scattered, () -> {
                 long sum = 0;
                 for (int i = 0; i < COUNT; ++i) {
                     int p = (scattered ? i * 73 : i) & 255;
@@ -39,7 +39,7 @@ public final class HeightmapHotspotProbe {
             for (int i = 0; i < COUNT; ++i) expected += height((scattered ? i * 73 : i) & 255) + 1;
             if (actual != expected) throw new AssertionError("Height lookup mismatch");
         }
-        long rejected = ClientHotspotPerformanceProbe.measure("heightmap below-surface update", () -> {
+        long rejected = HotspotMeasurement.measure("heightmap below-surface update", () -> {
             long sum = 0;
             for (int i = 0; i < COUNT; ++i) {
                 int p = (i * 73) & 255;
@@ -50,7 +50,7 @@ public final class HeightmapHotspotProbe {
         if (rejected != 0) throw new AssertionError("Below-surface update changed height");
         // One operation is a raise/remove pair. Removal scans back to the real chunk surface;
         // restoring every column makes each warmup/sample start with the same fixture.
-        long changed = ClientHotspotPerformanceProbe.measure("heightmap raise+remove scan=8", () -> {
+        long changed = HotspotMeasurement.measure("heightmap raise+remove scan=8", () -> {
             long sum = 0;
             for (int i = 0; i < COUNT; ++i) {
                 int p = (i * 73) & 255;

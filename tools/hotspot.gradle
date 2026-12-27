@@ -1,0 +1,47 @@
+import org.gradle.api.tasks.options.Option
+
+class HotspotTask extends DefaultTask {
+    @Input
+    @Optional
+    String tree
+
+    @Option(option = 'tree', description = 'MCP 1.19.2 project root; runs compatible probes at ordinary coordinates only')
+    void selectTree(String path) {
+        if (path.trim().isEmpty()) throw new GradleException('--tree requires an MCP 1.19.2 project path')
+        tree = path
+    }
+}
+
+def external = tasks.register('externalTreeHotspot', GradleBuild) {
+    description = 'Internal runner for hotspot --tree'
+    buildName = 'external-hotspot'
+    tasks = ['externalHotspotPerformance']
+}
+
+tasks.register('hotspot', HotspotTask) {
+    group = 'performance'
+    description = 'Runs client hotspot probes; --tree=<MCP 1.19.2 root> selects an external tree'
+    dependsOn {
+        if (tree == null) return 'clientHotspotPerformance'
+        def target = project.file(tree).canonicalFile
+        def versionSource = new File(target, 'src/main/java/net/minecraft/SharedConstants.java')
+        if (!new File(target, 'build.gradle').isFile() || !versionSource.isFile()) {
+            throw new GradleException("Not an MCP source project: ${target}; expected build.gradle and src/main/java/net/minecraft/SharedConstants.java")
+        }
+        def version = versionSource.getText('UTF-8') =~ /\bVERSION_STRING\s*=\s*"([^"]+)"/
+        if (!version.find() || version.group(1) != '1.19.2') {
+            throw new GradleException("hotspot --tree accepts Minecraft 1.19.2 only: ${target}")
+        }
+        if (target == project.projectDir.canonicalFile) {
+            throw new GradleException('Omit --tree to run this fork; --tree selects an external MCP 1.19.2 project')
+        }
+        external.configure {
+            dir = target
+            startParameter.initScripts = [project.file('tools/client-hotspot-external.init.gradle')]
+            startParameter.projectProperties = [hotspotProbeHome: project.projectDir.absolutePath,
+                    hotspotWarmup: (project.findProperty('hotspotWarmup') ?: '10').toString(),
+                    hotspotSamples: (project.findProperty('hotspotSamples') ?: '7').toString()]
+        }
+        return external
+    }
+}

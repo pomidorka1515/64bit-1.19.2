@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Cached state predicates used by meshing, lighting and collision. */
 public final class BlockStateHotspotProbe {
-    private static final int COUNT = ClientHotspotPerformanceProbe.OPERATIONS;
+    private static final int COUNT = HotspotMeasurement.OPERATIONS;
 
     public static void main(String[] args) {
         SharedConstants.tryDetectVersion();
@@ -23,7 +23,7 @@ public final class BlockStateHotspotProbe {
                 Blocks.TORCH.defaultBlockState(), Blocks.OAK_STAIRS.defaultBlockState()};
         Direction[] directions = Direction.values();
         for (boolean mixed : new boolean[] {false, true}) {
-            ClientHotspotPerformanceProbe.measure("state render+light predicates mixed=" + mixed, () -> {
+            HotspotMeasurement.measure("state render+light predicates mixed=" + mixed, () -> {
                 long sum = 0;
                 for (int i = 0; i < COUNT; ++i) {
                     BlockState state = palette[mixed ? ((i * 73) & 7) : 1];
@@ -34,7 +34,7 @@ public final class BlockStateHotspotProbe {
                 }
                 return sum;
             });
-            ClientHotspotPerformanceProbe.measure("state collision+support predicates mixed=" + mixed, () -> {
+            HotspotMeasurement.measure("state collision+support predicates mixed=" + mixed, () -> {
                 long sum = 0;
                 for (int i = 0; i < COUNT; ++i) {
                     BlockState state = palette[mixed ? ((i * 73) & 7) : 1];

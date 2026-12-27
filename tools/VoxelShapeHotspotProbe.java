@@ -19,23 +19,23 @@ public final class VoxelShapeHotspotProbe {
             double x = (i & 15) / 16.0 - 0.5, z = (i >>> 4) / 16.0 - 0.5;
             boxes[i] = new AABB(x, 0.25, z, x + 0.6, 2.05, z + 0.6);
         }
-        int count = ClientHotspotPerformanceProbe.OPERATIONS;
-        ClientHotspotPerformanceProbe.measure("shape mergedFaceOccludes mixed", () -> {
+        int count = HotspotMeasurement.OPERATIONS;
+        HotspotMeasurement.measure("shape mergedFaceOccludes mixed", () -> {
             long sum = 0;
             for (int i = 0; i < count; ++i) if (Shapes.mergedFaceOccludes(shapes[i % 5], shapes[(i / 5) % 5], directions[i % 6])) ++sum;
             return sum;
         });
-        ClientHotspotPerformanceProbe.measure("shape joinIsNotEmpty AND mixed", () -> {
+        HotspotMeasurement.measure("shape joinIsNotEmpty AND mixed", () -> {
             long sum = 0;
             for (int i = 0; i < count; ++i) if (Shapes.joinIsNotEmpty(shapes[i % 5], shapes[(i / 5) % 5], BooleanOp.AND)) ++sum;
             return sum;
         });
-        ClientHotspotPerformanceProbe.measure("shape collide mixed axes", () -> {
+        HotspotMeasurement.measure("shape collide mixed axes", () -> {
             double sum = 0;
             for (int i = 0; i < count; ++i) sum += shapes[i % 5].collide(axes[i % 3], boxes[i & 255], (i & 1) == 0 ? 0.75 : -0.75);
             return Double.doubleToLongBits(sum);
         });
-        ClientHotspotPerformanceProbe.measure("shape move+bounds mixed", () -> {
+        HotspotMeasurement.measure("shape move+bounds mixed", () -> {
             double sum = 0;
             for (int i = 0; i < count; ++i) sum += shapes[1 + i % 4].move(i & 15, 64, (i >>> 4) & 15).bounds().maxX;
             return Double.doubleToLongBits(sum);

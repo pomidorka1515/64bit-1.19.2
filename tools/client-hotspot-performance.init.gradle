@@ -4,7 +4,7 @@ allprojects {
                 && !tasks.names.contains('compileClientHotspotPerformanceProbe')) {
             def probe = tasks.register('compileClientHotspotPerformanceProbe', JavaCompile) {
                 dependsOn classes
-                source = project.files('tools/ClientHotspotPerformanceProbe.java',
+                source = project.files('tools/ClientHotspotPerformanceProbe.java', 'tools/HotspotMeasurement.java',
                         'tools/NoiseVertexPerformanceProbe.java', 'tools/RenderPerformanceProbe.java',
                         'tools/BiomeLookupPerformanceProbe.java',
                         'tools/BlockCoordinateHotspotProbe.java', 'tools/SectorPositionHotspotProbe.java',

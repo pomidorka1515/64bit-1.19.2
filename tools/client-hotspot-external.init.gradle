@@ -1,0 +1,57 @@
+// Inject only benchmark tasks. The target's own build supplies all game classes
+// and dependencies; no compiled classes from this fork enter the classpath.
+allprojects {
+    afterEvaluate {
+        if (project != rootProject) return
+        if (!plugins.hasPlugin('java') || !project.hasProperty('minecraft_version')
+                || project.property('minecraft_version').toString() != '1.19.2') {
+            throw new GradleException('External hotspot probes require an MCP Java project with minecraft_version = 1.19.2')
+        }
+        def tools = new File(project.property('hotspotProbeHome').toString(), 'tools')
+        def compile = tasks.register('compileExternalHotspotProbe', JavaCompile) {
+            dependsOn classes
+            source = project.files(['HotspotMeasurement.java', 'ExternalTreeHotspotProbe.java',
+                    'VoxelShapeHotspotProbe.java', 'HeightmapHotspotProbe.java',
+                    'BlockStateHotspotProbe.java'].collect { new File(tools, it) })
+            classpath = sourceSets.main.runtimeClasspath
+            destinationDirectory = layout.buildDirectory.dir('classes/java/externalHotspot')
+            javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(17) }
+        }
+        def modes = ['neighbors', 'sections', 'chunk-map', 'biome', 'chunks',
+                     'section-storage', 'packed', 'visibility', 'noise', 'blocks',
+                     'chunk-packets', 'section-packets']
+        def entries = modes.collectEntries { mode ->
+            [(mode): ['net.minecraft.client.renderer.ExternalTreeHotspotProbe', mode]]
+        }
+        entries.putAll([
+                shapes: ['net.minecraft.client.renderer.VoxelShapeHotspotProbe'],
+                heightmap: ['net.minecraft.client.renderer.HeightmapHotspotProbe'],
+                states: ['net.minecraft.client.renderer.BlockStateHotspotProbe']])
+        def previous
+        def runs = entries.collect { name, entry ->
+            def predecessor = previous
+            def run = tasks.register("externalHotspot_${name}", JavaExec) {
+                dependsOn compile
+                classpath = project.files(compile.flatMap { it.destinationDirectory }) + sourceSets.main.runtimeClasspath
+                mainClass = entry[0]
+                args entry.drop(1)
+                javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+                maxHeapSize = '512M'
+                systemProperty 'hotspot.warmup', project.findProperty('hotspotWarmup') ?: '10'
+                systemProperty 'hotspot.samples', project.findProperty('hotspotSamples') ?: '7'
+                if (predecessor != null) mustRunAfter predecessor
+            }
+            previous = run
+            run
+        }
+        tasks.register('externalHotspotPerformance') {
+            group = 'performance'
+            dependsOn runs
+        }
+        // Print before compilation/runs so omissions remain visible on failure.
+        logger.lifecycle("Hotspot target: ${project.projectDir} (Minecraft 1.19.2)")
+        logger.lifecycle('External suite: ordinary coordinates only; omitting 160/1024-bit coordinate cases.')
+        logger.lifecycle('SKIP fork-only probes: live client limb paths, render AxisIndex, mutable Int1088, precise noise vertices, sector positions, render-region BlockIndex, fork RenderChunk/frustum path.')
+        logger.lifecycle('SKIP fork-only variants: VisGraph local-index overload and scaled/shifted exact noise APIs; using public 1.19.2 coordinate/noise APIs.')
+    }
+}

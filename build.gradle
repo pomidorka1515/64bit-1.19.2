@@ -18,6 +18,7 @@ import org.jetbrains.gradle.ext.*
 
 // Short entry point for the standalone client hotspot suite.
 apply from: 'tools/client-hotspot-performance.init.gradle'
+apply from: 'tools/hotspot.gradle'
 
 tasks.register('hotspots') {
     group = 'performance'

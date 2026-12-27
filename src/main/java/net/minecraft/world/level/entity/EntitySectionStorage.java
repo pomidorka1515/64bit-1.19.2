@@ -83,10 +83,13 @@ public class EntitySectionStorage<T extends EntityAccess> {
                 * ((double) maxSectionY - (double) minSectionY + 1.0D)
                 * WorldBounds.inclusiveBlockSpanDouble(minSectionZ, maxSectionZ);
         if (Double.isFinite(requestedSections) && requestedSections <= (double) this.sectionIds.size()) {
+            // Invocation-local because entity consumers may re-enter this storage.
+            // Only probe the map; never publish this mutable key to a callback.
+            SectionPos.MutableProbe probe = new SectionPos.MutableProbe();
             for (int y = minSectionY;; ++y) {
                 for (Int1088 z = minSectionZ;; z = WorldBounds.addBlockOffset(z, 1L)) {
                     for (Int1088 x = minSectionX;; x = WorldBounds.addBlockOffset(x, 1L)) {
-                        this.acceptIfAccessible(SectionPos.of(x, y, z), consumer);
+                        this.acceptIfAccessible(probe.set(x, y, z), consumer);
                         if (x.equals(maxSectionX))
                             break;
                     }

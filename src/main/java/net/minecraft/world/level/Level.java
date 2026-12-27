@@ -557,8 +557,16 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         this.getChunkSource().setSpawnSettings(pHostile, pPeaceful);
     }
 
+    private BlockPos cachedSharedSpawnPos;
+
     public BlockPos getSharedSpawnPos() {
-        BlockPos blockpos = new BlockPos(this.levelData.getXSpawn(), this.levelData.getYSpawn(), this.levelData.getZSpawn());
+        Int1088 x = this.levelData.getXSpawn();
+        int y = this.levelData.getYSpawn();
+        Int1088 z = this.levelData.getZSpawn();
+        BlockPos blockpos = this.cachedSharedSpawnPos;
+        if (blockpos == null || blockpos.getY() != y || !blockpos.getX().equals(x) || !blockpos.getZ().equals(z)) {
+            this.cachedSharedSpawnPos = blockpos = new BlockPos(x, y, z);
+        }
         if (!this.getWorldBorder().isWithinBounds(blockpos)) {
             SectorVec3 center = this.getWorldBorder().getExactCenter();
             blockpos = this.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(center.blockX(), 0, center.blockZ()));

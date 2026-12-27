@@ -75,11 +75,26 @@ public class SectionPos extends Vec3i {
     }
 
     public static SectionPos of(Int1088 pChunkX, int pChunkY, Int1088 pChunkZ) {
-        return new SectionPos(pChunkX, pChunkY, pChunkZ);
+        Int1088 x = WorldBounds.clampChunk(pChunkX);
+        Int1088 z = WorldBounds.clampChunk(pChunkZ);
+        SectionPos[] cache = BLOCK_SECTIONS.get();
+        int slot = cacheSlot(x.lowLimb(), pChunkY, z.lowLimb());
+        SectionPos section = cache[slot];
+        if (section == null || section.getY() != pChunkY || !section.hasX(x) || !section.hasZ(z)) {
+            cache[slot] = section = new SectionPos(x, pChunkY, z);
+        }
+        return section;
     }
 
     public static SectionPos of(long pChunkX, int pChunkY, long pChunkZ) {
-        return new SectionPos(pChunkX, pChunkY, pChunkZ);
+        SectionPos[] cache = BLOCK_SECTIONS.get();
+        int slot = cacheSlot(pChunkX, pChunkY, pChunkZ);
+        SectionPos section = cache[slot];
+        if (section == null || section.getY() != pChunkY || !section.xFitsLong() || !section.zFitsLong()
+                || section.xLow() != pChunkX || section.zLow() != pChunkZ) {
+            cache[slot] = section = new SectionPos(pChunkX, pChunkY, pChunkZ, true);
+        }
+        return section;
     }
 
     public static SectionPos of(BlockPos pPos) {
@@ -100,8 +115,13 @@ public class SectionPos extends Vec3i {
     }
 
     private static int blockCacheSlot(BlockPos pos) {
-        long hash = (pos.xLow() >> 4) * 0x9e3779b97f4a7c15L
-                + (pos.zLow() >> 4) * 0xc2b2ae3d27d4eb4fL + (pos.getY() >> 4) * 0x165667b19e3779f9L;
+        return cacheSlot((pos.xLow() >>> 4) | (pos.xLimb(1) << 60), pos.getY() >> 4,
+                (pos.zLow() >>> 4) | (pos.zLimb(1) << 60));
+    }
+
+    private static int cacheSlot(long x, int y, long z) {
+        long hash = x * 0x9e3779b97f4a7c15L
+                + z * 0xc2b2ae3d27d4eb4fL + y * 0x165667b19e3779f9L;
         return (int) (hash ^ (hash >>> 32)) & 4095;
     }
 
@@ -172,7 +192,7 @@ public class SectionPos extends Vec3i {
     }
 
     public static SectionPos of(ChunkPos pChunkPos, int pY) {
-        return new SectionPos(pChunkPos.x(), pY, pChunkPos.z());
+        return of(pChunkPos.x(), pY, pChunkPos.z());
     }
 
     public static SectionPos of(EntityAccess pEntity) {
@@ -410,12 +430,41 @@ public class SectionPos extends Vec3i {
     }
 
     public static void aroundAndAtBlockPos(BlockPos pPos, Consumer<SectionPos> pConsumer) {
-        aroundAndAtBlockPos(pPos.getX(), pPos.getY(), pPos.getZ(), pConsumer);
+        aroundAndAtBlockPos(pPos, pConsumer, null);
+    }
+
+    private static void aroundAndAtBlockPos(BlockPos pPos, Consumer<SectionPos> consumer, Set<SectionPos> sections) {
+        SectionPos center = of(pPos);
+        int minX = (pPos.xLow() & SECTION_MASK) == 0 && !center.x().equals(WorldBounds.MIN_CHUNK) ? -1 : 0;
+        int maxX = (pPos.xLow() & SECTION_MASK) == SECTION_MASK && !center.x().equals(WorldBounds.MAX_CHUNK) ? 1 : 0;
+        int minY = (pPos.getY() & SECTION_MASK) == 0 && pPos.getY() != Integer.MIN_VALUE ? -1 : 0;
+        int maxY = (pPos.getY() & SECTION_MASK) == SECTION_MASK && pPos.getY() != Integer.MAX_VALUE ? 1 : 0;
+        int minZ = (pPos.zLow() & SECTION_MASK) == 0 && !center.z().equals(WorldBounds.MIN_CHUNK) ? -1 : 0;
+        int maxZ = (pPos.zLow() & SECTION_MASK) == SECTION_MASK && !center.z().equals(WorldBounds.MAX_CHUNK) ? 1 : 0;
+        for (int x = minX; x <= maxX; ++x) {
+            Int1088 sectionX = x == 0 ? center.x() : WorldBounds.addChunkOffset(center.x(), x);
+            for (int y = minY; y <= maxY; ++y) {
+                for (int z = minZ; z <= maxZ; ++z) {
+                    SectionPos section = x == 0 && y == 0 && z == 0 ? center
+                            : of(sectionX, center.y() + y, z == 0 ? center.z() : WorldBounds.addChunkOffset(center.z(), z));
+                    if (sections != null) sections.add(section);
+                    else consumer.accept(section);
+                }
+            }
+        }
     }
 
     /** Direct set sink used by lighting; avoids allocating a method-reference adapter. */
     public static void aroundAndAtBlockPos(BlockPos pPos, Set<SectionPos> sections) {
-        aroundAndAtBlockPos(pPos.getX(), pPos.getY(), pPos.getZ(), sections);
+        // The interior case accounts for most light writes and needs no adapter,
+        // coordinate materialization, or new immutable key.
+        if ((pPos.xLow() & SECTION_MASK) > 0 && (pPos.xLow() & SECTION_MASK) < SECTION_MASK
+                && (pPos.getY() & SECTION_MASK) > 0 && (pPos.getY() & SECTION_MASK) < SECTION_MASK
+                && (pPos.zLow() & SECTION_MASK) > 0 && (pPos.zLow() & SECTION_MASK) < SECTION_MASK) {
+            sections.add(of(pPos));
+        } else {
+            aroundAndAtBlockPos(pPos, null, sections);
+        }
     }
 
     public static void aroundAndAtBlockPos(long pX, int pY, long pZ, Set<SectionPos> sections) {
@@ -432,7 +481,7 @@ public class SectionPos extends Vec3i {
         for (Int1088 x = x0;; x = WorldBounds.addChunkOffset(x, 1L)) {
             for (int y = y0; y <= y1; ++y) {
                 for (Int1088 z = z0;; z = WorldBounds.addChunkOffset(z, 1L)) {
-                    sections.add(new SectionPos(x, y, z));
+                    sections.add(of(x, y, z));
                     if (!WorldBounds.canAdvanceBlock(z, z1)) break;
                 }
             }
@@ -452,12 +501,12 @@ public class SectionPos extends Vec3i {
         Int1088 i1 = blockToSectionCoord(WorldBounds.addBlockOffset(pZ, -1L));
         Int1088 j1 = blockToSectionCoord(WorldBounds.addBlockOffset(pZ, 1L));
         if (i.equals(j) && k == l && i1.equals(j1)) {
-            pConsumer.accept(new SectionPos(i, k, i1));
+            pConsumer.accept(of(i, k, i1));
         } else {
             for (Int1088 k1 = i;; k1 = WorldBounds.addChunkOffset(k1, 1L)) {
                 for (int l1 = k; l1 <= l; ++l1) {
                     for (Int1088 i2 = i1;; i2 = WorldBounds.addChunkOffset(i2, 1L)) {
-                        pConsumer.accept(new SectionPos(k1, l1, i2));
+                        pConsumer.accept(of(k1, l1, i2));
                         if (!WorldBounds.canAdvanceBlock(i2, j1))
                             break;
                     }

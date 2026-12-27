@@ -27,6 +27,7 @@ public abstract class LayerLightEngine<M extends DataLayerStorageMap<M>, S exten
     private final BlockGetter[] chunks = new BlockGetter[4];
     private boolean cacheChunks;
     private final BlockPos.MutableBlockPos checkBlockNeighbor = new BlockPos.MutableBlockPos();
+    private final LightBlockKeyCache queuedBlockKeys = new LightBlockKeyCache();
 
     /** Positive results only, scoped to one synchronous update invocation. */
     @Nullable
@@ -108,7 +109,7 @@ public abstract class LayerLightEngine<M extends DataLayerStorageMap<M>, S exten
 
     @Override
     protected BlockPos queuedKey(BlockPos pos) {
-        return pos.immutable();
+        return this.queuedBlockKeys.immutable(pos);
     }
 
     protected void setLevel(BlockPos blockPos, int level) {

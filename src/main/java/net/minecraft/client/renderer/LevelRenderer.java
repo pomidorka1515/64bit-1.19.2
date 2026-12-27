@@ -1071,7 +1071,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                         b2 = 16;
                     }
 
-                        BlockPos blockpos3 = blockpos2.offset(b0, b1, b2);
+                        BlockPos blockpos3 = traversalBlock.setWithOffset(blockpos2, b0, b1, b2);
                         double traversalX = WorldBounds.signedDifference(blockpos3.getX(), traversalCamera.blockX()) - traversalCamera.subX();
                         double traversalY = blockpos3.getY() - traversalCamera.y();
                         double traversalZ = WorldBounds.signedDifference(blockpos3.getZ(), traversalCamera.blockZ()) - traversalCamera.subZ();

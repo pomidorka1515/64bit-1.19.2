@@ -8,6 +8,19 @@ import net.minecraft.world.phys.Vec3;
 public final class SectorPositionHotspotProbe {
     public static void main(String[] args) {
         int count = ClientHotspotPerformanceProbe.OPERATIONS;
+        com.mojang.blaze3d.vertex.PoseStack poses = new com.mojang.blaze3d.vertex.PoseStack();
+        ClientHotspotPerformanceProbe.measure("pose push/pop depth=8", () -> {
+            long sum = 0;
+            for (int i = 0; i < count; ++i) {
+                for (int depth = 0; depth < 8; ++depth) {
+                    poses.pushPose();
+                    poses.translate(1, 2, 3);
+                }
+                sum += poses.last().pose().hashCode();
+                for (int depth = 0; depth < 8; ++depth) poses.popPose();
+            }
+            return sum;
+        });
         for (int bits : new int[] {0, 160, 1024}) for (int sign : new int[] {-1, 1}) {
             Int1088 base = bits == 0 ? Int1088.ZERO : Int1088.ONE.shiftLeftSaturated(bits).multiplySaturated(sign);
             SectorVec3 camera = SectorVec3.fromBlockAndFraction(base, 0.5, 80, base.negate(), 0.5);
@@ -36,6 +49,17 @@ public final class SectorPositionHotspotProbe {
                 return Double.doubleToLongBits(sum);
             });
             Vec3 ordinary = new Vec3(12.25, 65, -23.75);
+            ClientHotspotPerformanceProbe.measure(label + " scalar distance", () -> {
+                double sum = 0;
+                for (int i = 0; i < count; ++i) sum += positions[i & 1023].distanceToSqr(camera);
+                return Double.doubleToLongBits(sum);
+            });
+            ClientHotspotPerformanceProbe.measure(label + " physics origin", () -> {
+                long sum = 0;
+                for (int i = 0; i < count; ++i)
+                    sum += net.minecraft.world.phys.SectorPhysicsOrigin.from(positions[i & 1023]).originBlockY();
+                return sum;
+            });
             ClientHotspotPerformanceProbe.measure(label + " ordinary distance", () -> {
                 long sum = 0;
                 for (int i = 0; i < count; ++i) {

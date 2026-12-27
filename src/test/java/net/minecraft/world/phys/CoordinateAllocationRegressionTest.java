@@ -9,6 +9,25 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class CoordinateAllocationRegressionTest {
     @Test
+    void scalarDistancesAndCachedOriginsPreserveWideAndEndpointArithmetic() {
+        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.fromLong(Long.MAX_VALUE),
+                Int1088.fromLong(Long.MIN_VALUE), Int1088.ONE.shiftLeftSaturated(160),
+                Int1088.ONE.shiftLeftSaturated(1024).negate(), Int1088.MIN, Int1088.MAX}) {
+            SectorVec3 position = SectorVec3.fromBlockAndFraction(base, 0.25, -64.5, base, 0.75);
+            SectorPhysicsOrigin origin = SectorPhysicsOrigin.from(position);
+            assertSame(origin, SectorPhysicsOrigin.from(position));
+            assertEquals(position.blockX(), origin.originBlockX());
+            assertEquals(-65, origin.originBlockY());
+            for (double step : new double[] {-1024.75, -1, -0.25, 0, 0.25, 1, 1024.75}) {
+                SectorVec3 other = position.add(step, 3.5, -step);
+                assertEquals(position.relativeTo(other).lengthSqr(), position.distanceToSqr(other));
+            }
+        }
+        SectorVec3 invalidY = SectorVec3.fromApproximate(0, 0x1.0p31, 0);
+        assertThrows(IllegalStateException.class, () -> SectorPhysicsOrigin.from(invalidY));
+    }
+
+    @Test
     void localTraversalMatchesImmutableArithmeticAcrossCarriesAndWorldEdges() {
         BlockPos.MutableBlockPos scratch = new BlockPos.MutableBlockPos();
         for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.fromLong(Long.MAX_VALUE),

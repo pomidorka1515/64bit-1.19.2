@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import net.minecraft.core.Vec3i;
+import net.minecraft.core.SectionPos;
 
 /**
  * Single-writer, bucket-copy-on-write map for published light snapshots. A copy
@@ -38,6 +39,7 @@ final class LightStorageMap<K, V> extends AbstractMap<K, V> {
     }
 
     private static int hash(Object key) {
+        if (key instanceof SectionPos section) return section.spatialHash();
         // Vec3i's additive hash has systematic collisions across section grids.
         // Mix each full-width axis separately; never truncate world coordinates.
         int hash;

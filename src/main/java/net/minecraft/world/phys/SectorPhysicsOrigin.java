@@ -25,7 +25,7 @@ public final class SectorPhysicsOrigin {
     public static SectorPhysicsOrigin from(SectorVec3 position) {
         if (position == null)
             throw new NullPointerException("position");
-        return new SectorPhysicsOrigin(position.blockX(), position.blockPosition().getY(), position.blockZ());
+        return position.physicsOrigin();
     }
 
     public Int1088 originBlockX() {

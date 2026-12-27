@@ -7,7 +7,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.chunk.DataLayer;
 
 public abstract class DataLayerStorageMap<M extends DataLayerStorageMap<M>> {
-    private static final int CACHE_SIZE = 16;
+    private static final int CACHE_SIZE = 64;
     private final SectionPos[] lastSectionKeys = new SectionPos[CACHE_SIZE];
     private final DataLayer[] lastSections = new DataLayer[CACHE_SIZE];
     private boolean cacheEnabled;

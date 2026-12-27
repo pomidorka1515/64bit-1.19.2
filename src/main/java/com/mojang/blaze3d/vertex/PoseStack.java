@@ -12,6 +12,8 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 public class PoseStack {
+    // Stack-local, not global: nested renderers and separate stacks cannot alias.
+    private final Deque<PoseStack.Pose> freePoses = Queues.newArrayDeque();
     private final Deque<PoseStack.Pose> poseStack = Util.make(Queues.newArrayDeque(), (p_85848_) -> {
         Matrix4f matrix4f = new Matrix4f();
         matrix4f.setIdentity();
@@ -51,11 +53,18 @@ public class PoseStack {
 
     public void pushPose() {
         PoseStack.Pose posestack$pose = this.poseStack.getLast();
-        this.poseStack.addLast(new PoseStack.Pose(posestack$pose.pose.copy(), posestack$pose.normal.copy()));
+        PoseStack.Pose next = this.freePoses.pollLast();
+        if (next == null) {
+            next = new PoseStack.Pose(posestack$pose.pose.copy(), posestack$pose.normal.copy());
+        } else {
+            next.pose.load(posestack$pose.pose);
+            next.normal.load(posestack$pose.normal);
+        }
+        this.poseStack.addLast(next);
     }
 
     public void popPose() {
-        this.poseStack.removeLast();
+        this.freePoses.addLast(this.poseStack.removeLast());
     }
 
     public PoseStack.Pose last() {

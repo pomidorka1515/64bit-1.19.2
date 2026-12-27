@@ -1553,7 +1553,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     public double distanceToSqr(Entity pEntity) {
-        return pEntity.sectorPosition().relativeTo(this.sectorPosition()).lengthSqr();
+        return pEntity.sectorPosition().distanceToSqr(this.sectorPosition());
     }
 
     public double distanceToSqr(Vec3 pVec) {
@@ -1561,7 +1561,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     public double distanceToSqr(SectorVec3 position) {
-        return position.relativeTo(this.sectorPosition()).lengthSqr();
+        return position.distanceToSqr(this.sectorPosition());
     }
 
     public void playerTouch(Player pPlayer) {

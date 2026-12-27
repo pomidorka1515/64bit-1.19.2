@@ -23,6 +23,8 @@ public class SectionPos extends Vec3i {
     private static final int RELATIVE_Y_SHIFT = 0;
     private static final int RELATIVE_Z_SHIFT = 4;
     private final int sectionHash;
+    private int cachedSpatialHash;
+    private volatile boolean hasSpatialHash;
     private SectionPos zeroNode;
     // Bounded per-worker identity cache. Never store mutable lookup keys here.
     private static final ThreadLocal<SectionPos[]> BLOCK_SECTIONS = ThreadLocal.withInitial(() -> new SectionPos[4096]);
@@ -83,6 +85,20 @@ public class SectionPos extends Vec3i {
         return this.sectionHash;
     }
 
+    /** Strong full-width grid hash, distinct from Vec3i's additive hash contract. */
+    public int spatialHash() {
+        if (!this.hasSpatialHash) {
+            int hash = this.getX().hashCode() * 0x9e3779b9;
+            hash = Integer.rotateLeft(hash, 13) ^ this.getZ().hashCode() * 0x85ebca6b;
+            hash = Integer.rotateLeft(hash, 11) ^ this.getY() * 0xc2b2ae35;
+            hash ^= hash >>> 16;
+            hash *= 0x7feb352d;
+            this.cachedSpatialHash = hash ^ (hash >>> 15);
+            this.hasSpatialHash = true;
+        }
+        return this.cachedSpatialHash;
+    }
+
     /** Full-width comparison without allocating either section or coordinate objects. */
     public boolean contains(BlockPos pos) {
         return pos.cachedSection == this || this.containsUncached(pos);
@@ -109,10 +125,11 @@ public class SectionPos extends Vec3i {
             return matchesBlockCoordinate(section, x ? block.getX() : block.getZ());
         }
         int length = Math.max(section.limbCount(), x ? block.xLimbCount() : block.zLimbCount());
+        long low = x ? block.xLow() : block.zLow();
         for (int i = 0; i < length; ++i) {
-            long low = x ? block.xLimb(i) : block.zLimb(i);
             long high = i + 1 < Int1088.LIMBS ? (x ? block.xLimb(i + 1) : block.zLimb(i + 1)) : low >> 63;
             if (section.limb(i) != ((low >>> 4) | (high << 60))) return false;
+            low = high;
         }
         return true;
     }

@@ -600,10 +600,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public List<Entity> getEntities(@Nullable Entity pEntity, AABB pBoundingBox, Predicate<? super Entity> pPredicate) {
         SectorAABB exactBox = pBoundingBox.getSectorBounds();
         if (exactBox != null) {
-            SectorPhysicsOrigin origin = SectorPhysicsOrigin.from(pEntity != null ? pEntity.sectorPosition()
-                                                                                   : SectorVec3.fromBlockAndFraction(exactBox.minBlockX(), exactBox.minSubX(), exactBox.minY(),
-                                                                                             exactBox.minBlockZ(), exactBox.minSubZ()));
-            return this.getSectorEntities(pEntity, exactBox, exactBox.toLocalAABB(origin), origin, pPredicate);
+            return this.getSectorEntities(pEntity, exactBox, pPredicate);
         }
         this.getProfiler().incrementCounter("getEntities");
         List<Entity> list = Lists.newArrayList();

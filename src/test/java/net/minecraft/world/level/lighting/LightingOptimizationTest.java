@@ -20,6 +20,27 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class LightingOptimizationTest {
     @Test
+    void cachedSpatialHashesMatchEqualGenericKeysAcrossSnapshotUpdates() {
+        LightStorageMap<net.minecraft.core.Vec3i, String> map = new LightStorageMap<>(Map.of());
+        for (Int1088 coordinate : new Int1088[] {Int1088.ZERO, Int1088.fromLong(-17),
+                Int1088.ONE.shiftLeftSaturated(160), Int1088.ONE.shiftLeftSaturated(1024).negate()}) {
+            SectionPos section = SectionPos.of(coordinate, 5, coordinate.negate());
+            net.minecraft.core.Vec3i generic = new net.minecraft.core.Vec3i(section.getX(), 5, section.getZ());
+            map.put(section, "before");
+            assertEquals("before", map.get(generic));
+            assertEquals("before", map.get(section));
+            assertEquals(section.spatialHash(), section.spatialHash());
+            LightStorageMap<net.minecraft.core.Vec3i, String> snapshot = map.copy();
+            map.put(generic, "after");
+            assertEquals("after", map.get(section));
+            assertEquals("before", snapshot.get(generic));
+            assertEquals("after", map.remove(section));
+            assertNull(map.get(generic));
+            assertEquals("before", snapshot.get(section));
+        }
+    }
+
+    @Test
     void queuedLightingKeysNeverFollowScratchCursors() {
         LightChunkGetter source = new LightChunkGetter() {
             public BlockGetter getChunkForLighting(Int1088 x, Int1088 z) { return EmptyBlockGetter.INSTANCE; }

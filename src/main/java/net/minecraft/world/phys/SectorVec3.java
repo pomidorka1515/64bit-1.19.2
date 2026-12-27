@@ -28,6 +28,7 @@ public final class SectorVec3 {
     private final Int1088 blockZ;
     private final double subZ;
     private BlockPos cachedBlockPosition;
+    private SectorPhysicsOrigin cachedPhysicsOrigin;
 
     private SectorVec3(Int1088 blockX, double subX, double y, Int1088 blockZ, double subZ) {
         this.blockX = blockX;
@@ -303,6 +304,19 @@ public final class SectorVec3 {
         return this.cachedBlockPosition = new BlockPos(this.blockX, (int) blockY, this.blockZ);
     }
 
+    /** Immutable local frame shared by repeated operations on this position. */
+    public SectorPhysicsOrigin physicsOrigin() {
+        SectorPhysicsOrigin origin = this.cachedPhysicsOrigin;
+        if (origin == null) {
+            // Preserve the same checked Y conversion as blockPosition().
+            double blockY = Math.floor(this.y);
+            if (blockY < Integer.MIN_VALUE || blockY > (double) Integer.MAX_VALUE)
+                throw new IllegalStateException("Y coordinate is outside BlockPos's integer range: " + this.y);
+            this.cachedPhysicsOrigin = origin = new SectorPhysicsOrigin(this.blockX, (int) blockY, this.blockZ);
+        }
+        return origin;
+    }
+
     /** Writes a local traversal sample without allocating an intermediate world vector or block. */
     public BlockPos.MutableBlockPos blockPositionAfterOffset(double dx, double dy, double dz, BlockPos.MutableBlockPos target) {
         requireFinite(dy, "dy");
@@ -451,6 +465,14 @@ public final class SectorVec3 {
     /** Returns this position minus {@code other}, in the small/local Vec3 representation. */
     public Vec3 relativeTo(SectorVec3 other) {
         return new Vec3(this.relativeX(other), this.relativeY(other), this.relativeZ(other));
+    }
+
+    /** Squared distance without a temporary local vector or an absolute double. */
+    public double distanceToSqr(SectorVec3 other) {
+        double dx = this.relativeX(other);
+        double dy = this.relativeY(other);
+        double dz = this.relativeZ(other);
+        return dx * dx + dy * dy + dz * dz;
     }
 
     /** Converts an exact position to a local physics frame. Integer subtraction precedes conversion to double. */

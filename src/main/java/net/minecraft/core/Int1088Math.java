@@ -506,10 +506,12 @@ public final class Int1088Math {
         long[] extension = a[ao + alen - 1] < 0 ? NEGATIVE_HASH_EXTENSION : POSITIVE_HASH_EXTENSION;
         // Avalanche each word before folding: raw FNV folding preserves structured
         // high-bit differences, which can also disappear when folded to 32 bits.
-        for (int i = 0; i < N; ++i) {
-            long mixed = i < alen ? HashCommon.murmurHash3(a[ao + i] + 0x9e3779b97f4a7c15L * (i + 1)) : extension[i];
+        int significant = Math.min(alen, N);
+        for (int i = 0; i < significant; ++i) {
+            long mixed = HashCommon.murmurHash3(a[ao + i] + 0x9e3779b97f4a7c15L * (i + 1));
             h = (h ^ mixed) * 0x100000001b3L;
         }
+        for (int i = significant; i < N; ++i) h = (h ^ extension[i]) * 0x100000001b3L;
         return HashCommon.murmurHash3(h);
     }
 

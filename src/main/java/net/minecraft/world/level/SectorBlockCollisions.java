@@ -30,7 +30,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * {@code (1L << 52) - 1}. Unsafe ranges yield one conservative collision.</p>
  */
 public final class SectorBlockCollisions implements Iterator<VoxelShape>, AutoCloseable {
-    private static final ThreadLocal<SectorBlockCollisions> IDLE = new ThreadLocal<>();
+    private static final ThreadLocal<IdleSlot> IDLE = ThreadLocal.withInitial(IdleSlot::new);
+    private static final class IdleSlot {
+        SectorBlockCollisions value;
+    }
+    private IdleSlot idleSlot;
     private AABB localBox;
     private CollisionContext context;
     private final Cursor3D cursor = new Cursor3D(0L, 0, 0L, -1L, -1, -1L);
@@ -92,9 +96,11 @@ public final class SectorBlockCollisions implements Iterator<VoxelShape>, AutoCl
      */
     public static SectorBlockCollisions acquire(CollisionGetter getter, @Nullable Entity entity,
             SectorAABB exactBox, AABB localBox, SectorPhysicsOrigin origin, boolean onlySuffocatingBlocks) {
-        SectorBlockCollisions collisions = IDLE.get();
-        IDLE.set(null);
+        IdleSlot slot = IDLE.get();
+        SectorBlockCollisions collisions = slot.value;
+        slot.value = null;
         if (collisions == null) collisions = new SectorBlockCollisions();
+        collisions.idleSlot = slot;
         collisions.reset(getter, entity, exactBox, localBox, origin, onlySuffocatingBlocks);
         collisions.leased = true;
         return collisions;
@@ -115,7 +121,8 @@ public final class SectorBlockCollisions implements Iterator<VoxelShape>, AutoCl
         this.origin = null;
         this.cachedChunk = null;
         Arrays.fill(this.chunks, null);
-        IDLE.set(this);
+        this.idleSlot.value = this;
+        this.idleSlot = null;
     }
 
     private void reset(CollisionGetter collisionGetter, @Nullable Entity entity,

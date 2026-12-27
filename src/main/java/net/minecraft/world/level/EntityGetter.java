@@ -59,18 +59,13 @@ public interface EntityGetter {
         SectorAABB exactBox = box.getSectorBounds();
         if (exactBox == null)
             return this.getEntities(entity, box, predicate);
-        SectorPhysicsOrigin origin = SectorPhysicsOrigin.from(entity != null ? entity.sectorPosition()
-                                                                             : SectorVec3.fromBlockAndFraction(exactBox.minBlockX(), exactBox.minSubX(), exactBox.minY(),
-                                                                                       exactBox.minBlockZ(), exactBox.minSubZ()));
-        return this.getSectorEntities(entity, exactBox, exactBox.toLocalAABB(origin), origin, predicate);
+        return this.getSectorEntities(entity, exactBox, predicate);
     }
 
     default<T extends Entity> List<T> getSectorEntities(EntityTypeTest<Entity, T> type, SectorAABB exactBox,
             Predicate<? super T> predicate) {
-        SectorPhysicsOrigin origin = new SectorPhysicsOrigin(exactBox.minBlockX(), exactBox.minBlockYForRange(),
-                exactBox.minBlockZ());
         List<T> result = Lists.newArrayList();
-        for (Entity candidate : this.getSectorEntities(null, exactBox, exactBox.toLocalAABB(origin), origin,
+        for (Entity candidate : this.getSectorEntities((Entity) null, exactBox,
                      entity -> true)) {
             T cast = type.tryCast(candidate);
             if (cast != null && predicate.test(cast))
@@ -125,6 +120,18 @@ public interface EntityGetter {
     default List<Entity> getSectorEntities(@Nullable Entity entity, SectorAABB exactBox,
             AABB localBox, SectorPhysicsOrigin origin,
             Predicate<? super Entity> predicate) {
+        return this.collectSectorEntities(entity, exactBox, localBox, origin, predicate, false);
+    }
+
+    /** World-space queries need neither an origin nor temporary local AABBs. */
+    default List<Entity> getSectorEntities(@Nullable Entity entity, SectorAABB exactBox,
+            Predicate<? super Entity> predicate) {
+        return this.collectSectorEntities(entity, exactBox, null, null, predicate, true);
+    }
+
+    private List<Entity> collectSectorEntities(@Nullable Entity entity, SectorAABB exactBox,
+            @Nullable AABB localBox, @Nullable SectorPhysicsOrigin origin,
+            Predicate<? super Entity> predicate, boolean worldSpace) {
         LevelEntityGetter<Entity> entityGetter = this.getEntityGetterForSectorQueries();
         if (entityGetter == null)
             return List.of();
@@ -143,11 +150,11 @@ public interface EntityGetter {
         List<Entity> result = Lists.newArrayList();
         entityGetter.getInSections(minChunkX, maxChunkX, minSectionY, maxSectionY, minChunkZ, maxChunkZ,
                 candidate -> {
-                    addIfInSectorQuery(result, entity, candidate, localBox, origin, predicate,
+                    addIfInSectorQuery(result, entity, candidate, exactBox, localBox, origin, worldSpace, predicate,
                             minChunkX, maxChunkX, minSectionY, maxSectionY, minChunkZ, maxChunkZ);
                     if (candidate instanceof EnderDragon dragon) {
                         for (EnderDragonPart part : dragon.getSubEntities()) {
-                            addIfInSectorQuery(result, entity, part, localBox, origin, predicate,
+                            addIfInSectorQuery(result, entity, part, exactBox, localBox, origin, worldSpace, predicate,
                                     minChunkX, maxChunkX, minSectionY, maxSectionY, minChunkZ, maxChunkZ);
                         }
                     }
@@ -156,7 +163,7 @@ public interface EntityGetter {
     }
 
     private static void addIfInSectorQuery(List<Entity> result, @Nullable Entity excluded, Entity candidate,
-            AABB localBox, SectorPhysicsOrigin origin,
+            SectorAABB exactBox, @Nullable AABB localBox, @Nullable SectorPhysicsOrigin origin, boolean worldSpace,
             Predicate<? super Entity> predicate,
             Int1088 minChunkX, Int1088 maxChunkX, int minSectionY, int maxSectionY,
             Int1088 minChunkZ, Int1088 maxChunkZ) {
@@ -165,7 +172,8 @@ public interface EntityGetter {
                         minChunkZ, maxChunkZ))
             return;
         SectorAABB candidateBox = candidate.getSectorBoundingBoxForCulling();
-        if (candidateBox != null && candidateBox.toLocalAABB(origin).intersects(localBox))
+        if (candidateBox != null && (worldSpace ? candidateBox.intersects(exactBox)
+                : candidateBox.toLocalAABB(origin).intersects(localBox)))
             result.add(candidate);
     }
 

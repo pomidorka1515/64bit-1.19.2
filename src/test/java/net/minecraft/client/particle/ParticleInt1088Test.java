@@ -12,6 +12,58 @@ import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 class ParticleInt1088Test {
+    private static volatile double allocationSink;
+
+    @Test
+    void renderPositionQueriesAllocateNothingAfterTickSnapshotsAreWarm() {
+        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+        bean.setThreadAllocatedMemoryEnabled(true);
+        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(160),
+                Int1088.ONE.shiftLeftSaturated(1024).negate()}) {
+            SectorVec3 spawn = SectorVec3.fromBlockAndFraction(base, 0.75, 64.5, base, 0.25);
+            Probe particle = Particle.createAt(spawn, Probe::new);
+            particle.x = 0.5;
+            particle.z = -0.5;
+            Camera camera = new Camera() {{ setPosition(spawn); }};
+            for (int i = 0; i < 100000; ++i) allocationSink = query(particle, camera, i);
+            long before = bean.getThreadAllocatedBytes(Thread.currentThread().getId());
+            for (int i = 0; i < 100000; ++i) allocationSink = query(particle, camera, i);
+            long bytes = bean.getThreadAllocatedBytes(Thread.currentThread().getId()) - before;
+            System.out.printf("particle render + block query limbs=%d: %.2f B/op%n", base.limbCount(), bytes / 100000.0);
+            assertTrue(bytes < 100000 * 2L, "render allocations: " + bytes);
+        }
+    }
+
+    private static double query(Probe particle, Camera camera, int i) {
+        var relative = particle.cameraRelativeRenderPosition(camera, (i & 255) / 256.0F);
+        return relative.x() + relative.y() + relative.z() + particle.blockPosition().xLow();
+    }
+
+    @Test
+    void repeatedRenderQueriesReuseSnapshotsAndPreserveWorldEdgeInterpolation() {
+        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.MIN, Int1088.MAX,
+                Int1088.ONE.shiftLeftSaturated(1024)}) {
+            SectorVec3 spawn = SectorVec3.fromBlockAndFraction(base, 0.75, 64.5, base, 0.25);
+            Probe particle = Particle.createAt(spawn, Probe::new);
+            particle.x = 2.5;
+            particle.z = -2.5;
+            SectorVec3 position = particle.exactPosition();
+            assertSame(position, particle.exactPosition());
+            Camera camera = new Camera() {{ setPosition(spawn); }};
+            for (float tick : new float[] {0, 0.25F, 0.5F, 1}) {
+                Vec3 expected = particle.interpolatedExactPosition(tick).relativeTo(spawn);
+                Vec3 actual = particle.cameraRelativePosition(camera, tick);
+                assertEquals(expected.x, actual.x, 1e-12);
+                assertEquals(expected.y, actual.y, 1e-12);
+                assertEquals(expected.z, actual.z, 1e-12);
+            }
+            assertEquals(position.blockPosition(), particle.blockPosition());
+            particle.x += 1;
+            assertNotSame(position, particle.exactPosition());
+            assertEquals(spawn.add(particle.x, 0, particle.z).blockPosition(), particle.blockPosition());
+        }
+    }
+
     @Test
     void renderedQuadVerticesStayLocalWhileCameraMovesAtWideCoordinates() {
         for (int bit : new int[] {0, 127, 1024}) {

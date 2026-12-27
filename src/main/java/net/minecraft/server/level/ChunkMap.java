@@ -109,8 +109,8 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     public static final int MAX_VIEW_DISTANCE = 33;
     public static final int MAX_CHUNK_DISTANCE = 33 + ChunkStatus.maxDistance();
     public static final int FORCED_TICKET_LEVEL = 31;
-    private final Object2ObjectLinkedOpenHashMap<ChunkPos, ChunkHolder> updatingChunkMap = new Object2ObjectLinkedOpenHashMap<>();
-    private volatile Object2ObjectLinkedOpenHashMap<ChunkPos, ChunkHolder> visibleChunkMap = this.updatingChunkMap.clone();
+    private final net.minecraft.world.level.ChunkPosLinkedMap<ChunkHolder> updatingChunkMap = new net.minecraft.world.level.ChunkPosLinkedMap<>();
+    private volatile net.minecraft.world.level.ChunkPosLinkedMap<ChunkHolder> visibleChunkMap = this.updatingChunkMap.clone();
     private final Object2ObjectLinkedOpenHashMap<ChunkPos, ChunkHolder> pendingUnloads = new Object2ObjectLinkedOpenHashMap<>();
     private final ObjectSet<ChunkPos> entitiesInLevel = new ObjectOpenHashSet<>();
     final ServerLevel level;
@@ -257,6 +257,18 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     @Nullable
     protected ChunkHolder getVisibleChunkIfPresent(ChunkPos p_140328_) {
         return this.visibleChunkMap.get(p_140328_);
+    }
+
+    protected ChunkHolder getVisibleChunkIfPresent(Int1088 x, Int1088 z) {
+        return this.visibleChunkMap.get(x, z);
+    }
+
+    protected ChunkHolder getVisibleChunkIfPresent(long x, long z) {
+        return this.visibleChunkMap.get(x, z);
+    }
+
+    protected ChunkHolder getVisibleChunkIfPresent(long[] x, int xl, long[] z, int zl) {
+        return this.visibleChunkMap.get(x, xl, z, zl);
     }
 
     protected IntSupplier getChunkQueueLevel(ChunkPos p_140372_) {

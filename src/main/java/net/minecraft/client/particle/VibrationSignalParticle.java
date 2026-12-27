@@ -44,10 +44,10 @@ public class VibrationSignalParticle extends TextureSheetParticle {
     }
 
     private void renderSignal(VertexConsumer pBuffer, Camera pRenderInfo, float pPartialTicks, Consumer<Quaternion> pQuaternionConsumer) {
-        net.minecraft.world.phys.Vec3 relative = this.cameraRelativePosition(pRenderInfo, pPartialTicks);
-        float f = (float) relative.x;
-        float f1 = (float) relative.y;
-        float f2 = (float) relative.z;
+        Vector3f relative = this.cameraRelativeRenderPosition(pRenderInfo, pPartialTicks);
+        float f = relative.x();
+        float f1 = relative.y();
+        float f2 = relative.z();
         Vector3f vector3f = new Vector3f(0.5F, 0.5F, 0.5F);
         vector3f.normalize();
         Quaternion quaternion = new Quaternion(vector3f, 0.0F, true);

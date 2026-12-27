@@ -28,9 +28,20 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 @OnlyIn(Dist.CLIENT)
 public class LiquidBlockRenderer {
     private static final float MAX_FLUID_HEIGHT = 0.8888889F;
+    private static final Direction[] HORIZONTAL = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
     private final TextureAtlasSprite[] lavaIcons = new TextureAtlasSprite[2];
     private final TextureAtlasSprite[] waterIcons = new TextureAtlasSprite[2];
     private TextureAtlasSprite waterOverlay;
+    private static final ThreadLocal<Scratch> SCRATCH = ThreadLocal.withInitial(Scratch::new);
+
+    // Separate frames make callbacks/reentrant tessellation safe; render workers
+    // never share mutable query positions with one another.
+    private static final class Scratch {
+        final BlockPos.MutableBlockPos neighbor = new BlockPos.MutableBlockPos();
+        final BlockPos.MutableBlockPos above = new BlockPos.MutableBlockPos();
+        Scratch nested;
+        boolean inUse;
+    }
 
     protected void setupSprites() {
         this.lavaIcons[0] = Minecraft.getInstance().getModelManager().getBlockModelShaper().getBlockModel(Blocks.LAVA.defaultBlockState()).getParticleIcon();
@@ -46,16 +57,21 @@ public class LiquidBlockRenderer {
 
     private static boolean isFaceOccludedByState(BlockGetter pLevel, Direction pFace, float pHeight, BlockPos pPos, BlockState pState) {
         if (pState.canOcclude()) {
-            VoxelShape voxelshape = Shapes.box(0.0D, 0.0D, 0.0D, 1.0D, (double) pHeight, 1.0D);
             VoxelShape voxelshape1 = pState.getOcclusionShape(pLevel, pPos);
+            if (voxelshape1.isEmpty()) return false;
+            // A full neighbor covers every touching fluid face. An upward face
+            // below Y=1 does not touch it (same epsilon as Shapes.blockOccudes).
+            if (voxelshape1 == Shapes.block())
+                return pFace != Direction.UP || Math.abs((double) pHeight - 1.0D) <= 1.0E-7D;
+            VoxelShape voxelshape = Shapes.box(0.0D, 0.0D, 0.0D, 1.0D, (double) pHeight, 1.0D);
             return Shapes.blockOccudes(voxelshape, voxelshape1, pFace);
         } else {
             return false;
         }
     }
 
-    private static boolean isFaceOccludedByNeighbor(BlockGetter pLevel, BlockPos pPos, Direction pSide, float pHeight, BlockState pBlockState) {
-        return isFaceOccludedByState(pLevel, pSide, pHeight, pPos.relative(pSide), pBlockState);
+    private static boolean isFaceOccludedByNeighbor(BlockGetter pLevel, BlockPos pPos, Direction pSide, float pHeight, BlockState pBlockState, Scratch scratch) {
+        return isFaceOccludedByState(pLevel, pSide, pHeight, scratch.above.setWithOffset(pPos, pSide), pBlockState);
     }
 
     private static boolean isFaceOccludedBySelf(BlockGetter pLevel, BlockPos pPos, BlockState pState, Direction pFace) {
@@ -67,26 +83,40 @@ public class LiquidBlockRenderer {
     }
 
     public void tesselate(BlockAndTintGetter pLevel, BlockPos pPos, VertexConsumer pVertexConsumer, BlockState pBlockState, FluidState pFluidState) {
+        Scratch scratch = SCRATCH.get();
+        while (scratch.inUse) {
+            if (scratch.nested == null) scratch.nested = new Scratch();
+            scratch = scratch.nested;
+        }
+        scratch.inUse = true;
+        try {
+            this.tesselate(pLevel, pPos, pVertexConsumer, pBlockState, pFluidState, scratch);
+        } finally {
+            scratch.inUse = false;
+        }
+    }
+
+    private void tesselate(BlockAndTintGetter pLevel, BlockPos pPos, VertexConsumer pVertexConsumer, BlockState pBlockState, FluidState pFluidState, Scratch scratch) {
         boolean flag = pFluidState.is(FluidTags.LAVA);
         TextureAtlasSprite[] atextureatlassprite = flag ? this.lavaIcons : this.waterIcons;
         int i = flag ? 16777215 : BiomeColors.getAverageWaterColor(pLevel, pPos);
         float f = (float) (i >> 16 & 255) / 255.0F;
         float f1 = (float) (i >> 8 & 255) / 255.0F;
         float f2 = (float) (i & 255) / 255.0F;
-        BlockState blockstate = pLevel.getBlockState(pPos.relative(Direction.DOWN));
+        BlockState blockstate = pLevel.getBlockState(scratch.neighbor.setWithOffset(pPos, Direction.DOWN));
         FluidState fluidstate = blockstate.getFluidState();
-        BlockState blockstate1 = pLevel.getBlockState(pPos.relative(Direction.UP));
+        BlockState blockstate1 = pLevel.getBlockState(scratch.neighbor.setWithOffset(pPos, Direction.UP));
         FluidState fluidstate1 = blockstate1.getFluidState();
-        BlockState blockstate2 = pLevel.getBlockState(pPos.relative(Direction.NORTH));
+        BlockState blockstate2 = pLevel.getBlockState(scratch.neighbor.setWithOffset(pPos, Direction.NORTH));
         FluidState fluidstate2 = blockstate2.getFluidState();
-        BlockState blockstate3 = pLevel.getBlockState(pPos.relative(Direction.SOUTH));
+        BlockState blockstate3 = pLevel.getBlockState(scratch.neighbor.setWithOffset(pPos, Direction.SOUTH));
         FluidState fluidstate3 = blockstate3.getFluidState();
-        BlockState blockstate4 = pLevel.getBlockState(pPos.relative(Direction.WEST));
+        BlockState blockstate4 = pLevel.getBlockState(scratch.neighbor.setWithOffset(pPos, Direction.WEST));
         FluidState fluidstate4 = blockstate4.getFluidState();
-        BlockState blockstate5 = pLevel.getBlockState(pPos.relative(Direction.EAST));
+        BlockState blockstate5 = pLevel.getBlockState(scratch.neighbor.setWithOffset(pPos, Direction.EAST));
         FluidState fluidstate5 = blockstate5.getFluidState();
         boolean flag1 = !isNeighborSameFluid(pFluidState, fluidstate1);
-        boolean flag2 = shouldRenderFace(pLevel, pPos, pFluidState, pBlockState, Direction.DOWN, fluidstate) && !isFaceOccludedByNeighbor(pLevel, pPos, Direction.DOWN, 0.8888889F, blockstate);
+        boolean flag2 = shouldRenderFace(pLevel, pPos, pFluidState, pBlockState, Direction.DOWN, fluidstate) && !isFaceOccludedByNeighbor(pLevel, pPos, Direction.DOWN, 0.8888889F, blockstate, scratch);
         boolean flag3 = shouldRenderFace(pLevel, pPos, pFluidState, pBlockState, Direction.NORTH, fluidstate2);
         boolean flag4 = shouldRenderFace(pLevel, pPos, pFluidState, pBlockState, Direction.SOUTH, fluidstate3);
         boolean flag5 = shouldRenderFace(pLevel, pPos, pFluidState, pBlockState, Direction.WEST, fluidstate4);
@@ -97,7 +127,7 @@ public class LiquidBlockRenderer {
             float f5 = pLevel.getShade(Direction.NORTH, true);
             float f6 = pLevel.getShade(Direction.WEST, true);
             Fluid fluid = pFluidState.getType();
-            float f11 = this.getHeight(pLevel, fluid, pPos, pBlockState, pFluidState);
+            float f11 = this.getHeight(pLevel, fluid, pPos, pBlockState, pFluidState, scratch);
             float f7;
             float f8;
             float f9;
@@ -108,22 +138,22 @@ public class LiquidBlockRenderer {
                 f9 = 1.0F;
                 f10 = 1.0F;
             } else {
-                float f12 = this.getHeight(pLevel, fluid, pPos.north(), blockstate2, fluidstate2);
-                float f13 = this.getHeight(pLevel, fluid, pPos.south(), blockstate3, fluidstate3);
-                float f14 = this.getHeight(pLevel, fluid, pPos.east(), blockstate5, fluidstate5);
-                float f15 = this.getHeight(pLevel, fluid, pPos.west(), blockstate4, fluidstate4);
-                f7 = this.calculateAverageHeight(pLevel, fluid, f11, f12, f14, pPos.relative(Direction.NORTH).relative(Direction.EAST));
-                f8 = this.calculateAverageHeight(pLevel, fluid, f11, f12, f15, pPos.relative(Direction.NORTH).relative(Direction.WEST));
-                f9 = this.calculateAverageHeight(pLevel, fluid, f11, f13, f14, pPos.relative(Direction.SOUTH).relative(Direction.EAST));
-                f10 = this.calculateAverageHeight(pLevel, fluid, f11, f13, f15, pPos.relative(Direction.SOUTH).relative(Direction.WEST));
+                float f12 = this.getHeight(pLevel, fluid, scratch.neighbor.setWithOffset(pPos, Direction.NORTH), blockstate2, fluidstate2, scratch);
+                float f13 = this.getHeight(pLevel, fluid, scratch.neighbor.setWithOffset(pPos, Direction.SOUTH), blockstate3, fluidstate3, scratch);
+                float f14 = this.getHeight(pLevel, fluid, scratch.neighbor.setWithOffset(pPos, Direction.EAST), blockstate5, fluidstate5, scratch);
+                float f15 = this.getHeight(pLevel, fluid, scratch.neighbor.setWithOffset(pPos, Direction.WEST), blockstate4, fluidstate4, scratch);
+                f7 = this.calculateAverageHeight(pLevel, fluid, f11, f12, f14, scratch.neighbor.setWithOffset(pPos, 1, 0, -1), scratch);
+                f8 = this.calculateAverageHeight(pLevel, fluid, f11, f12, f15, scratch.neighbor.setWithOffset(pPos, -1, 0, -1), scratch);
+                f9 = this.calculateAverageHeight(pLevel, fluid, f11, f13, f14, scratch.neighbor.setWithOffset(pPos, 1, 0, 1), scratch);
+                f10 = this.calculateAverageHeight(pLevel, fluid, f11, f13, f15, scratch.neighbor.setWithOffset(pPos, -1, 0, 1), scratch);
             }
 
-            double d1 = (double) (pPos.getX().lowLimb() & 15);
+            double d1 = (double) (pPos.xLow() & 15);
             double d2 = (double) (pPos.getY() & 15);
-            double d0 = (double) (pPos.getZ().lowLimb() & 15);
+            double d0 = (double) (pPos.zLow() & 15);
             float f16 = 0.001F;
             float f17 = flag2 ? 0.001F : 0.0F;
-            if (flag1 && !isFaceOccludedByNeighbor(pLevel, pPos, Direction.UP, Math.min(Math.min(f8, f10), Math.min(f9, f7)), blockstate1)) {
+            if (flag1 && !isFaceOccludedByNeighbor(pLevel, pPos, Direction.UP, Math.min(Math.min(f8, f10), Math.min(f9, f7)), blockstate1, scratch)) {
                 f8 -= 0.001F;
                 f10 -= 0.001F;
                 f9 -= 0.001F;
@@ -176,7 +206,7 @@ public class LiquidBlockRenderer {
                 f23 = Mth.lerp(f53, f23, f50);
                 f24 = Mth.lerp(f53, f24, f50);
                 f25 = Mth.lerp(f53, f25, f50);
-                int j = this.getLightColor(pLevel, pPos);
+                int j = this.getLightColor(pLevel, pPos, scratch);
                 float f30 = f4 * f;
                 float f31 = f4 * f1;
                 float f32 = f4 * f2;
@@ -184,7 +214,7 @@ public class LiquidBlockRenderer {
                 this.vertex(pVertexConsumer, d1 + 0.0D, d2 + (double) f10, d0 + 1.0D, f30, f31, f32, f19, f23, j);
                 this.vertex(pVertexConsumer, d1 + 1.0D, d2 + (double) f9, d0 + 1.0D, f30, f31, f32, f20, f24, j);
                 this.vertex(pVertexConsumer, d1 + 1.0D, d2 + (double) f7, d0 + 0.0D, f30, f31, f32, f21, f25, j);
-                if (pFluidState.shouldRenderBackwardUpFace(pLevel, pPos.above())) {
+                if (pFluidState.shouldRenderBackwardUpFace(pLevel, scratch.neighbor.setWithOffset(pPos, Direction.UP), scratch.above)) {
                     this.vertex(pVertexConsumer, d1 + 0.0D, d2 + (double) f8, d0 + 0.0D, f30, f31, f32, f18, f22, j);
                     this.vertex(pVertexConsumer, d1 + 1.0D, d2 + (double) f7, d0 + 0.0D, f30, f31, f32, f21, f25, j);
                     this.vertex(pVertexConsumer, d1 + 1.0D, d2 + (double) f9, d0 + 1.0D, f30, f31, f32, f20, f24, j);
@@ -197,7 +227,7 @@ public class LiquidBlockRenderer {
                 float f41 = atextureatlassprite[0].getU1();
                 float f42 = atextureatlassprite[0].getV0();
                 float f43 = atextureatlassprite[0].getV1();
-                int l = this.getLightColor(pLevel, pPos.below());
+                int l = this.getLightColor(pLevel, scratch.neighbor.setWithOffset(pPos, Direction.DOWN), scratch);
                 float f46 = f3 * f;
                 float f47 = f3 * f1;
                 float f48 = f3 * f2;
@@ -207,9 +237,9 @@ public class LiquidBlockRenderer {
                 this.vertex(pVertexConsumer, d1 + 1.0D, d2 + (double) f17, d0 + 1.0D, f46, f47, f48, f41, f43, l);
             }
 
-            int k = this.getLightColor(pLevel, pPos);
+            int k = this.getLightColor(pLevel, pPos, scratch);
 
-            for (Direction direction : Direction.Plane.HORIZONTAL) {
+            for (Direction direction : HORIZONTAL) {
                 float f44;
                 float f45;
                 double d3;
@@ -255,8 +285,8 @@ public class LiquidBlockRenderer {
                         flag7 = flag6;
                 }
 
-                if (flag7 && !isFaceOccludedByNeighbor(pLevel, pPos, direction, Math.max(f44, f45), pLevel.getBlockState(pPos.relative(direction)))) {
-                    BlockPos blockpos = pPos.relative(direction);
+                if (flag7 && !isFaceOccludedByNeighbor(pLevel, pPos, direction, Math.max(f44, f45), pLevel.getBlockState(scratch.neighbor.setWithOffset(pPos, direction)), scratch)) {
+                    BlockPos blockpos = scratch.neighbor.setWithOffset(pPos, direction);
                     TextureAtlasSprite textureatlassprite2 = atextureatlassprite[1];
                     if (!flag) {
                         Block block = pLevel.getBlockState(blockpos).getBlock();
@@ -289,45 +319,52 @@ public class LiquidBlockRenderer {
         }
     }
 
-    private float calculateAverageHeight(BlockAndTintGetter p_203150_, Fluid p_203151_, float p_203152_, float p_203153_, float p_203154_, BlockPos p_203155_) {
+    private float calculateAverageHeight(BlockAndTintGetter p_203150_, Fluid p_203151_, float p_203152_, float p_203153_, float p_203154_, BlockPos p_203155_, Scratch scratch) {
         if (!(p_203154_ >= 1.0F) && !(p_203153_ >= 1.0F)) {
-            float[] afloat = new float[2];
+            float sum = 0.0F;
+            float weight = 0.0F;
             if (p_203154_ > 0.0F || p_203153_ > 0.0F) {
-                float f = this.getHeight(p_203150_, p_203151_, p_203155_);
+                float f = this.getHeight(p_203150_, p_203151_, p_203155_, scratch);
                 if (f >= 1.0F) {
                     return 1.0F;
                 }
 
-                this.addWeightedHeight(afloat, f);
+                if (f >= 0.0F) {
+                    float w = f >= 0.8F ? 10.0F : 1.0F;
+                    sum += f * w;
+                    weight += w;
+                }
             }
 
-            this.addWeightedHeight(afloat, p_203152_);
-            this.addWeightedHeight(afloat, p_203154_);
-            this.addWeightedHeight(afloat, p_203153_);
-            return afloat[0] / afloat[1];
+            if (p_203152_ >= 0.0F) {
+                float w = p_203152_ >= 0.8F ? 10.0F : 1.0F;
+                sum += p_203152_ * w;
+                weight += w;
+            }
+            if (p_203154_ >= 0.0F) {
+                float w = p_203154_ >= 0.8F ? 10.0F : 1.0F;
+                sum += p_203154_ * w;
+                weight += w;
+            }
+            if (p_203153_ >= 0.0F) {
+                float w = p_203153_ >= 0.8F ? 10.0F : 1.0F;
+                sum += p_203153_ * w;
+                weight += w;
+            }
+            return sum / weight;
         } else {
             return 1.0F;
         }
     }
 
-    private void addWeightedHeight(float[] p_203189_, float p_203190_) {
-        if (p_203190_ >= 0.8F) {
-            p_203189_[0] += p_203190_ * 10.0F;
-            p_203189_[1] += 10.0F;
-        } else if (p_203190_ >= 0.0F) {
-            p_203189_[0] += p_203190_;
-            p_203189_[1] += 1.0F;
-        }
-    }
-
-    private float getHeight(BlockAndTintGetter p_203157_, Fluid p_203158_, BlockPos p_203159_) {
+    private float getHeight(BlockAndTintGetter p_203157_, Fluid p_203158_, BlockPos p_203159_, Scratch scratch) {
         BlockState blockstate = p_203157_.getBlockState(p_203159_);
-        return this.getHeight(p_203157_, p_203158_, p_203159_, blockstate, blockstate.getFluidState());
+        return this.getHeight(p_203157_, p_203158_, p_203159_, blockstate, blockstate.getFluidState(), scratch);
     }
 
-    private float getHeight(BlockAndTintGetter p_203161_, Fluid p_203162_, BlockPos p_203163_, BlockState p_203164_, FluidState p_203165_) {
+    private float getHeight(BlockAndTintGetter p_203161_, Fluid p_203162_, BlockPos p_203163_, BlockState p_203164_, FluidState p_203165_, Scratch scratch) {
         if (p_203162_.isSame(p_203165_.getType())) {
-            BlockState blockstate = p_203161_.getBlockState(p_203163_.above());
+            BlockState blockstate = p_203161_.getBlockState(scratch.above.setWithOffset(p_203163_, Direction.UP));
             return p_203162_.isSame(blockstate.getFluidState().getType()) ? 1.0F : p_203165_.getOwnHeight();
         } else {
             return !p_203164_.getMaterial().isSolid() ? 0.0F : -1.0F;
@@ -338,9 +375,9 @@ public class LiquidBlockRenderer {
         pConsumer.vertex(pX, pY, pZ).color(pRed, pGreen, pBlue, 1.0F).uv(pU, pV).uv2(pPackedLight).normal(0.0F, 1.0F, 0.0F).endVertex();
     }
 
-    private int getLightColor(BlockAndTintGetter pLevel, BlockPos pPos) {
+    private int getLightColor(BlockAndTintGetter pLevel, BlockPos pPos, Scratch scratch) {
         int i = LevelRenderer.getLightColor(pLevel, pPos);
-        int j = LevelRenderer.getLightColor(pLevel, pPos.above());
+        int j = LevelRenderer.getLightColor(pLevel, scratch.above.setWithOffset(pPos, Direction.UP));
         int k = i & 255;
         int l = j & 255;
         int i1 = i >> 16 & 255;

@@ -150,7 +150,8 @@ public class ServerChunkCache extends ChunkSource {
 
     @Nullable
     public LevelChunk getChunkNow(long pChunkX, long pChunkZ) {
-        return this.getChunkNow(Int1088.fromLong(pChunkX), Int1088.fromLong(pChunkZ));
+        ChunkAccess chunk = this.getChunkNow(pChunkX, pChunkZ, ChunkStatus.FULL);
+        return chunk instanceof LevelChunk ? (LevelChunk) chunk : null;
     }
 
     @Nullable
@@ -167,7 +168,14 @@ public class ServerChunkCache extends ChunkSource {
     */
     @Nullable
     public ChunkAccess getChunkNow(long pChunkX, long pChunkZ, ChunkStatus status) {
-        return this.getChunkNow(Int1088.fromLong(pChunkX), Int1088.fromLong(pChunkZ), status);
+        if (Thread.currentThread() != this.mainThread) return null;
+        this.level.getProfiler().incrementCounter("getChunkNow");
+        for (int i = 0; i < CACHE_SIZE; ++i) {
+            ChunkPos pos = this.lastChunkPos[i];
+            if (pos != null && pos.equals(pChunkX, pChunkZ) && this.lastChunkStatus[i] == status)
+                return this.lastChunk[i];
+        }
+        return this.getAvailableChunk(this.chunkMap.getVisibleChunkIfPresent(pChunkX, pChunkZ), status);
     }
 
     @Nullable
@@ -177,14 +185,20 @@ public class ServerChunkCache extends ChunkSource {
         }
 
         this.level.getProfiler().incrementCounter("getChunkNow");
-        ChunkPos chunkPos = new ChunkPos(pChunkX, pChunkZ);
+        // Match ChunkPos's public clamping contract without constructing a key.
+        pChunkX = net.minecraft.world.level.WorldBounds.clampChunk(pChunkX);
+        pChunkZ = net.minecraft.world.level.WorldBounds.clampChunk(pChunkZ);
         for (int i = 0; i < 4; ++i) {
-            if (chunkPos.equals(this.lastChunkPos[i]) && this.lastChunkStatus[i] == status) {
+            if (this.lastChunkPos[i] != null && this.lastChunkPos[i].equals(pChunkX, pChunkZ) && this.lastChunkStatus[i] == status) {
                 return this.lastChunk[i];
             }
         }
 
-        ChunkHolder chunkHolder = this.getVisibleChunkIfPresent(chunkPos);
+        return this.getAvailableChunk(this.chunkMap.getVisibleChunkIfPresent(pChunkX, pChunkZ), status);
+    }
+
+    @Nullable
+    private ChunkAccess getAvailableChunk(@Nullable ChunkHolder chunkHolder, ChunkStatus status) {
         if (chunkHolder == null) {
             return null;
         }
@@ -197,7 +211,7 @@ public class ServerChunkCache extends ChunkSource {
 
         ChunkAccess chunk = either.left().orElse(null);
         if (chunk != null) {
-            this.storeInCache(chunkPos, chunk, status);
+            this.storeInCache(chunk.getPos(), chunk, status);
         }
         return chunk;
     }
@@ -205,15 +219,22 @@ public class ServerChunkCache extends ChunkSource {
     @Nullable
     public ChunkAccess getChunkNow(long[] x, int xl, long[] z, int zl, ChunkStatus status) {
         if (Thread.currentThread() != this.mainThread) return null;
+        xl = net.minecraft.core.Int1088Math.canonicalLength(x, 0, xl);
+        zl = net.minecraft.core.Int1088Math.canonicalLength(z, 0, zl);
+        // Out-of-domain public inputs retain the Int1088 overload's clamping.
+        // Normal chunk-domain probes never need to materialize either axis.
+        if ((xl == Int1088.LIMBS && x[xl - 1] != (x[xl - 1] << 4 >> 4))
+                || (zl == Int1088.LIMBS && z[zl - 1] != (z[zl - 1] << 4 >> 4)))
+            return this.getChunkNow(Int1088.fromLimbs(x, 0, xl), Int1088.fromLimbs(z, 0, zl), status);
+        this.level.getProfiler().incrementCounter("getChunkNow");
         for (int i = 0; i < 4; ++i) {
             ChunkPos pos = this.lastChunkPos[i];
             if (pos != null && this.lastChunkStatus[i] == status
                     && pos.equals(x, xl, z, zl)) {
-                this.level.getProfiler().incrementCounter("getChunkNow");
                 return this.lastChunk[i];
             }
         }
-        return this.getChunkNow(Int1088.fromLimbs(x, 0, xl), Int1088.fromLimbs(z, 0, zl), status);
+        return this.getAvailableChunk(this.chunkMap.getVisibleChunkIfPresent(x, xl, z, zl), status);
     }
 
     private void clearCache() {

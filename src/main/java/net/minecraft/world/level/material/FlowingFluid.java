@@ -42,17 +42,40 @@ public abstract class FlowingFluid extends Fluid {
         return object2bytelinkedopenhashmap;
     });
     private final Map<FluidState, VoxelShape> shapes = Maps.newIdentityHashMap();
+    private static final ThreadLocal<FlowScratch> FLOW_SCRATCH = ThreadLocal.withInitial(FlowScratch::new);
+    private static final Direction[] FLOW_DIRECTIONS = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+
+    private static final class FlowScratch {
+        final BlockPos.MutableBlockPos neighbor = new BlockPos.MutableBlockPos();
+        final BlockPos.MutableBlockPos vertical = new BlockPos.MutableBlockPos();
+        FlowScratch nested;
+        boolean inUse;
+    }
 
     protected void createFluidStateDefinition(StateDefinition.Builder<Fluid, FluidState> pBuilder) {
         pBuilder.add(FALLING);
     }
 
     public Vec3 getFlow(BlockGetter pBlockReader, BlockPos pPos, FluidState pFluidState) {
+        FlowScratch scratch = FLOW_SCRATCH.get();
+        while (scratch.inUse) {
+            if (scratch.nested == null) scratch.nested = new FlowScratch();
+            scratch = scratch.nested;
+        }
+        scratch.inUse = true;
+        try {
+            return this.getFlow(pBlockReader, pPos, pFluidState, scratch);
+        } finally {
+            scratch.inUse = false;
+        }
+    }
+
+    private Vec3 getFlow(BlockGetter pBlockReader, BlockPos pPos, FluidState pFluidState, FlowScratch scratch) {
         double d0 = 0.0D;
         double d1 = 0.0D;
-        BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos blockpos$mutableblockpos = scratch.neighbor;
 
-        for (Direction direction : Direction.Plane.HORIZONTAL) {
+        for (Direction direction : FLOW_DIRECTIONS) {
             blockpos$mutableblockpos.setWithOffset(pPos, direction);
             FluidState fluidstate = pBlockReader.getFluidState(blockpos$mutableblockpos);
             if (this.affectsFlow(fluidstate)) {
@@ -60,7 +83,7 @@ public abstract class FlowingFluid extends Fluid {
                 float f1 = 0.0F;
                 if (f == 0.0F) {
                     if (!pBlockReader.getBlockState(blockpos$mutableblockpos).getMaterial().blocksMotion()) {
-                        BlockPos blockpos = blockpos$mutableblockpos.below();
+                        BlockPos blockpos = scratch.vertical.setWithOffset(blockpos$mutableblockpos, Direction.DOWN);
                         FluidState fluidstate1 = pBlockReader.getFluidState(blockpos);
                         if (this.affectsFlow(fluidstate1)) {
                             f = fluidstate1.getOwnHeight();
@@ -80,11 +103,11 @@ public abstract class FlowingFluid extends Fluid {
             }
         }
 
-        Vec3 vec3 = new Vec3(d0, 0.0D, d1);
+        Vec3 vec3 = d0 == 0.0D && d1 == 0.0D ? Vec3.ZERO : new Vec3(d0, 0.0D, d1);
         if (pFluidState.getValue(FALLING)) {
-            for (Direction direction1 : Direction.Plane.HORIZONTAL) {
+            for (Direction direction1 : FLOW_DIRECTIONS) {
                 blockpos$mutableblockpos.setWithOffset(pPos, direction1);
-                if (this.isSolidFace(pBlockReader, blockpos$mutableblockpos, direction1) || this.isSolidFace(pBlockReader, blockpos$mutableblockpos.above(), direction1)) {
+                if (this.isSolidFace(pBlockReader, blockpos$mutableblockpos, direction1) || this.isSolidFace(pBlockReader, scratch.vertical.setWithOffset(blockpos$mutableblockpos, Direction.UP), direction1)) {
                     vec3 = vec3.normalize().add(0.0D, -6.0D, 0.0D);
                     break;
                 }

@@ -59,9 +59,14 @@ public final class FluidState extends StateHolder<Fluid, FluidState> {
     }
 
     public boolean shouldRenderBackwardUpFace(BlockGetter pLevel, BlockPos pPos) {
+        return this.shouldRenderBackwardUpFace(pLevel, pPos, new BlockPos.MutableBlockPos());
+    }
+
+    /** The scratch cursor is borrowed only for synchronous block queries. */
+    public boolean shouldRenderBackwardUpFace(BlockGetter pLevel, BlockPos pPos, BlockPos.MutableBlockPos scratch) {
         for (int i = -1; i <= 1; ++i) {
             for (int j = -1; j <= 1; ++j) {
-                BlockPos blockpos = pPos.offset(i, 0, j);
+                BlockPos blockpos = scratch.setWithOffset(pPos, i, 0, j);
                 FluidState fluidstate = pLevel.getFluidState(blockpos);
                 if (!fluidstate.getType().isSame(this.getType()) && !pLevel.getBlockState(blockpos).isSolidRender(pLevel, blockpos)) {
                     return true;

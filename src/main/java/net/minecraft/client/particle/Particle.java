@@ -36,6 +36,13 @@ public abstract class Particle {
     protected final ClientLevel level;
     /** Fixed split-coordinate origin for the particle's small simulation frame. */
     private final SectorVec3 coordinateOrigin;
+    private SectorVec3 cachedPosition;
+    private SectorVec3 cachedOldPosition;
+    private double cachedX, cachedY, cachedZ;
+    private double cachedOldX, cachedOldY, cachedOldZ;
+    private BlockPos.MutableBlockPos queryPosition;
+    private BlockPos cachedBlockPosition;
+    private com.mojang.math.Vector3f renderPosition;
     protected double xo;
     protected double yo;
     protected double zo;
@@ -188,12 +195,24 @@ public abstract class Particle {
 
     /** Current exact world position reconstructed from the small particle frame. */
     public final SectorVec3 exactPosition() {
-        return this.coordinateOrigin.add(this.x, this.y - this.coordinateOrigin.y(), this.z);
+        if (this.cachedPosition == null || this.cachedX != this.x || this.cachedY != this.y || this.cachedZ != this.z) {
+            this.cachedPosition = this.coordinateOrigin.add(this.x, this.y - this.coordinateOrigin.y(), this.z);
+            this.cachedX = this.x;
+            this.cachedY = this.y;
+            this.cachedZ = this.z;
+        }
+        return this.cachedPosition;
     }
 
     /** Previous-tick exact position reconstructed without large-double arithmetic. */
     public final SectorVec3 oldExactPosition() {
-        return this.coordinateOrigin.add(this.xo, this.yo - this.coordinateOrigin.y(), this.zo);
+        if (this.cachedOldPosition == null || this.cachedOldX != this.xo || this.cachedOldY != this.yo || this.cachedOldZ != this.zo) {
+            this.cachedOldPosition = this.coordinateOrigin.add(this.xo, this.yo - this.coordinateOrigin.y(), this.zo);
+            this.cachedOldX = this.xo;
+            this.cachedOldY = this.yo;
+            this.cachedOldZ = this.zo;
+        }
+        return this.cachedOldPosition;
     }
 
     /** Exact render interpolation, followed by one camera-relative subtraction. */
@@ -203,12 +222,44 @@ public abstract class Particle {
 
     /** Returns a small render-space offset.  Vec3 is only used after rebasing to the camera. */
     protected final Vec3 cameraRelativePosition(Camera camera, float partialTick) {
-        return this.interpolatedExactPosition(partialTick).relativeTo(camera.exactPosition());
+        // Render in the small frame directly. Normalizing three temporary world
+        // positions per particle per frame dwarfed the actual vertex work.
+        if (partialTick < 0 || partialTick > 1 || !Float.isFinite(partialTick))
+            return this.interpolatedExactPosition(partialTick).relativeTo(camera.exactPosition());
+        SectorVec3 old = this.oldExactPosition();
+        SectorVec3 current = this.exactPosition();
+        SectorVec3 origin = camera.exactPosition();
+        return new Vec3(old.lerpRelativeX(current, partialTick, origin),
+                old.lerpRelativeY(current, partialTick, origin),
+                old.lerpRelativeZ(current, partialTick, origin));
+    }
+
+    /** Borrowed render-only float coordinates, consumed before rendering another particle. */
+    protected final com.mojang.math.Vector3f cameraRelativeRenderPosition(Camera camera, float partialTick) {
+        if (this.renderPosition == null) this.renderPosition = new com.mojang.math.Vector3f();
+        if (partialTick < 0 || partialTick > 1 || !Float.isFinite(partialTick)) {
+            Vec3 relative = this.cameraRelativePosition(camera, partialTick);
+            this.renderPosition.set((float) relative.x, (float) relative.y, (float) relative.z);
+        } else {
+            SectorVec3 old = this.oldExactPosition();
+            SectorVec3 current = this.exactPosition();
+            SectorVec3 origin = camera.exactPosition();
+            this.renderPosition.set((float) old.lerpRelativeX(current, partialTick, origin),
+                    (float) old.lerpRelativeY(current, partialTick, origin),
+                    (float) old.lerpRelativeZ(current, partialTick, origin));
+        }
+        return this.renderPosition;
     }
 
     /** Exact block address for particle world queries such as fluid and light. */
     protected final BlockPos blockPosition() {
-        return this.exactPosition().blockPosition();
+        if (this.queryPosition == null) this.queryPosition = new BlockPos.MutableBlockPos();
+        this.coordinateOrigin.blockPositionAfterOffset(this.x, this.y - this.coordinateOrigin.y(), this.z, this.queryPosition);
+        // Sounds and other consumers may retain the address. Only replace the
+        // immutable snapshot when a block boundary is actually crossed.
+        if (this.cachedBlockPosition == null || !this.queryPosition.equals(this.cachedBlockPosition))
+            this.cachedBlockPosition = this.queryPosition.immutable();
+        return this.cachedBlockPosition;
     }
 
     /** Finds a nearby player using exact split-coordinate distance. */

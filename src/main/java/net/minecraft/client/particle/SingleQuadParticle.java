@@ -22,10 +22,10 @@ public abstract class SingleQuadParticle extends Particle {
     }
 
     public void render(VertexConsumer pBuffer, Camera pRenderInfo, float pPartialTicks) {
-        net.minecraft.world.phys.Vec3 relative = this.cameraRelativePosition(pRenderInfo, pPartialTicks);
-        float f = (float) relative.x;
-        float f1 = (float) relative.y;
-        float f2 = (float) relative.z;
+        Vector3f relative = this.cameraRelativeRenderPosition(pRenderInfo, pPartialTicks);
+        float f = relative.x();
+        float f1 = relative.y();
+        float f2 = relative.z();
         Quaternion quaternion;
         if (this.roll == 0.0F) {
             quaternion = pRenderInfo.rotation();

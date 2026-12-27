@@ -49,10 +49,10 @@ public class ShriekParticle extends TextureSheetParticle {
     }
 
     private void renderRotatedParticle(VertexConsumer p_233989_, Camera p_233990_, float p_233991_, Consumer<Quaternion> p_233992_) {
-        net.minecraft.world.phys.Vec3 relative = this.cameraRelativePosition(p_233990_, p_233991_);
-        float f = (float) relative.x;
-        float f1 = (float) relative.y;
-        float f2 = (float) relative.z;
+        Vector3f relative = this.cameraRelativeRenderPosition(p_233990_, p_233991_);
+        float f = relative.x();
+        float f1 = relative.y();
+        float f2 = relative.z();
         Quaternion quaternion = new Quaternion(ROTATION_VECTOR, 0.0F, true);
         p_233992_.accept(quaternion);
         TRANSFORM_VECTOR.transform(quaternion);

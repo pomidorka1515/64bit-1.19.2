@@ -8,6 +8,7 @@ allprojects {
                         'tools/NoiseVertexPerformanceProbe.java', 'tools/RenderPerformanceProbe.java',
                         'tools/BiomeLookupPerformanceProbe.java',
                         'tools/BlockCoordinateHotspotProbe.java', 'tools/SectorPositionHotspotProbe.java',
+                        'tools/MutableCoordinateHotspotProbe.java',
                         'tools/ChunkStorageHotspotProbe.java', 'tools/RenderRegionHotspotProbe.java',
                         'tools/VisibilityGraphHotspotProbe.java', 'tools/VoxelShapeHotspotProbe.java',
                         'tools/NoiseSamplingHotspotProbe.java', 'tools/HeightmapHotspotProbe.java',
@@ -19,6 +20,7 @@ allprojects {
             }
             def entries = [liveClientHotspotProbe: 'net.minecraft.client.renderer.LiveClientHotspotProbe',
               clientHotspotPerformanceProbe: 'net.minecraft.client.renderer.ClientHotspotPerformanceProbe',
+              mutableCoordinatePerformanceProbe: 'net.minecraft.core.MutableCoordinateHotspotProbe',
              noiseVertexPerformanceProbe: 'net.minecraft.world.level.levelgen.synth.NoiseVertexPerformanceProbe',
              biomeLookupPerformanceProbe: 'net.minecraft.client.renderer.BiomeLookupPerformanceProbe',
              frustumPerformanceProbe: 'net.minecraft.client.renderer.RenderPerformanceProbe',

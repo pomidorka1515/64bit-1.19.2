@@ -37,6 +37,57 @@ public final class Int1088 implements Comparable<Int1088> {
     private final long[] rest;
     private volatile long cachedHash;
 
+    // Bound retention per worker. Two ways keep nearby X/Z coordinates from
+    // evicting each other; entries always own their immutable limb storage.
+    private static final ThreadLocal<LimbCache> LIMB_CACHE = ThreadLocal.withInitial(LimbCache::new);
+
+    private static final class LimbCache {
+        private static final int SET_MASK = 2047;
+        private final Int1088[] values = new Int1088[(SET_MASK + 1) * 2];
+
+        Int1088 getLong(long low) {
+            int slot = ((int) (low ^ (low >>> 32)) & SET_MASK) * 2;
+            Int1088 first = this.values[slot];
+            if (first != null && first.l0 == low && first.length == 1) return first;
+            Int1088 second = this.values[slot + 1];
+            if (second != null && second.l0 == low && second.length == 1) {
+                this.values[slot] = second;
+                this.values[slot + 1] = first;
+                return second;
+            }
+            Int1088 result = new Int1088(low);
+            this.values[slot + 1] = first;
+            this.values[slot] = result;
+            return result;
+        }
+
+        Int1088 get(long[] src, int off, int length) {
+            long low = src[off];
+            long high = src[off + 1];
+            long top = length > 2 ? src[off + length - 1] : 0L;
+            long upper = high * 0x9e3779b97f4a7c15L + top;
+            int slot = ((int) (low ^ (low >>> 32) ^ upper ^ (upper >>> 32)) & SET_MASK) * 2;
+            Int1088 first = this.values[slot];
+            if (matches(first, src, off, length, low, high)) return first;
+            Int1088 second = this.values[slot + 1];
+            if (matches(second, src, off, length, low, high)) {
+                this.values[slot] = second;
+                this.values[slot + 1] = first;
+                return second;
+            }
+            Int1088 result = length == 2 ? new Int1088(low, high)
+                    : new Int1088(Arrays.copyOfRange(src, off, off + length));
+            this.values[slot + 1] = first;
+            this.values[slot] = result;
+            return result;
+        }
+
+        private static boolean matches(Int1088 value, long[] src, int off, int length, long low, long high) {
+            return value != null && value.l0 == low && value.l1 == high && value.length == length
+                    && (length <= 2 || Arrays.equals(value.rest, 2, length, src, off + 2, off + length));
+        }
+    }
+
     private Int1088(long[] ownedCanonicalLimbs) {
         this.length = (byte) ownedCanonicalLimbs.length;
         this.l0 = ownedCanonicalLimbs[0];
@@ -72,11 +123,23 @@ public final class Int1088 implements Comparable<Int1088> {
         return value < 0 ? of(value, 0) : fromLong(value);
     }
 
+    /** Defensive immutable snapshot; recurring values reuse a bounded per-thread cache. */
     public static Int1088 fromLimbs(long[] src, int off, int len) {
         if (len < 1 || len > LIMBS) throw new IllegalArgumentException("Int1088 requires 1..17 limbs");
-        int canonical = Int1088Math.canonicalLength(src, off, len);
-        return canonical == 1 ? fromLong(src[off]) : canonical == 2 ? new Int1088(src[off], src[off + 1])
-                : new Int1088(Arrays.copyOfRange(src, off, off + canonical));
+        Objects.checkFromIndexSize(off, len, src.length);
+        while (len > 1 && src[off + len - 1] == (src[off + len - 2] >> 63)) --len;
+        return fromCanonicalLimbs(src, off, len);
+    }
+
+    /** Internal snapshot of an already validated, canonical limb slice. */
+    static Int1088 fromCanonicalLimbs(long[] src, int off, int len) {
+        if (len == 1) {
+            long low = src[off];
+            if (low == 0) return ZERO;
+            if (low == 1) return ONE;
+            return LIMB_CACHE.get().getLong(low);
+        }
+        return LIMB_CACHE.get().get(src, off, len);
     }
 
     public static Int1088 fromFixedLimbs(long[] limbs17) {

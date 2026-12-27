@@ -6,6 +6,10 @@ import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.IdentityHashMap;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Random;
 import net.minecraft.core.IdMapper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
@@ -18,6 +22,40 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PalettedContainerTest {
+    @Test
+    void randomUpdatesCountsAndDistinctValuesMatchArrayAcrossPaletteGrowth() {
+        Random random = new Random(0x50414C45545445L);
+        for (PalettedContainer.Strategy strategy : strategies()) {
+            Fixture fixture = new Fixture(strategy);
+            PalettedContainer<Object> container = fixture.empty();
+            Object[] oracle = new Object[strategy.size()];
+            Arrays.fill(oracle, fixture.registry.byId(0));
+            for (int step = 0; step < 8192; ++step) {
+                int index = random.nextInt(oracle.length);
+                Object value = fixture.registry.byId(random.nextInt(Math.min(512, 1 + step / 8)));
+                long x = index % fixture.side;
+                int y = index / (fixture.side * fixture.side);
+                long z = index / fixture.side % fixture.side;
+                Object previous = (step & 1) == 0
+                        ? container.getAndSet(x, y, z, value)
+                        : container.getAndSetUnchecked(x, y, z, value);
+                assertSame(oracle[index], previous);
+                oracle[index] = value;
+                if (step % 127 == 0 || step == 8191) {
+                    fixture.assertContents(oracle, container);
+                    Map<Object, Integer> expected = new HashMap<>();
+                    for (Object entry : oracle) expected.merge(entry, 1, Integer::sum);
+                    Map<Object, Integer> actual = new HashMap<>();
+                    container.count((entry, count) -> assertNull(actual.put(entry, count)));
+                    assertEquals(expected, actual);
+                    Map<Object, Boolean> distinct = new IdentityHashMap<>();
+                    container.getAll(entry -> assertNull(distinct.put(entry, true)));
+                    assertEquals(expected.keySet(), distinct.keySet());
+                }
+            }
+        }
+    }
+
     @Test
     void sourceResizePreservesZeroBitSnapshot() {
         for (PalettedContainer.Strategy strategy : strategies()) {

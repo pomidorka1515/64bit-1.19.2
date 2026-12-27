@@ -9,6 +9,7 @@ import net.minecraft.util.SimpleBitStorage;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -58,10 +59,19 @@ public final class ChunkStorageHotspotProbe {
     }
 
     private static void sections() {
-        BlockState[] palette = {Blocks.AIR.defaultBlockState(), Blocks.STONE.defaultBlockState(),
+        BlockState[] common = {Blocks.AIR.defaultBlockState(), Blocks.STONE.defaultBlockState(),
                 Blocks.WATER.defaultBlockState(), Blocks.DIRT.defaultBlockState(), Blocks.GRASS_BLOCK.defaultBlockState(),
                 Blocks.SAND.defaultBlockState(), Blocks.GRAVEL.defaultBlockState(), Blocks.OAK_LOG.defaultBlockState()};
-        for (int size : new int[] {1, 2, 8}) {
+        BlockState[] palette = new BlockState[300];
+        System.arraycopy(common, 0, palette, 0, common.length);
+        int next = common.length;
+        for (BlockState state : Block.BLOCK_STATE_REGISTRY) {
+            boolean present = false;
+            for (BlockState entry : common) if (entry == state) present = true;
+            if (!present) palette[next++] = state;
+            if (next == palette.length) break;
+        }
+        for (int size : new int[] {1, 2, 8, 17, 64, 256, 300}) {
             LevelChunkSection section = new LevelChunkSection(4, BuiltinRegistries.BIOME);
             for (int i = 0; i < 4096; ++i) section.setBlockState(i & 15, i >>> 8, (i >>> 4) & 15, palette[i % size]);
             for (boolean scattered : new boolean[] {false, true}) {

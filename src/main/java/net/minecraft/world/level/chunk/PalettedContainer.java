@@ -114,8 +114,10 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
 
     private T getAndSet(int pIndex, T pState) {
         int i = this.data.palette.idFor(pState);
-        int j = this.data.storage.getAndSet(pIndex, i);
-        return this.data.palette.valueFor(j);
+        // idFor may resize and replace data; capture it only after that call.
+        PalettedContainer.Data<T> data = this.data;
+        int j = data.storage.getAndSet(pIndex, i);
+        return data.palette.valueFor(j);
     }
 
     public void set(long pX, int pY, long pZ, T pState) {
@@ -139,13 +141,23 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
 
     protected T get(int pIndex) {
         PalettedContainer.Data<T> data = this.data;
+        if (data.storage instanceof ZeroBitStorage) {
+            // Retain ZeroBitStorage's index validation, but avoid making the
+            // storage.get call site polymorphic for uniform sections.
+            data.storage.get(pIndex);
+            return data.palette.valueFor(0);
+        }
+        if (data.palette instanceof LinearPalette<T> palette) {
+            return palette.valueFor(data.storage.get(pIndex));
+        }
         return data.palette.valueFor(data.storage.get(pIndex));
     }
 
     public void getAll(Consumer<T> pConsumer) {
-        Palette<T> palette = this.data.palette();
+        PalettedContainer.Data<T> data = this.data;
+        Palette<T> palette = data.palette;
         IntSet intset = new IntArraySet();
-        this.data.storage.getAll(intset::add);
+        data.storage.getAll(intset::add);
         intset.forEach((p_238274_) -> {
             pConsumer.accept(palette.valueFor(p_238274_));
         });
@@ -275,15 +287,26 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
     }
 
     public void count(PalettedContainer.CountConsumer<T> pCountConsumer) {
-        if (this.data.palette.getSize() == 1) {
-            pCountConsumer.accept(this.data.palette.valueFor(0), this.data.storage.getSize());
+        PalettedContainer.Data<T> data = this.data;
+        int paletteSize = data.palette.getSize();
+        if (paletteSize == 1) {
+            pCountConsumer.accept(data.palette.valueFor(0), data.storage.getSize());
+        } else if (!(data.palette instanceof GlobalPalette)) {
+            // Local IDs are dense and small: no hashing for every block in a section.
+            int[] counts = new int[paletteSize];
+            data.storage.getAll(id -> ++counts[id]);
+            for (int id = 0; id < counts.length; ++id) {
+                if (counts[id] != 0) {
+                    pCountConsumer.accept(data.palette.valueFor(id), counts[id]);
+                }
+            }
         } else {
             Int2IntOpenHashMap int2intopenhashmap = new Int2IntOpenHashMap();
-            this.data.storage.getAll((p_238269_) -> {
+            data.storage.getAll((p_238269_) -> {
                 int2intopenhashmap.addTo(p_238269_, 1);
             });
             int2intopenhashmap.int2IntEntrySet().forEach((p_238271_) -> {
-                pCountConsumer.accept(this.data.palette.valueFor(p_238271_.getIntKey()), p_238271_.getIntValue());
+                pCountConsumer.accept(data.palette.valueFor(p_238271_.getIntKey()), p_238271_.getIntValue());
             });
         }
     }
@@ -303,6 +326,22 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
 
     static record Data<T>(PalettedContainer.Configuration<T> configuration, BitStorage storage, Palette<T> palette) {
         public void copyFrom(Palette<T> pPalette, BitStorage pBitStorage) {
+            if (!(pPalette instanceof GlobalPalette)) {
+                // Translate each used palette entry once, not once per voxel. Lazily
+                // assign IDs to retain first-use order (and therefore wire layout).
+                int[] remap = new int[pPalette.getSize()];
+                Arrays.fill(remap, -1);
+                for (int i = 0, size = pBitStorage.getSize(); i < size; ++i) {
+                    int oldId = pBitStorage.get(i);
+                    int newId = remap[oldId];
+                    if (newId == -1) {
+                        newId = this.palette.idFor(pPalette.valueFor(oldId));
+                        remap[oldId] = newId;
+                    }
+                    this.storage.set(i, newId);
+                }
+                return;
+            }
             for (int i = 0, size = pBitStorage.getSize(); i < size; ++i) {
                 T t = pPalette.valueFor(pBitStorage.get(i));
                 this.storage.set(i, this.palette.idFor(t));

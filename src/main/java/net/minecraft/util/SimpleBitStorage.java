@@ -77,8 +77,8 @@ public class SimpleBitStorage implements BitStorage {
     }
 
     public int getAndSet(int pIndex, int pValue) {
-        Validate.inclusiveBetween(0L, (long) (this.size - 1), (long) pIndex);
-        Validate.inclusiveBetween(0L, this.mask, (long) pValue);
+        this.checkIndex(pIndex);
+        this.checkValue(pValue);
         int i = this.cellIndex(pIndex);
         long j = this.data[i];
         int k = (pIndex - i * this.valuesPerLong) * this.bits;
@@ -88,8 +88,8 @@ public class SimpleBitStorage implements BitStorage {
     }
 
     public void set(int pIndex, int pValue) {
-        Validate.inclusiveBetween(0L, (long) (this.size - 1), (long) pIndex);
-        Validate.inclusiveBetween(0L, this.mask, (long) pValue);
+        this.checkIndex(pIndex);
+        this.checkValue(pValue);
         int i = this.cellIndex(pIndex);
         long j = this.data[i];
         int k = (pIndex - i * this.valuesPerLong) * this.bits;
@@ -97,11 +97,29 @@ public class SimpleBitStorage implements BitStorage {
     }
 
     public int get(int pIndex) {
-        Validate.inclusiveBetween(0L, (long) (this.size - 1), (long) pIndex);
+        this.checkIndex(pIndex);
+        // The overwhelmingly common block-state layout: 16 IDs per word.
+        // Java masks long shift distances to six bits, so no remainder is needed.
+        if (this.bits == 4) {
+            return (int) (this.data[pIndex >>> 4] >>> (pIndex << 2)) & 15;
+        }
         int i = this.cellIndex(pIndex);
         long j = this.data[i];
         int k = (pIndex - i * this.valuesPerLong) * this.bits;
         return (int) (j >> k & this.mask);
+    }
+
+    private void checkIndex(int pIndex) {
+        if (pIndex < 0 || pIndex >= this.size) {
+            // Keep the existing exception type and diagnostics off the hot path.
+            Validate.inclusiveBetween(0L, (long) (this.size - 1), (long) pIndex);
+        }
+    }
+
+    private void checkValue(int pValue) {
+        if (pValue < 0 || (long) pValue > this.mask) {
+            Validate.inclusiveBetween(0L, this.mask, (long) pValue);
+        }
     }
 
     public long[] getRaw() {

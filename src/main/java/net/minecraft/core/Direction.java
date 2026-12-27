@@ -403,7 +403,15 @@ public enum Direction implements StringRepresentable {
 
     @Nullable
     public static Direction fromNormal(int pX, int pY, int pZ) {
-        return BY_NORMAL.get(new BlockPos(pX, pY, pZ));
+        if (pX == 0) {
+            if (pY == 0)
+                return pZ == 1 ? SOUTH : pZ == -1 ? NORTH : null;
+            if (pZ == 0)
+                return pY == 1 ? UP : pY == -1 ? DOWN : null;
+        } else if (pY == 0 && pZ == 0) {
+            return pX == 1 ? EAST : pX == -1 ? WEST : null;
+        }
+        return null;
     }
 
     public static Direction fromYRot(double pAngle) {

@@ -17,6 +17,7 @@ public final class BlockLightEngine extends LayerLightEngine<BlockLightSectionSt
     private static final Direction[] DIRECTIONS = Direction.values();
     private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
     private final BlockPos.MutableBlockPos computedNeighbor = new BlockPos.MutableBlockPos();
+    private final BlockPos.MutableBlockPos updateNeighbor = new BlockPos.MutableBlockPos();
 
     public BlockLightEngine(LightChunkGetter chunkSource) {
         super(chunkSource, LightLayer.BLOCK, new BlockLightSectionStorage(chunkSource));
@@ -52,7 +53,7 @@ public final class BlockLightEngine extends LayerLightEngine<BlockLightSectionSt
     protected void checkNeighborsAfterUpdate(BlockPos blockPos, int level, boolean decreasing) {
         SectionPos sectionPos = this.storage.updatingSectionData.sectionForBlock(blockPos);
         for (Direction direction : DIRECTIONS) {
-            BlockPos neighbor = blockPos.relative(direction);
+            BlockPos neighbor = this.updateNeighbor.setWithOffset(blockPos, direction);
             if (!neighbor.equals(blockPos) && (sectionPos.contains(neighbor) || this.storage.storingLightForSection(SectionPos.of(neighbor)))) {
                 this.checkNeighbor(blockPos, neighbor, level, decreasing);
             }

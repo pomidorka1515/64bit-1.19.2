@@ -107,7 +107,13 @@ public abstract class DynamicGraphMinFixedPoint<T> {
         }
     }
 
+    /** Freeze scratch keys only when they actually need to outlive this call. */
+    protected T queuedKey(T pos) {
+        return pos;
+    }
+
     private void enqueue(T pPos, int pLevelToSet, int pUpdateLevel) {
+        pPos = this.queuedKey(pPos);
         this.computedLevels.put(pPos, (byte) pLevelToSet);
         this.queues[pUpdateLevel].add(pPos);
         if (this.firstQueuedLevel > pUpdateLevel) {

@@ -514,6 +514,11 @@ public abstract class ChunkGenerator {
     public WeightedRandomList<MobSpawnSettings.SpawnerData> getMobsAt(Holder<Biome> pBiome, StructureManager pStructureManager, MobCategory pCategory, BlockPos pPos) {
         Map<Structure, ObjectSet<ChunkPos>> map = pStructureManager.getAllStructuresAt(pPos);
 
+        // Empty HashMaps still allocate an entry iterator (and an unmodifiable
+        // wrapper). Most spawn probes have no structure references at all.
+        if (map.isEmpty())
+            return pBiome.value().getMobSettings().getMobs(pCategory);
+
         for (Entry<Structure, ObjectSet<ChunkPos>> entry : map.entrySet()) {
             Structure structure = entry.getKey();
             StructureSpawnOverride structurespawnoverride = structure.spawnOverrides().get(pCategory);

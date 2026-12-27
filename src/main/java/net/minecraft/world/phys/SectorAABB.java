@@ -401,6 +401,8 @@ public final class SectorAABB {
         private Endpoint add(double delta) {
             if (!Double.isFinite(delta))
                 throw new IllegalArgumentException("Endpoint delta must be finite");
+            if (delta == 0.0D)
+                return this;
             return of(this.block, this.fraction + delta);
         }
 

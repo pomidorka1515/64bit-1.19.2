@@ -16,6 +16,8 @@ public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorag
     private static final Direction[] DIRECTIONS = Direction.values();
     private static final Direction[] HORIZONTALS = new Direction[] {Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST};
     private final BlockPos.MutableBlockPos computedNeighbor = new BlockPos.MutableBlockPos();
+    private final BlockPos.MutableBlockPos updateNeighbor = new BlockPos.MutableBlockPos();
+    private final BlockPos.MutableBlockPos updateSource = new BlockPos.MutableBlockPos();
 
     public SkyLightEngine(LightChunkGetter chunkSource) {
         super(chunkSource, LightLayer.SKY, new SkyLightSectionStorage(chunkSource));
@@ -60,17 +62,17 @@ public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorag
             }
         }
 
-        BlockPos below = blockPos.below(1 + emptySectionsBelow * 16);
+        BlockPos below = this.updateNeighbor.setWithOffset(blockPos, 0, -(1 + emptySectionsBelow * 16), 0);
         if (!below.equals(blockPos) && (sectionPos.contains(below) || this.storage.storingLightForSection(SectionPos.of(below))))
             this.checkNeighbor(blockPos, below, level, decreasing);
 
-        BlockPos above = blockPos.above();
+        BlockPos above = this.updateNeighbor.setWithOffset(blockPos, 0, 1, 0);
         if (!above.equals(blockPos) && (sectionPos.contains(above) || this.storage.storingLightForSection(SectionPos.of(above))))
             this.checkNeighbor(blockPos, above, level, decreasing);
 
         for (Direction direction : HORIZONTALS) {
             for (int distance = 0; distance <= emptySectionsBelow * 16 + 1;) {
-                BlockPos neighbor = blockPos.offset(direction.getStepX(), -distance, direction.getStepZ());
+                BlockPos neighbor = this.updateNeighbor.setWithOffset(blockPos, direction.getStepX(), -distance, direction.getStepZ());
                 if (sectionPos.contains(neighbor)) {
                     if (!neighbor.equals(blockPos))
                         this.checkNeighbor(blockPos, neighbor, level, decreasing);
@@ -81,8 +83,8 @@ public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorag
                 int end = Math.min(emptySectionsBelow * 16 + 1, distance + (neighbor.getY() & 15));
                 if (this.storage.storingLightForSection(this.storage.updatingSectionData.sectionForBlock(neighbor))) {
                     for (; distance <= end; ++distance) {
-                        BlockPos source = blockPos.below(distance);
-                        BlockPos target = source.relative(direction);
+                        BlockPos source = this.updateSource.setWithOffset(blockPos, 0, -distance, 0);
+                        BlockPos target = this.updateNeighbor.setWithOffset(source, direction);
                         if (!target.equals(source))
                             this.checkNeighbor(source, target, level, decreasing);
                     }

@@ -3214,10 +3214,18 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     /** Fluid scan over exact world block addresses; flow vectors remain local deltas. */
+    private SectorAABB fluidScanBoundsSource;
+    private SectorAABB fluidScanBounds;
+
     private boolean updateSectorFluidHeightAndDoFluidPushing(TagKey<Fluid> tag, double flowScale) {
         if (this.touchingUnloadedChunk())
             return false;
-        SectorAABB box = this.getSectorBoundingBox().inflate(-0.001D, -0.001D, -0.001D);
+        SectorAABB source = this.getSectorBoundingBox();
+        if (source != this.fluidScanBoundsSource) {
+            this.fluidScanBounds = source.inflate(-0.001D, -0.001D, -0.001D);
+            this.fluidScanBoundsSource = source;
+        }
+        SectorAABB box = this.fluidScanBounds;
         if (!isSafeEntityScan(box))
             return false;
         double maxDepth = 0.0D;

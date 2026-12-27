@@ -20,6 +20,25 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class LightingOptimizationTest {
     @Test
+    void queuedLightingKeysNeverFollowScratchCursors() {
+        LightChunkGetter source = new LightChunkGetter() {
+            public BlockGetter getChunkForLighting(Int1088 x, Int1088 z) { return EmptyBlockGetter.INSTANCE; }
+            public BlockGetter getLevel() { return EmptyBlockGetter.INSTANCE; }
+        };
+        BlockLightEngine engine = new BlockLightEngine(source);
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.MIN, Int1088.MAX,
+                Int1088.ONE.shiftLeftSaturated(1024)}) {
+            cursor.set(base, 12, base);
+            BlockPos key = engine.queuedKey(cursor);
+            assertFalse(key instanceof BlockPos.MutableBlockPos);
+            assertSame(key, engine.queuedKey(key));
+            cursor.set(100, 64, -100);
+            assertEquals(new BlockPos(base, 12, base), key);
+        }
+    }
+
+    @Test
     void equalityPreservesMutableAndImmutableIdentity() {
         for (int limb = 0; limb < Int1088.LIMBS; ++limb) {
             Int1088 coordinate = Int1088.ONE.shiftLeftSaturated(limb * 64);

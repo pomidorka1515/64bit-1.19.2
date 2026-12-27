@@ -101,6 +101,11 @@ public abstract class LayerLightEngine<M extends DataLayerStorageMap<M>, S exten
         return blockPos == null ? 0 : 15 - this.storage.getStoredLevel(blockPos);
     }
 
+    @Override
+    protected BlockPos queuedKey(BlockPos pos) {
+        return pos.immutable();
+    }
+
     protected void setLevel(BlockPos blockPos, int level) {
         this.storage.setStoredLevel(blockPos, Math.min(15, 15 - level));
     }

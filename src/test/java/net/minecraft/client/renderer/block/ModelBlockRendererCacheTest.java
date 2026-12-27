@@ -8,6 +8,30 @@ import org.junit.jupiter.api.Test;
 
 class ModelBlockRendererCacheTest {
     @Test
+    void recycledKeysStayCorrectAcrossRepeatedEvictionAndDuplicateUpdates() {
+        ModelBlockRenderer.Cache cache = ModelBlockRenderer.CACHE.get();
+        cache.disable();
+        try {
+            BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+            Int1088 base = Int1088.ONE.shiftLeftSaturated(1024);
+            for (int i = 0; i < 2000; ++i) {
+                cursor.set(base.addSaturated(i), 64, base.negate());
+                cache.cacheLightColor(cursor, i);
+                if (i % 7 == 0)
+                    cache.cacheLightColor(cursor, -i);
+                assertEquals(i % 7 == 0 ? -i : i, cache.getCachedLightColor(cursor));
+                for (int j = Math.max(0, i - 50); j < i; ++j) {
+                    cursor.set(base.addSaturated(j), 64, base.negate());
+                    assertEquals(j % 7 == 0 ? -j : j, cache.getCachedLightColor(cursor));
+                }
+            }
+            assertEquals(Integer.MAX_VALUE, cache.getCachedLightColor(new BlockPos(base, 64, base.negate())));
+        } finally {
+            cache.disable();
+        }
+    }
+
+    @Test
     void cacheKeysRetainBothHighHalvesAndEndpointIdentity() {
         ModelBlockRenderer.Cache cache = ModelBlockRenderer.CACHE.get();
         cache.disable();

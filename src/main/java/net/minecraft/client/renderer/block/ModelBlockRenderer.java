@@ -610,16 +610,17 @@ public class ModelBlockRenderer {
         }
 
         void cacheLightColor(BlockPos blockPos, int lightColor) {
+            BlockPos.MutableBlockPos key;
             if (this.colorCache.size() == CACHE_SIZE) {
+                key = (BlockPos.MutableBlockPos) this.colorCache.firstKey();
                 this.colorCache.removeFirstInt();
+            } else {
+                key = new BlockPos.MutableBlockPos();
             }
 
-            // Most AO samples use one MutableBlockPos repeatedly. Keeping that
-            // mutable object as a hash-map key corrupts the table as soon as it
-            // moves: its hash code changes while it is still in the old bucket.
-            // Subsequent samples can then return a light value belonging to an
-            // unrelated position (the characteristic isolated dark dots).
-            this.colorCache.put(blockPos.immutable(), lightColor);
+            // Cache-owned keys are only changed AFTER removal, never while in
+            // the table. Recycle the oldest slot instead of snapshotting every AO miss.
+            this.colorCache.put(key.set(blockPos), lightColor);
         }
 
         public float getShadeBrightness(BlockState pState, BlockAndTintGetter pLevel, BlockPos pPos) {
@@ -632,12 +633,15 @@ public class ModelBlockRenderer {
 
             float f1 = pState.getShadeBrightness(pLevel, pPos);
             if (this.enabled) {
+                BlockPos.MutableBlockPos key;
                 if (this.brightnessCache.size() == 100) {
+                    key = (BlockPos.MutableBlockPos) this.brightnessCache.firstKey();
                     this.brightnessCache.removeFirstFloat();
+                } else {
+                    key = new BlockPos.MutableBlockPos();
                 }
 
-                // See getLightColor: cache a stable snapshot, never the mutable AO cursor.
-                this.brightnessCache.put(pPos.immutable(), f1);
+                this.brightnessCache.put(key.set(pPos), f1);
             }
 
             return f1;

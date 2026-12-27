@@ -6,6 +6,47 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SectionContainmentTest {
     @Test
+    void sectionSnapshotsSurviveEveryMutableWriter() {
+        Int1088 wide = Int1088.ONE.shiftLeftSaturated(1024);
+        java.util.List<java.util.function.Consumer<BlockPos.MutableBlockPos>> writers = java.util.List.of(
+                p -> p.setX(48L), p -> p.setZ(-48L), p -> p.setY(96),
+                p -> p.setX(wide), p -> p.setZ(wide.negate()),
+                p -> p.set(48L, 96, -48L), p -> p.set(wide, 96, wide),
+                p -> p.set(new BlockPos(wide, 96, wide)),
+                p -> p.setWithOffset(p, Direction.EAST),
+                p -> p.setWithOffset(p, 32L, 0, -32L),
+                p -> p.setWithOffset(p, new Vec3i(wide, 0, wide)),
+                p -> p.move(Direction.WEST, 32), p -> p.move(32, 16, 32),
+                p -> p.clamp(Direction.Axis.X, -16, 16));
+        for (Int1088 base : new Int1088[]{Int1088.fromLong(31), wide}) {
+            for (var writer : writers) {
+                BlockPos.MutableBlockPos block = new BlockPos.MutableBlockPos(base, 64, base);
+                BlockPos original = block.immutable();
+                SectionPos before = SectionPos.of(block);
+                assertSame(before, SectionPos.of(block));
+                writer.accept(block);
+                SectionPos after = SectionPos.of(block);
+                SectionPos expected = SectionPos.of(block.getX().shiftRight(4), block.getY() >> 4, block.getZ().shiftRight(4));
+                assertEquals(expected, after);
+                assertEquals(expected.hashCode(), after.hashCode());
+                assertTrue(after.contains(block));
+                assertTrue(before.contains(original));
+                assertEquals(expected.equals(before), before.contains(block));
+            }
+        }
+    }
+
+    @Test
+    void iteratorPositionsInvalidateSectionSnapshots() {
+        for (Int1088 base : new Int1088[]{Int1088.fromLong(15), Int1088.ONE.shiftLeftSaturated(1024)}) {
+            for (BlockPos block : BlockPos.betweenClosed(base, 64, base, base.addSaturated(18), 65, base.addSaturated(18))) {
+                SectionPos expected = SectionPos.of(block.getX().shiftRight(4), block.getY() >> 4, block.getZ().shiftRight(4));
+                assertEquals(expected, SectionPos.of(block));
+            }
+        }
+    }
+
+    @Test
     void containmentNeverMaterializesMutableCoordinates() {
         Int1088 coordinate = Int1088.of(-1, 7);
         BlockPos.MutableBlockPos block = new BlockPos.MutableBlockPos(coordinate, 64, coordinate) {

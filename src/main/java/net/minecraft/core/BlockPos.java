@@ -24,6 +24,8 @@ public class BlockPos extends Vec3i {
     public static final Codec<BlockPos> CODEC = Vec3i.CODEC.xmap(BlockPos::new, value -> value).stable();
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final BlockPos ZERO = new BlockPos(0, 0, 0);
+    // Immutable snapshot, also invalidated by every MutableBlockPos axis writer.
+    SectionPos cachedSection;
 
     public BlockPos(long pX, int pY, long pZ) {
         super(pX, pY, pZ);
@@ -654,6 +656,7 @@ public class BlockPos extends Vec3i {
         }
 
         public BlockPos.MutableBlockPos setWithOffset(Vec3i pPos, Direction pDirection) {
+            this.cachedSection = null;
             if (pPos.xFitsLong() && pPos.zFitsLong()) {
                 return this.setWithOffset(pPos, pDirection.getStepX(), pDirection.getStepY(), pDirection.getStepZ());
             }
@@ -772,6 +775,7 @@ public class BlockPos extends Vec3i {
 
         public BlockPos.MutableBlockPos setX(long pX) {
             if (this.mutableXLength == 1 && this.mutableX[0] == pX) return this;
+            this.cachedSection = null;
             this.mutableX[0] = pX;
             java.util.Arrays.fill(this.mutableX, 1, Int1088.LIMBS, pX >> 63);
             this.mutableXLength = 1;
@@ -780,6 +784,7 @@ public class BlockPos extends Vec3i {
         }
 
         public BlockPos.MutableBlockPos setX(Int1088 pX) {
+            this.cachedSection = null;
             pX.copyFixed(this.mutableX, 0);
             this.mutableXLength = pX.limbCount();
             this.cachedX = pX;
@@ -787,12 +792,14 @@ public class BlockPos extends Vec3i {
         }
 
         public BlockPos.MutableBlockPos setY(int pY) {
+            this.cachedSection = null;
             super.setY(pY);
             return this;
         }
 
         public BlockPos.MutableBlockPos setZ(long pZ) {
             if (this.mutableZLength == 1 && this.mutableZ[0] == pZ) return this;
+            this.cachedSection = null;
             this.mutableZ[0] = pZ;
             java.util.Arrays.fill(this.mutableZ, 1, Int1088.LIMBS, pZ >> 63);
             this.mutableZLength = 1;
@@ -801,6 +808,7 @@ public class BlockPos extends Vec3i {
         }
 
         public BlockPos.MutableBlockPos setZ(Int1088 pZ) {
+            this.cachedSection = null;
             pZ.copyFixed(this.mutableZ, 0);
             this.mutableZLength = pZ.limbCount();
             this.cachedZ = pZ;

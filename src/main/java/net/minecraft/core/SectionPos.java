@@ -22,6 +22,7 @@ public class SectionPos extends Vec3i {
     private static final int RELATIVE_X_SHIFT = 8;
     private static final int RELATIVE_Y_SHIFT = 0;
     private static final int RELATIVE_Z_SHIFT = 4;
+    private final int sectionHash;
 
     SectionPos(long pX, int pY, long pZ) {
         this(Int1088.fromLong(pX), pY, Int1088.fromLong(pZ));
@@ -29,6 +30,13 @@ public class SectionPos extends Vec3i {
 
     SectionPos(Int1088 pX, int pY, Int1088 pZ) {
         super(WorldBounds.clampChunk(pX), pY, WorldBounds.clampChunk(pZ));
+        this.sectionHash = super.hashCode();
+    }
+
+    private SectionPos(BlockPos block) {
+        // Shifting an in-range block always produces an in-range section.
+        super(block.getX().shiftRight(SECTION_BITS), block.getY() >> SECTION_BITS, block.getZ().shiftRight(SECTION_BITS));
+        this.sectionHash = super.hashCode();
     }
 
     public static SectionPos of(Int1088 pChunkX, int pChunkY, Int1088 pChunkZ) {
@@ -40,11 +48,22 @@ public class SectionPos extends Vec3i {
     }
 
     public static SectionPos of(BlockPos pPos) {
-        return new SectionPos(pPos.getX().shiftRight(4), blockToSectionCoord(pPos.getY()), pPos.getZ().shiftRight(4));
+        SectionPos section = pPos.cachedSection;
+        if (section == null) pPos.cachedSection = section = new SectionPos(pPos);
+        return section;
+    }
+
+    @Override
+    public int hashCode() {
+        return this.sectionHash;
     }
 
     /** Full-width comparison without allocating either section or coordinate objects. */
     public boolean contains(BlockPos pos) {
+        return pos.cachedSection == this || this.containsUncached(pos);
+    }
+
+    private boolean containsUncached(BlockPos pos) {
         return this.getY() == (pos.getY() >> 4)
                 && matchesBlockCoordinate(this.getX(), pos, true)
                 && matchesBlockCoordinate(this.getZ(), pos, false);
@@ -132,9 +151,9 @@ public class SectionPos extends Vec3i {
     }
 
     public static short sectionRelativePos(BlockPos pPos) {
-        int i = sectionRelative(pPos.xLimb(0));
+        int i = sectionRelative(pPos.xLow());
         int j = sectionRelative(pPos.getY());
-        int k = sectionRelative(pPos.zLimb(0));
+        int k = sectionRelative(pPos.zLow());
         return (short) (i << 8 | k << 4 | j << 0);
     }
 

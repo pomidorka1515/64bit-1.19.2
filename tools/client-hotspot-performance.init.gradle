@@ -11,7 +11,7 @@ allprojects {
                         'tools/MutableCoordinateHotspotProbe.java',
                         'tools/ChunkStorageHotspotProbe.java', 'tools/RenderRegionHotspotProbe.java',
                         'tools/VisibilityGraphHotspotProbe.java', 'tools/VoxelShapeHotspotProbe.java',
-                        'tools/NoiseSamplingHotspotProbe.java', 'tools/HeightmapHotspotProbe.java',
+                        'tools/NoiseSamplingHotspotProbe.java', 'tools/AquiferHotspotProbe.java', 'tools/HeightmapHotspotProbe.java',
                         'tools/CoordinatePacketHotspotProbe.java', 'tools/BlockStateHotspotProbe.java',
                         'tools/LiveClientHotspotProbe.java', 'tools/Int1088HashPerformanceProbe.java')
                 classpath = sourceSets.main.runtimeClasspath
@@ -36,6 +36,7 @@ allprojects {
              visibilityGraphPerformanceProbe: 'net.minecraft.client.renderer.VisibilityGraphHotspotProbe',
              voxelShapePerformanceProbe: 'net.minecraft.client.renderer.VoxelShapeHotspotProbe',
              noiseSamplingPerformanceProbe: 'net.minecraft.world.level.levelgen.synth.NoiseSamplingHotspotProbe',
+             aquiferPerformanceProbe: 'net.minecraft.world.level.levelgen.AquiferHotspotProbe',
              heightmapPerformanceProbe: 'net.minecraft.client.renderer.HeightmapHotspotProbe',
              blockStatePerformanceProbe: 'net.minecraft.client.renderer.BlockStateHotspotProbe',
              blockPacketPerformanceProbe: 'net.minecraft.client.renderer.CoordinatePacketHotspotProbe',

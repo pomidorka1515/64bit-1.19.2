@@ -54,10 +54,16 @@ public interface Aquifer {
     public static final class FluidStatus {
         final int fluidLevel;
         final BlockState fluidType;
+        private final boolean extrapolatedWater;
 
         public FluidStatus(int pFluidLevel, BlockState pFluidType) {
+            this(pFluidLevel, pFluidType, false);
+        }
+
+        private FluidStatus(int pFluidLevel, BlockState pFluidType, boolean extrapolatedWater) {
             this.fluidLevel = pFluidLevel;
             this.fluidType = pFluidType;
+            this.extrapolatedWater = extrapolatedWater;
         }
 
         public BlockState at(int pY) {
@@ -86,13 +92,25 @@ public interface Aquifer {
         private final DensityFunction lavaNoise;
         private final PositionalRandomFactory positionalRandomFactory;
         private final Aquifer.FluidStatus[] aquiferCache;
-        private final java.util.Set<Aquifer.FluidStatus> extrapolatedWater = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         // Centers are bounded chunk-local coordinates, not world positions.
         private final int[] centerX;
         private final int[] centerY;
         private final int[] centerZ;
         // Like interpolation and fluid-update state, this scratch is chunk-thread confined.
         private double pressureNoise;
+        private final SamplingContext samplingContext = new SamplingContext();
+        private final NoiseSampling.ExtrapolationCapture floodednessCapture = new NoiseSampling.ExtrapolationCapture();
+        // Bounded local axes cover all centers and their surface-sampling offsets.
+        private final Int1088[][] sampleX = new Int1088[3][128];
+        private final Int1088[][] sampleZ = new Int1088[3][128];
+        // A cell's twelve candidates do not change as blocks traverse it.
+        private long candidateGridX = Long.MIN_VALUE;
+        private int candidateGridY = Integer.MIN_VALUE;
+        private long candidateGridZ = Long.MIN_VALUE;
+        private final int[] candidates = new int[12];
+        private final double[] candidateHorizontalDistance = new double[12];
+        private long distanceX = Long.MIN_VALUE;
+        private long distanceZ = Long.MIN_VALUE;
         private final Aquifer.FluidPicker globalFluidPicker;
         private final DensityFunction erosion;
         private final DensityFunction depth;
@@ -101,6 +119,8 @@ public interface Aquifer {
         private final Int1088 originZ;
         private final Int1088 originGridX;
         private final Int1088 originGridZ;
+        private final Int1088[] seedX;
+        private final Int1088[] seedZ;
         private final Int1088[] columnX = new Int1088[16];
         private final Int1088[] columnZ = new Int1088[16];
         private final Int1088[] localX = new Int1088[16];
@@ -146,6 +166,14 @@ public interface Aquifer {
             this.minGridZ = WorldBounds.addChunkOffset(this.gridZ(minGridBlockZ), -1L);
             long l = WorldBounds.addChunkOffset(this.gridZ(maxGridBlockZ), 1L);
             this.gridSizeZ = (int) (WorldBounds.signedDifferenceAsLong(l, this.minGridZ) + 1L);
+            this.seedX = new Int1088[this.gridSizeX];
+            this.seedZ = new Int1088[this.gridSizeZ];
+            for (int offset = 0; offset < this.gridSizeX; ++offset) {
+                this.seedX[offset] = WorldBounds.addChunkOffset(this.originGridX, this.minGridX + offset);
+            }
+            for (int offset = 0; offset < this.gridSizeZ; ++offset) {
+                this.seedZ[offset] = WorldBounds.addChunkOffset(this.originGridZ, this.minGridZ + offset);
+            }
             int i1 = this.gridSizeX * k * this.gridSizeZ;
             this.aquiferCache = new Aquifer.FluidStatus[i1];
             this.centerX = new int[i1];
@@ -170,17 +198,17 @@ public interface Aquifer {
                 Int1088 globalX = this.columnCoordinate(pContext, true);
                 int j = pContext.blockY();
                 Int1088 globalZ = this.columnCoordinate(pContext, false);
-                // Full-width geometry stays local; noise/random/surface sampling translate to global limbs.
-                long i = this.localCoordinate(globalX, true);
-                long k = this.localCoordinate(globalZ, false);
                 Aquifer.FluidStatus aquifer$fluidstatus = this.globalFluidPicker.computeFluid(globalX, j, globalZ);
                 if (aquifer$fluidstatus.at(j).is(Blocks.LAVA)) {
                     this.shouldScheduleFluidUpdate = false;
                     return Blocks.LAVA.defaultBlockState();
                 } else {
-                    long l = this.gridX(WorldBounds.subtractBlockOffset(i, 5L));
+                    // Do not translate geometry for the global-lava fast path.
+                    long i = this.localCoordinate(globalX, true);
+                    long k = this.localCoordinate(globalZ, false);
+                    long l = this.gridX(i - 5L);
                     int i1 = Math.floorDiv(j + 1, 12);
-                    long j1 = this.gridZ(WorldBounds.subtractBlockOffset(k, 5L));
+                    long j1 = this.gridZ(k - 5L);
                     double k1 = Double.POSITIVE_INFINITY;
                     double l1 = Double.POSITIVE_INFINITY;
                     double i2 = Double.POSITIVE_INFINITY;
@@ -188,42 +216,39 @@ public interface Aquifer {
                     int k2 = -1;
                     int l2 = -1;
 
-                    for (int i3 = 0; i3 <= 1; ++i3) {
-                        for (int j3 = -1; j3 <= 1; ++j3) {
-                            for (int k3 = 0; k3 <= 1; ++k3) {
-                                long l3 = WorldBounds.addChunkOffset(l, i3);
-                                int i4 = i1 + j3;
-                                long j4 = WorldBounds.addChunkOffset(j1, k3);
-                                int k4 = this.getIndex(l3, i4, j4);
-                                if (this.centerY[k4] == Integer.MIN_VALUE) {
-                                    RandomSource randomsource = this.positionalRandomFactory.at(WorldBounds.addChunkOffset(this.originGridX, l3), i4, WorldBounds.addChunkOffset(this.originGridZ, j4));
-                                    this.centerX[k4] = (int) (l3 * 16 + randomsource.nextInt(10));
-                                    this.centerY[k4] = i4 * 12 + randomsource.nextInt(9);
-                                    this.centerZ[k4] = (int) (j4 * 16 + randomsource.nextInt(10));
-                                }
-
-                                // Both centers and query offsets are bounded chunk-local longs.
-                                double i6 = this.centerX[k4] - i;
-                                int j5 = this.centerY[k4] - j;
-                                double k5 = this.centerZ[k4] - k;
-                                double l5 = i6 * i6 + (double) j5 * j5 + k5 * k5;
-                                if (k1 >= l5) {
-                                    l2 = k2;
-                                    k2 = j2;
-                                    j2 = k4;
-                                    i2 = l1;
-                                    l1 = k1;
-                                    k1 = l5;
-                                } else if (l1 >= l5) {
-                                    l2 = k2;
-                                    k2 = k4;
-                                    i2 = l1;
-                                    l1 = l5;
-                                } else if (i2 >= l5) {
-                                    l2 = k4;
-                                    i2 = l5;
-                                }
-                            }
+                    if (l != this.candidateGridX || i1 != this.candidateGridY || j1 != this.candidateGridZ) {
+                        this.updateCandidates(l, i1, j1);
+                    }
+                    if (i != this.distanceX || k != this.distanceZ) {
+                        for (int candidate = 0; candidate < 12; ++candidate) {
+                            int index = this.candidates[candidate];
+                            double dx = this.centerX[index] - i;
+                            double dz = this.centerZ[index] - k;
+                            this.candidateHorizontalDistance[candidate] = dx * dx + dz * dz;
+                        }
+                        this.distanceX = i;
+                        this.distanceZ = k;
+                    }
+                    for (int candidate = 0; candidate < 12; ++candidate) {
+                        int index = this.candidates[candidate];
+                        int dy = this.centerY[index] - j;
+                        // Local squared distances are exact integers in double precision.
+                        double distance = this.candidateHorizontalDistance[candidate] + (double) dy * dy;
+                        if (k1 >= distance) {
+                            l2 = k2;
+                            k2 = j2;
+                            j2 = index;
+                            i2 = l1;
+                            l1 = k1;
+                            k1 = distance;
+                        } else if (l1 >= distance) {
+                            l2 = k2;
+                            k2 = index;
+                            i2 = l1;
+                            l1 = distance;
+                        } else if (i2 >= distance) {
+                            l2 = index;
+                            i2 = distance;
                         }
                     }
 
@@ -244,6 +269,31 @@ public interface Aquifer {
             }
         }
 
+        private void updateCandidates(long gridX, int gridY, long gridZ) {
+            int next = 0;
+            // Keep the original X/Y/Z ordering: equal distances select the later center.
+            for (int dx = 0; dx <= 1; ++dx) for (int dy = -1; dy <= 1; ++dy) {
+                int base = this.getIndex(gridX + dx, gridY + dy, gridZ);
+                for (int dz = 0; dz <= 1; ++dz) {
+                    int index = base + dz * this.gridSizeX;
+                    if (this.centerY[index] == Integer.MIN_VALUE) {
+                        RandomSource random = this.positionalRandomFactory.at(
+                                this.seedX[(int) (gridX + dx - this.minGridX)], gridY + dy,
+                                this.seedZ[(int) (gridZ + dz - this.minGridZ)]);
+                        this.centerX[index] = (int) ((gridX + dx) * 16 + random.nextInt(10));
+                        this.centerY[index] = (gridY + dy) * 12 + random.nextInt(9);
+                        this.centerZ[index] = (int) ((gridZ + dz) * 16 + random.nextInt(10));
+                    }
+                    this.candidates[next++] = index;
+                }
+            }
+            this.candidateGridX = gridX;
+            this.candidateGridY = gridY;
+            this.candidateGridZ = gridZ;
+            this.distanceX = Long.MIN_VALUE;
+            this.distanceZ = Long.MIN_VALUE;
+        }
+
         @Nullable
         private BlockState computePressureSubstance(DensityFunction.FunctionContext context, double substance,
                 Aquifer.FluidStatus first, BlockState state, int secondIndex, int thirdIndex,
@@ -255,8 +305,13 @@ public interface Aquifer {
                 this.shouldScheduleFluidUpdate = false;
                 return null;
             }
-            Aquifer.FluidStatus third = this.getAquiferStatus(thirdIndex);
             double firstThirdSimilarity = similarity(firstDistance, thirdDistance);
+            double secondThirdSimilarity = similarity(secondDistance, thirdDistance);
+            if (firstThirdSimilarity <= 0.0D && secondThirdSimilarity <= 0.0D) {
+                this.shouldScheduleFluidUpdate = true;
+                return this.filterWaterOutput(first, state);
+            }
+            Aquifer.FluidStatus third = this.getAquiferStatus(thirdIndex);
             if (firstThirdSimilarity > 0.0D) {
                 pressure = firstSecondSimilarity * firstThirdSimilarity * this.calculatePressure(context, first, third);
                 if (substance + pressure > 0.0D) {
@@ -264,7 +319,6 @@ public interface Aquifer {
                     return null;
                 }
             }
-            double secondThirdSimilarity = similarity(secondDistance, thirdDistance);
             if (secondThirdSimilarity > 0.0D) {
                 pressure = firstSecondSimilarity * secondThirdSimilarity * this.calculatePressure(context, second, third);
                 if (substance + pressure > 0.0D) {
@@ -310,7 +364,7 @@ public interface Aquifer {
         }
 
         private BlockState filterWaterOutput(Aquifer.FluidStatus status, BlockState state) {
-            if (state.is(Blocks.WATER) && this.extrapolatedWater.contains(status)) {
+            if (status.extrapolatedWater && state.is(Blocks.WATER)) {
                 this.shouldScheduleFluidUpdate = false;
                 return Blocks.AIR.defaultBlockState();
             }
@@ -318,11 +372,11 @@ public interface Aquifer {
         }
 
         private static double similarity(double k1, double l1) {
-            double d0 = 25.0D;
             return 1.0D - Math.abs(l1 - k1) / 25.0D;
         }
 
         private double calculatePressure(DensityFunction.FunctionContext pContext, Aquifer.FluidStatus pFirstFluid, Aquifer.FluidStatus pSecondFluid) {
+            if (pFirstFluid == pSecondFluid) return 0.0D;
             int i = pContext.blockY();
             BlockState blockstate = pFirstFluid.at(i);
             BlockState blockstate1 = pSecondFluid.at(i);
@@ -381,7 +435,7 @@ public interface Aquifer {
         }
 
         private long gridX(long pX) {
-            return Math.floorDiv(pX, 16);
+            return pX >> 4;
         }
 
         private int gridY(int pY) {
@@ -389,7 +443,7 @@ public interface Aquifer {
         }
 
         private long gridZ(long pZ) {
-            return Math.floorDiv(pZ, 16);
+            return pZ >> 4;
         }
 
         private Aquifer.FluidStatus getAquiferStatus(int k1) {
@@ -421,7 +475,7 @@ public interface Aquifer {
             for (int[] aint : SURFACE_SAMPLING_OFFSETS_IN_CHUNKS) {
                 long l = pX + SectionPos.sectionToBlockCoord(aint[0]);
                 long i1 = pZ + SectionPos.sectionToBlockCoord(aint[1]);
-                int j1 = this.noiseChunk.preliminarySurfaceLevel(WorldBounds.addBlockOffset(this.originX, l), WorldBounds.addBlockOffset(this.originZ, i1));
+                int j1 = this.noiseChunk.preliminarySurfaceLevel(this.sampleCoordinate(l, true, 0), this.sampleCoordinate(i1, false, 0));
                 int k1 = j1 + 8;
                 boolean flag1 = aint[0] == 0 && aint[1] == 0;
                 if (flag1 && k > k1) {
@@ -445,29 +499,48 @@ public interface Aquifer {
                 i = Math.min(i, j1);
             }
 
-            SurfaceLevel surface = this.computeSurfaceLevel(pX, pY, pZ, aquifer$fluidstatus, i, flag);
-            int l1 = surface.level();
-            Aquifer.FluidStatus status = new Aquifer.FluidStatus(l1, this.computeFluidType(pX, pY, pZ, aquifer$fluidstatus, l1));
+            long surface = this.computeSurfaceLevel(pX, pY, pZ, aquifer$fluidstatus, i, flag);
+            int l1 = (int) surface;
+            BlockState type = this.computeFluidType(pX, pY, pZ, aquifer$fluidstatus, l1);
             // Only tag locally computed water whose actual floodedness sample extrapolated.
             // Surface/ocean early returns can share picker statuses and must remain untouched.
             // Keep fluid levels/types unchanged for pressure and lava calculations.
-            if (filterWater && surface.extrapolated() && status.fluidType.is(Blocks.WATER)
-                    && l1 != DimensionType.WAY_BELOW_MIN_Y) {
-                this.extrapolatedWater.add(status);
+            boolean extrapolated = filterWater && (surface & (1L << 32)) != 0 && type.is(Blocks.WATER)
+                    && l1 != DimensionType.WAY_BELOW_MIN_Y;
+            if (!extrapolated && l1 == aquifer$fluidstatus.fluidLevel && type == aquifer$fluidstatus.fluidType) {
+                return aquifer$fluidstatus;
             }
-            return status;
+            return new Aquifer.FluidStatus(l1, type, extrapolated);
         }
 
-        /**
-         * One context allocation per sample. Full-width coordinates stay local for the
-         * aquifer geometry and are translated here to exact global limbs.
-         */
+        /** Cache exact saturated translations; shifted noise divides only after translation. */
+        private Int1088 sampleCoordinate(long local, boolean x, int shift) {
+            int slot = shift == 0 ? 0 : shift == 4 ? 1 : 2;
+            Int1088 origin = x ? this.originX : this.originZ;
+            if (local < -64 || local >= 64) {
+                Int1088 absolute = WorldBounds.addBlockOffset(origin, local);
+                return shift == 0 ? absolute : absolute.shiftRight(shift);
+            }
+            Int1088[] cache = (x ? this.sampleX : this.sampleZ)[slot];
+            int index = (int) local + 64;
+            Int1088 result = cache[index];
+            if (result == null) {
+                result = shift == 0 ? WorldBounds.addBlockOffset(origin, local)
+                        : this.sampleCoordinate(local, x, 0).shiftRight(shift);
+                cache[index] = result;
+            }
+            return result;
+        }
+
         private Aquifer.FluidStatus pickFluid(long x, int y, long z) {
-            return this.globalFluidPicker.computeFluid(WorldBounds.addBlockOffset(this.originX, x), y, WorldBounds.addBlockOffset(this.originZ, z));
+            return this.globalFluidPicker.computeFluid(this.sampleCoordinate(x, true, 0), y, this.sampleCoordinate(z, false, 0));
         }
 
-        private DensityFunction.SinglePointContext singlePointContext(long pX, int pY, long pZ) {
-            return new DensityFunction.SinglePointContext(WorldBounds.addBlockOffset(this.originX, pX), pY, WorldBounds.addBlockOffset(this.originZ, pZ));
+        private SamplingContext samplingContext(long x, int y, long z, int shift) {
+            this.samplingContext.x = this.sampleCoordinate(x, true, shift);
+            this.samplingContext.y = y;
+            this.samplingContext.z = this.sampleCoordinate(z, false, shift);
+            return this.samplingContext;
         }
 
         /** Translates to the global coordinate first, then divides by {@code 1 << pShift}. */
@@ -475,10 +548,19 @@ public interface Aquifer {
             return new DensityFunction.SinglePointContext(WorldBounds.addBlockOffset(this.originX, pX).shiftRight(pShift), pY, WorldBounds.addBlockOffset(this.originZ, pZ).shiftRight(pShift));
         }
 
-        private record SurfaceLevel(int level, boolean extrapolated) {}
+        private static final class SamplingContext implements DensityFunction.FunctionContext {
+            private Int1088 x, z;
+            private int y;
+            public int blockXLimbCount() { return this.x.limbCount(); }
+            public long blockXLimb(int index) { return this.x.limb(index); }
+            public int blockY() { return this.y; }
+            public int blockZLimbCount() { return this.z.limbCount(); }
+            public long blockZLimb(int index) { return this.z.limb(index); }
+        }
 
-        private SurfaceLevel computeSurfaceLevel(long p_223910_, int p_223911_, long p_223912_, Aquifer.FluidStatus p_223913_, int p_223914_, boolean p_223915_) {
-            DensityFunction.SinglePointContext densityfunction$singlepointcontext = this.singlePointContext(p_223910_, p_223911_, p_223912_);
+        // Low 32 bits are the level; bit 32 carries provenance without a result allocation.
+        private long computeSurfaceLevel(long p_223910_, int p_223911_, long p_223912_, Aquifer.FluidStatus p_223913_, int p_223914_, boolean p_223915_) {
+            SamplingContext densityfunction$singlepointcontext = this.samplingContext(p_223910_, p_223911_, p_223912_, 0);
             double d0;
             double d1;
             boolean extrapolated = false;
@@ -489,10 +571,9 @@ public interface Aquifer {
                 int i = p_223914_ + 8 - p_223911_;
                 int j = 64;
                 double d2 = p_223915_ ? Mth.clampedMap((double) i, 0.0D, 64.0D, 1.0D, 0.0D) : 0.0D;
-                NoiseSampling.Sample floodedness = NoiseSampling.sampleWithExtrapolation(
-                        () -> this.fluidLevelFloodednessNoise.compute(densityfunction$singlepointcontext));
-                extrapolated = floodedness.extrapolated();
-                double d3 = Mth.clamp(floodedness.value(), -1.0D, 1.0D);
+                double floodedness = this.floodednessCapture.sample(this.fluidLevelFloodednessNoise, densityfunction$singlepointcontext);
+                extrapolated = this.floodednessCapture.extrapolated();
+                double d3 = Mth.clamp(floodedness, -1.0D, 1.0D);
                 double d4 = Mth.map(d2, 1.0D, 0.0D, -0.3D, 0.8D);
                 double d5 = Mth.map(d2, 1.0D, 0.0D, -0.8D, 0.4D);
                 d0 = d3 - d5;
@@ -508,7 +589,7 @@ public interface Aquifer {
                 k = DimensionType.WAY_BELOW_MIN_Y;
             }
 
-            return new SurfaceLevel(k, extrapolated);
+            return (k & 0xffffffffL) | (extrapolated ? 1L << 32 : 0L);
         }
 
         private int computeRandomizedFluidSurfaceLevel(long p_223910_, int p_223900_, long p_223901_, int p_223902_) {
@@ -517,7 +598,7 @@ public interface Aquifer {
             int l = Math.floorDiv(p_223900_, 40);
             int j1 = l * 40 + 20;
             int k1 = 10;
-            double d0 = this.fluidLevelSpreadNoise.compute(this.singlePointContext(p_223910_, l, p_223901_, 4)) * 10.0D;
+            double d0 = this.fluidLevelSpreadNoise.compute(this.samplingContext(p_223910_, l, p_223901_, 4)) * 10.0D;
             int l1 = Mth.quantize(d0, 3);
             int i2 = j1 + l1;
             return Math.min(p_223902_, i2);
@@ -527,7 +608,7 @@ public interface Aquifer {
             BlockState blockstate = p_223907_.fluidType;
             if (p_223908_ <= -10 && p_223908_ != DimensionType.WAY_BELOW_MIN_Y && p_223907_.fluidType != Blocks.LAVA.defaultBlockState()) {
                 int l = Math.floorDiv(p_223905_, 40);
-                double d0 = this.lavaNoise.compute(this.singlePointContext(p_223904_, l, p_223906_, 6));
+                double d0 = this.lavaNoise.compute(this.samplingContext(p_223904_, l, p_223906_, 6));
                 if (Math.abs(d0) > 0.3D) {
                     blockstate = Blocks.LAVA.defaultBlockState();
                 }

@@ -41,8 +41,26 @@ public final class NoiseSampling {
         }
     }
 
-    private static final class ExtrapolationCapture {
-        boolean extrapolated;
+    /** Reusable, caller-owned capture for chunk-thread-confined sampling paths. */
+    public static final class ExtrapolationCapture {
+        private boolean extrapolated;
+
+        public boolean extrapolated() { return this.extrapolated; }
+
+        public double sample(net.minecraft.world.level.levelgen.DensityFunction function,
+                net.minecraft.world.level.levelgen.DensityFunction.FunctionContext context) {
+            ExtrapolationCapture previous = EXTRAPOLATION_CAPTURE.get();
+            if (previous == this) throw new IllegalStateException("Recursive capture reuse");
+            this.extrapolated = false;
+            EXTRAPOLATION_CAPTURE.set(this);
+            try {
+                return function.compute(context);
+            } finally {
+                if (previous != null) previous.extrapolated |= this.extrapolated;
+                // Keep the ThreadLocal entry: remove/set would allocate it on every sample.
+                EXTRAPOLATION_CAPTURE.set(previous);
+            }
+        }
     }
 
 

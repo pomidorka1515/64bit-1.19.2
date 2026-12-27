@@ -4,6 +4,7 @@ import com.mojang.datafixers.util.Either;
 import java.lang.management.ManagementFactory;
 import java.lang.reflect.Field;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.server.Bootstrap;
@@ -13,6 +14,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ChunkPosLinkedMap;
 import net.minecraft.world.level.chunk.*;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Assumptions;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ChunkLookupAllocationTest {
@@ -37,6 +39,7 @@ class ChunkLookupAllocationTest {
         set(cache, ServerChunkCache.class, "lastChunk", new ChunkAccess[4]);
         set(map, ChunkMap.class, "visibleChunkMap", visible);
         var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(160),
                 Int1088.ONE.shiftLeftSaturated(1024).negate()}) {
@@ -55,39 +58,50 @@ class ChunkLookupAllocationTest {
             long[] z = new long[Int1088.LIMBS];
             base.copyFixed(z, 0);
             Int1088 missing = base.addSaturated(1000);
-            for (int i = 0; i < 200000; ++i) {
-                int n = i & 15;
-                sink = cache.getChunkNow(xs[n], base, ChunkStatus.FULL);
-                sink = cache.getChunkNow(limbs[n], xs[n].limbCount(), z, base.limbCount(), ChunkStatus.FULL);
-                sink = cache.getChunkNow(missing, base, ChunkStatus.FULL);
-                if (base.fitsLong()) sink = cache.getChunkNow(xs[n].lowLimb(), base.lowLimb());
-            }
-            // Let the lookup shapes reach steady state before taking the allocation
-            // sample.  The first compilation/deoptimization of a hot overload can
-            // otherwise be charged to the sample and make this zero-allocation
-            // regression test order-dependent.
-            for (int i = 0; i < 10000; ++i) {
-                int n = i & 15;
-                sink = cache.getChunkNow(xs[n], base, ChunkStatus.FULL);
-                sink = cache.getChunkNow(limbs[n], xs[n].limbCount(), z, base.limbCount(), ChunkStatus.FULL);
-                sink = cache.getChunkNow(missing, base, ChunkStatus.FULL);
-                if (base.fitsLong()) sink = cache.getChunkNow(xs[n].lowLimb(), base.lowLimb());
-            }
-            long before = bean.getThreadAllocatedBytes(Thread.currentThread().getId());
-            for (int i = 0; i < 100000; ++i) {
-                int n = i & 15;
-                sink = cache.getChunkNow(xs[n], base, ChunkStatus.FULL);
-                sink = cache.getChunkNow(limbs[n], xs[n].limbCount(), z, base.limbCount(), ChunkStatus.FULL);
-                sink = cache.getChunkNow(missing, base, ChunkStatus.FULL);
-                if (base.fitsLong()) sink = cache.getChunkNow(xs[n].lowLimb(), base.lowLimb());
-            }
-            long bytes = bean.getThreadAllocatedBytes(Thread.currentThread().getId()) - before;
+            // Measure on a thread used only for lookups.  Measuring the JUnit worker also
+            // measures allocations from unrelated test/JVM activity when the machine is
+            // under load.  The lookup thread is additionally the cache's main thread, so
+            // this exercises the real path instead of the early off-thread return.
+            long[] measuredBytes = new long[1];
+            AtomicReference<Throwable> failure = new AtomicReference<>();
+            Thread lookupThread = new Thread(() -> {
+                try {
+                    measuredBytes[0] = measureLookups(bean, cache, xs, limbs, z, missing, base);
+                } catch (Throwable throwable) {
+                    failure.set(throwable);
+                }
+            }, "chunk-lookup-allocation");
+            set(cache, ServerChunkCache.class, "mainThread", lookupThread);
+            lookupThread.start();
+            lookupThread.join();
+            if (failure.get() != null) throw new AssertionError("lookup measurement failed", failure.get());
+            long bytes = measuredBytes[0];
+            set(cache, ServerChunkCache.class, "mainThread", Thread.currentThread());
             System.out.printf("chunk now hits + misses limbs=%d: %.2f B/iteration%n", base.limbCount(), bytes / 100000.0);
             assertTrue(bytes < 100000 * 2L, "chunk lookup allocations: " + bytes);
             assertNull(cache.getChunkNow(missing, base, ChunkStatus.FULL));
             assertNotNull(cache.getChunkNow(xs[0], base));
             assertNull(CompletableFuture.supplyAsync(() -> cache.getChunkNow(xs[0], base)).join());
             assertNull(CompletableFuture.supplyAsync(() -> cache.getChunkNow(0L, 0L)).join());
+        }
+    }
+
+    private static long measureLookups(com.sun.management.ThreadMXBean bean, ServerChunkCache cache,
+            Int1088[] xs, long[][] limbs, long[] z, Int1088 missing, Int1088 base) {
+        runLookups(cache, xs, limbs, z, missing, base, 200000);
+        long before = bean.getThreadAllocatedBytes(Thread.currentThread().getId());
+        runLookups(cache, xs, limbs, z, missing, base, 100000);
+        return bean.getThreadAllocatedBytes(Thread.currentThread().getId()) - before;
+    }
+
+    private static void runLookups(ServerChunkCache cache, Int1088[] xs, long[][] limbs, long[] z,
+            Int1088 missing, Int1088 base, int count) {
+        for (int i = 0; i < count; ++i) {
+            int n = i & 15;
+            sink = cache.getChunkNow(xs[n], base, ChunkStatus.FULL);
+            sink = cache.getChunkNow(limbs[n], xs[n].limbCount(), z, base.limbCount(), ChunkStatus.FULL);
+            sink = cache.getChunkNow(missing, base, ChunkStatus.FULL);
+            if (base.fitsLong()) sink = cache.getChunkNow(xs[n].lowLimb(), base.lowLimb());
         }
     }
 

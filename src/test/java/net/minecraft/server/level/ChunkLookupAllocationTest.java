@@ -62,6 +62,17 @@ class ChunkLookupAllocationTest {
                 sink = cache.getChunkNow(missing, base, ChunkStatus.FULL);
                 if (base.fitsLong()) sink = cache.getChunkNow(xs[n].lowLimb(), base.lowLimb());
             }
+            // Let the lookup shapes reach steady state before taking the allocation
+            // sample.  The first compilation/deoptimization of a hot overload can
+            // otherwise be charged to the sample and make this zero-allocation
+            // regression test order-dependent.
+            for (int i = 0; i < 10000; ++i) {
+                int n = i & 15;
+                sink = cache.getChunkNow(xs[n], base, ChunkStatus.FULL);
+                sink = cache.getChunkNow(limbs[n], xs[n].limbCount(), z, base.limbCount(), ChunkStatus.FULL);
+                sink = cache.getChunkNow(missing, base, ChunkStatus.FULL);
+                if (base.fitsLong()) sink = cache.getChunkNow(xs[n].lowLimb(), base.lowLimb());
+            }
             long before = bean.getThreadAllocatedBytes(Thread.currentThread().getId());
             for (int i = 0; i < 100000; ++i) {
                 int n = i & 15;

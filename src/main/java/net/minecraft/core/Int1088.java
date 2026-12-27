@@ -437,7 +437,7 @@ public final class Int1088 implements Comparable<Int1088> {
         for (int i = 0; i < length; ++i) {
             out[i] = this.rightShiftWord(i + words, shift);
         }
-        return cache.get(out, 0, length);
+        return cache.get(out, 0, Int1088Math.canonicalLength(out, 0, length));
     }
 
     private long rightShiftWord(int index, int shift) {
@@ -466,14 +466,18 @@ public final class Int1088 implements Comparable<Int1088> {
         if (bits < 0) throw new IllegalArgumentException("Negative shift count: " + bits);
         if (bits == 0) return this;
         if (bits >= BITS) return ZERO;
-        long[] out = new long[LIMBS];
-        int words = bits >>> 6, shift = bits & 63;
-        for (int i = 0; i + words < LIMBS; ++i) {
-            long lo = this.limbUnchecked(i + words);
-            long hi = i + words + 1 < LIMBS ? this.limbUnchecked(i + words + 1) : 0;
-            out[i] = shift == 0 ? lo : (lo >>> shift) | (hi << (64 - shift));
+        try (Int1088Scratch scratch = Int1088Scratch.acquire()) {
+            long[] out = scratch.limbs();
+            int words = bits >>> 6, shift = bits & 63;
+            int length = LIMBS - words;
+            for (int i = 0; i < length; ++i) {
+                long lo = this.limbUnchecked(i + words);
+                long hi = i + words + 1 < LIMBS ? this.limbUnchecked(i + words + 1) : 0L;
+                out[i] = shift == 0 ? lo : (lo >>> shift) | (hi << (64 - shift));
+            }
+            for (int i = length; i < LIMBS; ++i) out[i] = 0L;
+            return fromLimbs(out, 0, Int1088Math.canonicalLength(out, 0, LIMBS));
         }
-        return ownedResult(out);
     }
 
     private Int1088 bitwise(Int1088 other, int operation) {
@@ -482,12 +486,15 @@ public final class Int1088 implements Comparable<Int1088> {
         if (length == 1) return fromLong(low);
         long high = operation == 0 ? this.l1 & other.l1 : operation == 1 ? this.l1 | other.l1 : this.l1 ^ other.l1;
         if (length == 2) return high == (low >> 63) ? fromLong(low) : new Int1088(low, high);
-        long[] out = new long[length];
+        // The cache snapshots wide values before returning, so the borrowed
+        // arithmetic buffer is safe here and avoids a per-operation limb array.
+        LimbCache cache = LIMB_CACHE.get();
+        long[] out = cache.arithmetic;
         for (int i = 0; i < length; ++i) {
             long a = this.limbUnchecked(i), b = other.limbUnchecked(i);
             out[i] = operation == 0 ? a & b : operation == 1 ? a | b : a ^ b;
         }
-        return ownedResult(out);
+        return cache.get(out, 0, Int1088Math.canonicalLength(out, 0, length));
     }
 
     public Int1088 and(Int1088 other) {
@@ -505,14 +512,16 @@ public final class Int1088 implements Comparable<Int1088> {
     public Int1088 not() {
         if (this.fitsLong()) return fromLong(~this.l0);
         if (this.length == 2) return new Int1088(~this.l0, ~this.l1);
-        long[] out = new long[this.limbCount()];
-        for (int i = 0; i < out.length; ++i) out[i] = ~this.limbUnchecked(i);
-        return new Int1088(out);
+        try (Int1088Scratch scratch = Int1088Scratch.acquire()) {
+            long[] out = scratch.limbs();
+            for (int i = 0; i < this.length; ++i) out[i] = ~this.limbUnchecked(i);
+            return fromLimbs(out, 0, Int1088Math.canonicalLength(out, 0, this.length));
+        }
     }
 
     public boolean testBit(int bit) {
         Objects.checkIndex(bit, BITS);
-        return (this.limb(bit >>> 6) & (1L << (bit & 63))) != 0;
+        return (this.limbUnchecked(bit >>> 6) & (1L << (bit & 63))) != 0;
     }
 
     public Int1088 multiplySaturated(int factor) {
@@ -539,8 +548,11 @@ public final class Int1088 implements Comparable<Int1088> {
             long truncated = (long) value;
             return fromLong(value < truncated ? truncated - 1 : truncated);
         }
-        long[] out = new long[LIMBS];
-        return result(out, Int1088Math.fromDoubleFloor(value, out, 0));
+        try (Int1088Scratch scratch = Int1088Scratch.acquire()) {
+            long[] out = scratch.limbs();
+            int length = Int1088Math.fromDoubleFloor(value, out, 0);
+            return fromLimbs(out, 0, length);
+        }
     }
 
     /** Lossy, ties-to-even projection, clamped to finite double range. */
@@ -719,7 +731,7 @@ public final class Int1088 implements Comparable<Int1088> {
         int sign = Integer.compare(this.signum(), other.signum());
         if (sign != 0) return sign;
         if (this.length != other.length) return this.signum() * Integer.compare(this.length, other.length);
-        for (int i = Math.max(this.length, other.length) - 1; i >= 0; --i) {
+        for (int i = this.length - 1; i >= 0; --i) {
             int comparison = Long.compareUnsigned(this.limbUnchecked(i), other.limbUnchecked(i));
             if (comparison != 0) return comparison;
         }

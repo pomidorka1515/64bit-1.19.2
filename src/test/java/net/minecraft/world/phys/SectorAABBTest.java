@@ -9,6 +9,47 @@ import net.minecraft.world.level.WorldBounds;
 import org.junit.jupiter.api.Test;
 
 class SectorAABBTest {
+    private static volatile AABB mirrorSink;
+
+    @Test
+    void compatibilityMirrorMatchesExactCornersWithoutTemporaryVectors() {
+        Int1088[] coordinates = {Int1088.MIN, Int1088.MAX, Int1088.fromLong(-1),
+                Int1088.fromLong(123), Int1088.ONE.shiftLeftSaturated(1024),
+                Int1088.ONE.shiftLeftSaturated(64).negate()};
+        for (Int1088 coordinate : coordinates) {
+            SectorAABB bounds = SectorAABB.around(
+                    SectorVec3.fromBlockAndFraction(coordinate, 0.25, 64, coordinate, 0.75), 1.5, 2);
+            Vec3 min = SectorVec3.fromBlockAndFraction(bounds.minBlockX(), bounds.minSubX(), bounds.minY(),
+                    bounds.minBlockZ(), bounds.minSubZ()).toExactVec3();
+            Vec3 max = SectorVec3.fromBlockAndFraction(bounds.maxBlockX(), bounds.maxSubX(), bounds.maxY(),
+                    bounds.maxBlockZ(), bounds.maxSubZ()).toExactVec3();
+            AABB mirror = AABB.fromSectorBounds(bounds);
+            assertEquals(min.x, mirror.minX);
+            assertEquals(min.y, mirror.minY);
+            assertEquals(min.z, mirror.minZ);
+            assertEquals(max.x, mirror.maxX);
+            assertEquals(max.y, mirror.maxY);
+            assertEquals(max.z, mirror.maxZ);
+            org.junit.jupiter.api.Assertions.assertSame(bounds, mirror.getSectorBounds());
+        }
+    }
+
+    @Test
+    void compatibilityConversionAllocatesOnlyTheResultBox() {
+        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        bean.setThreadAllocatedMemoryEnabled(true);
+        SectorAABB bounds = SectorAABB.around(SectorVec3.fromBlockAndFraction(
+                Int1088.ONE.shiftLeftSaturated(1024), 0.25, 64, Int1088.MIN, 0.75), 1.5, 2);
+        for (int i = 0; i < 30000; ++i) mirrorSink = AABB.fromSectorBounds(bounds);
+        long thread = Thread.currentThread().getId();
+        long before = bean.getThreadAllocatedBytes(thread);
+        for (int i = 0; i < 10000; ++i) mirrorSink = AABB.fromSectorBounds(bounds);
+        long bytes = bean.getThreadAllocatedBytes(thread) - before;
+        org.junit.jupiter.api.Assertions.assertTrue(bytes <= 800000,
+                "expected only the escaping AABB result, allocated " + bytes + " bytes");
+    }
+
     @Test
     void wideBoxesIntersectContainAndRangeAcrossEveryLimbSeam() {
         for (int bit = 64; bit <= 1024; bit += 64) {

@@ -113,7 +113,10 @@ public abstract class DynamicGraphMinFixedPoint<T> {
     }
 
     private void enqueue(T pPos, int pLevelToSet, int pUpdateLevel) {
-        pPos = this.queuedKey(pPos);
+        // Repeated propagation often updates an entry already in this queue.
+        // Reuse its owned key before freezing a mutable lookup cursor.
+        T queued = this.queues[pUpdateLevel].get(pPos);
+        pPos = queued != null ? queued : this.queuedKey(pPos);
         this.computedLevels.put(pPos, (byte) pLevelToSet);
         this.queues[pUpdateLevel].add(pPos);
         if (this.firstQueuedLevel > pUpdateLevel) {

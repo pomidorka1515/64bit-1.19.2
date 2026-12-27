@@ -7,6 +7,43 @@ import net.minecraft.core.Int1088;
 import org.junit.jupiter.api.Test;
 
 class ModelBlockRendererCacheTest {
+    private static volatile int allocationSink;
+
+    @Test
+    void cacheClearsReuseKeysWithoutAllocatingPerRebuild() {
+        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        bean.setThreadAllocatedMemoryEnabled(true);
+        ModelBlockRenderer.Cache cache = ModelBlockRenderer.CACHE.get();
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        try {
+            for (int i = 0; i < 30; ++i) allocationSink = rebuildCaches(cache, cursor);
+            long thread = Thread.currentThread().getId();
+            long before = bean.getThreadAllocatedBytes(thread);
+            allocationSink = rebuildCaches(cache, cursor);
+            long bytes = bean.getThreadAllocatedBytes(thread) - before;
+            org.junit.jupiter.api.Assertions.assertTrue(bytes < 1024, "cache rebuilds allocated " + bytes + " bytes");
+        } finally {
+            cache.disable();
+        }
+    }
+
+    private static int rebuildCaches(ModelBlockRenderer.Cache cache, BlockPos.MutableBlockPos cursor) {
+        int sum = 0;
+        for (int rebuild = 0; rebuild < 100; ++rebuild) {
+            cache.disable();
+            for (int i = 0; i < 150; ++i) {
+                cursor.set(i, rebuild, -i);
+                cache.cacheLightColor(cursor, i);
+                sum += cache.getCachedLightColor(cursor);
+            }
+            // A duplicate after eviction must not recycle a key still in the map.
+            cache.cacheLightColor(cursor, -1);
+            sum += cache.getCachedLightColor(cursor);
+        }
+        return sum;
+    }
+
     @Test
     void recycledKeysStayCorrectAcrossRepeatedEvictionAndDuplicateUpdates() {
         ModelBlockRenderer.Cache cache = ModelBlockRenderer.CACHE.get();

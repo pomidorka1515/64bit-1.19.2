@@ -2,7 +2,9 @@ package net.minecraft.world.phys;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
@@ -10,6 +12,20 @@ import net.minecraft.world.level.WorldBounds;
 import org.junit.jupiter.api.Test;
 
 class SectorVec3Test {
+    @Test
+    void stationaryMovementReusesImmutablePositionButRenderOverflowStillNormalizes() {
+        for (Int1088 coordinate : new Int1088[] {Int1088.ZERO, Int1088.MIN, Int1088.MAX,
+                Int1088.ONE.shiftLeftSaturated(1024)}) {
+            SectorVec3 position = SectorVec3.fromBlockAndFraction(coordinate, 0.25, 64, coordinate, 0.75);
+            assertSame(position, position.add(0, 0, 0));
+            assertSame(position, position.add(Double.NaN, 0, Double.NaN));
+        }
+        SectorVec3 outside = SectorVec3.fromBlockAndFraction(Int1088.MAX, 0.75, 64, Int1088.MAX, 0.75)
+                .offsetCamera(2, 0, 2);
+        assertFalse(outside.isInsideWorld());
+        assertTrue(outside.add(0, 0, 0).isInsideWorld());
+    }
+
     @Test
     void localRenderInterpolationMatchesWorldInterpolationAcrossEveryLimbSeam() {
         for (int bit = 64; bit <= 1024; bit += 64) for (int sign : new int[] {-1, 1}) {

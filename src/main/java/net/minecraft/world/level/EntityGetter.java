@@ -229,7 +229,7 @@ public interface EntityGetter {
         Player nearest = null;
         for (Player player : this.players()) {
             if (predicate.test(player)) {
-                double distance = player.sectorPosition().relativeTo(position).lengthSqr();
+                double distance = player.sectorPosition().distanceToSqr(position);
                 if ((range < 0.0D || distance < range * range) && (closest < 0.0D || distance < closest)) {
                     closest = distance;
                     nearest = player;
@@ -242,7 +242,7 @@ public interface EntityGetter {
     default boolean hasNearbyAlivePlayer(SectorVec3 position, double range) {
         for (Player player : this.players()) {
             if (EntitySelector.NO_SPECTATORS.test(player) && EntitySelector.LIVING_ENTITY_STILL_ALIVE.test(player)
-                    && (range < 0.0D || player.sectorPosition().relativeTo(position).lengthSqr() < range * range)) {
+                    && (range < 0.0D || player.sectorPosition().distanceToSqr(position) < range * range)) {
                 return true;
             }
         }
@@ -360,7 +360,7 @@ public interface EntityGetter {
         T nearest = null;
         for (T candidate : entities) {
             if (conditions.test(source, candidate)) {
-                double distance = candidate.sectorPosition().relativeTo(position).lengthSqr();
+                double distance = candidate.sectorPosition().distanceToSqr(position);
                 if (closest < 0.0D || distance < closest) {
                     closest = distance;
                     nearest = candidate;

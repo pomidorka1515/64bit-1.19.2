@@ -214,7 +214,7 @@ public class BlockPos extends Vec3i {
     }
 
     public BlockPos.MutableBlockPos mutable() {
-        return new BlockPos.MutableBlockPos(this.getX(), this.getY(), this.getZ());
+        return new BlockPos.MutableBlockPos().set(this);
     }
 
     public static Iterable<BlockPos> randomInCube(RandomSource pRandom, int pAmount, BlockPos pCenter, int pRadius) {

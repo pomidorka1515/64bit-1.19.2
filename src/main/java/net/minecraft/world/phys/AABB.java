@@ -45,22 +45,16 @@ public class AABB {
     }
 
     private AABB(SectorAABB bounds) {
-        this(approximateCorner(bounds, false), approximateCorner(bounds, true), bounds);
+        this(approximateCoordinate(bounds.minBlockX(), bounds.minSubX()), bounds.minY(),
+                approximateCoordinate(bounds.minBlockZ(), bounds.minSubZ()),
+                approximateCoordinate(bounds.maxBlockX(), bounds.maxSubX()), bounds.maxY(),
+                approximateCoordinate(bounds.maxBlockZ(), bounds.maxSubZ()), bounds);
     }
 
-    private AABB(Vec3 min, Vec3 max, SectorAABB bounds) {
-        this(min.x, min.y, min.z, max.x, max.y, max.z, bounds);
-    }
-
-    private static Vec3 approximateCorner(SectorAABB bounds, boolean maximum) {
-        if (bounds == null)
-            throw new NullPointerException("bounds");
-        return SectorVec3.fromBlockAndFraction(
-                maximum ? bounds.maxBlockX() : bounds.minBlockX(),
-                maximum ? bounds.maxSubX() : bounds.minSubX(),
-                maximum ? bounds.maxY() : bounds.minY(),
-                maximum ? bounds.maxBlockZ() : bounds.minBlockZ(),
-                maximum ? bounds.maxSubZ() : bounds.minSubZ()).toExactVec3();
+    private static double approximateCoordinate(net.minecraft.core.Int1088 block, double fraction) {
+        // SectorAABB endpoints are already normalized. Match ExactVec3's lossy
+        // mirror directly, keeping the authoritative bounds in sectorBounds.
+        return WorldBounds.clampAbsoluteDouble(block.toDoubleSaturated() + fraction);
     }
 
     /** Exact metadata carried by entity-centered compatibility boxes. */

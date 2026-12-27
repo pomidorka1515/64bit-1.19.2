@@ -162,8 +162,8 @@ public final class NaturalSpawner {
                     SectorVec3 spawnPosition = SectorVec3.fromBlockAndFraction(l, 0.5D, (double) i, i1, 0.5D);
                     Player player = pLevel.getNearestPlayer(spawnPosition, -1.0D, false);
                     if (player != null) {
-                        double d2 = player.sectorPosition().relativeTo(spawnPosition).lengthSqr();
-                        if (isRightDistanceToPlayerAndSpawnPoint(pLevel, pChunk, blockpos$mutableblockpos, d2)) {
+                        double d2 = player.sectorPosition().distanceToSqr(spawnPosition);
+                        if (isRightDistanceToPlayerAndSpawnPoint(pLevel, pChunk, blockpos$mutableblockpos, spawnPosition, d2)) {
                             if (mobspawnsettings$spawnerdata == null) {
                                 Optional<MobSpawnSettings.SpawnerData> optional = getRandomSpawnMobAt(pLevel, structuremanager, chunkgenerator, pCategory, pLevel.random, blockpos$mutableblockpos);
                                 if (optional.isEmpty()) {
@@ -203,10 +203,10 @@ public final class NaturalSpawner {
         }
     }
 
-    private static boolean isRightDistanceToPlayerAndSpawnPoint(ServerLevel pLevel, ChunkAccess pChunk, BlockPos.MutableBlockPos pPos, double pDistance) {
+    private static boolean isRightDistanceToPlayerAndSpawnPoint(ServerLevel pLevel, ChunkAccess pChunk, BlockPos.MutableBlockPos pPos, SectorVec3 spawnPosition, double pDistance) {
         if (pDistance <= 576.0D) {
             return false;
-        } else if (pLevel.getSharedSpawnPos().closerToCenterThan(SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY(), pPos.getZ(), 0.5D), 24.0D)) {
+        } else if (pLevel.getSharedSpawnPos().closerToCenterThan(spawnPosition, 24.0D)) {
             return false;
         } else {
             return Objects.equals(new ChunkPos(pPos), pChunk.getPos()) || pLevel.isNaturalSpawningAllowed(pPos);

@@ -26,6 +26,7 @@ public abstract class LayerLightEngine<M extends DataLayerStorageMap<M>, S exten
     private final Int1088[] chunkZ = new Int1088[4];
     private final BlockGetter[] chunks = new BlockGetter[4];
     private boolean cacheChunks;
+    private final BlockPos.MutableBlockPos checkBlockNeighbor = new BlockPos.MutableBlockPos();
 
     /** Positive results only, scoped to one synchronous update invocation. */
     @Nullable
@@ -126,7 +127,7 @@ public abstract class LayerLightEngine<M extends DataLayerStorageMap<M>, S exten
         this.checkNode(immutablePos);
 
         for (Direction direction : DIRECTIONS) {
-            this.checkNode(immutablePos.relative(direction));
+            this.checkNode(this.checkBlockNeighbor.setWithOffset(immutablePos, direction));
         }
     }
 

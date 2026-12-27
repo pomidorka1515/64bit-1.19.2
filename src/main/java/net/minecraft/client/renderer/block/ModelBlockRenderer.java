@@ -241,7 +241,7 @@ public class ModelBlockRenderer {
         for (BakedQuad bakedquad : pQuads) {
             if (pRepackLight) {
                 this.calculateShape(pLevel, pState, pPos, bakedquad.getVertices(), bakedquad.getDirection(), (float[]) null, pShapeFlags);
-                BlockPos blockpos = pShapeFlags.get(0) ? pPos.relative(bakedquad.getDirection()) : pPos;
+                BlockPos blockpos = pShapeFlags.get(0) ? pScratch.aoBase.setWithOffset(pPos, bakedquad.getDirection()) : pPos;
                 pPackedLight = LevelRenderer.getLightColor(pLevel, pState, blockpos);
             }
 
@@ -550,6 +550,10 @@ public class ModelBlockRenderer {
     @OnlyIn(Dist.CLIENT)
     static class Cache {
         private boolean enabled;
+        // Keep cache-owned keys across chunk rebuilds. disable() clears the maps,
+        // but these bounded pools avoid rebuilding their wide mutable axes.
+        private final BlockPos.MutableBlockPos[] colorKeys = new BlockPos.MutableBlockPos[CACHE_SIZE];
+        private final BlockPos.MutableBlockPos[] brightnessKeys = new BlockPos.MutableBlockPos[CACHE_SIZE];
         private final Object2IntLinkedOpenHashMap<BlockPos> colorCache = Util.make(() -> {
             Object2IntLinkedOpenHashMap<BlockPos> long2intlinkedopenhashmap = new Object2IntLinkedOpenHashMap<>(100, 0.25F) {
                 /**
@@ -609,12 +613,18 @@ public class ModelBlockRenderer {
         }
 
         void cacheLightColor(BlockPos blockPos, int lightColor) {
+            if (this.colorCache.containsKey(blockPos)) {
+                this.colorCache.put(blockPos, lightColor);
+                return;
+            }
             BlockPos.MutableBlockPos key;
             if (this.colorCache.size() == CACHE_SIZE) {
                 key = (BlockPos.MutableBlockPos) this.colorCache.firstKey();
                 this.colorCache.removeFirstInt();
             } else {
-                key = new BlockPos.MutableBlockPos();
+                int index = this.colorCache.size();
+                key = this.colorKeys[index];
+                if (key == null) this.colorKeys[index] = key = new BlockPos.MutableBlockPos();
             }
 
             // Cache-owned keys are only changed AFTER removal, never while in
@@ -637,7 +647,9 @@ public class ModelBlockRenderer {
                     key = (BlockPos.MutableBlockPos) this.brightnessCache.firstKey();
                     this.brightnessCache.removeFirstFloat();
                 } else {
-                    key = new BlockPos.MutableBlockPos();
+                    int index = this.brightnessCache.size();
+                    key = this.brightnessKeys[index];
+                    if (key == null) this.brightnessKeys[index] = key = new BlockPos.MutableBlockPos();
                 }
 
                 this.brightnessCache.put(key.set(pPos), f1);

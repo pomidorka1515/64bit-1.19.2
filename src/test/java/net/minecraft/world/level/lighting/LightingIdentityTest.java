@@ -57,6 +57,20 @@ class LightingIdentityTest {
     }
 
     @Test
+    void repeatedQueueUpdatesReuseOwnedKeyAndFreezeOnlyOnInsertion() {
+        TestGraph graph = new TestGraph();
+        BlockPos expected = new BlockPos(Int1088.ONE.shiftLeftSaturated(1024), 64, Int1088.MIN);
+        BlockPos.MutableBlockPos cursor = expected.mutable();
+        graph.enqueue(cursor);
+        graph.enqueue(cursor);
+        assertEquals(1, graph.snapshots);
+        cursor.set(1, 2, 3);
+        graph.runUpdates(1);
+        assertEquals(List.of(expected), graph.updated);
+        assertEquals(0, graph.getQueueSize());
+    }
+
+    @Test
     void sectionLayersCacheAndSkyColumnsRetainAllLimbsAcrossSnapshots() {
         var updating = new SkyLightSectionStorage.SkyDataLayerStorageMap(new HashMap<>(), new HashMap<>(), -4);
         List<BlockPos> blocks = positions();
@@ -88,9 +102,14 @@ class LightingIdentityTest {
     private static final class TestGraph extends DynamicGraphMinFixedPoint<BlockPos> {
         private final Map<BlockPos, Integer> levels = new HashMap<>();
         private final List<BlockPos> updated = new ArrayList<>();
+        private int snapshots;
 
         TestGraph() { super(16, 2, 2); }
         void enqueue(BlockPos pos) { this.checkEdge(null, pos, 3, true); }
+        @Override protected BlockPos queuedKey(BlockPos pos) {
+            ++this.snapshots;
+            return pos.immutable();
+        }
         protected boolean isSource(BlockPos pos) { return pos == null; }
         protected int getComputedLevel(BlockPos pos, BlockPos excluded, int level) { return level; }
         protected void checkNeighborsAfterUpdate(BlockPos pos, int level, boolean decreasing) {}

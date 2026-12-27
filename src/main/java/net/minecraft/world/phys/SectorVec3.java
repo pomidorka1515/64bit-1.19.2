@@ -47,6 +47,18 @@ public final class SectorVec3 {
             return new SectorVec3(blockX, subX == 0.0D ? 0.0D : subX,
                     Double.isFinite(y) ? y : 0.0D, blockZ, subZ == 0.0D ? 0.0D : subZ);
         }
+        // Local carries need no Axis carriers, even when this factory cannot
+        // be inlined by the caller (for example, entity position updates).
+        subX = finiteFractionOrZero(subX);
+        subZ = finiteFractionOrZero(subZ);
+        double floorX = Math.floor(subX), floorZ = Math.floor(subZ);
+        if (floorX >= -TWO_TO_THE_63 && floorX < TWO_TO_THE_63
+                && floorZ >= -TWO_TO_THE_63 && floorZ < TWO_TO_THE_63) {
+            long carryX = (long) floorX, carryZ = (long) floorZ;
+            Int1088 x = blockX.addSaturated(carryX), z = blockZ.addSaturated(carryZ);
+            return new SectorVec3(x, carriedFraction(blockX, x, carryX, subX - floorX),
+                    Double.isFinite(y) ? y : 0.0D, z, carriedFraction(blockZ, z, carryZ, subZ - floorZ));
+        }
         Axis x = normalize(blockX, finiteFractionOrZero(subX));
         Axis z = normalize(blockZ, finiteFractionOrZero(subZ));
         return new SectorVec3(x.block, x.fraction, Double.isFinite(y) ? y : 0.0D, z.block, z.fraction);
@@ -340,6 +352,8 @@ public final class SectorVec3 {
         double newSubZ = this.subZ + dz;
         double newY = this.y + dy;
         requireFinite(newY, "normalized y movement");
+        if (this.isInsideWorld() && newSubX == this.subX && newSubZ == this.subZ
+                && Double.doubleToLongBits(newY) == Double.doubleToLongBits(this.y)) return this;
         // Keep the hot path primitive: Axis carriers in a shared, general
         // normalizer otherwise escape when the JIT cannot inline that method.
         double floorX = Math.floor(newSubX);

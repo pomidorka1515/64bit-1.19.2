@@ -31,9 +31,9 @@ public final class Int1088SpatialSet {
         for (int i = 0; i < Int1088.LIMBS; i++) if (value.limb(i) != words[i]) return false;
         return true;
     }
-    private int find(long[] xx, int yy, long[] zz) {
+    private int find(long[] xx, int yy, long[] zz, int hash) {
         int mask = n - 1;
-        int slot = (int)hash(Int1088Math.hash(xx, 0, 17), yy, Int1088Math.hash(zz, 0, 17)) & mask;
+        int slot = hash & mask;
         while (bits[slot] != 0) {
             if (y[slot] == yy && matches(x[slot], xx) && matches(z[slot], zz)) return slot;
             slot = (slot + 1) & mask;
@@ -46,13 +46,13 @@ public final class Int1088SpatialSet {
     public boolean add(Int1088 xx, int yy, Int1088 zz) {
         try (Int1088Scratch xs = Int1088Scratch.acquire(); Int1088Scratch zs = Int1088Scratch.acquire()) {
             xs.copyFrom(xx); zs.copyFrom(zz);
-            return change(xs.limbs(), yy, zs.limbs(), true);
+            return change(xs.limbs(), xs.length(), yy, zs.limbs(), zs.length(), true);
         }
     }
     public boolean rem(Int1088 xx, int yy, Int1088 zz) {
         try (Int1088Scratch xs = Int1088Scratch.acquire(); Int1088Scratch zs = Int1088Scratch.acquire()) {
             xs.copyFrom(xx); zs.copyFrom(zz);
-            return change(xs.limbs(), yy, zs.limbs(), false);
+            return change(xs.limbs(), xs.length(), yy, zs.limbs(), zs.length(), false);
         }
     }
     public boolean add(long[] xx, int xo, int xl, int yy, long[] zz, int zo, int zl) {
@@ -65,13 +65,15 @@ public final class Int1088SpatialSet {
         if (xl < 1 || xl > 17 || zl < 1 || zl > 17) throw new IllegalArgumentException("Invalid limb count");
         try (Int1088Scratch xs = Int1088Scratch.acquire(); Int1088Scratch zs = Int1088Scratch.acquire()) {
             xs.copyFrom(xx, xo, xl); zs.copyFrom(zz, zo, zl);
-            return change(xs.limbs(), yy, zs.limbs(), add);
+            return change(xs.limbs(), xs.length(), yy, zs.limbs(), zs.length(), add);
         }
     }
-    private boolean change(long[] xx, int yy, long[] zz, boolean add) {
+    private boolean change(long[] xx, int xl, int yy, long[] zz, int zl, boolean add) {
         long mask = bit(xx[0], yy, zz[0]);
         xx[0] &= ~3L; zz[0] &= ~3L; yy &= ~3;
-        int slot = find(xx, yy, zz);
+        // Clearing the bottom two bits cannot change a canonical signed length.
+        int hash = (int)hash(Int1088Math.hash(xx, 0, xl), yy, Int1088Math.hash(zz, 0, zl));
+        int slot = find(xx, yy, zz, hash);
         if (!add) {
             if ((bits[slot] & mask) == 0) return false;
             bits[slot] &= ~mask;
@@ -84,7 +86,7 @@ public final class Int1088SpatialSet {
             return present;
         }
         if (size + 1 >= HashCommon.maxFill(n, loadFactor)) {
-            rehash(HashCommon.arraySize(size + 2, loadFactor)); slot = find(xx, yy, zz);
+            rehash(HashCommon.arraySize(size + 2, loadFactor)); slot = find(xx, yy, zz, hash);
         }
         x[slot] = Int1088.fromLimbs(xx, 0, 17); z[slot] = Int1088.fromLimbs(zz, 0, 17);
         y[slot] = yy; bits[slot] = mask; prev[slot] = last; next[slot] = -1;

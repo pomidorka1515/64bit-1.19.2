@@ -517,8 +517,12 @@ public final class Int1088Math {
     }
 
     public static long hash(long[] a, int ao, int alen) {
+        // Scratch views are often padded to seventeen words. Strip redundant
+        // sign words before avalanching; the suffix below restores the exact fold.
+        while (alen > 1 && a[ao + alen - 1] == (a[ao + alen - 2] >> 63)) --alen;
+        if (alen == 1) return hash(a[ao]);
+        if (alen == 2) return hash(a[ao], a[ao + 1]);
         long h = 0xcbf29ce484222325L;
-        long[] extension = a[ao + alen - 1] < 0 ? NEGATIVE_HASH_EXTENSION : POSITIVE_HASH_EXTENSION;
         // Avalanche each word before folding: raw FNV folding preserves structured
         // high-bit differences, which can also disappear when folded to 32 bits.
         int significant = Math.min(alen, N);
@@ -526,6 +530,7 @@ public final class Int1088Math {
             long mixed = HashCommon.murmurHash3(a[ao + i] + 0x9e3779b97f4a7c15L * (i + 1));
             h = (h ^ mixed) * 0x100000001b3L;
         }
+        long[] extension = a[ao + alen - 1] < 0 ? NEGATIVE_HASH_EXTENSION : POSITIVE_HASH_EXTENSION;
         for (int i = significant; i < N; ++i) h = (h ^ extension[i]) * 0x100000001b3L;
         return HashCommon.murmurHash3(h);
     }
@@ -549,5 +554,14 @@ public final class Int1088Math {
         }
         h = HashCommon.murmurHash3(h);
         return h;
+    }
+
+    /** Two inline limbs, including redundant sign extension; no temporary array. */
+    public static long hash(long low, long high) {
+        long h = (0xcbf29ce484222325L ^ HashCommon.murmurHash3(low + 0x9e3779b97f4a7c15L)) * 0x100000001b3L;
+        h = (h ^ HashCommon.murmurHash3(high + 0x3c6ef372fe94f82aL)) * 0x100000001b3L;
+        long[] extension = high < 0 ? NEGATIVE_HASH_EXTENSION : POSITIVE_HASH_EXTENSION;
+        for (int i = 2; i < N; ++i) h = (h ^ extension[i]) * 0x100000001b3L;
+        return HashCommon.murmurHash3(h);
     }
 }

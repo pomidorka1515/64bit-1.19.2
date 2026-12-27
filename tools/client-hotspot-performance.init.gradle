@@ -13,12 +13,13 @@ allprojects {
                         'tools/VisibilityGraphHotspotProbe.java', 'tools/VoxelShapeHotspotProbe.java',
                         'tools/NoiseSamplingHotspotProbe.java', 'tools/HeightmapHotspotProbe.java',
                         'tools/CoordinatePacketHotspotProbe.java', 'tools/BlockStateHotspotProbe.java',
-                        'tools/LiveClientHotspotProbe.java')
+                        'tools/LiveClientHotspotProbe.java', 'tools/Int1088HashPerformanceProbe.java')
                 classpath = sourceSets.main.runtimeClasspath
                 destinationDirectory = layout.buildDirectory.dir('classes/java/clientHotspotPerformance')
                 javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(17) }
             }
-            def entries = [liveClientHotspotProbe: 'net.minecraft.client.renderer.LiveClientHotspotProbe',
+            def entries = [int1088HashPerformanceProbe: 'net.minecraft.core.Int1088HashPerformanceProbe',
+              liveClientHotspotProbe: 'net.minecraft.client.renderer.LiveClientHotspotProbe',
               clientHotspotPerformanceProbe: 'net.minecraft.client.renderer.ClientHotspotPerformanceProbe',
               mutableCoordinatePerformanceProbe: 'net.minecraft.core.MutableCoordinateHotspotProbe',
              noiseVertexPerformanceProbe: 'net.minecraft.world.level.levelgen.synth.NoiseVertexPerformanceProbe',

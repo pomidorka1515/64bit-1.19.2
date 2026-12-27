@@ -794,12 +794,7 @@ public final class Int1088 implements Comparable<Int1088> {
     private long computeHash() {
         if (this.fitsLong()) return Int1088Math.hash(this.l0);
         if (this.rest != null) return Int1088Math.hash(this.rest, 0, this.length);
-        long h = 0xcbf29ce484222325L;
-        for (int i = 0; i < LIMBS; ++i) {
-            long mixed = it.unimi.dsi.fastutil.HashCommon.murmurHash3(this.limbUnchecked(i) + 0x9e3779b97f4a7c15L * (i + 1));
-            h = (h ^ mixed) * 0x100000001b3L;
-        }
-        return it.unimi.dsi.fastutil.HashCommon.murmurHash3(h);
+        return Int1088Math.hash(this.l0, this.l1);
     }
 
     public int hashXZ() {

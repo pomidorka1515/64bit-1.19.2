@@ -742,9 +742,15 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     private static boolean isSafeEntityScan(SectorAABB box) {
-        double width = WorldBounds.distance(box.maxBlockXForRangeInclusive(), box.minBlockXForRange()) + 1.0D;
-        double depth = WorldBounds.distance(box.maxBlockZForRangeInclusive(), box.minBlockZForRange()) + 1.0D;
-        double height = (double) box.maxBlockYExclusive() - box.minBlockYForRange();
+        return isSafeEntityScan(box.minBlockXForRange(), box.minBlockYForRange(), box.minBlockZForRange(),
+                box.maxBlockXForRangeInclusive(), box.maxBlockYExclusive(), box.maxBlockZForRangeInclusive());
+    }
+
+    private static boolean isSafeEntityScan(Int1088 minX, int minY, Int1088 minZ,
+            Int1088 maxX, int maxY, Int1088 maxZ) {
+        double width = WorldBounds.distance(maxX, minX) + 1.0D;
+        double depth = WorldBounds.distance(maxZ, minZ) + 1.0D;
+        double height = (double) maxY - minY;
         return width <= 64.0D && depth <= 64.0D && height >= 0.0D
                 && width * height * depth <= Integer.MAX_VALUE;
     }
@@ -1319,12 +1325,11 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     private void checkInsideSectorBlocks() {
         SectorAABB exact = this.getSectorBoundingBox();
         // The small inset preserves vanilla's boundary behavior without converting the world X/Z to doubles.
-        SectorAABB scan = exact.inflate(-0.001D, -0.001D, -0.001D);
-        if (!isSafeEntityScan(scan))
+        Int1088 minX = exact.minBlockXForRange(0.001D), minZ = exact.minBlockZForRange(0.001D);
+        Int1088 maxX = exact.maxBlockXForRangeInclusive(0.001D), maxZ = exact.maxBlockZForRangeInclusive(0.001D);
+        int minY = exact.minBlockYForRange(0.001D), maxY = exact.maxBlockYExclusive(0.001D);
+        if (!isSafeEntityScan(minX, minY, minZ, maxX, maxY, maxZ))
             return;
-        Int1088 minX = scan.minBlockXForRange(), minZ = scan.minBlockZForRange();
-        Int1088 maxX = scan.maxBlockXForRangeInclusive(), maxZ = scan.maxBlockZForRangeInclusive();
-        int minY = scan.minBlockYForRange(), maxY = scan.maxBlockYExclusive();
         if (!this.level.hasChunksAt(minX, minY, minZ, maxX, maxY, maxZ))
             return;
         // Safe scans span at most 64 blocks; low-limb subtraction also works across carries.

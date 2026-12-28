@@ -10,6 +10,61 @@ import org.junit.jupiter.api.Test;
 
 class SectorAABBTest {
     private static volatile AABB mirrorSink;
+    private static volatile Int1088 rangeSink;
+
+    @Test
+    void insetRangesMatchInflatedBoxesAtSeamsEdgesAndTinyExtents() {
+        java.util.List<Int1088> coordinates = new java.util.ArrayList<>();
+        coordinates.add(Int1088.MIN);
+        coordinates.add(Int1088.MAX);
+        coordinates.add(Int1088.ZERO);
+        for (int bit = 64; bit <= 1024; bit += 64) {
+            Int1088 seam = Int1088.ONE.shiftLeftSaturated(bit);
+            coordinates.add(seam);
+            coordinates.add(seam.negate());
+        }
+        for (Int1088 coordinate : coordinates) {
+            for (double fraction : new double[] {0, 0.0005, 0.001, 0.5, 0.999, Math.nextDown(1.0)}) {
+                for (double size : new double[] {0, 0.0005, 0.002, 0.6, 1, 2, 64, 65}) {
+                    SectorAABB box = new SectorAABB(coordinate, fraction, -0.001, coordinate, fraction,
+                            coordinate, fraction + size, -0.001 + size, coordinate, fraction + size);
+                    for (double inset : new double[] {0, 0.001, 1}) {
+                        SectorAABB expected = box.inflate(-inset, -inset, -inset);
+                        assertEquals(expected.minBlockXForRange(), box.minBlockXForRange(inset));
+                        assertEquals(expected.minBlockZForRange(), box.minBlockZForRange(inset));
+                        assertEquals(expected.maxBlockXForRangeInclusive(), box.maxBlockXForRangeInclusive(inset));
+                        assertEquals(expected.maxBlockZForRangeInclusive(), box.maxBlockZForRangeInclusive(inset));
+                        assertEquals(expected.minBlockYForRange(), box.minBlockYForRange(inset));
+                        assertEquals(expected.maxBlockYExclusive(), box.maxBlockYExclusive(inset));
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    void insetRangesDoNotAllocateForOrdinaryWideCoordinates() {
+        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        bean.setThreadAllocatedMemoryEnabled(true);
+        SectorAABB box = SectorAABB.around(SectorVec3.fromBlockAndFraction(
+                Int1088.ONE.shiftLeftSaturated(1024), 0.5, 64, Int1088.MIN, 0.5), 0.6, 1.8);
+        for (int i = 0; i < 30000; ++i) readInsetRanges(box);
+        long thread = Thread.currentThread().getId();
+        long before = bean.getThreadAllocatedBytes(thread);
+        for (int i = 0; i < 10000; ++i) readInsetRanges(box);
+        long bytes = bean.getThreadAllocatedBytes(thread) - before;
+        org.junit.jupiter.api.Assertions.assertTrue(bytes <= 1024, "allocated " + bytes + " bytes");
+    }
+
+    private static void readInsetRanges(SectorAABB box) {
+        rangeSink = box.minBlockXForRange(0.001);
+        rangeSink = box.maxBlockXForRangeInclusive(0.001);
+        rangeSink = box.minBlockZForRange(0.001);
+        rangeSink = box.maxBlockZForRangeInclusive(0.001);
+        box.minBlockYForRange(0.001);
+        box.maxBlockYExclusive(0.001);
+    }
 
     @Test
     void compatibilityMirrorMatchesExactCornersWithoutTemporaryVectors() {

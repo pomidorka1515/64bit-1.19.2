@@ -212,6 +212,58 @@ public final class SectorAABB {
         return ceilToInt(this.maxY);
     }
 
+    /**
+     * Range of {@code inflate(-inset, -inset, -inset)} without constructing a box
+     * or endpoints. Insets are local (at most one block); inverted endpoints of
+     * very small boxes are reordered just as they are by {@link #inflate}.
+     */
+    public Int1088 minBlockXForRange(double inset) {
+        return insetRangeEndpoint(this.minX, this.maxX, inset, false);
+    }
+
+    public Int1088 maxBlockXForRangeInclusive(double inset) {
+        return insetRangeEndpoint(this.minX, this.maxX, inset, true);
+    }
+
+    public Int1088 minBlockZForRange(double inset) {
+        return insetRangeEndpoint(this.minZ, this.maxZ, inset, false);
+    }
+
+    public Int1088 maxBlockZForRangeInclusive(double inset) {
+        return insetRangeEndpoint(this.minZ, this.maxZ, inset, true);
+    }
+
+    public int minBlockYForRange(double inset) {
+        checkLocalInset(inset);
+        return floorToInt(Math.min(this.minY + inset, this.maxY - inset));
+    }
+
+    public int maxBlockYExclusive(double inset) {
+        checkLocalInset(inset);
+        return ceilToInt(Math.max(this.minY + inset, this.maxY - inset));
+    }
+
+    private static void checkLocalInset(double inset) {
+        if (!(inset >= 0.0D && inset <= 1.0D))
+            throw new IllegalArgumentException("Inset must be finite and between zero and one");
+    }
+
+    private static Int1088 insetRangeEndpoint(Endpoint min, Endpoint max, double inset, boolean upper) {
+        checkLocalInset(inset);
+        double low = min.fraction + inset, high = max.fraction - inset;
+        long lowCarry = (long) Math.floor(low), highCarry = (long) Math.floor(high);
+        Int1088 lowBlock = min.block.addSaturated(lowCarry);
+        Int1088 highBlock = max.block.addSaturated(highCarry);
+        double lowFraction = SectorVec3.carriedFraction(min.block, lowBlock, lowCarry, low - lowCarry);
+        double highFraction = SectorVec3.carriedFraction(max.block, highBlock, highCarry, high - highCarry);
+        int order = lowBlock.compareTo(highBlock);
+        if (order == 0) order = Double.compare(lowFraction, highFraction);
+        boolean useLow = upper ? order > 0 : order <= 0;
+        Int1088 block = useLow ? lowBlock : highBlock;
+        double fraction = useLow ? lowFraction : highFraction;
+        return upper && fraction == 0.0D ? WorldBounds.addBlockOffset(block, -1L) : block;
+    }
+
     private Int1088 maxBlockXOrZExclusive(Endpoint endpoint) {
         return endpoint.fraction == 0.0D ? endpoint.block : WorldBounds.addBlockOffset(endpoint.block, 1L);
     }

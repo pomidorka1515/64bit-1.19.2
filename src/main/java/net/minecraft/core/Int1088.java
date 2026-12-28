@@ -140,8 +140,8 @@ public final class Int1088 implements Comparable<Int1088> {
     }
 
     public static Int1088 fromLong(long value) {
-        if (value == 0) return ZERO;
-        if (value == 1) return ONE;
+        // Only 0 and 1 have no bits set above the lowest bit.
+        if ((value & ~1L) == 0) return value == 0 ? ZERO : ONE;
         return LIMB_CACHE.get().getLong(value);
     }
 

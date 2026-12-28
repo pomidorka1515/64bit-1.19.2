@@ -5,15 +5,74 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.google.common.collect.ImmutableList;
 
 import net.minecraft.core.Int1088;
+import net.minecraft.core.Holder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeAll;
 
 import java.lang.management.ManagementFactory;
 
 class SurfaceRuleAllocationTest {
     private static volatile BlockState sink;
+    private static volatile Object biomeSink;
+
+    @BeforeAll
+    static void bootstrap() {
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+    }
+
+    @Test
+    void biomeLookupIsLazyMemoizedAndRetainsExactUpdateCoordinates() {
+        Holder<Biome> biome = Holder.direct(null);
+        int[] calls = {0};
+        BlockPos[] seen = {null};
+        var context = new SurfaceRules.Context(null, null, null, null, pos -> {
+            ++calls[0];
+            seen[0] = pos.immutable();
+            return biome;
+        }, null, null);
+        context.updateY(1, 1, Integer.MIN_VALUE, Int1088.MIN, Integer.MAX_VALUE, Int1088.MAX);
+        assertEquals(0, calls[0]);
+        context.pos.set(Int1088.ZERO, 0, Int1088.ZERO);
+        assertSame(biome, context.getBiome());
+        assertSame(biome, context.getBiome());
+        assertEquals(1, calls[0]);
+        assertEquals(new BlockPos(Int1088.MIN, Integer.MAX_VALUE, Int1088.MAX), seen[0]);
+        // Invalidation must not depend on a non-overflowing update counter.
+        context.lastUpdateY = Long.MAX_VALUE;
+        context.updateY(1, 1, Integer.MIN_VALUE, Int1088.MAX, Integer.MIN_VALUE, Int1088.MIN);
+        assertEquals(Long.MIN_VALUE, context.lastUpdateY);
+        assertEquals(1, calls[0]);
+        assertSame(biome, context.getBiome());
+        assertEquals(2, calls[0]);
+        assertEquals(new BlockPos(Int1088.MAX, Integer.MIN_VALUE, Int1088.MIN), seen[0]);
+    }
+
+    @Test
+    void updatingSurfaceYDoesNotAllocate() {
+        Holder<Biome> biome = Holder.direct(null);
+        var context = new SurfaceRules.Context(null, null, null, null, pos -> biome, null, null);
+        var memory = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
+        org.junit.jupiter.api.Assumptions.assumeTrue(memory.isThreadAllocatedMemorySupported());
+        memory.setThreadAllocatedMemoryEnabled(true);
+        for (int i = 0; i < 100000; ++i) {
+            context.updateY(1, 1, Integer.MIN_VALUE, Int1088.MIN, i, Int1088.MAX);
+            biomeSink = context.getBiome();
+        }
+        long thread = Thread.currentThread().getId();
+        long before = memory.getThreadAllocatedBytes(thread);
+        for (int i = 0; i < 100000; ++i) {
+            context.updateY(1, 1, Integer.MIN_VALUE, Int1088.MIN, i, Int1088.MAX);
+            biomeSink = context.getBiome();
+        }
+        long allocated = memory.getThreadAllocatedBytes(thread) - before;
+        assertTrue(allocated < 1024, "surface Y updates allocated " + allocated + " bytes");
+    }
 
     @Test
     void sequenceRetainsOrderAndShortCircuitsWithoutPerBlockIterators() {

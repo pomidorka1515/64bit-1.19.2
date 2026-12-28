@@ -1,6 +1,5 @@
 package net.minecraft.world.level.levelgen;
 
-import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -28,7 +27,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
@@ -187,7 +185,7 @@ public class SurfaceRules {
                 }
 
                 protected boolean compute() {
-                    return this.context.biome.get().is(BiomeConditionSource.this.biomeNameTest);
+                    return this.context.getBiome().is(BiomeConditionSource.this.biomeNameTest);
                 }
             }
 
@@ -288,7 +286,10 @@ public class SurfaceRules {
         private int minSurfaceLevel;
         long lastUpdateY = -9223372036854775807L;
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        Supplier<Holder<Biome>> biome;
+        @Nullable private Holder<Biome> biome;
+        private boolean biomeComputed;
+        private Int1088 biomeX = Int1088.ZERO;
+        private Int1088 biomeZ = Int1088.ZERO;
         int blockY;
         int waterHeight;
         int stoneDepthBelow;
@@ -317,14 +318,24 @@ public class SurfaceRules {
 
         protected void updateY(int p_189577_, int p_189578_, int p_189579_, Int1088 i, int p_189581_, Int1088 k) {
             ++this.lastUpdateY;
-            this.biome =
-                    Suppliers.memoize(() -> {
-                        return this.biomeGetter.apply(this.pos.set(i, p_189581_, k));
-                    });
+            this.biome = null;
+            this.biomeComputed = false;
+            this.biomeX = i;
+            this.biomeZ = k;
             this.blockY = p_189581_;
             this.waterHeight = p_189579_;
             this.stoneDepthBelow = Math.max(0, p_189578_);
             this.stoneDepthAbove = Math.max(0, p_189577_);
+        }
+
+        Holder<Biome> getBiome() {
+            if (!this.biomeComputed) {
+                // Keep lookup lazy, using the exact updateY coordinates rather than
+                // the shared mutable position (also used by temperature checks).
+                this.biome = this.biomeGetter.apply(this.pos.set(this.biomeX, this.blockY, this.biomeZ));
+                this.biomeComputed = true;
+            }
+            return this.biome;
         }
 
         protected double getSurfaceSecondary() {
@@ -429,7 +440,7 @@ public class SurfaceRules {
             }
 
             protected boolean compute() {
-                return this.context.biome.get().value().coldEnoughToSnow(this.context.pos.set(this.context.blockX, this.context.blockY, this.context.blockZ));
+                return this.context.getBiome().value().coldEnoughToSnow(this.context.pos.set(this.context.blockX, this.context.blockY, this.context.blockZ));
             }
         }
     }

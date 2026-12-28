@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
@@ -67,25 +68,29 @@ public class AlterGroundDecorator extends TreeDecorator {
     }
 
     private void placeCircle(TreeDecorator.Context pContext, BlockPos pPos) {
-        for (int i = -2; i <= 2; ++i) {
-            for (int j = -2; j <= 2; ++j) {
-                if (Math.abs(i) != 2 || Math.abs(j) != 2) {
-                    this.placeBlockAt(pContext, pPos.offset(i, 0, j));
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+            for (int i = -2; i <= 2; ++i) {
+                for (int j = -2; j <= 2; ++j) {
+                    if (Math.abs(i) != 2 || Math.abs(j) != 2) {
+                        this.placeBlockAt(pContext, scratch.pos().setWithOffset(pPos, i, 0, j));
+                    }
                 }
             }
         }
     }
 
     private void placeBlockAt(TreeDecorator.Context pContext, BlockPos pPos) {
-        for (int i = 2; i >= -3; --i) {
-            BlockPos blockpos = pPos.above(i);
-            if (Feature.isGrassOrDirt(pContext.level(), blockpos)) {
-                pContext.setBlock(blockpos, this.provider.getState(pContext.random(), pPos));
-                break;
-            }
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+            for (int i = 2; i >= -3; --i) {
+                BlockPos blockpos = scratch.pos().setWithOffset(pPos, 0, i, 0);
+                if (Feature.isGrassOrDirt(pContext.level(), blockpos)) {
+                    pContext.setBlock(blockpos, this.provider.getState(pContext.random(), pPos));
+                    break;
+                }
 
-            if (!pContext.isAir(blockpos) && i < 0) {
-                break;
+                if (!pContext.isAir(blockpos) && i < 0) {
+                    break;
+                }
             }
         }
     }

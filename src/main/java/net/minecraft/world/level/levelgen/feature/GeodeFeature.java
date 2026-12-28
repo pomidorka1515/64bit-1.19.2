@@ -99,6 +99,7 @@ public class GeodeFeature extends Feature<GeodeConfiguration> {
 
         List<BlockPos> list2 = Lists.newArrayList();
         Predicate<BlockState> predicate = isReplaceable(geodeconfiguration.geodeBlockSettings.cannotReplace);
+        BlockPos.MutableBlockPos neighbor = new BlockPos.MutableBlockPos();
 
         for (BlockPos blockpos3 : BlockPos.betweenClosed(blockpos.offset(i, i, i), blockpos.offset(j, j, j))) {
             // Noise sampling and block writes both retain the full address.
@@ -126,7 +127,7 @@ public class GeodeFeature extends Feature<GeodeConfiguration> {
                     this.safeSetBlock(worldgenlevel, blockpos3, Blocks.AIR.defaultBlockState(), predicate);
 
                     for (Direction direction1 : DIRECTIONS) {
-                        BlockPos blockpos2 = blockpos3.relative(direction1);
+                        BlockPos blockpos2 = neighbor.setWithOffset(blockpos3, direction1);
                         FluidState fluidstate = worldgenlevel.getFluidState(blockpos2);
                         if (!fluidstate.isEmpty()) {
                             worldgenlevel.scheduleTick(blockpos2, fluidstate.getType(), 0);
@@ -163,7 +164,7 @@ public class GeodeFeature extends Feature<GeodeConfiguration> {
                     blockstate1 = blockstate1.setValue(BlockStateProperties.FACING, direction);
                 }
 
-                BlockPos blockpos5 = blockpos4.relative(direction);
+                BlockPos blockpos5 = neighbor.setWithOffset(blockpos4, direction);
                 BlockState blockstate2 = worldgenlevel.getBlockState(blockpos5);
                 if (blockstate1.hasProperty(BlockStateProperties.WATERLOGGED)) {
                     blockstate1 = blockstate1.setValue(BlockStateProperties.WATERLOGGED, Boolean.valueOf(blockstate2.getFluidState().isSource()));

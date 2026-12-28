@@ -33,7 +33,9 @@ public class WouldSurvivePredicate implements BlockPredicate {
     }
 
     public boolean test(WorldGenLevel p_190574_, BlockPos p_190575_) {
-        return this.state.canSurvive(p_190574_, p_190575_.offset(this.offset));
+        try (net.minecraft.core.BlockPosScratch scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+            return this.state.canSurvive(p_190574_, scratch.pos().setWithOffset(p_190575_, this.offset));
+        }
     }
 
     public BlockPredicateType<?> type() {

@@ -33,8 +33,10 @@ public class HasSturdyFacePredicate implements BlockPredicate {
     }
 
     public boolean test(WorldGenLevel p_198324_, BlockPos p_198325_) {
-        BlockPos blockpos = p_198325_.offset(this.offset);
-        return p_198324_.getBlockState(blockpos).isFaceSturdy(p_198324_, blockpos, this.direction);
+        try (net.minecraft.core.BlockPosScratch scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+            BlockPos blockpos = scratch.pos().setWithOffset(p_198325_, this.offset);
+            return p_198324_.getBlockState(blockpos).isFaceSturdy(p_198324_, blockpos, this.direction);
+        }
     }
 
     public BlockPredicateType<?> type() {

@@ -3,6 +3,8 @@ package net.minecraft.world.level.levelgen.feature;
 import com.mojang.serialization.Codec;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
+import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
@@ -15,6 +17,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfi
 import net.minecraft.world.level.material.Material;
 
 public class IcebergFeature extends Feature<BlockStateConfiguration> {
+    private static final Direction[] SMOOTH_DIRECTIONS = {Direction.WEST, Direction.EAST, Direction.NORTH, Direction.SOUTH};
     public IcebergFeature(Codec<BlockStateConfiguration> pCodec) {
         super(pCodec);
     }
@@ -105,21 +108,23 @@ public class IcebergFeature extends Feature<BlockStateConfiguration> {
     }
 
     private void carve(int pRadius, int pLocalY, BlockPos pPos, LevelAccessor pLevel, boolean pPlaceWater, double pPerpendicularAngle, BlockPos pEllipseOrigin, int pMajorRadius, int pMinorRadius) {
-        int i = pRadius + 1 + pMajorRadius / 3;
-        int j = Math.min(pRadius - 3, 3) + pMinorRadius / 2 - 1;
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+            int i = pRadius + 1 + pMajorRadius / 3;
+            int j = Math.min(pRadius - 3, 3) + pMinorRadius / 2 - 1;
 
-        for (int k = -i; k < i; ++k) {
-            for (int l = -i; l < i; ++l) {
-                double d0 = this.signedDistanceEllipse(k, l, pEllipseOrigin, i, j, pPerpendicularAngle);
-                if (d0 < 0.0D) {
-                    BlockPos blockpos = pPos.offset(k, pLocalY, l);
-                    BlockState blockstate = pLevel.getBlockState(blockpos);
-                    if (isIcebergState(blockstate) || blockstate.is(Blocks.SNOW_BLOCK)) {
-                        if (pPlaceWater) {
-                            this.setBlock(pLevel, blockpos, Blocks.WATER.defaultBlockState());
-                        } else {
-                            this.setBlock(pLevel, blockpos, Blocks.AIR.defaultBlockState());
-                            this.removeFloatingSnowLayer(pLevel, blockpos);
+            for (int k = -i; k < i; ++k) {
+                for (int l = -i; l < i; ++l) {
+                    double d0 = this.signedDistanceEllipse(k, l, pEllipseOrigin, i, j, pPerpendicularAngle);
+                    if (d0 < 0.0D) {
+                        BlockPos blockpos = scratch.pos().setWithOffset(pPos, k, pLocalY, l);
+                        BlockState blockstate = pLevel.getBlockState(blockpos);
+                        if (isIcebergState(blockstate) || blockstate.is(Blocks.SNOW_BLOCK)) {
+                            if (pPlaceWater) {
+                                this.setBlock(pLevel, blockpos, Blocks.WATER.defaultBlockState());
+                            } else {
+                                this.setBlock(pLevel, blockpos, Blocks.AIR.defaultBlockState());
+                                this.removeFloatingSnowLayer(pLevel, blockpos);
+                            }
                         }
                     }
                 }
@@ -128,8 +133,11 @@ public class IcebergFeature extends Feature<BlockStateConfiguration> {
     }
 
     private void removeFloatingSnowLayer(LevelAccessor pLevel, BlockPos pPos) {
-        if (pLevel.getBlockState(pPos.above()).is(Blocks.SNOW)) {
-            this.setBlock(pLevel, pPos.above(), Blocks.AIR.defaultBlockState());
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+            BlockPos above = scratch.pos().setWithOffset(pPos, Direction.UP);
+            if (pLevel.getBlockState(above).is(Blocks.SNOW)) {
+                this.setBlock(pLevel, above, Blocks.AIR.defaultBlockState());
+            }
         }
     }
 
@@ -153,13 +161,14 @@ public class IcebergFeature extends Feature<BlockStateConfiguration> {
                         ? this.signedDistanceEllipse(pLocalX, pLocalZ, BlockPos.ZERO, pMajorRadius, this.getEllipseC(pLocalY, pHeight, pMinorRadius), pAngle)
                         : this.signedDistanceCircle(pLocalX, pLocalZ, BlockPos.ZERO, pRadius, pRandom);
         if (d0 < 0.0D) {
-            BlockPos blockpos = pPos.offset(pLocalX, pLocalY, pLocalZ);
             double d1 = pElliptical ? -0.5D : (double) (-6 - pRandom.nextInt(3));
             if (d0 > d1 && pRandom.nextDouble() > 0.9D) {
                 return;
             }
 
-            this.setIcebergBlock(blockpos, pLevel, pRandom, pHeight - pLocalY, pHeight, pElliptical, pPlaceSnow, pState);
+            try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+                this.setIcebergBlock(scratch.pos().setWithOffset(pPos, pLocalX, pLocalY, pLocalZ), pLevel, pRandom, pHeight - pLocalY, pHeight, pElliptical, pPlaceSnow, pState);
+            }
         }
     }
 
@@ -228,26 +237,33 @@ public class IcebergFeature extends Feature<BlockStateConfiguration> {
     }
 
     private boolean belowIsAir(BlockGetter pLevel, BlockPos pPos) {
-        return pLevel.getBlockState(pPos.below()).getMaterial() == Material.AIR;
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+            return pLevel.getBlockState(scratch.pos().setWithOffset(pPos, Direction.DOWN)).getMaterial() == Material.AIR;
+        }
     }
 
     private void smooth(LevelAccessor pLevel, BlockPos pPos, int pMajorRadius, int pHeight, boolean pElliptical, int pMinorRadius) {
+        try (BlockPosScratch target = BlockPosScratch.acquire(); BlockPosScratch neighbor = BlockPosScratch.acquire()) {
+            this.smooth(pLevel, pPos, pMajorRadius, pHeight, pElliptical, pMinorRadius, target.pos(), neighbor.pos());
+        }
+    }
+
+    private void smooth(LevelAccessor pLevel, BlockPos pPos, int pMajorRadius, int pHeight, boolean pElliptical, int pMinorRadius, BlockPos.MutableBlockPos target, BlockPos.MutableBlockPos neighbor) {
         int i = pElliptical ? pMinorRadius : pMajorRadius / 2;
 
         for (int j = -i; j <= i; ++j) {
             for (int k = -i; k <= i; ++k) {
                 for (int l = 0; l <= pHeight; ++l) {
-                    BlockPos blockpos = pPos.offset(j, l, k);
+                    BlockPos blockpos = target.setWithOffset(pPos, j, l, k);
                     BlockState blockstate = pLevel.getBlockState(blockpos);
                     if (isIcebergState(blockstate) || blockstate.is(Blocks.SNOW)) {
                         if (this.belowIsAir(pLevel, blockpos)) {
                             this.setBlock(pLevel, blockpos, Blocks.AIR.defaultBlockState());
-                            this.setBlock(pLevel, blockpos.above(), Blocks.AIR.defaultBlockState());
+                            this.setBlock(pLevel, neighbor.setWithOffset(blockpos, Direction.UP), Blocks.AIR.defaultBlockState());
                         } else if (isIcebergState(blockstate)) {
-                            BlockState[] ablockstate = new BlockState[] {pLevel.getBlockState(blockpos.west()), pLevel.getBlockState(blockpos.east()), pLevel.getBlockState(blockpos.north()), pLevel.getBlockState(blockpos.south())};
                             int i1 = 0;
-
-                            for (BlockState blockstate1 : ablockstate) {
+                            for (Direction direction : SMOOTH_DIRECTIONS) {
+                                BlockState blockstate1 = pLevel.getBlockState(neighbor.setWithOffset(blockpos, direction));
                                 if (!isIcebergState(blockstate1)) {
                                     ++i1;
                                 }

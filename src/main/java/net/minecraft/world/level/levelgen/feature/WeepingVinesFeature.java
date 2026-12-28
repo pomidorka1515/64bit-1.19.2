@@ -3,6 +3,7 @@ package net.minecraft.world.level.levelgen.feature;
 import com.mojang.serialization.Codec;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -68,11 +69,12 @@ public class WeepingVinesFeature extends Feature<NoneFeatureConfiguration> {
 
     private void placeRoofWeepingVines(LevelAccessor pLevel, RandomSource pRandom, BlockPos pPos) {
         BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos above = new BlockPos.MutableBlockPos();
 
         for (int i = 0; i < 100; ++i) {
             blockpos$mutableblockpos.setWithOffset(pPos, pRandom.nextInt(8) - pRandom.nextInt(8), pRandom.nextInt(2) - pRandom.nextInt(7), pRandom.nextInt(8) - pRandom.nextInt(8));
             if (pLevel.isEmptyBlock(blockpos$mutableblockpos)) {
-                BlockState blockstate = pLevel.getBlockState(blockpos$mutableblockpos.above());
+                BlockState blockstate = pLevel.getBlockState(above.setWithOffset(blockpos$mutableblockpos, Direction.UP));
                 if (blockstate.is(Blocks.NETHERRACK) || blockstate.is(Blocks.NETHER_WART_BLOCK)) {
                     int j = Mth.nextInt(pRandom, 1, 8);
                     if (pRandom.nextInt(6) == 0) {
@@ -92,9 +94,15 @@ public class WeepingVinesFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     public static void placeWeepingVinesColumn(LevelAccessor pLevel, RandomSource pRandom, BlockPos.MutableBlockPos pPos, int pHeight, int pMinAge, int pMaxAge) {
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+            placeWeepingVinesColumn(pLevel, pRandom, pPos, pHeight, pMinAge, pMaxAge, scratch.pos());
+        }
+    }
+
+    private static void placeWeepingVinesColumn(LevelAccessor pLevel, RandomSource pRandom, BlockPos.MutableBlockPos pPos, int pHeight, int pMinAge, int pMaxAge, BlockPos.MutableBlockPos below) {
         for (int i = 0; i <= pHeight; ++i) {
             if (pLevel.isEmptyBlock(pPos)) {
-                if (i == pHeight || !pLevel.isEmptyBlock(pPos.below())) {
+                if (i == pHeight || !pLevel.isEmptyBlock(below.setWithOffset(pPos, Direction.DOWN))) {
                     pLevel.setBlock(pPos, Blocks.WEEPING_VINES.defaultBlockState().setValue(GrowingPlantHeadBlock.AGE, Integer.valueOf(Mth.nextInt(pRandom, pMinAge, pMaxAge))), 2);
                     break;
                 }

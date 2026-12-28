@@ -3,6 +3,7 @@ package net.minecraft.world.level.levelgen.feature;
 import com.mojang.serialization.Codec;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -16,20 +17,21 @@ public class IceSpikeFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> p_159882_) {
-        BlockPos blockpos = p_159882_.origin();
+        BlockPos.MutableBlockPos blockpos = p_159882_.origin().mutable();
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         RandomSource randomsource = p_159882_.random();
 
         WorldGenLevel worldgenlevel;
-        for (worldgenlevel = p_159882_.level(); worldgenlevel.isEmptyBlock(blockpos) && blockpos.getY() > worldgenlevel.getMinBuildHeight() + 2; blockpos = blockpos.below()) {}
+        for (worldgenlevel = p_159882_.level(); worldgenlevel.isEmptyBlock(blockpos) && blockpos.getY() > worldgenlevel.getMinBuildHeight() + 2; blockpos.move(Direction.DOWN)) {}
 
         if (!worldgenlevel.getBlockState(blockpos).is(Blocks.SNOW_BLOCK)) {
             return false;
         } else {
-            blockpos = blockpos.above(randomsource.nextInt(4));
+            blockpos.move(Direction.UP, randomsource.nextInt(4));
             int i = randomsource.nextInt(4) + 7;
             int j = i / 4 + randomsource.nextInt(2);
             if (j > 1 && randomsource.nextInt(60) == 0) {
-                blockpos = blockpos.above(10 + randomsource.nextInt(30));
+                blockpos.move(Direction.UP, 10 + randomsource.nextInt(30));
             }
 
             for (int k = 0; k < i; ++k) {
@@ -42,15 +44,17 @@ public class IceSpikeFeature extends Feature<NoneFeatureConfiguration> {
                     for (int j1 = -l; j1 <= l; ++j1) {
                         float f2 = (float) Mth.abs(j1) - 0.25F;
                         if ((i1 == 0 && j1 == 0 || !(f1 * f1 + f2 * f2 > f * f)) && (i1 != -l && i1 != l && j1 != -l && j1 != l || !(randomsource.nextFloat() > 0.75F))) {
-                            BlockState blockstate = worldgenlevel.getBlockState(blockpos.offset(i1, k, j1));
+                            cursor.setWithOffset(blockpos, i1, k, j1);
+                            BlockState blockstate = worldgenlevel.getBlockState(cursor);
                             if (blockstate.isAir() || isDirt(blockstate) || blockstate.is(Blocks.SNOW_BLOCK) || blockstate.is(Blocks.ICE)) {
-                                this.setBlock(worldgenlevel, blockpos.offset(i1, k, j1), Blocks.PACKED_ICE.defaultBlockState());
+                                this.setBlock(worldgenlevel, cursor, Blocks.PACKED_ICE.defaultBlockState());
                             }
 
                             if (k != 0 && l > 1) {
-                                blockstate = worldgenlevel.getBlockState(blockpos.offset(i1, -k, j1));
+                                cursor.setWithOffset(blockpos, i1, -k, j1);
+                                blockstate = worldgenlevel.getBlockState(cursor);
                                 if (blockstate.isAir() || isDirt(blockstate) || blockstate.is(Blocks.SNOW_BLOCK) || blockstate.is(Blocks.ICE)) {
-                                    this.setBlock(worldgenlevel, blockpos.offset(i1, -k, j1), Blocks.PACKED_ICE.defaultBlockState());
+                                    this.setBlock(worldgenlevel, cursor, Blocks.PACKED_ICE.defaultBlockState());
                                 }
                             }
                         }
@@ -67,7 +71,7 @@ public class IceSpikeFeature extends Feature<NoneFeatureConfiguration> {
 
             for (int l1 = -k1; l1 <= k1; ++l1) {
                 for (int i2 = -k1; i2 <= k1; ++i2) {
-                    BlockPos blockpos1 = blockpos.offset(l1, -1, i2);
+                    BlockPos.MutableBlockPos blockpos1 = cursor.setWithOffset(blockpos, l1, -1, i2);
                     int j2 = 50;
                     if (Math.abs(l1) == 1 && Math.abs(i2) == 1) {
                         j2 = randomsource.nextInt(5);
@@ -80,10 +84,10 @@ public class IceSpikeFeature extends Feature<NoneFeatureConfiguration> {
                         }
 
                         this.setBlock(worldgenlevel, blockpos1, Blocks.PACKED_ICE.defaultBlockState());
-                        blockpos1 = blockpos1.below();
+                        blockpos1.move(Direction.DOWN);
                         --j2;
                         if (j2 <= 0) {
-                            blockpos1 = blockpos1.below(randomsource.nextInt(5) + 1);
+                            blockpos1.move(Direction.DOWN, randomsource.nextInt(5) + 1);
                             j2 = randomsource.nextInt(5);
                         }
                     }

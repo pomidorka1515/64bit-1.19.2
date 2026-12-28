@@ -1,6 +1,8 @@
 package net.minecraft.world.level.block;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -100,13 +102,18 @@ public class CropBlock extends BushBlock implements BonemealableBlock {
     }
 
     protected static float getGrowthSpeed(Block pBlock, BlockGetter pLevel, BlockPos pPos) {
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+            return getGrowthSpeed(pBlock, pLevel, pPos, scratch.pos());
+        }
+    }
+
+    private static float getGrowthSpeed(Block pBlock, BlockGetter pLevel, BlockPos pPos, BlockPos.MutableBlockPos cursor) {
         float f = 1.0F;
-        BlockPos blockpos = pPos.below();
 
         for (int i = -1; i <= 1; ++i) {
             for (int j = -1; j <= 1; ++j) {
                 float f1 = 0.0F;
-                BlockState blockstate = pLevel.getBlockState(blockpos.offset(i, 0, j));
+                BlockState blockstate = pLevel.getBlockState(cursor.setWithOffset(pPos, i, -1, j));
                 if (blockstate.is(Blocks.FARMLAND)) {
                     f1 = 1.0F;
                     if (blockstate.getValue(FarmBlock.MOISTURE) > 0) {
@@ -122,17 +129,16 @@ public class CropBlock extends BushBlock implements BonemealableBlock {
             }
         }
 
-        BlockPos blockpos1 = pPos.north();
-        BlockPos blockpos2 = pPos.south();
-        BlockPos blockpos3 = pPos.west();
-        BlockPos blockpos4 = pPos.east();
-        boolean flag = pLevel.getBlockState(blockpos3).is(pBlock) || pLevel.getBlockState(blockpos4).is(pBlock);
-        boolean flag1 = pLevel.getBlockState(blockpos1).is(pBlock) || pLevel.getBlockState(blockpos2).is(pBlock);
+        boolean flag = pLevel.getBlockState(cursor.setWithOffset(pPos, Direction.WEST)).is(pBlock) || pLevel.getBlockState(cursor.setWithOffset(pPos, Direction.EAST)).is(pBlock);
+        boolean flag1 = pLevel.getBlockState(cursor.setWithOffset(pPos, Direction.NORTH)).is(pBlock) || pLevel.getBlockState(cursor.setWithOffset(pPos, Direction.SOUTH)).is(pBlock);
         if (flag && flag1) {
             f /= 2.0F;
         } else {
             boolean flag2 =
-                    pLevel.getBlockState(blockpos3.north()).is(pBlock) || pLevel.getBlockState(blockpos4.north()).is(pBlock) || pLevel.getBlockState(blockpos4.south()).is(pBlock) || pLevel.getBlockState(blockpos3.south()).is(pBlock);
+                    pLevel.getBlockState(cursor.setWithOffset(pPos, -1, 0, -1)).is(pBlock)
+                            || pLevel.getBlockState(cursor.setWithOffset(pPos, 1, 0, -1)).is(pBlock)
+                            || pLevel.getBlockState(cursor.setWithOffset(pPos, 1, 0, 1)).is(pBlock)
+                            || pLevel.getBlockState(cursor.setWithOffset(pPos, -1, 0, 1)).is(pBlock);
             if (flag2) {
                 f /= 2.0F;
             }

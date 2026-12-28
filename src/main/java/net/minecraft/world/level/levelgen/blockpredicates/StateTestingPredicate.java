@@ -24,7 +24,9 @@ public abstract class StateTestingPredicate implements BlockPredicate {
     }
 
     public final boolean test(WorldGenLevel p_190543_, BlockPos p_190544_) {
-        return this.test(p_190543_.getBlockState(p_190544_.offset(this.offset)));
+        try (net.minecraft.core.BlockPosScratch scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+            return this.test(p_190543_.getBlockState(scratch.pos().setWithOffset(p_190544_, this.offset)));
+        }
     }
 
     protected abstract boolean test(BlockState pState);

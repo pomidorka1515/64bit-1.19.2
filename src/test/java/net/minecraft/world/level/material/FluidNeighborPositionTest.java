@@ -17,6 +17,35 @@ import java.util.Map;
 
 class FluidNeighborPositionTest {
     @Test
+    void recursiveSlopeSearchKeepsParentPositionsStableAndFindsNearestHole() {
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+        FlowingFluid water = (FlowingFluid) Fluids.WATER;
+        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.fromLong(Long.MAX_VALUE), Int1088.ONE.shiftLeftSaturated(1024)}) {
+            BlockPos center = new BlockPos(base, 64, base);
+            BlockPos hole = center.east(3).below();
+            boolean[] nested = {false};
+            LevelReader reader = (LevelReader) Proxy.newProxyInstance(LevelReader.class.getClassLoader(), new Class<?>[] {LevelReader.class}, (proxy, method, args) -> {
+                if (!method.getName().equals("getBlockState") && !method.getName().equals("getFluidState")) throw new AssertionError(method.getName());
+                BlockPos pos = (BlockPos) args[0];
+                BlockPos before = pos.immutable();
+                if (!nested[0]) {
+                    nested[0] = true;
+                    try {
+                        water.getSpread((LevelReader) proxy, center, Blocks.WATER.defaultBlockState());
+                    } finally {
+                        nested[0] = false;
+                    }
+                }
+                assertEquals(before, pos, "Recursive/reentrant spread changed the parent cursor");
+                BlockState state = pos.getY() < 64 && !pos.equals(hole) ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState();
+                return method.getName().equals("getFluidState") ? state.getFluidState() : state;
+            });
+            assertEquals(java.util.Set.of(Direction.EAST), water.getSpread(reader, center, Blocks.WATER.defaultBlockState()).keySet());
+        }
+    }
+
+    @Test
     void scalarFlowMatchesFrozenVectorNormalization() {
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();

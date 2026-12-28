@@ -25,7 +25,7 @@ public class InsideWorldBoundsPredicate implements BlockPredicate {
     }
 
     public boolean test(WorldGenLevel p_190470_, BlockPos p_190471_) {
-        return !p_190470_.isOutsideBuildHeight(p_190471_.offset(this.offset));
+        return !p_190470_.isOutsideBuildHeight(p_190471_.getY() + this.offset.getY());
     }
 
     public BlockPredicateType<?> type() {

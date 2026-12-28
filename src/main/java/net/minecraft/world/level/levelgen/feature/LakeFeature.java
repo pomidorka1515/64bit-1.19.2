@@ -34,6 +34,7 @@ public class LakeFeature extends Feature<LakeFeature.Configuration> {
             return false;
         } else {
             blockpos = blockpos.below(4);
+            BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
             boolean[] aboolean = new boolean[2048];
             int i = randomsource.nextInt(4) + 4;
 
@@ -74,12 +75,13 @@ public class LakeFeature extends Feature<LakeFeature.Configuration> {
                                                 || l2 < 7 && aboolean[(k1 * 16 + k) * 8 + l2 + 1]
                                                 || l2 > 0 && aboolean[(k1 * 16 + k) * 8 + (l2 - 1)]);
                         if (flag) {
-                            Material material = worldgenlevel.getBlockState(blockpos.offset(k1, l2, k)).getMaterial();
+                            cursor.setWithOffset(blockpos, k1, l2, k);
+                            Material material = worldgenlevel.getBlockState(cursor).getMaterial();
                             if (l2 >= 4 && material.isLiquid()) {
                                 return false;
                             }
 
-                            if (l2 < 4 && !material.isSolid() && worldgenlevel.getBlockState(blockpos.offset(k1, l2, k)) != blockstate1) {
+                            if (l2 < 4 && !material.isSolid() && worldgenlevel.getBlockState(cursor) != blockstate1) {
                                 return false;
                             }
                         }
@@ -91,7 +93,7 @@ public class LakeFeature extends Feature<LakeFeature.Configuration> {
                 for (int i2 = 0; i2 < 16; ++i2) {
                     for (int i3 = 0; i3 < 8; ++i3) {
                         if (aboolean[(l1 * 16 + i2) * 8 + i3]) {
-                            BlockPos blockpos1 = blockpos.offset(l1, i3, i2);
+                            BlockPos blockpos1 = cursor.setWithOffset(blockpos, l1, i3, i2);
                             if (this.canReplaceBlock(worldgenlevel.getBlockState(blockpos1))) {
                                 boolean flag1 = i3 >= 4;
                                 worldgenlevel.setBlock(blockpos1, flag1 ? AIR : blockstate1, 2);
@@ -119,9 +121,10 @@ public class LakeFeature extends Feature<LakeFeature.Configuration> {
                                                     || l3 < 7 && aboolean[(j2 * 16 + j3) * 8 + l3 + 1]
                                                     || l3 > 0 && aboolean[(j2 * 16 + j3) * 8 + (l3 - 1)]);
                             if (flag2 && (l3 < 4 || randomsource.nextInt(2) != 0)) {
-                                BlockState blockstate = worldgenlevel.getBlockState(blockpos.offset(j2, l3, j3));
+                                cursor.setWithOffset(blockpos, j2, l3, j3);
+                                BlockState blockstate = worldgenlevel.getBlockState(cursor);
                                 if (blockstate.getMaterial().isSolid() && !blockstate.is(BlockTags.LAVA_POOL_STONE_CANNOT_REPLACE)) {
-                                    BlockPos blockpos3 = blockpos.offset(j2, l3, j3);
+                                    BlockPos blockpos3 = cursor;
                                     worldgenlevel.setBlock(blockpos3, blockstate2, 2);
                                     this.markAboveForPostProcessing(worldgenlevel, blockpos3);
                                 }
@@ -135,7 +138,7 @@ public class LakeFeature extends Feature<LakeFeature.Configuration> {
                 for (int k2 = 0; k2 < 16; ++k2) {
                     for (int k3 = 0; k3 < 16; ++k3) {
                         int i4 = 4;
-                        BlockPos blockpos2 = blockpos.offset(k2, 4, k3);
+                        BlockPos blockpos2 = cursor.setWithOffset(blockpos, k2, 4, k3);
                         if (worldgenlevel.getBiome(blockpos2).value().shouldFreeze(worldgenlevel, blockpos2, false) && this.canReplaceBlock(worldgenlevel.getBlockState(blockpos2))) {
                             worldgenlevel.setBlock(blockpos2, Blocks.ICE.defaultBlockState(), 2);
                         }

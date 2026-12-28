@@ -191,15 +191,17 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     }
 
     protected void markAboveForPostProcessing(WorldGenLevel pLevel, BlockPos pBasePos) {
-        BlockPos.MutableBlockPos blockpos$mutableblockpos = pBasePos.mutable();
+        try (net.minecraft.core.BlockPosScratch scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+            BlockPos.MutableBlockPos blockpos$mutableblockpos = scratch.pos().set(pBasePos);
 
-        for (int i = 0; i < 2; ++i) {
-            blockpos$mutableblockpos.move(Direction.UP);
-            if (pLevel.getBlockState(blockpos$mutableblockpos).isAir()) {
-                return;
+            for (int i = 0; i < 2; ++i) {
+                blockpos$mutableblockpos.move(Direction.UP);
+                if (pLevel.getBlockState(blockpos$mutableblockpos).isAir()) {
+                    return;
+                }
+
+                pLevel.getChunk(blockpos$mutableblockpos).markPosForPostprocessing(blockpos$mutableblockpos);
             }
-
-            pLevel.getChunk(blockpos$mutableblockpos).markPosForPostprocessing(blockpos$mutableblockpos);
         }
     }
 }

@@ -62,16 +62,18 @@ public interface BlockGetter extends LevelHeightAccessor {
                     localFrom.add(
                             Math.abs(delta.x) < 1.0E-9D ? Math.copySign(1.0E-9D, delta.x) : delta.x,
                             Math.abs(delta.y) < 1.0E-9D ? Math.copySign(1.0E-9D, delta.y) : delta.y,
-                            Math.abs(delta.z) < 1.0E-9D ? Math.copySign(1.0E-9D, delta.z) : delta.z);
+                             Math.abs(delta.z) < 1.0E-9D ? Math.copySign(1.0E-9D, delta.z) : delta.z);
+            try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
             return traverseBlocks(
                     localFrom,
                     ddaTo,
                     pContext,
                     (context, local) -> {
-                        BlockPos world = new BlockPos(origin.originBlockX().addSaturated(local.getX()), origin.originBlockY() + local.getY(), origin.originBlockZ().addSaturated(local.getZ()));
+                        BlockPos world = scratch.pos().set(origin.originBlockX(), origin.originBlockY(), origin.originBlockZ()).move(local);
                         return context.isTargetBlock().test(this.getBlockState(world)) ? new BlockHitResult(Vec3.atCenterOf(world), Direction.UP, world, false) : null;
                     },
                     context -> BlockHitResult.missExact(to, Direction.UP, to.blockPosition()));
+            }
         }
         return traverseBlocks(
                 pContext.getFrom(),

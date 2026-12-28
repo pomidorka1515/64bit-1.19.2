@@ -1,17 +1,18 @@
 package net.minecraft.core;
 
 import com.mojang.serialization.Codec;
-import java.util.Spliterators;
-import java.util.function.Consumer;
-import java.util.Set;
-import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
 
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.entity.EntityAccess;
+
+import java.util.Set;
+import java.util.Spliterators;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 public class SectionPos extends Vec3i {
     public static final Codec<SectionPos> CODEC = Vec3i.CODEC.xmap(value -> of(value.getX(), value.getY(), value.getZ()), value -> value);
@@ -51,10 +52,8 @@ public class SectionPos extends Vec3i {
     }
 
     /**
-     * Reusable HashSet probe for hot section lookups.  It is deliberately not
-     * inserted into a set: unlike a normal SectionPos its coordinates may be
-     * changed between probes.  Keeping the probe here avoids constructing a
-     * short-lived SectionPos for every light-neighbor test.
+     * Reusable HashSet probe for hot section lookups. It is deliberately not inserted into a set: unlike a normal SectionPos its coordinates may be changed between probes. Keeping the probe here avoids constructing a short-lived SectionPos
+     * for every light-neighbor test.
      */
     public static final class MutableProbe extends SectionPos {
         public MutableProbe() {
@@ -90,8 +89,7 @@ public class SectionPos extends Vec3i {
         SectionPos[] cache = BLOCK_SECTIONS.get();
         int slot = cacheSlot(pChunkX, pChunkY, pChunkZ);
         SectionPos section = cache[slot];
-        if (section == null || section.getY() != pChunkY || !section.xFitsLong() || !section.zFitsLong()
-                || section.xLow() != pChunkX || section.zLow() != pChunkZ) {
+        if (section == null || section.getY() != pChunkY || !section.xFitsLong() || !section.zFitsLong() || section.xLow() != pChunkX || section.zLow() != pChunkZ) {
             cache[slot] = section = new SectionPos(pChunkX, pChunkY, pChunkZ, true);
         }
         return section;
@@ -102,22 +100,18 @@ public class SectionPos extends Vec3i {
         int slot = blockCacheSlot(pPos);
         SectionPos section = cache[slot];
         if (section == null || !section.containsUncached(pPos)) {
-            section = pPos.xFitsLong() && pPos.zFitsLong()
-                    ? new SectionPos(pPos.xLow() >> 4, pPos.getY() >> 4, pPos.zLow() >> 4, true)
-                    : new SectionPos(pPos);
+            section = pPos.xFitsLong() && pPos.zFitsLong() ? new SectionPos(pPos.xLow() >> 4, pPos.getY() >> 4, pPos.zLow() >> 4, true) : new SectionPos(pPos);
             cache[slot] = section;
         }
         return section;
     }
 
     private static int blockCacheSlot(BlockPos pos) {
-        return cacheSlot((pos.xLow() >>> 4) | (pos.xLimb(1) << 60), pos.getY() >> 4,
-                (pos.zLow() >>> 4) | (pos.zLimb(1) << 60));
+        return cacheSlot((pos.xLow() >>> 4) | (pos.xLimb(1) << 60), pos.getY() >> 4, (pos.zLow() >>> 4) | (pos.zLimb(1) << 60));
     }
 
     private static int cacheSlot(long x, int y, long z) {
-        long hash = x * 0x9e3779b97f4a7c15L
-                + z * 0xc2b2ae3d27d4eb4fL + y * 0x165667b19e3779f9L;
+        long hash = x * 0x9e3779b97f4a7c15L + z * 0xc2b2ae3d27d4eb4fL + y * 0x165667b19e3779f9L;
         return (int) (hash ^ (hash >>> 32)) & 4095;
     }
 
@@ -147,18 +141,14 @@ public class SectionPos extends Vec3i {
 
     private boolean containsUncached(BlockPos pos) {
         if (this.xFitsLong() && this.zFitsLong() && pos.xFitsLong() && pos.zFitsLong()) {
-            return this.getY() == (pos.getY() >> 4) && this.xLow() == (pos.xLow() >> 4)
-                    && this.zLow() == (pos.zLow() >> 4);
+            return this.getY() == (pos.getY() >> 4) && this.xLow() == (pos.xLow() >> 4) && this.zLow() == (pos.zLow() >> 4);
         }
-        return this.getY() == (pos.getY() >> 4)
-                && matchesBlockCoordinate(this.getX(), pos, true)
-                && matchesBlockCoordinate(this.getZ(), pos, false);
+        return this.getY() == (pos.getY() >> 4) && matchesBlockCoordinate(this.getX(), pos, true) && matchesBlockCoordinate(this.getZ(), pos, false);
     }
 
     /** Compare an exact section identity with a block's primitive, possibly mutable limb view. */
     public static boolean matchesBlockCoordinate(Int1088 section, BlockPos block, boolean x) {
-        if (x ? block.xFitsLong() : block.zFitsLong())
-            return section.fitsLong() && section.lowLimb() == ((x ? block.xLow() : block.zLow()) >> SECTION_BITS);
+        if (x ? block.xFitsLong() : block.zFitsLong()) return section.fitsLong() && section.lowLimb() == ((x ? block.xLow() : block.zLow()) >> SECTION_BITS);
         // Immutable positions already own canonical coordinates. Read them once,
         // rather than dispatching through BlockPos for every sign-extended limb.
         // MutableBlockPos must retain its primitive path: getX/getZ would allocate.
@@ -359,8 +349,7 @@ public class SectionPos extends Vec3i {
     }
 
     public SectionPos offset(Int1088 pDx, int pDy, Int1088 pDz) {
-        return pDx.equals(Int1088.ZERO) && pDy == 0 && pDz.equals(Int1088.ZERO) ? this
-                : new SectionPos(this.x().addSaturated(pDx), this.y() + pDy, this.z().addSaturated(pDz));
+        return pDx.equals(Int1088.ZERO) && pDy == 0 && pDz.equals(Int1088.ZERO) ? this : new SectionPos(this.x().addSaturated(pDx), this.y() + pDy, this.z().addSaturated(pDz));
     }
 
     public SectionPos relative(Direction pDirection) {
@@ -368,13 +357,11 @@ public class SectionPos extends Vec3i {
     }
 
     public SectionPos relative(Direction pDirection, int pDistance) {
-        return this.offset((long) pDirection.getStepX() * pDistance, pDirection.getStepY() * pDistance,
-                (long) pDirection.getStepZ() * pDistance);
+        return this.offset((long) pDirection.getStepX() * pDistance, pDirection.getStepY() * pDistance, (long) pDirection.getStepZ() * pDistance);
     }
 
     public SectionPos relative(Direction.Axis pAxis, int pAmount) {
-        return this.offset(pAxis == Direction.Axis.X ? (long) pAmount : 0L,
-                pAxis == Direction.Axis.Y ? pAmount : 0, pAxis == Direction.Axis.Z ? (long) pAmount : 0L);
+        return this.offset(pAxis == Direction.Axis.X ? (long) pAmount : 0L, pAxis == Direction.Axis.Y ? pAmount : 0, pAxis == Direction.Axis.Z ? (long) pAmount : 0L);
     }
 
     public Stream<BlockPos> blocksInside() {
@@ -385,15 +372,13 @@ public class SectionPos extends Vec3i {
         Int1088 i = pCenter.x();
         int j = pCenter.y();
         Int1088 k = pCenter.z();
-        return betweenClosedStream(WorldBounds.addChunkOffset(i, -(long) pRadius), j - pRadius, WorldBounds.addChunkOffset(k, -(long) pRadius),
-                WorldBounds.addChunkOffset(i, pRadius), j + pRadius, WorldBounds.addChunkOffset(k, pRadius));
+        return betweenClosedStream(WorldBounds.addChunkOffset(i, -(long) pRadius), j - pRadius, WorldBounds.addChunkOffset(k, -(long) pRadius), WorldBounds.addChunkOffset(i, pRadius), j + pRadius, WorldBounds.addChunkOffset(k, pRadius));
     }
 
     public static Stream<SectionPos> aroundChunk(ChunkPos pChunkPos, int pX, int pY, int pZ) {
         Int1088 i = pChunkPos.x();
         Int1088 j = pChunkPos.z();
-        return betweenClosedStream(WorldBounds.addChunkOffset(i, -(long) pX), pY, WorldBounds.addChunkOffset(j, -(long) pX),
-                WorldBounds.addChunkOffset(i, pX), pZ - 1, WorldBounds.addChunkOffset(j, pX));
+        return betweenClosedStream(WorldBounds.addChunkOffset(i, -(long) pX), pY, WorldBounds.addChunkOffset(j, -(long) pX), WorldBounds.addChunkOffset(i, pX), pZ - 1, WorldBounds.addChunkOffset(j, pX));
     }
 
     public static Stream<SectionPos> betweenClosedStream(long pX1, int pY1, long pZ1, long pX2, int pY2, long pZ2) {
@@ -408,21 +393,21 @@ public class SectionPos extends Vec3i {
         boolean empty = pX1.compareTo(pX2) > 0 || pY1 > pY2 || pZ1.compareTo(pZ2) > 0;
         Int1088 spanX = WorldBounds.inclusiveBlockSpan(minX, maxX);
         Int1088 spanZ = WorldBounds.inclusiveBlockSpan(minZ, maxZ);
-        long size = empty ? 0L : WorldBounds.multiplySaturated(
-                WorldBounds.multiplySaturated(spanX.fitsLong() ? spanX.lowLimb() : Long.MAX_VALUE,
-                        (long) pY2 - pY1 + 1L), spanZ.fitsLong() ? spanZ.lowLimb() : Long.MAX_VALUE);
+        long size = empty ? 0L : WorldBounds.multiplySaturated(WorldBounds.multiplySaturated(spanX.fitsLong() ? spanX.lowLimb() : Long.MAX_VALUE, (long) pY2 - pY1 + 1L), spanZ.fitsLong() ? spanZ.lowLimb() : Long.MAX_VALUE);
         Cursor3D cursor = new Cursor3D(minX, pY1, minZ, maxX, pY2, maxZ);
         // A saturated size is only a hint, not an exact SIZED contract.
         int characteristics = java.util.Spliterator.ORDERED | (size == Long.MAX_VALUE ? 0 : java.util.Spliterator.SIZED);
-        return StreamSupport.stream(new Spliterators.AbstractSpliterator<SectionPos>(size, characteristics) {
-            public boolean tryAdvance(Consumer<? super SectionPos> pConsumer) {
-                if (empty || !cursor.advance()) {
-                    return false;
-                }
-                pConsumer.accept(new SectionPos(cursor.nextX(), cursor.nextY(), cursor.nextZ()));
-                return true;
-            }
-        }, false);
+        return StreamSupport.stream(
+                new Spliterators.AbstractSpliterator<SectionPos>(size, characteristics) {
+                    public boolean tryAdvance(Consumer<? super SectionPos> pConsumer) {
+                        if (empty || !cursor.advance()) {
+                            return false;
+                        }
+                        pConsumer.accept(new SectionPos(cursor.nextX(), cursor.nextY(), cursor.nextZ()));
+                        return true;
+                    }
+                },
+                false);
     }
 
     public static void aroundAndAtBlockPos(BlockPos pPos, Consumer<SectionPos> pConsumer) {
@@ -441,8 +426,7 @@ public class SectionPos extends Vec3i {
             Int1088 sectionX = x == 0 ? center.x() : WorldBounds.addChunkOffset(center.x(), x);
             for (int y = minY; y <= maxY; ++y) {
                 for (int z = minZ; z <= maxZ; ++z) {
-                    SectionPos section = x == 0 && y == 0 && z == 0 ? center
-                            : of(sectionX, center.y() + y, z == 0 ? center.z() : WorldBounds.addChunkOffset(center.z(), z));
+                    SectionPos section = x == 0 && y == 0 && z == 0 ? center : of(sectionX, center.y() + y, z == 0 ? center.z() : WorldBounds.addChunkOffset(center.z(), z));
                     if (sections != null) sections.add(section);
                     else consumer.accept(section);
                 }
@@ -454,9 +438,12 @@ public class SectionPos extends Vec3i {
     public static void aroundAndAtBlockPos(BlockPos pPos, Set<SectionPos> sections) {
         // The interior case accounts for most light writes and needs no adapter,
         // coordinate materialization, or new immutable key.
-        if ((pPos.xLow() & SECTION_MASK) > 0 && (pPos.xLow() & SECTION_MASK) < SECTION_MASK
-                && (pPos.getY() & SECTION_MASK) > 0 && (pPos.getY() & SECTION_MASK) < SECTION_MASK
-                && (pPos.zLow() & SECTION_MASK) > 0 && (pPos.zLow() & SECTION_MASK) < SECTION_MASK) {
+        if ((pPos.xLow() & SECTION_MASK) > 0
+                && (pPos.xLow() & SECTION_MASK) < SECTION_MASK
+                && (pPos.getY() & SECTION_MASK) > 0
+                && (pPos.getY() & SECTION_MASK) < SECTION_MASK
+                && (pPos.zLow() & SECTION_MASK) > 0
+                && (pPos.zLow() & SECTION_MASK) < SECTION_MASK) {
             sections.add(of(pPos));
         } else {
             aroundAndAtBlockPos(pPos, null, sections);
@@ -474,9 +461,9 @@ public class SectionPos extends Vec3i {
         int y1 = blockToSectionCoord(pY == Integer.MAX_VALUE ? pY : pY + 1);
         Int1088 z0 = blockToSectionCoord(WorldBounds.addBlockOffset(pZ, -1L));
         Int1088 z1 = blockToSectionCoord(WorldBounds.addBlockOffset(pZ, 1L));
-        for (Int1088 x = x0;; x = WorldBounds.addChunkOffset(x, 1L)) {
+        for (Int1088 x = x0; ; x = WorldBounds.addChunkOffset(x, 1L)) {
             for (int y = y0; y <= y1; ++y) {
-                for (Int1088 z = z0;; z = WorldBounds.addChunkOffset(z, 1L)) {
+                for (Int1088 z = z0; ; z = WorldBounds.addChunkOffset(z, 1L)) {
                     sections.add(of(x, y, z));
                     if (!WorldBounds.canAdvanceBlock(z, z1)) break;
                 }
@@ -499,16 +486,14 @@ public class SectionPos extends Vec3i {
         if (i.equals(j) && k == l && i1.equals(j1)) {
             pConsumer.accept(of(i, k, i1));
         } else {
-            for (Int1088 k1 = i;; k1 = WorldBounds.addChunkOffset(k1, 1L)) {
+            for (Int1088 k1 = i; ; k1 = WorldBounds.addChunkOffset(k1, 1L)) {
                 for (int l1 = k; l1 <= l; ++l1) {
-                    for (Int1088 i2 = i1;; i2 = WorldBounds.addChunkOffset(i2, 1L)) {
+                    for (Int1088 i2 = i1; ; i2 = WorldBounds.addChunkOffset(i2, 1L)) {
                         pConsumer.accept(of(k1, l1, i2));
-                        if (!WorldBounds.canAdvanceBlock(i2, j1))
-                            break;
+                        if (!WorldBounds.canAdvanceBlock(i2, j1)) break;
                     }
                 }
-                if (!WorldBounds.canAdvanceBlock(k1, j))
-                    break;
+                if (!WorldBounds.canAdvanceBlock(k1, j)) break;
             }
         }
     }

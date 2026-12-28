@@ -1,11 +1,15 @@
 package net.minecraft.util.profiling;
 
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.Util;
+
+import org.slf4j.Logger;
+
 import java.io.File;
 import java.util.function.LongSupplier;
+
 import javax.annotation.Nullable;
-import net.minecraft.Util;
-import org.slf4j.Logger;
 
 public class SingleTickProfiler {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -22,9 +26,13 @@ public class SingleTickProfiler {
     }
 
     public ProfilerFiller startTick() {
-        this.profiler = new ActiveProfiler(this.realTime, () -> {
-            return this.tick;
-        }, false);
+        this.profiler =
+                new ActiveProfiler(
+                        this.realTime,
+                        () -> {
+                            return this.tick;
+                        },
+                        false);
         ++this.tick;
         return this.profiler;
     }

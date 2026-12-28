@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
+
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -45,7 +46,14 @@ public class DragonFireballRenderer extends EntityRenderer<DragonFireball> {
     }
 
     private static void vertex(VertexConsumer p_114090_, Matrix4f p_114091_, Matrix3f p_114092_, int p_114093_, float p_114094_, int p_114095_, int p_114096_, int p_114097_) {
-        p_114090_.vertex(p_114091_, p_114094_ - 0.5F, (float) p_114095_ - 0.25F, 0.0F).color(255, 255, 255, 255).uv((float) p_114096_, (float) p_114097_).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(p_114093_).normal(p_114092_, 0.0F, 1.0F, 0.0F).endVertex();
+        p_114090_
+                .vertex(p_114091_, p_114094_ - 0.5F, (float) p_114095_ - 0.25F, 0.0F)
+                .color(255, 255, 255, 255)
+                .uv((float) p_114096_, (float) p_114097_)
+                .overlayCoords(OverlayTexture.NO_OVERLAY)
+                .uv2(p_114093_)
+                .normal(p_114092_, 0.0F, 1.0F, 0.0F)
+                .endVertex();
     }
 
     public ResourceLocation getTextureLocation(DragonFireball pEntity) {

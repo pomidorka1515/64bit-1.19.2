@@ -1,7 +1,8 @@
 package net.minecraft.network.chat;
 
-import java.util.Objects;
 import net.minecraft.network.FriendlyByteBuf;
+
+import java.util.Objects;
 
 public record ChatMessageContent(String plain, Component decorated) {
     public ChatMessageContent(String pPlain) {

@@ -5,6 +5,5 @@ public interface TestReporter {
 
     void onTestSuccess(GameTestInfo pTestInfo);
 
-    default void finish() {
-    }
+    default void finish() {}
 }

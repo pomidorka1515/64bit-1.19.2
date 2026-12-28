@@ -9,18 +9,20 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.commands.arguments.selector.EntitySelectorParser;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
 public class GameProfileArgument implements ArgumentType<GameProfileArgument.Result> {
     private static final Collection<String> EXAMPLES = Arrays.asList("Player", "0123", "dd12be42-52a9-4a91-a8a1-11c01849e498", "@e");
@@ -51,7 +53,7 @@ public class GameProfileArgument implements ArgumentType<GameProfileArgument.Res
             }
 
             String s = pReader.getString().substring(i, pReader.getCursor());
-            return (p_94595_) -> {
+            return p_94595_ -> {
                 Optional<GameProfile> optional = p_94595_.getServer().getProfileCache().get(s);
                 return Collections.singleton(optional.orElseThrow(ERROR_UNKNOWN_PLAYER::create));
             };
@@ -69,9 +71,11 @@ public class GameProfileArgument implements ArgumentType<GameProfileArgument.Res
             } catch (CommandSyntaxException commandsyntaxexception) {
             }
 
-            return entityselectorparser.fillSuggestions(pBuilder, (p_94589_) -> {
-                SharedSuggestionProvider.suggest(((SharedSuggestionProvider) pContext.getSource()).getOnlinePlayerNames(), p_94589_);
-            });
+            return entityselectorparser.fillSuggestions(
+                    pBuilder,
+                    p_94589_ -> {
+                        SharedSuggestionProvider.suggest(((SharedSuggestionProvider) pContext.getSource()).getOnlinePlayerNames(), p_94589_);
+                    });
         } else {
             return Suggestions.empty();
         }

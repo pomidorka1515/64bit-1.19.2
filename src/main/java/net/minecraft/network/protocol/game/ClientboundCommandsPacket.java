@@ -10,6 +10,7 @@ import com.mojang.brigadier.tree.ArgumentCommandNode;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
+
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import it.unimi.dsi.fastutil.ints.IntSets;
@@ -17,10 +18,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMaps;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import java.util.List;
-import java.util.Queue;
-import java.util.function.BiPredicate;
-import javax.annotation.Nullable;
+
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
@@ -30,6 +28,12 @@ import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceLocation;
+
+import java.util.List;
+import java.util.Queue;
+import java.util.function.BiPredicate;
+
+import javax.annotation.Nullable;
 
 public class ClientboundCommandsPacket implements Packet<ClientGamePacketListener> {
     private static final byte MASK_TYPE = 3;
@@ -55,9 +59,11 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
     }
 
     public void write(FriendlyByteBuf pBuffer) {
-        pBuffer.writeCollection(this.entries, (p_237642_, p_237643_) -> {
-            p_237643_.write(p_237642_);
-        });
+        pBuffer.writeCollection(
+                this.entries,
+                (p_237642_, p_237643_) -> {
+                    p_237643_.write(p_237642_);
+                });
         pBuffer.writeVarInt(this.rootIndex);
     }
 
@@ -65,9 +71,10 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
         IntSet intset = new IntOpenHashSet(IntSets.fromTo(0, p_237631_.size()));
 
         while (!intset.isEmpty()) {
-            boolean flag = intset.removeIf((p_237637_) -> {
-                return p_237632_.test(p_237631_.get(p_237637_), intset);
-            });
+            boolean flag =
+                    intset.removeIf(p_237637_ -> {
+                        return p_237632_.test(p_237631_.get(p_237637_), intset);
+                    });
             if (!flag) {
                 throw new IllegalStateException("Server sent an impossible command tree");
             }
@@ -190,8 +197,7 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
     static class ArgumentNodeStub implements ClientboundCommandsPacket.NodeStub {
         private final String id;
         private final ArgumentTypeInfo.Template<?> argumentType;
-        @Nullable
-        private final ResourceLocation suggestionId;
+        @Nullable private final ResourceLocation suggestionId;
 
         @Nullable
         private static ResourceLocation getSuggestionId(@Nullable SuggestionProvider<SharedSuggestionProvider> pProvider) {
@@ -237,8 +243,7 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
     }
 
     static class Entry {
-        @Nullable
-        final ClientboundCommandsPacket.NodeStub stub;
+        @Nullable final ClientboundCommandsPacket.NodeStub stub;
         final int flags;
         final int redirect;
         final int[] children;
@@ -326,7 +331,7 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
                     }
 
                     if ((clientboundcommandspacket$entry.flags & 4) != 0) {
-                        argumentbuilder.executes((p_237694_) -> {
+                        argumentbuilder.executes(p_237694_ -> {
                             return 0;
                         });
                     }

@@ -1,9 +1,11 @@
 package net.minecraft.network.chat;
 
-import java.util.BitSet;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.network.FriendlyByteBuf;
+
+import java.util.BitSet;
+
+import javax.annotation.Nullable;
 
 public class FilterMask {
     public static final FilterMask FULLY_FILTERED = new FilterMask(new BitSet(0), FilterMask.Type.FULLY_FILTERED);

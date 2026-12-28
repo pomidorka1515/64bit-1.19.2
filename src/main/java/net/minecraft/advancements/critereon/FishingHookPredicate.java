@@ -3,12 +3,14 @@ package net.minecraft.advancements.critereon;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
-import javax.annotation.Nullable;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.phys.Vec3;
+
+import javax.annotation.Nullable;
 
 public class FishingHookPredicate implements EntitySubPredicate {
     public static final FishingHookPredicate ANY = new FishingHookPredicate(false);

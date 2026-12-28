@@ -1,12 +1,14 @@
 package net.minecraft.client.gui.components;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.minecraft.core.Int1088;
 import net.minecraft.util.CoordinateFormat;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.storage.RegionPaths;
 import net.minecraft.world.level.chunk.storage.RegionPos;
+
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
 
 class RegionDisplayInt1088Test {
     @Test

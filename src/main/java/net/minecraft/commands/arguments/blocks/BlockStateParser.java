@@ -10,12 +10,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.datafixers.util.Either;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
-import java.util.function.Function;
-import javax.annotation.Nullable;
+
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -32,27 +27,41 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.Property;
 
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
+
+import javax.annotation.Nullable;
+
 public class BlockStateParser {
     public static final SimpleCommandExceptionType ERROR_NO_TAGS_ALLOWED = new SimpleCommandExceptionType(Component.translatable("argument.block.tag.disallowed"));
-    public static final DynamicCommandExceptionType ERROR_UNKNOWN_BLOCK = new DynamicCommandExceptionType((p_116790_) -> {
-        return Component.translatable("argument.block.id.invalid", p_116790_);
-    });
-    public static final Dynamic2CommandExceptionType ERROR_UNKNOWN_PROPERTY = new Dynamic2CommandExceptionType((p_116820_, p_116821_) -> {
-        return Component.translatable("argument.block.property.unknown", p_116820_, p_116821_);
-    });
-    public static final Dynamic2CommandExceptionType ERROR_DUPLICATE_PROPERTY = new Dynamic2CommandExceptionType((p_116813_, p_116814_) -> {
-        return Component.translatable("argument.block.property.duplicate", p_116814_, p_116813_);
-    });
-    public static final Dynamic3CommandExceptionType ERROR_INVALID_VALUE = new Dynamic3CommandExceptionType((p_116795_, p_116796_, p_116797_) -> {
-        return Component.translatable("argument.block.property.invalid", p_116795_, p_116797_, p_116796_);
-    });
-    public static final Dynamic2CommandExceptionType ERROR_EXPECTED_VALUE = new Dynamic2CommandExceptionType((p_116792_, p_116793_) -> {
-        return Component.translatable("argument.block.property.novalue", p_116792_, p_116793_);
-    });
+    public static final DynamicCommandExceptionType ERROR_UNKNOWN_BLOCK =
+            new DynamicCommandExceptionType(p_116790_ -> {
+                return Component.translatable("argument.block.id.invalid", p_116790_);
+            });
+    public static final Dynamic2CommandExceptionType ERROR_UNKNOWN_PROPERTY =
+            new Dynamic2CommandExceptionType((p_116820_, p_116821_) -> {
+                return Component.translatable("argument.block.property.unknown", p_116820_, p_116821_);
+            });
+    public static final Dynamic2CommandExceptionType ERROR_DUPLICATE_PROPERTY =
+            new Dynamic2CommandExceptionType((p_116813_, p_116814_) -> {
+                return Component.translatable("argument.block.property.duplicate", p_116814_, p_116813_);
+            });
+    public static final Dynamic3CommandExceptionType ERROR_INVALID_VALUE =
+            new Dynamic3CommandExceptionType((p_116795_, p_116796_, p_116797_) -> {
+                return Component.translatable("argument.block.property.invalid", p_116795_, p_116797_, p_116796_);
+            });
+    public static final Dynamic2CommandExceptionType ERROR_EXPECTED_VALUE =
+            new Dynamic2CommandExceptionType((p_116792_, p_116793_) -> {
+                return Component.translatable("argument.block.property.novalue", p_116792_, p_116793_);
+            });
     public static final SimpleCommandExceptionType ERROR_EXPECTED_END_OF_PROPERTIES = new SimpleCommandExceptionType(Component.translatable("argument.block.property.unclosed"));
-    public static final DynamicCommandExceptionType ERROR_UNKNOWN_TAG = new DynamicCommandExceptionType((p_234709_) -> {
-        return Component.translatable("arguments.block.tag.unknown", p_234709_);
-    });
+    public static final DynamicCommandExceptionType ERROR_UNKNOWN_TAG =
+            new DynamicCommandExceptionType(p_234709_ -> {
+                return Component.translatable("arguments.block.tag.unknown", p_234709_);
+            });
     private static final char SYNTAX_START_PROPERTIES = '[';
     private static final char SYNTAX_START_NBT = '{';
     private static final char SYNTAX_END_PROPERTIES = ']';
@@ -67,14 +76,10 @@ public class BlockStateParser {
     private final Map<Property<?>, Comparable<?>> properties = Maps.newHashMap();
     private final Map<String, String> vagueProperties = Maps.newHashMap();
     private ResourceLocation id = new ResourceLocation("");
-    @Nullable
-    private StateDefinition<Block, BlockState> definition;
-    @Nullable
-    private BlockState state;
-    @Nullable
-    private CompoundTag nbt;
-    @Nullable
-    private HolderSet<Block> tag;
+    @Nullable private StateDefinition<Block, BlockState> definition;
+    @Nullable private BlockState state;
+    @Nullable private CompoundTag nbt;
+    @Nullable private HolderSet<Block> tag;
     private Function<SuggestionsBuilder, CompletableFuture<Suggestions>> suggestions = SUGGEST_NOTHING;
 
     private BlockStateParser(HolderLookup<Block> pBlocks, StringReader pReader, boolean pForTesting, boolean pAllowNbt) {
@@ -119,7 +124,9 @@ public class BlockStateParser {
         try {
             BlockStateParser blockstateparser = new BlockStateParser(pLookup, pReader, true, pAllowNbt);
             blockstateparser.parse();
-            return blockstateparser.tag != null ? Either.right(new BlockStateParser.TagResult(blockstateparser.tag, blockstateparser.vagueProperties, blockstateparser.nbt)) : Either.left(new BlockStateParser.BlockResult(blockstateparser.state, blockstateparser.properties, blockstateparser.nbt));
+            return blockstateparser.tag != null
+                    ? Either.right(new BlockStateParser.TagResult(blockstateparser.tag, blockstateparser.vagueProperties, blockstateparser.nbt))
+                    : Either.left(new BlockStateParser.BlockResult(blockstateparser.state, blockstateparser.properties, blockstateparser.nbt));
         } catch (CommandSyntaxException commandsyntaxexception) {
             pReader.setCursor(i);
             throw commandsyntaxexception;
@@ -353,11 +360,14 @@ public class BlockStateParser {
     private void readBlock() throws CommandSyntaxException {
         int i = this.reader.getCursor();
         this.id = ResourceLocation.read(this.reader);
-        Block block = this.blocks.get(ResourceKey.create(Registry.BLOCK_REGISTRY, this.id)).orElseThrow(() -> {
-                                                                                               this.reader.setCursor(i);
-                                                                                               return ERROR_UNKNOWN_BLOCK.createWithContext(this.reader, this.id.toString());
-                                                                                           })
-                              .value();
+        Block block =
+                this.blocks
+                        .get(ResourceKey.create(Registry.BLOCK_REGISTRY, this.id))
+                        .orElseThrow(() -> {
+                            this.reader.setCursor(i);
+                            return ERROR_UNKNOWN_BLOCK.createWithContext(this.reader, this.id.toString());
+                        })
+                        .value();
         this.definition = block.getStateDefinition();
         this.state = block.defaultBlockState();
     }
@@ -370,10 +380,13 @@ public class BlockStateParser {
             this.reader.expect('#');
             this.suggestions = this::suggestTag;
             ResourceLocation resourcelocation = ResourceLocation.read(this.reader);
-            this.tag = this.blocks.get(TagKey.create(Registry.BLOCK_REGISTRY, resourcelocation)).orElseThrow(() -> {
-                this.reader.setCursor(i);
-                return ERROR_UNKNOWN_TAG.createWithContext(this.reader, resourcelocation.toString());
-            });
+            this.tag =
+                    this.blocks
+                            .get(TagKey.create(Registry.BLOCK_REGISTRY, resourcelocation))
+                            .orElseThrow(() -> {
+                                this.reader.setCursor(i);
+                                return ERROR_UNKNOWN_TAG.createWithContext(this.reader, resourcelocation.toString());
+                            });
         }
     }
 
@@ -406,9 +419,10 @@ public class BlockStateParser {
 
                 this.reader.skip();
                 this.reader.skipWhitespace();
-                this.suggestions = (p_234690_) -> {
-                    return addSuggestions(p_234690_, property).buildFuture();
-                };
+                this.suggestions =
+                        p_234690_ -> {
+                            return addSuggestions(p_234690_, property).buildFuture();
+                        };
                 int j = this.reader.getCursor();
                 this.setValue(property, this.reader.readString(), j);
                 this.suggestions = this::suggestNextPropertyOrEnd;
@@ -461,9 +475,10 @@ public class BlockStateParser {
 
                 this.reader.skip();
                 this.reader.skipWhitespace();
-                this.suggestions = (p_234712_) -> {
-                    return this.suggestVaguePropertyValue(p_234712_, s);
-                };
+                this.suggestions =
+                        p_234712_ -> {
+                            return this.suggestVaguePropertyValue(p_234712_, s);
+                        };
                 i = this.reader.getCursor();
                 String s1 = this.reader.readString();
                 this.vagueProperties.put(s, s1);
@@ -513,10 +528,14 @@ public class BlockStateParser {
     }
 
     public static String serialize(BlockState pState) {
-        StringBuilder stringbuilder = new StringBuilder(pState.getBlockHolder().unwrapKey().map((p_234682_) -> {
-                                                                                                  return p_234682_.location().toString();
-                                                                                              })
-                        .orElse("air"));
+        StringBuilder stringbuilder =
+                new StringBuilder(
+                        pState.getBlockHolder()
+                                .unwrapKey()
+                                .map(p_234682_ -> {
+                                    return p_234682_.location().toString();
+                                })
+                                .orElse("air"));
         if (!pState.getProperties().isEmpty()) {
             stringbuilder.append('[');
             boolean flag = false;
@@ -542,9 +561,7 @@ public class BlockStateParser {
         pBuilder.append(pProperty.getName((T) pValue));
     }
 
-    public static record BlockResult(BlockState blockState, Map<Property<?>, Comparable<?>> properties, @Nullable CompoundTag nbt) {
-    }
+    public static record BlockResult(BlockState blockState, Map<Property<?>, Comparable<?>> properties, @Nullable CompoundTag nbt) {}
 
-    public static record TagResult(HolderSet<Block> tag, Map<String, String> vagueProperties, @Nullable CompoundTag nbt) {
-    }
+    public static record TagResult(HolderSet<Block> tag, Map<String, String> vagueProperties, @Nullable CompoundTag nbt) {}
 }

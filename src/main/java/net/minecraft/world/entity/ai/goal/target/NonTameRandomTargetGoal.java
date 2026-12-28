@@ -1,9 +1,11 @@
 package net.minecraft.world.entity.ai.goal.target;
 
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
+
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
 
 public class NonTameRandomTargetGoal<T extends LivingEntity> extends NearestAttackableTargetGoal<T> {
     private final TamableAnimal tamableMob;

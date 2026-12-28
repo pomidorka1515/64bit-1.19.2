@@ -1,8 +1,7 @@
 package net.minecraft.world.level.levelgen.structure.structures;
 
 import com.mojang.serialization.Codec;
-import java.util.Objects;
-import java.util.Optional;
+
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Int1088;
@@ -21,6 +20,9 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 
+import java.util.Objects;
+import java.util.Optional;
+
 public class OceanMonumentStructure extends Structure {
     public static final Codec<OceanMonumentStructure> CODEC = simpleCodec(OceanMonumentStructure::new);
 
@@ -38,9 +40,12 @@ public class OceanMonumentStructure extends Structure {
             }
         }
 
-        return onTopOfChunkCenter(p_228964_, Heightmap.Types.OCEAN_FLOOR_WG, (p_228967_) -> {
-            generatePieces(p_228967_, p_228964_);
-        });
+        return onTopOfChunkCenter(
+                p_228964_,
+                Heightmap.Types.OCEAN_FLOOR_WG,
+                p_228967_ -> {
+                    generatePieces(p_228967_, p_228964_);
+                });
     }
 
     private static StructurePiece createTopPiece(ChunkPos p_228961_, WorldgenRandom p_228962_) {

@@ -4,18 +4,22 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
-import java.util.Collection;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
+
 import org.slf4j.Logger;
+
+import java.util.Collection;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
 
 public class AttributeMap {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -38,17 +42,20 @@ public class AttributeMap {
     }
 
     public Collection<AttributeInstance> getSyncableAttributes() {
-        return this.attributes.values().stream().filter((p_22184_) -> {
-                                                    return p_22184_.getAttribute().isClientSyncable();
-                                                })
+        return this.attributes.values().stream()
+                .filter(p_22184_ -> {
+                    return p_22184_.getAttribute().isClientSyncable();
+                })
                 .collect(Collectors.toList());
     }
 
     @Nullable
     public AttributeInstance getInstance(Attribute pAttribute) {
-        return this.attributes.computeIfAbsent(pAttribute, (p_22188_) -> {
-            return this.supplier.createInstance(this::onAttributeModified, p_22188_);
-        });
+        return this.attributes.computeIfAbsent(
+                pAttribute,
+                p_22188_ -> {
+                    return this.supplier.createInstance(this::onAttributeModified, p_22188_);
+                });
     }
 
     public boolean hasAttribute(Attribute pAttribute) {
@@ -76,12 +83,13 @@ public class AttributeMap {
     }
 
     public void removeAttributeModifiers(Multimap<Attribute, AttributeModifier> pMap) {
-        pMap.asMap().forEach((p_22152_, p_22153_) -> {
-            AttributeInstance attributeinstance = this.attributes.get(p_22152_);
-            if (attributeinstance != null) {
-                p_22153_.forEach(attributeinstance::removeModifier);
-            }
-        });
+        pMap.asMap()
+                .forEach((p_22152_, p_22153_) -> {
+                    AttributeInstance attributeinstance = this.attributes.get(p_22152_);
+                    if (attributeinstance != null) {
+                        p_22153_.forEach(attributeinstance::removeModifier);
+                    }
+                });
     }
 
     public void addTransientAttributeModifiers(Multimap<Attribute, AttributeModifier> pMap) {
@@ -95,12 +103,14 @@ public class AttributeMap {
     }
 
     public void assignValues(AttributeMap pManager) {
-        pManager.attributes.values().forEach((p_22177_) -> {
-            AttributeInstance attributeinstance = this.getInstance(p_22177_.getAttribute());
-            if (attributeinstance != null) {
-                attributeinstance.replaceFrom(p_22177_);
-            }
-        });
+        pManager.attributes
+                .values()
+                .forEach(p_22177_ -> {
+                    AttributeInstance attributeinstance = this.getInstance(p_22177_.getAttribute());
+                    if (attributeinstance != null) {
+                        attributeinstance.replaceFrom(p_22177_);
+                    }
+                });
     }
 
     public ListTag save() {
@@ -117,11 +127,17 @@ public class AttributeMap {
         for (int i = 0; i < pNbt.size(); ++i) {
             CompoundTag compoundtag = pNbt.getCompound(i);
             String s = compoundtag.getString("Name");
-            Util.ifElse(Registry.ATTRIBUTE.getOptional(ResourceLocation.tryParse(s)), (p_22167_) -> {
-                AttributeInstance attributeinstance = this.getInstance(p_22167_);
-                if (attributeinstance != null) {
-                    attributeinstance.load(compoundtag);
-                } }, () -> { LOGGER.warn("Ignoring unknown attribute '{}'", (Object) s); });
+            Util.ifElse(
+                    Registry.ATTRIBUTE.getOptional(ResourceLocation.tryParse(s)),
+                    p_22167_ -> {
+                        AttributeInstance attributeinstance = this.getInstance(p_22167_);
+                        if (attributeinstance != null) {
+                            attributeinstance.load(compoundtag);
+                        }
+                    },
+                    () -> {
+                        LOGGER.warn("Ignoring unknown attribute '{}'", (Object) s);
+                    });
         }
     }
 }

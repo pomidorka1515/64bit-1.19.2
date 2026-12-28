@@ -1,7 +1,9 @@
 package com.mojang.realmsclient.gui.screens;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
+
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.CommonComponents;
@@ -24,12 +26,26 @@ public class RealmsConfirmScreen extends RealmsScreen {
     }
 
     public void init() {
-        this.addRenderableWidget(new Button(this.width / 2 - 105, row(9), 100, 20, CommonComponents.GUI_YES, (p_88562_) -> {
-            this.callback.accept(true);
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 + 5, row(9), 100, 20, CommonComponents.GUI_NO, (p_88559_) -> {
-            this.callback.accept(false);
-        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 105,
+                        row(9),
+                        100,
+                        20,
+                        CommonComponents.GUI_YES,
+                        p_88562_ -> {
+                            this.callback.accept(true);
+                        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 + 5,
+                        row(9),
+                        100,
+                        20,
+                        CommonComponents.GUI_NO,
+                        p_88559_ -> {
+                            this.callback.accept(false);
+                        }));
     }
 
     public void render(PoseStack pPoseStack, int pMouseX, int pMouseY, float pPartialTick) {

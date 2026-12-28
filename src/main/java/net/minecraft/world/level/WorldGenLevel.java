@@ -1,8 +1,10 @@
 package net.minecraft.world.level;
 
-import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+
+import java.util.function.Supplier;
+
+import javax.annotation.Nullable;
 
 public interface WorldGenLevel extends ServerLevelAccessor {
     long getSeed();
@@ -11,6 +13,5 @@ public interface WorldGenLevel extends ServerLevelAccessor {
         return true;
     }
 
-    default void setCurrentlyGenerating(@Nullable Supplier<String> pCurrentlyGenerating) {
-    }
+    default void setCurrentlyGenerating(@Nullable Supplier<String> pCurrentlyGenerating) {}
 }

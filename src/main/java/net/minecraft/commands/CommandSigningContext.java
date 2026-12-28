@@ -1,16 +1,19 @@
 package net.minecraft.commands;
 
-import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.network.chat.PlayerChatMessage;
 
+import java.util.Map;
+
+import javax.annotation.Nullable;
+
 public interface CommandSigningContext {
-    CommandSigningContext ANONYMOUS = new CommandSigningContext() {
-        @Nullable
-        public PlayerChatMessage getArgument(String p_242898_) {
-            return null;
-        }
-    };
+    CommandSigningContext ANONYMOUS =
+            new CommandSigningContext() {
+                @Nullable
+                public PlayerChatMessage getArgument(String p_242898_) {
+                    return null;
+                }
+            };
 
     @Nullable
     PlayerChatMessage getArgument(String pName);

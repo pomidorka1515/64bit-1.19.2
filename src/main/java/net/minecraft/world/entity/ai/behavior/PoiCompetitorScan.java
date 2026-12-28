@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
+
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
@@ -20,11 +21,16 @@ public class PoiCompetitorScan extends Behavior<Villager> {
 
     protected void start(ServerLevel pLevel, Villager pEntity, long pGameTime) {
         GlobalPos globalpos = pEntity.getBrain().getMemory(MemoryModuleType.JOB_SITE).get();
-        pLevel.getPoiManager().getType(globalpos.pos()).ifPresent((p_217328_) -> {
-            BehaviorUtils.getNearbyVillagersWithCondition(pEntity, (p_217339_) -> {
-                             return this.competesForSameJobsite(globalpos, p_217328_, p_217339_);
-                         }).reduce(pEntity, PoiCompetitorScan::selectWinner);
-        });
+        pLevel.getPoiManager()
+                .getType(globalpos.pos())
+                .ifPresent(p_217328_ -> {
+                    BehaviorUtils.getNearbyVillagersWithCondition(
+                                    pEntity,
+                                    p_217339_ -> {
+                                        return this.competesForSameJobsite(globalpos, p_217328_, p_217339_);
+                                    })
+                            .reduce(pEntity, PoiCompetitorScan::selectWinner);
+                });
     }
 
     private static Villager selectWinner(Villager p_23725_, Villager p_23726_) {

@@ -1,6 +1,7 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -19,9 +20,11 @@ public class ShotCrossbowTrigger extends SimpleCriterionTrigger<ShotCrossbowTrig
     }
 
     public void trigger(ServerPlayer pShooter, ItemStack pStack) {
-        this.trigger(pShooter, (p_65467_) -> {
-            return p_65467_.matches(pStack);
-        });
+        this.trigger(
+                pShooter,
+                p_65467_ -> {
+                    return p_65467_.matches(pStack);
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {

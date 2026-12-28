@@ -1,8 +1,5 @@
 package net.minecraft.world.entity.animal;
 
-import java.util.UUID;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
@@ -50,6 +47,11 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.UUID;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
+
 public class PolarBear extends Animal implements NeutralMob {
     private static final EntityDataAccessor<Boolean> DATA_STANDING_ID = SynchedEntityData.defineId(PolarBear.class, EntityDataSerializers.BOOLEAN);
     private static final float STAND_ANIMATION_TICKS = 6.0F;
@@ -58,8 +60,7 @@ public class PolarBear extends Animal implements NeutralMob {
     private int warningSoundTicks;
     private static final UniformInt PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39);
     private int remainingPersistentAngerTime;
-    @Nullable
-    private UUID persistentAngerTarget;
+    @Nullable private UUID persistentAngerTarget;
 
     public PolarBear(EntityType<? extends PolarBear> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);

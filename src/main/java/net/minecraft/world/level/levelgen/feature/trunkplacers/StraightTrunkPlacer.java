@@ -3,8 +3,7 @@ package net.minecraft.world.level.levelgen.feature.trunkplacers;
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
-import java.util.function.BiConsumer;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelSimulatedReader;
@@ -12,10 +11,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
 
+import java.util.List;
+import java.util.function.BiConsumer;
+
 public class StraightTrunkPlacer extends TrunkPlacer {
-    public static final Codec<StraightTrunkPlacer> CODEC = RecordCodecBuilder.create((p_70261_) -> {
-        return trunkPlacerParts(p_70261_).apply(p_70261_, StraightTrunkPlacer::new);
-    });
+    public static final Codec<StraightTrunkPlacer> CODEC =
+            RecordCodecBuilder.create(p_70261_ -> {
+                return trunkPlacerParts(p_70261_).apply(p_70261_, StraightTrunkPlacer::new);
+            });
 
     public StraightTrunkPlacer(int p_70248_, int p_70249_, int p_70250_) {
         super(p_70248_, p_70249_, p_70250_);

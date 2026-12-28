@@ -1,8 +1,7 @@
 package net.minecraft.world.level.block;
 
 import com.google.common.annotations.VisibleForTesting;
-import java.util.Optional;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -10,8 +9,13 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.Optional;
+
+import javax.annotation.Nullable;
+
 public class MultifaceSpreader {
-    public static final MultifaceSpreader.SpreadType[] DEFAULT_SPREAD_ORDER = new MultifaceSpreader.SpreadType[] {MultifaceSpreader.SpreadType.SAME_POSITION, MultifaceSpreader.SpreadType.SAME_PLANE, MultifaceSpreader.SpreadType.WRAP_AROUND};
+    public static final MultifaceSpreader.SpreadType[] DEFAULT_SPREAD_ORDER =
+            new MultifaceSpreader.SpreadType[] {MultifaceSpreader.SpreadType.SAME_POSITION, MultifaceSpreader.SpreadType.SAME_PLANE, MultifaceSpreader.SpreadType.WRAP_AROUND};
     private final MultifaceSpreader.SpreadConfig config;
 
     public MultifaceSpreader(MultifaceBlock pBlock) {
@@ -23,16 +27,18 @@ public class MultifaceSpreader {
     }
 
     public boolean canSpreadInAnyDirection(BlockState pState, BlockGetter pLevel, BlockPos pPos, Direction pSpreadDirection) {
-        return Direction.stream().anyMatch((p_221611_) -> {
-            return this.getSpreadFromFaceTowardDirection(pState, pLevel, pPos, pSpreadDirection, p_221611_, this.config::canSpreadInto).isPresent();
-        });
+        return Direction.stream()
+                .anyMatch(p_221611_ -> {
+                    return this.getSpreadFromFaceTowardDirection(pState, pLevel, pPos, pSpreadDirection, p_221611_, this.config::canSpreadInto).isPresent();
+                });
     }
 
     public Optional<MultifaceSpreader.SpreadPos> spreadFromRandomFaceTowardRandomDirection(BlockState pState, LevelAccessor pLevel, BlockPos pPos, RandomSource pRandom) {
-        return Direction.allShuffled(pRandom).stream().filter((p_221680_) -> {
-                                                            return this.config.canSpreadFrom(pState, p_221680_);
-                                                        })
-                .map((p_221629_) -> {
+        return Direction.allShuffled(pRandom).stream()
+                .filter(p_221680_ -> {
+                    return this.config.canSpreadFrom(pState, p_221680_);
+                })
+                .map(p_221629_ -> {
                     return this.spreadFromFaceTowardRandomDirection(pState, pLevel, pPos, p_221629_, pRandom, false);
                 })
                 .filter(Optional::isPresent)
@@ -41,37 +47,41 @@ public class MultifaceSpreader {
     }
 
     public long spreadAll(BlockState pState, LevelAccessor pLevel, BlockPos pPos, boolean pMarkForPostprocessing) {
-        return Direction.stream().filter((p_221670_) -> {
-                                     return this.config.canSpreadFrom(pState, p_221670_);
-                                 })
-                .map((p_221667_) -> {
+        return Direction.stream()
+                .filter(p_221670_ -> {
+                    return this.config.canSpreadFrom(pState, p_221670_);
+                })
+                .map(p_221667_ -> {
                     return this.spreadFromFaceTowardAllDirections(pState, pLevel, pPos, p_221667_, pMarkForPostprocessing);
                 })
                 .reduce(0L, Long::sum);
     }
 
     public Optional<MultifaceSpreader.SpreadPos> spreadFromFaceTowardRandomDirection(BlockState pState, LevelAccessor pLevel, BlockPos pPos, Direction pSpreadDirection, RandomSource pRandom, boolean pMarkForPostprocessing) {
-        return Direction.allShuffled(pRandom).stream().map((p_221677_) -> {
-                                                            return this.spreadFromFaceTowardDirection(pState, pLevel, pPos, pSpreadDirection, p_221677_, pMarkForPostprocessing);
-                                                        })
+        return Direction.allShuffled(pRandom).stream()
+                .map(p_221677_ -> {
+                    return this.spreadFromFaceTowardDirection(pState, pLevel, pPos, pSpreadDirection, p_221677_, pMarkForPostprocessing);
+                })
                 .filter(Optional::isPresent)
                 .findFirst()
                 .orElse(Optional.empty());
     }
 
     private long spreadFromFaceTowardAllDirections(BlockState pState, LevelAccessor pLevel, BlockPos pPos, Direction pSpreadDirection, boolean pMarkForPostprocessing) {
-        return Direction.stream().map((p_221656_) -> {
-                                     return this.spreadFromFaceTowardDirection(pState, pLevel, pPos, pSpreadDirection, p_221656_, pMarkForPostprocessing);
-                                 })
+        return Direction.stream()
+                .map(p_221656_ -> {
+                    return this.spreadFromFaceTowardDirection(pState, pLevel, pPos, pSpreadDirection, p_221656_, pMarkForPostprocessing);
+                })
                 .filter(Optional::isPresent)
                 .count();
     }
 
     @VisibleForTesting
     public Optional<MultifaceSpreader.SpreadPos> spreadFromFaceTowardDirection(BlockState pState, LevelAccessor pLevel, BlockPos pPos, Direction pSpreadDirection, Direction pFace, boolean pMarkForPostprocessing) {
-        return this.getSpreadFromFaceTowardDirection(pState, pLevel, pPos, pSpreadDirection, pFace, this.config::canSpreadInto).flatMap((p_221600_) -> {
-            return this.spreadToFace(pLevel, p_221600_, pMarkForPostprocessing);
-        });
+        return this.getSpreadFromFaceTowardDirection(pState, pLevel, pPos, pSpreadDirection, pFace, this.config::canSpreadInto)
+                .flatMap(p_221600_ -> {
+                    return this.spreadToFace(pLevel, p_221600_, pMarkForPostprocessing);
+                });
     }
 
     public Optional<MultifaceSpreader.SpreadPos> getSpreadFromFaceTowardDirection(BlockState pState, BlockGetter pLevel, BlockPos pPos, Direction pSpreadDirection, Direction pFace, MultifaceSpreader.SpreadPredicate pPredicate) {
@@ -154,8 +164,7 @@ public class MultifaceSpreader {
         }
     }
 
-    public static record SpreadPos(BlockPos pos, Direction face) {
-    }
+    public static record SpreadPos(BlockPos pos, Direction face) {}
 
     @FunctionalInterface
     public interface SpreadPredicate {

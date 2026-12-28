@@ -34,7 +34,12 @@ public class WitherRoseBlock extends FlowerBlock {
 
         for (int i = 0; i < 3; ++i) {
             if (pRandom.nextBoolean()) {
-                pLevel.addParticle(ParticleTypes.SMOKE, SectorVec3.fromBlockAndFraction(pPos.getX(), vec3.x + pRandom.nextDouble() / 5.0D, (double) pPos.getY() + (0.5D - pRandom.nextDouble()), pPos.getZ(), vec3.z + pRandom.nextDouble() / 5.0D), 0.0D, 0.0D, 0.0D);
+                pLevel.addParticle(
+                        ParticleTypes.SMOKE,
+                        SectorVec3.fromBlockAndFraction(pPos.getX(), vec3.x + pRandom.nextDouble() / 5.0D, (double) pPos.getY() + (0.5D - pRandom.nextDouble()), pPos.getZ(), vec3.z + pRandom.nextDouble() / 5.0D),
+                        0.0D,
+                        0.0D,
+                        0.0D);
             }
         }
     }

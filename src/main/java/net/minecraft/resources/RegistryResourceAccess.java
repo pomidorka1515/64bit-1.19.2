@@ -12,16 +12,19 @@ import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Encoder;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;
+
+import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.server.packs.resources.ResourceManager;
+
+import org.slf4j.Logger;
+
 import java.io.IOException;
 import java.io.Reader;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.stream.Collectors;
-import net.minecraft.core.Registry;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.server.packs.resources.ResourceManager;
-import org.slf4j.Logger;
 
 public interface RegistryResourceAccess {
     <E> Map<ResourceKey<E>, RegistryResourceAccess.EntryThunk<E>> listResources(ResourceKey<? extends Registry<E>> p_214235_);
@@ -32,97 +35,105 @@ public interface RegistryResourceAccess {
         return new RegistryResourceAccess() {
             private static final String JSON = ".json";
 
-         public <E> Map<ResourceKey<E>, RegistryResourceAccess.EntryThunk<E>> listResources(ResourceKey<? extends Registry<E>> p_214238_) {
-             String s = registryDirPath(p_214238_.location());
-             Map<ResourceKey<E>, RegistryResourceAccess.EntryThunk<E>> map = Maps.newHashMap();
-             p_195882_.listResources(s, (p_214262_) -> {
-                          return p_214262_.getPath().endsWith(".json");
-                      }).forEach((p_214257_, p_214258_) -> {
-                 String s1 = p_214257_.getPath();
-                 String s2 = s1.substring(s.length() + 1, s1.length() - ".json".length());
-                 ResourceKey<E> resourcekey = ResourceKey.create(p_214238_, new ResourceLocation(p_214257_.getNamespace(), s2));
-                 map.put(resourcekey, (p_214266_, p_214267_) -> {
-                     try {
-                         Reader reader = p_214258_.openAsReader();
+            public <E> Map<ResourceKey<E>, RegistryResourceAccess.EntryThunk<E>> listResources(ResourceKey<? extends Registry<E>> p_214238_) {
+                String s = registryDirPath(p_214238_.location());
+                Map<ResourceKey<E>, RegistryResourceAccess.EntryThunk<E>> map = Maps.newHashMap();
+                p_195882_
+                        .listResources(
+                                s,
+                                p_214262_ -> {
+                                    return p_214262_.getPath().endsWith(".json");
+                                })
+                        .forEach((p_214257_, p_214258_) -> {
+                            String s1 = p_214257_.getPath();
+                            String s2 = s1.substring(s.length() + 1, s1.length() - ".json".length());
+                            ResourceKey<E> resourcekey = ResourceKey.create(p_214238_, new ResourceLocation(p_214257_.getNamespace(), s2));
+                            map.put(
+                                    resourcekey,
+                                    (p_214266_, p_214267_) -> {
+                                        try {
+                                            Reader reader = p_214258_.openAsReader();
 
-                         DataResult dataresult;
-                         try {
-                             dataresult = this.decodeElement(p_214266_, p_214267_, reader);
-                         } catch (Throwable throwable1) {
-                             if (reader != null) {
-                                 try {
-                                     reader.close();
-                                 } catch (Throwable throwable) {
-                                     throwable1.addSuppressed(throwable);
-                                 }
-                             }
+                                            DataResult dataresult;
+                                            try {
+                                                dataresult = this.decodeElement(p_214266_, p_214267_, reader);
+                                            } catch (Throwable throwable1) {
+                                                if (reader != null) {
+                                                    try {
+                                                        reader.close();
+                                                    } catch (Throwable throwable) {
+                                                        throwable1.addSuppressed(throwable);
+                                                    }
+                                                }
 
-                             throw throwable1;
-                         }
+                                                throw throwable1;
+                                            }
 
-                         if (reader != null) {
-                             reader.close();
-                         }
+                                            if (reader != null) {
+                                                reader.close();
+                                            }
 
-                         return dataresult;
-                     } catch (JsonIOException | JsonSyntaxException | IOException ioexception) {
-                         return DataResult.error("Failed to parse " + p_214257_ + " file: " + ioexception.getMessage());
-                     }
-                 });
-             });
-             return map;
-         }
+                                            return dataresult;
+                                        } catch (JsonIOException | JsonSyntaxException | IOException ioexception) {
+                                            return DataResult.error("Failed to parse " + p_214257_ + " file: " + ioexception.getMessage());
+                                        }
+                                    });
+                        });
+                return map;
+            }
 
-         public <E> Optional<RegistryResourceAccess.EntryThunk<E>> getResource(ResourceKey<E> p_214260_) {
-             ResourceLocation resourcelocation = elementPath(p_214260_);
-             return p_195882_.getResource(resourcelocation).map((p_214243_) -> {
-                 return (p_214247_, p_214248_) -> {
-                     try {
-                         Reader reader = p_214243_.openAsReader();
+            public <E> Optional<RegistryResourceAccess.EntryThunk<E>> getResource(ResourceKey<E> p_214260_) {
+                ResourceLocation resourcelocation = elementPath(p_214260_);
+                return p_195882_
+                        .getResource(resourcelocation)
+                        .map(p_214243_ -> {
+                            return (p_214247_, p_214248_) -> {
+                                try {
+                                    Reader reader = p_214243_.openAsReader();
 
-                         DataResult dataresult;
-                         try {
-                             dataresult = this.decodeElement(p_214247_, p_214248_, reader);
-                         } catch (Throwable throwable1) {
-                             if (reader != null) {
-                                 try {
-                                     reader.close();
-                                 } catch (Throwable throwable) {
-                                     throwable1.addSuppressed(throwable);
-                                 }
-                             }
+                                    DataResult dataresult;
+                                    try {
+                                        dataresult = this.decodeElement(p_214247_, p_214248_, reader);
+                                    } catch (Throwable throwable1) {
+                                        if (reader != null) {
+                                            try {
+                                                reader.close();
+                                            } catch (Throwable throwable) {
+                                                throwable1.addSuppressed(throwable);
+                                            }
+                                        }
 
-                             throw throwable1;
-                         }
+                                        throw throwable1;
+                                    }
 
-                         if (reader != null) {
-                             reader.close();
-                         }
+                                    if (reader != null) {
+                                        reader.close();
+                                    }
 
-                         return dataresult;
-                     } catch (JsonIOException | JsonSyntaxException | IOException ioexception) {
-                         return DataResult.error("Failed to parse " + resourcelocation + " file: " + ioexception.getMessage());
-                     }
-                 };
-             });
-         }
+                                    return dataresult;
+                                } catch (JsonIOException | JsonSyntaxException | IOException ioexception) {
+                                    return DataResult.error("Failed to parse " + resourcelocation + " file: " + ioexception.getMessage());
+                                }
+                            };
+                        });
+            }
 
-         private <E> DataResult<RegistryResourceAccess.ParsedEntry<E>> decodeElement(DynamicOps<JsonElement> p_214250_, Decoder<E> p_214251_, Reader p_214252_) throws IOException {
-             JsonElement jsonelement = JsonParser.parseReader(p_214252_);
-             return p_214251_.parse(p_214250_, jsonelement).map(RegistryResourceAccess.ParsedEntry::createWithoutId);
-         }
+            private <E> DataResult<RegistryResourceAccess.ParsedEntry<E>> decodeElement(DynamicOps<JsonElement> p_214250_, Decoder<E> p_214251_, Reader p_214252_) throws IOException {
+                JsonElement jsonelement = JsonParser.parseReader(p_214252_);
+                return p_214251_.parse(p_214250_, jsonelement).map(RegistryResourceAccess.ParsedEntry::createWithoutId);
+            }
 
-         private static String registryDirPath(ResourceLocation p_214240_) {
-             return p_214240_.getPath();
-         }
+            private static String registryDirPath(ResourceLocation p_214240_) {
+                return p_214240_.getPath();
+            }
 
-         private static <E> ResourceLocation elementPath(ResourceKey<E> p_214269_) {
-             return new ResourceLocation(p_214269_.location().getNamespace(), registryDirPath(p_214269_.registry()) + "/" + p_214269_.location().getPath() + ".json");
-         }
+            private static <E> ResourceLocation elementPath(ResourceKey<E> p_214269_) {
+                return new ResourceLocation(p_214269_.location().getNamespace(), registryDirPath(p_214269_.registry()) + "/" + p_214269_.location().getPath() + ".json");
+            }
 
-         public String toString() {
-             return "ResourceAccess[" + p_195882_ + "]";
-         }
+            public String toString() {
+                return "ResourceAccess[" + p_195882_ + "]";
+            }
         };
     }
 
@@ -146,10 +157,18 @@ public interface RegistryResourceAccess {
         }
 
         public <E> Map<ResourceKey<E>, RegistryResourceAccess.EntryThunk<E>> listResources(ResourceKey<? extends Registry<E>> p_214274_) {
-            return this.entries.entrySet().stream().filter((p_214277_) -> {
-                                                       return p_214277_.getKey().isFor(p_214274_);
-                                                   })
-                    .collect(Collectors.toMap((p_214287_) -> { return (ResourceKey<E>) p_214287_.getKey(); }, (p_214283_) -> { return p_214283_.getValue()::parse; }));
+            return this.entries.entrySet().stream()
+                    .filter(p_214277_ -> {
+                        return p_214277_.getKey().isFor(p_214274_);
+                    })
+                    .collect(
+                            Collectors.toMap(
+                                    p_214287_ -> {
+                                        return (ResourceKey<E>) p_214287_.getKey();
+                                    },
+                                    p_214283_ -> {
+                                        return p_214283_.getValue()::parse;
+                                    }));
         }
 
         public <E> Optional<RegistryResourceAccess.EntryThunk<E>> getResource(ResourceKey<E> p_214285_) {
@@ -166,9 +185,12 @@ public interface RegistryResourceAccess {
 
         static record Entry(JsonElement data, int id, Lifecycle lifecycle) {
             public <E> DataResult<RegistryResourceAccess.ParsedEntry<E>> parse(DynamicOps<JsonElement> p_214289_, Decoder<E> p_214290_) {
-                return p_214290_.parse(p_214289_, this.data).setLifecycle(this.lifecycle).map((p_214292_) -> {
-                    return RegistryResourceAccess.ParsedEntry.createWithId(p_214292_, this.id);
-                });
+                return p_214290_
+                        .parse(p_214289_, this.data)
+                        .setLifecycle(this.lifecycle)
+                        .map(p_214292_ -> {
+                            return RegistryResourceAccess.ParsedEntry.createWithId(p_214292_, this.id);
+                        });
             }
         }
     }

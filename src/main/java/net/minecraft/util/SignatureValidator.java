@@ -2,23 +2,28 @@ package net.minecraft.util;
 
 import com.mojang.authlib.yggdrasil.ServicesKeyInfo;
 import com.mojang.logging.LogUtils;
+
+import org.slf4j.Logger;
+
 import java.security.PublicKey;
 import java.security.Signature;
 import java.security.SignatureException;
-import org.slf4j.Logger;
 
 public interface SignatureValidator {
-    SignatureValidator NO_VALIDATION = (p_216352_, p_216353_) -> {
-        return true;
-    };
+    SignatureValidator NO_VALIDATION =
+            (p_216352_, p_216353_) -> {
+                return true;
+            };
     Logger LOGGER = LogUtils.getLogger();
 
     boolean validate(SignatureUpdater p_216379_, byte[] p_216380_);
 
     default boolean validate(byte[] p_216376_, byte[] p_216377_) {
-        return this.validate((p_216374_) -> {
-            p_216374_.update(p_216376_);
-        }, p_216377_);
+        return this.validate(
+                p_216374_ -> {
+                    p_216374_.update(p_216376_);
+                },
+                p_216377_);
     }
 
     private static boolean verifySignature(SignatureUpdater p_216355_, byte[] p_216356_, Signature p_216357_) throws SignatureException {

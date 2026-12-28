@@ -1,14 +1,15 @@
 package com.mojang.blaze3d.vertex;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import javax.annotation.Nullable;
+
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class BufferUploader {
-    @Nullable
-    private static VertexBuffer lastImmediateBuffer;
+    @Nullable private static VertexBuffer lastImmediateBuffer;
 
     public static void reset() {
         if (lastImmediateBuffer != null) {

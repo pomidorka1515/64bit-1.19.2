@@ -1,6 +1,7 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -19,9 +20,11 @@ public class UsedTotemTrigger extends SimpleCriterionTrigger<UsedTotemTrigger.Tr
     }
 
     public void trigger(ServerPlayer pPlayer, ItemStack pItem) {
-        this.trigger(pPlayer, (p_74436_) -> {
-            return p_74436_.matches(pItem);
-        });
+        this.trigger(
+                pPlayer,
+                p_74436_ -> {
+                    return p_74436_.matches(pItem);
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {

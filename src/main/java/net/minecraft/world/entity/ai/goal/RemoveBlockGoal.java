@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.ai.goal;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -20,6 +19,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.phys.Vec3;
+
+import javax.annotation.Nullable;
 
 public class RemoveBlockGoal extends MoveToBlockGoal {
     private final Block blockToRemove;
@@ -62,11 +63,9 @@ public class RemoveBlockGoal extends MoveToBlockGoal {
         this.ticksSinceReachedGoal = 0;
     }
 
-    public void playDestroyProgressSound(LevelAccessor pLevel, BlockPos pPos) {
-    }
+    public void playDestroyProgressSound(LevelAccessor pLevel, BlockPos pPos) {}
 
-    public void playBreakSound(Level pLevel, BlockPos pPos) {
-    }
+    public void playBreakSound(Level pLevel, BlockPos pPos) {}
 
     public void tick() {
         super.tick();
@@ -80,7 +79,15 @@ public class RemoveBlockGoal extends MoveToBlockGoal {
                 this.removerMob.setDeltaMovement(vec3.x, 0.3D, vec3.z);
                 if (!level.isClientSide) {
                     double d0 = 0.08D;
-                    ((ServerLevel) level).sendParticles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.EGG)), net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos1.getX(), 0.5D, (double) blockpos1.getY() + 0.7D, blockpos1.getZ(), 0.5D), 3, ((double) randomsource.nextFloat() - 0.5D) * 0.08D, ((double) randomsource.nextFloat() - 0.5D) * 0.08D, ((double) randomsource.nextFloat() - 0.5D) * 0.08D, (double) 0.15F);
+                    ((ServerLevel) level)
+                            .sendParticles(
+                                    new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.EGG)),
+                                    net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos1.getX(), 0.5D, (double) blockpos1.getY() + 0.7D, blockpos1.getZ(), 0.5D),
+                                    3,
+                                    ((double) randomsource.nextFloat() - 0.5D) * 0.08D,
+                                    ((double) randomsource.nextFloat() - 0.5D) * 0.08D,
+                                    ((double) randomsource.nextFloat() - 0.5D) * 0.08D,
+                                    (double) 0.15F);
                 }
             }
 
@@ -99,7 +106,8 @@ public class RemoveBlockGoal extends MoveToBlockGoal {
                         double d3 = randomsource.nextGaussian() * 0.02D;
                         double d1 = randomsource.nextGaussian() * 0.02D;
                         double d2 = randomsource.nextGaussian() * 0.02D;
-                        ((ServerLevel) level).sendParticles(ParticleTypes.POOF, net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos1.getX(), 0.5D, (double) blockpos1.getY(), blockpos1.getZ(), 0.5D), 1, d3, d1, d2, (double) 0.15F);
+                        ((ServerLevel) level)
+                                .sendParticles(ParticleTypes.POOF, net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos1.getX(), 0.5D, (double) blockpos1.getY(), blockpos1.getZ(), 0.5D), 1, d3, d1, d2, (double) 0.15F);
                     }
 
                     this.playBreakSound(level, blockpos1);

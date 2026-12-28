@@ -3,6 +3,7 @@ package net.minecraft.client.renderer.blockentity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix4f;
+
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.Direction;
@@ -16,8 +17,7 @@ public class TheEndPortalRenderer<T extends TheEndPortalBlockEntity> implements 
     public static final ResourceLocation END_SKY_LOCATION = new ResourceLocation("textures/environment/end_sky.png");
     public static final ResourceLocation END_PORTAL_LOCATION = new ResourceLocation("textures/entity/end_portal.png");
 
-    public TheEndPortalRenderer(BlockEntityRendererProvider.Context pContext) {
-    }
+    public TheEndPortalRenderer(BlockEntityRendererProvider.Context pContext) {}
 
     public void render(T pBlockEntity, float pPartialTick, PoseStack pPoseStack, MultiBufferSource pBufferSource, int pPackedLight, int pPackedOverlay) {
         Matrix4f matrix4f = pPoseStack.last().pose();

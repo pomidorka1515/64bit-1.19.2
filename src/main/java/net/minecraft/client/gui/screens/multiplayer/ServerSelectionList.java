@@ -7,13 +7,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
-import java.net.UnknownHostException;
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
-import java.util.concurrent.ScheduledThreadPoolExecutor;
-import java.util.concurrent.ThreadPoolExecutor;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.SharedConstants;
@@ -37,13 +31,24 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
+
+import java.net.UnknownHostException;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
+import java.util.concurrent.ThreadPoolExecutor;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList.Entry> {
     static final Logger LOGGER = LogUtils.getLogger();
-    static final ThreadPoolExecutor THREAD_POOL = new ScheduledThreadPoolExecutor(5, (new ThreadFactoryBuilder()).setNameFormat("Server Pinger #%d").setDaemon(true).setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER)).build());
+    static final ThreadPoolExecutor THREAD_POOL =
+            new ScheduledThreadPoolExecutor(5, (new ThreadFactoryBuilder()).setNameFormat("Server Pinger #%d").setDaemon(true).setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER)).build());
     static final ResourceLocation ICON_MISSING = new ResourceLocation("textures/misc/unknown_server.png");
     static final ResourceLocation ICON_OVERLAY_LOCATION = new ResourceLocation("textures/gui/server_selection.png");
     static final Component SCANNING_LABEL = Component.translatable("lanServer.scanning");
@@ -64,11 +69,11 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
 
     private void refreshEntries() {
         this.clearEntries();
-        this.onlineServers.forEach((p_169979_) -> {
+        this.onlineServers.forEach(p_169979_ -> {
             this.addEntry(p_169979_);
         });
         this.addEntry(this.lanHeader);
-        this.networkServers.forEach((p_169976_) -> {
+        this.networkServers.forEach(p_169976_ -> {
             this.addEntry(p_169976_);
         });
     }
@@ -84,9 +89,11 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
     }
 
     protected void moveSelection(AbstractSelectionList.SelectionDirection pOrdering) {
-        this.moveSelection(pOrdering, (p_169973_) -> {
-            return !(p_169973_ instanceof ServerSelectionList.LANHeader);
-        });
+        this.moveSelection(
+                pOrdering,
+                p_169973_ -> {
+                    return !(p_169973_ instanceof ServerSelectionList.LANHeader);
+                });
     }
 
     public void updateOnlineServers(ServerList pServers) {
@@ -122,8 +129,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
     }
 
     @OnlyIn(Dist.CLIENT)
-    public abstract static class Entry extends ObjectSelectionList.Entry<ServerSelectionList.Entry> {
-    }
+    public abstract static class Entry extends ObjectSelectionList.Entry<ServerSelectionList.Entry> {}
 
     @OnlyIn(Dist.CLIENT)
     public static class LANHeader extends ServerSelectionList.Entry {
@@ -200,10 +206,8 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         private final Minecraft minecraft;
         private final ServerData serverData;
         private final ResourceLocation iconLocation;
-        @Nullable
-        private String lastIconB64;
-        @Nullable
-        private DynamicTexture icon;
+        @Nullable private String lastIconB64;
+        @Nullable private DynamicTexture icon;
         private long lastClickTime;
 
         protected OnlineServerEntry(JoinMultiplayerScreen p_99864_, ServerData p_99865_) {
@@ -225,9 +229,13 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                 this.serverData.status = CommonComponents.EMPTY;
                 ServerSelectionList.THREAD_POOL.submit(() -> {
                     try {
-                        this.screen.getPinger().pingServer(this.serverData, () -> {
-                            this.minecraft.execute(this::updateServerList);
-                        });
+                        this.screen
+                                .getPinger()
+                                .pingServer(
+                                        this.serverData,
+                                        () -> {
+                                            this.minecraft.execute(this::updateServerList);
+                                        });
                     } catch (UnknownHostException unknownhostexception) {
                         this.serverData.ping = -1L;
                         this.serverData.motd = ServerSelectionList.CANT_RESOLVE_TEXT;

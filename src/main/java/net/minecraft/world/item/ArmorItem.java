@@ -2,9 +2,7 @@ package net.minecraft.world.item;
 
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
-import java.util.List;
-import java.util.UUID;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
@@ -25,13 +23,25 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.phys.AABB;
 
+import java.util.List;
+import java.util.UUID;
+
+import javax.annotation.Nullable;
+
 public class ArmorItem extends Item implements Wearable {
-    private static final UUID[] ARMOR_MODIFIER_UUID_PER_SLOT = new UUID[] {UUID.fromString("845DB27C-C624-495F-8C9F-6020A9A58B6B"), UUID.fromString("D8499B04-0E66-4726-AB29-64469D734E0D"), UUID.fromString("9F3D476D-C118-4544-8365-64846904B48E"), UUID.fromString("2AD3F246-FEE1-4E67-B886-69FD380BB150")};
-    public static final DispenseItemBehavior DISPENSE_ITEM_BEHAVIOR = new DefaultDispenseItemBehavior() {
-        protected ItemStack execute(BlockSource p_40408_, ItemStack p_40409_) {
-            return ArmorItem.dispenseArmor(p_40408_, p_40409_) ? p_40409_ : super.execute(p_40408_, p_40409_);
-        }
-    };
+    private static final UUID[] ARMOR_MODIFIER_UUID_PER_SLOT =
+            new UUID[] {
+                UUID.fromString("845DB27C-C624-495F-8C9F-6020A9A58B6B"),
+                UUID.fromString("D8499B04-0E66-4726-AB29-64469D734E0D"),
+                UUID.fromString("9F3D476D-C118-4544-8365-64846904B48E"),
+                UUID.fromString("2AD3F246-FEE1-4E67-B886-69FD380BB150")
+            };
+    public static final DispenseItemBehavior DISPENSE_ITEM_BEHAVIOR =
+            new DefaultDispenseItemBehavior() {
+                protected ItemStack execute(BlockSource p_40408_, ItemStack p_40409_) {
+                    return ArmorItem.dispenseArmor(p_40408_, p_40409_) ? p_40409_ : super.execute(p_40408_, p_40409_);
+                }
+            };
     protected final EquipmentSlot slot;
     private final int defense;
     private final float toughness;

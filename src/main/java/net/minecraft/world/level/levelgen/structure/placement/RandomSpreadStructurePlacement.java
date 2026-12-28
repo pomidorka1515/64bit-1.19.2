@@ -3,7 +3,7 @@ package net.minecraft.world.level.levelgen.structure.placement;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Optional;
+
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -11,19 +11,32 @@ import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 
+import java.util.Optional;
+
 public class RandomSpreadStructurePlacement extends StructurePlacement {
-    public static final Codec<RandomSpreadStructurePlacement> CODEC = RecordCodecBuilder.<RandomSpreadStructurePlacement>mapCodec((p_204996_) -> {
-                                                                                            return placementCodec(p_204996_).and(p_204996_.group(Codec.intRange(0, 4096).fieldOf("spacing").forGetter(RandomSpreadStructurePlacement::spacing), Codec.intRange(0, 4096).fieldOf("separation").forGetter(RandomSpreadStructurePlacement::separation), RandomSpreadType.CODEC.optionalFieldOf("spread_type", RandomSpreadType.LINEAR).forGetter(RandomSpreadStructurePlacement::spreadType))).apply(p_204996_, RandomSpreadStructurePlacement::new);
-                                                                                        })
-                                                                              .flatXmap((p_205002_) -> {
-                                                                                  return p_205002_.spacing <= p_205002_.separation ? DataResult.error("Spacing has to be larger than separation") : DataResult.success(p_205002_);
-                                                                              }, DataResult::success)
-                                                                              .codec();
+    public static final Codec<RandomSpreadStructurePlacement> CODEC =
+            RecordCodecBuilder.<RandomSpreadStructurePlacement>mapCodec(
+                            p_204996_ -> {
+                                return placementCodec(p_204996_)
+                                        .and(
+                                                p_204996_.group(
+                                                        Codec.intRange(0, 4096).fieldOf("spacing").forGetter(RandomSpreadStructurePlacement::spacing),
+                                                        Codec.intRange(0, 4096).fieldOf("separation").forGetter(RandomSpreadStructurePlacement::separation),
+                                                        RandomSpreadType.CODEC.optionalFieldOf("spread_type", RandomSpreadType.LINEAR).forGetter(RandomSpreadStructurePlacement::spreadType)))
+                                        .apply(p_204996_, RandomSpreadStructurePlacement::new);
+                            })
+                    .flatXmap(
+                            p_205002_ -> {
+                                return p_205002_.spacing <= p_205002_.separation ? DataResult.error("Spacing has to be larger than separation") : DataResult.success(p_205002_);
+                            },
+                            DataResult::success)
+                    .codec();
     private final int spacing;
     private final int separation;
     private final RandomSpreadType spreadType;
 
-    public RandomSpreadStructurePlacement(Vec3i p_227000_, StructurePlacement.FrequencyReductionMethod p_227001_, float p_227002_, int p_227003_, Optional<StructurePlacement.ExclusionZone> p_227004_, int p_227005_, int p_227006_, RandomSpreadType p_227007_) {
+    public RandomSpreadStructurePlacement(
+            Vec3i p_227000_, StructurePlacement.FrequencyReductionMethod p_227001_, float p_227002_, int p_227003_, Optional<StructurePlacement.ExclusionZone> p_227004_, int p_227005_, int p_227006_, RandomSpreadType p_227007_) {
         super(p_227000_, p_227001_, p_227002_, p_227003_, p_227004_);
         this.spacing = p_227005_;
         this.separation = p_227006_;
@@ -63,8 +76,7 @@ public class RandomSpreadStructurePlacement extends StructurePlacement {
         random.setLargeFeatureWithSalt(seed, rx, rz, salt());
         int bound = this.spacing - this.separation;
         int dx = this.spreadType.evaluate(random, bound), dz = this.spreadType.evaluate(random, bound);
-        return new ChunkPos(rx.multiplySaturated(this.spacing).addSaturated(net.minecraft.core.Int1088.fromLong(dx)),
-                rz.multiplySaturated(this.spacing).addSaturated(net.minecraft.core.Int1088.fromLong(dz)));
+        return new ChunkPos(rx.multiplySaturated(this.spacing).addSaturated(net.minecraft.core.Int1088.fromLong(dx)), rz.multiplySaturated(this.spacing).addSaturated(net.minecraft.core.Int1088.fromLong(dz)));
     }
 
     protected boolean isPlacementChunk(ChunkGenerator generator, RandomState random, long seed, net.minecraft.core.Int1088 x, net.minecraft.core.Int1088 z) {

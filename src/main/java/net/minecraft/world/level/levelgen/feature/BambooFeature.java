@@ -1,9 +1,10 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Int1088;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.WorldGenLevel;
@@ -41,7 +42,7 @@ public class BambooFeature extends Feature<ProbabilityFeatureConfiguration> {
                     for (int l = -k; l <= k; ++l) {
                         Int1088 i1 = WorldBounds.addBlockOffset(blockpos.getX(), l);
                         for (int j1 = -k; j1 <= k; ++j1) {
-                        Int1088 k1 = WorldBounds.addBlockOffset(blockpos.getZ(), j1);
+                            Int1088 k1 = WorldBounds.addBlockOffset(blockpos.getZ(), j1);
                             if (l * l + j1 * j1 <= k * k) {
                                 blockpos$mutableblockpos1.set(i1, worldgenlevel.getHeight(Heightmap.Types.WORLD_SURFACE, i1, k1) - 1, k1);
                                 if (isDirt(worldgenlevel.getBlockState(blockpos$mutableblockpos1))) {

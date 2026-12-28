@@ -2,6 +2,7 @@ package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Vector3f;
+
 import net.minecraft.client.model.SquidModel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;

@@ -1,11 +1,14 @@
 package net.minecraft.client.animation;
 
 import com.google.common.collect.Maps;
-import java.util.List;
-import java.util.Map;
+
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.apache.commons.compress.utils.Lists;
+
+import java.util.List;
+import java.util.Map;
 
 @OnlyIn(Dist.CLIENT)
 public record AnimationDefinition(float lengthInSeconds, boolean looping, Map<String, List<AnimationChannel>> boneAnimations) {
@@ -29,9 +32,13 @@ public record AnimationDefinition(float lengthInSeconds, boolean looping, Map<St
         }
 
         public AnimationDefinition.Builder addAnimation(String pBone, AnimationChannel pAnimationChannel) {
-            this.animationByBone.computeIfAbsent(pBone, (p_232278_) -> {
-                                    return Lists.newArrayList();
-                                }).add(pAnimationChannel);
+            this.animationByBone
+                    .computeIfAbsent(
+                            pBone,
+                            p_232278_ -> {
+                                return Lists.newArrayList();
+                            })
+                    .add(pAnimationChannel);
             return this;
         }
 

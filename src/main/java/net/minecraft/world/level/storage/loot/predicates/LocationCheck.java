@@ -3,6 +3,7 @@ package net.minecraft.world.level.storage.loot.predicates;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
+
 import net.minecraft.advancements.critereon.LocationPredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.GsonHelper;
@@ -29,10 +30,8 @@ public class LocationCheck implements LootItemCondition {
             return false;
         }
         var origin = net.minecraft.world.phys.ExactVec3.position(vec3);
-        var position = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(
-                origin.blockX().addSaturated(this.offset.getX()), origin.subX(),
-                origin.y() + this.offset.getY(),
-                origin.blockZ().addSaturated(this.offset.getZ()), origin.subZ());
+        var position =
+                net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(origin.blockX().addSaturated(this.offset.getX()), origin.subX(), origin.y() + this.offset.getY(), origin.blockZ().addSaturated(this.offset.getZ()), origin.subZ());
         return this.predicate.matches(p_81731_.getLevel(), position);
     }
 

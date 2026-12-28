@@ -16,12 +16,11 @@ public final class OreVeinifier {
     private static final float CHANCE_OF_RAW_ORE_BLOCK = 0.02F;
     private static final float SKIP_ORE_IF_GAP_NOISE_IS_BELOW = -0.3F;
 
-    private OreVeinifier() {
-    }
+    private OreVeinifier() {}
 
     protected static NoiseChunk.BlockStateFiller create(DensityFunction p_209668_, DensityFunction p_209669_, DensityFunction p_209670_, PositionalRandomFactory p_209671_) {
         BlockState blockstate = null;
-        return (p_209666_) -> {
+        return p_209666_ -> {
             double d0 = p_209668_.compute(p_209666_);
             int i = p_209666_.blockY();
             OreVeinifier.VeinType oreveinifier$veintype = d0 > 0.0D ? OreVeinifier.VeinType.COPPER : OreVeinifier.VeinType.IRON;

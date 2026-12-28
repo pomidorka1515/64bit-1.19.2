@@ -1,7 +1,7 @@
 package net.minecraft.world.inventory;
 
 import com.google.common.collect.Lists;
-import java.util.List;
+
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
@@ -14,6 +14,8 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.StonecutterRecipe;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+
+import java.util.List;
 
 public class StonecutterMenu extends AbstractContainerMenu {
     public static final int INPUT_SLOT = 0;
@@ -31,13 +33,14 @@ public class StonecutterMenu extends AbstractContainerMenu {
     final Slot inputSlot;
     final Slot resultSlot;
     Runnable slotUpdateListener = () -> {};
-    public final Container container = new SimpleContainer(1) {
-        public void setChanged() {
-            super.setChanged();
-            StonecutterMenu.this.slotsChanged(this);
-            StonecutterMenu.this.slotUpdateListener.run();
-        }
-    };
+    public final Container container =
+            new SimpleContainer(1) {
+                public void setChanged() {
+                    super.setChanged();
+                    StonecutterMenu.this.slotsChanged(this);
+                    StonecutterMenu.this.slotUpdateListener.run();
+                }
+            };
     final ResultContainer resultContainer = new ResultContainer();
 
     public StonecutterMenu(int pContainerId, Inventory pPlayerInventory) {
@@ -49,29 +52,31 @@ public class StonecutterMenu extends AbstractContainerMenu {
         this.access = pAccess;
         this.level = pPlayerInventory.player.level;
         this.inputSlot = this.addSlot(new Slot(this.container, 0, 20, 33));
-        this.resultSlot = this.addSlot(new Slot(this.resultContainer, 1, 143, 33) {
-            public boolean mayPlace(ItemStack p_40362_) {
-                return false;
-            }
+        this.resultSlot =
+                this.addSlot(
+                        new Slot(this.resultContainer, 1, 143, 33) {
+                            public boolean mayPlace(ItemStack p_40362_) {
+                                return false;
+                            }
 
-            public void onTake(Player p_150672_, ItemStack p_150673_) {
-                p_150673_.onCraftedBy(p_150672_.level, p_150672_, p_150673_.getCount());
-                StonecutterMenu.this.resultContainer.awardUsedRecipes(p_150672_);
-                ItemStack itemstack = StonecutterMenu.this.inputSlot.remove(1);
-                if (!itemstack.isEmpty()) {
-                    StonecutterMenu.this.setupResultSlot();
-                }
+                            public void onTake(Player p_150672_, ItemStack p_150673_) {
+                                p_150673_.onCraftedBy(p_150672_.level, p_150672_, p_150673_.getCount());
+                                StonecutterMenu.this.resultContainer.awardUsedRecipes(p_150672_);
+                                ItemStack itemstack = StonecutterMenu.this.inputSlot.remove(1);
+                                if (!itemstack.isEmpty()) {
+                                    StonecutterMenu.this.setupResultSlot();
+                                }
 
-                pAccess.execute((p_40364_, p_40365_) -> {
-                    long l = p_40364_.getGameTime();
-                    if (StonecutterMenu.this.lastSoundTime != l) {
-                        p_40364_.playSound((Player) null, p_40365_, SoundEvents.UI_STONECUTTER_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
-                        StonecutterMenu.this.lastSoundTime = l;
-                    }
-                });
-                super.onTake(p_150672_, p_150673_);
-            }
-        });
+                                pAccess.execute((p_40364_, p_40365_) -> {
+                                    long l = p_40364_.getGameTime();
+                                    if (StonecutterMenu.this.lastSoundTime != l) {
+                                        p_40364_.playSound((Player) null, p_40365_, SoundEvents.UI_STONECUTTER_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
+                                        StonecutterMenu.this.lastSoundTime = l;
+                                    }
+                                });
+                                super.onTake(p_150672_, p_150673_);
+                            }
+                        });
 
         for (int i = 0; i < 3; ++i) {
             for (int j = 0; j < 9; ++j) {

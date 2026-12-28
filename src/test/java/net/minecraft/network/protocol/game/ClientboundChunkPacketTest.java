@@ -4,8 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.DecoderException;
-import java.util.ArrayList;
-import java.util.List;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
@@ -19,8 +18,12 @@ import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
 
 class ClientboundChunkPacketTest {
     @BeforeAll
@@ -113,13 +116,18 @@ class ClientboundChunkPacketTest {
                     sectionData.release();
                 }
                 List<BlockPos> positions = new ArrayList<>();
-                packet.getChunkData().getBlockEntitiesTagsConsumer(packet.getX(), packet.getZ()).accept((pos, type, tag) -> {
-                    positions.add(pos.immutable());
-                    assertSame(BlockEntityType.CHEST, type);
-                    assertEquals(positions.size() == 1 ? 0 : 255, tag.getInt("marker"));
-                });
-                assertEquals(List.of(new BlockPos(chunk.x().shiftLeftSaturated(4), -64, chunk.z().shiftLeftSaturated(4)),
-                        new BlockPos(chunk.x().shiftLeftSaturated(4).add(Int1088.fromLong(15)), 319, chunk.z().shiftLeftSaturated(4).add(Int1088.fromLong(15)))), positions);
+                packet.getChunkData()
+                        .getBlockEntitiesTagsConsumer(packet.getX(), packet.getZ())
+                        .accept((pos, type, tag) -> {
+                            positions.add(pos.immutable());
+                            assertSame(BlockEntityType.CHEST, type);
+                            assertEquals(positions.size() == 1 ? 0 : 255, tag.getInt("marker"));
+                        });
+                assertEquals(
+                        List.of(
+                                new BlockPos(chunk.x().shiftLeftSaturated(4), -64, chunk.z().shiftLeftSaturated(4)),
+                                new BlockPos(chunk.x().shiftLeftSaturated(4).add(Int1088.fromLong(15)), 319, chunk.z().shiftLeftSaturated(4).add(Int1088.fromLong(15)))),
+                        positions);
                 ClientboundLightPacketTest.assertLight(packet.getLightData());
                 buf.clear();
                 packet.write(buf);
@@ -156,8 +164,11 @@ class ClientboundChunkPacketTest {
                         updates.add(pos.immutable());
                         assertSame(updates.size() == 1 ? Blocks.STONE.defaultBlockState() : Blocks.GOLD_BLOCK.defaultBlockState(), state);
                     });
-                    assertEquals(List.of(new BlockPos(chunk.x().shiftLeftSaturated(4), y * 16, chunk.z().shiftLeftSaturated(4)),
-                            new BlockPos(chunk.x().shiftLeftSaturated(4).add(Int1088.fromLong(15)), y * 16 + 15, chunk.z().shiftLeftSaturated(4).add(Int1088.fromLong(15)))), updates);
+                    assertEquals(
+                            List.of(
+                                    new BlockPos(chunk.x().shiftLeftSaturated(4), y * 16, chunk.z().shiftLeftSaturated(4)),
+                                    new BlockPos(chunk.x().shiftLeftSaturated(4).add(Int1088.fromLong(15)), y * 16 + 15, chunk.z().shiftLeftSaturated(4).add(Int1088.fromLong(15)))),
+                            updates);
                 }
             }
         } finally {

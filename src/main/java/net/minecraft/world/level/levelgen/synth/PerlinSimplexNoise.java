@@ -2,11 +2,13 @@ package net.minecraft.world.level.levelgen.synth;
 
 import it.unimi.dsi.fastutil.ints.IntRBTreeSet;
 import it.unimi.dsi.fastutil.ints.IntSortedSet;
-import java.util.List;
+
 import net.minecraft.core.Int1088;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
+
+import java.util.List;
 
 public class PerlinSimplexNoise {
     private final SimplexNoise[] noiseLevels;
@@ -82,8 +84,7 @@ public class PerlinSimplexNoise {
         double value = 0.0D, weight = this.highestFreqValueFactor;
         int octave = Math.getExponent(this.highestFreqInputFactor);
         for (SimplexNoise noise : this.noiseLevels) {
-            if (noise != null) value += noise.getValueScaled(x, z, scale, octave,
-                    offsets ? noise.xo : 0.0D, offsets ? noise.yo : 0.0D) * weight;
+            if (noise != null) value += noise.getValueScaled(x, z, scale, octave, offsets ? noise.xo : 0.0D, offsets ? noise.yo : 0.0D) * weight;
             --octave;
             weight *= 2.0D;
         }
@@ -95,9 +96,9 @@ public class PerlinSimplexNoise {
         double value = 0, weight = this.highestFreqValueFactor;
         int octave = Math.getExponent(this.highestFreqInputFactor);
         for (SimplexNoise noise : this.noiseLevels) {
-            if (noise != null) value += noise.getValueScaled(x, z, scale, octave,
-                    offsets ? noise.xo : 0, offsets ? noise.yo : 0) * weight;
-            --octave; weight *= 2;
+            if (noise != null) value += noise.getValueScaled(x, z, scale, octave, offsets ? noise.xo : 0, offsets ? noise.yo : 0) * weight;
+            --octave;
+            weight *= 2;
         }
         return value;
     }
@@ -107,11 +108,10 @@ public class PerlinSimplexNoise {
         double value = 0, weight = this.highestFreqValueFactor;
         int octave = Math.getExponent(this.highestFreqInputFactor);
         for (SimplexNoise noise : this.noiseLevels) {
-            if (noise != null) value += noise.getValueScaled(x, xo, xl, z, zo, zl, scale, octave,
-                    offsets ? noise.xo : 0, offsets ? noise.yo : 0) * weight;
-            --octave; weight *= 2;
+            if (noise != null) value += noise.getValueScaled(x, xo, xl, z, zo, zl, scale, octave, offsets ? noise.xo : 0, offsets ? noise.yo : 0) * weight;
+            --octave;
+            weight *= 2;
         }
         return value;
     }
-
 }

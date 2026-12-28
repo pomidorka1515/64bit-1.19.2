@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -14,7 +15,16 @@ public class GoToTargetLocation<E extends Mob> extends Behavior<E> {
     private final float speedModifier;
 
     public GoToTargetLocation(MemoryModuleType<BlockPos> pLocationMemory, int pCloseEnoughDist, float pSpeedModifier) {
-        super(ImmutableMap.of(pLocationMemory, MemoryStatus.VALUE_PRESENT, MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED));
+        super(
+                ImmutableMap.of(
+                        pLocationMemory,
+                        MemoryStatus.VALUE_PRESENT,
+                        MemoryModuleType.ATTACK_TARGET,
+                        MemoryStatus.VALUE_ABSENT,
+                        MemoryModuleType.WALK_TARGET,
+                        MemoryStatus.VALUE_ABSENT,
+                        MemoryModuleType.LOOK_TARGET,
+                        MemoryStatus.REGISTERED));
         this.locationMemory = pLocationMemory;
         this.closeEnoughDist = pCloseEnoughDist;
         this.speedModifier = pSpeedModifier;

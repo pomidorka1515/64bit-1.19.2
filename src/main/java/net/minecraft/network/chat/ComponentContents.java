@@ -1,23 +1,27 @@
 package net.minecraft.network.chat;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import java.util.Optional;
-import javax.annotation.Nullable;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.world.entity.Entity;
 
-public interface ComponentContents {
-    ComponentContents EMPTY = new ComponentContents() {
-        public String toString() {
-            return "empty";
-        }
-    };
+import java.util.Optional;
 
-    default<T> Optional<T> visit(FormattedText.StyledContentConsumer<T> pStyledContentConsumer, Style pStyle) {
+import javax.annotation.Nullable;
+
+public interface ComponentContents {
+    ComponentContents EMPTY =
+            new ComponentContents() {
+                public String toString() {
+                    return "empty";
+                }
+            };
+
+    default <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> pStyledContentConsumer, Style pStyle) {
         return Optional.empty();
     }
 
-    default<T> Optional<T> visit(FormattedText.ContentConsumer<T> pContentConsumer) {
+    default <T> Optional<T> visit(FormattedText.ContentConsumer<T> pContentConsumer) {
         return Optional.empty();
     }
 

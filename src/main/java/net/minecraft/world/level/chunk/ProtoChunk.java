@@ -1,14 +1,10 @@
 package net.minecraft.world.level.chunk;
 
 import com.google.common.collect.Lists;
+
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import it.unimi.dsi.fastutil.shorts.ShortList;
-import java.util.Collections;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Int1088;
@@ -38,15 +34,21 @@ import net.minecraft.world.ticks.LevelChunkTicks;
 import net.minecraft.world.ticks.ProtoChunkTicks;
 import net.minecraft.world.ticks.TickContainerAccess;
 
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
+
 public class ProtoChunk extends ChunkAccess {
-    @Nullable
-    private volatile LevelLightEngine lightEngine;
+    @Nullable private volatile LevelLightEngine lightEngine;
     private volatile ChunkStatus status = ChunkStatus.EMPTY;
     private final List<CompoundTag> entities = Lists.newArrayList();
     private final List<BlockPos> lights = Lists.newArrayList();
     private final Map<GenerationStep.Carving, CarvingMask> carvingMasks = new Object2ObjectArrayMap<>();
-    @Nullable
-    private BelowZeroRetrogen belowZeroRetrogen;
+    @Nullable private BelowZeroRetrogen belowZeroRetrogen;
     private final ProtoChunkTicks<Block> blockTicks;
     private final ProtoChunkTicks<Fluid> fluidTicks;
 
@@ -54,7 +56,15 @@ public class ProtoChunk extends ChunkAccess {
         this(pChunkPos, pUpgradeData, (LevelChunkSection[]) null, new ProtoChunkTicks<>(), new ProtoChunkTicks<>(), pLevelHeightAccessor, pBiomeRegistry, pBlendingData);
     }
 
-    public ProtoChunk(ChunkPos pChunkPos, UpgradeData pUpgradeData, @Nullable LevelChunkSection[] pSections, ProtoChunkTicks<Block> pBlockTicks, ProtoChunkTicks<Fluid> pLiquidTicks, LevelHeightAccessor pLevelHeightAccessor, Registry<Biome> pBiomeRegistry, @Nullable BlendingData pBlendingData) {
+    public ProtoChunk(
+            ChunkPos pChunkPos,
+            UpgradeData pUpgradeData,
+            @Nullable LevelChunkSection[] pSections,
+            ProtoChunkTicks<Block> pBlockTicks,
+            ProtoChunkTicks<Fluid> pLiquidTicks,
+            LevelHeightAccessor pLevelHeightAccessor,
+            Registry<Biome> pBiomeRegistry,
+            @Nullable BlendingData pBlendingData) {
         super(pChunkPos, pUpgradeData, pLevelHeightAccessor, pBiomeRegistry, 0L, pSections, pBlendingData);
         this.blockTicks = pBlockTicks;
         this.fluidTicks = pLiquidTicks;
@@ -130,7 +140,12 @@ public class ProtoChunk extends ChunkAccess {
 
                 LevelChunkSection levelchunksection = this.getSection(l);
                 BlockState blockstate = levelchunksection.setBlockState((int) i & 15, j & 15, (int) k & 15, pState);
-                if (this.status.isOrAfter(ChunkStatus.FEATURES) && pState != blockstate && (pState.getLightBlock(this, pPos) != blockstate.getLightBlock(this, pPos) || pState.getLightEmission() != blockstate.getLightEmission() || pState.useShapeForLightOcclusion() || blockstate.useShapeForLightOcclusion())) {
+                if (this.status.isOrAfter(ChunkStatus.FEATURES)
+                        && pState != blockstate
+                        && (pState.getLightBlock(this, pPos) != blockstate.getLightBlock(this, pPos)
+                                || pState.getLightEmission() != blockstate.getLightEmission()
+                                || pState.useShapeForLightOcclusion()
+                                || blockstate.useShapeForLightOcclusion())) {
                     this.lightEngine.checkBlock(pPos);
                 }
 
@@ -282,9 +297,11 @@ public class ProtoChunk extends ChunkAccess {
     }
 
     public CarvingMask getOrCreateCarvingMask(GenerationStep.Carving pStep) {
-        return this.carvingMasks.computeIfAbsent(pStep, (p_188193_) -> {
-            return new CarvingMask(this.getHeight(), this.getMinBuildHeight());
-        });
+        return this.carvingMasks.computeIfAbsent(
+                pStep,
+                p_188193_ -> {
+                    return new CarvingMask(this.getHeight(), this.getMinBuildHeight());
+                });
     }
 
     public void setCarvingMask(GenerationStep.Carving pStep, CarvingMask pCarvingMask) {

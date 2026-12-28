@@ -2,18 +2,21 @@ package net.minecraft.world.level.chunk.storage;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldBounds;
+
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+
 class StorageCoordinateCodecTest {
-    @Test void entityChunkPositionIsTwoStrictFixedArrays() throws Exception {
+    @Test
+    void entityChunkPositionIsTwoStrictFixedArrays() throws Exception {
         Method write = EntityStorage.class.getDeclaredMethod("writeChunkPos", CompoundTag.class, ChunkPos.class);
         Method read = EntityStorage.class.getDeclaredMethod("readChunkPos", CompoundTag.class);
         write.setAccessible(true);
@@ -40,7 +43,8 @@ class StorageCoordinateCodecTest {
         assertRejected(read, invalid);
     }
 
-    @Test void chunkSerializerRejectsLegacyAndOutOfDomainCoordinates() throws Exception {
+    @Test
+    void chunkSerializerRejectsLegacyAndOutOfDomainCoordinates() throws Exception {
         Method read = ChunkSerializer.class.getDeclaredMethod("readChunkPos", CompoundTag.class, String.class, String.class);
         read.setAccessible(true);
         for (ChunkPos pos : positions()) {
@@ -61,10 +65,9 @@ class StorageCoordinateCodecTest {
     private static ChunkPos[] positions() {
         long[] wide = new long[Int1088.LIMBS];
         wide[16] = 1;
-        return new ChunkPos[] {ChunkPos.ZERO,
-                new ChunkPos(WorldBounds.MIN_CHUNK, WorldBounds.MAX_CHUNK),
-                new ChunkPos(WorldBounds.MAX_CHUNK, WorldBounds.MIN_CHUNK),
-                new ChunkPos(Int1088.of(0, Long.MIN_VALUE, 0), Int1088.fromFixedLimbs(wide))};
+        return new ChunkPos[] {
+            ChunkPos.ZERO, new ChunkPos(WorldBounds.MIN_CHUNK, WorldBounds.MAX_CHUNK), new ChunkPos(WorldBounds.MAX_CHUNK, WorldBounds.MIN_CHUNK), new ChunkPos(Int1088.of(0, Long.MIN_VALUE, 0), Int1088.fromFixedLimbs(wide))
+        };
     }
 
     private static void assertRejected(Method method, Object... arguments) {

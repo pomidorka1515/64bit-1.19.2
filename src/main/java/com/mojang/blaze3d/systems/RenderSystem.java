@@ -13,16 +13,7 @@ import com.mojang.logging.LogUtils;
 import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
-import java.nio.ByteBuffer;
-import java.nio.FloatBuffer;
-import java.nio.IntBuffer;
-import java.util.Locale;
-import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.function.Consumer;
-import java.util.function.IntConsumer;
-import java.util.function.IntSupplier;
-import java.util.function.Supplier;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.GraphicsStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
@@ -34,9 +25,22 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.TimeSource;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWErrorCallbackI;
 import org.slf4j.Logger;
+
+import java.nio.ByteBuffer;
+import java.nio.FloatBuffer;
+import java.nio.IntBuffer;
+import java.util.Locale;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.function.Consumer;
+import java.util.function.IntConsumer;
+import java.util.function.IntSupplier;
+import java.util.function.Supplier;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 @DontObfuscate
@@ -46,30 +50,36 @@ public class RenderSystem {
     private static final Tesselator RENDER_THREAD_TESSELATOR = new Tesselator();
     private static final int MINIMUM_ATLAS_TEXTURE_SIZE = 1024;
     private static boolean isReplayingQueue;
-    @Nullable
-    private static Thread gameThread;
-    @Nullable
-    private static Thread renderThread;
+    @Nullable private static Thread gameThread;
+    @Nullable private static Thread renderThread;
     private static int MAX_SUPPORTED_TEXTURE_SIZE = -1;
     private static boolean isInInit;
     private static double lastDrawTime = Double.MIN_VALUE;
     private static final RenderSystem.AutoStorageIndexBuffer sharedSequential = new RenderSystem.AutoStorageIndexBuffer(1, 1, IntConsumer::accept);
-    private static final RenderSystem.AutoStorageIndexBuffer sharedSequentialQuad = new RenderSystem.AutoStorageIndexBuffer(4, 6, (p_157398_, p_157399_) -> {
-        p_157398_.accept(p_157399_ + 0);
-        p_157398_.accept(p_157399_ + 1);
-        p_157398_.accept(p_157399_ + 2);
-        p_157398_.accept(p_157399_ + 2);
-        p_157398_.accept(p_157399_ + 3);
-        p_157398_.accept(p_157399_ + 0);
-    });
-    private static final RenderSystem.AutoStorageIndexBuffer sharedSequentialLines = new RenderSystem.AutoStorageIndexBuffer(4, 6, (p_157401_, p_157402_) -> {
-        p_157401_.accept(p_157402_ + 0);
-        p_157401_.accept(p_157402_ + 1);
-        p_157401_.accept(p_157402_ + 2);
-        p_157401_.accept(p_157402_ + 3);
-        p_157401_.accept(p_157402_ + 2);
-        p_157401_.accept(p_157402_ + 1);
-    });
+    private static final RenderSystem.AutoStorageIndexBuffer sharedSequentialQuad =
+            new RenderSystem.AutoStorageIndexBuffer(
+                    4,
+                    6,
+                    (p_157398_, p_157399_) -> {
+                        p_157398_.accept(p_157399_ + 0);
+                        p_157398_.accept(p_157399_ + 1);
+                        p_157398_.accept(p_157399_ + 2);
+                        p_157398_.accept(p_157399_ + 2);
+                        p_157398_.accept(p_157399_ + 3);
+                        p_157398_.accept(p_157399_ + 0);
+                    });
+    private static final RenderSystem.AutoStorageIndexBuffer sharedSequentialLines =
+            new RenderSystem.AutoStorageIndexBuffer(
+                    4,
+                    6,
+                    (p_157401_, p_157402_) -> {
+                        p_157401_.accept(p_157402_ + 0);
+                        p_157401_.accept(p_157402_ + 1);
+                        p_157401_.accept(p_157402_ + 2);
+                        p_157401_.accept(p_157402_ + 3);
+                        p_157401_.accept(p_157402_ + 2);
+                        p_157401_.accept(p_157402_ + 1);
+                    });
     private static Matrix3f inverseViewRotationMatrix = new Matrix3f();
     private static Matrix4f projectionMatrix = new Matrix4f();
     private static Matrix4f savedProjectionMatrix = new Matrix4f();
@@ -86,8 +96,7 @@ public class RenderSystem {
     private static float shaderGameTime;
     private static float shaderLineWidth = 1.0F;
     private static String apiDescription = "Unknown";
-    @Nullable
-    private static ShaderInstance shader;
+    @Nullable private static ShaderInstance shader;
 
     public static void initRenderThread() {
         if (renderThread == null && gameThread != Thread.currentThread()) {
@@ -741,7 +750,9 @@ public class RenderSystem {
         blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public static void runAsFancy(Runnable pFancyRunnable) {
         boolean flag = Minecraft.useShaderTransparency();
@@ -1016,11 +1027,11 @@ public class RenderSystem {
         private it.unimi.dsi.fastutil.ints.IntConsumer intConsumer(ByteBuffer pBuffer) {
             switch (this.type) {
                 case BYTE:
-                    return (p_157486_) -> {
+                    return p_157486_ -> {
                         pBuffer.put((byte) p_157486_);
                     };
                 case SHORT:
-                    return (p_157482_) -> {
+                    return p_157482_ -> {
                         pBuffer.putShort((short) p_157482_);
                     };
                 case INT:

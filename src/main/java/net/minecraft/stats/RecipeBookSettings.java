@@ -3,14 +3,25 @@ package net.minecraft.stats;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Pair;
-import java.util.Map;
+
 import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.inventory.RecipeBookType;
 
+import java.util.Map;
+
 public final class RecipeBookSettings {
-    private static final Map<RecipeBookType, Pair<String, String>> TAG_FIELDS = ImmutableMap.of(RecipeBookType.CRAFTING, Pair.of("isGuiOpen", "isFilteringCraftable"), RecipeBookType.FURNACE, Pair.of("isFurnaceGuiOpen", "isFurnaceFilteringCraftable"), RecipeBookType.BLAST_FURNACE, Pair.of("isBlastingFurnaceGuiOpen", "isBlastingFurnaceFilteringCraftable"), RecipeBookType.SMOKER, Pair.of("isSmokerGuiOpen", "isSmokerFilteringCraftable"));
+    private static final Map<RecipeBookType, Pair<String, String>> TAG_FIELDS =
+            ImmutableMap.of(
+                    RecipeBookType.CRAFTING,
+                    Pair.of("isGuiOpen", "isFilteringCraftable"),
+                    RecipeBookType.FURNACE,
+                    Pair.of("isFurnaceGuiOpen", "isFurnaceFilteringCraftable"),
+                    RecipeBookType.BLAST_FURNACE,
+                    Pair.of("isBlastingFurnaceGuiOpen", "isBlastingFurnaceFilteringCraftable"),
+                    RecipeBookType.SMOKER,
+                    Pair.of("isSmokerGuiOpen", "isSmokerFilteringCraftable"));
     private final Map<RecipeBookType, RecipeBookSettings.TypeSettings> states;
 
     private RecipeBookSettings(Map<RecipeBookType, RecipeBookSettings.TypeSettings> pStates) {
@@ -18,11 +29,14 @@ public final class RecipeBookSettings {
     }
 
     public RecipeBookSettings() {
-        this(Util.make(Maps.newEnumMap(RecipeBookType.class), (p_12740_) -> {
-            for (RecipeBookType recipebooktype : RecipeBookType.values()) {
-                p_12740_.put(recipebooktype, new RecipeBookSettings.TypeSettings(false, false));
-            }
-        }));
+        this(
+                Util.make(
+                        Maps.newEnumMap(RecipeBookType.class),
+                        p_12740_ -> {
+                            for (RecipeBookType recipebooktype : RecipeBookType.values()) {
+                                p_12740_.put(recipebooktype, new RecipeBookSettings.TypeSettings(false, false));
+                            }
+                        }));
     }
 
     public boolean isOpen(RecipeBookType pBookType) {

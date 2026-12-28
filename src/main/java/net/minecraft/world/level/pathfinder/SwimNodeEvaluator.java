@@ -1,22 +1,25 @@
 package net.minecraft.world.level.pathfinder;
 
 import com.google.common.collect.Maps;
+
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 
-import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Int1088;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.PathNavigationRegion;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+
+import java.util.Map;
+
+import javax.annotation.Nullable;
 
 public class SwimNodeEvaluator extends NodeEvaluator {
     private final boolean allowBreaching;
@@ -39,8 +42,7 @@ public class SwimNodeEvaluator extends NodeEvaluator {
     @Nullable
     public Node getStart() {
         net.minecraft.world.phys.SectorAABB box = this.mob.getSectorBoundingBox();
-        return super.getNode(box.minBlockXForRange(), Mth.floor(box.minY() + 0.5D),
-                box.minBlockZForRange());
+        return super.getNode(box.minBlockXForRange(), Mth.floor(box.minY() + 0.5D), box.minBlockZForRange());
     }
 
     @Nullable
@@ -101,9 +103,11 @@ public class SwimNodeEvaluator extends NodeEvaluator {
     }
 
     protected BlockPathTypes getCachedBlockType(Int1088 pX, int pY, Int1088 pZ) {
-        return this.pathTypesByPosCache.computeIfAbsent(new BlockPos(pX, pY, pZ), (p_192957_) -> {
-            return this.getBlockPathType(this.level, pX, pY, pZ);
-        });
+        return this.pathTypesByPosCache.computeIfAbsent(
+                new BlockPos(pX, pY, pZ),
+                p_192957_ -> {
+                    return this.getBlockPathType(this.level, pX, pY, pZ);
+                });
     }
 
     public BlockPathTypes getBlockPathType(BlockGetter pLevel, Int1088 pX, int pY, Int1088 pZ) {

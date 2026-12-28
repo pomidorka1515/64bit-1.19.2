@@ -1,8 +1,7 @@
 package net.minecraft.world.level.block;
 
 import com.mojang.authlib.GameProfile;
-import java.util.UUID;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -13,7 +12,12 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+
 import org.apache.commons.lang3.StringUtils;
+
+import java.util.UUID;
+
+import javax.annotation.Nullable;
 
 public class PlayerHeadBlock extends SkullBlock {
     protected PlayerHeadBlock(BlockBehaviour.Properties p_55177_) {

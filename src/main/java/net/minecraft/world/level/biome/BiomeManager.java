@@ -1,6 +1,7 @@
 package net.minecraft.world.level.biome;
 
 import com.google.common.hash.Hashing;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Int1088;
@@ -19,8 +20,7 @@ public class BiomeManager {
     private final long biomeZoomSeed;
     private static final long[] MINUS_TWO = {-2L};
     private static final long[] PLUS_ONE = {1L};
-    private static final ThreadLocal<AxisCache[]> WIDE_AXES = ThreadLocal.withInitial(
-            () -> new AxisCache[] {new AxisCache(), new AxisCache()});
+    private static final ThreadLocal<AxisCache[]> WIDE_AXES = ThreadLocal.withInitial(() -> new AxisCache[] {new AxisCache(), new AxisCache()});
 
     public BiomeManager(BiomeManager.NoiseBiomeSource pNoiseBiomeSource, long pBiomeZoomSeed) {
         this.noiseBiomeSource = pNoiseBiomeSource;
@@ -36,8 +36,10 @@ public class BiomeManager {
     }
 
     public Holder<Biome> getBiome(BlockPos pPos) {
-        try (Int1088Scratch xs = Int1088Scratch.acquire(); Int1088Scratch zs = Int1088Scratch.acquire();
-                Int1088Scratch nxs = Int1088Scratch.acquire(); Int1088Scratch nzs = Int1088Scratch.acquire()) {
+        try (Int1088Scratch xs = Int1088Scratch.acquire();
+                Int1088Scratch zs = Int1088Scratch.acquire();
+                Int1088Scratch nxs = Int1088Scratch.acquire();
+                Int1088Scratch nzs = Int1088Scratch.acquire()) {
             return this.getBiome(pPos, xs.limbs(), zs.limbs(), nxs.limbs(), nzs.limbs());
         }
     }
@@ -76,13 +78,10 @@ public class BiomeManager {
         System.arraycopy(ax.next, 0, nx, 0, ax.nextLength);
         System.arraycopy(az.quart, 0, z, 0, az.length);
         System.arraycopy(az.next, 0, nz, 0, az.nextLength);
-        return chooseBiome(pos.getY() - 2, x, ax.length, z, az.length, nx, ax.nextLength,
-                nz, az.nextLength, ax.fraction, az.fraction, ax.seed, ax.nextSeed, az.seed, az.nextSeed);
+        return chooseBiome(pos.getY() - 2, x, ax.length, z, az.length, nx, ax.nextLength, nz, az.nextLength, ax.fraction, az.fraction, ax.seed, ax.nextSeed, az.seed, az.nextSeed);
     }
 
-    private Holder<Biome> chooseBiome(int j, long[] x, int xl, long[] z, int zl,
-            long[] nx, int nxl, long[] nz, int nzl, double d0, double d2,
-            long seedX, long seedNextX, long seedZ, long seedNextZ) {
+    private Holder<Biome> chooseBiome(int j, long[] x, int xl, long[] z, int zl, long[] nx, int nxl, long[] nz, int nzl, double d0, double d2, long seedX, long seedNextX, long seedZ, long seedNextZ) {
         int i1 = j >> 2;
         double d1 = (double) (j & 3) / 4.0D;
         int k1 = 0;
@@ -96,8 +95,7 @@ public class BiomeManager {
             double d4 = flag ? d0 : d0 - 1.0D;
             double d5 = flag1 ? d1 : d1 - 1.0D;
             double d6 = flag2 ? d2 : d2 - 1.0D;
-            double d7 = getFiddledDistance(this.biomeZoomSeed,
-                    flag ? seedX : seedNextX, j2, flag2 ? seedZ : seedNextZ, d4, d5, d6);
+            double d7 = getFiddledDistance(this.biomeZoomSeed, flag ? seedX : seedNextX, j2, flag2 ? seedZ : seedNextZ, d4, d5, d6);
             if (d3 > d7) {
                 k1 = l1;
                 d3 = d7;
@@ -105,8 +103,7 @@ public class BiomeManager {
         }
 
         int i3 = (k1 & 2) == 0 ? i1 : i1 + 1;
-        return this.noiseBiomeSource.getNoiseBiome((k1 & 4) == 0 ? x : nx, (k1 & 4) == 0 ? xl : nxl,
-                i3, (k1 & 1) == 0 ? z : nz, (k1 & 1) == 0 ? zl : nzl);
+        return this.noiseBiomeSource.getNoiseBiome((k1 & 4) == 0 ? x : nx, (k1 & 4) == 0 ? xl : nxl, i3, (k1 & 1) == 0 ? z : nz, (k1 & 1) == 0 ? zl : nzl);
     }
 
     public Holder<Biome> getNoiseBiomeAtPosition(double pX, double pY, double pZ) {
@@ -135,8 +132,7 @@ public class BiomeManager {
             AxisEntry entry = entries[slot];
             if (entry == null) entries[slot] = entry = new AxisEntry();
             boolean hit = entry.inputLength == count;
-            for (int i = 0; hit && i < count; ++i)
-                hit = entry.input[i] == (xAxis ? pos.xLimb(i) : pos.zLimb(i));
+            for (int i = 0; hit && i < count; ++i) hit = entry.input[i] == (xAxis ? pos.xLimb(i) : pos.zLimb(i));
             if (hit) return entry;
             for (int i = 0; i < count; ++i) entry.input[i] = xAxis ? pos.xLimb(i) : pos.zLimb(i);
             entry.inputLength = count;
@@ -160,7 +156,8 @@ public class BiomeManager {
     }
 
     public Holder<Biome> getNoiseBiomeAtPosition(BlockPos pPos) {
-        try (Int1088Scratch xs = Int1088Scratch.acquire(); Int1088Scratch zs = Int1088Scratch.acquire()) {
+        try (Int1088Scratch xs = Int1088Scratch.acquire();
+                Int1088Scratch zs = Int1088Scratch.acquire()) {
             long[] x = xs.limbs(), z = zs.limbs();
             for (int word = 0; word < pPos.xLimbCount(); ++word) x[word] = pPos.xLimb(word);
             for (int word = 0; word < pPos.zLimbCount(); ++word) z[word] = pPos.zLimb(word);

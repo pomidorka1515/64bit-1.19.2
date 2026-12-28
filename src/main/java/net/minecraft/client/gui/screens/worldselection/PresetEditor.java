@@ -1,7 +1,5 @@
 package net.minecraft.client.gui.screens.worldselection;
 
-import java.util.Map;
-import java.util.Optional;
 import net.minecraft.client.gui.screens.CreateBuffetWorldScreen;
 import net.minecraft.client.gui.screens.CreateFlatWorldScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -25,18 +23,35 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Map;
+import java.util.Optional;
+
 @OnlyIn(Dist.CLIENT)
 public interface PresetEditor {
-    Map<Optional<ResourceKey<WorldPreset>>, PresetEditor> EDITORS = Map.of(Optional.of(WorldPresets.FLAT), (p_232974_, p_232975_) -> {
-      ChunkGenerator chunkgenerator = p_232975_.worldGenSettings().overworld();
-      RegistryAccess registryaccess = p_232975_.registryAccess();
-      Registry<Biome> registry = registryaccess.registryOrThrow(Registry.BIOME_REGISTRY);
-      Registry<StructureSet> registry1 = registryaccess.registryOrThrow(Registry.STRUCTURE_SET_REGISTRY);
-      return new CreateFlatWorldScreen(p_232974_, (p_232960_) -> {
-         p_232974_.worldGenSettingsComponent.updateSettings(flatWorldConfigurator(p_232960_));
-      }, chunkgenerator instanceof FlatLevelSource ? ((FlatLevelSource)chunkgenerator).settings() : FlatLevelGeneratorSettings.getDefault(registry, registry1)); }, Optional.of(WorldPresets.SINGLE_BIOME_SURFACE), (p_232962_, p_232963_) -> { return new CreateBuffetWorldScreen(p_232962_, p_232963_, (p_232966_) -> {
-                                                                                                                                                                                                                          p_232962_.worldGenSettingsComponent.updateSettings(fixedBiomeConfigurator(p_232966_));
-                                                                                                                                                                                                                      }); });
+    Map<Optional<ResourceKey<WorldPreset>>, PresetEditor> EDITORS =
+            Map.of(
+                    Optional.of(WorldPresets.FLAT),
+                    (p_232974_, p_232975_) -> {
+                        ChunkGenerator chunkgenerator = p_232975_.worldGenSettings().overworld();
+                        RegistryAccess registryaccess = p_232975_.registryAccess();
+                        Registry<Biome> registry = registryaccess.registryOrThrow(Registry.BIOME_REGISTRY);
+                        Registry<StructureSet> registry1 = registryaccess.registryOrThrow(Registry.STRUCTURE_SET_REGISTRY);
+                        return new CreateFlatWorldScreen(
+                                p_232974_,
+                                p_232960_ -> {
+                                    p_232974_.worldGenSettingsComponent.updateSettings(flatWorldConfigurator(p_232960_));
+                                },
+                                chunkgenerator instanceof FlatLevelSource ? ((FlatLevelSource) chunkgenerator).settings() : FlatLevelGeneratorSettings.getDefault(registry, registry1));
+                    },
+                    Optional.of(WorldPresets.SINGLE_BIOME_SURFACE),
+                    (p_232962_, p_232963_) -> {
+                        return new CreateBuffetWorldScreen(
+                                p_232962_,
+                                p_232963_,
+                                p_232966_ -> {
+                                    p_232962_.worldGenSettingsComponent.updateSettings(fixedBiomeConfigurator(p_232966_));
+                                });
+                    });
 
     Screen createEditScreen(CreateWorldScreen p_232977_, WorldCreationContext p_232978_);
 

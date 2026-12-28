@@ -1,10 +1,11 @@
 package net.minecraft.network.protocol.game;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.Int1088;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.phys.SectorVec3;
+
+import javax.annotation.Nullable;
 
 public abstract class ServerboundMovePlayerPacket implements Packet<ServerGamePacketListener> {
     protected final double y;
@@ -13,15 +14,12 @@ public abstract class ServerboundMovePlayerPacket implements Packet<ServerGamePa
     protected final boolean onGround;
     protected final boolean hasPos;
     protected final boolean hasRot;
-    @Nullable
-    private final Int1088 exactBlockX;
+    @Nullable private final Int1088 exactBlockX;
     private final double exactSubX;
-    @Nullable
-    private final Int1088 exactBlockZ;
+    @Nullable private final Int1088 exactBlockZ;
     private final double exactSubZ;
 
-    protected ServerboundMovePlayerPacket(double y, float yRot, float xRot, boolean onGround,
-            boolean hasPos, boolean hasRot, @Nullable SectorVec3 exactPosition) {
+    protected ServerboundMovePlayerPacket(double y, float yRot, float xRot, boolean onGround, boolean hasPos, boolean hasRot, @Nullable SectorVec3 exactPosition) {
         this.y = exactPosition == null ? y : exactPosition.y();
         this.yRot = yRot;
         this.xRot = xRot;
@@ -61,12 +59,15 @@ public abstract class ServerboundMovePlayerPacket implements Packet<ServerGamePa
     public Int1088 getExactBlockX() {
         return this.exactBlockX;
     }
+
     public double getExactSubX() {
         return this.exactSubX;
     }
+
     public Int1088 getExactBlockZ() {
         return this.exactBlockZ;
     }
+
     public double getExactSubZ() {
         return this.exactSubZ;
     }
@@ -93,8 +94,7 @@ public abstract class ServerboundMovePlayerPacket implements Packet<ServerGamePa
 
     public static class Pos extends ServerboundMovePlayerPacket {
         public Pos(SectorVec3 position, boolean onGround) {
-            super(position.y(),
-                    0.0F, 0.0F, onGround, true, false, position);
+            super(position.y(), 0.0F, 0.0F, onGround, true, false, position);
         }
 
         public static ServerboundMovePlayerPacket.Pos read(FriendlyByteBuf buf) {
@@ -118,15 +118,12 @@ public abstract class ServerboundMovePlayerPacket implements Packet<ServerGamePa
             }
             double floorX = Math.floor(velocityX);
             double floorZ = Math.floor(velocityZ);
-            SectorVec3 input = SectorVec3.fromBlockAndFraction(Int1088.fromDoubleFloorSaturated(velocityX),
-                    velocityX - floorX, -999.0D, Int1088.fromDoubleFloorSaturated(velocityZ),
-                    velocityZ - floorZ);
+            SectorVec3 input = SectorVec3.fromBlockAndFraction(Int1088.fromDoubleFloorSaturated(velocityX), velocityX - floorX, -999.0D, Int1088.fromDoubleFloorSaturated(velocityZ), velocityZ - floorZ);
             return new PosRot(input, yRot, xRot, onGround);
         }
 
         public PosRot(SectorVec3 position, float yRot, float xRot, boolean onGround) {
-            super(position.y(),
-                    yRot, xRot, onGround, true, true, position);
+            super(position.y(), yRot, xRot, onGround, true, true, position);
         }
 
         public static ServerboundMovePlayerPacket.PosRot read(FriendlyByteBuf buf) {

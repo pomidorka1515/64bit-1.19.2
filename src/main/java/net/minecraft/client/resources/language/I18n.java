@@ -1,16 +1,16 @@
 package net.minecraft.client.resources.language;
 
-import java.util.IllegalFormatException;
 import net.minecraft.locale.Language;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.IllegalFormatException;
 
 @OnlyIn(Dist.CLIENT)
 public class I18n {
     private static volatile Language language = Language.getInstance();
 
-    private I18n() {
-    }
+    private I18n() {}
 
     static void setLanguage(Language pLanguage) {
         language = pLanguage;

@@ -1,8 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.Optional;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -11,14 +10,17 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 
+import java.util.Optional;
+
+import javax.annotation.Nullable;
+
 public class JumpOnBed extends Behavior<Mob> {
     private static final int MAX_TIME_TO_REACH_BED = 100;
     private static final int MIN_JUMPS = 3;
     private static final int MAX_JUMPS = 6;
     private static final int COOLDOWN_BETWEEN_JUMPS = 5;
     private final float speedModifier;
-    @Nullable
-    private BlockPos targetBed;
+    @Nullable private BlockPos targetBed;
     private int remainingTimeToReachBed;
     private int remainingJumps;
     private int remainingCooldownUntilNextJump;
@@ -34,13 +36,14 @@ public class JumpOnBed extends Behavior<Mob> {
 
     protected void start(ServerLevel pLevel, Mob pEntity, long pGameTime) {
         super.start(pLevel, pEntity, pGameTime);
-        this.getNearestBed(pEntity).ifPresent((p_23355_) -> {
-            this.targetBed = p_23355_;
-            this.remainingTimeToReachBed = 100;
-            this.remainingJumps = 3 + pLevel.random.nextInt(4);
-            this.remainingCooldownUntilNextJump = 0;
-            this.startWalkingTowardsBed(pEntity, p_23355_);
-        });
+        this.getNearestBed(pEntity)
+                .ifPresent(p_23355_ -> {
+                    this.targetBed = p_23355_;
+                    this.remainingTimeToReachBed = 100;
+                    this.remainingJumps = 3 + pLevel.random.nextInt(4);
+                    this.remainingCooldownUntilNextJump = 0;
+                    this.startWalkingTowardsBed(pEntity, p_23355_);
+                });
     }
 
     protected void stop(ServerLevel pLevel, Mob pEntity, long pGameTime) {

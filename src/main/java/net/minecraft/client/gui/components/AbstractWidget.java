@@ -2,6 +2,7 @@ package net.minecraft.client.gui.components;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
@@ -89,17 +90,13 @@ public abstract class AbstractWidget extends GuiComponent implements Widget, Gui
         drawCenteredString(pPoseStack, font, this.getMessage(), this.x + this.width / 2, this.y + (this.height - 8) / 2, j | Mth.ceil(this.alpha * 255.0F) << 24);
     }
 
-    protected void renderBg(PoseStack pPoseStack, Minecraft pMinecraft, int pMouseX, int pMouseY) {
-    }
+    protected void renderBg(PoseStack pPoseStack, Minecraft pMinecraft, int pMouseX, int pMouseY) {}
 
-    public void onClick(double pMouseX, double pMouseY) {
-    }
+    public void onClick(double pMouseX, double pMouseY) {}
 
-    public void onRelease(double pMouseX, double pMouseY) {
-    }
+    public void onRelease(double pMouseX, double pMouseY) {}
 
-    protected void onDrag(double pMouseX, double pMouseY, double pDragX, double pDragY) {
-    }
+    protected void onDrag(double pMouseX, double pMouseY, double pDragX, double pDragY) {}
 
     public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
         if (this.active && this.visible) {
@@ -158,15 +155,13 @@ public abstract class AbstractWidget extends GuiComponent implements Widget, Gui
         }
     }
 
-    protected void onFocusedChanged(boolean pFocused) {
-    }
+    protected void onFocusedChanged(boolean pFocused) {}
 
     public boolean isMouseOver(double pMouseX, double pMouseY) {
         return this.active && this.visible && pMouseX >= (double) this.x && pMouseY >= (double) this.y && pMouseX < (double) (this.x + this.width) && pMouseY < (double) (this.y + this.height);
     }
 
-    public void renderToolTip(PoseStack pPoseStack, int pMouseX, int pMouseY) {
-    }
+    public void renderToolTip(PoseStack pPoseStack, int pMouseX, int pMouseY) {}
 
     public void playDownSound(SoundManager pHandler) {
         pHandler.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));

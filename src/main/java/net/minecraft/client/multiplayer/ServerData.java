@@ -3,10 +3,7 @@ package net.minecraft.client.multiplayer;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.text.ParseException;
-import java.util.Collections;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
@@ -14,7 +11,14 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.text.ParseException;
+import java.util.Collections;
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class ServerData {
@@ -29,11 +33,9 @@ public class ServerData {
     public boolean pinged;
     public List<Component> playerList = Collections.emptyList();
     private ServerData.ServerPackStatus packStatus = ServerData.ServerPackStatus.PROMPT;
-    @Nullable
-    private String iconB64;
+    @Nullable private String iconB64;
     private boolean lan;
-    @Nullable
-    private ServerData.ChatPreview chatPreview;
+    @Nullable private ServerData.ChatPreview chatPreview;
     private boolean chatPreviewEnabled = true;
 
     public ServerData(String pName, String pIp, boolean pLan) {
@@ -57,9 +59,12 @@ public class ServerData {
         }
 
         if (this.chatPreview != null) {
-            ServerData.ChatPreview.CODEC.encodeStart(NbtOps.INSTANCE, this.chatPreview).result().ifPresent((p_233812_) -> {
-                compoundtag.put("chatPreview", p_233812_);
-            });
+            ServerData.ChatPreview.CODEC
+                    .encodeStart(NbtOps.INSTANCE, this.chatPreview)
+                    .result()
+                    .ifPresent(p_233812_ -> {
+                        compoundtag.put("chatPreview", p_233812_);
+                    });
         }
 
         return compoundtag;
@@ -90,9 +95,12 @@ public class ServerData {
         }
 
         if (pNbtCompound.contains("chatPreview", 10)) {
-            ServerData.ChatPreview.CODEC.parse(NbtOps.INSTANCE, pNbtCompound.getCompound("chatPreview")).resultOrPartial(LOGGER::error).ifPresent((p_233807_) -> {
-                serverdata.chatPreview = p_233807_;
-            });
+            ServerData.ChatPreview.CODEC
+                    .parse(NbtOps.INSTANCE, pNbtCompound.getCompound("chatPreview"))
+                    .resultOrPartial(LOGGER::error)
+                    .ifPresent(p_233807_ -> {
+                        serverdata.chatPreview = p_233807_;
+                    });
         }
 
         return serverdata;
@@ -155,15 +163,22 @@ public class ServerData {
 
     @OnlyIn(Dist.CLIENT)
     public static class ChatPreview {
-        public static final Codec<ServerData.ChatPreview> CODEC = RecordCodecBuilder.create((p_233828_) -> {
-            return p_233828_.group(Codec.BOOL.optionalFieldOf("acknowledged", Boolean.valueOf(false)).forGetter((p_233833_) -> {
-                                return p_233833_.acknowledged;
-                            }),
-                                    Codec.BOOL.optionalFieldOf("toastShown", Boolean.valueOf(false)).forGetter((p_233830_) -> {
-                                        return p_233830_.toastShown;
-                                    }))
-                    .apply(p_233828_, ServerData.ChatPreview::new);
-        });
+        public static final Codec<ServerData.ChatPreview> CODEC =
+                RecordCodecBuilder.create(p_233828_ -> {
+                    return p_233828_
+                            .group(
+                                    Codec.BOOL
+                                            .optionalFieldOf("acknowledged", Boolean.valueOf(false))
+                                            .forGetter(p_233833_ -> {
+                                                return p_233833_.acknowledged;
+                                            }),
+                                    Codec.BOOL
+                                            .optionalFieldOf("toastShown", Boolean.valueOf(false))
+                                            .forGetter(p_233830_ -> {
+                                                return p_233830_.toastShown;
+                                            }))
+                            .apply(p_233828_, ServerData.ChatPreview::new);
+                });
         private boolean acknowledged;
         private boolean toastShown;
 

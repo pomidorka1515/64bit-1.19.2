@@ -3,9 +3,7 @@ package net.minecraft.world.level.levelgen.structure.pieces;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
@@ -14,12 +12,23 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
+
 import org.slf4j.Logger;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 public record PiecesContainer(List<StructurePiece> pieces) {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final ResourceLocation JIGSAW_RENAME = new ResourceLocation("jigsaw");
-    private static final Map<ResourceLocation, ResourceLocation> RENAMES = ImmutableMap.<ResourceLocation, ResourceLocation>builder().put(new ResourceLocation("nvi"), JIGSAW_RENAME).put(new ResourceLocation("pcp"), JIGSAW_RENAME).put(new ResourceLocation("bastionremnant"), JIGSAW_RENAME).put(new ResourceLocation("runtime"), JIGSAW_RENAME).build();
+    private static final Map<ResourceLocation, ResourceLocation> RENAMES =
+            ImmutableMap.<ResourceLocation, ResourceLocation>builder()
+                    .put(new ResourceLocation("nvi"), JIGSAW_RENAME)
+                    .put(new ResourceLocation("pcp"), JIGSAW_RENAME)
+                    .put(new ResourceLocation("bastionremnant"), JIGSAW_RENAME)
+                    .put(new ResourceLocation("runtime"), JIGSAW_RENAME)
+                    .build();
 
     public PiecesContainer(List<StructurePiece> pieces) {
         this.pieces = List.copyOf(pieces);

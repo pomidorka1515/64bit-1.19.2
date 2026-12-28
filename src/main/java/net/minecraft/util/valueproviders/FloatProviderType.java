@@ -1,6 +1,7 @@
 package net.minecraft.util.valueproviders;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.Registry;
 
 public interface FloatProviderType<P extends FloatProvider> {
@@ -12,8 +13,11 @@ public interface FloatProviderType<P extends FloatProvider> {
     Codec<P> codec();
 
     static <P extends FloatProvider> FloatProviderType<P> register(String pName, Codec<P> pCodec) {
-        return Registry.register(Registry.FLOAT_PROVIDER_TYPES, pName, () -> {
-            return pCodec;
-        });
+        return Registry.register(
+                Registry.FLOAT_PROVIDER_TYPES,
+                pName,
+                () -> {
+                    return pCodec;
+                });
     }
 }

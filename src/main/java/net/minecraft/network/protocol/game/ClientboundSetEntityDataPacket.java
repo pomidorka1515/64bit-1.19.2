@@ -1,15 +1,16 @@
 package net.minecraft.network.protocol.game;
 
-import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.syncher.SynchedEntityData;
 
+import java.util.List;
+
+import javax.annotation.Nullable;
+
 public class ClientboundSetEntityDataPacket implements Packet<ClientGamePacketListener> {
     private final int id;
-    @Nullable
-    private final List<SynchedEntityData.DataItem<?>> packedItems;
+    @Nullable private final List<SynchedEntityData.DataItem<?>> packedItems;
 
     public ClientboundSetEntityDataPacket(int pId, SynchedEntityData pEntityData, boolean pSendAll) {
         this.id = pId;

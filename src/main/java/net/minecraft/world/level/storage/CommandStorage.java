@@ -1,11 +1,13 @@
 package net.minecraft.world.level.storage;
 
 import com.google.common.collect.Maps;
-import java.util.Map;
-import java.util.stream.Stream;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.saveddata.SavedData;
+
+import java.util.Map;
+import java.util.stream.Stream;
 
 public class CommandStorage {
     private static final String ID_PREFIX = "command_storage_";
@@ -24,21 +26,34 @@ public class CommandStorage {
 
     public CompoundTag get(ResourceLocation pId) {
         String s = pId.getNamespace();
-        CommandStorage.Container commandstorage$container = this.storage.get((p_164844_) -> {
-            return this.newStorage(s).load(p_164844_);
-        }, createId(s));
+        CommandStorage.Container commandstorage$container =
+                this.storage.get(
+                        p_164844_ -> {
+                            return this.newStorage(s).load(p_164844_);
+                        },
+                        createId(s));
         return commandstorage$container != null ? commandstorage$container.get(pId.getPath()) : new CompoundTag();
     }
 
     public void set(ResourceLocation pId, CompoundTag pNbt) {
         String s = pId.getNamespace();
-        this.storage.computeIfAbsent((p_164839_) -> { return this.newStorage(s).load(p_164839_); }, () -> { return this.newStorage(s); }, createId(s)).put(pId.getPath(), pNbt);
+        this.storage
+                .computeIfAbsent(
+                        p_164839_ -> {
+                            return this.newStorage(s).load(p_164839_);
+                        },
+                        () -> {
+                            return this.newStorage(s);
+                        },
+                        createId(s))
+                .put(pId.getPath(), pNbt);
     }
 
     public Stream<ResourceLocation> keys() {
-        return this.namespaces.entrySet().stream().flatMap((p_164841_) -> {
-            return p_164841_.getValue().getKeys(p_164841_.getKey());
-        });
+        return this.namespaces.entrySet().stream()
+                .flatMap(p_164841_ -> {
+                    return p_164841_.getValue().getKeys(p_164841_.getKey());
+                });
     }
 
     private static String createId(String pNamespace) {
@@ -84,9 +99,10 @@ public class CommandStorage {
         }
 
         public Stream<ResourceLocation> getKeys(String pNamespace) {
-            return this.storage.keySet().stream().map((p_78062_) -> {
-                return new ResourceLocation(pNamespace, p_78062_);
-            });
+            return this.storage.keySet().stream()
+                    .map(p_78062_ -> {
+                        return new ResourceLocation(pNamespace, p_78062_);
+                    });
         }
     }
 }

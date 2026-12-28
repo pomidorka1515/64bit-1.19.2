@@ -4,9 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.DecoderException;
-import java.util.ArrayList;
-import java.util.BitSet;
-import java.util.List;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
@@ -18,7 +16,12 @@ import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LightChunkGetter;
 import net.minecraft.world.level.lighting.LayerLightEventListener;
 import net.minecraft.world.level.lighting.LevelLightEngine;
+
 import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.BitSet;
+import java.util.List;
 
 class ClientboundLightPacketTest {
     static BitSet mask(int... indices) {
@@ -94,34 +97,61 @@ class ClientboundLightPacketTest {
             for (ChunkPos chunk : ClientboundChunkPacketTest.chunks()) {
                 List<SectionPos> queried = new ArrayList<>();
                 DataLayer source = new DataLayer(lightBytes(7));
-                LevelLightEngine engine = new LevelLightEngine(new LightChunkGetter() {
-                    public BlockGetter getChunkForLighting(Int1088 x, Int1088 z) { return null; }
-                    public BlockGetter getLevel() { return null; }
-                }, false, false) {
-                    public int getMinLightSection() { return -5; }
-                    public int getLightSectionCount() { return 18; }
-                    public LayerLightEventListener getLayerListener(LightLayer layer) {
-                        return new LayerLightEventListener() {
-                            public DataLayer getDataLayerData(SectionPos pos) {
-                                queried.add(pos);
-                                assertEquals(chunk.x(), pos.getX());
-                                assertEquals(chunk.z(), pos.getZ());
-                                if (layer == LightLayer.SKY && pos.getY() == -3) return new DataLayer();
-                                return source;
+                LevelLightEngine engine =
+                        new LevelLightEngine(
+                                new LightChunkGetter() {
+                                    public BlockGetter getChunkForLighting(Int1088 x, Int1088 z) {
+                                        return null;
+                                    }
+
+                                    public BlockGetter getLevel() {
+                                        return null;
+                                    }
+                                },
+                                false,
+                                false) {
+                            public int getMinLightSection() {
+                                return -5;
                             }
-                            public int getLightValue(BlockPos pos) { return 0; }
-                            public void checkBlock(BlockPos pos) {}
-                            public void onBlockEmissionIncrease(BlockPos pos, int level) {}
-                            public boolean hasLightWork() { return false; }
-                            public int runUpdates(int count, boolean sky, boolean edges) { return count; }
-                            public void updateSectionStatus(SectionPos pos, boolean empty) {}
-                            public void enableLightSources(ChunkPos pos, boolean enable) {}
+
+                            public int getLightSectionCount() {
+                                return 18;
+                            }
+
+                            public LayerLightEventListener getLayerListener(LightLayer layer) {
+                                return new LayerLightEventListener() {
+                                    public DataLayer getDataLayerData(SectionPos pos) {
+                                        queried.add(pos);
+                                        assertEquals(chunk.x(), pos.getX());
+                                        assertEquals(chunk.z(), pos.getZ());
+                                        if (layer == LightLayer.SKY && pos.getY() == -3) return new DataLayer();
+                                        return source;
+                                    }
+
+                                    public int getLightValue(BlockPos pos) {
+                                        return 0;
+                                    }
+
+                                    public void checkBlock(BlockPos pos) {}
+
+                                    public void onBlockEmissionIncrease(BlockPos pos, int level) {}
+
+                                    public boolean hasLightWork() {
+                                        return false;
+                                    }
+
+                                    public int runUpdates(int count, boolean sky, boolean edges) {
+                                        return count;
+                                    }
+
+                                    public void updateSectionStatus(SectionPos pos, boolean empty) {}
+
+                                    public void enableLightSources(ChunkPos pos, boolean enable) {}
+                                };
+                            }
                         };
-                    }
-                };
                 ClientboundLightUpdatePacket packet = new ClientboundLightUpdatePacket(chunk, engine, mask(0, 2, 17), mask(1, 16), false);
-                assertEquals(List.of(SectionPos.of(chunk, -5), SectionPos.of(chunk, -4), SectionPos.of(chunk, -3),
-                        SectionPos.of(chunk, 11), SectionPos.of(chunk, 12)), queried);
+                assertEquals(List.of(SectionPos.of(chunk, -5), SectionPos.of(chunk, -4), SectionPos.of(chunk, -3), SectionPos.of(chunk, 11), SectionPos.of(chunk, 12)), queried);
                 assertSame(source.getData(), packet.getLightData().getSkyUpdates().get(0));
                 assertSame(source.getData(), packet.getLightData().getBlockUpdates().get(0));
                 buf.clear();

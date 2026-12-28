@@ -1,10 +1,7 @@
 package net.minecraft.world.entity.monster;
 
 import com.google.common.collect.Maps;
-import java.util.EnumSet;
-import java.util.Map;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -47,11 +44,18 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 
+import java.util.EnumSet;
+import java.util.Map;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
+
 public class Vindicator extends AbstractIllager {
     private static final String TAG_JOHNNY = "Johnny";
-    static final Predicate<Difficulty> DOOR_BREAKING_PREDICATE = (p_34082_) -> {
-        return p_34082_ == Difficulty.NORMAL || p_34082_ == Difficulty.HARD;
-    };
+    static final Predicate<Difficulty> DOOR_BREAKING_PREDICATE =
+            p_34082_ -> {
+                return p_34082_ == Difficulty.NORMAL || p_34082_ == Difficulty.HARD;
+            };
     boolean isJohnny;
 
     public Vindicator(EntityType<? extends Vindicator> pEntityType, Level pLevel) {

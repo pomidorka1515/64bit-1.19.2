@@ -1,13 +1,15 @@
 package net.minecraft.server.packs;
 
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Collection;
 import java.util.Set;
 import java.util.function.Predicate;
+
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 
 public interface PackResources extends AutoCloseable {
     String METADATA_EXTENSION = ".mcmeta";

@@ -1,7 +1,8 @@
 package net.minecraft.world.entity;
 
-import javax.annotation.Nullable;
 import net.minecraft.sounds.SoundSource;
+
+import javax.annotation.Nullable;
 
 public interface Saddleable {
     boolean isSaddleable();

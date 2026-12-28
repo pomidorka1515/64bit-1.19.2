@@ -6,13 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
-import java.util.function.Function;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
@@ -21,7 +15,17 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+
 import org.slf4j.Logger;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
 
 public class HoverEvent {
     static final Logger LOGGER = LogUtils.getLogger();
@@ -93,10 +97,16 @@ public class HoverEvent {
     public static class Action<T> {
         public static final HoverEvent.Action<Component> SHOW_TEXT = new HoverEvent.Action<>("show_text", true, Component.Serializer::fromJson, Component.Serializer::toJsonTree, Function.identity());
         public static final HoverEvent.Action<HoverEvent.ItemStackInfo> SHOW_ITEM = new HoverEvent.Action<>("show_item", true, HoverEvent.ItemStackInfo::create, HoverEvent.ItemStackInfo::serialize, HoverEvent.ItemStackInfo::create);
-        public static final HoverEvent.Action<HoverEvent.EntityTooltipInfo> SHOW_ENTITY = new HoverEvent.Action<>("show_entity", true, HoverEvent.EntityTooltipInfo::create, HoverEvent.EntityTooltipInfo::serialize, HoverEvent.EntityTooltipInfo::create);
-        private static final Map<String, HoverEvent.Action<?>> LOOKUP = Stream.of(SHOW_TEXT, SHOW_ITEM, SHOW_ENTITY).collect(ImmutableMap.toImmutableMap(HoverEvent.Action::getName, (p_178444_) -> {
-            return p_178444_;
-        }));
+        public static final HoverEvent.Action<HoverEvent.EntityTooltipInfo> SHOW_ENTITY =
+                new HoverEvent.Action<>("show_entity", true, HoverEvent.EntityTooltipInfo::create, HoverEvent.EntityTooltipInfo::serialize, HoverEvent.EntityTooltipInfo::create);
+        private static final Map<String, HoverEvent.Action<?>> LOOKUP =
+                Stream.of(SHOW_TEXT, SHOW_ITEM, SHOW_ENTITY)
+                        .collect(
+                                ImmutableMap.toImmutableMap(
+                                        HoverEvent.Action::getName,
+                                        p_178444_ -> {
+                                            return p_178444_;
+                                        }));
         private final String name;
         private final boolean allowFromServer;
         private final Function<JsonElement, T> argDeserializer;
@@ -152,10 +162,8 @@ public class HoverEvent {
     public static class EntityTooltipInfo {
         public final EntityType<?> type;
         public final UUID id;
-        @Nullable
-        public final Component name;
-        @Nullable
-        private List<Component> linesCache;
+        @Nullable public final Component name;
+        @Nullable private List<Component> linesCache;
 
         public EntityTooltipInfo(EntityType<?> pType, UUID pId, @Nullable Component pName) {
             this.type = pType;
@@ -235,10 +243,8 @@ public class HoverEvent {
     public static class ItemStackInfo {
         private final Item item;
         private final int count;
-        @Nullable
-        private final CompoundTag tag;
-        @Nullable
-        private ItemStack itemStack;
+        @Nullable private final CompoundTag tag;
+        @Nullable private ItemStack itemStack;
 
         ItemStackInfo(Item pItem, int pCount, @Nullable CompoundTag pTag) {
             this.item = pItem;

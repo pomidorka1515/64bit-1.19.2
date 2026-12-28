@@ -6,6 +6,14 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
+
+import net.minecraft.SharedConstants;
+import net.minecraft.server.Bootstrap;
+
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.lwjgl.system.MemoryUtil;
+
 import java.lang.management.ManagementFactory;
 import java.lang.reflect.Field;
 import java.nio.ByteBuffer;
@@ -18,11 +26,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
-import net.minecraft.SharedConstants;
-import net.minecraft.server.Bootstrap;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
-import org.lwjgl.system.MemoryUtil;
 
 class MultiBufferSourceTest {
     private static volatile long checksum;
@@ -35,7 +38,8 @@ class MultiBufferSourceTest {
 
     @Test
     void mixedLifecycleAndBytesMatchFrozenReference() {
-        try (Fixture reference = new Fixture(true, false); Fixture actual = new Fixture(false, false)) {
+        try (Fixture reference = new Fixture(true, false);
+                Fixture actual = new Fixture(false, false)) {
             Random random = new Random(244);
             for (int i = 0; i < 4000; i++) {
                 int operation = random.nextInt(10);
@@ -52,7 +56,8 @@ class MultiBufferSourceTest {
 
     @Test
     void consolidationSharedBuildersAndFlushOrderMatch() {
-        try (Fixture reference = new Fixture(true, false); Fixture actual = new Fixture(false, false)) {
+        try (Fixture reference = new Fixture(true, false);
+                Fixture actual = new Fixture(false, false)) {
             // Default transitions, repeated strips, fixed/default interleaving, shared fixed builder.
             int[] sequence = {0, 0, 1, 1, 2, 2, 0, 3, 4, 5, 4, 1, 3, 0};
             for (int i = 0; i < sequence.length; i++) {
@@ -73,7 +78,8 @@ class MultiBufferSourceTest {
 
     @Test
     void equalButDistinctBuilderSubclassesKeepEqualitySemantics() {
-        try (Fixture reference = new Fixture(true, true); Fixture actual = new Fixture(false, true)) {
+        try (Fixture reference = new Fixture(true, true);
+                Fixture actual = new Fixture(false, true)) {
             assertNotSame(actual.builders[1], actual.builders[2]);
             assertEquals(actual.builders[1], actual.builders[2]);
             assertEquals(reference.step(0, 3, 0), actual.step(0, 3, 0));
@@ -92,7 +98,8 @@ class MultiBufferSourceTest {
 
     @Test
     void nullFixedBuilderRetainsFailureAndMembershipBehavior() {
-        try (Fixture reference = new Fixture(true, false); Fixture actual = new Fixture(false, false)) {
+        try (Fixture reference = new Fixture(true, false);
+                Fixture actual = new Fixture(false, false)) {
             reference.fixed.put(reference.types[3], null);
             actual.fixed.put(actual.types[3], null);
             assertThrows(NullPointerException.class, () -> reference.source.getBuffer(reference.types[3]));
@@ -111,7 +118,8 @@ class MultiBufferSourceTest {
     @Test
     void beginAndEndFailuresPreservePartialState() {
         for (boolean begin : new boolean[] {true, false}) {
-            try (Fixture reference = new Fixture(true, false); Fixture actual = new Fixture(false, false)) {
+            try (Fixture reference = new Fixture(true, false);
+                    Fixture actual = new Fixture(false, false)) {
                 if (begin) {
                     reference.builders[0].failBegin = actual.builders[0].failBegin = true;
                 } else {
@@ -133,12 +141,12 @@ class MultiBufferSourceTest {
 
     @Test
     void changingFixedMapAndGrowingStartedSetMatch() {
-        try (Fixture reference = new Fixture(true, false); Fixture actual = new Fixture(false, false)) {
+        try (Fixture reference = new Fixture(true, false);
+                Fixture actual = new Fixture(false, false)) {
             for (int i = 0; i < 80; i++) {
                 reference.addFixed(i);
                 actual.addFixed(i);
-                assertEquals(reference.step(0, reference.types.length - 1, i),
-                    actual.step(0, actual.types.length - 1, i));
+                assertEquals(reference.step(0, reference.types.length - 1, i), actual.step(0, actual.types.length - 1, i));
                 compare(reference, actual);
             }
             reference.source.endBatch();
@@ -158,8 +166,7 @@ class MultiBufferSourceTest {
         assertEquals(reference.source.lastState.map(Object::toString), actual.source.lastState.map(Object::toString));
         assertEquals(reference.started().size(), actual.started().size());
         for (int i = 0; i < reference.builders.length; i++) {
-            assertEquals(reference.started().contains(reference.builders[i]),
-                actual.started().contains(actual.builders[i]));
+            assertEquals(reference.started().contains(reference.builders[i]), actual.started().contains(actual.builders[i]));
             assertEquals(reference.builders[i].building(), actual.builders[i].building());
         }
     }
@@ -176,8 +183,7 @@ class MultiBufferSourceTest {
         }
 
         Fixture(boolean reference, boolean equalBuilders) {
-            builders = new RecordingBuilder[] {new RecordingBuilder(0, events, false),
-                new RecordingBuilder(1, events, equalBuilders), new RecordingBuilder(2, events, equalBuilders)};
+            builders = new RecordingBuilder[] {new RecordingBuilder(0, events, false), new RecordingBuilder(1, events, equalBuilders), new RecordingBuilder(2, events, equalBuilders)};
             types = new Type[6];
             for (int i = 0; i < types.length; i++) {
                 types[i] = new Type("type" + i, i == 2 ? VertexFormat.Mode.TRIANGLE_STRIP : VertexFormat.Mode.QUADS, events);
@@ -276,9 +282,18 @@ class MultiBufferSourceTest {
             if (failEnd) throw new IllegalStateException("end failure");
             if (builder.building()) {
                 BufferBuilder.RenderedBuffer rendered = builder.end();
-                events.add(rendered.drawState().mode() + ":" + rendered.drawState().vertexCount()
-                    + ":" + rendered.drawState().indexCount() + ":" + rendered.drawState().indexType()
-                    + ":" + bytes(rendered.vertexBuffer()) + ":" + bytes(rendered.indexBuffer()));
+                events.add(
+                        rendered.drawState().mode()
+                                + ":"
+                                + rendered.drawState().vertexCount()
+                                + ":"
+                                + rendered.drawState().indexCount()
+                                + ":"
+                                + rendered.drawState().indexType()
+                                + ":"
+                                + bytes(rendered.vertexBuffer())
+                                + ":"
+                                + bytes(rendered.indexBuffer()));
                 rendered.release();
             }
         }
@@ -295,7 +310,8 @@ class MultiBufferSourceTest {
         com.sun.management.ThreadMXBean bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
         bean.setThreadAllocatedMemoryEnabled(true);
         String[] workloads = {"default-switch", "fixed-cycle", "fixed-wave", "no-transition"};
-        try (Probe reference = new Probe(true); Probe actual = new Probe(false)) {
+        try (Probe reference = new Probe(true);
+                Probe actual = new Probe(false)) {
             // Warm every branch before measuring any workload, rather than reprofiling run per case.
             for (int i = 0; i < 10; i++) {
                 for (String workload : workloads) {
@@ -318,10 +334,16 @@ class MultiBufferSourceTest {
                         result[path] = new long[] {elapsed, allocated, sum};
                     }
                     if (result[0][2] != result[1][2]) throw new AssertionError("probe checksum mismatch");
-                    System.out.printf(java.util.Locale.ROOT,
-                        "SOURCE_PROBE %s %d ref_ns=%.3f actual_ns=%.3f ref_bytes=%.3f actual_bytes=%.3f checksum=%d%n",
-                        workload, trial, result[0][0] / 500000.0, result[1][0] / 500000.0,
-                        result[0][1] / 500000.0, result[1][1] / 500000.0, result[0][2]);
+                    System.out.printf(
+                            java.util.Locale.ROOT,
+                            "SOURCE_PROBE %s %d ref_ns=%.3f actual_ns=%.3f ref_bytes=%.3f actual_bytes=%.3f checksum=%d%n",
+                            workload,
+                            trial,
+                            result[0][0] / 500000.0,
+                            result[1][0] / 500000.0,
+                            result[0][1] / 500000.0,
+                            result[1][1] / 500000.0,
+                            result[0][2]);
                 }
             }
         }
@@ -340,22 +362,23 @@ class MultiBufferSourceTest {
             Map<RenderType, BufferBuilder> fixed = new LinkedHashMap<>();
             for (int i = 0; i < builders.length; i++) {
                 final int id = i;
-                builders[i] = new BufferBuilder(1) {
-                    @Override
-                    public void begin(VertexFormat.Mode mode, VertexFormat format) {
-                        begins += id + 1;
-                    }
-                };
+                builders[i] =
+                        new BufferBuilder(1) {
+                            @Override
+                            public void begin(VertexFormat.Mode mode, VertexFormat format) {
+                                begins += id + 1;
+                            }
+                        };
             }
             for (int i = 0; i < types.length; i++) {
                 final int id = i;
-                types[i] = new RenderType("probe" + i, DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS,
-                    256, false, false, () -> {}, () -> {}) {
-                    @Override
-                    public void end(BufferBuilder builder, int x, int y, int z) {
-                        ends += id + 1;
-                    }
-                };
+                types[i] =
+                        new RenderType("probe" + i, DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS, 256, false, false, () -> {}, () -> {}) {
+                            @Override
+                            public void end(BufferBuilder builder, int x, int y, int z) {
+                                ends += id + 1;
+                            }
+                        };
                 if (i >= 2) fixed.put(types[i], builders[i - 1]);
             }
             source = MultiBufferSource.immediateWithBuffers(fixed, builders[0]);

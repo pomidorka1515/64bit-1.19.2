@@ -2,17 +2,18 @@ package net.minecraft.world.level.chunk.storage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.nio.file.Path;
 import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.level.ChunkPos;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Path;
+
 class ChunkStorageTest {
-    @TempDir
-    Path directory;
+    @TempDir Path directory;
 
     @Test
     void roundTripsCurrentPayloadWithoutMigrationOrVersionRewriting() throws Exception {

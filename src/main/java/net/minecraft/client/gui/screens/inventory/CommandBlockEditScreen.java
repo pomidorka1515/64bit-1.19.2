@@ -34,29 +34,60 @@ public class CommandBlockEditScreen extends AbstractCommandBlockEditScreen {
 
     protected void init() {
         super.init();
-        this.modeButton = this.addRenderableWidget(CycleButton.<CommandBlockEntity.Mode>builder((p_169719_) -> {
-                                                                  switch (p_169719_) {
-                                                                      case SEQUENCE:
-                                                                          return Component.translatable("advMode.mode.sequence");
-                                                                      case AUTO:
-                                                                          return Component.translatable("advMode.mode.auto");
-                                                                      case REDSTONE:
-                                                                      default:
-                                                                          return Component.translatable("advMode.mode.redstone");
-                                                                  }
-                                                              })
-                        .withValues(CommandBlockEntity.Mode.values())
-                        .displayOnlyValue()
-                        .withInitialValue(this.mode)
-                        .create(this.width / 2 - 50 - 100 - 4, 165, 100, 20, Component.translatable("advMode.mode"), (p_169721_, p_169722_) -> {
-                            this.mode = p_169722_;
-                        }));
-        this.conditionalButton = this.addRenderableWidget(CycleButton.booleanBuilder(Component.translatable("advMode.mode.conditional"), Component.translatable("advMode.mode.unconditional")).displayOnlyValue().withInitialValue(this.conditional).create(this.width / 2 - 50, 165, 100, 20, Component.translatable("advMode.type"), (p_169727_, p_169728_) -> {
-            this.conditional = p_169728_;
-        }));
-        this.autoexecButton = this.addRenderableWidget(CycleButton.booleanBuilder(Component.translatable("advMode.mode.autoexec.bat"), Component.translatable("advMode.mode.redstoneTriggered")).displayOnlyValue().withInitialValue(this.autoexec).create(this.width / 2 + 50 + 4, 165, 100, 20, Component.translatable("advMode.triggering"), (p_169724_, p_169725_) -> {
-            this.autoexec = p_169725_;
-        }));
+        this.modeButton =
+                this.addRenderableWidget(
+                        CycleButton.<CommandBlockEntity.Mode>builder(
+                                        p_169719_ -> {
+                                            switch (p_169719_) {
+                                                case SEQUENCE:
+                                                    return Component.translatable("advMode.mode.sequence");
+                                                case AUTO:
+                                                    return Component.translatable("advMode.mode.auto");
+                                                case REDSTONE:
+                                                default:
+                                                    return Component.translatable("advMode.mode.redstone");
+                                            }
+                                        })
+                                .withValues(CommandBlockEntity.Mode.values())
+                                .displayOnlyValue()
+                                .withInitialValue(this.mode)
+                                .create(
+                                        this.width / 2 - 50 - 100 - 4,
+                                        165,
+                                        100,
+                                        20,
+                                        Component.translatable("advMode.mode"),
+                                        (p_169721_, p_169722_) -> {
+                                            this.mode = p_169722_;
+                                        }));
+        this.conditionalButton =
+                this.addRenderableWidget(
+                        CycleButton.booleanBuilder(Component.translatable("advMode.mode.conditional"), Component.translatable("advMode.mode.unconditional"))
+                                .displayOnlyValue()
+                                .withInitialValue(this.conditional)
+                                .create(
+                                        this.width / 2 - 50,
+                                        165,
+                                        100,
+                                        20,
+                                        Component.translatable("advMode.type"),
+                                        (p_169727_, p_169728_) -> {
+                                            this.conditional = p_169728_;
+                                        }));
+        this.autoexecButton =
+                this.addRenderableWidget(
+                        CycleButton.booleanBuilder(Component.translatable("advMode.mode.autoexec.bat"), Component.translatable("advMode.mode.redstoneTriggered"))
+                                .displayOnlyValue()
+                                .withInitialValue(this.autoexec)
+                                .create(
+                                        this.width / 2 + 50 + 4,
+                                        165,
+                                        100,
+                                        20,
+                                        Component.translatable("advMode.triggering"),
+                                        (p_169724_, p_169725_) -> {
+                                            this.autoexec = p_169725_;
+                                        }));
         this.enableControls(false);
     }
 

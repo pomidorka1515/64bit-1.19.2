@@ -1,18 +1,21 @@
 package net.minecraft.world.level.lighting;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
 import com.sun.management.ThreadMXBean;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
+import net.minecraft.core.SectionPos;
+
+import org.junit.jupiter.api.Test;
+
 import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
-import net.minecraft.core.SectionPos;
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class PositionKeyAllocationTest {
     private static volatile Object sink;
@@ -35,8 +38,7 @@ class PositionKeyAllocationTest {
     void lightingPagesOwnTheirKeysAcrossCarriesCollisionsAndEviction() {
         LightBlockKeyCache cache = new LightBlockKeyCache();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.MIN, Int1088.MAX,
-                Int1088.ONE.shiftLeftSaturated(1024), Int1088.fromLong(Long.MAX_VALUE)}) {
+        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.MIN, Int1088.MAX, Int1088.ONE.shiftLeftSaturated(1024), Int1088.fromLong(Long.MAX_VALUE)}) {
             List<BlockPos> keys = new ArrayList<>();
             List<BlockPos> expected = new ArrayList<>();
             for (int i = 0; i < 8192; ++i) {
@@ -73,8 +75,7 @@ class PositionKeyAllocationTest {
         }
     }
 
-    private static void exercise(LightBlockKeyCache cache, Set<SectionPos> affected,
-            BlockPos.MutableBlockPos cursor, Int1088 base, int i) {
+    private static void exercise(LightBlockKeyCache cache, Set<SectionPos> affected, BlockPos.MutableBlockPos cursor, Int1088 base, int i) {
         cursor.set(base, i & 15, base);
         sink = cache.immutable(cursor);
         SectionPos.aroundAndAtBlockPos(cursor, affected);

@@ -1,11 +1,12 @@
 package net.minecraft.world.level.levelgen.feature;
 
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+
+import java.util.Optional;
 
 public class FeaturePlaceContext<FC extends FeatureConfiguration> {
     private final Optional<ConfiguredFeature<?, ?>> topFeature;

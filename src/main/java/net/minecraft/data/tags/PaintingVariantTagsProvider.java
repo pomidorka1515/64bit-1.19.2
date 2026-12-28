@@ -12,6 +12,33 @@ public class PaintingVariantTagsProvider extends TagsProvider<PaintingVariant> {
     }
 
     protected void addTags() {
-        this.tag(PaintingVariantTags.PLACEABLE).add(PaintingVariants.KEBAB, PaintingVariants.AZTEC, PaintingVariants.ALBAN, PaintingVariants.AZTEC2, PaintingVariants.BOMB, PaintingVariants.PLANT, PaintingVariants.WASTELAND, PaintingVariants.POOL, PaintingVariants.COURBET, PaintingVariants.SEA, PaintingVariants.SUNSET, PaintingVariants.CREEBET, PaintingVariants.WANDERER, PaintingVariants.GRAHAM, PaintingVariants.MATCH, PaintingVariants.BUST, PaintingVariants.STAGE, PaintingVariants.VOID, PaintingVariants.SKULL_AND_ROSES, PaintingVariants.WITHER, PaintingVariants.FIGHTERS, PaintingVariants.POINTER, PaintingVariants.PIGSCENE, PaintingVariants.BURNING_SKULL, PaintingVariants.SKELETON, PaintingVariants.DONKEY_KONG);
+        this.tag(PaintingVariantTags.PLACEABLE)
+                .add(
+                        PaintingVariants.KEBAB,
+                        PaintingVariants.AZTEC,
+                        PaintingVariants.ALBAN,
+                        PaintingVariants.AZTEC2,
+                        PaintingVariants.BOMB,
+                        PaintingVariants.PLANT,
+                        PaintingVariants.WASTELAND,
+                        PaintingVariants.POOL,
+                        PaintingVariants.COURBET,
+                        PaintingVariants.SEA,
+                        PaintingVariants.SUNSET,
+                        PaintingVariants.CREEBET,
+                        PaintingVariants.WANDERER,
+                        PaintingVariants.GRAHAM,
+                        PaintingVariants.MATCH,
+                        PaintingVariants.BUST,
+                        PaintingVariants.STAGE,
+                        PaintingVariants.VOID,
+                        PaintingVariants.SKULL_AND_ROSES,
+                        PaintingVariants.WITHER,
+                        PaintingVariants.FIGHTERS,
+                        PaintingVariants.POINTER,
+                        PaintingVariants.PIGSCENE,
+                        PaintingVariants.BURNING_SKULL,
+                        PaintingVariants.SKELETON,
+                        PaintingVariants.DONKEY_KONG);
     }
 }

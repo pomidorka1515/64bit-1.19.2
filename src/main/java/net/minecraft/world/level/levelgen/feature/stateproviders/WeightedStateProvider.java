@@ -2,15 +2,22 @@ package net.minecraft.world.level.levelgen.feature.stateproviders;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.SimpleWeightedRandomList;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class WeightedStateProvider extends BlockStateProvider {
-    public static final Codec<WeightedStateProvider> CODEC = SimpleWeightedRandomList.wrappedCodec(BlockState.CODEC).comapFlatMap(WeightedStateProvider::create, (p_161600_) -> {
-                                                                                                                        return p_161600_.weightedList;
-                                                                                                                    }).fieldOf("entries").codec();
+    public static final Codec<WeightedStateProvider> CODEC =
+            SimpleWeightedRandomList.wrappedCodec(BlockState.CODEC)
+                    .comapFlatMap(
+                            WeightedStateProvider::create,
+                            p_161600_ -> {
+                                return p_161600_.weightedList;
+                            })
+                    .fieldOf("entries")
+                    .codec();
     private final SimpleWeightedRandomList<BlockState> weightedList;
 
     private static DataResult<WeightedStateProvider> create(SimpleWeightedRandomList<BlockState> p_161598_) {

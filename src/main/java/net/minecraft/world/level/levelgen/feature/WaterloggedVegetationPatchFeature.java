@@ -1,9 +1,7 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
-import java.util.HashSet;
-import java.util.Set;
-import java.util.function.Predicate;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -13,6 +11,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.VegetationPatchConfiguration;
+
+import java.util.HashSet;
+import java.util.Set;
+import java.util.function.Predicate;
 
 public class WaterloggedVegetationPatchFeature extends VegetationPatchFeature {
     public WaterloggedVegetationPatchFeature(Codec<VegetationPatchConfiguration> pCodec) {
@@ -38,7 +40,11 @@ public class WaterloggedVegetationPatchFeature extends VegetationPatchFeature {
     }
 
     private static boolean isExposed(WorldGenLevel pLevel, Set<BlockPos> pPositions, BlockPos pPos, BlockPos.MutableBlockPos pMutablePos) {
-        return isExposedDirection(pLevel, pPos, pMutablePos, Direction.NORTH) || isExposedDirection(pLevel, pPos, pMutablePos, Direction.EAST) || isExposedDirection(pLevel, pPos, pMutablePos, Direction.SOUTH) || isExposedDirection(pLevel, pPos, pMutablePos, Direction.WEST) || isExposedDirection(pLevel, pPos, pMutablePos, Direction.DOWN);
+        return isExposedDirection(pLevel, pPos, pMutablePos, Direction.NORTH)
+                || isExposedDirection(pLevel, pPos, pMutablePos, Direction.EAST)
+                || isExposedDirection(pLevel, pPos, pMutablePos, Direction.SOUTH)
+                || isExposedDirection(pLevel, pPos, pMutablePos, Direction.WEST)
+                || isExposedDirection(pLevel, pPos, pMutablePos, Direction.DOWN);
     }
 
     private static boolean isExposedDirection(WorldGenLevel pLevel, BlockPos pPos, BlockPos.MutableBlockPos pMutablePos, Direction pDirection) {

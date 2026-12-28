@@ -1,12 +1,7 @@
 package net.minecraft.world.entity.ai.goal;
 
 import com.google.common.collect.Lists;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.function.BooleanSupplier;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.PoiTypeTags;
@@ -19,13 +14,19 @@ import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
-import net.minecraft.world.phys.Vec3;
+
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+import javax.annotation.Nullable;
 
 public class MoveThroughVillageGoal extends Goal {
     protected final PathfinderMob mob;
     private final double speedModifier;
-    @Nullable
-    private Path path;
+    @Nullable private Path path;
     private BlockPos poiPos;
     private final boolean onlyAtNight;
     private final List<BlockPos> visited = Lists.newArrayList();
@@ -57,25 +58,47 @@ public class MoveThroughVillageGoal extends Goal {
                 if (!serverlevel.isCloseToVillage(blockpos, 6)) {
                     return false;
                 } else {
-                    net.minecraft.world.phys.SectorVec3 vec3 = LandRandomPos.getSectorPos(this.mob, 15, 7, (p_217751_) -> {
-                        if (!serverlevel.isVillage(p_217751_)) {
-                            return Double.NEGATIVE_INFINITY;
-                        } else {
-                            Optional<BlockPos> optional1 = serverlevel.getPoiManager().find((p_217758_) -> {
-                                return p_217758_.is(PoiTypeTags.VILLAGE);
-                            }, this::hasNotVisited, p_217751_, 10, PoiManager.Occupancy.IS_OCCUPIED);
-                            return optional1.map((p_217754_) -> {
-                                                return -p_217754_.distSqr(blockpos);
-                                            })
-                                    .orElse(Double.NEGATIVE_INFINITY);
-                        }
-                    });
+                    net.minecraft.world.phys.SectorVec3 vec3 =
+                            LandRandomPos.getSectorPos(
+                                    this.mob,
+                                    15,
+                                    7,
+                                    p_217751_ -> {
+                                        if (!serverlevel.isVillage(p_217751_)) {
+                                            return Double.NEGATIVE_INFINITY;
+                                        } else {
+                                            Optional<BlockPos> optional1 =
+                                                    serverlevel
+                                                            .getPoiManager()
+                                                            .find(
+                                                                    p_217758_ -> {
+                                                                        return p_217758_.is(PoiTypeTags.VILLAGE);
+                                                                    },
+                                                                    this::hasNotVisited,
+                                                                    p_217751_,
+                                                                    10,
+                                                                    PoiManager.Occupancy.IS_OCCUPIED);
+                                            return optional1
+                                                    .map(p_217754_ -> {
+                                                        return -p_217754_.distSqr(blockpos);
+                                                    })
+                                                    .orElse(Double.NEGATIVE_INFINITY);
+                                        }
+                                    });
                     if (vec3 == null) {
                         return false;
                     } else {
-                        Optional<BlockPos> optional = serverlevel.getPoiManager().find((p_217756_) -> {
-                            return p_217756_.is(PoiTypeTags.VILLAGE);
-                        }, this::hasNotVisited, vec3.blockPosition(), 10, PoiManager.Occupancy.IS_OCCUPIED);
+                        Optional<BlockPos> optional =
+                                serverlevel
+                                        .getPoiManager()
+                                        .find(
+                                                p_217756_ -> {
+                                                    return p_217756_.is(PoiTypeTags.VILLAGE);
+                                                },
+                                                this::hasNotVisited,
+                                                vec3.blockPosition(),
+                                                10,
+                                                PoiManager.Occupancy.IS_OCCUPIED);
                         if (optional.isEmpty()) {
                             return false;
                         } else {
@@ -86,8 +109,7 @@ public class MoveThroughVillageGoal extends Goal {
                             this.path = groundpathnavigation.createPath(this.poiPos, 0);
                             groundpathnavigation.setCanOpenDoors(flag);
                             if (this.path == null) {
-                                net.minecraft.world.phys.SectorVec3 target = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(this.poiPos.getX(), 0.5D,
-                                        (double) this.poiPos.getY(), this.poiPos.getZ(), 0.5D);
+                                net.minecraft.world.phys.SectorVec3 target = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(this.poiPos.getX(), 0.5D, (double) this.poiPos.getY(), this.poiPos.getZ(), 0.5D);
                                 net.minecraft.world.phys.SectorVec3 vec31 = DefaultRandomPos.getSectorPosTowards(this.mob, 10, 7, target, (double) ((float) Math.PI / 2F));
                                 if (vec31 == null) {
                                     return false;

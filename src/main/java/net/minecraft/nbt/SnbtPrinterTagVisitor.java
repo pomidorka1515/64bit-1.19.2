@@ -4,6 +4,9 @@ import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+
+import net.minecraft.Util;
+
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
@@ -11,14 +14,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
-import net.minecraft.Util;
 
 public class SnbtPrinterTagVisitor implements TagVisitor {
-    private static final Map<String, List<String>> KEY_ORDER = Util.make(Maps.newHashMap(), (p_178114_) -> {
-        p_178114_.put("{}", Lists.newArrayList("DataVersion", "author", "size", "data", "entities", "palette", "palettes"));
-        p_178114_.put("{}.data.[].{}", Lists.newArrayList("pos", "state", "nbt"));
-        p_178114_.put("{}.entities.[].{}", Lists.newArrayList("blockPos", "pos"));
-    });
+    private static final Map<String, List<String>> KEY_ORDER =
+            Util.make(
+                    Maps.newHashMap(),
+                    p_178114_ -> {
+                        p_178114_.put("{}", Lists.newArrayList("DataVersion", "author", "size", "data", "entities", "palette", "palettes"));
+                        p_178114_.put("{}.data.[].{}", Lists.newArrayList("pos", "state", "nbt"));
+                        p_178114_.put("{}.entities.[].{}", Lists.newArrayList("blockPos", "pos"));
+                    });
     private static final Set<String> NO_INDENTATION = Sets.newHashSet("{}.size.[]", "{}.data.[].{}", "{}.palette.[].{}", "{}.entities.[].{}");
     private static final Pattern SIMPLE_VALUE = Pattern.compile("[A-Za-z0-9._+-]+");
     private static final String NAME_VALUE_SEPARATOR = String.valueOf(':');
@@ -226,6 +231,5 @@ public class SnbtPrinterTagVisitor implements TagVisitor {
         return SIMPLE_VALUE.matcher(pText).matches() ? pText : StringTag.quoteAndEscape(pText);
     }
 
-    public void visitEnd(EndTag pTag) {
-    }
+    public void visitEnd(EndTag pTag) {}
 }

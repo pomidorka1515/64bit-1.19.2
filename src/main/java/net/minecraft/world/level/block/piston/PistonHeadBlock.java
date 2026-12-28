@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block.piston;
 
-import java.util.Arrays;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
@@ -25,6 +24,8 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.Arrays;
 
 public class PistonHeadBlock extends DirectionalBlock {
     public static final EnumProperty<PistonType> TYPE = BlockStateProperties.PISTON_TYPE;
@@ -55,10 +56,11 @@ public class PistonHeadBlock extends DirectionalBlock {
     private static final VoxelShape[] SHAPES_LONG = makeShapes(false);
 
     private static VoxelShape[] makeShapes(boolean pExtended) {
-        return Arrays.stream(Direction.values()).map((p_60316_) -> {
-                                                    return calculateShape(p_60316_, pExtended);
-                                                })
-                .toArray((p_60318_) -> {
+        return Arrays.stream(Direction.values())
+                .map(p_60316_ -> {
+                    return calculateShape(p_60316_, pExtended);
+                })
+                .toArray(p_60318_ -> {
                     return new VoxelShape[p_60318_];
                 });
     }

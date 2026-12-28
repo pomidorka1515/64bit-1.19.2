@@ -3,11 +3,9 @@ package net.minecraft.world.entity.ai.village.poi;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
+
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
+
 import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -18,6 +16,11 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
+
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 
 public class PoiTypes {
     public static final ResourceKey<PoiType> ARMORER = createKey("armorer");
@@ -40,17 +43,38 @@ public class PoiTypes {
     public static final ResourceKey<PoiType> NETHER_PORTAL = createKey("nether_portal");
     public static final ResourceKey<PoiType> LODESTONE = createKey("lodestone");
     public static final ResourceKey<PoiType> LIGHTNING_ROD = createKey("lightning_rod");
-    private static final Set<BlockState> BEDS = ImmutableList.of(Blocks.RED_BED, Blocks.BLACK_BED, Blocks.BLUE_BED, Blocks.BROWN_BED, Blocks.CYAN_BED, Blocks.GRAY_BED, Blocks.GREEN_BED, Blocks.LIGHT_BLUE_BED, Blocks.LIGHT_GRAY_BED, Blocks.LIME_BED, Blocks.MAGENTA_BED, Blocks.ORANGE_BED, Blocks.PINK_BED, Blocks.PURPLE_BED, Blocks.WHITE_BED, Blocks.YELLOW_BED).stream().flatMap((p_218097_) -> {
-                                                                                                                                                                                                                                                                                                                                                                                     return p_218097_.getStateDefinition().getPossibleStates().stream();
-                                                                                                                                                                                                                                                                                                                                                                                 })
-                                                        .filter((p_218095_) -> {
-                                                            return p_218095_.getValue(BedBlock.PART) == BedPart.HEAD;
-                                                        })
-                                                        .collect(ImmutableSet.toImmutableSet());
-    private static final Set<BlockState> CAULDRONS = ImmutableList.of(Blocks.CAULDRON, Blocks.LAVA_CAULDRON, Blocks.WATER_CAULDRON, Blocks.POWDER_SNOW_CAULDRON).stream().flatMap((p_218093_) -> {
-                                                                                                                                                                             return p_218093_.getStateDefinition().getPossibleStates().stream();
-                                                                                                                                                                         })
-                                                             .collect(ImmutableSet.toImmutableSet());
+    private static final Set<BlockState> BEDS =
+            ImmutableList.of(
+                            Blocks.RED_BED,
+                            Blocks.BLACK_BED,
+                            Blocks.BLUE_BED,
+                            Blocks.BROWN_BED,
+                            Blocks.CYAN_BED,
+                            Blocks.GRAY_BED,
+                            Blocks.GREEN_BED,
+                            Blocks.LIGHT_BLUE_BED,
+                            Blocks.LIGHT_GRAY_BED,
+                            Blocks.LIME_BED,
+                            Blocks.MAGENTA_BED,
+                            Blocks.ORANGE_BED,
+                            Blocks.PINK_BED,
+                            Blocks.PURPLE_BED,
+                            Blocks.WHITE_BED,
+                            Blocks.YELLOW_BED)
+                    .stream()
+                    .flatMap(p_218097_ -> {
+                        return p_218097_.getStateDefinition().getPossibleStates().stream();
+                    })
+                    .filter(p_218095_ -> {
+                        return p_218095_.getValue(BedBlock.PART) == BedPart.HEAD;
+                    })
+                    .collect(ImmutableSet.toImmutableSet());
+    private static final Set<BlockState> CAULDRONS =
+            ImmutableList.of(Blocks.CAULDRON, Blocks.LAVA_CAULDRON, Blocks.WATER_CAULDRON, Blocks.POWDER_SNOW_CAULDRON).stream()
+                    .flatMap(p_218093_ -> {
+                        return p_218093_.getStateDefinition().getPossibleStates().stream();
+                    })
+                    .collect(ImmutableSet.toImmutableSet());
     private static final Map<BlockState, Holder<PoiType>> TYPE_BY_STATE = Maps.newHashMap();
     protected static final Set<BlockState> ALL_STATES = new ObjectOpenHashSet<>(TYPE_BY_STATE.keySet());
 
@@ -70,12 +94,14 @@ public class PoiTypes {
     }
 
     private static void registerBlockStates(Holder<PoiType> pHolder) {
-        pHolder.value().matchingStates().forEach((p_218081_) -> {
-            Holder<PoiType> holder = TYPE_BY_STATE.put(p_218081_, pHolder);
-            if (holder != null) {
-                throw (IllegalStateException) Util.pauseInIde(new IllegalStateException(String.format(Locale.ROOT, "%s is defined in more than one PoI type", p_218081_)));
-            }
-        });
+        pHolder.value()
+                .matchingStates()
+                .forEach(p_218081_ -> {
+                    Holder<PoiType> holder = TYPE_BY_STATE.put(p_218081_, pHolder);
+                    if (holder != null) {
+                        throw (IllegalStateException) Util.pauseInIde(new IllegalStateException(String.format(Locale.ROOT, "%s is defined in more than one PoI type", p_218081_)));
+                    }
+                });
     }
 
     public static Optional<Holder<PoiType>> forState(BlockState pState) {

@@ -1,7 +1,5 @@
 package net.minecraft.world.item;
 
-import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -20,6 +18,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
+
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 public class MobBucketItem extends BucketItem {
     private final EntityType<?> type;

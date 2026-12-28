@@ -1,8 +1,9 @@
 package net.minecraft.tags;
 
+import net.minecraft.resources.ResourceLocation;
+
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
 
 public class TagBuilder {
     private final List<TagEntry> entries = new ArrayList<>();

@@ -3,10 +3,12 @@ package net.minecraft.client.searchtree;
 import com.google.common.collect.AbstractIterator;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.PeekingIterator;
-import java.util.Comparator;
-import java.util.Iterator;
+
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Comparator;
+import java.util.Iterator;
 
 @OnlyIn(Dist.CLIENT)
 public class MergingUniqueIterator<T> extends AbstractIterator<T> {

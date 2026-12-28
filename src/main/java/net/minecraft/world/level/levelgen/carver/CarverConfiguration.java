@@ -3,6 +3,7 @@ package net.minecraft.world.level.levelgen.carver;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryCodecs;
@@ -13,27 +14,42 @@ import net.minecraft.world.level.levelgen.feature.configurations.ProbabilityFeat
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 
 public class CarverConfiguration extends ProbabilityFeatureConfiguration {
-    public static final MapCodec<CarverConfiguration> CODEC = RecordCodecBuilder.mapCodec((p_224839_) -> {
-        return p_224839_.group(Codec.floatRange(0.0F, 1.0F).fieldOf("probability").forGetter((p_159113_) -> {
-                            return p_159113_.probability;
-                        }),
-                                HeightProvider.CODEC.fieldOf("y").forGetter((p_159111_) -> {
-                                    return p_159111_.y;
-                                }),
-                                FloatProvider.CODEC.fieldOf("yScale").forGetter((p_159109_) -> {
-                                    return p_159109_.yScale;
-                                }),
-                                VerticalAnchor.CODEC.fieldOf("lava_level").forGetter((p_159107_) -> {
-                                    return p_159107_.lavaLevel;
-                                }),
-                                CarverDebugSettings.CODEC.optionalFieldOf("debug_settings", CarverDebugSettings.DEFAULT).forGetter((p_190637_) -> {
-                                    return p_190637_.debugSettings;
-                                }),
-                                RegistryCodecs.homogeneousList(Registry.BLOCK_REGISTRY).fieldOf("replaceable").forGetter((p_224841_) -> {
-                                    return p_224841_.replaceable;
-                                }))
-                .apply(p_224839_, CarverConfiguration::new);
-    });
+    public static final MapCodec<CarverConfiguration> CODEC =
+            RecordCodecBuilder.mapCodec(p_224839_ -> {
+                return p_224839_
+                        .group(
+                                Codec.floatRange(0.0F, 1.0F)
+                                        .fieldOf("probability")
+                                        .forGetter(p_159113_ -> {
+                                            return p_159113_.probability;
+                                        }),
+                                HeightProvider.CODEC
+                                        .fieldOf("y")
+                                        .forGetter(p_159111_ -> {
+                                            return p_159111_.y;
+                                        }),
+                                FloatProvider.CODEC
+                                        .fieldOf("yScale")
+                                        .forGetter(p_159109_ -> {
+                                            return p_159109_.yScale;
+                                        }),
+                                VerticalAnchor.CODEC
+                                        .fieldOf("lava_level")
+                                        .forGetter(p_159107_ -> {
+                                            return p_159107_.lavaLevel;
+                                        }),
+                                CarverDebugSettings.CODEC
+                                        .optionalFieldOf("debug_settings", CarverDebugSettings.DEFAULT)
+                                        .forGetter(p_190637_ -> {
+                                            return p_190637_.debugSettings;
+                                        }),
+                                RegistryCodecs.homogeneousList(Registry.BLOCK_REGISTRY)
+                                        .fieldOf("replaceable")
+                                        .forGetter(p_224841_ -> {
+                                            return p_224841_.replaceable;
+                                        }))
+                        .apply(p_224839_, CarverConfiguration::new);
+            });
     public final HeightProvider y;
     public final FloatProvider yScale;
     public final VerticalAnchor lavaLevel;

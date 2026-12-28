@@ -7,10 +7,21 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Lifecycle;
+
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenCustomHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
+
+import net.minecraft.Util;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.RandomSource;
+
+import org.apache.commons.lang3.Validate;
+import org.slf4j.Logger;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -25,21 +36,18 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+
 import javax.annotation.Nullable;
-import net.minecraft.Util;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
-import net.minecraft.util.RandomSource;
-import org.apache.commons.lang3.Validate;
-import org.slf4j.Logger;
 
 public class MappedRegistry<T> extends WritableRegistry<T> {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final ObjectList<Holder.Reference<T>> byId = new ObjectArrayList<>(256);
-    private final Object2IntMap<T> toId = Util.make(new Object2IntOpenCustomHashMap<>(Util.identityStrategy()), (p_194539_) -> {
-        p_194539_.defaultReturnValue(-1);
-    });
+    private final Object2IntMap<T> toId =
+            Util.make(
+                    new Object2IntOpenCustomHashMap<>(Util.identityStrategy()),
+                    p_194539_ -> {
+                        p_194539_.defaultReturnValue(-1);
+                    });
     private final Map<ResourceLocation, Holder.Reference<T>> byLocation = new HashMap<>();
     private final Map<ResourceKey<T>, Holder.Reference<T>> byKey = new HashMap<>();
     private final Map<T, Holder.Reference<T>> byValue = new IdentityHashMap<>();
@@ -47,12 +55,9 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
     private Lifecycle elementsLifecycle;
     private volatile Map<TagKey<T>, HolderSet.Named<T>> tags = new IdentityHashMap<>();
     private boolean frozen;
-    @Nullable
-    private final Function<T, Holder.Reference<T>> customHolderProvider;
-    @Nullable
-    private Map<T, Holder.Reference<T>> intrusiveHolderCache;
-    @Nullable
-    private List<Holder.Reference<T>> holdersInOrder;
+    @Nullable private final Function<T, Holder.Reference<T>> customHolderProvider;
+    @Nullable private Map<T, Holder.Reference<T>> intrusiveHolderCache;
+    @Nullable private List<Holder.Reference<T>> holdersInOrder;
     private int nextId;
 
     public MappedRegistry(ResourceKey<? extends Registry<T>> pKey, Lifecycle pLifecycle, @Nullable Function<T, Holder.Reference<T>> pCustomHolderProvider) {
@@ -111,9 +116,12 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
                 throw new IllegalStateException("Invalid holder present for key " + pKey);
             }
         } else {
-            reference = this.byKey.computeIfAbsent(pKey, (p_205927_) -> {
-                return Holder.Reference.createStandAlone(this, p_205927_);
-            });
+            reference =
+                    this.byKey.computeIfAbsent(
+                            pKey,
+                            p_205927_ -> {
+                                return Holder.Reference.createStandAlone(this, p_205927_);
+                            });
         }
 
         this.byLocation.put(pKey.location(), reference);
@@ -183,14 +191,16 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
     }
 
     public Holder<T> getOrCreateHolderOrThrow(ResourceKey<T> pKey) {
-        return this.byKey.computeIfAbsent(pKey, (p_235723_) -> {
-            if (this.customHolderProvider != null) {
-                throw new IllegalStateException("This registry can't create new holders without value");
-            } else {
-                this.validateWrite(p_235723_);
-                return Holder.Reference.createStandAlone(this, p_235723_);
-            }
-        });
+        return this.byKey.computeIfAbsent(
+                pKey,
+                p_235723_ -> {
+                    if (this.customHolderProvider != null) {
+                        throw new IllegalStateException("This registry can't create new holders without value");
+                    } else {
+                        this.validateWrite(p_235723_);
+                        return Holder.Reference.createStandAlone(this, p_235723_);
+                    }
+                });
     }
 
     public DataResult<Holder<T>> getOrCreateHolder(ResourceKey<T> pKey) {
@@ -259,9 +269,10 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
     }
 
     public Stream<Pair<TagKey<T>, HolderSet.Named<T>>> getTags() {
-        return this.tags.entrySet().stream().map((p_211060_) -> {
-            return Pair.of(p_211060_.getKey(), p_211060_.getValue());
-        });
+        return this.tags.entrySet().stream()
+                .map(p_211060_ -> {
+                    return Pair.of(p_211060_.getKey(), p_211060_.getValue());
+                });
     }
 
     public HolderSet.Named<T> getOrCreateTag(TagKey<T> pKey) {
@@ -302,22 +313,26 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
 
     public Registry<T> freeze() {
         this.frozen = true;
-        List<ResourceLocation> list = this.byKey.entrySet().stream().filter((p_211055_) -> {
-                                                                        return !p_211055_.getValue().isBound();
-                                                                    })
-                                              .map((p_211794_) -> {
-                                                  return p_211794_.getKey().location();
-                                              })
-                                              .sorted()
-                                              .toList();
+        List<ResourceLocation> list =
+                this.byKey.entrySet().stream()
+                        .filter(p_211055_ -> {
+                            return !p_211055_.getValue().isBound();
+                        })
+                        .map(p_211794_ -> {
+                            return p_211794_.getKey().location();
+                        })
+                        .sorted()
+                        .toList();
         if (!list.isEmpty()) {
             throw new IllegalStateException("Unbound values in registry " + this.key() + ": " + list);
         } else {
             if (this.intrusiveHolderCache != null) {
-                List<Holder.Reference<T>> list1 = this.intrusiveHolderCache.values().stream().filter((p_211809_) -> {
-                                                                                                 return !p_211809_.isBound();
-                                                                                             })
-                                                          .toList();
+                List<Holder.Reference<T>> list1 =
+                        this.intrusiveHolderCache.values().stream()
+                                .filter(p_211809_ -> {
+                                    return !p_211809_.isBound();
+                                })
+                                .toList();
                 if (!list1.isEmpty()) {
                     throw new IllegalStateException("Some intrusive holders were not added to registry: " + list1);
                 }
@@ -333,9 +348,11 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         if (this.customHolderProvider == null) {
             throw new IllegalStateException("This registry can't create intrusive holders");
         } else if (!this.frozen && this.intrusiveHolderCache != null) {
-            return this.intrusiveHolderCache.computeIfAbsent(pValue, (p_211813_) -> {
-                return Holder.Reference.createIntrusive(this, p_211813_);
-            });
+            return this.intrusiveHolderCache.computeIfAbsent(
+                    pValue,
+                    p_211813_ -> {
+                        return Holder.Reference.createIntrusive(this, p_211813_);
+                    });
         } else {
             throw new IllegalStateException("Registry is already frozen");
         }
@@ -347,9 +364,11 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
 
     public void bindTags(Map<TagKey<T>, List<Holder<T>>> pTagMap) {
         Map<Holder.Reference<T>, List<TagKey<T>>> map = new IdentityHashMap<>();
-        this.byKey.values().forEach((p_211801_) -> {
-            map.put(p_211801_, new ArrayList<>());
-        });
+        this.byKey
+                .values()
+                .forEach(p_211801_ -> {
+                    map.put(p_211801_, new ArrayList<>());
+                });
         pTagMap.forEach((p_211806_, p_211807_) -> {
             for (Holder<T> holder : p_211807_) {
                 if (!holder.isValidInRegistry(this)) {
@@ -366,11 +385,15 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         });
         Set<TagKey<T>> set = Sets.difference(this.tags.keySet(), pTagMap.keySet());
         if (!set.isEmpty()) {
-            LOGGER.warn("Not all defined tags for registry {} are present in data pack: {}", this.key(), set.stream().map((p_211811_) -> {
-                                                                                                                         return p_211811_.location().toString();
-                                                                                                                     })
-                                                                                                                 .sorted()
-                                                                                                                 .collect(Collectors.joining(", ")));
+            LOGGER.warn(
+                    "Not all defined tags for registry {} are present in data pack: {}",
+                    this.key(),
+                    set.stream()
+                            .map(p_211811_ -> {
+                                return p_211811_.location().toString();
+                            })
+                            .sorted()
+                            .collect(Collectors.joining(", ")));
         }
 
         Map<TagKey<T>, HolderSet.Named<T>> map1 = new IdentityHashMap<>(this.tags);
@@ -382,11 +405,15 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
     }
 
     public void resetTags() {
-        this.tags.values().forEach((p_211792_) -> {
-            p_211792_.bind(List.of());
-        });
-        this.byKey.values().forEach((p_211803_) -> {
-            p_211803_.bindTags(Set.of());
-        });
+        this.tags
+                .values()
+                .forEach(p_211792_ -> {
+                    p_211792_.bind(List.of());
+                });
+        this.byKey
+                .values()
+                .forEach(p_211803_ -> {
+                    p_211803_.bindTags(Set.of());
+                });
     }
 }

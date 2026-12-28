@@ -2,8 +2,9 @@ package net.minecraft.client.gui.screens;
 
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
-import java.util.List;
+
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.network.chat.CommonComponents;
@@ -11,6 +12,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
 public class ConfirmScreen extends Screen {
@@ -48,12 +51,26 @@ public class ConfirmScreen extends Screen {
     }
 
     protected void addButtons(int pY) {
-        this.addExitButton(new Button(this.width / 2 - 155, pY, 150, 20, this.yesButton, (p_169259_) -> {
-            this.callback.accept(true);
-        }));
-        this.addExitButton(new Button(this.width / 2 - 155 + 160, pY, 150, 20, this.noButton, (p_169257_) -> {
-            this.callback.accept(false);
-        }));
+        this.addExitButton(
+                new Button(
+                        this.width / 2 - 155,
+                        pY,
+                        150,
+                        20,
+                        this.yesButton,
+                        p_169259_ -> {
+                            this.callback.accept(true);
+                        }));
+        this.addExitButton(
+                new Button(
+                        this.width / 2 - 155 + 160,
+                        pY,
+                        150,
+                        20,
+                        this.noButton,
+                        p_169257_ -> {
+                            this.callback.accept(false);
+                        }));
     }
 
     protected void addExitButton(Button pExitButton) {

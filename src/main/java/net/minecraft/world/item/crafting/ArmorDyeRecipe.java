@@ -1,7 +1,7 @@
 package net.minecraft.world.item.crafting;
 
 import com.google.common.collect.Lists;
-import java.util.List;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.DyeItem;
@@ -9,6 +9,8 @@ import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+
+import java.util.List;
 
 public class ArmorDyeRecipe extends CustomRecipe {
     public ArmorDyeRecipe(ResourceLocation pId) {

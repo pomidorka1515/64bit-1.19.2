@@ -2,8 +2,7 @@ package net.minecraft.world.level.levelgen.structure.structures;
 
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
-import java.util.List;
-import java.util.Optional;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.util.RandomSource;
@@ -20,6 +19,9 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 
+import java.util.List;
+import java.util.Optional;
+
 public class WoodlandMansionStructure extends Structure {
     public static final Codec<WoodlandMansionStructure> CODEC = simpleCodec(WoodlandMansionStructure::new);
 
@@ -30,7 +32,14 @@ public class WoodlandMansionStructure extends Structure {
     public Optional<Structure.GenerationStub> findGenerationPoint(Structure.GenerationContext p_230235_) {
         Rotation rotation = Rotation.getRandom(p_230235_.random());
         BlockPos blockpos = this.getLowestYIn5by5BoxOffset7Blocks(p_230235_, rotation);
-        return blockpos.getY() < 60 ? Optional.empty() : Optional.of(new Structure.GenerationStub(blockpos, (p_230240_) -> { this.generatePieces(p_230240_, p_230235_, blockpos, rotation); }));
+        return blockpos.getY() < 60
+                ? Optional.empty()
+                : Optional.of(
+                        new Structure.GenerationStub(
+                                blockpos,
+                                p_230240_ -> {
+                                    this.generatePieces(p_230240_, p_230235_, blockpos, rotation);
+                                }));
     }
 
     private void generatePieces(StructurePiecesBuilder p_230242_, Structure.GenerationContext p_230243_, BlockPos p_230244_, Rotation p_230245_) {
@@ -53,8 +62,8 @@ public class WoodlandMansionStructure extends Structure {
             throw new IllegalArgumentException("Mansion placement bounds exceed one chunk");
         }
 
-        for (Int1088 k1 = k;; k1 = WorldBounds.addBlockOffset(k1, 1L)) {
-            for (Int1088 l1 = i1;; l1 = WorldBounds.addBlockOffset(l1, 1L)) {
+        for (Int1088 k1 = k; ; k1 = WorldBounds.addBlockOffset(k1, 1L)) {
+            for (Int1088 l1 = i1; ; l1 = WorldBounds.addBlockOffset(l1, 1L)) {
                 blockpos$mutableblockpos.set(k1, j, l1);
                 if (!p_230227_.isEmptyBlock(blockpos$mutableblockpos) && boundingbox.isInside(blockpos$mutableblockpos) && p_230233_.isInsidePiece(blockpos$mutableblockpos)) {
                     for (int i2 = j - 1; i2 > i; --i2) {

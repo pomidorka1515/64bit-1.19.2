@@ -2,12 +2,14 @@ package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
-import java.util.Map;
-import java.util.function.Predicate;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
+
+import java.util.Map;
+import java.util.function.Predicate;
 
 public class RunIf<E extends LivingEntity> extends Behavior<E> {
     private final Predicate<E> predicate;
@@ -37,9 +39,13 @@ public class RunIf<E extends LivingEntity> extends Behavior<E> {
     }
 
     public RunIf(Map<MemoryModuleType<?>, MemoryStatus> pEntryConditions, Behavior<? super E> pWrappedBehavior) {
-        this(pEntryConditions, (p_147872_) -> {
-            return true;
-        }, pWrappedBehavior, false);
+        this(
+                pEntryConditions,
+                p_147872_ -> {
+                    return true;
+                },
+                pWrappedBehavior,
+                false);
     }
 
     protected boolean checkExtraStartConditions(ServerLevel pLevel, E pOwner) {

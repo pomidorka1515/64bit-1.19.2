@@ -3,17 +3,15 @@ package net.minecraft.core;
 import java.util.ArrayDeque;
 import java.util.Arrays;
 
-/** Scoped, thread-confined temporary limbs. Four nested borrows are allocation-free
- * after initialization; up to eight buffers are retained per thread. Deeper nesting
- * uses disposable buffers, never an already borrowed buffer.
- * Borrowed arrays must not escape the scope, including across close/reacquire.
+/**
+ * Scoped, thread-confined temporary limbs. Four nested borrows are allocation-free after initialization; up to eight buffers are retained per thread. Deeper nesting uses disposable buffers, never an already borrowed buffer. Borrowed arrays
+ * must not escape the scope, including across close/reacquire.
  */
 public final class Int1088Scratch implements AutoCloseable {
     public static final int CAPACITY = 20;
     private static final int PREALLOCATED = 4;
     private static final int RETAINED_LIMIT = 8;
-    private static final ThreadLocal<ArrayDeque<Int1088Scratch>> POOL =
-        ThreadLocal.withInitial(Pool::new);
+    private static final ThreadLocal<ArrayDeque<Int1088Scratch>> POOL = ThreadLocal.withInitial(Pool::new);
 
     private final long[] limbs = new long[CAPACITY];
     private final Thread owner;
@@ -36,7 +34,7 @@ public final class Int1088Scratch implements AutoCloseable {
     }
 
     public static Int1088Scratch acquire() {
-        Pool pool = (Pool)POOL.get();
+        Pool pool = (Pool) POOL.get();
         Int1088Scratch scratch = pool.pollFirst();
         if (scratch == null) {
             boolean retain = pool.allocated < RETAINED_LIMIT;

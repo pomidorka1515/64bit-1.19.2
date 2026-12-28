@@ -10,7 +10,13 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 public class LlamaRenderer extends MobRenderer<Llama, LlamaModel<Llama>> {
-    private static final ResourceLocation[] LLAMA_LOCATIONS = new ResourceLocation[] {new ResourceLocation("textures/entity/llama/creamy.png"), new ResourceLocation("textures/entity/llama/white.png"), new ResourceLocation("textures/entity/llama/brown.png"), new ResourceLocation("textures/entity/llama/gray.png")};
+    private static final ResourceLocation[] LLAMA_LOCATIONS =
+            new ResourceLocation[] {
+                new ResourceLocation("textures/entity/llama/creamy.png"),
+                new ResourceLocation("textures/entity/llama/white.png"),
+                new ResourceLocation("textures/entity/llama/brown.png"),
+                new ResourceLocation("textures/entity/llama/gray.png")
+            };
 
     public LlamaRenderer(EntityRendererProvider.Context pContext, ModelLayerLocation pLayer) {
         super(pContext, new LlamaModel<>(pContext.bakeLayer(pLayer)), 0.7F);

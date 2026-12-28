@@ -1,6 +1,5 @@
 package net.minecraft.data.worldgen.placement;
 
-import java.util.List;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -26,6 +25,8 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.placement.PlacementFilter;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
 
+import java.util.List;
+
 public class PlacementUtils {
     public static final PlacementModifier HEIGHTMAP = HeightmapPlacement.onHeightmap(Heightmap.Types.MOTION_BLOCKING);
     public static final PlacementModifier HEIGHTMAP_TOP_SOLID = HeightmapPlacement.onHeightmap(Heightmap.Types.OCEAN_FLOOR_WG);
@@ -38,7 +39,17 @@ public class PlacementUtils {
     public static final PlacementModifier RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT = HeightRangePlacement.uniform(VerticalAnchor.bottom(), VerticalAnchor.absolute(256));
 
     public static Holder<PlacedFeature> bootstrap(Registry<PlacedFeature> p_236770_) {
-        List<Holder<PlacedFeature>> list = List.of(AquaticPlacements.KELP_COLD, CavePlacements.CAVE_VINES, EndPlacements.CHORUS_PLANT, MiscOverworldPlacements.BLUE_ICE, NetherPlacements.BASALT_BLOBS, OrePlacements.ORE_ANCIENT_DEBRIS_LARGE, TreePlacements.ACACIA_CHECKED, VegetationPlacements.BAMBOO_VEGETATION, VillagePlacements.PILE_HAY_VILLAGE);
+        List<Holder<PlacedFeature>> list =
+                List.of(
+                        AquaticPlacements.KELP_COLD,
+                        CavePlacements.CAVE_VINES,
+                        EndPlacements.CHORUS_PLANT,
+                        MiscOverworldPlacements.BLUE_ICE,
+                        NetherPlacements.BASALT_BLOBS,
+                        OrePlacements.ORE_ANCIENT_DEBRIS_LARGE,
+                        TreePlacements.ACACIA_CHECKED,
+                        VegetationPlacements.BAMBOO_VEGETATION,
+                        VillagePlacements.PILE_HAY_VILLAGE);
         return Util.getRandom(list, RandomSource.create());
     }
 

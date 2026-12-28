@@ -1,13 +1,15 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
-import javax.annotation.Nullable;
+
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
+
+import javax.annotation.Nullable;
 
 public class PickedUpItemTrigger extends SimpleCriterionTrigger<PickedUpItemTrigger.TriggerInstance> {
     private final ResourceLocation id;
@@ -28,9 +30,11 @@ public class PickedUpItemTrigger extends SimpleCriterionTrigger<PickedUpItemTrig
 
     public void trigger(ServerPlayer pPlayer, ItemStack pStack, @Nullable Entity pEntity) {
         LootContext lootcontext = EntityPredicate.createContext(pPlayer, pEntity);
-        this.trigger(pPlayer, (p_221306_) -> {
-            return p_221306_.matches(pPlayer, pStack, lootcontext);
-        });
+        this.trigger(
+                pPlayer,
+                p_221306_ -> {
+                    return p_221306_.matches(pPlayer, pStack, lootcontext);
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {

@@ -4,9 +4,7 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
-import java.util.Iterator;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.client.GuiMessage;
 import net.minecraft.client.GuiMessageTag;
@@ -23,7 +21,13 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.util.Iterator;
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class ChatComponent extends GuiComponent {

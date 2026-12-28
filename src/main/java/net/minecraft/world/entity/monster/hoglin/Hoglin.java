@@ -2,7 +2,7 @@ package net.minecraft.world.entity.monster.hoglin;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Dynamic;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.DebugPackets;
@@ -46,6 +46,8 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
+import javax.annotation.Nullable;
+
 public class Hoglin extends Animal implements Enemy, HoglinBase {
     private static final EntityDataAccessor<Boolean> DATA_IMMUNE_TO_ZOMBIFICATION = SynchedEntityData.defineId(Hoglin.class, EntityDataSerializers.BOOLEAN);
     private static final float PROBABILITY_OF_SPAWNING_AS_BABY = 0.2F;
@@ -59,8 +61,29 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
     private int attackAnimationRemainingTicks;
     private int timeInOverworld;
     private boolean cannotBeHunted;
-    protected static final ImmutableList<? extends SensorType<? extends Sensor<? super Hoglin>>> SENSOR_TYPES = ImmutableList.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.NEAREST_ADULT, SensorType.HOGLIN_SPECIFIC_SENSOR);
-    protected static final ImmutableList<? extends MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(MemoryModuleType.BREED_TARGET, MemoryModuleType.NEAREST_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_PLAYER, MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER, MemoryModuleType.LOOK_TARGET, MemoryModuleType.WALK_TARGET, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.PATH, MemoryModuleType.ATTACK_TARGET, MemoryModuleType.ATTACK_COOLING_DOWN, MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLIN, MemoryModuleType.AVOID_TARGET, MemoryModuleType.VISIBLE_ADULT_PIGLIN_COUNT, MemoryModuleType.VISIBLE_ADULT_HOGLIN_COUNT, MemoryModuleType.NEAREST_VISIBLE_ADULT_HOGLINS, MemoryModuleType.NEAREST_VISIBLE_ADULT, MemoryModuleType.NEAREST_REPELLENT, MemoryModuleType.PACIFIED);
+    protected static final ImmutableList<? extends SensorType<? extends Sensor<? super Hoglin>>> SENSOR_TYPES =
+            ImmutableList.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.NEAREST_ADULT, SensorType.HOGLIN_SPECIFIC_SENSOR);
+    protected static final ImmutableList<? extends MemoryModuleType<?>> MEMORY_TYPES =
+            ImmutableList.of(
+                    MemoryModuleType.BREED_TARGET,
+                    MemoryModuleType.NEAREST_LIVING_ENTITIES,
+                    MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
+                    MemoryModuleType.NEAREST_VISIBLE_PLAYER,
+                    MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER,
+                    MemoryModuleType.LOOK_TARGET,
+                    MemoryModuleType.WALK_TARGET,
+                    MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
+                    MemoryModuleType.PATH,
+                    MemoryModuleType.ATTACK_TARGET,
+                    MemoryModuleType.ATTACK_COOLING_DOWN,
+                    MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLIN,
+                    MemoryModuleType.AVOID_TARGET,
+                    MemoryModuleType.VISIBLE_ADULT_PIGLIN_COUNT,
+                    MemoryModuleType.VISIBLE_ADULT_HOGLIN_COUNT,
+                    MemoryModuleType.NEAREST_VISIBLE_ADULT_HOGLINS,
+                    MemoryModuleType.NEAREST_VISIBLE_ADULT,
+                    MemoryModuleType.NEAREST_REPELLENT,
+                    MemoryModuleType.PACIFIED);
 
     public Hoglin(EntityType<? extends Hoglin> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
@@ -72,7 +95,12 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 40.0D).add(Attributes.MOVEMENT_SPEED, (double) 0.3F).add(Attributes.KNOCKBACK_RESISTANCE, (double) 0.6F).add(Attributes.ATTACK_KNOCKBACK, 1.0D).add(Attributes.ATTACK_DAMAGE, 6.0D);
+        return Monster.createMonsterAttributes()
+                .add(Attributes.MAX_HEALTH, 40.0D)
+                .add(Attributes.MOVEMENT_SPEED, (double) 0.3F)
+                .add(Attributes.KNOCKBACK_RESISTANCE, (double) 0.6F)
+                .add(Attributes.ATTACK_KNOCKBACK, 1.0D)
+                .add(Attributes.ATTACK_DAMAGE, 6.0D);
     }
 
     public boolean doHurtTarget(Entity pEntity) {

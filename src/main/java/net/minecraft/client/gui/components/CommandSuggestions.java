@@ -19,15 +19,7 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
-import java.util.Collection;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.concurrent.CompletableFuture;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -45,12 +37,24 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Collection;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class CommandSuggestions {
     private static final Pattern WHITESPACE_PATTERN = Pattern.compile("(\\s+)");
     private static final Style UNPARSED_STYLE = Style.EMPTY.withColor(ChatFormatting.RED);
     private static final Style LITERAL_STYLE = Style.EMPTY.withColor(ChatFormatting.GRAY);
-    private static final List<Style> ARGUMENT_STYLES = Stream.of(ChatFormatting.AQUA, ChatFormatting.YELLOW, ChatFormatting.GREEN, ChatFormatting.LIGHT_PURPLE, ChatFormatting.GOLD).map(Style.EMPTY::withColor).collect(ImmutableList.toImmutableList());
+    private static final List<Style> ARGUMENT_STYLES =
+            Stream.of(ChatFormatting.AQUA, ChatFormatting.YELLOW, ChatFormatting.GREEN, ChatFormatting.LIGHT_PURPLE, ChatFormatting.GOLD).map(Style.EMPTY::withColor).collect(ImmutableList.toImmutableList());
     final Minecraft minecraft;
     final Screen screen;
     final EditBox input;
@@ -64,16 +68,14 @@ public class CommandSuggestions {
     private final List<FormattedCharSequence> commandUsage = Lists.newArrayList();
     private int commandUsagePosition;
     private int commandUsageWidth;
-    @Nullable
-    private ParseResults<SharedSuggestionProvider> currentParse;
-    @Nullable
-    private CompletableFuture<Suggestions> pendingSuggestions;
-    @Nullable
-    private CommandSuggestions.SuggestionsList suggestions;
+    @Nullable private ParseResults<SharedSuggestionProvider> currentParse;
+    @Nullable private CompletableFuture<Suggestions> pendingSuggestions;
+    @Nullable private CommandSuggestions.SuggestionsList suggestions;
     private boolean allowSuggestions;
     boolean keepSuggestions;
 
-    public CommandSuggestions(Minecraft pMinecraft, Screen pScreen, EditBox pInput, Font pFont, boolean pCommandsOnly, boolean pOnlyShowIfCursorPastError, int pLineStartOffset, int pSuggestionLineLimit, boolean pAnchorToBottom, int pFillColor) {
+    public CommandSuggestions(
+            Minecraft pMinecraft, Screen pScreen, EditBox pInput, Font pFont, boolean pCommandsOnly, boolean pOnlyShowIfCursorPastError, int pLineStartOffset, int pSuggestionLineLimit, boolean pAnchorToBottom, int pFillColor) {
         this.minecraft = pMinecraft;
         this.screen = pScreen;
         this.input = pInput;
@@ -202,8 +204,7 @@ public class CommandSuggestions {
         } else {
             int i = 0;
 
-            for (Matcher matcher = WHITESPACE_PATTERN.matcher(pText); matcher.find(); i = matcher.end()) {
-            }
+            for (Matcher matcher = WHITESPACE_PATTERN.matcher(pText); matcher.find(); i = matcher.end()) {}
 
             return i;
         }
@@ -557,7 +558,9 @@ public class CommandSuggestions {
             this.lastNarratedEntry = this.current;
             Suggestion suggestion = this.suggestionList.get(this.current);
             Message message = suggestion.getTooltip();
-            return message != null ? Component.translatable("narration.suggestion.tooltip", this.current + 1, this.suggestionList.size(), suggestion.getText(), message) : Component.translatable("narration.suggestion", this.current + 1, this.suggestionList.size(), suggestion.getText());
+            return message != null
+                    ? Component.translatable("narration.suggestion.tooltip", this.current + 1, this.suggestionList.size(), suggestion.getText(), message)
+                    : Component.translatable("narration.suggestion", this.current + 1, this.suggestionList.size(), suggestion.getText());
         }
     }
 }

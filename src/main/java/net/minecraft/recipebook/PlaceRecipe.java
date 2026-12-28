@@ -1,9 +1,10 @@
 package net.minecraft.recipebook;
 
-import java.util.Iterator;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.ShapedRecipe;
+
+import java.util.Iterator;
 
 public interface PlaceRecipe<T> {
     default void placeRecipe(int pWidth, int pHeight, int pOutputSlot, Recipe<?> pRecipe, Iterator<T> pIngredients, int pMaxAmount) {

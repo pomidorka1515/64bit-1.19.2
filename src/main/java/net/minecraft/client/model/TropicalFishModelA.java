@@ -28,7 +28,8 @@ public class TropicalFishModelA<T extends Entity> extends ColorableHierarchicalM
         int i = 22;
         partdefinition.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, -1.5F, -3.0F, 2.0F, 3.0F, 6.0F, pCubeDeformation), PartPose.offset(0.0F, 22.0F, 0.0F));
         partdefinition.addOrReplaceChild("tail", CubeListBuilder.create().texOffs(22, -6).addBox(0.0F, -1.5F, 0.0F, 0.0F, 3.0F, 6.0F, pCubeDeformation), PartPose.offset(0.0F, 22.0F, 3.0F));
-        partdefinition.addOrReplaceChild("right_fin", CubeListBuilder.create().texOffs(2, 16).addBox(-2.0F, -1.0F, 0.0F, 2.0F, 2.0F, 0.0F, pCubeDeformation), PartPose.offsetAndRotation(-1.0F, 22.5F, 0.0F, 0.0F, ((float) Math.PI / 4F), 0.0F));
+        partdefinition.addOrReplaceChild(
+                "right_fin", CubeListBuilder.create().texOffs(2, 16).addBox(-2.0F, -1.0F, 0.0F, 2.0F, 2.0F, 0.0F, pCubeDeformation), PartPose.offsetAndRotation(-1.0F, 22.5F, 0.0F, 0.0F, ((float) Math.PI / 4F), 0.0F));
         partdefinition.addOrReplaceChild("left_fin", CubeListBuilder.create().texOffs(2, 12).addBox(0.0F, -1.0F, 0.0F, 2.0F, 2.0F, 0.0F, pCubeDeformation), PartPose.offsetAndRotation(1.0F, 22.5F, 0.0F, 0.0F, (-(float) Math.PI / 4F), 0.0F));
         partdefinition.addOrReplaceChild("top_fin", CubeListBuilder.create().texOffs(10, -5).addBox(0.0F, -3.0F, 0.0F, 0.0F, 3.0F, 6.0F, pCubeDeformation), PartPose.offset(0.0F, 20.5F, -3.0F));
         return LayerDefinition.create(meshdefinition, 32, 32);

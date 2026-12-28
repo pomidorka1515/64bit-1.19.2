@@ -3,8 +3,7 @@ package net.minecraft.client.gui.components;
 import com.google.common.collect.Maps;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.Map;
-import java.util.UUID;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.network.chat.Component;
@@ -13,6 +12,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.BossEvent;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Map;
+import java.util.UUID;
 
 @OnlyIn(Dist.CLIENT)
 public class BossHealthOverlay extends GuiComponent {
@@ -69,36 +71,37 @@ public class BossHealthOverlay extends GuiComponent {
     }
 
     public void update(ClientboundBossEventPacket pPacket) {
-        pPacket.dispatch(new ClientboundBossEventPacket.Handler() {
-            public void add(UUID p_168824_, Component p_168825_, float p_168826_, BossEvent.BossBarColor p_168827_, BossEvent.BossBarOverlay p_168828_, boolean p_168829_, boolean p_168830_, boolean p_168831_) {
-                BossHealthOverlay.this.events.put(p_168824_, new LerpingBossEvent(p_168824_, p_168825_, p_168826_, p_168827_, p_168828_, p_168829_, p_168830_, p_168831_));
-            }
+        pPacket.dispatch(
+                new ClientboundBossEventPacket.Handler() {
+                    public void add(UUID p_168824_, Component p_168825_, float p_168826_, BossEvent.BossBarColor p_168827_, BossEvent.BossBarOverlay p_168828_, boolean p_168829_, boolean p_168830_, boolean p_168831_) {
+                        BossHealthOverlay.this.events.put(p_168824_, new LerpingBossEvent(p_168824_, p_168825_, p_168826_, p_168827_, p_168828_, p_168829_, p_168830_, p_168831_));
+                    }
 
-            public void remove(UUID p_168812_) {
-                BossHealthOverlay.this.events.remove(p_168812_);
-            }
+                    public void remove(UUID p_168812_) {
+                        BossHealthOverlay.this.events.remove(p_168812_);
+                    }
 
-            public void updateProgress(UUID p_168814_, float p_168815_) {
-                BossHealthOverlay.this.events.get(p_168814_).setProgress(p_168815_);
-            }
+                    public void updateProgress(UUID p_168814_, float p_168815_) {
+                        BossHealthOverlay.this.events.get(p_168814_).setProgress(p_168815_);
+                    }
 
-            public void updateName(UUID p_168821_, Component p_168822_) {
-                BossHealthOverlay.this.events.get(p_168821_).setName(p_168822_);
-            }
+                    public void updateName(UUID p_168821_, Component p_168822_) {
+                        BossHealthOverlay.this.events.get(p_168821_).setName(p_168822_);
+                    }
 
-            public void updateStyle(UUID p_168817_, BossEvent.BossBarColor p_168818_, BossEvent.BossBarOverlay p_168819_) {
-                LerpingBossEvent lerpingbossevent = BossHealthOverlay.this.events.get(p_168817_);
-                lerpingbossevent.setColor(p_168818_);
-                lerpingbossevent.setOverlay(p_168819_);
-            }
+                    public void updateStyle(UUID p_168817_, BossEvent.BossBarColor p_168818_, BossEvent.BossBarOverlay p_168819_) {
+                        LerpingBossEvent lerpingbossevent = BossHealthOverlay.this.events.get(p_168817_);
+                        lerpingbossevent.setColor(p_168818_);
+                        lerpingbossevent.setOverlay(p_168819_);
+                    }
 
-            public void updateProperties(UUID p_168833_, boolean p_168834_, boolean p_168835_, boolean p_168836_) {
-                LerpingBossEvent lerpingbossevent = BossHealthOverlay.this.events.get(p_168833_);
-                lerpingbossevent.setDarkenScreen(p_168834_);
-                lerpingbossevent.setPlayBossMusic(p_168835_);
-                lerpingbossevent.setCreateWorldFog(p_168836_);
-            }
-        });
+                    public void updateProperties(UUID p_168833_, boolean p_168834_, boolean p_168835_, boolean p_168836_) {
+                        LerpingBossEvent lerpingbossevent = BossHealthOverlay.this.events.get(p_168833_);
+                        lerpingbossevent.setDarkenScreen(p_168834_);
+                        lerpingbossevent.setPlayBossMusic(p_168835_);
+                        lerpingbossevent.setCreateWorldFog(p_168836_);
+                    }
+                });
     }
 
     public void reset() {

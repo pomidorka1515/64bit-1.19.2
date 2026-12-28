@@ -1,12 +1,13 @@
 package net.minecraft.client.gui.components;
 
-import java.util.UUID;
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.UUID;
 
 @OnlyIn(Dist.CLIENT)
 public class LerpingBossEvent extends BossEvent {

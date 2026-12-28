@@ -1,14 +1,18 @@
 package net.minecraft.util.profiling.jfr;
 
 import com.mojang.logging.LogUtils;
-import java.net.SocketAddress;
-import java.nio.file.Path;
-import javax.annotation.Nullable;
+
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.profiling.jfr.callback.ProfiledDuration;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+
 import org.slf4j.Logger;
+
+import java.net.SocketAddress;
+import java.nio.file.Path;
+
+import javax.annotation.Nullable;
 
 public interface JvmProfiler {
     JvmProfiler INSTANCE = (JvmProfiler) (Runtime.class.getModule().getLayer().findModule("jdk.jfr").isPresent() ? JfrProfiler.getInstance() : new JvmProfiler.NoOpProfiler());
@@ -54,14 +58,11 @@ public interface JvmProfiler {
             return false;
         }
 
-        public void onPacketReceived(int p_185363_, int p_185364_, SocketAddress p_185365_, int p_185366_) {
-        }
+        public void onPacketReceived(int p_185363_, int p_185364_, SocketAddress p_185365_, int p_185366_) {}
 
-        public void onPacketSent(int p_185375_, int p_185376_, SocketAddress p_185377_, int p_185378_) {
-        }
+        public void onPacketSent(int p_185375_, int p_185376_, SocketAddress p_185377_, int p_185378_) {}
 
-        public void onServerTick(float p_185361_) {
-        }
+        public void onServerTick(float p_185361_) {}
 
         public ProfiledDuration onWorldLoadedStarted() {
             return noOpCommit;

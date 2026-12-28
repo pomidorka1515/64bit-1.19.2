@@ -6,7 +6,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
-import java.util.Set;
+
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -20,6 +20,8 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+
+import java.util.Set;
 
 public class CopyBlockState extends LootItemConditionalFunction {
     final Block block;
@@ -51,9 +53,11 @@ public class CopyBlockState extends LootItemConditionalFunction {
                 compoundtag.put("BlockStateTag", compoundtag1);
             }
 
-            this.properties.stream().filter(blockstate::hasProperty).forEach((p_80072_) -> {
-                compoundtag1.putString(p_80072_.getName(), serialize(blockstate, p_80072_));
-            });
+            this.properties.stream()
+                    .filter(blockstate::hasProperty)
+                    .forEach(p_80072_ -> {
+                        compoundtag1.putString(p_80072_.getName(), serialize(blockstate, p_80072_));
+                    });
         }
 
         return pStack;
@@ -99,7 +103,7 @@ public class CopyBlockState extends LootItemConditionalFunction {
             super.serialize(pJson, pValue, pSerializationContext);
             pJson.addProperty("block", Registry.BLOCK.getKey(pValue.block).toString());
             JsonArray jsonarray = new JsonArray();
-            pValue.properties.forEach((p_80091_) -> {
+            pValue.properties.forEach(p_80091_ -> {
                 jsonarray.add(p_80091_.getName());
             });
             pJson.add("properties", jsonarray);
@@ -107,14 +111,17 @@ public class CopyBlockState extends LootItemConditionalFunction {
 
         public CopyBlockState deserialize(JsonObject pObject, JsonDeserializationContext pDeserializationContext, LootItemCondition[] pConditions) {
             ResourceLocation resourcelocation = new ResourceLocation(GsonHelper.getAsString(pObject, "block"));
-            Block block = Registry.BLOCK.getOptional(resourcelocation).orElseThrow(() -> {
-                return new IllegalArgumentException("Can't find block " + resourcelocation);
-            });
+            Block block =
+                    Registry.BLOCK
+                            .getOptional(resourcelocation)
+                            .orElseThrow(() -> {
+                                return new IllegalArgumentException("Can't find block " + resourcelocation);
+                            });
             StateDefinition<Block, BlockState> statedefinition = block.getStateDefinition();
             Set<Property<?>> set = Sets.newHashSet();
             JsonArray jsonarray = GsonHelper.getAsJsonArray(pObject, "properties", (JsonArray) null);
             if (jsonarray != null) {
-                jsonarray.forEach((p_80111_) -> {
+                jsonarray.forEach(p_80111_ -> {
                     set.add(statedefinition.getProperty(GsonHelper.convertToString(p_80111_, "property")));
                 });
             }

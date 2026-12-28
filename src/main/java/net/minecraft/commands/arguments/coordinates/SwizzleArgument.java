@@ -5,12 +5,14 @@ import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.EnumSet;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.EnumSet;
 
 public class SwizzleArgument implements ArgumentType<EnumSet<Direction.Axis>> {
     private static final Collection<String> EXAMPLES = Arrays.asList("xyz", "x");

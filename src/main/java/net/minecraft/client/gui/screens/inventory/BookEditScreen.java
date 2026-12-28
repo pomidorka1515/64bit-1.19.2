@@ -8,13 +8,10 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
+
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.ListIterator;
-import java.util.Optional;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
@@ -41,9 +38,17 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.apache.commons.lang3.mutable.MutableInt;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.ListIterator;
+import java.util.Optional;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class BookEditScreen extends Screen {
@@ -63,10 +68,28 @@ public class BookEditScreen extends Screen {
     private int currentPage;
     private final List<String> pages = Lists.newArrayList();
     private String title = "";
-    private final TextFieldHelper pageEdit = new TextFieldHelper(this::getCurrentPageText, this::setCurrentPageText, this::getClipboard, this::setClipboard, (p_98179_) -> {
-        return p_98179_.length() < 1024 && this.font.wordWrapHeight(p_98179_, 114) <= 128;
-    });
-    private final TextFieldHelper titleEdit = new TextFieldHelper(() -> { return this.title; }, (p_98175_) -> { this.title = p_98175_; }, this::getClipboard, this::setClipboard, (p_98170_) -> { return p_98170_.length() < 16; });
+    private final TextFieldHelper pageEdit =
+            new TextFieldHelper(
+                    this::getCurrentPageText,
+                    this::setCurrentPageText,
+                    this::getClipboard,
+                    this::setClipboard,
+                    p_98179_ -> {
+                        return p_98179_.length() < 1024 && this.font.wordWrapHeight(p_98179_, 114) <= 128;
+                    });
+    private final TextFieldHelper titleEdit =
+            new TextFieldHelper(
+                    () -> {
+                        return this.title;
+                    },
+                    p_98175_ -> {
+                        this.title = p_98175_;
+                    },
+                    this::getClipboard,
+                    this::setClipboard,
+                    p_98170_ -> {
+                        return p_98170_.length() < 16;
+                    });
     private long lastClickTime;
     private int lastIndex = -1;
     private PageButton forwardButton;
@@ -76,8 +99,7 @@ public class BookEditScreen extends Screen {
     private Button finalizeButton;
     private Button cancelButton;
     private final InteractionHand hand;
-    @Nullable
-    private BookEditScreen.DisplayCache displayCache = BookEditScreen.DisplayCache.EMPTY;
+    @Nullable private BookEditScreen.DisplayCache displayCache = BookEditScreen.DisplayCache.EMPTY;
     private Component pageMsg = CommonComponents.EMPTY;
     private final Component ownerText;
 
@@ -120,35 +142,81 @@ public class BookEditScreen extends Screen {
     protected void init() {
         this.clearDisplayCache();
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.signButton = this.addRenderableWidget(new Button(this.width / 2 - 100, 196, 98, 20, Component.translatable("book.signButton"), (p_98177_) -> {
-            this.isSigning = true;
-            this.updateButtonVisibility();
-        }));
-        this.doneButton = this.addRenderableWidget(new Button(this.width / 2 + 2, 196, 98, 20, CommonComponents.GUI_DONE, (p_98173_) -> {
-            this.minecraft.setScreen((Screen) null);
-            this.saveChanges(false);
-        }));
-        this.finalizeButton = this.addRenderableWidget(new Button(this.width / 2 - 100, 196, 98, 20, Component.translatable("book.finalizeButton"), (p_98168_) -> {
-            if (this.isSigning) {
-                this.saveChanges(true);
-                this.minecraft.setScreen((Screen) null);
-            }
-        }));
-        this.cancelButton = this.addRenderableWidget(new Button(this.width / 2 + 2, 196, 98, 20, CommonComponents.GUI_CANCEL, (p_98157_) -> {
-            if (this.isSigning) {
-                this.isSigning = false;
-            }
+        this.signButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 - 100,
+                                196,
+                                98,
+                                20,
+                                Component.translatable("book.signButton"),
+                                p_98177_ -> {
+                                    this.isSigning = true;
+                                    this.updateButtonVisibility();
+                                }));
+        this.doneButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 + 2,
+                                196,
+                                98,
+                                20,
+                                CommonComponents.GUI_DONE,
+                                p_98173_ -> {
+                                    this.minecraft.setScreen((Screen) null);
+                                    this.saveChanges(false);
+                                }));
+        this.finalizeButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 - 100,
+                                196,
+                                98,
+                                20,
+                                Component.translatable("book.finalizeButton"),
+                                p_98168_ -> {
+                                    if (this.isSigning) {
+                                        this.saveChanges(true);
+                                        this.minecraft.setScreen((Screen) null);
+                                    }
+                                }));
+        this.cancelButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 + 2,
+                                196,
+                                98,
+                                20,
+                                CommonComponents.GUI_CANCEL,
+                                p_98157_ -> {
+                                    if (this.isSigning) {
+                                        this.isSigning = false;
+                                    }
 
-            this.updateButtonVisibility();
-        }));
+                                    this.updateButtonVisibility();
+                                }));
         int i = (this.width - 192) / 2;
         int j = 2;
-        this.forwardButton = this.addRenderableWidget(new PageButton(i + 116, 159, true, (p_98144_) -> {
-            this.pageForward();
-        }, true));
-        this.backButton = this.addRenderableWidget(new PageButton(i + 43, 159, false, (p_98113_) -> {
-            this.pageBack();
-        }, true));
+        this.forwardButton =
+                this.addRenderableWidget(
+                        new PageButton(
+                                i + 116,
+                                159,
+                                true,
+                                p_98144_ -> {
+                                    this.pageForward();
+                                },
+                                true));
+        this.backButton =
+                this.addRenderableWidget(
+                        new PageButton(
+                                i + 43,
+                                159,
+                                false,
+                                p_98113_ -> {
+                                    this.pageBack();
+                                },
+                                true));
         this.updateButtonVisibility();
     }
 
@@ -546,16 +614,21 @@ public class BookEditScreen extends Screen {
             MutableInt mutableint = new MutableInt();
             MutableBoolean mutableboolean = new MutableBoolean();
             StringSplitter stringsplitter = this.font.getSplitter();
-            stringsplitter.splitLines(s, 114, Style.EMPTY, true, (p_98132_, p_98133_, p_98134_) -> {
-                int k3 = mutableint.getAndIncrement();
-                String s2 = s.substring(p_98133_, p_98134_);
-                mutableboolean.setValue(s2.endsWith("\n"));
-                String s3 = StringUtils.stripEnd(s2, " \n");
-                int l3 = k3 * 9;
-                BookEditScreen.Pos2i bookeditscreen$pos2i1 = this.convertLocalToScreen(new BookEditScreen.Pos2i(0, l3));
-                intlist.add(p_98133_);
-                list.add(new BookEditScreen.LineInfo(p_98132_, s3, bookeditscreen$pos2i1.x, bookeditscreen$pos2i1.y));
-            });
+            stringsplitter.splitLines(
+                    s,
+                    114,
+                    Style.EMPTY,
+                    true,
+                    (p_98132_, p_98133_, p_98134_) -> {
+                        int k3 = mutableint.getAndIncrement();
+                        String s2 = s.substring(p_98133_, p_98134_);
+                        mutableboolean.setValue(s2.endsWith("\n"));
+                        String s3 = StringUtils.stripEnd(s2, " \n");
+                        int l3 = k3 * 9;
+                        BookEditScreen.Pos2i bookeditscreen$pos2i1 = this.convertLocalToScreen(new BookEditScreen.Pos2i(0, l3));
+                        intlist.add(p_98133_);
+                        list.add(new BookEditScreen.LineInfo(p_98132_, s3, bookeditscreen$pos2i1.x, bookeditscreen$pos2i1.y));
+                    });
             int[] aint = intlist.toIntArray();
             boolean flag = i == s.length();
             BookEditScreen.Pos2i bookeditscreen$pos2i;
@@ -621,7 +694,8 @@ public class BookEditScreen extends Screen {
 
     @OnlyIn(Dist.CLIENT)
     static class DisplayCache {
-        static final BookEditScreen.DisplayCache EMPTY = new BookEditScreen.DisplayCache("", new BookEditScreen.Pos2i(0, 0), true, new int[] {0}, new BookEditScreen.LineInfo[] {new BookEditScreen.LineInfo(Style.EMPTY, "", 0, 0)}, new Rect2i[0]);
+        static final BookEditScreen.DisplayCache EMPTY =
+                new BookEditScreen.DisplayCache("", new BookEditScreen.Pos2i(0, 0), true, new int[] {0}, new BookEditScreen.LineInfo[] {new BookEditScreen.LineInfo(Style.EMPTY, "", 0, 0)}, new Rect2i[0]);
         private final String fullText;
         final BookEditScreen.Pos2i cursor;
         final boolean cursorAtEnd;

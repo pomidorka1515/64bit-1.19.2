@@ -1,6 +1,5 @@
 package net.minecraft.world.inventory;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
@@ -8,10 +7,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 
+import javax.annotation.Nullable;
+
 public class ResultContainer implements Container, RecipeHolder {
     private final NonNullList<ItemStack> itemStacks = NonNullList.withSize(1, ItemStack.EMPTY);
-    @Nullable
-    private Recipe<?> recipeUsed;
+    @Nullable private Recipe<?> recipeUsed;
 
     public int getContainerSize() {
         return 1;
@@ -43,8 +43,7 @@ public class ResultContainer implements Container, RecipeHolder {
         this.itemStacks.set(0, pStack);
     }
 
-    public void setChanged() {
-    }
+    public void setChanged() {}
 
     public boolean stillValid(Player pPlayer) {
         return true;

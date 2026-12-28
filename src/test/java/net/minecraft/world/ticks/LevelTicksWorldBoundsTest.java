@@ -9,6 +9,7 @@ import net.minecraft.core.Int1088;
 import net.minecraft.util.profiling.InactiveProfiler;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+
 import org.junit.jupiter.api.Test;
 
 class LevelTicksWorldBoundsTest {
@@ -49,8 +50,7 @@ class LevelTicksWorldBoundsTest {
             assertTrue(ticks.hasScheduledTick(pos, type));
         }
         assertEquals(3, ticks.count());
-        ticks.clearArea(new BoundingBox(Int1088.MIN, 64, Int1088.MIN,
-                Int1088.MAX, 64, Int1088.MAX));
+        ticks.clearArea(new BoundingBox(Int1088.MIN, 64, Int1088.MIN, Int1088.MAX, 64, Int1088.MAX));
         assertEquals(0, ticks.count());
     }
 

@@ -1,9 +1,11 @@
 package net.minecraft.world.level.levelgen.synth;
 
 import com.google.common.annotations.VisibleForTesting;
-import java.util.Locale;
+
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+
+import java.util.Locale;
 
 public final class ImprovedNoise {
     private static final float SHIFT_UP_EPSILON = 1.0E-7F;
@@ -39,7 +41,9 @@ public final class ImprovedNoise {
         return this.noise(pX, pY, pZ, 0.0D, 0.0D);
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public double noise(double pX, double pY, double pZ, double pYScale, double pYMax) {
         return this.noise(pX, pY, pZ, pYScale, pYMax, FarlandsMode.isEnabled());
@@ -106,8 +110,7 @@ public final class ImprovedNoise {
         x.computeVertices();
         y.computeVertices();
         z.computeVertices();
-        return sampleAndLerp(x.vertex0, x.vertex1, y.vertex0, y.vertex1,
-                z.vertex0, z.vertex1, x.fraction, y.fraction - smear, z.fraction, y.fraction);
+        return sampleAndLerp(x.vertex0, x.vertex1, y.vertex0, y.vertex1, z.vertex0, z.vertex1, x.fraction, y.fraction - smear, z.fraction, y.fraction);
     }
 
     /** Precise split-coordinate variant retaining the legacy vertical smear operation. */
@@ -156,11 +159,8 @@ public final class ImprovedNoise {
     }
 
     /**
-     * Direct double callers (including lossy cave and surface samplers) must not
-     * saturate the long floor and turn the local fraction into extrapolation.
-     * The permutation repeats every 256 cells. Reduce only outside the floor's
-     * range, after adding the origin, to retain ordinary lossy double rounding.
-     * Lossy absolute-double overflow deliberately remains non-finite.
+     * Direct double callers (including lossy cave and surface samplers) must not saturate the long floor and turn the local fraction into extrapolation. The permutation repeats every 256 cells. Reduce only outside the floor's range, after
+     * adding the origin, to retain ordinary lossy double rounding. Lossy absolute-double overflow deliberately remains non-finite.
      */
     private static double patchedCoordinate(double value) {
         if (!Double.isFinite(value)) return FarlandsMode.usesPreciseCoordinates() ? 0.0D : value;
@@ -185,8 +185,7 @@ public final class ImprovedNoise {
     public static String getDebugString() {
         if (Double.isNaN(debugSamplePoint)) return "Not evaluated at this position";
         String gridIndex = BlendedNoise.formatSplitDebugValue(debugGridIndex, 0.0D, 0);
-        String sample = debugSplitSample ? BlendedNoise.formatSplitDebugValue(debugGridIndex, debugSamplePoint, 2)
-                : BlendedNoise.formatDebugCoordinate(debugSamplePoint, 2);
+        String sample = debugSplitSample ? BlendedNoise.formatSplitDebugValue(debugGridIndex, debugSamplePoint, 2) : BlendedNoise.formatDebugCoordinate(debugSamplePoint, 2);
         return String.format(Locale.ROOT, "Grid Sample point: %s index: %s", sample, gridIndex);
     }
 
@@ -203,12 +202,10 @@ public final class ImprovedNoise {
     }
 
     private double sampleAndLerp(long pGridX, long pGridY, long pGridZ, double pDeltaX, double pWeirdDeltaY, double pDeltaZ, double pDeltaY) {
-        return sampleAndLerp(pGridX, pGridX + 1, pGridY, pGridY + 1, pGridZ, pGridZ + 1,
-                pDeltaX, pWeirdDeltaY, pDeltaZ, pDeltaY);
+        return sampleAndLerp(pGridX, pGridX + 1, pGridY, pGridY + 1, pGridZ, pGridZ + 1, pDeltaX, pWeirdDeltaY, pDeltaZ, pDeltaY);
     }
 
-    private double sampleAndLerp(long pGridX, long nextX, long pGridY, long nextY, long pGridZ, long nextZ,
-            double pDeltaX, double pWeirdDeltaY, double pDeltaZ, double pDeltaY) {
+    private double sampleAndLerp(long pGridX, long nextX, long pGridY, long nextY, long pGridZ, long nextZ, double pDeltaX, double pWeirdDeltaY, double pDeltaZ, double pDeltaY) {
         NoiseSampling.observeFractions(pDeltaX, pDeltaY, pDeltaZ);
         int i = this.p(pGridX);
         int j = this.p(nextX);

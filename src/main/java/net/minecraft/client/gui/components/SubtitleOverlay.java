@@ -3,8 +3,7 @@ package net.minecraft.client.gui.components;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.Iterator;
-import java.util.List;
+
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
@@ -16,6 +15,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Iterator;
+import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
 public class SubtitleOverlay extends GuiComponent implements SoundEventListener {
@@ -74,7 +76,8 @@ public class SubtitleOverlay extends GuiComponent implements SoundEventListener 
                 int l1 = Mth.floor(Mth.clampedLerp(255.0F, 75.0F, (float) (Util.getMillis() - subtitleoverlay$subtitle1.getTime()) / 3000.0F));
                 int i2 = l1 << 16 | l1 << 8 | l1;
                 pPoseStack.pushPose();
-                pPoseStack.translate((double) ((float) this.minecraft.getWindow().getGuiScaledWidth() - (float) l * 1.0F - 2.0F), (double) ((float) (this.minecraft.getWindow().getGuiScaledHeight() - 35) - (float) (i * (i1 + 1)) * 1.0F), 0.0D);
+                pPoseStack.translate(
+                        (double) ((float) this.minecraft.getWindow().getGuiScaledWidth() - (float) l * 1.0F - 2.0F), (double) ((float) (this.minecraft.getWindow().getGuiScaledHeight() - 35) - (float) (i * (i1 + 1)) * 1.0F), 0.0D);
                 pPoseStack.scale(1.0F, 1.0F, 1.0F);
                 fill(pPoseStack, -l - 1, -j1 - 1, l + 1, j1 + 1, this.minecraft.options.getBackgroundColor(0.8F));
                 RenderSystem.enableBlend();

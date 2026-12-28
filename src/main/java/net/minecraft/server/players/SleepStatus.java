@@ -1,9 +1,10 @@
 package net.minecraft.server.players;
 
-import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
+
+import java.util.List;
 
 public class SleepStatus {
     private int activePlayers;

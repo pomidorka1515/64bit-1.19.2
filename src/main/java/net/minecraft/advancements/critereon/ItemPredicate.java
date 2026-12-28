@@ -8,11 +8,7 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSyntaxException;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -27,18 +23,22 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ItemLike;
 
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
+
 public class ItemPredicate {
     public static final ItemPredicate ANY = new ItemPredicate();
-    @Nullable
-    private final TagKey<Item> tag;
-    @Nullable
-    private final Set<Item> items;
+    @Nullable private final TagKey<Item> tag;
+    @Nullable private final Set<Item> items;
     private final MinMaxBounds.Ints count;
     private final MinMaxBounds.Ints durability;
     private final EnchantmentPredicate[] enchantments;
     private final EnchantmentPredicate[] storedEnchantments;
-    @Nullable
-    private final Potion potion;
+    @Nullable private final Potion potion;
     private final NbtPredicate nbt;
 
     public ItemPredicate() {
@@ -52,7 +52,15 @@ public class ItemPredicate {
         this.nbt = NbtPredicate.ANY;
     }
 
-    public ItemPredicate(@Nullable TagKey<Item> pTag, @Nullable Set<Item> pItems, MinMaxBounds.Ints pCount, MinMaxBounds.Ints pDurability, EnchantmentPredicate[] pEnchantments, EnchantmentPredicate[] pStoredEnchantments, @Nullable Potion pPotion, NbtPredicate pNbt) {
+    public ItemPredicate(
+            @Nullable TagKey<Item> pTag,
+            @Nullable Set<Item> pItems,
+            MinMaxBounds.Ints pCount,
+            MinMaxBounds.Ints pDurability,
+            EnchantmentPredicate[] pEnchantments,
+            EnchantmentPredicate[] pStoredEnchantments,
+            @Nullable Potion pPotion,
+            NbtPredicate pNbt) {
         this.tag = pTag;
         this.items = pItems;
         this.count = pCount;
@@ -120,9 +128,12 @@ public class ItemPredicate {
 
                     for (JsonElement jsonelement : jsonarray) {
                         ResourceLocation resourcelocation = new ResourceLocation(GsonHelper.convertToString(jsonelement, "item"));
-                        builder.add(Registry.ITEM.getOptional(resourcelocation).orElseThrow(() -> {
-                            return new JsonSyntaxException("Unknown item id '" + resourcelocation + "'");
-                        }));
+                        builder.add(
+                                Registry.ITEM
+                                        .getOptional(resourcelocation)
+                                        .orElseThrow(() -> {
+                                            return new JsonSyntaxException("Unknown item id '" + resourcelocation + "'");
+                                        }));
                     }
 
                     set = builder.build();
@@ -137,9 +148,12 @@ public class ItemPredicate {
                 Potion potion = null;
                 if (jsonobject.has("potion")) {
                     ResourceLocation resourcelocation2 = new ResourceLocation(GsonHelper.getAsString(jsonobject, "potion"));
-                    potion = Registry.POTION.getOptional(resourcelocation2).orElseThrow(() -> {
-                        return new JsonSyntaxException("Unknown potion '" + resourcelocation2 + "'");
-                    });
+                    potion =
+                            Registry.POTION
+                                    .getOptional(resourcelocation2)
+                                    .orElseThrow(() -> {
+                                        return new JsonSyntaxException("Unknown potion '" + resourcelocation2 + "'");
+                                    });
                 }
 
                 EnchantmentPredicate[] aenchantmentpredicate = EnchantmentPredicate.fromJsonArray(jsonobject.get("enchantments"));
@@ -219,18 +233,14 @@ public class ItemPredicate {
     public static class Builder {
         private final List<EnchantmentPredicate> enchantments = Lists.newArrayList();
         private final List<EnchantmentPredicate> storedEnchantments = Lists.newArrayList();
-        @Nullable
-        private Set<Item> items;
-        @Nullable
-        private TagKey<Item> tag;
+        @Nullable private Set<Item> items;
+        @Nullable private TagKey<Item> tag;
         private MinMaxBounds.Ints count = MinMaxBounds.Ints.ANY;
         private MinMaxBounds.Ints durability = MinMaxBounds.Ints.ANY;
-        @Nullable
-        private Potion potion;
+        @Nullable private Potion potion;
         private NbtPredicate nbt = NbtPredicate.ANY;
 
-        private Builder() {
-        }
+        private Builder() {}
 
         public static ItemPredicate.Builder item() {
             return new ItemPredicate.Builder();

@@ -7,9 +7,7 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Stream;
+
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.storage.loot.IntRange;
@@ -17,6 +15,10 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.Scoreboard;
+
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
 
 public class EntityHasScoreCondition implements LootItemCondition {
     final Map<String, IntRange> scores;
@@ -32,9 +34,12 @@ public class EntityHasScoreCondition implements LootItemCondition {
     }
 
     public Set<LootContextParam<?>> getReferencedContextParams() {
-        return Stream.concat(Stream.of(this.entityTarget.getParam()), this.scores.values().stream().flatMap((p_165487_) -> {
-                         return p_165487_.getReferencedContextParams().stream();
-                     }))
+        return Stream.concat(
+                        Stream.of(this.entityTarget.getParam()),
+                        this.scores.values().stream()
+                                .flatMap(p_165487_ -> {
+                                    return p_165487_.getReferencedContextParams().stream();
+                                }))
                 .collect(ImmutableSet.toImmutableSet());
     }
 

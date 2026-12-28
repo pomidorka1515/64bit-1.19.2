@@ -5,10 +5,7 @@ import com.google.common.collect.Maps;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import javax.annotation.Nullable;
+
 import net.minecraft.commands.arguments.ParticleArgument;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleOptions;
@@ -28,7 +25,14 @@ import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.PushReaction;
+
 import org.slf4j.Logger;
+
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import javax.annotation.Nullable;
 
 public class AreaEffectCloud extends Entity {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -48,10 +52,8 @@ public class AreaEffectCloud extends Entity {
     private int durationOnUse;
     private float radiusOnUse;
     private float radiusPerTick;
-    @Nullable
-    private LivingEntity owner;
-    @Nullable
-    private UUID ownerUUID;
+    @Nullable private LivingEntity owner;
+    @Nullable private UUID ownerUUID;
 
     public AreaEffectCloud(EntityType<? extends AreaEffectCloud> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
@@ -193,8 +195,7 @@ public class AreaEffectCloud extends Entity {
                     d7 = (double) ((float) (k & 255) / 255.0F);
                 }
 
-                this.level.addAlwaysVisibleParticle(particleoptions, this.particlePosition(d0, d2 - this.getY(), d4),
-                        d5, d6, d7);
+                this.level.addAlwaysVisibleParticle(particleoptions, this.particlePosition(d0, d2 - this.getY(), d4), d5, d6, d7);
             }
         } else {
             if (this.tickCount >= this.waitTime + this.duration) {
@@ -222,9 +223,11 @@ public class AreaEffectCloud extends Entity {
             }
 
             if (this.tickCount % 5 == 0) {
-                this.victims.entrySet().removeIf((p_146784_) -> {
-                    return this.tickCount >= p_146784_.getValue();
-                });
+                this.victims
+                        .entrySet()
+                        .removeIf(p_146784_ -> {
+                            return this.tickCount >= p_146784_.getValue();
+                        });
                 List<MobEffectInstance> list = Lists.newArrayList();
 
                 for (MobEffectInstance mobeffectinstance : this.potion.getEffects()) {
@@ -237,11 +240,7 @@ public class AreaEffectCloud extends Entity {
                 } else {
                     net.minecraft.world.phys.SectorPhysicsOrigin origin = this.sectorPhysicsOrigin();
                     net.minecraft.world.phys.AABB localBox = this.getSectorBoundingBox().toLocalAABB(origin);
-                    List<LivingEntity> list1 = this.level.getSectorEntities(this, this.getSectorBoundingBox(), localBox,
-                                                                 origin, livingentity -> livingentity instanceof LivingEntity)
-                                                       .stream()
-                                                       .map(LivingEntity.class ::cast)
-                                                       .toList();
+                    List<LivingEntity> list1 = this.level.getSectorEntities(this, this.getSectorBoundingBox(), localBox, origin, livingentity -> livingentity instanceof LivingEntity).stream().map(LivingEntity.class::cast).toList();
                     if (!list1.isEmpty()) {
                         for (LivingEntity livingentity : list1) {
                             if (!this.victims.containsKey(livingentity) && livingentity.isAffectedByPotions()) {

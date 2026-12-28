@@ -3,14 +3,16 @@ package net.minecraft.network.protocol.game;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Sets;
-import java.util.Collection;
-import java.util.Map;
-import java.util.Set;
+
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceLocation;
+
+import java.util.Collection;
+import java.util.Map;
+import java.util.Set;
 
 public class ClientboundUpdateAdvancementsPacket implements Packet<ClientGamePacketListener> {
     private final boolean reset;
@@ -40,13 +42,19 @@ public class ClientboundUpdateAdvancementsPacket implements Packet<ClientGamePac
 
     public void write(FriendlyByteBuf pBuffer) {
         pBuffer.writeBoolean(this.reset);
-        pBuffer.writeMap(this.added, FriendlyByteBuf::writeResourceLocation, (p_179441_, p_179442_) -> {
-            p_179442_.serializeToNetwork(p_179441_);
-        });
+        pBuffer.writeMap(
+                this.added,
+                FriendlyByteBuf::writeResourceLocation,
+                (p_179441_, p_179442_) -> {
+                    p_179442_.serializeToNetwork(p_179441_);
+                });
         pBuffer.writeCollection(this.removed, FriendlyByteBuf::writeResourceLocation);
-        pBuffer.writeMap(this.progress, FriendlyByteBuf::writeResourceLocation, (p_179444_, p_179445_) -> {
-            p_179445_.serializeToNetwork(p_179444_);
-        });
+        pBuffer.writeMap(
+                this.progress,
+                FriendlyByteBuf::writeResourceLocation,
+                (p_179444_, p_179445_) -> {
+                    p_179445_.serializeToNetwork(p_179444_);
+                });
     }
 
     public void handle(ClientGamePacketListener pHandler) {

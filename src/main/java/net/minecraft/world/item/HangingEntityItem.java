@@ -1,6 +1,5 @@
 package net.minecraft.world.item;
 
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -14,6 +13,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
+
+import java.util.Optional;
 
 public class HangingEntityItem extends Item {
     private final EntityType<? extends HangingEntity> type;

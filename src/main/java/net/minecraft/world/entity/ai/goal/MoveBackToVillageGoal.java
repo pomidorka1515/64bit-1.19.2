@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.ai.goal;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
@@ -8,6 +7,8 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.phys.SectorVec3;
+
+import javax.annotation.Nullable;
 
 public class MoveBackToVillageGoal extends RandomStrollGoal {
     private static final int MAX_XZ_DIST = 10;
@@ -30,9 +31,6 @@ public class MoveBackToVillageGoal extends RandomStrollGoal {
         SectionPos sectionpos = SectionPos.of(blockpos);
         SectionPos closest = BehaviorUtils.findSectionClosestToVillage(serverlevel, sectionpos, 2);
         BlockPos center = closest.center();
-        return closest != sectionpos ? DefaultRandomPos.getSectorPosTowards(this.mob, 10, 7,
-                                               SectorVec3.fromBlockAndFraction(center.getX(), 0.5D, center.getY(), center.getZ(), 0.5D),
-                                               (double) ((float) Math.PI / 2F))
-                                     : null;
+        return closest != sectionpos ? DefaultRandomPos.getSectorPosTowards(this.mob, 10, 7, SectorVec3.fromBlockAndFraction(center.getX(), 0.5D, center.getY(), center.getZ(), 0.5D), (double) ((float) Math.PI / 2F)) : null;
     }
 }

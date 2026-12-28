@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.model.ShulkerModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.Sheets;
@@ -17,15 +17,19 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class ShulkerRenderer extends MobRenderer<Shulker, ShulkerModel<Shulker>> {
     private static final ResourceLocation DEFAULT_TEXTURE_LOCATION = new ResourceLocation("textures/" + Sheets.DEFAULT_SHULKER_TEXTURE_LOCATION.texture().getPath() + ".png");
-    private static final ResourceLocation[] TEXTURE_LOCATION = Sheets.SHULKER_TEXTURE_LOCATION.stream().map((p_115919_) -> {
-                                                                                                           return new ResourceLocation("textures/" + p_115919_.texture().getPath() + ".png");
-                                                                                                       })
-                                                                       .toArray((p_115877_) -> {
-                                                                           return new ResourceLocation[p_115877_];
-                                                                       });
+    private static final ResourceLocation[] TEXTURE_LOCATION =
+            Sheets.SHULKER_TEXTURE_LOCATION.stream()
+                    .map(p_115919_ -> {
+                        return new ResourceLocation("textures/" + p_115919_.texture().getPath() + ".png");
+                    })
+                    .toArray(p_115877_ -> {
+                        return new ResourceLocation[p_115877_];
+                    });
 
     public ShulkerRenderer(EntityRendererProvider.Context p_174370_) {
         super(p_174370_, new ShulkerModel<>(p_174370_.bakeLayer(ModelLayers.SHULKER)), 0.0F);
@@ -37,17 +41,21 @@ public class ShulkerRenderer extends MobRenderer<Shulker, ShulkerModel<Shulker>>
     }
 
     public boolean shouldRender(Shulker pLivingEntity, Frustum pCamera, double pCamX, double pCamY, double pCamZ) {
-        return super.shouldRender(pLivingEntity, pCamera, pCamX, pCamY, pCamZ) ? true : pLivingEntity.getRenderPosition(0.0F).filter((p_174374_) -> {
-                                                                                                                                       EntityType<?> entitytype = pLivingEntity.getType();
-                                                                                                                                       float f = entitytype.getHeight() / 2.0F;
-                                                                                                                                       float f1 = entitytype.getWidth() / 2.0F;
-                                                                                                                                        SectorVec3 current = pLivingEntity.sectorPosition();
-                                                                                                                                        SectorVec3 previous = current.add(p_174374_.x, p_174374_.y, p_174374_.z);
-                                                                                                                                        return pCamera.isVisible(new SectorAABB(previous.blockX(), previous.subX(), previous.y() + f,
-                                                                                                                                                previous.blockZ(), previous.subZ(), current.blockX(), current.subX(), current.y() + f,
-                                                                                                                                                current.blockZ(), current.subZ()).inflate(f1, f, f1));
-                                                                                                                                   })
-                                                                                                          .isPresent();
+        return super.shouldRender(pLivingEntity, pCamera, pCamX, pCamY, pCamZ)
+                ? true
+                : pLivingEntity
+                        .getRenderPosition(0.0F)
+                        .filter(p_174374_ -> {
+                            EntityType<?> entitytype = pLivingEntity.getType();
+                            float f = entitytype.getHeight() / 2.0F;
+                            float f1 = entitytype.getWidth() / 2.0F;
+                            SectorVec3 current = pLivingEntity.sectorPosition();
+                            SectorVec3 previous = current.add(p_174374_.x, p_174374_.y, p_174374_.z);
+                            return pCamera.isVisible(
+                                    new SectorAABB(previous.blockX(), previous.subX(), previous.y() + f, previous.blockZ(), previous.subZ(), current.blockX(), current.subX(), current.y() + f, current.blockZ(), current.subZ())
+                                            .inflate(f1, f, f1));
+                        })
+                        .isPresent();
     }
 
     public ResourceLocation getTextureLocation(Shulker pEntity) {

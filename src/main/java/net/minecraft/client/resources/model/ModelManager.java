@@ -1,8 +1,7 @@
 package net.minecraft.client.resources.model;
 
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import java.util.Map;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.texture.AtlasSet;
@@ -17,11 +16,14 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Map;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class ModelManager extends SimplePreparableReloadListener<ModelBakery> implements AutoCloseable {
     private Map<ResourceLocation, BakedModel> bakedRegistry;
-    @Nullable
-    private AtlasSet atlases;
+    @Nullable private AtlasSet atlases;
     private final BlockModelShaper blockModelShaper;
     private final TextureManager textureManager;
     private final BlockColors blockColors;

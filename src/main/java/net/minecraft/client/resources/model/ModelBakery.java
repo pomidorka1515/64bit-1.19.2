@@ -9,25 +9,10 @@ import com.google.common.collect.Sets;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.math.Transformation;
+
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.Reader;
-import java.io.StringReader;
-import java.util.Collection;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
-import java.util.function.Predicate;
-import java.util.function.Supplier;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.renderer.RenderType;
@@ -59,9 +44,29 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.tuple.Triple;
 import org.slf4j.Logger;
+
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.Reader;
+import java.io.StringReader;
+import java.util.Collection;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class ModelBakery {
@@ -74,44 +79,51 @@ public class ModelBakery {
     public static final Material SHIELD_BASE = new Material(TextureAtlas.LOCATION_BLOCKS, new ResourceLocation("entity/shield_base"));
     public static final Material NO_PATTERN_SHIELD = new Material(TextureAtlas.LOCATION_BLOCKS, new ResourceLocation("entity/shield_base_nopattern"));
     public static final int DESTROY_STAGE_COUNT = 10;
-    public static final List<ResourceLocation> DESTROY_STAGES = IntStream.range(0, 10).mapToObj((p_119253_) -> {
-                                                                                          return new ResourceLocation("block/destroy_stage_" + p_119253_);
-                                                                                      })
-                                                                        .collect(Collectors.toList());
-    public static final List<ResourceLocation> BREAKING_LOCATIONS = DESTROY_STAGES.stream().map((p_119371_) -> {
-                                                                                               return new ResourceLocation("textures/" + p_119371_.getPath() + ".png");
-                                                                                           })
-                                                                            .collect(Collectors.toList());
+    public static final List<ResourceLocation> DESTROY_STAGES =
+            IntStream.range(0, 10)
+                    .mapToObj(p_119253_ -> {
+                        return new ResourceLocation("block/destroy_stage_" + p_119253_);
+                    })
+                    .collect(Collectors.toList());
+    public static final List<ResourceLocation> BREAKING_LOCATIONS =
+            DESTROY_STAGES.stream()
+                    .map(p_119371_ -> {
+                        return new ResourceLocation("textures/" + p_119371_.getPath() + ".png");
+                    })
+                    .collect(Collectors.toList());
     public static final List<RenderType> DESTROY_TYPES = BREAKING_LOCATIONS.stream().map(RenderType::crumbling).collect(Collectors.toList());
-    private static final Set<Material> UNREFERENCED_TEXTURES = Util.make(Sets.newHashSet(), (p_119313_) -> {
-        p_119313_.add(WATER_FLOW);
-        p_119313_.add(LAVA_FLOW);
-        p_119313_.add(WATER_OVERLAY);
-        p_119313_.add(FIRE_0);
-        p_119313_.add(FIRE_1);
-        p_119313_.add(BellRenderer.BELL_RESOURCE_LOCATION);
-        p_119313_.add(ConduitRenderer.SHELL_TEXTURE);
-        p_119313_.add(ConduitRenderer.ACTIVE_SHELL_TEXTURE);
-        p_119313_.add(ConduitRenderer.WIND_TEXTURE);
-        p_119313_.add(ConduitRenderer.VERTICAL_WIND_TEXTURE);
-        p_119313_.add(ConduitRenderer.OPEN_EYE_TEXTURE);
-        p_119313_.add(ConduitRenderer.CLOSED_EYE_TEXTURE);
-        p_119313_.add(EnchantTableRenderer.BOOK_LOCATION);
-        p_119313_.add(BANNER_BASE);
-        p_119313_.add(SHIELD_BASE);
-        p_119313_.add(NO_PATTERN_SHIELD);
+    private static final Set<Material> UNREFERENCED_TEXTURES =
+            Util.make(
+                    Sets.newHashSet(),
+                    p_119313_ -> {
+                        p_119313_.add(WATER_FLOW);
+                        p_119313_.add(LAVA_FLOW);
+                        p_119313_.add(WATER_OVERLAY);
+                        p_119313_.add(FIRE_0);
+                        p_119313_.add(FIRE_1);
+                        p_119313_.add(BellRenderer.BELL_RESOURCE_LOCATION);
+                        p_119313_.add(ConduitRenderer.SHELL_TEXTURE);
+                        p_119313_.add(ConduitRenderer.ACTIVE_SHELL_TEXTURE);
+                        p_119313_.add(ConduitRenderer.WIND_TEXTURE);
+                        p_119313_.add(ConduitRenderer.VERTICAL_WIND_TEXTURE);
+                        p_119313_.add(ConduitRenderer.OPEN_EYE_TEXTURE);
+                        p_119313_.add(ConduitRenderer.CLOSED_EYE_TEXTURE);
+                        p_119313_.add(EnchantTableRenderer.BOOK_LOCATION);
+                        p_119313_.add(BANNER_BASE);
+                        p_119313_.add(SHIELD_BASE);
+                        p_119313_.add(NO_PATTERN_SHIELD);
 
-        for (ResourceLocation resourcelocation : DESTROY_STAGES) {
-            p_119313_.add(new Material(TextureAtlas.LOCATION_BLOCKS, resourcelocation));
-        }
+                        for (ResourceLocation resourcelocation : DESTROY_STAGES) {
+                            p_119313_.add(new Material(TextureAtlas.LOCATION_BLOCKS, resourcelocation));
+                        }
 
-        p_119313_.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_HELMET));
-        p_119313_.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE));
-        p_119313_.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS));
-        p_119313_.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS));
-        p_119313_.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD));
-        Sheets.getAllMaterials(p_119313_::add);
-    });
+                        p_119313_.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_HELMET));
+                        p_119313_.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE));
+                        p_119313_.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS));
+                        p_119313_.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS));
+                        p_119313_.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD));
+                        Sheets.getAllMaterials(p_119313_::add);
+                    });
     static final int SINGLETON_MODEL_GROUP = -1;
     private static final int INVISIBLE_MODEL_GROUP = 0;
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -121,23 +133,40 @@ public class ModelBakery {
     private static final String MISSING_MODEL_NAME = "missing";
     public static final ModelResourceLocation MISSING_MODEL_LOCATION = new ModelResourceLocation("builtin/missing", "missing");
     private static final String MISSING_MODEL_LOCATION_STRING = MISSING_MODEL_LOCATION.toString();
+
     @VisibleForTesting
-    public static final String MISSING_MODEL_MESH = ("{    'textures': {       'particle': '" + MissingTextureAtlasSprite.getLocation().getPath() + "',       'missingno': '" + MissingTextureAtlasSprite.getLocation().getPath() + "'    },    'elements': [         {  'from': [ 0, 0, 0 ],            'to': [ 16, 16, 16 ],            'faces': {                'down':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'down',  'texture': '#missingno' },                'up':    { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'up',    'texture': '#missingno' },                'north': { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'north', 'texture': '#missingno' },                'south': { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'south', 'texture': '#missingno' },                'west':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'west',  'texture': '#missingno' },                'east':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'east',  'texture': '#missingno' }            }        }    ]}").replace('\'', '"');
+    public static final String MISSING_MODEL_MESH =
+            ("{    'textures': {       'particle': '"
+                            + MissingTextureAtlasSprite.getLocation().getPath()
+                            + "',       'missingno': '"
+                            + MissingTextureAtlasSprite.getLocation().getPath()
+                            + "'    },    'elements': [         {  'from': [ 0, 0, 0 ],            'to': [ 16, 16, 16 ],            'faces': {                'down':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'down',  'texture': '#missingno'"
+                            + " },                'up':    { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'up',    'texture': '#missingno' },                'north': { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'north', 'texture': '#missingno' },         "
+                            + "       'south': { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'south', 'texture': '#missingno' },                'west':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'west',  'texture': '#missingno' },               "
+                            + " 'east':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'east',  'texture': '#missingno' }            }        }    ]}")
+                    .replace('\'', '"');
+
     private static final Map<String, String> BUILTIN_MODELS = Maps.newHashMap(ImmutableMap.of("missing", MISSING_MODEL_MESH));
     private static final Splitter COMMA_SPLITTER = Splitter.on(',');
     private static final Splitter EQUAL_SPLITTER = Splitter.on('=').limit(2);
-    public static final BlockModel GENERATION_MARKER = Util.make(BlockModel.fromString("{\"gui_light\": \"front\"}"), (p_119359_) -> {
-        p_119359_.name = "generation marker";
-    });
-    public static final BlockModel BLOCK_ENTITY_MARKER = Util.make(BlockModel.fromString("{\"gui_light\": \"side\"}"), (p_119297_) -> {
-        p_119297_.name = "block entity marker";
-    });
+    public static final BlockModel GENERATION_MARKER =
+            Util.make(
+                    BlockModel.fromString("{\"gui_light\": \"front\"}"),
+                    p_119359_ -> {
+                        p_119359_.name = "generation marker";
+                    });
+    public static final BlockModel BLOCK_ENTITY_MARKER =
+            Util.make(
+                    BlockModel.fromString("{\"gui_light\": \"side\"}"),
+                    p_119297_ -> {
+                        p_119297_.name = "block entity marker";
+                    });
     private static final StateDefinition<Block, BlockState> ITEM_FRAME_FAKE_DEFINITION = (new StateDefinition.Builder<Block, BlockState>(Blocks.AIR)).add(BooleanProperty.create("map")).create(Block::defaultBlockState, BlockState::new);
     private static final ItemModelGenerator ITEM_MODEL_GENERATOR = new ItemModelGenerator();
-    private static final Map<ResourceLocation, StateDefinition<Block, BlockState>> STATIC_DEFINITIONS = ImmutableMap.of(new ResourceLocation("item_frame"), ITEM_FRAME_FAKE_DEFINITION, new ResourceLocation("glow_item_frame"), ITEM_FRAME_FAKE_DEFINITION);
+    private static final Map<ResourceLocation, StateDefinition<Block, BlockState>> STATIC_DEFINITIONS =
+            ImmutableMap.of(new ResourceLocation("item_frame"), ITEM_FRAME_FAKE_DEFINITION, new ResourceLocation("glow_item_frame"), ITEM_FRAME_FAKE_DEFINITION);
     private final ResourceManager resourceManager;
-    @Nullable
-    private AtlasSet atlasSet;
+    @Nullable private AtlasSet atlasSet;
     private final BlockColors blockColors;
     private final Set<ResourceLocation> loadingStack = Sets.newHashSet();
     private final BlockModelDefinition.Context context = new BlockModelDefinition.Context();
@@ -147,9 +176,12 @@ public class ModelBakery {
     private final Map<ResourceLocation, BakedModel> bakedTopLevelModels = Maps.newHashMap();
     private final Map<ResourceLocation, Pair<TextureAtlas, TextureAtlas.Preparations>> atlasPreparations;
     private int nextModelGroup = 1;
-    private final Object2IntMap<BlockState> modelGroups = Util.make(new Object2IntOpenHashMap<>(), (p_119309_) -> {
-        p_119309_.defaultReturnValue(-1);
-    });
+    private final Object2IntMap<BlockState> modelGroups =
+            Util.make(
+                    new Object2IntOpenHashMap<>(),
+                    p_119309_ -> {
+                        p_119309_.defaultReturnValue(-1);
+                    });
 
     public ModelBakery(ResourceManager pResourceManager, BlockColors pBlockColors, ProfilerFiller pProfiler, int pMaxMipmapLevel) {
         this.resourceManager = pResourceManager;
@@ -166,16 +198,20 @@ public class ModelBakery {
 
         pProfiler.popPush("static_definitions");
         STATIC_DEFINITIONS.forEach((p_119347_, p_119348_) -> {
-            p_119348_.getPossibleStates().forEach((p_174905_) -> {
-                this.loadTopLevel(BlockModelShaper.stateToModelLocation(p_119347_, p_174905_));
-            });
+            p_119348_
+                    .getPossibleStates()
+                    .forEach(p_174905_ -> {
+                        this.loadTopLevel(BlockModelShaper.stateToModelLocation(p_119347_, p_174905_));
+                    });
         });
         pProfiler.popPush("blocks");
 
         for (Block block : Registry.BLOCK) {
-            block.getStateDefinition().getPossibleStates().forEach((p_119264_) -> {
-                this.loadTopLevel(BlockModelShaper.stateToModelLocation(p_119264_));
-            });
+            block.getStateDefinition()
+                    .getPossibleStates()
+                    .forEach(p_119264_ -> {
+                        this.loadTopLevel(BlockModelShaper.stateToModelLocation(p_119264_));
+                    });
         }
 
         pProfiler.popPush("items");
@@ -189,15 +225,18 @@ public class ModelBakery {
         this.loadTopLevel(new ModelResourceLocation("minecraft:spyglass_in_hand#inventory"));
         pProfiler.popPush("textures");
         Set<Pair<String, String>> set = Sets.newLinkedHashSet();
-        Set<Material> set1 = this.topLevelModels.values().stream().flatMap((p_119340_) -> {
-                                                                      return p_119340_.getMaterials(this::getModel, set).stream();
-                                                                  })
-                                     .collect(Collectors.toSet());
+        Set<Material> set1 =
+                this.topLevelModels.values().stream()
+                        .flatMap(p_119340_ -> {
+                            return p_119340_.getMaterials(this::getModel, set).stream();
+                        })
+                        .collect(Collectors.toSet());
         set1.addAll(UNREFERENCED_TEXTURES);
-        set.stream().filter((p_119357_) -> {
-                        return !p_119357_.getSecond().equals(MISSING_MODEL_LOCATION_STRING);
-                    })
-                .forEach((p_119292_) -> {
+        set.stream()
+                .filter(p_119357_ -> {
+                    return !p_119357_.getSecond().equals(MISSING_MODEL_LOCATION_STRING);
+                })
+                .forEach(p_119292_ -> {
                     LOGGER.warn("Unable to resolve texture reference: {} in {}", p_119292_.getFirst(), p_119292_.getSecond());
                 });
         Map<ResourceLocation, List<Material>> map = set1.stream().collect(Collectors.groupingBy(Material::atlasLocation));
@@ -227,19 +266,21 @@ public class ModelBakery {
 
         this.atlasSet = new AtlasSet(this.atlasPreparations.values().stream().map(Pair::getFirst).collect(Collectors.toList()));
         pProfiler.popPush("baking");
-        this.topLevelModels.keySet().forEach((p_119369_) -> {
-            BakedModel bakedmodel = null;
+        this.topLevelModels
+                .keySet()
+                .forEach(p_119369_ -> {
+                    BakedModel bakedmodel = null;
 
-            try {
-                bakedmodel = this.bake(p_119369_, BlockModelRotation.X0_Y0);
-            } catch (Exception exception) {
-                LOGGER.warn("Unable to bake model: '{}': {}", p_119369_, exception);
-            }
+                    try {
+                        bakedmodel = this.bake(p_119369_, BlockModelRotation.X0_Y0);
+                    } catch (Exception exception) {
+                        LOGGER.warn("Unable to bake model: '{}': {}", p_119369_, exception);
+                    }
 
-            if (bakedmodel != null) {
-                this.bakedTopLevelModels.put(p_119369_, bakedmodel);
-            }
-        });
+                    if (bakedmodel != null) {
+                        this.bakedTopLevelModels.put(p_119369_, bakedmodel);
+                    }
+                });
         pProfiler.pop();
         return this.atlasSet;
     }
@@ -267,7 +308,7 @@ public class ModelBakery {
         }
 
         Block block = pContainer.getOwner();
-        return (p_119262_) -> {
+        return p_119262_ -> {
             if (p_119262_ != null && p_119262_.is(block)) {
                 for (Map.Entry<Property<?>, Comparable<?>> entry : map.entrySet()) {
                     if (!Objects.equals(p_119262_.getValue(entry.getKey()), entry.getValue())) {
@@ -329,88 +370,113 @@ public class ModelBakery {
                 this.unbakedCache.put(resourcelocation, blockmodel);
             } else {
                 ResourceLocation resourcelocation2 = new ResourceLocation(pBlockstateLocation.getNamespace(), pBlockstateLocation.getPath());
-                StateDefinition<Block, BlockState> statedefinition = Optional.ofNullable(STATIC_DEFINITIONS.get(resourcelocation2)).orElseGet(() -> {
-                    return Registry.BLOCK.get(resourcelocation2).getStateDefinition();
-                });
+                StateDefinition<Block, BlockState> statedefinition =
+                        Optional.ofNullable(STATIC_DEFINITIONS.get(resourcelocation2))
+                                .orElseGet(() -> {
+                                    return Registry.BLOCK.get(resourcelocation2).getStateDefinition();
+                                });
                 this.context.setDefinition(statedefinition);
                 List<Property<?>> list = ImmutableList.copyOf(this.blockColors.getColoringProperties(statedefinition.getOwner()));
                 ImmutableList<BlockState> immutablelist = statedefinition.getPossibleStates();
                 Map<ModelResourceLocation, BlockState> map = Maps.newHashMap();
-                immutablelist.forEach((p_119330_) -> {
+                immutablelist.forEach(p_119330_ -> {
                     map.put(BlockModelShaper.stateToModelLocation(resourcelocation2, p_119330_), p_119330_);
                 });
                 Map<BlockState, Pair<UnbakedModel, Supplier<ModelBakery.ModelGroupKey>>> map1 = Maps.newHashMap();
                 ResourceLocation resourcelocation1 = new ResourceLocation(pBlockstateLocation.getNamespace(), "blockstates/" + pBlockstateLocation.getPath() + ".json");
                 UnbakedModel unbakedmodel = this.unbakedCache.get(MISSING_MODEL_LOCATION);
                 ModelBakery.ModelGroupKey modelbakery$modelgroupkey = new ModelBakery.ModelGroupKey(ImmutableList.of(unbakedmodel), ImmutableList.of());
-                Pair<UnbakedModel, Supplier<ModelBakery.ModelGroupKey>> pair = Pair.of(unbakedmodel, () -> {
-                    return modelbakery$modelgroupkey;
-                });
+                Pair<UnbakedModel, Supplier<ModelBakery.ModelGroupKey>> pair =
+                        Pair.of(
+                                unbakedmodel,
+                                () -> {
+                                    return modelbakery$modelgroupkey;
+                                });
 
                 try {
-                    for (Pair<String, BlockModelDefinition> pair1 : this.resourceManager.getResourceStack(resourcelocation1).stream().map((p_242079_) -> {
-                                                                                                                                         try {
-                                                                                                                                             Reader reader = p_242079_.openAsReader();
+                    for (Pair<String, BlockModelDefinition> pair1 :
+                            this.resourceManager.getResourceStack(resourcelocation1).stream()
+                                    .map(p_242079_ -> {
+                                        try {
+                                            Reader reader = p_242079_.openAsReader();
 
-                                                                                                                                             Pair<String, BlockModelDefinition> pair2;
-                                                                                                                                             try {
-                                                                                                                                                 pair2 = Pair.of(p_242079_.sourcePackId(), BlockModelDefinition.fromStream(this.context, reader));
-                                                                                                                                             } catch (Throwable throwable1) {
-                                                                                                                                                 if (reader != null) {
-                                                                                                                                                     try {
-                                                                                                                                                         reader.close();
-                                                                                                                                                     } catch (Throwable throwable) {
-                                                                                                                                                         throwable1.addSuppressed(throwable);
-                                                                                                                                                     }
-                                                                                                                                                 }
+                                            Pair<String, BlockModelDefinition> pair2;
+                                            try {
+                                                pair2 = Pair.of(p_242079_.sourcePackId(), BlockModelDefinition.fromStream(this.context, reader));
+                                            } catch (Throwable throwable1) {
+                                                if (reader != null) {
+                                                    try {
+                                                        reader.close();
+                                                    } catch (Throwable throwable) {
+                                                        throwable1.addSuppressed(throwable);
+                                                    }
+                                                }
 
-                                                                                                                                                 throw throwable1;
-                                                                                                                                             }
+                                                throw throwable1;
+                                            }
 
-                                                                                                                                             if (reader != null) {
-                                                                                                                                                 reader.close();
-                                                                                                                                             }
+                                            if (reader != null) {
+                                                reader.close();
+                                            }
 
-                                                                                                                                             return pair2;
-                                                                                                                                         } catch (Exception exception1) {
-                                                                                                                                             throw new ModelBakery.BlockStateDefinitionException(String.format(Locale.ROOT, "Exception loading blockstate definition: '%s' in resourcepack: '%s': %s", resourcelocation1, p_242079_.sourcePackId(), exception1.getMessage()));
-                                                                                                                                         }
-                                                                                                                                     })
+                                            return pair2;
+                                        } catch (Exception exception1) {
+                                            throw new ModelBakery.BlockStateDefinitionException(
+                                                    String.format(Locale.ROOT, "Exception loading blockstate definition: '%s' in resourcepack: '%s': %s", resourcelocation1, p_242079_.sourcePackId(), exception1.getMessage()));
+                                        }
+                                    })
                                     .toList()) {
                         BlockModelDefinition blockmodeldefinition = pair1.getSecond();
                         Map<BlockState, Pair<UnbakedModel, Supplier<ModelBakery.ModelGroupKey>>> map2 = Maps.newIdentityHashMap();
                         MultiPart multipart;
                         if (blockmodeldefinition.isMultiPart()) {
                             multipart = blockmodeldefinition.getMultiPart();
-                            immutablelist.forEach((p_119326_) -> {
-                                map2.put(p_119326_, Pair.of(multipart, () -> {
-                                    return ModelBakery.ModelGroupKey.create(p_119326_, multipart, list);
-                                }));
+                            immutablelist.forEach(p_119326_ -> {
+                                map2.put(
+                                        p_119326_,
+                                        Pair.of(
+                                                multipart,
+                                                () -> {
+                                                    return ModelBakery.ModelGroupKey.create(p_119326_, multipart, list);
+                                                }));
                             });
                         } else {
                             multipart = null;
                         }
 
-                        blockmodeldefinition.getVariants().forEach((p_119289_, p_119290_) -> {
-                            try {
-                                immutablelist.stream().filter(predicate(statedefinition, p_119289_)).forEach((p_174902_) -> {
-                                    Pair<UnbakedModel, Supplier<ModelBakery.ModelGroupKey>> pair2 = map2.put(p_174902_, Pair.of(p_119290_, () -> {
-                                        return ModelBakery.ModelGroupKey.create(p_174902_, p_119290_, list);
-                                    }));
-                                    if (pair2 != null && pair2.getFirst() != multipart) {
-                                        map2.put(p_174902_, pair);
-                                        throw new RuntimeException("Overlapping definition with: " + (String) blockmodeldefinition.getVariants().entrySet().stream().filter((p_174892_) -> {
-                                                                                                                                                                        return p_174892_.getValue() == pair2.getFirst();
-                                                                                                                                                                    })
-                                                                           .findFirst()
-                                                                           .get()
-                                                                           .getKey());
+                        blockmodeldefinition
+                                .getVariants()
+                                .forEach((p_119289_, p_119290_) -> {
+                                    try {
+                                        immutablelist.stream()
+                                                .filter(predicate(statedefinition, p_119289_))
+                                                .forEach(p_174902_ -> {
+                                                    Pair<UnbakedModel, Supplier<ModelBakery.ModelGroupKey>> pair2 =
+                                                            map2.put(
+                                                                    p_174902_,
+                                                                    Pair.of(
+                                                                            p_119290_,
+                                                                            () -> {
+                                                                                return ModelBakery.ModelGroupKey.create(p_174902_, p_119290_, list);
+                                                                            }));
+                                                    if (pair2 != null && pair2.getFirst() != multipart) {
+                                                        map2.put(p_174902_, pair);
+                                                        throw new RuntimeException(
+                                                                "Overlapping definition with: "
+                                                                        + (String)
+                                                                                blockmodeldefinition.getVariants().entrySet().stream()
+                                                                                        .filter(p_174892_ -> {
+                                                                                            return p_174892_.getValue() == pair2.getFirst();
+                                                                                        })
+                                                                                        .findFirst()
+                                                                                        .get()
+                                                                                        .getKey());
+                                                    }
+                                                });
+                                    } catch (Exception exception1) {
+                                        LOGGER.warn("Exception loading blockstate definition: '{}' in resourcepack: '{}' for variant: '{}': {}", resourcelocation1, pair1.getFirst(), p_119289_, exception1.getMessage());
                                     }
                                 });
-                            } catch (Exception exception1) {
-                                LOGGER.warn("Exception loading blockstate definition: '{}' in resourcepack: '{}' for variant: '{}': {}", resourcelocation1, pair1.getFirst(), p_119289_, exception1.getMessage());
-                            }
-                        });
                         map1.putAll(map2);
                     }
                 } catch (ModelBakery.BlockStateDefinitionException modelbakery$blockstatedefinitionexception) {
@@ -430,9 +496,12 @@ public class ModelBakery {
 
                         try {
                             ModelBakery.ModelGroupKey modelbakery$modelgroupkey1 = pair2.getSecond().get();
-                            map3.computeIfAbsent(modelbakery$modelgroupkey1, (p_174894_) -> {
-                                    return Sets.newIdentityHashSet();
-                                }).add(p_119337_);
+                            map3.computeIfAbsent(
+                                            modelbakery$modelgroupkey1,
+                                            p_174894_ -> {
+                                                return Sets.newIdentityHashSet();
+                                            })
+                                    .add(p_119337_);
                         } catch (Exception exception1) {
                             LOGGER.warn("Exception evaluating model definition: '{}'", p_119336_, exception1);
                         }
@@ -470,7 +539,7 @@ public class ModelBakery {
 
     private void registerModelGroup(Iterable<BlockState> pBlockStates) {
         int i = this.nextModelGroup++;
-        pBlockStates.forEach((p_119256_) -> {
+        pBlockStates.forEach(p_119256_ -> {
             this.modelGroups.put(p_119256_, i);
         });
     }
@@ -575,11 +644,13 @@ public class ModelBakery {
 
         public static ModelBakery.ModelGroupKey create(BlockState pBlockState, MultiPart pMultipart, Collection<Property<?>> pProperties) {
             StateDefinition<Block, BlockState> statedefinition = pBlockState.getBlock().getStateDefinition();
-            List<UnbakedModel> list = pMultipart.getSelectors().stream().filter((p_119393_) -> {
-                                                                           return p_119393_.getPredicate(statedefinition).test(pBlockState);
-                                                                       })
-                                              .map(Selector::getVariant)
-                                              .collect(ImmutableList.toImmutableList());
+            List<UnbakedModel> list =
+                    pMultipart.getSelectors().stream()
+                            .filter(p_119393_ -> {
+                                return p_119393_.getPredicate(statedefinition).test(pBlockState);
+                            })
+                            .map(Selector::getVariant)
+                            .collect(ImmutableList.toImmutableList());
             List<Object> list1 = getColoringValues(pBlockState, pProperties);
             return new ModelBakery.ModelGroupKey(list, list1);
         }

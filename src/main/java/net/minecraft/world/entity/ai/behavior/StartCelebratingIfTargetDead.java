@@ -1,7 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.function.BiPredicate;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -9,12 +9,23 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.level.GameRules;
 
+import java.util.function.BiPredicate;
+
 public class StartCelebratingIfTargetDead extends Behavior<LivingEntity> {
     private final int celebrateDuration;
     private final BiPredicate<LivingEntity, LivingEntity> dancePredicate;
 
     public StartCelebratingIfTargetDead(int pCelebrateDuration, BiPredicate<LivingEntity, LivingEntity> pDancePredicate) {
-        super(ImmutableMap.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT, MemoryModuleType.ANGRY_AT, MemoryStatus.REGISTERED, MemoryModuleType.CELEBRATE_LOCATION, MemoryStatus.VALUE_ABSENT, MemoryModuleType.DANCING, MemoryStatus.REGISTERED));
+        super(
+                ImmutableMap.of(
+                        MemoryModuleType.ATTACK_TARGET,
+                        MemoryStatus.VALUE_PRESENT,
+                        MemoryModuleType.ANGRY_AT,
+                        MemoryStatus.REGISTERED,
+                        MemoryModuleType.CELEBRATE_LOCATION,
+                        MemoryStatus.VALUE_ABSENT,
+                        MemoryModuleType.DANCING,
+                        MemoryStatus.REGISTERED));
         this.celebrateDuration = pCelebrateDuration;
         this.dancePredicate = pDancePredicate;
     }

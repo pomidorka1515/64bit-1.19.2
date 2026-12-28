@@ -1,11 +1,5 @@
 package net.minecraft.world.entity.vehicle;
 
-import net.minecraft.world.phys.SectorVec3;
-import net.minecraft.world.phys.SectorPhysicsOrigin;
-
-import com.google.common.collect.Lists;
-import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.BlockUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -47,10 +41,16 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.SectorPhysicsOrigin;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 public class Boat extends Entity {
     private static final EntityDataAccessor<Integer> DATA_ID_HURT = SynchedEntityData.defineId(Boat.class, EntityDataSerializers.INT);
@@ -74,8 +74,7 @@ public class Boat extends Entity {
     private double lerpX;
     private double lerpY;
     private double lerpZ;
-    @Nullable
-    private SectorVec3 exactLerpTarget;
+    @Nullable private SectorVec3 exactLerpTarget;
     private double lerpYRot;
     private double lerpXRot;
     private boolean inputLeft;
@@ -248,8 +247,7 @@ public class Boat extends Entity {
     }
 
     @Override
-    public void lerpTo(SectorVec3 position, float yRot, float xRot,
-            int steps, boolean teleport) {
+    public void lerpTo(SectorVec3 position, float yRot, float xRot, int steps, boolean teleport) {
         this.exactLerpTarget = position;
         this.lerpYRot = (double) yRot;
         this.lerpXRot = (double) xRot;
@@ -304,7 +302,9 @@ public class Boat extends Entity {
 
         for (int i = 0; i <= 1; ++i) {
             if (this.getPaddleState(i)) {
-                if (!this.isSilent() && (double) (this.paddlePositions[i] % ((float) Math.PI * 2F)) <= (double) ((float) Math.PI / 4F) && (double) ((this.paddlePositions[i] + ((float) Math.PI / 8F)) % ((float) Math.PI * 2F)) >= (double) ((float) Math.PI / 4F)) {
+                if (!this.isSilent()
+                        && (double) (this.paddlePositions[i] % ((float) Math.PI * 2F)) <= (double) ((float) Math.PI / 4F)
+                        && (double) ((this.paddlePositions[i] + ((float) Math.PI / 8F)) % ((float) Math.PI * 2F)) >= (double) ((float) Math.PI / 4F)) {
                     SoundEvent soundevent = this.getPaddleSound();
                     if (soundevent != null) {
                         Vec3 vec3 = this.getViewVector(1.0F);
@@ -321,15 +321,20 @@ public class Boat extends Entity {
         }
 
         this.checkInsideBlocks();
-        List<Entity> list = this.getEntitiesInExactRange(Entity.class,
-                this.getSectorBoundingBox().inflate((double) 0.2F, (double) -0.01F, (double) 0.2F), EntitySelector.pushableBy(this));
+        List<Entity> list = this.getEntitiesInExactRange(Entity.class, this.getSectorBoundingBox().inflate((double) 0.2F, (double) -0.01F, (double) 0.2F), EntitySelector.pushableBy(this));
         if (!list.isEmpty()) {
             boolean flag = !this.level.isClientSide && !(this.getControllingPassenger() instanceof Player);
 
             for (int j = 0; j < list.size(); ++j) {
                 Entity entity = list.get(j);
                 if (!entity.hasPassenger(this)) {
-                    if (flag && this.getPassengers().size() < this.getMaxPassengers() && !entity.isPassenger() && entity.getBbWidth() < this.getBbWidth() && entity instanceof LivingEntity && !(entity instanceof WaterAnimal) && !(entity instanceof Player)) {
+                    if (flag
+                            && this.getPassengers().size() < this.getMaxPassengers()
+                            && !entity.isPassenger()
+                            && entity.getBbWidth() < this.getBbWidth()
+                            && entity instanceof LivingEntity
+                            && !(entity instanceof WaterAnimal)
+                            && !(entity instanceof Player)) {
                         entity.startRiding(this);
                     } else {
                         this.push(entity);
@@ -368,9 +373,11 @@ public class Boat extends Entity {
                         this.setDeltaMovement(vec3.add(0.0D, -0.7D, 0.0D));
                         this.ejectPassengers();
                     } else {
-                        this.setDeltaMovement(vec3.x, this.hasPassenger((p_150274_) -> {
-                            return p_150274_ instanceof Player;
-                        })
+                        this.setDeltaMovement(
+                                vec3.x,
+                                this.hasPassenger(p_150274_ -> {
+                                    return p_150274_ instanceof Player;
+                                })
                                         ? 2.7D
                                         : 0.6D,
                                 vec3.z);
@@ -404,16 +411,14 @@ public class Boat extends Entity {
         }
 
         if (this.lerpSteps > 0) {
-            SectorVec3 target = this.exactLerpTarget != null ? this.exactLerpTarget
-                                                             : SectorVec3.fromApproximate(this.lerpX, this.lerpY, this.lerpZ);
+            SectorVec3 target = this.exactLerpTarget != null ? this.exactLerpTarget : SectorVec3.fromApproximate(this.lerpX, this.lerpY, this.lerpZ);
             SectorVec3 next = this.sectorPosition().lerpTo(target, 1.0D / (double) this.lerpSteps);
             double d3 = Mth.wrapDegrees(this.lerpYRot - (double) this.getYRot());
             this.setYRot(this.getYRot() + (float) d3 / (float) this.lerpSteps);
             this.setXRot(this.getXRot() + (float) (this.lerpXRot - (double) this.getXRot()) / (float) this.lerpSteps);
             --this.lerpSteps;
             this.applyExactPosition(next);
-            if (this.lerpSteps == 0)
-                this.exactLerpTarget = null;
+            if (this.lerpSteps == 0) this.exactLerpTarget = null;
             this.setRot(this.getYRot(), this.getXRot());
         }
     }
@@ -456,7 +461,7 @@ public class Boat extends Entity {
         int j1 = Mth.ceil(aabb.maxZ);
         BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
 
-    label39:
+        label39:
         for (int k1 = k; k1 < l; ++k1) {
             float f = 0.0F;
 
@@ -505,7 +510,8 @@ public class Boat extends Entity {
                         if (j2 <= 0 || k2 != k && k2 != l - 1) {
                             blockpos$mutableblockpos.set(WorldBounds.addBlockOffset(origin.originBlockX(), l1), k2, WorldBounds.addBlockOffset(origin.originBlockZ(), i2));
                             BlockState blockstate = this.level.getBlockState(blockpos$mutableblockpos);
-                            if (!(blockstate.getBlock() instanceof WaterlilyBlock) && Shapes.joinIsNotEmpty(blockstate.getCollisionShape(this.level, blockpos$mutableblockpos).move((double) l1, (double) k2, (double) i2), voxelshape, BooleanOp.AND)) {
+                            if (!(blockstate.getBlock() instanceof WaterlilyBlock)
+                                    && Shapes.joinIsNotEmpty(blockstate.getCollisionShape(this.level, blockpos$mutableblockpos).move((double) l1, (double) k2, (double) i2), voxelshape, BooleanOp.AND)) {
                                 f += blockstate.getBlock().getFriction();
                                 ++k1;
                             }
@@ -708,18 +714,14 @@ public class Boat extends Entity {
         if (!this.level.isWaterAt(blockpos1)) {
             double d2 = this.level.getBlockFloorHeight(blockpos);
             if (DismountHelper.isBlockFloorValid(d2)) {
-                SectorVec3 candidate = SectorVec3.fromBlockAndFraction(
-                        blockX, subX, (double) blockpos.getY() + d2, blockZ, subZ);
-                if (canExactDismountTo(passenger, candidate))
-                    return candidate;
+                SectorVec3 candidate = SectorVec3.fromBlockAndFraction(blockX, subX, (double) blockpos.getY() + d2, blockZ, subZ);
+                if (canExactDismountTo(passenger, candidate)) return candidate;
             }
 
             double d3 = this.level.getBlockFloorHeight(blockpos1);
             if (DismountHelper.isBlockFloorValid(d3)) {
-                SectorVec3 candidate = SectorVec3.fromBlockAndFraction(
-                        blockX, subX, (double) blockpos1.getY() + d3, blockZ, subZ);
-                if (canExactDismountTo(passenger, candidate))
-                    return candidate;
+                SectorVec3 candidate = SectorVec3.fromBlockAndFraction(blockX, subX, (double) blockpos1.getY() + d3, blockZ, subZ);
+                if (canExactDismountTo(passenger, candidate)) return candidate;
             }
         }
 

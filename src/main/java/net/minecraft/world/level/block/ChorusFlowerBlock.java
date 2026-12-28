@@ -1,8 +1,5 @@
 package net.minecraft.world.level.block;
 
-import net.minecraft.world.level.WorldBounds;
-
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -12,12 +9,15 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
+
+import javax.annotation.Nullable;
 
 public class ChorusFlowerBlock extends Block {
     public static final int DEAD_AGE = 5;
@@ -196,7 +196,11 @@ public class ChorusFlowerBlock extends Block {
             for (int k = 0; k < l; ++k) {
                 Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(pRandom);
                 BlockPos blockpos1 = pBranchPos.above(i).relative(direction);
-                if (WorldBounds.distance(blockpos1.getX(), pOriginalBranchPos.getX()) < pMaxHorizontalDistance && WorldBounds.distance(blockpos1.getZ(), pOriginalBranchPos.getZ()) < pMaxHorizontalDistance && pLevel.isEmptyBlock(blockpos1) && pLevel.isEmptyBlock(blockpos1.below()) && allNeighborsEmpty(pLevel, blockpos1, direction.getOpposite())) {
+                if (WorldBounds.distance(blockpos1.getX(), pOriginalBranchPos.getX()) < pMaxHorizontalDistance
+                        && WorldBounds.distance(blockpos1.getZ(), pOriginalBranchPos.getZ()) < pMaxHorizontalDistance
+                        && pLevel.isEmptyBlock(blockpos1)
+                        && pLevel.isEmptyBlock(blockpos1.below())
+                        && allNeighborsEmpty(pLevel, blockpos1, direction.getOpposite())) {
                     flag = true;
                     pLevel.setBlock(blockpos1, chorusplantblock.getStateForPlacement(pLevel, blockpos1), 2);
                     pLevel.setBlock(blockpos1.relative(direction.getOpposite()), chorusplantblock.getStateForPlacement(pLevel, blockpos1.relative(direction.getOpposite())), 2);

@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.monster;
 
-import java.util.List;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,6 +13,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
+
+import java.util.List;
 
 public class ElderGuardian extends Guardian {
     public static final float ELDER_SIZE_SCALE = EntityType.ELDER_GUARDIAN.getWidth() / EntityType.GUARDIAN.getWidth();
@@ -60,7 +61,7 @@ public class ElderGuardian extends Guardian {
         if ((this.tickCount + this.getId()) % 1200 == 0) {
             MobEffectInstance mobeffectinstance = new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 6000, 2);
             List<ServerPlayer> list = MobEffectUtil.addEffectToPlayersAround((ServerLevel) this.level, this, this.sectorPosition(), 50.0D, mobeffectinstance, 1200);
-            list.forEach((p_218967_) -> {
+            list.forEach(p_218967_ -> {
                 p_218967_.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.GUARDIAN_ELDER_EFFECT, this.isSilent() ? 0.0F : 1.0F));
             });
         }

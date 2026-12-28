@@ -2,11 +2,10 @@ package net.minecraft.world.level.block.entity;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import java.util.List;
-import java.util.Map;
-import javax.annotation.Nullable;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -44,6 +43,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
+import java.util.Map;
+
+import javax.annotation.Nullable;
+
 public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, RecipeHolder, StackedContentsCompatible {
     protected static final int SLOT_INPUT = 0;
     protected static final int SLOT_FUEL = 1;
@@ -63,42 +67,43 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     int litDuration;
     int cookingProgress;
     int cookingTotalTime;
-    protected final ContainerData dataAccess = new ContainerData() {
-        public int get(int p_58431_) {
-            switch (p_58431_) {
-                case 0:
-                    return AbstractFurnaceBlockEntity.this.litTime;
-                case 1:
-                    return AbstractFurnaceBlockEntity.this.litDuration;
-                case 2:
-                    return AbstractFurnaceBlockEntity.this.cookingProgress;
-                case 3:
-                    return AbstractFurnaceBlockEntity.this.cookingTotalTime;
-                default:
-                    return 0;
-            }
-        }
+    protected final ContainerData dataAccess =
+            new ContainerData() {
+                public int get(int p_58431_) {
+                    switch (p_58431_) {
+                        case 0:
+                            return AbstractFurnaceBlockEntity.this.litTime;
+                        case 1:
+                            return AbstractFurnaceBlockEntity.this.litDuration;
+                        case 2:
+                            return AbstractFurnaceBlockEntity.this.cookingProgress;
+                        case 3:
+                            return AbstractFurnaceBlockEntity.this.cookingTotalTime;
+                        default:
+                            return 0;
+                    }
+                }
 
-        public void set(int p_58433_, int p_58434_) {
-            switch (p_58433_) {
-                case 0:
-                    AbstractFurnaceBlockEntity.this.litTime = p_58434_;
-                    break;
-                case 1:
-                    AbstractFurnaceBlockEntity.this.litDuration = p_58434_;
-                    break;
-                case 2:
-                    AbstractFurnaceBlockEntity.this.cookingProgress = p_58434_;
-                    break;
-                case 3:
-                    AbstractFurnaceBlockEntity.this.cookingTotalTime = p_58434_;
-            }
-        }
+                public void set(int p_58433_, int p_58434_) {
+                    switch (p_58433_) {
+                        case 0:
+                            AbstractFurnaceBlockEntity.this.litTime = p_58434_;
+                            break;
+                        case 1:
+                            AbstractFurnaceBlockEntity.this.litDuration = p_58434_;
+                            break;
+                        case 2:
+                            AbstractFurnaceBlockEntity.this.cookingProgress = p_58434_;
+                            break;
+                        case 3:
+                            AbstractFurnaceBlockEntity.this.cookingTotalTime = p_58434_;
+                    }
+                }
 
-        public int getCount() {
-            return 4;
-        }
-    };
+                public int getCount() {
+                    return 4;
+                }
+            };
     private final Object2IntOpenHashMap<ResourceLocation> recipesUsed = new Object2IntOpenHashMap<>();
     private final RecipeManager.CachedCheck<Container, ? extends AbstractCookingRecipe> quickCheck;
 
@@ -449,8 +454,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         return null;
     }
 
-    public void awardUsedRecipes(Player pPlayer) {
-    }
+    public void awardUsedRecipes(Player pPlayer) {}
 
     public void awardUsedRecipesAndPopExperience(ServerPlayer pPlayer) {
         List<Recipe<?>> list = this.getRecipesToAwardAndPopExperience(pPlayer.getLevel(), pPlayer.exactPositionVector());
@@ -462,10 +466,12 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         List<Recipe<?>> list = Lists.newArrayList();
 
         for (Object2IntMap.Entry<ResourceLocation> entry : this.recipesUsed.object2IntEntrySet()) {
-            pLevel.getRecipeManager().byKey(entry.getKey()).ifPresent((p_155023_) -> {
-                list.add(p_155023_);
-                createExperience(pLevel, pPopVec, entry.getIntValue(), ((AbstractCookingRecipe) p_155023_).getExperience());
-            });
+            pLevel.getRecipeManager()
+                    .byKey(entry.getKey())
+                    .ifPresent(p_155023_ -> {
+                        list.add(p_155023_);
+                        createExperience(pLevel, pPopVec, entry.getIntValue(), ((AbstractCookingRecipe) p_155023_).getExperience());
+                    });
         }
 
         return list;

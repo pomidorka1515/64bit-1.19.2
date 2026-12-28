@@ -5,7 +5,7 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import javax.annotation.Nullable;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
@@ -15,10 +15,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
+import javax.annotation.Nullable;
+
 public class NbtPredicate {
     public static final NbtPredicate ANY = new NbtPredicate((CompoundTag) null);
-    @Nullable
-    private final CompoundTag tag;
+    @Nullable private final CompoundTag tag;
 
     public NbtPredicate(@Nullable CompoundTag pTag) {
         this.tag = pTag;

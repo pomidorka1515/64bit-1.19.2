@@ -1,12 +1,15 @@
 package net.minecraft.world.level.levelgen;
 
-import java.lang.reflect.Field;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.levelgen.blending.Blender;
+
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+
+import java.lang.reflect.Field;
 
 class NoiseChunkBlendingCacheTest {
     @Test

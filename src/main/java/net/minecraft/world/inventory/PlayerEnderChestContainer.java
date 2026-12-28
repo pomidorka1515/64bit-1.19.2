@@ -1,6 +1,5 @@
 package net.minecraft.world.inventory;
 
-import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.SimpleContainer;
@@ -8,9 +7,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.EnderChestBlockEntity;
 
+import javax.annotation.Nullable;
+
 public class PlayerEnderChestContainer extends SimpleContainer {
-    @Nullable
-    private EnderChestBlockEntity activeChest;
+    @Nullable private EnderChestBlockEntity activeChest;
 
     public PlayerEnderChestContainer() {
         super(27);

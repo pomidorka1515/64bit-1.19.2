@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -13,8 +14,8 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.PaintingTextureManager;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Int1088;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.decoration.Painting;
@@ -129,6 +130,13 @@ public class PaintingRenderer extends EntityRenderer<Painting> {
     }
 
     private void vertex(Matrix4f p_115537_, Matrix3f p_115538_, VertexConsumer p_115539_, float p_115540_, float p_115541_, float p_115542_, float p_115543_, float p_115544_, int p_115545_, int p_115546_, int p_115547_, int p_115548_) {
-        p_115539_.vertex(p_115537_, p_115540_, p_115541_, p_115544_).color(255, 255, 255, 255).uv(p_115542_, p_115543_).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(p_115548_).normal(p_115538_, (float) p_115545_, (float) p_115546_, (float) p_115547_).endVertex();
+        p_115539_
+                .vertex(p_115537_, p_115540_, p_115541_, p_115544_)
+                .color(255, 255, 255, 255)
+                .uv(p_115542_, p_115543_)
+                .overlayCoords(OverlayTexture.NO_OVERLAY)
+                .uv2(p_115548_)
+                .normal(p_115538_, (float) p_115545_, (float) p_115546_, (float) p_115547_)
+                .endVertex();
     }
 }

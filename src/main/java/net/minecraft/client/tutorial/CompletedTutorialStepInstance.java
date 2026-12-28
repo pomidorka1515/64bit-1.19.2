@@ -5,6 +5,5 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 public class CompletedTutorialStepInstance implements TutorialStepInstance {
-    public CompletedTutorialStepInstance(Tutorial pTutorial) {
-    }
+    public CompletedTutorialStepInstance(Tutorial pTutorial) {}
 }

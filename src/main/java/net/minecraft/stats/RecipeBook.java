@@ -1,12 +1,15 @@
 package net.minecraft.stats;
 
 import com.google.common.collect.Sets;
-import java.util.Set;
-import javax.annotation.Nullable;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.inventory.RecipeBookType;
 import net.minecraft.world.item.crafting.Recipe;
+
+import java.util.Set;
+
+import javax.annotation.Nullable;
 
 public class RecipeBook {
     protected final Set<ResourceLocation> known = Sets.newHashSet();

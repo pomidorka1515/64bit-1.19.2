@@ -1,9 +1,7 @@
 package net.minecraft.world.level.storage;
 
 import com.mojang.serialization.Lifecycle;
-import java.util.Locale;
-import java.util.Set;
-import javax.annotation.Nullable;
+
 import net.minecraft.CrashReportCategory;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
@@ -13,6 +11,11 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
+
+import java.util.Locale;
+import java.util.Set;
+
+import javax.annotation.Nullable;
 
 public interface WorldData {
     net.minecraft.world.level.levelgen.synth.GeneratorConfig generatorConfig();
@@ -33,16 +36,22 @@ public interface WorldData {
     void setModdedInfo(String pName, boolean pIsModded);
 
     default void fillCrashReportCategory(CrashReportCategory pCategory) {
-        pCategory.setDetail("Known server brands", () -> {
-            return String.join(", ", this.getKnownServerBrands());
-        });
-        pCategory.setDetail("Level was modded", () -> {
-            return Boolean.toString(this.wasModded());
-        });
-        pCategory.setDetail("Level storage version", () -> {
-            int i = this.getVersion();
-            return String.format(Locale.ROOT, "0x%05X - %s", i, this.getStorageVersionName(i));
-        });
+        pCategory.setDetail(
+                "Known server brands",
+                () -> {
+                    return String.join(", ", this.getKnownServerBrands());
+                });
+        pCategory.setDetail(
+                "Level was modded",
+                () -> {
+                    return Boolean.toString(this.wasModded());
+                });
+        pCategory.setDetail(
+                "Level storage version",
+                () -> {
+                    int i = this.getVersion();
+                    return String.format(Locale.ROOT, "0x%05X - %s", i, this.getStorageVersionName(i));
+                });
     }
 
     default String getStorageVersionName(int pStorageVersionId) {

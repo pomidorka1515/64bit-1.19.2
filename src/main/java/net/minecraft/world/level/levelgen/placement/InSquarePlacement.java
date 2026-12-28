@@ -1,17 +1,20 @@
 package net.minecraft.world.level.levelgen.placement;
 
 import com.mojang.serialization.Codec;
-import java.util.stream.Stream;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldBounds;
 
+import java.util.stream.Stream;
+
 public class InSquarePlacement extends PlacementModifier {
     private static final InSquarePlacement INSTANCE = new InSquarePlacement();
-    public static final Codec<InSquarePlacement> CODEC = Codec.unit(() -> {
-        return INSTANCE;
-    });
+    public static final Codec<InSquarePlacement> CODEC =
+            Codec.unit(() -> {
+                return INSTANCE;
+            });
 
     public static InSquarePlacement spread() {
         return INSTANCE;

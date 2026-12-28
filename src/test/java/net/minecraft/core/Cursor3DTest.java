@@ -1,9 +1,10 @@
 package net.minecraft.core;
 
-import java.math.BigInteger;
+import static org.junit.jupiter.api.Assertions.*;
+
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.math.BigInteger;
 
 class Cursor3DTest {
     @Test
@@ -11,21 +12,23 @@ class Cursor3DTest {
         Cursor3D cursor = new Cursor3D(Int1088.MIN, 0, Int1088.MAX, Int1088.MIN, 0, Int1088.MAX);
         cursor.reset(Int1088.fromLong(-1), -1, Int1088.fromLong(-1), Int1088.ONE, 1, Int1088.ONE);
         var blocks = BlockPos.betweenClosed(-1, -1, -1, 1, 1, 1).iterator();
-        for (int z = -1; z <= 1; ++z) for (int y = -1; y <= 1; ++y) for (int x = -1; x <= 1; ++x) {
-            assertTrue(cursor.advance());
-            assertTrue(blocks.hasNext());
-            BlockPos block = blocks.next();
-            for (int limb = 0; limb < Int1088.LIMBS; ++limb) {
-                assertEquals(Int1088.fromLong(x).limb(limb), cursor.nextXLimb(limb));
-                assertEquals(Int1088.fromLong(z).limb(limb), cursor.nextZLimb(limb));
-                assertEquals(cursor.nextXLimb(limb), block.xLimb(limb));
-                assertEquals(cursor.nextZLimb(limb), block.zLimb(limb));
-            }
-            assertEquals(Int1088.fromLong(x), cursor.nextX());
-            assertEquals(Int1088.fromLong(z), cursor.nextZ());
-            assertEquals(y, block.getY());
-            assertEquals((x == 0 ? 0 : 1) + (y == 0 ? 0 : 1) + (z == 0 ? 0 : 1), cursor.getNextType());
-        }
+        for (int z = -1; z <= 1; ++z)
+            for (int y = -1; y <= 1; ++y)
+                for (int x = -1; x <= 1; ++x) {
+                    assertTrue(cursor.advance());
+                    assertTrue(blocks.hasNext());
+                    BlockPos block = blocks.next();
+                    for (int limb = 0; limb < Int1088.LIMBS; ++limb) {
+                        assertEquals(Int1088.fromLong(x).limb(limb), cursor.nextXLimb(limb));
+                        assertEquals(Int1088.fromLong(z).limb(limb), cursor.nextZLimb(limb));
+                        assertEquals(cursor.nextXLimb(limb), block.xLimb(limb));
+                        assertEquals(cursor.nextZLimb(limb), block.zLimb(limb));
+                    }
+                    assertEquals(Int1088.fromLong(x), cursor.nextX());
+                    assertEquals(Int1088.fromLong(z), cursor.nextZ());
+                    assertEquals(y, block.getY());
+                    assertEquals((x == 0 ? 0 : 1) + (y == 0 ? 0 : 1) + (z == 0 ? 0 : 1), cursor.getNextType());
+                }
         assertFalse(cursor.advance());
         assertFalse(blocks.hasNext());
         assertThrows(IndexOutOfBoundsException.class, () -> cursor.nextXLimb(17));
@@ -70,8 +73,7 @@ class Cursor3DTest {
     @Test
     void resetHandlesLongSpanBoundariesFullDomainAndEmptyAxes() {
         Cursor3D cursor = new Cursor3D(0, 0, 0, 0, 0, 0);
-        for (BigInteger span : new BigInteger[] {BigInteger.valueOf(Integer.MAX_VALUE).add(BigInteger.ONE),
-                BigInteger.valueOf(Long.MAX_VALUE), BigInteger.ONE.shiftLeft(63), BigInteger.ONE.shiftLeft(1088).subtract(BigInteger.ONE)}) {
+        for (BigInteger span : new BigInteger[] {BigInteger.valueOf(Integer.MAX_VALUE).add(BigInteger.ONE), BigInteger.valueOf(Long.MAX_VALUE), BigInteger.ONE.shiftLeft(63), BigInteger.ONE.shiftLeft(1088).subtract(BigInteger.ONE)}) {
             BigInteger origin = new BigInteger(Int1088.MIN.toString());
             cursor.reset(Int1088.MIN, Integer.MIN_VALUE, Int1088.ZERO, value(origin.add(span)), Integer.MAX_VALUE, Int1088.ZERO);
             for (int i = 0; i < 4; ++i) {
@@ -82,8 +84,7 @@ class Cursor3DTest {
             }
         }
         for (int axis = 0; axis < 3; ++axis) {
-            cursor.reset(Int1088.ZERO, 0, Int1088.ZERO, Int1088.fromLong(axis == 0 ? -1 : 0),
-                    axis == 1 ? -1 : 0, Int1088.fromLong(axis == 2 ? -1 : 0));
+            cursor.reset(Int1088.ZERO, 0, Int1088.ZERO, Int1088.fromLong(axis == 0 ? -1 : 0), axis == 1 ? -1 : 0, Int1088.fromLong(axis == 2 ? -1 : 0));
             assertFalse(cursor.advance());
         }
     }
@@ -107,5 +108,7 @@ class Cursor3DTest {
         }
     }
 
-    private static Int1088 value(BigInteger value) { return Int1088.parseDecimal(value.toString()); }
+    private static Int1088 value(BigInteger value) {
+        return Int1088.parseDecimal(value.toString());
+    }
 }

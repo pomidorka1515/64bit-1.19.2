@@ -3,25 +3,29 @@ package net.minecraft.client.renderer.texture;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Set;
-import java.util.function.Consumer;
+
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Comparator;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
+
 @OnlyIn(Dist.CLIENT)
 public class Stitcher {
-    private static final Comparator<Stitcher.Holder> HOLDER_COMPARATOR = Comparator.<Stitcher.Holder, Integer>comparing((p_118201_) -> {
-                                                                                       return -p_118201_.height;
-                                                                                   })
-                                                                                 .thenComparing((p_118199_) -> {
-                                                                                     return -p_118199_.width;
-                                                                                 })
-                                                                                 .thenComparing((p_118197_) -> {
-                                                                                     return p_118197_.spriteInfo.name();
-                                                                                 });
+    private static final Comparator<Stitcher.Holder> HOLDER_COMPARATOR =
+            Comparator.<Stitcher.Holder, Integer>comparing(
+                            p_118201_ -> {
+                                return -p_118201_.height;
+                            })
+                    .thenComparing(p_118199_ -> {
+                        return -p_118199_.width;
+                    })
+                    .thenComparing(p_118197_ -> {
+                        return p_118197_.spriteInfo.name();
+                    });
     private final int mipLevel;
     private final Set<Stitcher.Holder> texturesToBeStitched = Sets.newHashSetWithExpectedSize(256);
     private final List<Stitcher.Region> storage = Lists.newArrayListWithCapacity(256);
@@ -55,10 +59,13 @@ public class Stitcher {
 
         for (Stitcher.Holder stitcher$holder : list) {
             if (!this.addToStorage(stitcher$holder)) {
-                throw new StitcherException(stitcher$holder.spriteInfo, list.stream().map((p_118195_) -> {
-                                                                                         return p_118195_.spriteInfo;
-                                                                                     })
-                                                                                .collect(ImmutableList.toImmutableList()));
+                throw new StitcherException(
+                        stitcher$holder.spriteInfo,
+                        list.stream()
+                                .map(p_118195_ -> {
+                                    return p_118195_.spriteInfo;
+                                })
+                                .collect(ImmutableList.toImmutableList()));
             }
         }
 
@@ -68,7 +75,7 @@ public class Stitcher {
 
     public void gatherSprites(Stitcher.SpriteLoader pLoader) {
         for (Stitcher.Region stitcher$region : this.storage) {
-            stitcher$region.walk((p_118184_) -> {
+            stitcher$region.walk(p_118184_ -> {
                 Stitcher.Holder stitcher$holder = p_118184_.getHolder();
                 TextureAtlasSprite.Info textureatlassprite$info = stitcher$holder.spriteInfo;
                 pLoader.load(textureatlassprite$info, this.storageX, this.storageY, p_118184_.getX(), p_118184_.getY());

@@ -3,24 +3,26 @@ package net.minecraft.world.item.enchantment;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.List;
-import java.util.Map;
 import net.minecraft.SharedConstants;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.nbt.TagParser;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.MobType;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.EnchantedBookItem;
-import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.entity.EntityLoadingTestLevel;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.EnchantedBookItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Map;
 
 class EnchantmentLongLevelTest {
     @BeforeAll
@@ -33,13 +35,11 @@ class EnchantmentLongLevelTest {
     void commandItemsDisplayAndApplyLargeSharpnessAfterSaveAndReload() throws Exception {
         for (long level : new long[] {255L, 32768L, 65535L, 2147483648L, 4294967296L, Long.MAX_VALUE}) {
             for (String literal : new String[] {Long.toString(level), level + "L", level + "s"}) {
-                ItemStack stack = ItemStack.of(TagParser.parseTag(
-                    "{id:\"minecraft:netherite_sword\",Count:1b,tag:{Enchantments:[{id:\"minecraft:sharpness\",lvl:" + literal + "}]}}"));
+                ItemStack stack = ItemStack.of(TagParser.parseTag("{id:\"minecraft:netherite_sword\",Count:1b,tag:{Enchantments:[{id:\"minecraft:sharpness\",lvl:" + literal + "}]}}"));
                 stack = ItemStack.of(stack.save(new CompoundTag()));
                 assertEquals(level, EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SHARPNESS, stack));
                 assertTrue(Enchantments.SHARPNESS.getFullname(level).getString().endsWith(" " + level));
-                assertEquals(1.0F + (float) (level - 1L) * 0.5F,
-                    EnchantmentHelper.getDamageBonus(stack, MobType.UNDEFINED));
+                assertEquals(1.0F + (float) (level - 1L) * 0.5F, EnchantmentHelper.getDamageBonus(stack, MobType.UNDEFINED));
             }
         }
     }

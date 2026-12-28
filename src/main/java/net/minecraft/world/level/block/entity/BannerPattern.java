@@ -2,8 +2,7 @@ package net.minecraft.world.level.block.entity;
 
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Pair;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
@@ -11,6 +10,10 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
+
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 public class BannerPattern {
     final String hashname;
@@ -31,9 +34,11 @@ public class BannerPattern {
 
     @Nullable
     public static Holder<BannerPattern> byHash(String pHashname) {
-        return Registry.BANNER_PATTERN.holders().filter((p_222704_) -> {
-                                                    return (p_222704_.value()).hashname.equals(pHashname);
-                                                })
+        return Registry.BANNER_PATTERN
+                .holders()
+                .filter(p_222704_ -> {
+                    return (p_222704_.value()).hashname.equals(pHashname);
+                })
                 .findAny()
                 .orElse((Holder.Reference<BannerPattern>) null);
     }

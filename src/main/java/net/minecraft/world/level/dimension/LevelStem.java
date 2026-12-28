@@ -4,10 +4,7 @@ import com.google.common.collect.ImmutableSet;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Optional;
-import java.util.Set;
-import java.util.function.Function;
-import java.util.stream.Stream;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
@@ -21,10 +18,16 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Stream;
+
 public final class LevelStem {
-    public static final Codec<LevelStem> CODEC = RecordCodecBuilder.create((p_63986_) -> {
-        return p_63986_.group(DimensionType.CODEC.fieldOf("type").forGetter(LevelStem::typeHolder), ChunkGenerator.CODEC.fieldOf("generator").forGetter(LevelStem::generator)).apply(p_63986_, p_63986_.stable(LevelStem::new));
-    });
+    public static final Codec<LevelStem> CODEC =
+            RecordCodecBuilder.create(p_63986_ -> {
+                return p_63986_.group(DimensionType.CODEC.fieldOf("type").forGetter(LevelStem::typeHolder), ChunkGenerator.CODEC.fieldOf("generator").forGetter(LevelStem::generator)).apply(p_63986_, p_63986_.stable(LevelStem::new));
+            });
     public static final ResourceKey<LevelStem> OVERWORLD = ResourceKey.create(Registry.LEVEL_STEM_REGISTRY, new ResourceLocation("overworld"));
     public static final ResourceKey<LevelStem> NETHER = ResourceKey.create(Registry.LEVEL_STEM_REGISTRY, new ResourceLocation("the_nether"));
     public static final ResourceKey<LevelStem> END = ResourceKey.create(Registry.LEVEL_STEM_REGISTRY, new ResourceLocation("the_end"));
@@ -46,19 +49,22 @@ public final class LevelStem {
     }
 
     public static Stream<ResourceKey<LevelStem>> keysInOrder(Stream<ResourceKey<LevelStem>> p_223606_) {
-        return Stream.concat(BUILTIN_ORDER.stream(), p_223606_.filter((p_223600_) -> {
-            return !BUILTIN_ORDER.contains(p_223600_);
-        }));
+        return Stream.concat(
+                BUILTIN_ORDER.stream(),
+                p_223606_.filter(p_223600_ -> {
+                    return !BUILTIN_ORDER.contains(p_223600_);
+                }));
     }
 
     public static Registry<LevelStem> sortMap(Registry<LevelStem> pRegistry) {
         WritableRegistry<LevelStem> writableregistry = new MappedRegistry<>(Registry.LEVEL_STEM_REGISTRY, Lifecycle.experimental(), (Function<LevelStem, Holder.Reference<LevelStem>>) null);
-        keysInOrder(pRegistry.registryKeySet().stream()).forEach((p_223604_) -> {
-            LevelStem levelstem = pRegistry.get(p_223604_);
-            if (levelstem != null) {
-                writableregistry.register(p_223604_, levelstem, pRegistry.lifecycle(levelstem));
-            }
-        });
+        keysInOrder(pRegistry.registryKeySet().stream())
+                .forEach(p_223604_ -> {
+                    LevelStem levelstem = pRegistry.get(p_223604_);
+                    if (levelstem != null) {
+                        writableregistry.register(p_223604_, levelstem, pRegistry.lifecycle(levelstem));
+                    }
+                });
         return writableregistry;
     }
 

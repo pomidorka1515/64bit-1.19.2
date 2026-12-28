@@ -3,10 +3,7 @@ package net.minecraft.world.level.pathfinder;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.netty.buffer.Unpooled;
-import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
@@ -26,8 +23,14 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 
 class PathTest {
     @BeforeAll
@@ -37,14 +40,12 @@ class PathTest {
     }
 
     static List<Int1088> coordinates() {
-        List<Int1088> values = new ArrayList<>(List.of(Int1088.ZERO, Int1088.MIN, Int1088.MAX,
-                Int1088.ONE.shiftLeftSaturated(127), Int1088.fromDoubleFloorSaturated(Double.MAX_VALUE)));
+        List<Int1088> values = new ArrayList<>(List.of(Int1088.ZERO, Int1088.MIN, Int1088.MAX, Int1088.ONE.shiftLeftSaturated(127), Int1088.fromDoubleFloorSaturated(Double.MAX_VALUE)));
         for (int bit = 64; bit <= 1024; bit += 64) {
             BigInteger seam = BigInteger.ONE.shiftLeft(bit);
             for (int sign : new int[] {-1, 1}) {
                 for (int offset = -1; offset <= 1; ++offset) {
-                    values.add(Int1088.parseDecimal(seam.multiply(BigInteger.valueOf(sign))
-                            .add(BigInteger.valueOf(offset)).toString()));
+                    values.add(Int1088.parseDecimal(seam.multiply(BigInteger.valueOf(sign)).add(BigInteger.valueOf(offset)).toString()));
                 }
             }
         }
@@ -103,8 +104,7 @@ class PathTest {
             Int1088 startX = x.equals(Int1088.MAX) ? x.addSaturated(Int1088.fromLong(-8L)) : x;
             Int1088 startZ = startX.not();
             Node first = new Node(startX, 64, startZ);
-            Node second = new Node(startX.addSaturated(Int1088.fromLong(3L)), 68,
-                    startZ.addSaturated(Int1088.fromLong(-4L)));
+            Node second = new Node(startX.addSaturated(Int1088.fromLong(3L)), 68, startZ.addSaturated(Int1088.fromLong(-4L)));
             assertEquals((float) Math.sqrt(41.0D), first.distanceTo(second));
             assertEquals(5.0F, first.distanceToXZ(second));
             assertEquals(41.0F, first.distanceToSqr(second));
@@ -137,8 +137,7 @@ class PathTest {
         Node max = new Node(Int1088.MAX, Integer.MAX_VALUE, Int1088.MAX);
         assertTrue(min.distanceTo(max) > 1.0E18F);
         assertTrue(Float.isFinite(min.distanceToSqr(max)));
-        assertEquals(4294967296.0F, new Node(0L, Integer.MIN_VALUE, 0L)
-                .distanceTo(new Node(0L, Integer.MAX_VALUE, 0L)));
+        assertEquals(4294967296.0F, new Node(0L, Integer.MIN_VALUE, 0L).distanceTo(new Node(0L, Integer.MAX_VALUE, 0L)));
     }
 
     @Test
@@ -150,8 +149,7 @@ class PathTest {
             for (boolean flying : new boolean[] {false, true}) {
                 Path path = new Path(List.of(node), node.asBlockPos(), true);
                 // Equal coordinates with distinct object identities, as after decoding.
-                SectorVec3 position = SectorVec3.fromBlockAndFraction(copy(x), 0.5D,
-                        flying ? 64.5D : 65.0D, copy(z), 0.5D);
+                SectorVec3 position = SectorVec3.fromBlockAndFraction(copy(x), 0.5D, flying ? 64.5D : 65.0D, copy(z), 0.5D);
                 set(Entity.class, mob, "sectorPosition", position);
                 set(Entity.class, mob, "positionBlockX", position.blockX());
                 set(Entity.class, mob, "positionBlockZ", position.blockZ());
@@ -193,10 +191,8 @@ class PathTest {
             assertNull(region.getChunkForCollisions(x.xor(Int1088.ONE.shiftLeftSaturated(1024)), z));
             assertNull(region.getChunkForCollisions(x, z.xor(Int1088.ONE.shiftLeftSaturated(1024))));
         }
-        assertThrows(IllegalArgumentException.class, () -> new PathNavigationRegion(null,
-                new BlockPos(16L, 0, 0L), BlockPos.ZERO));
-        assertThrows(IllegalArgumentException.class, () -> new PathNavigationRegion(null,
-                new BlockPos(Int1088.MIN, 0, Int1088.ZERO), new BlockPos(Int1088.MAX, 0, Int1088.ZERO)));
+        assertThrows(IllegalArgumentException.class, () -> new PathNavigationRegion(null, new BlockPos(16L, 0, 0L), BlockPos.ZERO));
+        assertThrows(IllegalArgumentException.class, () -> new PathNavigationRegion(null, new BlockPos(Int1088.MIN, 0, Int1088.ZERO), new BlockPos(Int1088.MAX, 0, Int1088.ZERO)));
     }
 
     private static Int1088 copy(Int1088 value) {
@@ -231,25 +227,55 @@ class PathTest {
 
     static class TestMob extends Mob {
         private MoveControl control;
-        private TestMob() { super(EntityType.PIG, null); }
-        public double getAttributeValue(Attribute attribute) { return 16.0D; }
-        public float getPathfindingMalus(BlockPathTypes type) { return 0.0F; }
-        public MoveControl getMoveControl() { return this.control; }
+
+        private TestMob() {
+            super(EntityType.PIG, null);
+        }
+
+        public double getAttributeValue(Attribute attribute) {
+            return 16.0D;
+        }
+
+        public float getPathfindingMalus(BlockPathTypes type) {
+            return 0.0F;
+        }
+
+        public MoveControl getMoveControl() {
+            return this.control;
+        }
     }
 
     private static class PausedNavigation extends PathNavigation {
-        PausedNavigation(Mob mob) { super(mob, null); }
-        protected PathFinder createPathFinder(int limit) { return new PathFinder(new WalkNodeEvaluator(), limit); }
-        protected boolean canUpdatePath() { return false; }
-        protected double getGroundY(BlockPos pos, double y) { return y; }
+        PausedNavigation(Mob mob) {
+            super(mob, null);
+        }
+
+        protected PathFinder createPathFinder(int limit) {
+            return new PathFinder(new WalkNodeEvaluator(), limit);
+        }
+
+        protected boolean canUpdatePath() {
+            return false;
+        }
+
+        protected double getGroundY(BlockPos pos, double y) {
+            return y;
+        }
     }
 
     private static class PausedFlyingNavigation extends FlyingPathNavigation {
-        PausedFlyingNavigation(Mob mob) { super(mob, null); }
-        protected boolean canUpdatePath() { return false; }
+        PausedFlyingNavigation(Mob mob) {
+            super(mob, null);
+        }
+
+        protected boolean canUpdatePath() {
+            return false;
+        }
     }
 
     private static class SnapshotRegion extends PathNavigationRegion {
-        private SnapshotRegion() { super(null, BlockPos.ZERO, BlockPos.ZERO); }
+        private SnapshotRegion() {
+            super(null, BlockPos.ZERO, BlockPos.ZERO);
+        }
     }
 }

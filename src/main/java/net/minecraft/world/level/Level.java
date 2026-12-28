@@ -2,13 +2,7 @@ package net.minecraft.world.level;
 
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
-import java.io.IOException;
-import java.util.Iterator;
-import java.util.List;
-import java.util.function.Consumer;
-import java.util.function.Predicate;
-import java.util.function.Supplier;
-import javax.annotation.Nullable;
+
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -67,10 +61,17 @@ import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.WritableLevelData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.SectorAABB;
-import net.minecraft.world.phys.SectorPhysicsOrigin;
 import net.minecraft.world.phys.SectorVec3;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Scoreboard;
+
+import java.io.IOException;
+import java.util.Iterator;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+
+import javax.annotation.Nullable;
 
 public abstract class Level implements LevelAccessor, AutoCloseable {
     public static final Codec<ResourceKey<Level>> RESOURCE_KEY_CODEC = ResourceKey.codec(Registry.DIMENSION_REGISTRY);
@@ -99,9 +100,12 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     protected float oThunderLevel;
     protected float thunderLevel;
     public final RandomSource random = RandomSource.create();
-    /** @deprecated */
-    @Deprecated
-    private final RandomSource threadSafeRandom = RandomSource.createThreadSafe();
+
+    /**
+     * @deprecated
+     */
+    @Deprecated private final RandomSource threadSafeRandom = RandomSource.createThreadSafe();
+
     private final ResourceKey<DimensionType> dimensionTypeId;
     private final Holder<DimensionType> dimensionTypeRegistration;
     protected final WritableLevelData levelData;
@@ -112,23 +116,34 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     private final ResourceKey<Level> dimension;
     private long subTickCount;
 
-    protected Level(WritableLevelData pLevelData, ResourceKey<Level> pDimension, Holder<DimensionType> pDimensionTypeRegistration, Supplier<ProfilerFiller> pProfiler, boolean pIsClientSide, boolean pIsDebug, long pBiomeZoomSeed, int pMaxChainedNeighborUpdates) {
+    protected Level(
+            WritableLevelData pLevelData,
+            ResourceKey<Level> pDimension,
+            Holder<DimensionType> pDimensionTypeRegistration,
+            Supplier<ProfilerFiller> pProfiler,
+            boolean pIsClientSide,
+            boolean pIsDebug,
+            long pBiomeZoomSeed,
+            int pMaxChainedNeighborUpdates) {
         this.profiler = pProfiler;
         this.levelData = pLevelData;
         this.dimensionTypeRegistration = pDimensionTypeRegistration;
-        this.dimensionTypeId = pDimensionTypeRegistration.unwrapKey().orElseThrow(() -> {
-            return new IllegalArgumentException("Dimension must be registered, got " + pDimensionTypeRegistration);
-        });
+        this.dimensionTypeId =
+                pDimensionTypeRegistration
+                        .unwrapKey()
+                        .orElseThrow(() -> {
+                            return new IllegalArgumentException("Dimension must be registered, got " + pDimensionTypeRegistration);
+                        });
         final DimensionType dimensiontype = pDimensionTypeRegistration.value();
         this.dimension = pDimension;
         this.isClientSide = pIsClientSide;
         if (dimensiontype.coordinateScale() != 1.0D) {
-            this.worldBorder = new WorldBorder() {
-                public SectorVec3 getExactCenter() {
-                    return net.minecraft.commands.CoordinateScale.scale(super.getExactCenter(),
-                            1.0D / dimensiontype.coordinateScale());
-                }
-            };
+            this.worldBorder =
+                    new WorldBorder() {
+                        public SectorVec3 getExactCenter() {
+                            return net.minecraft.commands.CoordinateScale.scale(super.getExactCenter(), 1.0D / dimensiontype.coordinateScale());
+                        }
+                    };
         } else {
             this.worldBorder = new WorldBorder();
         }
@@ -211,15 +226,19 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
             return false;
         } else {
             LevelChunk levelchunk = this.getChunkAt(pPos);
-            if (levelchunk == null)
-                return false;
+            if (levelchunk == null) return false;
             Block block = pState.getBlock();
             BlockState blockstate = levelchunk.setBlockState(pPos, pState, (pFlags & 64) != 0);
             if (blockstate == null) {
                 return false;
             } else {
                 BlockState blockstate1 = this.getBlockState(pPos);
-                if ((pFlags & 128) == 0 && blockstate1 != blockstate && (blockstate1.getLightBlock(this, pPos) != blockstate.getLightBlock(this, pPos) || blockstate1.getLightEmission() != blockstate.getLightEmission() || blockstate1.useShapeForLightOcclusion() || blockstate.useShapeForLightOcclusion())) {
+                if ((pFlags & 128) == 0
+                        && blockstate1 != blockstate
+                        && (blockstate1.getLightBlock(this, pPos) != blockstate.getLightBlock(this, pPos)
+                                || blockstate1.getLightEmission() != blockstate.getLightEmission()
+                                || blockstate1.useShapeForLightOcclusion()
+                                || blockstate.useShapeForLightOcclusion())) {
                     this.getProfiler().push("queueCheckLight");
                     this.getChunkSource().getLightEngine().checkBlock(pPos);
                     this.getProfiler().pop();
@@ -256,8 +275,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         }
     }
 
-    public void onBlockStateChange(BlockPos pPos, BlockState pBlockState, BlockState pNewState) {
-    }
+    public void onBlockStateChange(BlockPos pPos, BlockState pBlockState, BlockState pNewState) {}
 
     public boolean removeBlock(BlockPos pPos, boolean pIsMoving) {
         FluidState fluidstate = this.getFluidState(pPos);
@@ -288,8 +306,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         }
     }
 
-    public void addDestroyBlockEffect(BlockPos pPos, BlockState pState) {
-    }
+    public void addDestroyBlockEffect(BlockPos pPos, BlockState pState) {}
 
     public boolean setBlockAndUpdate(BlockPos pPos, BlockState pState) {
         return this.setBlock(pPos, pState, 3);
@@ -297,20 +314,15 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     public abstract void sendBlockUpdated(BlockPos pPos, BlockState pOldState, BlockState pNewState, int pFlags);
 
-    public void setBlocksDirty(BlockPos pBlockPos, BlockState pOldState, BlockState pNewState) {
-    }
+    public void setBlocksDirty(BlockPos pBlockPos, BlockState pOldState, BlockState pNewState) {}
 
-    public void updateNeighborsAt(BlockPos pPos, Block pBlock) {
-    }
+    public void updateNeighborsAt(BlockPos pPos, Block pBlock) {}
 
-    public void updateNeighborsAtExceptFromFacing(BlockPos pPos, Block pBlockType, Direction pSkipSide) {
-    }
+    public void updateNeighborsAtExceptFromFacing(BlockPos pPos, Block pBlockType, Direction pSkipSide) {}
 
-    public void neighborChanged(BlockPos pPos, Block pBlock, BlockPos pFromPos) {
-    }
+    public void neighborChanged(BlockPos pPos, Block pBlock, BlockPos pFromPos) {}
 
-    public void neighborChanged(BlockState p_220379_, BlockPos p_220380_, Block p_220381_, BlockPos p_220382_, boolean p_220383_) {
-    }
+    public void neighborChanged(BlockState p_220379_, BlockPos p_220380_, Block p_220381_, BlockPos p_220382_, boolean p_220383_) {}
 
     public void neighborShapeChanged(Direction p_220385_, BlockState p_220386_, BlockPos p_220387_, BlockPos p_220388_, int p_220389_, int p_220390_) {
         this.neighborUpdater.shapeUpdate(p_220385_, p_220386_, p_220387_, p_220388_, p_220389_, p_220390_);
@@ -324,8 +336,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         int i;
         if (this.hasChunk(SectionPos.blockToSectionCoord(pX), SectionPos.blockToSectionCoord(pZ))) {
             LevelChunk chunk = this.getChunk(SectionPos.blockToSectionCoord(pX), SectionPos.blockToSectionCoord(pZ));
-            i = chunk == null ? this.getMinBuildHeight()
-                               : chunk.getHeight(pHeightmapType, (int) (pX.lowLimb() & 15L), (int) (pZ.lowLimb() & 15L)) + 1;
+            i = chunk == null ? this.getMinBuildHeight() : chunk.getHeight(pHeightmapType, (int) (pX.lowLimb() & 15L), (int) (pZ.lowLimb() & 15L)) + 1;
         } else {
             i = this.getMinBuildHeight();
         }
@@ -343,15 +354,13 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         }
 
         /*
-       * Raycasts and AI queries must never synchronously create a server
-       * chunk.  getChunkNow only observes an already-completed FULL future on
-       * the server thread, so it cannot park the tick thread behind worldgen.
-       * Keep the old blocking path for client levels and non-server regions.
-       */
+         * Raycasts and AI queries must never synchronously create a server
+         * chunk.  getChunkNow only observes an already-completed FULL future on
+         * the server thread, so it cannot park the tick thread behind worldgen.
+         * Keep the old blocking path for client levels and non-server regions.
+         */
         if (this instanceof ServerLevel serverLevel) {
-            LevelChunk chunk = serverLevel.getChunkSource().getChunkNow(
-                    SectionPos.blockToSectionCoord(pPos.getX()),
-                    SectionPos.blockToSectionCoord(pPos.getZ()));
+            LevelChunk chunk = serverLevel.getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(pPos.getX()), SectionPos.blockToSectionCoord(pPos.getZ()));
             return chunk == null ? Blocks.VOID_AIR.defaultBlockState() : chunk.getBlockState(pPos);
         }
 
@@ -365,9 +374,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         }
 
         if (this instanceof ServerLevel serverLevel) {
-            LevelChunk chunk = serverLevel.getChunkSource().getChunkNow(
-                    SectionPos.blockToSectionCoord(pPos.getX()),
-                    SectionPos.blockToSectionCoord(pPos.getZ()));
+            LevelChunk chunk = serverLevel.getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(pPos.getX()), SectionPos.blockToSectionCoord(pPos.getZ()));
             return chunk == null ? Fluids.EMPTY.defaultFluidState() : chunk.getFluidState(pPos);
         }
 
@@ -384,12 +391,10 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     public void playSound(@Nullable Player pPlayer, BlockPos pPos, SoundEvent pSound, SoundSource pCategory, float pVolume, float pPitch) {
-        this.playSeededSound(pPlayer, SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 0.5D, pPos.getZ(), 0.5D), pSound, pCategory, pVolume, pPitch,
-                this.threadSafeRandom.nextLong());
+        this.playSeededSound(pPlayer, SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 0.5D, pPos.getZ(), 0.5D), pSound, pCategory, pVolume, pPitch, this.threadSafeRandom.nextLong());
     }
 
-    public abstract void playSeededSound(@Nullable Player player, SectorVec3 position, SoundEvent sound, SoundSource source,
-            float volume, float pitch, long seed);
+    public abstract void playSeededSound(@Nullable Player player, SectorVec3 position, SoundEvent sound, SoundSource source, float volume, float pitch, long seed);
 
     public abstract void playSeededSound(@Nullable Player pPlayer, Entity pEntity, SoundEvent pSoundEvent, SoundSource pSoundSource, float pVolume, float pPitch, long pSeed);
 
@@ -402,28 +407,22 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     /** Exact local-sound entry point for long-coordinate callers. */
-    public void playLocalSound(SectorVec3 position, SoundEvent sound, SoundSource source, float volume, float pitch,
-            boolean distanceDelay) {
+    public void playLocalSound(SectorVec3 position, SoundEvent sound, SoundSource source, float volume, float pitch, boolean distanceDelay) {
         // Server levels do not play local sounds. ClientLevel implements the exact path.
     }
 
     /** Adds a particle at an exact X/Z world coordinate. */
     @Override
-    public void addParticle(ParticleOptions options, SectorVec3 position, double xd, double yd, double zd) {
-    }
+    public void addParticle(ParticleOptions options, SectorVec3 position, double xd, double yd, double zd) {}
 
     /** Adds a limiter-controlled particle at an exact X/Z world coordinate. */
-    public void addParticle(ParticleOptions options, boolean force, SectorVec3 position, double xd, double yd, double zd) {
-    }
+    public void addParticle(ParticleOptions options, boolean force, SectorVec3 position, double xd, double yd, double zd) {}
 
     /** Adds an always-visible particle at an exact X/Z world coordinate. */
-    public void addAlwaysVisibleParticle(ParticleOptions options, SectorVec3 position, double xd, double yd, double zd) {
-    }
+    public void addAlwaysVisibleParticle(ParticleOptions options, SectorVec3 position, double xd, double yd, double zd) {}
 
     /** Adds a force-controlled always-visible particle at an exact X/Z world coordinate. */
-    public void addAlwaysVisibleParticle(ParticleOptions options, boolean force, SectorVec3 position,
-            double xd, double yd, double zd) {
-    }
+    public void addAlwaysVisibleParticle(ParticleOptions options, boolean force, SectorVec3 position, double xd, double yd, double zd) {}
 
     public float getSunAngle(float pPartialTicks) {
         float f = this.getTimeOfDay(pPartialTicks);
@@ -481,19 +480,15 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return this.shouldTickBlocksAt(new ChunkPos(p_220394_));
     }
 
-    public Explosion explode(@Nullable Entity source, SectorVec3 position, float radius,
-            Explosion.BlockInteraction blockInteraction) {
+    public Explosion explode(@Nullable Entity source, SectorVec3 position, float radius, Explosion.BlockInteraction blockInteraction) {
         return this.explode(source, (DamageSource) null, (ExplosionDamageCalculator) null, position, radius, false, blockInteraction);
     }
 
-    public Explosion explode(@Nullable Entity source, SectorVec3 position, float radius, boolean fire,
-            Explosion.BlockInteraction blockInteraction) {
+    public Explosion explode(@Nullable Entity source, SectorVec3 position, float radius, boolean fire, Explosion.BlockInteraction blockInteraction) {
         return this.explode(source, (DamageSource) null, (ExplosionDamageCalculator) null, position, radius, fire, blockInteraction);
     }
 
-    public Explosion explode(@Nullable Entity source, @Nullable DamageSource damageSource,
-            @Nullable ExplosionDamageCalculator damageCalculator, SectorVec3 position, float radius,
-            boolean fire, Explosion.BlockInteraction blockInteraction) {
+    public Explosion explode(@Nullable Entity source, @Nullable DamageSource damageSource, @Nullable ExplosionDamageCalculator damageCalculator, SectorVec3 position, float radius, boolean fire, Explosion.BlockInteraction blockInteraction) {
         Explosion explosion = new Explosion(this, source, damageSource, damageCalculator, position, radius, fire, blockInteraction);
         explosion.explode();
         explosion.finalizeExplosion(true);
@@ -504,8 +499,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     @Nullable
     public BlockEntity getBlockEntity(BlockPos pPos) {
-        if (this.isOutsideBuildHeight(pPos)
-                || !this.isClientSide && Thread.currentThread() != this.thread) {
+        if (this.isOutsideBuildHeight(pPos) || !this.isClientSide && Thread.currentThread() != this.thread) {
             return null;
         }
         LevelChunk chunk = this.getChunkAt(pPos);
@@ -516,22 +510,19 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         BlockPos blockpos = pBlockEntity.getBlockPos();
         if (!this.isOutsideBuildHeight(blockpos)) {
             LevelChunk chunk = this.getChunkAt(blockpos);
-            if (chunk != null)
-                chunk.addAndRegisterBlockEntity(pBlockEntity);
+            if (chunk != null) chunk.addAndRegisterBlockEntity(pBlockEntity);
         }
     }
 
     public void removeBlockEntity(BlockPos pPos) {
         if (!this.isOutsideBuildHeight(pPos)) {
             LevelChunk chunk = this.getChunkAt(pPos);
-            if (chunk != null)
-                chunk.removeBlockEntity(pPos);
+            if (chunk != null) chunk.removeBlockEntity(pPos);
         }
     }
 
     public boolean isLoaded(BlockPos pPos) {
-        return !this.isOutsideBuildHeight(pPos)
-                && this.getChunkSource().hasChunk(SectionPos.blockToSectionCoord(pPos.getX()), SectionPos.blockToSectionCoord(pPos.getZ()));
+        return !this.isOutsideBuildHeight(pPos) && this.getChunkSource().hasChunk(SectionPos.blockToSectionCoord(pPos.getX()), SectionPos.blockToSectionCoord(pPos.getZ()));
     }
 
     public boolean loadedAndEntityCanStandOnFace(BlockPos pPos, Entity pEntity, Direction pDirection) {
@@ -613,42 +604,48 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         }
         this.getProfiler().incrementCounter("getEntities");
         List<Entity> list = Lists.newArrayList();
-        this.getEntities().get(pBoundingBox, (p_151522_) -> {
-            if (p_151522_ != pEntity && pPredicate.test(p_151522_)) {
-                list.add(p_151522_);
-            }
+        this.getEntities()
+                .get(
+                        pBoundingBox,
+                        p_151522_ -> {
+                            if (p_151522_ != pEntity && pPredicate.test(p_151522_)) {
+                                list.add(p_151522_);
+                            }
 
-            if (p_151522_ instanceof EnderDragon) {
-                for (EnderDragonPart enderdragonpart : ((EnderDragon) p_151522_).getSubEntities()) {
-                    if (p_151522_ != pEntity && pPredicate.test(enderdragonpart)) {
-                        list.add(enderdragonpart);
-                    }
-                }
-            }
-        });
+                            if (p_151522_ instanceof EnderDragon) {
+                                for (EnderDragonPart enderdragonpart : ((EnderDragon) p_151522_).getSubEntities()) {
+                                    if (p_151522_ != pEntity && pPredicate.test(enderdragonpart)) {
+                                        list.add(enderdragonpart);
+                                    }
+                                }
+                            }
+                        });
         return list;
     }
 
     public <T extends Entity> List<T> getEntities(EntityTypeTest<Entity, T> pEntityTypeTest, AABB pArea, Predicate<? super T> pPredicate) {
         SectorAABB exactBox = pArea.getSectorBounds();
-        if (exactBox != null)
-            return this.getSectorEntities(pEntityTypeTest, exactBox, pPredicate);
+        if (exactBox != null) return this.getSectorEntities(pEntityTypeTest, exactBox, pPredicate);
         this.getProfiler().incrementCounter("getEntities");
         List<T> list = Lists.newArrayList();
-        this.getEntities().get(pEntityTypeTest, pArea, (p_151539_) -> {
-            if (pPredicate.test(p_151539_)) {
-                list.add(p_151539_);
-            }
+        this.getEntities()
+                .get(
+                        pEntityTypeTest,
+                        pArea,
+                        p_151539_ -> {
+                            if (pPredicate.test(p_151539_)) {
+                                list.add(p_151539_);
+                            }
 
-            if (p_151539_ instanceof EnderDragon enderdragon) {
-                for (EnderDragonPart enderdragonpart : enderdragon.getSubEntities()) {
-                    T t = pEntityTypeTest.tryCast(enderdragonpart);
-                    if (t != null && pPredicate.test(t)) {
-                        list.add(t);
-                    }
-                }
-            }
-        });
+                            if (p_151539_ instanceof EnderDragon enderdragon) {
+                                for (EnderDragonPart enderdragonpart : enderdragon.getSubEntities()) {
+                                    T t = pEntityTypeTest.tryCast(enderdragonpart);
+                                    if (t != null && pPredicate.test(t)) {
+                                        list.add(t);
+                                    }
+                                }
+                            }
+                        });
         return list;
     }
 
@@ -658,8 +655,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public void blockEntityChanged(BlockPos pPos) {
         if (this.hasChunkAt(pPos)) {
             LevelChunk chunk = this.getChunkAt(pPos);
-            if (chunk != null)
-                chunk.setUnsaved(true);
+            if (chunk != null) chunk.setUnsaved(true);
         }
     }
 
@@ -709,8 +705,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         }
     }
 
-    public void disconnect() {
-    }
+    public void disconnect() {}
 
     public long getGameTime() {
         return this.levelData.getGameTime();
@@ -724,8 +719,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return true;
     }
 
-    public void broadcastEntityEvent(Entity pEntity, byte pState) {
-    }
+    public void broadcastEntityEvent(Entity pEntity, byte pState) {}
 
     public void blockEvent(BlockPos pPos, Block pBlock, int pEventID, int pEventParam) {
         this.getBlockState(pPos).triggerEvent(this, pPos, pEventID, pEventParam);
@@ -796,18 +790,21 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     public abstract int getFreeMapId();
 
-    public void globalLevelEvent(int pId, BlockPos pPos, int pData) {
-    }
+    public void globalLevelEvent(int pId, BlockPos pPos, int pData) {}
 
     public CrashReportCategory fillReportDetails(CrashReport pReport) {
         CrashReportCategory crashreportcategory = pReport.addCategory("Affected level", 1);
-        crashreportcategory.setDetail("All players", () -> {
-            return this.players().size() + " total; " + this.players();
-        });
+        crashreportcategory.setDetail(
+                "All players",
+                () -> {
+                    return this.players().size() + " total; " + this.players();
+                });
         crashreportcategory.setDetail("Chunk stats", this.getChunkSource()::gatherStats);
-        crashreportcategory.setDetail("Level dimension", () -> {
-            return this.dimension().location().toString();
-        });
+        crashreportcategory.setDetail(
+                "Level dimension",
+                () -> {
+                    return this.dimension().location().toString();
+                });
 
         try {
             this.levelData.fillCrashReportCategory(crashreportcategory, this);
@@ -821,12 +818,10 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public abstract void destroyBlockProgress(int pBreakerId, BlockPos pPos, int pProgress);
 
     /** Legacy double firework entry point. Exact callers use the SectorVec3 overload. */
-    public void createFireworks(double pX, double pY, double pZ, double pMotionX, double pMotionY, double pMotionZ, @Nullable CompoundTag pCompound) {
-    }
+    public void createFireworks(double pX, double pY, double pZ, double pMotionX, double pMotionY, double pMotionZ, @Nullable CompoundTag pCompound) {}
 
     /** Creates a firework particle sequence at an exact X/Z position. */
-    public void createFireworks(SectorVec3 position, double xd, double yd, double zd, @Nullable CompoundTag fireworks) {
-    }
+    public void createFireworks(SectorVec3 position, double xd, double yd, double zd, @Nullable CompoundTag fireworks) {}
 
     public abstract Scoreboard getScoreboard();
 
@@ -854,8 +849,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         if (this.hasChunkAt(pPos)) {
             f = this.getMoonBrightness();
             LevelChunk chunk = this.getChunkAt(pPos);
-            if (chunk != null)
-                i = chunk.getInhabitedTime();
+            if (chunk != null) i = chunk.getInhabitedTime();
         }
 
         return new DifficultyInstance(this.getDifficulty(), this.getDayTime(), i, f);
@@ -865,8 +859,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return this.skyDarken;
     }
 
-    public void setSkyFlashTime(int pTimeFlash) {
-    }
+    public void setSkyFlashTime(int pTimeFlash) {}
 
     public WorldBorder getWorldBorder() {
         return this.worldBorder;

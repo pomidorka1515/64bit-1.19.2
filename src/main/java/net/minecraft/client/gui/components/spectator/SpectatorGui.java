@@ -2,7 +2,7 @@ package net.minecraft.client.gui.components.spectator;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
@@ -16,6 +16,8 @@ import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class SpectatorGui extends GuiComponent implements SpectatorMenuListener {
     private static final ResourceLocation WIDGETS_LOCATION = new ResourceLocation("textures/gui/widgets.png");
@@ -24,8 +26,7 @@ public class SpectatorGui extends GuiComponent implements SpectatorMenuListener 
     private static final long FADE_OUT_TIME = 2000L;
     private final Minecraft minecraft;
     private long lastSelectionTime;
-    @Nullable
-    private SpectatorMenu menu;
+    @Nullable private SpectatorMenu menu;
 
     public SpectatorGui(Minecraft pMinecraft) {
         this.minecraft = pMinecraft;
@@ -123,8 +124,7 @@ public class SpectatorGui extends GuiComponent implements SpectatorMenuListener 
 
     public void onMouseScrolled(int pAmount) {
         int i;
-        for (i = this.menu.getSelectedSlot() + pAmount; i >= 0 && i <= 8 && (this.menu.getItem(i) == SpectatorMenu.EMPTY_SLOT || !this.menu.getItem(i).isEnabled()); i += pAmount) {
-        }
+        for (i = this.menu.getSelectedSlot() + pAmount; i >= 0 && i <= 8 && (this.menu.getItem(i) == SpectatorMenu.EMPTY_SLOT || !this.menu.getItem(i).isEnabled()); i += pAmount) {}
 
         if (i >= 0 && i <= 8) {
             this.menu.selectSlot(i);

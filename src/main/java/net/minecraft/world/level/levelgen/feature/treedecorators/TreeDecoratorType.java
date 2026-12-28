@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.feature.treedecorators;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.Registry;
 
 public class TreeDecoratorType<P extends TreeDecorator> {

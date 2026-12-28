@@ -2,6 +2,11 @@ package net.minecraft.util;
 
 import com.google.common.collect.ImmutableMap;
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.Util;
+
+import org.slf4j.Logger;
+
 import java.io.Closeable;
 import java.io.File;
 import java.io.IOException;
@@ -12,8 +17,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.minecraft.Util;
-import org.slf4j.Logger;
 
 public class FileZipper implements Closeable {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -61,9 +64,13 @@ public class FileZipper implements Closeable {
                 Path path3 = path.resolve(pPath.getParent().relativize(pPath).toString());
                 Files.copy(path3, pPath);
             } else {
-                Stream<Path> stream = Files.find(pPath, Integer.MAX_VALUE, (p_144707_, p_144708_) -> {
-                    return p_144708_.isRegularFile();
-                });
+                Stream<Path> stream =
+                        Files.find(
+                                pPath,
+                                Integer.MAX_VALUE,
+                                (p_144707_, p_144708_) -> {
+                                    return p_144708_.isRegularFile();
+                                });
 
                 try {
                     for (Path path1 : stream.collect(Collectors.toList())) {

@@ -2,6 +2,7 @@ package net.minecraft.client.gui.components;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -81,8 +82,7 @@ public abstract class AbstractSliderButton extends AbstractWidget {
         super.onDrag(pMouseX, pMouseY, pDragX, pDragY);
     }
 
-    public void playDownSound(SoundManager pHandler) {
-    }
+    public void playDownSound(SoundManager pHandler) {}
 
     public void onRelease(double pMouseX, double pMouseY) {
         super.playDownSound(Minecraft.getInstance().getSoundManager());

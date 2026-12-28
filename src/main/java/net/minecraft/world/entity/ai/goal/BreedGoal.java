@@ -1,20 +1,21 @@
 package net.minecraft.world.entity.ai.goal;
 
-import java.util.EnumSet;
-import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.level.Level;
+
+import java.util.EnumSet;
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 public class BreedGoal extends Goal {
     private static final TargetingConditions PARTNER_TARGETING = TargetingConditions.forNonCombat().range(8.0D).ignoreLineOfSight();
     protected final Animal animal;
     private final Class<? extends Animal> partnerClass;
     protected final Level level;
-    @Nullable
-    protected Animal partner;
+    @Nullable protected Animal partner;
     private int loveTime;
     private final double speedModifier;
 

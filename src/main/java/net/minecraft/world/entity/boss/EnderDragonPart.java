@@ -21,14 +21,11 @@ public class EnderDragonPart extends Entity {
         this.name = pName;
     }
 
-    protected void defineSynchedData() {
-    }
+    protected void defineSynchedData() {}
 
-    protected void readAdditionalSaveData(CompoundTag pCompound) {
-    }
+    protected void readAdditionalSaveData(CompoundTag pCompound) {}
 
-    protected void addAdditionalSaveData(CompoundTag pCompound) {
-    }
+    protected void addAdditionalSaveData(CompoundTag pCompound) {}
 
     public boolean isPickable() {
         return true;

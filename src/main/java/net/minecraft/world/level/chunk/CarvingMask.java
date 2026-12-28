@@ -1,16 +1,18 @@
 package net.minecraft.world.level.chunk;
 
-import java.util.BitSet;
-import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
+
+import java.util.BitSet;
+import java.util.stream.Stream;
 
 public class CarvingMask {
     private final int minY;
     private final BitSet mask;
-    private CarvingMask.Mask additionalMask = (p_196713_, p_196714_, p_196715_) -> {
-        return false;
-    };
+    private CarvingMask.Mask additionalMask =
+            (p_196713_, p_196714_, p_196715_) -> {
+                return false;
+            };
 
     public CarvingMask(int pMask, int pMinY) {
         this.minY = pMinY;
@@ -39,12 +41,13 @@ public class CarvingMask {
     }
 
     public Stream<BlockPos> stream(ChunkPos pPos) {
-        return this.mask.stream().mapToObj((p_196709_) -> {
-            int i = p_196709_ & 15;
-            int j = p_196709_ >> 4 & 15;
-            int k = p_196709_ >> 8;
-            return pPos.getBlockAt(i, k + this.minY, j);
-        });
+        return this.mask.stream()
+                .mapToObj(p_196709_ -> {
+                    int i = p_196709_ & 15;
+                    int j = p_196709_ >> 4 & 15;
+                    int k = p_196709_ >> 8;
+                    return pPos.getBlockAt(i, k + this.minY, j);
+                });
     }
 
     public long[] toArray() {

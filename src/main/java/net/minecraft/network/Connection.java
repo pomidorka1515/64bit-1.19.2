@@ -3,6 +3,7 @@ package net.minecraft.network;
 import com.google.common.collect.Queues;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.mojang.logging.LogUtils;
+
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelException;
@@ -25,12 +26,7 @@ import io.netty.channel.socket.nio.NioSocketChannel;
 import io.netty.handler.timeout.ReadTimeoutHandler;
 import io.netty.handler.timeout.TimeoutException;
 import io.netty.util.AttributeKey;
-import java.net.InetSocketAddress;
-import java.net.SocketAddress;
-import java.util.Queue;
-import java.util.concurrent.RejectedExecutionException;
-import javax.annotation.Nullable;
-import javax.crypto.Cipher;
+
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -40,34 +36,55 @@ import net.minecraft.network.protocol.login.ClientboundLoginDisconnectPacket;
 import net.minecraft.server.RunningOnDifferentThreadException;
 import net.minecraft.util.LazyLoadedValue;
 import net.minecraft.util.Mth;
+
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 import org.slf4j.Marker;
 import org.slf4j.MarkerFactory;
 
+import java.net.InetSocketAddress;
+import java.net.SocketAddress;
+import java.util.Queue;
+import java.util.concurrent.RejectedExecutionException;
+
+import javax.annotation.Nullable;
+import javax.crypto.Cipher;
+
 public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     private static final float AVERAGE_PACKETS_SMOOTHING = 0.75F;
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final Marker ROOT_MARKER = MarkerFactory.getMarker("NETWORK");
-    public static final Marker PACKET_MARKER = Util.make(MarkerFactory.getMarker("NETWORK_PACKETS"), (p_202569_) -> {
-        p_202569_.add(ROOT_MARKER);
-    });
-    public static final Marker PACKET_RECEIVED_MARKER = Util.make(MarkerFactory.getMarker("PACKET_RECEIVED"), (p_202562_) -> {
-        p_202562_.add(PACKET_MARKER);
-    });
-    public static final Marker PACKET_SENT_MARKER = Util.make(MarkerFactory.getMarker("PACKET_SENT"), (p_202557_) -> {
-        p_202557_.add(PACKET_MARKER);
-    });
+    public static final Marker PACKET_MARKER =
+            Util.make(
+                    MarkerFactory.getMarker("NETWORK_PACKETS"),
+                    p_202569_ -> {
+                        p_202569_.add(ROOT_MARKER);
+                    });
+    public static final Marker PACKET_RECEIVED_MARKER =
+            Util.make(
+                    MarkerFactory.getMarker("PACKET_RECEIVED"),
+                    p_202562_ -> {
+                        p_202562_.add(PACKET_MARKER);
+                    });
+    public static final Marker PACKET_SENT_MARKER =
+            Util.make(
+                    MarkerFactory.getMarker("PACKET_SENT"),
+                    p_202557_ -> {
+                        p_202557_.add(PACKET_MARKER);
+                    });
     public static final AttributeKey<ConnectionProtocol> ATTRIBUTE_PROTOCOL = AttributeKey.valueOf("protocol");
-    public static final LazyLoadedValue<NioEventLoopGroup> NETWORK_WORKER_GROUP = new LazyLoadedValue<>(() -> {
-        return new NioEventLoopGroup(0, (new ThreadFactoryBuilder()).setNameFormat("Netty Client IO #%d").setDaemon(true).build());
-    });
-    public static final LazyLoadedValue<EpollEventLoopGroup> NETWORK_EPOLL_WORKER_GROUP = new LazyLoadedValue<>(() -> {
-        return new EpollEventLoopGroup(0, (new ThreadFactoryBuilder()).setNameFormat("Netty Epoll Client IO #%d").setDaemon(true).build());
-    });
-    public static final LazyLoadedValue<DefaultEventLoopGroup> LOCAL_WORKER_GROUP = new LazyLoadedValue<>(() -> {
-        return new DefaultEventLoopGroup(0, (new ThreadFactoryBuilder()).setNameFormat("Netty Local Client IO #%d").setDaemon(true).build());
-    });
+    public static final LazyLoadedValue<NioEventLoopGroup> NETWORK_WORKER_GROUP =
+            new LazyLoadedValue<>(() -> {
+                return new NioEventLoopGroup(0, (new ThreadFactoryBuilder()).setNameFormat("Netty Client IO #%d").setDaemon(true).build());
+            });
+    public static final LazyLoadedValue<EpollEventLoopGroup> NETWORK_EPOLL_WORKER_GROUP =
+            new LazyLoadedValue<>(() -> {
+                return new EpollEventLoopGroup(0, (new ThreadFactoryBuilder()).setNameFormat("Netty Epoll Client IO #%d").setDaemon(true).build());
+            });
+    public static final LazyLoadedValue<DefaultEventLoopGroup> LOCAL_WORKER_GROUP =
+            new LazyLoadedValue<>(() -> {
+                return new DefaultEventLoopGroup(0, (new ThreadFactoryBuilder()).setNameFormat("Netty Local Client IO #%d").setDaemon(true).build());
+            });
     private final PacketFlow receiving;
     private final Queue<Connection.PacketHolder> queue = Queues.newConcurrentLinkedQueue();
     private Channel channel;
@@ -125,9 +142,11 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
                         LOGGER.debug("Failed to sent packet", pException);
                         ConnectionProtocol connectionprotocol = this.getCurrentProtocol();
                         Packet<?> packet = (Packet<?>) (connectionprotocol == ConnectionProtocol.LOGIN ? new ClientboundLoginDisconnectPacket(component) : new ClientboundDisconnectPacket(component));
-                        this.send(packet, PacketSendListener.thenRun(() -> {
-                            this.disconnect(component);
-                        }));
+                        this.send(
+                                packet,
+                                PacketSendListener.thenRun(() -> {
+                                    this.disconnect(component);
+                                }));
                         this.setReadOnly();
                     } else {
                         LOGGER.debug("Double fault", pException);
@@ -188,9 +207,11 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
         if (this.channel.eventLoop().inEventLoop()) {
             this.doSendPacket(pPacket, pSendListener, connectionprotocol, connectionprotocol1);
         } else {
-            this.channel.eventLoop().execute(() -> {
-                this.doSendPacket(pPacket, pSendListener, connectionprotocol, connectionprotocol1);
-            });
+            this.channel
+                    .eventLoop()
+                    .execute(() -> {
+                        this.doSendPacket(pPacket, pSendListener, connectionprotocol, connectionprotocol1);
+                    });
         }
     }
 
@@ -201,7 +222,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
 
         ChannelFuture channelfuture = this.channel.writeAndFlush(pPacket);
         if (pSendListener != null) {
-            channelfuture.addListener((p_243167_) -> {
+            channelfuture.addListener(p_243167_ -> {
                 if (p_243167_.isSuccess()) {
                     pSendListener.onSuccess();
                 } else {
@@ -294,16 +315,26 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
             lazyloadedvalue = NETWORK_WORKER_GROUP;
         }
 
-        (new Bootstrap()).group(lazyloadedvalue.get()).handler(new ChannelInitializer<Channel>() {
-                                                          protected void initChannel(Channel p_129552_) {
-                                                              try {
-                                                                  p_129552_.config().setOption(ChannelOption.TCP_NODELAY, true);
-                                                              } catch (ChannelException channelexception) {
-                                                              }
+        (new Bootstrap())
+                .group(lazyloadedvalue.get())
+                .handler(
+                        new ChannelInitializer<Channel>() {
+                            protected void initChannel(Channel p_129552_) {
+                                try {
+                                    p_129552_.config().setOption(ChannelOption.TCP_NODELAY, true);
+                                } catch (ChannelException channelexception) {
+                                }
 
-                                                              p_129552_.pipeline().addLast("timeout", new ReadTimeoutHandler(30)).addLast("splitter", new Varint21FrameDecoder()).addLast("decoder", new PacketDecoder(PacketFlow.CLIENTBOUND)).addLast("prepender", new Varint21LengthFieldPrepender()).addLast("encoder", new PacketEncoder(PacketFlow.SERVERBOUND)).addLast("packet_handler", connection);
-                                                          }
-                                                      })
+                                p_129552_
+                                        .pipeline()
+                                        .addLast("timeout", new ReadTimeoutHandler(30))
+                                        .addLast("splitter", new Varint21FrameDecoder())
+                                        .addLast("decoder", new PacketDecoder(PacketFlow.CLIENTBOUND))
+                                        .addLast("prepender", new Varint21LengthFieldPrepender())
+                                        .addLast("encoder", new PacketEncoder(PacketFlow.SERVERBOUND))
+                                        .addLast("packet_handler", connection);
+                            }
+                        })
                 .channel(oclass)
                 .connect(pAddress.getAddress(), pAddress.getPort())
                 .syncUninterruptibly();
@@ -312,11 +343,14 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
 
     public static Connection connectToLocalServer(SocketAddress pAddress) {
         final Connection connection = new Connection(PacketFlow.CLIENTBOUND);
-        (new Bootstrap()).group(LOCAL_WORKER_GROUP.get()).handler(new ChannelInitializer<Channel>() {
-                                                             protected void initChannel(Channel p_129557_) {
-                                                                 p_129557_.pipeline().addLast("packet_handler", connection);
-                                                             }
-                                                         })
+        (new Bootstrap())
+                .group(LOCAL_WORKER_GROUP.get())
+                .handler(
+                        new ChannelInitializer<Channel>() {
+                            protected void initChannel(Channel p_129557_) {
+                                p_129557_.pipeline().addLast("packet_handler", connection);
+                            }
+                        })
                 .channel(LocalChannel.class)
                 .connect(pAddress)
                 .syncUninterruptibly();
@@ -403,8 +437,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
 
     static class PacketHolder {
         final Packet<?> packet;
-        @Nullable
-        final PacketSendListener listener;
+        @Nullable final PacketSendListener listener;
 
         public PacketHolder(Packet<?> pPacket, @Nullable PacketSendListener pListener) {
             this.packet = pPacket;

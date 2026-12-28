@@ -3,13 +3,15 @@ package net.minecraft.world.scores.criteria;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.stats.StatType;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 
 public class ObjectiveCriteria {
     private static final Map<String, ObjectiveCriteria> CUSTOM_CRITERIA = Maps.newHashMap();
@@ -25,8 +27,44 @@ public class ObjectiveCriteria {
     public static final ObjectiveCriteria ARMOR = registerCustom("armor", true, ObjectiveCriteria.RenderType.INTEGER);
     public static final ObjectiveCriteria EXPERIENCE = registerCustom("xp", true, ObjectiveCriteria.RenderType.INTEGER);
     public static final ObjectiveCriteria LEVEL = registerCustom("level", true, ObjectiveCriteria.RenderType.INTEGER);
-    public static final ObjectiveCriteria[] TEAM_KILL = new ObjectiveCriteria[] {registerCustom("teamkill." + ChatFormatting.BLACK.getName()), registerCustom("teamkill." + ChatFormatting.DARK_BLUE.getName()), registerCustom("teamkill." + ChatFormatting.DARK_GREEN.getName()), registerCustom("teamkill." + ChatFormatting.DARK_AQUA.getName()), registerCustom("teamkill." + ChatFormatting.DARK_RED.getName()), registerCustom("teamkill." + ChatFormatting.DARK_PURPLE.getName()), registerCustom("teamkill." + ChatFormatting.GOLD.getName()), registerCustom("teamkill." + ChatFormatting.GRAY.getName()), registerCustom("teamkill." + ChatFormatting.DARK_GRAY.getName()), registerCustom("teamkill." + ChatFormatting.BLUE.getName()), registerCustom("teamkill." + ChatFormatting.GREEN.getName()), registerCustom("teamkill." + ChatFormatting.AQUA.getName()), registerCustom("teamkill." + ChatFormatting.RED.getName()), registerCustom("teamkill." + ChatFormatting.LIGHT_PURPLE.getName()), registerCustom("teamkill." + ChatFormatting.YELLOW.getName()), registerCustom("teamkill." + ChatFormatting.WHITE.getName())};
-    public static final ObjectiveCriteria[] KILLED_BY_TEAM = new ObjectiveCriteria[] {registerCustom("killedByTeam." + ChatFormatting.BLACK.getName()), registerCustom("killedByTeam." + ChatFormatting.DARK_BLUE.getName()), registerCustom("killedByTeam." + ChatFormatting.DARK_GREEN.getName()), registerCustom("killedByTeam." + ChatFormatting.DARK_AQUA.getName()), registerCustom("killedByTeam." + ChatFormatting.DARK_RED.getName()), registerCustom("killedByTeam." + ChatFormatting.DARK_PURPLE.getName()), registerCustom("killedByTeam." + ChatFormatting.GOLD.getName()), registerCustom("killedByTeam." + ChatFormatting.GRAY.getName()), registerCustom("killedByTeam." + ChatFormatting.DARK_GRAY.getName()), registerCustom("killedByTeam." + ChatFormatting.BLUE.getName()), registerCustom("killedByTeam." + ChatFormatting.GREEN.getName()), registerCustom("killedByTeam." + ChatFormatting.AQUA.getName()), registerCustom("killedByTeam." + ChatFormatting.RED.getName()), registerCustom("killedByTeam." + ChatFormatting.LIGHT_PURPLE.getName()), registerCustom("killedByTeam." + ChatFormatting.YELLOW.getName()), registerCustom("killedByTeam." + ChatFormatting.WHITE.getName())};
+    public static final ObjectiveCriteria[] TEAM_KILL =
+            new ObjectiveCriteria[] {
+                registerCustom("teamkill." + ChatFormatting.BLACK.getName()),
+                registerCustom("teamkill." + ChatFormatting.DARK_BLUE.getName()),
+                registerCustom("teamkill." + ChatFormatting.DARK_GREEN.getName()),
+                registerCustom("teamkill." + ChatFormatting.DARK_AQUA.getName()),
+                registerCustom("teamkill." + ChatFormatting.DARK_RED.getName()),
+                registerCustom("teamkill." + ChatFormatting.DARK_PURPLE.getName()),
+                registerCustom("teamkill." + ChatFormatting.GOLD.getName()),
+                registerCustom("teamkill." + ChatFormatting.GRAY.getName()),
+                registerCustom("teamkill." + ChatFormatting.DARK_GRAY.getName()),
+                registerCustom("teamkill." + ChatFormatting.BLUE.getName()),
+                registerCustom("teamkill." + ChatFormatting.GREEN.getName()),
+                registerCustom("teamkill." + ChatFormatting.AQUA.getName()),
+                registerCustom("teamkill." + ChatFormatting.RED.getName()),
+                registerCustom("teamkill." + ChatFormatting.LIGHT_PURPLE.getName()),
+                registerCustom("teamkill." + ChatFormatting.YELLOW.getName()),
+                registerCustom("teamkill." + ChatFormatting.WHITE.getName())
+            };
+    public static final ObjectiveCriteria[] KILLED_BY_TEAM =
+            new ObjectiveCriteria[] {
+                registerCustom("killedByTeam." + ChatFormatting.BLACK.getName()),
+                registerCustom("killedByTeam." + ChatFormatting.DARK_BLUE.getName()),
+                registerCustom("killedByTeam." + ChatFormatting.DARK_GREEN.getName()),
+                registerCustom("killedByTeam." + ChatFormatting.DARK_AQUA.getName()),
+                registerCustom("killedByTeam." + ChatFormatting.DARK_RED.getName()),
+                registerCustom("killedByTeam." + ChatFormatting.DARK_PURPLE.getName()),
+                registerCustom("killedByTeam." + ChatFormatting.GOLD.getName()),
+                registerCustom("killedByTeam." + ChatFormatting.GRAY.getName()),
+                registerCustom("killedByTeam." + ChatFormatting.DARK_GRAY.getName()),
+                registerCustom("killedByTeam." + ChatFormatting.BLUE.getName()),
+                registerCustom("killedByTeam." + ChatFormatting.GREEN.getName()),
+                registerCustom("killedByTeam." + ChatFormatting.AQUA.getName()),
+                registerCustom("killedByTeam." + ChatFormatting.RED.getName()),
+                registerCustom("killedByTeam." + ChatFormatting.LIGHT_PURPLE.getName()),
+                registerCustom("killedByTeam." + ChatFormatting.YELLOW.getName()),
+                registerCustom("killedByTeam." + ChatFormatting.WHITE.getName())
+            };
     private final String name;
     private final boolean readOnly;
     private final ObjectiveCriteria.RenderType renderType;
@@ -62,9 +100,13 @@ public class ObjectiveCriteria {
             return Optional.of(objectivecriteria);
         } else {
             int i = pName.indexOf(58);
-            return i < 0 ? Optional.empty() : Registry.STAT_TYPE.getOptional(ResourceLocation.of(pName.substring(0, i), '.')).flatMap((p_83619_) -> {
-                return getStat(p_83619_, ResourceLocation.of(pName.substring(i + 1), '.'));
-            });
+            return i < 0
+                    ? Optional.empty()
+                    : Registry.STAT_TYPE
+                            .getOptional(ResourceLocation.of(pName.substring(0, i), '.'))
+                            .flatMap(p_83619_ -> {
+                                return getStat(p_83619_, ResourceLocation.of(pName.substring(i + 1), '.'));
+                            });
         }
     }
 

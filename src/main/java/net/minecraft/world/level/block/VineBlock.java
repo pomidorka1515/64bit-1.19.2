@@ -1,10 +1,7 @@
 package net.minecraft.world.level.block;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,16 +20,24 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
+
 public class VineBlock extends Block {
     public static final BooleanProperty UP = PipeBlock.UP;
     public static final BooleanProperty NORTH = PipeBlock.NORTH;
     public static final BooleanProperty EAST = PipeBlock.EAST;
     public static final BooleanProperty SOUTH = PipeBlock.SOUTH;
     public static final BooleanProperty WEST = PipeBlock.WEST;
-    public static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION = PipeBlock.PROPERTY_BY_DIRECTION.entrySet().stream().filter((p_57886_) -> {
-                                                                                                                                       return p_57886_.getKey() != Direction.DOWN;
-                                                                                                                                   })
-                                                                                        .collect(Util.toMap());
+    public static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION =
+            PipeBlock.PROPERTY_BY_DIRECTION.entrySet().stream()
+                    .filter(p_57886_ -> {
+                        return p_57886_.getKey() != Direction.DOWN;
+                    })
+                    .collect(Util.toMap());
     protected static final float AABB_OFFSET = 1.0F;
     private static final VoxelShape UP_AABB = Block.box(0.0D, 15.0D, 0.0D, 16.0D, 16.0D, 16.0D);
     private static final VoxelShape WEST_AABB = Block.box(0.0D, 0.0D, 0.0D, 1.0D, 16.0D, 16.0D);
@@ -43,7 +48,8 @@ public class VineBlock extends Block {
 
     public VineBlock(BlockBehaviour.Properties pProperties) {
         super(pProperties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(UP, Boolean.valueOf(false)).setValue(NORTH, Boolean.valueOf(false)).setValue(EAST, Boolean.valueOf(false)).setValue(SOUTH, Boolean.valueOf(false)).setValue(WEST, Boolean.valueOf(false)));
+        this.registerDefaultState(
+                this.stateDefinition.any().setValue(UP, Boolean.valueOf(false)).setValue(NORTH, Boolean.valueOf(false)).setValue(EAST, Boolean.valueOf(false)).setValue(SOUTH, Boolean.valueOf(false)).setValue(WEST, Boolean.valueOf(false)));
         this.shapesCache = ImmutableMap.copyOf(this.stateDefinition.getPossibleStates().stream().collect(Collectors.toMap(Function.identity(), VineBlock::calculateShape)));
     }
 
@@ -252,7 +258,14 @@ public class VineBlock extends Block {
 
     private boolean canSpread(BlockGetter pBlockReader, BlockPos pPos) {
         int i = 4;
-        Iterable<BlockPos> iterable = BlockPos.betweenClosed(WorldBounds.subtractBlockOffset(pPos.getX(), 4), pPos.getY() - 1, WorldBounds.subtractBlockOffset(pPos.getZ(), 4), WorldBounds.addBlockOffset(pPos.getX(), 4), pPos.getY() + 1, WorldBounds.addBlockOffset(pPos.getZ(), 4));
+        Iterable<BlockPos> iterable =
+                BlockPos.betweenClosed(
+                        WorldBounds.subtractBlockOffset(pPos.getX(), 4),
+                        pPos.getY() - 1,
+                        WorldBounds.subtractBlockOffset(pPos.getZ(), 4),
+                        WorldBounds.addBlockOffset(pPos.getX(), 4),
+                        pPos.getY() + 1,
+                        WorldBounds.addBlockOffset(pPos.getZ(), 4));
         int j = 5;
 
         for (BlockPos blockpos : iterable) {

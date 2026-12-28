@@ -2,8 +2,6 @@ package net.minecraft.world.level.levelgen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.data.BuiltinRegistries;
@@ -12,9 +10,13 @@ import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.synth.FarlandsMode;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 class NoiseChunkExactCacheTest {
     @BeforeAll
@@ -41,9 +43,17 @@ class NoiseChunkExactCacheTest {
             return context.blockY() <= height ? 1.0D : 0.0D;
         }
 
-        public double minValue() { return 0.0D; }
-        public double maxValue() { return 1.0D; }
-        public KeyDispatchDataCodec<? extends DensityFunction> codec() { return DensityFunctions.Constant.CODEC; }
+        public double minValue() {
+            return 0.0D;
+        }
+
+        public double maxValue() {
+            return 1.0D;
+        }
+
+        public KeyDispatchDataCodec<? extends DensityFunction> codec() {
+            return DensityFunctions.Constant.CODEC;
+        }
     }
 
     @Test
@@ -138,8 +148,7 @@ class NoiseChunkExactCacheTest {
                 NoiseChunk chunk = chunk(origin, settings);
                 long expectedCoordinate = origin < 0 ? Long.MIN_VALUE >> 4 : Long.MAX_VALUE >> 4;
                 int expectedHeight = 64 + (int) (expectedCoordinate & 12L) * 2;
-                expectedHeight = Math.floorDiv(expectedHeight, settings.noiseSettings().getCellHeight())
-                        * settings.noiseSettings().getCellHeight();
+                expectedHeight = Math.floorDiv(expectedHeight, settings.noiseSettings().getCellHeight()) * settings.noiseSettings().getCellHeight();
                 assertEquals(expectedHeight, chunk.preliminarySurfaceLevel(origin, origin), mode.toString());
                 assertEquals(expectedCoordinate, density.lastX);
                 assertEquals(expectedCoordinate, density.lastZ);
@@ -160,8 +169,7 @@ class NoiseChunkExactCacheTest {
             for (int offset = 0; offset < 32; offset += 4) {
                 long x = origin + offset;
                 int expected = 64 + (int) (x & 12L) + (int) (origin & 12L);
-                expected = Math.floorDiv(expected, settings.noiseSettings().getCellHeight())
-                        * settings.noiseSettings().getCellHeight();
+                expected = Math.floorDiv(expected, settings.noiseSettings().getCellHeight()) * settings.noiseSettings().getCellHeight();
                 assertEquals(expected, chunk.preliminarySurfaceLevel(x, origin));
                 int calls = density.calls.get();
                 assertEquals(expected, chunk.preliminarySurfaceLevel(x + 1L, origin + 1L));
@@ -172,11 +180,9 @@ class NoiseChunkExactCacheTest {
 
     private static NoiseGeneratorSettings settings(ColumnDensity density) {
         DensityFunction zero = DensityFunctions.zero();
-        NoiseRouter router = new NoiseRouter(zero, zero, zero, zero, zero, zero, zero, zero, zero, zero,
-                density, zero, zero, zero, zero);
+        NoiseRouter router = new NoiseRouter(zero, zero, zero, zero, zero, zero, zero, zero, zero, zero, density, zero, zero, zero, zero);
         NoiseGeneratorSettings base = BuiltinRegistries.NOISE_GENERATOR_SETTINGS.getOrThrow(NoiseGeneratorSettings.OVERWORLD);
-        return new NoiseGeneratorSettings(base.noiseSettings(), base.defaultBlock(),
-                base.defaultFluid(), router, base.surfaceRule(), List.of(), 63, false, false, false, false);
+        return new NoiseGeneratorSettings(base.noiseSettings(), base.defaultBlock(), base.defaultFluid(), router, base.surfaceRule(), List.of(), 63, false, false, false, false);
     }
 
     @Test
@@ -209,16 +215,17 @@ class NoiseChunkExactCacheTest {
 
     @Test
     void preliminarySurfaceScanReusesContextAndCachesNoSurfaceResult() {
-        ColumnDensity density = new ColumnDensity() {
-            DensityFunction.FunctionContext first;
+        ColumnDensity density =
+                new ColumnDensity() {
+                    DensityFunction.FunctionContext first;
 
-            public double compute(DensityFunction.FunctionContext context) {
-                if (this.first == null) this.first = context;
-                org.junit.jupiter.api.Assertions.assertSame(this.first, context);
-                this.calls.incrementAndGet();
-                return 0.0D;
-            }
-        };
+                    public double compute(DensityFunction.FunctionContext context) {
+                        if (this.first == null) this.first = context;
+                        org.junit.jupiter.api.Assertions.assertSame(this.first, context);
+                        this.calls.incrementAndGet();
+                        return 0.0D;
+                    }
+                };
         NoiseGeneratorSettings settings = settings(density);
         NoiseChunk chunk = chunk(0L, settings);
         assertEquals(Integer.MAX_VALUE, chunk.preliminarySurfaceLevel(0L, 0L));
@@ -252,18 +259,20 @@ class NoiseChunkExactCacheTest {
     @Test
     void fullWidthChunkTransportCarriesAcrossLimbsAndSaturatesAtWorldEdge() {
         Int1088[] origins = {
-                Int1088.of(-16L, 5L), Int1088.of(Long.MIN_VALUE, 0L), Int1088.of(0L, -2L),
-                Int1088.fromLong(Long.MAX_VALUE - 15L),
-                Int1088.ONE.shiftLeftSaturated(1024).subtractSaturated(Int1088.fromLong(16L)),
-                Int1088.MAX.subtract(Int1088.fromLong(15L))};
+            Int1088.of(-16L, 5L),
+            Int1088.of(Long.MIN_VALUE, 0L),
+            Int1088.of(0L, -2L),
+            Int1088.fromLong(Long.MAX_VALUE - 15L),
+            Int1088.ONE.shiftLeftSaturated(1024).subtractSaturated(Int1088.fromLong(16L)),
+            Int1088.MAX.subtract(Int1088.fromLong(15L))
+        };
         for (FarlandsMode.Mode mode : FarlandsMode.Mode.values()) {
             FarlandsMode.setMode(mode);
             for (Int1088 origin : origins) {
                 NoiseGeneratorSettings settings = settings(new ColumnDensity());
                 RandomState state = RandomState.create(settings, BuiltinRegistries.NOISE, 42L);
-                NoiseChunk chunk = new NoiseChunk(4, state, origin, origin, settings.noiseSettings(),
-                        DensityFunctions.BeardifierMarker.INSTANCE, settings,
-                        (x, y, z) -> new Aquifer.FluidStatus(63, Blocks.WATER.defaultBlockState()), Blender.empty());
+                NoiseChunk chunk =
+                        new NoiseChunk(4, state, origin, origin, settings.noiseSettings(), DensityFunctions.BeardifierMarker.INSTANCE, settings, (x, y, z) -> new Aquifer.FluidStatus(63, Blocks.WATER.defaultBlockState()), Blender.empty());
                 chunk.initializeForFirstCellX();
                 chunk.advanceCellX(0);
                 chunk.selectCellYZ(0, 0);
@@ -346,8 +355,6 @@ class NoiseChunkExactCacheTest {
 
     private static NoiseChunk chunk(long origin, NoiseGeneratorSettings settings) {
         RandomState state = RandomState.create(settings, BuiltinRegistries.NOISE, 42L);
-        return new NoiseChunk(4, state, origin, origin, settings.noiseSettings(),
-                    DensityFunctions.BeardifierMarker.INSTANCE, settings,
-                    (x, y, z) -> new Aquifer.FluidStatus(63, Blocks.WATER.defaultBlockState()), Blender.empty());
+        return new NoiseChunk(4, state, origin, origin, settings.noiseSettings(), DensityFunctions.BeardifierMarker.INSTANCE, settings, (x, y, z) -> new Aquifer.FluidStatus(63, Blocks.WATER.defaultBlockState()), Blender.empty());
     }
 }

@@ -6,10 +6,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Function;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -32,11 +31,16 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProc
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
+
 public class SinglePoolElement extends StructurePoolElement {
     private static final Codec<Either<ResourceLocation, StructureTemplate>> TEMPLATE_CODEC = Codec.of(SinglePoolElement::encodeTemplate, ResourceLocation.CODEC.map(Either::left));
-    public static final Codec<SinglePoolElement> CODEC = RecordCodecBuilder.create((p_210429_) -> {
-        return p_210429_.group(templateCodec(), processorsCodec(), projectionCodec()).apply(p_210429_, SinglePoolElement::new);
-    });
+    public static final Codec<SinglePoolElement> CODEC =
+            RecordCodecBuilder.create(p_210429_ -> {
+                return p_210429_.group(templateCodec(), processorsCodec(), projectionCodec()).apply(p_210429_, SinglePoolElement::new);
+            });
     protected final Either<ResourceLocation, StructureTemplate> template;
     protected final Holder<StructureProcessorList> processors;
 
@@ -46,15 +50,19 @@ public class SinglePoolElement extends StructurePoolElement {
     }
 
     protected static <E extends SinglePoolElement> RecordCodecBuilder<E, Holder<StructureProcessorList>> processorsCodec() {
-        return StructureProcessorType.LIST_CODEC.fieldOf("processors").forGetter((p_210464_) -> {
-            return p_210464_.processors;
-        });
+        return StructureProcessorType.LIST_CODEC
+                .fieldOf("processors")
+                .forGetter(p_210464_ -> {
+                    return p_210464_.processors;
+                });
     }
 
     protected static <E extends SinglePoolElement> RecordCodecBuilder<E, Either<ResourceLocation, StructureTemplate>> templateCodec() {
-        return TEMPLATE_CODEC.fieldOf("location").forGetter((p_210431_) -> {
-            return p_210431_.template;
-        });
+        return TEMPLATE_CODEC
+                .fieldOf("location")
+                .forGetter(p_210431_ -> {
+                    return p_210431_.template;
+                });
     }
 
     protected SinglePoolElement(Either<ResourceLocation, StructureTemplate> p_210415_, Holder<StructureProcessorList> p_210416_, StructureTemplatePool.Projection p_210417_) {
@@ -105,13 +113,24 @@ public class SinglePoolElement extends StructurePoolElement {
         return structuretemplate.getBoundingBox((new StructurePlaceSettings()).setRotation(p_227318_), p_227317_);
     }
 
-    public boolean place(StructureTemplateManager p_227302_, WorldGenLevel p_227303_, StructureManager p_227304_, ChunkGenerator p_227305_, BlockPos p_227306_, BlockPos p_227307_, Rotation p_227308_, BoundingBox p_227309_, RandomSource p_227310_, boolean p_227311_) {
+    public boolean place(
+            StructureTemplateManager p_227302_,
+            WorldGenLevel p_227303_,
+            StructureManager p_227304_,
+            ChunkGenerator p_227305_,
+            BlockPos p_227306_,
+            BlockPos p_227307_,
+            Rotation p_227308_,
+            BoundingBox p_227309_,
+            RandomSource p_227310_,
+            boolean p_227311_) {
         StructureTemplate structuretemplate = this.getTemplate(p_227302_);
         StructurePlaceSettings structureplacesettings = this.getSettings(p_227308_, p_227309_, p_227311_);
         if (!structuretemplate.placeInWorld(p_227303_, p_227306_, p_227307_, structureplacesettings, p_227310_, 18)) {
             return false;
         } else {
-            for (StructureTemplate.StructureBlockInfo structuretemplate$structureblockinfo : StructureTemplate.processBlockInfos(p_227303_, p_227306_, p_227307_, structureplacesettings, this.getDataMarkers(p_227302_, p_227306_, p_227308_, false))) {
+            for (StructureTemplate.StructureBlockInfo structuretemplate$structureblockinfo :
+                    StructureTemplate.processBlockInfos(p_227303_, p_227306_, p_227307_, structureplacesettings, this.getDataMarkers(p_227302_, p_227306_, p_227308_, false))) {
                 this.handleDataMarker(p_227303_, structuretemplate$structureblockinfo, p_227306_, p_227308_, p_227310_, p_227309_);
             }
 

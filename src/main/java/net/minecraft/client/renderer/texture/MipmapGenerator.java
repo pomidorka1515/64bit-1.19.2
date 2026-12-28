@@ -1,6 +1,7 @@
 package net.minecraft.client.renderer.texture;
 
 import com.mojang.blaze3d.platform.NativeImage;
+
 import net.minecraft.Util;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -8,14 +9,16 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 @OnlyIn(Dist.CLIENT)
 public class MipmapGenerator {
     private static final int ALPHA_CUTOUT_CUTOFF = 96;
-    private static final float[] POW22 = Util.make(new float[256], (p_118058_) -> {
-        for (int i = 0; i < p_118058_.length; ++i) {
-            p_118058_[i] = (float) Math.pow((double) ((float) i / 255.0F), 2.2D);
-        }
-    });
+    private static final float[] POW22 =
+            Util.make(
+                    new float[256],
+                    p_118058_ -> {
+                        for (int i = 0; i < p_118058_.length; ++i) {
+                            p_118058_[i] = (float) Math.pow((double) ((float) i / 255.0F), 2.2D);
+                        }
+                    });
 
-    private MipmapGenerator() {
-    }
+    private MipmapGenerator() {}
 
     public static NativeImage[] generateMipLevels(NativeImage pImage, int pMipLevel) {
         NativeImage[] anativeimage = new NativeImage[pMipLevel + 1];
@@ -23,7 +26,7 @@ public class MipmapGenerator {
         if (pMipLevel > 0) {
             boolean flag = false;
 
-        label51:
+            label51:
             for (int i = 0; i < pImage.getWidth(); ++i) {
                 for (int j = 0; j < pImage.getHeight(); ++j) {
                     if (pImage.getPixelRGBA(i, j) >> 24 == 0) {
@@ -41,7 +44,15 @@ public class MipmapGenerator {
 
                 for (int i1 = 0; i1 < k; ++i1) {
                     for (int j1 = 0; j1 < l; ++j1) {
-                        nativeimage.setPixelRGBA(i1, j1, alphaBlend(nativeimage1.getPixelRGBA(i1 * 2 + 0, j1 * 2 + 0), nativeimage1.getPixelRGBA(i1 * 2 + 1, j1 * 2 + 0), nativeimage1.getPixelRGBA(i1 * 2 + 0, j1 * 2 + 1), nativeimage1.getPixelRGBA(i1 * 2 + 1, j1 * 2 + 1), flag));
+                        nativeimage.setPixelRGBA(
+                                i1,
+                                j1,
+                                alphaBlend(
+                                        nativeimage1.getPixelRGBA(i1 * 2 + 0, j1 * 2 + 0),
+                                        nativeimage1.getPixelRGBA(i1 * 2 + 1, j1 * 2 + 0),
+                                        nativeimage1.getPixelRGBA(i1 * 2 + 0, j1 * 2 + 1),
+                                        nativeimage1.getPixelRGBA(i1 * 2 + 1, j1 * 2 + 1),
+                                        flag));
                     }
                 }
 

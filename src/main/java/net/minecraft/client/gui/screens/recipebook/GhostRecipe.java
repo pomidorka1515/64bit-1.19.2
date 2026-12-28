@@ -3,8 +3,7 @@ package net.minecraft.client.gui.screens.recipebook;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.screens.Screen;
@@ -16,10 +15,13 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.List;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class GhostRecipe {
-    @Nullable
-    private Recipe<?> recipe;
+    @Nullable private Recipe<?> recipe;
     private final List<GhostRecipe.GhostIngredient> ingredients = Lists.newArrayList();
     float time;
 

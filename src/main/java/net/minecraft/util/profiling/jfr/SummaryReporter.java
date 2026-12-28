@@ -1,16 +1,20 @@
 package net.minecraft.util.profiling.jfr;
 
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.server.Bootstrap;
+import net.minecraft.util.profiling.jfr.parse.JfrStatsParser;
+import net.minecraft.util.profiling.jfr.parse.JfrStatsResult;
+
+import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.function.Supplier;
+
 import javax.annotation.Nullable;
-import net.minecraft.server.Bootstrap;
-import net.minecraft.util.profiling.jfr.parse.JfrStatsParser;
-import net.minecraft.util.profiling.jfr.parse.JfrStatsResult;
-import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger;
 
 public class SummaryReporter {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -31,9 +35,11 @@ public class SummaryReporter {
             try {
                 jfrstatsresult = JfrStatsParser.parse(p_185401_);
             } catch (Throwable throwable1) {
-                warnWithFallback(() -> {
-                    return "Failed to parse JFR recording";
-                }, throwable1);
+                warnWithFallback(
+                        () -> {
+                            return "Failed to parse JFR recording";
+                        },
+                        throwable1);
                 return;
             }
 
@@ -45,9 +51,11 @@ public class SummaryReporter {
                     return "Dumped recording summary to " + path;
                 });
             } catch (Throwable throwable) {
-                warnWithFallback(() -> {
-                    return "Failed to output JFR report";
-                }, throwable);
+                warnWithFallback(
+                        () -> {
+                            return "Failed to output JFR report";
+                        },
+                        throwable);
             }
         }
     }

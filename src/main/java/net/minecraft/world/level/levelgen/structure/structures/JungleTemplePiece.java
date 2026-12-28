@@ -165,8 +165,20 @@ public class JungleTemplePiece extends ScatteredFeaturePiece {
             this.generateBox(pLevel, pBox, 6, -1, 1, 6, -1, 1, false, pRandom, STONE_SELECTOR);
             this.placeBlock(pLevel, Blocks.TRIPWIRE_HOOK.defaultBlockState().setValue(TripWireHookBlock.FACING, Direction.EAST).setValue(TripWireHookBlock.ATTACHED, Boolean.valueOf(true)), 1, -3, 8, pBox);
             this.placeBlock(pLevel, Blocks.TRIPWIRE_HOOK.defaultBlockState().setValue(TripWireHookBlock.FACING, Direction.WEST).setValue(TripWireHookBlock.ATTACHED, Boolean.valueOf(true)), 4, -3, 8, pBox);
-            this.placeBlock(pLevel, Blocks.TRIPWIRE.defaultBlockState().setValue(TripWireBlock.EAST, Boolean.valueOf(true)).setValue(TripWireBlock.WEST, Boolean.valueOf(true)).setValue(TripWireBlock.ATTACHED, Boolean.valueOf(true)), 2, -3, 8, pBox);
-            this.placeBlock(pLevel, Blocks.TRIPWIRE.defaultBlockState().setValue(TripWireBlock.EAST, Boolean.valueOf(true)).setValue(TripWireBlock.WEST, Boolean.valueOf(true)).setValue(TripWireBlock.ATTACHED, Boolean.valueOf(true)), 3, -3, 8, pBox);
+            this.placeBlock(
+                    pLevel,
+                    Blocks.TRIPWIRE.defaultBlockState().setValue(TripWireBlock.EAST, Boolean.valueOf(true)).setValue(TripWireBlock.WEST, Boolean.valueOf(true)).setValue(TripWireBlock.ATTACHED, Boolean.valueOf(true)),
+                    2,
+                    -3,
+                    8,
+                    pBox);
+            this.placeBlock(
+                    pLevel,
+                    Blocks.TRIPWIRE.defaultBlockState().setValue(TripWireBlock.EAST, Boolean.valueOf(true)).setValue(TripWireBlock.WEST, Boolean.valueOf(true)).setValue(TripWireBlock.ATTACHED, Boolean.valueOf(true)),
+                    3,
+                    -3,
+                    8,
+                    pBox);
             BlockState blockstate5 = Blocks.REDSTONE_WIRE.defaultBlockState().setValue(RedStoneWireBlock.NORTH, RedstoneSide.SIDE).setValue(RedStoneWireBlock.SOUTH, RedstoneSide.SIDE);
             this.placeBlock(pLevel, blockstate5, 5, -3, 7, pBox);
             this.placeBlock(pLevel, blockstate5, 5, -3, 6, pBox);
@@ -184,9 +196,27 @@ public class JungleTemplePiece extends ScatteredFeaturePiece {
             this.placeBlock(pLevel, Blocks.VINE.defaultBlockState().setValue(VineBlock.SOUTH, Boolean.valueOf(true)), 3, -2, 2, pBox);
             this.placeBlock(pLevel, Blocks.TRIPWIRE_HOOK.defaultBlockState().setValue(TripWireHookBlock.FACING, Direction.NORTH).setValue(TripWireHookBlock.ATTACHED, Boolean.valueOf(true)), 7, -3, 1, pBox);
             this.placeBlock(pLevel, Blocks.TRIPWIRE_HOOK.defaultBlockState().setValue(TripWireHookBlock.FACING, Direction.SOUTH).setValue(TripWireHookBlock.ATTACHED, Boolean.valueOf(true)), 7, -3, 5, pBox);
-            this.placeBlock(pLevel, Blocks.TRIPWIRE.defaultBlockState().setValue(TripWireBlock.NORTH, Boolean.valueOf(true)).setValue(TripWireBlock.SOUTH, Boolean.valueOf(true)).setValue(TripWireBlock.ATTACHED, Boolean.valueOf(true)), 7, -3, 2, pBox);
-            this.placeBlock(pLevel, Blocks.TRIPWIRE.defaultBlockState().setValue(TripWireBlock.NORTH, Boolean.valueOf(true)).setValue(TripWireBlock.SOUTH, Boolean.valueOf(true)).setValue(TripWireBlock.ATTACHED, Boolean.valueOf(true)), 7, -3, 3, pBox);
-            this.placeBlock(pLevel, Blocks.TRIPWIRE.defaultBlockState().setValue(TripWireBlock.NORTH, Boolean.valueOf(true)).setValue(TripWireBlock.SOUTH, Boolean.valueOf(true)).setValue(TripWireBlock.ATTACHED, Boolean.valueOf(true)), 7, -3, 4, pBox);
+            this.placeBlock(
+                    pLevel,
+                    Blocks.TRIPWIRE.defaultBlockState().setValue(TripWireBlock.NORTH, Boolean.valueOf(true)).setValue(TripWireBlock.SOUTH, Boolean.valueOf(true)).setValue(TripWireBlock.ATTACHED, Boolean.valueOf(true)),
+                    7,
+                    -3,
+                    2,
+                    pBox);
+            this.placeBlock(
+                    pLevel,
+                    Blocks.TRIPWIRE.defaultBlockState().setValue(TripWireBlock.NORTH, Boolean.valueOf(true)).setValue(TripWireBlock.SOUTH, Boolean.valueOf(true)).setValue(TripWireBlock.ATTACHED, Boolean.valueOf(true)),
+                    7,
+                    -3,
+                    3,
+                    pBox);
+            this.placeBlock(
+                    pLevel,
+                    Blocks.TRIPWIRE.defaultBlockState().setValue(TripWireBlock.NORTH, Boolean.valueOf(true)).setValue(TripWireBlock.SOUTH, Boolean.valueOf(true)).setValue(TripWireBlock.ATTACHED, Boolean.valueOf(true)),
+                    7,
+                    -3,
+                    4,
+                    pBox);
             this.placeBlock(pLevel, Blocks.REDSTONE_WIRE.defaultBlockState().setValue(RedStoneWireBlock.EAST, RedstoneSide.SIDE).setValue(RedStoneWireBlock.WEST, RedstoneSide.SIDE), 8, -3, 6, pBox);
             this.placeBlock(pLevel, Blocks.REDSTONE_WIRE.defaultBlockState().setValue(RedStoneWireBlock.WEST, RedstoneSide.SIDE).setValue(RedStoneWireBlock.SOUTH, RedstoneSide.SIDE), 9, -3, 6, pBox);
             this.placeBlock(pLevel, Blocks.REDSTONE_WIRE.defaultBlockState().setValue(RedStoneWireBlock.NORTH, RedstoneSide.SIDE).setValue(RedStoneWireBlock.SOUTH, RedstoneSide.UP), 9, -3, 5, pBox);
@@ -225,7 +255,18 @@ public class JungleTemplePiece extends ScatteredFeaturePiece {
             this.placeBlock(pLevel, Blocks.MOSSY_COBBLESTONE.defaultBlockState(), 10, -2, 9, pBox);
             this.placeBlock(pLevel, blockstate5, 8, -2, 9, pBox);
             this.placeBlock(pLevel, blockstate5, 8, -2, 10, pBox);
-            this.placeBlock(pLevel, Blocks.REDSTONE_WIRE.defaultBlockState().setValue(RedStoneWireBlock.NORTH, RedstoneSide.SIDE).setValue(RedStoneWireBlock.SOUTH, RedstoneSide.SIDE).setValue(RedStoneWireBlock.EAST, RedstoneSide.SIDE).setValue(RedStoneWireBlock.WEST, RedstoneSide.SIDE), 10, -1, 9, pBox);
+            this.placeBlock(
+                    pLevel,
+                    Blocks.REDSTONE_WIRE
+                            .defaultBlockState()
+                            .setValue(RedStoneWireBlock.NORTH, RedstoneSide.SIDE)
+                            .setValue(RedStoneWireBlock.SOUTH, RedstoneSide.SIDE)
+                            .setValue(RedStoneWireBlock.EAST, RedstoneSide.SIDE)
+                            .setValue(RedStoneWireBlock.WEST, RedstoneSide.SIDE),
+                    10,
+                    -1,
+                    9,
+                    pBox);
             this.placeBlock(pLevel, Blocks.STICKY_PISTON.defaultBlockState().setValue(PistonBaseBlock.FACING, Direction.UP), 9, -2, 8, pBox);
             this.placeBlock(pLevel, Blocks.STICKY_PISTON.defaultBlockState().setValue(PistonBaseBlock.FACING, Direction.WEST), 10, -2, 8, pBox);
             this.placeBlock(pLevel, Blocks.STICKY_PISTON.defaultBlockState().setValue(PistonBaseBlock.FACING, Direction.WEST), 10, -1, 8, pBox);

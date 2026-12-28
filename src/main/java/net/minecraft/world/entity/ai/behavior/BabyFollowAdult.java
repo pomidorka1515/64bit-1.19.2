@@ -1,7 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.function.Function;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.AgeableMob;
@@ -9,14 +9,18 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 
+import java.util.function.Function;
+
 public class BabyFollowAdult<E extends AgeableMob> extends Behavior<E> {
     private final UniformInt followRange;
     private final Function<LivingEntity, Float> speedModifier;
 
     public BabyFollowAdult(UniformInt pFollowRange, float pSpeedModifier) {
-        this(pFollowRange, (p_147421_) -> {
-            return pSpeedModifier;
-        });
+        this(
+                pFollowRange,
+                p_147421_ -> {
+                    return pSpeedModifier;
+                });
     }
 
     public BabyFollowAdult(UniformInt pFollowRange, Function<LivingEntity, Float> pSpeedModifier) {

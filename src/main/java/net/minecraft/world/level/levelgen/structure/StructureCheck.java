@@ -1,15 +1,13 @@
 package net.minecraft.world.level.levelgen.structure;
 
 import com.mojang.logging.LogUtils;
+
 import it.unimi.dsi.fastutil.objects.Object2BooleanMap;
 import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMaps;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 
-import java.util.HashMap;
-import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
@@ -26,7 +24,13 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.storage.ChunkScanAccess;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+
 import org.slf4j.Logger;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import javax.annotation.Nullable;
 
 public class StructureCheck {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -44,7 +48,15 @@ public class StructureCheck {
     private final ChunkPosMap<Object2IntMap<Structure>> loadedChunks = new ChunkPosMap<>();
     private final Map<Structure, Object2BooleanMap<ChunkPos>> featureChecks = new HashMap<>();
 
-    public StructureCheck(ChunkScanAccess pStorageAccess, RegistryAccess pRegistryAccess, StructureTemplateManager pStructureTemplateManager, ChunkGenerator pChunkGenerator, RandomState pRandomState, LevelHeightAccessor pHeightAccessor, BiomeSource pBiomeSource, long pSeed) {
+    public StructureCheck(
+            ChunkScanAccess pStorageAccess,
+            RegistryAccess pRegistryAccess,
+            StructureTemplateManager pStructureTemplateManager,
+            ChunkGenerator pChunkGenerator,
+            RandomState pRandomState,
+            LevelHeightAccessor pHeightAccessor,
+            BiomeSource pBiomeSource,
+            long pSeed) {
         this.storageAccess = pStorageAccess;
         this.registryAccess = pRegistryAccess;
         this.structureTemplateManager = pStructureTemplateManager;
@@ -66,18 +78,28 @@ public class StructureCheck {
             if (structurecheckresult != null) {
                 return structurecheckresult;
             } else {
-                boolean flag = this.featureChecks.computeIfAbsent(pStructure, (p_226739_) -> {
-                                                     return new Object2BooleanOpenHashMap<>();
-                                                 }).computeIfAbsent(pChunkPos, (p_226728_) -> {
-                    return this.canCreateStructure(pChunkPos, pStructure);
-                });
+                boolean flag =
+                        this.featureChecks
+                                .computeIfAbsent(
+                                        pStructure,
+                                        p_226739_ -> {
+                                            return new Object2BooleanOpenHashMap<>();
+                                        })
+                                .computeIfAbsent(
+                                        pChunkPos,
+                                        p_226728_ -> {
+                                            return this.canCreateStructure(pChunkPos, pStructure);
+                                        });
                 return !flag ? StructureCheckResult.START_NOT_PRESENT : StructureCheckResult.CHUNK_LOAD_NEEDED;
             }
         }
     }
 
     private boolean canCreateStructure(ChunkPos pChunkPos, Structure pStructure) {
-        return pStructure.findGenerationPoint(new Structure.GenerationContext(this.registryAccess, this.chunkGenerator, this.biomeSource, this.randomState, this.structureTemplateManager, this.seed, pChunkPos, this.heightAccessor, pStructure.biomes()::contains)).isPresent();
+        return pStructure
+                .findGenerationPoint(
+                        new Structure.GenerationContext(this.registryAccess, this.chunkGenerator, this.biomeSource, this.randomState, this.structureTemplateManager, this.seed, pChunkPos, this.heightAccessor, pStructure.biomes()::contains))
+                .isPresent();
     }
 
     @Nullable
@@ -165,21 +187,27 @@ public class StructureCheck {
 
     private void storeFullResults(ChunkPos p_197264_, Object2IntMap<Structure> p_197265_) {
         this.loadedChunks.put(p_197264_, deduplicateEmptyMap(p_197265_));
-        this.featureChecks.values().forEach((p_209956_) -> {
-            p_209956_.removeBoolean(p_197264_);
-        });
+        this.featureChecks
+                .values()
+                .forEach(p_209956_ -> {
+                    p_209956_.removeBoolean(p_197264_);
+                });
     }
 
     public void incrementReference(ChunkPos p_226723_, Structure p_226724_) {
-        this.loadedChunks.compute(p_226723_, (p_226745_, p_226746_) -> {
-            if (p_226746_ == null || p_226746_.isEmpty()) {
-                p_226746_ = new Object2IntOpenHashMap<>();
-            }
+        this.loadedChunks.compute(
+                p_226723_,
+                (p_226745_, p_226746_) -> {
+                    if (p_226746_ == null || p_226746_.isEmpty()) {
+                        p_226746_ = new Object2IntOpenHashMap<>();
+                    }
 
-            p_226746_.computeInt(p_226724_, (p_226741_, p_226742_) -> {
-                return p_226742_ == null ? 1 : p_226742_ + 1;
-            });
-            return p_226746_;
-        });
+                    p_226746_.computeInt(
+                            p_226724_,
+                            (p_226741_, p_226742_) -> {
+                                return p_226742_ == null ? 1 : p_226742_ + 1;
+                            });
+                    return p_226746_;
+                });
     }
 }

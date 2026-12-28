@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.util.GsonHelper;
@@ -29,10 +30,12 @@ public class SetNbtFunction extends LootItemConditionalFunction {
         return pStack;
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public static LootItemConditionalFunction.Builder<?> setTag(CompoundTag pTag) {
-        return simpleBuilder((p_81191_) -> {
+        return simpleBuilder(p_81191_ -> {
             return new SetNbtFunction(p_81191_, pTag);
         });
     }

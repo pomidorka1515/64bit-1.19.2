@@ -2,16 +2,18 @@ package net.minecraft.world.level.levelgen.feature;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.levelgen.placement.InSquarePlacement;
 import net.minecraft.world.level.levelgen.placement.RandomOffsetPlacement;
+
 import org.junit.jupiter.api.Test;
+
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
 
 class PlacementModifierInt1088Test {
     private static final BigInteger MIN = BigInteger.ONE.shiftLeft(1087).negate();
@@ -34,20 +36,17 @@ class PlacementModifierInt1088Test {
             for (int i = 0; i < 32; i++) {
                 int dx = oracle.nextInt(16);
                 int dz = oracle.nextInt(16);
-                assertEquals(pos(x.add(BigInteger.valueOf(dx)), 70, z.add(BigInteger.valueOf(dz))),
-                        InSquarePlacement.spread().getPositions(null, random, origin).findFirst().orElseThrow());
+                assertEquals(pos(x.add(BigInteger.valueOf(dx)), 70, z.add(BigInteger.valueOf(dz))), InSquarePlacement.spread().getPositions(null, random, origin).findFirst().orElseThrow());
                 dx = oracle.nextInt(33) - 16;
                 int dy = oracle.nextInt(9) - 4;
                 dz = oracle.nextInt(33) - 16;
-                assertEquals(pos(x.add(BigInteger.valueOf(dx)), 70 + dy, z.add(BigInteger.valueOf(dz))),
-                        offset.getPositions(null, random, origin).findFirst().orElseThrow());
+                assertEquals(pos(x.add(BigInteger.valueOf(dx)), 70 + dy, z.add(BigInteger.valueOf(dz))), offset.getPositions(null, random, origin).findFirst().orElseThrow());
             }
             assertEquals(oracle.nextLong(), random.nextLong());
         }
     }
 
     private static BlockPos pos(BigInteger x, int y, BigInteger z) {
-        return new BlockPos(Int1088.parseDecimal(x.max(MIN).min(MAX).toString()), y,
-                Int1088.parseDecimal(z.max(MIN).min(MAX).toString()));
+        return new BlockPos(Int1088.parseDecimal(x.max(MIN).min(MAX).toString()), y, Int1088.parseDecimal(z.max(MIN).min(MAX).toString()));
     }
 }

@@ -1,7 +1,5 @@
 package net.minecraft.world.level.material;
 
-import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
@@ -25,6 +23,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.SectorVec3;
 
+import java.util.Optional;
+
+import javax.annotation.Nullable;
+
 public abstract class WaterFluid extends FlowingFluid {
     public Fluid getFlowing() {
         return Fluids.FLOWING_WATER;
@@ -41,7 +43,8 @@ public abstract class WaterFluid extends FlowingFluid {
     public void animateTick(Level pLevel, BlockPos pPos, FluidState pState, RandomSource pRandom) {
         if (!pState.isSource() && !pState.getValue(FALLING)) {
             if (pRandom.nextInt(64) == 0) {
-                pLevel.playLocalSound(SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, pPos.getY() + 0.5D, pPos.getZ(), 0.5D), SoundEvents.WATER_AMBIENT, SoundSource.BLOCKS, pRandom.nextFloat() * 0.25F + 0.75F, pRandom.nextFloat() + 0.5F, false);
+                pLevel.playLocalSound(
+                        SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, pPos.getY() + 0.5D, pPos.getZ(), 0.5D), SoundEvents.WATER_AMBIENT, SoundSource.BLOCKS, pRandom.nextFloat() * 0.25F + 0.75F, pRandom.nextFloat() + 0.5F, false);
             }
         } else if (pRandom.nextInt(10) == 0) {
             pLevel.addParticle(ParticleTypes.UNDERWATER, SectorVec3.fromBlockAndFraction(pPos.getX(), pRandom.nextDouble(), (double) pPos.getY() + pRandom.nextDouble(), pPos.getZ(), pRandom.nextDouble()), 0.0D, 0.0D, 0.0D);

@@ -37,8 +37,7 @@ public class ArmorStandItem extends Item {
             BlockPos blockpos = blockplacecontext.getClickedPos();
             ItemStack itemstack = pContext.getItemInHand();
             Vec3 vec3 = Vec3.atBottomCenterOf(blockpos);
-            AABB aabb = AABB.fromSectorBounds(net.minecraft.world.phys.SectorAABB.around(vec3.exactPosition(),
-                    EntityType.ARMOR_STAND.getDimensions().width, EntityType.ARMOR_STAND.getDimensions().height));
+            AABB aabb = AABB.fromSectorBounds(net.minecraft.world.phys.SectorAABB.around(vec3.exactPosition(), EntityType.ARMOR_STAND.getDimensions().width, EntityType.ARMOR_STAND.getDimensions().height));
             if (level.noCollision((Entity) null, aabb) && level.getEntities((Entity) null, aabb).isEmpty()) {
                 if (level instanceof ServerLevel) {
                     ServerLevel serverlevel = (ServerLevel) level;

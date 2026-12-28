@@ -1,11 +1,13 @@
 package net.minecraft.util;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrays;
+
 import java.util.AbstractSet;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
+
 import javax.annotation.Nullable;
 
 public class SortedArraySet<T> extends AbstractSet<T> {

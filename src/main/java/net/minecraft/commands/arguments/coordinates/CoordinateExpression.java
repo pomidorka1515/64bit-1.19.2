@@ -1,9 +1,10 @@
 package net.minecraft.commands.arguments.coordinates;
 
+import net.minecraft.core.Int1088;
+
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.regex.Pattern;
-import net.minecraft.core.Int1088;
 
 /** Command-only exact arithmetic. Never use the fixed-width world type for intermediates. */
 public final class CoordinateExpression {
@@ -21,8 +22,7 @@ public final class CoordinateExpression {
 
     public static Value parse(String text) {
         if (text.isEmpty() || text.length() > MAX_LENGTH) throw invalid("Coordinate expression is empty or too long");
-        for (int i = 0; i < text.length(); i++)
-            if (Character.isWhitespace(text.charAt(i))) throw invalid("Whitespace inside coordinate");
+        for (int i = 0; i < text.length(); i++) if (Character.isWhitespace(text.charAt(i))) throw invalid("Whitespace inside coordinate");
         if (text.indexOf('e') >= 0 || text.indexOf('E') >= 0) {
             if (!SCIENTIFIC.matcher(text).matches()) throw invalid("Scientific notation cannot be combined with arithmetic");
             try {
@@ -41,8 +41,7 @@ public final class CoordinateExpression {
         if (decimal.signum() == 0) return ZERO;
         int scale = decimal.scale();
         if (Math.abs((long) scale) * 4 > MAX_BITS) throw invalid("Coordinate expression is too complex");
-        return scale >= 0 ? new Value(decimal.unscaledValue(), BigInteger.TEN.pow(scale))
-                : new Value(decimal.unscaledValue().multiply(BigInteger.TEN.pow(-scale)), BigInteger.ONE);
+        return scale >= 0 ? new Value(decimal.unscaledValue(), BigInteger.TEN.pow(scale)) : new Value(decimal.unscaledValue().multiply(BigInteger.TEN.pow(-scale)), BigInteger.ONE);
     }
 
     private static NumberFormatException invalid(String message) {
@@ -53,8 +52,7 @@ public final class CoordinateExpression {
     public record Value(BigInteger numerator, BigInteger denominator) {
         public Value {
             if (denominator.signum() == 0) throw invalid("Division by zero");
-            if (numerator.abs().bitLength() > MAX_BITS || denominator.abs().bitLength() > MAX_BITS)
-                throw invalid("Coordinate expression is too complex");
+            if (numerator.abs().bitLength() > MAX_BITS || denominator.abs().bitLength() > MAX_BITS) throw invalid("Coordinate expression is too complex");
             if (denominator.signum() < 0) {
                 numerator = numerator.negate();
                 denominator = denominator.negate();
@@ -68,7 +66,9 @@ public final class CoordinateExpression {
             return new Value(numerator.multiply(other.denominator).add(other.numerator.multiply(denominator)), denominator.multiply(other.denominator));
         }
 
-        public Value negate() { return new Value(numerator.negate(), denominator); }
+        public Value negate() {
+            return new Value(numerator.negate(), denominator);
+        }
 
         private Value multiply(Value other) {
             return new Value(numerator.multiply(other.numerator), denominator.multiply(other.denominator));
@@ -83,7 +83,9 @@ public final class CoordinateExpression {
             return parts[1].signum() < 0 ? parts[0].subtract(BigInteger.ONE) : parts[0];
         }
 
-        public boolean isInteger() { return denominator.equals(BigInteger.ONE); }
+        public boolean isInteger() {
+            return denominator.equals(BigInteger.ONE);
+        }
 
         /** Exact decimal formatting for terminating values, e.g. centered integral inputs. */
         public String toDecimalString() {
@@ -91,8 +93,7 @@ public final class CoordinateExpression {
         }
 
         public void checkBounds() {
-            if (numerator.compareTo(MIN.multiply(denominator)) < 0 || numerator.compareTo(LIMIT.multiply(denominator)) >= 0)
-                throw invalid("Coordinate outside horizontal world bounds");
+            if (numerator.compareTo(MIN.multiply(denominator)) < 0 || numerator.compareTo(LIMIT.multiply(denominator)) >= 0) throw invalid("Coordinate outside horizontal world bounds");
         }
 
         public Split split() {
@@ -132,8 +133,7 @@ public final class CoordinateExpression {
             boolean negative = numerator.signum() < 0;
             BigInteger magnitude = numerator.abs();
             int exponent = magnitude.bitLength() - denominator.bitLength();
-            int comparison = exponent >= 0 ? magnitude.compareTo(denominator.shiftLeft(exponent))
-                    : magnitude.shiftLeft(-exponent).compareTo(denominator);
+            int comparison = exponent >= 0 ? magnitude.compareTo(denominator.shiftLeft(exponent)) : magnitude.shiftLeft(-exponent).compareTo(denominator);
             if (comparison < 0) exponent--;
             if (exponent > 1023) return negative ? Double.NEGATIVE_INFINITY : Double.POSITIVE_INFINITY;
             int unit = Math.max(exponent - 52, -1074);
@@ -154,12 +154,10 @@ public final class CoordinateExpression {
                 if (e.signum() < 0) throw invalid("Division by zero");
                 return ZERO;
             }
-            if (numerator.abs().equals(BigInteger.ONE) && denominator.equals(BigInteger.ONE))
-                return numerator.signum() < 0 && e.testBit(0) ? ONE.negate() : ONE;
+            if (numerator.abs().equals(BigInteger.ONE) && denominator.equals(BigInteger.ONE)) return numerator.signum() < 0 && e.testBit(0) ? ONE.negate() : ONE;
             if (e.abs().compareTo(BigInteger.valueOf(MAX_BITS)) > 0) throw invalid("Coordinate expression is too complex");
             int count = e.abs().intValue();
-            if ((long) Math.max(numerator.abs().bitLength(), denominator.bitLength()) * count > MAX_BITS)
-                throw invalid("Coordinate expression is too complex");
+            if ((long) Math.max(numerator.abs().bitLength(), denominator.bitLength()) * count > MAX_BITS) throw invalid("Coordinate expression is too complex");
             BigInteger n = numerator.pow(count), d = denominator.pow(count);
             return e.signum() < 0 ? new Value(d, n) : new Value(n, d);
         }
@@ -184,7 +182,9 @@ public final class CoordinateExpression {
         private int depth;
         private int operations;
 
-        Parser(String text) { this.text = text; }
+        Parser(String text) {
+            this.text = text;
+        }
 
         private boolean take(String token) {
             if (!text.startsWith(token, cursor)) return false;
@@ -222,7 +222,9 @@ public final class CoordinateExpression {
                 if (take("+")) return unary();
                 if (take("-")) return unary().negate();
                 return power();
-            } finally { depth--; }
+            } finally {
+                depth--;
+            }
         }
 
         private Value power() {
@@ -235,7 +237,9 @@ public final class CoordinateExpression {
             try {
                 Value value = atom();
                 return take("^^") ? value.tetrate(towerHeight()) : value;
-            } finally { depth--; }
+            } finally {
+                depth--;
+            }
         }
 
         private Value towerHeight() {
@@ -244,7 +248,9 @@ public final class CoordinateExpression {
                 if (take("+")) return towerHeight();
                 if (take("-")) return towerHeight().negate();
                 return tower();
-            } finally { depth--; }
+            } finally {
+                depth--;
+            }
         }
 
         private Value atom() {
@@ -263,6 +269,8 @@ public final class CoordinateExpression {
             return decimal(new BigDecimal(text.substring(start, cursor)));
         }
 
-        private static boolean digit(char c) { return c >= '0' && c <= '9'; }
+        private static boolean digit(char c) {
+            return c >= '0' && c <= '9';
+        }
     }
 }

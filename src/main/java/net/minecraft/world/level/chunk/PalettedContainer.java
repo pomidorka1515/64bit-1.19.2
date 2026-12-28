@@ -3,18 +3,11 @@ package net.minecraft.world.level.chunk;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArraySet;
 import it.unimi.dsi.fastutil.ints.IntSet;
-import java.util.Arrays;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Consumer;
-import java.util.function.IntUnaryOperator;
-import java.util.function.Predicate;
-import java.util.stream.LongStream;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.IdMap;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.BitStorage;
@@ -24,6 +17,17 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.SimpleBitStorage;
 import net.minecraft.util.ThreadingDetector;
 import net.minecraft.util.ZeroBitStorage;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.function.IntUnaryOperator;
+import java.util.function.Predicate;
+import java.util.stream.LongStream;
+
+import javax.annotation.Nullable;
 
 public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainerRO<T> {
     private static final int MIN_PALETTE_BITS = 0;
@@ -35,6 +39,7 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
         final CrudeIncrementalIntIdentityHashBiMap<Object> ids = CrudeIncrementalIntIdentityHashBiMap.create(256);
         boolean inUse;
     }
+
     private final IdMap<T> registry;
     private volatile PalettedContainer.Data<T> data;
     private final PalettedContainer.Strategy strategy;
@@ -54,19 +59,32 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
     }
 
     public static <T> Codec<PalettedContainerRO<T>> codecRO(IdMap<T> pRegistry, Codec<T> pCodec, PalettedContainer.Strategy pStrategy, T pValue) {
-        PalettedContainerRO.Unpacker<T, PalettedContainerRO<T>> unpacker = (p_238265_, p_238266_, p_238267_) -> {
-            return unpack(p_238265_, p_238266_, p_238267_).map((p_238264_) -> {
-                return p_238264_;
-            });
-        };
+        PalettedContainerRO.Unpacker<T, PalettedContainerRO<T>> unpacker =
+                (p_238265_, p_238266_, p_238267_) -> {
+                    return unpack(p_238265_, p_238266_, p_238267_)
+                            .map(p_238264_ -> {
+                                return p_238264_;
+                            });
+                };
         return codec(pRegistry, pCodec, pStrategy, pValue, unpacker);
     }
 
     private static <T, C extends PalettedContainerRO<T>> Codec<C> codec(IdMap<T> pRegistry, Codec<T> pCodec, PalettedContainer.Strategy pStrategy, T pValue, PalettedContainerRO.Unpacker<T, C> pUnpacker) {
-        return RecordCodecBuilder.<PalettedContainerRO.PackedData<T>>create((p_188047_) -> {
-                                     return p_188047_.group(pCodec.mapResult(ExtraCodecs.orElsePartial(pValue)).listOf().fieldOf("palette").forGetter(PalettedContainerRO.PackedData::paletteEntries), Codec.LONG_STREAM.optionalFieldOf("data").forGetter(PalettedContainerRO.PackedData::storage)).apply(p_188047_, PalettedContainerRO.PackedData::new);
-                                 })
-                .<C>comapFlatMap((p_238262_) -> { return pUnpacker.read(pRegistry, pStrategy, p_238262_); }, (p_238263_) -> { return p_238263_.pack(pRegistry, pStrategy); });
+        return RecordCodecBuilder.<PalettedContainerRO.PackedData<T>>create(
+                        p_188047_ -> {
+                            return p_188047_
+                                    .group(
+                                            pCodec.mapResult(ExtraCodecs.orElsePartial(pValue)).listOf().fieldOf("palette").forGetter(PalettedContainerRO.PackedData::paletteEntries),
+                                            Codec.LONG_STREAM.optionalFieldOf("data").forGetter(PalettedContainerRO.PackedData::storage))
+                                    .apply(p_188047_, PalettedContainerRO.PackedData::new);
+                        })
+                .<C>comapFlatMap(
+                        p_238262_ -> {
+                            return pUnpacker.read(pRegistry, pStrategy, p_238262_);
+                        },
+                        p_238263_ -> {
+                            return p_238263_.pack(pRegistry, pStrategy);
+                        });
     }
 
     public PalettedContainer(IdMap<T> pRegistry, PalettedContainer.Strategy pStrategy, PalettedContainer.Configuration<T> pConfiguration, BitStorage pStorage, List<T> pValues) {
@@ -165,7 +183,7 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
         Palette<T> palette = data.palette;
         IntSet intset = new IntArraySet();
         data.storage.getAll(intset::add);
-        intset.forEach((p_238274_) -> {
+        intset.forEach(p_238274_ -> {
             pConsumer.accept(palette.valueFor(p_238274_));
         });
     }
@@ -213,15 +231,22 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
 
             try {
                 if (configuration.factory() == PalettedContainer.Strategy.GLOBAL_PALETTE_FACTORY) {
-                    Palette<T> palette = new HashMapPalette<>(p_188068_, j, (p_238278_, p_238279_) -> {
-                        return 0;
-                    }, list);
+                    Palette<T> palette =
+                            new HashMapPalette<>(
+                                    p_188068_,
+                                    j,
+                                    (p_238278_, p_238279_) -> {
+                                        return 0;
+                                    },
+                                    list);
                     SimpleBitStorage simplebitstorage = new SimpleBitStorage(j, i, along);
                     int[] aint = new int[i];
                     simplebitstorage.unpack(aint);
-                    swapPalette(aint, (p_238283_) -> {
-                        return p_188068_.getId(palette.valueFor(p_238283_));
-                    });
+                    swapPalette(
+                            aint,
+                            p_238283_ -> {
+                                return p_188068_.getId(palette.valueFor(p_238283_));
+                            });
                     bitstorage = new SimpleBitStorage(configuration.bits(), i, aint);
                 } else {
                     bitstorage = SimpleBitStorage.ofOwned(configuration.bits(), i, along);
@@ -340,12 +365,14 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
             }
         } else {
             Int2IntOpenHashMap int2intopenhashmap = new Int2IntOpenHashMap();
-            data.storage.getAll((p_238269_) -> {
+            data.storage.getAll(p_238269_ -> {
                 int2intopenhashmap.addTo(p_238269_, 1);
             });
-            int2intopenhashmap.int2IntEntrySet().forEach((p_238271_) -> {
-                pCountConsumer.accept(data.palette.valueFor(p_238271_.getIntKey()), p_238271_.getIntValue());
-            });
+            int2intopenhashmap
+                    .int2IntEntrySet()
+                    .forEach(p_238271_ -> {
+                        pCountConsumer.accept(data.palette.valueFor(p_238271_.getIntKey()), p_238271_.getIntValue());
+                    });
         }
     }
 
@@ -412,51 +439,53 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
         public static final Palette.Factory LINEAR_PALETTE_FACTORY = LinearPalette::create;
         public static final Palette.Factory HASHMAP_PALETTE_FACTORY = HashMapPalette::create;
         static final Palette.Factory GLOBAL_PALETTE_FACTORY = GlobalPalette::create;
-        public static final PalettedContainer.Strategy SECTION_STATES = new PalettedContainer.Strategy(4) {
-            public <A> PalettedContainer.Configuration<A> getConfiguration(IdMap<A> p_188157_, int p_188158_) {
-                PalettedContainer.Configuration palettedcontainer$configuration;
-                switch (p_188158_) {
-                    case 0:
-                        palettedcontainer$configuration = new PalettedContainer.Configuration(SINGLE_VALUE_PALETTE_FACTORY, p_188158_);
-                        break;
-                    case 1:
-                    case 2:
-                    case 3:
-                    case 4:
-                        palettedcontainer$configuration = new PalettedContainer.Configuration(LINEAR_PALETTE_FACTORY, 4);
-                        break;
-                    case 5:
-                    case 6:
-                    case 7:
-                    case 8:
-                        palettedcontainer$configuration = new PalettedContainer.Configuration(HASHMAP_PALETTE_FACTORY, p_188158_);
-                        break;
-                    default:
-                        palettedcontainer$configuration = new PalettedContainer.Configuration(PalettedContainer.Strategy.GLOBAL_PALETTE_FACTORY, Mth.ceillog2(p_188157_.size()));
-                }
+        public static final PalettedContainer.Strategy SECTION_STATES =
+                new PalettedContainer.Strategy(4) {
+                    public <A> PalettedContainer.Configuration<A> getConfiguration(IdMap<A> p_188157_, int p_188158_) {
+                        PalettedContainer.Configuration palettedcontainer$configuration;
+                        switch (p_188158_) {
+                            case 0:
+                                palettedcontainer$configuration = new PalettedContainer.Configuration(SINGLE_VALUE_PALETTE_FACTORY, p_188158_);
+                                break;
+                            case 1:
+                            case 2:
+                            case 3:
+                            case 4:
+                                palettedcontainer$configuration = new PalettedContainer.Configuration(LINEAR_PALETTE_FACTORY, 4);
+                                break;
+                            case 5:
+                            case 6:
+                            case 7:
+                            case 8:
+                                palettedcontainer$configuration = new PalettedContainer.Configuration(HASHMAP_PALETTE_FACTORY, p_188158_);
+                                break;
+                            default:
+                                palettedcontainer$configuration = new PalettedContainer.Configuration(PalettedContainer.Strategy.GLOBAL_PALETTE_FACTORY, Mth.ceillog2(p_188157_.size()));
+                        }
 
-                return palettedcontainer$configuration;
-            }
-        };
-        public static final PalettedContainer.Strategy SECTION_BIOMES = new PalettedContainer.Strategy(2) {
-            public <A> PalettedContainer.Configuration<A> getConfiguration(IdMap<A> p_188162_, int p_188163_) {
-                PalettedContainer.Configuration palettedcontainer$configuration;
-                switch (p_188163_) {
-                    case 0:
-                        palettedcontainer$configuration = new PalettedContainer.Configuration(SINGLE_VALUE_PALETTE_FACTORY, p_188163_);
-                        break;
-                    case 1:
-                    case 2:
-                    case 3:
-                        palettedcontainer$configuration = new PalettedContainer.Configuration(LINEAR_PALETTE_FACTORY, p_188163_);
-                        break;
-                    default:
-                        palettedcontainer$configuration = new PalettedContainer.Configuration(PalettedContainer.Strategy.GLOBAL_PALETTE_FACTORY, Mth.ceillog2(p_188162_.size()));
-                }
+                        return palettedcontainer$configuration;
+                    }
+                };
+        public static final PalettedContainer.Strategy SECTION_BIOMES =
+                new PalettedContainer.Strategy(2) {
+                    public <A> PalettedContainer.Configuration<A> getConfiguration(IdMap<A> p_188162_, int p_188163_) {
+                        PalettedContainer.Configuration palettedcontainer$configuration;
+                        switch (p_188163_) {
+                            case 0:
+                                palettedcontainer$configuration = new PalettedContainer.Configuration(SINGLE_VALUE_PALETTE_FACTORY, p_188163_);
+                                break;
+                            case 1:
+                            case 2:
+                            case 3:
+                                palettedcontainer$configuration = new PalettedContainer.Configuration(LINEAR_PALETTE_FACTORY, p_188163_);
+                                break;
+                            default:
+                                palettedcontainer$configuration = new PalettedContainer.Configuration(PalettedContainer.Strategy.GLOBAL_PALETTE_FACTORY, Mth.ceillog2(p_188162_.size()));
+                        }
 
-                return palettedcontainer$configuration;
-            }
-        };
+                        return palettedcontainer$configuration;
+                    }
+                };
         private final int sizeBits;
 
         Strategy(int pSizeBits) {

@@ -9,21 +9,11 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
+
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import java.io.IOException;
-import java.io.Reader;
-import java.util.Collection;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Queue;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -42,7 +32,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleGroup;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
-import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
@@ -55,14 +44,30 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.io.IOException;
+import java.io.Reader;
+import java.util.Collection;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Queue;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class ParticleEngine implements PreparableReloadListener {
     private static final int MAX_PARTICLES_PER_LAYER = 16384;
-    private static final List<ParticleRenderType> RENDER_ORDER = ImmutableList.of(ParticleRenderType.TERRAIN_SHEET, ParticleRenderType.PARTICLE_SHEET_OPAQUE, ParticleRenderType.PARTICLE_SHEET_LIT, ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT, ParticleRenderType.CUSTOM);
+    private static final List<ParticleRenderType> RENDER_ORDER =
+            ImmutableList.of(ParticleRenderType.TERRAIN_SHEET, ParticleRenderType.PARTICLE_SHEET_OPAQUE, ParticleRenderType.PARTICLE_SHEET_LIT, ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT, ParticleRenderType.CUSTOM);
     protected ClientLevel level;
     private final Map<ParticleRenderType, Queue<Particle>> particles = Maps.newIdentityHashMap();
     private final Queue<TrackingEmitter> trackingEmitters = Queues.newArrayDeque();
@@ -188,37 +193,49 @@ public class ParticleEngine implements PreparableReloadListener {
         this.providers.put(Registry.PARTICLE_TYPE.getId(pParticleType), pParticleMetaFactory.create(particleengine$mutablespriteset));
     }
 
-    public CompletableFuture<Void> reload(PreparableReloadListener.PreparationBarrier pStage, ResourceManager pResourceManager, ProfilerFiller pPreparationsProfiler, ProfilerFiller pReloadProfiler, Executor pBackgroundExecutor, Executor pGameExecutor) {
+    public CompletableFuture<Void> reload(
+            PreparableReloadListener.PreparationBarrier pStage, ResourceManager pResourceManager, ProfilerFiller pPreparationsProfiler, ProfilerFiller pReloadProfiler, Executor pBackgroundExecutor, Executor pGameExecutor) {
         Map<ResourceLocation, List<ResourceLocation>> map = Maps.newConcurrentMap();
-        CompletableFuture<?>[] completablefuture = Registry.PARTICLE_TYPE.keySet().stream().map((p_107315_) -> {
-                                                                                               return CompletableFuture.runAsync(() -> {
-                                                                                                   this.loadParticleDescription(pResourceManager, p_107315_, map);
-                                                                                               }, pBackgroundExecutor);
-                                                                                           })
-                                                           .toArray((p_107303_) -> {
-                                                               return new CompletableFuture[p_107303_];
-                                                           });
-        return CompletableFuture.allOf(completablefuture).thenApplyAsync((p_107324_) -> {
-                                                             pPreparationsProfiler.startTick();
-                                                             pPreparationsProfiler.push("stitching");
-                                                             TextureAtlas.Preparations textureatlas$preparations = this.textureAtlas.prepareToStitch(pResourceManager, map.values().stream().flatMap(Collection::stream), pPreparationsProfiler, 0);
-                                                             pPreparationsProfiler.pop();
-                                                             pPreparationsProfiler.endTick();
-                                                             return textureatlas$preparations;
-                                                         }, pBackgroundExecutor).thenCompose(pStage::wait).thenAcceptAsync((p_107328_) -> {
-            this.particles.clear();
-            pReloadProfiler.startTick();
-            pReloadProfiler.push("upload");
-            this.textureAtlas.reload(p_107328_);
-            pReloadProfiler.popPush("bindSpriteSets");
-            TextureAtlasSprite textureatlassprite = this.textureAtlas.getSprite(MissingTextureAtlasSprite.getLocation());
-            map.forEach((p_172268_, p_172269_) -> {
-                ImmutableList<TextureAtlasSprite> immutablelist = p_172269_.isEmpty() ? ImmutableList.of(textureatlassprite) : p_172269_.stream().map(this.textureAtlas::getSprite).collect(ImmutableList.toImmutableList());
-                this.spriteSets.get(p_172268_).rebind(immutablelist);
-            });
-            pReloadProfiler.pop();
-            pReloadProfiler.endTick();
-        }, pGameExecutor);
+        CompletableFuture<?>[] completablefuture =
+                Registry.PARTICLE_TYPE.keySet().stream()
+                        .map(p_107315_ -> {
+                            return CompletableFuture.runAsync(
+                                    () -> {
+                                        this.loadParticleDescription(pResourceManager, p_107315_, map);
+                                    },
+                                    pBackgroundExecutor);
+                        })
+                        .toArray(p_107303_ -> {
+                            return new CompletableFuture[p_107303_];
+                        });
+        return CompletableFuture.allOf(completablefuture)
+                .thenApplyAsync(
+                        p_107324_ -> {
+                            pPreparationsProfiler.startTick();
+                            pPreparationsProfiler.push("stitching");
+                            TextureAtlas.Preparations textureatlas$preparations = this.textureAtlas.prepareToStitch(pResourceManager, map.values().stream().flatMap(Collection::stream), pPreparationsProfiler, 0);
+                            pPreparationsProfiler.pop();
+                            pPreparationsProfiler.endTick();
+                            return textureatlas$preparations;
+                        },
+                        pBackgroundExecutor)
+                .thenCompose(pStage::wait)
+                .thenAcceptAsync(
+                        p_107328_ -> {
+                            this.particles.clear();
+                            pReloadProfiler.startTick();
+                            pReloadProfiler.push("upload");
+                            this.textureAtlas.reload(p_107328_);
+                            pReloadProfiler.popPush("bindSpriteSets");
+                            TextureAtlasSprite textureatlassprite = this.textureAtlas.getSprite(MissingTextureAtlasSprite.getLocation());
+                            map.forEach((p_172268_, p_172269_) -> {
+                                ImmutableList<TextureAtlasSprite> immutablelist = p_172269_.isEmpty() ? ImmutableList.of(textureatlassprite) : p_172269_.stream().map(this.textureAtlas::getSprite).collect(ImmutableList.toImmutableList());
+                                this.spriteSets.get(p_172268_).rebind(immutablelist);
+                            });
+                            pReloadProfiler.pop();
+                            pReloadProfiler.endTick();
+                        },
+                        pGameExecutor);
     }
 
     public void close() {
@@ -244,10 +261,13 @@ public class ParticleEngine implements PreparableReloadListener {
                         throw new IllegalStateException("Redundant texture list for particle " + pRegistryName);
                     }
 
-                    pTextures.put(pRegistryName, list.stream().map((p_107387_) -> {
-                                                              return new ResourceLocation(p_107387_.getNamespace(), "particle/" + p_107387_.getPath());
-                                                          })
-                                                     .collect(Collectors.toList()));
+                    pTextures.put(
+                            pRegistryName,
+                            list.stream()
+                                    .map(p_107387_ -> {
+                                        return new ResourceLocation(p_107387_.getNamespace(), "particle/" + p_107387_.getPath());
+                                    })
+                                    .collect(Collectors.toList()));
                 }
             } catch (Throwable throwable1) {
                 if (reader != null) {
@@ -293,8 +313,7 @@ public class ParticleEngine implements PreparableReloadListener {
     @Nullable
     private <T extends ParticleOptions> Particle makeParticle(T options, SectorVec3 position, double xd, double yd, double zd) {
         ParticleProvider<T> provider = (ParticleProvider<T>) this.providers.get(Registry.PARTICLE_TYPE.getId(options.getType()));
-        if (provider == null)
-            return null;
+        if (provider == null) return null;
         // Providers have vanilla's immutable double signature.  Give them a
         // small local X/Z frame and retain the exact world origin in Particle.
         // This also covers providers which save constructor coordinates in their
@@ -336,9 +355,13 @@ public class ParticleEngine implements PreparableReloadListener {
         Particle particle;
         if (!this.particlesToAdd.isEmpty()) {
             while ((particle = this.particlesToAdd.poll()) != null) {
-                this.particles.computeIfAbsent(particle.getRenderType(), (p_107347_) -> {
-                                  return EvictingQueue.create(16384);
-                              }).add(particle);
+                this.particles
+                        .computeIfAbsent(
+                                particle.getRenderType(),
+                                p_107347_ -> {
+                                    return EvictingQueue.create(16384);
+                                })
+                        .add(particle);
             }
         }
     }
@@ -351,9 +374,10 @@ public class ParticleEngine implements PreparableReloadListener {
                 Particle particle = iterator.next();
                 this.tickParticle(particle);
                 if (!particle.isAlive()) {
-                    particle.getParticleGroup().ifPresent((p_172289_) -> {
-                        this.updateCount(p_172289_, -1);
-                    });
+                    particle.getParticleGroup()
+                            .ifPresent(p_172289_ -> {
+                                this.updateCount(p_172289_, -1);
+                            });
                     iterator.remove();
                 }
             }

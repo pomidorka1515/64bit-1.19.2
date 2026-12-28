@@ -1,9 +1,12 @@
 package com.mojang.math;
 
 import com.mojang.datafixers.util.Pair;
-import java.nio.FloatBuffer;
+
 import net.minecraft.util.Mth;
+
 import org.apache.commons.lang3.tuple.Triple;
+
+import java.nio.FloatBuffer;
 
 public final class Matrix3f {
     private static final int ORDER = 3;
@@ -21,8 +24,7 @@ public final class Matrix3f {
     protected float m21;
     protected float m22;
 
-    public Matrix3f() {
-    }
+    public Matrix3f() {}
 
     public Matrix3f(Quaternion pQuaternion) {
         float f = pQuaternion.i();
@@ -316,7 +318,15 @@ public final class Matrix3f {
             return true;
         } else if (pOther != null && this.getClass() == pOther.getClass()) {
             Matrix3f matrix3f = (Matrix3f) pOther;
-            return Float.compare(matrix3f.m00, this.m00) == 0 && Float.compare(matrix3f.m01, this.m01) == 0 && Float.compare(matrix3f.m02, this.m02) == 0 && Float.compare(matrix3f.m10, this.m10) == 0 && Float.compare(matrix3f.m11, this.m11) == 0 && Float.compare(matrix3f.m12, this.m12) == 0 && Float.compare(matrix3f.m20, this.m20) == 0 && Float.compare(matrix3f.m21, this.m21) == 0 && Float.compare(matrix3f.m22, this.m22) == 0;
+            return Float.compare(matrix3f.m00, this.m00) == 0
+                    && Float.compare(matrix3f.m01, this.m01) == 0
+                    && Float.compare(matrix3f.m02, this.m02) == 0
+                    && Float.compare(matrix3f.m10, this.m10) == 0
+                    && Float.compare(matrix3f.m11, this.m11) == 0
+                    && Float.compare(matrix3f.m12, this.m12) == 0
+                    && Float.compare(matrix3f.m20, this.m20) == 0
+                    && Float.compare(matrix3f.m21, this.m21) == 0
+                    && Float.compare(matrix3f.m22, this.m22) == 0;
         } else {
             return false;
         }

@@ -41,16 +41,10 @@ public class AmphibiousPathNavigation extends PathNavigation {
     }
 
     @Override
-    protected boolean canMoveDirectlyLocal(net.minecraft.world.phys.SectorVec3 from,
-            net.minecraft.world.phys.SectorVec3 to) {
-        if (!this.isInLiquid())
-            return false;
-        net.minecraft.world.phys.SectorVec3 target = to.add(0.0D,
-                (double) this.mob.getBbHeight() * 0.5D, 0.0D);
-        return net.minecraft.world.level.SectorClipper.clip(this.level, from, target, this.mob,
-                                                              net.minecraft.world.level.ClipContext.Block.COLLIDER,
-                                                              net.minecraft.world.level.ClipContext.Fluid.NONE)
-                       .getType()
+    protected boolean canMoveDirectlyLocal(net.minecraft.world.phys.SectorVec3 from, net.minecraft.world.phys.SectorVec3 to) {
+        if (!this.isInLiquid()) return false;
+        net.minecraft.world.phys.SectorVec3 target = to.add(0.0D, (double) this.mob.getBbHeight() * 0.5D, 0.0D);
+        return net.minecraft.world.level.SectorClipper.clip(this.level, from, target, this.mob, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE).getType()
                 == net.minecraft.world.phys.HitResult.Type.MISS;
     }
 
@@ -58,6 +52,5 @@ public class AmphibiousPathNavigation extends PathNavigation {
         return !this.level.getBlockState(p_217799_.below()).isAir();
     }
 
-    public void setCanFloat(boolean p_217801_) {
-    }
+    public void setCanFloat(boolean p_217801_) {}
 }

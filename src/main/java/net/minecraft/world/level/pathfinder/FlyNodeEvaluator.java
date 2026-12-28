@@ -3,17 +3,19 @@ package net.minecraft.world.level.pathfinder;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 
-import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.PathNavigationRegion;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.EnumSet;
+
+import javax.annotation.Nullable;
 
 public class FlyNodeEvaluator extends WalkNodeEvaluator {
     private final Object2ObjectMap<BlockPos, BlockPathTypes> pathTypeByPosCache = new Object2ObjectOpenHashMap<>();
@@ -35,8 +37,7 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
         int i;
         if (this.canFloat() && this.mob.isInWater()) {
             i = this.mob.getBlockY();
-            BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos(
-                    this.mob.blockPosition().getX(), i, this.mob.blockPosition().getZ());
+            BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos(this.mob.blockPosition().getX(), i, this.mob.blockPosition().getZ());
 
             for (BlockState blockstate = this.level.getBlockState(blockpos$mutableblockpos); blockstate.is(Blocks.WATER); blockstate = this.level.getBlockState(blockpos$mutableblockpos)) {
                 ++i;
@@ -227,9 +228,11 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
     }
 
     private BlockPathTypes getCachedBlockPathType(Int1088 pX, int pY, Int1088 pZ) {
-        return this.pathTypeByPosCache.computeIfAbsent(new BlockPos(pX, pY, pZ), (p_164692_) -> {
-            return this.getBlockPathType(this.level, pX, pY, pZ, this.mob, this.entityWidth, this.entityHeight, this.entityDepth, this.canOpenDoors(), this.canPassDoors());
-        });
+        return this.pathTypeByPosCache.computeIfAbsent(
+                new BlockPos(pX, pY, pZ),
+                p_164692_ -> {
+                    return this.getBlockPathType(this.level, pX, pY, pZ, this.mob, this.entityWidth, this.entityHeight, this.entityDepth, this.canOpenDoors(), this.canPassDoors());
+                });
     }
 
     public BlockPathTypes getBlockPathType(BlockGetter pBlockaccess, Int1088 pX, int pY, Int1088 pZ, Mob pEntityliving, int pXSize, int pYSize, int pZSize, boolean pCanBreakDoors, boolean pCanEnterDoors) {

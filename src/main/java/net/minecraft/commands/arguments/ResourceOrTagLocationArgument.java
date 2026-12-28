@@ -9,11 +9,7 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.datafixers.util.Either;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
-import java.util.function.Predicate;
+
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -24,6 +20,12 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Predicate;
 
 public class ResourceOrTagLocationArgument<T> implements ArgumentType<ResourceOrTagLocationArgument.Result<T>> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "012", "#skeletons", "#minecraft:skeletons");
@@ -37,7 +39,8 @@ public class ResourceOrTagLocationArgument<T> implements ArgumentType<ResourceOr
         return new ResourceOrTagLocationArgument<>(pRegistryKey);
     }
 
-    public static <T> ResourceOrTagLocationArgument.Result<T> getRegistryType(CommandContext<CommandSourceStack> p_210956_, String p_210957_, ResourceKey<Registry<T>> p_210958_, DynamicCommandExceptionType p_210959_) throws CommandSyntaxException {
+    public static <T> ResourceOrTagLocationArgument.Result<T> getRegistryType(CommandContext<CommandSourceStack> p_210956_, String p_210957_, ResourceKey<Registry<T>> p_210958_, DynamicCommandExceptionType p_210959_)
+            throws CommandSyntaxException {
         ResourceOrTagLocationArgument.Result<?> result = p_210956_.getArgument(p_210957_, ResourceOrTagLocationArgument.Result.class);
         Optional<ResourceOrTagLocationArgument.Result<T>> optional = result.cast(p_210958_);
         return optional.orElseThrow(() -> {
@@ -116,17 +119,17 @@ public class ResourceOrTagLocationArgument<T> implements ArgumentType<ResourceOr
             return Either.left(this.key);
         }
 
-      public <E> Optional<ResourceOrTagLocationArgument.Result<E>> cast(ResourceKey<? extends Registry<E>> pRegistryKey) {
-          return this.key.cast(pRegistryKey).map(ResourceOrTagLocationArgument.ResourceResult::new);
-      }
+        public <E> Optional<ResourceOrTagLocationArgument.Result<E>> cast(ResourceKey<? extends Registry<E>> pRegistryKey) {
+            return this.key.cast(pRegistryKey).map(ResourceOrTagLocationArgument.ResourceResult::new);
+        }
 
-      public boolean test(Holder<T> pHolder) {
-          return pHolder.is(this.key);
-      }
+        public boolean test(Holder<T> pHolder) {
+            return pHolder.is(this.key);
+        }
 
-      public String asPrintable() {
-          return this.key.location().toString();
-      }
+        public String asPrintable() {
+            return this.key.location().toString();
+        }
     }
 
     public interface Result<T> extends Predicate<Holder<T>> {
@@ -142,16 +145,16 @@ public class ResourceOrTagLocationArgument<T> implements ArgumentType<ResourceOr
             return Either.right(this.key);
         }
 
-      public <E> Optional<ResourceOrTagLocationArgument.Result<E>> cast(ResourceKey<? extends Registry<E>> pRegistryKey) {
-          return this.key.cast(pRegistryKey).map(ResourceOrTagLocationArgument.TagResult::new);
-      }
+        public <E> Optional<ResourceOrTagLocationArgument.Result<E>> cast(ResourceKey<? extends Registry<E>> pRegistryKey) {
+            return this.key.cast(pRegistryKey).map(ResourceOrTagLocationArgument.TagResult::new);
+        }
 
-      public boolean test(Holder<T> pHolder) {
-          return pHolder.is(this.key);
-      }
+        public boolean test(Holder<T> pHolder) {
+            return pHolder.is(this.key);
+        }
 
-      public String asPrintable() {
-          return "#" + this.key.location();
-      }
+        public String asPrintable() {
+            return "#" + this.key.location();
+        }
     }
 }

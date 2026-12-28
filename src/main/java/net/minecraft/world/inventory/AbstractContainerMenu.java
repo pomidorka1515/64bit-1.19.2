@@ -6,14 +6,10 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.google.common.collect.Table;
 import com.mojang.logging.LogUtils;
+
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
-import java.util.List;
-import java.util.Optional;
-import java.util.OptionalInt;
-import java.util.Set;
-import java.util.function.Supplier;
-import javax.annotation.Nullable;
+
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -29,7 +25,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.SectorVec3;
+
 import org.slf4j.Logger;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.Set;
+import java.util.function.Supplier;
+
+import javax.annotation.Nullable;
 
 public abstract class AbstractContainerMenu {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -49,15 +54,13 @@ public abstract class AbstractContainerMenu {
     private final IntList remoteDataSlots = new IntArrayList();
     private ItemStack remoteCarried = ItemStack.EMPTY;
     private int stateId;
-    @Nullable
-    private final MenuType<?> menuType;
+    @Nullable private final MenuType<?> menuType;
     public final int containerId;
     private int quickcraftType = -1;
     private int quickcraftStatus;
     private final Set<Slot> quickcraftSlots = Sets.newHashSet();
     private final List<ContainerListener> containerListeners = Lists.newArrayList();
-    @Nullable
-    private ContainerSynchronizer synchronizer;
+    @Nullable private ContainerSynchronizer synchronizer;
     private boolean suppressRemoteUpdates;
 
     protected AbstractContainerMenu(@Nullable MenuType<?> pMenuType, int pContainerId) {
@@ -66,15 +69,16 @@ public abstract class AbstractContainerMenu {
     }
 
     protected static boolean stillValid(ContainerLevelAccess pAccess, Player pPlayer, Block pTargetBlock) {
-        return pAccess.evaluate((p_38916_, p_38917_) -> {
-            return p_38916_.getBlockState(p_38917_).is(pTargetBlock) && isWithinUsableDistance(pPlayer, p_38917_);
-        }, true);
+        return pAccess.evaluate(
+                (p_38916_, p_38917_) -> {
+                    return p_38916_.getBlockState(p_38917_).is(pTargetBlock) && isWithinUsableDistance(pPlayer, p_38917_);
+                },
+                true);
     }
 
     /** Tests menu range without reconstructing a long X/Z block position as an absolute double. */
     protected static boolean isWithinUsableDistance(Player p_38893_, net.minecraft.core.BlockPos pListener) {
-        SectorVec3 center = SectorVec3.fromBlockAndFraction(pListener.getX(), 0.5D,
-                (double) pListener.getY() + 0.5D, pListener.getZ(), 0.5D);
+        SectorVec3 center = SectorVec3.fromBlockAndFraction(pListener.getX(), 0.5D, (double) pListener.getY() + 0.5D, pListener.getZ(), 0.5D);
         return p_38893_.sectorPosition().relativeTo(center).lengthSqr() <= 64.0D;
     }
 
@@ -292,12 +296,16 @@ public abstract class AbstractContainerMenu {
         } catch (Exception exception) {
             CrashReport crashreport = CrashReport.forThrowable(exception, "Container click");
             CrashReportCategory crashreportcategory = crashreport.addCategory("Click info");
-            crashreportcategory.setDetail("Menu Type", () -> {
-                return this.menuType != null ? Registry.MENU.getKey(this.menuType).toString() : "<no type>";
-            });
-            crashreportcategory.setDetail("Menu Class", () -> {
-                return this.getClass().getCanonicalName();
-            });
+            crashreportcategory.setDetail(
+                    "Menu Type",
+                    () -> {
+                        return this.menuType != null ? Registry.MENU.getKey(this.menuType).toString() : "<no type>";
+                    });
+            crashreportcategory.setDetail(
+                    "Menu Class",
+                    () -> {
+                        return this.getClass().getCanonicalName();
+                    });
             crashreportcategory.setDetail("Slot Count", this.slots.size());
             crashreportcategory.setDetail("Slot", pSlotId);
             crashreportcategory.setDetail("Button", pButton);
@@ -388,8 +396,7 @@ public abstract class AbstractContainerMenu {
                     return;
                 }
 
-                for (ItemStack itemstack9 = this.quickMoveStack(pPlayer, pSlotId); !itemstack9.isEmpty() && ItemStack.isSame(slot6.getItem(), itemstack9); itemstack9 = this.quickMoveStack(pPlayer, pSlotId)) {
-                }
+                for (ItemStack itemstack9 = this.quickMoveStack(pPlayer, pSlotId); !itemstack9.isEmpty() && ItemStack.isSame(slot6.getItem(), itemstack9); itemstack9 = this.quickMoveStack(pPlayer, pSlotId)) {}
             } else {
                 if (pSlotId < 0) {
                     return;
@@ -409,7 +416,7 @@ public abstract class AbstractContainerMenu {
                         if (itemstack11.isEmpty()) {
                             int i3 = clickaction == ClickAction.PRIMARY ? itemstack10.getCount() : (itemstack10.getCount() + 1) / 2;
                             Optional<ItemStack> optional1 = slot7.tryRemove(i3, Integer.MAX_VALUE, pPlayer);
-                            optional1.ifPresent((p_150421_) -> {
+                            optional1.ifPresent(p_150421_ -> {
                                 this.setCarried(p_150421_);
                                 slot7.onTake(pPlayer, p_150421_);
                             });
@@ -423,7 +430,7 @@ public abstract class AbstractContainerMenu {
                             }
                         } else if (ItemStack.isSameItemSameTags(itemstack10, itemstack11)) {
                             Optional<ItemStack> optional = slot7.tryRemove(itemstack10.getCount(), itemstack11.getMaxStackSize() - itemstack11.getCount(), pPlayer);
-                            optional.ifPresent((p_150428_) -> {
+                            optional.ifPresent(p_150428_ -> {
                                 itemstack11.grow(p_150428_.getCount());
                                 slot7.onTake(pPlayer, p_150428_);
                             });

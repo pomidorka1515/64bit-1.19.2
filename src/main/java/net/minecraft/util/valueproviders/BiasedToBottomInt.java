@@ -3,22 +3,36 @@ package net.minecraft.util.valueproviders;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.function.Function;
+
 import net.minecraft.util.RandomSource;
 
+import java.util.function.Function;
+
 public class BiasedToBottomInt extends IntProvider {
-    public static final Codec<BiasedToBottomInt> CODEC = RecordCodecBuilder.<BiasedToBottomInt>create((p_146373_) -> {
-                                                                               return p_146373_.group(Codec.INT.fieldOf("min_inclusive").forGetter((p_146381_) -> {
-                                                                                                   return p_146381_.minInclusive;
-                                                                                               }),
-                                                                                                       Codec.INT.fieldOf("max_inclusive").forGetter((p_146378_) -> {
-                                                                                                           return p_146378_.maxInclusive;
-                                                                                                       }))
-                                                                                       .apply(p_146373_, BiasedToBottomInt::new);
-                                                                           })
-                                                                 .comapFlatMap((p_146371_) -> {
-                                                                     return p_146371_.maxInclusive < p_146371_.minInclusive ? DataResult.error("Max must be at least min, min_inclusive: " + p_146371_.minInclusive + ", max_inclusive: " + p_146371_.maxInclusive) : DataResult.success(p_146371_);
-                                                                 }, Function.identity());
+    public static final Codec<BiasedToBottomInt> CODEC =
+            RecordCodecBuilder.<BiasedToBottomInt>create(
+                            p_146373_ -> {
+                                return p_146373_
+                                        .group(
+                                                Codec.INT
+                                                        .fieldOf("min_inclusive")
+                                                        .forGetter(p_146381_ -> {
+                                                            return p_146381_.minInclusive;
+                                                        }),
+                                                Codec.INT
+                                                        .fieldOf("max_inclusive")
+                                                        .forGetter(p_146378_ -> {
+                                                            return p_146378_.maxInclusive;
+                                                        }))
+                                        .apply(p_146373_, BiasedToBottomInt::new);
+                            })
+                    .comapFlatMap(
+                            p_146371_ -> {
+                                return p_146371_.maxInclusive < p_146371_.minInclusive
+                                        ? DataResult.error("Max must be at least min, min_inclusive: " + p_146371_.minInclusive + ", max_inclusive: " + p_146371_.maxInclusive)
+                                        : DataResult.success(p_146371_);
+                            },
+                            Function.identity());
     private final int minInclusive;
     private final int maxInclusive;
 

@@ -4,7 +4,7 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Locale;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
@@ -12,38 +12,47 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.BlockPositionSource;
 import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.level.gameevent.PositionSourceType;
-import net.minecraft.world.phys.Vec3;
+
+import java.util.Locale;
 
 public class VibrationParticleOption implements ParticleOptions {
-    public static final Codec<VibrationParticleOption> CODEC = RecordCodecBuilder.create((p_235978_) -> {
-        return p_235978_.group(PositionSource.CODEC.fieldOf("destination").forGetter((p_235982_) -> {
-                            return p_235982_.destination;
-                        }),
-                                Codec.INT.fieldOf("arrival_in_ticks").forGetter((p_235980_) -> {
-                                    return p_235980_.arrivalInTicks;
-                                }))
-                .apply(p_235978_, VibrationParticleOption::new);
-    });
-    public static final ParticleOptions.Deserializer<VibrationParticleOption> DESERIALIZER = new ParticleOptions.Deserializer<VibrationParticleOption>() {
-        public VibrationParticleOption fromCommand(ParticleType<VibrationParticleOption> p_175859_, StringReader p_175860_) throws CommandSyntaxException {
-            p_175860_.expect(' ');
-            float f = (float) p_175860_.readDouble();
-            p_175860_.expect(' ');
-            float f1 = (float) p_175860_.readDouble();
-            p_175860_.expect(' ');
-            float f2 = (float) p_175860_.readDouble();
-            p_175860_.expect(' ');
-            int i = p_175860_.readInt();
-            BlockPos blockpos = new BlockPos((double) f, (double) f1, (double) f2);
-            return new VibrationParticleOption(new BlockPositionSource(blockpos), i);
-        }
+    public static final Codec<VibrationParticleOption> CODEC =
+            RecordCodecBuilder.create(p_235978_ -> {
+                return p_235978_
+                        .group(
+                                PositionSource.CODEC
+                                        .fieldOf("destination")
+                                        .forGetter(p_235982_ -> {
+                                            return p_235982_.destination;
+                                        }),
+                                Codec.INT
+                                        .fieldOf("arrival_in_ticks")
+                                        .forGetter(p_235980_ -> {
+                                            return p_235980_.arrivalInTicks;
+                                        }))
+                        .apply(p_235978_, VibrationParticleOption::new);
+            });
+    public static final ParticleOptions.Deserializer<VibrationParticleOption> DESERIALIZER =
+            new ParticleOptions.Deserializer<VibrationParticleOption>() {
+                public VibrationParticleOption fromCommand(ParticleType<VibrationParticleOption> p_175859_, StringReader p_175860_) throws CommandSyntaxException {
+                    p_175860_.expect(' ');
+                    float f = (float) p_175860_.readDouble();
+                    p_175860_.expect(' ');
+                    float f1 = (float) p_175860_.readDouble();
+                    p_175860_.expect(' ');
+                    float f2 = (float) p_175860_.readDouble();
+                    p_175860_.expect(' ');
+                    int i = p_175860_.readInt();
+                    BlockPos blockpos = new BlockPos((double) f, (double) f1, (double) f2);
+                    return new VibrationParticleOption(new BlockPositionSource(blockpos), i);
+                }
 
-        public VibrationParticleOption fromNetwork(ParticleType<VibrationParticleOption> p_175862_, FriendlyByteBuf p_175863_) {
-            PositionSource positionsource = PositionSourceType.fromNetwork(p_175863_);
-            int i = p_175863_.readVarInt();
-            return new VibrationParticleOption(positionsource, i);
-        }
-    };
+                public VibrationParticleOption fromNetwork(ParticleType<VibrationParticleOption> p_175862_, FriendlyByteBuf p_175863_) {
+                    PositionSource positionsource = PositionSourceType.fromNetwork(p_175863_);
+                    int i = p_175863_.readVarInt();
+                    return new VibrationParticleOption(positionsource, i);
+                }
+            };
     private final PositionSource destination;
     private final int arrivalInTicks;
 

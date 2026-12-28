@@ -6,8 +6,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import java.util.Map;
-import java.util.concurrent.CompletableFuture;
+
 import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -16,23 +15,42 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+
 public class SuggestionProviders {
     private static final Map<ResourceLocation, SuggestionProvider<SharedSuggestionProvider>> PROVIDERS_BY_NAME = Maps.newHashMap();
     private static final ResourceLocation DEFAULT_NAME = new ResourceLocation("ask_server");
-    public static final SuggestionProvider<SharedSuggestionProvider> ASK_SERVER = register(DEFAULT_NAME, (p_121673_, p_121674_) -> {
-        return p_121673_.getSource().customSuggestion(p_121673_);
-    });
-    public static final SuggestionProvider<CommandSourceStack> ALL_RECIPES = register(new ResourceLocation("all_recipes"), (p_121670_, p_121671_) -> {
-        return SharedSuggestionProvider.suggestResource(p_121670_.getSource().getRecipeNames(), p_121671_);
-    });
-    public static final SuggestionProvider<CommandSourceStack> AVAILABLE_SOUNDS = register(new ResourceLocation("available_sounds"), (p_121667_, p_121668_) -> {
-        return SharedSuggestionProvider.suggestResource(p_121667_.getSource().getAvailableSoundEvents(), p_121668_);
-    });
-    public static final SuggestionProvider<CommandSourceStack> SUMMONABLE_ENTITIES = register(new ResourceLocation("summonable_entities"), (p_212438_, p_212439_) -> {
-        return SharedSuggestionProvider.suggestResource(Registry.ENTITY_TYPE.stream().filter(EntityType::canSummon), p_212439_, EntityType::getKey, (p_212436_) -> {
-            return Component.translatable(Util.makeDescriptionId("entity", EntityType.getKey(p_212436_)));
-        });
-    });
+    public static final SuggestionProvider<SharedSuggestionProvider> ASK_SERVER =
+            register(
+                    DEFAULT_NAME,
+                    (p_121673_, p_121674_) -> {
+                        return p_121673_.getSource().customSuggestion(p_121673_);
+                    });
+    public static final SuggestionProvider<CommandSourceStack> ALL_RECIPES =
+            register(
+                    new ResourceLocation("all_recipes"),
+                    (p_121670_, p_121671_) -> {
+                        return SharedSuggestionProvider.suggestResource(p_121670_.getSource().getRecipeNames(), p_121671_);
+                    });
+    public static final SuggestionProvider<CommandSourceStack> AVAILABLE_SOUNDS =
+            register(
+                    new ResourceLocation("available_sounds"),
+                    (p_121667_, p_121668_) -> {
+                        return SharedSuggestionProvider.suggestResource(p_121667_.getSource().getAvailableSoundEvents(), p_121668_);
+                    });
+    public static final SuggestionProvider<CommandSourceStack> SUMMONABLE_ENTITIES =
+            register(
+                    new ResourceLocation("summonable_entities"),
+                    (p_212438_, p_212439_) -> {
+                        return SharedSuggestionProvider.suggestResource(
+                                Registry.ENTITY_TYPE.stream().filter(EntityType::canSummon),
+                                p_212439_,
+                                EntityType::getKey,
+                                p_212436_ -> {
+                                    return Component.translatable(Util.makeDescriptionId("entity", EntityType.getKey(p_212436_)));
+                                });
+                    });
 
     public static <S extends SharedSuggestionProvider> SuggestionProvider<S> register(ResourceLocation pName, SuggestionProvider<SharedSuggestionProvider> pProvider) {
         if (PROVIDERS_BY_NAME.containsKey(pName)) {

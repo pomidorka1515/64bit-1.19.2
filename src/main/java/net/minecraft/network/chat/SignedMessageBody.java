@@ -3,13 +3,15 @@ package net.minecraft.network.chat;
 import com.google.common.hash.HashCode;
 import com.google.common.hash.Hashing;
 import com.google.common.hash.HashingOutputStream;
+
+import net.minecraft.network.FriendlyByteBuf;
+
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
-import net.minecraft.network.FriendlyByteBuf;
 
 public record SignedMessageBody(ChatMessageContent content, Instant timeStamp, long salt, LastSeenMessages lastSeen) {
     public static final byte HASH_SEPARATOR_BYTE = 70;

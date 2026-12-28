@@ -7,9 +7,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Table;
 import com.mojang.logging.LogUtils;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+
 import net.minecraft.client.gui.screens.recipebook.RecipeCollection;
 import net.minecraft.core.Registry;
 import net.minecraft.stats.RecipeBook;
@@ -20,7 +18,12 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 
 @OnlyIn(Dist.CLIENT)
 public class ClientRecipeBook extends RecipeBook {
@@ -36,10 +39,13 @@ public class ClientRecipeBook extends RecipeBook {
             map1.put(p_90630_, p_90631_.stream().map(RecipeCollection::new).peek(builder::add).collect(ImmutableList.toImmutableList()));
         });
         RecipeBookCategories.AGGREGATE_CATEGORIES.forEach((p_90637_, p_90638_) -> {
-            map1.put(p_90637_, p_90638_.stream().flatMap((p_167706_) -> {
-                                                    return map1.getOrDefault(p_167706_, ImmutableList.of()).stream();
-                                                })
-                                       .collect(ImmutableList.toImmutableList()));
+            map1.put(
+                    p_90637_,
+                    p_90638_.stream()
+                            .flatMap(p_167706_ -> {
+                                return map1.getOrDefault(p_167706_, ImmutableList.of()).stream();
+                            })
+                            .collect(ImmutableList.toImmutableList()));
         });
         this.collectionsByTab = ImmutableMap.copyOf(map1);
         this.allCollections = builder.build();
@@ -54,17 +60,23 @@ public class ClientRecipeBook extends RecipeBook {
                 RecipeBookCategories recipebookcategories = getCategory(recipe);
                 String s = recipe.getGroup();
                 if (s.isEmpty()) {
-                    map.computeIfAbsent(recipebookcategories, (p_90645_) -> {
-                           return Lists.newArrayList();
-                       }).add(ImmutableList.of(recipe));
+                    map.computeIfAbsent(
+                                    recipebookcategories,
+                                    p_90645_ -> {
+                                        return Lists.newArrayList();
+                                    })
+                            .add(ImmutableList.of(recipe));
                 } else {
                     List<Recipe<?>> list = table.get(recipebookcategories, s);
                     if (list == null) {
                         list = Lists.newArrayList();
                         table.put(recipebookcategories, s, list);
-                        map.computeIfAbsent(recipebookcategories, (p_90641_) -> {
-                               return Lists.newArrayList();
-                           }).add(list);
+                        map.computeIfAbsent(
+                                        recipebookcategories,
+                                        p_90641_ -> {
+                                            return Lists.newArrayList();
+                                        })
+                                .add(list);
                     }
 
                     list.add(recipe);
@@ -104,9 +116,11 @@ public class ClientRecipeBook extends RecipeBook {
         } else if (recipetype == RecipeType.SMITHING) {
             return RecipeBookCategories.SMITHING;
         } else {
-            LOGGER.warn("Unknown recipe category: {}/{}", LogUtils.defer(() -> {
-                return Registry.RECIPE_TYPE.getKey(pRecipe.getType());
-            }),
+            LOGGER.warn(
+                    "Unknown recipe category: {}/{}",
+                    LogUtils.defer(() -> {
+                        return Registry.RECIPE_TYPE.getKey(pRecipe.getType());
+                    }),
                     LogUtils.defer(pRecipe::getId));
             return RecipeBookCategories.UNKNOWN;
         }

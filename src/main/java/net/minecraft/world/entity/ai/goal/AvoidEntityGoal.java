@@ -1,8 +1,5 @@
 package net.minecraft.world.entity.ai.goal;
 
-import java.util.EnumSet;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
@@ -12,15 +9,18 @@ import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.SectorVec3;
 
+import java.util.EnumSet;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
+
 public class AvoidEntityGoal<T extends LivingEntity> extends Goal {
     protected final PathfinderMob mob;
     private final double walkSpeedModifier;
     private final double sprintSpeedModifier;
-    @Nullable
-    protected T toAvoid;
+    @Nullable protected T toAvoid;
     protected final float maxDist;
-    @Nullable
-    protected Path path;
+    @Nullable protected Path path;
     protected final PathNavigation pathNav;
     protected final Class<T> avoidClass;
     protected final Predicate<LivingEntity> avoidPredicate;
@@ -28,12 +28,20 @@ public class AvoidEntityGoal<T extends LivingEntity> extends Goal {
     private final TargetingConditions avoidEntityTargeting;
 
     public AvoidEntityGoal(PathfinderMob pMob, Class<T> pEntityClassToAvoid, float pMaxDistance, double pWalkSpeedModifier, double pSprintSpeedModifier) {
-        this(pMob, pEntityClassToAvoid, (p_25052_) -> {
-            return true;
-        }, pMaxDistance, pWalkSpeedModifier, pSprintSpeedModifier, EntitySelector.NO_CREATIVE_OR_SPECTATOR::test);
+        this(
+                pMob,
+                pEntityClassToAvoid,
+                p_25052_ -> {
+                    return true;
+                },
+                pMaxDistance,
+                pWalkSpeedModifier,
+                pSprintSpeedModifier,
+                EntitySelector.NO_CREATIVE_OR_SPECTATOR::test);
     }
 
-    public AvoidEntityGoal(PathfinderMob pMob, Class<T> pEntityClassToAvoid, Predicate<LivingEntity> pAvoidPredicate, float pMaxDistance, double pWalkSpeedModifier, double pSprintSpeedModifier, Predicate<LivingEntity> pPredicateOnAvoidEntity) {
+    public AvoidEntityGoal(
+            PathfinderMob pMob, Class<T> pEntityClassToAvoid, Predicate<LivingEntity> pAvoidPredicate, float pMaxDistance, double pWalkSpeedModifier, double pSprintSpeedModifier, Predicate<LivingEntity> pPredicateOnAvoidEntity) {
         this.mob = pMob;
         this.avoidClass = pEntityClassToAvoid;
         this.avoidPredicate = pAvoidPredicate;
@@ -47,23 +55,37 @@ public class AvoidEntityGoal<T extends LivingEntity> extends Goal {
     }
 
     public AvoidEntityGoal(PathfinderMob pMob, Class<T> pEntityClassToAvoid, float pMaxDistance, double pWalkSpeedModifier, double pSprintSpeedModifier, Predicate<LivingEntity> pPredicateOnAvoidEntity) {
-        this(pMob, pEntityClassToAvoid, (p_25049_) -> {
-            return true;
-        }, pMaxDistance, pWalkSpeedModifier, pSprintSpeedModifier, pPredicateOnAvoidEntity);
+        this(
+                pMob,
+                pEntityClassToAvoid,
+                p_25049_ -> {
+                    return true;
+                },
+                pMaxDistance,
+                pWalkSpeedModifier,
+                pSprintSpeedModifier,
+                pPredicateOnAvoidEntity);
     }
 
     public boolean canUse() {
-        this.toAvoid = this.mob.level.getNearestEntity(this.mob.level.getEntitiesOfClass(this.avoidClass, this.mob.exactBoundingBox().inflate((double) this.maxDist, 3.0D, (double) this.maxDist), (p_148078_) -> {
-            return true;
-        }), this.avoidEntityTargeting, this.mob, this.mob.sectorPosition());
+        this.toAvoid =
+                this.mob.level.getNearestEntity(
+                        this.mob.level.getEntitiesOfClass(
+                                this.avoidClass,
+                                this.mob.exactBoundingBox().inflate((double) this.maxDist, 3.0D, (double) this.maxDist),
+                                p_148078_ -> {
+                                    return true;
+                                }),
+                        this.avoidEntityTargeting,
+                        this.mob,
+                        this.mob.sectorPosition());
         if (this.toAvoid == null) {
             return false;
         } else {
             SectorVec3 target = DefaultRandomPos.getSectorPosAway(this.mob, 16, 7, this.toAvoid);
             if (target == null) {
                 return false;
-            } else if (target.relativeTo(this.toAvoid.sectorPosition()).lengthSqr()
-                    < this.toAvoid.distanceToSqr(this.mob)) {
+            } else if (target.relativeTo(this.toAvoid.sectorPosition()).lengthSqr() < this.toAvoid.distanceToSqr(this.mob)) {
                 return false;
             } else {
                 this.path = this.pathNav.createPath(target.blockPosition(), 0);

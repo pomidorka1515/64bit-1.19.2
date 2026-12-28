@@ -2,8 +2,7 @@ package net.minecraft.world.item;
 
 import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
-import java.util.List;
-import java.util.Optional;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
@@ -14,7 +13,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
+
 import org.slf4j.Logger;
+
+import java.util.List;
+import java.util.Optional;
 
 public class KnowledgeBookItem extends Item {
     private static final String RECIPE_TAG = "Recipes";

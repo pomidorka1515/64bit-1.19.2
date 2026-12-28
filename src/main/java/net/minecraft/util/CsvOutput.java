@@ -1,13 +1,16 @@
 package net.minecraft.util;
 
 import com.google.common.collect.Lists;
+
+import org.apache.commons.lang3.StringEscapeUtils;
+
 import java.io.IOException;
 import java.io.Writer;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+
 import javax.annotation.Nullable;
-import org.apache.commons.lang3.StringEscapeUtils;
 
 public class CsvOutput {
     private static final String LINE_SEPARATOR = "\r\n";

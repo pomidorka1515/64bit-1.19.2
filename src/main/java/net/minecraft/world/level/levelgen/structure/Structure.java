@@ -4,11 +4,7 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Map;
-import java.util.Optional;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.function.Predicate;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -39,19 +35,25 @@ import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
+
 public abstract class Structure {
     public static final Codec<Structure> DIRECT_CODEC = Registry.STRUCTURE_TYPES.byNameCodec().dispatch(Structure::type, StructureType::codec);
     public static final Codec<Holder<Structure>> CODEC = RegistryFileCodec.create(Registry.STRUCTURE_REGISTRY, DIRECT_CODEC);
     protected final Structure.StructureSettings settings;
 
     public static <S extends Structure> RecordCodecBuilder<S, Structure.StructureSettings> settingsCodec(RecordCodecBuilder.Instance<S> p_226568_) {
-        return Structure.StructureSettings.CODEC.forGetter((p_226595_) -> {
+        return Structure.StructureSettings.CODEC.forGetter(p_226595_ -> {
             return p_226595_.settings;
         });
     }
 
     public static <S extends Structure> Codec<S> simpleCodec(Function<Structure.StructureSettings, S> p_226608_) {
-        return RecordCodecBuilder.create((p_226611_) -> {
+        return RecordCodecBuilder.create(p_226611_ -> {
             return p_226611_.group(settingsCodec(p_226611_)).apply(p_226611_, p_226608_);
         });
     }
@@ -80,7 +82,17 @@ public abstract class Structure {
         return this.terrainAdaptation() != TerrainAdjustment.NONE ? pBoundingBox.inflatedBy(12) : pBoundingBox;
     }
 
-    public StructureStart generate(RegistryAccess p_226597_, ChunkGenerator p_226598_, BiomeSource p_226599_, RandomState p_226600_, StructureTemplateManager p_226601_, long p_226602_, ChunkPos p_226603_, int p_226604_, LevelHeightAccessor p_226605_, Predicate<Holder<Biome>> p_226606_) {
+    public StructureStart generate(
+            RegistryAccess p_226597_,
+            ChunkGenerator p_226598_,
+            BiomeSource p_226599_,
+            RandomState p_226600_,
+            StructureTemplateManager p_226601_,
+            long p_226602_,
+            ChunkPos p_226603_,
+            int p_226604_,
+            LevelHeightAccessor p_226605_,
+            Predicate<Holder<Biome>> p_226606_) {
         Optional<Structure.GenerationStub> optional = this.findGenerationPoint(new Structure.GenerationContext(p_226597_, p_226598_, p_226599_, p_226600_, p_226601_, p_226602_, p_226603_, p_226605_, p_226606_));
         if (optional.isPresent() && isValidBiome(optional.get(), p_226598_, p_226600_, p_226606_)) {
             StructurePiecesBuilder structurepiecesbuilder = optional.get().getPiecesBuilder();
@@ -106,14 +118,18 @@ public abstract class Structure {
         return p_226593_.test(p_226591_.getBiomeSource().getNoiseBiome(blockpos.getX().shiftRight(2), QuartPos.fromBlock(blockpos.getY()), blockpos.getZ().shiftRight(2), p_226592_.sampler()));
     }
 
-    public void afterPlace(WorldGenLevel p_226560_, StructureManager p_226561_, ChunkGenerator p_226562_, RandomSource p_226563_, BoundingBox p_226564_, ChunkPos p_226565_, PiecesContainer p_226566_) {
-    }
+    public void afterPlace(WorldGenLevel p_226560_, StructureManager p_226561_, ChunkGenerator p_226562_, RandomSource p_226563_, BoundingBox p_226564_, ChunkPos p_226565_, PiecesContainer p_226566_) {}
 
     private static int[] getCornerHeights(Structure.GenerationContext p_226614_, long p_226615_, int p_226616_, long p_226617_, int p_226618_) {
         ChunkGenerator chunkgenerator = p_226614_.chunkGenerator();
         LevelHeightAccessor levelheightaccessor = p_226614_.heightAccessor();
         RandomState randomstate = p_226614_.randomState();
-        return new int[] {chunkgenerator.getFirstOccupiedHeight(p_226615_, p_226617_, Heightmap.Types.WORLD_SURFACE_WG, levelheightaccessor, randomstate), chunkgenerator.getFirstOccupiedHeight(p_226615_, p_226617_ + p_226618_, Heightmap.Types.WORLD_SURFACE_WG, levelheightaccessor, randomstate), chunkgenerator.getFirstOccupiedHeight(p_226615_ + p_226616_, p_226617_, Heightmap.Types.WORLD_SURFACE_WG, levelheightaccessor, randomstate), chunkgenerator.getFirstOccupiedHeight(p_226615_ + p_226616_, p_226617_ + p_226618_, Heightmap.Types.WORLD_SURFACE_WG, levelheightaccessor, randomstate)};
+        return new int[] {
+            chunkgenerator.getFirstOccupiedHeight(p_226615_, p_226617_, Heightmap.Types.WORLD_SURFACE_WG, levelheightaccessor, randomstate),
+            chunkgenerator.getFirstOccupiedHeight(p_226615_, p_226617_ + p_226618_, Heightmap.Types.WORLD_SURFACE_WG, levelheightaccessor, randomstate),
+            chunkgenerator.getFirstOccupiedHeight(p_226615_ + p_226616_, p_226617_, Heightmap.Types.WORLD_SURFACE_WG, levelheightaccessor, randomstate),
+            chunkgenerator.getFirstOccupiedHeight(p_226615_ + p_226616_, p_226617_ + p_226618_, Heightmap.Types.WORLD_SURFACE_WG, levelheightaccessor, randomstate)
+        };
     }
 
     private static int[] getCornerHeights(Structure.GenerationContext context, Int1088 x, int width, Int1088 z, int depth) {
@@ -122,7 +138,12 @@ public abstract class Structure {
         RandomState randomstate = context.randomState();
         Int1088 maxX = WorldBounds.addBlockOffset(x, width);
         Int1088 maxZ = WorldBounds.addBlockOffset(z, depth);
-        return new int[] {chunkgenerator.getFirstOccupiedHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, levelheightaccessor, randomstate), chunkgenerator.getFirstOccupiedHeight(x, maxZ, Heightmap.Types.WORLD_SURFACE_WG, levelheightaccessor, randomstate), chunkgenerator.getFirstOccupiedHeight(maxX, z, Heightmap.Types.WORLD_SURFACE_WG, levelheightaccessor, randomstate), chunkgenerator.getFirstOccupiedHeight(maxX, maxZ, Heightmap.Types.WORLD_SURFACE_WG, levelheightaccessor, randomstate)};
+        return new int[] {
+            chunkgenerator.getFirstOccupiedHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, levelheightaccessor, randomstate),
+            chunkgenerator.getFirstOccupiedHeight(x, maxZ, Heightmap.Types.WORLD_SURFACE_WG, levelheightaccessor, randomstate),
+            chunkgenerator.getFirstOccupiedHeight(maxX, z, Heightmap.Types.WORLD_SURFACE_WG, levelheightaccessor, randomstate),
+            chunkgenerator.getFirstOccupiedHeight(maxX, maxZ, Heightmap.Types.WORLD_SURFACE_WG, levelheightaccessor, randomstate)
+        };
     }
 
     protected static int getLowestY(Structure.GenerationContext p_226573_, int p_226574_, int p_226575_) {
@@ -142,7 +163,9 @@ public abstract class Structure {
         return Math.min(Math.min(aint[0], aint[1]), Math.min(aint[2], aint[3]));
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     protected BlockPos getLowestYIn5by5BoxOffset7Blocks(Structure.GenerationContext pContext, Rotation pRotation) {
         int i = 5;
@@ -166,8 +189,27 @@ public abstract class Structure {
 
     public abstract StructureType<?> type();
 
-    public static record GenerationContext(RegistryAccess registryAccess, ChunkGenerator chunkGenerator, BiomeSource biomeSource, RandomState randomState, StructureTemplateManager structureTemplateManager, WorldgenRandom random, long seed, ChunkPos chunkPos, LevelHeightAccessor heightAccessor, Predicate<Holder<Biome>> validBiome) {
-        public GenerationContext(RegistryAccess pRegistryAccess, ChunkGenerator pChunkGenerator, BiomeSource pBiomeSource, RandomState pRandomState, StructureTemplateManager pStructureTemplateManager, long pSeed, ChunkPos pChunkPos, LevelHeightAccessor pHeightAccessor, Predicate<Holder<Biome>> pValidBiome) {
+    public static record GenerationContext(
+            RegistryAccess registryAccess,
+            ChunkGenerator chunkGenerator,
+            BiomeSource biomeSource,
+            RandomState randomState,
+            StructureTemplateManager structureTemplateManager,
+            WorldgenRandom random,
+            long seed,
+            ChunkPos chunkPos,
+            LevelHeightAccessor heightAccessor,
+            Predicate<Holder<Biome>> validBiome) {
+        public GenerationContext(
+                RegistryAccess pRegistryAccess,
+                ChunkGenerator pChunkGenerator,
+                BiomeSource pBiomeSource,
+                RandomState pRandomState,
+                StructureTemplateManager pStructureTemplateManager,
+                long pSeed,
+                ChunkPos pChunkPos,
+                LevelHeightAccessor pHeightAccessor,
+                Predicate<Holder<Biome>> pValidBiome) {
             this(pRegistryAccess, pChunkGenerator, pBiomeSource, pRandomState, pStructureTemplateManager, makeRandom(pSeed, pChunkPos), pSeed, pChunkPos, pHeightAccessor, pValidBiome);
         }
 
@@ -184,16 +226,28 @@ public abstract class Structure {
         }
 
         public StructurePiecesBuilder getPiecesBuilder() {
-            return this.generator.map((p_226681_) -> {
-            StructurePiecesBuilder structurepiecesbuilder = new StructurePiecesBuilder();
-            p_226681_.accept(structurepiecesbuilder);
-            return structurepiecesbuilder; }, (p_226679_) -> { return p_226679_; });
+            return this.generator.map(
+                    p_226681_ -> {
+                        StructurePiecesBuilder structurepiecesbuilder = new StructurePiecesBuilder();
+                        p_226681_.accept(structurepiecesbuilder);
+                        return structurepiecesbuilder;
+                    },
+                    p_226679_ -> {
+                        return p_226679_;
+                    });
         }
     }
 
     public static record StructureSettings(HolderSet<Biome> biomes, Map<MobCategory, StructureSpawnOverride> spawnOverrides, GenerationStep.Decoration step, TerrainAdjustment terrainAdaptation) {
-        public static final MapCodec<Structure.StructureSettings> CODEC = RecordCodecBuilder.mapCodec((p_226701_) -> {
-            return p_226701_.group(RegistryCodecs.homogeneousList(Registry.BIOME_REGISTRY).fieldOf("biomes").forGetter(Structure.StructureSettings::biomes), Codec.simpleMap(MobCategory.CODEC, StructureSpawnOverride.CODEC, StringRepresentable.keys(MobCategory.values())).fieldOf("spawn_overrides").forGetter(Structure.StructureSettings::spawnOverrides), GenerationStep.Decoration.CODEC.fieldOf("step").forGetter(Structure.StructureSettings::step), TerrainAdjustment.CODEC.optionalFieldOf("terrain_adaptation", TerrainAdjustment.NONE).forGetter(Structure.StructureSettings::terrainAdaptation)).apply(p_226701_, Structure.StructureSettings::new);
-        });
+        public static final MapCodec<Structure.StructureSettings> CODEC =
+                RecordCodecBuilder.mapCodec(p_226701_ -> {
+                    return p_226701_
+                            .group(
+                                    RegistryCodecs.homogeneousList(Registry.BIOME_REGISTRY).fieldOf("biomes").forGetter(Structure.StructureSettings::biomes),
+                                    Codec.simpleMap(MobCategory.CODEC, StructureSpawnOverride.CODEC, StringRepresentable.keys(MobCategory.values())).fieldOf("spawn_overrides").forGetter(Structure.StructureSettings::spawnOverrides),
+                                    GenerationStep.Decoration.CODEC.fieldOf("step").forGetter(Structure.StructureSettings::step),
+                                    TerrainAdjustment.CODEC.optionalFieldOf("terrain_adaptation", TerrainAdjustment.NONE).forGetter(Structure.StructureSettings::terrainAdaptation))
+                            .apply(p_226701_, Structure.StructureSettings::new);
+                });
     }
 }

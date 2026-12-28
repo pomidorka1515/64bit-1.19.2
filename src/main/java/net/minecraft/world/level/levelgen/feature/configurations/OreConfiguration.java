@@ -3,23 +3,33 @@ package net.minecraft.world.level.levelgen.feature.configurations;
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
+
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest;
 
+import java.util.List;
+
 public class OreConfiguration implements FeatureConfiguration {
-    public static final Codec<OreConfiguration> CODEC = RecordCodecBuilder.create((p_67849_) -> {
-        return p_67849_.group(Codec.list(OreConfiguration.TargetBlockState.CODEC).fieldOf("targets").forGetter((p_161027_) -> {
-                           return p_161027_.targetStates;
-                       }),
-                               Codec.intRange(0, 64).fieldOf("size").forGetter((p_161025_) -> {
-                                   return p_161025_.size;
-                               }),
-                               Codec.floatRange(0.0F, 1.0F).fieldOf("discard_chance_on_air_exposure").forGetter((p_161020_) -> {
-                                   return p_161020_.discardChanceOnAirExposure;
-                               }))
-                .apply(p_67849_, OreConfiguration::new);
-    });
+    public static final Codec<OreConfiguration> CODEC =
+            RecordCodecBuilder.create(p_67849_ -> {
+                return p_67849_.group(
+                                Codec.list(OreConfiguration.TargetBlockState.CODEC)
+                                        .fieldOf("targets")
+                                        .forGetter(p_161027_ -> {
+                                            return p_161027_.targetStates;
+                                        }),
+                                Codec.intRange(0, 64)
+                                        .fieldOf("size")
+                                        .forGetter(p_161025_ -> {
+                                            return p_161025_.size;
+                                        }),
+                                Codec.floatRange(0.0F, 1.0F)
+                                        .fieldOf("discard_chance_on_air_exposure")
+                                        .forGetter(p_161020_ -> {
+                                            return p_161020_.discardChanceOnAirExposure;
+                                        }))
+                        .apply(p_67849_, OreConfiguration::new);
+            });
     public final List<OreConfiguration.TargetBlockState> targetStates;
     public final int size;
     public final float discardChanceOnAirExposure;
@@ -47,15 +57,22 @@ public class OreConfiguration implements FeatureConfiguration {
     }
 
     public static class TargetBlockState {
-        public static final Codec<OreConfiguration.TargetBlockState> CODEC = RecordCodecBuilder.create((p_161039_) -> {
-            return p_161039_.group(RuleTest.CODEC.fieldOf("target").forGetter((p_161043_) -> {
-                                return p_161043_.target;
-                            }),
-                                    BlockState.CODEC.fieldOf("state").forGetter((p_161041_) -> {
-                                        return p_161041_.state;
-                                    }))
-                    .apply(p_161039_, OreConfiguration.TargetBlockState::new);
-        });
+        public static final Codec<OreConfiguration.TargetBlockState> CODEC =
+                RecordCodecBuilder.create(p_161039_ -> {
+                    return p_161039_
+                            .group(
+                                    RuleTest.CODEC
+                                            .fieldOf("target")
+                                            .forGetter(p_161043_ -> {
+                                                return p_161043_.target;
+                                            }),
+                                    BlockState.CODEC
+                                            .fieldOf("state")
+                                            .forGetter(p_161041_ -> {
+                                                return p_161041_.state;
+                                            }))
+                            .apply(p_161039_, OreConfiguration.TargetBlockState::new);
+                });
         public final RuleTest target;
         public final BlockState state;
 

@@ -1,15 +1,19 @@
 package net.minecraft.network;
 
 import com.mojang.logging.LogUtils;
+
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.ByteToMessageDecoder;
-import java.io.IOException;
-import java.util.List;
+
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
+
 import org.slf4j.Logger;
+
+import java.io.IOException;
+import java.util.List;
 
 public class PacketDecoder extends ByteToMessageDecoder {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -31,7 +35,17 @@ public class PacketDecoder extends ByteToMessageDecoder {
                 int k = pContext.channel().attr(Connection.ATTRIBUTE_PROTOCOL).get().getId();
                 JvmProfiler.INSTANCE.onPacketReceived(k, j, pContext.channel().remoteAddress(), i);
                 if (friendlybytebuf.readableBytes() > 0) {
-                    throw new IOException("Packet " + pContext.channel().attr(Connection.ATTRIBUTE_PROTOCOL).get().getId() + "/" + j + " (" + packet.getClass().getSimpleName() + ") was larger than I expected, found " + friendlybytebuf.readableBytes() + " bytes extra whilst reading packet " + j);
+                    throw new IOException(
+                            "Packet "
+                                    + pContext.channel().attr(Connection.ATTRIBUTE_PROTOCOL).get().getId()
+                                    + "/"
+                                    + j
+                                    + " ("
+                                    + packet.getClass().getSimpleName()
+                                    + ") was larger than I expected, found "
+                                    + friendlybytebuf.readableBytes()
+                                    + " bytes extra whilst reading packet "
+                                    + j);
                 } else {
                     pOut.add(packet);
                     if (LOGGER.isDebugEnabled()) {

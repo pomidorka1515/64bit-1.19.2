@@ -1,6 +1,5 @@
 package net.minecraft.world.inventory;
 
-import java.util.Optional;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -13,6 +12,8 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+
+import java.util.Optional;
 
 public class CraftingMenu extends RecipeBookMenu<CraftingContainer> {
     public static final int RESULT_SLOT = 0;

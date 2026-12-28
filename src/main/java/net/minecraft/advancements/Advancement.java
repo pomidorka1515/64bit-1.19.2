@@ -6,12 +6,7 @@ import com.google.common.collect.Sets;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
-import java.util.Arrays;
-import java.util.Map;
-import java.util.Set;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.critereon.DeserializationContext;
 import net.minecraft.network.FriendlyByteBuf;
@@ -23,13 +18,20 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
+
 import org.apache.commons.lang3.ArrayUtils;
 
+import java.util.Arrays;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Function;
+
+import javax.annotation.Nullable;
+
 public class Advancement {
-    @Nullable
-    private final Advancement parent;
-    @Nullable
-    private final DisplayInfo display;
+    @Nullable private final Advancement parent;
+    @Nullable private final DisplayInfo display;
     private final AdvancementRewards rewards;
     private final ResourceLocation id;
     private final Map<String, Criterion> criteria;
@@ -54,9 +56,12 @@ public class Advancement {
             Component component = pDisplay.getTitle();
             ChatFormatting chatformatting = pDisplay.getFrame().getChatColor();
             Component component1 = ComponentUtils.mergeStyles(component.copy(), Style.EMPTY.withColor(chatformatting)).append("\n").append(pDisplay.getDescription());
-            Component component2 = component.copy().withStyle((p_138316_) -> {
-                return p_138316_.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, component1));
-            });
+            Component component2 =
+                    component
+                            .copy()
+                            .withStyle(p_138316_ -> {
+                                return p_138316_.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, component1));
+                            });
             this.chatComponent = ComponentUtils.wrapInSquareBrackets(component2).withStyle(chatformatting);
         }
     }
@@ -80,7 +85,19 @@ public class Advancement {
     }
 
     public String toString() {
-        return "SimpleAdvancement{id=" + this.getId() + ", parent=" + (this.parent == null ? "null" : this.parent.getId()) + ", display=" + this.display + ", rewards=" + this.rewards + ", criteria=" + this.criteria + ", requirements=" + Arrays.deepToString(this.requirements) + "}";
+        return "SimpleAdvancement{id="
+                + this.getId()
+                + ", parent="
+                + (this.parent == null ? "null" : this.parent.getId())
+                + ", display="
+                + this.display
+                + ", rewards="
+                + this.rewards
+                + ", criteria="
+                + this.criteria
+                + ", requirements="
+                + Arrays.deepToString(this.requirements)
+                + "}";
     }
 
     public Iterable<Advancement> getChildren() {
@@ -127,16 +144,12 @@ public class Advancement {
     }
 
     public static class Builder {
-        @Nullable
-        private ResourceLocation parentId;
-        @Nullable
-        private Advancement parent;
-        @Nullable
-        private DisplayInfo display;
+        @Nullable private ResourceLocation parentId;
+        @Nullable private Advancement parent;
+        @Nullable private DisplayInfo display;
         private AdvancementRewards rewards = AdvancementRewards.EMPTY;
         private Map<String, Criterion> criteria = Maps.newLinkedHashMap();
-        @Nullable
-        private String[][] requirements;
+        @Nullable private String[][] requirements;
         private RequirementsStrategy requirementsStrategy = RequirementsStrategy.AND;
 
         Builder(@Nullable ResourceLocation pParentId, @Nullable DisplayInfo pDisplay, AdvancementRewards pRewards, Map<String, Criterion> pCriteria, String[][] pRequirements) {
@@ -147,8 +160,7 @@ public class Advancement {
             this.requirements = pRequirements;
         }
 
-        private Builder() {
-        }
+        private Builder() {}
 
         public static Advancement.Builder advancement() {
             return new Advancement.Builder();
@@ -222,9 +234,10 @@ public class Advancement {
         }
 
         public Advancement build(ResourceLocation pId) {
-            if (!this.canBuild((p_138407_) -> {
-                    return null;
-                })) {
+            if (!this.canBuild(
+                    p_138407_ -> {
+                        return null;
+                    })) {
                 throw new IllegalStateException("Tried to build incomplete advancement!");
             } else {
                 if (this.requirements == null) {
@@ -287,9 +300,11 @@ public class Advancement {
             }
 
             pBuffer.writeNullable(this.parentId, FriendlyByteBuf::writeResourceLocation);
-            pBuffer.writeNullable(this.display, (p_214831_, p_214832_) -> {
-                p_214832_.serializeToNetwork(p_214831_);
-            });
+            pBuffer.writeNullable(
+                    this.display,
+                    (p_214831_, p_214832_) -> {
+                        p_214832_.serializeToNetwork(p_214831_);
+                    });
             Criterion.serializeToNetwork(this.criteria, pBuffer);
             pBuffer.writeVarInt(this.requirements.length);
 

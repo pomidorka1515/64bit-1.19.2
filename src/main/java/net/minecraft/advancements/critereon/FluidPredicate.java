@@ -3,7 +3,7 @@ package net.minecraft.advancements.critereon;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
@@ -13,12 +13,12 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 
+import javax.annotation.Nullable;
+
 public class FluidPredicate {
     public static final FluidPredicate ANY = new FluidPredicate((TagKey<Fluid>) null, (Fluid) null, StatePropertiesPredicate.ANY);
-    @Nullable
-    private final TagKey<Fluid> tag;
-    @Nullable
-    private final Fluid fluid;
+    @Nullable private final TagKey<Fluid> tag;
+    @Nullable private final Fluid fluid;
     private final StatePropertiesPredicate properties;
 
     public FluidPredicate(@Nullable TagKey<Fluid> pTag, @Nullable Fluid pFluid, StatePropertiesPredicate pProperties) {
@@ -85,14 +85,11 @@ public class FluidPredicate {
     }
 
     public static class Builder {
-        @Nullable
-        private Fluid fluid;
-        @Nullable
-        private TagKey<Fluid> fluids;
+        @Nullable private Fluid fluid;
+        @Nullable private TagKey<Fluid> fluids;
         private StatePropertiesPredicate properties = StatePropertiesPredicate.ANY;
 
-        private Builder() {
-        }
+        private Builder() {}
 
         public static FluidPredicate.Builder fluid() {
             return new FluidPredicate.Builder();

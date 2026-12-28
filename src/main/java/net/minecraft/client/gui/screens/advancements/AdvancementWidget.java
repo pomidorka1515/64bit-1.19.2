@@ -3,8 +3,7 @@ package net.minecraft.client.gui.screens.advancements;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.advancements.DisplayInfo;
@@ -22,6 +21,10 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class AdvancementWidget extends GuiComponent {
@@ -46,11 +49,9 @@ public class AdvancementWidget extends GuiComponent {
     private final int width;
     private final List<FormattedCharSequence> description;
     private final Minecraft minecraft;
-    @Nullable
-    private AdvancementWidget parent;
+    @Nullable private AdvancementWidget parent;
     private final List<AdvancementWidget> children = Lists.newArrayList();
-    @Nullable
-    private AdvancementProgress progress;
+    @Nullable private AdvancementProgress progress;
     private final int x;
     private final int y;
 

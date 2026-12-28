@@ -2,10 +2,11 @@ package net.minecraft.world.level.levelgen.structure.structures;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import net.minecraft.core.Int1088;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Int1088;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+
 import org.junit.jupiter.api.Test;
 
 class StructurePiecesInt1088Test {
@@ -13,8 +14,7 @@ class StructurePiecesInt1088Test {
     void concretePieceAnchorsPreserveHighHalvesAndLocalDimensions() {
         Int1088 x = Int1088.of(-16, 42);
         Int1088 z = Int1088.of(16, -23);
-        MineshaftPieces.MineShaftRoom room = new MineshaftPieces.MineShaftRoom(0,
-            RandomSource.create(1), x, z, MineshaftStructure.Type.NORMAL);
+        MineshaftPieces.MineShaftRoom room = new MineshaftPieces.MineShaftRoom(0, RandomSource.create(1), x, z, MineshaftStructure.Type.NORMAL);
         assertEquals(x, room.getBoundingBox().minX());
         assertEquals(z, room.getBoundingBox().minZ());
         assertTrue(room.getBoundingBox().getXSpan().compareTo(Int1088.fromLong(13)) <= 0);

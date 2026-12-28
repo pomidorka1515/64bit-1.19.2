@@ -2,16 +2,20 @@ package net.minecraft.server.rcon.thread;
 
 import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.server.ServerInterface;
+import net.minecraft.server.dedicated.DedicatedServerProperties;
+
+import org.slf4j.Logger;
+
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
 import java.util.List;
+
 import javax.annotation.Nullable;
-import net.minecraft.server.ServerInterface;
-import net.minecraft.server.dedicated.DedicatedServerProperties;
-import org.slf4j.Logger;
 
 public class RconThread extends GenericThread {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -28,7 +32,7 @@ public class RconThread extends GenericThread {
     }
 
     private void clearClients() {
-        this.clients.removeIf((p_11612_) -> {
+        this.clients.removeIf(p_11612_ -> {
             return !p_11612_.isRunning();
         });
     }

@@ -12,12 +12,9 @@ import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.Unit;
 import com.mojang.realmsclient.client.FileDownload;
 import com.mojang.realmsclient.dto.WorldDownload;
+
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
-import java.util.List;
-import java.util.Locale;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.locks.ReentrantLock;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.gui.components.Button;
@@ -28,7 +25,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.ReentrantLock;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
@@ -41,19 +46,15 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
     private Button cancelButton;
     private final String worldName;
     private final RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus;
-    @Nullable
-    private volatile Component errorMessage;
+    @Nullable private volatile Component errorMessage;
     private volatile Component status = Component.translatable("mco.download.preparing");
-    @Nullable
-    private volatile String progress;
+    @Nullable private volatile String progress;
     private volatile boolean cancelled;
     private volatile boolean showDots = true;
     private volatile boolean finished;
     private volatile boolean extracting;
-    @Nullable
-    private Long previousWrittenBytes;
-    @Nullable
-    private Long previousTimeSnapshot;
+    @Nullable private Long previousWrittenBytes;
+    @Nullable private Long previousTimeSnapshot;
     private long bytesPersSecond;
     private int animTick;
     private static final String[] DOTS = new String[] {"", ".", ". .", ". . ."};
@@ -74,10 +75,18 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
 
     public void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.cancelButton = this.addRenderableWidget(new Button(this.width / 2 - 100, this.height - 42, 200, 20, CommonComponents.GUI_CANCEL, (p_88642_) -> {
-            this.cancelled = true;
-            this.backButtonClicked();
-        }));
+        this.cancelButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 - 100,
+                                this.height - 42,
+                                200,
+                                20,
+                                CommonComponents.GUI_CANCEL,
+                                p_88642_ -> {
+                                    this.cancelled = true;
+                                    this.backButtonClicked();
+                                }));
         this.checkDownloadSize();
     }
 
@@ -86,11 +95,17 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
             if (!this.checked && this.getContentLength(this.worldDownload.downloadLink) >= 5368709120L) {
                 Component component = Component.translatable("mco.download.confirmation.line1", Unit.humanReadable(5368709120L));
                 Component component1 = Component.translatable("mco.download.confirmation.line2");
-                this.minecraft.setScreen(new RealmsLongConfirmationScreen((p_88651_) -> {
-                    this.checked = true;
-                    this.minecraft.setScreen(this);
-                    this.downloadSave();
-                }, RealmsLongConfirmationScreen.Type.Warning, component, component1, false));
+                this.minecraft.setScreen(
+                        new RealmsLongConfirmationScreen(
+                                p_88651_ -> {
+                                    this.checked = true;
+                                    this.minecraft.setScreen(this);
+                                    this.downloadSave();
+                                },
+                                RealmsLongConfirmationScreen.Type.Warning,
+                                component,
+                                component1,
+                                false));
             } else {
                 this.downloadSave();
             }
@@ -291,7 +306,8 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
                 this.showDots = false;
                 this.finished = true;
             }
-        })).start();
+        }))
+                .start();
     }
 
     private void downloadCancelled() {

@@ -1,6 +1,7 @@
-import java.lang.management.ManagementFactory;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.phys.SectorVec3;
+
+import java.lang.management.ManagementFactory;
 
 /** Isolated split-position normalization, not a frame-time benchmark. */
 public final class SectorNormalizationPerfProbe {
@@ -23,8 +24,7 @@ public final class SectorNormalizationPerfProbe {
             long elapsed = System.nanoTime() - before;
             long bytes = allocation.getThreadAllocatedBytes(thread) - beforeBytes;
             sink = checksum;
-            System.out.printf("round %d: %.1f ns/op, %.1f bytes/op, checksum %d%n", round,
-                    (double) elapsed / iterations, (double) bytes / iterations, checksum);
+            System.out.printf("round %d: %.1f ns/op, %.1f bytes/op, checksum %d%n", round, (double) elapsed / iterations, (double) bytes / iterations, checksum);
         }
     }
 }

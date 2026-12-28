@@ -1,8 +1,5 @@
 package net.minecraft.world.entity.animal;
 
-import net.minecraft.world.phys.SectorVec3;
-
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -26,6 +23,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 
 public class Squid extends WaterAnimal {
@@ -261,8 +259,7 @@ public class Squid extends WaterAnimal {
                 }
 
                 if (this.fleeTicks % 10 == 5) {
-                    Squid.this.level.addParticle(ParticleTypes.BUBBLE,
-                            Squid.this.particlePosition(0.0D, 0.0D, 0.0D), 0.0D, 0.0D, 0.0D);
+                    Squid.this.level.addParticle(ParticleTypes.BUBBLE, Squid.this.particlePosition(0.0D, 0.0D, 0.0D), 0.0D, 0.0D, 0.0D);
                 }
             }
         }

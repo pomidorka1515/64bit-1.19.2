@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.ai.behavior.warden;
 
 import com.google.common.collect.ImmutableMap;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Unit;
@@ -19,7 +20,17 @@ public class Roar extends Behavior<Warden> {
     private static final int ROAR_ANGER_INCREASE = 20;
 
     public Roar() {
-        super(ImmutableMap.of(MemoryModuleType.ROAR_TARGET, MemoryStatus.VALUE_PRESENT, MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.ROAR_SOUND_COOLDOWN, MemoryStatus.REGISTERED, MemoryModuleType.ROAR_SOUND_DELAY, MemoryStatus.REGISTERED), WardenAi.ROAR_DURATION);
+        super(
+                ImmutableMap.of(
+                        MemoryModuleType.ROAR_TARGET,
+                        MemoryStatus.VALUE_PRESENT,
+                        MemoryModuleType.ATTACK_TARGET,
+                        MemoryStatus.VALUE_ABSENT,
+                        MemoryModuleType.ROAR_SOUND_COOLDOWN,
+                        MemoryStatus.REGISTERED,
+                        MemoryModuleType.ROAR_SOUND_DELAY,
+                        MemoryStatus.REGISTERED),
+                WardenAi.ROAR_DURATION);
     }
 
     protected void start(ServerLevel p_217580_, Warden p_217581_, long p_217582_) {

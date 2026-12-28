@@ -1,11 +1,5 @@
 package net.minecraft.world.entity.animal;
 
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -61,6 +55,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
+
 public class Panda extends Animal {
     private static final EntityDataAccessor<Integer> UNHAPPY_COUNTER = SynchedEntityData.defineId(Panda.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> SNEEZE_COUNTER = SynchedEntityData.defineId(Panda.class, EntityDataSerializers.INT);
@@ -87,10 +89,11 @@ public class Panda extends Animal {
     private float rollAmount;
     private float rollAmountO;
     Panda.PandaLookAtPlayerGoal lookAtPlayerGoal;
-    static final Predicate<ItemEntity> PANDA_ITEMS = (p_29133_) -> {
-        ItemStack itemstack = p_29133_.getItem();
-        return (itemstack.is(Blocks.BAMBOO.asItem()) || itemstack.is(Blocks.CAKE.asItem())) && p_29133_.isAlive() && !p_29133_.hasPickUpDelay();
-    };
+    static final Predicate<ItemEntity> PANDA_ITEMS =
+            p_29133_ -> {
+                ItemStack itemstack = p_29133_.getItem();
+                return (itemstack.is(Blocks.BAMBOO.asItem()) || itemstack.is(Blocks.CAKE.asItem())) && p_29133_.isAlive() && !p_29133_.hasPickUpDelay();
+            };
 
     public Panda(EntityType<? extends Panda> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
@@ -408,9 +411,8 @@ public class Panda extends Animal {
                 double d0 = (double) (-this.random.nextFloat()) * 0.6D - 0.3D;
                 Vec3 vec31 = new Vec3(((double) this.random.nextFloat() - 0.5D) * 0.8D, d0, 1.0D + ((double) this.random.nextFloat() - 0.5D) * 0.4D);
                 vec31 = vec31.yRot(-this.yBodyRot * ((float) Math.PI / 180F));
-                this.level.addParticle(new ItemParticleOption(ParticleTypes.ITEM, this.getItemBySlot(EquipmentSlot.MAINHAND)),
-                        this.particlePosition(vec31.x, (double) this.getEyeHeight() + 1.0D + vec31.y, vec31.z),
-                        vec3.x, vec3.y + 0.05D, vec3.z);
+                this.level.addParticle(
+                        new ItemParticleOption(ParticleTypes.ITEM, this.getItemBySlot(EquipmentSlot.MAINHAND)), this.particlePosition(vec31.x, (double) this.getEyeHeight() + 1.0D + vec31.y, vec31.z), vec3.x, vec3.y + 0.05D, vec3.z);
             }
         }
     }
@@ -477,7 +479,15 @@ public class Panda extends Animal {
 
     private void afterSneeze() {
         Vec3 vec3 = this.getDeltaMovement();
-        this.level.addParticle(ParticleTypes.SNEEZE, this.particlePosition(-(double) (this.getBbWidth() + 1.0F) * 0.5D * (double) Mth.sin(this.yBodyRot * ((float) Math.PI / 180F)), (double) this.getEyeHeight() - 0.1D, (double) (this.getBbWidth() + 1.0F) * 0.5D * (double) Mth.cos(this.yBodyRot * ((float) Math.PI / 180F))), vec3.x, 0.0D, vec3.z);
+        this.level.addParticle(
+                ParticleTypes.SNEEZE,
+                this.particlePosition(
+                        -(double) (this.getBbWidth() + 1.0F) * 0.5D * (double) Mth.sin(this.yBodyRot * ((float) Math.PI / 180F)),
+                        (double) this.getEyeHeight() - 0.1D,
+                        (double) (this.getBbWidth() + 1.0F) * 0.5D * (double) Mth.cos(this.yBodyRot * ((float) Math.PI / 180F))),
+                vec3.x,
+                0.0D,
+                vec3.z);
         this.playSound(SoundEvents.PANDA_SNEEZE, 1.0F, 1.0F);
 
         for (Panda panda : this.level.getEntitiesOfClass(Panda.class, this.exactBoundingBox().inflate(10.0D))) {
@@ -655,9 +665,12 @@ public class Panda extends Animal {
         WEAK(5, "weak", true),
         AGGRESSIVE(6, "aggressive", false);
 
-        private static final Panda.Gene[] BY_ID = Arrays.stream(values()).sorted(Comparator.comparingInt(Panda.Gene::getId)).toArray((p_29259_) -> {
-            return new Panda.Gene[p_29259_];
-        });
+        private static final Panda.Gene[] BY_ID =
+                Arrays.stream(values())
+                        .sorted(Comparator.comparingInt(Panda.Gene::getId))
+                        .toArray(p_29259_ -> {
+                            return new Panda.Gene[p_29259_];
+                        });
         private static final int MAX_GENE = 6;
         private final int id;
         private final String name;
@@ -881,9 +894,17 @@ public class Panda extends Animal {
                     if (this.lookAtType == Player.class) {
                         this.lookAt = this.mob.level.getNearestPlayer(this.lookAtContext, this.mob, this.mob.exactEyePosition());
                     } else {
-                        this.lookAt = this.mob.level.getNearestEntity(this.mob.level.getEntitiesOfClass(this.lookAtType, this.mob.exactBoundingBox().inflate((double) this.lookDistance, 3.0D, (double) this.lookDistance), (p_148985_) -> {
-                            return true;
-                        }), this.lookAtContext, this.mob, this.mob.exactEyePosition());
+                        this.lookAt =
+                                this.mob.level.getNearestEntity(
+                                        this.mob.level.getEntitiesOfClass(
+                                                this.lookAtType,
+                                                this.mob.exactBoundingBox().inflate((double) this.lookDistance, 3.0D, (double) this.lookDistance),
+                                                p_148985_ -> {
+                                                    return true;
+                                                }),
+                                        this.lookAtContext,
+                                        this.mob,
+                                        this.mob.exactEyePosition());
                     }
                 }
 

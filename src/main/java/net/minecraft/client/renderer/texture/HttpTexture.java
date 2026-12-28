@@ -4,6 +4,17 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
+import org.apache.commons.io.FileUtils;
+import org.slf4j.Logger;
+
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -11,15 +22,8 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.concurrent.CompletableFuture;
+
 import javax.annotation.Nullable;
-import net.minecraft.Util;
-import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import org.apache.commons.io.FileUtils;
-import org.slf4j.Logger;
 
 @OnlyIn(Dist.CLIENT)
 public class HttpTexture extends SimpleTexture {
@@ -27,14 +31,11 @@ public class HttpTexture extends SimpleTexture {
     private static final int SKIN_WIDTH = 64;
     private static final int SKIN_HEIGHT = 64;
     private static final int LEGACY_SKIN_HEIGHT = 32;
-    @Nullable
-    private final File file;
+    @Nullable private final File file;
     private final String urlString;
     private final boolean processLegacySkin;
-    @Nullable
-    private final Runnable onDownloaded;
-    @Nullable
-    private CompletableFuture<?> future;
+    @Nullable private final Runnable onDownloaded;
+    @Nullable private CompletableFuture<?> future;
     private boolean uploaded;
 
     public HttpTexture(@Nullable File pFile, String pUrlString, ResourceLocation pLocation, boolean pProcessLegacySkin, @Nullable Runnable pOnDownloaded) {
@@ -50,16 +51,17 @@ public class HttpTexture extends SimpleTexture {
             this.onDownloaded.run();
         }
 
-        Minecraft.getInstance().execute(() -> {
-            this.uploaded = true;
-            if (!RenderSystem.isOnRenderThread()) {
-                RenderSystem.recordRenderCall(() -> {
-                    this.upload(pImage);
+        Minecraft.getInstance()
+                .execute(() -> {
+                    this.uploaded = true;
+                    if (!RenderSystem.isOnRenderThread()) {
+                        RenderSystem.recordRenderCall(() -> {
+                            this.upload(pImage);
+                        });
+                    } else {
+                        this.upload(pImage);
+                    }
                 });
-            } else {
-                this.upload(pImage);
-            }
-        });
     }
 
     private void upload(NativeImage pImage) {
@@ -68,17 +70,18 @@ public class HttpTexture extends SimpleTexture {
     }
 
     public void load(ResourceManager pResourceManager) throws IOException {
-        Minecraft.getInstance().execute(() -> {
-            if (!this.uploaded) {
-                try {
-                    super.load(pResourceManager);
-                } catch (IOException ioexception) {
-                    LOGGER.warn("Failed to load texture: {}", this.location, ioexception);
-                }
+        Minecraft.getInstance()
+                .execute(() -> {
+                    if (!this.uploaded) {
+                        try {
+                            super.load(pResourceManager);
+                        } catch (IOException ioexception) {
+                            LOGGER.warn("Failed to load texture: {}", this.location, ioexception);
+                        }
 
-                this.uploaded = true;
-            }
-        });
+                        this.uploaded = true;
+                    }
+                });
         if (this.future == null) {
             NativeImage nativeimage;
             if (this.file != null && this.file.isFile()) {
@@ -92,41 +95,45 @@ public class HttpTexture extends SimpleTexture {
             if (nativeimage != null) {
                 this.loadCallback(nativeimage);
             } else {
-                this.future = CompletableFuture.runAsync(() -> {
-                    HttpURLConnection httpurlconnection = null;
-                    LOGGER.debug("Downloading http texture from {} to {}", this.urlString, this.file);
+                this.future =
+                        CompletableFuture.runAsync(
+                                () -> {
+                                    HttpURLConnection httpurlconnection = null;
+                                    LOGGER.debug("Downloading http texture from {} to {}", this.urlString, this.file);
 
-                    try {
-                        httpurlconnection = (HttpURLConnection) (new URL(this.urlString)).openConnection(Minecraft.getInstance().getProxy());
-                        httpurlconnection.setDoInput(true);
-                        httpurlconnection.setDoOutput(false);
-                        httpurlconnection.connect();
-                        if (httpurlconnection.getResponseCode() / 100 == 2) {
-                            InputStream inputstream;
-                            if (this.file != null) {
-                                FileUtils.copyInputStreamToFile(httpurlconnection.getInputStream(), this.file);
-                                inputstream = new FileInputStream(this.file);
-                            } else {
-                                inputstream = httpurlconnection.getInputStream();
-                            }
+                                    try {
+                                        httpurlconnection = (HttpURLConnection) (new URL(this.urlString)).openConnection(Minecraft.getInstance().getProxy());
+                                        httpurlconnection.setDoInput(true);
+                                        httpurlconnection.setDoOutput(false);
+                                        httpurlconnection.connect();
+                                        if (httpurlconnection.getResponseCode() / 100 == 2) {
+                                            InputStream inputstream;
+                                            if (this.file != null) {
+                                                FileUtils.copyInputStreamToFile(httpurlconnection.getInputStream(), this.file);
+                                                inputstream = new FileInputStream(this.file);
+                                            } else {
+                                                inputstream = httpurlconnection.getInputStream();
+                                            }
 
-                            Minecraft.getInstance().execute(() -> {
-                                NativeImage nativeimage1 = this.load(inputstream);
-                                if (nativeimage1 != null) {
-                                    this.loadCallback(nativeimage1);
-                                }
-                            });
-                            return;
-                        }
-                    } catch (Exception exception) {
-                        LOGGER.error("Couldn't download http texture", (Throwable) exception);
-                        return;
-                    } finally {
-                        if (httpurlconnection != null) {
-                            httpurlconnection.disconnect();
-                        }
-                    }
-                }, Util.backgroundExecutor());
+                                            Minecraft.getInstance()
+                                                    .execute(() -> {
+                                                        NativeImage nativeimage1 = this.load(inputstream);
+                                                        if (nativeimage1 != null) {
+                                                            this.loadCallback(nativeimage1);
+                                                        }
+                                                    });
+                                            return;
+                                        }
+                                    } catch (Exception exception) {
+                                        LOGGER.error("Couldn't download http texture", (Throwable) exception);
+                                        return;
+                                    } finally {
+                                        if (httpurlconnection != null) {
+                                            httpurlconnection.disconnect();
+                                        }
+                                    }
+                                },
+                                Util.backgroundExecutor());
             }
         }
     }

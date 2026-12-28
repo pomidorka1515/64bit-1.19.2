@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.Wearable;
 import net.minecraft.world.level.BlockGetter;
@@ -12,6 +11,8 @@ import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+
+import javax.annotation.Nullable;
 
 public abstract class AbstractSkullBlock extends BaseEntityBlock implements Wearable {
     private final SkullBlock.Type type;

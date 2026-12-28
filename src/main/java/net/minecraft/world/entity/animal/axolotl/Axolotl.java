@@ -5,12 +5,7 @@ import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
 import com.mojang.math.Vector3f;
 import com.mojang.serialization.Dynamic;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -62,13 +57,44 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.Vec3;
+
 import org.slf4j.Logger;
+
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import javax.annotation.Nullable;
 
 public class Axolotl extends Animal implements LerpingModel, Bucketable {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final int TOTAL_PLAYDEAD_TIME = 200;
-    protected static final ImmutableList<? extends SensorType<? extends Sensor<? super Axolotl>>> SENSOR_TYPES = ImmutableList.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_ADULT, SensorType.HURT_BY, SensorType.AXOLOTL_ATTACKABLES, SensorType.AXOLOTL_TEMPTATIONS);
-    protected static final ImmutableList<? extends MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(MemoryModuleType.BREED_TARGET, MemoryModuleType.NEAREST_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_PLAYER, MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER, MemoryModuleType.LOOK_TARGET, MemoryModuleType.WALK_TARGET, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.PATH, MemoryModuleType.ATTACK_TARGET, MemoryModuleType.ATTACK_COOLING_DOWN, MemoryModuleType.NEAREST_VISIBLE_ADULT, MemoryModuleType.HURT_BY_ENTITY, MemoryModuleType.PLAY_DEAD_TICKS, MemoryModuleType.NEAREST_ATTACKABLE, MemoryModuleType.TEMPTING_PLAYER, MemoryModuleType.TEMPTATION_COOLDOWN_TICKS, MemoryModuleType.IS_TEMPTED, MemoryModuleType.HAS_HUNTING_COOLDOWN, MemoryModuleType.IS_PANICKING);
+    protected static final ImmutableList<? extends SensorType<? extends Sensor<? super Axolotl>>> SENSOR_TYPES =
+            ImmutableList.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_ADULT, SensorType.HURT_BY, SensorType.AXOLOTL_ATTACKABLES, SensorType.AXOLOTL_TEMPTATIONS);
+    protected static final ImmutableList<? extends MemoryModuleType<?>> MEMORY_TYPES =
+            ImmutableList.of(
+                    MemoryModuleType.BREED_TARGET,
+                    MemoryModuleType.NEAREST_LIVING_ENTITIES,
+                    MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
+                    MemoryModuleType.NEAREST_VISIBLE_PLAYER,
+                    MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER,
+                    MemoryModuleType.LOOK_TARGET,
+                    MemoryModuleType.WALK_TARGET,
+                    MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
+                    MemoryModuleType.PATH,
+                    MemoryModuleType.ATTACK_TARGET,
+                    MemoryModuleType.ATTACK_COOLING_DOWN,
+                    MemoryModuleType.NEAREST_VISIBLE_ADULT,
+                    MemoryModuleType.HURT_BY_ENTITY,
+                    MemoryModuleType.PLAY_DEAD_TICKS,
+                    MemoryModuleType.NEAREST_ATTACKABLE,
+                    MemoryModuleType.TEMPTING_PLAYER,
+                    MemoryModuleType.TEMPTATION_COOLDOWN_TICKS,
+                    MemoryModuleType.IS_TEMPTED,
+                    MemoryModuleType.HAS_HUNTING_COOLDOWN,
+                    MemoryModuleType.IS_PANICKING);
     private static final EntityDataAccessor<Integer> DATA_VARIANT = SynchedEntityData.defineId(Axolotl.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_PLAYING_DEAD = SynchedEntityData.defineId(Axolotl.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> FROM_BUCKET = SynchedEntityData.defineId(Axolotl.class, EntityDataSerializers.BOOLEAN);
@@ -281,7 +307,14 @@ public class Axolotl extends Animal implements LerpingModel, Bucketable {
 
     public boolean hurt(DamageSource pSource, float pAmount) {
         float f = this.getHealth();
-        if (!this.level.isClientSide && !this.isNoAi() && this.level.random.nextInt(3) == 0 && ((float) this.level.random.nextInt(3) < pAmount || f / this.getMaxHealth() < 0.5F) && pAmount < f && this.isInWater() && (pSource.getEntity() != null || pSource.getDirectEntity() != null) && !this.isPlayingDead()) {
+        if (!this.level.isClientSide
+                && !this.isNoAi()
+                && this.level.random.nextInt(3) == 0
+                && ((float) this.level.random.nextInt(3) < pAmount || f / this.getMaxHealth() < 0.5F)
+                && pAmount < f
+                && this.isInWater()
+                && (pSource.getEntity() != null || pSource.getDirectEntity() != null)
+                && !this.isPlayingDead()) {
             this.brain.setMemory(MemoryModuleType.PLAY_DEAD_TICKS, 200);
         }
 
@@ -489,9 +522,12 @@ public class Axolotl extends Animal implements LerpingModel, Bucketable {
         CYAN(3, "cyan", true),
         BLUE(4, "blue", false);
 
-        public static final Axolotl.Variant[] BY_ID = Arrays.stream(values()).sorted(Comparator.comparingInt(Axolotl.Variant::getId)).toArray((p_149255_) -> {
-            return new Axolotl.Variant[p_149255_];
-        });
+        public static final Axolotl.Variant[] BY_ID =
+                Arrays.stream(values())
+                        .sorted(Comparator.comparingInt(Axolotl.Variant::getId))
+                        .toArray(p_149255_ -> {
+                            return new Axolotl.Variant[p_149255_];
+                        });
         private final int id;
         private final String name;
         private final boolean common;
@@ -519,12 +555,14 @@ public class Axolotl extends Animal implements LerpingModel, Bucketable {
         }
 
         private static Axolotl.Variant getSpawnVariant(RandomSource pRandom, boolean pCommon) {
-            Axolotl.Variant[] aaxolotl$variant = Arrays.stream(BY_ID).filter((p_149252_) -> {
-                                                                         return p_149252_.common == pCommon;
-                                                                     })
-                                                         .toArray((p_149244_) -> {
-                                                             return new Axolotl.Variant[p_149244_];
-                                                         });
+            Axolotl.Variant[] aaxolotl$variant =
+                    Arrays.stream(BY_ID)
+                            .filter(p_149252_ -> {
+                                return p_149252_.common == pCommon;
+                            })
+                            .toArray(p_149244_ -> {
+                                return new Axolotl.Variant[p_149244_];
+                            });
             return Util.getRandom(aaxolotl$variant, pRandom);
         }
     }

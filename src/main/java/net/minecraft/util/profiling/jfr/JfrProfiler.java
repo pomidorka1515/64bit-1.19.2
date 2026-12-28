@@ -1,6 +1,29 @@
 package net.minecraft.util.profiling.jfr;
 
 import com.mojang.logging.LogUtils;
+
+import jdk.jfr.Configuration;
+import jdk.jfr.Event;
+import jdk.jfr.FlightRecorder;
+import jdk.jfr.FlightRecorderListener;
+import jdk.jfr.Recording;
+import jdk.jfr.RecordingState;
+
+import net.minecraft.SharedConstants;
+import net.minecraft.Util;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.profiling.jfr.callback.ProfiledDuration;
+import net.minecraft.util.profiling.jfr.event.ChunkGenerationEvent;
+import net.minecraft.util.profiling.jfr.event.NetworkSummaryEvent;
+import net.minecraft.util.profiling.jfr.event.PacketReceivedEvent;
+import net.minecraft.util.profiling.jfr.event.PacketSentEvent;
+import net.minecraft.util.profiling.jfr.event.ServerTickTimeEvent;
+import net.minecraft.util.profiling.jfr.event.WorldLoadFinishedEvent;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+
+import org.slf4j.Logger;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -20,26 +43,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+
 import javax.annotation.Nullable;
-import jdk.jfr.Configuration;
-import jdk.jfr.Event;
-import jdk.jfr.FlightRecorder;
-import jdk.jfr.FlightRecorderListener;
-import jdk.jfr.Recording;
-import jdk.jfr.RecordingState;
-import net.minecraft.SharedConstants;
-import net.minecraft.Util;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.profiling.jfr.callback.ProfiledDuration;
-import net.minecraft.util.profiling.jfr.event.ChunkGenerationEvent;
-import net.minecraft.util.profiling.jfr.event.NetworkSummaryEvent;
-import net.minecraft.util.profiling.jfr.event.PacketReceivedEvent;
-import net.minecraft.util.profiling.jfr.event.PacketSentEvent;
-import net.minecraft.util.profiling.jfr.event.ServerTickTimeEvent;
-import net.minecraft.util.profiling.jfr.event.WorldLoadFinishedEvent;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
-import org.slf4j.Logger;
 
 public class JfrProfiler implements JvmProfiler {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -51,24 +56,27 @@ public class JfrProfiler implements JvmProfiler {
     private static final String FLIGHT_RECORDER_CONFIG = "/flightrecorder-config.jfc";
     private static final DateTimeFormatter DATE_TIME_FORMATTER = (new DateTimeFormatterBuilder()).appendPattern("yyyy-MM-dd-HHmmss").toFormatter().withZone(ZoneId.systemDefault());
     private static final JfrProfiler INSTANCE = new JfrProfiler();
-    @Nullable
-    Recording recording;
+    @Nullable Recording recording;
     private float currentAverageTickTime;
     private final Map<String, NetworkSummaryEvent.SumAggregation> networkTrafficByAddress = new ConcurrentHashMap<>();
 
     private JfrProfiler() {
         CUSTOM_EVENTS.forEach(FlightRecorder::register);
-        FlightRecorder.addPeriodicEvent(ServerTickTimeEvent.class, () -> {
-            (new ServerTickTimeEvent(this.currentAverageTickTime)).commit();
-        });
-        FlightRecorder.addPeriodicEvent(NetworkSummaryEvent.class, () -> {
-            Iterator<NetworkSummaryEvent.SumAggregation> iterator = this.networkTrafficByAddress.values().iterator();
+        FlightRecorder.addPeriodicEvent(
+                ServerTickTimeEvent.class,
+                () -> {
+                    (new ServerTickTimeEvent(this.currentAverageTickTime)).commit();
+                });
+        FlightRecorder.addPeriodicEvent(
+                NetworkSummaryEvent.class,
+                () -> {
+                    Iterator<NetworkSummaryEvent.SumAggregation> iterator = this.networkTrafficByAddress.values().iterator();
 
-            while (iterator.hasNext()) {
-                iterator.next().commitEvent();
-                iterator.remove();
-            }
-        });
+                    while (iterator.hasNext()) {
+                        iterator.next().commitEvent();
+                        iterator.remove();
+                    }
+                });
     }
 
     public static JfrProfiler getInstance() {
@@ -133,12 +141,15 @@ public class JfrProfiler implements JvmProfiler {
             try {
                 Configuration configuration = Configuration.create(pReader);
                 String s = DATE_TIME_FORMATTER.format(Instant.now());
-                this.recording = Util.make(new Recording(configuration), (p_185311_) -> {
-                    CUSTOM_EVENTS.forEach(p_185311_::enable);
-                    p_185311_.setDumpOnExit(true);
-                    p_185311_.setToDisk(true);
-                    p_185311_.setName(String.format(Locale.ROOT, "%s-%s-%s", pEnvironment.getDescription(), SharedConstants.getCurrentVersion().getName(), s));
-                });
+                this.recording =
+                        Util.make(
+                                new Recording(configuration),
+                                p_185311_ -> {
+                                    CUSTOM_EVENTS.forEach(p_185311_::enable);
+                                    p_185311_.setDumpOnExit(true);
+                                    p_185311_.setToDisk(true);
+                                    p_185311_.setName(String.format(Locale.ROOT, "%s-%s-%s", pEnvironment.getDescription(), SharedConstants.getCurrentVersion().getName(), s));
+                                });
                 Path path = Paths.get(String.format(Locale.ROOT, "debug/%s-%s.jfr", pEnvironment.getDescription(), s));
                 if (!Files.exists(path.getParent())) {
                     Files.createDirectories(path.getParent());
@@ -158,18 +169,20 @@ public class JfrProfiler implements JvmProfiler {
     }
 
     private void setupSummaryListener() {
-        FlightRecorder.addListener(new FlightRecorderListener() {
-            final SummaryReporter summaryReporter = new SummaryReporter(() -> {
-                JfrProfiler.this.recording = null;
-            });
+        FlightRecorder.addListener(
+                new FlightRecorderListener() {
+                    final SummaryReporter summaryReporter =
+                            new SummaryReporter(() -> {
+                                JfrProfiler.this.recording = null;
+                            });
 
-            public void recordingStateChanged(Recording p_185339_) {
-                if (p_185339_ == JfrProfiler.this.recording && p_185339_.getState() == RecordingState.STOPPED) {
-                    this.summaryReporter.recordingStopped(p_185339_.getDestination());
-                    FlightRecorder.removeListener(this);
-                }
-            }
-        });
+                    public void recordingStateChanged(Recording p_185339_) {
+                        if (p_185339_ == JfrProfiler.this.recording && p_185339_.getState() == RecordingState.STOPPED) {
+                            this.summaryReporter.recordingStopped(p_185339_.getDestination());
+                            FlightRecorder.removeListener(this);
+                        }
+                    }
+                });
     }
 
     public void onServerTick(float pCurrentAverageTickTime) {

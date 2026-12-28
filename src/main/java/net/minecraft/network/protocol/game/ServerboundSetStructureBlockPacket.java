@@ -30,7 +30,21 @@ public class ServerboundSetStructureBlockPacket implements Packet<ServerGamePack
     private final float integrity;
     private final long seed;
 
-    public ServerboundSetStructureBlockPacket(BlockPos pPos, StructureBlockEntity.UpdateType pUpdateType, StructureMode pMode, String pName, BlockPos pOffset, Vec3i pSize, Mirror pMirror, Rotation pRotation, String pData, boolean pIgnoreEntities, boolean pShowAir, boolean pShowBoundingBox, float pIntegrity, long pSeed) {
+    public ServerboundSetStructureBlockPacket(
+            BlockPos pPos,
+            StructureBlockEntity.UpdateType pUpdateType,
+            StructureMode pMode,
+            String pName,
+            BlockPos pOffset,
+            Vec3i pSize,
+            Mirror pMirror,
+            Rotation pRotation,
+            String pData,
+            boolean pIgnoreEntities,
+            boolean pShowAir,
+            boolean pShowBoundingBox,
+            float pIntegrity,
+            long pSeed) {
         this.pos = pPos;
         this.updateType = pUpdateType;
         this.mode = pMode;

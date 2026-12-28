@@ -2,11 +2,7 @@ package net.minecraft.world.entity.monster.warden;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
-import java.util.OptionalInt;
-import java.util.function.Predicate;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,21 +12,38 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.function.Predicate;
 
 public class WardenSpawnTracker {
-    public static final Codec<WardenSpawnTracker> CODEC = RecordCodecBuilder.create((p_219589_) -> {
-        return p_219589_.group(ExtraCodecs.NON_NEGATIVE_INT.fieldOf("ticks_since_last_warning").orElse(0).forGetter((p_219607_) -> {
-                            return p_219607_.ticksSinceLastWarning;
-                        }),
-                                ExtraCodecs.NON_NEGATIVE_INT.fieldOf("warning_level").orElse(0).forGetter((p_219604_) -> {
-                                    return p_219604_.warningLevel;
-                                }),
-                                ExtraCodecs.NON_NEGATIVE_INT.fieldOf("cooldown_ticks").orElse(0).forGetter((p_219601_) -> {
-                                    return p_219601_.cooldownTicks;
-                                }))
-                .apply(p_219589_, WardenSpawnTracker::new);
-    });
+    public static final Codec<WardenSpawnTracker> CODEC =
+            RecordCodecBuilder.create(p_219589_ -> {
+                return p_219589_
+                        .group(
+                                ExtraCodecs.NON_NEGATIVE_INT
+                                        .fieldOf("ticks_since_last_warning")
+                                        .orElse(0)
+                                        .forGetter(p_219607_ -> {
+                                            return p_219607_.ticksSinceLastWarning;
+                                        }),
+                                ExtraCodecs.NON_NEGATIVE_INT
+                                        .fieldOf("warning_level")
+                                        .orElse(0)
+                                        .forGetter(p_219604_ -> {
+                                            return p_219604_.warningLevel;
+                                        }),
+                                ExtraCodecs.NON_NEGATIVE_INT
+                                        .fieldOf("cooldown_ticks")
+                                        .orElse(0)
+                                        .forGetter(p_219601_ -> {
+                                            return p_219601_.cooldownTicks;
+                                        }))
+                        .apply(p_219589_, WardenSpawnTracker::new);
+            });
     public static final int MAX_WARNING_LEVEL = 4;
     private static final double PLAYER_SEARCH_RADIUS = 16.0D;
     private static final int WARNING_CHECK_DIAMETER = 48;
@@ -74,17 +87,22 @@ public class WardenSpawnTracker {
                 list.add(pPlayer);
             }
 
-            if (list.stream().anyMatch((p_219582_) -> {
-                    return p_219582_.getWardenSpawnTracker().onCooldown();
-                })) {
+            if (list.stream()
+                    .anyMatch(p_219582_ -> {
+                        return p_219582_.getWardenSpawnTracker().onCooldown();
+                    })) {
                 return OptionalInt.empty();
             } else {
-                Optional<WardenSpawnTracker> optional = list.stream().map(Player::getWardenSpawnTracker).max(Comparator.comparingInt((p_219598_) -> {
-                    return p_219598_.warningLevel;
-                }));
+                Optional<WardenSpawnTracker> optional =
+                        list.stream()
+                                .map(Player::getWardenSpawnTracker)
+                                .max(
+                                        Comparator.comparingInt(p_219598_ -> {
+                                            return p_219598_.warningLevel;
+                                        }));
                 WardenSpawnTracker wardenspawntracker = optional.get();
                 wardenspawntracker.increaseWarningLevel();
-                list.forEach((p_219587_) -> {
+                list.forEach(p_219587_ -> {
                     p_219587_.getWardenSpawnTracker().copyData(wardenspawntracker);
                 });
                 return OptionalInt.of(wardenspawntracker.warningLevel);
@@ -97,18 +115,17 @@ public class WardenSpawnTracker {
     }
 
     private static boolean hasNearbyWarden(ServerLevel pLevel, BlockPos pPos) {
-        net.minecraft.world.phys.SectorVec3 center = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D,
-                (double) pPos.getY() + 0.5D, pPos.getZ(), 0.5D);
+        net.minecraft.world.phys.SectorVec3 center = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 0.5D, pPos.getZ(), 0.5D);
         AABB aabb = AABB.fromSectorBounds(net.minecraft.world.phys.SectorAABB.around(center.add(0.0D, -24.0D, 0.0D), 48.0D, 48.0D));
         return !pLevel.getEntitiesOfClass(Warden.class, aabb).isEmpty();
     }
 
     private static List<ServerPlayer> getNearbyPlayers(ServerLevel pLevel, BlockPos pPos) {
-        net.minecraft.world.phys.SectorVec3 vec3 = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D,
-                (double) pPos.getY() + 0.5D, pPos.getZ(), 0.5D);
-        Predicate<ServerPlayer> predicate = (p_219592_) -> {
-            return p_219592_.exactPositionDistanceToSqr(vec3) < 256.0D;
-        };
+        net.minecraft.world.phys.SectorVec3 vec3 = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 0.5D, pPos.getZ(), 0.5D);
+        Predicate<ServerPlayer> predicate =
+                p_219592_ -> {
+                    return p_219592_.exactPositionDistanceToSqr(vec3) < 256.0D;
+                };
         return pLevel.getPlayers(predicate.and(LivingEntity::isAlive).and(EntitySelector.NO_SPECTATORS));
     }
 

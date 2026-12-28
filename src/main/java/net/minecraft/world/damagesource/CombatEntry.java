@@ -1,17 +1,17 @@
 package net.minecraft.world.damagesource;
 
-import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+
+import javax.annotation.Nullable;
 
 public class CombatEntry {
     private final DamageSource source;
     private final int time;
     private final float damage;
     private final float health;
-    @Nullable
-    private final String location;
+    @Nullable private final String location;
     private final float fallDistance;
 
     public CombatEntry(DamageSource pSource, int pTime, float pHealth, float pDamage, @Nullable String pLocation, float pFallDistance) {

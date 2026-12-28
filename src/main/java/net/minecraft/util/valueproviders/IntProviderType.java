@@ -1,6 +1,7 @@
 package net.minecraft.util.valueproviders;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.Registry;
 
 public interface IntProviderType<P extends IntProvider> {
@@ -14,8 +15,11 @@ public interface IntProviderType<P extends IntProvider> {
     Codec<P> codec();
 
     static <P extends IntProvider> IntProviderType<P> register(String pName, Codec<P> pCodec) {
-        return Registry.register(Registry.INT_PROVIDER_TYPES, pName, () -> {
-            return pCodec;
-        });
+        return Registry.register(
+                Registry.INT_PROVIDER_TYPES,
+                pName,
+                () -> {
+                    return pCodec;
+                });
     }
 }

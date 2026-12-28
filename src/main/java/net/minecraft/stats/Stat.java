@@ -1,10 +1,12 @@
 package net.minecraft.stats;
 
-import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
+
+import java.util.Objects;
+
+import javax.annotation.Nullable;
 
 public class Stat<T> extends ObjectiveCriteria {
     private final StatFormatter formatter;

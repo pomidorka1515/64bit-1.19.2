@@ -3,17 +3,7 @@ package net.minecraft.server.level;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Either;
-import java.io.File;
-import java.io.IOException;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
-import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
@@ -45,6 +35,19 @@ import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.LevelStorageSource;
 
+import java.io.File;
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+
+import javax.annotation.Nullable;
+
 public class ServerChunkCache extends ChunkSource {
     private static final List<ChunkStatus> CHUNK_STATUSES = ChunkStatus.getStatusList();
     private final DistanceManager distanceManager;
@@ -61,11 +64,19 @@ public class ServerChunkCache extends ChunkSource {
     private final ChunkPos[] lastChunkPos = new ChunkPos[4];
     private final ChunkStatus[] lastChunkStatus = new ChunkStatus[4];
     private final ChunkAccess[] lastChunk = new ChunkAccess[4];
-    @Nullable
-    @VisibleForDebug
-    private NaturalSpawner.SpawnState lastSpawnState;
+    @Nullable @VisibleForDebug private NaturalSpawner.SpawnState lastSpawnState;
 
-    public ServerChunkCache(ServerLevel pLevel, LevelStorageSource.LevelStorageAccess pLevelStorageAccess, StructureTemplateManager pStructureManager, Executor pDispatcher, ChunkGenerator pGenerator, int pViewDistance, int pSimulationDistance, boolean pSync, ChunkProgressListener pProgressListener, ChunkStatusUpdateListener pChunkStatusListener) {
+    public ServerChunkCache(
+            ServerLevel pLevel,
+            LevelStorageSource.LevelStorageAccess pLevelStorageAccess,
+            StructureTemplateManager pStructureManager,
+            Executor pDispatcher,
+            ChunkGenerator pGenerator,
+            int pViewDistance,
+            int pSimulationDistance,
+            boolean pSync,
+            ChunkProgressListener pProgressListener,
+            ChunkStatusUpdateListener pChunkStatusListener) {
         this.level = pLevel;
         this.mainThreadProcessor = new ServerChunkCache.MainThreadExecutor(pLevel);
         this.mainThread = Thread.currentThread();
@@ -85,8 +96,7 @@ public class ServerChunkCache extends ChunkSource {
 
     @Nullable
     private ChunkHolder getVisibleChunkIfPresent(BlockPos p_8365_) {
-        if (p_8365_.xFitsLong() && p_8365_.zFitsLong())
-            return this.chunkMap.getVisibleChunkIfPresent(p_8365_.xLow() >> 4, p_8365_.zLow() >> 4);
+        if (p_8365_.xFitsLong() && p_8365_.zFitsLong()) return this.chunkMap.getVisibleChunkIfPresent(p_8365_.xLow() >> 4, p_8365_.zLow() >> 4);
         return this.chunkMap.getVisibleChunkIfPresent(p_8365_.chunkPosition());
     }
 
@@ -131,9 +141,12 @@ public class ServerChunkCache extends ChunkSource {
     @Nullable
     public ChunkAccess getChunk(Int1088 pChunkX, Int1088 pChunkZ, ChunkStatus pRequiredStatus, boolean pLoad) {
         if (Thread.currentThread() != this.mainThread) {
-            return CompletableFuture.supplyAsync(() -> {
-                                        return this.getChunk(pChunkX, pChunkZ, pRequiredStatus, pLoad);
-                                    }, this.mainThreadProcessor).join();
+            return CompletableFuture.supplyAsync(
+                            () -> {
+                                return this.getChunk(pChunkX, pChunkZ, pRequiredStatus, pLoad);
+                            },
+                            this.mainThreadProcessor)
+                    .join();
         } else {
             ProfilerFiller profilerfiller = this.level.getProfiler();
             profilerfiller.incrementCounter("getChunk");
@@ -152,12 +165,20 @@ public class ServerChunkCache extends ChunkSource {
             profilerfiller.incrementCounter("getChunkCacheMiss");
             CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completablefuture = this.getChunkFutureMainThread(pChunkX, pChunkZ, pRequiredStatus, pLoad);
             this.mainThreadProcessor.managedBlock(completablefuture::isDone);
-            ChunkAccess chunkaccess1 = completablefuture.join().map((p_8406_) -> { return p_8406_; }, (p_8423_) -> {
-            if (pLoad) {
-               throw (IllegalStateException)Util.pauseInIde(new IllegalStateException("Chunk not there when requested: " + p_8423_));
-            } else {
-               return null;
-            } });
+            ChunkAccess chunkaccess1 =
+                    completablefuture
+                            .join()
+                            .map(
+                                    p_8406_ -> {
+                                        return p_8406_;
+                                    },
+                                    p_8423_ -> {
+                                        if (pLoad) {
+                                            throw (IllegalStateException) Util.pauseInIde(new IllegalStateException("Chunk not there when requested: " + p_8423_));
+                                        } else {
+                                            return null;
+                                        }
+                                    });
             this.storeInCache(chunkaccess1 == null ? new ChunkPos(x, z) : chunkaccess1.getPos(), chunkaccess1, pRequiredStatus);
             return chunkaccess1;
         }
@@ -176,19 +197,16 @@ public class ServerChunkCache extends ChunkSource {
     }
 
     /**
-    * Returns a chunk at the requested status only when it is already available.
-    * Unlike getChunk(), this method never adds a ticket, schedules generation,
-    * or waits on the server thread.  This is required by read-only predicates
-    * such as advancement structure checks.
-    */
+     * Returns a chunk at the requested status only when it is already available. Unlike getChunk(), this method never adds a ticket, schedules generation, or waits on the server thread. This is required by read-only predicates such as
+     * advancement structure checks.
+     */
     @Nullable
     public ChunkAccess getChunkNow(long pChunkX, long pChunkZ, ChunkStatus status) {
         if (Thread.currentThread() != this.mainThread) return null;
         this.level.getProfiler().incrementCounter("getChunkNow");
         for (int i = 0; i < CACHE_SIZE; ++i) {
             ChunkPos pos = this.lastChunkPos[i];
-            if (pos != null && pos.equals(pChunkX, pChunkZ) && this.lastChunkStatus[i] == status)
-                return this.lastChunk[i];
+            if (pos != null && pos.equals(pChunkX, pChunkZ) && this.lastChunkStatus[i] == status) return this.lastChunk[i];
         }
         return this.getAvailableChunk(this.chunkMap.getVisibleChunkIfPresent(pChunkX, pChunkZ), status);
     }
@@ -218,8 +236,7 @@ public class ServerChunkCache extends ChunkSource {
             return null;
         }
 
-        Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure> either =
-                chunkHolder.getFutureIfPresent(status).getNow(null);
+        Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure> either = chunkHolder.getFutureIfPresent(status).getNow(null);
         if (either == null) {
             return null;
         }
@@ -238,14 +255,11 @@ public class ServerChunkCache extends ChunkSource {
         zl = net.minecraft.core.Int1088Math.canonicalLength(z, 0, zl);
         // Out-of-domain public inputs retain the Int1088 overload's clamping.
         // Normal chunk-domain probes never need to materialize either axis.
-        if ((xl == Int1088.LIMBS && x[xl - 1] != (x[xl - 1] << 4 >> 4))
-                || (zl == Int1088.LIMBS && z[zl - 1] != (z[zl - 1] << 4 >> 4)))
-            return this.getChunkNow(Int1088.fromLimbs(x, 0, xl), Int1088.fromLimbs(z, 0, zl), status);
+        if ((xl == Int1088.LIMBS && x[xl - 1] != (x[xl - 1] << 4 >> 4)) || (zl == Int1088.LIMBS && z[zl - 1] != (z[zl - 1] << 4 >> 4))) return this.getChunkNow(Int1088.fromLimbs(x, 0, xl), Int1088.fromLimbs(z, 0, zl), status);
         this.level.getProfiler().incrementCounter("getChunkNow");
         for (int i = 0; i < 4; ++i) {
             ChunkPos pos = this.lastChunkPos[i];
-            if (pos != null && this.lastChunkStatus[i] == status
-                    && pos.equals(x, xl, z, zl)) {
+            if (pos != null && this.lastChunkStatus[i] == status && pos.equals(x, xl, z, zl)) {
                 return this.lastChunk[i];
             }
         }
@@ -269,11 +283,15 @@ public class ServerChunkCache extends ChunkSource {
             completablefuture = this.getChunkFutureMainThread(p_8432_, p_8433_, p_8434_, p_8435_);
             this.mainThreadProcessor.managedBlock(completablefuture::isDone);
         } else {
-            completablefuture = CompletableFuture.supplyAsync(() -> {
-                                                     return this.getChunkFutureMainThread(p_8432_, p_8433_, p_8434_, p_8435_);
-                                                 }, this.mainThreadProcessor).thenCompose((p_8413_) -> {
-                return p_8413_;
-            });
+            completablefuture =
+                    CompletableFuture.supplyAsync(
+                                    () -> {
+                                        return this.getChunkFutureMainThread(p_8432_, p_8433_, p_8434_, p_8435_);
+                                    },
+                                    this.mainThreadProcessor)
+                            .thenCompose(p_8413_ -> {
+                                return p_8413_;
+                            });
         }
 
         return completablefuture;
@@ -309,8 +327,7 @@ public class ServerChunkCache extends ChunkSource {
     }
 
     public boolean hasChunk(Int1088 pX, Int1088 pZ) {
-        ChunkHolder chunkholder = this.chunkMap.getVisibleChunkIfPresent(
-                net.minecraft.world.level.WorldBounds.clampChunk(pX), net.minecraft.world.level.WorldBounds.clampChunk(pZ));
+        ChunkHolder chunkholder = this.chunkMap.getVisibleChunkIfPresent(net.minecraft.world.level.WorldBounds.clampChunk(pX), net.minecraft.world.level.WorldBounds.clampChunk(pZ));
         int i = 33 + ChunkStatus.getDistance(ChunkStatus.FULL);
         return !this.chunkAbsent(chunkholder, i);
     }
@@ -320,8 +337,7 @@ public class ServerChunkCache extends ChunkSource {
     }
 
     public BlockGetter getChunkForLighting(Int1088 pChunkX, Int1088 pChunkZ) {
-        return this.getChunkForLighting(this.chunkMap.getVisibleChunkIfPresent(
-                net.minecraft.world.level.WorldBounds.clampChunk(pChunkX), net.minecraft.world.level.WorldBounds.clampChunk(pChunkZ)));
+        return this.getChunkForLighting(this.chunkMap.getVisibleChunkIfPresent(net.minecraft.world.level.WorldBounds.clampChunk(pChunkX), net.minecraft.world.level.WorldBounds.clampChunk(pChunkZ)));
     }
 
     @Nullable
@@ -456,7 +472,7 @@ public class ServerChunkCache extends ChunkSource {
             }
 
             profilerfiller.popPush("broadcast");
-            list.forEach((p_184022_) -> {
+            list.forEach(p_184022_ -> {
                 p_184022_.holder.broadcastChanges(p_184022_.chunk);
             });
             profilerfiller.pop();
@@ -582,8 +598,7 @@ public class ServerChunkCache extends ChunkSource {
         this.distanceManager.removeTicketsOnClosing();
     }
 
-    static record ChunkAndHolder(LevelChunk chunk, ChunkHolder holder) {
-    }
+    static record ChunkAndHolder(LevelChunk chunk, ChunkHolder holder) {}
 
     final class MainThreadExecutor extends BlockableEventLoop<Runnable> {
         MainThreadExecutor(Level p_8494_) {

@@ -1,6 +1,5 @@
 package net.minecraft.util;
 
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -12,6 +11,8 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.Optional;
 
 public class SpawnUtil {
     public static <T extends Mob> Optional<T> trySpawnMob(EntityType<T> p_216404_, MobSpawnType p_216405_, ServerLevel p_216406_, BlockPos p_216407_, int p_216408_, int p_216409_, int p_216410_, SpawnUtil.Strategy p_216411_) {
@@ -57,12 +58,14 @@ public class SpawnUtil {
     }
 
     public interface Strategy {
-        SpawnUtil.Strategy LEGACY_IRON_GOLEM = (p_216422_, p_216423_, p_216424_, p_216425_, p_216426_) -> {
-            return (p_216426_.isAir() || p_216426_.getMaterial().isLiquid()) && p_216424_.getMaterial().isSolidBlocking();
-        };
-        SpawnUtil.Strategy ON_TOP_OF_COLLIDER = (p_216416_, p_216417_, p_216418_, p_216419_, p_216420_) -> {
-            return p_216420_.getCollisionShape(p_216416_, p_216419_).isEmpty() && Block.isFaceFull(p_216418_.getCollisionShape(p_216416_, p_216417_), Direction.UP);
-        };
+        SpawnUtil.Strategy LEGACY_IRON_GOLEM =
+                (p_216422_, p_216423_, p_216424_, p_216425_, p_216426_) -> {
+                    return (p_216426_.isAir() || p_216426_.getMaterial().isLiquid()) && p_216424_.getMaterial().isSolidBlocking();
+                };
+        SpawnUtil.Strategy ON_TOP_OF_COLLIDER =
+                (p_216416_, p_216417_, p_216418_, p_216419_, p_216420_) -> {
+                    return p_216420_.getCollisionShape(p_216416_, p_216419_).isEmpty() && Block.isFaceFull(p_216418_.getCollisionShape(p_216416_, p_216417_), Direction.UP);
+                };
 
         boolean canSpawnOn(ServerLevel p_216428_, BlockPos p_216429_, BlockState p_216430_, BlockPos p_216431_, BlockState p_216432_);
     }

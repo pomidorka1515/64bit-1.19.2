@@ -3,8 +3,7 @@ package net.minecraft.util;
 import javax.annotation.Nullable;
 
 public class ExceptionCollector<T extends Throwable> {
-    @Nullable
-    private T result;
+    @Nullable private T result;
 
     public void add(T pException) {
         if (this.result == null) {

@@ -1,11 +1,13 @@
 package net.minecraft.network.protocol.game;
 
-import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+
+import java.util.UUID;
+
+import javax.annotation.Nullable;
 
 public class ServerboundTeleportToEntityPacket implements Packet<ServerGamePacketListener> {
     private final UUID uuid;

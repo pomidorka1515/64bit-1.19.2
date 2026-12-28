@@ -2,21 +2,29 @@ package net.minecraft.world.level.levelgen.structure.templatesystem;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import net.minecraft.core.Registry;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class RandomBlockMatchTest extends RuleTest {
-    public static final Codec<RandomBlockMatchTest> CODEC = RecordCodecBuilder.create((p_74270_) -> {
-        return p_74270_.group(Registry.BLOCK.byNameCodec().fieldOf("block").forGetter((p_163766_) -> {
-                           return p_163766_.block;
-                       }),
-                               Codec.FLOAT.fieldOf("probability").forGetter((p_163764_) -> {
-                                   return p_163764_.probability;
-                               }))
-                .apply(p_74270_, RandomBlockMatchTest::new);
-    });
+    public static final Codec<RandomBlockMatchTest> CODEC =
+            RecordCodecBuilder.create(p_74270_ -> {
+                return p_74270_.group(
+                                Registry.BLOCK
+                                        .byNameCodec()
+                                        .fieldOf("block")
+                                        .forGetter(p_163766_ -> {
+                                            return p_163766_.block;
+                                        }),
+                                Codec.FLOAT
+                                        .fieldOf("probability")
+                                        .forGetter(p_163764_ -> {
+                                            return p_163764_.probability;
+                                        }))
+                        .apply(p_74270_, RandomBlockMatchTest::new);
+            });
     private final Block block;
     private final float probability;
 

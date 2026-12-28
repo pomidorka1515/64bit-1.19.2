@@ -9,6 +9,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
+
 import org.junit.jupiter.api.Test;
 
 class WorldgenProjectionTest {
@@ -17,6 +18,7 @@ class WorldgenProjectionTest {
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
     }
+
     @Test
     void wideNoiseHelpersPreserveFullMagnitudeWithoutLegacyClamps() {
         long[] lows = {Long.MIN_VALUE, Long.MIN_VALUE + 1L, -1L, 0L, 1L, Long.MAX_VALUE};
@@ -30,8 +32,7 @@ class WorldgenProjectionTest {
                 for (double scale : scales) {
                     double product = magnitude * scale;
                     double expected = product;
-                    assertEquals(bits(expected),
-                            bits(WorldBounds.scaledNoiseCoordinate(coordinate, scale)));
+                    assertEquals(bits(expected), bits(WorldBounds.scaledNoiseCoordinate(coordinate, scale)));
                 }
                 assertEquals(high, coordinate.limb(1));
                 assertEquals(low, coordinate.lowLimb());
@@ -55,8 +56,7 @@ class WorldgenProjectionTest {
         RandomSpreadStructurePlacement placement = new RandomSpreadStructurePlacement(32, 8, RandomSpreadType.LINEAR, 1234);
         ChunkPos exact = new ChunkPos(Int1088.of(42L, 17L), Int1088.of(-42L, -9L));
         ChunkPos alias = new ChunkPos(exact.xLow(), exact.zLow());
-        assertEquals(placement.getPotentialStructureChunk(12345L, alias.xLow(), alias.zLow()),
-                placement.getPotentialStructureChunk(12345L, exact.xLow(), exact.zLow()));
+        assertEquals(placement.getPotentialStructureChunk(12345L, alias.xLow(), alias.zLow()), placement.getPotentialStructureChunk(12345L, exact.xLow(), exact.zLow()));
         BlockPos located = placement.getLocatePos(exact);
         assertEquals(exact.getMinBlockX(), located.getX());
         assertEquals(exact.getMinBlockZ(), located.getZ());

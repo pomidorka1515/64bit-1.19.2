@@ -8,9 +8,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
-import java.util.Collection;
-import java.util.List;
-import java.util.Objects;
+
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -33,7 +31,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -43,74 +40,205 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.LootTables;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
+
 public class LootCommand {
-    public static final SuggestionProvider<CommandSourceStack> SUGGEST_LOOT_TABLE = (p_137910_, p_137911_) -> {
-        LootTables loottables = p_137910_.getSource().getServer().getLootTables();
-        return SharedSuggestionProvider.suggestResource(loottables.getIds(), p_137911_);
-    };
-    private static final DynamicCommandExceptionType ERROR_NO_HELD_ITEMS = new DynamicCommandExceptionType((p_137999_) -> {
-        return Component.translatable("commands.drop.no_held_items", p_137999_);
-    });
-    private static final DynamicCommandExceptionType ERROR_NO_LOOT_TABLE = new DynamicCommandExceptionType((p_137977_) -> {
-        return Component.translatable("commands.drop.no_loot_table", p_137977_);
-    });
+    public static final SuggestionProvider<CommandSourceStack> SUGGEST_LOOT_TABLE =
+            (p_137910_, p_137911_) -> {
+                LootTables loottables = p_137910_.getSource().getServer().getLootTables();
+                return SharedSuggestionProvider.suggestResource(loottables.getIds(), p_137911_);
+            };
+    private static final DynamicCommandExceptionType ERROR_NO_HELD_ITEMS =
+            new DynamicCommandExceptionType(p_137999_ -> {
+                return Component.translatable("commands.drop.no_held_items", p_137999_);
+            });
+    private static final DynamicCommandExceptionType ERROR_NO_LOOT_TABLE =
+            new DynamicCommandExceptionType(p_137977_ -> {
+                return Component.translatable("commands.drop.no_loot_table", p_137977_);
+            });
 
     public static void register(CommandDispatcher<CommandSourceStack> pDispatcher, CommandBuildContext pContext) {
-        pDispatcher.register(addTargets(Commands.literal("loot").requires((p_137937_) -> {
-            return p_137937_.hasPermission(2);
-        }),
-                (p_214520_, p_214521_) -> {
-                    return p_214520_.then(Commands.literal("fish").then(Commands.argument("loot_table", ResourceLocationArgument.id()).suggests(SUGGEST_LOOT_TABLE).then(Commands.argument("pos", BlockPosArgument.blockPos()).executes((p_180421_) -> {
-                                                                                                                                                                                                                                  return dropFishingLoot(p_180421_, ResourceLocationArgument.getId(p_180421_, "loot_table"), BlockPosArgument.getLoadedBlockPos(p_180421_, "pos"), ItemStack.EMPTY, p_214521_);
-                                                                                                                                                                                                                              })
-                                                          .then(Commands.argument("tool", ItemArgument.item(pContext)).executes((p_180418_) -> {
-                                                              return dropFishingLoot(p_180418_, ResourceLocationArgument.getId(p_180418_, "loot_table"), BlockPosArgument.getLoadedBlockPos(p_180418_, "pos"), ItemArgument.getItem(p_180418_, "tool").createItemStack(1, false), p_214521_);
-                                                          }))
-                                                          .then(Commands.literal("mainhand").executes((p_180415_) -> {
-                                                              return dropFishingLoot(p_180415_, ResourceLocationArgument.getId(p_180415_, "loot_table"), BlockPosArgument.getLoadedBlockPos(p_180415_, "pos"), getSourceHandItem(p_180415_.getSource(), EquipmentSlot.MAINHAND), p_214521_);
-                                                          }))
-                                                          .then(Commands.literal("offhand").executes((p_180412_) -> {
-                                                              return dropFishingLoot(p_180412_, ResourceLocationArgument.getId(p_180412_, "loot_table"), BlockPosArgument.getLoadedBlockPos(p_180412_, "pos"), getSourceHandItem(p_180412_.getSource(), EquipmentSlot.OFFHAND), p_214521_);
-                                                          })))))
-                            .then(Commands.literal("loot").then(Commands.argument("loot_table", ResourceLocationArgument.id()).suggests(SUGGEST_LOOT_TABLE).executes((p_180409_) -> {
-                                return dropChestLoot(p_180409_, ResourceLocationArgument.getId(p_180409_, "loot_table"), p_214521_);
-                            })))
-                            .then(Commands.literal("kill").then(Commands.argument("target", EntityArgument.entity()).executes((p_180406_) -> {
-                                return dropKillLoot(p_180406_, EntityArgument.getEntity(p_180406_, "target"), p_214521_);
-                            })))
-                            .then(Commands.literal("mine").then(Commands.argument("pos", BlockPosArgument.blockPos()).executes((p_180403_) -> {
-                                                                                                                         return dropBlockLoot(p_180403_, BlockPosArgument.getLoadedBlockPos(p_180403_, "pos"), ItemStack.EMPTY, p_214521_);
-                                                                                                                     })
-                                            .then(Commands.argument("tool", ItemArgument.item(pContext)).executes((p_180400_) -> {
-                                                return dropBlockLoot(p_180400_, BlockPosArgument.getLoadedBlockPos(p_180400_, "pos"), ItemArgument.getItem(p_180400_, "tool").createItemStack(1, false), p_214521_);
-                                            }))
-                                            .then(Commands.literal("mainhand").executes((p_180397_) -> {
-                                                return dropBlockLoot(p_180397_, BlockPosArgument.getLoadedBlockPos(p_180397_, "pos"), getSourceHandItem(p_180397_.getSource(), EquipmentSlot.MAINHAND), p_214521_);
-                                            }))
-                                            .then(Commands.literal("offhand").executes((p_180394_) -> {
-                                                return dropBlockLoot(p_180394_, BlockPosArgument.getLoadedBlockPos(p_180394_, "pos"), getSourceHandItem(p_180394_.getSource(), EquipmentSlot.OFFHAND), p_214521_);
-                                            }))));
-                }));
+        pDispatcher.register(
+                addTargets(
+                        Commands.literal("loot")
+                                .requires(p_137937_ -> {
+                                    return p_137937_.hasPermission(2);
+                                }),
+                        (p_214520_, p_214521_) -> {
+                            return p_214520_
+                                    .then(
+                                            Commands.literal("fish")
+                                                    .then(
+                                                            Commands.argument("loot_table", ResourceLocationArgument.id())
+                                                                    .suggests(SUGGEST_LOOT_TABLE)
+                                                                    .then(
+                                                                            Commands.argument("pos", BlockPosArgument.blockPos())
+                                                                                    .executes(p_180421_ -> {
+                                                                                        return dropFishingLoot(
+                                                                                                p_180421_,
+                                                                                                ResourceLocationArgument.getId(p_180421_, "loot_table"),
+                                                                                                BlockPosArgument.getLoadedBlockPos(p_180421_, "pos"),
+                                                                                                ItemStack.EMPTY,
+                                                                                                p_214521_);
+                                                                                    })
+                                                                                    .then(
+                                                                                            Commands.argument("tool", ItemArgument.item(pContext))
+                                                                                                    .executes(p_180418_ -> {
+                                                                                                        return dropFishingLoot(
+                                                                                                                p_180418_,
+                                                                                                                ResourceLocationArgument.getId(p_180418_, "loot_table"),
+                                                                                                                BlockPosArgument.getLoadedBlockPos(p_180418_, "pos"),
+                                                                                                                ItemArgument.getItem(p_180418_, "tool").createItemStack(1, false),
+                                                                                                                p_214521_);
+                                                                                                    }))
+                                                                                    .then(
+                                                                                            Commands.literal("mainhand")
+                                                                                                    .executes(p_180415_ -> {
+                                                                                                        return dropFishingLoot(
+                                                                                                                p_180415_,
+                                                                                                                ResourceLocationArgument.getId(p_180415_, "loot_table"),
+                                                                                                                BlockPosArgument.getLoadedBlockPos(p_180415_, "pos"),
+                                                                                                                getSourceHandItem(p_180415_.getSource(), EquipmentSlot.MAINHAND),
+                                                                                                                p_214521_);
+                                                                                                    }))
+                                                                                    .then(
+                                                                                            Commands.literal("offhand")
+                                                                                                    .executes(p_180412_ -> {
+                                                                                                        return dropFishingLoot(
+                                                                                                                p_180412_,
+                                                                                                                ResourceLocationArgument.getId(p_180412_, "loot_table"),
+                                                                                                                BlockPosArgument.getLoadedBlockPos(p_180412_, "pos"),
+                                                                                                                getSourceHandItem(p_180412_.getSource(), EquipmentSlot.OFFHAND),
+                                                                                                                p_214521_);
+                                                                                                    })))))
+                                    .then(
+                                            Commands.literal("loot")
+                                                    .then(
+                                                            Commands.argument("loot_table", ResourceLocationArgument.id())
+                                                                    .suggests(SUGGEST_LOOT_TABLE)
+                                                                    .executes(p_180409_ -> {
+                                                                        return dropChestLoot(p_180409_, ResourceLocationArgument.getId(p_180409_, "loot_table"), p_214521_);
+                                                                    })))
+                                    .then(
+                                            Commands.literal("kill")
+                                                    .then(
+                                                            Commands.argument("target", EntityArgument.entity())
+                                                                    .executes(p_180406_ -> {
+                                                                        return dropKillLoot(p_180406_, EntityArgument.getEntity(p_180406_, "target"), p_214521_);
+                                                                    })))
+                                    .then(
+                                            Commands.literal("mine")
+                                                    .then(
+                                                            Commands.argument("pos", BlockPosArgument.blockPos())
+                                                                    .executes(p_180403_ -> {
+                                                                        return dropBlockLoot(p_180403_, BlockPosArgument.getLoadedBlockPos(p_180403_, "pos"), ItemStack.EMPTY, p_214521_);
+                                                                    })
+                                                                    .then(
+                                                                            Commands.argument("tool", ItemArgument.item(pContext))
+                                                                                    .executes(p_180400_ -> {
+                                                                                        return dropBlockLoot(
+                                                                                                p_180400_, BlockPosArgument.getLoadedBlockPos(p_180400_, "pos"), ItemArgument.getItem(p_180400_, "tool").createItemStack(1, false), p_214521_);
+                                                                                    }))
+                                                                    .then(
+                                                                            Commands.literal("mainhand")
+                                                                                    .executes(p_180397_ -> {
+                                                                                        return dropBlockLoot(
+                                                                                                p_180397_, BlockPosArgument.getLoadedBlockPos(p_180397_, "pos"), getSourceHandItem(p_180397_.getSource(), EquipmentSlot.MAINHAND), p_214521_);
+                                                                                    }))
+                                                                    .then(
+                                                                            Commands.literal("offhand")
+                                                                                    .executes(p_180394_ -> {
+                                                                                        return dropBlockLoot(
+                                                                                                p_180394_, BlockPosArgument.getLoadedBlockPos(p_180394_, "pos"), getSourceHandItem(p_180394_.getSource(), EquipmentSlot.OFFHAND), p_214521_);
+                                                                                    }))));
+                        }));
     }
 
     private static <T extends ArgumentBuilder<CommandSourceStack, T>> T addTargets(T p_137903_, LootCommand.TailProvider p_137904_) {
-        return p_137903_.then(Commands.literal("replace").then(Commands.literal("entity").then(Commands.argument("entities", EntityArgument.entities()).then(p_137904_.construct(Commands.argument("slot", SlotArgument.slot()), (p_138032_, p_138033_, p_138034_) -> {
-                                                                                                                                                                          return entityReplace(EntityArgument.getEntities(p_138032_, "entities"), SlotArgument.getSlot(p_138032_, "slot"), p_138033_.size(), p_138033_, p_138034_);
-                                                                                                                                                                      }).then(p_137904_.construct(Commands.argument("count", IntegerArgumentType.integer(0)), (p_138025_, p_138026_, p_138027_) -> {
-                                                             return entityReplace(EntityArgument.getEntities(p_138025_, "entities"), SlotArgument.getSlot(p_138025_, "slot"), IntegerArgumentType.getInteger(p_138025_, "count"), p_138026_, p_138027_);
-                                                         }))))).then(Commands.literal("block").then(Commands.argument("targetPos", BlockPosArgument.blockPos()).then(p_137904_.construct(Commands.argument("slot", SlotArgument.slot()), (p_138018_, p_138019_, p_138020_) -> {
-                                                                                                                                                                                  return blockReplace(p_138018_.getSource(), BlockPosArgument.getLoadedBlockPos(p_138018_, "targetPos"), SlotArgument.getSlot(p_138018_, "slot"), p_138019_.size(), p_138019_, p_138020_);
-                                                                                                                                                                              }).then(p_137904_.construct(Commands.argument("count", IntegerArgumentType.integer(0)), (p_138011_, p_138012_, p_138013_) -> {
-                            return blockReplace(p_138011_.getSource(), BlockPosArgument.getLoadedBlockPos(p_138011_, "targetPos"), IntegerArgumentType.getInteger(p_138011_, "slot"), IntegerArgumentType.getInteger(p_138011_, "count"), p_138012_, p_138013_);
-                        })))))).then(Commands.literal("insert").then(p_137904_.construct(Commands.argument("targetPos", BlockPosArgument.blockPos()), (p_138004_, p_138005_, p_138006_) -> {
-                                   return blockDistribute(p_138004_.getSource(), BlockPosArgument.getLoadedBlockPos(p_138004_, "targetPos"), p_138005_, p_138006_);
-                               }))).then(Commands.literal("give").then(p_137904_.construct(Commands.argument("players", EntityArgument.players()), (p_137992_, p_137993_, p_137994_) -> {
-                                       return playerGive(EntityArgument.getPlayers(p_137992_, "players"), p_137993_, p_137994_);
-                                   }))).then(Commands.literal("spawn").then(p_137904_.construct(Commands.argument("targetPos", Vec3Argument.vec3()), (p_137918_, p_137919_, p_137920_) -> {
-            return dropInWorld(p_137918_.getSource(), Vec3Argument.getExactVec3(p_137918_, "targetPos"), p_137919_, p_137920_);
-        })));
+        return p_137903_
+                .then(
+                        Commands.literal("replace")
+                                .then(
+                                        Commands.literal("entity")
+                                                .then(
+                                                        Commands.argument("entities", EntityArgument.entities())
+                                                                .then(
+                                                                        p_137904_
+                                                                                .construct(
+                                                                                        Commands.argument("slot", SlotArgument.slot()),
+                                                                                        (p_138032_, p_138033_, p_138034_) -> {
+                                                                                            return entityReplace(
+                                                                                                    EntityArgument.getEntities(p_138032_, "entities"), SlotArgument.getSlot(p_138032_, "slot"), p_138033_.size(), p_138033_, p_138034_);
+                                                                                        })
+                                                                                .then(
+                                                                                        p_137904_.construct(
+                                                                                                Commands.argument("count", IntegerArgumentType.integer(0)),
+                                                                                                (p_138025_, p_138026_, p_138027_) -> {
+                                                                                                    return entityReplace(
+                                                                                                            EntityArgument.getEntities(p_138025_, "entities"),
+                                                                                                            SlotArgument.getSlot(p_138025_, "slot"),
+                                                                                                            IntegerArgumentType.getInteger(p_138025_, "count"),
+                                                                                                            p_138026_,
+                                                                                                            p_138027_);
+                                                                                                })))))
+                                .then(
+                                        Commands.literal("block")
+                                                .then(
+                                                        Commands.argument("targetPos", BlockPosArgument.blockPos())
+                                                                .then(
+                                                                        p_137904_
+                                                                                .construct(
+                                                                                        Commands.argument("slot", SlotArgument.slot()),
+                                                                                        (p_138018_, p_138019_, p_138020_) -> {
+                                                                                            return blockReplace(
+                                                                                                    p_138018_.getSource(),
+                                                                                                    BlockPosArgument.getLoadedBlockPos(p_138018_, "targetPos"),
+                                                                                                    SlotArgument.getSlot(p_138018_, "slot"),
+                                                                                                    p_138019_.size(),
+                                                                                                    p_138019_,
+                                                                                                    p_138020_);
+                                                                                        })
+                                                                                .then(
+                                                                                        p_137904_.construct(
+                                                                                                Commands.argument("count", IntegerArgumentType.integer(0)),
+                                                                                                (p_138011_, p_138012_, p_138013_) -> {
+                                                                                                    return blockReplace(
+                                                                                                            p_138011_.getSource(),
+                                                                                                            BlockPosArgument.getLoadedBlockPos(p_138011_, "targetPos"),
+                                                                                                            IntegerArgumentType.getInteger(p_138011_, "slot"),
+                                                                                                            IntegerArgumentType.getInteger(p_138011_, "count"),
+                                                                                                            p_138012_,
+                                                                                                            p_138013_);
+                                                                                                }))))))
+                .then(
+                        Commands.literal("insert")
+                                .then(
+                                        p_137904_.construct(
+                                                Commands.argument("targetPos", BlockPosArgument.blockPos()),
+                                                (p_138004_, p_138005_, p_138006_) -> {
+                                                    return blockDistribute(p_138004_.getSource(), BlockPosArgument.getLoadedBlockPos(p_138004_, "targetPos"), p_138005_, p_138006_);
+                                                })))
+                .then(
+                        Commands.literal("give")
+                                .then(
+                                        p_137904_.construct(
+                                                Commands.argument("players", EntityArgument.players()),
+                                                (p_137992_, p_137993_, p_137994_) -> {
+                                                    return playerGive(EntityArgument.getPlayers(p_137992_, "players"), p_137993_, p_137994_);
+                                                })))
+                .then(
+                        Commands.literal("spawn")
+                                .then(
+                                        p_137904_.construct(
+                                                Commands.argument("targetPos", Vec3Argument.vec3()),
+                                                (p_137918_, p_137919_, p_137920_) -> {
+                                                    return dropInWorld(p_137918_.getSource(), Vec3Argument.getExactVec3(p_137918_, "targetPos"), p_137919_, p_137920_);
+                                                })));
     }
 
     private static Container getContainer(CommandSourceStack pSource, BlockPos pPos) throws CommandSyntaxException {
@@ -231,7 +359,7 @@ public class LootCommand {
 
     private static int dropInWorld(CommandSourceStack pSource, SectorVec3 pPos, List<ItemStack> pItems, LootCommand.Callback pCallback) throws CommandSyntaxException {
         ServerLevel serverlevel = pSource.getLevel();
-        pItems.forEach((p_137884_) -> {
+        pItems.forEach(p_137884_ -> {
             ItemEntity itementity = new ItemEntity(serverlevel, pPos, p_137884_.copy());
             itementity.setDefaultPickUpDelay();
             serverlevel.addFreshEntity(itementity);
@@ -272,11 +400,20 @@ public class LootCommand {
         ServerLevel serverlevel = commandsourcestack.getLevel();
         BlockState blockstate = serverlevel.getBlockState(p_137914_);
         BlockEntity blockentity = serverlevel.getBlockEntity(p_137914_);
-        LootContext.Builder lootcontext$builder = (new LootContext.Builder(serverlevel)).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(p_137914_)).withParameter(LootContextParams.BLOCK_STATE, blockstate).withOptionalParameter(LootContextParams.BLOCK_ENTITY, blockentity).withOptionalParameter(LootContextParams.THIS_ENTITY, commandsourcestack.getEntity()).withParameter(LootContextParams.TOOL, p_137915_);
+        LootContext.Builder lootcontext$builder =
+                (new LootContext.Builder(serverlevel))
+                        .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(p_137914_))
+                        .withParameter(LootContextParams.BLOCK_STATE, blockstate)
+                        .withOptionalParameter(LootContextParams.BLOCK_ENTITY, blockentity)
+                        .withOptionalParameter(LootContextParams.THIS_ENTITY, commandsourcestack.getEntity())
+                        .withParameter(LootContextParams.TOOL, p_137915_);
         List<ItemStack> list = blockstate.getDrops(lootcontext$builder);
-        return p_137916_.accept(p_137913_, list, (p_137944_) -> {
-            callback(commandsourcestack, p_137944_, blockstate.getBlock().getLootTable());
-        });
+        return p_137916_.accept(
+                p_137913_,
+                list,
+                p_137944_ -> {
+                    callback(commandsourcestack, p_137944_, blockstate.getBlock().getLootTable());
+                });
     }
 
     private static int dropKillLoot(CommandContext<CommandSourceStack> pContext, Entity pEntity, LootCommand.DropConsumer pDropConsumer) throws CommandSyntaxException {
@@ -298,21 +435,32 @@ public class LootCommand {
             lootcontext$builder.withParameter(LootContextParams.ORIGIN, commandsourcestack.getExactPosition().toExactVec3());
             LootTable loottable = commandsourcestack.getServer().getLootTables().get(resourcelocation);
             List<ItemStack> list = loottable.getRandomItems(lootcontext$builder.create(LootContextParamSets.ENTITY));
-            return pDropConsumer.accept(pContext, list, (p_137975_) -> {
-                callback(commandsourcestack, p_137975_, resourcelocation);
-            });
+            return pDropConsumer.accept(
+                    pContext,
+                    list,
+                    p_137975_ -> {
+                        callback(commandsourcestack, p_137975_, resourcelocation);
+                    });
         }
     }
 
     private static int dropChestLoot(CommandContext<CommandSourceStack> pContext, ResourceLocation pLootTable, LootCommand.DropConsumer pDropConsumer) throws CommandSyntaxException {
         CommandSourceStack commandsourcestack = pContext.getSource();
-        LootContext.Builder lootcontext$builder = (new LootContext.Builder(commandsourcestack.getLevel())).withOptionalParameter(LootContextParams.THIS_ENTITY, commandsourcestack.getEntity()).withParameter(LootContextParams.ORIGIN, commandsourcestack.getExactPosition().toExactVec3());
+        LootContext.Builder lootcontext$builder =
+                (new LootContext.Builder(commandsourcestack.getLevel()))
+                        .withOptionalParameter(LootContextParams.THIS_ENTITY, commandsourcestack.getEntity())
+                        .withParameter(LootContextParams.ORIGIN, commandsourcestack.getExactPosition().toExactVec3());
         return drop(pContext, pLootTable, lootcontext$builder.create(LootContextParamSets.CHEST), pDropConsumer);
     }
 
     private static int dropFishingLoot(CommandContext<CommandSourceStack> p_137927_, ResourceLocation p_137928_, BlockPos p_137929_, ItemStack p_137930_, LootCommand.DropConsumer p_137931_) throws CommandSyntaxException {
         CommandSourceStack commandsourcestack = p_137927_.getSource();
-        LootContext lootcontext = (new LootContext.Builder(commandsourcestack.getLevel())).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(p_137929_)).withParameter(LootContextParams.TOOL, p_137930_).withOptionalParameter(LootContextParams.THIS_ENTITY, commandsourcestack.getEntity()).create(LootContextParamSets.FISHING);
+        LootContext lootcontext =
+                (new LootContext.Builder(commandsourcestack.getLevel()))
+                        .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(p_137929_))
+                        .withParameter(LootContextParams.TOOL, p_137930_)
+                        .withOptionalParameter(LootContextParams.THIS_ENTITY, commandsourcestack.getEntity())
+                        .create(LootContextParamSets.FISHING);
         return drop(p_137927_, p_137928_, lootcontext, p_137931_);
     }
 
@@ -320,9 +468,12 @@ public class LootCommand {
         CommandSourceStack commandsourcestack = pContext.getSource();
         LootTable loottable = commandsourcestack.getServer().getLootTables().get(pLootTable);
         List<ItemStack> list = loottable.getRandomItems(pLootContext);
-        return pDropConsumer.accept(pContext, list, (p_137997_) -> {
-            callback(commandsourcestack, p_137997_);
-        });
+        return pDropConsumer.accept(
+                pContext,
+                list,
+                p_137997_ -> {
+                    callback(commandsourcestack, p_137997_);
+                });
     }
 
     @FunctionalInterface

@@ -1,8 +1,7 @@
 package net.minecraft.client.multiplayer.chat;
 
 import com.google.common.collect.Queues;
-import java.util.Deque;
-import java.util.UUID;
+
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -16,7 +15,11 @@ import net.minecraft.network.chat.SignedMessageHeader;
 import net.minecraft.util.StringDecomposer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.apache.commons.lang3.StringUtils;
+
+import java.util.Deque;
+import java.util.UUID;
 
 @OnlyIn(Dist.CLIENT)
 public class ChatListener {
@@ -32,8 +35,7 @@ public class ChatListener {
     public void tick() {
         if (this.messageDelay != 0L) {
             if (Util.getMillis() >= this.previousMessageTime + this.messageDelay) {
-                for (ChatListener.Message chatlistener$message = this.delayedMessageQueue.poll(); chatlistener$message != null && !chatlistener$message.accept(); chatlistener$message = this.delayedMessageQueue.poll()) {
-                }
+                for (ChatListener.Message chatlistener$message = this.delayedMessageQueue.poll(); chatlistener$message != null && !chatlistener$message.accept(); chatlistener$message = this.delayedMessageQueue.poll()) {}
             }
         }
     }
@@ -57,7 +59,7 @@ public class ChatListener {
     }
 
     public void clearQueue() {
-        this.delayedMessageQueue.forEach((p_242052_) -> {
+        this.delayedMessageQueue.forEach(p_242052_ -> {
             p_242052_.remove();
             p_242052_.accept();
         });
@@ -91,45 +93,47 @@ public class ChatListener {
         final Component component = pBoundChatType.decorate(playerchatmessage.serverContent());
         MessageSigner messagesigner = pChatMessage.signer();
         if (!messagesigner.isSystem()) {
-            this.handleMessage(new ChatListener.Message() {
-                private boolean removed;
+            this.handleMessage(
+                    new ChatListener.Message() {
+                        private boolean removed;
 
-                public boolean accept() {
-                    if (this.removed) {
-                        ChatListener.this.markMessageAsProcessed(pChatMessage, false);
-                        return false;
-                    } else {
-                        return ChatListener.this.processPlayerChatMessage(pBoundChatType, pChatMessage, component);
-                    }
-                }
+                        public boolean accept() {
+                            if (this.removed) {
+                                ChatListener.this.markMessageAsProcessed(pChatMessage, false);
+                                return false;
+                            } else {
+                                return ChatListener.this.processPlayerChatMessage(pBoundChatType, pChatMessage, component);
+                            }
+                        }
 
-                public boolean removeIfSignatureMatches(MessageSignature p_242335_) {
-                    if (pChatMessage.headerSignature().equals(p_242335_)) {
-                        this.removed = true;
-                        return true;
-                    } else {
-                        return false;
-                    }
-                }
+                        public boolean removeIfSignatureMatches(MessageSignature p_242335_) {
+                            if (pChatMessage.headerSignature().equals(p_242335_)) {
+                                this.removed = true;
+                                return true;
+                            } else {
+                                return false;
+                            }
+                        }
 
-                public void remove() {
-                    this.removed = true;
-                }
+                        public void remove() {
+                            this.removed = true;
+                        }
 
-                public boolean isVisible() {
-                    return !this.removed;
-                }
-            });
+                        public boolean isVisible() {
+                            return !this.removed;
+                        }
+                    });
         } else {
-            this.handleMessage(new ChatListener.Message() {
-                public boolean accept() {
-                    return ChatListener.this.processNonPlayerChatMessage(pBoundChatType, playerchatmessage, component);
-                }
+            this.handleMessage(
+                    new ChatListener.Message() {
+                        public boolean accept() {
+                            return ChatListener.this.processNonPlayerChatMessage(pBoundChatType, playerchatmessage, component);
+                        }
 
-                public boolean isVisible() {
-                    return true;
-                }
-            });
+                        public boolean isVisible() {
+                            return true;
+                        }
+                    });
         }
     }
 
@@ -180,9 +184,11 @@ public class ChatListener {
     }
 
     private void narrateChatMessage(ChatType.Bound pBoundChatType, Component pMessage) {
-        this.minecraft.getNarrator().sayChatNow(() -> {
-            return pBoundChatType.decorateNarration(pMessage);
-        });
+        this.minecraft
+                .getNarrator()
+                .sayChatNow(() -> {
+                    return pBoundChatType.decorateNarration(pMessage);
+                });
     }
 
     public void handleSystemMessage(Component pMessage, boolean pIsOverlay) {
@@ -209,8 +215,7 @@ public class ChatListener {
             return false;
         }
 
-        default void remove() {
-        }
+        default void remove() {}
 
         boolean accept();
 

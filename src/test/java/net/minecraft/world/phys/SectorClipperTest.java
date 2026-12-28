@@ -2,8 +2,6 @@ package net.minecraft.world.phys;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.ArrayList;
-import java.util.List;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,8 +16,12 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.shapes.Shapes;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
 
 class SectorClipperTest {
     @BeforeAll
@@ -63,10 +65,8 @@ class SectorClipperTest {
                     BlockHitResult hit = clip(level, from, to, ClipContext.Fluid.NONE);
                     assertEquals(HitResult.Type.BLOCK, hit.getType());
                     assertEquals(solid, hit.getBlockPos());
-                    assertEquals(alongX ? (direction > 0 ? Direction.WEST : Direction.EAST)
-                            : (direction > 0 ? Direction.NORTH : Direction.SOUTH), hit.getDirection());
-                    assertEquals(center.add(alongX ? -0.5 * direction : 0, 0,
-                            alongX ? 0 : -0.5 * direction), hit.getExactLocation());
+                    assertEquals(alongX ? (direction > 0 ? Direction.WEST : Direction.EAST) : (direction > 0 ? Direction.NORTH : Direction.SOUTH), hit.getDirection());
+                    assertEquals(center.add(alongX ? -0.5 * direction : 0, 0, alongX ? 0 : -0.5 * direction), hit.getExactLocation());
                     assertEquals(hit.getExactLocation(), ExactVec3.position(hit.getLocation()));
                 }
             }
@@ -105,8 +105,7 @@ class SectorClipperTest {
             assertEquals(solid, hit.getBlockPos());
             assertEquals(anchor.add(-0.5 * outward, 0, 0), hit.getExactLocation());
             level.visited.clear();
-            assertEquals(Double.POSITIVE_INFINITY, SectorClipper.clipCameraDistance(level, anchor,
-                    new Vec3(2 * outward, 0, 0), new Vec3(4 * outward, 0, 0), new TestEntity()));
+            assertEquals(Double.POSITIVE_INFINITY, SectorClipper.clipCameraDistance(level, anchor, new Vec3(2 * outward, 0, 0), new Vec3(4 * outward, 0, 0), new TestEntity()));
             assertTrue(level.visited.isEmpty(), "Out-of-domain camera blocks must not alias the edge");
         }
     }
@@ -115,8 +114,7 @@ class SectorClipperTest {
     void unsafeRaysAreRejectedBeforeWorldLookup() {
         TestLevel level = new TestLevel(BlockPos.ZERO, Blocks.STONE.defaultBlockState());
         SectorVec3 from = SectorVec3.fromBlockAndFraction(0, 0.5, 64.5, 0, 0.5);
-        for (Int1088 far : new Int1088[] {Int1088.fromLong(WorldBounds.MAX_SAFE_LOCAL_SPAN + 1),
-                Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX}) {
+        for (Int1088 far : new Int1088[] {Int1088.fromLong(WorldBounds.MAX_SAFE_LOCAL_SPAN + 1), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX}) {
             SectorVec3 to = SectorVec3.fromBlockAndFraction(far, 0.5, 64.5, far, 0.5);
             assertThrows(IllegalArgumentException.class, () -> clip(level, from, to, ClipContext.Fluid.NONE));
         }
@@ -148,11 +146,19 @@ class SectorClipperTest {
     }
 
     private static final class TestEntity extends net.minecraft.world.entity.Entity {
-        TestEntity() { super(net.minecraft.world.entity.EntityType.PIG, null); }
+        TestEntity() {
+            super(net.minecraft.world.entity.EntityType.PIG, null);
+        }
+
         protected void defineSynchedData() {}
+
         protected void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {}
+
         protected void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {}
-        public net.minecraft.network.protocol.Packet<?> getAddEntityPacket() { return null; }
+
+        public net.minecraft.network.protocol.Packet<?> getAddEntityPacket() {
+            return null;
+        }
     }
 
     private static final class TestLevel implements BlockGetter {
@@ -167,15 +173,32 @@ class SectorClipperTest {
             this.state = state;
         }
 
-        @Override public BlockState getBlockState(BlockPos pos) {
+        @Override
+        public BlockState getBlockState(BlockPos pos) {
             if (this.cursor == null) this.cursor = pos;
             else if (this.checkCursor) assertSame(this.cursor, pos, "A ray must reuse its world cursor");
             this.visited.add(pos.immutable());
             return this.solid.equals(pos) ? this.state : Blocks.AIR.defaultBlockState();
         }
-        @Override public FluidState getFluidState(BlockPos pos) { return getBlockState(pos).getFluidState(); }
-        @Override public BlockEntity getBlockEntity(BlockPos pos) { return null; }
-        @Override public int getHeight() { return 384; }
-        @Override public int getMinBuildHeight() { return -64; }
+
+        @Override
+        public FluidState getFluidState(BlockPos pos) {
+            return getBlockState(pos).getFluidState();
+        }
+
+        @Override
+        public BlockEntity getBlockEntity(BlockPos pos) {
+            return null;
+        }
+
+        @Override
+        public int getHeight() {
+            return 384;
+        }
+
+        @Override
+        public int getMinBuildHeight() {
+            return -64;
+        }
     }
 }

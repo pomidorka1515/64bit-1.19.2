@@ -69,9 +69,11 @@ public class JigsawBlock extends Block implements EntityBlock, GameMasterBlock {
         Direction direction1 = getFrontFacing(pInfo2.state);
         Direction direction2 = getTopFacing(pInfo.state);
         Direction direction3 = getTopFacing(pInfo2.state);
-        JigsawBlockEntity.JointType jigsawblockentity$jointtype = JigsawBlockEntity.JointType.byName(pInfo.nbt.getString("joint")).orElseGet(() -> {
-            return direction.getAxis().isHorizontal() ? JigsawBlockEntity.JointType.ALIGNED : JigsawBlockEntity.JointType.ROLLABLE;
-        });
+        JigsawBlockEntity.JointType jigsawblockentity$jointtype =
+                JigsawBlockEntity.JointType.byName(pInfo.nbt.getString("joint"))
+                        .orElseGet(() -> {
+                            return direction.getAxis().isHorizontal() ? JigsawBlockEntity.JointType.ALIGNED : JigsawBlockEntity.JointType.ROLLABLE;
+                        });
         boolean flag = jigsawblockentity$jointtype == JigsawBlockEntity.JointType.ROLLABLE;
         return direction == direction1.getOpposite() && (flag || direction2 == direction3) && pInfo.nbt.getString("target").equals(pInfo2.nbt.getString("name"));
     }

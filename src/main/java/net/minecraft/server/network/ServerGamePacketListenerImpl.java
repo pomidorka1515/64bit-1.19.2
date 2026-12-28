@@ -8,24 +8,11 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
+
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import java.time.Instant;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.concurrent.CancellationException;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.BiFunction;
-import java.util.function.Consumer;
-import java.util.function.UnaryOperator;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
@@ -50,12 +37,10 @@ import net.minecraft.network.TickablePacketListener;
 import net.minecraft.network.chat.ChatMessageContent;
 import net.minecraft.network.chat.ChatPreviewCache;
 import net.minecraft.network.chat.ChatPreviewThrottler;
-import net.minecraft.network.chat.ChatSender;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FilterMask;
 import net.minecraft.network.chat.LastSeenMessages;
-import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.MessageSigner;
 import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.network.chat.PreviewableCommand;
@@ -142,7 +127,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.player.ProfilePublicKey;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -159,7 +143,6 @@ import net.minecraft.world.level.BaseCommandBlock;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CommandBlock;
@@ -169,15 +152,29 @@ import net.minecraft.world.level.block.entity.JigsawBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.StructureBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.BooleanOp;
-import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
+
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
+
+import java.time.Instant;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
+import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
 
 public class ServerGamePacketListenerImpl implements ServerPlayerConnection, TickablePacketListener, ServerGamePacketListener {
     static final Logger LOGGER = LogUtils.getLogger();
@@ -195,18 +192,12 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
     private long keepAliveChallenge;
     private int chatSpamTickCount;
     private int dropSpamTickCount;
-    @Nullable
-    private SectorVec3 firstGoodSector;
-    @Nullable
-    private SectorVec3 lastGoodSector;
-    @Nullable
-    private Entity lastVehicle;
-    @Nullable
-    private SectorVec3 vehicleFirstGoodSector;
-    @Nullable
-    private SectorVec3 vehicleLastGoodSector;
-    @Nullable
-    private SectorVec3 awaitingSectorPositionFromClient;
+    @Nullable private SectorVec3 firstGoodSector;
+    @Nullable private SectorVec3 lastGoodSector;
+    @Nullable private Entity lastVehicle;
+    @Nullable private SectorVec3 vehicleFirstGoodSector;
+    @Nullable private SectorVec3 vehicleLastGoodSector;
+    @Nullable private SectorVec3 awaitingSectorPositionFromClient;
     private int awaitingTeleport;
     private int awaitingTeleportTime;
     private boolean clientIsFloating;
@@ -329,22 +320,26 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
     }
 
     public void disconnect(Component pTextComponent) {
-        this.connection.send(new ClientboundDisconnectPacket(pTextComponent), PacketSendListener.thenRun(() -> {
-            this.connection.disconnect(pTextComponent);
-        }));
+        this.connection.send(
+                new ClientboundDisconnectPacket(pTextComponent),
+                PacketSendListener.thenRun(() -> {
+                    this.connection.disconnect(pTextComponent);
+                }));
         this.connection.setReadOnly();
         this.server.executeBlocking(this.connection::handleDisconnection);
     }
 
     private <T, R> CompletableFuture<R> filterTextPacket(T p_243240_, BiFunction<TextFilter, T, CompletableFuture<R>> p_243271_) {
-        return p_243271_.apply(this.player.getTextFilter(), p_243240_).thenApply((p_243192_) -> {
-            if (!this.getConnection().isConnected()) {
-                LOGGER.debug("Ignoring packet due to disconnection");
-                throw new CancellationException("disconnected");
-            } else {
-                return p_243192_;
-            }
-        });
+        return p_243271_
+                .apply(this.player.getTextFilter(), p_243240_)
+                .thenApply(p_243192_ -> {
+                    if (!this.getConnection().isConnected()) {
+                        LOGGER.debug("Ignoring packet due to disconnection");
+                        throw new CancellationException("disconnected");
+                    } else {
+                        return p_243192_;
+                    }
+                });
     }
 
     private CompletableFuture<FilteredText> filterTextPacket(String pText) {
@@ -361,8 +356,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
     }
 
     private static boolean containsInvalidValues(double p_143664_, double p_143665_, double p_143666_, float p_143667_, float p_143668_) {
-        return !Double.isFinite(p_143664_) || !Double.isFinite(p_143665_) || !Double.isFinite(p_143666_)
-                || !Floats.isFinite(p_143668_) || !Floats.isFinite(p_143667_);
+        return !Double.isFinite(p_143664_) || !Double.isFinite(p_143665_) || !Double.isFinite(p_143666_) || !Floats.isFinite(p_143668_) || !Floats.isFinite(p_143667_);
     }
 
     private static double clampHorizontal(double pValue) {
@@ -382,15 +376,13 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         }
 
         Entity entity = this.player.getRootVehicle();
-        if (entity == this.player || entity.getControllingPassenger() != this.player || entity != this.lastVehicle
-                || this.vehicleFirstGoodSector == null || this.vehicleLastGoodSector == null) {
+        if (entity == this.player || entity.getControllingPassenger() != this.player || entity != this.lastVehicle || this.vehicleFirstGoodSector == null || this.vehicleLastGoodSector == null) {
             return;
         }
 
         ServerLevel serverlevel = this.player.getLevel();
         SectorVec3 before = entity.sectorPosition();
-        if (!this.isMovementTargetLoaded(entity, target, this.vehicleFirstGoodSector)
-                || !isLocalMovement(target, this.vehicleLastGoodSector)) {
+        if (!this.isMovementTargetLoaded(entity, target, this.vehicleFirstGoodSector) || !isLocalMovement(target, this.vehicleLastGoodSector)) {
             this.connection.send(new ClientboundMoveVehiclePacket(entity));
             return;
         }
@@ -400,8 +392,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         double speedSqr = entity.getDeltaMovement().lengthSqr();
         double firstDistanceSqr = firstDelta.lengthSqr();
         if (firstDistanceSqr - speedSqr > 100.0D && !this.isSingleplayerOwner()) {
-            LOGGER.warn("{} (vehicle of {}) moved too quickly! {},{},{}", entity.getName().getString(),
-                    this.player.getName().getString(), firstDelta.x, firstDelta.y, firstDelta.z);
+            LOGGER.warn("{} (vehicle of {}) moved too quickly! {},{},{}", entity.getName().getString(), this.player.getName().getString(), firstDelta.x, firstDelta.y, firstDelta.z);
             this.connection.send(new ClientboundMoveVehiclePacket(entity));
             return;
         }
@@ -419,8 +410,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         double residualSqr = remaining.x * remaining.x + verticalResidual * verticalResidual + remaining.z * remaining.z;
         boolean movedWrongly = residualSqr > 0.0625D;
         if (movedWrongly) {
-            LOGGER.warn("{} (vehicle of {}) moved wrongly! {}", entity.getName().getString(), this.player.getName().getString(),
-                    Math.sqrt(residualSqr));
+            LOGGER.warn("{} (vehicle of {}) moved wrongly! {}", entity.getName().getString(), this.player.getName().getString(), Math.sqrt(residualSqr));
         }
 
         entity.absMoveTo(target, yRot, xRot);
@@ -434,48 +424,39 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         this.player.getLevel().getChunkSource().move(this.player);
         Vec3 travelled = entity.sectorPosition().relativeTo(before);
         this.player.checkMovementStatistics(travelled);
-        this.clientVehicleIsFloating = verticalResidual >= -0.03125D && !wasOnGround && !this.server.isFlightAllowed()
-                && !entity.isNoGravity() && this.noBlocksAround(entity);
+        this.clientVehicleIsFloating = verticalResidual >= -0.03125D && !wasOnGround && !this.server.isFlightAllowed() && !entity.isNoGravity() && this.noBlocksAround(entity);
         this.vehicleLastGoodSector = entity.sectorPosition();
     }
 
     private static boolean isLocalMovement(SectorVec3 target, SectorVec3 origin) {
-        return !WorldBounds.localSpanExceeds(target.blockX(), origin.blockX())
-                && !WorldBounds.localSpanExceeds(target.blockZ(), origin.blockZ())
-                && Math.abs(target.y() - origin.y()) <= WorldBounds.MAX_SAFE_LOCAL_SPAN;
+        return !WorldBounds.localSpanExceeds(target.blockX(), origin.blockX()) && !WorldBounds.localSpanExceeds(target.blockZ(), origin.blockZ()) && Math.abs(target.y() - origin.y()) <= WorldBounds.MAX_SAFE_LOCAL_SPAN;
     }
 
     private boolean isMovementTargetLoaded(Entity entity, SectorVec3 target, SectorVec3 baseline) {
-        if (!target.isFinite() || !isLocalMovement(target, baseline)
-                || !isLocalMovement(target, entity.sectorPosition())) {
+        if (!target.isFinite() || !isLocalMovement(target, baseline) || !isLocalMovement(target, entity.sectorPosition())) {
             return false;
         }
         // Client movement must stay in the current tracking neighborhood. Absolute
         // coordinates have no security meaning; server teleports establish a new baseline.
         long trackingRange = ((long) this.server.getPlayerList().getViewDistance() + 1L) * 16L;
-        if (WorldBounds.distance(target.blockX(), baseline.blockX()) > trackingRange
-                || WorldBounds.distance(target.blockZ(), baseline.blockZ()) > trackingRange) {
+        if (WorldBounds.distance(target.blockX(), baseline.blockX()) > trackingRange || WorldBounds.distance(target.blockZ(), baseline.blockZ()) > trackingRange) {
             return false;
         }
         Vec3 delta = target.relativeTo(entity.sectorPosition());
         net.minecraft.world.phys.SectorAABB box = entity.getSectorBoundingBox().move(delta.x, delta.y, delta.z);
-        return entity.level.hasChunksAt(box.minBlockXForRange(), box.minBlockZForRange(),
-                box.maxBlockXForRangeInclusive(), box.maxBlockZForRangeInclusive());
+        return entity.level.hasChunksAt(box.minBlockXForRange(), box.minBlockZForRange(), box.maxBlockXForRangeInclusive(), box.maxBlockZForRangeInclusive());
     }
 
     private boolean noBlocksAround(Entity entity) {
         net.minecraft.world.phys.SectorAABB box = entity.getSectorBoundingBox().inflate(0.0625D, 0.0625D, 0.0625D).expandTowards(0.0D, -0.55D, 0.0D);
-        for (net.minecraft.core.Int1088 x = box.minBlockXForRange();; x = WorldBounds.addBlockOffset(x, 1L)) {
+        for (net.minecraft.core.Int1088 x = box.minBlockXForRange(); ; x = WorldBounds.addBlockOffset(x, 1L)) {
             for (int y = box.minBlockYForRange(); y < box.maxBlockYExclusive(); ++y) {
-                for (net.minecraft.core.Int1088 z = box.minBlockZForRange();; z = WorldBounds.addBlockOffset(z, 1L)) {
-                    if (!entity.level.getBlockState(new BlockPos(x, y, z)).isAir())
-                        return false;
-                    if (!WorldBounds.canAdvanceBlock(z, box.maxBlockZForRangeInclusive()))
-                        break;
+                for (net.minecraft.core.Int1088 z = box.minBlockZForRange(); ; z = WorldBounds.addBlockOffset(z, 1L)) {
+                    if (!entity.level.getBlockState(new BlockPos(x, y, z)).isAir()) return false;
+                    if (!WorldBounds.canAdvanceBlock(z, box.maxBlockZForRangeInclusive())) break;
                 }
             }
-            if (!WorldBounds.canAdvanceBlock(x, box.maxBlockXForRangeInclusive()))
-                break;
+            if (!WorldBounds.canAdvanceBlock(x, box.maxBlockXForRangeInclusive())) break;
         }
         return true;
     }
@@ -527,9 +508,13 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         }
 
         ParseResults<CommandSourceStack> parseresults = this.server.getCommands().getDispatcher().parse(stringreader, this.player.createCommandSourceStack());
-        this.server.getCommands().getDispatcher().getCompletionSuggestions(parseresults).thenAccept((p_238197_) -> {
-            this.connection.send(new ClientboundCommandSuggestionsPacket(pPacket.getId(), p_238197_));
-        });
+        this.server
+                .getCommands()
+                .getDispatcher()
+                .getCompletionSuggestions(parseresults)
+                .thenAccept(p_238197_ -> {
+                    this.connection.send(new ClientboundCommandSuggestionsPacket(pPacket.getId(), p_238197_));
+                });
     }
 
     public void handleSetCommandBlock(ServerboundSetCommandBlockPacket pPacket) {
@@ -542,8 +527,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
             BaseCommandBlock basecommandblock = null;
             CommandBlockEntity commandblockentity = null;
             BlockPos blockpos = pPacket.getPos();
-            if (!this.player.level.isLoaded(blockpos))
-                return;
+            if (!this.player.level.isLoaded(blockpos)) return;
             BlockEntity blockentity = this.player.level.getBlockEntity(blockpos);
             if (blockentity instanceof CommandBlockEntity) {
                 commandblockentity = (CommandBlockEntity) blockentity;
@@ -759,11 +743,14 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
             Optional<String> optional = pPacket.getTitle();
             optional.ifPresent(list::add);
             pPacket.getPages().stream().limit(100L).forEach(list::add);
-            Consumer<List<FilteredText>> consumer = optional.isPresent() ? (p_238198_) -> {
-                this.signBook(p_238198_.get(0), p_238198_.subList(1, p_238198_.size()), i);
-            } : (p_143627_) -> {
-                this.updateBookContents(p_143627_, i);
-            };
+            Consumer<List<FilteredText>> consumer =
+                    optional.isPresent()
+                            ? p_238198_ -> {
+                                this.signBook(p_238198_.get(0), p_238198_.subList(1, p_238198_.size()), i);
+                            }
+                            : p_143627_ -> {
+                                this.updateBookContents(p_143627_, i);
+                            };
             this.filterTextPacket(list).thenAcceptAsync(consumer, this.server);
         }
     }
@@ -792,9 +779,12 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
                 itemstack1.addTagElement("title", StringTag.valueOf(pTitle.raw()));
             }
 
-            this.updateBookPages(pPages, (p_238206_) -> {
-                return Component.Serializer.toJson(Component.literal(p_238206_));
-            }, itemstack1);
+            this.updateBookPages(
+                    pPages,
+                    p_238206_ -> {
+                        return Component.Serializer.toJson(Component.literal(p_238206_));
+                    },
+                    itemstack1);
             this.player.getInventory().setItem(pIndex, itemstack1);
         }
     }
@@ -802,9 +792,10 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
     private void updateBookPages(List<FilteredText> p_143635_, UnaryOperator<String> p_143636_, ItemStack p_143637_) {
         ListTag listtag = new ListTag();
         if (this.player.isTextFilteringEnabled()) {
-            p_143635_.stream().map((p_238209_) -> {
-                                  return StringTag.valueOf(p_143636_.apply(p_238209_.filteredOrEmpty()));
-                              })
+            p_143635_.stream()
+                    .map(p_238209_ -> {
+                        return StringTag.valueOf(p_143636_.apply(p_238209_.filteredOrEmpty()));
+                    })
                     .forEach(listtag::add);
         } else {
             CompoundTag compoundtag = new CompoundTag();
@@ -861,9 +852,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
                 if (this.awaitingSectorPositionFromClient != null) {
                     if (this.tickCount - this.awaitingTeleportTime > 20) {
                         this.awaitingTeleportTime = this.tickCount;
-                        this.player.connection.send(new ClientboundPlayerPositionPacket(this.awaitingSectorPositionFromClient,
-                                this.player.getYRot(), this.player.getXRot(), Collections.emptySet(),
-                                this.awaitingTeleport, false));
+                        this.player.connection.send(new ClientboundPlayerPositionPacket(this.awaitingSectorPositionFromClient, this.player.getYRot(), this.player.getXRot(), Collections.emptySet(), this.awaitingTeleport, false));
                     }
 
                 } else {
@@ -873,9 +862,10 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
                     float f = Mth.wrapDegrees(pPacket.getYRot(this.player.getYRot()));
                     float f1 = Mth.wrapDegrees(pPacket.getXRot(this.player.getXRot()));
                     if (!this.player.isPassenger()
-                            && (this.firstGoodSector == null || this.lastGoodSector == null
-                            || !this.isMovementTargetLoaded(this.player, packetSector.withY(d1), this.firstGoodSector)
-                            || !isLocalMovement(packetSector.withY(d1), this.lastGoodSector))) {
+                            && (this.firstGoodSector == null
+                                    || this.lastGoodSector == null
+                                    || !this.isMovementTargetLoaded(this.player, packetSector.withY(d1), this.firstGoodSector)
+                                    || !isLocalMovement(packetSector.withY(d1), this.lastGoodSector))) {
                         this.teleportExactAbsolute(this.player.sectorPosition(), f, f1);
                         return;
                     }
@@ -952,7 +942,16 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
                             this.player.setYRot(f);
                             this.player.setXRot(f1);
                             if (this.player.noPhysics || this.player.isSleeping() || (!flag2 || !this.player.hasExactNoCollision()) && this.player.hasExactNoCollision()) {
-                                this.clientIsFloating = d8 >= -0.03125D && !flag1 && this.player.gameMode.getGameModeForPlayer() != GameType.SPECTATOR && !this.server.isFlightAllowed() && !this.player.getAbilities().mayfly && !this.player.hasEffect(MobEffects.LEVITATION) && !this.player.isFallFlying() && !this.player.isAutoSpinAttack() && this.noBlocksAround(this.player);
+                                this.clientIsFloating =
+                                        d8 >= -0.03125D
+                                                && !flag1
+                                                && this.player.gameMode.getGameModeForPlayer() != GameType.SPECTATOR
+                                                && !this.server.isFlightAllowed()
+                                                && !this.player.getAbilities().mayfly
+                                                && !this.player.hasEffect(MobEffects.LEVITATION)
+                                                && !this.player.isFallFlying()
+                                                && !this.player.isAutoSpinAttack()
+                                                && this.noBlocksAround(this.player);
                                 this.player.getLevel().getChunkSource().move(this.player);
                                 this.player.doCheckFallDamage(this.player.getY() - d6, pPacket.isOnGround());
                                 this.player.setOnGround(pPacket.isOnGround());
@@ -999,8 +998,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         if (this.player.getLevel().players().contains(this.player)) {
             this.player.getLevel().getChunkSource().move(this.player);
         }
-        this.player.connection.send(new ClientboundPlayerPositionPacket(position, yRot, xRot,
-                Collections.emptySet(), this.awaitingTeleport, dismountVehicle));
+        this.player.connection.send(new ClientboundPlayerPositionPacket(position, yRot, xRot, Collections.emptySet(), this.awaitingTeleport, dismountVehicle));
     }
 
     public void teleport(double pX, double pY, double pZ, float pYaw, float pPitch) {
@@ -1016,16 +1014,14 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
     }
 
     public void teleportExact(SectorVec3 position, float yRot, float xRot, Set<ClientboundPlayerPositionPacket.RelativeArgument> relative, boolean dismountVehicle) {
-        if (dismountVehicle)
-            this.player.stopRiding();
+        if (dismountVehicle) this.player.stopRiding();
         this.teleportExactAbsolute(position, yRot, xRot, dismountVehicle);
     }
 
     public void teleport(double pX, double pY, double pZ, float pYaw, float pPitch, Set<ClientboundPlayerPositionPacket.RelativeArgument> pRelativeSet, boolean pDismountVehicle) {
         // These arguments are already resolved absolute coordinates. Convert once
         // at this compatibility boundary; exact callers use teleportExact.
-        this.teleportExact(SectorVec3.fromApproximate(pX, pY, pZ), pYaw, pPitch,
-                Collections.emptySet(), pDismountVehicle);
+        this.teleportExact(SectorVec3.fromApproximate(pX, pY, pZ), pYaw, pPitch, Collections.emptySet(), pDismountVehicle);
     }
 
     public void handlePlayerAction(ServerboundPlayerActionPacket pPacket) {
@@ -1061,8 +1057,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
             case START_DESTROY_BLOCK:
             case ABORT_DESTROY_BLOCK:
             case STOP_DESTROY_BLOCK:
-                if (!this.player.level.isLoaded(blockpos))
-                    return;
+                if (!this.player.level.isLoaded(blockpos)) return;
                 this.player.gameMode.handleBlockBreakAction(blockpos, serverboundplayeractionpacket$action, pPacket.getDirection(), this.player.level.getMaxBuildHeight(), pPacket.getSequence());
                 this.player.connection.ackBlockChangesUpTo(pPacket.getSequence());
                 return;
@@ -1089,15 +1084,12 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         BlockHitResult blockhitresult = pPacket.getHitResult();
         Vec3 vec3 = blockhitresult.getLocation();
         BlockPos blockpos = blockhitresult.getBlockPos();
-        if (!serverlevel.isLoaded(blockpos))
-            return;
+        if (!serverlevel.isLoaded(blockpos)) return;
         Vec3 vec31 = Vec3.atCenterOf(blockpos);
-        SectorVec3 exactBlockCenter = SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.5D,
-                (double) blockpos.getY() + 0.5D, blockpos.getZ(), 0.5D);
+        SectorVec3 exactBlockCenter = SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.5D, (double) blockpos.getY() + 0.5D, blockpos.getZ(), 0.5D);
         if (!(this.player.exactDistanceToSqr(exactBlockCenter) > MAX_INTERACTION_DISTANCE)) {
             SectorVec3 exactHit = blockhitresult.getExactLocation();
-            Vec3 vec32 = exactHit == null ? vec3.subtract(vec31)
-                                          : exactHit.relativeTo(exactBlockCenter);
+            Vec3 vec32 = exactHit == null ? vec3.subtract(vec31) : exactHit.relativeTo(exactBlockCenter);
             double d0 = 1.0000001D;
             if (Math.abs(vec32.x()) < 1.0000001D && Math.abs(vec32.y()) < 1.0000001D && Math.abs(vec32.z()) < 1.0000001D) {
                 Direction direction = blockhitresult.getDirection();
@@ -1170,8 +1162,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         }
     }
 
-    public void handlePong(ServerboundPongPacket pPacket) {
-    }
+    public void handlePong(ServerboundPongPacket pPacket) {}
 
     public void onDisconnect(Component pReason) {
         LOGGER.info("{} lost connection: {}", this.player.getName().getString(), pReason.getString());
@@ -1204,9 +1195,11 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         } catch (Throwable throwable) {
             CrashReport crashreport = CrashReport.forThrowable(throwable, "Sending packet");
             CrashReportCategory crashreportcategory = crashreport.addCategory("Packet being sent");
-            crashreportcategory.setDetail("Packet class", () -> {
-                return pPacket.getClass().getCanonicalName();
-            });
+            crashreportcategory.setDetail(
+                    "Packet class",
+                    () -> {
+                        return pPacket.getClass().getCanonicalName();
+                    });
             throw new ReportedException(crashreport);
         }
     }
@@ -1232,15 +1225,18 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
             if (this.tryHandleChat(pPacket.message(), pPacket.timeStamp(), pPacket.lastSeenMessages())) {
                 this.server.submit(() -> {
                     PlayerChatMessage playerchatmessage = this.getSignedMessage(pPacket);
-                        this.chatMessageChain.append(() -> {
-                            CompletableFuture<FilteredText> completablefuture = this.filterTextPacket(playerchatmessage.signedContent().plain());
-                            CompletableFuture<PlayerChatMessage> completablefuture1 = this.server.getChatDecorator().decorate(this.player, playerchatmessage);
-                            return CompletableFuture.allOf(completablefuture, completablefuture1).thenAcceptAsync((p_243197_) -> {
-                                FilterMask filtermask = completablefuture.join().mask();
-                                PlayerChatMessage playerchatmessage1 = completablefuture1.join().filter(filtermask);
-                                this.broadcastChatMessage(playerchatmessage1);
-                            }, this.server);
-                        });
+                    this.chatMessageChain.append(() -> {
+                        CompletableFuture<FilteredText> completablefuture = this.filterTextPacket(playerchatmessage.signedContent().plain());
+                        CompletableFuture<PlayerChatMessage> completablefuture1 = this.server.getChatDecorator().decorate(this.player, playerchatmessage);
+                        return CompletableFuture.allOf(completablefuture, completablefuture1)
+                                .thenAcceptAsync(
+                                        p_243197_ -> {
+                                            FilterMask filtermask = completablefuture.join().mask();
+                                            PlayerChatMessage playerchatmessage1 = completablefuture1.join().filter(filtermask);
+                                            this.broadcastChatMessage(playerchatmessage1);
+                                        },
+                                        this.server);
+                    });
                 });
             }
         }
@@ -1264,9 +1260,12 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         Map<String, PlayerChatMessage> map = this.collectSignedArguments(pPacket, PreviewableCommand.of(parseresults));
 
         CommandSigningContext commandsigningcontext = new CommandSigningContext.SignedArguments(map);
-        parseresults = Commands.mapSource(parseresults, (p_242749_) -> {
-            return p_242749_.withSigningContext(commandsigningcontext);
-        });
+        parseresults =
+                Commands.mapSource(
+                        parseresults,
+                        p_242749_ -> {
+                            return p_242749_.withSigningContext(commandsigningcontext);
+                        });
         this.server.getCommands().performCommand(parseresults, pPacket.command());
     }
 
@@ -1360,9 +1359,10 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
             this.chatPreviewThrottler.schedule(() -> {
                 int i = pPacket.queryId();
                 String s = pPacket.query();
-                return this.queryPreview(s).thenAccept((p_238195_) -> {
-                    this.sendPreviewResponse(i, p_238195_);
-                });
+                return this.queryPreview(s)
+                        .thenAccept(p_238195_ -> {
+                            this.sendPreviewResponse(i, p_238195_);
+                        });
             });
         }
     }
@@ -1372,9 +1372,11 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
     }
 
     private void sendPreviewResponse(int pQueryId, Component pPreview) {
-        this.send(new ClientboundChatPreviewPacket(pQueryId, pPreview), PacketSendListener.exceptionallySend(() -> {
-            return new ClientboundChatPreviewPacket(pQueryId, (Component) null);
-        }));
+        this.send(
+                new ClientboundChatPreviewPacket(pQueryId, pPreview),
+                PacketSendListener.exceptionallySend(() -> {
+                    return new ClientboundChatPreviewPacket(pQueryId, (Component) null);
+                }));
     }
 
     private CompletableFuture<Component> queryPreview(String pMessage) {
@@ -1384,12 +1386,18 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
 
     private CompletableFuture<Component> queryChatPreview(String pMessage) {
         Component component = Component.literal(pMessage);
-        CompletableFuture<Component> completablefuture = this.server.getChatDecorator().decorate(this.player, component).thenApply((p_238202_) -> {
-            return !component.equals(p_238202_) ? p_238202_ : null;
-        });
-        completablefuture.thenAcceptAsync((p_242747_) -> {
-            this.chatPreviewCache.set(pMessage, p_242747_);
-        }, this.server);
+        CompletableFuture<Component> completablefuture =
+                this.server
+                        .getChatDecorator()
+                        .decorate(this.player, component)
+                        .thenApply(p_238202_ -> {
+                            return !component.equals(p_238202_) ? p_238202_ : null;
+                        });
+        completablefuture.thenAcceptAsync(
+                p_242747_ -> {
+                    this.chatPreviewCache.set(pMessage, p_242747_);
+                },
+                this.server);
         return completablefuture;
     }
 
@@ -1397,9 +1405,11 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         CommandSourceStack commandsourcestack = this.player.createCommandSourceStack();
         ParseResults<CommandSourceStack> parseresults = this.server.getCommands().getDispatcher().parse(pCommand, commandsourcestack);
         CompletableFuture<Component> completablefuture = this.getPreviewedArgument(commandsourcestack, PreviewableCommand.of(parseresults));
-        completablefuture.thenAcceptAsync((p_242743_) -> {
-            this.chatPreviewCache.set(pCommand, p_242743_);
-        }, this.server);
+        completablefuture.thenAcceptAsync(
+                p_242743_ -> {
+                    this.chatPreviewCache.set(pCommand, p_242743_);
+                },
+                this.server);
         return completablefuture;
     }
 
@@ -1488,8 +1498,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         }
     }
 
-    public void addPendingMessage(PlayerChatMessage pMessage) {
-    }
+    public void addPendingMessage(PlayerChatMessage pMessage) {}
 
     public void handleInteract(ServerboundInteractPacket pPacket) {
         PacketUtils.ensureRunningOnSameThread(pPacket, this, this.player.getLevel());
@@ -1502,41 +1511,43 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
                 return;
             }
 
-            double targetY = Mth.clamp(this.player.getEyeY(), entity.getSectorBoundingBox().minY(),
-                    entity.getSectorBoundingBox().maxY());
+            double targetY = Mth.clamp(this.player.getEyeY(), entity.getSectorBoundingBox().minY(), entity.getSectorBoundingBox().maxY());
             SectorVec3 targetPosition = entity.exactPosition().withY(targetY);
             if (this.player.exactDistanceToSqr(targetPosition) < MAX_INTERACTION_DISTANCE) {
-                pPacket.dispatch(new ServerboundInteractPacket.Handler() {
-                    private void performInteraction(InteractionHand p_143679_, ServerGamePacketListenerImpl.EntityInteraction p_143680_) {
-                        ItemStack itemstack = ServerGamePacketListenerImpl.this.player.getItemInHand(p_143679_).copy();
-                        InteractionResult interactionresult = p_143680_.run(ServerGamePacketListenerImpl.this.player, entity, p_143679_);
-                        if (interactionresult.consumesAction()) {
-                            CriteriaTriggers.PLAYER_INTERACTED_WITH_ENTITY.trigger(ServerGamePacketListenerImpl.this.player, itemstack, entity);
-                            if (interactionresult.shouldSwing()) {
-                                ServerGamePacketListenerImpl.this.player.swing(p_143679_, true);
+                pPacket.dispatch(
+                        new ServerboundInteractPacket.Handler() {
+                            private void performInteraction(InteractionHand p_143679_, ServerGamePacketListenerImpl.EntityInteraction p_143680_) {
+                                ItemStack itemstack = ServerGamePacketListenerImpl.this.player.getItemInHand(p_143679_).copy();
+                                InteractionResult interactionresult = p_143680_.run(ServerGamePacketListenerImpl.this.player, entity, p_143679_);
+                                if (interactionresult.consumesAction()) {
+                                    CriteriaTriggers.PLAYER_INTERACTED_WITH_ENTITY.trigger(ServerGamePacketListenerImpl.this.player, itemstack, entity);
+                                    if (interactionresult.shouldSwing()) {
+                                        ServerGamePacketListenerImpl.this.player.swing(p_143679_, true);
+                                    }
+                                }
                             }
-                        }
-                    }
 
-                    public void onInteraction(InteractionHand p_143677_) {
-                        this.performInteraction(p_143677_, Player::interactOn);
-                    }
+                            public void onInteraction(InteractionHand p_143677_) {
+                                this.performInteraction(p_143677_, Player::interactOn);
+                            }
 
-                    public void onInteraction(InteractionHand p_143682_, Vec3 p_143683_) {
-                        this.performInteraction(p_143682_, (p_143686_, p_143687_, p_143688_) -> {
-                            return p_143687_.interactAt(p_143686_, p_143683_, p_143688_);
+                            public void onInteraction(InteractionHand p_143682_, Vec3 p_143683_) {
+                                this.performInteraction(
+                                        p_143682_,
+                                        (p_143686_, p_143687_, p_143688_) -> {
+                                            return p_143687_.interactAt(p_143686_, p_143683_, p_143688_);
+                                        });
+                            }
+
+                            public void onAttack() {
+                                if (!(entity instanceof ItemEntity) && !(entity instanceof ExperienceOrb) && !(entity instanceof AbstractArrow) && entity != ServerGamePacketListenerImpl.this.player) {
+                                    ServerGamePacketListenerImpl.this.player.attack(entity);
+                                } else {
+                                    ServerGamePacketListenerImpl.this.disconnect(Component.translatable("multiplayer.disconnect.invalid_entity_attacked"));
+                                    ServerGamePacketListenerImpl.LOGGER.warn("Player {} tried to attack an invalid entity", (Object) ServerGamePacketListenerImpl.this.player.getName().getString());
+                                }
+                            }
                         });
-                    }
-
-                    public void onAttack() {
-                        if (!(entity instanceof ItemEntity) && !(entity instanceof ExperienceOrb) && !(entity instanceof AbstractArrow) && entity != ServerGamePacketListenerImpl.this.player) {
-                            ServerGamePacketListenerImpl.this.player.attack(entity);
-                        } else {
-                            ServerGamePacketListenerImpl.this.disconnect(Component.translatable("multiplayer.disconnect.invalid_entity_attacked"));
-                            ServerGamePacketListenerImpl.LOGGER.warn("Player {} tried to attack an invalid entity", (Object) ServerGamePacketListenerImpl.this.player.getName().getString());
-                        }
-                    }
-                });
             }
         }
     }
@@ -1613,9 +1624,12 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
             if (!this.player.containerMenu.stillValid(this.player)) {
                 LOGGER.debug("Player {} interacted with invalid menu {}", this.player, this.player.containerMenu);
             } else {
-                this.server.getRecipeManager().byKey(pPacket.getRecipe()).ifPresent((p_238200_) -> {
-                    ((RecipeBookMenu) this.player.containerMenu).handlePlacement(pPacket.isShiftDown(), p_238200_, this.player);
-                });
+                this.server
+                        .getRecipeManager()
+                        .byKey(pPacket.getRecipe())
+                        .ifPresent(p_238200_ -> {
+                            ((RecipeBookMenu) this.player.containerMenu).handlePlacement(pPacket.isShiftDown(), p_238200_, this.player);
+                        });
             }
         }
     }
@@ -1665,9 +1679,12 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
 
     public void handleSignUpdate(ServerboundSignUpdatePacket pPacket) {
         List<String> list = Stream.of(pPacket.getLines()).map(ChatFormatting::stripFormatting).collect(Collectors.toList());
-        this.filterTextPacket(list).thenAcceptAsync((p_215245_) -> {
-            this.updateSignText(pPacket, p_215245_);
-        }, this.server);
+        this.filterTextPacket(list)
+                .thenAcceptAsync(
+                        p_215245_ -> {
+                            this.updateSignText(pPacket, p_215245_);
+                        },
+                        this.server);
     }
 
     private void updateSignText(ServerboundSignUpdatePacket p_9923_, List<FilteredText> p_9924_) {

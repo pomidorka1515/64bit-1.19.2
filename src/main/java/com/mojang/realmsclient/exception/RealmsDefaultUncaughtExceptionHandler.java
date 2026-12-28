@@ -2,6 +2,7 @@ package com.mojang.realmsclient.exception;
 
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
 
 @OnlyIn(Dist.CLIENT)

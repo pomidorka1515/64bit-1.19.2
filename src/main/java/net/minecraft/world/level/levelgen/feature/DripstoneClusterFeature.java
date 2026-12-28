@@ -1,8 +1,7 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
-import java.util.Optional;
-import java.util.OptionalInt;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -17,6 +16,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Column;
 import net.minecraft.world.level.levelgen.feature.configurations.DripstoneClusterConfiguration;
+
+import java.util.Optional;
+import java.util.OptionalInt;
 
 public class DripstoneClusterFeature extends Feature<DripstoneClusterConfiguration> {
     public DripstoneClusterFeature(Codec<DripstoneClusterConfiguration> pCodec) {

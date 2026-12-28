@@ -6,6 +6,14 @@ import com.mojang.brigadier.Message;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+
+import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.Level;
+
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -16,12 +24,6 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import net.minecraft.core.Registry;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.level.Level;
 
 public interface SharedSuggestionProvider {
     Collection<String> getOnlinePlayerNames();
@@ -98,7 +100,16 @@ public interface SharedSuggestionProvider {
 
     static CompletableFuture<Suggestions> suggestResource(Iterable<ResourceLocation> pResources, SuggestionsBuilder pBuilder, String pPrefix) {
         String s = pBuilder.getRemaining().toLowerCase(Locale.ROOT);
-        filterResources(pResources, s, pPrefix, (p_82985_) -> { return p_82985_; }, (p_82917_) -> { pBuilder.suggest(pPrefix + p_82917_); });
+        filterResources(
+                pResources,
+                s,
+                pPrefix,
+                p_82985_ -> {
+                    return p_82985_;
+                },
+                p_82917_ -> {
+                    pBuilder.suggest(pPrefix + p_82917_);
+                });
         return pBuilder.buildFuture();
     }
 
@@ -108,15 +119,27 @@ public interface SharedSuggestionProvider {
 
     static CompletableFuture<Suggestions> suggestResource(Iterable<ResourceLocation> pResources, SuggestionsBuilder pBuilder) {
         String s = pBuilder.getRemaining().toLowerCase(Locale.ROOT);
-        filterResources(pResources, s, (p_82966_) -> { return p_82966_; }, (p_82925_) -> { pBuilder.suggest(p_82925_.toString()); });
+        filterResources(
+                pResources,
+                s,
+                p_82966_ -> {
+                    return p_82966_;
+                },
+                p_82925_ -> {
+                    pBuilder.suggest(p_82925_.toString());
+                });
         return pBuilder.buildFuture();
     }
 
     static <T> CompletableFuture<Suggestions> suggestResource(Iterable<T> pResources, SuggestionsBuilder pBuilder, Function<T, ResourceLocation> pLocationFunction, Function<T, Message> pSuggestionFunction) {
         String s = pBuilder.getRemaining().toLowerCase(Locale.ROOT);
-        filterResources(pResources, s, pLocationFunction, (p_82922_) -> {
-            pBuilder.suggest(pLocationFunction.apply(p_82922_).toString(), pSuggestionFunction.apply(p_82922_));
-        });
+        filterResources(
+                pResources,
+                s,
+                pLocationFunction,
+                p_82922_ -> {
+                    pBuilder.suggest(pLocationFunction.apply(p_82922_).toString(), pSuggestionFunction.apply(p_82922_));
+                });
         return pBuilder.buildFuture();
     }
 
@@ -201,9 +224,10 @@ public interface SharedSuggestionProvider {
 
     static CompletableFuture<Suggestions> suggest(Stream<String> pStrings, SuggestionsBuilder pBuilder) {
         String s = pBuilder.getRemaining().toLowerCase(Locale.ROOT);
-        pStrings.filter((p_82975_) -> {
-                    return matchesSubStr(s, p_82975_.toLowerCase(Locale.ROOT));
-                })
+        pStrings.filter(
+                        p_82975_ -> {
+                            return matchesSubStr(s, p_82975_.toLowerCase(Locale.ROOT));
+                        })
                 .forEach(pBuilder::suggest);
         return pBuilder.buildFuture();
     }

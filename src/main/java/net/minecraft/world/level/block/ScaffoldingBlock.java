@@ -62,7 +62,10 @@ public class ScaffoldingBlock extends Block implements SimpleWaterloggedBlock {
         BlockPos blockpos = pContext.getClickedPos();
         Level level = pContext.getLevel();
         int i = getDistance(level, blockpos);
-        return this.defaultBlockState().setValue(WATERLOGGED, Boolean.valueOf(level.getFluidState(blockpos).getType() == Fluids.WATER)).setValue(DISTANCE, Integer.valueOf(i)).setValue(BOTTOM, Boolean.valueOf(this.isBottom(level, blockpos, i)));
+        return this.defaultBlockState()
+                .setValue(WATERLOGGED, Boolean.valueOf(level.getFluidState(blockpos).getType() == Fluids.WATER))
+                .setValue(DISTANCE, Integer.valueOf(i))
+                .setValue(BOTTOM, Boolean.valueOf(this.isBottom(level, blockpos, i)));
     }
 
     public void onPlace(BlockState pState, Level pLevel, BlockPos pPos, BlockState pOldState, boolean pIsMoving) {

@@ -3,8 +3,7 @@ package net.minecraft.world.level.levelgen.feature.rootplacers;
 import com.mojang.datafixers.Products;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Optional;
-import java.util.function.BiConsumer;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.tags.FluidTags;
@@ -18,6 +17,9 @@ import net.minecraft.world.level.levelgen.feature.TreeFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
+import java.util.Optional;
+import java.util.function.BiConsumer;
+
 public abstract class RootPlacer {
     public static final Codec<RootPlacer> CODEC = Registry.ROOT_PLACER_TYPES.byNameCodec().dispatch(RootPlacer::type, RootPlacerType::codec);
     protected final IntProvider trunkOffsetY;
@@ -25,15 +27,22 @@ public abstract class RootPlacer {
     protected final Optional<AboveRootPlacement> aboveRootPlacement;
 
     protected static <P extends RootPlacer> Products.P3<RecordCodecBuilder.Mu<P>, IntProvider, BlockStateProvider, Optional<AboveRootPlacement>> rootPlacerParts(RecordCodecBuilder.Instance<P> p_225886_) {
-        return p_225886_.group(IntProvider.CODEC.fieldOf("trunk_offset_y").forGetter((p_225897_) -> {
-            return p_225897_.trunkOffsetY;
-        }),
-                BlockStateProvider.CODEC.fieldOf("root_provider").forGetter((p_225895_) -> {
-                    return p_225895_.rootProvider;
-                }),
-                AboveRootPlacement.CODEC.optionalFieldOf("above_root_placement").forGetter((p_225888_) -> {
-                    return p_225888_.aboveRootPlacement;
-                }));
+        return p_225886_.group(
+                IntProvider.CODEC
+                        .fieldOf("trunk_offset_y")
+                        .forGetter(p_225897_ -> {
+                            return p_225897_.trunkOffsetY;
+                        }),
+                BlockStateProvider.CODEC
+                        .fieldOf("root_provider")
+                        .forGetter(p_225895_ -> {
+                            return p_225895_.rootProvider;
+                        }),
+                AboveRootPlacement.CODEC
+                        .optionalFieldOf("above_root_placement")
+                        .forGetter(p_225888_ -> {
+                            return p_225888_.aboveRootPlacement;
+                        }));
     }
 
     public RootPlacer(IntProvider pTrunkOffset, BlockStateProvider pRootProvider, Optional<AboveRootPlacement> pAboveRootPlacement) {
@@ -65,9 +74,12 @@ public abstract class RootPlacer {
 
     protected BlockState getPotentiallyWaterloggedState(LevelSimulatedReader pLevel, BlockPos pPos, BlockState pState) {
         if (pState.hasProperty(BlockStateProperties.WATERLOGGED)) {
-            boolean flag = pLevel.isFluidAtPosition(pPos, (p_225890_) -> {
-                return p_225890_.is(FluidTags.WATER);
-            });
+            boolean flag =
+                    pLevel.isFluidAtPosition(
+                            pPos,
+                            p_225890_ -> {
+                                return p_225890_.is(FluidTags.WATER);
+                            });
             return pState.setValue(BlockStateProperties.WATERLOGGED, Boolean.valueOf(flag));
         } else {
             return pState;

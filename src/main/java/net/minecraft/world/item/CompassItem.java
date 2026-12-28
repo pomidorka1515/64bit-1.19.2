@@ -1,8 +1,7 @@
 package net.minecraft.world.item;
 
 import com.mojang.logging.LogUtils;
-import java.util.Optional;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
@@ -19,7 +18,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+
 import org.slf4j.Logger;
+
+import java.util.Optional;
+
+import javax.annotation.Nullable;
 
 public class CompassItem extends Item implements Vanishable {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -115,9 +119,12 @@ public class CompassItem extends Item implements Vanishable {
 
     private void addLodestoneTags(ResourceKey<Level> pLodestoneDimension, BlockPos pLodestonePos, CompoundTag pCompoundTag) {
         pCompoundTag.put("LodestonePos", NbtUtils.writeBlockPos(pLodestonePos));
-        Level.RESOURCE_KEY_CODEC.encodeStart(NbtOps.INSTANCE, pLodestoneDimension).resultOrPartial(LOGGER::error).ifPresent((p_40731_) -> {
-            pCompoundTag.put("LodestoneDimension", p_40731_);
-        });
+        Level.RESOURCE_KEY_CODEC
+                .encodeStart(NbtOps.INSTANCE, pLodestoneDimension)
+                .resultOrPartial(LOGGER::error)
+                .ifPresent(p_40731_ -> {
+                    pCompoundTag.put("LodestoneDimension", p_40731_);
+                });
         pCompoundTag.putBoolean("LodestoneTracked", true);
     }
 

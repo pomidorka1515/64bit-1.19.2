@@ -5,8 +5,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Dynamic;
-import java.util.List;
-import java.util.Map;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -42,6 +41,8 @@ import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.schedule.Activity;
 
+import java.util.List;
+
 public class WardenAi {
     private static final float SPEED_MULTIPLIER_WHEN_IDLING = 0.5F;
     private static final float SPEED_MULTIPLIER_WHEN_INVESTIGATING = 0.7F;
@@ -54,12 +55,40 @@ public class WardenAi {
     public static final int DIGGING_COOLDOWN = 1200;
     private static final int DISTURBANCE_LOCATION_EXPIRY_TIME = 100;
     private static final List<SensorType<? extends Sensor<? super Warden>>> SENSOR_TYPES = List.of(SensorType.NEAREST_PLAYERS, SensorType.WARDEN_ENTITY_SENSOR);
-    private static final List<MemoryModuleType<?>> MEMORY_TYPES = List.of(MemoryModuleType.NEAREST_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_PLAYER, MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER, MemoryModuleType.NEAREST_VISIBLE_NEMESIS, MemoryModuleType.LOOK_TARGET, MemoryModuleType.WALK_TARGET, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.PATH, MemoryModuleType.ATTACK_TARGET, MemoryModuleType.ATTACK_COOLING_DOWN, MemoryModuleType.NEAREST_ATTACKABLE, MemoryModuleType.ROAR_TARGET, MemoryModuleType.DISTURBANCE_LOCATION, MemoryModuleType.RECENT_PROJECTILE, MemoryModuleType.IS_SNIFFING, MemoryModuleType.IS_EMERGING, MemoryModuleType.ROAR_SOUND_DELAY, MemoryModuleType.DIG_COOLDOWN, MemoryModuleType.ROAR_SOUND_COOLDOWN, MemoryModuleType.SNIFF_COOLDOWN, MemoryModuleType.TOUCH_COOLDOWN, MemoryModuleType.VIBRATION_COOLDOWN, MemoryModuleType.SONIC_BOOM_COOLDOWN, MemoryModuleType.SONIC_BOOM_SOUND_COOLDOWN, MemoryModuleType.SONIC_BOOM_SOUND_DELAY);
-    private static final Behavior<Warden> DIG_COOLDOWN_SETTER = new Behavior<Warden>(ImmutableMap.of(MemoryModuleType.DIG_COOLDOWN, MemoryStatus.REGISTERED)) {
-        protected void start(ServerLevel p_219554_, Warden p_219555_, long p_219556_) {
-            WardenAi.setDigCooldown(p_219555_);
-        }
-    };
+    private static final List<MemoryModuleType<?>> MEMORY_TYPES =
+            List.of(
+                    MemoryModuleType.NEAREST_LIVING_ENTITIES,
+                    MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
+                    MemoryModuleType.NEAREST_VISIBLE_PLAYER,
+                    MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER,
+                    MemoryModuleType.NEAREST_VISIBLE_NEMESIS,
+                    MemoryModuleType.LOOK_TARGET,
+                    MemoryModuleType.WALK_TARGET,
+                    MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
+                    MemoryModuleType.PATH,
+                    MemoryModuleType.ATTACK_TARGET,
+                    MemoryModuleType.ATTACK_COOLING_DOWN,
+                    MemoryModuleType.NEAREST_ATTACKABLE,
+                    MemoryModuleType.ROAR_TARGET,
+                    MemoryModuleType.DISTURBANCE_LOCATION,
+                    MemoryModuleType.RECENT_PROJECTILE,
+                    MemoryModuleType.IS_SNIFFING,
+                    MemoryModuleType.IS_EMERGING,
+                    MemoryModuleType.ROAR_SOUND_DELAY,
+                    MemoryModuleType.DIG_COOLDOWN,
+                    MemoryModuleType.ROAR_SOUND_COOLDOWN,
+                    MemoryModuleType.SNIFF_COOLDOWN,
+                    MemoryModuleType.TOUCH_COOLDOWN,
+                    MemoryModuleType.VIBRATION_COOLDOWN,
+                    MemoryModuleType.SONIC_BOOM_COOLDOWN,
+                    MemoryModuleType.SONIC_BOOM_SOUND_COOLDOWN,
+                    MemoryModuleType.SONIC_BOOM_SOUND_DELAY);
+    private static final Behavior<Warden> DIG_COOLDOWN_SETTER =
+            new Behavior<Warden>(ImmutableMap.of(MemoryModuleType.DIG_COOLDOWN, MemoryStatus.REGISTERED)) {
+                protected void start(ServerLevel p_219554_, Warden p_219555_, long p_219556_) {
+                    WardenAi.setDigCooldown(p_219555_);
+                }
+            };
 
     public static void updateActivity(Warden pWarden) {
         pWarden.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.EMERGE, Activity.DIG, Activity.ROAR, Activity.FIGHT, Activity.INVESTIGATE, Activity.SNIFF, Activity.IDLE));
@@ -91,15 +120,25 @@ public class WardenAi {
     }
 
     private static void initDiggingActivity(Brain<Warden> pBrain) {
-        pBrain.addActivityWithConditions(Activity.DIG, ImmutableList.of(Pair.of(0, new ForceUnmount()), Pair.of(1, new Digging<>(DIGGING_DURATION))), ImmutableSet.of(Pair.of(MemoryModuleType.ROAR_TARGET, MemoryStatus.VALUE_ABSENT), Pair.of(MemoryModuleType.DIG_COOLDOWN, MemoryStatus.VALUE_ABSENT)));
+        pBrain.addActivityWithConditions(
+                Activity.DIG,
+                ImmutableList.of(Pair.of(0, new ForceUnmount()), Pair.of(1, new Digging<>(DIGGING_DURATION))),
+                ImmutableSet.of(Pair.of(MemoryModuleType.ROAR_TARGET, MemoryStatus.VALUE_ABSENT), Pair.of(MemoryModuleType.DIG_COOLDOWN, MemoryStatus.VALUE_ABSENT)));
     }
 
     private static void initIdleActivity(Brain<Warden> pBrain) {
-        pBrain.addActivity(Activity.IDLE, 10, ImmutableList.of(new SetRoarTarget<>(Warden::getEntityAngryAt), new TryToSniff(), new RunOne<>(ImmutableMap.of(MemoryModuleType.IS_SNIFFING, MemoryStatus.VALUE_ABSENT), ImmutableList.of(Pair.of(new RandomStroll(0.5F), 2), Pair.of(new DoNothing(30, 60), 1)))));
+        pBrain.addActivity(
+                Activity.IDLE,
+                10,
+                ImmutableList.of(
+                        new SetRoarTarget<>(Warden::getEntityAngryAt),
+                        new TryToSniff(),
+                        new RunOne<>(ImmutableMap.of(MemoryModuleType.IS_SNIFFING, MemoryStatus.VALUE_ABSENT), ImmutableList.of(Pair.of(new RandomStroll(0.5F), 2), Pair.of(new DoNothing(30, 60), 1)))));
     }
 
     private static void initInvestigateActivity(Brain<Warden> pBrain) {
-        pBrain.addActivityAndRemoveMemoryWhenStopped(Activity.INVESTIGATE, 5, ImmutableList.of(new SetRoarTarget<>(Warden::getEntityAngryAt), new GoToTargetLocation<>(MemoryModuleType.DISTURBANCE_LOCATION, 2, 0.7F)), MemoryModuleType.DISTURBANCE_LOCATION);
+        pBrain.addActivityAndRemoveMemoryWhenStopped(
+                Activity.INVESTIGATE, 5, ImmutableList.of(new SetRoarTarget<>(Warden::getEntityAngryAt), new GoToTargetLocation<>(MemoryModuleType.DISTURBANCE_LOCATION, 2, 0.7F)), MemoryModuleType.DISTURBANCE_LOCATION);
     }
 
     private static void initSniffingActivity(Brain<Warden> pBrain) {
@@ -111,17 +150,34 @@ public class WardenAi {
     }
 
     private static void initFightActivity(Warden pWarden, Brain<Warden> pBrain) {
-        pBrain.addActivityAndRemoveMemoryWhenStopped(Activity.FIGHT, 10, ImmutableList.of(DIG_COOLDOWN_SETTER, new StopAttackingIfTargetInvalid<>((p_219540_) -> {
-            return !pWarden.getAngerLevel().isAngry() || !pWarden.canTargetEntity(p_219540_);
-        }, WardenAi::onTargetInvalid, false), new SetEntityLookTarget((p_219535_) -> {
-            return isTarget(pWarden, p_219535_);
-        }, (float) pWarden.getAttributeValue(Attributes.FOLLOW_RANGE)), new SetWalkTargetFromAttackTargetIfTargetOutOfReach(1.2F), new SonicBoom(), new MeleeAttack(18)), MemoryModuleType.ATTACK_TARGET);
+        pBrain.addActivityAndRemoveMemoryWhenStopped(
+                Activity.FIGHT,
+                10,
+                ImmutableList.of(
+                        DIG_COOLDOWN_SETTER,
+                        new StopAttackingIfTargetInvalid<>(
+                                p_219540_ -> {
+                                    return !pWarden.getAngerLevel().isAngry() || !pWarden.canTargetEntity(p_219540_);
+                                },
+                                WardenAi::onTargetInvalid,
+                                false),
+                        new SetEntityLookTarget(
+                                p_219535_ -> {
+                                    return isTarget(pWarden, p_219535_);
+                                },
+                                (float) pWarden.getAttributeValue(Attributes.FOLLOW_RANGE)),
+                        new SetWalkTargetFromAttackTargetIfTargetOutOfReach(1.2F),
+                        new SonicBoom(),
+                        new MeleeAttack(18)),
+                MemoryModuleType.ATTACK_TARGET);
     }
 
     private static boolean isTarget(Warden pWarden, LivingEntity pEntity) {
-        return pWarden.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).filter((p_219509_) -> {
-                                                                                 return p_219509_ == pEntity;
-                                                                             })
+        return pWarden.getBrain()
+                .getMemory(MemoryModuleType.ATTACK_TARGET)
+                .filter(p_219509_ -> {
+                    return p_219509_ == pEntity;
+                })
                 .isPresent();
     }
 

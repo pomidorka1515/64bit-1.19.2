@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -25,8 +26,12 @@ public class CoralMushroomFeature extends CoralFeature {
                 for (int k1 = 0; k1 <= k; ++k1) {
                     blockpos$mutableblockpos.setWithOffset(p_224984_, i1, j1, k1);
                     blockpos$mutableblockpos.move(Direction.DOWN, l);
-                    if ((i1 != 0 && i1 != j || j1 != 0 && j1 != i) && (k1 != 0 && k1 != k || j1 != 0 && j1 != i) && (i1 != 0 && i1 != j || k1 != 0 && k1 != k) && (i1 == 0 || i1 == j || j1 == 0 || j1 == i || k1 == 0 || k1 == k) && !(p_224983_.nextFloat() < 0.1F) && !this.placeCoralBlock(p_224982_, p_224983_, blockpos$mutableblockpos, p_224985_)) {
-                    }
+                    if ((i1 != 0 && i1 != j || j1 != 0 && j1 != i)
+                            && (k1 != 0 && k1 != k || j1 != 0 && j1 != i)
+                            && (i1 != 0 && i1 != j || k1 != 0 && k1 != k)
+                            && (i1 == 0 || i1 == j || j1 == 0 || j1 == i || k1 == 0 || k1 == k)
+                            && !(p_224983_.nextFloat() < 0.1F)
+                            && !this.placeCoralBlock(p_224982_, p_224983_, blockpos$mutableblockpos, p_224985_)) {}
                 }
             }
         }

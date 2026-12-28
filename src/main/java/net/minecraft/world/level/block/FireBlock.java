@@ -1,11 +1,10 @@
 package net.minecraft.world.level.block;
 
 import com.google.common.collect.ImmutableMap;
+
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,6 +26,10 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
 public class FireBlock extends BaseFireBlock {
     public static final int MAX_AGE = 15;
     public static final IntegerProperty AGE = BlockStateProperties.AGE_15;
@@ -35,10 +38,12 @@ public class FireBlock extends BaseFireBlock {
     public static final BooleanProperty SOUTH = PipeBlock.SOUTH;
     public static final BooleanProperty WEST = PipeBlock.WEST;
     public static final BooleanProperty UP = PipeBlock.UP;
-    private static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION = PipeBlock.PROPERTY_BY_DIRECTION.entrySet().stream().filter((p_53467_) -> {
-                                                                                                                                        return p_53467_.getKey() != Direction.DOWN;
-                                                                                                                                    })
-                                                                                         .collect(Util.toMap());
+    private static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION =
+            PipeBlock.PROPERTY_BY_DIRECTION.entrySet().stream()
+                    .filter(p_53467_ -> {
+                        return p_53467_.getKey() != Direction.DOWN;
+                    })
+                    .collect(Util.toMap());
     private static final VoxelShape UP_AABB = Block.box(0.0D, 15.0D, 0.0D, 16.0D, 16.0D, 16.0D);
     private static final VoxelShape WEST_AABB = Block.box(0.0D, 0.0D, 0.0D, 1.0D, 16.0D, 16.0D);
     private static final VoxelShape EAST_AABB = Block.box(15.0D, 0.0D, 0.0D, 16.0D, 16.0D, 16.0D);
@@ -58,11 +63,22 @@ public class FireBlock extends BaseFireBlock {
 
     public FireBlock(BlockBehaviour.Properties p_53425_) {
         super(p_53425_, 1.0F);
-        this.registerDefaultState(this.stateDefinition.any().setValue(AGE, Integer.valueOf(0)).setValue(NORTH, Boolean.valueOf(false)).setValue(EAST, Boolean.valueOf(false)).setValue(SOUTH, Boolean.valueOf(false)).setValue(WEST, Boolean.valueOf(false)).setValue(UP, Boolean.valueOf(false)));
-        this.shapesCache = ImmutableMap.copyOf(this.stateDefinition.getPossibleStates().stream().filter((p_53497_) -> {
-                                                                                                    return p_53497_.getValue(AGE) == 0;
-                                                                                                })
-                        .collect(Collectors.toMap(Function.identity(), FireBlock::calculateShape)));
+        this.registerDefaultState(
+                this.stateDefinition
+                        .any()
+                        .setValue(AGE, Integer.valueOf(0))
+                        .setValue(NORTH, Boolean.valueOf(false))
+                        .setValue(EAST, Boolean.valueOf(false))
+                        .setValue(SOUTH, Boolean.valueOf(false))
+                        .setValue(WEST, Boolean.valueOf(false))
+                        .setValue(UP, Boolean.valueOf(false)));
+        this.shapesCache =
+                ImmutableMap.copyOf(
+                        this.stateDefinition.getPossibleStates().stream()
+                                .filter(p_53497_ -> {
+                                    return p_53497_.getValue(AGE) == 0;
+                                })
+                                .collect(Collectors.toMap(Function.identity(), FireBlock::calculateShape)));
     }
 
     private static VoxelShape calculateShape(BlockState p_53491_) {

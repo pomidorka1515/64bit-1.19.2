@@ -1,7 +1,8 @@
 package net.minecraft.world.level.levelgen;
 
-import java.util.function.LongFunction;
 import net.minecraft.util.RandomSource;
+
+import java.util.function.LongFunction;
 
 public class WorldgenRandom extends LegacyRandomSource {
     private final RandomSource randomSource;
@@ -55,18 +56,15 @@ public class WorldgenRandom extends LegacyRandomSource {
     }
 
     public long setDecorationSeed(long seed, net.minecraft.core.Int1088 x, net.minecraft.core.Int1088 z) {
-        return setDecorationSeed(seed, net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(x),
-                net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(z));
+        return setDecorationSeed(seed, net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(x), net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(z));
     }
 
     public void setLargeFeatureSeed(long seed, net.minecraft.core.Int1088 x, net.minecraft.core.Int1088 z) {
-        setLargeFeatureSeed(seed, net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(x),
-                net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(z));
+        setLargeFeatureSeed(seed, net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(x), net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(z));
     }
 
     public void setLargeFeatureWithSalt(long seed, net.minecraft.core.Int1088 x, net.minecraft.core.Int1088 z, long salt) {
-        setLargeFeatureWithSalt(seed, net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(x),
-                net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(z), salt);
+        setLargeFeatureWithSalt(seed, net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(x), net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(z), salt);
     }
 
     public void setLargeFeatureSeed(long pBaseSeed, long pChunkX, long pChunkZ) {

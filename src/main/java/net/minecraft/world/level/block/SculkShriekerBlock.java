@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -28,6 +27,8 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import javax.annotation.Nullable;
+
 public class SculkShriekerBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
     public static final BooleanProperty SHRIEKING = BlockStateProperties.SHRIEKING;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
@@ -50,9 +51,11 @@ public class SculkShriekerBlock extends BaseEntityBlock implements SimpleWaterlo
         if (p_222177_ instanceof ServerLevel serverlevel) {
             ServerPlayer serverplayer = SculkShriekerBlockEntity.tryGetPlayer(p_222180_);
             if (serverplayer != null) {
-                serverlevel.getBlockEntity(p_222178_, BlockEntityType.SCULK_SHRIEKER).ifPresent((p_222163_) -> {
-                    p_222163_.tryShriek(serverlevel, serverplayer);
-                });
+                serverlevel
+                        .getBlockEntity(p_222178_, BlockEntityType.SCULK_SHRIEKER)
+                        .ifPresent(p_222163_ -> {
+                            p_222163_.tryShriek(serverlevel, serverplayer);
+                        });
             }
         }
 
@@ -62,9 +65,11 @@ public class SculkShriekerBlock extends BaseEntityBlock implements SimpleWaterlo
     public void onRemove(BlockState p_222198_, Level p_222199_, BlockPos p_222200_, BlockState p_222201_, boolean p_222202_) {
         if (p_222199_ instanceof ServerLevel serverlevel) {
             if (p_222198_.getValue(SHRIEKING) && !p_222198_.is(p_222201_.getBlock())) {
-                serverlevel.getBlockEntity(p_222200_, BlockEntityType.SCULK_SHRIEKER).ifPresent((p_222217_) -> {
-                    p_222217_.tryRespond(serverlevel);
-                });
+                serverlevel
+                        .getBlockEntity(p_222200_, BlockEntityType.SCULK_SHRIEKER)
+                        .ifPresent(p_222217_ -> {
+                            p_222217_.tryRespond(serverlevel);
+                        });
             }
         }
 
@@ -74,9 +79,11 @@ public class SculkShriekerBlock extends BaseEntityBlock implements SimpleWaterlo
     public void tick(BlockState p_222187_, ServerLevel p_222188_, BlockPos p_222189_, RandomSource p_222190_) {
         if (p_222187_.getValue(SHRIEKING)) {
             p_222188_.setBlock(p_222189_, p_222187_.setValue(SHRIEKING, Boolean.valueOf(false)), 3);
-            p_222188_.getBlockEntity(p_222189_, BlockEntityType.SCULK_SHRIEKER).ifPresent((p_222169_) -> {
-                p_222169_.tryRespond(p_222188_);
-            });
+            p_222188_
+                    .getBlockEntity(p_222189_, BlockEntityType.SCULK_SHRIEKER)
+                    .ifPresent(p_222169_ -> {
+                        p_222169_.tryRespond(p_222188_);
+                    });
         }
     }
 
@@ -136,8 +143,13 @@ public class SculkShriekerBlock extends BaseEntityBlock implements SimpleWaterlo
 
     @Nullable
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level p_222173_, BlockState p_222174_, BlockEntityType<T> p_222175_) {
-        return !p_222173_.isClientSide ? BaseEntityBlock.createTickerHelper(p_222175_, BlockEntityType.SCULK_SHRIEKER, (p_222182_, p_222183_, p_222184_, p_222185_) -> {
-            p_222185_.getListener().tick(p_222182_);
-        }) : null;
+        return !p_222173_.isClientSide
+                ? BaseEntityBlock.createTickerHelper(
+                        p_222175_,
+                        BlockEntityType.SCULK_SHRIEKER,
+                        (p_222182_, p_222183_, p_222184_, p_222185_) -> {
+                            p_222185_.getListener().tick(p_222182_);
+                        })
+                : null;
     }
 }

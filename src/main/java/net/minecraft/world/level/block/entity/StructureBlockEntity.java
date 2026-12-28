@@ -1,10 +1,5 @@
 package net.minecraft.world.level.block.entity;
 
-import java.util.Iterator;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.ResourceLocationException;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -30,6 +25,13 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.BlockRotProce
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+
+import java.util.Iterator;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
 
 public class StructureBlockEntity extends BlockEntity {
     private static final int SCAN_CORNER_BLOCKS_RANGE = 5;
@@ -263,37 +265,43 @@ public class StructureBlockEntity extends BlockEntity {
             BlockPos blockpos1 = new BlockPos(WorldBounds.subtractBlockOffset(blockpos.getX(), 80), this.level.getMinBuildHeight(), WorldBounds.subtractBlockOffset(blockpos.getZ(), 80));
             BlockPos blockpos2 = new BlockPos(WorldBounds.addBlockOffset(blockpos.getX(), 80), this.level.getMaxBuildHeight() - 1, WorldBounds.addBlockOffset(blockpos.getZ(), 80));
             Stream<BlockPos> stream = this.getRelatedCorners(blockpos1, blockpos2);
-            return calculateEnclosingBoundingBox(blockpos, stream).filter((p_155790_) -> {
-                                                                      long j = WorldBounds.signedDifferenceAsLong(p_155790_.maxX(), p_155790_.minX());
-                                                                      int k = p_155790_.maxY() - p_155790_.minY();
-                                                                      long l = WorldBounds.signedDifferenceAsLong(p_155790_.maxZ(), p_155790_.minZ());
-                                                                      if (j > 1 && k > 1 && l > 1) {
-                                                                          this.structurePos = new BlockPos(WorldBounds.addSubtract(net.minecraft.core.Int1088.ONE, p_155790_.minX(), blockpos.getX()), p_155790_.minY() - blockpos.getY() + 1, WorldBounds.addSubtract(net.minecraft.core.Int1088.ONE, p_155790_.minZ(), blockpos.getZ()));
-                                                                          this.structureSize = new Vec3i(j - 1, k - 1, l - 1);
-                                                                          this.setChanged();
-                                                                          BlockState blockstate = this.level.getBlockState(blockpos);
-                                                                          this.level.sendBlockUpdated(blockpos, blockstate, blockstate, 3);
-                                                                          return true;
-                                                                      } else {
-                                                                          return false;
-                                                                      }
-                                                                  })
+            return calculateEnclosingBoundingBox(blockpos, stream)
+                    .filter(p_155790_ -> {
+                        long j = WorldBounds.signedDifferenceAsLong(p_155790_.maxX(), p_155790_.minX());
+                        int k = p_155790_.maxY() - p_155790_.minY();
+                        long l = WorldBounds.signedDifferenceAsLong(p_155790_.maxZ(), p_155790_.minZ());
+                        if (j > 1 && k > 1 && l > 1) {
+                            this.structurePos =
+                                    new BlockPos(
+                                            WorldBounds.addSubtract(net.minecraft.core.Int1088.ONE, p_155790_.minX(), blockpos.getX()),
+                                            p_155790_.minY() - blockpos.getY() + 1,
+                                            WorldBounds.addSubtract(net.minecraft.core.Int1088.ONE, p_155790_.minZ(), blockpos.getZ()));
+                            this.structureSize = new Vec3i(j - 1, k - 1, l - 1);
+                            this.setChanged();
+                            BlockState blockstate = this.level.getBlockState(blockpos);
+                            this.level.sendBlockUpdated(blockpos, blockstate, blockstate, 3);
+                            return true;
+                        } else {
+                            return false;
+                        }
+                    })
                     .isPresent();
         }
     }
 
     private Stream<BlockPos> getRelatedCorners(BlockPos pMinPos, BlockPos pMaxPos) {
-        return BlockPos.betweenClosedStream(pMinPos, pMaxPos).filter((p_155804_) -> {
-                                                                     return this.level.getBlockState(p_155804_).is(Blocks.STRUCTURE_BLOCK);
-                                                                 })
+        return BlockPos.betweenClosedStream(pMinPos, pMaxPos)
+                .filter(p_155804_ -> {
+                    return this.level.getBlockState(p_155804_).is(Blocks.STRUCTURE_BLOCK);
+                })
                 .map(this.level::getBlockEntity)
-                .filter((p_155802_) -> {
+                .filter(p_155802_ -> {
                     return p_155802_ instanceof StructureBlockEntity;
                 })
-                .map((p_155785_) -> {
+                .map(p_155785_ -> {
                     return (StructureBlockEntity) p_155785_;
                 })
-                .filter((p_155787_) -> {
+                .filter(p_155787_ -> {
                     return p_155787_.mode == StructureMode.CORNER && Objects.equals(this.structureName, p_155787_.structureName);
                 })
                 .map(BlockEntity::getBlockPos);
@@ -451,8 +459,7 @@ public class StructureBlockEntity extends BlockEntity {
     }
 
     private static int localInt(net.minecraft.core.Int1088 value) {
-        if (value.compareTo(net.minecraft.core.Int1088.fromLong(Integer.MIN_VALUE)) < 0
-                || value.compareTo(net.minecraft.core.Int1088.fromLong(Integer.MAX_VALUE)) > 0) {
+        if (value.compareTo(net.minecraft.core.Int1088.fromLong(Integer.MIN_VALUE)) < 0 || value.compareTo(net.minecraft.core.Int1088.fromLong(Integer.MAX_VALUE)) > 0) {
             throw new IllegalArgumentException("Structure-local coordinate does not fit an int");
         }
         return (int) value.lowLimb();

@@ -2,18 +2,12 @@ package com.mojang.blaze3d.audio;
 
 import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
-import java.nio.IntBuffer;
-import java.util.Collections;
-import java.util.List;
-import java.util.Locale;
-import java.util.Objects;
-import java.util.OptionalLong;
-import java.util.Set;
-import javax.annotation.Nullable;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.lwjgl.openal.AL;
 import org.lwjgl.openal.AL10;
 import org.lwjgl.openal.ALC;
@@ -26,6 +20,16 @@ import org.lwjgl.openal.SOFTHRTF;
 import org.lwjgl.system.MemoryStack;
 import org.slf4j.Logger;
 
+import java.nio.IntBuffer;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.OptionalLong;
+import java.util.Set;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class Library {
     static final Logger LOGGER = LogUtils.getLogger();
@@ -34,29 +38,28 @@ public class Library {
     private long currentDevice;
     private long context;
     private boolean supportsDisconnections;
-    @Nullable
-    private String defaultDeviceName;
-    private static final Library.ChannelPool EMPTY = new Library.ChannelPool() {
-        @Nullable
-        public Channel acquire() {
-            return null;
-        }
+    @Nullable private String defaultDeviceName;
+    private static final Library.ChannelPool EMPTY =
+            new Library.ChannelPool() {
+                @Nullable
+                public Channel acquire() {
+                    return null;
+                }
 
-        public boolean release(Channel p_83708_) {
-            return false;
-        }
+                public boolean release(Channel p_83708_) {
+                    return false;
+                }
 
-        public void cleanup() {
-        }
+                public void cleanup() {}
 
-        public int getMaxCount() {
-            return 0;
-        }
+                public int getMaxCount() {
+                    return 0;
+                }
 
-        public int getUsedCount() {
-            return 0;
-        }
-    };
+                public int getUsedCount() {
+                    return 0;
+                }
+            };
     private Library.ChannelPool staticChannels = EMPTY;
     private Library.ChannelPool streamingChannels = EMPTY;
     private final Listener listener = new Listener();
@@ -130,51 +133,52 @@ public class Library {
         MemoryStack memorystack = MemoryStack.stackPush();
 
         int i1;
-    label58: {
-        try {
-            int i = ALC10.alcGetInteger(this.currentDevice, 4098);
-            if (OpenAlUtil.checkALCError(this.currentDevice, "Get attributes size")) {
-                throw new IllegalStateException("Failed to get OpenAL attributes");
-            }
-
-            IntBuffer intbuffer = memorystack.mallocInt(i);
-            ALC10.alcGetIntegerv(this.currentDevice, 4099, intbuffer);
-            if (OpenAlUtil.checkALCError(this.currentDevice, "Get attributes")) {
-                throw new IllegalStateException("Failed to get OpenAL attributes");
-            }
-
-            int j = 0;
-
-            while (j < i) {
-                int k = intbuffer.get(j++);
-                if (k == 0) {
-                    break;
+        label58:
+        {
+            try {
+                int i = ALC10.alcGetInteger(this.currentDevice, 4098);
+                if (OpenAlUtil.checkALCError(this.currentDevice, "Get attributes size")) {
+                    throw new IllegalStateException("Failed to get OpenAL attributes");
                 }
 
-                int l = intbuffer.get(j++);
-                if (k == 4112) {
-                    i1 = l;
-                    break label58;
+                IntBuffer intbuffer = memorystack.mallocInt(i);
+                ALC10.alcGetIntegerv(this.currentDevice, 4099, intbuffer);
+                if (OpenAlUtil.checkALCError(this.currentDevice, "Get attributes")) {
+                    throw new IllegalStateException("Failed to get OpenAL attributes");
                 }
+
+                int j = 0;
+
+                while (j < i) {
+                    int k = intbuffer.get(j++);
+                    if (k == 0) {
+                        break;
+                    }
+
+                    int l = intbuffer.get(j++);
+                    if (k == 4112) {
+                        i1 = l;
+                        break label58;
+                    }
+                }
+            } catch (Throwable throwable1) {
+                if (memorystack != null) {
+                    try {
+                        memorystack.close();
+                    } catch (Throwable throwable) {
+                        throwable1.addSuppressed(throwable);
+                    }
+                }
+
+                throw throwable1;
             }
-        } catch (Throwable throwable1) {
+
             if (memorystack != null) {
-                try {
-                    memorystack.close();
-                } catch (Throwable throwable) {
-                    throwable1.addSuppressed(throwable);
-                }
+                memorystack.close();
             }
 
-            throw throwable1;
+            return 30;
         }
-
-        if (memorystack != null) {
-            memorystack.close();
-        }
-
-        return 30;
-    }
 
         if (memorystack != null) {
             memorystack.close();

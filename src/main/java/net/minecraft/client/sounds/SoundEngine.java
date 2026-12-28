@@ -10,13 +10,7 @@ import com.mojang.blaze3d.audio.Library;
 import com.mojang.blaze3d.audio.Listener;
 import com.mojang.logging.LogUtils;
 import com.mojang.math.Vector3f;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.atomic.AtomicReference;
-import javax.annotation.Nullable;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
@@ -34,9 +28,19 @@ import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
 import org.slf4j.Marker;
 import org.slf4j.MarkerFactory;
+
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class SoundEngine {
@@ -61,8 +65,10 @@ public class SoundEngine {
     private final SoundEngineExecutor executor = new SoundEngineExecutor();
     private final ChannelAccess channelAccess = new ChannelAccess(this.library, this.executor);
     private int tickCount;
+
     /** Published by the render thread and captured before source work is queued. */
     private volatile SectorVec3 listenerPosition;
+
     private long lastDeviceCheckTime;
     private final AtomicReference<SoundEngine.DeviceCheckState> devicePoolState = new AtomicReference<>(SoundEngine.DeviceCheckState.NO_CHANGE);
     private final Map<SoundInstance, ChannelAccess.ChannelHandle> instanceToChannel = Maps.newHashMap();
@@ -122,7 +128,7 @@ public class SoundEngine {
             } else {
                 this.instanceToChannel.forEach((p_120280_, p_120281_) -> {
                     float f = this.calculateVolume(p_120280_);
-                    p_120281_.execute((p_174990_) -> {
+                    p_120281_.execute(p_174990_ -> {
                         if (f <= 0.0F) {
                             p_174990_.stop();
                         } else {
@@ -155,9 +161,11 @@ public class SoundEngine {
     public void stopAll() {
         if (this.loaded) {
             this.executor.flush();
-            this.instanceToChannel.values().forEach((p_120288_) -> {
-                p_120288_.execute(Channel::stop);
-            });
+            this.instanceToChannel
+                    .values()
+                    .forEach(p_120288_ -> {
+                        p_120288_.execute(Channel::stop);
+                    });
             this.instanceToChannel.clear();
             this.channelAccess.clear();
             this.queuedSounds.clear();
@@ -187,19 +195,20 @@ public class SoundEngine {
                 this.lastDeviceCheckTime = i;
                 if (this.devicePoolState.compareAndSet(SoundEngine.DeviceCheckState.NO_CHANGE, SoundEngine.DeviceCheckState.ONGOING)) {
                     String s = this.options.soundDevice().get();
-                    Util.ioPool().execute(() -> {
-                        if ("".equals(s)) {
-                            if (this.library.hasDefaultDeviceChanged()) {
-                                LOGGER.info("System default audio device has changed!");
-                                this.devicePoolState.compareAndSet(SoundEngine.DeviceCheckState.ONGOING, SoundEngine.DeviceCheckState.CHANGE_DETECTED);
-                            }
-                        } else if (!this.library.getCurrentDeviceName().equals(s) && this.library.getAvailableSoundDevices().contains(s)) {
-                            LOGGER.info("Preferred audio device has become available!");
-                            this.devicePoolState.compareAndSet(SoundEngine.DeviceCheckState.ONGOING, SoundEngine.DeviceCheckState.CHANGE_DETECTED);
-                        }
+                    Util.ioPool()
+                            .execute(() -> {
+                                if ("".equals(s)) {
+                                    if (this.library.hasDefaultDeviceChanged()) {
+                                        LOGGER.info("System default audio device has changed!");
+                                        this.devicePoolState.compareAndSet(SoundEngine.DeviceCheckState.ONGOING, SoundEngine.DeviceCheckState.CHANGE_DETECTED);
+                                    }
+                                } else if (!this.library.getCurrentDeviceName().equals(s) && this.library.getAvailableSoundDevices().contains(s)) {
+                                    LOGGER.info("Preferred audio device has become available!");
+                                    this.devicePoolState.compareAndSet(SoundEngine.DeviceCheckState.ONGOING, SoundEngine.DeviceCheckState.CHANGE_DETECTED);
+                                }
 
-                        this.devicePoolState.compareAndSet(SoundEngine.DeviceCheckState.ONGOING, SoundEngine.DeviceCheckState.NO_CHANGE);
-                    });
+                                this.devicePoolState.compareAndSet(SoundEngine.DeviceCheckState.ONGOING, SoundEngine.DeviceCheckState.NO_CHANGE);
+                            });
                 }
             }
 
@@ -238,7 +247,7 @@ public class SoundEngine {
                 SoundEngine.SourcePosition position = this.sourcePosition(tickablesoundinstance);
                 ChannelAccess.ChannelHandle channelaccess$channelhandle = this.instanceToChannel.get(tickablesoundinstance);
                 if (channelaccess$channelhandle != null) {
-                    channelaccess$channelhandle.execute((p_194478_) -> {
+                    channelaccess$channelhandle.execute(p_194478_ -> {
                         p_194478_.setVolume(f);
                         p_194478_.setPitch(f1);
                         p_194478_.setSelfPosition(position.x, position.y, position.z);
@@ -297,19 +306,16 @@ public class SoundEngine {
     }
 
     /**
-    * Converts a world-space sound to the listener frame before work crosses to
-    * the OpenAL thread.  The value is immutable, so queued Channel work cannot
-    * observe a later camera sector.  UI/OpenAL-relative sounds intentionally
-    * retain their supplied local position.
-    */
+     * Converts a world-space sound to the listener frame before work crosses to the OpenAL thread. The value is immutable, so queued Channel work cannot observe a later camera sector. UI/OpenAL-relative sounds intentionally retain their
+     * supplied local position.
+     */
     private SoundEngine.SourcePosition sourcePosition(SoundInstance sound) {
         return sourcePosition(sound, this.listenerPosition);
     }
 
     static SoundEngine.SourcePosition sourcePosition(SoundInstance sound, SectorVec3 listenerPosition) {
         if (sound.isRelative()) {
-            if (sound.getExactPosition() == null)
-                return new SoundEngine.SourcePosition(0.0D, 0.0D, 0.0D);
+            if (sound.getExactPosition() == null) return new SoundEngine.SourcePosition(0.0D, 0.0D, 0.0D);
             Vec3 local = sound.getExactPosition().relativeTo(SectorVec3.fromApproximate(0.0D, 0.0D, 0.0D));
             return new SoundEngine.SourcePosition(local.x, local.y, local.z);
         }
@@ -319,9 +325,7 @@ public class SoundEngine {
             // A sound can be requested during startup, before the first camera
             // update.  Do not ever hand its absolute position to OpenAL; it will
             // be rebased by updateSource as soon as a camera is available.
-            return listenerPosition == null ? new SoundEngine.SourcePosition(0.0D, 0.0D, 0.0D)
-                                            : new SoundEngine.SourcePosition(source.relativeX(listenerPosition), source.relativeY(listenerPosition),
-                                                      source.relativeZ(listenerPosition));
+            return listenerPosition == null ? new SoundEngine.SourcePosition(0.0D, 0.0D, 0.0D) : new SoundEngine.SourcePosition(source.relativeX(listenerPosition), source.relativeY(listenerPosition), source.relativeZ(listenerPosition));
         }
 
         // Missing or malformed world positions must not reach native OpenAL.
@@ -421,7 +425,7 @@ public class SoundEngine {
                                     this.soundDeleteTime.put(p_120313_, this.tickCount + 20);
                                     this.instanceToChannel.put(p_120313_, channelaccess$channelhandle);
                                     this.instanceBySource.put(soundsource, p_120313_);
-                                    channelaccess$channelhandle.execute((p_194488_) -> {
+                                    channelaccess$channelhandle.execute(p_194488_ -> {
                                         p_194488_.setPitch(f3);
                                         p_194488_.setVolume(f2);
                                         if (soundinstance$attenuation == SoundInstance.Attenuation.LINEAR) {
@@ -435,19 +439,23 @@ public class SoundEngine {
                                         p_194488_.setRelative(flag);
                                     });
                                     if (!flag3) {
-                                        this.soundBuffers.getCompleteBuffer(sound.getPath()).thenAccept((p_194501_) -> {
-                                            channelaccess$channelhandle.execute((p_194495_) -> {
-                                                p_194495_.attachStaticBuffer(p_194501_);
-                                                p_194495_.play();
-                                            });
-                                        });
+                                        this.soundBuffers
+                                                .getCompleteBuffer(sound.getPath())
+                                                .thenAccept(p_194501_ -> {
+                                                    channelaccess$channelhandle.execute(p_194495_ -> {
+                                                        p_194495_.attachStaticBuffer(p_194501_);
+                                                        p_194495_.play();
+                                                    });
+                                                });
                                     } else {
-                                        this.soundBuffers.getStream(sound.getPath(), flag2).thenAccept((p_194504_) -> {
-                                            channelaccess$channelhandle.execute((p_194498_) -> {
-                                                p_194498_.attachBufferStream(p_194504_);
-                                                p_194498_.play();
-                                            });
-                                        });
+                                        this.soundBuffers
+                                                .getStream(sound.getPath(), flag2)
+                                                .thenAccept(p_194504_ -> {
+                                                    channelaccess$channelhandle.execute(p_194498_ -> {
+                                                        p_194498_.attachBufferStream(p_194504_);
+                                                        p_194498_.play();
+                                                    });
+                                                });
                                     }
 
                                     if (p_120313_ instanceof TickableSoundInstance) {
@@ -484,7 +492,7 @@ public class SoundEngine {
 
     public void pause() {
         if (this.loaded) {
-            this.channelAccess.executeOnChannels((p_194510_) -> {
+            this.channelAccess.executeOnChannels(p_194510_ -> {
                 p_194510_.forEach(Channel::pause);
             });
         }
@@ -492,7 +500,7 @@ public class SoundEngine {
 
     public void resume() {
         if (this.loaded) {
-            this.channelAccess.executeOnChannels((p_194508_) -> {
+            this.channelAccess.executeOnChannels(p_194508_ -> {
                 p_194508_.forEach(Channel::unpause);
             });
         }

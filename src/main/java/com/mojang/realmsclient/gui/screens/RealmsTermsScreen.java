@@ -7,7 +7,7 @@ import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.util.task.GetServerDetailsTask;
-import java.util.concurrent.locks.ReentrantLock;
+
 import net.minecraft.Util;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -17,7 +17,10 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.util.concurrent.locks.ReentrantLock;
 
 @OnlyIn(Dist.CLIENT)
 public class RealmsTermsScreen extends RealmsScreen {
@@ -41,12 +44,26 @@ public class RealmsTermsScreen extends RealmsScreen {
     public void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         int i = this.width / 4 - 2;
-        this.addRenderableWidget(new Button(this.width / 4, row(12), i, 20, Component.translatable("mco.terms.buttons.agree"), (p_90054_) -> {
-            this.agreedToTos();
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 + 4, row(12), i, 20, Component.translatable("mco.terms.buttons.disagree"), (p_90050_) -> {
-            this.minecraft.setScreen(this.lastScreen);
-        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 4,
+                        row(12),
+                        i,
+                        20,
+                        Component.translatable("mco.terms.buttons.agree"),
+                        p_90054_ -> {
+                            this.agreedToTos();
+                        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 + 4,
+                        row(12),
+                        i,
+                        20,
+                        Component.translatable("mco.terms.buttons.disagree"),
+                        p_90050_ -> {
+                            this.minecraft.setScreen(this.lastScreen);
+                        }));
     }
 
     public void removed() {

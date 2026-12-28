@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.RandomSource;
@@ -16,6 +17,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+
 import org.apache.commons.lang3.mutable.MutableInt;
 
 public class FossilFeature extends Feature<FossilFeatureConfiguration> {
@@ -34,7 +36,14 @@ public class FossilFeature extends Feature<FossilFeatureConfiguration> {
         StructureTemplate structuretemplate = structuretemplatemanager.getOrCreate(fossilfeatureconfiguration.fossilStructures.get(i));
         StructureTemplate structuretemplate1 = structuretemplatemanager.getOrCreate(fossilfeatureconfiguration.overlayStructures.get(i));
         ChunkPos chunkpos = new ChunkPos(blockpos);
-        BoundingBox boundingbox = new BoundingBox(WorldBounds.subtractBlockOffset(chunkpos.getMinBlockX(), 16L), worldgenlevel.getMinBuildHeight(), WorldBounds.subtractBlockOffset(chunkpos.getMinBlockZ(), 16L), WorldBounds.addBlockOffset(chunkpos.getMaxBlockX(), 16L), worldgenlevel.getMaxBuildHeight(), WorldBounds.addBlockOffset(chunkpos.getMaxBlockZ(), 16L));
+        BoundingBox boundingbox =
+                new BoundingBox(
+                        WorldBounds.subtractBlockOffset(chunkpos.getMinBlockX(), 16L),
+                        worldgenlevel.getMinBuildHeight(),
+                        WorldBounds.subtractBlockOffset(chunkpos.getMinBlockZ(), 16L),
+                        WorldBounds.addBlockOffset(chunkpos.getMaxBlockX(), 16L),
+                        worldgenlevel.getMaxBuildHeight(),
+                        WorldBounds.addBlockOffset(chunkpos.getMaxBlockZ(), 16L));
         StructurePlaceSettings structureplacesettings = (new StructurePlaceSettings()).setRotation(rotation).setBoundingBox(boundingbox).setRandom(randomsource);
         Vec3i vec3i = structuretemplate.getSize(rotation);
         int sizeX = Math.toIntExact(WorldBounds.signedDifferenceAsLong(vec3i.getX(), net.minecraft.core.Int1088.ZERO));
@@ -65,7 +74,7 @@ public class FossilFeature extends Feature<FossilFeatureConfiguration> {
 
     private static int countEmptyCorners(WorldGenLevel pLevel, BoundingBox pBoundingBox) {
         MutableInt mutableint = new MutableInt(0);
-        pBoundingBox.forAllCorners((p_204749_) -> {
+        pBoundingBox.forAllCorners(p_204749_ -> {
             BlockState blockstate = pLevel.getBlockState(p_204749_);
             if (blockstate.isAir() || blockstate.is(Blocks.LAVA) || blockstate.is(Blocks.WATER)) {
                 mutableint.add(1);

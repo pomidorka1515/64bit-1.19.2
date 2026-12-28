@@ -1,13 +1,15 @@
 package net.minecraft.client.gui.components.events;
 
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
 import java.util.List;
 import java.util.ListIterator;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
+
 import javax.annotation.Nullable;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 public interface ContainerEventHandler extends GuiEventListener {
@@ -40,9 +42,10 @@ public interface ContainerEventHandler extends GuiEventListener {
 
     default boolean mouseReleased(double pMouseX, double pMouseY, int pButton) {
         this.setDragging(false);
-        return this.getChildAt(pMouseX, pMouseY).filter((p_94708_) -> {
-                                                      return p_94708_.mouseReleased(pMouseX, pMouseY, pButton);
-                                                  })
+        return this.getChildAt(pMouseX, pMouseY)
+                .filter(p_94708_ -> {
+                    return p_94708_.mouseReleased(pMouseX, pMouseY, pButton);
+                })
                 .isPresent();
     }
 
@@ -55,9 +58,10 @@ public interface ContainerEventHandler extends GuiEventListener {
     void setDragging(boolean pIsDragging);
 
     default boolean mouseScrolled(double pMouseX, double pMouseY, double pDelta) {
-        return this.getChildAt(pMouseX, pMouseY).filter((p_94693_) -> {
-                                                      return p_94693_.mouseScrolled(pMouseX, pMouseY, pDelta);
-                                                  })
+        return this.getChildAt(pMouseX, pMouseY)
+                .filter(p_94693_ -> {
+                    return p_94693_.mouseScrolled(pMouseX, pMouseY, pDelta);
+                })
                 .isPresent();
     }
 

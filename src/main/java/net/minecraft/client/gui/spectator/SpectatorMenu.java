@@ -4,7 +4,7 @@ import com.google.common.base.MoreObjects;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.List;
+
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.spectator.SpectatorGui;
 import net.minecraft.client.gui.spectator.categories.SpectatorPage;
@@ -12,6 +12,8 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
 public class SpectatorMenu {
@@ -23,21 +25,20 @@ public class SpectatorMenu {
     static final Component CLOSE_MENU_TEXT = Component.translatable("spectatorMenu.close");
     static final Component PREVIOUS_PAGE_TEXT = Component.translatable("spectatorMenu.previous_page");
     static final Component NEXT_PAGE_TEXT = Component.translatable("spectatorMenu.next_page");
-    public static final SpectatorMenuItem EMPTY_SLOT = new SpectatorMenuItem() {
-        public void selectItem(SpectatorMenu p_101812_) {
-        }
+    public static final SpectatorMenuItem EMPTY_SLOT =
+            new SpectatorMenuItem() {
+                public void selectItem(SpectatorMenu p_101812_) {}
 
-        public Component getName() {
-            return CommonComponents.EMPTY;
-        }
+                public Component getName() {
+                    return CommonComponents.EMPTY;
+                }
 
-        public void renderIcon(PoseStack p_101808_, float p_101809_, int p_101810_) {
-        }
+                public void renderIcon(PoseStack p_101808_, float p_101809_, int p_101810_) {}
 
-        public boolean isEnabled() {
-            return false;
-        }
-    };
+                public boolean isEnabled() {
+                    return false;
+                }
+            };
     private final SpectatorMenuListener listener;
     private SpectatorMenuCategory category;
     private int selectedSlot = -1;

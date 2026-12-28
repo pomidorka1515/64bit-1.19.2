@@ -4,17 +4,21 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
-import java.io.Closeable;
-import java.io.IOException;
-import java.io.InputStream;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.io.Closeable;
+import java.io.IOException;
+import java.io.InputStream;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class SimpleTexture extends AbstractTexture {
@@ -60,12 +64,9 @@ public class SimpleTexture extends AbstractTexture {
 
     @OnlyIn(Dist.CLIENT)
     protected static class TextureImage implements Closeable {
-        @Nullable
-        private final TextureMetadataSection metadata;
-        @Nullable
-        private final NativeImage image;
-        @Nullable
-        private final IOException exception;
+        @Nullable private final TextureMetadataSection metadata;
+        @Nullable private final NativeImage image;
+        @Nullable private final IOException exception;
 
         public TextureImage(IOException pException) {
             this.exception = pException;

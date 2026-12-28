@@ -7,10 +7,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import java.util.Collection;
-import java.util.concurrent.CompletableFuture;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.Registry;
@@ -20,21 +17,31 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 
+import java.util.Collection;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
 public class DimensionArgument implements ArgumentType<ResourceLocation> {
-    private static final Collection<String> EXAMPLES = Stream.of(Level.OVERWORLD, Level.NETHER).map((p_88814_) -> {
-                                                                                                   return p_88814_.location().toString();
-                                                                                               })
-                                                               .collect(Collectors.toList());
-    private static final DynamicCommandExceptionType ERROR_INVALID_VALUE = new DynamicCommandExceptionType((p_88812_) -> {
-        return Component.translatable("argument.dimension.invalid", p_88812_);
-    });
+    private static final Collection<String> EXAMPLES =
+            Stream.of(Level.OVERWORLD, Level.NETHER)
+                    .map(p_88814_ -> {
+                        return p_88814_.location().toString();
+                    })
+                    .collect(Collectors.toList());
+    private static final DynamicCommandExceptionType ERROR_INVALID_VALUE =
+            new DynamicCommandExceptionType(p_88812_ -> {
+                return Component.translatable("argument.dimension.invalid", p_88812_);
+            });
 
     public ResourceLocation parse(StringReader p_88807_) throws CommandSyntaxException {
         return ResourceLocation.read(p_88807_);
     }
 
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> pContext, SuggestionsBuilder pBuilder) {
-        return pContext.getSource() instanceof SharedSuggestionProvider ? SharedSuggestionProvider.suggestResource(((SharedSuggestionProvider) pContext.getSource()).levels().stream().map(ResourceKey::location), pBuilder) : Suggestions.empty();
+        return pContext.getSource() instanceof SharedSuggestionProvider
+                ? SharedSuggestionProvider.suggestResource(((SharedSuggestionProvider) pContext.getSource()).levels().stream().map(ResourceKey::location), pBuilder)
+                : Suggestions.empty();
     }
 
     public Collection<String> getExamples() {

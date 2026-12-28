@@ -3,12 +3,14 @@ package net.minecraft.world.level.block.state.pattern;
 import com.google.common.base.Joiner;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+
+import org.apache.commons.lang3.ArrayUtils;
+import org.apache.commons.lang3.StringUtils;
+
 import java.lang.reflect.Array;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
-import org.apache.commons.lang3.ArrayUtils;
-import org.apache.commons.lang3.StringUtils;
 
 public class BlockPatternBuilder {
     private static final Joiner COMMA_JOINED = Joiner.on(",");
@@ -18,9 +20,11 @@ public class BlockPatternBuilder {
     private int width;
 
     private BlockPatternBuilder() {
-        this.lookup.put(' ', (p_187549_) -> {
-            return true;
-        });
+        this.lookup.put(
+                ' ',
+                p_187549_ -> {
+                    return true;
+                });
     }
 
     public BlockPatternBuilder aisle(String... pAisle) {

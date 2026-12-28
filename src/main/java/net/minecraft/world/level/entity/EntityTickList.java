@@ -3,15 +3,17 @@ package net.minecraft.world.level.entity;
 import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
-import java.util.function.Consumer;
-import javax.annotation.Nullable;
+
 import net.minecraft.world.entity.Entity;
+
+import java.util.function.Consumer;
+
+import javax.annotation.Nullable;
 
 public class EntityTickList {
     private Int2ObjectMap<Entity> active = new Int2ObjectLinkedOpenHashMap<>();
     private Int2ObjectMap<Entity> passive = new Int2ObjectLinkedOpenHashMap<>();
-    @Nullable
-    private Int2ObjectMap<Entity> iterated;
+    @Nullable private Int2ObjectMap<Entity> iterated;
 
     private void ensureActiveIsNotIterated() {
         if (this.iterated == this.active) {

@@ -1,11 +1,14 @@
 package net.minecraft.client.gui.components;
 
-import java.util.List;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.FormattedCharSequence;
+
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.List;
 
 class DebugTextRendererTest {
     @Test
@@ -100,7 +103,7 @@ class DebugTextRendererTest {
         @Override
         public List<FormattedCharSequence> split(FormattedText text, int width) {
             ++this.splits;
-            return List.of((sink) -> true);
+            return List.of(sink -> true);
         }
 
         @Override

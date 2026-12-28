@@ -3,21 +3,7 @@ package net.minecraft.server.dedicated;
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.Writer;
-import java.net.InetAddress;
-import java.net.Proxy;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.Collections;
-import java.util.List;
-import java.util.Locale;
-import java.util.Optional;
-import java.util.function.BooleanSupplier;
-import javax.annotation.Nullable;
+
 import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.DefaultUncaughtExceptionHandlerWithName;
 import net.minecraft.SharedConstants;
@@ -43,7 +29,6 @@ import net.minecraft.server.players.OldUsersConverter;
 import net.minecraft.server.rcon.RconConsoleSource;
 import net.minecraft.server.rcon.thread.QueryThreadGs4;
 import net.minecraft.server.rcon.thread.RconThread;
-import net.minecraft.util.Mth;
 import net.minecraft.util.monitoring.jmx.MinecraftServerStatistics;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
@@ -53,25 +38,46 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.storage.LevelStorageSource;
+
 import org.slf4j.Logger;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Writer;
+import java.net.InetAddress;
+import java.net.Proxy;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+import javax.annotation.Nullable;
 
 public class DedicatedServer extends MinecraftServer implements ServerInterface {
     static final Logger LOGGER = LogUtils.getLogger();
     private static final int CONVERSION_RETRY_DELAY_MS = 5000;
     private static final int CONVERSION_RETRIES = 2;
     private final List<ConsoleInput> consoleInput = Collections.synchronizedList(Lists.newArrayList());
-    @Nullable
-    private QueryThreadGs4 queryThreadGs4;
+    @Nullable private QueryThreadGs4 queryThreadGs4;
     private final RconConsoleSource rconConsoleSource;
-    @Nullable
-    private RconThread rconThread;
+    @Nullable private RconThread rconThread;
     private final DedicatedServerSettings settings;
-    @Nullable
-    private MinecraftServerGui gui;
-    @Nullable
-    private final TextFilterClient textFilterClient;
+    @Nullable private MinecraftServerGui gui;
+    @Nullable private final TextFilterClient textFilterClient;
 
-    public DedicatedServer(Thread pServerThread, LevelStorageSource.LevelStorageAccess pStorageSource, PackRepository pPackRepository, WorldStem pWorldStem, DedicatedServerSettings pSettings, Services pServices, ChunkProgressListenerFactory pProgressListenerFactory) {
+    public DedicatedServer(
+            Thread pServerThread,
+            LevelStorageSource.LevelStorageAccess pStorageSource,
+            PackRepository pPackRepository,
+            WorldStem pWorldStem,
+            DedicatedServerSettings pSettings,
+            Services pServices,
+            ChunkProgressListenerFactory pProgressListenerFactory) {
         super(pServerThread, pStorageSource, pPackRepository, pWorldStem, Proxy.NO_PROXY, pServices, pProgressListenerFactory);
         this.settings = pSettings;
         this.rconConsoleSource = new RconConsoleSource(this);
@@ -79,20 +85,21 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     }
 
     public boolean initServer() throws IOException {
-        Thread thread = new Thread("Server console handler") {
-            public void run() {
-                BufferedReader bufferedreader = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
+        Thread thread =
+                new Thread("Server console handler") {
+                    public void run() {
+                        BufferedReader bufferedreader = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
 
-                String s1;
-                try {
-                    while (!DedicatedServer.this.isStopped() && DedicatedServer.this.isRunning() && (s1 = bufferedreader.readLine()) != null) {
-                        DedicatedServer.this.handleConsoleInput(s1, DedicatedServer.this.createCommandSourceStack());
+                        String s1;
+                        try {
+                            while (!DedicatedServer.this.isStopped() && DedicatedServer.this.isRunning() && (s1 = bufferedreader.readLine()) != null) {
+                                DedicatedServer.this.handleConsoleInput(s1, DedicatedServer.this.createCommandSourceStack());
+                            }
+                        } catch (IOException ioexception1) {
+                            DedicatedServer.LOGGER.error("Exception handling console input", (Throwable) ioexception1);
+                        }
                     }
-                } catch (IOException ioexception1) {
-                    DedicatedServer.LOGGER.error("Exception handling console input", (Throwable) ioexception1);
-                }
-            }
-        };
+                };
         thread.setDaemon(true);
         thread.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER));
         thread.start();
@@ -219,12 +226,16 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     }
 
     public SystemReport fillServerSystemReport(SystemReport pReport) {
-        pReport.setDetail("Is Modded", () -> {
-            return this.getModdedStatus().fullDescription();
-        });
-        pReport.setDetail("Type", () -> {
-            return "Dedicated Server (map_server.txt)";
-        });
+        pReport.setDetail(
+                "Is Modded",
+                () -> {
+                    return this.getModdedStatus().fullDescription();
+                });
+        pReport.setDetail(
+                "Type",
+                () -> {
+                    return "Dedicated Server (map_server.txt)";
+                });
         return pReport;
     }
 
@@ -390,7 +401,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
 
     public void setPlayerIdleTimeout(int pIdleTimeout) {
         super.setPlayerIdleTimeout(pIdleTimeout);
-        this.settings.update((p_139628_) -> {
+        this.settings.update(p_139628_ -> {
             return p_139628_.playerIdleTimeout.update(this.registryAccess(), pIdleTimeout);
         });
     }
@@ -498,7 +509,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     }
 
     public void storeUsingWhiteList(boolean p_139689_) {
-        this.settings.update((p_139650_) -> {
+        this.settings.update(p_139650_ -> {
             return p_139650_.whiteList.update(this.registryAccess(), p_139689_);
         });
     }

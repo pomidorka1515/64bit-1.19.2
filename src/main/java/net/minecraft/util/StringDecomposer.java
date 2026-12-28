@@ -1,9 +1,10 @@
 package net.minecraft.util;
 
-import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
+
+import java.util.Optional;
 
 public class StringDecomposer {
     private static final char REPLACEMENT_CHAR = '\ufffd';
@@ -127,26 +128,35 @@ public class StringDecomposer {
     }
 
     public static boolean iterateFormatted(FormattedText pText, Style pStyle, FormattedCharSink pSink) {
-        return !pText.visit((p_14302_, p_14303_) -> {
+        return !pText.visit(
+                        (p_14302_, p_14303_) -> {
                             return iterateFormatted(p_14303_, 0, p_14302_, pSink) ? Optional.empty() : STOP_ITERATION;
-                        }, pStyle).isPresent();
+                        },
+                        pStyle)
+                .isPresent();
     }
 
     public static String filterBrokenSurrogates(String pText) {
         StringBuilder stringbuilder = new StringBuilder();
-        iterate(pText, Style.EMPTY, (p_14343_, p_14344_, p_14345_) -> {
-            stringbuilder.appendCodePoint(p_14345_);
-            return true;
-        });
+        iterate(
+                pText,
+                Style.EMPTY,
+                (p_14343_, p_14344_, p_14345_) -> {
+                    stringbuilder.appendCodePoint(p_14345_);
+                    return true;
+                });
         return stringbuilder.toString();
     }
 
     public static String getPlainText(FormattedText pText) {
         StringBuilder stringbuilder = new StringBuilder();
-        iterateFormatted(pText, Style.EMPTY, (p_14323_, p_14324_, p_14325_) -> {
-            stringbuilder.appendCodePoint(p_14325_);
-            return true;
-        });
+        iterateFormatted(
+                pText,
+                Style.EMPTY,
+                (p_14323_, p_14324_, p_14325_) -> {
+                    stringbuilder.appendCodePoint(p_14325_);
+                    return true;
+                });
         return stringbuilder.toString();
     }
 }

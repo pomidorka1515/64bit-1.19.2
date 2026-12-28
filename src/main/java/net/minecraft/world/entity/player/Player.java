@@ -7,13 +7,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalInt;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -108,12 +102,22 @@ import net.minecraft.world.level.block.entity.StructureBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.SectorVec3;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.Team;
+
 import org.slf4j.Logger;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
 
 public abstract class Player extends LivingEntity {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -127,7 +131,16 @@ public abstract class Player extends LivingEntity {
     public static final float SWIMMING_BB_HEIGHT = 0.6F;
     public static final float DEFAULT_EYE_HEIGHT = 1.62F;
     public static final EntityDimensions STANDING_DIMENSIONS = EntityDimensions.scalable(0.6F, 1.8F);
-    private static final Map<Pose, EntityDimensions> POSES = ImmutableMap.<Pose, EntityDimensions>builder().put(Pose.STANDING, STANDING_DIMENSIONS).put(Pose.SLEEPING, SLEEPING_DIMENSIONS).put(Pose.FALL_FLYING, EntityDimensions.scalable(0.6F, 0.6F)).put(Pose.SWIMMING, EntityDimensions.scalable(0.6F, 0.6F)).put(Pose.SPIN_ATTACK, EntityDimensions.scalable(0.6F, 0.6F)).put(Pose.CROUCHING, EntityDimensions.scalable(0.6F, 1.5F)).put(Pose.DYING, EntityDimensions.fixed(0.2F, 0.2F)).build();
+    private static final Map<Pose, EntityDimensions> POSES =
+            ImmutableMap.<Pose, EntityDimensions>builder()
+                    .put(Pose.STANDING, STANDING_DIMENSIONS)
+                    .put(Pose.SLEEPING, SLEEPING_DIMENSIONS)
+                    .put(Pose.FALL_FLYING, EntityDimensions.scalable(0.6F, 0.6F))
+                    .put(Pose.SWIMMING, EntityDimensions.scalable(0.6F, 0.6F))
+                    .put(Pose.SPIN_ATTACK, EntityDimensions.scalable(0.6F, 0.6F))
+                    .put(Pose.CROUCHING, EntityDimensions.scalable(0.6F, 1.5F))
+                    .put(Pose.DYING, EntityDimensions.fixed(0.2F, 0.2F))
+                    .build();
     private static final int FLY_ACHIEVEMENT_SPEED = 25;
     private static final EntityDataAccessor<Float> DATA_PLAYER_ABSORPTION_ID = SynchedEntityData.defineId(Player.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> DATA_SCORE_ID = SynchedEntityData.defineId(Player.class, EntityDataSerializers.INT);
@@ -156,14 +169,12 @@ public abstract class Player extends LivingEntity {
     protected final float defaultFlySpeed = 0.02F;
     private int lastLevelUpTime;
     private final GameProfile gameProfile;
-    @Nullable
-    private final ProfilePublicKey profilePublicKey;
+    @Nullable private final ProfilePublicKey profilePublicKey;
     private boolean reducedDebugInfo;
     private ItemStack lastItemInMainHand = ItemStack.EMPTY;
     private final ItemCooldowns cooldowns = this.createItemCooldowns();
     private Optional<GlobalPos> lastDeathLocation = Optional.empty();
-    @Nullable
-    public FishingHook fishing;
+    @Nullable public FishingHook fishing;
 
     public Player(Level pLevel, BlockPos pPos, float pYRot, GameProfile pGameProfile, @Nullable ProfilePublicKey pProfilePublicKey) {
         super(EntityType.PLAYER, pLevel);
@@ -173,8 +184,7 @@ public abstract class Player extends LivingEntity {
         this.inventoryMenu = new InventoryMenu(this.inventory, !pLevel.isClientSide, this);
         this.containerMenu = this.inventoryMenu;
         // Exact initial player state: BlockPos addressing is long on X/Z; only the spawn fraction is double.
-        this.applyExactPosition(SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D,
-                (double) pPos.getY() + 1.0D, pPos.getZ(), 0.5D));
+        this.applyExactPosition(SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 1.0D, pPos.getZ(), 0.5D));
         this.setYRot(pYRot);
         this.setXRot(0.0F);
         this.setOldPosAndRot();
@@ -339,8 +349,7 @@ public abstract class Player extends LivingEntity {
             return Vec3.ZERO;
         }
         Vec3 movement = this.exactCloak.relativeTo(this.exactCloakOld);
-        return this.exactCloakOld.add(movement.x * partialTick, movement.y * partialTick, movement.z * partialTick)
-                .relativeTo(this.interpolatedExactPosition(partialTick));
+        return this.exactCloakOld.add(movement.x * partialTick, movement.y * partialTick, movement.z * partialTick).relativeTo(this.interpolatedExactPosition(partialTick));
     }
 
     protected void updatePlayerPose() {
@@ -399,8 +408,7 @@ public abstract class Player extends LivingEntity {
         this.level.playSound(this, this.sectorPosition(), pSound, this.getSoundSource(), pVolume, pPitch);
     }
 
-    public void playNotifySound(SoundEvent pSound, SoundSource pSource, float pVolume, float pPitch) {
-    }
+    public void playNotifySound(SoundEvent pSound, SoundSource pSource, float pVolume, float pPitch) {}
 
     public SoundSource getSoundSource() {
         return SoundSource.PLAYERS;
@@ -429,7 +437,13 @@ public abstract class Player extends LivingEntity {
             double d0 = this.random.nextGaussian() * 0.02D;
             double d1 = this.random.nextGaussian() * 0.02D;
             double d2 = this.random.nextGaussian() * 0.02D;
-            this.level.addParticle(pParticleOption, this.particlePosition((this.random.nextDouble() * 2.0D - 1.0D) * (double) this.getBbWidth(), this.random.nextDouble() * (double) this.getBbHeight() + 1.0D, (this.random.nextDouble() * 2.0D - 1.0D) * (double) this.getBbWidth()), d0, d1, d2);
+            this.level.addParticle(
+                    pParticleOption,
+                    this.particlePosition(
+                            (this.random.nextDouble() * 2.0D - 1.0D) * (double) this.getBbWidth(), this.random.nextDouble() * (double) this.getBbHeight() + 1.0D, (this.random.nextDouble() * 2.0D - 1.0D) * (double) this.getBbWidth()),
+                    d0,
+                    d1,
+                    d2);
         }
     }
 
@@ -524,10 +538,11 @@ public abstract class Player extends LivingEntity {
     private void playShoulderEntityAmbientSound(@Nullable CompoundTag pEntityCompound) {
         if (pEntityCompound != null && (!pEntityCompound.contains("Silent") || !pEntityCompound.getBoolean("Silent")) && this.level.random.nextInt(200) == 0) {
             String s = pEntityCompound.getString("id");
-            EntityType.byString(s).filter((p_36280_) -> {
-                                      return p_36280_ == EntityType.PARROT;
-                                  })
-                    .ifPresent((p_36255_) -> {
+            EntityType.byString(s)
+                    .filter(p_36280_ -> {
+                        return p_36280_ == EntityType.PARROT;
+                    })
+                    .ifPresent(p_36255_ -> {
                         if (!Parrot.imitateNearbyMobs(this.level, this)) {
                             this.level.playSound((Player) null, this.sectorPosition(), Parrot.getAmbient(this.level, this.level.random), this.getSoundSource(), 1.0F, Parrot.getPitch(this.level.random));
                         }
@@ -648,7 +663,10 @@ public abstract class Player extends LivingEntity {
                 float f4 = Mth.cos(this.getYRot() * ((float) Math.PI / 180F));
                 float f5 = this.random.nextFloat() * ((float) Math.PI * 2F);
                 float f6 = 0.02F * this.random.nextFloat();
-                itementity.setDeltaMovement((double) (-f3 * f2 * 0.3F) + Math.cos((double) f5) * (double) f6, (double) (-f8 * 0.3F + 0.1F + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F), (double) (f4 * f2 * 0.3F) + Math.sin((double) f5) * (double) f6);
+                itementity.setDeltaMovement(
+                        (double) (-f3 * f2 * 0.3F) + Math.cos((double) f5) * (double) f6,
+                        (double) (-f8 * 0.3F + 0.1F + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F),
+                        (double) (f4 * f2 * 0.3F) + Math.sin((double) f5) * (double) f6);
             }
 
             return itementity;
@@ -722,9 +740,12 @@ public abstract class Player extends LivingEntity {
         this.setScore(pCompound.getInt("Score"));
         this.foodData.readAdditionalSaveData(pCompound);
         if (pCompound.contains("warden_spawn_tracker", 10)) {
-            WardenSpawnTracker.CODEC.parse(new Dynamic<>(NbtOps.INSTANCE, pCompound.get("warden_spawn_tracker"))).resultOrPartial(LOGGER::error).ifPresent((p_219743_) -> {
-                this.wardenSpawnTracker = p_219743_;
-            });
+            WardenSpawnTracker.CODEC
+                    .parse(new Dynamic<>(NbtOps.INSTANCE, pCompound.get("warden_spawn_tracker")))
+                    .resultOrPartial(LOGGER::error)
+                    .ifPresent(p_219743_ -> {
+                        this.wardenSpawnTracker = p_219743_;
+                    });
         }
 
         this.abilities.loadSaveData(pCompound);
@@ -742,8 +763,15 @@ public abstract class Player extends LivingEntity {
         }
 
         if (pCompound.contains("LastDeathLocation")) {
-            this.setLastDeathLocation(Optional.of(GlobalPos.CODEC.parse(NbtOps.INSTANCE, pCompound.get("LastDeathLocation"))
-                    .getOrThrow(false, message -> { throw new IllegalArgumentException("Invalid LastDeathLocation: " + message); })));
+            this.setLastDeathLocation(
+                    Optional.of(
+                            GlobalPos.CODEC
+                                    .parse(NbtOps.INSTANCE, pCompound.get("LastDeathLocation"))
+                                    .getOrThrow(
+                                            false,
+                                            message -> {
+                                                throw new IllegalArgumentException("Invalid LastDeathLocation: " + message);
+                                            })));
         }
     }
 
@@ -759,9 +787,12 @@ public abstract class Player extends LivingEntity {
         pCompound.putInt("XpSeed", this.enchantmentSeed);
         pCompound.putInt("Score", this.getScore());
         this.foodData.addAdditionalSaveData(pCompound);
-        WardenSpawnTracker.CODEC.encodeStart(NbtOps.INSTANCE, this.wardenSpawnTracker).resultOrPartial(LOGGER::error).ifPresent((p_219756_) -> {
-            pCompound.put("warden_spawn_tracker", p_219756_);
-        });
+        WardenSpawnTracker.CODEC
+                .encodeStart(NbtOps.INSTANCE, this.wardenSpawnTracker)
+                .resultOrPartial(LOGGER::error)
+                .ifPresent(p_219756_ -> {
+                    pCompound.put("warden_spawn_tracker", p_219756_);
+                });
         this.abilities.addSaveData(pCompound);
         pCompound.put("EnderItems", this.enderChestInventory.createTag());
         if (!this.getShoulderEntityLeft().isEmpty()) {
@@ -772,9 +803,17 @@ public abstract class Player extends LivingEntity {
             pCompound.put("ShoulderEntityRight", this.getShoulderEntityRight());
         }
 
-        this.getLastDeathLocation().ifPresent(location -> pCompound.put("LastDeathLocation",
-                GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, location)
-                        .getOrThrow(false, message -> { throw new IllegalArgumentException("Invalid LastDeathLocation: " + message); })));
+        this.getLastDeathLocation()
+                .ifPresent(location ->
+                        pCompound.put(
+                                "LastDeathLocation",
+                                GlobalPos.CODEC
+                                        .encodeStart(NbtOps.INSTANCE, location)
+                                        .getOrThrow(
+                                                false,
+                                                message -> {
+                                                    throw new IllegalArgumentException("Invalid LastDeathLocation: " + message);
+                                                })));
     }
 
     public boolean isInvulnerableTo(DamageSource pSource) {
@@ -864,9 +903,12 @@ public abstract class Player extends LivingEntity {
             if (pDamage >= 3.0F) {
                 int i = 1 + Mth.floor(pDamage);
                 InteractionHand interactionhand = this.getUsedItemHand();
-                this.useItem.hurtAndBreak(i, this, (p_219739_) -> {
-                    p_219739_.broadcastBreakEvent(interactionhand);
-                });
+                this.useItem.hurtAndBreak(
+                        i,
+                        this,
+                        p_219739_ -> {
+                            p_219739_.broadcastBreakEvent(interactionhand);
+                        });
                 if (this.useItem.isEmpty()) {
                     if (interactionhand == InteractionHand.MAIN_HAND) {
                         this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
@@ -908,33 +950,25 @@ public abstract class Player extends LivingEntity {
         return !this.abilities.flying && super.onSoulSpeedBlock();
     }
 
-    public void openTextEdit(SignBlockEntity pSignBlockEntity) {
-    }
+    public void openTextEdit(SignBlockEntity pSignBlockEntity) {}
 
-    public void openMinecartCommandBlock(BaseCommandBlock pCommandEntity) {
-    }
+    public void openMinecartCommandBlock(BaseCommandBlock pCommandEntity) {}
 
-    public void openCommandBlock(CommandBlockEntity pCommandBlockEntity) {
-    }
+    public void openCommandBlock(CommandBlockEntity pCommandBlockEntity) {}
 
-    public void openStructureBlock(StructureBlockEntity pStructureEntity) {
-    }
+    public void openStructureBlock(StructureBlockEntity pStructureEntity) {}
 
-    public void openJigsawBlock(JigsawBlockEntity pJigsawBlockEntity) {
-    }
+    public void openJigsawBlock(JigsawBlockEntity pJigsawBlockEntity) {}
 
-    public void openHorseInventory(AbstractHorse pHorse, Container pInventory) {
-    }
+    public void openHorseInventory(AbstractHorse pHorse, Container pInventory) {}
 
     public OptionalInt openMenu(@Nullable MenuProvider pMenu) {
         return OptionalInt.empty();
     }
 
-    public void sendMerchantOffers(int pContainerId, MerchantOffers pOffers, int pVillagerLevel, int pVillagerXp, boolean pShowProgress, boolean pCanRestock) {
-    }
+    public void sendMerchantOffers(int pContainerId, MerchantOffers pOffers, int pVillagerLevel, int pVillagerXp, boolean pShowProgress, boolean pCanRestock) {}
 
-    public void openItemGui(ItemStack pStack, InteractionHand pHand) {
-    }
+    public void openItemGui(ItemStack pStack, InteractionHand pHand) {}
 
     public InteractionResult interactOn(Entity pEntityToInteractOn, InteractionHand pHand) {
         if (this.isSpectator()) {
@@ -1115,7 +1149,11 @@ public abstract class Player extends LivingEntity {
                             float f3 = 1.0F + EnchantmentHelper.getSweepingDamageRatio(this) * f;
 
                             for (LivingEntity livingentity : this.level.getEntitiesOfClass(LivingEntity.class, pTarget.exactBoundingBox().inflate(1.0D, 0.25D, 1.0D))) {
-                                if (livingentity != this && livingentity != pTarget && !this.isAlliedTo(livingentity) && (!(livingentity instanceof ArmorStand) || !((ArmorStand) livingentity).isMarker()) && this.distanceToSqr(livingentity) < 9.0D) {
+                                if (livingentity != this
+                                        && livingentity != pTarget
+                                        && !this.isAlliedTo(livingentity)
+                                        && (!(livingentity instanceof ArmorStand) || !((ArmorStand) livingentity).isMarker())
+                                        && this.distanceToSqr(livingentity) < 9.0D) {
                                     livingentity.knockback((double) 0.4F, (double) Mth.sin(this.getYRot() * ((float) Math.PI / 180F)), (double) (-Mth.cos(this.getYRot() * ((float) Math.PI / 180F))));
                                     livingentity.hurt(DamageSource.playerAttack(this), f3);
                                 }
@@ -1209,11 +1247,9 @@ public abstract class Player extends LivingEntity {
         }
     }
 
-    public void crit(Entity pEntityHit) {
-    }
+    public void crit(Entity pEntityHit) {}
 
-    public void magicCrit(Entity pEntityHit) {
-    }
+    public void magicCrit(Entity pEntityHit) {}
 
     public void sweepAttack() {
         double d0 = (double) (-Mth.sin(this.getYRot() * ((float) Math.PI / 180F)));
@@ -1223,8 +1259,7 @@ public abstract class Player extends LivingEntity {
         }
     }
 
-    public void respawn() {
-    }
+    public void respawn() {}
 
     public void remove(Entity.RemovalReason pReason) {
         super.remove(pReason);
@@ -1255,8 +1290,7 @@ public abstract class Player extends LivingEntity {
         return this.abilities;
     }
 
-    public void updateTutorialInventoryAction(ItemStack pCarried, ItemStack pClicked, ClickAction pAction) {
-    }
+    public void updateTutorialInventoryAction(ItemStack pCarried, ItemStack pClicked, ClickAction pAction) {}
 
     public boolean hasContainerOpen() {
         return this.containerMenu != this.inventoryMenu;
@@ -1282,8 +1316,7 @@ public abstract class Player extends LivingEntity {
     }
 
     public static Optional<Vec3> findRespawnPositionAndUseSpawnBlock(ServerLevel pServerLevel, BlockPos pSpawnBlockPos, float pPlayerOrientation, boolean pIsRespawnForced, boolean pRespawnAfterWinningTheGame) {
-        return findExactRespawnPositionAndUseSpawnBlock(pServerLevel, pSpawnBlockPos, pPlayerOrientation, pIsRespawnForced, pRespawnAfterWinningTheGame)
-                .map(SectorVec3::toExactVec3);
+        return findExactRespawnPositionAndUseSpawnBlock(pServerLevel, pSpawnBlockPos, pPlayerOrientation, pIsRespawnForced, pRespawnAfterWinningTheGame).map(SectorVec3::toExactVec3);
     }
 
     /** Exact split-coordinate respawn resolution; never reconstructs a global X/Z double. */
@@ -1304,9 +1337,7 @@ public abstract class Player extends LivingEntity {
         } else {
             boolean flag = block.isPossibleToRespawnInThis();
             boolean flag1 = level.getBlockState(pos.above()).getBlock().isPossibleToRespawnInThis();
-            return flag && flag1 ? Optional.of(SectorVec3.fromBlockAndFraction(pos.getX(), 0.5D,
-                                           (double) pos.getY() + 0.1D, pos.getZ(), 0.5D))
-                                 : Optional.empty();
+            return flag && flag1 ? Optional.of(SectorVec3.fromBlockAndFraction(pos.getX(), 0.5D, (double) pos.getY() + 0.1D, pos.getZ(), 0.5D)) : Optional.empty();
         }
     }
 
@@ -1318,8 +1349,7 @@ public abstract class Player extends LivingEntity {
         return this.sleepCounter;
     }
 
-    public void displayClientMessage(Component pChatComponent, boolean pActionBar) {
-    }
+    public void displayClientMessage(Component pChatComponent, boolean pActionBar) {}
 
     public void awardStat(ResourceLocation pStatKey) {
         this.awardStat(Stats.CUSTOM.get(pStatKey));
@@ -1333,18 +1363,15 @@ public abstract class Player extends LivingEntity {
         this.awardStat(pStat, 1);
     }
 
-    public void awardStat(Stat<?> pStat, int pIncrement) {
-    }
+    public void awardStat(Stat<?> pStat, int pIncrement) {}
 
-    public void resetStat(Stat<?> pStat) {
-    }
+    public void resetStat(Stat<?> pStat) {}
 
     public int awardRecipes(Collection<Recipe<?>> pRecipes) {
         return 0;
     }
 
-    public void awardRecipesByKey(ResourceLocation[] pRecipesKeys) {
-    }
+    public void awardRecipesByKey(ResourceLocation[] pRecipesKeys) {}
 
     public int resetRecipes(Collection<Recipe<?>> pRecipes) {
         return 0;
@@ -1365,8 +1392,7 @@ public abstract class Player extends LivingEntity {
         if (this.isSwimming() && !this.isPassenger()) {
             double d3 = this.getLookAngle().y;
             double d4 = d3 < -0.2D ? 0.085D : 0.06D;
-            BlockPos upperBodyPos = new BlockPos(this.sectorPosition().blockX(),
-                    Mth.floor(this.sectorPosition().y() + 0.9D), this.sectorPosition().blockZ());
+            BlockPos upperBodyPos = new BlockPos(this.sectorPosition().blockX(), Mth.floor(this.sectorPosition().y() + 0.9D), this.sectorPosition().blockZ());
             if (d3 <= 0.0D || this.jumping || !this.level.getBlockState(upperBodyPos).getFluidState().isEmpty()) {
                 Vec3 vec31 = this.getDeltaMovement();
                 this.setDeltaMovement(vec31.add(0.0D, (d3 - vec31.y) * d4, 0.0D));
@@ -1658,8 +1684,7 @@ public abstract class Player extends LivingEntity {
         return this.abilities.flying || this.onGround && this.isDiscrete() ? Entity.MovementEmission.NONE : Entity.MovementEmission.ALL;
     }
 
-    public void onUpdateAbilities() {
-    }
+    public void onUpdateAbilities() {}
 
     public Component getName() {
         return Component.literal(this.gameProfile.getName());
@@ -1735,14 +1760,15 @@ public abstract class Player extends LivingEntity {
 
     private void respawnEntityOnShoulder(CompoundTag pEntityCompound) {
         if (!this.level.isClientSide && !pEntityCompound.isEmpty()) {
-            EntityType.create(pEntityCompound, this.level).ifPresent((p_219733_) -> {
-                if (p_219733_ instanceof TamableAnimal) {
-                    ((TamableAnimal) p_219733_).setOwnerUUID(this.uuid);
-                }
+            EntityType.create(pEntityCompound, this.level)
+                    .ifPresent(p_219733_ -> {
+                        if (p_219733_ instanceof TamableAnimal) {
+                            ((TamableAnimal) p_219733_).setOwnerUUID(this.uuid);
+                        }
 
-                p_219733_.moveTo(this.sectorPosition().add(0.0D, (double) 0.7F, 0.0D), this.getYRot(), this.getXRot());
-                ((ServerLevel) this.level).addWithUUID(p_219733_);
-            });
+                        p_219733_.moveTo(this.sectorPosition().add(0.0D, (double) 0.7F, 0.0D), this.getYRot(), this.getXRot());
+                        ((ServerLevel) this.level).addWithUUID(p_219733_);
+                    });
         }
     }
 
@@ -1769,7 +1795,7 @@ public abstract class Player extends LivingEntity {
 
     private MutableComponent decorateDisplayNameComponent(MutableComponent pDisplayName) {
         String s = this.getGameProfile().getName();
-        return pDisplayName.withStyle((p_219748_) -> {
+        return pDisplayName.withStyle(p_219748_ -> {
             return p_219748_.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tell " + s + " ")).withHoverEvent(this.createHoverEvent()).withInsertion(s);
         });
     }
@@ -1989,8 +2015,7 @@ public abstract class Player extends LivingEntity {
         OTHER_PROBLEM,
         NOT_SAFE(Component.translatable("block.minecraft.bed.not_safe"));
 
-        @Nullable
-        private final Component message;
+        @Nullable private final Component message;
 
         private BedSleepingProblem() {
             this.message = null;

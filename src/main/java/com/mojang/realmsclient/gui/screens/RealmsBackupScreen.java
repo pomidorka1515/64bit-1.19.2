@@ -10,11 +10,7 @@ import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.util.RealmsUtil;
 import com.mojang.realmsclient.util.task.DownloadTask;
 import com.mojang.realmsclient.util.task.RestoreTask;
-import java.text.DateFormat;
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
@@ -25,7 +21,15 @@ import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.text.DateFormat;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class RealmsBackupScreen extends RealmsScreen {
@@ -39,8 +43,7 @@ public class RealmsBackupScreen extends RealmsScreen {
     static int lastScrollPosition = -1;
     private final RealmsConfigureWorldScreen lastScreen;
     List<Backup> backups = Collections.emptyList();
-    @Nullable
-    Component toolTip;
+    @Nullable Component toolTip;
     RealmsBackupScreen.BackupObjectSelectionList backupObjectSelectionList;
     int selectedBackup = -1;
     private final int slotId;
@@ -66,40 +69,72 @@ public class RealmsBackupScreen extends RealmsScreen {
         }
 
         (new Thread("Realms-fetch-backups") {
-            public void run() {
-                RealmsClient realmsclient = RealmsClient.create();
+                    public void run() {
+                        RealmsClient realmsclient = RealmsClient.create();
 
-                try {
-                    List<Backup> list = realmsclient.backupsFor(RealmsBackupScreen.this.serverData.id).backups;
-                    RealmsBackupScreen.this.minecraft.execute(() -> {
-                        RealmsBackupScreen.this.backups = list;
-                        RealmsBackupScreen.this.noBackups = RealmsBackupScreen.this.backups.isEmpty();
-                        RealmsBackupScreen.this.backupObjectSelectionList.clear();
+                        try {
+                            List<Backup> list = realmsclient.backupsFor(RealmsBackupScreen.this.serverData.id).backups;
+                            RealmsBackupScreen.this.minecraft.execute(() -> {
+                                RealmsBackupScreen.this.backups = list;
+                                RealmsBackupScreen.this.noBackups = RealmsBackupScreen.this.backups.isEmpty();
+                                RealmsBackupScreen.this.backupObjectSelectionList.clear();
 
-                        for (Backup backup : RealmsBackupScreen.this.backups) {
-                            RealmsBackupScreen.this.backupObjectSelectionList.addEntry(backup);
+                                for (Backup backup : RealmsBackupScreen.this.backups) {
+                                    RealmsBackupScreen.this.backupObjectSelectionList.addEntry(backup);
+                                }
+
+                                RealmsBackupScreen.this.generateChangeList();
+                            });
+                        } catch (RealmsServiceException realmsserviceexception) {
+                            RealmsBackupScreen.LOGGER.error("Couldn't request backups", (Throwable) realmsserviceexception);
                         }
-
-                        RealmsBackupScreen.this.generateChangeList();
-                    });
-                } catch (RealmsServiceException realmsserviceexception) {
-                    RealmsBackupScreen.LOGGER.error("Couldn't request backups", (Throwable) realmsserviceexception);
-                }
-            }
-        }).start();
-        this.downloadButton = this.addRenderableWidget(new Button(this.width - 135, row(1), 120, 20, Component.translatable("mco.backup.button.download"), (p_88185_) -> {
-            this.downloadClicked();
-        }));
-        this.restoreButton = this.addRenderableWidget(new Button(this.width - 135, row(3), 120, 20, Component.translatable("mco.backup.button.restore"), (p_88179_) -> {
-            this.restoreClicked(this.selectedBackup);
-        }));
-        this.changesButton = this.addRenderableWidget(new Button(this.width - 135, row(5), 120, 20, Component.translatable("mco.backup.changes.tooltip"), (p_88174_) -> {
-            this.minecraft.setScreen(new RealmsBackupInfoScreen(this, this.backups.get(this.selectedBackup)));
-            this.selectedBackup = -1;
-        }));
-        this.addRenderableWidget(new Button(this.width - 100, this.height - 35, 85, 20, CommonComponents.GUI_BACK, (p_88164_) -> {
-            this.minecraft.setScreen(this.lastScreen);
-        }));
+                    }
+                })
+                .start();
+        this.downloadButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width - 135,
+                                row(1),
+                                120,
+                                20,
+                                Component.translatable("mco.backup.button.download"),
+                                p_88185_ -> {
+                                    this.downloadClicked();
+                                }));
+        this.restoreButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width - 135,
+                                row(3),
+                                120,
+                                20,
+                                Component.translatable("mco.backup.button.restore"),
+                                p_88179_ -> {
+                                    this.restoreClicked(this.selectedBackup);
+                                }));
+        this.changesButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width - 135,
+                                row(5),
+                                120,
+                                20,
+                                Component.translatable("mco.backup.changes.tooltip"),
+                                p_88174_ -> {
+                                    this.minecraft.setScreen(new RealmsBackupInfoScreen(this, this.backups.get(this.selectedBackup)));
+                                    this.selectedBackup = -1;
+                                }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width - 100,
+                        this.height - 35,
+                        85,
+                        20,
+                        CommonComponents.GUI_BACK,
+                        p_88164_ -> {
+                            this.minecraft.setScreen(this.lastScreen);
+                        }));
         this.addWidget(this.backupObjectSelectionList);
         this.magicalSpecialHackyFocus(this.backupObjectSelectionList);
         this.updateButtonStates();
@@ -173,31 +208,46 @@ public class RealmsBackupScreen extends RealmsScreen {
             String s1 = RealmsUtil.convertToAgePresentationFromInstant(date);
             Component component = Component.translatable("mco.configure.world.restore.question.line1", s, s1);
             Component component1 = Component.translatable("mco.configure.world.restore.question.line2");
-            this.minecraft.setScreen(new RealmsLongConfirmationScreen((p_88187_) -> {
-                if (p_88187_) {
-                    this.restore();
-                } else {
-                    this.selectedBackup = -1;
-                    this.minecraft.setScreen(this);
-                }
-            }, RealmsLongConfirmationScreen.Type.Warning, component, component1, true));
+            this.minecraft.setScreen(
+                    new RealmsLongConfirmationScreen(
+                            p_88187_ -> {
+                                if (p_88187_) {
+                                    this.restore();
+                                } else {
+                                    this.selectedBackup = -1;
+                                    this.minecraft.setScreen(this);
+                                }
+                            },
+                            RealmsLongConfirmationScreen.Type.Warning,
+                            component,
+                            component1,
+                            true));
         }
     }
 
     private void downloadClicked() {
         Component component = Component.translatable("mco.configure.world.restore.download.question.line1");
         Component component1 = Component.translatable("mco.configure.world.restore.download.question.line2");
-        this.minecraft.setScreen(new RealmsLongConfirmationScreen((p_88181_) -> {
-            if (p_88181_) {
-                this.downloadWorldData();
-            } else {
-                this.minecraft.setScreen(this);
-            }
-        }, RealmsLongConfirmationScreen.Type.Info, component, component1, true));
+        this.minecraft.setScreen(
+                new RealmsLongConfirmationScreen(
+                        p_88181_ -> {
+                            if (p_88181_) {
+                                this.downloadWorldData();
+                            } else {
+                                this.minecraft.setScreen(this);
+                            }
+                        },
+                        RealmsLongConfirmationScreen.Type.Info,
+                        component,
+                        component1,
+                        true));
     }
 
     private void downloadWorldData() {
-        this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen.getNewScreen(), new DownloadTask(this.serverData.id, this.slotId, this.serverData.name + " (" + this.serverData.slots.get(this.serverData.activeSlot).getSlotName(this.serverData.activeSlot) + ")", this)));
+        this.minecraft.setScreen(
+                new RealmsLongRunningMcoTaskScreen(
+                        this.lastScreen.getNewScreen(),
+                        new DownloadTask(this.serverData.id, this.slotId, this.serverData.name + " (" + this.serverData.slots.get(this.serverData.activeSlot).getSlotName(this.serverData.activeSlot) + ")", this)));
     }
 
     private void restore() {

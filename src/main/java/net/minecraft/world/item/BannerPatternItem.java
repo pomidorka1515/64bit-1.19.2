@@ -1,13 +1,15 @@
 package net.minecraft.world.item;
 
-import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BannerPattern;
+
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 public class BannerPatternItem extends Item {
     private final TagKey<BannerPattern> bannerPattern;

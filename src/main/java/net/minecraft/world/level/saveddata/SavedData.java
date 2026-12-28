@@ -1,12 +1,15 @@
 package net.minecraft.world.level.saveddata;
 
 import com.mojang.logging.LogUtils;
-import java.io.File;
-import java.io.IOException;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
+
 import org.slf4j.Logger;
+
+import java.io.File;
+import java.io.IOException;
 
 public abstract class SavedData {
     private static final Logger LOGGER = LogUtils.getLogger();

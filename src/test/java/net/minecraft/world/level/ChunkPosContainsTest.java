@@ -1,21 +1,22 @@
 package net.minecraft.world.level;
 
-import java.lang.management.ManagementFactory;
-import java.util.List;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
+
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+
+import java.lang.management.ManagementFactory;
+import java.util.List;
 
 class ChunkPosContainsTest {
     private static volatile boolean sink;
 
     @Test
     void membershipMatchesConstructedKeysIncludingMutableAndWideAxes() {
-        for (Int1088 x : List.of(Int1088.MIN, Int1088.MAX, Int1088.of(-1, 7),
-                Int1088.of(0, -8), Int1088.fromLong(Long.MIN_VALUE),
-                Int1088.fromLong(Long.MAX_VALUE), Int1088.fromLong(-17), Int1088.ZERO)) {
+        for (Int1088 x : List.of(Int1088.MIN, Int1088.MAX, Int1088.of(-1, 7), Int1088.of(0, -8), Int1088.fromLong(Long.MIN_VALUE), Int1088.fromLong(Long.MAX_VALUE), Int1088.fromLong(-17), Int1088.ZERO)) {
             for (Int1088 z : List.of(x, x.not(), Int1088.ZERO)) {
                 BlockPos.MutableBlockPos block = new BlockPos(x, 0, z).mutable();
                 ChunkPos expected = new ChunkPos(block);

@@ -1,6 +1,5 @@
 package net.minecraft.world.level.storage.loot.functions;
 
-import java.util.function.BiFunction;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -8,10 +7,13 @@ import net.minecraft.world.level.storage.loot.GsonAdapterFactory;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.Serializer;
 
+import java.util.function.BiFunction;
+
 public class LootItemFunctions {
-    public static final BiFunction<ItemStack, LootContext, ItemStack> IDENTITY = (p_80760_, p_80761_) -> {
-        return p_80760_;
-    };
+    public static final BiFunction<ItemStack, LootContext, ItemStack> IDENTITY =
+            (p_80760_, p_80761_) -> {
+                return p_80760_;
+            };
     public static final LootItemFunctionType SET_COUNT = register("set_count", new SetItemCountFunction.Serializer());
     public static final LootItemFunctionType ENCHANT_WITH_LEVELS = register("enchant_with_levels", new EnchantWithLevelsFunction.Serializer());
     public static final LootItemFunctionType ENCHANT_RANDOMLY = register("enchant_randomly", new EnchantRandomlyFunction.Serializer());

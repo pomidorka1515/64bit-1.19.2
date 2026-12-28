@@ -16,7 +16,6 @@ public class FlyingRandomStroll extends RandomStroll {
 
     protected SectorVec3 getTargetPos(PathfinderMob p_217187_) {
         Vec3 vec3 = p_217187_.getViewVector(0.0F);
-        return AirAndWaterRandomPos.getSectorPos(p_217187_, this.maxHorizontalDistance,
-                this.maxVerticalDistance, -2, vec3.x, vec3.z, (double) ((float) Math.PI / 2F));
+        return AirAndWaterRandomPos.getSectorPos(p_217187_, this.maxHorizontalDistance, this.maxVerticalDistance, -2, vec3.x, vec3.z, (double) ((float) Math.PI / 2F));
     }
 }

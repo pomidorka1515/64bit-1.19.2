@@ -1,20 +1,22 @@
 package net.minecraft.server.players;
 
 import com.google.gson.JsonObject;
+
+import net.minecraft.network.chat.Component;
+
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+
 import javax.annotation.Nullable;
-import net.minecraft.network.chat.Component;
 
 public abstract class BanListEntry<T> extends StoredUserEntry<T> {
     public static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.ROOT);
     public static final String EXPIRES_NEVER = "forever";
     protected final Date created;
     protected final String source;
-    @Nullable
-    protected final Date expires;
+    @Nullable protected final Date expires;
     protected final String reason;
 
     public BanListEntry(T pUser, @Nullable Date pCreated, @Nullable String pSource, @Nullable Date pExpires, @Nullable String pReason) {

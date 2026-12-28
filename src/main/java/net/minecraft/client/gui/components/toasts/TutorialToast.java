@@ -2,12 +2,14 @@ package net.minecraft.client.gui.components.toasts;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class TutorialToast implements Toast {
@@ -17,8 +19,7 @@ public class TutorialToast implements Toast {
     public static final int PROGRESS_BAR_Y = 28;
     private final TutorialToast.Icons icon;
     private final Component title;
-    @Nullable
-    private final Component message;
+    @Nullable private final Component message;
     private Toast.Visibility visibility = Toast.Visibility.SHOW;
     private long lastProgressTime;
     private float lastProgress;

@@ -3,7 +3,7 @@ package net.minecraft.world.level.storage.loot.functions;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
-import java.util.Set;
+
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -11,6 +11,8 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
+
+import java.util.Set;
 
 public class SetItemCountFunction extends LootItemConditionalFunction {
     final NumberProvider value;
@@ -37,13 +39,13 @@ public class SetItemCountFunction extends LootItemConditionalFunction {
     }
 
     public static LootItemConditionalFunction.Builder<?> setCount(NumberProvider pCountValue) {
-        return simpleBuilder((p_165423_) -> {
+        return simpleBuilder(p_165423_ -> {
             return new SetItemCountFunction(p_165423_, pCountValue, false);
         });
     }
 
     public static LootItemConditionalFunction.Builder<?> setCount(NumberProvider pCountValue, boolean pAdd) {
-        return simpleBuilder((p_165420_) -> {
+        return simpleBuilder(p_165420_ -> {
             return new SetItemCountFunction(p_165420_, pCountValue, pAdd);
         });
     }

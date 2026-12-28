@@ -61,8 +61,7 @@ public abstract class DoorInteractGoal extends Goal {
                 for (int i = 0; i < Math.min(path.getNextNodeIndex() + 2, path.getNodeCount()); ++i) {
                     Node node = path.getNode(i);
                     this.doorPos = new BlockPos(node.x, node.y + 1, node.z);
-                    SectorVec3 doorPosition = SectorVec3.fromBlockAndFraction(this.doorPos.getX(), 0.0D,
-                            this.mob.getY(), this.doorPos.getZ(), 0.0D);
+                    SectorVec3 doorPosition = SectorVec3.fromBlockAndFraction(this.doorPos.getX(), 0.0D, this.mob.getY(), this.doorPos.getZ(), 0.0D);
                     if (!(this.mob.exactPositionDistanceToSqr(doorPosition) > 2.25D)) {
                         this.hasDoor = DoorBlock.isWoodenDoor(this.mob.level, this.doorPos);
                         if (this.hasDoor) {
@@ -96,9 +95,7 @@ public abstract class DoorInteractGoal extends Goal {
     }
 
     private Vec3 doorDelta() {
-        return SectorVec3.fromBlockAndFraction(this.doorPos.getX(), 0.5D, this.mob.getY(),
-                                 this.doorPos.getZ(), 0.5D)
-                .relativeTo(this.mob.sectorPosition());
+        return SectorVec3.fromBlockAndFraction(this.doorPos.getX(), 0.5D, this.mob.getY(), this.doorPos.getZ(), 0.5D).relativeTo(this.mob.sectorPosition());
     }
 
     public void tick() {

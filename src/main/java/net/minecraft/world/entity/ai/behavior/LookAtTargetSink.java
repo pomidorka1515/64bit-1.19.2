@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -12,9 +13,11 @@ public class LookAtTargetSink extends Behavior<Mob> {
     }
 
     protected boolean canStillUse(ServerLevel pLevel, Mob pEntity, long pGameTime) {
-        return pEntity.getBrain().getMemory(MemoryModuleType.LOOK_TARGET).filter((p_23497_) -> {
-                                                                              return p_23497_.isVisibleBy(pEntity);
-                                                                          })
+        return pEntity.getBrain()
+                .getMemory(MemoryModuleType.LOOK_TARGET)
+                .filter(p_23497_ -> {
+                    return p_23497_.isVisibleBy(pEntity);
+                })
                 .isPresent();
     }
 
@@ -23,9 +26,10 @@ public class LookAtTargetSink extends Behavior<Mob> {
     }
 
     protected void tick(ServerLevel pLevel, Mob pOwner, long pGameTime) {
-        pOwner.getBrain().getMemory(MemoryModuleType.LOOK_TARGET).ifPresent((p_23486_) -> {
-            pOwner.getLookControl().setLookAtExact(p_23486_.currentExactPosition(),
-                    (float) pOwner.getHeadRotSpeed(), (float) pOwner.getMaxHeadXRot());
-        });
+        pOwner.getBrain()
+                .getMemory(MemoryModuleType.LOOK_TARGET)
+                .ifPresent(p_23486_ -> {
+                    pOwner.getLookControl().setLookAtExact(p_23486_.currentExactPosition(), (float) pOwner.getHeadRotSpeed(), (float) pOwner.getMaxHeadXRot());
+                });
     }
 }

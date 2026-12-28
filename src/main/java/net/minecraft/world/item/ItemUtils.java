@@ -1,11 +1,12 @@
 package net.minecraft.world.item;
 
-import java.util.stream.Stream;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+
+import java.util.stream.Stream;
 
 public class ItemUtils {
     public static InteractionResultHolder<ItemStack> startUsingInstantly(Level pLevel, Player pPlayer, InteractionHand pHand) {
@@ -45,7 +46,7 @@ public class ItemUtils {
     public static void onContainerDestroyed(ItemEntity pItemEntity, Stream<ItemStack> pContainerContents) {
         Level level = pItemEntity.level;
         if (!level.isClientSide) {
-            pContainerContents.forEach((p_150958_) -> {
+            pContainerContents.forEach(p_150958_ -> {
                 level.addFreshEntity(new ItemEntity(level, pItemEntity.sectorPosition(), p_150958_));
             });
         }

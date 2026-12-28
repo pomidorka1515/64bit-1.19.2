@@ -1,7 +1,5 @@
 package net.minecraft.world.level.block;
 
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,19 +22,20 @@ import net.minecraft.world.level.block.state.predicate.BlockStatePredicate;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.Material;
 
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
+
 public class CarvedPumpkinBlock extends HorizontalDirectionalBlock implements Wearable {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
-    @Nullable
-    private BlockPattern snowGolemBase;
-    @Nullable
-    private BlockPattern snowGolemFull;
-    @Nullable
-    private BlockPattern ironGolemBase;
-    @Nullable
-    private BlockPattern ironGolemFull;
-    private static final Predicate<BlockState> PUMPKINS_PREDICATE = (p_51396_) -> {
-        return p_51396_ != null && (p_51396_.is(Blocks.CARVED_PUMPKIN) || p_51396_.is(Blocks.JACK_O_LANTERN));
-    };
+    @Nullable private BlockPattern snowGolemBase;
+    @Nullable private BlockPattern snowGolemFull;
+    @Nullable private BlockPattern ironGolemBase;
+    @Nullable private BlockPattern ironGolemFull;
+    private static final Predicate<BlockState> PUMPKINS_PREDICATE =
+            p_51396_ -> {
+                return p_51396_ != null && (p_51396_.is(Blocks.CARVED_PUMPKIN) || p_51396_.is(Blocks.JACK_O_LANTERN));
+            };
 
     protected CarvedPumpkinBlock(BlockBehaviour.Properties pProperties) {
         super(pProperties);
@@ -132,7 +131,12 @@ public class CarvedPumpkinBlock extends HorizontalDirectionalBlock implements We
 
     private BlockPattern getOrCreateIronGolemBase() {
         if (this.ironGolemBase == null) {
-            this.ironGolemBase = BlockPatternBuilder.start().aisle("~ ~", "###", "~#~").where('#', BlockInWorld.hasState(BlockStatePredicate.forBlock(Blocks.IRON_BLOCK))).where('~', BlockInWorld.hasState(BlockMaterialPredicate.forMaterial(Material.AIR))).build();
+            this.ironGolemBase =
+                    BlockPatternBuilder.start()
+                            .aisle("~ ~", "###", "~#~")
+                            .where('#', BlockInWorld.hasState(BlockStatePredicate.forBlock(Blocks.IRON_BLOCK)))
+                            .where('~', BlockInWorld.hasState(BlockMaterialPredicate.forMaterial(Material.AIR)))
+                            .build();
         }
 
         return this.ironGolemBase;
@@ -140,7 +144,13 @@ public class CarvedPumpkinBlock extends HorizontalDirectionalBlock implements We
 
     private BlockPattern getOrCreateIronGolemFull() {
         if (this.ironGolemFull == null) {
-            this.ironGolemFull = BlockPatternBuilder.start().aisle("~^~", "###", "~#~").where('^', BlockInWorld.hasState(PUMPKINS_PREDICATE)).where('#', BlockInWorld.hasState(BlockStatePredicate.forBlock(Blocks.IRON_BLOCK))).where('~', BlockInWorld.hasState(BlockMaterialPredicate.forMaterial(Material.AIR))).build();
+            this.ironGolemFull =
+                    BlockPatternBuilder.start()
+                            .aisle("~^~", "###", "~#~")
+                            .where('^', BlockInWorld.hasState(PUMPKINS_PREDICATE))
+                            .where('#', BlockInWorld.hasState(BlockStatePredicate.forBlock(Blocks.IRON_BLOCK)))
+                            .where('~', BlockInWorld.hasState(BlockMaterialPredicate.forMaterial(Material.AIR)))
+                            .build();
         }
 
         return this.ironGolemFull;

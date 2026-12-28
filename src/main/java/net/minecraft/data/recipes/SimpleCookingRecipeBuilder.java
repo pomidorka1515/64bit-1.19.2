@@ -1,8 +1,7 @@
 package net.minecraft.data.recipes;
 
 import com.google.gson.JsonObject;
-import java.util.function.Consumer;
-import javax.annotation.Nullable;
+
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.CriterionTriggerInstance;
@@ -17,14 +16,17 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SimpleCookingSerializer;
 import net.minecraft.world.level.ItemLike;
 
+import java.util.function.Consumer;
+
+import javax.annotation.Nullable;
+
 public class SimpleCookingRecipeBuilder implements RecipeBuilder {
     private final Item result;
     private final Ingredient ingredient;
     private final float experience;
     private final int cookingTime;
     private final Advancement.Builder advancement = Advancement.Builder.advancement();
-    @Nullable
-    private String group;
+    @Nullable private String group;
     private final SimpleCookingSerializer<?> serializer;
 
     private SimpleCookingRecipeBuilder(ItemLike pResult, Ingredient pIngredient, float pExperience, int pCookingTime, SimpleCookingSerializer<?> pSerializer) {
@@ -72,7 +74,17 @@ public class SimpleCookingRecipeBuilder implements RecipeBuilder {
     public void save(Consumer<FinishedRecipe> pFinishedRecipeConsumer, ResourceLocation pRecipeId) {
         this.ensureValid(pRecipeId);
         this.advancement.parent(ROOT_RECIPE_ADVANCEMENT).addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(pRecipeId)).rewards(AdvancementRewards.Builder.recipe(pRecipeId)).requirements(RequirementsStrategy.OR);
-        pFinishedRecipeConsumer.accept(new SimpleCookingRecipeBuilder.Result(pRecipeId, this.group == null ? "" : this.group, this.ingredient, this.result, this.experience, this.cookingTime, this.advancement, new ResourceLocation(pRecipeId.getNamespace(), "recipes/" + this.result.getItemCategory().getRecipeFolderName() + "/" + pRecipeId.getPath()), this.serializer));
+        pFinishedRecipeConsumer.accept(
+                new SimpleCookingRecipeBuilder.Result(
+                        pRecipeId,
+                        this.group == null ? "" : this.group,
+                        this.ingredient,
+                        this.result,
+                        this.experience,
+                        this.cookingTime,
+                        this.advancement,
+                        new ResourceLocation(pRecipeId.getNamespace(), "recipes/" + this.result.getItemCategory().getRecipeFolderName() + "/" + pRecipeId.getPath()),
+                        this.serializer));
     }
 
     private void ensureValid(ResourceLocation pId) {
@@ -92,7 +104,16 @@ public class SimpleCookingRecipeBuilder implements RecipeBuilder {
         private final ResourceLocation advancementId;
         private final RecipeSerializer<? extends AbstractCookingRecipe> serializer;
 
-        public Result(ResourceLocation pId, String pGroup, Ingredient pIngredient, Item pResult, float pExperience, int pCookingTime, Advancement.Builder pAdvancement, ResourceLocation pAdvancementId, RecipeSerializer<? extends AbstractCookingRecipe> pSerializer) {
+        public Result(
+                ResourceLocation pId,
+                String pGroup,
+                Ingredient pIngredient,
+                Item pResult,
+                float pExperience,
+                int pCookingTime,
+                Advancement.Builder pAdvancement,
+                ResourceLocation pAdvancementId,
+                RecipeSerializer<? extends AbstractCookingRecipe> pSerializer) {
             this.id = pId;
             this.group = pGroup;
             this.ingredient = pIngredient;

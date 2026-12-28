@@ -1,6 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
@@ -35,7 +36,19 @@ public class FallingBlockRenderer extends EntityRenderer<FallingBlockEntity> {
                 pMatrixStack.pushPose();
                 BlockPos blockpos = new BlockPos(pEntity.getBlockX(), Mth.floor(pEntity.getSectorBoundingBox().maxY()), pEntity.getBlockZ());
                 pMatrixStack.translate(-0.5D, 0.0D, -0.5D);
-                this.dispatcher.getModelRenderer().tesselateBlock(level, this.dispatcher.getBlockModel(blockstate), blockstate, blockpos, pMatrixStack, pBuffer.getBuffer(ItemBlockRenderTypes.getMovingBlockRenderType(blockstate)), false, RandomSource.create(), blockstate.getSeed(pEntity.getStartPos()), OverlayTexture.NO_OVERLAY);
+                this.dispatcher
+                        .getModelRenderer()
+                        .tesselateBlock(
+                                level,
+                                this.dispatcher.getBlockModel(blockstate),
+                                blockstate,
+                                blockpos,
+                                pMatrixStack,
+                                pBuffer.getBuffer(ItemBlockRenderTypes.getMovingBlockRenderType(blockstate)),
+                                false,
+                                RandomSource.create(),
+                                blockstate.getSeed(pEntity.getStartPos()),
+                                OverlayTexture.NO_OVERLAY);
                 pMatrixStack.popPose();
                 super.render(pEntity, pEntityYaw, pPartialTicks, pMatrixStack, pBuffer, pPackedLight);
             }

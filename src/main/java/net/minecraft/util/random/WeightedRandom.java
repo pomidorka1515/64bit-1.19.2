@@ -1,13 +1,13 @@
 package net.minecraft.util.random;
 
-import java.util.List;
-import java.util.Optional;
 import net.minecraft.Util;
 import net.minecraft.util.RandomSource;
 
+import java.util.List;
+import java.util.Optional;
+
 public class WeightedRandom {
-    private WeightedRandom() {
-    }
+    private WeightedRandom() {}
 
     public static int getTotalWeight(List<? extends WeightedEntry> pEntries) {
         long i = 0L;

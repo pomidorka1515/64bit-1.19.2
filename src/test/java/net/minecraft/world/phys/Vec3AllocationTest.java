@@ -1,9 +1,12 @@
 package net.minecraft.world.phys;
 
-import java.util.Random;
-import net.minecraft.core.Direction;
-import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
+
+import net.minecraft.core.Direction;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.Random;
 
 class Vec3AllocationTest {
     private static volatile Vec3 sink;
@@ -45,9 +48,7 @@ class Vec3AllocationTest {
     @Test
     void arithmeticMatchesOriginalFormulasIncludingSpecialValues() {
         Random random = new Random(1734);
-        double[] values = {0, -0.0, Double.MIN_VALUE, -Double.MIN_VALUE,
-                Double.MAX_VALUE, -Double.MAX_VALUE, Double.POSITIVE_INFINITY,
-                Double.NEGATIVE_INFINITY, Double.NaN, 1, -1};
+        double[] values = {0, -0.0, Double.MIN_VALUE, -Double.MIN_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NaN, 1, -1};
         for (int i = 0; i < 10000; ++i) {
             Vec3 v = new Vec3(values[random.nextInt(values.length)], values[random.nextInt(values.length)], values[random.nextInt(values.length)]);
             double x = values[random.nextInt(values.length)];

@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block.entity;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -10,6 +9,8 @@ import net.minecraft.world.Nameable;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+
+import javax.annotation.Nullable;
 
 public class EnchantmentTableBlockEntity extends BlockEntity implements Nameable {
     public int time;
@@ -82,8 +83,7 @@ public class EnchantmentTableBlockEntity extends BlockEntity implements Nameable
         }
 
         float f2;
-        for (f2 = pBlockEntity.tRot - pBlockEntity.rot; f2 >= (float) Math.PI; f2 -= ((float) Math.PI * 2F)) {
-        }
+        for (f2 = pBlockEntity.tRot - pBlockEntity.rot; f2 >= (float) Math.PI; f2 -= ((float) Math.PI * 2F)) {}
 
         while (f2 < -(float) Math.PI) {
             f2 += ((float) Math.PI * 2F);

@@ -2,14 +2,9 @@ package net.minecraft.world.level.block.entity;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.WorldBounds;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -30,12 +25,20 @@ import net.minecraft.world.inventory.BeaconMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.BeaconBeamBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
 
 public class BeaconBlockEntity extends BlockEntity implements MenuProvider {
     private static final int MAX_LEVELS = 4;
@@ -50,54 +53,52 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider {
     private List<BeaconBlockEntity.BeaconBeamSection> checkingBeamSections = Lists.newArrayList();
     int levels;
     private int lastCheckY;
-    @Nullable
-    MobEffect primaryPower;
-    @Nullable
-    MobEffect secondaryPower;
-    @Nullable
-    private Component name;
+    @Nullable MobEffect primaryPower;
+    @Nullable MobEffect secondaryPower;
+    @Nullable private Component name;
     private LockCode lockKey = LockCode.NO_LOCK;
-    private final ContainerData dataAccess = new ContainerData() {
-        public int get(int p_58711_) {
-            int i;
-            switch (p_58711_) {
-                case 0:
-                    i = BeaconBlockEntity.this.levels;
-                    break;
-                case 1:
-                    i = MobEffect.getIdFromNullable(BeaconBlockEntity.this.primaryPower);
-                    break;
-                case 2:
-                    i = MobEffect.getIdFromNullable(BeaconBlockEntity.this.secondaryPower);
-                    break;
-                default:
-                    i = 0;
-            }
-
-            return i;
-        }
-
-        public void set(int p_58713_, int p_58714_) {
-            switch (p_58713_) {
-                case 0:
-                    BeaconBlockEntity.this.levels = p_58714_;
-                    break;
-                case 1:
-                    if (!BeaconBlockEntity.this.level.isClientSide && !BeaconBlockEntity.this.beamSections.isEmpty()) {
-                        BeaconBlockEntity.playSound(BeaconBlockEntity.this.level, BeaconBlockEntity.this.worldPosition, SoundEvents.BEACON_POWER_SELECT);
+    private final ContainerData dataAccess =
+            new ContainerData() {
+                public int get(int p_58711_) {
+                    int i;
+                    switch (p_58711_) {
+                        case 0:
+                            i = BeaconBlockEntity.this.levels;
+                            break;
+                        case 1:
+                            i = MobEffect.getIdFromNullable(BeaconBlockEntity.this.primaryPower);
+                            break;
+                        case 2:
+                            i = MobEffect.getIdFromNullable(BeaconBlockEntity.this.secondaryPower);
+                            break;
+                        default:
+                            i = 0;
                     }
 
-                    BeaconBlockEntity.this.primaryPower = BeaconBlockEntity.getValidEffectById(p_58714_);
-                    break;
-                case 2:
-                    BeaconBlockEntity.this.secondaryPower = BeaconBlockEntity.getValidEffectById(p_58714_);
-            }
-        }
+                    return i;
+                }
 
-        public int getCount() {
-            return 3;
-        }
-    };
+                public void set(int p_58713_, int p_58714_) {
+                    switch (p_58713_) {
+                        case 0:
+                            BeaconBlockEntity.this.levels = p_58714_;
+                            break;
+                        case 1:
+                            if (!BeaconBlockEntity.this.level.isClientSide && !BeaconBlockEntity.this.beamSections.isEmpty()) {
+                                BeaconBlockEntity.playSound(BeaconBlockEntity.this.level, BeaconBlockEntity.this.worldPosition, SoundEvents.BEACON_POWER_SELECT);
+                            }
+
+                            BeaconBlockEntity.this.primaryPower = BeaconBlockEntity.getValidEffectById(p_58714_);
+                            break;
+                        case 2:
+                            BeaconBlockEntity.this.secondaryPower = BeaconBlockEntity.getValidEffectById(p_58714_);
+                    }
+                }
+
+                public int getCount() {
+                    return 3;
+                }
+            };
 
     public BeaconBlockEntity(BlockPos pPos, BlockState pBlockState) {
         super(BlockEntityType.BEACON, pPos, pBlockState);
@@ -131,7 +132,13 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider {
                     if (Arrays.equals(afloat, beaconblockentity$beaconbeamsection.color)) {
                         beaconblockentity$beaconbeamsection.increaseHeight();
                     } else {
-                        beaconblockentity$beaconbeamsection = new BeaconBlockEntity.BeaconBeamSection(new float[] {(beaconblockentity$beaconbeamsection.color[0] + afloat[0]) / 2.0F, (beaconblockentity$beaconbeamsection.color[1] + afloat[1]) / 2.0F, (beaconblockentity$beaconbeamsection.color[2] + afloat[2]) / 2.0F});
+                        beaconblockentity$beaconbeamsection =
+                                new BeaconBlockEntity.BeaconBeamSection(
+                                        new float[] {
+                                            (beaconblockentity$beaconbeamsection.color[0] + afloat[0]) / 2.0F,
+                                            (beaconblockentity$beaconbeamsection.color[1] + afloat[1]) / 2.0F,
+                                            (beaconblockentity$beaconbeamsection.color[2] + afloat[2]) / 2.0F
+                                        });
                         pBlockEntity.checkingBeamSections.add(beaconblockentity$beaconbeamsection);
                     }
                 }
@@ -194,16 +201,14 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider {
             net.minecraft.core.Int1088 maxX = WorldBounds.addBlockOffset(pX, j);
             net.minecraft.core.Int1088 maxZ = WorldBounds.addBlockOffset(pZ, j);
             for (net.minecraft.core.Int1088 l = WorldBounds.addBlockOffset(pX, -j); flag; l = WorldBounds.addBlockOffset(l, 1L)) {
-                for (net.minecraft.core.Int1088 i1 = WorldBounds.addBlockOffset(pZ, -j);; i1 = WorldBounds.addBlockOffset(i1, 1L)) {
+                for (net.minecraft.core.Int1088 i1 = WorldBounds.addBlockOffset(pZ, -j); ; i1 = WorldBounds.addBlockOffset(i1, 1L)) {
                     if (!pLevel.getBlockState(new BlockPos(l, k, i1)).is(BlockTags.BEACON_BASE_BLOCKS)) {
                         flag = false;
                         break;
                     }
-                    if (i1.equals(maxZ))
-                        break;
+                    if (i1.equals(maxZ)) break;
                 }
-                if (l.equals(maxX))
-                    break;
+                if (l.equals(maxX)) break;
             }
 
             if (!flag) {

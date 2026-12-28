@@ -3,7 +3,7 @@ package com.mojang.realmsclient.gui.screens;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.realmsclient.util.LevelType;
 import com.mojang.realmsclient.util.WorldGenerationInfo;
-import java.util.function.Consumer;
+
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
@@ -12,6 +12,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.function.Consumer;
 
 @OnlyIn(Dist.CLIENT)
 public class RealmsResetNormalWorldScreen extends RealmsScreen {
@@ -39,18 +41,50 @@ public class RealmsResetNormalWorldScreen extends RealmsScreen {
         this.seedEdit.setMaxLength(32);
         this.addWidget(this.seedEdit);
         this.setInitialFocus(this.seedEdit);
-        this.addRenderableWidget(CycleButton.builder(LevelType::getName).withValues(LevelType.values()).withInitialValue(this.levelType).create(this.width / 2 - 102, row(4), 205, 20, Component.translatable("selectWorld.mapType"), (p_167441_, p_167442_) -> {
-            this.levelType = p_167442_;
-        }));
-        this.addRenderableWidget(CycleButton.onOffBuilder(this.generateStructures).create(this.width / 2 - 102, row(6) - 2, 205, 20, Component.translatable("selectWorld.mapFeatures"), (p_167444_, p_167445_) -> {
-            this.generateStructures = p_167445_;
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 102, row(12), 97, 20, this.buttonTitle, (p_89291_) -> {
-            this.callback.accept(new WorldGenerationInfo(this.seedEdit.getValue(), this.levelType, this.generateStructures));
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 + 8, row(12), 97, 20, CommonComponents.GUI_BACK, (p_89288_) -> {
-            this.onClose();
-        }));
+        this.addRenderableWidget(
+                CycleButton.builder(LevelType::getName)
+                        .withValues(LevelType.values())
+                        .withInitialValue(this.levelType)
+                        .create(
+                                this.width / 2 - 102,
+                                row(4),
+                                205,
+                                20,
+                                Component.translatable("selectWorld.mapType"),
+                                (p_167441_, p_167442_) -> {
+                                    this.levelType = p_167442_;
+                                }));
+        this.addRenderableWidget(
+                CycleButton.onOffBuilder(this.generateStructures)
+                        .create(
+                                this.width / 2 - 102,
+                                row(6) - 2,
+                                205,
+                                20,
+                                Component.translatable("selectWorld.mapFeatures"),
+                                (p_167444_, p_167445_) -> {
+                                    this.generateStructures = p_167445_;
+                                }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 102,
+                        row(12),
+                        97,
+                        20,
+                        this.buttonTitle,
+                        p_89291_ -> {
+                            this.callback.accept(new WorldGenerationInfo(this.seedEdit.getValue(), this.levelType, this.generateStructures));
+                        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 + 8,
+                        row(12),
+                        97,
+                        20,
+                        CommonComponents.GUI_BACK,
+                        p_89288_ -> {
+                            this.onClose();
+                        }));
     }
 
     public void removed() {

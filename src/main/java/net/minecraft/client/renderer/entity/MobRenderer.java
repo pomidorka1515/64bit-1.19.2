@@ -3,6 +3,7 @@ package net.minecraft.client.renderer.entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix4f;
+
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -82,7 +83,22 @@ public abstract class MobRenderer<T extends Mob, M extends EntityModel<T>> exten
         pMatrixStack.popPose();
     }
 
-    private static void addVertexPair(VertexConsumer p_174308_, Matrix4f p_174309_, float p_174310_, float p_174311_, float p_174312_, int p_174313_, int p_174314_, int p_174315_, int p_174316_, float p_174317_, float p_174318_, float p_174319_, float p_174320_, int p_174321_, boolean p_174322_) {
+    private static void addVertexPair(
+            VertexConsumer p_174308_,
+            Matrix4f p_174309_,
+            float p_174310_,
+            float p_174311_,
+            float p_174312_,
+            int p_174313_,
+            int p_174314_,
+            int p_174315_,
+            int p_174316_,
+            float p_174317_,
+            float p_174318_,
+            float p_174319_,
+            float p_174320_,
+            int p_174321_,
+            boolean p_174322_) {
         float f = (float) p_174321_ / 24.0F;
         int i = (int) Mth.lerp(f, (float) p_174313_, (float) p_174314_);
         int j = (int) Mth.lerp(f, (float) p_174315_, (float) p_174316_);

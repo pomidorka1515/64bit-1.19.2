@@ -5,12 +5,15 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import javax.annotation.Nullable;
+
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.util.GsonHelper;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.apache.commons.lang3.Validate;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class AnimationMetadataSectionSerializer implements MetadataSectionSerializer<AnimationMetadataSection> {

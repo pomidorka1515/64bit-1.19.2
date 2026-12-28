@@ -1,6 +1,5 @@
 package net.minecraft.client.model;
 
-import java.util.Arrays;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -12,6 +11,8 @@ import net.minecraft.world.entity.monster.Slime;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Arrays;
+
 @OnlyIn(Dist.CLIENT)
 public class LavaSlimeModel<T extends Slime> extends HierarchicalModel<T> {
     private static final int SEGMENT_COUNT = 8;
@@ -20,9 +21,11 @@ public class LavaSlimeModel<T extends Slime> extends HierarchicalModel<T> {
 
     public LavaSlimeModel(ModelPart pRoot) {
         this.root = pRoot;
-        Arrays.setAll(this.bodyCubes, (p_170709_) -> {
-            return pRoot.getChild(getSegmentName(p_170709_));
-        });
+        Arrays.setAll(
+                this.bodyCubes,
+                p_170709_ -> {
+                    return pRoot.getChild(getSegmentName(p_170709_));
+                });
     }
 
     private static String getSegmentName(int pIndex) {
@@ -51,8 +54,7 @@ public class LavaSlimeModel<T extends Slime> extends HierarchicalModel<T> {
         return LayerDefinition.create(meshdefinition, 64, 32);
     }
 
-    public void setupAnim(T pEntity, float pLimbSwing, float pLimbSwingAmount, float pAgeInTicks, float pNetHeadYaw, float pHeadPitch) {
-    }
+    public void setupAnim(T pEntity, float pLimbSwing, float pLimbSwingAmount, float pAgeInTicks, float pNetHeadYaw, float pHeadPitch) {}
 
     public void prepareMobModel(T pEntity, float pLimbSwing, float pLimbSwingAmount, float pPartialTick) {
         float f = Mth.lerp(pPartialTick, pEntity.oSquish, pEntity.squish);

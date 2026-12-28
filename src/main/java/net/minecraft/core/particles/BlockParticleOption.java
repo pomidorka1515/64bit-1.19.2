@@ -3,6 +3,7 @@ package net.minecraft.core.particles;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Codec;
+
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
@@ -10,21 +11,28 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class BlockParticleOption implements ParticleOptions {
-    public static final ParticleOptions.Deserializer<BlockParticleOption> DESERIALIZER = new ParticleOptions.Deserializer<BlockParticleOption>() {
-        public BlockParticleOption fromCommand(ParticleType<BlockParticleOption> p_123645_, StringReader p_123646_) throws CommandSyntaxException {
-            p_123646_.expect(' ');
-            return new BlockParticleOption(p_123645_, BlockStateParser.parseForBlock(Registry.BLOCK, p_123646_, false).blockState());
-        }
+    public static final ParticleOptions.Deserializer<BlockParticleOption> DESERIALIZER =
+            new ParticleOptions.Deserializer<BlockParticleOption>() {
+                public BlockParticleOption fromCommand(ParticleType<BlockParticleOption> p_123645_, StringReader p_123646_) throws CommandSyntaxException {
+                    p_123646_.expect(' ');
+                    return new BlockParticleOption(p_123645_, BlockStateParser.parseForBlock(Registry.BLOCK, p_123646_, false).blockState());
+                }
 
-        public BlockParticleOption fromNetwork(ParticleType<BlockParticleOption> p_123648_, FriendlyByteBuf p_123649_) {
-            return new BlockParticleOption(p_123648_, p_123649_.readById(Block.BLOCK_STATE_REGISTRY));
-        }
-    };
+                public BlockParticleOption fromNetwork(ParticleType<BlockParticleOption> p_123648_, FriendlyByteBuf p_123649_) {
+                    return new BlockParticleOption(p_123648_, p_123649_.readById(Block.BLOCK_STATE_REGISTRY));
+                }
+            };
     private final ParticleType<BlockParticleOption> type;
     private final BlockState state;
 
     public static Codec<BlockParticleOption> codec(ParticleType<BlockParticleOption> pType) {
-        return BlockState.CODEC.xmap((p_123638_) -> { return new BlockParticleOption(pType, p_123638_); }, (p_123633_) -> { return p_123633_.state; });
+        return BlockState.CODEC.xmap(
+                p_123638_ -> {
+                    return new BlockParticleOption(pType, p_123638_);
+                },
+                p_123633_ -> {
+                    return p_123633_.state;
+                });
     }
 
     public BlockParticleOption(ParticleType<BlockParticleOption> pType, BlockState pState) {

@@ -1,6 +1,7 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -18,9 +19,11 @@ public class FilledBucketTrigger extends SimpleCriterionTrigger<FilledBucketTrig
     }
 
     public void trigger(ServerPlayer pPlayer, ItemStack pStack) {
-        this.trigger(pPlayer, (p_38777_) -> {
-            return p_38777_.matches(pStack);
-        });
+        this.trigger(
+                pPlayer,
+                p_38777_ -> {
+                    return p_38777_.matches(pStack);
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {

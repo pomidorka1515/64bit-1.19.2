@@ -1,15 +1,16 @@
 package net.minecraft.world.item.trading;
 
-import java.util.ArrayList;
-import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
+
+import javax.annotation.Nullable;
+
 public class MerchantOffers extends ArrayList<MerchantOffer> {
-    public MerchantOffers() {
-    }
+    public MerchantOffers() {}
 
     private MerchantOffers(int p_220323_) {
         super(p_220323_);
@@ -41,40 +42,44 @@ public class MerchantOffers extends ArrayList<MerchantOffer> {
     }
 
     public void writeToStream(FriendlyByteBuf pBuffer) {
-        pBuffer.writeCollection(this, (p_220325_, p_220326_) -> {
-            p_220325_.writeItem(p_220326_.getBaseCostA());
-            p_220325_.writeItem(p_220326_.getResult());
-            p_220325_.writeItem(p_220326_.getCostB());
-            p_220325_.writeBoolean(p_220326_.isOutOfStock());
-            p_220325_.writeInt(p_220326_.getUses());
-            p_220325_.writeInt(p_220326_.getMaxUses());
-            p_220325_.writeInt(p_220326_.getXp());
-            p_220325_.writeInt(p_220326_.getSpecialPriceDiff());
-            p_220325_.writeFloat(p_220326_.getPriceMultiplier());
-            p_220325_.writeInt(p_220326_.getDemand());
-        });
+        pBuffer.writeCollection(
+                this,
+                (p_220325_, p_220326_) -> {
+                    p_220325_.writeItem(p_220326_.getBaseCostA());
+                    p_220325_.writeItem(p_220326_.getResult());
+                    p_220325_.writeItem(p_220326_.getCostB());
+                    p_220325_.writeBoolean(p_220326_.isOutOfStock());
+                    p_220325_.writeInt(p_220326_.getUses());
+                    p_220325_.writeInt(p_220326_.getMaxUses());
+                    p_220325_.writeInt(p_220326_.getXp());
+                    p_220325_.writeInt(p_220326_.getSpecialPriceDiff());
+                    p_220325_.writeFloat(p_220326_.getPriceMultiplier());
+                    p_220325_.writeInt(p_220326_.getDemand());
+                });
     }
 
     public static MerchantOffers createFromStream(FriendlyByteBuf pBuffer) {
-        return pBuffer.readCollection(MerchantOffers::new, (p_220328_) -> {
-            ItemStack itemstack = p_220328_.readItem();
-            ItemStack itemstack1 = p_220328_.readItem();
-            ItemStack itemstack2 = p_220328_.readItem();
-            boolean flag = p_220328_.readBoolean();
-            int i = p_220328_.readInt();
-            int j = p_220328_.readInt();
-            int k = p_220328_.readInt();
-            int l = p_220328_.readInt();
-            float f = p_220328_.readFloat();
-            int i1 = p_220328_.readInt();
-            MerchantOffer merchantoffer = new MerchantOffer(itemstack, itemstack2, itemstack1, i, j, k, f, i1);
-            if (flag) {
-                merchantoffer.setToOutOfStock();
-            }
+        return pBuffer.readCollection(
+                MerchantOffers::new,
+                p_220328_ -> {
+                    ItemStack itemstack = p_220328_.readItem();
+                    ItemStack itemstack1 = p_220328_.readItem();
+                    ItemStack itemstack2 = p_220328_.readItem();
+                    boolean flag = p_220328_.readBoolean();
+                    int i = p_220328_.readInt();
+                    int j = p_220328_.readInt();
+                    int k = p_220328_.readInt();
+                    int l = p_220328_.readInt();
+                    float f = p_220328_.readFloat();
+                    int i1 = p_220328_.readInt();
+                    MerchantOffer merchantoffer = new MerchantOffer(itemstack, itemstack2, itemstack1, i, j, k, f, i1);
+                    if (flag) {
+                        merchantoffer.setToOutOfStock();
+                    }
 
-            merchantoffer.setSpecialPriceDiff(l);
-            return merchantoffer;
-        });
+                    merchantoffer.setSpecialPriceDiff(l);
+                    return merchantoffer;
+                });
     }
 
     public CompoundTag createTag() {

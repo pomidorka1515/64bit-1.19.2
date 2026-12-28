@@ -4,6 +4,12 @@ import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.resources.ResourceLocation;
+
+import org.apache.commons.io.IOUtils;
+import org.slf4j.Logger;
+
 import java.io.Closeable;
 import java.io.File;
 import java.io.IOException;
@@ -17,16 +23,13 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
+
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
-import org.apache.commons.io.IOUtils;
-import org.slf4j.Logger;
 
 public class FilePackResources extends AbstractPackResources {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final Splitter SPLITTER = Splitter.on('/').omitEmptyStrings().limit(3);
-    @Nullable
-    private ZipFile zipFile;
+    @Nullable private ZipFile zipFile;
 
     public FilePackResources(File pFile) {
         super(pFile);

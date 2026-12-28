@@ -1,11 +1,14 @@
 package net.minecraft.client.renderer;
 
-import java.util.LinkedHashSet;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
+
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.LinkedHashSet;
 
 class RenderChunkTrackingTest {
     @Test
@@ -22,7 +25,7 @@ class RenderChunkTrackingTest {
         var visible = new LinkedHashSet<LevelRenderer.RenderChunkInfo>();
         assertTrue(visible.add(info));
         int hash = info.hashCode();
-        for (Int1088 base : new Int1088[]{Int1088.fromLong(16), Int1088.ONE.shiftLeftSaturated(160), Int1088.MIN}) {
+        for (Int1088 base : new Int1088[] {Int1088.fromLong(16), Int1088.ONE.shiftLeftSaturated(160), Int1088.MIN}) {
             origin.set(chunk, new BlockPos(base, 64, base));
             assertEquals(hash, info.hashCode());
             assertTrue(visible.contains(info));

@@ -1,12 +1,14 @@
 package net.minecraft.util;
 
 import it.unimi.dsi.fastutil.floats.Float2FloatFunction;
+
 import java.util.function.Function;
 
 public interface ToFloatFunction<C> {
-    ToFloatFunction<Float> IDENTITY = createUnlimited((p_216474_) -> {
-        return p_216474_;
-    });
+    ToFloatFunction<Float> IDENTITY =
+            createUnlimited(p_216474_ -> {
+                return p_216474_;
+            });
 
     float apply(C p_184786_);
 
@@ -30,7 +32,7 @@ public interface ToFloatFunction<C> {
         };
     }
 
-    default<C2> ToFloatFunction<C2> comap(final Function<C2, C> p_216478_) {
+    default <C2> ToFloatFunction<C2> comap(final Function<C2, C> p_216478_) {
         final ToFloatFunction<C> tofloatfunction = this;
         return new ToFloatFunction<C2>() {
             public float apply(C2 p_216496_) {

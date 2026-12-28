@@ -2,15 +2,19 @@ package net.minecraft.util.profiling.jfr.stats;
 
 import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.util.Pair;
+
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+
+import jdk.jfr.consumer.RecordedEvent;
+
+import net.minecraft.network.ConnectionProtocol;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketFlow;
+
 import java.time.Duration;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import jdk.jfr.consumer.RecordedEvent;
-import net.minecraft.network.ConnectionProtocol;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.PacketFlow;
 
 public final class NetworkPacketSummary {
     private final NetworkPacketSummary.PacketCountAndSize totalPacketCountAndSize;
@@ -19,9 +23,13 @@ public final class NetworkPacketSummary {
 
     public NetworkPacketSummary(Duration p_185738_, List<Pair<NetworkPacketSummary.PacketIdentification, NetworkPacketSummary.PacketCountAndSize>> p_185739_) {
         this.recordingDuration = p_185738_;
-        this.totalPacketCountAndSize = p_185739_.stream().map(Pair::getSecond).reduce(NetworkPacketSummary.PacketCountAndSize::add).orElseGet(() -> {
-            return new NetworkPacketSummary.PacketCountAndSize(0L, 0L);
-        });
+        this.totalPacketCountAndSize =
+                p_185739_.stream()
+                        .map(Pair::getSecond)
+                        .reduce(NetworkPacketSummary.PacketCountAndSize::add)
+                        .orElseGet(() -> {
+                            return new NetworkPacketSummary.PacketCountAndSize(0L, 0L);
+                        });
         this.largestSizeContributors = p_185739_.stream().sorted(Comparator.comparing(Pair::getSecond, NetworkPacketSummary.PacketCountAndSize.SIZE_THEN_COUNT)).limit(10L).toList();
     }
 
@@ -46,7 +54,8 @@ public final class NetworkPacketSummary {
     }
 
     public static record PacketCountAndSize(long totalCount, long totalSize) {
-        static final Comparator<NetworkPacketSummary.PacketCountAndSize> SIZE_THEN_COUNT = Comparator.comparing(NetworkPacketSummary.PacketCountAndSize::totalSize).thenComparing(NetworkPacketSummary.PacketCountAndSize::totalCount).reversed();
+        static final Comparator<NetworkPacketSummary.PacketCountAndSize> SIZE_THEN_COUNT =
+                Comparator.comparing(NetworkPacketSummary.PacketCountAndSize::totalSize).thenComparing(NetworkPacketSummary.PacketCountAndSize::totalCount).reversed();
 
         NetworkPacketSummary.PacketCountAndSize add(NetworkPacketSummary.PacketCountAndSize pPacketCountAndSize) {
             return new NetworkPacketSummary.PacketCountAndSize(this.totalCount + pPacketCountAndSize.totalCount, this.totalSize + pPacketCountAndSize.totalSize);

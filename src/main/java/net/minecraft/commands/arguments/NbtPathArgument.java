@@ -7,16 +7,10 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
-import java.util.function.BiConsumer;
-import java.util.function.Function;
-import java.util.function.Predicate;
-import java.util.function.Supplier;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.nbt.CollectionTag;
 import net.minecraft.nbt.CompoundTag;
@@ -25,14 +19,25 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
+
 import org.apache.commons.lang3.mutable.MutableBoolean;
+
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo.bar", "foo[0]", "[0]", "[]", "{foo=bar}");
     public static final SimpleCommandExceptionType ERROR_INVALID_NODE = new SimpleCommandExceptionType(Component.translatable("arguments.nbtpath.node.invalid"));
-    public static final DynamicCommandExceptionType ERROR_NOTHING_FOUND = new DynamicCommandExceptionType((p_99502_) -> {
-        return Component.translatable("arguments.nbtpath.nothing_found", p_99502_);
-    });
+    public static final DynamicCommandExceptionType ERROR_NOTHING_FOUND =
+            new DynamicCommandExceptionType(p_99502_ -> {
+                return Component.translatable("arguments.nbtpath.nothing_found", p_99502_);
+            });
     private static final char INDEX_MATCH_START = '[';
     private static final char INDEX_MATCH_END = ']';
     private static final char KEY_MATCH_START = '{';
@@ -136,7 +141,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
     }
 
     static Predicate<Tag> createTagPredicate(CompoundTag pTag) {
-        return (p_99507_) -> {
+        return p_99507_ -> {
             return NbtUtils.compareNbt(pTag, p_99507_, true);
         };
     }
@@ -144,8 +149,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
     static class AllElementsNode implements NbtPathArgument.Node {
         public static final NbtPathArgument.AllElementsNode INSTANCE = new NbtPathArgument.AllElementsNode();
 
-        private AllElementsNode() {
-        }
+        private AllElementsNode() {}
 
         public void getTag(Tag pTag, List<Tag> pTags) {
             if (pTag instanceof CollectionTag) {
@@ -343,10 +347,12 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
         public void getOrCreateTag(Tag pTag, Supplier<Tag> pSupplier, List<Tag> pTags) {
             MutableBoolean mutableboolean = new MutableBoolean();
             if (pTag instanceof ListTag listtag) {
-                listtag.stream().filter(this.predicate).forEach((p_99571_) -> {
-                    pTags.add(p_99571_);
-                    mutableboolean.setTrue();
-                });
+                listtag.stream()
+                        .filter(this.predicate)
+                        .forEach(p_99571_ -> {
+                            pTags.add(p_99571_);
+                            mutableboolean.setTrue();
+                        });
                 if (mutableboolean.isFalse()) {
                     CompoundTag compoundtag = this.pattern.copy();
                     listtag.add(compoundtag);
@@ -535,7 +541,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
             for (int i = 0; i < this.nodes.length - 1; ++i) {
                 NbtPathArgument.Node nbtpathargument$node = this.nodes[i];
                 int j = i + 1;
-                list = nbtpathargument$node.getOrCreate(list, this.nodes[j] ::createPreferredParentTag);
+                list = nbtpathargument$node.getOrCreate(list, this.nodes[j]::createPreferredParentTag);
                 if (list.isEmpty()) {
                     throw this.createNotFoundException(nbtpathargument$node);
                 }
@@ -551,9 +557,13 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
         }
 
         private static int apply(List<Tag> pTags, Function<Tag, Integer> pFunction) {
-            return pTags.stream().map(pFunction).reduce(0, (p_99633_, p_99634_) -> {
-                return p_99633_ + p_99634_;
-            });
+            return pTags.stream()
+                    .map(pFunction)
+                    .reduce(
+                            0,
+                            (p_99633_, p_99634_) -> {
+                                return p_99633_ + p_99634_;
+                            });
         }
 
         public int set(Tag pTag, Tag pOther) throws CommandSyntaxException {
@@ -563,9 +573,11 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
         public int set(Tag pTag, Supplier<Tag> pSupplier) throws CommandSyntaxException {
             List<Tag> list = this.getOrCreateParents(pTag);
             NbtPathArgument.Node nbtpathargument$node = this.nodes[this.nodes.length - 1];
-            return apply(list, (p_99631_) -> {
-                return nbtpathargument$node.setTag(p_99631_, pSupplier);
-            });
+            return apply(
+                    list,
+                    p_99631_ -> {
+                        return nbtpathargument$node.setTag(p_99631_, pSupplier);
+                    });
         }
 
         public int remove(Tag pTag) {
@@ -605,9 +617,11 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
         }
 
         default List<Tag> getOrCreate(List<Tag> pTags, Supplier<Tag> pSupplier) {
-            return this.collect(pTags, (p_99663_, p_99664_) -> {
-                this.getOrCreateTag(p_99663_, pSupplier, p_99664_);
-            });
+            return this.collect(
+                    pTags,
+                    (p_99663_, p_99664_) -> {
+                        this.getOrCreateTag(p_99663_, pSupplier, p_99664_);
+                    });
         }
 
         default List<Tag> collect(List<Tag> pTags, BiConsumer<Tag, List<Tag>> pConsumer) {

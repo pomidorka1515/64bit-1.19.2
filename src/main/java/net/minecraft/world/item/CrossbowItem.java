@@ -3,9 +3,7 @@ package net.minecraft.world.item;
 import com.google.common.collect.Lists;
 import com.mojang.math.Quaternion;
 import com.mojang.math.Vector3f;
-import java.util.List;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.nbt.CompoundTag;
@@ -29,6 +27,11 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
 
 public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
     private static final String TAG_CHARGED = "Charged";
@@ -183,18 +186,19 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
     }
 
     public static boolean containsChargedProjectile(ItemStack pCrossbowStack, Item pAmmoItem) {
-        return getChargedProjectiles(pCrossbowStack).stream().anyMatch((p_40870_) -> {
-            return p_40870_.is(pAmmoItem);
-        });
+        return getChargedProjectiles(pCrossbowStack).stream()
+                .anyMatch(p_40870_ -> {
+                    return p_40870_.is(pAmmoItem);
+                });
     }
 
-    private static void shootProjectile(Level pLevel, LivingEntity pShooter, InteractionHand pHand, ItemStack pCrossbowStack, ItemStack pAmmoStack, float pSoundPitch, boolean pIsCreativeMode, float pVelocity, float pInaccuracy, float pProjectileAngle) {
+    private static void shootProjectile(
+            Level pLevel, LivingEntity pShooter, InteractionHand pHand, ItemStack pCrossbowStack, ItemStack pAmmoStack, float pSoundPitch, boolean pIsCreativeMode, float pVelocity, float pInaccuracy, float pProjectileAngle) {
         if (!pLevel.isClientSide) {
             boolean flag = pAmmoStack.is(Items.FIREWORK_ROCKET);
             Projectile projectile;
             if (flag) {
-                projectile = new FireworkRocketEntity(pLevel, pAmmoStack, pShooter,
-                        pShooter.sectorPosition().withY(pShooter.getEyeY() - (double) 0.15F), true);
+                projectile = new FireworkRocketEntity(pLevel, pAmmoStack, pShooter, pShooter.sectorPosition().withY(pShooter.getEyeY() - (double) 0.15F), true);
             } else {
                 projectile = getArrow(pLevel, pShooter, pCrossbowStack, pAmmoStack);
                 if (pIsCreativeMode || pProjectileAngle != 0.0F) {
@@ -214,9 +218,12 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
                 projectile.shoot((double) vector3f.x(), (double) vector3f.y(), (double) vector3f.z(), pVelocity, pInaccuracy);
             }
 
-            pCrossbowStack.hurtAndBreak(flag ? 3 : 1, pShooter, (p_40858_) -> {
-                p_40858_.broadcastBreakEvent(pHand);
-            });
+            pCrossbowStack.hurtAndBreak(
+                    flag ? 3 : 1,
+                    pShooter,
+                    p_40858_ -> {
+                        p_40858_.broadcastBreakEvent(pHand);
+                    });
             pLevel.addFreshEntity(projectile);
             pLevel.playSound((Player) null, pShooter.sectorPosition(), SoundEvents.CROSSBOW_SHOOT, SoundSource.PLAYERS, 1.0F, pSoundPitch);
         }

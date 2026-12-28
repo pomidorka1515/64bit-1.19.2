@@ -1,6 +1,7 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.GsonHelper;
@@ -19,9 +20,11 @@ public class RecipeUnlockedTrigger extends SimpleCriterionTrigger<RecipeUnlocked
     }
 
     public void trigger(ServerPlayer pPlayer, Recipe<?> pRecipe) {
-        this.trigger(pPlayer, (p_63723_) -> {
-            return p_63723_.matches(pRecipe);
-        });
+        this.trigger(
+                pPlayer,
+                p_63723_ -> {
+                    return p_63723_.matches(pRecipe);
+                });
     }
 
     public static RecipeUnlockedTrigger.TriggerInstance unlocked(ResourceLocation pRecipe) {

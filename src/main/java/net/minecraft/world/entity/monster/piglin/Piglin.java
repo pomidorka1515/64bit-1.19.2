@@ -2,9 +2,7 @@ package net.minecraft.world.entity.monster.piglin;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Dynamic;
-import java.util.List;
-import java.util.UUID;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -54,6 +52,11 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.List;
+import java.util.UUID;
+
+import javax.annotation.Nullable;
+
 public class Piglin extends AbstractPiglin implements CrossbowAttackMob, InventoryCarrier {
     private static final EntityDataAccessor<Boolean> DATA_BABY_ID = SynchedEntityData.defineId(Piglin.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_IS_CHARGING_CROSSBOW = SynchedEntityData.defineId(Piglin.class, EntityDataSerializers.BOOLEAN);
@@ -71,8 +74,48 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     private static final double PROBABILITY_OF_SPAWNING_WITH_CROSSBOW_INSTEAD_OF_SWORD = 0.5D;
     private final SimpleContainer inventory = new SimpleContainer(8);
     private boolean cannotHunt;
-    protected static final ImmutableList<SensorType<? extends Sensor<? super Piglin>>> SENSOR_TYPES = ImmutableList.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.NEAREST_ITEMS, SensorType.HURT_BY, SensorType.PIGLIN_SPECIFIC_SENSOR);
-    protected static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(MemoryModuleType.LOOK_TARGET, MemoryModuleType.DOORS_TO_CLOSE, MemoryModuleType.NEAREST_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_PLAYER, MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER, MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLINS, MemoryModuleType.NEARBY_ADULT_PIGLINS, MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM, MemoryModuleType.HURT_BY, MemoryModuleType.HURT_BY_ENTITY, MemoryModuleType.WALK_TARGET, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.ATTACK_TARGET, MemoryModuleType.ATTACK_COOLING_DOWN, MemoryModuleType.INTERACTION_TARGET, MemoryModuleType.PATH, MemoryModuleType.ANGRY_AT, MemoryModuleType.UNIVERSAL_ANGER, MemoryModuleType.AVOID_TARGET, MemoryModuleType.ADMIRING_ITEM, MemoryModuleType.TIME_TRYING_TO_REACH_ADMIRE_ITEM, MemoryModuleType.ADMIRING_DISABLED, MemoryModuleType.DISABLE_WALK_TO_ADMIRE_ITEM, MemoryModuleType.CELEBRATE_LOCATION, MemoryModuleType.DANCING, MemoryModuleType.HUNTED_RECENTLY, MemoryModuleType.NEAREST_VISIBLE_BABY_HOGLIN, MemoryModuleType.NEAREST_VISIBLE_NEMESIS, MemoryModuleType.NEAREST_VISIBLE_ZOMBIFIED, MemoryModuleType.RIDE_TARGET, MemoryModuleType.VISIBLE_ADULT_PIGLIN_COUNT, MemoryModuleType.VISIBLE_ADULT_HOGLIN_COUNT, MemoryModuleType.NEAREST_VISIBLE_HUNTABLE_HOGLIN, MemoryModuleType.NEAREST_TARGETABLE_PLAYER_NOT_WEARING_GOLD, MemoryModuleType.NEAREST_PLAYER_HOLDING_WANTED_ITEM, MemoryModuleType.ATE_RECENTLY, MemoryModuleType.NEAREST_REPELLENT);
+    protected static final ImmutableList<SensorType<? extends Sensor<? super Piglin>>> SENSOR_TYPES =
+            ImmutableList.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.NEAREST_ITEMS, SensorType.HURT_BY, SensorType.PIGLIN_SPECIFIC_SENSOR);
+    protected static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES =
+            ImmutableList.of(
+                    MemoryModuleType.LOOK_TARGET,
+                    MemoryModuleType.DOORS_TO_CLOSE,
+                    MemoryModuleType.NEAREST_LIVING_ENTITIES,
+                    MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
+                    MemoryModuleType.NEAREST_VISIBLE_PLAYER,
+                    MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER,
+                    MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLINS,
+                    MemoryModuleType.NEARBY_ADULT_PIGLINS,
+                    MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM,
+                    MemoryModuleType.HURT_BY,
+                    MemoryModuleType.HURT_BY_ENTITY,
+                    MemoryModuleType.WALK_TARGET,
+                    MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
+                    MemoryModuleType.ATTACK_TARGET,
+                    MemoryModuleType.ATTACK_COOLING_DOWN,
+                    MemoryModuleType.INTERACTION_TARGET,
+                    MemoryModuleType.PATH,
+                    MemoryModuleType.ANGRY_AT,
+                    MemoryModuleType.UNIVERSAL_ANGER,
+                    MemoryModuleType.AVOID_TARGET,
+                    MemoryModuleType.ADMIRING_ITEM,
+                    MemoryModuleType.TIME_TRYING_TO_REACH_ADMIRE_ITEM,
+                    MemoryModuleType.ADMIRING_DISABLED,
+                    MemoryModuleType.DISABLE_WALK_TO_ADMIRE_ITEM,
+                    MemoryModuleType.CELEBRATE_LOCATION,
+                    MemoryModuleType.DANCING,
+                    MemoryModuleType.HUNTED_RECENTLY,
+                    MemoryModuleType.NEAREST_VISIBLE_BABY_HOGLIN,
+                    MemoryModuleType.NEAREST_VISIBLE_NEMESIS,
+                    MemoryModuleType.NEAREST_VISIBLE_ZOMBIFIED,
+                    MemoryModuleType.RIDE_TARGET,
+                    MemoryModuleType.VISIBLE_ADULT_PIGLIN_COUNT,
+                    MemoryModuleType.VISIBLE_ADULT_HOGLIN_COUNT,
+                    MemoryModuleType.NEAREST_VISIBLE_HUNTABLE_HOGLIN,
+                    MemoryModuleType.NEAREST_TARGETABLE_PLAYER_NOT_WEARING_GOLD,
+                    MemoryModuleType.NEAREST_PLAYER_HOLDING_WANTED_ITEM,
+                    MemoryModuleType.ATE_RECENTLY,
+                    MemoryModuleType.NEAREST_REPELLENT);
 
     public Piglin(EntityType<? extends AbstractPiglin> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);

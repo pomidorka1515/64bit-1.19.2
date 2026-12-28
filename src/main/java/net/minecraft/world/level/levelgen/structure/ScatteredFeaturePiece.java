@@ -57,8 +57,8 @@ public abstract class ScatteredFeaturePiece extends StructurePiece {
             Int1088 j1 = this.boundingBox.maxX();
             checkFootprint();
 
-            for (Int1088 k1 = k;; k1 = WorldBounds.addBlockOffset(k1, 1L)) {
-                for (Int1088 l1 = i1;; l1 = WorldBounds.addBlockOffset(l1, 1L)) {
+            for (Int1088 k1 = k; ; k1 = WorldBounds.addBlockOffset(k1, 1L)) {
+                for (Int1088 l1 = i1; ; l1 = WorldBounds.addBlockOffset(l1, 1L)) {
                     blockpos$mutableblockpos.set(l1, 64, k1);
                     if (pBounds.isInside(blockpos$mutableblockpos)) {
                         i += pLevel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, blockpos$mutableblockpos).getY();
@@ -99,8 +99,8 @@ public abstract class ScatteredFeaturePiece extends StructurePiece {
             Int1088 i1 = this.boundingBox.maxX();
             checkFootprint();
 
-            for (Int1088 j1 = j;; j1 = WorldBounds.addBlockOffset(j1, 1L)) {
-                for (Int1088 k1 = l;; k1 = WorldBounds.addBlockOffset(k1, 1L)) {
+            for (Int1088 j1 = j; ; j1 = WorldBounds.addBlockOffset(j1, 1L)) {
+                for (Int1088 k1 = l; ; k1 = WorldBounds.addBlockOffset(k1, 1L)) {
                     blockpos$mutableblockpos.set(k1, 0, j1);
                     i = Math.min(i, p_192468_.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, blockpos$mutableblockpos).getY());
                     flag = true;
@@ -124,13 +124,12 @@ public abstract class ScatteredFeaturePiece extends StructurePiece {
             }
         }
     }
+
     private void checkFootprint() {
-        if (this.boundingBox.getXSpan().compareTo(Int1088.fromLong(this.width)) > 0
-                || this.boundingBox.getZSpan().compareTo(Int1088.fromLong(this.depth)) > 0) {
+        if (this.boundingBox.getXSpan().compareTo(Int1088.fromLong(this.width)) > 0 || this.boundingBox.getZSpan().compareTo(Int1088.fromLong(this.depth)) > 0) {
             // Rotation swaps width/depth; neither horizontal span may exceed their maximum.
             int max = Math.max(this.width, this.depth);
-            if (this.boundingBox.getXSpan().compareTo(Int1088.fromLong(max)) > 0
-                    || this.boundingBox.getZSpan().compareTo(Int1088.fromLong(max)) > 0) {
+            if (this.boundingBox.getXSpan().compareTo(Int1088.fromLong(max)) > 0 || this.boundingBox.getZSpan().compareTo(Int1088.fromLong(max)) > 0) {
                 throw new IllegalArgumentException("Scattered structure exceeds its local footprint");
             }
         }

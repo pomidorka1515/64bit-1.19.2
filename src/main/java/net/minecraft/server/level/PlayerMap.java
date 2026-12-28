@@ -2,6 +2,7 @@ package net.minecraft.server.level;
 
 import it.unimi.dsi.fastutil.objects.Object2BooleanMap;
 import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
+
 import net.minecraft.world.level.ChunkPos;
 
 import java.util.Set;
@@ -37,6 +38,5 @@ public final class PlayerMap {
         return this.players.getBoolean(pPlayer);
     }
 
-    public void updatePlayer(ChunkPos pOldChunkPos, ChunkPos pNewChunkPos, ServerPlayer pPlayer) {
-    }
+    public void updatePlayer(ChunkPos pOldChunkPos, ChunkPos pNewChunkPos, ServerPlayer pPlayer) {}
 }

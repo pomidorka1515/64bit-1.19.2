@@ -1,15 +1,18 @@
 package net.minecraft.core;
 
 import com.mojang.datafixers.util.Either;
+
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+
 import java.util.Collection;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
+
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
 
 public interface Holder<T> {
     T value();
@@ -101,10 +104,8 @@ public interface Holder<T> {
         private final Registry<T> registry;
         private Set<TagKey<T>> tags = Set.of();
         private final Holder.Reference.Type type;
-        @Nullable
-        private ResourceKey<T> key;
-        @Nullable
-        private T value;
+        @Nullable private ResourceKey<T> key;
+        @Nullable private T value;
 
         private Reference(Holder.Reference.Type pType, Registry<T> pRegistry, @Nullable ResourceKey<T> pKey, @Nullable T pValue) {
             this.registry = pRegistry;
@@ -117,7 +118,9 @@ public interface Holder<T> {
             return new Holder.Reference<>(Holder.Reference.Type.STAND_ALONE, pRegistry, pKey, (T) null);
         }
 
-        /** @deprecated */
+        /**
+         * @deprecated
+         */
         @Deprecated
         public static <T> Holder.Reference<T> createIntrusive(Registry<T> pRegistry, @Nullable T pValue) {
             return new Holder.Reference<>(Holder.Reference.Type.INTRUSIVE, pRegistry, (ResourceKey<T>) null, pValue);

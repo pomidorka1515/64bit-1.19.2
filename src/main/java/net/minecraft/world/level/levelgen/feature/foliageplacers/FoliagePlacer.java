@@ -3,7 +3,7 @@ package net.minecraft.world.level.levelgen.feature.foliageplacers;
 import com.mojang.datafixers.Products;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.function.BiConsumer;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.util.RandomSource;
@@ -15,18 +15,25 @@ import net.minecraft.world.level.levelgen.feature.TreeFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.material.Fluids;
 
+import java.util.function.BiConsumer;
+
 public abstract class FoliagePlacer {
     public static final Codec<FoliagePlacer> CODEC = Registry.FOLIAGE_PLACER_TYPES.byNameCodec().dispatch(FoliagePlacer::type, FoliagePlacerType::codec);
     protected final IntProvider radius;
     protected final IntProvider offset;
 
     protected static <P extends FoliagePlacer> Products.P2<RecordCodecBuilder.Mu<P>, IntProvider, IntProvider> foliagePlacerParts(RecordCodecBuilder.Instance<P> pInstance) {
-        return pInstance.group(IntProvider.codec(0, 16).fieldOf("radius").forGetter((p_161449_) -> {
-            return p_161449_.radius;
-        }),
-                IntProvider.codec(0, 16).fieldOf("offset").forGetter((p_161447_) -> {
-                    return p_161447_.offset;
-                }));
+        return pInstance.group(
+                IntProvider.codec(0, 16)
+                        .fieldOf("radius")
+                        .forGetter(p_161449_ -> {
+                            return p_161449_.radius;
+                        }),
+                IntProvider.codec(0, 16)
+                        .fieldOf("offset")
+                        .forGetter(p_161447_ -> {
+                            return p_161447_.offset;
+                        }));
     }
 
     public FoliagePlacer(IntProvider pRadius, IntProvider pOffset) {
@@ -36,11 +43,28 @@ public abstract class FoliagePlacer {
 
     protected abstract FoliagePlacerType<?> type();
 
-    public void createFoliage(LevelSimulatedReader pLevel, BiConsumer<BlockPos, BlockState> pBlockSetter, RandomSource pRandom, TreeConfiguration pConfig, int pMaxFreeTreeHeight, FoliagePlacer.FoliageAttachment pAttachment, int pFoliageHeight, int pFoliageRadius) {
+    public void createFoliage(
+            LevelSimulatedReader pLevel,
+            BiConsumer<BlockPos, BlockState> pBlockSetter,
+            RandomSource pRandom,
+            TreeConfiguration pConfig,
+            int pMaxFreeTreeHeight,
+            FoliagePlacer.FoliageAttachment pAttachment,
+            int pFoliageHeight,
+            int pFoliageRadius) {
         this.createFoliage(pLevel, pBlockSetter, pRandom, pConfig, pMaxFreeTreeHeight, pAttachment, pFoliageHeight, pFoliageRadius, this.offset(pRandom));
     }
 
-    protected abstract void createFoliage(LevelSimulatedReader pLevel, BiConsumer<BlockPos, BlockState> pBlockSetter, RandomSource pRandom, TreeConfiguration pConfig, int pMaxFreeTreeHeight, FoliagePlacer.FoliageAttachment pAttachment, int pFoliageHeight, int pFoliageRadius, int pOffset);
+    protected abstract void createFoliage(
+            LevelSimulatedReader pLevel,
+            BiConsumer<BlockPos, BlockState> pBlockSetter,
+            RandomSource pRandom,
+            TreeConfiguration pConfig,
+            int pMaxFreeTreeHeight,
+            FoliagePlacer.FoliageAttachment pAttachment,
+            int pFoliageHeight,
+            int pFoliageRadius,
+            int pOffset);
 
     public abstract int foliageHeight(RandomSource pRandom, int pHeight, TreeConfiguration pConfig);
 
@@ -86,9 +110,15 @@ public abstract class FoliagePlacer {
         if (TreeFeature.validTreePos(pLevel, pPos)) {
             BlockState blockstate = pConfig.foliageProvider.getState(pRandom, pPos);
             if (blockstate.hasProperty(BlockStateProperties.WATERLOGGED)) {
-                blockstate = blockstate.setValue(BlockStateProperties.WATERLOGGED, Boolean.valueOf(pLevel.isFluidAtPosition(pPos, (p_225638_) -> {
-                    return p_225638_.isSourceOfType(Fluids.WATER);
-                })));
+                blockstate =
+                        blockstate.setValue(
+                                BlockStateProperties.WATERLOGGED,
+                                Boolean.valueOf(
+                                        pLevel.isFluidAtPosition(
+                                                pPos,
+                                                p_225638_ -> {
+                                                    return p_225638_.isSourceOfType(Fluids.WATER);
+                                                })));
             }
 
             pBlockSetter.accept(pPos, blockstate);

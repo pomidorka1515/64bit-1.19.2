@@ -4,11 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.logging.LogUtils;
-import java.io.IOException;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.Locale;
-import java.util.function.Consumer;
+
 import net.minecraft.FileUtil;
 import net.minecraft.SharedConstants;
 import net.minecraft.SystemReport;
@@ -22,8 +18,15 @@ import net.minecraft.util.TimeUtil;
 import net.minecraft.util.profiling.EmptyProfileResults;
 import net.minecraft.util.profiling.ProfileResults;
 import net.minecraft.util.profiling.metrics.storage.MetricsPersister;
+
 import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Locale;
+import java.util.function.Consumer;
 
 public class PerfCommand {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -31,15 +34,21 @@ public class PerfCommand {
     private static final SimpleCommandExceptionType ERROR_ALREADY_RUNNING = new SimpleCommandExceptionType(Component.translatable("commands.perf.alreadyRunning"));
 
     public static void register(CommandDispatcher<CommandSourceStack> pDispatcher) {
-        pDispatcher.register(Commands.literal("perf").requires((p_180462_) -> {
-                                                       return p_180462_.hasPermission(4);
-                                                   })
-                        .then(Commands.literal("start").executes((p_180455_) -> {
-                            return startProfilingDedicatedServer(p_180455_.getSource());
-                        }))
-                        .then(Commands.literal("stop").executes((p_180440_) -> {
-                            return stopProfilingDedicatedServer(p_180440_.getSource());
-                        })));
+        pDispatcher.register(
+                Commands.literal("perf")
+                        .requires(p_180462_ -> {
+                            return p_180462_.hasPermission(4);
+                        })
+                        .then(
+                                Commands.literal("start")
+                                        .executes(p_180455_ -> {
+                                            return startProfilingDedicatedServer(p_180455_.getSource());
+                                        }))
+                        .then(
+                                Commands.literal("stop")
+                                        .executes(p_180440_ -> {
+                                            return stopProfilingDedicatedServer(p_180440_.getSource());
+                                        })));
     }
 
     private static int startProfilingDedicatedServer(CommandSourceStack pSource) throws CommandSyntaxException {
@@ -47,12 +56,14 @@ public class PerfCommand {
         if (minecraftserver.isRecordingMetrics()) {
             throw ERROR_ALREADY_RUNNING.create();
         } else {
-            Consumer<ProfileResults> consumer = (p_180460_) -> {
-                whenStopped(pSource, p_180460_);
-            };
-            Consumer<Path> consumer1 = (p_180453_) -> {
-                saveResults(pSource, p_180453_, minecraftserver);
-            };
+            Consumer<ProfileResults> consumer =
+                    p_180460_ -> {
+                        whenStopped(pSource, p_180460_);
+                    };
+            Consumer<Path> consumer1 =
+                    p_180453_ -> {
+                        saveResults(pSource, p_180453_, minecraftserver);
+                    };
             minecraftserver.startRecordingMetrics(consumer, consumer1);
             pSource.sendSuccess(Component.translatable("commands.perf.started"), false);
             return 0;

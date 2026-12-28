@@ -2,7 +2,9 @@ package net.minecraft.server.players;
 
 import com.google.gson.JsonObject;
 import com.mojang.authlib.GameProfile;
+
 import java.util.UUID;
+
 import javax.annotation.Nullable;
 
 public class ServerOpListEntry extends StoredUserEntry<GameProfile> {

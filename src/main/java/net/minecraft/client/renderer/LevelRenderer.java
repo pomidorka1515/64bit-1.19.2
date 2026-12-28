@@ -25,32 +25,14 @@ import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
 import com.mojang.math.Vector4f;
+
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
-import java.io.IOException;
-import java.util.Collection;
-import java.util.Comparator;
-import java.util.Iterator;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Map.Entry;
-import java.util.Queue;
-import java.util.Set;
-import java.util.SortedSet;
-import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.Future;
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicLong;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.Supplier;
-import javax.annotation.Nullable;
+
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -75,9 +57,9 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
-import net.minecraft.core.Int1088;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -114,6 +96,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -124,7 +107,6 @@ import net.minecraft.world.level.block.PointedDripstoneBlock;
 import net.minecraft.world.level.block.SculkShriekerBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -140,7 +122,30 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.io.IOException;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.Iterator;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Map.Entry;
+import java.util.Queue;
+import java.util.Set;
+import java.util.SortedSet;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.Future;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseable {
@@ -165,52 +170,35 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     public static final Direction[] DIRECTIONS = Direction.values();
     private final Minecraft minecraft;
     private final EntityRenderDispatcher entityRenderDispatcher;
-    @Nullable
-    private CameraRelativePosition exactRenderCamera;
-    @Nullable
-    private SectorVec3 exactRenderCameraPosition;
+    @Nullable private CameraRelativePosition exactRenderCamera;
+    @Nullable private SectorVec3 exactRenderCameraPosition;
     private final BlockEntityRenderDispatcher blockEntityRenderDispatcher;
     private final RenderBuffers renderBuffers;
-    @Nullable
-    private ClientLevel level;
+    @Nullable private ClientLevel level;
     private final BlockingQueue<ChunkRenderDispatcher.RenderChunk> recentlyCompiledChunks = new LinkedBlockingQueue<>();
     private final AtomicReference<LevelRenderer.RenderChunkStorage> renderChunkStorage = new AtomicReference<>();
     private final ObjectArrayList<LevelRenderer.RenderChunkInfo> renderChunksInFrustum = new ObjectArrayList<>(10000);
     private final Set<BlockEntity> globalBlockEntities = Sets.newHashSet();
-    @Nullable
-    private Future<?> lastFullRenderChunkUpdate;
-    @Nullable
-    private ViewArea viewArea;
-    @Nullable
-    private VertexBuffer starBuffer;
-    @Nullable
-    private VertexBuffer skyBuffer;
-    @Nullable
-    private VertexBuffer darkBuffer;
+    @Nullable private Future<?> lastFullRenderChunkUpdate;
+    @Nullable private ViewArea viewArea;
+    @Nullable private VertexBuffer starBuffer;
+    @Nullable private VertexBuffer skyBuffer;
+    @Nullable private VertexBuffer darkBuffer;
     private boolean generateClouds = true;
-    @Nullable
-    private VertexBuffer cloudBuffer;
+    @Nullable private VertexBuffer cloudBuffer;
     private final RunningTrimmedMean frameTimes = new RunningTrimmedMean(100);
     private int ticks;
     private final Int2ObjectMap<BlockDestructionProgress> destroyingBlocks = new Int2ObjectOpenHashMap<>();
     private final Object2ObjectMap<BlockPos, SortedSet<BlockDestructionProgress>> destructionProgress = new Object2ObjectOpenHashMap<>();
     private final Map<BlockPos, SoundInstance> playingRecords = Maps.newHashMap();
-    @Nullable
-    private RenderTarget entityTarget;
-    @Nullable
-    private PostChain entityEffect;
-    @Nullable
-    private RenderTarget translucentTarget;
-    @Nullable
-    private RenderTarget itemEntityTarget;
-    @Nullable
-    private RenderTarget particlesTarget;
-    @Nullable
-    private RenderTarget weatherTarget;
-    @Nullable
-    private RenderTarget cloudsTarget;
-    @Nullable
-    private PostChain transparencyChain;
+    @Nullable private RenderTarget entityTarget;
+    @Nullable private PostChain entityEffect;
+    @Nullable private RenderTarget translucentTarget;
+    @Nullable private RenderTarget itemEntityTarget;
+    @Nullable private RenderTarget particlesTarget;
+    @Nullable private RenderTarget weatherTarget;
+    @Nullable private RenderTarget cloudsTarget;
+    @Nullable private PostChain transparencyChain;
     private Int1088 lastCameraChunkX;
     private int lastCameraChunkY = Integer.MIN_VALUE;
     private Int1088 lastCameraChunkZ;
@@ -223,17 +211,14 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     private int prevCloudY = Integer.MIN_VALUE;
     private int prevCloudZ = Integer.MIN_VALUE;
     private Vec3 prevCloudColor = Vec3.ZERO;
-    @Nullable
-    private CloudStatus prevCloudsType;
-    @Nullable
-    private ChunkRenderDispatcher chunkRenderDispatcher;
+    @Nullable private CloudStatus prevCloudsType;
+    @Nullable private ChunkRenderDispatcher chunkRenderDispatcher;
     private int lastViewDistance = -1;
     private int renderedEntities;
     private int culledEntities;
     private Frustum cullingFrustum;
     private boolean captureFrustum;
-    @Nullable
-    private Frustum capturedFrustum;
+    @Nullable private Frustum capturedFrustum;
     private final Vector4f[] frustumPoints = new Vector4f[8];
     private SectorVec3 exactFrustumPosition;
     private SectorVec3 transparentCameraOld;
@@ -270,8 +255,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             pLightTexture.turnOnLightLayer();
             Level level = this.minecraft.level;
             SectorVec3 exactCamera = this.minecraft.gameRenderer.getMainCamera().exactPosition();
-            CameraRelativePosition weatherCamera = CameraRelativePosition.of(exactCamera != null
-                    ? exactCamera : SectorVec3.fromApproximate(pCamX, pCamY, pCamZ));
+            CameraRelativePosition weatherCamera = CameraRelativePosition.of(exactCamera != null ? exactCamera : SectorVec3.fromApproximate(pCamX, pCamY, pCamZ));
             Int1088 i = weatherCamera.baseX();
             int j = weatherCamera.baseY();
             Int1088 k = weatherCamera.baseZ();
@@ -409,7 +393,11 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 int l = randomsource.nextInt(21) - 10;
                 BlockPos blockpos2 = levelreader.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, blockpos.offset(k, 0, l));
                 Biome biome = levelreader.getBiome(blockpos2).value();
-                if (blockpos2.getY() > levelreader.getMinBuildHeight() && blockpos2.getY() <= blockpos.getY() + 10 && blockpos2.getY() >= blockpos.getY() - 10 && biome.getPrecipitation() == Biome.Precipitation.RAIN && biome.warmEnoughToRain(blockpos2)) {
+                if (blockpos2.getY() > levelreader.getMinBuildHeight()
+                        && blockpos2.getY() <= blockpos.getY() + 10
+                        && blockpos2.getY() >= blockpos.getY() - 10
+                        && biome.getPrecipitation() == Biome.Precipitation.RAIN
+                        && biome.warmEnoughToRain(blockpos2)) {
                     blockpos1 = blockpos2.below();
                     if (this.minecraft.options.particles().get() == ParticleStatus.MINIMAL) {
                         break;
@@ -501,10 +489,15 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             String s1 = "Failed to " + s + " shader: " + resourcelocation;
             LevelRenderer.TransparencyShaderException levelrenderer$transparencyshaderexception = new LevelRenderer.TransparencyShaderException(s1, exception);
             if (this.minecraft.getResourcePackRepository().getSelectedIds().size() > 1) {
-                Component component = this.minecraft.getResourceManager().listPacks().findFirst().map((p_234256_) -> {
-                                                                                                     return Component.literal(p_234256_.getName());
-                                                                                                 })
-                                              .orElse((MutableComponent) null);
+                Component component =
+                        this.minecraft
+                                .getResourceManager()
+                                .listPacks()
+                                .findFirst()
+                                .map(p_234256_ -> {
+                                    return Component.literal(p_234256_.getName());
+                                })
+                                .orElse((MutableComponent) null);
                 this.minecraft.options.graphicsMode().set(GraphicsStatus.FANCY);
                 this.minecraft.clearResourcePacksOnError(levelrenderer$transparencyshaderexception, component);
             } else {
@@ -824,7 +817,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             d5 = Int1088.fromDoubleFloorSaturated(vec3.z).shiftRight(3);
         }
         this.needsFullRenderChunkUpdate = this.needsFullRenderChunkUpdate || !d3.equals(this.prevCamX) || d4 != this.prevCamY || !d5.equals(this.prevCamZ);
-        this.nextFullUpdateMillis.updateAndGet((p_234309_) -> {
+        this.nextFullUpdateMillis.updateAndGet(p_234309_ -> {
             if (p_234309_ > 0L && System.currentTimeMillis() > p_234309_) {
                 this.needsFullRenderChunkUpdate = true;
                 return 0L;
@@ -846,14 +839,16 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 this.minecraft.getProfiler().push("full_update_schedule");
                 this.needsFullRenderChunkUpdate = false;
                 boolean flag1 = flag;
-                this.lastFullRenderChunkUpdate = Util.backgroundExecutor().submit(() -> {
-                    Queue<LevelRenderer.RenderChunkInfo> queue1 = Queues.newArrayDeque();
-                    this.initializeQueueForFullUpdate(pCamera, queue1);
-                    LevelRenderer.RenderChunkStorage levelrenderer$renderchunkstorage1 = new LevelRenderer.RenderChunkStorage(this.viewArea.chunks.length);
-                    this.updateRenderChunks(levelrenderer$renderchunkstorage1.renderChunks, levelrenderer$renderchunkstorage1.renderInfoMap, camExact, vec3, queue1, flag1);
-                    this.renderChunkStorage.set(levelrenderer$renderchunkstorage1);
-                    this.needsFrustumUpdate.set(true);
-                });
+                this.lastFullRenderChunkUpdate =
+                        Util.backgroundExecutor()
+                                .submit(() -> {
+                                    Queue<LevelRenderer.RenderChunkInfo> queue1 = Queues.newArrayDeque();
+                                    this.initializeQueueForFullUpdate(pCamera, queue1);
+                                    LevelRenderer.RenderChunkStorage levelrenderer$renderchunkstorage1 = new LevelRenderer.RenderChunkStorage(this.viewArea.chunks.length);
+                                    this.updateRenderChunks(levelrenderer$renderchunkstorage1.renderChunks, levelrenderer$renderchunkstorage1.renderInfoMap, camExact, vec3, queue1, flag1);
+                                    this.renderChunkStorage.set(levelrenderer$renderchunkstorage1);
+                                    this.needsFrustumUpdate.set(true);
+                                });
                 this.minecraft.getProfiler().pop();
             }
 
@@ -910,9 +905,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         int i = 16;
         SectorVec3 camExact = pCamera.exactPosition();
         Vec3 vec3 = pCamera.getPosition();
-        CameraRelativePosition camerarelativeposition = camExact != null
-                ? CameraRelativePosition.of(camExact)
-                : CameraRelativePosition.of(SectorVec3.fromApproximate(vec3.x, vec3.y, vec3.z));
+        CameraRelativePosition camerarelativeposition = camExact != null ? CameraRelativePosition.of(camExact) : CameraRelativePosition.of(SectorVec3.fromApproximate(vec3.x, vec3.y, vec3.z));
         BlockPos blockpos = camExact != null ? camExact.blockPosition() : pCamera.getBlockPosition();
         if (camExact != null && !camExact.isInsideWorld()) {
             // Seed only the exposed boundary columns, then use the normal
@@ -942,20 +935,22 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
             for (long i1 = -this.lastViewDistance; i1 <= this.lastViewDistance; ++i1) {
                 for (long j1 = -this.lastViewDistance; j1 <= this.lastViewDistance; ++j1) {
-                    ChunkRenderDispatcher.RenderChunk chunkrenderdispatcher$renderchunk1 = this.viewArea.getRenderChunkAt(new BlockPos(WorldBounds.addBlockOffset(k, SectionPos.sectionToBlockCoord(i1, 8)), j, WorldBounds.addBlockOffset(l, SectionPos.sectionToBlockCoord(j1, 8))));
+                    ChunkRenderDispatcher.RenderChunk chunkrenderdispatcher$renderchunk1 =
+                            this.viewArea.getRenderChunkAt(new BlockPos(WorldBounds.addBlockOffset(k, SectionPos.sectionToBlockCoord(i1, 8)), j, WorldBounds.addBlockOffset(l, SectionPos.sectionToBlockCoord(j1, 8))));
                     if (chunkrenderdispatcher$renderchunk1 != null) {
                         list.add(new LevelRenderer.RenderChunkInfo(chunkrenderdispatcher$renderchunk1, (Direction) null, 0));
                     }
                 }
             }
 
-            list.sort(Comparator.comparingDouble((p_234303_) -> {
-                BlockPos blockpos1 = p_234303_.chunk.getOrigin();
-                double d0 = camerarelativeposition.relativeX(blockpos1.getX()) + 8.0D;
-                double d1 = camerarelativeposition.relativeY(blockpos1.getY()) + 8.0D;
-                double d2 = camerarelativeposition.relativeZ(blockpos1.getZ()) + 8.0D;
-                return d0 * d0 + d1 * d1 + d2 * d2;
-            }));
+            list.sort(
+                    Comparator.comparingDouble(p_234303_ -> {
+                        BlockPos blockpos1 = p_234303_.chunk.getOrigin();
+                        double d0 = camerarelativeposition.relativeX(blockpos1.getX()) + 8.0D;
+                        double d1 = camerarelativeposition.relativeY(blockpos1.getY()) + 8.0D;
+                        double d2 = camerarelativeposition.relativeZ(blockpos1.getZ()) + 8.0D;
+                        return d0 * d0 + d1 * d1 + d2 * d2;
+                    }));
             pInfoQueue.addAll(list);
         } else {
             pInfoQueue.add(new LevelRenderer.RenderChunkInfo(chunkrenderdispatcher$renderchunk, (Direction) null, 0));
@@ -966,7 +961,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         this.recentlyCompiledChunks.add(pRenderChunk);
     }
 
-    private void updateRenderChunks(LinkedHashSet<LevelRenderer.RenderChunkInfo> pChunkInfos, LevelRenderer.RenderInfoMap pInfoMap, SectorVec3 camExact, Vec3 pViewVector, Queue<LevelRenderer.RenderChunkInfo> pInfoQueue, boolean pShouldCull) {
+    private void updateRenderChunks(
+            LinkedHashSet<LevelRenderer.RenderChunkInfo> pChunkInfos, LevelRenderer.RenderInfoMap pInfoMap, SectorVec3 camExact, Vec3 pViewVector, Queue<LevelRenderer.RenderChunkInfo> pInfoQueue, boolean pShouldCull) {
         int i = 16;
         Int1088 cameraBlockX = camExact != null ? camExact.blockX() : Int1088.fromDoubleFloorSaturated(pViewVector.x);
         int cameraBlockY = camExact != null ? camExact.blockPosition().getY() : Mth.floor(pViewVector.y);
@@ -977,8 +973,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         BlockPos blockpos = new BlockPos(cameraSectionX, cameraSectionY, cameraSectionZ);
         BlockPos blockpos1 = blockpos.offset(8, 8, 8);
         BlockPos.MutableBlockPos traversalBlock = new BlockPos.MutableBlockPos();
-        SectorVec3 traversalCamera = camExact != null ? camExact
-                : SectorVec3.fromApproximate(pViewVector.x, pViewVector.y, pViewVector.z);
+        SectorVec3 traversalCamera = camExact != null ? camExact : SectorVec3.fromApproximate(pViewVector.x, pViewVector.y, pViewVector.z);
         Entity.setViewScale(Mth.clamp((double) this.minecraft.options.getEffectiveRenderDistance() / 8.0D, 1.0D, 2.5D) * this.minecraft.options.entityDistanceScaling().get());
 
         // Mark roots before visiting their neighbors too. Otherwise a walk can
@@ -991,9 +986,10 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             LevelRenderer.RenderChunkInfo levelrenderer$renderchunkinfo = pInfoQueue.poll();
             ChunkRenderDispatcher.RenderChunk chunkrenderdispatcher$renderchunk = levelrenderer$renderchunkinfo.chunk;
             pChunkInfos.add(levelrenderer$renderchunkinfo);
-            boolean flag = WorldBounds.distance(chunkrenderdispatcher$renderchunk.getOrigin().getX(), blockpos.getX()) > 60.0D
-                    || Math.abs(chunkrenderdispatcher$renderchunk.getOrigin().getY() - blockpos.getY()) > 60
-                    || WorldBounds.distance(chunkrenderdispatcher$renderchunk.getOrigin().getZ(), blockpos.getZ()) > 60.0D;
+            boolean flag =
+                    WorldBounds.distance(chunkrenderdispatcher$renderchunk.getOrigin().getX(), blockpos.getX()) > 60.0D
+                            || Math.abs(chunkrenderdispatcher$renderchunk.getOrigin().getY() - blockpos.getY()) > 60
+                            || WorldBounds.distance(chunkrenderdispatcher$renderchunk.getOrigin().getZ(), blockpos.getZ()) > 60.0D;
 
             for (Direction direction : DIRECTIONS) {
                 ChunkRenderDispatcher.RenderChunk chunkrenderdispatcher$renderchunk1 = this.getRelativeFrom(blockpos, chunkrenderdispatcher$renderchunk, direction);
@@ -1017,59 +1013,65 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     if (pShouldCull && flag) {
                         BlockPos blockpos2;
                         byte b0;
-                    label126: {
-                    label125: {
-                        blockpos2 = chunkrenderdispatcher$renderchunk1.getOrigin();
-                        if (direction.getAxis() == Direction.Axis.X) {
-                            if (blockpos1.getX().compareTo(blockpos2.getX()) > 0) {
-                                break label125;
+                        label126:
+                        {
+                            label125:
+                            {
+                                blockpos2 = chunkrenderdispatcher$renderchunk1.getOrigin();
+                                if (direction.getAxis() == Direction.Axis.X) {
+                                    if (blockpos1.getX().compareTo(blockpos2.getX()) > 0) {
+                                        break label125;
+                                    }
+                                } else if (blockpos1.getX().compareTo(blockpos2.getX()) < 0) {
+                                    break label125;
+                                }
+
+                                b0 = 0;
+                                break label126;
                             }
-                        } else if (blockpos1.getX().compareTo(blockpos2.getX()) < 0) {
-                            break label125;
+
+                            b0 = 16;
                         }
-
-                        b0 = 0;
-                        break label126;
-                    }
-
-                        b0 = 16;
-                    }
 
                         byte b1;
-                    label118: {
-                    label117: {
-                        if (direction.getAxis() == Direction.Axis.Y) {
-                            if (blockpos1.getY() > blockpos2.getY()) {
-                                break label117;
+                        label118:
+                        {
+                            label117:
+                            {
+                                if (direction.getAxis() == Direction.Axis.Y) {
+                                    if (blockpos1.getY() > blockpos2.getY()) {
+                                        break label117;
+                                    }
+                                } else if (blockpos1.getY() < blockpos2.getY()) {
+                                    break label117;
+                                }
+
+                                b1 = 0;
+                                break label118;
                             }
-                        } else if (blockpos1.getY() < blockpos2.getY()) {
-                            break label117;
+
+                            b1 = 16;
                         }
-
-                        b1 = 0;
-                        break label118;
-                    }
-
-                        b1 = 16;
-                    }
 
                         byte b2;
-                    label110: {
-                    label109: {
-                        if (direction.getAxis() == Direction.Axis.Z) {
-                            if (blockpos1.getZ().compareTo(blockpos2.getZ()) > 0) {
-                                break label109;
+                        label110:
+                        {
+                            label109:
+                            {
+                                if (direction.getAxis() == Direction.Axis.Z) {
+                                    if (blockpos1.getZ().compareTo(blockpos2.getZ()) > 0) {
+                                        break label109;
+                                    }
+                                } else if (blockpos1.getZ().compareTo(blockpos2.getZ()) < 0) {
+                                    break label109;
+                                }
+
+                                b2 = 0;
+                                break label110;
                             }
-                        } else if (blockpos1.getZ().compareTo(blockpos2.getZ()) < 0) {
-                            break label109;
+
+                            b2 = 16;
                         }
-
-                        b2 = 0;
-                        break label110;
-                    }
-
-                        b2 = 16;
-                    }
 
                         BlockPos blockpos3 = traversalBlock.setWithOffset(blockpos2, b0, b1, b2);
                         double traversalX = WorldBounds.signedDifference(blockpos3.getX(), traversalCamera.blockX()) - traversalCamera.subX();
@@ -1146,8 +1148,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     private void captureFrustum(Matrix4f pViewMatrix, Matrix4f pProjectionMatrix, double pCamX, double pCamY, double pCamZ, Frustum pFrustum) {
         this.capturedFrustum = pFrustum;
         Camera camera = this.minecraft.gameRenderer.getMainCamera();
-        this.exactFrustumPosition = camera.exactPosition() != null ? camera.exactPosition()
-                : SectorVec3.fromApproximate(pCamX, pCamY, pCamZ);
+        this.exactFrustumPosition = camera.exactPosition() != null ? camera.exactPosition() : SectorVec3.fromApproximate(pCamX, pCamY, pCamZ);
         this.capturedFrustum.prepare(camera);
         Matrix4f matrix4f = pProjectionMatrix.copy();
         matrix4f.multiply(pViewMatrix);
@@ -1195,9 +1196,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         double d0 = vec3.x();
         double d1 = vec3.y();
         double d2 = vec3.z();
-        CameraRelativePosition exactCamera = pCamera.getExactPosition() != null
-                ? CameraRelativePosition.of(pCamera.getExactPosition())
-                : null;
+        CameraRelativePosition exactCamera = pCamera.getExactPosition() != null ? CameraRelativePosition.of(pCamera.getExactPosition()) : null;
         this.exactRenderCamera = exactCamera;
         this.exactRenderCameraPosition = pCamera.getExactPosition();
         Matrix4f matrix4f = pPoseStack.last().pose();
@@ -1224,9 +1223,15 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         boolean flag2 = this.minecraft.level.effects().isFoggyAt(Mth.lfloor(d0), Mth.floor(d1)) || this.minecraft.gui.getBossOverlay().shouldCreateWorldFog();
         profilerfiller.popPush("sky");
         RenderSystem.setShader(GameRenderer::getPositionShader);
-        this.renderSky(pPoseStack, pProjectionMatrix, pPartialTick, pCamera, flag2, () -> {
-            FogRenderer.setupFog(pCamera, FogRenderer.FogMode.FOG_SKY, f, flag2, pPartialTick);
-        });
+        this.renderSky(
+                pPoseStack,
+                pProjectionMatrix,
+                pPartialTick,
+                pCamera,
+                flag2,
+                () -> {
+                    FogRenderer.setupFog(pCamera, FogRenderer.FogMode.FOG_SKY, f, flag2, pPartialTick);
+                });
         profilerfiller.popPush("fog");
         FogRenderer.setupFog(pCamera, FogRenderer.FogMode.FOG_TERRAIN, Math.max(f, 32.0F), flag2, pPartialTick);
         profilerfiller.popPush("terrain_setup");
@@ -1267,7 +1272,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         for (Entity entity : this.level.entitiesForRendering()) {
             if (this.entityRenderDispatcher.shouldRender(entity, frustum, d0, d1, d2) || entity.hasIndirectPassenger(this.minecraft.player)) {
                 BlockPos blockpos = entity.blockPosition();
-                if ((this.level.isOutsideBuildHeight(blockpos.getY()) || this.isChunkCompiled(blockpos)) && (entity != pCamera.getEntity() || pCamera.isDetached() || pCamera.getEntity() instanceof LivingEntity && ((LivingEntity) pCamera.getEntity()).isSleeping()) && (!(entity instanceof LocalPlayer) || pCamera.getEntity() == entity)) {
+                if ((this.level.isOutsideBuildHeight(blockpos.getY()) || this.isChunkCompiled(blockpos))
+                        && (entity != pCamera.getEntity() || pCamera.isDetached() || pCamera.getEntity() instanceof LivingEntity && ((LivingEntity) pCamera.getEntity()).isSleeping())
+                        && (!(entity instanceof LocalPlayer) || pCamera.getEntity() == entity)) {
                     ++this.renderedEntities;
                     if (entity.tickCount == 0) {
                         entity.setOldExactPosition(entity.sectorPosition());
@@ -1315,10 +1322,11 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                         if (j1 >= 0) {
                             PoseStack.Pose posestack$pose1 = pPoseStack.last();
                             VertexConsumer vertexconsumer = new SheetedDecalTextureGenerator(this.renderBuffers.crumblingBufferSource().getBuffer(ModelBakery.DESTROY_TYPES.get(j1)), posestack$pose1.pose(), posestack$pose1.normal());
-                            multibuffersource1 = (p_234298_) -> {
-                                VertexConsumer vertexconsumer3 = multibuffersource$buffersource.getBuffer(p_234298_);
-                                return p_234298_.affectsCrumbling() ? VertexMultiConsumer.create(vertexconsumer, vertexconsumer3) : vertexconsumer3;
-                            };
+                            multibuffersource1 =
+                                    p_234298_ -> {
+                                        VertexConsumer vertexconsumer3 = multibuffersource$buffersource.getBuffer(p_234298_);
+                                        return p_234298_.affectsCrumbling() ? VertexMultiConsumer.create(vertexconsumer, vertexconsumer3) : vertexconsumer3;
+                                    };
                         }
                     }
 
@@ -1493,20 +1501,15 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     }
 
     /**
-    * Rebases a block entity's integral world position before it reaches the
-    * float-backed pose stack.  Unlike ordinary entities, block entities have
-    * an exact {@link BlockPos}; retaining those Int1088 X/Z components until this
-    * subtraction keeps models aligned with their intact hitboxes.
-    */
+     * Rebases a block entity's integral world position before it reaches the float-backed pose stack. Unlike ordinary entities, block entities have an exact {@link BlockPos}; retaining those Int1088 X/Z components until this subtraction
+     * keeps models aligned with their intact hitboxes.
+     */
     private void translateBlockEntityToCamera(PoseStack p_109514_, BlockPos pSoundEvent, double pPos, double p_109517_, double pEntity) {
         if (this.exactRenderCamera != null) {
-            p_109514_.translate(this.exactRenderCamera.relativeX(pSoundEvent.getX()),
-                    this.exactRenderCamera.relativeY(pSoundEvent.getY()),
-                    this.exactRenderCamera.relativeZ(pSoundEvent.getZ()));
+            p_109514_.translate(this.exactRenderCamera.relativeX(pSoundEvent.getX()), this.exactRenderCamera.relativeY(pSoundEvent.getY()), this.exactRenderCamera.relativeZ(pSoundEvent.getZ()));
         } else {
             CameraRelativePosition camera = CameraRelativePosition.of(SectorVec3.fromApproximate(pPos, p_109517_, pEntity));
-            p_109514_.translate(camera.relativeX(pSoundEvent.getX()), camera.relativeY(pSoundEvent.getY()),
-                    camera.relativeZ(pSoundEvent.getZ()));
+            p_109514_.translate(camera.relativeX(pSoundEvent.getX()), camera.relativeY(pSoundEvent.getY()), camera.relativeZ(pSoundEvent.getZ()));
         }
     }
 
@@ -1535,8 +1538,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         pRenderType.setupRenderState();
         if (pRenderType == RenderType.translucent()) {
             this.minecraft.getProfiler().push("translucent_sort");
-            SectorVec3 camera = this.exactRenderCameraPosition != null ? this.exactRenderCameraPosition
-                    : SectorVec3.fromApproximate(pCamX, pCamY, pCamZ);
+            SectorVec3 camera = this.exactRenderCameraPosition != null ? this.exactRenderCameraPosition : SectorVec3.fromApproximate(pCamX, pCamY, pCamZ);
             Vec3 movement = this.transparentCameraOld == null ? Vec3.ZERO : camera.relativeTo(this.transparentCameraOld);
             if (this.transparentCameraOld == null || movement.lengthSqr() > 1.0D) {
                 this.transparentCameraOld = camera;
@@ -1553,9 +1555,11 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         }
 
         this.minecraft.getProfiler().push("filterempty");
-        this.minecraft.getProfiler().popPush(() -> {
-            return "render_" + pRenderType;
-        });
+        this.minecraft
+                .getProfiler()
+                .popPush(() -> {
+                    return "render_" + pRenderType;
+                });
         boolean flag = pRenderType != RenderType.translucent();
         ObjectListIterator<LevelRenderer.RenderChunkInfo> objectlistiterator = this.renderChunksInFrustum.listIterator(flag ? 0 : this.renderChunksInFrustum.size());
         ShaderInstance shaderinstance = RenderSystem.getShader();
@@ -1626,10 +1630,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 VertexBuffer vertexbuffer = chunkrenderdispatcher$renderchunk.getBuffer(pRenderType);
                 BlockPos blockpos = chunkrenderdispatcher$renderchunk.getOrigin();
                 if (uniform != null) {
-                    uniform.set(
-                            (float) camRel.relativeX(blockpos.getX()),
-                            (float) camRel.relativeY(blockpos.getY()),
-                            (float) camRel.relativeZ(blockpos.getZ()));
+                    uniform.set((float) camRel.relativeX(blockpos.getX()), (float) camRel.relativeY(blockpos.getY()), (float) camRel.relativeZ(blockpos.getZ()));
                     uniform.upload();
                 }
 
@@ -1655,8 +1656,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         if (this.minecraft.chunkPath || this.minecraft.chunkVisibility) {
             SectorVec3 exactCamera = pCamera.exactPosition();
             Vec3 cameraPosition = pCamera.getPosition();
-            CameraRelativePosition debugCamera = CameraRelativePosition.of(exactCamera != null
-                    ? exactCamera : SectorVec3.fromApproximate(cameraPosition.x, cameraPosition.y, cameraPosition.z));
+            CameraRelativePosition debugCamera = CameraRelativePosition.of(exactCamera != null ? exactCamera : SectorVec3.fromApproximate(cameraPosition.x, cameraPosition.y, cameraPosition.z));
             RenderSystem.depthMask(true);
             RenderSystem.disableCull();
             RenderSystem.enableBlend();
@@ -1683,7 +1683,11 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                         if (levelrenderer$renderchunkinfo.hasSourceDirection(i1)) {
                             Direction direction = DIRECTIONS[i1];
                             bufferbuilder.vertex(8.0D, 8.0D, 8.0D).color(j, k, l, 255).normal((float) direction.getStepX(), (float) direction.getStepY(), (float) direction.getStepZ()).endVertex();
-                            bufferbuilder.vertex((double) (8 - 16 * direction.getStepX()), (double) (8 - 16 * direction.getStepY()), (double) (8 - 16 * direction.getStepZ())).color(j, k, l, 255).normal((float) direction.getStepX(), (float) direction.getStepY(), (float) direction.getStepZ()).endVertex();
+                            bufferbuilder
+                                    .vertex((double) (8 - 16 * direction.getStepX()), (double) (8 - 16 * direction.getStepY()), (double) (8 - 16 * direction.getStepZ()))
+                                    .color(j, k, l, 255)
+                                    .normal((float) direction.getStepX(), (float) direction.getStepY(), (float) direction.getStepZ())
+                                    .endVertex();
                         }
                     }
 
@@ -1702,8 +1706,16 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                             boolean flag = chunkrenderdispatcher$renderchunk.getCompiledChunk().facesCanSeeEachother(direction2, direction1);
                             if (!flag) {
                                 ++j1;
-                                bufferbuilder.vertex((double) (8 + 8 * direction2.getStepX()), (double) (8 + 8 * direction2.getStepY()), (double) (8 + 8 * direction2.getStepZ())).color(255, 0, 0, 255).normal((float) direction2.getStepX(), (float) direction2.getStepY(), (float) direction2.getStepZ()).endVertex();
-                                bufferbuilder.vertex((double) (8 + 8 * direction1.getStepX()), (double) (8 + 8 * direction1.getStepY()), (double) (8 + 8 * direction1.getStepZ())).color(255, 0, 0, 255).normal((float) direction1.getStepX(), (float) direction1.getStepY(), (float) direction1.getStepZ()).endVertex();
+                                bufferbuilder
+                                        .vertex((double) (8 + 8 * direction2.getStepX()), (double) (8 + 8 * direction2.getStepY()), (double) (8 + 8 * direction2.getStepZ()))
+                                        .color(255, 0, 0, 255)
+                                        .normal((float) direction2.getStepX(), (float) direction2.getStepY(), (float) direction2.getStepZ())
+                                        .endVertex();
+                                bufferbuilder
+                                        .vertex((double) (8 + 8 * direction1.getStepX()), (double) (8 + 8 * direction1.getStepY()), (double) (8 + 8 * direction1.getStepZ()))
+                                        .color(255, 0, 0, 255)
+                                        .normal((float) direction1.getStepX(), (float) direction1.getStepY(), (float) direction1.getStepZ())
+                                        .endVertex();
                             }
                         }
                     }
@@ -2166,52 +2178,148 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     float f18 = (float) (k * 8);
                     float f19 = (float) (l * 8);
                     if (f17 > -5.0F) {
-                        pBuilder.vertex((double) (f18 + 0.0F), (double) (f17 + 0.0F), (double) (f19 + 8.0F)).uv((f18 + 0.0F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4).color(f11, f12, f13, 0.8F).normal(0.0F, -1.0F, 0.0F).endVertex();
-                        pBuilder.vertex((double) (f18 + 8.0F), (double) (f17 + 0.0F), (double) (f19 + 8.0F)).uv((f18 + 8.0F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4).color(f11, f12, f13, 0.8F).normal(0.0F, -1.0F, 0.0F).endVertex();
-                        pBuilder.vertex((double) (f18 + 8.0F), (double) (f17 + 0.0F), (double) (f19 + 0.0F)).uv((f18 + 8.0F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4).color(f11, f12, f13, 0.8F).normal(0.0F, -1.0F, 0.0F).endVertex();
-                        pBuilder.vertex((double) (f18 + 0.0F), (double) (f17 + 0.0F), (double) (f19 + 0.0F)).uv((f18 + 0.0F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4).color(f11, f12, f13, 0.8F).normal(0.0F, -1.0F, 0.0F).endVertex();
+                        pBuilder.vertex((double) (f18 + 0.0F), (double) (f17 + 0.0F), (double) (f19 + 8.0F))
+                                .uv((f18 + 0.0F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4)
+                                .color(f11, f12, f13, 0.8F)
+                                .normal(0.0F, -1.0F, 0.0F)
+                                .endVertex();
+                        pBuilder.vertex((double) (f18 + 8.0F), (double) (f17 + 0.0F), (double) (f19 + 8.0F))
+                                .uv((f18 + 8.0F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4)
+                                .color(f11, f12, f13, 0.8F)
+                                .normal(0.0F, -1.0F, 0.0F)
+                                .endVertex();
+                        pBuilder.vertex((double) (f18 + 8.0F), (double) (f17 + 0.0F), (double) (f19 + 0.0F))
+                                .uv((f18 + 8.0F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4)
+                                .color(f11, f12, f13, 0.8F)
+                                .normal(0.0F, -1.0F, 0.0F)
+                                .endVertex();
+                        pBuilder.vertex((double) (f18 + 0.0F), (double) (f17 + 0.0F), (double) (f19 + 0.0F))
+                                .uv((f18 + 0.0F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4)
+                                .color(f11, f12, f13, 0.8F)
+                                .normal(0.0F, -1.0F, 0.0F)
+                                .endVertex();
                     }
 
                     if (f17 <= 5.0F) {
-                        pBuilder.vertex((double) (f18 + 0.0F), (double) (f17 + 4.0F - 9.765625E-4F), (double) (f19 + 8.0F)).uv((f18 + 0.0F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4).color(f5, f6, f7, 0.8F).normal(0.0F, 1.0F, 0.0F).endVertex();
-                        pBuilder.vertex((double) (f18 + 8.0F), (double) (f17 + 4.0F - 9.765625E-4F), (double) (f19 + 8.0F)).uv((f18 + 8.0F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4).color(f5, f6, f7, 0.8F).normal(0.0F, 1.0F, 0.0F).endVertex();
-                        pBuilder.vertex((double) (f18 + 8.0F), (double) (f17 + 4.0F - 9.765625E-4F), (double) (f19 + 0.0F)).uv((f18 + 8.0F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4).color(f5, f6, f7, 0.8F).normal(0.0F, 1.0F, 0.0F).endVertex();
-                        pBuilder.vertex((double) (f18 + 0.0F), (double) (f17 + 4.0F - 9.765625E-4F), (double) (f19 + 0.0F)).uv((f18 + 0.0F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4).color(f5, f6, f7, 0.8F).normal(0.0F, 1.0F, 0.0F).endVertex();
+                        pBuilder.vertex((double) (f18 + 0.0F), (double) (f17 + 4.0F - 9.765625E-4F), (double) (f19 + 8.0F))
+                                .uv((f18 + 0.0F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4)
+                                .color(f5, f6, f7, 0.8F)
+                                .normal(0.0F, 1.0F, 0.0F)
+                                .endVertex();
+                        pBuilder.vertex((double) (f18 + 8.0F), (double) (f17 + 4.0F - 9.765625E-4F), (double) (f19 + 8.0F))
+                                .uv((f18 + 8.0F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4)
+                                .color(f5, f6, f7, 0.8F)
+                                .normal(0.0F, 1.0F, 0.0F)
+                                .endVertex();
+                        pBuilder.vertex((double) (f18 + 8.0F), (double) (f17 + 4.0F - 9.765625E-4F), (double) (f19 + 0.0F))
+                                .uv((f18 + 8.0F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4)
+                                .color(f5, f6, f7, 0.8F)
+                                .normal(0.0F, 1.0F, 0.0F)
+                                .endVertex();
+                        pBuilder.vertex((double) (f18 + 0.0F), (double) (f17 + 4.0F - 9.765625E-4F), (double) (f19 + 0.0F))
+                                .uv((f18 + 0.0F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4)
+                                .color(f5, f6, f7, 0.8F)
+                                .normal(0.0F, 1.0F, 0.0F)
+                                .endVertex();
                     }
 
                     if (k > -1) {
                         for (int i1 = 0; i1 < 8; ++i1) {
-                            pBuilder.vertex((double) (f18 + (float) i1 + 0.0F), (double) (f17 + 0.0F), (double) (f19 + 8.0F)).uv((f18 + (float) i1 + 0.5F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4).color(f8, f9, f10, 0.8F).normal(-1.0F, 0.0F, 0.0F).endVertex();
-                            pBuilder.vertex((double) (f18 + (float) i1 + 0.0F), (double) (f17 + 4.0F), (double) (f19 + 8.0F)).uv((f18 + (float) i1 + 0.5F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4).color(f8, f9, f10, 0.8F).normal(-1.0F, 0.0F, 0.0F).endVertex();
-                            pBuilder.vertex((double) (f18 + (float) i1 + 0.0F), (double) (f17 + 4.0F), (double) (f19 + 0.0F)).uv((f18 + (float) i1 + 0.5F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4).color(f8, f9, f10, 0.8F).normal(-1.0F, 0.0F, 0.0F).endVertex();
-                            pBuilder.vertex((double) (f18 + (float) i1 + 0.0F), (double) (f17 + 0.0F), (double) (f19 + 0.0F)).uv((f18 + (float) i1 + 0.5F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4).color(f8, f9, f10, 0.8F).normal(-1.0F, 0.0F, 0.0F).endVertex();
+                            pBuilder.vertex((double) (f18 + (float) i1 + 0.0F), (double) (f17 + 0.0F), (double) (f19 + 8.0F))
+                                    .uv((f18 + (float) i1 + 0.5F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4)
+                                    .color(f8, f9, f10, 0.8F)
+                                    .normal(-1.0F, 0.0F, 0.0F)
+                                    .endVertex();
+                            pBuilder.vertex((double) (f18 + (float) i1 + 0.0F), (double) (f17 + 4.0F), (double) (f19 + 8.0F))
+                                    .uv((f18 + (float) i1 + 0.5F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4)
+                                    .color(f8, f9, f10, 0.8F)
+                                    .normal(-1.0F, 0.0F, 0.0F)
+                                    .endVertex();
+                            pBuilder.vertex((double) (f18 + (float) i1 + 0.0F), (double) (f17 + 4.0F), (double) (f19 + 0.0F))
+                                    .uv((f18 + (float) i1 + 0.5F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4)
+                                    .color(f8, f9, f10, 0.8F)
+                                    .normal(-1.0F, 0.0F, 0.0F)
+                                    .endVertex();
+                            pBuilder.vertex((double) (f18 + (float) i1 + 0.0F), (double) (f17 + 0.0F), (double) (f19 + 0.0F))
+                                    .uv((f18 + (float) i1 + 0.5F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4)
+                                    .color(f8, f9, f10, 0.8F)
+                                    .normal(-1.0F, 0.0F, 0.0F)
+                                    .endVertex();
                         }
                     }
 
                     if (k <= 1) {
                         for (int j2 = 0; j2 < 8; ++j2) {
-                            pBuilder.vertex((double) (f18 + (float) j2 + 1.0F - 9.765625E-4F), (double) (f17 + 0.0F), (double) (f19 + 8.0F)).uv((f18 + (float) j2 + 0.5F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4).color(f8, f9, f10, 0.8F).normal(1.0F, 0.0F, 0.0F).endVertex();
-                            pBuilder.vertex((double) (f18 + (float) j2 + 1.0F - 9.765625E-4F), (double) (f17 + 4.0F), (double) (f19 + 8.0F)).uv((f18 + (float) j2 + 0.5F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4).color(f8, f9, f10, 0.8F).normal(1.0F, 0.0F, 0.0F).endVertex();
-                            pBuilder.vertex((double) (f18 + (float) j2 + 1.0F - 9.765625E-4F), (double) (f17 + 4.0F), (double) (f19 + 0.0F)).uv((f18 + (float) j2 + 0.5F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4).color(f8, f9, f10, 0.8F).normal(1.0F, 0.0F, 0.0F).endVertex();
-                            pBuilder.vertex((double) (f18 + (float) j2 + 1.0F - 9.765625E-4F), (double) (f17 + 0.0F), (double) (f19 + 0.0F)).uv((f18 + (float) j2 + 0.5F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4).color(f8, f9, f10, 0.8F).normal(1.0F, 0.0F, 0.0F).endVertex();
+                            pBuilder.vertex((double) (f18 + (float) j2 + 1.0F - 9.765625E-4F), (double) (f17 + 0.0F), (double) (f19 + 8.0F))
+                                    .uv((f18 + (float) j2 + 0.5F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4)
+                                    .color(f8, f9, f10, 0.8F)
+                                    .normal(1.0F, 0.0F, 0.0F)
+                                    .endVertex();
+                            pBuilder.vertex((double) (f18 + (float) j2 + 1.0F - 9.765625E-4F), (double) (f17 + 4.0F), (double) (f19 + 8.0F))
+                                    .uv((f18 + (float) j2 + 0.5F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4)
+                                    .color(f8, f9, f10, 0.8F)
+                                    .normal(1.0F, 0.0F, 0.0F)
+                                    .endVertex();
+                            pBuilder.vertex((double) (f18 + (float) j2 + 1.0F - 9.765625E-4F), (double) (f17 + 4.0F), (double) (f19 + 0.0F))
+                                    .uv((f18 + (float) j2 + 0.5F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4)
+                                    .color(f8, f9, f10, 0.8F)
+                                    .normal(1.0F, 0.0F, 0.0F)
+                                    .endVertex();
+                            pBuilder.vertex((double) (f18 + (float) j2 + 1.0F - 9.765625E-4F), (double) (f17 + 0.0F), (double) (f19 + 0.0F))
+                                    .uv((f18 + (float) j2 + 0.5F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4)
+                                    .color(f8, f9, f10, 0.8F)
+                                    .normal(1.0F, 0.0F, 0.0F)
+                                    .endVertex();
                         }
                     }
 
                     if (l > -1) {
                         for (int k2 = 0; k2 < 8; ++k2) {
-                            pBuilder.vertex((double) (f18 + 0.0F), (double) (f17 + 4.0F), (double) (f19 + (float) k2 + 0.0F)).uv((f18 + 0.0F) * 0.00390625F + f3, (f19 + (float) k2 + 0.5F) * 0.00390625F + f4).color(f14, f15, f16, 0.8F).normal(0.0F, 0.0F, -1.0F).endVertex();
-                            pBuilder.vertex((double) (f18 + 8.0F), (double) (f17 + 4.0F), (double) (f19 + (float) k2 + 0.0F)).uv((f18 + 8.0F) * 0.00390625F + f3, (f19 + (float) k2 + 0.5F) * 0.00390625F + f4).color(f14, f15, f16, 0.8F).normal(0.0F, 0.0F, -1.0F).endVertex();
-                            pBuilder.vertex((double) (f18 + 8.0F), (double) (f17 + 0.0F), (double) (f19 + (float) k2 + 0.0F)).uv((f18 + 8.0F) * 0.00390625F + f3, (f19 + (float) k2 + 0.5F) * 0.00390625F + f4).color(f14, f15, f16, 0.8F).normal(0.0F, 0.0F, -1.0F).endVertex();
-                            pBuilder.vertex((double) (f18 + 0.0F), (double) (f17 + 0.0F), (double) (f19 + (float) k2 + 0.0F)).uv((f18 + 0.0F) * 0.00390625F + f3, (f19 + (float) k2 + 0.5F) * 0.00390625F + f4).color(f14, f15, f16, 0.8F).normal(0.0F, 0.0F, -1.0F).endVertex();
+                            pBuilder.vertex((double) (f18 + 0.0F), (double) (f17 + 4.0F), (double) (f19 + (float) k2 + 0.0F))
+                                    .uv((f18 + 0.0F) * 0.00390625F + f3, (f19 + (float) k2 + 0.5F) * 0.00390625F + f4)
+                                    .color(f14, f15, f16, 0.8F)
+                                    .normal(0.0F, 0.0F, -1.0F)
+                                    .endVertex();
+                            pBuilder.vertex((double) (f18 + 8.0F), (double) (f17 + 4.0F), (double) (f19 + (float) k2 + 0.0F))
+                                    .uv((f18 + 8.0F) * 0.00390625F + f3, (f19 + (float) k2 + 0.5F) * 0.00390625F + f4)
+                                    .color(f14, f15, f16, 0.8F)
+                                    .normal(0.0F, 0.0F, -1.0F)
+                                    .endVertex();
+                            pBuilder.vertex((double) (f18 + 8.0F), (double) (f17 + 0.0F), (double) (f19 + (float) k2 + 0.0F))
+                                    .uv((f18 + 8.0F) * 0.00390625F + f3, (f19 + (float) k2 + 0.5F) * 0.00390625F + f4)
+                                    .color(f14, f15, f16, 0.8F)
+                                    .normal(0.0F, 0.0F, -1.0F)
+                                    .endVertex();
+                            pBuilder.vertex((double) (f18 + 0.0F), (double) (f17 + 0.0F), (double) (f19 + (float) k2 + 0.0F))
+                                    .uv((f18 + 0.0F) * 0.00390625F + f3, (f19 + (float) k2 + 0.5F) * 0.00390625F + f4)
+                                    .color(f14, f15, f16, 0.8F)
+                                    .normal(0.0F, 0.0F, -1.0F)
+                                    .endVertex();
                         }
                     }
 
                     if (l <= 1) {
                         for (int l2 = 0; l2 < 8; ++l2) {
-                            pBuilder.vertex((double) (f18 + 0.0F), (double) (f17 + 4.0F), (double) (f19 + (float) l2 + 1.0F - 9.765625E-4F)).uv((f18 + 0.0F) * 0.00390625F + f3, (f19 + (float) l2 + 0.5F) * 0.00390625F + f4).color(f14, f15, f16, 0.8F).normal(0.0F, 0.0F, 1.0F).endVertex();
-                            pBuilder.vertex((double) (f18 + 8.0F), (double) (f17 + 4.0F), (double) (f19 + (float) l2 + 1.0F - 9.765625E-4F)).uv((f18 + 8.0F) * 0.00390625F + f3, (f19 + (float) l2 + 0.5F) * 0.00390625F + f4).color(f14, f15, f16, 0.8F).normal(0.0F, 0.0F, 1.0F).endVertex();
-                            pBuilder.vertex((double) (f18 + 8.0F), (double) (f17 + 0.0F), (double) (f19 + (float) l2 + 1.0F - 9.765625E-4F)).uv((f18 + 8.0F) * 0.00390625F + f3, (f19 + (float) l2 + 0.5F) * 0.00390625F + f4).color(f14, f15, f16, 0.8F).normal(0.0F, 0.0F, 1.0F).endVertex();
-                            pBuilder.vertex((double) (f18 + 0.0F), (double) (f17 + 0.0F), (double) (f19 + (float) l2 + 1.0F - 9.765625E-4F)).uv((f18 + 0.0F) * 0.00390625F + f3, (f19 + (float) l2 + 0.5F) * 0.00390625F + f4).color(f14, f15, f16, 0.8F).normal(0.0F, 0.0F, 1.0F).endVertex();
+                            pBuilder.vertex((double) (f18 + 0.0F), (double) (f17 + 4.0F), (double) (f19 + (float) l2 + 1.0F - 9.765625E-4F))
+                                    .uv((f18 + 0.0F) * 0.00390625F + f3, (f19 + (float) l2 + 0.5F) * 0.00390625F + f4)
+                                    .color(f14, f15, f16, 0.8F)
+                                    .normal(0.0F, 0.0F, 1.0F)
+                                    .endVertex();
+                            pBuilder.vertex((double) (f18 + 8.0F), (double) (f17 + 4.0F), (double) (f19 + (float) l2 + 1.0F - 9.765625E-4F))
+                                    .uv((f18 + 8.0F) * 0.00390625F + f3, (f19 + (float) l2 + 0.5F) * 0.00390625F + f4)
+                                    .color(f14, f15, f16, 0.8F)
+                                    .normal(0.0F, 0.0F, 1.0F)
+                                    .endVertex();
+                            pBuilder.vertex((double) (f18 + 8.0F), (double) (f17 + 0.0F), (double) (f19 + (float) l2 + 1.0F - 9.765625E-4F))
+                                    .uv((f18 + 8.0F) * 0.00390625F + f3, (f19 + (float) l2 + 0.5F) * 0.00390625F + f4)
+                                    .color(f14, f15, f16, 0.8F)
+                                    .normal(0.0F, 0.0F, 1.0F)
+                                    .endVertex();
+                            pBuilder.vertex((double) (f18 + 0.0F), (double) (f17 + 0.0F), (double) (f19 + (float) l2 + 1.0F - 9.765625E-4F))
+                                    .uv((f18 + 0.0F) * 0.00390625F + f3, (f19 + (float) l2 + 0.5F) * 0.00390625F + f4)
+                                    .color(f14, f15, f16, 0.8F)
+                                    .normal(0.0F, 0.0F, 1.0F)
+                                    .endVertex();
                         }
                     }
                 }
@@ -2280,8 +2388,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
     private void renderWorldBorder(Camera pCamera) {
         // Disabled borders have no geometry; never consult approximate camera X/Z.
-        if (Double.isInfinite(this.level.getWorldBorder().getDistanceToBorder(pCamera.exactPosition())))
-            return;
+        if (Double.isInfinite(this.level.getWorldBorder().getDistanceToBorder(pCamera.exactPosition()))) return;
         BufferBuilder bufferbuilder = Tesselator.getInstance().getBuilder();
         WorldBorder worldborder = this.level.getWorldBorder();
         double d0 = (double) (this.minecraft.options.getEffectiveRenderDistance() * 16);
@@ -2406,8 +2513,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             y = (double) pPos.getY() - pCamY;
             z = CameraRelativePosition.of(SectorVec3.fromApproximate(pCamX, pCamY, pCamZ)).relativeZ(pPos.getZ());
         }
-        renderShape(pPoseStack, pConsumer, pState.getShape(this.level, pPos, CollisionContext.of(pEntity)),
-                x, y, z, 0.0F, 0.0F, 0.0F, 0.4F);
+        renderShape(pPoseStack, pConsumer, pState.getShape(this.level, pPos, CollisionContext.of(pEntity)), x, y, z, 0.0F, 0.0F, 0.0F, 0.4F);
     }
 
     public static void renderVoxelShape(PoseStack pPoseStack, VertexConsumer pConsumer, VoxelShape pShape, double pX, double pY, double pZ, float pRed, float pGreen, float pBlue, float pAlpha) {
@@ -2452,7 +2558,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         renderLineBox(pPoseStack, pConsumer, pMinX, pMinY, pMinZ, pMaxX, pMaxY, pMaxZ, pRed, pGreen, pBlue, pAlpha, pRed, pGreen, pBlue);
     }
 
-    public static void renderLineBox(PoseStack pPoseStack, VertexConsumer pConsumer, double pMinX, double pMinY, double pMinZ, double pMaxX, double pMaxY, double pMaxZ, float pRed, float pGreen, float pBlue, float pAlpha, float pRed2, float pGreen2, float pBlue2) {
+    public static void renderLineBox(
+            PoseStack pPoseStack, VertexConsumer pConsumer, double pMinX, double pMinY, double pMinZ, double pMaxX, double pMaxY, double pMaxZ, float pRed, float pGreen, float pBlue, float pAlpha, float pRed2, float pGreen2, float pBlue2) {
         Matrix4f matrix4f = pPoseStack.last().pose();
         Matrix3f matrix3f = pPoseStack.last().normal();
         float f = (float) pMinX;
@@ -2525,8 +2632,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     }
 
     private void setBlockDirty(BlockPos pPos, boolean pReRenderOnMainThread) {
-        this.setBlocksDirty(pPos.getX(), pPos.getY(), pPos.getZ(),
-                pPos.getX(), pPos.getY(), pPos.getZ(), pReRenderOnMainThread);
+        this.setBlocksDirty(pPos.getX(), pPos.getY(), pPos.getZ(), pPos.getX(), pPos.getY(), pPos.getZ(), pReRenderOnMainThread);
     }
 
     public void setBlocksDirty(long pMinX, int pMinY, long pMinZ, long pMaxX, int pMaxY, long pMaxZ) {
@@ -2544,17 +2650,14 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         Int1088 maxZ = WorldBounds.addBlockOffset(pMinZ.compareTo(pMaxZ) >= 0 ? pMinZ : pMaxZ, 1).shiftRight(4);
         long minY = (long) Math.min(pMinY, pMaxY) - 1L;
         long maxY = (long) Math.max(pMinY, pMaxY) + 1L;
-        if (this.viewArea == null)
-            return;
-        if (this.viewArea.trySetDirtyRange(minX, minY >> 4, minZ, maxX, maxY >> 4, maxZ, pReRenderOnMainThread))
-            return;
+        if (this.viewArea == null) return;
+        if (this.viewArea.trySetDirtyRange(minX, minY >> 4, minZ, maxX, maxY >> 4, maxZ, pReRenderOnMainThread)) return;
         // Work is bounded by the allocated view, even for a world-sized invalidation.
         for (ChunkRenderDispatcher.RenderChunk chunk : this.viewArea.chunks) {
             BlockPos origin = chunk.getOrigin();
             Int1088 x = origin.getX().shiftRight(4);
             Int1088 z = origin.getZ().shiftRight(4);
-            if (x.compareTo(minX) >= 0 && x.compareTo(maxX) <= 0 && z.compareTo(minZ) >= 0 && z.compareTo(maxZ) <= 0
-                    && ((long) origin.getY() >> 4) >= (minY >> 4) && ((long) origin.getY() >> 4) <= (maxY >> 4))
+            if (x.compareTo(minX) >= 0 && x.compareTo(maxX) <= 0 && z.compareTo(minZ) >= 0 && z.compareTo(maxZ) <= 0 && ((long) origin.getY() >> 4) >= (minY >> 4) && ((long) origin.getY() >> 4) <= (maxY >> 4))
                 chunk.setDirty(pReRenderOnMainThread);
         }
     }
@@ -2572,18 +2675,15 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     public void setSectionDirtyWithNeighbors(Int1088 pSectionX, int pSectionY, Int1088 pSectionZ) {
         for (long zOffset = -1L; zOffset <= 1L; ++zOffset) {
             Int1088 sectionZ = WorldBounds.tryAddChunkOffset(pSectionZ, zOffset);
-            if (sectionZ == null)
-                continue;
+            if (sectionZ == null) continue;
 
             for (long xOffset = -1L; xOffset <= 1L; ++xOffset) {
                 Int1088 sectionX = WorldBounds.tryAddChunkOffset(pSectionX, xOffset);
-                if (sectionX == null)
-                    continue;
+                if (sectionX == null) continue;
 
                 for (int yOffset = -1; yOffset <= 1; ++yOffset) {
                     long sectionY = (long) pSectionY + yOffset;
-                    if (sectionY >= Integer.MIN_VALUE && sectionY <= Integer.MAX_VALUE)
-                        this.setSectionDirty(sectionX, (int) sectionY, sectionZ);
+                    if (sectionY >= Integer.MIN_VALUE && sectionY <= Integer.MAX_VALUE) this.setSectionDirty(sectionX, (int) sectionY, sectionZ);
                 }
             }
         }
@@ -2634,8 +2734,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     }
 
     /** Adds an exact particle and applies the limiter in camera-relative space. */
-    public void addParticle(ParticleOptions options, boolean force, boolean alwaysVisible,
-            SectorVec3 position, double xd, double yd, double zd) {
+    public void addParticle(ParticleOptions options, boolean force, boolean alwaysVisible, SectorVec3 position, double xd, double yd, double zd) {
         try {
             this.addParticleInternal(options, force, alwaysVisible, position, xd, yd, zd);
         } catch (Throwable throwable) {
@@ -2653,20 +2752,17 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     }
 
     @Nullable
-    private Particle addParticleInternal(ParticleOptions options, boolean force, double x, double y, double z,
-            double xd, double yd, double zd) {
+    private Particle addParticleInternal(ParticleOptions options, boolean force, double x, double y, double z, double xd, double yd, double zd) {
         return this.addParticleInternal(options, force, SectorVec3.fromApproximate(x, y, z), xd, yd, zd);
     }
 
     @Nullable
-    private Particle addParticleInternal(ParticleOptions options, boolean force, SectorVec3 position,
-            double xd, double yd, double zd) {
+    private Particle addParticleInternal(ParticleOptions options, boolean force, SectorVec3 position, double xd, double yd, double zd) {
         return this.addParticleInternal(options, force, false, position, xd, yd, zd);
     }
 
     @Nullable
-    private Particle addParticleInternal(ParticleOptions options, boolean force, boolean alwaysVisible,
-            SectorVec3 position, double xd, double yd, double zd) {
+    private Particle addParticleInternal(ParticleOptions options, boolean force, boolean alwaysVisible, SectorVec3 position, double xd, double yd, double zd) {
         Camera camera = this.minecraft.gameRenderer.getMainCamera();
         if (this.minecraft != null && camera.isInitialized() && this.minecraft.particleEngine != null) {
             ParticleStatus particleStatus = this.calculateParticleLevel(alwaysVisible);
@@ -2699,8 +2795,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         return particlestatus;
     }
 
-    public void clear() {
-    }
+    public void clear() {}
 
     public void globalLevelEvent(int pType, BlockPos pPos, int pData) {
         switch (pType) {
@@ -2922,8 +3017,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 long i1 = direction1.getStepX();
                 int l1 = direction1.getStepY();
                 long i3 = direction1.getStepZ();
-                SectorVec3 basePosition = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D + (double) i1 * 0.6D,
-                        (double) pPos.getY() + 0.5D + (double) l1 * 0.6D, pPos.getZ(), 0.5D + (double) i3 * 0.6D);
+                SectorVec3 basePosition = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D + (double) i1 * 0.6D, (double) pPos.getY() + 0.5D + (double) l1 * 0.6D, pPos.getZ(), 0.5D + (double) i3 * 0.6D);
 
                 for (int i4 = 0; i4 < 10; ++i4) {
                     double d31 = randomsource.nextDouble() * 0.2D + 0.01D;
@@ -2947,12 +3041,11 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 break;
             case 2002:
             case 2007:
-                SectorVec3 potionPosition = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D,
-                        (double) pPos.getY(), pPos.getZ(), 0.5D);
+                SectorVec3 potionPosition = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY(), pPos.getZ(), 0.5D);
 
                 for (int l = 0; l < 8; ++l) {
-                    this.addParticle(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.SPLASH_POTION)), potionPosition,
-                            randomsource.nextGaussian() * 0.15D, randomsource.nextDouble() * 0.2D, randomsource.nextGaussian() * 0.15D);
+                    this.addParticle(
+                            new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.SPLASH_POTION)), potionPosition, randomsource.nextGaussian() * 0.15D, randomsource.nextDouble() * 0.2D, randomsource.nextGaussian() * 0.15D);
                 }
 
                 float f4 = (float) (pData >> 16 & 255) / 255.0F;
@@ -2966,8 +3059,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     double d30 = Math.cos(d26) * d21;
                     double d2 = 0.01D + randomsource.nextDouble() * 0.5D;
                     double d4 = Math.sin(d26) * d21;
-                    Particle particle = this.addParticleInternal(particleoptions, particleoptions.getType().getOverrideLimiter(),
-                            potionPosition.add(d30 * 0.1D, 0.3D, d4 * 0.1D), d30, d2, d4);
+                    Particle particle = this.addParticleInternal(particleoptions, particleoptions.getType().getOverrideLimiter(), potionPosition.add(d30 * 0.1D, 0.3D, d4 * 0.1D), d30, d2, d4);
                     if (particle != null) {
                         float f3 = 0.75F + randomsource.nextFloat() * 0.25F;
                         particle.setColor(f4 * f3, f6 * f3, f8 * f3);
@@ -2978,12 +3070,10 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 this.level.playLocalSound(pPos, SoundEvents.SPLASH_POTION_BREAK, SoundSource.NEUTRAL, 1.0F, randomsource.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 2003:
-                SectorVec3 eyePosition = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D,
-                        (double) pPos.getY(), pPos.getZ(), 0.5D);
+                SectorVec3 eyePosition = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY(), pPos.getZ(), 0.5D);
 
                 for (int l3 = 0; l3 < 8; ++l3) {
-                    this.addParticle(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.ENDER_EYE)), eyePosition,
-                            randomsource.nextGaussian() * 0.15D, randomsource.nextDouble() * 0.2D, randomsource.nextGaussian() * 0.15D);
+                    this.addParticle(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.ENDER_EYE)), eyePosition, randomsource.nextGaussian() * 0.15D, randomsource.nextDouble() * 0.2D, randomsource.nextGaussian() * 0.15D);
                 }
 
                 for (double d20 = 0.0D; d20 < (Math.PI * 2D); d20 += 0.15707963267948966D) {
@@ -2994,10 +3084,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 break;
             case 2004:
                 for (int k = 0; k < 20; ++k) {
-                    SectorVec3 position = SectorVec3.fromBlockAndFraction(pPos.getX(),
-                            0.5D + (randomsource.nextDouble() - 0.5D) * 2.0D,
-                            (double) pPos.getY() + 0.5D + (randomsource.nextDouble() - 0.5D) * 2.0D,
-                            pPos.getZ(), 0.5D + (randomsource.nextDouble() - 0.5D) * 2.0D);
+                    SectorVec3 position =
+                            SectorVec3.fromBlockAndFraction(
+                                    pPos.getX(), 0.5D + (randomsource.nextDouble() - 0.5D) * 2.0D, (double) pPos.getY() + 0.5D + (randomsource.nextDouble() - 0.5D) * 2.0D, pPos.getZ(), 0.5D + (randomsource.nextDouble() - 0.5D) * 2.0D);
                     this.level.addParticle(ParticleTypes.SMOKE, position, 0.0D, 0.0D, 0.0D);
                     this.level.addParticle(ParticleTypes.FLAME, position, 0.0D, 0.0D, 0.0D);
                 }
@@ -3012,10 +3101,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     double d16 = (double) (Mth.cos(f10) * f7);
                     double d23 = 0.01D + randomsource.nextDouble() * 0.5D;
                     double d29 = (double) (Mth.sin(f10) * f7);
-                    Particle particle1 = this.addParticleInternal(ParticleTypes.DRAGON_BREATH, false,
-                            SectorVec3.fromBlockAndFraction(pPos.getX(), d16 * 0.1D, (double) pPos.getY() + 0.3D,
-                                    pPos.getZ(), d29 * 0.1D),
-                            d16, d23, d29);
+                    Particle particle1 = this.addParticleInternal(ParticleTypes.DRAGON_BREATH, false, SectorVec3.fromBlockAndFraction(pPos.getX(), d16 * 0.1D, (double) pPos.getY() + 0.3D, pPos.getZ(), d29 * 0.1D), d16, d23, d29);
                     if (particle1 != null) {
                         particle1.setPower(f7);
                     }
@@ -3069,9 +3155,11 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     byte b0 = (byte) (pData & 63);
                     IntProvider intprovider = UniformInt.of(0, i);
                     float f1 = 0.005F;
-                    Supplier<Vec3> supplier = () -> {
-                        return new Vec3(Mth.nextDouble(randomsource, (double) -0.005F, (double) 0.005F), Mth.nextDouble(randomsource, (double) -0.005F, (double) 0.005F), Mth.nextDouble(randomsource, (double) -0.005F, (double) 0.005F));
-                    };
+                    Supplier<Vec3> supplier =
+                            () -> {
+                                return new Vec3(
+                                        Mth.nextDouble(randomsource, (double) -0.005F, (double) 0.005F), Mth.nextDouble(randomsource, (double) -0.005F, (double) 0.005F), Mth.nextDouble(randomsource, (double) -0.005F, (double) 0.005F));
+                            };
                     if (b0 == 0) {
                         for (Direction direction : Direction.values()) {
                             float f2 = direction == Direction.DOWN ? (float) Math.PI : 0.0F;
@@ -3096,8 +3184,12 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                         float f12 = 2.0F * randomsource.nextFloat() - 1.0F;
                         float f14 = 2.0F * randomsource.nextFloat() - 1.0F;
                         float f15 = 2.0F * randomsource.nextFloat() - 1.0F;
-                        this.level.addParticle(ParticleTypes.SCULK_CHARGE_POP, SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D + (double) (f12 * f9), (double) pPos.getY() + 0.5D + (double) (f14 * f9), pPos.getZ(), 0.5D + (double) (f15 * f9)), (double) (f12 * 0.07F),
-                                (double) (f14 * 0.07F), (double) (f15 * 0.07F));
+                        this.level.addParticle(
+                                ParticleTypes.SCULK_CHARGE_POP,
+                                SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D + (double) (f12 * f9), (double) pPos.getY() + 0.5D + (double) (f14 * f9), pPos.getZ(), 0.5D + (double) (f15 * f9)),
+                                (double) (f12 * 0.07F),
+                                (double) (f14 * 0.07F),
+                                (double) (f15 * 0.07F));
                     }
                 }
                 break;
@@ -3106,9 +3198,13 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     this.level.addParticle(new ShriekParticleOption(j * 5), false, SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + SculkShriekerBlock.TOP_Y, pPos.getZ(), 0.5D), 0.0D, 0.0D, 0.0D);
                 }
 
-                this.level.playLocalSound(SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D,
-                        (double) pPos.getY() + SculkShriekerBlock.TOP_Y, pPos.getZ(), 0.5D),
-                        SoundEvents.SCULK_SHRIEKER_SHRIEK, SoundSource.BLOCKS, 2.0F, 0.6F + this.level.random.nextFloat() * 0.4F, false);
+                this.level.playLocalSound(
+                        SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + SculkShriekerBlock.TOP_Y, pPos.getZ(), 0.5D),
+                        SoundEvents.SCULK_SHRIEKER_SHRIEK,
+                        SoundSource.BLOCKS,
+                        2.0F,
+                        0.6F + this.level.random.nextFloat() * 0.4F,
+                        false);
         }
     }
 
@@ -3126,9 +3222,13 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
             blockdestructionprogress1.setProgress(pProgress);
             blockdestructionprogress1.updateTick(this.ticks);
-            this.destructionProgress.computeIfAbsent(blockdestructionprogress1.getPos(), (p_234254_) -> {
-                                        return Sets.newTreeSet();
-                                    }).add(blockdestructionprogress1);
+            this.destructionProgress
+                    .computeIfAbsent(
+                            blockdestructionprogress1.getPos(),
+                            p_234254_ -> {
+                                return Sets.newTreeSet();
+                            })
+                    .add(blockdestructionprogress1);
         } else {
             BlockDestructionProgress blockdestructionprogress = this.destroyingBlocks.remove(pBreakerId);
             if (blockdestructionprogress != null) {

@@ -1,52 +1,55 @@
 package net.minecraft.nbt;
 
 import it.unimi.dsi.fastutil.longs.LongSet;
+
+import org.apache.commons.lang3.ArrayUtils;
+
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
-import org.apache.commons.lang3.ArrayUtils;
 
 public class LongArrayTag extends CollectionTag<LongTag> {
     private static final int SELF_SIZE_IN_BITS = 192;
-    public static final TagType<LongArrayTag> TYPE = new TagType.VariableSize<LongArrayTag>() {
-        public LongArrayTag load(DataInput p_128865_, int p_128866_, NbtAccounter p_128867_) throws IOException {
-            p_128867_.accountBits(192L);
-            int i = p_128865_.readInt();
-            p_128867_.accountBits(64L * (long) i);
-            long[] along = new long[i];
+    public static final TagType<LongArrayTag> TYPE =
+            new TagType.VariableSize<LongArrayTag>() {
+                public LongArrayTag load(DataInput p_128865_, int p_128866_, NbtAccounter p_128867_) throws IOException {
+                    p_128867_.accountBits(192L);
+                    int i = p_128865_.readInt();
+                    p_128867_.accountBits(64L * (long) i);
+                    long[] along = new long[i];
 
-            for (int j = 0; j < i; ++j) {
-                along[j] = p_128865_.readLong();
-            }
+                    for (int j = 0; j < i; ++j) {
+                        along[j] = p_128865_.readLong();
+                    }
 
-            return new LongArrayTag(along);
-        }
+                    return new LongArrayTag(along);
+                }
 
-        public StreamTagVisitor.ValueResult parse(DataInput p_197501_, StreamTagVisitor p_197502_) throws IOException {
-            int i = p_197501_.readInt();
-            long[] along = new long[i];
+                public StreamTagVisitor.ValueResult parse(DataInput p_197501_, StreamTagVisitor p_197502_) throws IOException {
+                    int i = p_197501_.readInt();
+                    long[] along = new long[i];
 
-            for (int j = 0; j < i; ++j) {
-                along[j] = p_197501_.readLong();
-            }
+                    for (int j = 0; j < i; ++j) {
+                        along[j] = p_197501_.readLong();
+                    }
 
-            return p_197502_.visit(along);
-        }
+                    return p_197502_.visit(along);
+                }
 
-        public void skip(DataInput p_197499_) throws IOException {
-            p_197499_.skipBytes(p_197499_.readInt() * 8);
-        }
+                public void skip(DataInput p_197499_) throws IOException {
+                    p_197499_.skipBytes(p_197499_.readInt() * 8);
+                }
 
-        public String getName() {
-            return "LONG[]";
-        }
+                public String getName() {
+                    return "LONG[]";
+                }
 
-        public String getPrettyName() {
-            return "TAG_Long_Array";
-        }
-    };
+                public String getPrettyName() {
+                    return "TAG_Long_Array";
+                }
+            };
     private long[] data;
 
     public LongArrayTag(long[] pData) {

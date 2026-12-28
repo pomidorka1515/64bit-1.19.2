@@ -1,12 +1,13 @@
 package net.minecraft.world.entity.ai.goal;
 
-import java.util.EnumSet;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.pathfinder.Path;
+
+import java.util.EnumSet;
 
 public class MeleeAttackGoal extends Goal {
     protected final PathfinderMob mob;
@@ -93,9 +94,7 @@ public class MeleeAttackGoal extends Goal {
             this.ticksUntilNextPathRecalculation = Math.max(this.ticksUntilNextPathRecalculation - 1, 0);
             if ((this.followingTargetEvenIfNotSeen || this.mob.getSensing().hasLineOfSight(livingentity))
                     && this.ticksUntilNextPathRecalculation <= 0
-                    && (this.pathedTargetPosition == null
-                            || livingentity.sectorPosition().relativeTo(this.pathedTargetPosition).lengthSqr() >= 1.0D
-                            || this.mob.getRandom().nextFloat() < 0.05F)) {
+                    && (this.pathedTargetPosition == null || livingentity.sectorPosition().relativeTo(this.pathedTargetPosition).lengthSqr() >= 1.0D || this.mob.getRandom().nextFloat() < 0.05F)) {
                 this.pathedTargetPosition = livingentity.sectorPosition();
                 this.ticksUntilNextPathRecalculation = 4 + this.mob.getRandom().nextInt(7);
                 if (d0 > 1024.0D) {

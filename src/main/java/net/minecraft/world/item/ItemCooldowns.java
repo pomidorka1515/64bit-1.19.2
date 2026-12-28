@@ -1,9 +1,11 @@
 package net.minecraft.world.item;
 
 import com.google.common.collect.Maps;
+
+import net.minecraft.util.Mth;
+
 import java.util.Iterator;
 import java.util.Map;
-import net.minecraft.util.Mth;
 
 public class ItemCooldowns {
     private final Map<Item, ItemCooldowns.CooldownInstance> cooldowns = Maps.newHashMap();
@@ -49,11 +51,9 @@ public class ItemCooldowns {
         this.onCooldownEnded(pItem);
     }
 
-    protected void onCooldownStarted(Item pItem, int pTicks) {
-    }
+    protected void onCooldownStarted(Item pItem, int pTicks) {}
 
-    protected void onCooldownEnded(Item pItem) {
-    }
+    protected void onCooldownEnded(Item pItem) {}
 
     static class CooldownInstance {
         final int startTime;

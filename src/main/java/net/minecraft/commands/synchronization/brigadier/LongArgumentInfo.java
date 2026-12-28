@@ -2,6 +2,7 @@ package net.minecraft.commands.synchronization.brigadier;
 
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.arguments.LongArgumentType;
+
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.commands.synchronization.ArgumentUtils;

@@ -4,8 +4,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
+
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -42,14 +44,16 @@ public class MapRenderer implements AutoCloseable {
     }
 
     private MapRenderer.MapInstance getOrCreateMapInstance(int pMapId, MapItemSavedData pMapData) {
-        return this.maps.compute(pMapId, (p_182563_, p_182564_) -> {
-            if (p_182564_ == null) {
-                return new MapRenderer.MapInstance(p_182563_, pMapData);
-            } else {
-                p_182564_.replaceMapData(pMapData);
-                return p_182564_;
-            }
-        });
+        return this.maps.compute(
+                pMapId,
+                (p_182563_, p_182564_) -> {
+                    if (p_182564_ == null) {
+                        return new MapRenderer.MapInstance(p_182563_, pMapData);
+                    } else {
+                        p_182564_.replaceMapData(pMapData);
+                        return p_182564_;
+                    }
+                });
     }
 
     public void resetData() {

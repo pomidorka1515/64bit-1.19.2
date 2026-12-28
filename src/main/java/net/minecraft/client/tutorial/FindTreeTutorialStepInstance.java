@@ -73,9 +73,11 @@ public class FindTreeTutorialStepInstance implements TutorialStepInstance {
     }
 
     private static boolean hasCollectedTreeItems(LocalPlayer p_235272_) {
-        return p_235272_.getInventory().hasAnyMatching((p_235270_) -> {
-            return p_235270_.is(ItemTags.COMPLETES_FIND_TREE_TUTORIAL);
-        });
+        return p_235272_
+                .getInventory()
+                .hasAnyMatching(p_235270_ -> {
+                    return p_235270_.is(ItemTags.COMPLETES_FIND_TREE_TUTORIAL);
+                });
     }
 
     public static boolean hasPunchedTreesPreviously(LocalPlayer pPlayer) {

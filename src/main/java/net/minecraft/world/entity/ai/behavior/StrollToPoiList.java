@@ -1,15 +1,18 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.List;
-import java.util.Optional;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.npc.Villager;
+
+import java.util.List;
+import java.util.Optional;
+
+import javax.annotation.Nullable;
 
 public class StrollToPoiList extends Behavior<Villager> {
     private final MemoryModuleType<List<GlobalPos>> strollToMemoryType;
@@ -18,8 +21,7 @@ public class StrollToPoiList extends Behavior<Villager> {
     private final int closeEnoughDist;
     private final int maxDistanceFromPoi;
     private long nextOkStartTime;
-    @Nullable
-    private GlobalPos targetPos;
+    @Nullable private GlobalPos targetPos;
 
     public StrollToPoiList(MemoryModuleType<List<GlobalPos>> pStrollMemoryType, float pSpeedModifier, int pCloseEnoughDist, int pMaxDistanceFromPoi, MemoryModuleType<GlobalPos> pMustBeCloseToMemoryType) {
         super(ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED, pStrollMemoryType, MemoryStatus.VALUE_PRESENT, pMustBeCloseToMemoryType, MemoryStatus.VALUE_PRESENT));

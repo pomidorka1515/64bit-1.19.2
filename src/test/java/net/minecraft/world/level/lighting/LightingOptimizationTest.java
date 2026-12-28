@@ -1,10 +1,7 @@
 package net.minecraft.world.level.lighting;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Random;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
@@ -14,16 +11,20 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LightChunkGetter;
+
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
 
 class LightingOptimizationTest {
     @Test
     void cachedSpatialHashesMatchEqualGenericKeysAcrossSnapshotUpdates() {
         LightStorageMap<net.minecraft.core.Vec3i, String> map = new LightStorageMap<>(Map.of());
-        for (Int1088 coordinate : new Int1088[] {Int1088.ZERO, Int1088.fromLong(-17),
-                Int1088.ONE.shiftLeftSaturated(160), Int1088.ONE.shiftLeftSaturated(1024).negate()}) {
+        for (Int1088 coordinate : new Int1088[] {Int1088.ZERO, Int1088.fromLong(-17), Int1088.ONE.shiftLeftSaturated(160), Int1088.ONE.shiftLeftSaturated(1024).negate()}) {
             SectionPos section = SectionPos.of(coordinate, 5, coordinate.negate());
             net.minecraft.core.Vec3i generic = new net.minecraft.core.Vec3i(section.getX(), 5, section.getZ());
             map.put(section, "before");
@@ -42,14 +43,19 @@ class LightingOptimizationTest {
 
     @Test
     void queuedLightingKeysNeverFollowScratchCursors() {
-        LightChunkGetter source = new LightChunkGetter() {
-            public BlockGetter getChunkForLighting(Int1088 x, Int1088 z) { return EmptyBlockGetter.INSTANCE; }
-            public BlockGetter getLevel() { return EmptyBlockGetter.INSTANCE; }
-        };
+        LightChunkGetter source =
+                new LightChunkGetter() {
+                    public BlockGetter getChunkForLighting(Int1088 x, Int1088 z) {
+                        return EmptyBlockGetter.INSTANCE;
+                    }
+
+                    public BlockGetter getLevel() {
+                        return EmptyBlockGetter.INSTANCE;
+                    }
+                };
         BlockLightEngine engine = new BlockLightEngine(source);
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.MIN, Int1088.MAX,
-                Int1088.ONE.shiftLeftSaturated(1024)}) {
+        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.MIN, Int1088.MAX, Int1088.ONE.shiftLeftSaturated(1024)}) {
             cursor.set(base, 12, base);
             BlockPos key = engine.queuedKey(cursor);
             assertFalse(key instanceof BlockPos.MutableBlockPos);
@@ -90,10 +96,19 @@ class LightingOptimizationTest {
 
     @Test
     void sectionMatchingHandlesMutableCoordinatesAndSignedLongBoundaries() {
-        for (Int1088 coordinate : new Int1088[] {Int1088.fromLong(Long.MIN_VALUE),
-                Int1088.fromLong(Long.MAX_VALUE), Int1088.of(Long.MIN_VALUE, 0),
-                Int1088.of(Long.MAX_VALUE, -1), Int1088.fromLong(-17), Int1088.fromLong(-1),
-                Int1088.ZERO, Int1088.fromLong(16), Int1088.MIN, Int1088.MAX}) {
+        for (Int1088 coordinate :
+                new Int1088[] {
+                    Int1088.fromLong(Long.MIN_VALUE),
+                    Int1088.fromLong(Long.MAX_VALUE),
+                    Int1088.of(Long.MIN_VALUE, 0),
+                    Int1088.of(Long.MAX_VALUE, -1),
+                    Int1088.fromLong(-17),
+                    Int1088.fromLong(-1),
+                    Int1088.ZERO,
+                    Int1088.fromLong(16),
+                    Int1088.MIN,
+                    Int1088.MAX
+                }) {
             BlockPos.MutableBlockPos block = new BlockPos.MutableBlockPos(coordinate, -17, coordinate);
             SectionPos section = SectionPos.of(block);
             assertTrue(section.contains(block));
@@ -109,10 +124,18 @@ class LightingOptimizationTest {
     void mutableEqualityAndSectionMatchingDoNotMaterializeCoordinates() {
         Int1088 high = Int1088.ONE.shiftLeftSaturated(1024);
         BlockPos pos = new BlockPos(high, -17, high.negate());
-        BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos(high, -17, high.negate()) {
-            @Override public Int1088 getX() { throw new AssertionError("Mutable X materialized"); }
-            @Override public Int1088 getZ() { throw new AssertionError("Mutable Z materialized"); }
-        };
+        BlockPos.MutableBlockPos mutable =
+                new BlockPos.MutableBlockPos(high, -17, high.negate()) {
+                    @Override
+                    public Int1088 getX() {
+                        throw new AssertionError("Mutable X materialized");
+                    }
+
+                    @Override
+                    public Int1088 getZ() {
+                        throw new AssertionError("Mutable Z materialized");
+                    }
+                };
         assertEquals(pos, mutable);
         assertEquals(mutable, pos);
         assertEquals(mutable, pos.mutable());
@@ -127,13 +150,17 @@ class LightingOptimizationTest {
     void skylightSourcesPropagateAtWorldEdges() {
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
-        for (Int1088 x : new Int1088[] {Int1088.ZERO, Int1088.of(-8, 1),
-                Int1088.ONE.shiftLeftSaturated(160).addSaturated(15),
-                Int1088.ONE.shiftLeftSaturated(1024).negate(), Int1088.MIN, Int1088.MAX}) {
-            LightChunkGetter source = new LightChunkGetter() {
-                public BlockGetter getChunkForLighting(Int1088 cx, Int1088 cz) { return EmptyBlockGetter.INSTANCE; }
-                public BlockGetter getLevel() { return EmptyBlockGetter.INSTANCE; }
-            };
+        for (Int1088 x : new Int1088[] {Int1088.ZERO, Int1088.of(-8, 1), Int1088.ONE.shiftLeftSaturated(160).addSaturated(15), Int1088.ONE.shiftLeftSaturated(1024).negate(), Int1088.MIN, Int1088.MAX}) {
+            LightChunkGetter source =
+                    new LightChunkGetter() {
+                        public BlockGetter getChunkForLighting(Int1088 cx, Int1088 cz) {
+                            return EmptyBlockGetter.INSTANCE;
+                        }
+
+                        public BlockGetter getLevel() {
+                            return EmptyBlockGetter.INSTANCE;
+                        }
+                    };
             SkyLightEngine engine = new SkyLightEngine(source);
             BlockPos pos = new BlockPos(x, 8, Int1088.of(8, -2));
             SectionPos section = SectionPos.of(pos);
@@ -149,27 +176,41 @@ class LightingOptimizationTest {
     void blockLightPropagatesAndRetractsAtFullWidthCoordinates() {
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
-        for (Int1088 x : new Int1088[] {Int1088.ZERO, Int1088.of(-8, 1),
-                Int1088.ONE.shiftLeftSaturated(160).addSaturated(15),
-                Int1088.ONE.shiftLeftSaturated(1024).negate(), Int1088.MIN, Int1088.MAX}) {
+        for (Int1088 x : new Int1088[] {Int1088.ZERO, Int1088.of(-8, 1), Int1088.ONE.shiftLeftSaturated(160).addSaturated(15), Int1088.ONE.shiftLeftSaturated(1024).negate(), Int1088.MIN, Int1088.MAX}) {
             BlockPos emitter = new BlockPos(x, 8, Int1088.of(8, -2));
             boolean[] emitting = {true};
-            BlockGetter blocks = new BlockGetter() {
-                public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(BlockPos pos) { return null; }
-                public net.minecraft.world.level.block.state.BlockState getBlockState(BlockPos pos) {
-                    return (emitting[0] && emitter.equals(pos) ? net.minecraft.world.level.block.Blocks.GLOWSTONE
-                            : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState();
-                }
-                public net.minecraft.world.level.material.FluidState getFluidState(BlockPos pos) {
-                    return net.minecraft.world.level.material.Fluids.EMPTY.defaultFluidState();
-                }
-                public int getMinBuildHeight() { return 0; }
-                public int getHeight() { return 16; }
-            };
-            LightChunkGetter source = new LightChunkGetter() {
-                public BlockGetter getChunkForLighting(Int1088 cx, Int1088 cz) { return blocks; }
-                public BlockGetter getLevel() { return blocks; }
-            };
+            BlockGetter blocks =
+                    new BlockGetter() {
+                        public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(BlockPos pos) {
+                            return null;
+                        }
+
+                        public net.minecraft.world.level.block.state.BlockState getBlockState(BlockPos pos) {
+                            return (emitting[0] && emitter.equals(pos) ? net.minecraft.world.level.block.Blocks.GLOWSTONE : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState();
+                        }
+
+                        public net.minecraft.world.level.material.FluidState getFluidState(BlockPos pos) {
+                            return net.minecraft.world.level.material.Fluids.EMPTY.defaultFluidState();
+                        }
+
+                        public int getMinBuildHeight() {
+                            return 0;
+                        }
+
+                        public int getHeight() {
+                            return 16;
+                        }
+                    };
+            LightChunkGetter source =
+                    new LightChunkGetter() {
+                        public BlockGetter getChunkForLighting(Int1088 cx, Int1088 cz) {
+                            return blocks;
+                        }
+
+                        public BlockGetter getLevel() {
+                            return blocks;
+                        }
+                    };
             BlockLightEngine engine = new BlockLightEngine(source);
             engine.storage.setLevel(SectionPos.of(emitter), 0);
             engine.onBlockEmissionIncrease(emitter, 15);
@@ -188,9 +229,7 @@ class LightingOptimizationTest {
     @Test
     void primitiveSectionConversionAndAffectedSectionsMatchObjectArithmetic() {
         Random random = new Random(981723L);
-        List<Int1088> values = new ArrayList<>(List.of(Int1088.MIN, Int1088.MAX, Int1088.ZERO,
-                Int1088.fromLong(-1), Int1088.fromLong(15), Int1088.fromLong(16),
-                Int1088.of(0, 1), Int1088.of(-1, -1), Int1088.of(Long.MIN_VALUE, 0)));
+        List<Int1088> values = new ArrayList<>(List.of(Int1088.MIN, Int1088.MAX, Int1088.ZERO, Int1088.fromLong(-1), Int1088.fromLong(15), Int1088.fromLong(16), Int1088.of(0, 1), Int1088.of(-1, -1), Int1088.of(Long.MIN_VALUE, 0)));
         for (int i = 0; i < 1000; ++i) {
             long[] limbs = new long[Int1088.LIMBS];
             for (int j = 0; j < limbs.length; ++j) limbs[j] = random.nextLong();
@@ -227,8 +266,7 @@ class LightingOptimizationTest {
         List<Map<SectionPos, Integer>> references = new ArrayList<>();
         List<SectionPos> keys = new ArrayList<>();
         for (int i = 0; i < 800; ++i) {
-            keys.add(SectionPos.of(Int1088.of(random.nextLong(), random.nextLong()).shiftRight(4),
-                    random.nextInt(64), Int1088.of(random.nextLong(), random.nextLong()).shiftRight(4)));
+            keys.add(SectionPos.of(Int1088.of(random.nextLong(), random.nextLong()).shiftRight(4), random.nextInt(64), Int1088.of(random.nextLong(), random.nextLong()).shiftRight(4)));
         }
         for (int i = 0; i < 5000; ++i) {
             SectionPos key = keys.get(random.nextInt(keys.size()));
@@ -250,8 +288,7 @@ class LightingOptimizationTest {
 
     @Test
     void dataLayersAndSkyMetadataRemainIsolatedAfterPublicationAndRemoval() {
-        SkyLightSectionStorage.SkyDataLayerStorageMap updating = new SkyLightSectionStorage.SkyDataLayerStorageMap(
-                new HashMap<>(), new HashMap<>(), -4);
+        SkyLightSectionStorage.SkyDataLayerStorageMap updating = new SkyLightSectionStorage.SkyDataLayerStorageMap(new HashMap<>(), new HashMap<>(), -4);
         SectionPos section = SectionPos.of(WorldBounds.MAX_CHUNK, 3, WorldBounds.MIN_CHUNK);
         SectionPos column = SectionPos.getZeroNode(section);
         updating.setLayer(section, new DataLayer());
@@ -303,26 +340,40 @@ class LightingOptimizationTest {
         boolean missing;
         Int1088 x;
         Int1088 z;
+
         public BlockGetter getChunkForLighting(Int1088 x, Int1088 z) {
             ++this.calls;
             this.x = x;
             this.z = z;
             return this.missing ? null : EmptyBlockGetter.INSTANCE;
         }
-        public BlockGetter getLevel() { return EmptyBlockGetter.INSTANCE; }
+
+        public BlockGetter getLevel() {
+            return EmptyBlockGetter.INSTANCE;
+        }
     }
 
     private static class CacheEngine extends LayerLightEngine<BlockLightSectionStorage.BlockDataLayerStorageMap, BlockLightSectionStorage> {
         List<BlockPos> positions;
+
         CacheEngine(CountingSource source) {
             super(source, LightLayer.BLOCK, new CacheStorage(source));
         }
-        protected int computeLevelFromNeighbor(BlockPos source, BlockPos target, int level) { return 15; }
-        protected int getComputedLevel(BlockPos pos, BlockPos excluded, int level) { return 15; }
+
+        protected int computeLevelFromNeighbor(BlockPos source, BlockPos target, int level) {
+            return 15;
+        }
+
+        protected int getComputedLevel(BlockPos pos, BlockPos excluded, int level) {
+            return 15;
+        }
     }
 
     private static class CacheStorage extends BlockLightSectionStorage {
-        CacheStorage(CountingSource source) { super(source); }
+        CacheStorage(CountingSource source) {
+            super(source);
+        }
+
         @Override
         protected void markNewInconsistencies(LayerLightEngine<BlockDataLayerStorageMap, ?> engine, boolean sky, boolean edges) {
             CacheEngine cache = (CacheEngine) engine;

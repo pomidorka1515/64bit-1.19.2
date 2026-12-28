@@ -6,13 +6,16 @@ import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
 import it.unimi.dsi.fastutil.floats.FloatList;
+
+import org.apache.commons.lang3.mutable.MutableObject;
+
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import org.apache.commons.lang3.mutable.MutableObject;
 
 public interface CubicSpline<C, I extends ToFloatFunction<C>> extends ToFloatFunction<C> {
     /** Evaluates with an alternate context without allocating a wrapper for {@code C}. */
@@ -25,46 +28,71 @@ public interface CubicSpline<C, I extends ToFloatFunction<C>> extends ToFloatFun
 
     static <C, I extends ToFloatFunction<C>> Codec<CubicSpline<C, I>> codec(Codec<I> p_184263_) {
         MutableObject<Codec<CubicSpline<C, I>>> mutableobject = new MutableObject<>();
-        record Point<C, I extends ToFloatFunction<C>>(float location, CubicSpline<C, I> value, float derivative) {
-        }
-        Codec<Point<C, I>> codec = RecordCodecBuilder.create((p_184270_) -> {
-            return p_184270_.group(Codec.FLOAT.fieldOf("location").forGetter(Point::location), ExtraCodecs.lazyInitializedCodec(mutableobject::getValue).fieldOf("value").forGetter(Point::value), Codec.FLOAT.fieldOf("derivative").forGetter(Point::derivative)).apply(p_184270_, (p_184242_, p_184243_, p_184244_) -> {
-                return new Point<>((float) p_184242_, p_184243_, (float) p_184244_);
-            });
-        });
-        Codec<CubicSpline.Multipoint<C, I>> codec1 = RecordCodecBuilder.create((p_184267_) -> {
-            return p_184267_.group(p_184263_.fieldOf("coordinate").forGetter(CubicSpline.Multipoint::coordinate), ExtraCodecs.nonEmptyList(codec.listOf()).fieldOf("points").forGetter((p_184272_) -> {
-                                return IntStream.range(0, p_184272_.locations.length).mapToObj((p_184249_) -> {
-                                                                                         return new Point<C, I>(p_184272_.locations()[p_184249_], (CubicSpline) p_184272_.values().get(p_184249_), p_184272_.derivatives()[p_184249_]);
-                                                                                     })
-                                        .toList();
-                            }))
-                    .apply(p_184267_, (p_184258_, p_184259_) -> {
-                        float[] afloat = new float[p_184259_.size()];
-                        ImmutableList.Builder<CubicSpline<C, I>> builder = ImmutableList.builder();
-                        float[] afloat1 = new float[p_184259_.size()];
+        record Point<C, I extends ToFloatFunction<C>>(float location, CubicSpline<C, I> value, float derivative) {}
+        Codec<Point<C, I>> codec =
+                RecordCodecBuilder.create(p_184270_ -> {
+                    return p_184270_
+                            .group(
+                                    Codec.FLOAT.fieldOf("location").forGetter(Point::location),
+                                    ExtraCodecs.lazyInitializedCodec(mutableobject::getValue).fieldOf("value").forGetter(Point::value),
+                                    Codec.FLOAT.fieldOf("derivative").forGetter(Point::derivative))
+                            .apply(
+                                    p_184270_,
+                                    (p_184242_, p_184243_, p_184244_) -> {
+                                        return new Point<>((float) p_184242_, p_184243_, (float) p_184244_);
+                                    });
+                });
+        Codec<CubicSpline.Multipoint<C, I>> codec1 =
+                RecordCodecBuilder.create(p_184267_ -> {
+                    return p_184267_
+                            .group(
+                                    p_184263_.fieldOf("coordinate").forGetter(CubicSpline.Multipoint::coordinate),
+                                    ExtraCodecs.nonEmptyList(codec.listOf())
+                                            .fieldOf("points")
+                                            .forGetter(p_184272_ -> {
+                                                return IntStream.range(0, p_184272_.locations.length)
+                                                        .mapToObj(p_184249_ -> {
+                                                            return new Point<C, I>(p_184272_.locations()[p_184249_], (CubicSpline) p_184272_.values().get(p_184249_), p_184272_.derivatives()[p_184249_]);
+                                                        })
+                                                        .toList();
+                                            }))
+                            .apply(
+                                    p_184267_,
+                                    (p_184258_, p_184259_) -> {
+                                        float[] afloat = new float[p_184259_.size()];
+                                        ImmutableList.Builder<CubicSpline<C, I>> builder = ImmutableList.builder();
+                                        float[] afloat1 = new float[p_184259_.size()];
 
-                        for (int i = 0; i < p_184259_.size(); ++i) {
-                            Point<C, I> point = p_184259_.get(i);
-                            afloat[i] = point.location();
-                            builder.add(point.value());
-                            afloat1[i] = point.derivative();
-                        }
+                                        for (int i = 0; i < p_184259_.size(); ++i) {
+                                            Point<C, I> point = p_184259_.get(i);
+                                            afloat[i] = point.location();
+                                            builder.add(point.value());
+                                            afloat1[i] = point.derivative();
+                                        }
 
-                        return CubicSpline.Multipoint.create(p_184258_, afloat, builder.build(), afloat1);
-                    });
-        });
-        mutableobject.setValue(Codec.either(Codec.FLOAT, codec1).xmap((p_184261_) -> { return p_184261_.map(CubicSpline.Constant::new, (p_184246_) -> {
-                                                                                           return p_184246_;
-                                                                                       }); }, (p_184251_) -> {
-         Either either;
-         if (p_184251_ instanceof CubicSpline.Constant<C, I> constant) {
-            either = Either.left(constant.value());
-         } else {
-            either = Either.right(p_184251_);
-         }
+                                        return CubicSpline.Multipoint.create(p_184258_, afloat, builder.build(), afloat1);
+                                    });
+                });
+        mutableobject.setValue(
+                Codec.either(Codec.FLOAT, codec1)
+                        .xmap(
+                                p_184261_ -> {
+                                    return p_184261_.map(
+                                            CubicSpline.Constant::new,
+                                            p_184246_ -> {
+                                                return p_184246_;
+                                            });
+                                },
+                                p_184251_ -> {
+                                    Either either;
+                                    if (p_184251_ instanceof CubicSpline.Constant<C, I> constant) {
+                                        either = Either.left(constant.value());
+                                    } else {
+                                        either = Either.right(p_184251_);
+                                    }
 
-         return either; }));
+                                    return either;
+                                }));
         return mutableobject.getValue();
     }
 
@@ -271,32 +299,51 @@ public interface CubicSpline<C, I extends ToFloatFunction<C>> extends ToFloatFun
         }
 
         private static int findIntervalStart(float[] p_216149_, float p_216150_) {
-            return Mth.binarySearch(0, p_216149_.length, (p_216142_) -> {
-                return p_216150_ < p_216149_[p_216142_];
-            }) - 1;
+            return Mth.binarySearch(
+                            0,
+                            p_216149_.length,
+                            p_216142_ -> {
+                                return p_216150_ < p_216149_[p_216142_];
+                            })
+                    - 1;
         }
 
         @VisibleForTesting
         public String parityString() {
-            return "Spline{coordinate=" + this.coordinate + ", locations=" + this.toString(this.locations) + ", derivatives=" + this.toString(this.derivatives) + ", values=" + (String) this.values.stream().map(CubicSpline::parityString).collect(Collectors.joining(", ", "[", "]")) + "}";
+            return "Spline{coordinate="
+                    + this.coordinate
+                    + ", locations="
+                    + this.toString(this.locations)
+                    + ", derivatives="
+                    + this.toString(this.derivatives)
+                    + ", values="
+                    + (String) this.values.stream().map(CubicSpline::parityString).collect(Collectors.joining(", ", "[", "]"))
+                    + "}";
         }
 
         private String toString(float[] p_184335_) {
-            return "[" + (String) IntStream.range(0, p_184335_.length).mapToDouble((p_184338_) -> {
-                                                                          return (double) p_184335_[p_184338_];
-                                                                      })
-                                 .mapToObj((p_184330_) -> {
-                                     return String.format(Locale.ROOT, "%.3f", p_184330_);
-                                 })
-                                 .collect(Collectors.joining(", "))
+            return "["
+                    + (String)
+                            IntStream.range(0, p_184335_.length)
+                                    .mapToDouble(p_184338_ -> {
+                                        return (double) p_184335_[p_184338_];
+                                    })
+                                    .mapToObj(p_184330_ -> {
+                                        return String.format(Locale.ROOT, "%.3f", p_184330_);
+                                    })
+                                    .collect(Collectors.joining(", "))
                     + "]";
         }
 
         public CubicSpline<C, I> mapAll(CubicSpline.CoordinateVisitor<I> p_211585_) {
-            return create(p_211585_.visit(this.coordinate), this.locations, this.values().stream().map((p_211588_) -> {
-                                                                                                      return p_211588_.mapAll(p_211585_);
-                                                                                                  })
-                                                                                    .toList(),
+            return create(
+                    p_211585_.visit(this.coordinate),
+                    this.locations,
+                    this.values().stream()
+                            .map(p_211588_ -> {
+                                return p_211588_.mapAll(p_211585_);
+                            })
+                            .toList(),
                     this.derivatives);
         }
 

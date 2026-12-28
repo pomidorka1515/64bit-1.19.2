@@ -3,6 +3,7 @@ package net.minecraft.client.model;
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
@@ -40,10 +41,23 @@ public class LlamaModel<T extends AbstractChestedHorse> extends EntityModel<T> {
     public static LayerDefinition createBodyLayer(CubeDeformation pCubeDeformation) {
         MeshDefinition meshdefinition = new MeshDefinition();
         PartDefinition partdefinition = meshdefinition.getRoot();
-        partdefinition.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-2.0F, -14.0F, -10.0F, 4.0F, 4.0F, 9.0F, pCubeDeformation).texOffs(0, 14).addBox("neck", -4.0F, -16.0F, -6.0F, 8.0F, 18.0F, 6.0F, pCubeDeformation).texOffs(17, 0).addBox("ear", -4.0F, -19.0F, -4.0F, 3.0F, 3.0F, 2.0F, pCubeDeformation).texOffs(17, 0).addBox("ear", 1.0F, -19.0F, -4.0F, 3.0F, 3.0F, 2.0F, pCubeDeformation), PartPose.offset(0.0F, 7.0F, -6.0F));
+        partdefinition.addOrReplaceChild(
+                "head",
+                CubeListBuilder.create()
+                        .texOffs(0, 0)
+                        .addBox(-2.0F, -14.0F, -10.0F, 4.0F, 4.0F, 9.0F, pCubeDeformation)
+                        .texOffs(0, 14)
+                        .addBox("neck", -4.0F, -16.0F, -6.0F, 8.0F, 18.0F, 6.0F, pCubeDeformation)
+                        .texOffs(17, 0)
+                        .addBox("ear", -4.0F, -19.0F, -4.0F, 3.0F, 3.0F, 2.0F, pCubeDeformation)
+                        .texOffs(17, 0)
+                        .addBox("ear", 1.0F, -19.0F, -4.0F, 3.0F, 3.0F, 2.0F, pCubeDeformation),
+                PartPose.offset(0.0F, 7.0F, -6.0F));
         partdefinition.addOrReplaceChild("body", CubeListBuilder.create().texOffs(29, 0).addBox(-6.0F, -10.0F, -7.0F, 12.0F, 18.0F, 10.0F, pCubeDeformation), PartPose.offsetAndRotation(0.0F, 5.0F, 2.0F, ((float) Math.PI / 2F), 0.0F, 0.0F));
-        partdefinition.addOrReplaceChild("right_chest", CubeListBuilder.create().texOffs(45, 28).addBox(-3.0F, 0.0F, 0.0F, 8.0F, 8.0F, 3.0F, pCubeDeformation), PartPose.offsetAndRotation(-8.5F, 3.0F, 3.0F, 0.0F, ((float) Math.PI / 2F), 0.0F));
-        partdefinition.addOrReplaceChild("left_chest", CubeListBuilder.create().texOffs(45, 41).addBox(-3.0F, 0.0F, 0.0F, 8.0F, 8.0F, 3.0F, pCubeDeformation), PartPose.offsetAndRotation(5.5F, 3.0F, 3.0F, 0.0F, ((float) Math.PI / 2F), 0.0F));
+        partdefinition.addOrReplaceChild(
+                "right_chest", CubeListBuilder.create().texOffs(45, 28).addBox(-3.0F, 0.0F, 0.0F, 8.0F, 8.0F, 3.0F, pCubeDeformation), PartPose.offsetAndRotation(-8.5F, 3.0F, 3.0F, 0.0F, ((float) Math.PI / 2F), 0.0F));
+        partdefinition.addOrReplaceChild(
+                "left_chest", CubeListBuilder.create().texOffs(45, 41).addBox(-3.0F, 0.0F, 0.0F, 8.0F, 8.0F, 3.0F, pCubeDeformation), PartPose.offsetAndRotation(5.5F, 3.0F, 3.0F, 0.0F, ((float) Math.PI / 2F), 0.0F));
         int i = 4;
         int j = 14;
         CubeListBuilder cubelistbuilder = CubeListBuilder.create().texOffs(29, 29).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 14.0F, 4.0F, pCubeDeformation);
@@ -84,14 +98,16 @@ public class LlamaModel<T extends AbstractChestedHorse> extends EntityModel<T> {
             pPoseStack.pushPose();
             pPoseStack.scale(0.45454544F, 0.41322312F, 0.45454544F);
             pPoseStack.translate(0.0D, 2.0625D, 0.0D);
-            ImmutableList.of(this.rightHindLeg, this.leftHindLeg, this.rightFrontLeg, this.leftFrontLeg, this.rightChest, this.leftChest).forEach((p_103083_) -> {
-                p_103083_.render(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, pRed, pGreen, pBlue, pAlpha);
-            });
+            ImmutableList.of(this.rightHindLeg, this.leftHindLeg, this.rightFrontLeg, this.leftFrontLeg, this.rightChest, this.leftChest)
+                    .forEach(p_103083_ -> {
+                        p_103083_.render(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, pRed, pGreen, pBlue, pAlpha);
+                    });
             pPoseStack.popPose();
         } else {
-            ImmutableList.of(this.head, this.body, this.rightHindLeg, this.leftHindLeg, this.rightFrontLeg, this.leftFrontLeg, this.rightChest, this.leftChest).forEach((p_103073_) -> {
-                p_103073_.render(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, pRed, pGreen, pBlue, pAlpha);
-            });
+            ImmutableList.of(this.head, this.body, this.rightHindLeg, this.leftHindLeg, this.rightFrontLeg, this.leftFrontLeg, this.rightChest, this.leftChest)
+                    .forEach(p_103073_ -> {
+                        p_103073_.render(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, pRed, pGreen, pBlue, pAlpha);
+                    });
         }
     }
 }

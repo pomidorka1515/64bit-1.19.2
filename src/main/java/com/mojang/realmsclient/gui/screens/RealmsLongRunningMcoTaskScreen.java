@@ -5,8 +5,7 @@ import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.exception.RealmsDefaultUncaughtExceptionHandler;
 import com.mojang.realmsclient.gui.ErrorCallback;
 import com.mojang.realmsclient.util.task.LongRunningTask;
-import java.time.Duration;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -16,7 +15,12 @@ import net.minecraft.realms.RealmsScreen;
 import net.minecraft.realms.RepeatedNarrator;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.time.Duration;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class RealmsLongRunningMcoTaskScreen extends RealmsScreen implements ErrorCallback {
@@ -24,14 +28,35 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen implements Erro
     private static final Logger LOGGER = LogUtils.getLogger();
     private final Screen lastScreen;
     private volatile Component title = CommonComponents.EMPTY;
-    @Nullable
-    private volatile Component errorMessage;
+    @Nullable private volatile Component errorMessage;
     private volatile boolean aborted;
     private int animTicks;
     private final LongRunningTask task;
     private final int buttonLength = 212;
     private Button cancelOrBackButton;
-    public static final String[] SYMBOLS = new String[] {"\u2583 \u2584 \u2585 \u2586 \u2587 \u2588 \u2587 \u2586 \u2585 \u2584 \u2583", "_ \u2583 \u2584 \u2585 \u2586 \u2587 \u2588 \u2587 \u2586 \u2585 \u2584", "_ _ \u2583 \u2584 \u2585 \u2586 \u2587 \u2588 \u2587 \u2586 \u2585", "_ _ _ \u2583 \u2584 \u2585 \u2586 \u2587 \u2588 \u2587 \u2586", "_ _ _ _ \u2583 \u2584 \u2585 \u2586 \u2587 \u2588 \u2587", "_ _ _ _ _ \u2583 \u2584 \u2585 \u2586 \u2587 \u2588", "_ _ _ _ \u2583 \u2584 \u2585 \u2586 \u2587 \u2588 \u2587", "_ _ _ \u2583 \u2584 \u2585 \u2586 \u2587 \u2588 \u2587 \u2586", "_ _ \u2583 \u2584 \u2585 \u2586 \u2587 \u2588 \u2587 \u2586 \u2585", "_ \u2583 \u2584 \u2585 \u2586 \u2587 \u2588 \u2587 \u2586 \u2585 \u2584", "\u2583 \u2584 \u2585 \u2586 \u2587 \u2588 \u2587 \u2586 \u2585 \u2584 \u2583", "\u2584 \u2585 \u2586 \u2587 \u2588 \u2587 \u2586 \u2585 \u2584 \u2583 _", "\u2585 \u2586 \u2587 \u2588 \u2587 \u2586 \u2585 \u2584 \u2583 _ _", "\u2586 \u2587 \u2588 \u2587 \u2586 \u2585 \u2584 \u2583 _ _ _", "\u2587 \u2588 \u2587 \u2586 \u2585 \u2584 \u2583 _ _ _ _", "\u2588 \u2587 \u2586 \u2585 \u2584 \u2583 _ _ _ _ _", "\u2587 \u2588 \u2587 \u2586 \u2585 \u2584 \u2583 _ _ _ _", "\u2586 \u2587 \u2588 \u2587 \u2586 \u2585 \u2584 \u2583 _ _ _", "\u2585 \u2586 \u2587 \u2588 \u2587 \u2586 \u2585 \u2584 \u2583 _ _", "\u2584 \u2585 \u2586 \u2587 \u2588 \u2587 \u2586 \u2585 \u2584 \u2583 _"};
+    public static final String[] SYMBOLS =
+            new String[] {
+                "\u2583 \u2584 \u2585 \u2586 \u2587 \u2588 \u2587 \u2586 \u2585 \u2584 \u2583",
+                "_ \u2583 \u2584 \u2585 \u2586 \u2587 \u2588 \u2587 \u2586 \u2585 \u2584",
+                "_ _ \u2583 \u2584 \u2585 \u2586 \u2587 \u2588 \u2587 \u2586 \u2585",
+                "_ _ _ \u2583 \u2584 \u2585 \u2586 \u2587 \u2588 \u2587 \u2586",
+                "_ _ _ _ \u2583 \u2584 \u2585 \u2586 \u2587 \u2588 \u2587",
+                "_ _ _ _ _ \u2583 \u2584 \u2585 \u2586 \u2587 \u2588",
+                "_ _ _ _ \u2583 \u2584 \u2585 \u2586 \u2587 \u2588 \u2587",
+                "_ _ _ \u2583 \u2584 \u2585 \u2586 \u2587 \u2588 \u2587 \u2586",
+                "_ _ \u2583 \u2584 \u2585 \u2586 \u2587 \u2588 \u2587 \u2586 \u2585",
+                "_ \u2583 \u2584 \u2585 \u2586 \u2587 \u2588 \u2587 \u2586 \u2585 \u2584",
+                "\u2583 \u2584 \u2585 \u2586 \u2587 \u2588 \u2587 \u2586 \u2585 \u2584 \u2583",
+                "\u2584 \u2585 \u2586 \u2587 \u2588 \u2587 \u2586 \u2585 \u2584 \u2583 _",
+                "\u2585 \u2586 \u2587 \u2588 \u2587 \u2586 \u2585 \u2584 \u2583 _ _",
+                "\u2586 \u2587 \u2588 \u2587 \u2586 \u2585 \u2584 \u2583 _ _ _",
+                "\u2587 \u2588 \u2587 \u2586 \u2585 \u2584 \u2583 _ _ _ _",
+                "\u2588 \u2587 \u2586 \u2585 \u2584 \u2583 _ _ _ _ _",
+                "\u2587 \u2588 \u2587 \u2586 \u2585 \u2584 \u2583 _ _ _ _",
+                "\u2586 \u2587 \u2588 \u2587 \u2586 \u2585 \u2584 \u2583 _ _ _",
+                "\u2585 \u2586 \u2587 \u2588 \u2587 \u2586 \u2585 \u2584 \u2583 _ _",
+                "\u2584 \u2585 \u2586 \u2587 \u2588 \u2587 \u2586 \u2585 \u2584 \u2583 _"
+            };
 
     public RealmsLongRunningMcoTaskScreen(Screen pLastScreen, LongRunningTask pTask) {
         super(GameNarrator.NO_TITLE);
@@ -61,9 +86,17 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen implements Erro
 
     public void init() {
         this.task.init();
-        this.cancelOrBackButton = this.addRenderableWidget(new Button(this.width / 2 - 106, row(12), 212, 20, CommonComponents.GUI_CANCEL, (p_88795_) -> {
-            this.cancelOrBackButtonClicked();
-        }));
+        this.cancelOrBackButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 - 106,
+                                row(12),
+                                212,
+                                20,
+                                CommonComponents.GUI_CANCEL,
+                                p_88795_ -> {
+                                    this.cancelOrBackButtonClicked();
+                                }));
     }
 
     private void cancelOrBackButtonClicked() {
@@ -90,9 +123,17 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen implements Erro
         this.minecraft.getNarrator().sayNow(pError);
         this.minecraft.execute(() -> {
             this.removeWidget(this.cancelOrBackButton);
-            this.cancelOrBackButton = this.addRenderableWidget(new Button(this.width / 2 - 106, this.height / 4 + 120 + 12, 200, 20, CommonComponents.GUI_BACK, (p_88790_) -> {
-                this.cancelOrBackButtonClicked();
-            }));
+            this.cancelOrBackButton =
+                    this.addRenderableWidget(
+                            new Button(
+                                    this.width / 2 - 106,
+                                    this.height / 4 + 120 + 12,
+                                    200,
+                                    20,
+                                    CommonComponents.GUI_BACK,
+                                    p_88790_ -> {
+                                        this.cancelOrBackButtonClicked();
+                                    }));
         });
     }
 

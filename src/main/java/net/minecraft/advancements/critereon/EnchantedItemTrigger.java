@@ -1,6 +1,7 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -19,9 +20,11 @@ public class EnchantedItemTrigger extends SimpleCriterionTrigger<EnchantedItemTr
     }
 
     public void trigger(ServerPlayer pPlayer, ItemStack pItem, int pLevelsSpent) {
-        this.trigger(pPlayer, (p_27675_) -> {
-            return p_27675_.matches(pItem, pLevelsSpent);
-        });
+        this.trigger(
+                pPlayer,
+                p_27675_ -> {
+                    return p_27675_.matches(pItem, pLevelsSpent);
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {

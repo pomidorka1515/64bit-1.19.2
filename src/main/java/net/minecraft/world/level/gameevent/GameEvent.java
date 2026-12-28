@@ -1,12 +1,13 @@
 package net.minecraft.world.level.gameevent;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+
+import javax.annotation.Nullable;
 
 public class GameEvent {
     public static final GameEvent BLOCK_ACTIVATE = register("block_activate");
@@ -85,7 +86,9 @@ public class GameEvent {
         return "Game Event{ " + this.name + " , " + this.notificationRadius + "}";
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public Holder.Reference<GameEvent> builtInRegistryHolder() {
         return this.builtInRegistryHolder;

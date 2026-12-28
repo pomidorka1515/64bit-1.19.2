@@ -1,12 +1,7 @@
 package net.minecraft.world.entity.raid;
 
 import com.google.common.collect.Lists;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -40,15 +35,22 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.phys.Vec3;
+
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
 
 public abstract class Raider extends PatrollingMonster {
     protected static final EntityDataAccessor<Boolean> IS_CELEBRATING = SynchedEntityData.defineId(Raider.class, EntityDataSerializers.BOOLEAN);
-    static final Predicate<ItemEntity> ALLOWED_ITEMS = (p_37872_) -> {
-        return !p_37872_.hasPickUpDelay() && p_37872_.isAlive() && ItemStack.matches(p_37872_.getItem(), Raid.getLeaderBannerInstance());
-    };
-    @Nullable
-    protected Raid raid;
+    static final Predicate<ItemEntity> ALLOWED_ITEMS =
+            p_37872_ -> {
+                return !p_37872_.hasPickUpDelay() && p_37872_.isAlive() && ItemStack.matches(p_37872_.getItem(), Raid.getLeaderBannerInstance());
+            };
+    @Nullable protected Raid raid;
     private int wave;
     private boolean canJoinRaid;
     private int ticksOutsideRaid;
@@ -429,9 +431,18 @@ public abstract class Raider extends PatrollingMonster {
         private boolean hasSuitablePoi() {
             ServerLevel serverlevel = (ServerLevel) this.raider.level;
             BlockPos blockpos = this.raider.blockPosition();
-            Optional<BlockPos> optional = serverlevel.getPoiManager().getRandom((p_219843_) -> {
-                return p_219843_.is(PoiTypes.HOME);
-            }, this::hasNotVisited, PoiManager.Occupancy.ANY, blockpos, 48, this.raider.random);
+            Optional<BlockPos> optional =
+                    serverlevel
+                            .getPoiManager()
+                            .getRandom(
+                                    p_219843_ -> {
+                                        return p_219843_.is(PoiTypes.HOME);
+                                    },
+                                    this::hasNotVisited,
+                                    PoiManager.Occupancy.ANY,
+                                    blockpos,
+                                    48,
+                                    this.raider.random);
             if (!optional.isPresent()) {
                 return false;
             } else {

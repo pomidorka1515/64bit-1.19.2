@@ -5,10 +5,7 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
-import java.util.Collections;
-import java.util.Iterator;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
@@ -34,7 +31,14 @@ import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class PresetFlatWorldScreen extends Screen {
@@ -129,9 +133,11 @@ public class PresetFlatWorldScreen extends Screen {
                     try {
                         ResourceLocation resourcelocation = new ResourceLocation(iterator.next());
                         resourcekey = ResourceKey.create(Registry.BIOME_REGISTRY, resourcelocation);
-                        pBiomeRegistry.getOptional(resourcekey).orElseThrow(() -> {
-                            return new IllegalArgumentException("Invalid Biome: " + resourcelocation);
-                        });
+                        pBiomeRegistry
+                                .getOptional(resourcekey)
+                                .orElseThrow(() -> {
+                                    return new IllegalArgumentException("Invalid Biome: " + resourcelocation);
+                                });
                     } catch (Exception exception) {
                         LOGGER.error("Error while parsing flat world string => {}", (Object) exception.getMessage());
                         resourcekey = DEFAULT_BIOME;
@@ -156,9 +162,14 @@ public class PresetFlatWorldScreen extends Screen {
         }
 
         stringbuilder.append(";");
-        stringbuilder.append(pLevelGeneratorSettings.getBiome().unwrapKey().map(ResourceKey::location).orElseThrow(() -> {
-            return new IllegalStateException("Biome not registered");
-        }));
+        stringbuilder.append(
+                pLevelGeneratorSettings
+                        .getBiome()
+                        .unwrapKey()
+                        .map(ResourceKey::location)
+                        .orElseThrow(() -> {
+                            return new IllegalStateException("Biome not registered");
+                        }));
         return stringbuilder.toString();
     }
 
@@ -176,14 +187,29 @@ public class PresetFlatWorldScreen extends Screen {
         this.addWidget(this.export);
         this.list = new PresetFlatWorldScreen.PresetsList(this.parent.parent.worldGenSettingsComponent.registryHolder());
         this.addWidget(this.list);
-        this.selectButton = this.addRenderableWidget(new Button(this.width / 2 - 155, this.height - 28, 150, 20, Component.translatable("createWorld.customize.presets.select"), (p_211770_) -> {
-            FlatLevelGeneratorSettings flatlevelgeneratorsettings = fromString(registry, registry1, this.export.getValue(), this.settings);
-            this.parent.setConfig(flatlevelgeneratorsettings);
-            this.minecraft.setScreen(this.parent);
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 + 5, this.height - 28, 150, 20, CommonComponents.GUI_CANCEL, (p_96394_) -> {
-            this.minecraft.setScreen(this.parent);
-        }));
+        this.selectButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 - 155,
+                                this.height - 28,
+                                150,
+                                20,
+                                Component.translatable("createWorld.customize.presets.select"),
+                                p_211770_ -> {
+                                    FlatLevelGeneratorSettings flatlevelgeneratorsettings = fromString(registry, registry1, this.export.getValue(), this.settings);
+                                    this.parent.setConfig(flatlevelgeneratorsettings);
+                                    this.minecraft.setScreen(this.parent);
+                                }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 + 5,
+                        this.height - 28,
+                        150,
+                        20,
+                        CommonComponents.GUI_CANCEL,
+                        p_96394_ -> {
+                            this.minecraft.setScreen(this.parent);
+                        }));
         this.updateButtonValidity(this.list.getSelected() != null);
     }
 
@@ -265,10 +291,13 @@ public class PresetFlatWorldScreen extends Screen {
 
             public Entry(Holder<FlatLevelGeneratorPreset> p_232758_) {
                 this.preset = p_232758_.value();
-                this.name = p_232758_.unwrapKey().<Component>map((p_232760_) -> {
-                                                     return Component.translatable(p_232760_.location().toLanguageKey("flat_world_preset"));
-                                                 })
-                                    .orElse(PresetFlatWorldScreen.UNKNOWN_PRESET);
+                this.name =
+                        p_232758_
+                                .unwrapKey()
+                                .<Component>map(p_232760_ -> {
+                                    return Component.translatable(p_232760_.location().toLanguageKey("flat_world_preset"));
+                                })
+                                .orElse(PresetFlatWorldScreen.UNKNOWN_PRESET);
             }
 
             public void render(PoseStack pPoseStack, int pIndex, int pTop, int pLeft, int pWidth, int pHeight, int pMouseX, int pMouseY, boolean pIsMouseOver, float pPartialTick) {

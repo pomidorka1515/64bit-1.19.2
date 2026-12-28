@@ -1,7 +1,5 @@
 package net.minecraft.world.item;
 
-import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
@@ -11,7 +9,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AbstractBannerBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BannerPattern;
+
 import org.apache.commons.lang3.Validate;
+
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 public class BannerItem extends StandingAndWallBlockItem {
     private static final String PATTERN_PREFIX = "block.minecraft.banner.";
@@ -32,10 +35,11 @@ public class BannerItem extends StandingAndWallBlockItem {
                 DyeColor dyecolor = DyeColor.byId(compoundtag1.getInt("Color"));
                 Holder<BannerPattern> holder = BannerPattern.byHash(compoundtag1.getString("Pattern"));
                 if (holder != null) {
-                    holder.unwrapKey().map((p_220002_) -> {
-                                          return p_220002_.location().toShortLanguageKey();
-                                      })
-                            .ifPresent((p_220006_) -> {
+                    holder.unwrapKey()
+                            .map(p_220002_ -> {
+                                return p_220002_.location().toShortLanguageKey();
+                            })
+                            .ifPresent(p_220006_ -> {
                                 pTooltipComponents.add(Component.translatable("block.minecraft.banner." + p_220006_ + "." + dyecolor.getName()).withStyle(ChatFormatting.GRAY));
                             });
                 }

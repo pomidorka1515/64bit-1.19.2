@@ -3,6 +3,7 @@ package net.minecraft.world.level.levelgen.synth;
 import static org.junit.jupiter.api.Assertions.*;
 
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
+
 import org.junit.jupiter.api.Test;
 
 class NoiseExtrapolationCaptureTest {
@@ -22,14 +23,18 @@ class NoiseExtrapolationCaptureTest {
     @Test
     void captureIsNestedAndExceptionSafeAndIncludesLossySampling() {
         var noise = new ImprovedNoise(new XoroshiroRandomSource(0));
-        assertTrue(NoiseSampling.hasExtrapolation(() -> {
-            assertTrue(NoiseSampling.hasExtrapolation(() -> noise.noise(1.0E30, 0, 0)));
-            return 0;
-        }));
-        assertThrows(IllegalStateException.class, () -> NoiseSampling.hasExtrapolation(() -> {
-            noise.noise(1.0E30, 0, 0);
-            throw new IllegalStateException();
-        }));
+        assertTrue(
+                NoiseSampling.hasExtrapolation(() -> {
+                    assertTrue(NoiseSampling.hasExtrapolation(() -> noise.noise(1.0E30, 0, 0)));
+                    return 0;
+                }));
+        assertThrows(
+                IllegalStateException.class,
+                () ->
+                        NoiseSampling.hasExtrapolation(() -> {
+                            noise.noise(1.0E30, 0, 0);
+                            throw new IllegalStateException();
+                        }));
         assertFalse(NoiseSampling.hasExtrapolation(() -> noise.noise(0, 0, 0)));
     }
 }

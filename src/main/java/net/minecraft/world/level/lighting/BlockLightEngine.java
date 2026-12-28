@@ -11,6 +11,7 @@ import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LightChunkGetter;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
 import org.apache.commons.lang3.mutable.MutableInt;
 
 public final class BlockLightEngine extends LayerLightEngine<BlockLightSectionStorage.BlockDataLayerStorageMap, BlockLightSectionStorage> {
@@ -30,20 +31,15 @@ public final class BlockLightEngine extends LayerLightEngine<BlockLightSectionSt
     }
 
     protected int computeLevelFromNeighbor(BlockPos source, BlockPos target, int level) {
-        if (target == null)
-            return 15;
-        if (source == null)
-            return level + 15 - this.getLightEmission(target);
-        if (level >= 15)
-            return level;
+        if (target == null) return 15;
+        if (source == null) return level + 15 - this.getLightEmission(target);
+        if (level >= 15) return level;
 
         Direction direction = Direction.fromNormal(Vec3i.compareX(target, source), Integer.compare(target.getY(), source.getY()), Vec3i.compareZ(target, source));
-        if (direction == null)
-            return 15;
+        if (direction == null) return 15;
 
         BlockState targetState = this.getStateAndOpacity(target, this.opacity);
-        if (this.opacity.getValue() >= 15)
-            return 15;
+        if (this.opacity.getValue() >= 15) return 15;
         BlockState sourceState = this.getStateAndOpacity(source, null);
         VoxelShape sourceShape = this.getShape(sourceState, source, direction);
         VoxelShape targetShape = this.getShape(targetState, target, direction.getOpposite());
@@ -64,10 +60,8 @@ public final class BlockLightEngine extends LayerLightEngine<BlockLightSectionSt
         int computedLevel = level;
         if (excludedNeighbor != null) {
             int emissionLevel = this.computeLevelFromNeighbor(null, blockPos, 0);
-            if (computedLevel > emissionLevel)
-                computedLevel = emissionLevel;
-            if (computedLevel == 0)
-                return computedLevel;
+            if (computedLevel > emissionLevel) computedLevel = emissionLevel;
+            if (computedLevel == 0) return computedLevel;
         }
 
         SectionPos sectionPos = this.storage.updatingSectionData.sectionForBlock(blockPos);
@@ -83,10 +77,8 @@ public final class BlockLightEngine extends LayerLightEngine<BlockLightSectionSt
                 DataLayer neighborLayer = inside ? layer : this.storage.getDataLayer(this.sectionForBlock(neighbor), true);
                 if (neighborLayer != null) {
                     int neighborLevel = this.computeLevelFromNeighbor(neighbor, blockPos, 15 - neighborLayer.get(x & 15, y & 15, z & 15));
-                    if (computedLevel > neighborLevel)
-                        computedLevel = neighborLevel;
-                    if (computedLevel == 0)
-                        return computedLevel;
+                    if (computedLevel > neighborLevel) computedLevel = neighborLevel;
+                    if (computedLevel == 0) return computedLevel;
                 }
             }
         }

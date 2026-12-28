@@ -3,15 +3,17 @@ package net.minecraft.advancements.critereon;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonObject;
-import java.util.Collection;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Set;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.storage.loot.LootContext;
+
+import java.util.Collection;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Set;
 
 public class KilledByCrossbowTrigger extends SimpleCriterionTrigger<KilledByCrossbowTrigger.TriggerInstance> {
     static final ResourceLocation ID = new ResourceLocation("killed_by_crossbow");
@@ -35,9 +37,11 @@ public class KilledByCrossbowTrigger extends SimpleCriterionTrigger<KilledByCros
             list.add(EntityPredicate.createContext(pPlayer, entity));
         }
 
-        this.trigger(pPlayer, (p_46881_) -> {
-            return p_46881_.matches(list, set.size());
-        });
+        this.trigger(
+                pPlayer,
+                p_46881_ -> {
+                    return p_46881_.matches(list, set.size());
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {

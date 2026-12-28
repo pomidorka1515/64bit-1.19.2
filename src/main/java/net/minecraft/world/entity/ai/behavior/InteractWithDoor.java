@@ -2,9 +2,7 @@ package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Sets;
-import java.util.Iterator;
-import java.util.Objects;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
@@ -18,12 +16,16 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 
+import java.util.Iterator;
+import java.util.Objects;
+
+import javax.annotation.Nullable;
+
 public class InteractWithDoor extends Behavior<LivingEntity> {
     private static final int COOLDOWN_BEFORE_RERUNNING_IN_SAME_NODE = 20;
     private static final double SKIP_CLOSING_DOOR_IF_FURTHER_AWAY_THAN = 2.0D;
     private static final double MAX_DISTANCE_TO_HOLD_DOOR_OPEN_FOR_OTHER_MOBS = 2.0D;
-    @Nullable
-    private Node lastCheckedNode;
+    @Nullable private Node lastCheckedNode;
     private int remainingCooldown;
 
     public InteractWithDoor() {
@@ -55,9 +57,11 @@ public class InteractWithDoor extends Behavior<LivingEntity> {
         Node node1 = path.getNextNode();
         BlockPos blockpos = node.asBlockPos();
         BlockState blockstate = pLevel.getBlockState(blockpos);
-        if (blockstate.is(BlockTags.WOODEN_DOORS, (p_201959_) -> {
-                return p_201959_.getBlock() instanceof DoorBlock;
-            })) {
+        if (blockstate.is(
+                BlockTags.WOODEN_DOORS,
+                p_201959_ -> {
+                    return p_201959_.getBlock() instanceof DoorBlock;
+                })) {
             DoorBlock doorblock = (DoorBlock) blockstate.getBlock();
             if (!doorblock.isOpen(blockstate)) {
                 doorblock.setOpen(pEntity, pLevel, blockstate, blockpos, true);
@@ -68,9 +72,11 @@ public class InteractWithDoor extends Behavior<LivingEntity> {
 
         BlockPos blockpos1 = node1.asBlockPos();
         BlockState blockstate1 = pLevel.getBlockState(blockpos1);
-        if (blockstate1.is(BlockTags.WOODEN_DOORS, (p_201957_) -> {
-                return p_201957_.getBlock() instanceof DoorBlock;
-            })) {
+        if (blockstate1.is(
+                BlockTags.WOODEN_DOORS,
+                p_201957_ -> {
+                    return p_201957_.getBlock() instanceof DoorBlock;
+                })) {
             DoorBlock doorblock1 = (DoorBlock) blockstate1.getBlock();
             if (!doorblock1.isOpen(blockstate1)) {
                 doorblock1.setOpen(pEntity, pLevel, blockstate1, blockpos1, true);
@@ -94,9 +100,11 @@ public class InteractWithDoor extends Behavior<LivingEntity> {
                         iterator.remove();
                     } else {
                         BlockState blockstate = p_23299_.getBlockState(blockpos);
-                        if (!blockstate.is(BlockTags.WOODEN_DOORS, (p_201952_) -> {
-                                return p_201952_.getBlock() instanceof DoorBlock;
-                            })) {
+                        if (!blockstate.is(
+                                BlockTags.WOODEN_DOORS,
+                                p_201952_ -> {
+                                    return p_201952_.getBlock() instanceof DoorBlock;
+                                })) {
                             iterator.remove();
                         } else {
                             DoorBlock doorblock = (DoorBlock) blockstate.getBlock();
@@ -117,15 +125,18 @@ public class InteractWithDoor extends Behavior<LivingEntity> {
 
     private static boolean areOtherMobsComingThroughDoor(ServerLevel pLevel, LivingEntity pEntity, BlockPos pPos) {
         Brain<?> brain = pEntity.getBrain();
-        return !brain.hasMemoryValue(MemoryModuleType.NEAREST_LIVING_ENTITIES) ? false : brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).get().stream().filter((p_201950_) -> {
-                                                                                                                                                                     return p_201950_.getType() == pEntity.getType();
-                                                                                                                                                                 })
-                                                                                                 .filter((p_201955_) -> {
-                                                                                                     return pPos.closerToCenterThan(p_201955_.sectorPosition(), 2.0D);
-                                                                                                 })
-                                                                                                 .anyMatch((p_201947_) -> {
-                                                                                                     return isMobComingThroughDoor(pLevel, p_201947_, pPos);
-                                                                                                 });
+        return !brain.hasMemoryValue(MemoryModuleType.NEAREST_LIVING_ENTITIES)
+                ? false
+                : brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).get().stream()
+                        .filter(p_201950_ -> {
+                            return p_201950_.getType() == pEntity.getType();
+                        })
+                        .filter(p_201955_ -> {
+                            return pPos.closerToCenterThan(p_201955_.sectorPosition(), 2.0D);
+                        })
+                        .anyMatch(p_201947_ -> {
+                            return isMobComingThroughDoor(pLevel, p_201947_, pPos);
+                        });
     }
 
     private static boolean isMobComingThroughDoor(ServerLevel pLevel, LivingEntity pEntity, BlockPos pPos) {

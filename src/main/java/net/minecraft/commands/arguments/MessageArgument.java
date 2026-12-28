@@ -5,13 +5,7 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-import java.util.Set;
-import java.util.concurrent.CompletableFuture;
-import java.util.function.Consumer;
-import javax.annotation.Nullable;
+
 import net.minecraft.commands.CommandSigningContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.selector.EntitySelector;
@@ -25,7 +19,17 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.FilteredText;
 import net.minecraft.server.players.PlayerList;
+
 import org.slf4j.Logger;
+
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
+
+import javax.annotation.Nullable;
 
 public class MessageArgument implements SignedArgument<MessageArgument.Message> {
     private static final Collection<String> EXAMPLES = Arrays.asList("Hello world!", "foo", "@e", "Hello @p :)");
@@ -74,7 +78,7 @@ public class MessageArgument implements SignedArgument<MessageArgument.Message> 
     }
 
     static void logResolutionFailure(CommandSourceStack p_232156_, CompletableFuture<?> p_232157_) {
-        p_232157_.exceptionally((p_232154_) -> {
+        p_232157_.exceptionally(p_232154_ -> {
             LOGGER.error("Encountered unexpected exception while resolving chat message argument from '{}'", p_232156_.getDisplayName().getString(), p_232154_);
             return null;
         });
@@ -83,14 +87,18 @@ public class MessageArgument implements SignedArgument<MessageArgument.Message> 
     public static record ChatMessage(PlayerChatMessage signedArgument) {
         public void resolve(CommandSourceStack pSource, Consumer<PlayerChatMessage> pMessageConsumer) {
             MinecraftServer minecraftserver = pSource.getServer();
-            pSource.getChatMessageChainer().append(() -> {
-                CompletableFuture<FilteredText> completablefuture = this.filterPlainText(pSource, this.signedArgument.signedContent().plain());
-                CompletableFuture<PlayerChatMessage> completablefuture1 = minecraftserver.getChatDecorator().decorate(pSource.getPlayer(), this.signedArgument);
-                return CompletableFuture.allOf(completablefuture, completablefuture1).thenAcceptAsync((p_243162_) -> {
-                    PlayerChatMessage playerchatmessage = completablefuture1.join().filter(completablefuture.join().mask());
-                    pMessageConsumer.accept(playerchatmessage);
-                }, minecraftserver);
-            });
+            pSource.getChatMessageChainer()
+                    .append(() -> {
+                        CompletableFuture<FilteredText> completablefuture = this.filterPlainText(pSource, this.signedArgument.signedContent().plain());
+                        CompletableFuture<PlayerChatMessage> completablefuture1 = minecraftserver.getChatDecorator().decorate(pSource.getPlayer(), this.signedArgument);
+                        return CompletableFuture.allOf(completablefuture, completablefuture1)
+                                .thenAcceptAsync(
+                                        p_243162_ -> {
+                                            PlayerChatMessage playerchatmessage = completablefuture1.join().filter(completablefuture.join().mask());
+                                            pMessageConsumer.accept(playerchatmessage);
+                                        },
+                                        minecraftserver);
+                    });
         }
 
         private CompletableFuture<FilteredText> filterPlainText(CommandSourceStack pSource, String pMessage) {
@@ -100,10 +108,12 @@ public class MessageArgument implements SignedArgument<MessageArgument.Message> 
 
         public void consume(CommandSourceStack pSource) {
             if (!this.signedArgument.signer().isSystem()) {
-                this.resolve(pSource, (p_243158_) -> {
-                    PlayerList playerlist = pSource.getServer().getPlayerList();
-                    playerlist.broadcastMessageHeader(p_243158_, Set.of());
-                });
+                this.resolve(
+                        pSource,
+                        p_243158_ -> {
+                            PlayerList playerlist = pSource.getServer().getPlayerList();
+                            playerlist.broadcastMessageHeader(p_243158_, Set.of());
+                        });
             }
         }
     }

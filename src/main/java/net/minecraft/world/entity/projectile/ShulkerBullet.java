@@ -2,9 +2,7 @@ package net.minecraft.world.entity.projectile;
 
 import com.google.common.base.MoreObjects;
 import com.google.common.collect.Lists;
-import java.util.List;
-import java.util.UUID;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -29,18 +27,20 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
+import java.util.UUID;
+
+import javax.annotation.Nullable;
+
 public class ShulkerBullet extends Projectile {
     private static final double SPEED = 0.15D;
-    @Nullable
-    private Entity finalTarget;
-    @Nullable
-    private Direction currentMoveDirection;
+    @Nullable private Entity finalTarget;
+    @Nullable private Direction currentMoveDirection;
     private int flightSteps;
     private double targetDeltaX;
     private double targetDeltaY;
     private double targetDeltaZ;
-    @Nullable
-    private UUID targetId;
+    @Nullable private UUID targetId;
 
     public ShulkerBullet(EntityType<? extends ShulkerBullet> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
@@ -51,9 +51,7 @@ public class ShulkerBullet extends Projectile {
         this(EntityType.SHULKER_BULLET, pLevel);
         this.setOwner(pShooter);
         BlockPos blockpos = pShooter.blockPosition();
-        this.moveTo(SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.5D, (double) blockpos.getY() + 0.5D,
-                            blockpos.getZ(), 0.5D),
-                this.getYRot(), this.getXRot());
+        this.moveTo(SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.5D, (double) blockpos.getY() + 0.5D, blockpos.getZ(), 0.5D), this.getYRot(), this.getXRot());
         this.finalTarget = pFinalTarget;
         this.currentMoveDirection = Direction.UP;
         this.selectNextMoveDirection(pAxis);
@@ -94,8 +92,7 @@ public class ShulkerBullet extends Projectile {
         }
     }
 
-    protected void defineSynchedData() {
-    }
+    protected void defineSynchedData() {}
 
     @Nullable
     private Direction getMoveDirection() {
@@ -116,8 +113,7 @@ public class ShulkerBullet extends Projectile {
             targetBlock = this.finalTarget.sectorPosition().withY(this.finalTarget.getY() + targetHeight).blockPosition();
         }
 
-        SectorVec3 targetPosition = SectorVec3.fromBlockAndFraction(targetBlock.getX(), 0.5D,
-                (double) targetBlock.getY() + targetHeight, targetBlock.getZ(), 0.5D);
+        SectorVec3 targetPosition = SectorVec3.fromBlockAndFraction(targetBlock.getX(), 0.5D, (double) targetBlock.getY() + targetHeight, targetBlock.getZ(), 0.5D);
         Direction direction = null;
         if (this.exactPositionDistanceToSqr(targetPosition) >= 4.0D) {
             BlockPos blockpos1 = this.blockPosition();
@@ -155,8 +151,7 @@ public class ShulkerBullet extends Projectile {
                 direction = list.get(this.random.nextInt(list.size()));
             }
 
-            targetPosition = this.sectorPosition().add((double) direction.getStepX(),
-                    (double) direction.getStepY(), (double) direction.getStepZ());
+            targetPosition = this.sectorPosition().add((double) direction.getStepX(), (double) direction.getStepY(), (double) direction.getStepZ());
         }
 
         this.setMoveDirection(direction);
@@ -234,7 +229,9 @@ public class ShulkerBullet extends Projectile {
                     this.selectNextMoveDirection(direction$axis);
                 } else {
                     BlockPos blockpos1 = this.finalTarget.blockPosition();
-                    if (direction$axis == Direction.Axis.X && blockpos.getX() == blockpos1.getX() || direction$axis == Direction.Axis.Z && blockpos.getZ() == blockpos1.getZ() || direction$axis == Direction.Axis.Y && blockpos.getY() == blockpos1.getY()) {
+                    if (direction$axis == Direction.Axis.X && blockpos.getX() == blockpos1.getX()
+                            || direction$axis == Direction.Axis.Z && blockpos.getZ() == blockpos1.getZ()
+                            || direction$axis == Direction.Axis.Y && blockpos.getY() == blockpos1.getY()) {
                         this.selectNextMoveDirection(direction$axis);
                     }
                 }

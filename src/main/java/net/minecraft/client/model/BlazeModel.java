@@ -1,6 +1,5 @@
 package net.minecraft.client.model;
 
-import java.util.Arrays;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -12,6 +11,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Arrays;
+
 @OnlyIn(Dist.CLIENT)
 public class BlazeModel<T extends Entity> extends HierarchicalModel<T> {
     private final ModelPart root;
@@ -22,9 +23,11 @@ public class BlazeModel<T extends Entity> extends HierarchicalModel<T> {
         this.root = pRoot;
         this.head = pRoot.getChild("head");
         this.upperBodyParts = new ModelPart[12];
-        Arrays.setAll(this.upperBodyParts, (p_170449_) -> {
-            return pRoot.getChild(getPartName(p_170449_));
-        });
+        Arrays.setAll(
+                this.upperBodyParts,
+                p_170449_ -> {
+                    return pRoot.getChild(getPartName(p_170449_));
+                });
     }
 
     private static String getPartName(int pIndex) {

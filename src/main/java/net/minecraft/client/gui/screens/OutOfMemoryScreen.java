@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.network.chat.Component;
@@ -16,12 +17,26 @@ public class OutOfMemoryScreen extends Screen {
     }
 
     protected void init() {
-        this.addRenderableWidget(new Button(this.width / 2 - 155, this.height / 4 + 120 + 12, 150, 20, Component.translatable("gui.toTitle"), (p_96304_) -> {
-            this.minecraft.setScreen(new TitleScreen());
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 155 + 160, this.height / 4 + 120 + 12, 150, 20, Component.translatable("menu.quit"), (p_96300_) -> {
-            this.minecraft.stop();
-        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 155,
+                        this.height / 4 + 120 + 12,
+                        150,
+                        20,
+                        Component.translatable("gui.toTitle"),
+                        p_96304_ -> {
+                            this.minecraft.setScreen(new TitleScreen());
+                        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 155 + 160,
+                        this.height / 4 + 120 + 12,
+                        150,
+                        20,
+                        Component.translatable("menu.quit"),
+                        p_96300_ -> {
+                            this.minecraft.stop();
+                        }));
         this.message = MultiLineLabel.create(this.font, Component.translatable("outOfMemory.message"), 295);
     }
 

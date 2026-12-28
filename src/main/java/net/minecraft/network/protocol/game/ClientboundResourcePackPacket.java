@@ -1,17 +1,17 @@
 package net.minecraft.network.protocol.game;
 
-import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
+
+import javax.annotation.Nullable;
 
 public class ClientboundResourcePackPacket implements Packet<ClientGamePacketListener> {
     public static final int MAX_HASH_LENGTH = 40;
     private final String url;
     private final String hash;
     private final boolean required;
-    @Nullable
-    private final Component prompt;
+    @Nullable private final Component prompt;
 
     public ClientboundResourcePackPacket(String pUrl, String pHash, boolean pRequired, @Nullable Component pPrompt) {
         if (pHash.length() > 40) {

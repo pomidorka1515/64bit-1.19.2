@@ -1,9 +1,10 @@
 package net.minecraft.client.resources.metadata.language;
 
-import java.util.Collection;
 import net.minecraft.client.resources.language.LanguageInfo;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Collection;
 
 @OnlyIn(Dist.CLIENT)
 public class LanguageMetadataSection {

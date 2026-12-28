@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.vehicle;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -18,10 +17,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.SectorVec3;
 
+import javax.annotation.Nullable;
+
 public abstract class AbstractMinecartContainer extends AbstractMinecart implements ContainerEntity {
     private NonNullList<ItemStack> itemStacks = NonNullList.withSize(36, ItemStack.EMPTY);
-    @Nullable
-    private ResourceLocation lootTable;
+    @Nullable private ResourceLocation lootTable;
     private long lootTableSeed;
 
     protected AbstractMinecartContainer(EntityType<?> pEntityType, Level pLevel) {
@@ -61,8 +61,7 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
         return this.getChestVehicleSlot(pSlot);
     }
 
-    public void setChanged() {
-    }
+    public void setChanged() {}
 
     public boolean stillValid(Player pPlayer) {
         return this.isChestVehicleStillValid(pPlayer);

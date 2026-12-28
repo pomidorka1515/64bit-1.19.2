@@ -3,23 +3,23 @@ package net.minecraft.world.level.levelgen.structure;
 import com.google.common.base.MoreObjects;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Int1088;
+import net.minecraft.core.Vec3i;
+import net.minecraft.world.level.WorldBounds;
+import net.minecraft.world.phys.AABB;
+
 import java.util.Iterator;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-import net.minecraft.world.level.WorldBounds;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.Int1088;
-import net.minecraft.core.Vec3i;
-import net.minecraft.world.phys.AABB;
-
 public class BoundingBox {
     /** X/Z endpoints are full 1088-bit values; Y stays in its existing int domain. */
-    public static final Codec<BoundingBox> CODEC = BoundingBox.Endpoints.CODEC
-        .xmap(Endpoints::toBoundingBox, Endpoints::fromBoundingBox)
-        .stable();
+    public static final Codec<BoundingBox> CODEC = BoundingBox.Endpoints.CODEC.xmap(Endpoints::toBoundingBox, Endpoints::fromBoundingBox).stable();
+
     private Int1088 minX;
     private int minY;
     private Int1088 minZ;
@@ -56,9 +56,12 @@ public class BoundingBox {
     public AABB toLocalAABB(BlockPos origin) {
         // Subtract exact block coordinates BEFORE converting to floating point.
         // Add the exclusive upper endpoint locally, even at Int1088.MAX.
-        return new AABB(WorldBounds.signedDifference(this.minX, origin.getX()), (double) this.minY - origin.getY(),
+        return new AABB(
+                WorldBounds.signedDifference(this.minX, origin.getX()),
+                (double) this.minY - origin.getY(),
                 WorldBounds.signedDifference(this.minZ, origin.getZ()),
-                WorldBounds.signedDifference(this.maxX, origin.getX()) + 1.0D, (double) this.maxY - origin.getY() + 1.0D,
+                WorldBounds.signedDifference(this.maxX, origin.getX()) + 1.0D,
+                (double) this.maxY - origin.getY() + 1.0D,
                 WorldBounds.signedDifference(this.maxZ, origin.getZ()) + 1.0D);
     }
 
@@ -70,13 +73,37 @@ public class BoundingBox {
         switch (pFacing) {
             case SOUTH:
             default:
-                return new BoundingBox(WorldBounds.addBlockOffset(pStructureMinX, pXMin), pStructureMinY + pYMin, WorldBounds.addBlockOffset(pStructureMinZ, pZMin), WorldBounds.addBlockOffset(pStructureMinX, (long) pXMax - 1L + pXMin), pStructureMinY + pYMax - 1, WorldBounds.addBlockOffset(pStructureMinZ, (long) pZMax - 1L + pZMin));
+                return new BoundingBox(
+                        WorldBounds.addBlockOffset(pStructureMinX, pXMin),
+                        pStructureMinY + pYMin,
+                        WorldBounds.addBlockOffset(pStructureMinZ, pZMin),
+                        WorldBounds.addBlockOffset(pStructureMinX, (long) pXMax - 1L + pXMin),
+                        pStructureMinY + pYMax - 1,
+                        WorldBounds.addBlockOffset(pStructureMinZ, (long) pZMax - 1L + pZMin));
             case NORTH:
-                return new BoundingBox(WorldBounds.addBlockOffset(pStructureMinX, pXMin), pStructureMinY + pYMin, WorldBounds.addBlockOffset(pStructureMinZ, -(long) pZMax + 1L + pZMin), WorldBounds.addBlockOffset(pStructureMinX, (long) pXMax - 1L + pXMin), pStructureMinY + pYMax - 1, WorldBounds.addBlockOffset(pStructureMinZ, pZMin));
+                return new BoundingBox(
+                        WorldBounds.addBlockOffset(pStructureMinX, pXMin),
+                        pStructureMinY + pYMin,
+                        WorldBounds.addBlockOffset(pStructureMinZ, -(long) pZMax + 1L + pZMin),
+                        WorldBounds.addBlockOffset(pStructureMinX, (long) pXMax - 1L + pXMin),
+                        pStructureMinY + pYMax - 1,
+                        WorldBounds.addBlockOffset(pStructureMinZ, pZMin));
             case WEST:
-                return new BoundingBox(WorldBounds.addBlockOffset(pStructureMinX, -(long) pZMax + 1L + pZMin), pStructureMinY + pYMin, WorldBounds.addBlockOffset(pStructureMinZ, pXMin), WorldBounds.addBlockOffset(pStructureMinX, pZMin), pStructureMinY + pYMax - 1, WorldBounds.addBlockOffset(pStructureMinZ, (long) pXMax - 1L + pXMin));
+                return new BoundingBox(
+                        WorldBounds.addBlockOffset(pStructureMinX, -(long) pZMax + 1L + pZMin),
+                        pStructureMinY + pYMin,
+                        WorldBounds.addBlockOffset(pStructureMinZ, pXMin),
+                        WorldBounds.addBlockOffset(pStructureMinX, pZMin),
+                        pStructureMinY + pYMax - 1,
+                        WorldBounds.addBlockOffset(pStructureMinZ, (long) pXMax - 1L + pXMin));
             case EAST:
-                return new BoundingBox(WorldBounds.addBlockOffset(pStructureMinX, pZMin), pStructureMinY + pYMin, WorldBounds.addBlockOffset(pStructureMinZ, pXMin), WorldBounds.addBlockOffset(pStructureMinX, (long) pZMax - 1L + pZMin), pStructureMinY + pYMax - 1, WorldBounds.addBlockOffset(pStructureMinZ, (long) pXMax - 1L + pXMin));
+                return new BoundingBox(
+                        WorldBounds.addBlockOffset(pStructureMinX, pZMin),
+                        pStructureMinY + pYMin,
+                        WorldBounds.addBlockOffset(pStructureMinZ, pXMin),
+                        WorldBounds.addBlockOffset(pStructureMinX, (long) pZMax - 1L + pZMin),
+                        pStructureMinY + pYMax - 1,
+                        WorldBounds.addBlockOffset(pStructureMinZ, (long) pXMax - 1L + pXMin));
         }
     }
 
@@ -89,8 +116,7 @@ public class BoundingBox {
     }
 
     public boolean intersects(Int1088 pMinX, Int1088 pMinZ, Int1088 pMaxX, Int1088 pMaxZ) {
-        return this.maxX.compareTo(min(pMinX, pMaxX)) >= 0 && this.minX.compareTo(max(pMinX, pMaxX)) <= 0
-            && this.maxZ.compareTo(min(pMinZ, pMaxZ)) >= 0 && this.minZ.compareTo(max(pMinZ, pMaxZ)) <= 0;
+        return this.maxX.compareTo(min(pMinX, pMaxX)) >= 0 && this.minX.compareTo(max(pMinX, pMaxX)) <= 0 && this.maxZ.compareTo(min(pMinZ, pMaxZ)) >= 0 && this.minZ.compareTo(max(pMinZ, pMaxZ)) <= 0;
     }
 
     public static Optional<BoundingBox> encapsulatingPositions(Iterable<BlockPos> pPositions) {
@@ -116,7 +142,9 @@ public class BoundingBox {
         }
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public BoundingBox encapsulate(BoundingBox p_162387_) {
         this.minX = min(this.minX, p_162387_.minX);
@@ -128,7 +156,9 @@ public class BoundingBox {
         return this;
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public BoundingBox encapsulate(BlockPos p_162372_) {
         this.minX = min(this.minX, p_162372_.getX());
@@ -140,7 +170,9 @@ public class BoundingBox {
         return this;
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public BoundingBox move(long pX, int pY, long pZ) {
         return this.move(Int1088.fromLong(pX), pY, Int1088.fromLong(pZ));
@@ -157,7 +189,9 @@ public class BoundingBox {
         return this;
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public BoundingBox move(Vec3i pVector) {
         return this.move(pVector.getX(), pVector.getY(), pVector.getZ());
@@ -172,7 +206,13 @@ public class BoundingBox {
     }
 
     public BoundingBox inflatedBy(int pValue) {
-        return new BoundingBox(WorldBounds.addBlockOffset(this.minX, -(long) pValue), this.minY - pValue, WorldBounds.addBlockOffset(this.minZ, -(long) pValue), WorldBounds.addBlockOffset(this.maxX, pValue), this.maxY + pValue, WorldBounds.addBlockOffset(this.maxZ, pValue));
+        return new BoundingBox(
+                WorldBounds.addBlockOffset(this.minX, -(long) pValue),
+                this.minY - pValue,
+                WorldBounds.addBlockOffset(this.minZ, -(long) pValue),
+                WorldBounds.addBlockOffset(this.maxX, pValue),
+                this.maxY + pValue,
+                WorldBounds.addBlockOffset(this.maxZ, pValue));
     }
 
     public boolean isInside(Vec3i pVector) {
@@ -288,15 +328,16 @@ public class BoundingBox {
 
     /** Serializable endpoint form; each horizontal value uses the 17-limb Int1088 codec. */
     private record Endpoints(Int1088 minX, int minY, Int1088 minZ, Int1088 maxX, int maxY, Int1088 maxZ) {
-        private static final Codec<Endpoints> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
-                    Int1088.CODEC.fieldOf("minX").forGetter(Endpoints::minX),
-                    Codec.INT.fieldOf("minY").forGetter(Endpoints::minY),
-                    Int1088.CODEC.fieldOf("minZ").forGetter(Endpoints::minZ),
-                    Int1088.CODEC.fieldOf("maxX").forGetter(Endpoints::maxX),
-                    Codec.INT.fieldOf("maxY").forGetter(Endpoints::maxY),
-                    Int1088.CODEC.fieldOf("maxZ").forGetter(Endpoints::maxZ))
-                .apply(instance, Endpoints::new));
+        private static final Codec<Endpoints> CODEC =
+                RecordCodecBuilder.create(instance ->
+                        instance.group(
+                                        Int1088.CODEC.fieldOf("minX").forGetter(Endpoints::minX),
+                                        Codec.INT.fieldOf("minY").forGetter(Endpoints::minY),
+                                        Int1088.CODEC.fieldOf("minZ").forGetter(Endpoints::minZ),
+                                        Int1088.CODEC.fieldOf("maxX").forGetter(Endpoints::maxX),
+                                        Codec.INT.fieldOf("maxY").forGetter(Endpoints::maxY),
+                                        Int1088.CODEC.fieldOf("maxZ").forGetter(Endpoints::maxZ))
+                                .apply(instance, Endpoints::new));
 
         private static Endpoints fromBoundingBox(BoundingBox box) {
             return new Endpoints(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ);

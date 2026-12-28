@@ -8,20 +8,24 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.network.chat.Component;
+
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
-import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.network.chat.Component;
 
 public class TimeArgument implements ArgumentType<Integer> {
     private static final Collection<String> EXAMPLES = Arrays.asList("0d", "0s", "0t", "0");
     private static final SimpleCommandExceptionType ERROR_INVALID_UNIT = new SimpleCommandExceptionType(Component.translatable("argument.time.invalid_unit"));
-    private static final DynamicCommandExceptionType ERROR_INVALID_TICK_COUNT = new DynamicCommandExceptionType((p_113041_) -> {
-        return Component.translatable("argument.time.invalid_tick_count", p_113041_);
-    });
+    private static final DynamicCommandExceptionType ERROR_INVALID_TICK_COUNT =
+            new DynamicCommandExceptionType(p_113041_ -> {
+                return Component.translatable("argument.time.invalid_tick_count", p_113041_);
+            });
     private static final Object2IntMap<String> UNITS = new Object2IntOpenHashMap<>();
 
     public static TimeArgument time() {

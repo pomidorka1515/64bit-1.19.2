@@ -2,8 +2,7 @@ package net.minecraft.world.level.block.entity;
 
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Pair;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -19,18 +18,19 @@ import net.minecraft.world.level.block.AbstractBannerBlock;
 import net.minecraft.world.level.block.BannerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.List;
+
+import javax.annotation.Nullable;
+
 public class BannerBlockEntity extends BlockEntity implements Nameable {
     public static final int MAX_PATTERNS = 6;
     public static final String TAG_PATTERNS = "Patterns";
     public static final String TAG_PATTERN = "Pattern";
     public static final String TAG_COLOR = "Color";
-    @Nullable
-    private Component name;
+    @Nullable private Component name;
     private DyeColor baseColor;
-    @Nullable
-    private ListTag itemPatterns;
-    @Nullable
-    private List<Pair<Holder<BannerPattern>, DyeColor>> patterns;
+    @Nullable private ListTag itemPatterns;
+    @Nullable private List<Pair<Holder<BannerPattern>, DyeColor>> patterns;
 
     public BannerBlockEntity(BlockPos pPos, BlockState pBlockState) {
         super(BlockEntityType.BANNER, pPos, pBlockState);

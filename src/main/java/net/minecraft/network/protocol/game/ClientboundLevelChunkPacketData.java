@@ -1,25 +1,29 @@
 package net.minecraft.network.protocol.game;
 
 import com.google.common.collect.Lists;
+
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Consumer;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
-import net.minecraft.world.level.WorldBounds;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.LongArrayTag;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
+
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+
+import javax.annotation.Nullable;
 
 public class ClientboundLevelChunkPacketData {
     private static final int TWO_MEGABYTES = 2097152;
@@ -65,9 +69,11 @@ public class ClientboundLevelChunkPacketData {
         pBuffer.writeNbt(this.heightmaps);
         pBuffer.writeVarInt(this.buffer.length);
         pBuffer.writeBytes(this.buffer);
-        pBuffer.writeCollection(this.blockEntitiesData, (p_195672_, p_195673_) -> {
-            p_195673_.write(p_195672_);
-        });
+        pBuffer.writeCollection(
+                this.blockEntitiesData,
+                (p_195672_, p_195673_) -> {
+                    p_195673_.write(p_195672_);
+                });
     }
 
     private static int calculateChunkSize(LevelChunk pChunk) {
@@ -93,7 +99,7 @@ public class ClientboundLevelChunkPacketData {
     }
 
     public Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> getBlockEntitiesTagsConsumer(Int1088 pX, Int1088 pZ) {
-        return (p_195663_) -> {
+        return p_195663_ -> {
             this.getBlockEntitiesTags(p_195663_, pX, pZ);
         };
     }
@@ -123,8 +129,7 @@ public class ClientboundLevelChunkPacketData {
         final int packedXZ;
         final int y;
         final BlockEntityType<?> type;
-        @Nullable
-        final CompoundTag tag;
+        @Nullable final CompoundTag tag;
 
         private BlockEntityInfo(int pPackedXZ, int pY, BlockEntityType<?> pType, @Nullable CompoundTag pTag) {
             this.packedXZ = pPackedXZ;

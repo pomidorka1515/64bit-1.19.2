@@ -3,23 +3,37 @@ package net.minecraft.util.valueproviders;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.function.Function;
+
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
+import java.util.function.Function;
+
 public class UniformInt extends IntProvider {
-    public static final Codec<UniformInt> CODEC = RecordCodecBuilder.<UniformInt>create((p_146628_) -> {
-                                                                        return p_146628_.group(Codec.INT.fieldOf("min_inclusive").forGetter((p_146636_) -> {
-                                                                                            return p_146636_.minInclusive;
-                                                                                        }),
-                                                                                                Codec.INT.fieldOf("max_inclusive").forGetter((p_146633_) -> {
-                                                                                                    return p_146633_.maxInclusive;
-                                                                                                }))
-                                                                                .apply(p_146628_, UniformInt::new);
-                                                                    })
-                                                          .comapFlatMap((p_146626_) -> {
-                                                              return p_146626_.maxInclusive < p_146626_.minInclusive ? DataResult.error("Max must be at least min, min_inclusive: " + p_146626_.minInclusive + ", max_inclusive: " + p_146626_.maxInclusive) : DataResult.success(p_146626_);
-                                                          }, Function.identity());
+    public static final Codec<UniformInt> CODEC =
+            RecordCodecBuilder.<UniformInt>create(
+                            p_146628_ -> {
+                                return p_146628_
+                                        .group(
+                                                Codec.INT
+                                                        .fieldOf("min_inclusive")
+                                                        .forGetter(p_146636_ -> {
+                                                            return p_146636_.minInclusive;
+                                                        }),
+                                                Codec.INT
+                                                        .fieldOf("max_inclusive")
+                                                        .forGetter(p_146633_ -> {
+                                                            return p_146633_.maxInclusive;
+                                                        }))
+                                        .apply(p_146628_, UniformInt::new);
+                            })
+                    .comapFlatMap(
+                            p_146626_ -> {
+                                return p_146626_.maxInclusive < p_146626_.minInclusive
+                                        ? DataResult.error("Max must be at least min, min_inclusive: " + p_146626_.minInclusive + ", max_inclusive: " + p_146626_.maxInclusive)
+                                        : DataResult.success(p_146626_);
+                            },
+                            Function.identity());
     private final int minInclusive;
     private final int maxInclusive;
 

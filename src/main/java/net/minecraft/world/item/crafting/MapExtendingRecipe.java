@@ -11,7 +11,23 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 public class MapExtendingRecipe extends ShapedRecipe {
     public MapExtendingRecipe(ResourceLocation pId) {
-        super(pId, "", 3, 3, NonNullList.of(Ingredient.EMPTY, Ingredient.of(Items.PAPER), Ingredient.of(Items.PAPER), Ingredient.of(Items.PAPER), Ingredient.of(Items.PAPER), Ingredient.of(Items.FILLED_MAP), Ingredient.of(Items.PAPER), Ingredient.of(Items.PAPER), Ingredient.of(Items.PAPER), Ingredient.of(Items.PAPER)), new ItemStack(Items.MAP));
+        super(
+                pId,
+                "",
+                3,
+                3,
+                NonNullList.of(
+                        Ingredient.EMPTY,
+                        Ingredient.of(Items.PAPER),
+                        Ingredient.of(Items.PAPER),
+                        Ingredient.of(Items.PAPER),
+                        Ingredient.of(Items.PAPER),
+                        Ingredient.of(Items.FILLED_MAP),
+                        Ingredient.of(Items.PAPER),
+                        Ingredient.of(Items.PAPER),
+                        Ingredient.of(Items.PAPER),
+                        Ingredient.of(Items.PAPER)),
+                new ItemStack(Items.MAP));
     }
 
     public boolean matches(CraftingContainer pInv, Level pLevel) {

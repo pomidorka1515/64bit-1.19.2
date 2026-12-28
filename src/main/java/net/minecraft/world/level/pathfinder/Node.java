@@ -1,10 +1,10 @@
 package net.minecraft.world.level.pathfinder;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.phys.Vec3;
+
+import javax.annotation.Nullable;
 
 public class Node {
     public final Int1088 x;
@@ -15,8 +15,7 @@ public class Node {
     public float g;
     public float h;
     public float f;
-    @Nullable
-    public Node cameFrom;
+    @Nullable public Node cameFrom;
     public boolean closed;
     public float walkedDistance;
     public float costMalus;
@@ -158,10 +157,6 @@ public class Node {
         return node;
     }
 
-    /**
-    * Complete node identity for evaluator cache lookups. The former packed
-    * 32-bit key discarded high X/Z bits and merged distinct Far Lands nodes.
-    */
-    static record NodeKey(Int1088 x, int y, Int1088 z) {
-    }
+    /** Complete node identity for evaluator cache lookups. The former packed 32-bit key discarded high X/Z bits and merged distinct Far Lands nodes. */
+    static record NodeKey(Int1088 x, int y, Int1088 z) {}
 }

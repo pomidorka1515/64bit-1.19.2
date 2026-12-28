@@ -1,11 +1,14 @@
 package net.minecraft.server;
 
 import com.google.common.collect.Lists;
+
+import org.apache.commons.lang3.StringUtils;
+
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.List;
+
 import javax.annotation.Nullable;
-import org.apache.commons.lang3.StringUtils;
 
 public class ChainedJsonException extends IOException {
     private final List<ChainedJsonException.Entry> entries = Lists.newArrayList();
@@ -49,12 +52,10 @@ public class ChainedJsonException extends IOException {
     }
 
     public static class Entry {
-        @Nullable
-        String filename;
+        @Nullable String filename;
         private final List<String> jsonKeys = Lists.newArrayList();
 
-        Entry() {
-        }
+        Entry() {}
 
         void addJsonKey(String pKey) {
             this.jsonKeys.add(0, pKey);

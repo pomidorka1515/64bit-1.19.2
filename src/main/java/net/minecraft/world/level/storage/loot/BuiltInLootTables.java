@@ -1,9 +1,11 @@
 package net.minecraft.world.level.storage.loot;
 
 import com.google.common.collect.Sets;
+
+import net.minecraft.resources.ResourceLocation;
+
 import java.util.Collections;
 import java.util.Set;
-import net.minecraft.resources.ResourceLocation;
 
 public class BuiltInLootTables {
     private static final Set<ResourceLocation> LOCATIONS = Sets.newHashSet();

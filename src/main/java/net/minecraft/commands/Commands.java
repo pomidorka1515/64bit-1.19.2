@@ -13,12 +13,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
 import com.mojang.logging.LogUtils;
-import java.util.Map;
-import java.util.Set;
-import java.util.function.Predicate;
-import java.util.function.UnaryOperator;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
@@ -49,16 +44,16 @@ import net.minecraft.server.commands.DefaultGameModeCommands;
 import net.minecraft.server.commands.DifficultyCommand;
 import net.minecraft.server.commands.EffectCommands;
 import net.minecraft.server.commands.EmoteCommands;
-import net.minecraft.server.commands.EndRingsCommand;
 import net.minecraft.server.commands.EnchantCommand;
+import net.minecraft.server.commands.EndRingsCommand;
 import net.minecraft.server.commands.ExecuteCommand;
 import net.minecraft.server.commands.ExperienceCommand;
 import net.minecraft.server.commands.FillCommand;
 import net.minecraft.server.commands.ForceLoadCommand;
-import net.minecraft.server.commands.GeneratorCommand;
 import net.minecraft.server.commands.FunctionCommand;
 import net.minecraft.server.commands.GameModeCommand;
 import net.minecraft.server.commands.GameRuleCommand;
+import net.minecraft.server.commands.GeneratorCommand;
 import net.minecraft.server.commands.GiveCommand;
 import net.minecraft.server.commands.HelpCommand;
 import net.minecraft.server.commands.ItemCommands;
@@ -110,7 +105,16 @@ import net.minecraft.server.commands.WrapRouterCommand;
 import net.minecraft.server.commands.data.DataCommands;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
+
 import org.slf4j.Logger;
+
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
 
 public class Commands {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -228,9 +232,12 @@ public class Commands {
 
     public int performCommand(ParseResults<CommandSourceStack> pParseResults, String pCommand) {
         CommandSourceStack commandsourcestack = pParseResults.getContext().getSource();
-        commandsourcestack.getServer().getProfiler().push(() -> {
-            return "/" + pCommand;
-        });
+        commandsourcestack
+                .getServer()
+                .getProfiler()
+                .push(() -> {
+                    return "/" + pCommand;
+                });
 
         try {
             try {
@@ -242,9 +249,12 @@ public class Commands {
                 commandsourcestack.sendFailure(ComponentUtils.fromMessage(commandsyntaxexception.getRawMessage()));
                 if (commandsyntaxexception.getInput() != null && commandsyntaxexception.getCursor() >= 0) {
                     int j = Math.min(commandsyntaxexception.getInput().length(), commandsyntaxexception.getCursor());
-                    MutableComponent mutablecomponent1 = Component.empty().withStyle(ChatFormatting.GRAY).withStyle((p_82134_) -> {
-                        return p_82134_.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/" + pCommand));
-                    });
+                    MutableComponent mutablecomponent1 =
+                            Component.empty()
+                                    .withStyle(ChatFormatting.GRAY)
+                                    .withStyle(p_82134_ -> {
+                                        return p_82134_.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/" + pCommand));
+                                    });
                     if (j > 10) {
                         mutablecomponent1.append(CommonComponents.ELLIPSIS);
                     }
@@ -269,9 +279,11 @@ public class Commands {
                     }
                 }
 
-                commandsourcestack.sendFailure(Component.translatable("command.failed").withStyle((p_82137_) -> {
-                    return p_82137_.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, mutablecomponent));
-                }));
+                commandsourcestack.sendFailure(
+                        Component.translatable("command.failed")
+                                .withStyle(p_82137_ -> {
+                                    return p_82137_.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, mutablecomponent));
+                                }));
                 if (SharedConstants.IS_RUNNING_IN_IDE) {
                     commandsourcestack.sendFailure(Component.literal(Util.describeError(exception)));
                     LOGGER.error("'/{}' threw an exception", pCommand, exception);
@@ -294,15 +306,19 @@ public class Commands {
         pPlayer.connection.send(new ClientboundCommandsPacket(rootcommandnode));
     }
 
-    private void fillUsableCommands(CommandNode<CommandSourceStack> pRootCommandSource, CommandNode<SharedSuggestionProvider> pRootSuggestion, CommandSourceStack pSource, Map<CommandNode<CommandSourceStack>, CommandNode<SharedSuggestionProvider>> pCommandNodeToSuggestionNode) {
+    private void fillUsableCommands(
+            CommandNode<CommandSourceStack> pRootCommandSource,
+            CommandNode<SharedSuggestionProvider> pRootSuggestion,
+            CommandSourceStack pSource,
+            Map<CommandNode<CommandSourceStack>, CommandNode<SharedSuggestionProvider>> pCommandNodeToSuggestionNode) {
         for (CommandNode<CommandSourceStack> commandnode : pRootCommandSource.getChildren()) {
             if (commandnode.canUse(pSource)) {
                 ArgumentBuilder<SharedSuggestionProvider, ?> argumentbuilder = (ArgumentBuilder) commandnode.createBuilder();
-                argumentbuilder.requires((p_82126_) -> {
+                argumentbuilder.requires(p_82126_ -> {
                     return true;
                 });
                 if (argumentbuilder.getCommand() != null) {
-                    argumentbuilder.executes((p_82102_) -> {
+                    argumentbuilder.executes(p_82102_ -> {
                         return 0;
                     });
                 }
@@ -337,7 +353,7 @@ public class Commands {
     }
 
     public static Predicate<String> createValidator(Commands.ParseFunction pParser) {
-        return (p_82124_) -> {
+        return p_82124_ -> {
             try {
                 pParser.parse(new StringReader(p_82124_));
                 return true;
@@ -358,7 +374,9 @@ public class Commands {
         } else if (pResult.getExceptions().size() == 1) {
             return pResult.getExceptions().values().iterator().next();
         } else {
-            return pResult.getContext().getRange().isEmpty() ? CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().createWithContext(pResult.getReader()) : CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownArgument().createWithContext(pResult.getReader());
+            return pResult.getContext().getRange().isEmpty()
+                    ? CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().createWithContext(pResult.getReader())
+                    : CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownArgument().createWithContext(pResult.getReader());
         }
     }
 
@@ -371,15 +389,20 @@ public class Commands {
             LOGGER.warn("Ambiguity between arguments {} and {} with inputs: {}", commanddispatcher.getPath(p_230948_), commanddispatcher.getPath(p_230949_), p_230950_);
         });
         Set<ArgumentType<?>> set = ArgumentUtils.findUsedArgumentTypes(rootcommandnode);
-        Set<ArgumentType<?>> set1 = set.stream().filter((p_230961_) -> {
-                                                    return !ArgumentTypeInfos.isClassRecognized(p_230961_.getClass());
-                                                })
-                                            .collect(Collectors.toSet());
+        Set<ArgumentType<?>> set1 =
+                set.stream()
+                        .filter(p_230961_ -> {
+                            return !ArgumentTypeInfos.isClassRecognized(p_230961_.getClass());
+                        })
+                        .collect(Collectors.toSet());
         if (!set1.isEmpty()) {
-            LOGGER.warn("Missing type registration for following arguments:\n {}", set1.stream().map((p_230952_) -> {
-                                                                                                    return "\t" + p_230952_;
-                                                                                                })
-                                                                                           .collect(Collectors.joining(",\n")));
+            LOGGER.warn(
+                    "Missing type registration for following arguments:\n {}",
+                    set1.stream()
+                            .map(p_230952_ -> {
+                                return "\t" + p_230952_;
+                            })
+                            .collect(Collectors.joining(",\n")));
             throw new IllegalStateException("Unregistered argument types");
         }
     }

@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block;
 
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -23,12 +22,13 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
-import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.Optional;
 
 public class PowderSnowBlock extends Block implements BucketPickup {
     private static final float HORIZONTAL_PARTICLE_MOMENTUM_FACTOR = 0.083333336F;
@@ -58,9 +58,12 @@ public class PowderSnowBlock extends Block implements BucketPickup {
                 RandomSource randomsource = pLevel.getRandom();
                 boolean flag = pEntity.sectorPositionDelta().horizontalDistanceSqr() > 0.0D;
                 if (flag && randomsource.nextBoolean()) {
-                    pLevel.addParticle(ParticleTypes.SNOWFLAKE, pEntity.particlePosition(0.0D, (double) (pPos.getY() + 1) - pEntity.getY(), 0.0D),
+                    pLevel.addParticle(
+                            ParticleTypes.SNOWFLAKE,
+                            pEntity.particlePosition(0.0D, (double) (pPos.getY() + 1) - pEntity.getY(), 0.0D),
                             (double) (Mth.randomBetween(randomsource, -1.0F, 1.0F) * 0.083333336F),
-                            (double) 0.05F, (double) (Mth.randomBetween(randomsource, -1.0F, 1.0F) * 0.083333336F));
+                            (double) 0.05F,
+                            (double) (Mth.randomBetween(randomsource, -1.0F, 1.0F) * 0.083333336F));
                 }
             }
         }

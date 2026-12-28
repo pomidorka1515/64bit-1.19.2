@@ -1,12 +1,14 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
-import javax.annotation.Nullable;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.level.storage.loot.LootContext;
+
+import javax.annotation.Nullable;
 
 public class BredAnimalsTrigger extends SimpleCriterionTrigger<BredAnimalsTrigger.TriggerInstance> {
     static final ResourceLocation ID = new ResourceLocation("bred_animals");
@@ -26,9 +28,11 @@ public class BredAnimalsTrigger extends SimpleCriterionTrigger<BredAnimalsTrigge
         LootContext lootcontext = EntityPredicate.createContext(pPlayer, pParent);
         LootContext lootcontext1 = EntityPredicate.createContext(pPlayer, pPartner);
         LootContext lootcontext2 = pChild != null ? EntityPredicate.createContext(pPlayer, pChild) : null;
-        this.trigger(pPlayer, (p_18653_) -> {
-            return p_18653_.matches(lootcontext, lootcontext1, lootcontext2);
-        });
+        this.trigger(
+                pPlayer,
+                p_18653_ -> {
+                    return p_18653_.matches(lootcontext, lootcontext1, lootcontext2);
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {

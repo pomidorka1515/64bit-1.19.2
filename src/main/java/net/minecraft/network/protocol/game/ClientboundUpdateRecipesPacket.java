@@ -1,13 +1,15 @@
 package net.minecraft.network.protocol.game;
 
 import com.google.common.collect.Lists;
-import java.util.Collection;
-import java.util.List;
+
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Recipe;
+
+import java.util.Collection;
+import java.util.List;
 
 public class ClientboundUpdateRecipesPacket implements Packet<ClientGamePacketListener> {
     private final List<Recipe<?>> recipes;
@@ -35,9 +37,11 @@ public class ClientboundUpdateRecipesPacket implements Packet<ClientGamePacketLi
     public static Recipe<?> fromNetwork(FriendlyByteBuf p_133648_) {
         ResourceLocation resourcelocation = p_133648_.readResourceLocation();
         ResourceLocation resourcelocation1 = p_133648_.readResourceLocation();
-        return Registry.RECIPE_SERIALIZER.getOptional(resourcelocation).orElseThrow(() -> {
-                                                                           return new IllegalArgumentException("Unknown recipe serializer " + resourcelocation);
-                                                                       })
+        return Registry.RECIPE_SERIALIZER
+                .getOptional(resourcelocation)
+                .orElseThrow(() -> {
+                    return new IllegalArgumentException("Unknown recipe serializer " + resourcelocation);
+                })
                 .fromNetwork(resourcelocation1, p_133648_);
     }
 

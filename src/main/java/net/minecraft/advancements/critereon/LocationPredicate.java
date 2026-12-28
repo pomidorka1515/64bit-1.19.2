@@ -5,7 +5,7 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.JsonOps;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
@@ -16,27 +16,47 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.levelgen.structure.Structure;
+
 import org.slf4j.Logger;
+
+import javax.annotation.Nullable;
 
 public class LocationPredicate {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final LocationPredicate ANY = new LocationPredicate(MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, (ResourceKey<Biome>) null, (ResourceKey<Structure>) null, (ResourceKey<Level>) null, (Boolean) null, LightPredicate.ANY, BlockPredicate.ANY, FluidPredicate.ANY);
+    public static final LocationPredicate ANY =
+            new LocationPredicate(
+                    MinMaxBounds.Doubles.ANY,
+                    MinMaxBounds.Doubles.ANY,
+                    MinMaxBounds.Doubles.ANY,
+                    (ResourceKey<Biome>) null,
+                    (ResourceKey<Structure>) null,
+                    (ResourceKey<Level>) null,
+                    (Boolean) null,
+                    LightPredicate.ANY,
+                    BlockPredicate.ANY,
+                    FluidPredicate.ANY);
     private final MinMaxBounds.Doubles x;
     private final MinMaxBounds.Doubles y;
     private final MinMaxBounds.Doubles z;
-    @Nullable
-    private final ResourceKey<Biome> biome;
-    @Nullable
-    private final ResourceKey<Structure> structure;
-    @Nullable
-    private final ResourceKey<Level> dimension;
-    @Nullable
-    private final Boolean smokey;
+    @Nullable private final ResourceKey<Biome> biome;
+    @Nullable private final ResourceKey<Structure> structure;
+    @Nullable private final ResourceKey<Level> dimension;
+    @Nullable private final Boolean smokey;
     private final LightPredicate light;
     private final BlockPredicate block;
     private final FluidPredicate fluid;
 
-    public LocationPredicate(MinMaxBounds.Doubles pX, MinMaxBounds.Doubles pY, MinMaxBounds.Doubles pZ, @Nullable ResourceKey<Biome> pBiome, @Nullable ResourceKey<Structure> pFeature, @Nullable ResourceKey<Level> pDimension, @Nullable Boolean pSmokey, LightPredicate pLight, BlockPredicate pBlock, FluidPredicate pFluid) {
+    public LocationPredicate(
+            MinMaxBounds.Doubles pX,
+            MinMaxBounds.Doubles pY,
+            MinMaxBounds.Doubles pZ,
+            @Nullable ResourceKey<Biome> pBiome,
+            @Nullable ResourceKey<Structure> pFeature,
+            @Nullable ResourceKey<Level> pDimension,
+            @Nullable Boolean pSmokey,
+            LightPredicate pLight,
+            BlockPredicate pBlock,
+            FluidPredicate pFluid) {
         this.x = pX;
         this.y = pY;
         this.z = pZ;
@@ -50,19 +70,23 @@ public class LocationPredicate {
     }
 
     public static LocationPredicate inBiome(ResourceKey<Biome> pBiome) {
-        return new LocationPredicate(MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, pBiome, (ResourceKey<Structure>) null, (ResourceKey<Level>) null, (Boolean) null, LightPredicate.ANY, BlockPredicate.ANY, FluidPredicate.ANY);
+        return new LocationPredicate(
+                MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, pBiome, (ResourceKey<Structure>) null, (ResourceKey<Level>) null, (Boolean) null, LightPredicate.ANY, BlockPredicate.ANY, FluidPredicate.ANY);
     }
 
     public static LocationPredicate inDimension(ResourceKey<Level> pDimension) {
-        return new LocationPredicate(MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, (ResourceKey<Biome>) null, (ResourceKey<Structure>) null, pDimension, (Boolean) null, LightPredicate.ANY, BlockPredicate.ANY, FluidPredicate.ANY);
+        return new LocationPredicate(
+                MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, (ResourceKey<Biome>) null, (ResourceKey<Structure>) null, pDimension, (Boolean) null, LightPredicate.ANY, BlockPredicate.ANY, FluidPredicate.ANY);
     }
 
     public static LocationPredicate inStructure(ResourceKey<Structure> pStructure) {
-        return new LocationPredicate(MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, (ResourceKey<Biome>) null, pStructure, (ResourceKey<Level>) null, (Boolean) null, LightPredicate.ANY, BlockPredicate.ANY, FluidPredicate.ANY);
+        return new LocationPredicate(
+                MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, (ResourceKey<Biome>) null, pStructure, (ResourceKey<Level>) null, (Boolean) null, LightPredicate.ANY, BlockPredicate.ANY, FluidPredicate.ANY);
     }
 
     public static LocationPredicate atYLocation(MinMaxBounds.Doubles pYRange) {
-        return new LocationPredicate(MinMaxBounds.Doubles.ANY, pYRange, MinMaxBounds.Doubles.ANY, (ResourceKey<Biome>) null, (ResourceKey<Structure>) null, (ResourceKey<Level>) null, (Boolean) null, LightPredicate.ANY, BlockPredicate.ANY, FluidPredicate.ANY);
+        return new LocationPredicate(
+                MinMaxBounds.Doubles.ANY, pYRange, MinMaxBounds.Doubles.ANY, (ResourceKey<Biome>) null, (ResourceKey<Structure>) null, (ResourceKey<Level>) null, (Boolean) null, LightPredicate.ANY, BlockPredicate.ANY, FluidPredicate.ANY);
     }
 
     public boolean matches(ServerLevel pLevel, double pX, double pY, double pZ) {
@@ -71,8 +95,7 @@ public class LocationPredicate {
 
     private static boolean matchesCoordinate(MinMaxBounds.Doubles bounds, net.minecraft.core.Int1088 block, double fraction) {
         if (bounds.isAny()) return true;
-        return (bounds.getMin() == null || compareCoordinate(block, fraction, bounds.getMin()) >= 0)
-                && (bounds.getMax() == null || compareCoordinate(block, fraction, bounds.getMax()) <= 0);
+        return (bounds.getMin() == null || compareCoordinate(block, fraction, bounds.getMin()) >= 0) && (bounds.getMax() == null || compareCoordinate(block, fraction, bounds.getMax()) <= 0);
     }
 
     private static int compareCoordinate(net.minecraft.core.Int1088 block, double fraction, double bound) {
@@ -133,9 +156,12 @@ public class LocationPredicate {
             }
 
             if (this.dimension != null) {
-                Level.RESOURCE_KEY_CODEC.encodeStart(JsonOps.INSTANCE, this.dimension).resultOrPartial(LOGGER::error).ifPresent((p_52633_) -> {
-                    jsonobject.add("dimension", p_52633_);
-                });
+                Level.RESOURCE_KEY_CODEC
+                        .encodeStart(JsonOps.INSTANCE, this.dimension)
+                        .resultOrPartial(LOGGER::error)
+                        .ifPresent(p_52633_ -> {
+                            jsonobject.add("dimension", p_52633_);
+                        });
             }
 
             if (this.structure != null) {
@@ -164,16 +190,26 @@ public class LocationPredicate {
             MinMaxBounds.Doubles minmaxbounds$doubles = MinMaxBounds.Doubles.fromJson(jsonobject1.get("x"));
             MinMaxBounds.Doubles minmaxbounds$doubles1 = MinMaxBounds.Doubles.fromJson(jsonobject1.get("y"));
             MinMaxBounds.Doubles minmaxbounds$doubles2 = MinMaxBounds.Doubles.fromJson(jsonobject1.get("z"));
-            ResourceKey<Level> resourcekey = jsonobject.has("dimension") ? ResourceLocation.CODEC.parse(JsonOps.INSTANCE, jsonobject.get("dimension")).resultOrPartial(LOGGER::error).map((p_52637_) -> {
-                                                                                                                                                                                         return ResourceKey.create(Registry.DIMENSION_REGISTRY, p_52637_);
-                                                                                                                                                                                     })
-                                                                                   .orElse((ResourceKey<Level>) null)
-                                                                         : null;
-            ResourceKey<Structure> resourcekey1 = jsonobject.has("structure") ? ResourceLocation.CODEC.parse(JsonOps.INSTANCE, jsonobject.get("structure")).resultOrPartial(LOGGER::error).map((p_207927_) -> {
-                                                                                                                                                                                              return ResourceKey.create(Registry.STRUCTURE_REGISTRY, p_207927_);
-                                                                                                                                                                                          })
-                                                                                        .orElse((ResourceKey<Structure>) null)
-                                                                              : null;
+            ResourceKey<Level> resourcekey =
+                    jsonobject.has("dimension")
+                            ? ResourceLocation.CODEC
+                                    .parse(JsonOps.INSTANCE, jsonobject.get("dimension"))
+                                    .resultOrPartial(LOGGER::error)
+                                    .map(p_52637_ -> {
+                                        return ResourceKey.create(Registry.DIMENSION_REGISTRY, p_52637_);
+                                    })
+                                    .orElse((ResourceKey<Level>) null)
+                            : null;
+            ResourceKey<Structure> resourcekey1 =
+                    jsonobject.has("structure")
+                            ? ResourceLocation.CODEC
+                                    .parse(JsonOps.INSTANCE, jsonobject.get("structure"))
+                                    .resultOrPartial(LOGGER::error)
+                                    .map(p_207927_ -> {
+                                        return ResourceKey.create(Registry.STRUCTURE_REGISTRY, p_207927_);
+                                    })
+                                    .orElse((ResourceKey<Structure>) null)
+                            : null;
             ResourceKey<Biome> resourcekey2 = null;
             if (jsonobject.has("biome")) {
                 ResourceLocation resourcelocation = new ResourceLocation(GsonHelper.getAsString(jsonobject, "biome"));
@@ -194,14 +230,10 @@ public class LocationPredicate {
         private MinMaxBounds.Doubles x = MinMaxBounds.Doubles.ANY;
         private MinMaxBounds.Doubles y = MinMaxBounds.Doubles.ANY;
         private MinMaxBounds.Doubles z = MinMaxBounds.Doubles.ANY;
-        @Nullable
-        private ResourceKey<Biome> biome;
-        @Nullable
-        private ResourceKey<Structure> structure;
-        @Nullable
-        private ResourceKey<Level> dimension;
-        @Nullable
-        private Boolean smokey;
+        @Nullable private ResourceKey<Biome> biome;
+        @Nullable private ResourceKey<Structure> structure;
+        @Nullable private ResourceKey<Level> dimension;
+        @Nullable private Boolean smokey;
         private LightPredicate light = LightPredicate.ANY;
         private BlockPredicate block = BlockPredicate.ANY;
         private FluidPredicate fluid = FluidPredicate.ANY;

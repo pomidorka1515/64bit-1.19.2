@@ -5,8 +5,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Vector3f;
-import java.util.List;
-import java.util.Map;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.Model;
@@ -39,6 +38,9 @@ import net.minecraft.world.phys.SectorVec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.List;
+import java.util.Map;
+
 @OnlyIn(Dist.CLIENT)
 public class SignRenderer implements BlockEntityRenderer<SignBlockEntity> {
     public static final int MAX_LINE_WIDTH = 90;
@@ -50,7 +52,16 @@ public class SignRenderer implements BlockEntityRenderer<SignBlockEntity> {
     private final Font font;
 
     public SignRenderer(BlockEntityRendererProvider.Context pContext) {
-        this.signModels = WoodType.values().collect(ImmutableMap.toImmutableMap((p_173645_) -> { return p_173645_; }, (p_173651_) -> { return new SignRenderer.SignModel(pContext.bakeLayer(ModelLayers.createSignModelName(p_173651_))); }));
+        this.signModels =
+                WoodType.values()
+                        .collect(
+                                ImmutableMap.toImmutableMap(
+                                        p_173645_ -> {
+                                            return p_173645_;
+                                        },
+                                        p_173651_ -> {
+                                            return new SignRenderer.SignModel(pContext.bakeLayer(ModelLayers.createSignModelName(p_173651_)));
+                                        }));
         this.font = pContext.getFont();
     }
 
@@ -84,10 +95,13 @@ public class SignRenderer implements BlockEntityRenderer<SignBlockEntity> {
         pPoseStack.scale(0.010416667F, -0.010416667F, 0.010416667F);
         int i = getDarkColor(pBlockEntity);
         int j = 20;
-        FormattedCharSequence[] aformattedcharsequence = pBlockEntity.getRenderMessages(Minecraft.getInstance().isTextFilteringEnabled(), (p_173653_) -> {
-            List<FormattedCharSequence> list = this.font.split(p_173653_, 90);
-            return list.isEmpty() ? FormattedCharSequence.EMPTY : list.get(0);
-        });
+        FormattedCharSequence[] aformattedcharsequence =
+                pBlockEntity.getRenderMessages(
+                        Minecraft.getInstance().isTextFilteringEnabled(),
+                        p_173653_ -> {
+                            List<FormattedCharSequence> list = this.font.split(p_173653_, 90);
+                            return list.isEmpty() ? FormattedCharSequence.EMPTY : list.get(0);
+                        });
         int k;
         boolean flag;
         int l;
@@ -129,8 +143,7 @@ public class SignRenderer implements BlockEntityRenderer<SignBlockEntity> {
                 }
 
                 BlockPos blockpos = pBlockEntity.getBlockPos();
-                SectorVec3 center = SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.5D,
-                        (double) blockpos.getY() + 0.5D, blockpos.getZ(), 0.5D);
+                SectorVec3 center = SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.5D, (double) blockpos.getY() + 0.5D, blockpos.getZ(), 0.5D);
                 return entity.exactPositionDistanceToSqr(center) < (double) OUTLINE_RENDER_DISTANCE;
             }
         }

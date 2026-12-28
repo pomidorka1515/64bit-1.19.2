@@ -1,7 +1,7 @@
 package net.minecraft.client.server;
 
 import com.mojang.authlib.GameProfile;
-import java.net.SocketAddress;
+
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -10,6 +10,8 @@ import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.level.storage.PlayerDataStorage;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.net.SocketAddress;
 
 @OnlyIn(Dist.CLIENT)
 public class IntegratedPlayerList extends PlayerList {
@@ -29,7 +31,8 @@ public class IntegratedPlayerList extends PlayerList {
     }
 
     public Component canPlayerLogin(SocketAddress pSocketAddress, GameProfile pGameProfile) {
-        return (Component) (this.getServer().isSingleplayerOwner(pGameProfile) && this.getPlayerByName(pGameProfile.getName()) != null ? Component.translatable("multiplayer.disconnect.name_taken") : super.canPlayerLogin(pSocketAddress, pGameProfile));
+        return (Component)
+                (this.getServer().isSingleplayerOwner(pGameProfile) && this.getPlayerByName(pGameProfile.getName()) != null ? Component.translatable("multiplayer.disconnect.name_taken") : super.canPlayerLogin(pSocketAddress, pGameProfile));
     }
 
     public IntegratedServer getServer() {

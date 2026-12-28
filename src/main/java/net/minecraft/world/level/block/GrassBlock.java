@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block;
 
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.data.worldgen.placement.VegetationPlacements;
@@ -13,6 +12,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+
+import java.util.List;
 
 public class GrassBlock extends SpreadingSnowyDirtBlock implements BonemealableBlock {
     public GrassBlock(BlockBehaviour.Properties pProperties) {
@@ -31,7 +32,7 @@ public class GrassBlock extends SpreadingSnowyDirtBlock implements BonemealableB
         BlockPos blockpos = pPos.above();
         BlockState blockstate = Blocks.GRASS.defaultBlockState();
 
-    label46:
+        label46:
         for (int i = 0; i < 128; ++i) {
             BlockPos blockpos1 = blockpos;
 

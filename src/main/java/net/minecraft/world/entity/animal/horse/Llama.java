@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.animal.horse;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -54,6 +53,8 @@ import net.minecraft.world.level.block.WoolCarpetBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
+import javax.annotation.Nullable;
+
 public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     private static final int MAX_STRENGTH = 5;
     private static final int VARIANTS = 4;
@@ -62,10 +63,8 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     private static final EntityDataAccessor<Integer> DATA_SWAG_ID = SynchedEntityData.defineId(Llama.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_VARIANT_ID = SynchedEntityData.defineId(Llama.class, EntityDataSerializers.INT);
     boolean didSpit;
-    @Nullable
-    private Llama caravanHead;
-    @Nullable
-    private Llama caravanTail;
+    @Nullable private Llama caravanHead;
+    @Nullable private Llama caravanTail;
 
     public Llama(EntityType<? extends Llama> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
@@ -152,8 +151,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
             float f = Mth.cos(this.yBodyRot * ((float) Math.PI / 180F));
             float f1 = Mth.sin(this.yBodyRot * ((float) Math.PI / 180F));
             float f2 = 0.3F;
-            pPassenger.applyExactPosition(this.sectorPosition().add((double) (0.3F * f1),
-                    this.getPassengersRidingOffset() + pPassenger.getMyRidingOffset(), (double) (-0.3F * f)));
+            pPassenger.applyExactPosition(this.sectorPosition().add((double) (0.3F * f1), this.getPassengersRidingOffset() + pPassenger.getMyRidingOffset(), (double) (-0.3F * f)));
         }
     }
 
@@ -195,8 +193,13 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         }
 
         if (this.isBaby() && i > 0) {
-            this.level.addParticle(ParticleTypes.HAPPY_VILLAGER, this.particlePosition((2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth(), this.random.nextDouble() * (double) this.getBbHeight() + 0.5D, (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth()),
-                    0.0D, 0.0D, 0.0D);
+            this.level.addParticle(
+                    ParticleTypes.HAPPY_VILLAGER,
+                    this.particlePosition(
+                            (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth(), this.random.nextDouble() * (double) this.getBbHeight() + 0.5D, (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth()),
+                    0.0D,
+                    0.0D,
+                    0.0D);
             if (!this.level.isClientSide) {
                 this.ageUp(i);
             }
@@ -444,9 +447,15 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
 
     static class LlamaAttackWolfGoal extends NearestAttackableTargetGoal<Wolf> {
         public LlamaAttackWolfGoal(Llama pLlama) {
-            super(pLlama, Wolf.class, 16, false, true, (p_30845_) -> {
-                return !((Wolf) p_30845_).isTame();
-            });
+            super(
+                    pLlama,
+                    Wolf.class,
+                    16,
+                    false,
+                    true,
+                    p_30845_ -> {
+                        return !((Wolf) p_30845_).isTame();
+                    });
         }
 
         protected double getFollowDistance() {

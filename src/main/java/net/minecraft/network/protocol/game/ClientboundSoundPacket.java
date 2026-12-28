@@ -6,6 +6,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.SectorVec3;
+
 import org.apache.commons.lang3.Validate;
 
 /** A positional sound with an exact split-coordinate origin. */
@@ -18,8 +19,7 @@ public class ClientboundSoundPacket implements Packet<ClientGamePacketListener> 
     private final float pitch;
     private final long seed;
 
-    public ClientboundSoundPacket(SoundEvent sound, SoundSource source, SectorVec3 position,
-            float volume, float pitch, long seed) {
+    public ClientboundSoundPacket(SoundEvent sound, SoundSource source, SectorVec3 position, float volume, float pitch, long seed) {
         this.sound = Validate.notNull(sound, "sound");
         this.source = Validate.notNull(source, "source");
         this.position = Validate.notNull(position, "position");
@@ -58,11 +58,9 @@ public class ClientboundSoundPacket implements Packet<ClientGamePacketListener> 
         return this.position;
     }
 
-
     public double getY() {
         return this.position.y();
     }
-
 
     public float getVolume() {
         return this.volume;

@@ -1,12 +1,15 @@
 package com.mojang.blaze3d.systems;
 
-import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.lwjgl.opengl.ARBTimerQuery;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL32C;
+
+import java.util.Optional;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class TimerQuery {
@@ -85,8 +88,7 @@ public class TimerQuery {
     static class TimerQueryLazyLoader {
         static final Optional<TimerQuery> INSTANCE = Optional.ofNullable(instantiate());
 
-        private TimerQueryLazyLoader() {
-        }
+        private TimerQueryLazyLoader() {}
 
         @Nullable
         private static TimerQuery instantiate() {

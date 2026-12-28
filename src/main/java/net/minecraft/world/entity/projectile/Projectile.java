@@ -1,8 +1,7 @@
 package net.minecraft.world.entity.projectile;
 
 import com.google.common.base.MoreObjects;
-import java.util.UUID;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -24,11 +23,13 @@ import net.minecraft.world.phys.SectorAABB;
 import net.minecraft.world.phys.SectorPhysicsOrigin;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.UUID;
+
+import javax.annotation.Nullable;
+
 public abstract class Projectile extends Entity {
-    @Nullable
-    private UUID ownerUUID;
-    @Nullable
-    private Entity cachedOwner;
+    @Nullable private UUID ownerUUID;
+    @Nullable private Entity cachedOwner;
     private boolean leftOwner;
     private boolean hasBeenShot;
 
@@ -99,23 +100,22 @@ public abstract class Projectile extends Entity {
 
     private boolean checkLeftOwner() {
         Entity owner = this.getOwner();
-        if (owner == null)
-            return true;
+        if (owner == null) return true;
         SectorPhysicsOrigin origin = SectorPhysicsOrigin.from(this.sectorPosition());
-        SectorAABB query = this.getSectorBoundingBox().expandTowards(this.getDeltaMovement().x,
-                                                              this.getDeltaMovement().y, this.getDeltaMovement().z)
-                                   .inflate(1.0D, 1.0D, 1.0D);
+        SectorAABB query = this.getSectorBoundingBox().expandTowards(this.getDeltaMovement().x, this.getDeltaMovement().y, this.getDeltaMovement().z).inflate(1.0D, 1.0D, 1.0D);
         AABB localQuery = query.toLocalAABB(origin);
-        for (Entity candidate : this.level.getSectorEntities(this, query, localQuery, origin,
-                     entity -> !entity.isSpectator() && entity.isPickable())) {
-            if (candidate.getRootVehicle() == owner.getRootVehicle())
-                return false;
+        for (Entity candidate : this.level.getSectorEntities(this, query, localQuery, origin, entity -> !entity.isSpectator() && entity.isPickable())) {
+            if (candidate.getRootVehicle() == owner.getRootVehicle()) return false;
         }
         return true;
     }
 
     public void shoot(double pX, double pY, double pZ, float pVelocity, float pInaccuracy) {
-        Vec3 vec3 = (new Vec3(pX, pY, pZ)).normalize().add(this.random.triangle(0.0D, 0.0172275D * (double) pInaccuracy), this.random.triangle(0.0D, 0.0172275D * (double) pInaccuracy), this.random.triangle(0.0D, 0.0172275D * (double) pInaccuracy)).scale((double) pVelocity);
+        Vec3 vec3 =
+                (new Vec3(pX, pY, pZ))
+                        .normalize()
+                        .add(this.random.triangle(0.0D, 0.0172275D * (double) pInaccuracy), this.random.triangle(0.0D, 0.0172275D * (double) pInaccuracy), this.random.triangle(0.0D, 0.0172275D * (double) pInaccuracy))
+                        .scale((double) pVelocity);
         this.setDeltaMovement(vec3);
         double d0 = vec3.horizontalDistance();
         this.setYRot((float) (Mth.atan2(vec3.x, vec3.z) * (double) (180F / (float) Math.PI)));
@@ -146,8 +146,7 @@ public abstract class Projectile extends Entity {
         }
     }
 
-    protected void onHitEntity(EntityHitResult pResult) {
-    }
+    protected void onHitEntity(EntityHitResult pResult) {}
 
     protected void onHitBlock(BlockHitResult pResult) {
         BlockState blockstate = this.level.getBlockState(pResult.getBlockPos());

@@ -1,14 +1,16 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
-import java.util.Collection;
-import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.storage.loot.LootContext;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class ChanneledLightningTrigger extends SimpleCriterionTrigger<ChanneledLightningTrigger.TriggerInstance> {
     static final ResourceLocation ID = new ResourceLocation("channeled_lightning");
@@ -23,13 +25,17 @@ public class ChanneledLightningTrigger extends SimpleCriterionTrigger<ChanneledL
     }
 
     public void trigger(ServerPlayer pPlayer, Collection<? extends Entity> pEntityTriggered) {
-        List<LootContext> list = pEntityTriggered.stream().map((p_21720_) -> {
-                                                      return EntityPredicate.createContext(pPlayer, p_21720_);
-                                                  })
-                                         .collect(Collectors.toList());
-        this.trigger(pPlayer, (p_21730_) -> {
-            return p_21730_.matches(list);
-        });
+        List<LootContext> list =
+                pEntityTriggered.stream()
+                        .map(p_21720_ -> {
+                            return EntityPredicate.createContext(pPlayer, p_21720_);
+                        })
+                        .collect(Collectors.toList());
+        this.trigger(
+                pPlayer,
+                p_21730_ -> {
+                    return p_21730_.matches(list);
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
@@ -41,9 +47,13 @@ public class ChanneledLightningTrigger extends SimpleCriterionTrigger<ChanneledL
         }
 
         public static ChanneledLightningTrigger.TriggerInstance channeledLightning(EntityPredicate... pVictims) {
-            return new ChanneledLightningTrigger.TriggerInstance(EntityPredicate.Composite.ANY, Stream.of(pVictims).map(EntityPredicate.Composite::wrap).toArray((p_21741_) -> {
-                return new EntityPredicate.Composite[p_21741_];
-            }));
+            return new ChanneledLightningTrigger.TriggerInstance(
+                    EntityPredicate.Composite.ANY,
+                    Stream.of(pVictims)
+                            .map(EntityPredicate.Composite::wrap)
+                            .toArray(p_21741_ -> {
+                                return new EntityPredicate.Composite[p_21741_];
+                            }));
         }
 
         public boolean matches(Collection<? extends LootContext> pVictims) {

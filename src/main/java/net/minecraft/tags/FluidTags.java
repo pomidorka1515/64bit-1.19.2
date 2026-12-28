@@ -8,8 +8,7 @@ public final class FluidTags {
     public static final TagKey<Fluid> WATER = create("water");
     public static final TagKey<Fluid> LAVA = create("lava");
 
-    private FluidTags() {
-    }
+    private FluidTags() {}
 
     private static TagKey<Fluid> create(String pName) {
         return TagKey.create(Registry.FLUID_REGISTRY, new ResourceLocation(pName));

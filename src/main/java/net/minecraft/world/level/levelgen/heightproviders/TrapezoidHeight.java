@@ -3,25 +3,36 @@ package net.minecraft.world.level.levelgen.heightproviders;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
+
 import org.slf4j.Logger;
 
 public class TrapezoidHeight extends HeightProvider {
-    public static final Codec<TrapezoidHeight> CODEC = RecordCodecBuilder.create((p_162005_) -> {
-        return p_162005_.group(VerticalAnchor.CODEC.fieldOf("min_inclusive").forGetter((p_162021_) -> {
-                            return p_162021_.minInclusive;
-                        }),
-                                VerticalAnchor.CODEC.fieldOf("max_inclusive").forGetter((p_162019_) -> {
-                                    return p_162019_.maxInclusive;
-                                }),
-                                Codec.INT.optionalFieldOf("plateau", Integer.valueOf(0)).forGetter((p_162014_) -> {
-                                    return p_162014_.plateau;
-                                }))
-                .apply(p_162005_, TrapezoidHeight::new);
-    });
+    public static final Codec<TrapezoidHeight> CODEC =
+            RecordCodecBuilder.create(p_162005_ -> {
+                return p_162005_
+                        .group(
+                                VerticalAnchor.CODEC
+                                        .fieldOf("min_inclusive")
+                                        .forGetter(p_162021_ -> {
+                                            return p_162021_.minInclusive;
+                                        }),
+                                VerticalAnchor.CODEC
+                                        .fieldOf("max_inclusive")
+                                        .forGetter(p_162019_ -> {
+                                            return p_162019_.maxInclusive;
+                                        }),
+                                Codec.INT
+                                        .optionalFieldOf("plateau", Integer.valueOf(0))
+                                        .forGetter(p_162014_ -> {
+                                            return p_162014_.plateau;
+                                        }))
+                        .apply(p_162005_, TrapezoidHeight::new);
+            });
     private static final Logger LOGGER = LogUtils.getLogger();
     private final VerticalAnchor minInclusive;
     private final VerticalAnchor maxInclusive;

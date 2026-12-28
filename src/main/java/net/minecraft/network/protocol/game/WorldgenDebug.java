@@ -1,8 +1,7 @@
 package net.minecraft.network.protocol.game;
 
 import io.netty.buffer.Unpooled;
-import java.util.ArrayList;
-import java.util.List;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -20,22 +19,22 @@ import net.minecraft.world.level.levelgen.synth.GeneratorConfig;
 import net.minecraft.world.level.levelgen.synth.ImprovedNoise;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /** On-demand server diagnostics. Sampling never requests or generates chunks. */
 public final class WorldgenDebug {
     public static final ResourceLocation CHANNEL = new ResourceLocation("minecraft", "worldgen_debug");
 
-    private WorldgenDebug() {
-    }
+    private WorldgenDebug() {}
 
     public static ClientboundCustomPayloadPacket sample(ServerPlayer player) {
         BlockPos pos = player.blockPosition();
         ServerChunkCache chunks = player.getLevel().getChunkSource();
-        return sample(player.getLevel().dimension().location(), chunks.getGenerator(), chunks.randomState(), pos,
-                player.getServer().getWorldData().generatorConfig());
+        return sample(player.getLevel().dimension().location(), chunks.getGenerator(), chunks.randomState(), pos, player.getServer().getWorldData().generatorConfig());
     }
 
-    static ClientboundCustomPayloadPacket sample(ResourceLocation dimension, ChunkGenerator generator, RandomState randomState,
-                                                BlockPos pos, GeneratorConfig config) {
+    static ClientboundCustomPayloadPacket sample(ResourceLocation dimension, ChunkGenerator generator, RandomState randomState, BlockPos pos, GeneratorConfig config) {
         List<String> lines = new ArrayList<>();
         BlendedNoise.beginDebugCapture();
         ImprovedNoise.beginDebugCapture();
@@ -47,12 +46,16 @@ public final class WorldgenDebug {
                 // The density router can skip blended noise at the upper slide boundary too.
                 // Sample it directly for display only, retaining the player's full X/Z.
                 var context = new DensityFunction.SinglePointContext(pos.getX(), 255, pos.getZ());
-                randomState.router().finalDensity().mapAll(new DensityFunction.Visitor() {
-                    public DensityFunction apply(DensityFunction function) {
-                        if (function instanceof BlendedNoise noise) noise.compute(context);
-                        return function;
-                    }
-                });
+                randomState
+                        .router()
+                        .finalDensity()
+                        .mapAll(
+                                new DensityFunction.Visitor() {
+                                    public DensityFunction apply(DensityFunction function) {
+                                        if (function instanceof BlendedNoise noise) noise.compute(context);
+                                        return function;
+                                    }
+                                });
             }
             lines.add(BlendedNoise.getDebugString2());
             lines.add(BlendedNoise.getDebugString());
@@ -60,8 +63,7 @@ public final class WorldgenDebug {
                 // ImprovedNoise is also sampled by later router diagnostics, not just
                 // BlendedNoise. Replay the full diagnostic order at 255 so its last
                 // captured sample matches the actual F3 payload at that height.
-                generator.addDebugScreenInfo(new ArrayList<>(), randomState,
-                        new BlockPos(pos.getX(), 255, pos.getZ()));
+                generator.addDebugScreenInfo(new ArrayList<>(), randomState, new BlockPos(pos.getX(), 255, pos.getZ()));
             }
             lines.add(ImprovedNoise.getDebugString());
             lines.add(ImprovedNoise.getDebugString2());

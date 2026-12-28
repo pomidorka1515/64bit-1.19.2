@@ -1,16 +1,18 @@
 package net.minecraft.world.level.chunk;
 
-import java.util.List;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.IdMap;
 import net.minecraft.network.FriendlyByteBuf;
+
 import org.apache.commons.lang3.Validate;
+
+import java.util.List;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
 
 public class SingleValuePalette<T> implements Palette<T> {
     private final IdMap<T> registry;
-    @Nullable
-    private T value;
+    @Nullable private T value;
     private final PaletteResize<T> resizeHandler;
 
     public SingleValuePalette(IdMap<T> pRegistry, PaletteResize<T> pResizeHandler, List<T> pValue) {

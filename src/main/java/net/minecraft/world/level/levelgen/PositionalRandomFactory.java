@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen;
 
 import com.google.common.annotations.VisibleForTesting;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
@@ -20,8 +21,7 @@ public interface PositionalRandomFactory {
     RandomSource at(long pX, int pY, long pZ);
 
     default RandomSource at(net.minecraft.core.Int1088 x, int y, net.minecraft.core.Int1088 z) {
-        return at(net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(x), y,
-                net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(z));
+        return at(net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(x), y, net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(z));
     }
 
     @VisibleForTesting

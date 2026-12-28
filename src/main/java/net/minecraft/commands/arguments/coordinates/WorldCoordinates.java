@@ -2,10 +2,10 @@ package net.minecraft.commands.arguments.coordinates;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec2;
-import net.minecraft.world.phys.Vec3;
 
 public class WorldCoordinates implements Coordinates {
     private final WorldCoordinate x;

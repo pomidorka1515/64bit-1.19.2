@@ -6,17 +6,11 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSyntaxException;
+
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntComparators;
 import it.unimi.dsi.fastutil.ints.IntList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
-import java.util.function.Predicate;
-import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
@@ -28,18 +22,27 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
+
+import javax.annotation.Nullable;
+
 public final class Ingredient implements Predicate<ItemStack> {
     public static final Ingredient EMPTY = new Ingredient(Stream.empty());
     private final Ingredient.Value[] values;
-    @Nullable
-    private ItemStack[] itemStacks;
-    @Nullable
-    private IntList stackingIds;
+    @Nullable private ItemStack[] itemStacks;
+    @Nullable private IntList stackingIds;
 
     private Ingredient(Stream<? extends Ingredient.Value> pValues) {
-        this.values = pValues.toArray((p_43933_) -> {
-            return new Ingredient.Value[p_43933_];
-        });
+        this.values =
+                pValues.toArray(p_43933_ -> {
+                    return new Ingredient.Value[p_43933_];
+                });
     }
 
     public ItemStack[] getItems() {
@@ -49,13 +52,15 @@ public final class Ingredient implements Predicate<ItemStack> {
 
     private void dissolve() {
         if (this.itemStacks == null) {
-            this.itemStacks = Arrays.stream(this.values).flatMap((p_43916_) -> {
-                                                            return p_43916_.getItems().stream();
-                                                        })
-                                      .distinct()
-                                      .toArray((p_43910_) -> {
-                                          return new ItemStack[p_43910_];
-                                      });
+            this.itemStacks =
+                    Arrays.stream(this.values)
+                            .flatMap(p_43916_ -> {
+                                return p_43916_.getItems().stream();
+                            })
+                            .distinct()
+                            .toArray(p_43910_ -> {
+                                return new ItemStack[p_43910_];
+                            });
         }
     }
 
@@ -134,9 +139,11 @@ public final class Ingredient implements Predicate<ItemStack> {
     }
 
     public static Ingredient of(Stream<ItemStack> pStacks) {
-        return fromValues(pStacks.filter((p_43944_) -> {
-                                      return !p_43944_.isEmpty();
-                                  })
+        return fromValues(
+                pStacks.filter(
+                                p_43944_ -> {
+                                    return !p_43944_.isEmpty();
+                                })
                         .map(Ingredient.ItemValue::new));
     }
 
@@ -157,9 +164,11 @@ public final class Ingredient implements Predicate<ItemStack> {
                 if (jsonarray.size() == 0) {
                     throw new JsonSyntaxException("Item array cannot be empty, at least one item must be defined");
                 } else {
-                    return fromValues(StreamSupport.stream(jsonarray.spliterator(), false).map((p_151264_) -> {
-                        return valueFromJson(GsonHelper.convertToJsonObject(p_151264_, "item"));
-                    }));
+                    return fromValues(
+                            StreamSupport.stream(jsonarray.spliterator(), false)
+                                    .map(p_151264_ -> {
+                                        return valueFromJson(GsonHelper.convertToJsonObject(p_151264_, "item"));
+                                    }));
                 }
             } else {
                 throw new JsonSyntaxException("Expected item to be object or array of objects");

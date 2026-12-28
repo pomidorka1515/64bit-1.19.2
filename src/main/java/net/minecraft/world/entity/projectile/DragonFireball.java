@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.projectile;
 
-import java.util.List;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.damagesource.DamageSource;
@@ -13,6 +12,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
+
+import java.util.List;
 
 public class DragonFireball extends AbstractHurtingProjectile {
     public static final float SPLASH_RANGE = 4.0F;
@@ -29,8 +30,7 @@ public class DragonFireball extends AbstractHurtingProjectile {
         super.onHit(pResult);
         if (pResult.getType() != HitResult.Type.ENTITY || !this.ownedBy(((EntityHitResult) pResult).getEntity())) {
             if (!this.level.isClientSide) {
-                List<LivingEntity> list = this.getEntitiesInExactRange(LivingEntity.class,
-                        this.getSectorBoundingBox().inflate(4.0D, 2.0D, 4.0D), livingentity -> true);
+                List<LivingEntity> list = this.getEntitiesInExactRange(LivingEntity.class, this.getSectorBoundingBox().inflate(4.0D, 2.0D, 4.0D), livingentity -> true);
                 AreaEffectCloud areaeffectcloud = new AreaEffectCloud(this.level, this.sectorPosition());
                 Entity entity = this.getOwner();
                 if (entity instanceof LivingEntity) {

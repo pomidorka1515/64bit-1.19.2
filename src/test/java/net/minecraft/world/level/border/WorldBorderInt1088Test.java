@@ -3,12 +3,14 @@ package net.minecraft.world.level.border;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.mojang.serialization.Dynamic;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.SectorVec3;
+
 import org.junit.jupiter.api.Test;
 
 class WorldBorderInt1088Test {
@@ -17,8 +19,7 @@ class WorldBorderInt1088Test {
         WorldBorder source = new WorldBorder();
         WorldBorder target = new WorldBorder();
         source.addListener(new BorderChangeListener.DelegateBorderChangeListener(target));
-        SectorVec3 center = SectorVec3.fromBlockAndFraction(Int1088.of(-3L, 123456L), 0.125D,
-                0.0D, Int1088.of(9L, -123456L), 0.875D);
+        SectorVec3 center = SectorVec3.fromBlockAndFraction(Int1088.of(-3L, 123456L), 0.125D, 0.0D, Int1088.of(9L, -123456L), 0.875D);
         source.setCenter(center);
         assertEquals(center, target.getExactCenter());
         source.setSize(16.0D);
@@ -33,8 +34,7 @@ class WorldBorderInt1088Test {
     @Test
     void settingsPreserveHighHalvesAndFractions() {
         WorldBorder border = new WorldBorder();
-        SectorVec3 center = SectorVec3.fromBlockAndFraction(Int1088.of(-7, 42), 0.75D, 0.0D,
-                Int1088.MIN, 0.25D);
+        SectorVec3 center = SectorVec3.fromBlockAndFraction(Int1088.of(-7, 42), 0.75D, 0.0D, Int1088.MIN, 0.25D);
         border.setCenter(center);
         CompoundTag tag = new CompoundTag();
         border.createSettings().write(tag);

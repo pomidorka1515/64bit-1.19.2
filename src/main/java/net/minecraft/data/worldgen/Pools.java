@@ -1,6 +1,7 @@
 package net.minecraft.data.worldgen;
 
 import com.google.common.collect.ImmutableList;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.data.BuiltinRegistries;
@@ -16,7 +17,9 @@ public class Pools {
         return BuiltinRegistries.register(BuiltinRegistries.TEMPLATE_POOL, pPool.getName(), pPool);
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public static void forceBootstrap() {
         bootstrap(BuiltinRegistries.TEMPLATE_POOL);

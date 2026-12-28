@@ -1,13 +1,15 @@
 package net.minecraft.world.entity.ai.sensing;
 
 import com.google.common.collect.ImmutableSet;
-import java.util.Set;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+
+import java.util.Set;
 
 public class HurtBySensor extends Sensor<LivingEntity> {
     public Set<MemoryModuleType<?>> requires() {
@@ -27,10 +29,11 @@ public class HurtBySensor extends Sensor<LivingEntity> {
             brain.eraseMemory(MemoryModuleType.HURT_BY);
         }
 
-        brain.getMemory(MemoryModuleType.HURT_BY_ENTITY).ifPresent((p_26675_) -> {
-            if (!p_26675_.isAlive() || p_26675_.level != pLevel) {
-                brain.eraseMemory(MemoryModuleType.HURT_BY_ENTITY);
-            }
-        });
+        brain.getMemory(MemoryModuleType.HURT_BY_ENTITY)
+                .ifPresent(p_26675_ -> {
+                    if (!p_26675_.isAlive() || p_26675_.level != pLevel) {
+                        brain.eraseMemory(MemoryModuleType.HURT_BY_ENTITY);
+                    }
+                });
     }
 }

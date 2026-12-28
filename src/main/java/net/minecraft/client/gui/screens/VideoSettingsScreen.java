@@ -6,8 +6,7 @@ import com.mojang.blaze3d.platform.Monitor;
 import com.mojang.blaze3d.platform.VideoMode;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.List;
-import java.util.Optional;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.GraphicsStatus;
 import net.minecraft.client.Minecraft;
@@ -22,6 +21,9 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.List;
+import java.util.Optional;
+
 @OnlyIn(Dist.CLIENT)
 public class VideoSettingsScreen extends OptionsSubScreen {
     private static final Component FABULOUS = Component.translatable("options.graphics.fabulous").withStyle(ChatFormatting.ITALIC);
@@ -34,7 +36,28 @@ public class VideoSettingsScreen extends OptionsSubScreen {
     private final int oldMipmaps;
 
     private static OptionInstance<?>[] options(Options pOptions) {
-        return new OptionInstance[] {pOptions.graphicsMode(), pOptions.renderDistance(), pOptions.prioritizeChunkUpdates(), pOptions.simulationDistance(), pOptions.ambientOcclusion(), pOptions.framerateLimit(), pOptions.enableVsync(), pOptions.bobView(), pOptions.guiScale(), pOptions.attackIndicator(), pOptions.gamma(), pOptions.cloudStatus(), pOptions.fullscreen(), pOptions.particles(), pOptions.mipmapLevels(), pOptions.entityShadows(), pOptions.screenEffectScale(), pOptions.entityDistanceScaling(), pOptions.fovEffectScale(), pOptions.showAutosaveIndicator()};
+        return new OptionInstance[] {
+            pOptions.graphicsMode(),
+            pOptions.renderDistance(),
+            pOptions.prioritizeChunkUpdates(),
+            pOptions.simulationDistance(),
+            pOptions.ambientOcclusion(),
+            pOptions.framerateLimit(),
+            pOptions.enableVsync(),
+            pOptions.bobView(),
+            pOptions.guiScale(),
+            pOptions.attackIndicator(),
+            pOptions.gamma(),
+            pOptions.cloudStatus(),
+            pOptions.fullscreen(),
+            pOptions.particles(),
+            pOptions.mipmapLevels(),
+            pOptions.entityShadows(),
+            pOptions.screenEffectScale(),
+            pOptions.entityDistanceScaling(),
+            pOptions.fovEffectScale(),
+            pOptions.showAutosaveIndicator()
+        };
     }
 
     public VideoSettingsScreen(Screen pLastScreen, Options pOptions) {
@@ -61,24 +84,42 @@ public class VideoSettingsScreen extends OptionsSubScreen {
             j = optional.map(monitor::getVideoModeIndex).orElse(-1);
         }
 
-        OptionInstance<Integer> optioninstance = new OptionInstance<>("options.fullscreen.resolution", OptionInstance.noTooltip(), (p_232806_, p_232807_) -> {
-         if (monitor == null) {
-            return Component.translatable("options.fullscreen.unavailable");
-         } else {
-            return p_232807_ == -1 ? Options.genericValueLabel(p_232806_, Component.translatable("options.fullscreen.current")) : Options.genericValueLabel(p_232806_, Component.literal(monitor.getMode(p_232807_).toString()));
-         } }, new OptionInstance.IntRange(-1, monitor != null ? monitor.getModeCount() - 1 : -1), j, (p_232803_) -> {
-         if (monitor != null) {
-            window.setPreferredFullscreenVideoMode(p_232803_ == -1 ? Optional.empty() : Optional.of(monitor.getMode(p_232803_)));
-         } });
+        OptionInstance<Integer> optioninstance =
+                new OptionInstance<>(
+                        "options.fullscreen.resolution",
+                        OptionInstance.noTooltip(),
+                        (p_232806_, p_232807_) -> {
+                            if (monitor == null) {
+                                return Component.translatable("options.fullscreen.unavailable");
+                            } else {
+                                return p_232807_ == -1
+                                        ? Options.genericValueLabel(p_232806_, Component.translatable("options.fullscreen.current"))
+                                        : Options.genericValueLabel(p_232806_, Component.literal(monitor.getMode(p_232807_).toString()));
+                            }
+                        },
+                        new OptionInstance.IntRange(-1, monitor != null ? monitor.getModeCount() - 1 : -1),
+                        j,
+                        p_232803_ -> {
+                            if (monitor != null) {
+                                window.setPreferredFullscreenVideoMode(p_232803_ == -1 ? Optional.empty() : Optional.of(monitor.getMode(p_232803_)));
+                            }
+                        });
         this.list.addBig(optioninstance);
         this.list.addBig(this.options.biomeBlendRadius());
         this.list.addSmall(options(this.options));
         this.addWidget(this.list);
-        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height - 27, 200, 20, CommonComponents.GUI_DONE, (p_232810_) -> {
-            this.minecraft.options.save();
-            window.changeFullscreenVideoMode();
-            this.minecraft.setScreen(this.lastScreen);
-        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 100,
+                        this.height - 27,
+                        200,
+                        20,
+                        CommonComponents.GUI_DONE,
+                        p_232810_ -> {
+                            this.minecraft.options.save();
+                            window.changeFullscreenVideoMode();
+                            this.minecraft.setScreen(this.lastScreen);
+                        }));
     }
 
     public void removed() {
@@ -117,15 +158,25 @@ public class VideoSettingsScreen extends OptionsSubScreen {
                     list.add(Component.translatable("options.graphics.warning.version", s2).withStyle(ChatFormatting.GRAY));
                 }
 
-                this.minecraft.setScreen(new PopupScreen(WARNING_TITLE, list, ImmutableList.of(new PopupScreen.ButtonOption(BUTTON_ACCEPT, (p_232816_) -> {
-                    this.options.graphicsMode().set(GraphicsStatus.FABULOUS);
-                    Minecraft.getInstance().levelRenderer.allChanged();
-                    this.gpuWarnlistManager.dismissWarning();
-                    this.minecraft.setScreen(this);
-                }), new PopupScreen.ButtonOption(BUTTON_CANCEL, (p_232814_) -> {
-                    this.gpuWarnlistManager.dismissWarningAndSkipFabulous();
-                    this.minecraft.setScreen(this);
-                }))));
+                this.minecraft.setScreen(
+                        new PopupScreen(
+                                WARNING_TITLE,
+                                list,
+                                ImmutableList.of(
+                                        new PopupScreen.ButtonOption(
+                                                BUTTON_ACCEPT,
+                                                p_232816_ -> {
+                                                    this.options.graphicsMode().set(GraphicsStatus.FABULOUS);
+                                                    Minecraft.getInstance().levelRenderer.allChanged();
+                                                    this.gpuWarnlistManager.dismissWarning();
+                                                    this.minecraft.setScreen(this);
+                                                }),
+                                        new PopupScreen.ButtonOption(
+                                                BUTTON_CANCEL,
+                                                p_232814_ -> {
+                                                    this.gpuWarnlistManager.dismissWarningAndSkipFabulous();
+                                                    this.minecraft.setScreen(this);
+                                                }))));
             }
 
             return true;

@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screens.inventory;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -22,8 +23,7 @@ public class ItemCombinerScreen<T extends ItemCombinerMenu> extends AbstractCont
         this.menuResource = pMenuResource;
     }
 
-    protected void subInit() {
-    }
+    protected void subInit() {}
 
     protected void init() {
         super.init();
@@ -44,8 +44,7 @@ public class ItemCombinerScreen<T extends ItemCombinerMenu> extends AbstractCont
         this.renderTooltip(pPoseStack, pMouseX, pMouseY);
     }
 
-    protected void renderFg(PoseStack pPoseStack, int pMouseX, int pMouseY, float pPartialTick) {
-    }
+    protected void renderFg(PoseStack pPoseStack, int pMouseX, int pMouseY, float pPartialTick) {}
 
     protected void renderBg(PoseStack pPoseStack, float pPartialTick, int pX, int pY) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
@@ -60,9 +59,7 @@ public class ItemCombinerScreen<T extends ItemCombinerMenu> extends AbstractCont
         }
     }
 
-    public void dataChanged(AbstractContainerMenu pContainerMenu, int pDataSlotIndex, int pValue) {
-    }
+    public void dataChanged(AbstractContainerMenu pContainerMenu, int pDataSlotIndex, int pValue) {}
 
-    public void slotChanged(AbstractContainerMenu pContainerToSend, int pSlotInd, ItemStack pStack) {
-    }
+    public void slotChanged(AbstractContainerMenu pContainerToSend, int pSlotInd, ItemStack pStack) {}
 }

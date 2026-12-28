@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.boss.enderdragon.phases;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
@@ -12,12 +11,12 @@ import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
+import javax.annotation.Nullable;
+
 public class DragonLandingApproachPhase extends AbstractDragonPhaseInstance {
     private static final TargetingConditions NEAR_EGG_TARGETING = TargetingConditions.forCombat().ignoreLineOfSight();
-    @Nullable
-    private Path currentPath;
-    @Nullable
-    private net.minecraft.world.phys.SectorVec3 targetLocation;
+    @Nullable private Path currentPath;
+    @Nullable private net.minecraft.world.phys.SectorVec3 targetLocation;
 
     public DragonLandingApproachPhase(EnderDragon pDragon) {
         super(pDragon);
@@ -55,9 +54,7 @@ public class DragonLandingApproachPhase extends AbstractDragonPhaseInstance {
             Player player = this.dragon.level.getNearestPlayer(NEAR_EGG_TARGETING, this.dragon, net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.0D, blockpos.getY(), blockpos.getZ(), 0.0D));
             int j;
             if (player != null) {
-                Vec3 vec3 = player.sectorPosition().withY(0.0D).relativeTo(
-                        net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(net.minecraft.core.Int1088.ZERO,
-                                0.0D, 0.0D, net.minecraft.core.Int1088.ZERO, 0.0D)).normalize();
+                Vec3 vec3 = player.sectorPosition().withY(0.0D).relativeTo(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(net.minecraft.core.Int1088.ZERO, 0.0D, 0.0D, net.minecraft.core.Int1088.ZERO, 0.0D)).normalize();
                 j = this.dragon.findClosestNode(-vec3.x * 40.0D, 105.0D, -vec3.z * 40.0D);
             } else {
                 j = this.dragon.findClosestNode(40.0D, (double) blockpos.getY(), 0.0D);

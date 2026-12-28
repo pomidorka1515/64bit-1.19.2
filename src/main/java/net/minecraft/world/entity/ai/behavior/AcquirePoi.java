@@ -2,15 +2,10 @@ package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.util.Pair;
+
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 
-import java.util.HashSet;
-import java.util.Optional;
-import java.util.Set;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
@@ -24,6 +19,14 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.level.pathfinder.Path;
+
+import java.util.HashSet;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
 
 public class AcquirePoi extends Behavior<PathfinderMob> {
     private static final int BATCH_SIZE = 5;
@@ -72,40 +75,51 @@ public class AcquirePoi extends Behavior<PathfinderMob> {
     protected void start(ServerLevel pLevel, PathfinderMob pEntity, long pGameTime) {
         this.nextScheduledStart = pGameTime + 20L + (long) pLevel.getRandom().nextInt(20);
         PoiManager poimanager = pLevel.getPoiManager();
-        this.batchCache.entrySet().removeIf((p_22338_) -> {
-            return !p_22338_.getValue().isStillValid(pGameTime);
-        });
-        Predicate<BlockPos> predicate = (p_22335_) -> {
-            AcquirePoi.JitteredLinearRetry acquirepoi$jitteredlinearretry = this.batchCache.get(p_22335_);
-            if (acquirepoi$jitteredlinearretry == null) {
-                return true;
-            } else if (!acquirepoi$jitteredlinearretry.shouldRetry(pGameTime)) {
-                return false;
-            } else {
-                acquirepoi$jitteredlinearretry.markAttempt(pGameTime);
-                return true;
-            }
-        };
+        this.batchCache
+                .entrySet()
+                .removeIf(p_22338_ -> {
+                    return !p_22338_.getValue().isStillValid(pGameTime);
+                });
+        Predicate<BlockPos> predicate =
+                p_22335_ -> {
+                    AcquirePoi.JitteredLinearRetry acquirepoi$jitteredlinearretry = this.batchCache.get(p_22335_);
+                    if (acquirepoi$jitteredlinearretry == null) {
+                        return true;
+                    } else if (!acquirepoi$jitteredlinearretry.shouldRetry(pGameTime)) {
+                        return false;
+                    } else {
+                        acquirepoi$jitteredlinearretry.markAttempt(pGameTime);
+                        return true;
+                    }
+                };
         Set<Pair<Holder<PoiType>, BlockPos>> set = poimanager.findAllClosestFirstWithType(this.poiType, predicate, pEntity.blockPosition(), 48, PoiManager.Occupancy.HAS_SPACE).limit(5L).collect(Collectors.toSet());
         Path path = findPathToPois(pEntity, set);
         if (path != null && path.canReach()) {
             BlockPos blockpos = path.getTarget();
-            poimanager.getType(blockpos).ifPresent((p_217105_) -> {
-                poimanager.take(this.poiType, (p_217108_, p_217109_) -> {
-                    return p_217109_.equals(blockpos);
-                }, blockpos, 1);
-                pEntity.getBrain().setMemory(this.memoryToAcquire, GlobalPos.of(pLevel.dimension(), blockpos));
-                this.onPoiAcquisitionEvent.ifPresent((p_147369_) -> {
-                    pLevel.broadcastEntityEvent(pEntity, p_147369_);
-                });
-                this.batchCache.clear();
-                DebugPackets.sendPoiTicketCountPacket(pLevel, blockpos);
-            });
+            poimanager
+                    .getType(blockpos)
+                    .ifPresent(p_217105_ -> {
+                        poimanager.take(
+                                this.poiType,
+                                (p_217108_, p_217109_) -> {
+                                    return p_217109_.equals(blockpos);
+                                },
+                                blockpos,
+                                1);
+                        pEntity.getBrain().setMemory(this.memoryToAcquire, GlobalPos.of(pLevel.dimension(), blockpos));
+                        this.onPoiAcquisitionEvent.ifPresent(p_147369_ -> {
+                            pLevel.broadcastEntityEvent(pEntity, p_147369_);
+                        });
+                        this.batchCache.clear();
+                        DebugPackets.sendPoiTicketCountPacket(pLevel, blockpos);
+                    });
         } else {
             for (Pair<Holder<PoiType>, BlockPos> pair : set) {
-                this.batchCache.computeIfAbsent(pair.getSecond(), (p_22360_) -> {
-                    return new AcquirePoi.JitteredLinearRetry(pEntity.level.random, pGameTime);
-                });
+                this.batchCache.computeIfAbsent(
+                        pair.getSecond(),
+                        p_22360_ -> {
+                            return new AcquirePoi.JitteredLinearRetry(pEntity.level.random, pGameTime);
+                        });
             }
         }
     }

@@ -1,8 +1,10 @@
 package net.minecraft.server.gui;
 
-import java.util.Vector;
-import javax.swing.JList;
 import net.minecraft.server.MinecraftServer;
+
+import java.util.Vector;
+
+import javax.swing.JList;
 
 public class PlayerListComponent extends JList<String> {
     private final MinecraftServer server;

@@ -8,19 +8,23 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.blaze3d.platform.GlUtil;
 import com.mojang.logging.LogUtils;
-import java.io.IOException;
-import java.io.Reader;
-import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import javax.annotation.Nullable;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.io.IOException;
+import java.io.Reader;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class GpuWarnlistManager extends SimplePreparableReloadListener<GpuWarnlistManager.Preparations> {
@@ -113,7 +117,7 @@ public class GpuWarnlistManager extends SimplePreparableReloadListener<GpuWarnli
     }
 
     private static void compilePatterns(JsonArray pJsonArray, List<Pattern> pPatterns) {
-        pJsonArray.forEach((p_109239_) -> {
+        pJsonArray.forEach(p_109239_ -> {
             pPatterns.add(Pattern.compile(p_109239_.getAsString(), 2));
         });
     }

@@ -1,6 +1,7 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -22,9 +23,11 @@ public class PlayerHurtEntityTrigger extends SimpleCriterionTrigger<PlayerHurtEn
 
     public void trigger(ServerPlayer pPlayer, Entity pEntity, DamageSource pSource, float pAmountDealt, float pAmountTaken, boolean pBlocked) {
         LootContext lootcontext = EntityPredicate.createContext(pPlayer, pEntity);
-        this.trigger(pPlayer, (p_60126_) -> {
-            return p_60126_.matches(pPlayer, lootcontext, pSource, pAmountDealt, pAmountTaken, pBlocked);
-        });
+        this.trigger(
+                pPlayer,
+                p_60126_ -> {
+                    return p_60126_.matches(pPlayer, lootcontext, pSource, pAmountDealt, pAmountTaken, pBlocked);
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {

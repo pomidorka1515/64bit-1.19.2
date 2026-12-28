@@ -15,8 +15,7 @@ import com.mojang.realmsclient.util.task.CloseServerTask;
 import com.mojang.realmsclient.util.task.OpenServerTask;
 import com.mojang.realmsclient.util.task.SwitchMinigameTask;
 import com.mojang.realmsclient.util.task.SwitchSlotTask;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -26,7 +25,12 @@ import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class RealmsConfigureWorldScreen extends RealmsScreen {
@@ -45,11 +49,9 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     private static final Component SERVER_CLOSED_TOOLTIP = Component.translatable("mco.selectServer.closed");
     private static final int DEFAULT_BUTTON_WIDTH = 80;
     private static final int DEFAULT_BUTTON_OFFSET = 5;
-    @Nullable
-    private Component toolTip;
+    @Nullable private Component toolTip;
     private final RealmsMainScreen lastScreen;
-    @Nullable
-    private RealmsServer serverData;
+    @Nullable private RealmsServer serverData;
     private final long serverId;
     private int leftX;
     private int rightX;
@@ -79,38 +81,110 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         this.leftX = this.width / 2 - 187;
         this.rightX = this.width / 2 + 190;
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.playersButton = this.addRenderableWidget(new Button(this.centerButton(0, 3), row(0), 100, 20, Component.translatable("mco.configure.world.buttons.players"), (p_88532_) -> {
-            this.minecraft.setScreen(new RealmsPlayerScreen(this, this.serverData));
-        }));
-        this.settingsButton = this.addRenderableWidget(new Button(this.centerButton(1, 3), row(0), 100, 20, Component.translatable("mco.configure.world.buttons.settings"), (p_88530_) -> {
-            this.minecraft.setScreen(new RealmsSettingsScreen(this, this.serverData.clone()));
-        }));
-        this.subscriptionButton = this.addRenderableWidget(new Button(this.centerButton(2, 3), row(0), 100, 20, Component.translatable("mco.configure.world.buttons.subscription"), (p_88527_) -> {
-            this.minecraft.setScreen(new RealmsSubscriptionInfoScreen(this, this.serverData.clone(), this.lastScreen));
-        }));
+        this.playersButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.centerButton(0, 3),
+                                row(0),
+                                100,
+                                20,
+                                Component.translatable("mco.configure.world.buttons.players"),
+                                p_88532_ -> {
+                                    this.minecraft.setScreen(new RealmsPlayerScreen(this, this.serverData));
+                                }));
+        this.settingsButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.centerButton(1, 3),
+                                row(0),
+                                100,
+                                20,
+                                Component.translatable("mco.configure.world.buttons.settings"),
+                                p_88530_ -> {
+                                    this.minecraft.setScreen(new RealmsSettingsScreen(this, this.serverData.clone()));
+                                }));
+        this.subscriptionButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.centerButton(2, 3),
+                                row(0),
+                                100,
+                                20,
+                                Component.translatable("mco.configure.world.buttons.subscription"),
+                                p_88527_ -> {
+                                    this.minecraft.setScreen(new RealmsSubscriptionInfoScreen(this, this.serverData.clone(), this.lastScreen));
+                                }));
         this.slotButtonList.clear();
 
         for (int i = 1; i < 5; ++i) {
             this.slotButtonList.add(this.addSlotButton(i));
         }
 
-        this.switchMinigameButton = this.addRenderableWidget(new Button(this.leftButton(0), row(13) - 5, 100, 20, Component.translatable("mco.configure.world.buttons.switchminigame"), (p_88524_) -> {
-            this.minecraft.setScreen(new RealmsSelectWorldTemplateScreen(Component.translatable("mco.template.title.minigame"), this::templateSelectionCallback, RealmsServer.WorldType.MINIGAME));
-        }));
-        this.optionsButton = this.addRenderableWidget(new Button(this.leftButton(0), row(13) - 5, 90, 20, Component.translatable("mco.configure.world.buttons.options"), (p_88522_) -> {
-            this.minecraft.setScreen(new RealmsSlotOptionsScreen(this, this.serverData.slots.get(this.serverData.activeSlot).clone(), this.serverData.worldType, this.serverData.activeSlot));
-        }));
-        this.backupButton = this.addRenderableWidget(new Button(this.leftButton(1), row(13) - 5, 90, 20, Component.translatable("mco.configure.world.backup"), (p_88514_) -> {
-            this.minecraft.setScreen(new RealmsBackupScreen(this, this.serverData.clone(), this.serverData.activeSlot));
-        }));
-        this.resetWorldButton = this.addRenderableWidget(new Button(this.leftButton(2), row(13) - 5, 90, 20, Component.translatable("mco.configure.world.buttons.resetworld"), (p_88496_) -> {
-            this.minecraft.setScreen(new RealmsResetWorldScreen(this, this.serverData.clone(), () -> { this.minecraft.execute(() -> {
-                                                                                                           this.minecraft.setScreen(this.getNewScreen());
-                                                                                                       }); }, () -> { this.minecraft.setScreen(this.getNewScreen()); }));
-        }));
-        this.addRenderableWidget(new Button(this.rightX - 80 + 8, row(13) - 5, 70, 20, CommonComponents.GUI_BACK, (p_167407_) -> {
-            this.backButtonClicked();
-        }));
+        this.switchMinigameButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.leftButton(0),
+                                row(13) - 5,
+                                100,
+                                20,
+                                Component.translatable("mco.configure.world.buttons.switchminigame"),
+                                p_88524_ -> {
+                                    this.minecraft.setScreen(new RealmsSelectWorldTemplateScreen(Component.translatable("mco.template.title.minigame"), this::templateSelectionCallback, RealmsServer.WorldType.MINIGAME));
+                                }));
+        this.optionsButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.leftButton(0),
+                                row(13) - 5,
+                                90,
+                                20,
+                                Component.translatable("mco.configure.world.buttons.options"),
+                                p_88522_ -> {
+                                    this.minecraft.setScreen(new RealmsSlotOptionsScreen(this, this.serverData.slots.get(this.serverData.activeSlot).clone(), this.serverData.worldType, this.serverData.activeSlot));
+                                }));
+        this.backupButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.leftButton(1),
+                                row(13) - 5,
+                                90,
+                                20,
+                                Component.translatable("mco.configure.world.backup"),
+                                p_88514_ -> {
+                                    this.minecraft.setScreen(new RealmsBackupScreen(this, this.serverData.clone(), this.serverData.activeSlot));
+                                }));
+        this.resetWorldButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.leftButton(2),
+                                row(13) - 5,
+                                90,
+                                20,
+                                Component.translatable("mco.configure.world.buttons.resetworld"),
+                                p_88496_ -> {
+                                    this.minecraft.setScreen(
+                                            new RealmsResetWorldScreen(
+                                                    this,
+                                                    this.serverData.clone(),
+                                                    () -> {
+                                                        this.minecraft.execute(() -> {
+                                                            this.minecraft.setScreen(this.getNewScreen());
+                                                        });
+                                                    },
+                                                    () -> {
+                                                        this.minecraft.setScreen(this.getNewScreen());
+                                                    }));
+                                }));
+        this.addRenderableWidget(
+                new Button(
+                        this.rightX - 80 + 8,
+                        row(13) - 5,
+                        70,
+                        20,
+                        CommonComponents.GUI_BACK,
+                        p_167407_ -> {
+                            this.backButtonClicked();
+                        }));
         this.backupButton.active = true;
         if (this.serverData == null) {
             this.hideMinigameButtons();
@@ -131,28 +205,42 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     private RealmsWorldSlotButton addSlotButton(int p_167386_) {
         int i = this.frame(p_167386_);
         int j = row(5) + 5;
-        RealmsWorldSlotButton realmsworldslotbutton = new RealmsWorldSlotButton(i, j, 80, 80, () -> { return this.serverData; }, (p_167399_) -> { this.toolTip = p_167399_; }, p_167386_, (p_167389_) -> {
-            RealmsWorldSlotButton.State realmsworldslotbutton$state = ((RealmsWorldSlotButton) p_167389_).getState();
-            if (realmsworldslotbutton$state != null) {
-                switch (realmsworldslotbutton$state.action) {
-                    case NOTHING:
-                        break;
-                    case JOIN:
-                        this.joinRealm(this.serverData);
-                        break;
-                    case SWITCH_SLOT:
-                        if (realmsworldslotbutton$state.minigame) {
-                            this.switchToMinigame();
-                        } else if (realmsworldslotbutton$state.empty) {
-                            this.switchToEmptySlot(p_167386_, this.serverData);
-                        } else {
-                            this.switchToFullSlot(p_167386_, this.serverData);
-                        }
-                        break;
-                    default:
-                        throw new IllegalStateException("Unknown action " + realmsworldslotbutton$state.action);
-                }
-            } });
+        RealmsWorldSlotButton realmsworldslotbutton =
+                new RealmsWorldSlotButton(
+                        i,
+                        j,
+                        80,
+                        80,
+                        () -> {
+                            return this.serverData;
+                        },
+                        p_167399_ -> {
+                            this.toolTip = p_167399_;
+                        },
+                        p_167386_,
+                        p_167389_ -> {
+                            RealmsWorldSlotButton.State realmsworldslotbutton$state = ((RealmsWorldSlotButton) p_167389_).getState();
+                            if (realmsworldslotbutton$state != null) {
+                                switch (realmsworldslotbutton$state.action) {
+                                    case NOTHING:
+                                        break;
+                                    case JOIN:
+                                        this.joinRealm(this.serverData);
+                                        break;
+                                    case SWITCH_SLOT:
+                                        if (realmsworldslotbutton$state.minigame) {
+                                            this.switchToMinigame();
+                                        } else if (realmsworldslotbutton$state.empty) {
+                                            this.switchToEmptySlot(p_167386_, this.serverData);
+                                        } else {
+                                            this.switchToFullSlot(p_167386_, this.serverData);
+                                        }
+                                        break;
+                                    default:
+                                        throw new IllegalStateException("Unknown action " + realmsworldslotbutton$state.action);
+                                }
+                            }
+                        });
         return this.addRenderableWidget(realmsworldslotbutton);
     }
 
@@ -249,7 +337,8 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
                     this.minecraft.setScreen(new RealmsGenericErrorScreen(Component.nullToEmpty(realmsserviceexception.getMessage()), this.lastScreen));
                 });
             }
-        })).start();
+        }))
+                .start();
     }
 
     private void disableButtons() {
@@ -278,34 +367,65 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     private void switchToFullSlot(int pSlot, RealmsServer pServer) {
         Component component = Component.translatable("mco.configure.world.slot.switch.question.line1");
         Component component1 = Component.translatable("mco.configure.world.slot.switch.question.line2");
-        this.minecraft.setScreen(new RealmsLongConfirmationScreen((p_167405_) -> {
-            if (p_167405_) {
-                this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new SwitchSlotTask(pServer.id, pSlot, () -> {
-                    this.minecraft.execute(() -> {
-                        this.minecraft.setScreen(this.getNewScreen());
-                    });
-                })));
-            } else {
-                this.minecraft.setScreen(this);
-            }
-        }, RealmsLongConfirmationScreen.Type.Info, component, component1, true));
+        this.minecraft.setScreen(
+                new RealmsLongConfirmationScreen(
+                        p_167405_ -> {
+                            if (p_167405_) {
+                                this.minecraft.setScreen(
+                                        new RealmsLongRunningMcoTaskScreen(
+                                                this.lastScreen,
+                                                new SwitchSlotTask(
+                                                        pServer.id,
+                                                        pSlot,
+                                                        () -> {
+                                                            this.minecraft.execute(() -> {
+                                                                this.minecraft.setScreen(this.getNewScreen());
+                                                            });
+                                                        })));
+                            } else {
+                                this.minecraft.setScreen(this);
+                            }
+                        },
+                        RealmsLongConfirmationScreen.Type.Info,
+                        component,
+                        component1,
+                        true));
     }
 
     private void switchToEmptySlot(int pSlot, RealmsServer pServer) {
         Component component = Component.translatable("mco.configure.world.slot.switch.question.line1");
         Component component1 = Component.translatable("mco.configure.world.slot.switch.question.line2");
-        this.minecraft.setScreen(new RealmsLongConfirmationScreen((p_167393_) -> {
-            if (p_167393_) {
-                RealmsResetWorldScreen realmsresetworldscreen = new RealmsResetWorldScreen(this, pServer, Component.translatable("mco.configure.world.switch.slot"), Component.translatable("mco.configure.world.switch.slot.subtitle"), 10526880, CommonComponents.GUI_CANCEL, () -> { this.minecraft.execute(() -> {
-                                                                                                                                                                                                                                                                                             this.minecraft.setScreen(this.getNewScreen());
-                                                                                                                                                                                                                                                                                         }); }, () -> { this.minecraft.setScreen(this.getNewScreen()); });
-                realmsresetworldscreen.setSlot(pSlot);
-                realmsresetworldscreen.setResetTitle(Component.translatable("mco.create.world.reset.title"));
-                this.minecraft.setScreen(realmsresetworldscreen);
-            } else {
-                this.minecraft.setScreen(this);
-            }
-        }, RealmsLongConfirmationScreen.Type.Info, component, component1, true));
+        this.minecraft.setScreen(
+                new RealmsLongConfirmationScreen(
+                        p_167393_ -> {
+                            if (p_167393_) {
+                                RealmsResetWorldScreen realmsresetworldscreen =
+                                        new RealmsResetWorldScreen(
+                                                this,
+                                                pServer,
+                                                Component.translatable("mco.configure.world.switch.slot"),
+                                                Component.translatable("mco.configure.world.switch.slot.subtitle"),
+                                                10526880,
+                                                CommonComponents.GUI_CANCEL,
+                                                () -> {
+                                                    this.minecraft.execute(() -> {
+                                                        this.minecraft.setScreen(this.getNewScreen());
+                                                    });
+                                                },
+                                                () -> {
+                                                    this.minecraft.setScreen(this.getNewScreen());
+                                                });
+                                realmsresetworldscreen.setSlot(pSlot);
+                                realmsresetworldscreen.setResetTitle(Component.translatable("mco.create.world.reset.title"));
+                                this.minecraft.setScreen(realmsresetworldscreen);
+                            } else {
+                                this.minecraft.setScreen(this);
+                            }
+                        },
+                        RealmsLongConfirmationScreen.Type.Info,
+                        component,
+                        component1,
+                        true));
     }
 
     protected void renderMousehoverTooltip(PoseStack pPoseStack, @Nullable Component pTooltip, int pMouseX, int pMouseY) {

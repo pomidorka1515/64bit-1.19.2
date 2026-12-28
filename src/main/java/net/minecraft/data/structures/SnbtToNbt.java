@@ -5,6 +5,18 @@ import com.google.common.hash.HashCode;
 import com.google.common.hash.Hashing;
 import com.google.common.hash.HashingOutputStream;
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.Util;
+import net.minecraft.data.CachedOutput;
+import net.minecraft.data.DataGenerator;
+import net.minecraft.data.DataProvider;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtUtils;
+
+import org.apache.commons.io.IOUtils;
+import org.slf4j.Logger;
+
 import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -13,20 +25,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+
 import javax.annotation.Nullable;
-import net.minecraft.Util;
-import net.minecraft.data.CachedOutput;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.DataProvider;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtIo;
-import net.minecraft.nbt.NbtUtils;
-import org.apache.commons.io.IOUtils;
-import org.slf4j.Logger;
 
 public class SnbtToNbt implements DataProvider {
-    @Nullable
-    private static final Path DUMP_SNBT_TO = null;
+    @Nullable private static final Path DUMP_SNBT_TO = null;
     private static final Logger LOGGER = LogUtils.getLogger();
     private final DataGenerator generator;
     private final List<SnbtToNbt.Filter> filters = Lists.newArrayList();
@@ -55,13 +58,17 @@ public class SnbtToNbt implements DataProvider {
         List<CompletableFuture<SnbtToNbt.TaskResult>> list = Lists.newArrayList();
 
         for (Path path1 : this.generator.getInputFolders()) {
-            Files.walk(path1).filter((p_126464_) -> {
-                                 return p_126464_.toString().endsWith(".snbt");
-                             })
-                    .forEach((p_126474_) -> {
-                        list.add(CompletableFuture.supplyAsync(() -> {
-                            return this.readStructure(p_126474_, this.getName(path1, p_126474_));
-                        }, Util.backgroundExecutor()));
+            Files.walk(path1)
+                    .filter(p_126464_ -> {
+                        return p_126464_.toString().endsWith(".snbt");
+                    })
+                    .forEach(p_126474_ -> {
+                        list.add(
+                                CompletableFuture.supplyAsync(
+                                        () -> {
+                                            return this.readStructure(p_126474_, this.getName(path1, p_126474_));
+                                        },
+                                        Util.backgroundExecutor()));
                     });
         }
 
@@ -164,6 +171,5 @@ public class SnbtToNbt implements DataProvider {
         }
     }
 
-    static record TaskResult(String name, byte[] payload, @Nullable String snbtPayload, HashCode hash) {
-    }
+    static record TaskResult(String name, byte[] payload, @Nullable String snbtPayload, HashCode hash) {}
 }

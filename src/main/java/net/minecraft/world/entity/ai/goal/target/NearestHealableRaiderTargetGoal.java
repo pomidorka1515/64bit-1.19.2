@@ -1,9 +1,11 @@
 package net.minecraft.world.entity.ai.goal.target;
 
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.raid.Raider;
+
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
 
 public class NearestHealableRaiderTargetGoal<T extends LivingEntity> extends NearestAttackableTargetGoal<T> {
     private static final int DEFAULT_COOLDOWN = 200;

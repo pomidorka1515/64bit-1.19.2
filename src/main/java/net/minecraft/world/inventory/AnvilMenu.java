@@ -1,7 +1,7 @@
 package net.minecraft.world.inventory;
 
 import com.mojang.logging.LogUtils;
-import java.util.Map;
+
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.player.Inventory;
@@ -13,8 +13,11 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.block.AnvilBlock;
 import net.minecraft.world.level.block.state.BlockState;
+
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
+
+import java.util.Map;
 
 public class AnvilMenu extends ItemCombinerMenu {
     private static final Logger LOGGER = LogUtils.getLogger();

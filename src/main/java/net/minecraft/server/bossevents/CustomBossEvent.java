@@ -1,9 +1,7 @@
 package net.minecraft.server.bossevents;
 
 import com.google.common.collect.Sets;
-import java.util.Collection;
-import java.util.Set;
-import java.util.UUID;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
@@ -15,6 +13,10 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
+
+import java.util.Collection;
+import java.util.Set;
+import java.util.UUID;
 
 public class CustomBossEvent extends ServerBossEvent {
     private final ResourceLocation id;
@@ -70,9 +72,10 @@ public class CustomBossEvent extends ServerBossEvent {
     }
 
     public final Component getDisplayName() {
-        return ComponentUtils.wrapInSquareBrackets(this.getName()).withStyle((p_136276_) -> {
-            return p_136276_.withColor(this.getColor().getFormatting()).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(this.getTextId().toString()))).withInsertion(this.getTextId().toString());
-        });
+        return ComponentUtils.wrapInSquareBrackets(this.getName())
+                .withStyle(p_136276_ -> {
+                    return p_136276_.withColor(this.getColor().getFormatting()).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(this.getTextId().toString()))).withInsertion(this.getTextId().toString());
+                });
     }
 
     public boolean setPlayers(Collection<ServerPlayer> pServerPlayerList) {

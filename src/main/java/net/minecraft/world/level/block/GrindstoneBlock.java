@@ -155,9 +155,11 @@ public class GrindstoneBlock extends FaceAttachedHorizontalDirectionalBlock {
     }
 
     public MenuProvider getMenuProvider(BlockState pState, Level pLevel, BlockPos pPos) {
-        return new SimpleMenuProvider((p_53812_, p_53813_, p_53814_) -> {
-            return new GrindstoneMenu(p_53812_, p_53813_, ContainerLevelAccess.create(pLevel, pPos));
-        }, CONTAINER_TITLE);
+        return new SimpleMenuProvider(
+                (p_53812_, p_53813_, p_53814_) -> {
+                    return new GrindstoneMenu(p_53812_, p_53813_, ContainerLevelAccess.create(pLevel, pPos));
+                },
+                CONTAINER_TITLE);
     }
 
     public BlockState rotate(BlockState pState, Rotation pRotation) {

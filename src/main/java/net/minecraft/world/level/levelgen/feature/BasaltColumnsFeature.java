@@ -2,7 +2,7 @@ package net.minecraft.world.level.levelgen.feature;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -14,8 +14,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.ColumnFeatureConfiguration;
 
+import javax.annotation.Nullable;
+
 public class BasaltColumnsFeature extends Feature<ColumnFeatureConfiguration> {
-    private static final ImmutableList<Block> CANNOT_PLACE_ON = ImmutableList.of(Blocks.LAVA, Blocks.BEDROCK, Blocks.MAGMA_BLOCK, Blocks.SOUL_SAND, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_STAIRS, Blocks.NETHER_WART, Blocks.CHEST, Blocks.SPAWNER);
+    private static final ImmutableList<Block> CANNOT_PLACE_ON =
+            ImmutableList.of(Blocks.LAVA, Blocks.BEDROCK, Blocks.MAGMA_BLOCK, Blocks.SOUL_SAND, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_STAIRS, Blocks.NETHER_WART, Blocks.CHEST, Blocks.SPAWNER);
     private static final int CLUSTERED_REACH = 5;
     private static final int CLUSTERED_SIZE = 50;
     private static final int UNCLUSTERED_REACH = 8;
@@ -40,7 +43,16 @@ public class BasaltColumnsFeature extends Feature<ColumnFeatureConfiguration> {
             int l = flag ? 50 : 15;
             boolean flag1 = false;
 
-            for (BlockPos blockpos1 : BlockPos.randomBetweenClosed(randomsource, l, WorldBounds.subtractBlockOffset(blockpos.getX(), k), blockpos.getY(), WorldBounds.subtractBlockOffset(blockpos.getZ(), k), WorldBounds.addBlockOffset(blockpos.getX(), k), blockpos.getY(), WorldBounds.addBlockOffset(blockpos.getZ(), k))) {
+            for (BlockPos blockpos1 :
+                    BlockPos.randomBetweenClosed(
+                            randomsource,
+                            l,
+                            WorldBounds.subtractBlockOffset(blockpos.getX(), k),
+                            blockpos.getY(),
+                            WorldBounds.subtractBlockOffset(blockpos.getZ(), k),
+                            WorldBounds.addBlockOffset(blockpos.getX(), k),
+                            blockpos.getY(),
+                            WorldBounds.addBlockOffset(blockpos.getZ(), k))) {
                 int i1 = j - blockpos1.distManhattan(blockpos);
                 if (i1 >= 0) {
                     flag1 |= this.placeColumn(worldgenlevel, i, blockpos1, i1, columnfeatureconfiguration.reach().sample(randomsource));
@@ -54,7 +66,14 @@ public class BasaltColumnsFeature extends Feature<ColumnFeatureConfiguration> {
     private boolean placeColumn(LevelAccessor pLevel, int pSeaLevel, BlockPos pPos, int pDistance, int pReach) {
         boolean flag = false;
 
-        for (BlockPos blockpos : BlockPos.betweenClosed(WorldBounds.subtractBlockOffset(pPos.getX(), pReach), pPos.getY(), WorldBounds.subtractBlockOffset(pPos.getZ(), pReach), WorldBounds.addBlockOffset(pPos.getX(), pReach), pPos.getY(), WorldBounds.addBlockOffset(pPos.getZ(), pReach))) {
+        for (BlockPos blockpos :
+                BlockPos.betweenClosed(
+                        WorldBounds.subtractBlockOffset(pPos.getX(), pReach),
+                        pPos.getY(),
+                        WorldBounds.subtractBlockOffset(pPos.getZ(), pReach),
+                        WorldBounds.addBlockOffset(pPos.getX(), pReach),
+                        pPos.getY(),
+                        WorldBounds.addBlockOffset(pPos.getZ(), pReach))) {
             int i = blockpos.distManhattan(pPos);
             BlockPos blockpos1 = isAirOrLavaOcean(pLevel, pSeaLevel, blockpos) ? findSurface(pLevel, pSeaLevel, blockpos.mutable(), i) : findAir(pLevel, blockpos.mutable(), i);
             if (blockpos1 != null) {

@@ -1,8 +1,5 @@
 package net.minecraft.world.entity.monster;
 
-import java.util.List;
-import java.util.UUID;
-import java.util.function.Predicate;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -41,6 +38,10 @@ import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
+import java.util.UUID;
+import java.util.function.Predicate;
+
 public class Witch extends Raider implements RangedAttackMob {
     private static final UUID SPEED_MODIFIER_DRINKING_UUID = UUID.fromString("5CD17E52-A79A-43D3-A529-90FDE04B181E");
     private static final AttributeModifier SPEED_MODIFIER_DRINKING = new AttributeModifier(SPEED_MODIFIER_DRINKING_UUID, "Drinking speed penalty", -0.25D, AttributeModifier.Operation.ADDITION);
@@ -55,9 +56,14 @@ public class Witch extends Raider implements RangedAttackMob {
 
     protected void registerGoals() {
         super.registerGoals();
-        this.healRaidersGoal = new NearestHealableRaiderTargetGoal<>(this, Raider.class, true, (p_34159_) -> {
-            return p_34159_ != null && this.hasActiveRaid() && p_34159_.getType() != EntityType.WITCH;
-        });
+        this.healRaidersGoal =
+                new NearestHealableRaiderTargetGoal<>(
+                        this,
+                        Raider.class,
+                        true,
+                        p_34159_ -> {
+                            return p_34159_ != null && this.hasActiveRaid() && p_34159_.getType() != EntityType.WITCH;
+                        });
         this.attackPlayersGoal = new NearestAttackableWitchTargetGoal<>(this, Player.class, 10, true, false, (Predicate<LivingEntity>) null);
         this.goalSelector.addGoal(1, new FloatGoal(this));
         this.goalSelector.addGoal(2, new RangedAttackGoal(this, 1.0D, 60, 10.0F));
@@ -164,7 +170,12 @@ public class Witch extends Raider implements RangedAttackMob {
     public void handleEntityEvent(byte pId) {
         if (pId == 15) {
             for (int i = 0; i < this.random.nextInt(35) + 10; ++i) {
-                this.level.addParticle(ParticleTypes.WITCH, this.particlePosition(this.random.nextGaussian() * (double) 0.13F, (double) this.getBbHeight() + 0.5D + this.random.nextGaussian() * (double) 0.13F, this.random.nextGaussian() * (double) 0.13F), 0.0D, 0.0D, 0.0D);
+                this.level.addParticle(
+                        ParticleTypes.WITCH,
+                        this.particlePosition(this.random.nextGaussian() * (double) 0.13F, (double) this.getBbHeight() + 0.5D + this.random.nextGaussian() * (double) 0.13F, this.random.nextGaussian() * (double) 0.13F),
+                        0.0D,
+                        0.0D,
+                        0.0D);
             }
         } else {
             super.handleEntityEvent(pId);
@@ -224,8 +235,7 @@ public class Witch extends Raider implements RangedAttackMob {
         return 1.62F;
     }
 
-    public void applyRaidBuffs(int pWave, boolean pUnusedFalse) {
-    }
+    public void applyRaidBuffs(int pWave, boolean pUnusedFalse) {}
 
     public boolean canBeLeader() {
         return false;

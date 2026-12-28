@@ -1,18 +1,18 @@
 package net.minecraft.world.entity.ai.goal;
 
-import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.phys.SectorVec3;
 
+import java.util.EnumSet;
+
+import javax.annotation.Nullable;
+
 public class MoveTowardsTargetGoal extends Goal {
     private final PathfinderMob mob;
-    @Nullable
-    private LivingEntity target;
-    @Nullable
-    private SectorVec3 wantedPosition;
+    @Nullable private LivingEntity target;
+    @Nullable private SectorVec3 wantedPosition;
     private final double speedModifier;
     private final float within;
 
@@ -30,8 +30,7 @@ public class MoveTowardsTargetGoal extends Goal {
         } else if (this.target.distanceToSqr(this.mob) > (double) (this.within * this.within)) {
             return false;
         } else {
-            this.wantedPosition = DefaultRandomPos.getSectorPosTowards(this.mob, 16, 7,
-                    this.target.sectorPosition(), (double) ((float) Math.PI / 2F));
+            this.wantedPosition = DefaultRandomPos.getSectorPosTowards(this.mob, 16, 7, this.target.sectorPosition(), (double) ((float) Math.PI / 2F));
             return this.wantedPosition != null;
         }
     }

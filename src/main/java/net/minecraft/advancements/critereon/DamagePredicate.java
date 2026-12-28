@@ -3,18 +3,19 @@ package net.minecraft.advancements.critereon;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
-import javax.annotation.Nullable;
+
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.damagesource.DamageSource;
+
+import javax.annotation.Nullable;
 
 public class DamagePredicate {
     public static final DamagePredicate ANY = DamagePredicate.Builder.damageInstance().build();
     private final MinMaxBounds.Doubles dealtDamage;
     private final MinMaxBounds.Doubles takenDamage;
     private final EntityPredicate sourceEntity;
-    @Nullable
-    private final Boolean blocked;
+    @Nullable private final Boolean blocked;
     private final DamageSourcePredicate type;
 
     public DamagePredicate() {
@@ -84,8 +85,7 @@ public class DamagePredicate {
         private MinMaxBounds.Doubles dealtDamage = MinMaxBounds.Doubles.ANY;
         private MinMaxBounds.Doubles takenDamage = MinMaxBounds.Doubles.ANY;
         private EntityPredicate sourceEntity = EntityPredicate.ANY;
-        @Nullable
-        private Boolean blocked;
+        @Nullable private Boolean blocked;
         private DamageSourcePredicate type = DamageSourcePredicate.ANY;
 
         public static DamagePredicate.Builder damageInstance() {

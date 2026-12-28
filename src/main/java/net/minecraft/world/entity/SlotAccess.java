@@ -1,19 +1,21 @@
 package net.minecraft.world.entity;
 
-import java.util.function.Predicate;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 
-public interface SlotAccess {
-    SlotAccess NULL = new SlotAccess() {
-        public ItemStack get() {
-            return ItemStack.EMPTY;
-        }
+import java.util.function.Predicate;
 
-        public boolean set(ItemStack p_147314_) {
-            return false;
-        }
-    };
+public interface SlotAccess {
+    SlotAccess NULL =
+            new SlotAccess() {
+                public ItemStack get() {
+                    return ItemStack.EMPTY;
+                }
+
+                public boolean set(ItemStack p_147314_) {
+                    return false;
+                }
+            };
 
     static SlotAccess forContainer(final Container pInventory, final int pSlot, final Predicate<ItemStack> pStackFilter) {
         return new SlotAccess() {
@@ -33,9 +35,12 @@ public interface SlotAccess {
     }
 
     static SlotAccess forContainer(Container pInventory, int pSlot) {
-        return forContainer(pInventory, pSlot, (p_147310_) -> {
-            return true;
-        });
+        return forContainer(
+                pInventory,
+                pSlot,
+                p_147310_ -> {
+                    return true;
+                });
     }
 
     static SlotAccess forEquipmentSlot(final LivingEntity pEntity, final EquipmentSlot pSlot, final Predicate<ItemStack> pStackFilter) {
@@ -56,9 +61,12 @@ public interface SlotAccess {
     }
 
     static SlotAccess forEquipmentSlot(LivingEntity pEntity, EquipmentSlot pSlot) {
-        return forEquipmentSlot(pEntity, pSlot, (p_147308_) -> {
-            return true;
-        });
+        return forEquipmentSlot(
+                pEntity,
+                pSlot,
+                p_147308_ -> {
+                    return true;
+                });
     }
 
     ItemStack get();

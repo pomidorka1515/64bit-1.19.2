@@ -7,14 +7,16 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import java.lang.reflect.Type;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Stream;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.lang.reflect.Type;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
 
 @OnlyIn(Dist.CLIENT)
 public class ItemOverride {
@@ -51,9 +53,10 @@ public class ItemOverride {
                 map.put(new ResourceLocation(entry.getKey()), GsonHelper.convertToFloat(entry.getValue(), entry.getKey()));
             }
 
-            return map.entrySet().stream().map((p_173453_) -> {
-                                              return new ItemOverride.Predicate(p_173453_.getKey(), p_173453_.getValue());
-                                          })
+            return map.entrySet().stream()
+                    .map(p_173453_ -> {
+                        return new ItemOverride.Predicate(p_173453_.getKey(), p_173453_.getValue());
+                    })
                     .collect(ImmutableList.toImmutableList());
         }
     }

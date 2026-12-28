@@ -9,18 +9,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;
-import java.io.File;
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
-import java.util.OptionalLong;
-import java.util.concurrent.CompletableFuture;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
+
 import net.minecraft.FileUtil;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -65,8 +54,23 @@ import net.minecraft.world.level.storage.PrimaryLevelData;
 import net.minecraft.world.level.storage.WorldData;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.slf4j.Logger;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalLong;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class CreateWorldScreen extends Screen {
@@ -79,22 +83,18 @@ public class CreateWorldScreen extends Screen {
     private static final Component OUTPUT_DIR_INFO = Component.translatable("selectWorld.resultFolder");
     private static final Component COMMANDS_INFO = Component.translatable("selectWorld.allowCommands.info");
     private static final Component PREPARING_WORLD_DATA = Component.translatable("createWorld.preparing");
-    @Nullable
-    private final Screen lastScreen;
+    @Nullable private final Screen lastScreen;
     private EditBox nameEdit;
     String resultFolder;
     private CreateWorldScreen.SelectedGameMode gameMode = CreateWorldScreen.SelectedGameMode.SURVIVAL;
-    @Nullable
-    private CreateWorldScreen.SelectedGameMode oldGameMode;
+    @Nullable private CreateWorldScreen.SelectedGameMode oldGameMode;
     private Difficulty difficulty = Difficulty.NORMAL;
     private boolean commands;
     private boolean commandsChanged;
     public boolean hardCore;
     protected DataPackConfig dataPacks;
-    @Nullable
-    private Path tempDataPackDir;
-    @Nullable
-    private PackRepository tempDataPackRepository;
+    @Nullable private Path tempDataPackDir;
+    @Nullable private PackRepository tempDataPackRepository;
     private boolean worldGenSettingsVisible;
     private Button createButton;
     private CycleButton<CreateWorldScreen.SelectedGameMode> modeButton;
@@ -113,12 +113,20 @@ public class CreateWorldScreen extends Screen {
         queueLoadScreen(p_232897_, PREPARING_WORLD_DATA);
         PackRepository packrepository = new PackRepository(PackType.SERVER_DATA, new ServerPacksSource());
         WorldLoader.InitConfig worldloader$initconfig = createDefaultLoadConfig(packrepository, DataPackConfig.DEFAULT);
-        CompletableFuture<WorldCreationContext> completablefuture = WorldLoader.load(worldloader$initconfig, (p_232935_, p_232936_) -> {
-         RegistryAccess.Frozen registryaccess$frozen = RegistryAccess.builtinCopy().freeze();
-         WorldGenSettings worldgensettings = WorldPresets.createNormalWorldFromPreset(registryaccess$frozen);
-         return Pair.of(worldgensettings, registryaccess$frozen); }, (p_232881_, p_232882_, p_232883_, p_232884_) -> {
-         p_232881_.close();
-         return new WorldCreationContext(p_232884_, Lifecycle.stable(), p_232883_, p_232882_); }, Util.backgroundExecutor(), p_232897_);
+        CompletableFuture<WorldCreationContext> completablefuture =
+                WorldLoader.load(
+                        worldloader$initconfig,
+                        (p_232935_, p_232936_) -> {
+                            RegistryAccess.Frozen registryaccess$frozen = RegistryAccess.builtinCopy().freeze();
+                            WorldGenSettings worldgensettings = WorldPresets.createNormalWorldFromPreset(registryaccess$frozen);
+                            return Pair.of(worldgensettings, registryaccess$frozen);
+                        },
+                        (p_232881_, p_232882_, p_232883_, p_232884_) -> {
+                            p_232881_.close();
+                            return new WorldCreationContext(p_232884_, Lifecycle.stable(), p_232883_, p_232882_);
+                        },
+                        Util.backgroundExecutor(),
+                        p_232897_);
         p_232897_.managedBlock(completablefuture::isDone);
         p_232897_.setScreen(new CreateWorldScreen(p_232898_, DataPackConfig.DEFAULT, new WorldGenSettingsComponent(completablefuture.join(), Optional.of(WorldPresets.NORMAL), OptionalLong.empty())));
     }
@@ -163,13 +171,14 @@ public class CreateWorldScreen extends Screen {
 
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.nameEdit = new EditBox(this.font, this.width / 2 - 100, 60, 200, 20, Component.translatable("selectWorld.enterName")) {
-            protected MutableComponent createNarrationMessage() {
-                return CommonComponents.joinForNarration(super.createNarrationMessage(), Component.translatable("selectWorld.resultFolder")).append(" ").append(CreateWorldScreen.this.resultFolder);
-            }
-        };
+        this.nameEdit =
+                new EditBox(this.font, this.width / 2 - 100, 60, 200, 20, Component.translatable("selectWorld.enterName")) {
+                    protected MutableComponent createNarrationMessage() {
+                        return CommonComponents.joinForNarration(super.createNarrationMessage(), Component.translatable("selectWorld.resultFolder")).append(" ").append(CreateWorldScreen.this.resultFolder);
+                    }
+                };
         this.nameEdit.setValue(this.initName);
-        this.nameEdit.setResponder((p_232916_) -> {
+        this.nameEdit.setResponder(p_232916_ -> {
             this.initName = p_232916_;
             this.createButton.active = !this.nameEdit.getValue().isEmpty();
             this.updateResultFolder();
@@ -177,44 +186,117 @@ public class CreateWorldScreen extends Screen {
         this.addWidget(this.nameEdit);
         int i = this.width / 2 - 155;
         int j = this.width / 2 + 5;
-        this.modeButton = this.addRenderableWidget(CycleButton.builder(CreateWorldScreen.SelectedGameMode::getDisplayName).withValues(CreateWorldScreen.SelectedGameMode.SURVIVAL, CreateWorldScreen.SelectedGameMode.HARDCORE, CreateWorldScreen.SelectedGameMode.CREATIVE).withInitialValue(this.gameMode).withCustomNarration((p_232940_) -> {
-                                                                                                                                                                                                                                                                                                                return AbstractWidget.wrapDefaultNarrationMessage(p_232940_.getMessage()).append(CommonComponents.NARRATION_SEPARATOR).append(this.gameModeHelp1).append(" ").append(this.gameModeHelp2);
-                                                                                                                                                                                                                                                                                                            })
-                        .create(i, 100, 150, 20, GAME_MODEL_LABEL, (p_232910_, p_232911_) -> {
-                            this.setGameMode(p_232911_);
-                        }));
-        this.difficultyButton = this.addRenderableWidget(CycleButton.builder(Difficulty::getDisplayName).withValues(Difficulty.values()).withInitialValue(this.getEffectiveDifficulty()).create(j, 100, 150, 20, Component.translatable("options.difficulty"), (p_232907_, p_232908_) -> {
-            this.difficulty = p_232908_;
-        }));
-        this.commandsButton = this.addRenderableWidget(CycleButton.onOffBuilder(this.commands && !this.hardCore).withCustomNarration((p_232905_) -> {
-                                                                                                                    return CommonComponents.joinForNarration(p_232905_.createDefaultNarrationMessage(), Component.translatable("selectWorld.allowCommands.info"));
-                                                                                                                })
-                        .create(i, 151, 150, 20, Component.translatable("selectWorld.allowCommands"), (p_232913_, p_232914_) -> {
-                            this.commandsChanged = true;
-                            this.commands = p_232914_;
-                        }));
-        this.dataPacksButton = this.addRenderableWidget(new Button(j, 151, 150, 20, Component.translatable("selectWorld.dataPacks"), (p_232947_) -> {
-            this.openDataPackSelectionScreen();
-        }));
-        this.gameRulesButton = this.addRenderableWidget(new Button(i, 185, 150, 20, Component.translatable("selectWorld.gameRules"), (p_170188_) -> {
-            this.minecraft.setScreen(new EditGameRulesScreen(this.gameRules.copy(), (p_232929_) -> {
-                this.minecraft.setScreen(this);
-                p_232929_.ifPresent((p_232892_) -> {
-                    this.gameRules = p_232892_;
-                });
-            }));
-        }));
+        this.modeButton =
+                this.addRenderableWidget(
+                        CycleButton.builder(CreateWorldScreen.SelectedGameMode::getDisplayName)
+                                .withValues(CreateWorldScreen.SelectedGameMode.SURVIVAL, CreateWorldScreen.SelectedGameMode.HARDCORE, CreateWorldScreen.SelectedGameMode.CREATIVE)
+                                .withInitialValue(this.gameMode)
+                                .withCustomNarration(p_232940_ -> {
+                                    return AbstractWidget.wrapDefaultNarrationMessage(p_232940_.getMessage()).append(CommonComponents.NARRATION_SEPARATOR).append(this.gameModeHelp1).append(" ").append(this.gameModeHelp2);
+                                })
+                                .create(
+                                        i,
+                                        100,
+                                        150,
+                                        20,
+                                        GAME_MODEL_LABEL,
+                                        (p_232910_, p_232911_) -> {
+                                            this.setGameMode(p_232911_);
+                                        }));
+        this.difficultyButton =
+                this.addRenderableWidget(
+                        CycleButton.builder(Difficulty::getDisplayName)
+                                .withValues(Difficulty.values())
+                                .withInitialValue(this.getEffectiveDifficulty())
+                                .create(
+                                        j,
+                                        100,
+                                        150,
+                                        20,
+                                        Component.translatable("options.difficulty"),
+                                        (p_232907_, p_232908_) -> {
+                                            this.difficulty = p_232908_;
+                                        }));
+        this.commandsButton =
+                this.addRenderableWidget(
+                        CycleButton.onOffBuilder(this.commands && !this.hardCore)
+                                .withCustomNarration(p_232905_ -> {
+                                    return CommonComponents.joinForNarration(p_232905_.createDefaultNarrationMessage(), Component.translatable("selectWorld.allowCommands.info"));
+                                })
+                                .create(
+                                        i,
+                                        151,
+                                        150,
+                                        20,
+                                        Component.translatable("selectWorld.allowCommands"),
+                                        (p_232913_, p_232914_) -> {
+                                            this.commandsChanged = true;
+                                            this.commands = p_232914_;
+                                        }));
+        this.dataPacksButton =
+                this.addRenderableWidget(
+                        new Button(
+                                j,
+                                151,
+                                150,
+                                20,
+                                Component.translatable("selectWorld.dataPacks"),
+                                p_232947_ -> {
+                                    this.openDataPackSelectionScreen();
+                                }));
+        this.gameRulesButton =
+                this.addRenderableWidget(
+                        new Button(
+                                i,
+                                185,
+                                150,
+                                20,
+                                Component.translatable("selectWorld.gameRules"),
+                                p_170188_ -> {
+                                    this.minecraft.setScreen(
+                                            new EditGameRulesScreen(
+                                                    this.gameRules.copy(),
+                                                    p_232929_ -> {
+                                                        this.minecraft.setScreen(this);
+                                                        p_232929_.ifPresent(p_232892_ -> {
+                                                            this.gameRules = p_232892_;
+                                                        });
+                                                    }));
+                                }));
         this.worldGenSettingsComponent.init(this, this.minecraft, this.font);
-        this.moreOptionsButton = this.addRenderableWidget(new Button(j, 185, 150, 20, Component.translatable("selectWorld.moreWorldOptions"), (p_170158_) -> {
-            this.toggleWorldGenSettingsVisibility();
-        }));
-        this.createButton = this.addRenderableWidget(new Button(i, this.height - 28, 150, 20, Component.translatable("selectWorld.create"), (p_232938_) -> {
-            this.onCreate();
-        }));
+        this.moreOptionsButton =
+                this.addRenderableWidget(
+                        new Button(
+                                j,
+                                185,
+                                150,
+                                20,
+                                Component.translatable("selectWorld.moreWorldOptions"),
+                                p_170158_ -> {
+                                    this.toggleWorldGenSettingsVisibility();
+                                }));
+        this.createButton =
+                this.addRenderableWidget(
+                        new Button(
+                                i,
+                                this.height - 28,
+                                150,
+                                20,
+                                Component.translatable("selectWorld.create"),
+                                p_232938_ -> {
+                                    this.onCreate();
+                                }));
         this.createButton.active = !this.initName.isEmpty();
-        this.addRenderableWidget(new Button(j, this.height - 28, 150, 20, CommonComponents.GUI_CANCEL, (p_232903_) -> {
-            this.popScreen();
-        }));
+        this.addRenderableWidget(
+                new Button(
+                        j,
+                        this.height - 28,
+                        150,
+                        20,
+                        CommonComponents.GUI_CANCEL,
+                        p_232903_ -> {
+                            this.popScreen();
+                        }));
         this.refreshWorldGenSettingsVisibility();
         this.setInitialFocus(this.nameEdit);
         this.setGameMode(this.gameMode);
@@ -429,10 +511,12 @@ public class CreateWorldScreen extends Screen {
 
     private void tryApplyNewDataPacks(PackRepository p_100879_) {
         List<String> list = ImmutableList.copyOf(p_100879_.getSelectedIds());
-        List<String> list1 = p_100879_.getAvailableIds().stream().filter((p_232927_) -> {
-                                                                     return !list.contains(p_232927_);
-                                                                 })
-                                     .collect(ImmutableList.toImmutableList());
+        List<String> list1 =
+                p_100879_.getAvailableIds().stream()
+                        .filter(p_232927_ -> {
+                            return !list.contains(p_232927_);
+                        })
+                        .collect(ImmutableList.toImmutableList());
         DataPackConfig datapackconfig = new DataPackConfig(list, list1);
         if (list.equals(this.dataPacks.getEnabled())) {
             this.dataPacks = datapackconfig;
@@ -441,52 +525,70 @@ public class CreateWorldScreen extends Screen {
                 this.minecraft.setScreen(new GenericDirtMessageScreen(Component.translatable("dataPack.validation.working")));
             });
             WorldLoader.InitConfig worldloader$initconfig = createDefaultLoadConfig(p_100879_, datapackconfig);
-            WorldLoader.load(worldloader$initconfig, (p_232886_, p_232887_) -> {
-            WorldCreationContext worldcreationcontext = this.worldGenSettingsComponent.settings();
-            RegistryAccess registryaccess = worldcreationcontext.registryAccess();
-            RegistryAccess.Writable registryaccess$writable = RegistryAccess.builtinCopy();
-            DynamicOps<JsonElement> dynamicops = RegistryOps.create(JsonOps.INSTANCE, registryaccess);
-            DynamicOps<JsonElement> dynamicops1 = RegistryOps.createAndLoad(JsonOps.INSTANCE, registryaccess$writable, p_232886_);
-            DataResult<JsonElement> dataresult = WorldGenSettings.CODEC.encodeStart(dynamicops, worldcreationcontext.worldGenSettings()).setLifecycle(Lifecycle.stable());
-            DataResult<WorldGenSettings> dataresult1 = dataresult.flatMap((p_232895_) -> {
-               return WorldGenSettings.CODEC.parse(dynamicops1, p_232895_);
-            });
-            RegistryAccess.Frozen registryaccess$frozen = registryaccess$writable.freeze();
-            Lifecycle lifecycle = dataresult1.lifecycle().add(registryaccess$frozen.allElementsLifecycle());
-            WorldGenSettings worldgensettings = dataresult1.getOrThrow(false, Util.prefix("Error parsing worldgen settings after loading data packs: ", LOGGER::error));
-            if (registryaccess$frozen.registryOrThrow(Registry.WORLD_PRESET_REGISTRY).size() == 0) {
-               throw new IllegalStateException("Needs at least one world preset to continue");
-            } else if (registryaccess$frozen.registryOrThrow(Registry.BIOME_REGISTRY).size() == 0) {
-               throw new IllegalStateException("Needs at least one biome continue");
-            } else {
-               return Pair.of(Pair.of(worldgensettings, lifecycle), registryaccess$frozen);
-            } }, (p_232876_, p_232877_, p_232878_, p_232879_) -> {
-            p_232876_.close();
-            return new WorldCreationContext((WorldGenSettings)p_232879_.getFirst(), (Lifecycle)p_232879_.getSecond(), p_232878_, p_232877_); }, Util.backgroundExecutor(), this.minecraft).thenAcceptAsync((p_232890_) -> {
-                                                                                                                                                                                       this.dataPacks = datapackconfig;
-                                                                                                                                                                                       this.worldGenSettingsComponent.updateSettings(p_232890_);
-                                                                                                                                                                                       this.rebuildWidgets();
-                                                                                                                                                                                   }, this.minecraft).handle((p_232918_, p_232919_) -> {
-                if (p_232919_ != null) {
-                    LOGGER.warn("Failed to validate datapack", p_232919_);
-                    this.minecraft.tell(() -> {
-                        this.minecraft.setScreen(new ConfirmScreen((p_232949_) -> {
-                            if (p_232949_) {
-                                this.openDataPackSelectionScreen();
-                            } else {
-                                this.dataPacks = DataPackConfig.DEFAULT;
+            WorldLoader.load(
+                            worldloader$initconfig,
+                            (p_232886_, p_232887_) -> {
+                                WorldCreationContext worldcreationcontext = this.worldGenSettingsComponent.settings();
+                                RegistryAccess registryaccess = worldcreationcontext.registryAccess();
+                                RegistryAccess.Writable registryaccess$writable = RegistryAccess.builtinCopy();
+                                DynamicOps<JsonElement> dynamicops = RegistryOps.create(JsonOps.INSTANCE, registryaccess);
+                                DynamicOps<JsonElement> dynamicops1 = RegistryOps.createAndLoad(JsonOps.INSTANCE, registryaccess$writable, p_232886_);
+                                DataResult<JsonElement> dataresult = WorldGenSettings.CODEC.encodeStart(dynamicops, worldcreationcontext.worldGenSettings()).setLifecycle(Lifecycle.stable());
+                                DataResult<WorldGenSettings> dataresult1 =
+                                        dataresult.flatMap(p_232895_ -> {
+                                            return WorldGenSettings.CODEC.parse(dynamicops1, p_232895_);
+                                        });
+                                RegistryAccess.Frozen registryaccess$frozen = registryaccess$writable.freeze();
+                                Lifecycle lifecycle = dataresult1.lifecycle().add(registryaccess$frozen.allElementsLifecycle());
+                                WorldGenSettings worldgensettings = dataresult1.getOrThrow(false, Util.prefix("Error parsing worldgen settings after loading data packs: ", LOGGER::error));
+                                if (registryaccess$frozen.registryOrThrow(Registry.WORLD_PRESET_REGISTRY).size() == 0) {
+                                    throw new IllegalStateException("Needs at least one world preset to continue");
+                                } else if (registryaccess$frozen.registryOrThrow(Registry.BIOME_REGISTRY).size() == 0) {
+                                    throw new IllegalStateException("Needs at least one biome continue");
+                                } else {
+                                    return Pair.of(Pair.of(worldgensettings, lifecycle), registryaccess$frozen);
+                                }
+                            },
+                            (p_232876_, p_232877_, p_232878_, p_232879_) -> {
+                                p_232876_.close();
+                                return new WorldCreationContext((WorldGenSettings) p_232879_.getFirst(), (Lifecycle) p_232879_.getSecond(), p_232878_, p_232877_);
+                            },
+                            Util.backgroundExecutor(),
+                            this.minecraft)
+                    .thenAcceptAsync(
+                            p_232890_ -> {
+                                this.dataPacks = datapackconfig;
+                                this.worldGenSettingsComponent.updateSettings(p_232890_);
+                                this.rebuildWidgets();
+                            },
+                            this.minecraft)
+                    .handle((p_232918_, p_232919_) -> {
+                        if (p_232919_ != null) {
+                            LOGGER.warn("Failed to validate datapack", p_232919_);
+                            this.minecraft.tell(() -> {
+                                this.minecraft.setScreen(
+                                        new ConfirmScreen(
+                                                p_232949_ -> {
+                                                    if (p_232949_) {
+                                                        this.openDataPackSelectionScreen();
+                                                    } else {
+                                                        this.dataPacks = DataPackConfig.DEFAULT;
+                                                        this.minecraft.setScreen(this);
+                                                    }
+                                                },
+                                                Component.translatable("dataPack.validation.failed"),
+                                                CommonComponents.EMPTY,
+                                                Component.translatable("dataPack.validation.back"),
+                                                Component.translatable("dataPack.validation.reset")));
+                            });
+                        } else {
+                            this.minecraft.tell(() -> {
                                 this.minecraft.setScreen(this);
-                            }
-                        }, Component.translatable("dataPack.validation.failed"), CommonComponents.EMPTY, Component.translatable("dataPack.validation.back"), Component.translatable("dataPack.validation.reset")));
-                    });
-                } else {
-                    this.minecraft.tell(() -> {
-                        this.minecraft.setScreen(this);
-                    });
-                }
+                            });
+                        }
 
-                return null;
-            });
+                        return null;
+                    });
         }
     }
 
@@ -501,13 +603,14 @@ public class CreateWorldScreen extends Screen {
                 Stream<Path> stream = Files.walk(this.tempDataPackDir);
 
                 try {
-                    stream.sorted(Comparator.reverseOrder()).forEach((p_232942_) -> {
-                        try {
-                            Files.delete(p_232942_);
-                        } catch (IOException ioexception1) {
-                            LOGGER.warn("Failed to remove temporary file {}", p_232942_, ioexception1);
-                        }
-                    });
+                    stream.sorted(Comparator.reverseOrder())
+                            .forEach(p_232942_ -> {
+                                try {
+                                    Files.delete(p_232942_);
+                                } catch (IOException ioexception1) {
+                                    LOGGER.warn("Failed to remove temporary file {}", p_232942_, ioexception1);
+                                }
+                            });
                 } catch (Throwable throwable1) {
                     if (stream != null) {
                         try {
@@ -554,11 +657,13 @@ public class CreateWorldScreen extends Screen {
                 try {
                     Path path = levelstoragesource$levelstorageaccess.getLevelPath(LevelResource.DATAPACK_DIR);
                     Files.createDirectories(path);
-                    stream.filter((p_232921_) -> {
-                              return !p_232921_.equals(this.tempDataPackDir);
-                          }).forEach((p_232945_) -> {
-                        copyBetweenDirs(this.tempDataPackDir, path, p_232945_);
-                    });
+                    stream.filter(
+                                    p_232921_ -> {
+                                        return !p_232921_.equals(this.tempDataPackDir);
+                                    })
+                            .forEach(p_232945_ -> {
+                                copyBetweenDirs(this.tempDataPackDir, path, p_232945_);
+                            });
                     optional = Optional.of(levelstoragesource$levelstorageaccess);
                 } catch (Throwable throwable1) {
                     if (stream != null) {
@@ -598,23 +703,25 @@ public class CreateWorldScreen extends Screen {
             Stream<Path> stream = Files.walk(pDatapackDir);
 
             try {
-                stream.filter((p_232924_) -> {
-                          return !p_232924_.equals(pDatapackDir);
-                      }).forEach((p_232933_) -> {
-                    Path path = mutableobject.getValue();
-                    if (path == null) {
-                        try {
-                            path = Files.createTempDirectory("mcworld-");
-                        } catch (IOException ioexception1) {
-                            LOGGER.warn("Failed to create temporary dir");
-                            throw new UncheckedIOException(ioexception1);
-                        }
+                stream.filter(
+                                p_232924_ -> {
+                                    return !p_232924_.equals(pDatapackDir);
+                                })
+                        .forEach(p_232933_ -> {
+                            Path path = mutableobject.getValue();
+                            if (path == null) {
+                                try {
+                                    path = Files.createTempDirectory("mcworld-");
+                                } catch (IOException ioexception1) {
+                                    LOGGER.warn("Failed to create temporary dir");
+                                    throw new UncheckedIOException(ioexception1);
+                                }
 
-                        mutableobject.setValue(path);
-                    }
+                                mutableobject.setValue(path);
+                            }
 
-                    copyBetweenDirs(pDatapackDir, path, p_232933_);
-                });
+                            copyBetweenDirs(pDatapackDir, path, p_232933_);
+                        });
             } catch (Throwable throwable1) {
                 if (stream != null) {
                     try {

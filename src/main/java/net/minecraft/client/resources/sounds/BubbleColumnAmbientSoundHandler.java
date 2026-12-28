@@ -21,11 +21,13 @@ public class BubbleColumnAmbientSoundHandler implements AmbientSoundHandler {
 
     public void tick() {
         Level level = this.player.level;
-        BlockState blockstate = level.getBlockStatesIfLoaded(net.minecraft.world.phys.AABB.fromSectorBounds(this.player.getSectorBoundingBox().inflate(0.0D, (double) -0.4F, 0.0D).inflate(-1.0E-6D, -1.0E-6D, -1.0E-6D))).filter((p_119669_) -> {
-                                                                                                                                                   return p_119669_.is(Blocks.BUBBLE_COLUMN);
-                                                                                                                                               })
-                                        .findFirst()
-                                        .orElse((BlockState) null);
+        BlockState blockstate =
+                level.getBlockStatesIfLoaded(net.minecraft.world.phys.AABB.fromSectorBounds(this.player.getSectorBoundingBox().inflate(0.0D, (double) -0.4F, 0.0D).inflate(-1.0E-6D, -1.0E-6D, -1.0E-6D)))
+                        .filter(p_119669_ -> {
+                            return p_119669_.is(Blocks.BUBBLE_COLUMN);
+                        })
+                        .findFirst()
+                        .orElse((BlockState) null);
         if (blockstate != null) {
             if (!this.wasInBubbleColumn && !this.firstTick && blockstate.is(Blocks.BUBBLE_COLUMN) && !this.player.isSpectator()) {
                 boolean flag = blockstate.getValue(BubbleColumnBlock.DRAG_DOWN);

@@ -1,7 +1,9 @@
 package net.minecraft.client.gui.screens;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
+
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -45,16 +47,37 @@ public class ConfirmLinkScreen extends ConfirmScreen {
     }
 
     protected void addButtons(int pY) {
-        this.addRenderableWidget(new Button(this.width / 2 - 50 - 105, pY, 100, 20, this.yesButton, (p_169249_) -> {
-            this.callback.accept(true);
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 50, pY, 100, 20, COPY_BUTTON_TEXT, (p_169247_) -> {
-            this.copyToClipboard();
-            this.callback.accept(false);
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 50 + 105, pY, 100, 20, this.noButton, (p_169245_) -> {
-            this.callback.accept(false);
-        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 50 - 105,
+                        pY,
+                        100,
+                        20,
+                        this.yesButton,
+                        p_169249_ -> {
+                            this.callback.accept(true);
+                        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 50,
+                        pY,
+                        100,
+                        20,
+                        COPY_BUTTON_TEXT,
+                        p_169247_ -> {
+                            this.copyToClipboard();
+                            this.callback.accept(false);
+                        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 50 + 105,
+                        pY,
+                        100,
+                        20,
+                        this.noButton,
+                        p_169245_ -> {
+                            this.callback.accept(false);
+                        }));
     }
 
     public void copyToClipboard() {

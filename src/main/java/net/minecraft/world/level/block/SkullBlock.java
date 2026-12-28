@@ -48,16 +48,14 @@ public class SkullBlock extends AbstractSkullBlock {
         pBuilder.add(ROTATION);
     }
 
-    public interface Type {
-    }
+    public interface Type {}
 
-    public static enum Types implements SkullBlock
-    .Type {
+    public static enum Types implements SkullBlock.Type {
         SKELETON,
-                WITHER_SKELETON,
-                PLAYER,
-                ZOMBIE,
-                CREEPER,
-                DRAGON;
+        WITHER_SKELETON,
+        PLAYER,
+        ZOMBIE,
+        CREEPER,
+        DRAGON;
     }
 }

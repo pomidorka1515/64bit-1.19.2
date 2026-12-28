@@ -11,12 +11,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Iterator;
-import java.util.List;
-import java.util.function.BiConsumer;
-import java.util.function.Function;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.CompoundTagArgument;
@@ -31,98 +26,161 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
+
 public class DataCommands {
     private static final SimpleCommandExceptionType ERROR_MERGE_UNCHANGED = new SimpleCommandExceptionType(Component.translatable("commands.data.merge.failed"));
-    private static final DynamicCommandExceptionType ERROR_GET_NOT_NUMBER = new DynamicCommandExceptionType((p_139491_) -> {
-        return Component.translatable("commands.data.get.invalid", p_139491_);
-    });
-    private static final DynamicCommandExceptionType ERROR_GET_NON_EXISTENT = new DynamicCommandExceptionType((p_139481_) -> {
-        return Component.translatable("commands.data.get.unknown", p_139481_);
-    });
+    private static final DynamicCommandExceptionType ERROR_GET_NOT_NUMBER =
+            new DynamicCommandExceptionType(p_139491_ -> {
+                return Component.translatable("commands.data.get.invalid", p_139491_);
+            });
+    private static final DynamicCommandExceptionType ERROR_GET_NON_EXISTENT =
+            new DynamicCommandExceptionType(p_139481_ -> {
+                return Component.translatable("commands.data.get.unknown", p_139481_);
+            });
     private static final SimpleCommandExceptionType ERROR_MULTIPLE_TAGS = new SimpleCommandExceptionType(Component.translatable("commands.data.get.multiple"));
-    private static final DynamicCommandExceptionType ERROR_EXPECTED_LIST = new DynamicCommandExceptionType((p_139468_) -> {
-        return Component.translatable("commands.data.modify.expected_list", p_139468_);
-    });
-    private static final DynamicCommandExceptionType ERROR_EXPECTED_OBJECT = new DynamicCommandExceptionType((p_139448_) -> {
-        return Component.translatable("commands.data.modify.expected_object", p_139448_);
-    });
-    private static final DynamicCommandExceptionType ERROR_INVALID_INDEX = new DynamicCommandExceptionType((p_139402_) -> {
-        return Component.translatable("commands.data.modify.invalid_index", p_139402_);
-    });
+    private static final DynamicCommandExceptionType ERROR_EXPECTED_LIST =
+            new DynamicCommandExceptionType(p_139468_ -> {
+                return Component.translatable("commands.data.modify.expected_list", p_139468_);
+            });
+    private static final DynamicCommandExceptionType ERROR_EXPECTED_OBJECT =
+            new DynamicCommandExceptionType(p_139448_ -> {
+                return Component.translatable("commands.data.modify.expected_object", p_139448_);
+            });
+    private static final DynamicCommandExceptionType ERROR_INVALID_INDEX =
+            new DynamicCommandExceptionType(p_139402_ -> {
+                return Component.translatable("commands.data.modify.invalid_index", p_139402_);
+            });
     public static final List<Function<String, DataCommands.DataProvider>> ALL_PROVIDERS = ImmutableList.of(EntityDataAccessor.PROVIDER, BlockDataAccessor.PROVIDER, StorageDataAccessor.PROVIDER);
-    public static final List<DataCommands.DataProvider> TARGET_PROVIDERS = ALL_PROVIDERS.stream().map((p_139450_) -> {
-                                                                                                     return p_139450_.apply("target");
-                                                                                                 })
-                                                                                   .collect(ImmutableList.toImmutableList());
-    public static final List<DataCommands.DataProvider> SOURCE_PROVIDERS = ALL_PROVIDERS.stream().map((p_139410_) -> {
-                                                                                                     return p_139410_.apply("source");
-                                                                                                 })
-                                                                                   .collect(ImmutableList.toImmutableList());
+    public static final List<DataCommands.DataProvider> TARGET_PROVIDERS =
+            ALL_PROVIDERS.stream()
+                    .map(p_139450_ -> {
+                        return p_139450_.apply("target");
+                    })
+                    .collect(ImmutableList.toImmutableList());
+    public static final List<DataCommands.DataProvider> SOURCE_PROVIDERS =
+            ALL_PROVIDERS.stream()
+                    .map(p_139410_ -> {
+                        return p_139410_.apply("source");
+                    })
+                    .collect(ImmutableList.toImmutableList());
 
     public static void register(CommandDispatcher<CommandSourceStack> pDispatcher) {
-        LiteralArgumentBuilder<CommandSourceStack> literalargumentbuilder = Commands.literal("data").requires((p_139381_) -> {
-            return p_139381_.hasPermission(2);
-        });
+        LiteralArgumentBuilder<CommandSourceStack> literalargumentbuilder =
+                Commands.literal("data")
+                        .requires(p_139381_ -> {
+                            return p_139381_.hasPermission(2);
+                        });
 
         for (DataCommands.DataProvider datacommands$dataprovider : TARGET_PROVIDERS) {
-            literalargumentbuilder.then(datacommands$dataprovider.wrap(Commands.literal("merge"), (p_139471_) -> {
-                                      return p_139471_.then(Commands.argument("nbt", CompoundTagArgument.compoundTag()).executes((p_142857_) -> {
-                                          return mergeData(p_142857_.getSource(), datacommands$dataprovider.access(p_142857_), CompoundTagArgument.getCompoundTag(p_142857_, "nbt"));
-                                      }));
-                                  })).then(datacommands$dataprovider.wrap(Commands.literal("get"), (p_139453_) -> {
-                                         return p_139453_.executes((p_142849_) -> {
-                                                             return getData(p_142849_.getSource(), datacommands$dataprovider.access(p_142849_));
-                                                         })
-                                                 .then(Commands.argument("path", NbtPathArgument.nbtPath()).executes((p_142841_) -> {
-                                                                                                               return getData(p_142841_.getSource(), datacommands$dataprovider.access(p_142841_), NbtPathArgument.getPath(p_142841_, "path"));
-                                                                                                           })
-                                                                 .then(Commands.argument("scale", DoubleArgumentType.doubleArg()).executes((p_142833_) -> {
-                                                                     return getNumeric(p_142833_.getSource(), datacommands$dataprovider.access(p_142833_), NbtPathArgument.getPath(p_142833_, "path"), DoubleArgumentType.getDouble(p_142833_, "scale"));
-                                                                 })));
-                                     })).then(datacommands$dataprovider.wrap(Commands.literal("remove"), (p_139413_) -> {
-                                            return p_139413_.then(Commands.argument("path", NbtPathArgument.nbtPath()).executes((p_142820_) -> {
-                                                return removeData(p_142820_.getSource(), datacommands$dataprovider.access(p_142820_), NbtPathArgument.getPath(p_142820_, "path"));
-                                            }));
-                                        })).then(decorateModification((p_139368_, p_139369_) -> {
-                p_139368_.then(Commands.literal("insert").then(Commands.argument("index", IntegerArgumentType.integer()).then(p_139369_.create((p_142859_, p_142860_, p_142861_, p_142862_) -> {
-                             int i = IntegerArgumentType.getInteger(p_142859_, "index");
-                             return insertAtIndex(i, p_142860_, p_142861_, p_142862_);
-                         }))))
-                        .then(Commands.literal("prepend").then(p_139369_.create((p_142851_, p_142852_, p_142853_, p_142854_) -> {
-                            return insertAtIndex(0, p_142852_, p_142853_, p_142854_);
-                        })))
-                        .then(Commands.literal("append").then(p_139369_.create((p_142843_, p_142844_, p_142845_, p_142846_) -> {
-                            return insertAtIndex(-1, p_142844_, p_142845_, p_142846_);
-                        })))
-                        .then(Commands.literal("set").then(p_139369_.create((p_142835_, p_142836_, p_142837_, p_142838_) -> {
-                            return p_142837_.set(p_142836_, Iterables.getLast(p_142838_)::copy);
-                        })))
-                        .then(Commands.literal("merge").then(p_139369_.create((p_142822_, p_142823_, p_142824_, p_142825_) -> {
-                            Collection<Tag> collection = p_142824_.getOrCreate(p_142823_, CompoundTag::new);
-                            int i = 0;
+            literalargumentbuilder
+                    .then(
+                            datacommands$dataprovider.wrap(
+                                    Commands.literal("merge"),
+                                    p_139471_ -> {
+                                        return p_139471_.then(
+                                                Commands.argument("nbt", CompoundTagArgument.compoundTag())
+                                                        .executes(p_142857_ -> {
+                                                            return mergeData(p_142857_.getSource(), datacommands$dataprovider.access(p_142857_), CompoundTagArgument.getCompoundTag(p_142857_, "nbt"));
+                                                        }));
+                                    }))
+                    .then(
+                            datacommands$dataprovider.wrap(
+                                    Commands.literal("get"),
+                                    p_139453_ -> {
+                                        return p_139453_
+                                                .executes(p_142849_ -> {
+                                                    return getData(p_142849_.getSource(), datacommands$dataprovider.access(p_142849_));
+                                                })
+                                                .then(
+                                                        Commands.argument("path", NbtPathArgument.nbtPath())
+                                                                .executes(p_142841_ -> {
+                                                                    return getData(p_142841_.getSource(), datacommands$dataprovider.access(p_142841_), NbtPathArgument.getPath(p_142841_, "path"));
+                                                                })
+                                                                .then(
+                                                                        Commands.argument("scale", DoubleArgumentType.doubleArg())
+                                                                                .executes(p_142833_ -> {
+                                                                                    return getNumeric(
+                                                                                            p_142833_.getSource(),
+                                                                                            datacommands$dataprovider.access(p_142833_),
+                                                                                            NbtPathArgument.getPath(p_142833_, "path"),
+                                                                                            DoubleArgumentType.getDouble(p_142833_, "scale"));
+                                                                                })));
+                                    }))
+                    .then(
+                            datacommands$dataprovider.wrap(
+                                    Commands.literal("remove"),
+                                    p_139413_ -> {
+                                        return p_139413_.then(
+                                                Commands.argument("path", NbtPathArgument.nbtPath())
+                                                        .executes(p_142820_ -> {
+                                                            return removeData(p_142820_.getSource(), datacommands$dataprovider.access(p_142820_), NbtPathArgument.getPath(p_142820_, "path"));
+                                                        }));
+                                    }))
+                    .then(
+                            decorateModification((p_139368_, p_139369_) -> {
+                                p_139368_
+                                        .then(
+                                                Commands.literal("insert")
+                                                        .then(
+                                                                Commands.argument("index", IntegerArgumentType.integer())
+                                                                        .then(
+                                                                                p_139369_.create((p_142859_, p_142860_, p_142861_, p_142862_) -> {
+                                                                                    int i = IntegerArgumentType.getInteger(p_142859_, "index");
+                                                                                    return insertAtIndex(i, p_142860_, p_142861_, p_142862_);
+                                                                                }))))
+                                        .then(
+                                                Commands.literal("prepend")
+                                                        .then(
+                                                                p_139369_.create((p_142851_, p_142852_, p_142853_, p_142854_) -> {
+                                                                    return insertAtIndex(0, p_142852_, p_142853_, p_142854_);
+                                                                })))
+                                        .then(
+                                                Commands.literal("append")
+                                                        .then(
+                                                                p_139369_.create((p_142843_, p_142844_, p_142845_, p_142846_) -> {
+                                                                    return insertAtIndex(-1, p_142844_, p_142845_, p_142846_);
+                                                                })))
+                                        .then(
+                                                Commands.literal("set")
+                                                        .then(
+                                                                p_139369_.create((p_142835_, p_142836_, p_142837_, p_142838_) -> {
+                                                                    return p_142837_.set(p_142836_, Iterables.getLast(p_142838_)::copy);
+                                                                })))
+                                        .then(
+                                                Commands.literal("merge")
+                                                        .then(
+                                                                p_139369_.create((p_142822_, p_142823_, p_142824_, p_142825_) -> {
+                                                                    Collection<Tag> collection = p_142824_.getOrCreate(p_142823_, CompoundTag::new);
+                                                                    int i = 0;
 
-                            for (Tag tag : collection) {
-                                if (!(tag instanceof CompoundTag)) {
-                                    throw ERROR_EXPECTED_OBJECT.create(tag);
-                                }
+                                                                    for (Tag tag : collection) {
+                                                                        if (!(tag instanceof CompoundTag)) {
+                                                                            throw ERROR_EXPECTED_OBJECT.create(tag);
+                                                                        }
 
-                                CompoundTag compoundtag = (CompoundTag) tag;
-                                CompoundTag compoundtag1 = compoundtag.copy();
+                                                                        CompoundTag compoundtag = (CompoundTag) tag;
+                                                                        CompoundTag compoundtag1 = compoundtag.copy();
 
-                                for (Tag tag1 : p_142825_) {
-                                    if (!(tag1 instanceof CompoundTag)) {
-                                        throw ERROR_EXPECTED_OBJECT.create(tag1);
-                                    }
+                                                                        for (Tag tag1 : p_142825_) {
+                                                                            if (!(tag1 instanceof CompoundTag)) {
+                                                                                throw ERROR_EXPECTED_OBJECT.create(tag1);
+                                                                            }
 
-                                    compoundtag.merge((CompoundTag) tag1);
-                                }
+                                                                            compoundtag.merge((CompoundTag) tag1);
+                                                                        }
 
-                                i += compoundtag1.equals(compoundtag) ? 0 : 1;
-                            }
+                                                                        i += compoundtag1.equals(compoundtag) ? 0 : 1;
+                                                                    }
 
-                            return i;
-                        })));
-            }));
+                                                                    return i;
+                                                                })));
+                            }));
         }
 
         pDispatcher.register(literalargumentbuilder);
@@ -162,34 +220,48 @@ public class DataCommands {
         LiteralArgumentBuilder<CommandSourceStack> literalargumentbuilder = Commands.literal("modify");
 
         for (DataCommands.DataProvider datacommands$dataprovider : TARGET_PROVIDERS) {
-            datacommands$dataprovider.wrap(literalargumentbuilder, (p_139408_) -> {
-                ArgumentBuilder<CommandSourceStack, ?> argumentbuilder = Commands.argument("targetPath", NbtPathArgument.nbtPath());
+            datacommands$dataprovider.wrap(
+                    literalargumentbuilder,
+                    p_139408_ -> {
+                        ArgumentBuilder<CommandSourceStack, ?> argumentbuilder = Commands.argument("targetPath", NbtPathArgument.nbtPath());
 
-                for (DataCommands.DataProvider datacommands$dataprovider1 : SOURCE_PROVIDERS) {
-                    p_139404_.accept(argumentbuilder, (p_142807_) -> {
-                        return datacommands$dataprovider1.wrap(Commands.literal("from"), (p_142812_) -> {
-                            return p_142812_.executes((p_142830_) -> {
-                                                List<Tag> list = Collections.singletonList(datacommands$dataprovider1.access(p_142830_).getData());
-                                                return manipulateData(p_142830_, datacommands$dataprovider, p_142807_, list);
-                                            })
-                                    .then(Commands.argument("sourcePath", NbtPathArgument.nbtPath()).executes((p_142817_) -> {
-                                        DataAccessor dataaccessor = datacommands$dataprovider1.access(p_142817_);
-                                        NbtPathArgument.NbtPath nbtpathargument$nbtpath = NbtPathArgument.getPath(p_142817_, "sourcePath");
-                                        List<Tag> list = nbtpathargument$nbtpath.get(dataaccessor.getData());
-                                        return manipulateData(p_142817_, datacommands$dataprovider, p_142807_, list);
-                                    }));
-                        });
+                        for (DataCommands.DataProvider datacommands$dataprovider1 : SOURCE_PROVIDERS) {
+                            p_139404_.accept(
+                                    argumentbuilder,
+                                    p_142807_ -> {
+                                        return datacommands$dataprovider1.wrap(
+                                                Commands.literal("from"),
+                                                p_142812_ -> {
+                                                    return p_142812_
+                                                            .executes(p_142830_ -> {
+                                                                List<Tag> list = Collections.singletonList(datacommands$dataprovider1.access(p_142830_).getData());
+                                                                return manipulateData(p_142830_, datacommands$dataprovider, p_142807_, list);
+                                                            })
+                                                            .then(
+                                                                    Commands.argument("sourcePath", NbtPathArgument.nbtPath())
+                                                                            .executes(p_142817_ -> {
+                                                                                DataAccessor dataaccessor = datacommands$dataprovider1.access(p_142817_);
+                                                                                NbtPathArgument.NbtPath nbtpathargument$nbtpath = NbtPathArgument.getPath(p_142817_, "sourcePath");
+                                                                                List<Tag> list = nbtpathargument$nbtpath.get(dataaccessor.getData());
+                                                                                return manipulateData(p_142817_, datacommands$dataprovider, p_142807_, list);
+                                                                            }));
+                                                });
+                                    });
+                        }
+
+                        p_139404_.accept(
+                                argumentbuilder,
+                                p_142799_ -> {
+                                    return Commands.literal("value")
+                                            .then(
+                                                    Commands.argument("value", NbtTagArgument.nbtTag())
+                                                            .executes(p_142803_ -> {
+                                                                List<Tag> list = Collections.singletonList(NbtTagArgument.getNbtTag(p_142803_, "value"));
+                                                                return manipulateData(p_142803_, datacommands$dataprovider, p_142799_, list);
+                                                            }));
+                                });
+                        return p_139408_.then(argumentbuilder);
                     });
-                }
-
-                p_139404_.accept(argumentbuilder, (p_142799_) -> {
-                    return Commands.literal("value").then(Commands.argument("value", NbtTagArgument.nbtTag()).executes((p_142803_) -> {
-                        List<Tag> list = Collections.singletonList(NbtTagArgument.getNbtTag(p_142803_, "value"));
-                        return manipulateData(p_142803_, datacommands$dataprovider, p_142799_, list);
-                    }));
-                });
-                return p_139408_.then(argumentbuilder);
-            });
         }
 
         return literalargumentbuilder;

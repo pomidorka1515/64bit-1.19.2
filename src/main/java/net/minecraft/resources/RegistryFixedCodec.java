@@ -5,9 +5,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
-import java.util.Optional;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+
+import java.util.Optional;
 
 public final class RegistryFixedCodec<E> implements Codec<Holder<E>> {
     private final ResourceKey<? extends Registry<E>> registryKey;
@@ -28,7 +30,15 @@ public final class RegistryFixedCodec<E> implements Codec<Holder<E>> {
                     return DataResult.error("Element " + p_206729_ + " is not valid in current registry set");
                 }
 
-                return p_206729_.unwrap().map((p_206727_) -> { return ResourceLocation.CODEC.encode(p_206727_.location(), p_206730_, p_206731_); }, (p_206733_) -> { return DataResult.error("Elements from registry " + this.registryKey + " can't be serialized to a value"); });
+                return p_206729_
+                        .unwrap()
+                        .map(
+                                p_206727_ -> {
+                                    return ResourceLocation.CODEC.encode(p_206727_.location(), p_206730_, p_206731_);
+                                },
+                                p_206733_ -> {
+                                    return DataResult.error("Elements from registry " + this.registryKey + " can't be serialized to a value");
+                                });
             }
         }
 
@@ -39,14 +49,17 @@ public final class RegistryFixedCodec<E> implements Codec<Holder<E>> {
         if (p_206743_ instanceof RegistryOps<?> registryops) {
             Optional<? extends Registry<E>> optional = registryops.registry(this.registryKey);
             if (optional.isPresent()) {
-                return ResourceLocation.CODEC.decode(p_206743_, p_206744_).flatMap((p_214221_) -> {
-                    ResourceLocation resourcelocation = p_214221_.getFirst();
-                    DataResult<Holder<E>> dataresult = optional.get().getOrCreateHolder(ResourceKey.create(this.registryKey, resourcelocation));
-                    return dataresult.map((p_214218_) -> {
-                                         return Pair.of(p_214218_, (T) p_214221_.getSecond());
-                                     })
-                            .setLifecycle(Lifecycle.stable());
-                });
+                return ResourceLocation.CODEC
+                        .decode(p_206743_, p_206744_)
+                        .flatMap(p_214221_ -> {
+                            ResourceLocation resourcelocation = p_214221_.getFirst();
+                            DataResult<Holder<E>> dataresult = optional.get().getOrCreateHolder(ResourceKey.create(this.registryKey, resourcelocation));
+                            return dataresult
+                                    .map(p_214218_ -> {
+                                        return Pair.of(p_214218_, (T) p_214221_.getSecond());
+                                    })
+                                    .setLifecycle(Lifecycle.stable());
+                        });
             }
         }
 

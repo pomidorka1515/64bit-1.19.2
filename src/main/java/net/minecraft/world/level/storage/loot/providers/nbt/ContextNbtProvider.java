@@ -6,8 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
-import java.util.Set;
-import javax.annotation.Nullable;
+
 import net.minecraft.advancements.critereon.NbtPredicate;
 import net.minecraft.nbt.Tag;
 import net.minecraft.util.GsonHelper;
@@ -18,22 +17,27 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
+import java.util.Set;
+
+import javax.annotation.Nullable;
+
 public class ContextNbtProvider implements NbtProvider {
     private static final String BLOCK_ENTITY_ID = "block_entity";
-    private static final ContextNbtProvider.Getter BLOCK_ENTITY_PROVIDER = new ContextNbtProvider.Getter() {
-        public Tag get(LootContext p_165582_) {
-            BlockEntity blockentity = p_165582_.getParamOrNull(LootContextParams.BLOCK_ENTITY);
-            return blockentity != null ? blockentity.saveWithFullMetadata() : null;
-        }
+    private static final ContextNbtProvider.Getter BLOCK_ENTITY_PROVIDER =
+            new ContextNbtProvider.Getter() {
+                public Tag get(LootContext p_165582_) {
+                    BlockEntity blockentity = p_165582_.getParamOrNull(LootContextParams.BLOCK_ENTITY);
+                    return blockentity != null ? blockentity.saveWithFullMetadata() : null;
+                }
 
-        public String getId() {
-            return "block_entity";
-        }
+                public String getId() {
+                    return "block_entity";
+                }
 
-        public Set<LootContextParam<?>> getReferencedContextParams() {
-            return ImmutableSet.of(LootContextParams.BLOCK_ENTITY);
-        }
-    };
+                public Set<LootContextParam<?>> getReferencedContextParams() {
+                    return ImmutableSet.of(LootContextParams.BLOCK_ENTITY);
+                }
+            };
     public static final ContextNbtProvider BLOCK_ENTITY = new ContextNbtProvider(BLOCK_ENTITY_PROVIDER);
     final ContextNbtProvider.Getter getter;
 

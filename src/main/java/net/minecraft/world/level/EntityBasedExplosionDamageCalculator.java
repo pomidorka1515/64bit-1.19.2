@@ -1,10 +1,11 @@
 package net.minecraft.world.level;
 
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+
+import java.util.Optional;
 
 public class EntityBasedExplosionDamageCalculator extends ExplosionDamageCalculator {
     private final Entity source;
@@ -14,9 +15,10 @@ public class EntityBasedExplosionDamageCalculator extends ExplosionDamageCalcula
     }
 
     public Optional<Float> getBlockExplosionResistance(Explosion pExplosion, BlockGetter pReader, BlockPos pPos, BlockState pState, FluidState pFluid) {
-        return super.getBlockExplosionResistance(pExplosion, pReader, pPos, pState, pFluid).map((p_45913_) -> {
-            return this.source.getBlockExplosionResistance(pExplosion, pReader, pPos, pState, pFluid, p_45913_);
-        });
+        return super.getBlockExplosionResistance(pExplosion, pReader, pPos, pState, pFluid)
+                .map(p_45913_ -> {
+                    return this.source.getBlockExplosionResistance(pExplosion, pReader, pPos, pState, pFluid, p_45913_);
+                });
     }
 
     public boolean shouldBlockExplode(Explosion pExplosion, BlockGetter pReader, BlockPos pPos, BlockState pState, float pPower) {

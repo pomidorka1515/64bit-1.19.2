@@ -2,11 +2,13 @@ package net.minecraft.world.level.block;
 
 import com.mojang.math.OctahedralGroup;
 import com.mojang.serialization.Codec;
-import java.util.List;
+
 import net.minecraft.Util;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
+
+import java.util.List;
 
 public enum Rotation implements StringRepresentable {
     NONE("none", OctahedralGroup.IDENTITY),

@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens.inventory.tooltip;
 
 import com.mojang.math.Matrix4f;
+
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.FormattedCharSequence;

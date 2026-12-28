@@ -1,8 +1,5 @@
 package net.minecraft.world.entity.ai.goal;
 
-import java.util.List;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
@@ -13,6 +10,11 @@ import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiRecord;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.phys.SectorVec3;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
 
 public class GolemRandomStrollInVillageGoal extends RandomStrollGoal {
     private static final int POI_SECTION_SCAN_RADIUS = 2;
@@ -55,8 +57,7 @@ public class GolemRandomStrollInVillageGoal extends RandomStrollGoal {
     @Nullable
     private SectorVec3 getPositionTowardsVillagerWhoWantsGolem() {
         ServerLevel serverlevel = (ServerLevel) this.mob.level;
-        List<Villager> list = serverlevel.getSectorEntities(EntityType.VILLAGER,
-                this.mob.getSectorBoundingBox().inflate(32.0D, 32.0D, 32.0D), this::doesVillagerWantGolem);
+        List<Villager> list = serverlevel.getSectorEntities(EntityType.VILLAGER, this.mob.getSectorBoundingBox().inflate(32.0D, 32.0D, 32.0D), this::doesVillagerWantGolem);
         if (list.isEmpty()) {
             return null;
         } else {
@@ -79,10 +80,12 @@ public class GolemRandomStrollInVillageGoal extends RandomStrollGoal {
     @Nullable
     private SectionPos getRandomVillageSection() {
         ServerLevel serverlevel = (ServerLevel) this.mob.level;
-        List<SectionPos> list = SectionPos.cube(SectionPos.of(this.mob), 2).filter((p_25402_) -> {
-                                                                               return serverlevel.sectionsToVillage(p_25402_) == 0;
-                                                                           })
-                                        .collect(Collectors.toList());
+        List<SectionPos> list =
+                SectionPos.cube(SectionPos.of(this.mob), 2)
+                        .filter(p_25402_ -> {
+                            return serverlevel.sectionsToVillage(p_25402_) == 0;
+                        })
+                        .collect(Collectors.toList());
         return list.isEmpty() ? null : list.get(serverlevel.random.nextInt(list.size()));
     }
 
@@ -90,9 +93,17 @@ public class GolemRandomStrollInVillageGoal extends RandomStrollGoal {
     private BlockPos getRandomPoiWithinSection(SectionPos pSectionPos) {
         ServerLevel serverlevel = (ServerLevel) this.mob.level;
         PoiManager poimanager = serverlevel.getPoiManager();
-        List<BlockPos> list = poimanager.getInRange((p_217747_) -> {
-                                            return true;
-                                        }, pSectionPos.center(), 8, PoiManager.Occupancy.IS_OCCUPIED).map(PoiRecord::getPos).collect(Collectors.toList());
+        List<BlockPos> list =
+                poimanager
+                        .getInRange(
+                                p_217747_ -> {
+                                    return true;
+                                },
+                                pSectionPos.center(),
+                                8,
+                                PoiManager.Occupancy.IS_OCCUPIED)
+                        .map(PoiRecord::getPos)
+                        .collect(Collectors.toList());
         return list.isEmpty() ? null : list.get(serverlevel.random.nextInt(list.size()));
     }
 

@@ -4,11 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.mojang.logging.LogUtils;
-import java.util.Collections;
-import java.util.Map;
-import java.util.Set;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -17,7 +13,15 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditions;
+
 import org.slf4j.Logger;
+
+import java.util.Collections;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
 
 public class PredicateManager extends SimpleJsonResourceReloadListener {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -49,15 +53,21 @@ public class PredicateManager extends SimpleJsonResourceReloadListener {
             }
         });
         Map<ResourceLocation, LootItemCondition> map = builder.build();
-        ValidationContext validationcontext = new ValidationContext(LootContextParamSets.ALL_PARAMS, map::get, (p_79255_) -> {
-            return null;
-        });
+        ValidationContext validationcontext =
+                new ValidationContext(
+                        LootContextParamSets.ALL_PARAMS,
+                        map::get,
+                        p_79255_ -> {
+                            return null;
+                        });
         map.forEach((p_79239_, p_79240_) -> {
             p_79240_.validate(validationcontext.enterCondition("{" + p_79239_ + "}", p_79239_));
         });
-        validationcontext.getProblems().forEach((p_79246_, p_79247_) -> {
-            LOGGER.warn("Found validation problem in {}: {}", p_79246_, p_79247_);
-        });
+        validationcontext
+                .getProblems()
+                .forEach((p_79246_, p_79247_) -> {
+                    LOGGER.warn("Found validation problem in {}: {}", p_79246_, p_79247_);
+                });
         this.conditions = map;
     }
 

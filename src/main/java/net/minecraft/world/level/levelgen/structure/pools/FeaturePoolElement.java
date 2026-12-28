@@ -3,7 +3,7 @@ package net.minecraft.world.level.levelgen.structure.pools;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.FrontAndTop;
@@ -24,14 +24,21 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
+import java.util.List;
+
 public class FeaturePoolElement extends StructurePoolElement {
-    public static final Codec<FeaturePoolElement> CODEC = RecordCodecBuilder.create((p_210213_) -> {
-        return p_210213_.group(PlacedFeature.CODEC.fieldOf("feature").forGetter((p_210215_) -> {
-                            return p_210215_.feature;
-                        }),
+    public static final Codec<FeaturePoolElement> CODEC =
+            RecordCodecBuilder.create(p_210213_ -> {
+                return p_210213_
+                        .group(
+                                PlacedFeature.CODEC
+                                        .fieldOf("feature")
+                                        .forGetter(p_210215_ -> {
+                                            return p_210215_.feature;
+                                        }),
                                 projectionCodec())
-                .apply(p_210213_, FeaturePoolElement::new);
-    });
+                        .apply(p_210213_, FeaturePoolElement::new);
+            });
     private final Holder<PlacedFeature> feature;
     private final CompoundTag defaultJigsawNBT;
 
@@ -66,7 +73,17 @@ public class FeaturePoolElement extends StructurePoolElement {
         return new BoundingBox(p_227196_.getX(), p_227196_.getY(), p_227196_.getZ(), WorldBounds.addBlockOffset(p_227196_.getX(), vec3i.getX()), p_227196_.getY() + vec3i.getY(), WorldBounds.addBlockOffset(p_227196_.getZ(), vec3i.getZ()));
     }
 
-    public boolean place(StructureTemplateManager p_227181_, WorldGenLevel p_227182_, StructureManager p_227183_, ChunkGenerator p_227184_, BlockPos p_227185_, BlockPos p_227186_, Rotation p_227187_, BoundingBox p_227188_, RandomSource p_227189_, boolean p_227190_) {
+    public boolean place(
+            StructureTemplateManager p_227181_,
+            WorldGenLevel p_227182_,
+            StructureManager p_227183_,
+            ChunkGenerator p_227184_,
+            BlockPos p_227185_,
+            BlockPos p_227186_,
+            Rotation p_227187_,
+            BoundingBox p_227188_,
+            RandomSource p_227189_,
+            boolean p_227190_) {
         return this.feature.value().place(p_227182_, p_227184_, p_227189_, p_227185_);
     }
 

@@ -3,7 +3,7 @@ package net.minecraft.world.level.levelgen.structure.structures;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Optional;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
@@ -18,13 +18,21 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 
+import java.util.Optional;
+
 public class MineshaftStructure extends Structure {
-    public static final Codec<MineshaftStructure> CODEC = RecordCodecBuilder.create((p_227971_) -> {
-        return p_227971_.group(settingsCodec(p_227971_), MineshaftStructure.Type.CODEC.fieldOf("mineshaft_type").forGetter((p_227969_) -> {
-                            return p_227969_.type;
-                        }))
-                .apply(p_227971_, MineshaftStructure::new);
-    });
+    public static final Codec<MineshaftStructure> CODEC =
+            RecordCodecBuilder.create(p_227971_ -> {
+                return p_227971_
+                        .group(
+                                settingsCodec(p_227971_),
+                                MineshaftStructure.Type.CODEC
+                                        .fieldOf("mineshaft_type")
+                                        .forGetter(p_227969_ -> {
+                                            return p_227969_.type;
+                                        }))
+                        .apply(p_227971_, MineshaftStructure::new);
+            });
     private final MineshaftStructure.Type type;
 
     public MineshaftStructure(Structure.StructureSettings p_227961_, MineshaftStructure.Type p_227962_) {

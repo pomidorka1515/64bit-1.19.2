@@ -43,8 +43,7 @@ public class CactusBlock extends Block {
         BlockPos blockpos = pPos.above();
         if (pLevel.isEmptyBlock(blockpos)) {
             int i;
-            for (i = 1; pLevel.getBlockState(pPos.below(i)).is(this); ++i) {
-            }
+            for (i = 1; pLevel.getBlockState(pPos.below(i)).is(this); ++i) {}
 
             if (i < 3) {
                 int j = pState.getValue(AGE);

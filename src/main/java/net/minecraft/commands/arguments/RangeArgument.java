@@ -4,10 +4,12 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import java.util.Arrays;
-import java.util.Collection;
+
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.commands.CommandSourceStack;
+
+import java.util.Arrays;
+import java.util.Collection;
 
 public interface RangeArgument<T extends MinMaxBounds<?>> extends ArgumentType<T> {
     static RangeArgument.Ints intRange() {

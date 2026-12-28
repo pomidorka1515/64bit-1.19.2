@@ -1,9 +1,10 @@
 package net.minecraft.client.sounds;
 
-import java.util.concurrent.locks.LockSupport;
 import net.minecraft.util.thread.BlockableEventLoop;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.concurrent.locks.LockSupport;
 
 @OnlyIn(Dist.CLIENT)
 public class SoundEngineExecutor extends BlockableEventLoop<Runnable> {

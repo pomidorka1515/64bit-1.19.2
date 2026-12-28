@@ -1,13 +1,9 @@
 package net.minecraft.data;
 
-import java.io.IOException;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.Collection;
-import java.util.stream.Collectors;
 import joptsimple.OptionParser;
 import joptsimple.OptionSet;
 import joptsimple.OptionSpec;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.WorldVersion;
 import net.minecraft.data.advancements.AdvancementProvider;
@@ -38,6 +34,12 @@ import net.minecraft.data.tags.StructureTagsProvider;
 import net.minecraft.data.tags.WorldPresetTagsProvider;
 import net.minecraft.obfuscate.DontObfuscate;
 
+import java.io.IOException;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Collection;
+import java.util.stream.Collectors;
+
 public class Main {
     @DontObfuscate
     public static void main(String[] pArgs) throws IOException {
@@ -61,18 +63,29 @@ public class Main {
             boolean flag3 = flag || optionset.has(optionspec3);
             boolean flag4 = flag || optionset.has(optionspec4);
             boolean flag5 = flag || optionset.has(optionspec5);
-            DataGenerator datagenerator = createStandardGenerator(path, optionset.valuesOf(optionspec8).stream().map((p_129659_) -> {
-                                                                                                                    return Paths.get(p_129659_);
-                                                                                                                })
-                                                                                .collect(Collectors.toList()),
-                    flag1, flag2, flag3, flag4, flag5, SharedConstants.getCurrentVersion(), true);
+            DataGenerator datagenerator =
+                    createStandardGenerator(
+                            path,
+                            optionset.valuesOf(optionspec8).stream()
+                                    .map(p_129659_ -> {
+                                        return Paths.get(p_129659_);
+                                    })
+                                    .collect(Collectors.toList()),
+                            flag1,
+                            flag2,
+                            flag3,
+                            flag4,
+                            flag5,
+                            SharedConstants.getCurrentVersion(),
+                            true);
             datagenerator.run();
         } else {
             optionparser.printHelpOn(System.out);
         }
     }
 
-    public static DataGenerator createStandardGenerator(Path pOutputFolder, Collection<Path> pInputFolders, boolean pClient, boolean pServer, boolean pDev, boolean pReports, boolean pValidate, WorldVersion pVersion, boolean pAlwaysGenerate) {
+    public static DataGenerator createStandardGenerator(
+            Path pOutputFolder, Collection<Path> pInputFolders, boolean pClient, boolean pServer, boolean pDev, boolean pReports, boolean pValidate, WorldVersion pVersion, boolean pAlwaysGenerate) {
         DataGenerator datagenerator = new DataGenerator(pOutputFolder, pInputFolders, pVersion, pAlwaysGenerate);
         datagenerator.addProvider(pClient || pServer, (new SnbtToNbt(datagenerator)).addFilter(new StructureUpdater()));
         datagenerator.addProvider(pClient, new ModelProvider(datagenerator));

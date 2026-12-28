@@ -3,13 +3,17 @@ package net.minecraft.world.level.entity;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
+
 import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+
+import org.slf4j.Logger;
+
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
+
 import javax.annotation.Nullable;
-import org.slf4j.Logger;
 
 public class EntityLookup<T extends EntityAccess> {
     private static final Logger LOGGER = LogUtils.getLogger();

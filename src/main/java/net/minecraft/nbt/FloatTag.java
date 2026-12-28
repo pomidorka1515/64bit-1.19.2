@@ -1,39 +1,41 @@
 package net.minecraft.nbt;
 
+import net.minecraft.util.Mth;
+
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
-import net.minecraft.util.Mth;
 
 public class FloatTag extends NumericTag {
     private static final int SELF_SIZE_IN_BITS = 96;
     public static final FloatTag ZERO = new FloatTag(0.0F);
-    public static final TagType<FloatTag> TYPE = new TagType.StaticSize<FloatTag>() {
-        public FloatTag load(DataInput p_128590_, int p_128591_, NbtAccounter p_128592_) throws IOException {
-            p_128592_.accountBits(96L);
-            return FloatTag.valueOf(p_128590_.readFloat());
-        }
+    public static final TagType<FloatTag> TYPE =
+            new TagType.StaticSize<FloatTag>() {
+                public FloatTag load(DataInput p_128590_, int p_128591_, NbtAccounter p_128592_) throws IOException {
+                    p_128592_.accountBits(96L);
+                    return FloatTag.valueOf(p_128590_.readFloat());
+                }
 
-        public StreamTagVisitor.ValueResult parse(DataInput p_197470_, StreamTagVisitor p_197471_) throws IOException {
-            return p_197471_.visit(p_197470_.readFloat());
-        }
+                public StreamTagVisitor.ValueResult parse(DataInput p_197470_, StreamTagVisitor p_197471_) throws IOException {
+                    return p_197471_.visit(p_197470_.readFloat());
+                }
 
-        public int size() {
-            return 4;
-        }
+                public int size() {
+                    return 4;
+                }
 
-        public String getName() {
-            return "FLOAT";
-        }
+                public String getName() {
+                    return "FLOAT";
+                }
 
-        public String getPrettyName() {
-            return "TAG_Float";
-        }
+                public String getPrettyName() {
+                    return "TAG_Float";
+                }
 
-        public boolean isValue() {
-            return true;
-        }
-    };
+                public boolean isValue() {
+                    return true;
+                }
+            };
     private final float data;
 
     private FloatTag(float pData) {

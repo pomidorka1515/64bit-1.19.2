@@ -10,12 +10,9 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
+
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.function.Function;
+
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
@@ -34,8 +31,15 @@ import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.LevelSummary;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.function.Function;
 
 @OnlyIn(Dist.CLIENT)
 public class EditWorldScreen extends Screen {
@@ -59,119 +63,191 @@ public class EditWorldScreen extends Screen {
 
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        Button button = this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 0 + 5, 200, 20, Component.translatable("selectWorld.edit.resetIcon"), (p_101297_) -> {
-            this.levelAccess.getIconFile().ifPresent((p_182594_) -> {
-                FileUtils.deleteQuietly(p_182594_.toFile());
-            });
-            p_101297_.active = false;
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 24 + 5, 200, 20, Component.translatable("selectWorld.edit.openFolder"), (p_101294_) -> {
-            Util.getPlatform().openFile(this.levelAccess.getLevelPath(LevelResource.ROOT).toFile());
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 48 + 5, 200, 20, Component.translatable("selectWorld.edit.backup"), (p_101292_) -> {
-            boolean flag = makeBackupAndShowToast(this.levelAccess);
-            this.callback.accept(!flag);
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 72 + 5, 200, 20, Component.translatable("selectWorld.edit.backupFolder"), (p_101290_) -> {
-            LevelStorageSource levelstoragesource = this.minecraft.getLevelSource();
-            Path path = levelstoragesource.getBackupPath();
-
-            try {
-                Files.createDirectories(Files.exists(path) ? path.toRealPath() : path);
-            } catch (IOException ioexception) {
-                throw new RuntimeException(ioexception);
-            }
-
-            Util.getPlatform().openFile(path.toFile());
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 96 + 5, 200, 20, Component.translatable("selectWorld.edit.optimize"), (p_101287_) -> {
-            this.minecraft.setScreen(new BackupConfirmScreen(this, (p_170235_, p_170236_) -> {
-                if (p_170235_) {
-                    makeBackupAndShowToast(this.levelAccess);
-                }
-
-                this.minecraft.setScreen(OptimizeWorldScreen.create(this.minecraft, this.callback, this.levelAccess, p_170236_));
-            }, Component.translatable("optimizeWorld.confirm.title"), Component.translatable("optimizeWorld.confirm.description"), true));
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 120 + 5, 200, 20, Component.translatable("selectWorld.edit.export_worldgen_settings"), (p_101284_) -> {
-            DataResult<String> dataresult;
-            try {
-                WorldStem worldstem = this.minecraft.createWorldOpenFlows().loadWorldStem(this.levelAccess, false);
-
-                try {
-                    DynamicOps<JsonElement> dynamicops = RegistryOps.create(JsonOps.INSTANCE, worldstem.registryAccess());
-                    DataResult<JsonElement> dataresult1 = WorldGenSettings.CODEC.encodeStart(dynamicops, worldstem.worldData().worldGenSettings());
-                    dataresult = dataresult1.flatMap((p_170231_) -> {
-                        Path path = this.levelAccess.getLevelPath(LevelResource.ROOT).resolve("worldgen_settings_export.json");
-
-                        try {
-                            JsonWriter jsonwriter = WORLD_GEN_SETTINGS_GSON.newJsonWriter(Files.newBufferedWriter(path, StandardCharsets.UTF_8));
+        Button button =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 - 100,
+                                this.height / 4 + 0 + 5,
+                                200,
+                                20,
+                                Component.translatable("selectWorld.edit.resetIcon"),
+                                p_101297_ -> {
+                                    this.levelAccess
+                                            .getIconFile()
+                                            .ifPresent(p_182594_ -> {
+                                                FileUtils.deleteQuietly(p_182594_.toFile());
+                                            });
+                                    p_101297_.active = false;
+                                }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 100,
+                        this.height / 4 + 24 + 5,
+                        200,
+                        20,
+                        Component.translatable("selectWorld.edit.openFolder"),
+                        p_101294_ -> {
+                            Util.getPlatform().openFile(this.levelAccess.getLevelPath(LevelResource.ROOT).toFile());
+                        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 100,
+                        this.height / 4 + 48 + 5,
+                        200,
+                        20,
+                        Component.translatable("selectWorld.edit.backup"),
+                        p_101292_ -> {
+                            boolean flag = makeBackupAndShowToast(this.levelAccess);
+                            this.callback.accept(!flag);
+                        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 100,
+                        this.height / 4 + 72 + 5,
+                        200,
+                        20,
+                        Component.translatable("selectWorld.edit.backupFolder"),
+                        p_101290_ -> {
+                            LevelStorageSource levelstoragesource = this.minecraft.getLevelSource();
+                            Path path = levelstoragesource.getBackupPath();
 
                             try {
-                                WORLD_GEN_SETTINGS_GSON.toJson(p_170231_, jsonwriter);
-                            } catch (Throwable throwable3) {
-                                if (jsonwriter != null) {
-                                    try {
-                                        jsonwriter.close();
-                                    } catch (Throwable throwable2) {
-                                        throwable3.addSuppressed(throwable2);
+                                Files.createDirectories(Files.exists(path) ? path.toRealPath() : path);
+                            } catch (IOException ioexception) {
+                                throw new RuntimeException(ioexception);
+                            }
+
+                            Util.getPlatform().openFile(path.toFile());
+                        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 100,
+                        this.height / 4 + 96 + 5,
+                        200,
+                        20,
+                        Component.translatable("selectWorld.edit.optimize"),
+                        p_101287_ -> {
+                            this.minecraft.setScreen(
+                                    new BackupConfirmScreen(
+                                            this,
+                                            (p_170235_, p_170236_) -> {
+                                                if (p_170235_) {
+                                                    makeBackupAndShowToast(this.levelAccess);
+                                                }
+
+                                                this.minecraft.setScreen(OptimizeWorldScreen.create(this.minecraft, this.callback, this.levelAccess, p_170236_));
+                                            },
+                                            Component.translatable("optimizeWorld.confirm.title"),
+                                            Component.translatable("optimizeWorld.confirm.description"),
+                                            true));
+                        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 100,
+                        this.height / 4 + 120 + 5,
+                        200,
+                        20,
+                        Component.translatable("selectWorld.edit.export_worldgen_settings"),
+                        p_101284_ -> {
+                            DataResult<String> dataresult;
+                            try {
+                                WorldStem worldstem = this.minecraft.createWorldOpenFlows().loadWorldStem(this.levelAccess, false);
+
+                                try {
+                                    DynamicOps<JsonElement> dynamicops = RegistryOps.create(JsonOps.INSTANCE, worldstem.registryAccess());
+                                    DataResult<JsonElement> dataresult1 = WorldGenSettings.CODEC.encodeStart(dynamicops, worldstem.worldData().worldGenSettings());
+                                    dataresult =
+                                            dataresult1.flatMap(p_170231_ -> {
+                                                Path path = this.levelAccess.getLevelPath(LevelResource.ROOT).resolve("worldgen_settings_export.json");
+
+                                                try {
+                                                    JsonWriter jsonwriter = WORLD_GEN_SETTINGS_GSON.newJsonWriter(Files.newBufferedWriter(path, StandardCharsets.UTF_8));
+
+                                                    try {
+                                                        WORLD_GEN_SETTINGS_GSON.toJson(p_170231_, jsonwriter);
+                                                    } catch (Throwable throwable3) {
+                                                        if (jsonwriter != null) {
+                                                            try {
+                                                                jsonwriter.close();
+                                                            } catch (Throwable throwable2) {
+                                                                throwable3.addSuppressed(throwable2);
+                                                            }
+                                                        }
+
+                                                        throw throwable3;
+                                                    }
+
+                                                    if (jsonwriter != null) {
+                                                        jsonwriter.close();
+                                                    }
+                                                } catch (JsonIOException | IOException ioexception) {
+                                                    return DataResult.error("Error writing file: " + ioexception.getMessage());
+                                                }
+
+                                                return DataResult.success(path.toString());
+                                            });
+                                } catch (Throwable throwable1) {
+                                    if (worldstem != null) {
+                                        try {
+                                            worldstem.close();
+                                        } catch (Throwable throwable) {
+                                            throwable1.addSuppressed(throwable);
+                                        }
                                     }
+
+                                    throw throwable1;
                                 }
 
-                                throw throwable3;
+                                if (worldstem != null) {
+                                    worldstem.close();
+                                }
+                            } catch (Exception exception) {
+                                LOGGER.warn("Could not parse level data", (Throwable) exception);
+                                dataresult = DataResult.error("Could not parse level data: " + exception.getMessage());
                             }
 
-                            if (jsonwriter != null) {
-                                jsonwriter.close();
-                            }
-                        } catch (JsonIOException | IOException ioexception) {
-                            return DataResult.error("Error writing file: " + ioexception.getMessage());
-                        }
-
-                        return DataResult.success(path.toString());
-                    });
-                } catch (Throwable throwable1) {
-                    if (worldstem != null) {
-                        try {
-                            worldstem.close();
-                        } catch (Throwable throwable) {
-                            throwable1.addSuppressed(throwable);
-                        }
-                    }
-
-                    throw throwable1;
-                }
-
-                if (worldstem != null) {
-                    worldstem.close();
-                }
-            } catch (Exception exception) {
-                LOGGER.warn("Could not parse level data", (Throwable) exception);
-                dataresult = DataResult.error("Could not parse level data: " + exception.getMessage());
-            }
-
-            Component component = Component.literal(dataresult.get().map(Function.identity(), DataResult.PartialResult::message));
-            Component component1 = Component.translatable(dataresult.result().isPresent() ? "selectWorld.edit.export_worldgen_settings.success" : "selectWorld.edit.export_worldgen_settings.failure");
-            dataresult.error().ifPresent((p_170233_) -> {
-                LOGGER.error("Error exporting world settings: {}", (Object) p_170233_);
-            });
-            this.minecraft.getToasts().addToast(SystemToast.multiline(this.minecraft, SystemToast.SystemToastIds.WORLD_GEN_SETTINGS_TRANSFER, component1, component));
-        }));
-        this.renameButton = this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 144 + 5, 98, 20, Component.translatable("selectWorld.edit.save"), (p_101280_) -> {
-            this.onRename();
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 + 2, this.height / 4 + 144 + 5, 98, 20, CommonComponents.GUI_CANCEL, (p_101273_) -> {
-            this.callback.accept(false);
-        }));
-        button.active = this.levelAccess.getIconFile().filter((p_182587_) -> {
-                                                          return Files.isRegularFile(p_182587_);
-                                                      })
-                                .isPresent();
+                            Component component = Component.literal(dataresult.get().map(Function.identity(), DataResult.PartialResult::message));
+                            Component component1 = Component.translatable(dataresult.result().isPresent() ? "selectWorld.edit.export_worldgen_settings.success" : "selectWorld.edit.export_worldgen_settings.failure");
+                            dataresult
+                                    .error()
+                                    .ifPresent(p_170233_ -> {
+                                        LOGGER.error("Error exporting world settings: {}", (Object) p_170233_);
+                                    });
+                            this.minecraft.getToasts().addToast(SystemToast.multiline(this.minecraft, SystemToast.SystemToastIds.WORLD_GEN_SETTINGS_TRANSFER, component1, component));
+                        }));
+        this.renameButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 - 100,
+                                this.height / 4 + 144 + 5,
+                                98,
+                                20,
+                                Component.translatable("selectWorld.edit.save"),
+                                p_101280_ -> {
+                                    this.onRename();
+                                }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 + 2,
+                        this.height / 4 + 144 + 5,
+                        98,
+                        20,
+                        CommonComponents.GUI_CANCEL,
+                        p_101273_ -> {
+                            this.callback.accept(false);
+                        }));
+        button.active =
+                this.levelAccess
+                        .getIconFile()
+                        .filter(p_182587_ -> {
+                            return Files.isRegularFile(p_182587_);
+                        })
+                        .isPresent();
         LevelSummary levelsummary = this.levelAccess.getSummary();
         String s = levelsummary == null ? "" : levelsummary.getLevelName();
         this.nameEdit = new EditBox(this.font, this.width / 2 - 100, 38, 200, 20, Component.translatable("selectWorld.enterName"));
         this.nameEdit.setValue(s);
-        this.nameEdit.setResponder((p_101282_) -> {
+        this.nameEdit.setResponder(p_101282_ -> {
             this.renameButton.active = !p_101282_.trim().isEmpty();
         });
         this.addWidget(this.nameEdit);

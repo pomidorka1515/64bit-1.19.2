@@ -1,12 +1,11 @@
 package net.minecraft.network.protocol.game;
 
-import java.util.EnumSet;
-import java.util.Set;
-import net.minecraft.core.Int1088;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.phys.SectorVec3;
-import net.minecraft.world.phys.Vec3;
+
+import java.util.EnumSet;
+import java.util.Set;
 
 public class ClientboundPlayerPositionPacket implements Packet<ClientGamePacketListener> {
     private final float yRot;
@@ -14,12 +13,11 @@ public class ClientboundPlayerPositionPacket implements Packet<ClientGamePacketL
     private final Set<ClientboundPlayerPositionPacket.RelativeArgument> relativeArguments;
     private final int id;
     private final boolean dismountVehicle;
+
     /** Split-coordinate target carried by both local and network packets. */
     private final SectorVec3 exactPosition;
 
-    public ClientboundPlayerPositionPacket(SectorVec3 position, float yRot, float xRot,
-            Set<ClientboundPlayerPositionPacket.RelativeArgument> relativeArguments,
-            int id, boolean dismountVehicle) {
+    public ClientboundPlayerPositionPacket(SectorVec3 position, float yRot, float xRot, Set<ClientboundPlayerPositionPacket.RelativeArgument> relativeArguments, int id, boolean dismountVehicle) {
         this.yRot = yRot;
         this.xRot = xRot;
         this.relativeArguments = relativeArguments;

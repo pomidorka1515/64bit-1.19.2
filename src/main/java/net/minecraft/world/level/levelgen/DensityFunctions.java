@@ -1,20 +1,16 @@
 package net.minecraft.world.level.levelgen;
 
-import net.minecraft.core.Int1088;
-import net.minecraft.core.Int1088Scratch;
-import net.minecraft.world.level.WorldBounds;
-
 import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import it.unimi.dsi.fastutil.doubles.Double2DoubleFunction;
-import java.util.Arrays;
-import java.util.Optional;
-import java.util.function.BiFunction;
-import java.util.function.Function;
+
 import net.minecraft.core.Holder;
+import net.minecraft.core.Int1088;
+import net.minecraft.core.Int1088Scratch;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.CubicSpline;
@@ -24,6 +20,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.ToFloatFunction;
 import net.minecraft.util.VisibleForDebug;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.synth.BlendedNoise;
 import net.minecraft.world.level.levelgen.synth.CoordinatePrecision;
@@ -35,7 +32,13 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import net.minecraft.world.level.levelgen.synth.PreciseNoiseCoordinate;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 import net.minecraft.world.level.levelgen.synth.WorldgenCoordinate;
+
 import org.slf4j.Logger;
+
+import java.util.Arrays;
+import java.util.Optional;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 
 public final class DensityFunctions {
     private static final GeneratorConfig PATCHED_SHIFT_CONFIG = new GeneratorConfig(GeneratorMode.PATCHED, CoordinatePrecision.PRECISE);
@@ -49,25 +52,38 @@ public final class DensityFunctions {
     }
 
     private static Int1088 coordinate(DensityFunction.FunctionContext context, boolean x) {
-        try (Int1088Scratch scratch = axis(context, x)) { return scratch.toValue(); }
+        try (Int1088Scratch scratch = axis(context, x)) {
+            return scratch.toValue();
+        }
     }
 
     private static boolean needsPrecise(DensityFunction.FunctionContext context) {
-        return !context.blockXFitsLong() || !context.blockZFitsLong()
-                || PreciseNoiseCoordinate.needsPrecisePath(context.blockXLow())
-                || PreciseNoiseCoordinate.needsPrecisePath(context.blockZLow());
+        return !context.blockXFitsLong() || !context.blockZFitsLong() || PreciseNoiseCoordinate.needsPrecisePath(context.blockXLow()) || PreciseNoiseCoordinate.needsPrecisePath(context.blockZLow());
     }
-    private static final Codec<DensityFunction> CODEC = Registry.DENSITY_FUNCTION_TYPES.byNameCodec().dispatch((p_224053_) -> {
-        return p_224053_.codec().codec();
-    }, Function.identity());
+
+    private static final Codec<DensityFunction> CODEC =
+            Registry.DENSITY_FUNCTION_TYPES
+                    .byNameCodec()
+                    .dispatch(
+                            p_224053_ -> {
+                                return p_224053_.codec().codec();
+                            },
+                            Function.identity());
     protected static final double MAX_REASONABLE_NOISE_VALUE = 1000000.0D;
     static final Codec<Double> NOISE_VALUE_CODEC = Codec.doubleRange(-1000000.0D, 1000000.0D);
-    public static final Codec<DensityFunction> DIRECT_CODEC = Codec.either(NOISE_VALUE_CODEC, CODEC).xmap((p_224023_) -> { return p_224023_.map(DensityFunctions::constant, Function.identity()); }, (p_224051_) -> {
-      if (p_224051_ instanceof DensityFunctions.Constant densityfunctions$constant) {
-         return Either.left(densityfunctions$constant.value());
-      } else {
-         return Either.right(p_224051_);
-      } });
+    public static final Codec<DensityFunction> DIRECT_CODEC =
+            Codec.either(NOISE_VALUE_CODEC, CODEC)
+                    .xmap(
+                            p_224023_ -> {
+                                return p_224023_.map(DensityFunctions::constant, Function.identity());
+                            },
+                            p_224051_ -> {
+                                if (p_224051_ instanceof DensityFunctions.Constant densityfunctions$constant) {
+                                    return Either.left(densityfunctions$constant.value());
+                                } else {
+                                    return Either.right(p_224051_);
+                                }
+                            });
 
     public static Codec<? extends DensityFunction> bootstrap(Registry<Codec<? extends DensityFunction>> pRegistry) {
         register(pRegistry, "blend_alpha", DensityFunctions.BlendAlpha.CODEC);
@@ -116,17 +132,17 @@ public final class DensityFunctions {
     }
 
     static <O> KeyDispatchDataCodec<O> doubleFunctionArgumentCodec(BiFunction<DensityFunction, DensityFunction, O> pFromFunction, Function<O, DensityFunction> pPrimary, Function<O, DensityFunction> pSecondary) {
-        return KeyDispatchDataCodec.of(RecordCodecBuilder.mapCodec((p_224049_) -> {
-            return p_224049_.group(DensityFunction.HOLDER_HELPER_CODEC.fieldOf("argument1").forGetter(pPrimary), DensityFunction.HOLDER_HELPER_CODEC.fieldOf("argument2").forGetter(pSecondary)).apply(p_224049_, pFromFunction);
-        }));
+        return KeyDispatchDataCodec.of(
+                RecordCodecBuilder.mapCodec(p_224049_ -> {
+                    return p_224049_.group(DensityFunction.HOLDER_HELPER_CODEC.fieldOf("argument1").forGetter(pPrimary), DensityFunction.HOLDER_HELPER_CODEC.fieldOf("argument2").forGetter(pSecondary)).apply(p_224049_, pFromFunction);
+                }));
     }
 
     static <O> KeyDispatchDataCodec<O> makeCodec(MapCodec<O> pMapCodec) {
         return KeyDispatchDataCodec.of(pMapCodec);
     }
 
-    private DensityFunctions() {
-    }
+    private DensityFunctions() {}
 
     public static DensityFunction interpolated(DensityFunction pWrapped) {
         return new DensityFunctions.Marker(DensityFunctions.Marker.Type.Interpolated, pWrapped);
@@ -355,8 +371,7 @@ public final class DensityFunctions {
         }
     }
 
-    protected static enum BeardifierMarker implements DensityFunctions
-    .BeardifierOrMarker {
+    protected static enum BeardifierMarker implements DensityFunctions.BeardifierOrMarker {
         INSTANCE;
 
         public double compute(DensityFunction.FunctionContext p_208515_) {
@@ -384,8 +399,7 @@ public final class DensityFunctions {
         }
     }
 
-    protected static enum BlendAlpha implements DensityFunction
-    .SimpleFunction {
+    protected static enum BlendAlpha implements DensityFunction.SimpleFunction {
         INSTANCE;
 
         public static final KeyDispatchDataCodec<DensityFunction> CODEC = KeyDispatchDataCodec.of(MapCodec.unit(INSTANCE));
@@ -439,8 +453,7 @@ public final class DensityFunctions {
         }
     }
 
-    protected static enum BlendOffset implements DensityFunction
-    .SimpleFunction {
+    protected static enum BlendOffset implements DensityFunction.SimpleFunction {
         INSTANCE;
 
         public static final KeyDispatchDataCodec<DensityFunction> CODEC = KeyDispatchDataCodec.of(MapCodec.unit(INSTANCE));
@@ -467,9 +480,15 @@ public final class DensityFunctions {
     }
 
     protected static record Clamp(DensityFunction input, double minValue, double maxValue) implements DensityFunctions.PureTransformer {
-        private static final MapCodec<DensityFunctions.Clamp> DATA_CODEC = RecordCodecBuilder.mapCodec((p_208597_) -> {
-            return p_208597_.group(DensityFunction.DIRECT_CODEC.fieldOf("input").forGetter(DensityFunctions.Clamp::input), DensityFunctions.NOISE_VALUE_CODEC.fieldOf("min").forGetter(DensityFunctions.Clamp::minValue), DensityFunctions.NOISE_VALUE_CODEC.fieldOf("max").forGetter(DensityFunctions.Clamp::maxValue)).apply(p_208597_, DensityFunctions.Clamp::new);
-        });
+        private static final MapCodec<DensityFunctions.Clamp> DATA_CODEC =
+                RecordCodecBuilder.mapCodec(p_208597_ -> {
+                    return p_208597_
+                            .group(
+                                    DensityFunction.DIRECT_CODEC.fieldOf("input").forGetter(DensityFunctions.Clamp::input),
+                                    DensityFunctions.NOISE_VALUE_CODEC.fieldOf("min").forGetter(DensityFunctions.Clamp::minValue),
+                                    DensityFunctions.NOISE_VALUE_CODEC.fieldOf("max").forGetter(DensityFunctions.Clamp::maxValue))
+                            .apply(p_208597_, DensityFunctions.Clamp::new);
+                });
         public static final KeyDispatchDataCodec<DensityFunctions.Clamp> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
 
         public double transform(double pValue) {
@@ -539,24 +558,20 @@ public final class DensityFunctions {
             long j = p_224065_ / 2;
             int k = (int) (p_224064_ % 2);
             int l = (int) (p_224065_ % 2);
-            float f = precise && !EndRingsMode.isEnabled()
-                    ? (p_224064_ < -32L || p_224064_ > 32L || p_224065_ < -32L || p_224065_ > 32L ? -100.0F
-                            : 100.0F - Mth.sqrt((float) (p_224064_ * p_224064_ + p_224065_ * p_224065_)) * 8.0F)
-                    : 100.0F - Mth.sqrt(EndRingsMode.isEnabled() ? (float) (p_224064_ * p_224064_ + p_224065_ * p_224065_) : (float) ((double) p_224064_ * (double) p_224064_ + (double) p_224065_ * (double) p_224065_)) * 8.0F;
+            float f =
+                    precise && !EndRingsMode.isEnabled()
+                            ? (p_224064_ < -32L || p_224064_ > 32L || p_224065_ < -32L || p_224065_ > 32L ? -100.0F : 100.0F - Mth.sqrt((float) (p_224064_ * p_224064_ + p_224065_ * p_224065_)) * 8.0F)
+                            : 100.0F - Mth.sqrt(EndRingsMode.isEnabled() ? (float) (p_224064_ * p_224064_ + p_224065_ * p_224065_) : (float) ((double) p_224064_ * (double) p_224064_ + (double) p_224065_ * (double) p_224065_)) * 8.0F;
             f = Mth.clamp(f, -100.0F, 80.0F);
 
             for (int i1 = -12; i1 <= 12; ++i1) {
                 for (int j1 = -12; j1 <= 12; ++j1) {
                     long k1 = (long) (i + i1);
                     long l1 = (long) (j + j1);
-                    boolean outsideCenter = precise
-                        ? k1 < -64L || k1 > 64L || l1 < -64L || l1 > 64L || k1 * k1 + l1 * l1 > 4096L
-                        : k1 * k1 + l1 * l1 > 4096L;
+                    boolean outsideCenter = precise ? k1 < -64L || k1 > 64L || l1 < -64L || l1 > 64L || k1 * k1 + l1 * l1 > 4096L : k1 * k1 + l1 * l1 > 4096L;
                     if (outsideCenter && (precise ? p_224063_.getValueAt(k1, l1) : p_224063_.getValue((double) k1, (double) l1)) < (double) -0.9F) {
                         // Reduce before multiplying so distant islands retain their size variation.
-                        float f1 = precise
-                            ? (float) ((Math.abs(k1 % 13L) * 3439L + Math.abs(l1 % 13L) * 147L) % 13L) + 9.0F
-                            : (Mth.abs((float) k1) * 3439.0F + Mth.abs((float) l1) * 147.0F) % 13.0F + 9.0F;
+                        float f1 = precise ? (float) ((Math.abs(k1 % 13L) * 3439L + Math.abs(l1 % 13L) * 147L) % 13L) + 9.0F : (Mth.abs((float) k1) * 3439.0F + Mth.abs((float) l1) * 147.0F) % 13.0F + 9.0F;
                         float f2 = (float) (k - i1 * 2);
                         float f3 = (float) (l - j1 * 2);
                         float f4 = 100.0F - Mth.sqrt(f2 * f2 + f3 * f3) * f1;
@@ -584,19 +599,19 @@ public final class DensityFunctions {
             Int1088 iz = WorldgenCoordinate.truncShift(z, 1);
             int rx = WorldgenCoordinate.remainder(x, 2);
             int rz = WorldgenCoordinate.remainder(z, 2);
-            float height = EndRingsMode.isEnabled()
-                    ? Mth.clamp(100.0F - Mth.sqrt((float) (x.limb(0) * x.limb(0) + z.limb(0) * z.limb(0))) * 8.0F, -100.0F, 80.0F)
-                    : -100.0F; // This entry point is strictly outside the long-width central island.
+            float height =
+                    EndRingsMode.isEnabled() ? Mth.clamp(100.0F - Mth.sqrt((float) (x.limb(0) * x.limb(0) + z.limb(0) * z.limb(0))) * 8.0F, -100.0F, 80.0F) : -100.0F; // This entry point is strictly outside the long-width central island.
             boolean precise = FarlandsMode.usesPreciseCoordinates();
             for (int dx = -12; dx <= 12; ++dx) {
                 Int1088 ax = WorldBounds.addBlockOffset(ix, dx);
                 for (int dz = -12; dz <= 12; ++dz) {
                     Int1088 az = WorldBounds.addBlockOffset(iz, dz);
                     boolean outside = precise ? WorldgenCoordinate.squareSumExceeds(ax, az, 4096L) : ax.limb(0) * ax.limb(0) + az.limb(0) * az.limb(0) > 4096L;
-                    if (outside && (precise ? noise.getValueAt(ax, az)
-                            : noise.getValue(WorldgenCoordinate.toDouble(ax), WorldgenCoordinate.toDouble(az))) < (double) -0.9F) {
-                        float size = precise ? (float) ((Math.abs(WorldgenCoordinate.remainder(ax, 13)) * 3439L + Math.abs(WorldgenCoordinate.remainder(az, 13)) * 147L) % 13L) + 9.0F
-                                : (Mth.abs((float) WorldgenCoordinate.toDouble(ax)) * 3439.0F + Mth.abs((float) WorldgenCoordinate.toDouble(az)) * 147.0F) % 13.0F + 9.0F;
+                    if (outside && (precise ? noise.getValueAt(ax, az) : noise.getValue(WorldgenCoordinate.toDouble(ax), WorldgenCoordinate.toDouble(az))) < (double) -0.9F) {
+                        float size =
+                                precise
+                                        ? (float) ((Math.abs(WorldgenCoordinate.remainder(ax, 13)) * 3439L + Math.abs(WorldgenCoordinate.remainder(az, 13)) * 147L) % 13L) + 9.0F
+                                        : (Mth.abs((float) WorldgenCoordinate.toDouble(ax)) * 3439.0F + Mth.abs((float) WorldgenCoordinate.toDouble(az)) * 147.0F) % 13.0F + 9.0F;
                         float fx = rx - dx * 2, fz = rz - dz * 2;
                         height = Math.max(height, Mth.clamp(100.0F - Mth.sqrt(fx * fx + fz * fz) * size, -100.0F, 80.0F));
                     }
@@ -650,7 +665,9 @@ public final class DensityFunctions {
             double d0 = pInput.minValue();
             double d1 = transform(pType, d0);
             double d2 = transform(pType, pInput.maxValue());
-            return pType != DensityFunctions.Mapped.Type.ABS && pType != DensityFunctions.Mapped.Type.SQUARE ? new DensityFunctions.Mapped(pType, pInput, d1, d2) : new DensityFunctions.Mapped(pType, pInput, Math.max(0.0D, d0), Math.max(d1, d2));
+            return pType != DensityFunctions.Mapped.Type.ABS && pType != DensityFunctions.Mapped.Type.SQUARE
+                    ? new DensityFunctions.Mapped(pType, pInput, d1, d2)
+                    : new DensityFunctions.Mapped(pType, pInput, Math.max(0.0D, d0), Math.max(d1, d2));
         }
 
         private static double transform(DensityFunctions.Mapped.Type pType, double pValue) {
@@ -715,9 +732,12 @@ public final class DensityFunctions {
             SQUEEZE("squeeze");
 
             private final String name;
-            final KeyDispatchDataCodec<DensityFunctions.Mapped> codec = DensityFunctions.singleFunctionArgumentCodec((p_208700_) -> {
-                return DensityFunctions.Mapped.create(this, p_208700_);
-            }, DensityFunctions.Mapped::input);
+            final KeyDispatchDataCodec<DensityFunctions.Mapped> codec =
+                    DensityFunctions.singleFunctionArgumentCodec(
+                            p_208700_ -> {
+                                return DensityFunctions.Mapped.create(this, p_208700_);
+                            },
+                            DensityFunctions.Mapped::input);
 
             private Type(String p_208697_) {
                 this.name = p_208697_;
@@ -762,9 +782,12 @@ public final class DensityFunctions {
             CacheAllInCell("cache_all_in_cell");
 
             private final String name;
-            final KeyDispatchDataCodec<DensityFunctions.MarkerOrMarked> codec = DensityFunctions.singleFunctionArgumentCodec((p_208740_) -> {
-                return new DensityFunctions.Marker(this, p_208740_);
-            }, DensityFunctions.MarkerOrMarked::wrapped);
+            final KeyDispatchDataCodec<DensityFunctions.MarkerOrMarked> codec =
+                    DensityFunctions.singleFunctionArgumentCodec(
+                            p_208740_ -> {
+                                return new DensityFunctions.Marker(this, p_208740_);
+                            },
+                            DensityFunctions.MarkerOrMarked::wrapped);
 
             private Type(String p_208737_) {
                 this.name = p_208737_;
@@ -858,21 +881,26 @@ public final class DensityFunctions {
     }
 
     protected static record Noise(DensityFunction.NoiseHolder noise, double xzScale, double yScale) implements DensityFunction {
-        public static final MapCodec<DensityFunctions.Noise> DATA_CODEC = RecordCodecBuilder.mapCodec((p_208798_) -> {
-            return p_208798_.group(DensityFunction.NoiseHolder.CODEC.fieldOf("noise").forGetter(DensityFunctions.Noise::noise), Codec.DOUBLE.fieldOf("xz_scale").forGetter(DensityFunctions.Noise::xzScale), Codec.DOUBLE.fieldOf("y_scale").forGetter(DensityFunctions.Noise::yScale)).apply(p_208798_, DensityFunctions.Noise::new);
-        });
+        public static final MapCodec<DensityFunctions.Noise> DATA_CODEC =
+                RecordCodecBuilder.mapCodec(p_208798_ -> {
+                    return p_208798_
+                            .group(
+                                    DensityFunction.NoiseHolder.CODEC.fieldOf("noise").forGetter(DensityFunctions.Noise::noise),
+                                    Codec.DOUBLE.fieldOf("xz_scale").forGetter(DensityFunctions.Noise::xzScale),
+                                    Codec.DOUBLE.fieldOf("y_scale").forGetter(DensityFunctions.Noise::yScale))
+                            .apply(p_208798_, DensityFunctions.Noise::new);
+                });
         public static final KeyDispatchDataCodec<DensityFunctions.Noise> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
 
         public double compute(DensityFunction.FunctionContext pContext) {
             if (FarlandsMode.usesPreciseCoordinates() && needsPrecise(pContext)) {
-                try (Int1088Scratch x = axis(pContext, true); Int1088Scratch z = axis(pContext, false)) {
+                try (Int1088Scratch x = axis(pContext, true);
+                        Int1088Scratch z = axis(pContext, false)) {
                     return this.noise.getValueScaled(x.limbs(), 0, x.length(), this.xzScale, pContext.blockY(), this.yScale, z.limbs(), 0, z.length());
                 }
             }
-            double dx = pContext.blockXFitsLong() ? FarlandsMode.scaledNoiseCoordinate(pContext.blockXLow(), this.xzScale)
-                    : ContextCoordinates.scaled(pContext, true, this.xzScale, 0.0D);
-            double dz = pContext.blockZFitsLong() ? FarlandsMode.scaledNoiseCoordinate(pContext.blockZLow(), this.xzScale)
-                    : ContextCoordinates.scaled(pContext, false, this.xzScale, 0.0D);
+            double dx = pContext.blockXFitsLong() ? FarlandsMode.scaledNoiseCoordinate(pContext.blockXLow(), this.xzScale) : ContextCoordinates.scaled(pContext, true, this.xzScale, 0.0D);
+            double dz = pContext.blockZFitsLong() ? FarlandsMode.scaledNoiseCoordinate(pContext.blockZLow(), this.xzScale) : ContextCoordinates.scaled(pContext, false, this.xzScale, 0.0D);
             return this.noise.getValue(dx, (double) pContext.blockY() * this.yScale, dz);
         }
 
@@ -916,9 +944,17 @@ public final class DensityFunctions {
     }
 
     static record RangeChoice(DensityFunction input, double minInclusive, double maxExclusive, DensityFunction whenInRange, DensityFunction whenOutOfRange) implements DensityFunction {
-        public static final MapCodec<DensityFunctions.RangeChoice> DATA_CODEC = RecordCodecBuilder.mapCodec((p_208837_) -> {
-            return p_208837_.group(DensityFunction.HOLDER_HELPER_CODEC.fieldOf("input").forGetter(DensityFunctions.RangeChoice::input), DensityFunctions.NOISE_VALUE_CODEC.fieldOf("min_inclusive").forGetter(DensityFunctions.RangeChoice::minInclusive), DensityFunctions.NOISE_VALUE_CODEC.fieldOf("max_exclusive").forGetter(DensityFunctions.RangeChoice::maxExclusive), DensityFunction.HOLDER_HELPER_CODEC.fieldOf("when_in_range").forGetter(DensityFunctions.RangeChoice::whenInRange), DensityFunction.HOLDER_HELPER_CODEC.fieldOf("when_out_of_range").forGetter(DensityFunctions.RangeChoice::whenOutOfRange)).apply(p_208837_, DensityFunctions.RangeChoice::new);
-        });
+        public static final MapCodec<DensityFunctions.RangeChoice> DATA_CODEC =
+                RecordCodecBuilder.mapCodec(p_208837_ -> {
+                    return p_208837_
+                            .group(
+                                    DensityFunction.HOLDER_HELPER_CODEC.fieldOf("input").forGetter(DensityFunctions.RangeChoice::input),
+                                    DensityFunctions.NOISE_VALUE_CODEC.fieldOf("min_inclusive").forGetter(DensityFunctions.RangeChoice::minInclusive),
+                                    DensityFunctions.NOISE_VALUE_CODEC.fieldOf("max_exclusive").forGetter(DensityFunctions.RangeChoice::maxExclusive),
+                                    DensityFunction.HOLDER_HELPER_CODEC.fieldOf("when_in_range").forGetter(DensityFunctions.RangeChoice::whenInRange),
+                                    DensityFunction.HOLDER_HELPER_CODEC.fieldOf("when_out_of_range").forGetter(DensityFunctions.RangeChoice::whenOutOfRange))
+                            .apply(p_208837_, DensityFunctions.RangeChoice::new);
+                });
         public static final KeyDispatchDataCodec<DensityFunctions.RangeChoice> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
 
         public double compute(DensityFunction.FunctionContext pContext) {
@@ -1025,21 +1061,25 @@ public final class DensityFunctions {
             boolean stable = rotation != 0 && config.mode().usesStableShifts();
             boolean patched = config.mode() == GeneratorMode.PATCHED;
             if (stable || patched || config.precision() == CoordinatePrecision.PRECISE) {
-                try (Int1088Scratch x = axis(context, true); Int1088Scratch z = axis(context, false); Int1088Scratch y = Int1088Scratch.acquire()) {
+                try (Int1088Scratch x = axis(context, true);
+                        Int1088Scratch z = axis(context, false);
+                        Int1088Scratch y = Int1088Scratch.acquire()) {
                     y.limbs()[0] = rotation == 0 ? context.blockY() : 0L;
                     y.setLength(1);
                     boolean override = (stable || patched) && !config.equals(PATCHED_SHIFT_CONFIG);
                     GeneratorConfig previous = override ? GenerationContext.swap(PATCHED_SHIFT_CONFIG) : null;
                     try {
                         return (rotation == 2
-                                ? this.offsetNoise().getValueScaledAxes(z.limbs(), 0, z.length(), x.limbs(), 0, x.length(), y.limbs(), 0, y.length(), 0.25D)
-                                : this.offsetNoise().getValueScaledAxes(x.limbs(), 0, x.length(), y.limbs(), 0, y.length(), z.limbs(), 0, z.length(), 0.25D)) * 4.0D;
+                                        ? this.offsetNoise().getValueScaledAxes(z.limbs(), 0, z.length(), x.limbs(), 0, x.length(), y.limbs(), 0, y.length(), 0.25D)
+                                        : this.offsetNoise().getValueScaledAxes(x.limbs(), 0, x.length(), y.limbs(), 0, y.length(), z.limbs(), 0, z.length(), 0.25D))
+                                * 4.0D;
                     } finally {
                         if (override) GenerationContext.swap(previous);
                     }
                 }
             }
-            try (Int1088Scratch x = axis(context, true); Int1088Scratch z = axis(context, false)) {
+            try (Int1088Scratch x = axis(context, true);
+                    Int1088Scratch z = axis(context, false)) {
                 double dx = WorldgenCoordinate.toDouble(x.limbs(), 0, x.length());
                 double dz = WorldgenCoordinate.toDouble(z.limbs(), 0, z.length());
                 return rotation == 2 ? this.compute(dz, dx, 0.0D) : this.compute(dx, rotation == 0 ? context.blockY() : 0.0D, dz);
@@ -1080,9 +1120,18 @@ public final class DensityFunctions {
     }
 
     protected static record ShiftedNoise(DensityFunction shiftX, DensityFunction shiftY, DensityFunction shiftZ, double xzScale, double yScale, DensityFunction.NoiseHolder noise) implements DensityFunction {
-        private static final MapCodec<DensityFunctions.ShiftedNoise> DATA_CODEC = RecordCodecBuilder.mapCodec((p_208943_) -> {
-            return p_208943_.group(DensityFunction.HOLDER_HELPER_CODEC.fieldOf("shift_x").forGetter(DensityFunctions.ShiftedNoise::shiftX), DensityFunction.HOLDER_HELPER_CODEC.fieldOf("shift_y").forGetter(DensityFunctions.ShiftedNoise::shiftY), DensityFunction.HOLDER_HELPER_CODEC.fieldOf("shift_z").forGetter(DensityFunctions.ShiftedNoise::shiftZ), Codec.DOUBLE.fieldOf("xz_scale").forGetter(DensityFunctions.ShiftedNoise::xzScale), Codec.DOUBLE.fieldOf("y_scale").forGetter(DensityFunctions.ShiftedNoise::yScale), DensityFunction.NoiseHolder.CODEC.fieldOf("noise").forGetter(DensityFunctions.ShiftedNoise::noise)).apply(p_208943_, DensityFunctions.ShiftedNoise::new);
-        });
+        private static final MapCodec<DensityFunctions.ShiftedNoise> DATA_CODEC =
+                RecordCodecBuilder.mapCodec(p_208943_ -> {
+                    return p_208943_
+                            .group(
+                                    DensityFunction.HOLDER_HELPER_CODEC.fieldOf("shift_x").forGetter(DensityFunctions.ShiftedNoise::shiftX),
+                                    DensityFunction.HOLDER_HELPER_CODEC.fieldOf("shift_y").forGetter(DensityFunctions.ShiftedNoise::shiftY),
+                                    DensityFunction.HOLDER_HELPER_CODEC.fieldOf("shift_z").forGetter(DensityFunctions.ShiftedNoise::shiftZ),
+                                    Codec.DOUBLE.fieldOf("xz_scale").forGetter(DensityFunctions.ShiftedNoise::xzScale),
+                                    Codec.DOUBLE.fieldOf("y_scale").forGetter(DensityFunctions.ShiftedNoise::yScale),
+                                    DensityFunction.NoiseHolder.CODEC.fieldOf("noise").forGetter(DensityFunctions.ShiftedNoise::noise))
+                            .apply(p_208943_, DensityFunctions.ShiftedNoise::new);
+                });
         public static final KeyDispatchDataCodec<DensityFunctions.ShiftedNoise> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
 
         public double compute(DensityFunction.FunctionContext pContext) {
@@ -1090,7 +1139,8 @@ public final class DensityFunctions {
             double shiftZ = this.shiftZ.compute(pContext);
             double d1 = (double) pContext.blockY() * this.yScale + this.shiftY.compute(pContext);
             if (FarlandsMode.usesPreciseCoordinates() && needsPrecise(pContext)) {
-                try (Int1088Scratch x = axis(pContext, true); Int1088Scratch z = axis(pContext, false)) {
+                try (Int1088Scratch x = axis(pContext, true);
+                        Int1088Scratch z = axis(pContext, false)) {
                     return this.noise.getValueScaledShifted(x.limbs(), 0, x.length(), this.xzScale, shiftX, d1, z.limbs(), 0, z.length(), shiftZ);
                 }
             }
@@ -1143,9 +1193,11 @@ public final class DensityFunctions {
         }
 
         public DensityFunction mapAll(DensityFunction.Visitor p_211717_) {
-            return p_211717_.apply(new DensityFunctions.Spline(this.spline.mapAll((p_224119_) -> {
-                return p_224119_.mapAll(p_211717_);
-            })));
+            return p_211717_.apply(
+                    new DensityFunctions.Spline(
+                            this.spline.mapAll(p_224119_ -> {
+                                return p_224119_.mapAll(p_211717_);
+                            })));
         }
 
         public KeyDispatchDataCodec<? extends DensityFunction> codec() {
@@ -1200,8 +1252,7 @@ public final class DensityFunctions {
             }
         }
 
-        public static record Point(DensityFunction.FunctionContext context) {
-        }
+        public static record Point(DensityFunction.FunctionContext context) {}
     }
 
     interface TransformerWithContext extends DensityFunction {
@@ -1278,12 +1329,14 @@ public final class DensityFunctions {
             if (pType == DensityFunctions.TwoArgumentSimpleFunction.Type.MUL || pType == DensityFunctions.TwoArgumentSimpleFunction.Type.ADD) {
                 if (pArgument1 instanceof DensityFunctions.Constant) {
                     DensityFunctions.Constant densityfunctions$constant1 = (DensityFunctions.Constant) pArgument1;
-                    return new DensityFunctions.MulOrAdd(pType == DensityFunctions.TwoArgumentSimpleFunction.Type.ADD ? DensityFunctions.MulOrAdd.Type.ADD : DensityFunctions.MulOrAdd.Type.MUL, pArgument2, d5, d4, densityfunctions$constant1.value);
+                    return new DensityFunctions.MulOrAdd(
+                            pType == DensityFunctions.TwoArgumentSimpleFunction.Type.ADD ? DensityFunctions.MulOrAdd.Type.ADD : DensityFunctions.MulOrAdd.Type.MUL, pArgument2, d5, d4, densityfunctions$constant1.value);
                 }
 
                 if (pArgument2 instanceof DensityFunctions.Constant) {
                     DensityFunctions.Constant densityfunctions$constant = (DensityFunctions.Constant) pArgument2;
-                    return new DensityFunctions.MulOrAdd(pType == DensityFunctions.TwoArgumentSimpleFunction.Type.ADD ? DensityFunctions.MulOrAdd.Type.ADD : DensityFunctions.MulOrAdd.Type.MUL, pArgument1, d5, d4, densityfunctions$constant.value);
+                    return new DensityFunctions.MulOrAdd(
+                            pType == DensityFunctions.TwoArgumentSimpleFunction.Type.ADD ? DensityFunctions.MulOrAdd.Type.ADD : DensityFunctions.MulOrAdd.Type.MUL, pArgument1, d5, d4, densityfunctions$constant.value);
                 }
             }
 
@@ -1306,9 +1359,13 @@ public final class DensityFunctions {
             MIN("min"),
             MAX("max");
 
-            final KeyDispatchDataCodec<DensityFunctions.TwoArgumentSimpleFunction> codec = DensityFunctions.doubleFunctionArgumentCodec((p_209092_, p_209093_) -> {
-                return DensityFunctions.TwoArgumentSimpleFunction.create(this, p_209092_, p_209093_);
-            }, DensityFunctions.TwoArgumentSimpleFunction::argument1, DensityFunctions.TwoArgumentSimpleFunction::argument2);
+            final KeyDispatchDataCodec<DensityFunctions.TwoArgumentSimpleFunction> codec =
+                    DensityFunctions.doubleFunctionArgumentCodec(
+                            (p_209092_, p_209093_) -> {
+                                return DensityFunctions.TwoArgumentSimpleFunction.create(this, p_209092_, p_209093_);
+                            },
+                            DensityFunctions.TwoArgumentSimpleFunction::argument1,
+                            DensityFunctions.TwoArgumentSimpleFunction::argument2);
             private final String name;
 
             private Type(String p_209089_) {
@@ -1322,14 +1379,21 @@ public final class DensityFunctions {
     }
 
     protected static record WeirdScaledSampler(DensityFunction input, DensityFunction.NoiseHolder noise, DensityFunctions.WeirdScaledSampler.RarityValueMapper rarityValueMapper) implements DensityFunctions.TransformerWithContext {
-        private static final MapCodec<DensityFunctions.WeirdScaledSampler> DATA_CODEC = RecordCodecBuilder.mapCodec((p_208438_) -> {
-            return p_208438_.group(DensityFunction.HOLDER_HELPER_CODEC.fieldOf("input").forGetter(DensityFunctions.WeirdScaledSampler::input), DensityFunction.NoiseHolder.CODEC.fieldOf("noise").forGetter(DensityFunctions.WeirdScaledSampler::noise), DensityFunctions.WeirdScaledSampler.RarityValueMapper.CODEC.fieldOf("rarity_value_mapper").forGetter(DensityFunctions.WeirdScaledSampler::rarityValueMapper)).apply(p_208438_, DensityFunctions.WeirdScaledSampler::new);
-        });
+        private static final MapCodec<DensityFunctions.WeirdScaledSampler> DATA_CODEC =
+                RecordCodecBuilder.mapCodec(p_208438_ -> {
+                    return p_208438_
+                            .group(
+                                    DensityFunction.HOLDER_HELPER_CODEC.fieldOf("input").forGetter(DensityFunctions.WeirdScaledSampler::input),
+                                    DensityFunction.NoiseHolder.CODEC.fieldOf("noise").forGetter(DensityFunctions.WeirdScaledSampler::noise),
+                                    DensityFunctions.WeirdScaledSampler.RarityValueMapper.CODEC.fieldOf("rarity_value_mapper").forGetter(DensityFunctions.WeirdScaledSampler::rarityValueMapper))
+                            .apply(p_208438_, DensityFunctions.WeirdScaledSampler::new);
+                });
         public static final KeyDispatchDataCodec<DensityFunctions.WeirdScaledSampler> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
 
         public double transform(DensityFunction.FunctionContext pContext, double pValue) {
             double d0 = this.rarityValueMapper.mapper.get(pValue);
-            try (Int1088Scratch x = axis(pContext, true); Int1088Scratch z = axis(pContext, false)) {
+            try (Int1088Scratch x = axis(pContext, true);
+                    Int1088Scratch z = axis(pContext, false)) {
                 if (FarlandsMode.usesPreciseCoordinates() && needsPrecise(pContext)) {
                     return d0 * Math.abs(this.noise.getValueScaled(x.limbs(), 0, x.length(), 1.0D / d0, pContext.blockY(), 1.0D / d0, z.limbs(), 0, z.length()));
                 }
@@ -1379,9 +1443,16 @@ public final class DensityFunctions {
     }
 
     static record YClampedGradient(int fromY, int toY, double fromValue, double toValue) implements DensityFunction.SimpleFunction {
-        private static final MapCodec<DensityFunctions.YClampedGradient> DATA_CODEC = RecordCodecBuilder.mapCodec((p_208494_) -> {
-            return p_208494_.group(Codec.intRange(DimensionType.MIN_Y * 2, DimensionType.MAX_Y * 2).fieldOf("from_y").forGetter(DensityFunctions.YClampedGradient::fromY), Codec.intRange(DimensionType.MIN_Y * 2, DimensionType.MAX_Y * 2).fieldOf("to_y").forGetter(DensityFunctions.YClampedGradient::toY), DensityFunctions.NOISE_VALUE_CODEC.fieldOf("from_value").forGetter(DensityFunctions.YClampedGradient::fromValue), DensityFunctions.NOISE_VALUE_CODEC.fieldOf("to_value").forGetter(DensityFunctions.YClampedGradient::toValue)).apply(p_208494_, DensityFunctions.YClampedGradient::new);
-        });
+        private static final MapCodec<DensityFunctions.YClampedGradient> DATA_CODEC =
+                RecordCodecBuilder.mapCodec(p_208494_ -> {
+                    return p_208494_
+                            .group(
+                                    Codec.intRange(DimensionType.MIN_Y * 2, DimensionType.MAX_Y * 2).fieldOf("from_y").forGetter(DensityFunctions.YClampedGradient::fromY),
+                                    Codec.intRange(DimensionType.MIN_Y * 2, DimensionType.MAX_Y * 2).fieldOf("to_y").forGetter(DensityFunctions.YClampedGradient::toY),
+                                    DensityFunctions.NOISE_VALUE_CODEC.fieldOf("from_value").forGetter(DensityFunctions.YClampedGradient::fromValue),
+                                    DensityFunctions.NOISE_VALUE_CODEC.fieldOf("to_value").forGetter(DensityFunctions.YClampedGradient::toValue))
+                            .apply(p_208494_, DensityFunctions.YClampedGradient::new);
+                });
         public static final KeyDispatchDataCodec<DensityFunctions.YClampedGradient> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
 
         public double compute(DensityFunction.FunctionContext pContext) {

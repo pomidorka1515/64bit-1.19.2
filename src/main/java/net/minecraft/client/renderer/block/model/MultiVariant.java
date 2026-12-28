@@ -7,13 +7,7 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import com.mojang.datafixers.util.Pair;
-import java.lang.reflect.Type;
-import java.util.Collection;
-import java.util.List;
-import java.util.Set;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.Material;
@@ -24,6 +18,15 @@ import net.minecraft.client.resources.model.WeightedBakedModel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.lang.reflect.Type;
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class MultiVariant implements UnbakedModel {
@@ -57,9 +60,12 @@ public class MultiVariant implements UnbakedModel {
     }
 
     public Collection<Material> getMaterials(Function<ResourceLocation, UnbakedModel> pModelGetter, Set<Pair<String, String>> pMissingTextureErrors) {
-        return this.getVariants().stream().map(Variant::getModelLocation).distinct().flatMap((p_111860_) -> {
-                                                                                        return pModelGetter.apply(p_111860_).getMaterials(pModelGetter, pMissingTextureErrors).stream();
-                                                                                    })
+        return this.getVariants().stream()
+                .map(Variant::getModelLocation)
+                .distinct()
+                .flatMap(p_111860_ -> {
+                    return pModelGetter.apply(p_111860_).getMaterials(pModelGetter, pMissingTextureErrors).stream();
+                })
                 .collect(Collectors.toSet());
     }
 

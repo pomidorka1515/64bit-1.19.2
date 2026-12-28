@@ -1,8 +1,9 @@
 package net.minecraft.world.entity.ai.goal;
 
-import java.util.EnumSet;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Mob;
+
+import java.util.EnumSet;
 
 public class FloatGoal extends Goal {
     private final Mob mob;

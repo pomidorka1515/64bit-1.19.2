@@ -3,23 +3,26 @@ package net.minecraft.world.level.levelgen.feature.trunkplacers;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
-import java.util.function.BiConsumer;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
-import net.minecraft.world.level.WorldBounds;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelSimulatedReader;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.TreeFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
 
+import java.util.List;
+import java.util.function.BiConsumer;
+
 public class DarkOakTrunkPlacer extends TrunkPlacer {
-    public static final Codec<DarkOakTrunkPlacer> CODEC = RecordCodecBuilder.create((p_70090_) -> {
-        return trunkPlacerParts(p_70090_).apply(p_70090_, DarkOakTrunkPlacer::new);
-    });
+    public static final Codec<DarkOakTrunkPlacer> CODEC =
+            RecordCodecBuilder.create(p_70090_ -> {
+                return trunkPlacerParts(p_70090_).apply(p_70090_, DarkOakTrunkPlacer::new);
+            });
 
     public DarkOakTrunkPlacer(int p_70077_, int p_70078_, int p_70079_) {
         super(p_70077_, p_70078_, p_70079_);

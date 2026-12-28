@@ -6,9 +6,9 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import java.util.List;
-import java.util.function.Function;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -22,17 +22,30 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.templatesystem.GravityProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+
 import org.slf4j.Logger;
+
+import java.util.List;
+import java.util.function.Function;
 
 public class StructureTemplatePool {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int SIZE_UNSET = Integer.MIN_VALUE;
-    public static final Codec<StructureTemplatePool> DIRECT_CODEC = RecordCodecBuilder.create((p_210575_) -> {
-        return p_210575_.group(ResourceLocation.CODEC.fieldOf("name").forGetter(StructureTemplatePool::getName), ResourceLocation.CODEC.fieldOf("fallback").forGetter(StructureTemplatePool::getFallback), Codec.mapPair(StructurePoolElement.CODEC.fieldOf("element"), Codec.intRange(1, 150).fieldOf("weight")).codec().listOf().fieldOf("elements").forGetter((p_210579_) -> {
-                            return p_210579_.rawTemplates;
-                        }))
-                .apply(p_210575_, StructureTemplatePool::new);
-    });
+    public static final Codec<StructureTemplatePool> DIRECT_CODEC =
+            RecordCodecBuilder.create(p_210575_ -> {
+                return p_210575_
+                        .group(
+                                ResourceLocation.CODEC.fieldOf("name").forGetter(StructureTemplatePool::getName),
+                                ResourceLocation.CODEC.fieldOf("fallback").forGetter(StructureTemplatePool::getFallback),
+                                Codec.mapPair(StructurePoolElement.CODEC.fieldOf("element"), Codec.intRange(1, 150).fieldOf("weight"))
+                                        .codec()
+                                        .listOf()
+                                        .fieldOf("elements")
+                                        .forGetter(p_210579_ -> {
+                                            return p_210579_.rawTemplates;
+                                        }))
+                        .apply(p_210575_, StructureTemplatePool::new);
+            });
     public static final Codec<Holder<StructureTemplatePool>> CODEC = RegistryFileCodec.create(Registry.TEMPLATE_POOL_REGISTRY, DIRECT_CODEC);
     private final ResourceLocation name;
     private final List<Pair<StructurePoolElement, Integer>> rawTemplates;
@@ -56,7 +69,8 @@ public class StructureTemplatePool {
         this.fallback = p_210566_;
     }
 
-    public StructureTemplatePool(ResourceLocation p_210569_, ResourceLocation p_210570_, List<Pair<Function<StructureTemplatePool.Projection, ? extends StructurePoolElement>, Integer>> p_210571_, StructureTemplatePool.Projection p_210572_) {
+    public StructureTemplatePool(
+            ResourceLocation p_210569_, ResourceLocation p_210570_, List<Pair<Function<StructureTemplatePool.Projection, ? extends StructurePoolElement>, Integer>> p_210571_, StructureTemplatePool.Projection p_210572_) {
         this.name = p_210569_;
         this.rawTemplates = Lists.newArrayList();
         this.templates = new ObjectArrayList<>();
@@ -75,14 +89,16 @@ public class StructureTemplatePool {
 
     public int getMaxSize(StructureTemplateManager pStructureTemplateManager) {
         if (this.maxSize == Integer.MIN_VALUE) {
-            this.maxSize = this.templates.stream().filter((p_210577_) -> {
-                                                      return p_210577_ != EmptyPoolElement.INSTANCE;
-                                                  })
-                                   .mapToInt((p_227361_) -> {
-                                       return p_227361_.getBoundingBox(pStructureTemplateManager, BlockPos.ZERO, Rotation.NONE).getYSpan();
-                                   })
-                                   .max()
-                                   .orElse(0);
+            this.maxSize =
+                    this.templates.stream()
+                            .filter(p_210577_ -> {
+                                return p_210577_ != EmptyPoolElement.INSTANCE;
+                            })
+                            .mapToInt(p_227361_ -> {
+                                return p_227361_.getBoundingBox(pStructureTemplateManager, BlockPos.ZERO, Rotation.NONE).getYSpan();
+                            })
+                            .max()
+                            .orElse(0);
         }
 
         return this.maxSize;

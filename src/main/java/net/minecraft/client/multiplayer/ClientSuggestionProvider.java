@@ -4,15 +4,7 @@ import com.google.common.collect.Lists;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
-import java.util.concurrent.CompletableFuture;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -31,13 +23,23 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class ClientSuggestionProvider implements SharedSuggestionProvider {
     private final ClientPacketListener connection;
     private final Minecraft minecraft;
     private int pendingSuggestionsId = -1;
-    @Nullable
-    private CompletableFuture<Suggestions> pendingSuggestionsFuture;
+    @Nullable private CompletableFuture<Suggestions> pendingSuggestionsFuture;
     private final Set<String> customCompletionSuggestions = new HashSet<>();
 
     public ClientSuggestionProvider(ClientPacketListener pConnection, Minecraft pMinecraft) {
@@ -66,7 +68,8 @@ public class ClientSuggestionProvider implements SharedSuggestionProvider {
     }
 
     public Collection<String> getSelectedEntities() {
-        return (Collection<String>) (this.minecraft.hitResult != null && this.minecraft.hitResult.getType() == HitResult.Type.ENTITY ? Collections.singleton(((EntityHitResult) this.minecraft.hitResult).getEntity().getStringUUID()) : Collections.emptyList());
+        return (Collection<String>)
+                (this.minecraft.hitResult != null && this.minecraft.hitResult.getType() == HitResult.Type.ENTITY ? Collections.singleton(((EntityHitResult) this.minecraft.hitResult).getEntity().getStringUUID()) : Collections.emptyList());
     }
 
     public Collection<String> getAllTeams() {
@@ -87,10 +90,12 @@ public class ClientSuggestionProvider implements SharedSuggestionProvider {
     }
 
     public CompletableFuture<Suggestions> suggestRegistryElements(ResourceKey<? extends Registry<?>> pResourceKey, SharedSuggestionProvider.ElementSuggestionType pRegistryKey, SuggestionsBuilder pBuilder, CommandContext<?> pContext) {
-        return this.registryAccess().registry(pResourceKey).map((p_212427_) -> {
-                                                            this.suggestRegistryElements(p_212427_, pRegistryKey, pBuilder);
-                                                            return pBuilder.buildFuture();
-                                                        })
+        return this.registryAccess()
+                .registry(pResourceKey)
+                .map(p_212427_ -> {
+                    this.suggestRegistryElements(p_212427_, pRegistryKey, pBuilder);
+                    return pBuilder.buildFuture();
+                })
                 .orElseGet(() -> {
                     return this.customSuggestion(pContext);
                 });
@@ -131,11 +136,9 @@ public class ClientSuggestionProvider implements SharedSuggestionProvider {
             net.minecraft.world.phys.SectorVec3 position = ((BlockHitResult) hitresult).getExactLocation();
             if (position == null) {
                 Vec3 legacy = hitresult.getLocation();
-                return Collections.singleton(new SharedSuggestionProvider.TextCoordinates(prettyPrint(legacy.x),
-                        prettyPrint(legacy.y), prettyPrint(legacy.z)));
+                return Collections.singleton(new SharedSuggestionProvider.TextCoordinates(prettyPrint(legacy.x), prettyPrint(legacy.y), prettyPrint(legacy.z)));
             }
-            return Collections.singleton(new SharedSuggestionProvider.TextCoordinates(position.formatX(2),
-                    prettyPrint(position.y()), position.formatZ(2)));
+            return Collections.singleton(new SharedSuggestionProvider.TextCoordinates(position.formatX(2), prettyPrint(position.y()), position.formatZ(2)));
         } else {
             return SharedSuggestionProvider.super.getAbsoluteCoordinates();
         }

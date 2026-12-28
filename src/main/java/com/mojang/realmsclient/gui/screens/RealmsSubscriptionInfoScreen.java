@@ -6,11 +6,7 @@ import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.dto.Subscription;
 import com.mojang.realmsclient.exception.RealmsServiceException;
-import java.text.DateFormat;
-import java.util.Calendar;
-import java.util.GregorianCalendar;
-import java.util.TimeZone;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.gui.components.Button;
@@ -21,7 +17,15 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.text.DateFormat;
+import java.util.Calendar;
+import java.util.GregorianCalendar;
+import java.util.TimeZone;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class RealmsSubscriptionInfoScreen extends RealmsScreen {
@@ -42,8 +46,7 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
     final Screen mainScreen;
     private Component daysLeft = UNKNOWN;
     private Component startDate = UNKNOWN;
-    @Nullable
-    private Subscription.SubscriptionType type;
+    @Nullable private Subscription.SubscriptionType type;
     private static final String PURCHASE_LINK = "https://aka.ms/ExtendJavaRealms";
 
     public RealmsSubscriptionInfoScreen(Screen pLastScreen, RealmsServer pServerData, Screen pMainScreen) {
@@ -56,20 +59,41 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
     public void init() {
         this.getSubscription(this.serverData.id);
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.addRenderableWidget(new Button(this.width / 2 - 100, row(6), 200, 20, Component.translatable("mco.configure.world.subscription.extend"), (p_90010_) -> {
-            String s = "https://aka.ms/ExtendJavaRealms?subscriptionId=" + this.serverData.remoteSubscriptionId + "&profileId=" + this.minecraft.getUser().getUuid();
-            this.minecraft.keyboardHandler.setClipboard(s);
-            Util.getPlatform().openUri(s);
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 100, row(12), 200, 20, CommonComponents.GUI_BACK, (p_90006_) -> {
-            this.minecraft.setScreen(this.lastScreen);
-        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 100,
+                        row(6),
+                        200,
+                        20,
+                        Component.translatable("mco.configure.world.subscription.extend"),
+                        p_90010_ -> {
+                            String s = "https://aka.ms/ExtendJavaRealms?subscriptionId=" + this.serverData.remoteSubscriptionId + "&profileId=" + this.minecraft.getUser().getUuid();
+                            this.minecraft.keyboardHandler.setClipboard(s);
+                            Util.getPlatform().openUri(s);
+                        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 100,
+                        row(12),
+                        200,
+                        20,
+                        CommonComponents.GUI_BACK,
+                        p_90006_ -> {
+                            this.minecraft.setScreen(this.lastScreen);
+                        }));
         if (this.serverData.expired) {
-            this.addRenderableWidget(new Button(this.width / 2 - 100, row(10), 200, 20, Component.translatable("mco.configure.world.delete.button"), (p_89999_) -> {
-                Component component = Component.translatable("mco.configure.world.delete.question.line1");
-                Component component1 = Component.translatable("mco.configure.world.delete.question.line2");
-                this.minecraft.setScreen(new RealmsLongConfirmationScreen(this::deleteRealm, RealmsLongConfirmationScreen.Type.Warning, component, component1, true));
-            }));
+            this.addRenderableWidget(
+                    new Button(
+                            this.width / 2 - 100,
+                            row(10),
+                            200,
+                            20,
+                            Component.translatable("mco.configure.world.delete.button"),
+                            p_89999_ -> {
+                                Component component = Component.translatable("mco.configure.world.delete.question.line1");
+                                Component component1 = Component.translatable("mco.configure.world.delete.question.line2");
+                                this.minecraft.setScreen(new RealmsLongConfirmationScreen(this::deleteRealm, RealmsLongConfirmationScreen.Type.Warning, component, component1, true));
+                            }));
         }
     }
 
@@ -80,19 +104,20 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
     private void deleteRealm(boolean p_90012_) {
         if (p_90012_) {
             (new Thread("Realms-delete-realm") {
-                public void run() {
-                    try {
-                        RealmsClient realmsclient = RealmsClient.create();
-                        realmsclient.deleteWorld(RealmsSubscriptionInfoScreen.this.serverData.id);
-                    } catch (RealmsServiceException realmsserviceexception) {
-                        RealmsSubscriptionInfoScreen.LOGGER.error("Couldn't delete world", (Throwable) realmsserviceexception);
-                    }
+                        public void run() {
+                            try {
+                                RealmsClient realmsclient = RealmsClient.create();
+                                realmsclient.deleteWorld(RealmsSubscriptionInfoScreen.this.serverData.id);
+                            } catch (RealmsServiceException realmsserviceexception) {
+                                RealmsSubscriptionInfoScreen.LOGGER.error("Couldn't delete world", (Throwable) realmsserviceexception);
+                            }
 
-                    RealmsSubscriptionInfoScreen.this.minecraft.execute(() -> {
-                        RealmsSubscriptionInfoScreen.this.minecraft.setScreen(RealmsSubscriptionInfoScreen.this.mainScreen);
-                    });
-                }
-            }).start();
+                            RealmsSubscriptionInfoScreen.this.minecraft.execute(() -> {
+                                RealmsSubscriptionInfoScreen.this.minecraft.setScreen(RealmsSubscriptionInfoScreen.this.mainScreen);
+                            });
+                        }
+                    })
+                    .start();
         }
 
         this.minecraft.setScreen(this);

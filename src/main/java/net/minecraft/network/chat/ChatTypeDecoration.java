@@ -2,16 +2,25 @@ package net.minecraft.network.chat;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
-import java.util.Objects;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.util.StringRepresentable;
 
+import java.util.List;
+import java.util.Objects;
+
+import javax.annotation.Nullable;
+
 public record ChatTypeDecoration(String translationKey, List<ChatTypeDecoration.Parameter> parameters, Style style) {
-    public static final Codec<ChatTypeDecoration> CODEC = RecordCodecBuilder.create((p_239989_) -> {
-        return p_239989_.group(Codec.STRING.fieldOf("translation_key").forGetter(ChatTypeDecoration::translationKey), ChatTypeDecoration.Parameter.CODEC.listOf().fieldOf("parameters").forGetter(ChatTypeDecoration::parameters), Style.FORMATTING_CODEC.optionalFieldOf("style", Style.EMPTY).forGetter(ChatTypeDecoration::style)).apply(p_239989_, ChatTypeDecoration::new);
-    });
+    public static final Codec<ChatTypeDecoration> CODEC =
+            RecordCodecBuilder.create(p_239989_ -> {
+                return p_239989_
+                        .group(
+                                Codec.STRING.fieldOf("translation_key").forGetter(ChatTypeDecoration::translationKey),
+                                ChatTypeDecoration.Parameter.CODEC.listOf().fieldOf("parameters").forGetter(ChatTypeDecoration::parameters),
+                                Style.FORMATTING_CODEC.optionalFieldOf("style", Style.EMPTY).forGetter(ChatTypeDecoration::style))
+                        .apply(p_239989_, ChatTypeDecoration::new);
+            });
 
     public static ChatTypeDecoration withSender(String pTranslationKey) {
         return new ChatTypeDecoration(pTranslationKey, List.of(ChatTypeDecoration.Parameter.SENDER, ChatTypeDecoration.Parameter.CONTENT), Style.EMPTY);
@@ -48,15 +57,21 @@ public record ChatTypeDecoration(String translationKey, List<ChatTypeDecoration.
     }
 
     public static enum Parameter implements StringRepresentable {
-        SENDER("sender", (p_241238_, p_241239_) -> {
-            return p_241239_.name();
-        }),
-        TARGET("target", (p_241236_, p_241237_) -> {
-            return p_241237_.targetName();
-        }),
-        CONTENT("content", (p_239974_, p_241427_) -> {
-            return p_239974_;
-        });
+        SENDER(
+                "sender",
+                (p_241238_, p_241239_) -> {
+                    return p_241239_.name();
+                }),
+        TARGET(
+                "target",
+                (p_241236_, p_241237_) -> {
+                    return p_241237_.targetName();
+                }),
+        CONTENT(
+                "content",
+                (p_239974_, p_241427_) -> {
+                    return p_239974_;
+                });
 
         public static final Codec<ChatTypeDecoration.Parameter> CODEC = StringRepresentable.fromEnum(ChatTypeDecoration.Parameter::values);
         private final String name;

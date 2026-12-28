@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block;
 
-import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.server.level.ServerLevel;
@@ -24,6 +23,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.Map;
+
 public abstract class AbstractCauldronBlock extends Block {
     private static final int SIDE_THICKNESS = 2;
     private static final int LEG_WIDTH = 4;
@@ -31,7 +32,8 @@ public abstract class AbstractCauldronBlock extends Block {
     private static final int LEG_DEPTH = 2;
     protected static final int FLOOR_LEVEL = 4;
     private static final VoxelShape INSIDE = box(2.0D, 4.0D, 2.0D, 14.0D, 16.0D, 14.0D);
-    protected static final VoxelShape SHAPE = Shapes.join(Shapes.block(), Shapes.or(box(0.0D, 0.0D, 4.0D, 16.0D, 3.0D, 12.0D), box(4.0D, 0.0D, 0.0D, 12.0D, 3.0D, 16.0D), box(2.0D, 0.0D, 2.0D, 14.0D, 3.0D, 14.0D), INSIDE), BooleanOp.ONLY_FIRST);
+    protected static final VoxelShape SHAPE =
+            Shapes.join(Shapes.block(), Shapes.or(box(0.0D, 0.0D, 4.0D, 16.0D, 3.0D, 12.0D), box(4.0D, 0.0D, 0.0D, 12.0D, 3.0D, 16.0D), box(2.0D, 0.0D, 2.0D, 14.0D, 3.0D, 14.0D), INSIDE), BooleanOp.ONLY_FIRST);
     private final Map<Item, CauldronInteraction> interactions;
 
     public AbstractCauldronBlock(BlockBehaviour.Properties pProperties, Map<Item, CauldronInteraction> pInteractions) {
@@ -85,6 +87,5 @@ public abstract class AbstractCauldronBlock extends Block {
         return false;
     }
 
-    protected void receiveStalactiteDrip(BlockState pState, Level pLevel, BlockPos pPos, Fluid pFluid) {
-    }
+    protected void receiveStalactiteDrip(BlockState pState, Level pLevel, BlockPos pPos, Fluid pFluid) {}
 }

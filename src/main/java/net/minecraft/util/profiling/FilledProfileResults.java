@@ -4,8 +4,17 @@ import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
+
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import it.unimi.dsi.fastutil.objects.Object2LongMaps;
+
+import net.minecraft.SharedConstants;
+import net.minecraft.Util;
+
+import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang3.ObjectUtils;
+import org.slf4j.Logger;
+
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -17,35 +26,34 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
-import net.minecraft.SharedConstants;
-import net.minecraft.Util;
-import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang3.ObjectUtils;
-import org.slf4j.Logger;
 
 public class FilledProfileResults implements ProfileResults {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final ProfilerPathEntry EMPTY = new ProfilerPathEntry() {
-        public long getDuration() {
-            return 0L;
-        }
+    private static final ProfilerPathEntry EMPTY =
+            new ProfilerPathEntry() {
+                public long getDuration() {
+                    return 0L;
+                }
 
-        public long getMaxDuration() {
-            return 0L;
-        }
+                public long getMaxDuration() {
+                    return 0L;
+                }
 
-        public long getCount() {
-            return 0L;
-        }
+                public long getCount() {
+                    return 0L;
+                }
 
-        public Object2LongMap<String> getCounters() {
-            return Object2LongMaps.emptyMap();
-        }
-    };
+                public Object2LongMap<String> getCounters() {
+                    return Object2LongMaps.emptyMap();
+                }
+            };
     private static final Splitter SPLITTER = Splitter.on('\u001e');
-    private static final Comparator<Map.Entry<String, FilledProfileResults.CounterCollector>> COUNTER_ENTRY_COMPARATOR = Entry.<String, FilledProfileResults.CounterCollector>comparingByValue(Comparator.comparingLong((p_18489_) -> {
-                                                                                                                                  return p_18489_.totalValue;
-                                                                                                                              })).reversed();
+    private static final Comparator<Map.Entry<String, FilledProfileResults.CounterCollector>> COUNTER_ENTRY_COMPARATOR =
+            Entry.<String, FilledProfileResults.CounterCollector>comparingByValue(
+                            Comparator.comparingLong(p_18489_ -> {
+                                return p_18489_.totalValue;
+                            }))
+                    .reversed();
     private final Map<String, ? extends ProfilerPathEntry> entries;
     private final long startTimeNano;
     private final int startTimeTicks;
@@ -127,9 +135,12 @@ public class FilledProfileResults implements ProfileResults {
             if (!object2longmap.isEmpty()) {
                 List<String> list = SPLITTER.splitToList(p_18512_);
                 object2longmap.forEach((p_145944_, p_145945_) -> {
-                    map.computeIfAbsent(p_145944_, (p_145947_) -> {
-                           return new FilledProfileResults.CounterCollector();
-                       }).addValue(list.iterator(), p_145945_);
+                    map.computeIfAbsent(
+                                    p_145944_,
+                                    p_145947_ -> {
+                                        return new FilledProfileResults.CounterCollector();
+                                    })
+                            .addValue(list.iterator(), p_145945_);
                 });
             }
         });
@@ -180,7 +191,12 @@ public class FilledProfileResults implements ProfileResults {
         stringbuilder.append("Version: ").append(SharedConstants.getCurrentVersion().getId()).append('\n');
         stringbuilder.append("Time span: ").append(pTimeSpan / 1000000L).append(" ms\n");
         stringbuilder.append("Tick span: ").append(pTickSpan).append(" ticks\n");
-        stringbuilder.append("// This is approximately ").append(String.format(Locale.ROOT, "%.2f", (float) pTickSpan / ((float) pTimeSpan / 1.0E9F))).append(" ticks per second. It should be ").append((int) 20).append(" ticks per second\n\n");
+        stringbuilder
+                .append("// This is approximately ")
+                .append(String.format(Locale.ROOT, "%.2f", (float) pTickSpan / ((float) pTimeSpan / 1.0E9F)))
+                .append(" ticks per second. It should be ")
+                .append((int) 20)
+                .append(" ticks per second\n\n");
         stringbuilder.append("--- BEGIN PROFILE DUMP ---\n\n");
         this.appendProfilerResults(0, "root", stringbuilder);
         stringbuilder.append("--- END PROFILE DUMP ---\n\n");
@@ -219,7 +235,18 @@ public class FilledProfileResults implements ProfileResults {
         if (list.size() >= 3) {
             for (int i = 1; i < list.size(); ++i) {
                 ResultField resultfield = list.get(i);
-                indentLine(pBuilder, pDepth).append(resultfield.name).append('(').append(resultfield.count).append('/').append(String.format(Locale.ROOT, "%.0f", (float) resultfield.count / (float) this.tickDuration)).append(')').append(" - ").append(String.format(Locale.ROOT, "%.2f", resultfield.percentage)).append("%/").append(String.format(Locale.ROOT, "%.2f", resultfield.globalPercentage)).append("%\n");
+                indentLine(pBuilder, pDepth)
+                        .append(resultfield.name)
+                        .append('(')
+                        .append(resultfield.count)
+                        .append('/')
+                        .append(String.format(Locale.ROOT, "%.0f", (float) resultfield.count / (float) this.tickDuration))
+                        .append(')')
+                        .append(" - ")
+                        .append(String.format(Locale.ROOT, "%.2f", resultfield.percentage))
+                        .append("%/")
+                        .append(String.format(Locale.ROOT, "%.2f", resultfield.globalPercentage))
+                        .append("%\n");
                 if (!"unspecified".equals(resultfield.name)) {
                     try {
                         this.appendProfilerResults(pDepth + 1, pSectionPath + "\u001e" + resultfield.name, pBuilder);
@@ -232,10 +259,22 @@ public class FilledProfileResults implements ProfileResults {
     }
 
     private void appendCounterResults(int p_18476_, String p_18477_, FilledProfileResults.CounterCollector p_18478_, int p_18479_, StringBuilder p_18480_) {
-        indentLine(p_18480_, p_18476_).append(p_18477_).append(" total:").append(p_18478_.selfValue).append('/').append(p_18478_.totalValue).append(" average: ").append(p_18478_.selfValue / (long) p_18479_).append('/').append(p_18478_.totalValue / (long) p_18479_).append('\n');
-        p_18478_.children.entrySet().stream().sorted(COUNTER_ENTRY_COMPARATOR).forEach((p_18474_) -> {
-            this.appendCounterResults(p_18476_ + 1, p_18474_.getKey(), p_18474_.getValue(), p_18479_, p_18480_);
-        });
+        indentLine(p_18480_, p_18476_)
+                .append(p_18477_)
+                .append(" total:")
+                .append(p_18478_.selfValue)
+                .append('/')
+                .append(p_18478_.totalValue)
+                .append(" average: ")
+                .append(p_18478_.selfValue / (long) p_18479_)
+                .append('/')
+                .append(p_18478_.totalValue / (long) p_18479_)
+                .append('\n');
+        p_18478_.children.entrySet().stream()
+                .sorted(COUNTER_ENTRY_COMPARATOR)
+                .forEach(p_18474_ -> {
+                    this.appendCounterResults(p_18476_ + 1, p_18474_.getKey(), p_18474_.getValue(), p_18479_, p_18480_);
+                });
     }
 
     private void appendCounters(Map<String, FilledProfileResults.CounterCollector> p_18515_, StringBuilder p_18516_, int p_18517_) {
@@ -247,7 +286,24 @@ public class FilledProfileResults implements ProfileResults {
     }
 
     private static String getComment() {
-        String[] astring = new String[] {"I'd Rather Be Surfing", "Shiny numbers!", "Am I not running fast enough? :(", "I'm working as hard as I can!", "Will I ever be good enough for you? :(", "Speedy. Zoooooom!", "Hello world", "40% better than a crash report.", "Now with extra numbers", "Now with less numbers", "Now with the same numbers", "You should add flames to things, it makes them go faster!", "Do you feel the need for... optimization?", "*cracks redstone whip*", "Maybe if you treated it better then it'll have more motivation to work faster! Poor server."};
+        String[] astring =
+                new String[] {
+                    "I'd Rather Be Surfing",
+                    "Shiny numbers!",
+                    "Am I not running fast enough? :(",
+                    "I'm working as hard as I can!",
+                    "Will I ever be good enough for you? :(",
+                    "Speedy. Zoooooom!",
+                    "Hello world",
+                    "40% better than a crash report.",
+                    "Now with extra numbers",
+                    "Now with less numbers",
+                    "Now with the same numbers",
+                    "You should add flames to things, it makes them go faster!",
+                    "Do you feel the need for... optimization?",
+                    "*cracks redstone whip*",
+                    "Maybe if you treated it better then it'll have more motivation to work faster! Poor server."
+                };
 
         try {
             return astring[(int) (Util.getNanos() % (long) astring.length)];
@@ -270,9 +326,13 @@ public class FilledProfileResults implements ProfileResults {
             if (!p_18548_.hasNext()) {
                 this.selfValue += p_18549_;
             } else {
-                this.children.computeIfAbsent(p_18548_.next(), (p_18546_) -> {
-                                 return new FilledProfileResults.CounterCollector();
-                             }).addValue(p_18548_, p_18549_);
+                this.children
+                        .computeIfAbsent(
+                                p_18548_.next(),
+                                p_18546_ -> {
+                                    return new FilledProfileResults.CounterCollector();
+                                })
+                        .addValue(p_18548_, p_18549_);
             }
         }
     }

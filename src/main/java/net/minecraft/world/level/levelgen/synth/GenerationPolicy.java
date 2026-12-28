@@ -6,8 +6,7 @@ import net.minecraft.world.level.WorldBounds;
 /** Sampling policies read only the captured world-owned configuration. */
 public class GenerationPolicy {
 
-    protected GenerationPolicy() {
-    }
+    protected GenerationPolicy() {}
 
     /** Returns whether the original 32-bit Far Lands arithmetic is active globally. */
     public static boolean isEnabled() {
@@ -39,8 +38,6 @@ public class GenerationPolicy {
         return usesNoFarlandsSafeguards() ? WorldBounds.scaledNoiseCoordinate(coordinate, scale) : (double) coordinate * scale;
     }
 
-
-
     /** Applies finite-coordinate handling to shifted noise in no-Far-Lands modes. */
     public static double shiftedNoiseCoordinate(long coordinate, double scale, double shift) {
         return usesNoFarlandsSafeguards() ? WorldBounds.clampAbsoluteDouble(WorldBounds.scaledNoiseCoordinate(coordinate, scale) + shift) : (double) coordinate * scale + shift;
@@ -57,5 +54,4 @@ public class GenerationPolicy {
     static double floorSum(long first, long second, long third, boolean farlands) {
         return farlands ? (double) ((int) first + (int) second + (int) third) : (double) first + (double) second + (double) third;
     }
-
 }

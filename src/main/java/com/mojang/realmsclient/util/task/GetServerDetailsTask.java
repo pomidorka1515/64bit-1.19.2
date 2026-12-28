@@ -12,19 +12,23 @@ import com.mojang.realmsclient.gui.screens.RealmsGenericErrorScreen;
 import com.mojang.realmsclient.gui.screens.RealmsLongConfirmationScreen;
 import com.mojang.realmsclient.gui.screens.RealmsLongRunningMcoTaskScreen;
 import com.mojang.realmsclient.gui.screens.RealmsTermsScreen;
+
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
+import org.slf4j.Logger;
+
 import java.net.URL;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Function;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.Component;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import org.slf4j.Logger;
 
 @OnlyIn(Dist.CLIENT)
 public class GetServerDetailsTask extends LongRunningTask {
@@ -57,7 +61,11 @@ public class GetServerDetailsTask extends LongRunningTask {
                     return;
                 case 6006:
                     boolean flag1 = this.server.ownerUUID.equals(Minecraft.getInstance().getUser().getUuid());
-                    setScreen((Screen) (flag1 ? new RealmsBrokenWorldScreen(this.lastScreen, this.mainScreen, this.server.id, this.server.worldType == RealmsServer.WorldType.MINIGAME) : new RealmsGenericErrorScreen(Component.translatable("mco.brokenworld.nonowner.title"), Component.translatable("mco.brokenworld.nonowner.error"), this.lastScreen)));
+                    setScreen(
+                            (Screen)
+                                    (flag1
+                                            ? new RealmsBrokenWorldScreen(this.lastScreen, this.mainScreen, this.server.id, this.server.worldType == RealmsServer.WorldType.MINIGAME)
+                                            : new RealmsGenericErrorScreen(Component.translatable("mco.brokenworld.nonowner.title"), Component.translatable("mco.brokenworld.nonowner.error"), this.lastScreen)));
                     return;
                 default:
                     this.error(realmsserviceexception.toString());
@@ -101,29 +109,32 @@ public class GetServerDetailsTask extends LongRunningTask {
     }
 
     private RealmsLongConfirmationScreen resourcePackDownloadConfirmationScreen(RealmsServerAddress p_167640_, Function<RealmsServerAddress, Screen> p_167641_) {
-        BooleanConsumer booleanconsumer = (p_167645_) -> {
-            try {
-                if (p_167645_) {
-                    this.scheduleResourcePackDownload(p_167640_).thenRun(() -> {
-                                                                    setScreen(p_167641_.apply(p_167640_));
-                                                                })
-                            .exceptionally((p_202341_) -> {
-                                Minecraft.getInstance().getClientPackSource().clearServerPack();
-                                LOGGER.error("Failed to download resource pack from {}", p_167640_, p_202341_);
-                                setScreen(new RealmsGenericErrorScreen(Component.literal("Failed to download resource pack!"), this.lastScreen));
-                                return null;
-                            });
-                    return;
-                }
+        BooleanConsumer booleanconsumer =
+                p_167645_ -> {
+                    try {
+                        if (p_167645_) {
+                            this.scheduleResourcePackDownload(p_167640_)
+                                    .thenRun(() -> {
+                                        setScreen(p_167641_.apply(p_167640_));
+                                    })
+                                    .exceptionally(p_202341_ -> {
+                                        Minecraft.getInstance().getClientPackSource().clearServerPack();
+                                        LOGGER.error("Failed to download resource pack from {}", p_167640_, p_202341_);
+                                        setScreen(new RealmsGenericErrorScreen(Component.literal("Failed to download resource pack!"), this.lastScreen));
+                                        return null;
+                                    });
+                            return;
+                        }
 
-                setScreen(this.lastScreen);
-            } finally {
-                if (this.connectLock.isHeldByCurrentThread()) {
-                    this.connectLock.unlock();
-                }
-            }
-        };
-        return new RealmsLongConfirmationScreen(booleanconsumer, RealmsLongConfirmationScreen.Type.Info, Component.translatable("mco.configure.world.resourcepack.question.line1"), Component.translatable("mco.configure.world.resourcepack.question.line2"), true);
+                        setScreen(this.lastScreen);
+                    } finally {
+                        if (this.connectLock.isHeldByCurrentThread()) {
+                            this.connectLock.unlock();
+                        }
+                    }
+                };
+        return new RealmsLongConfirmationScreen(
+                booleanconsumer, RealmsLongConfirmationScreen.Type.Info, Component.translatable("mco.configure.world.resourcepack.question.line1"), Component.translatable("mco.configure.world.resourcepack.question.line2"), true);
     }
 
     private CompletableFuture<?> scheduleResourcePackDownload(RealmsServerAddress pServerAddress) {

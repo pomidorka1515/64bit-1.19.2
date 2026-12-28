@@ -17,8 +17,7 @@ public final class EntityTypeTags {
     public static final TagKey<EntityType<?>> FREEZE_HURTS_EXTRA_TYPES = create("freeze_hurts_extra_types");
     public static final TagKey<EntityType<?>> FROG_FOOD = create("frog_food");
 
-    private EntityTypeTags() {
-    }
+    private EntityTypeTags() {}
 
     private static TagKey<EntityType<?>> create(String pName) {
         return TagKey.create(Registry.ENTITY_TYPE_REGISTRY, new ResourceLocation(pName));

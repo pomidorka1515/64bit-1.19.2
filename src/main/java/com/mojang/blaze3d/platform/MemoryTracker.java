@@ -1,9 +1,11 @@
 package com.mojang.blaze3d.platform;
 
-import java.nio.ByteBuffer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.lwjgl.system.MemoryUtil;
+
+import java.nio.ByteBuffer;
 
 @OnlyIn(Dist.CLIENT)
 public class MemoryTracker {

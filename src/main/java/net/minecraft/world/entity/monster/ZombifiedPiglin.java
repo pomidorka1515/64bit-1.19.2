@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.monster;
 
-import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -38,6 +36,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.AABB;
 
+import java.util.UUID;
+
+import javax.annotation.Nullable;
+
 public class ZombifiedPiglin extends Zombie implements NeutralMob {
     private static final UUID SPEED_MODIFIER_ATTACKING_UUID = UUID.fromString("49455A49-7EC5-45BA-B886-3B90B23A1718");
     private static final AttributeModifier SPEED_MODIFIER_ATTACKING = new AttributeModifier(SPEED_MODIFIER_ATTACKING_UUID, "Attacking speed boost", 0.05D, AttributeModifier.Operation.ADDITION);
@@ -45,8 +47,7 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
     private int playFirstAngerSoundIn;
     private static final UniformInt PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39);
     private int remainingPersistentAngerTime;
-    @Nullable
-    private UUID persistentAngerTarget;
+    @Nullable private UUID persistentAngerTarget;
     private static final int ALERT_RANGE_Y = 10;
     private static final UniformInt ALERT_INTERVAL = TimeUtil.rangeOfSeconds(4, 6);
     private int ticksUntilNextAlert;
@@ -128,16 +129,17 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
     private void alertOthers() {
         double d0 = this.getAttributeValue(Attributes.FOLLOW_RANGE);
         AABB aabb = this.exactUnitCubeAtPosition().inflate(d0, 10.0D, d0);
-        this.level.getEntitiesOfClass(ZombifiedPiglin.class, aabb, EntitySelector.NO_SPECTATORS).stream().filter((p_34463_) -> {
-                                                                                                             return p_34463_ != this;
-                                                                                                         })
-                .filter((p_34461_) -> {
+        this.level.getEntitiesOfClass(ZombifiedPiglin.class, aabb, EntitySelector.NO_SPECTATORS).stream()
+                .filter(p_34463_ -> {
+                    return p_34463_ != this;
+                })
+                .filter(p_34461_ -> {
                     return p_34461_.getTarget() == null;
                 })
-                .filter((p_34456_) -> {
+                .filter(p_34456_ -> {
                     return !p_34456_.isAlliedTo(this.getTarget());
                 })
-                .forEach((p_34440_) -> {
+                .forEach(p_34440_ -> {
                     p_34440_.setTarget(this.getTarget());
                 });
     }

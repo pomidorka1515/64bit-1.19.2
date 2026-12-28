@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screens;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import net.minecraft.Util;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.Button;
@@ -23,16 +24,37 @@ public class DemoIntroScreen extends Screen {
 
     protected void init() {
         int i = -16;
-        this.addRenderableWidget(new Button(this.width / 2 - 116, this.height / 2 + 62 + -16, 114, 20, Component.translatable("demo.help.buy"), (p_95951_) -> {
-            p_95951_.active = false;
-            Util.getPlatform().openUri("https://aka.ms/BuyMinecraftJava");
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 + 2, this.height / 2 + 62 + -16, 114, 20, Component.translatable("demo.help.later"), (p_95948_) -> {
-            this.minecraft.setScreen((Screen) null);
-            this.minecraft.mouseHandler.grabMouse();
-        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 116,
+                        this.height / 2 + 62 + -16,
+                        114,
+                        20,
+                        Component.translatable("demo.help.buy"),
+                        p_95951_ -> {
+                            p_95951_.active = false;
+                            Util.getPlatform().openUri("https://aka.ms/BuyMinecraftJava");
+                        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 + 2,
+                        this.height / 2 + 62 + -16,
+                        114,
+                        20,
+                        Component.translatable("demo.help.later"),
+                        p_95948_ -> {
+                            this.minecraft.setScreen((Screen) null);
+                            this.minecraft.mouseHandler.grabMouse();
+                        }));
         Options options = this.minecraft.options;
-        this.movementMessage = MultiLineLabel.create(this.font, Component.translatable("demo.help.movementShort", options.keyUp.getTranslatedKeyMessage(), options.keyLeft.getTranslatedKeyMessage(), options.keyDown.getTranslatedKeyMessage(), options.keyRight.getTranslatedKeyMessage()), Component.translatable("demo.help.movementMouse"), Component.translatable("demo.help.jump", options.keyJump.getTranslatedKeyMessage()), Component.translatable("demo.help.inventory", options.keyInventory.getTranslatedKeyMessage()));
+        this.movementMessage =
+                MultiLineLabel.create(
+                        this.font,
+                        Component.translatable(
+                                "demo.help.movementShort", options.keyUp.getTranslatedKeyMessage(), options.keyLeft.getTranslatedKeyMessage(), options.keyDown.getTranslatedKeyMessage(), options.keyRight.getTranslatedKeyMessage()),
+                        Component.translatable("demo.help.movementMouse"),
+                        Component.translatable("demo.help.jump", options.keyJump.getTranslatedKeyMessage()),
+                        Component.translatable("demo.help.inventory", options.keyInventory.getTranslatedKeyMessage()));
         this.durationMessage = MultiLineLabel.create(this.font, Component.translatable("demo.help.fullWrapped"), 218);
     }
 

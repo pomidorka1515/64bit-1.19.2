@@ -1,8 +1,8 @@
 package net.minecraft.server.level;
 
 import com.google.common.base.Objects;
-import net.minecraft.core.Int1088;
 
+import net.minecraft.core.Int1088;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.lighting.DynamicGraphMinFixedPoint;

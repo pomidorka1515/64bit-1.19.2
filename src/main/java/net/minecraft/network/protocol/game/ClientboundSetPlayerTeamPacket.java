@@ -1,14 +1,17 @@
 package net.minecraft.network.protocol.game;
 
 import com.google.common.collect.ImmutableList;
-import java.util.Collection;
-import java.util.Optional;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.scores.PlayerTeam;
+
+import java.util.Collection;
+import java.util.Optional;
+
+import javax.annotation.Nullable;
 
 public class ClientboundSetPlayerTeamPacket implements Packet<ClientGamePacketListener> {
     private static final int METHOD_ADD = 0;
@@ -62,9 +65,10 @@ public class ClientboundSetPlayerTeamPacket implements Packet<ClientGamePacketLi
         pBuffer.writeUtf(this.name);
         pBuffer.writeByte(this.method);
         if (shouldHaveParameters(this.method)) {
-            this.parameters.orElseThrow(() -> {
-                               return new IllegalStateException("Parameters not present, but method is" + this.method);
-                           })
+            this.parameters
+                    .orElseThrow(() -> {
+                        return new IllegalStateException("Parameters not present, but method is" + this.method);
+                    })
                     .write(pBuffer);
         }
 

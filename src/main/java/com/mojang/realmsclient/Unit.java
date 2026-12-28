@@ -1,8 +1,9 @@
 package com.mojang.realmsclient;
 
-import java.util.Locale;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Locale;
 
 @OnlyIn(Dist.CLIENT)
 public enum Unit {
@@ -37,8 +38,7 @@ public enum Unit {
             return pBytes + " B";
         } else {
             int j = (int) (Math.log((double) pBytes) / Math.log(1024.0D));
-            String s = ""
-                    + "KMGTPE".charAt(j - 1);
+            String s = "" + "KMGTPE".charAt(j - 1);
             return String.format(Locale.ROOT, "%.1f %sB", (double) pBytes / Math.pow(1024.0D, (double) j), s);
         }
     }

@@ -1,8 +1,9 @@
 package net.minecraft.world.level.chunk.storage;
 
+import net.minecraft.core.Int1088;
+
 import java.nio.file.Path;
 import java.util.Optional;
-import net.minecraft.core.Int1088;
 
 /** Shared cold-path encoding for the independent Anvil storage roots. */
 final class RegionPathComponents {
@@ -10,8 +11,7 @@ final class RegionPathComponents {
     private static final int HEX_WIDTH = 32;
     private static final String HEX = "0123456789abcdef";
 
-    private RegionPathComponents() {
-    }
+    private RegionPathComponents() {}
 
     static Path file(Path storageRoot, String tree, String leaf, Int1088 x, Int1088 z) {
         Path path = axis(storageRoot.resolve(tree).resolve("x"), x).resolve("z");
@@ -22,8 +22,7 @@ final class RegionPathComponents {
         for (int component = COMPONENTS - 1; component >= 0; --component) {
             char[] text = new char[HEX_WIDTH];
             int lowIndex = component * 2;
-            long high = lowIndex + 1 == Int1088.LIMBS
-                    ? coordinate.limb(Int1088.LIMBS - 1) >> 63 : coordinate.limb(lowIndex + 1);
+            long high = lowIndex + 1 == Int1088.LIMBS ? coordinate.limb(Int1088.LIMBS - 1) >> 63 : coordinate.limb(lowIndex + 1);
             writeHex(text, 0, high);
             writeHex(text, 16, coordinate.limb(lowIndex));
             path = path.resolve(new String(text));
@@ -46,11 +45,7 @@ final class RegionPathComponents {
         Path absolute = file.toAbsolutePath().normalize();
         if (!absolute.startsWith(root)) return Optional.empty();
         Path relative = root.relativize(absolute);
-        if (relative.getNameCount() != 22
-                || !relative.getName(0).toString().equals(tree)
-                || !relative.getName(1).toString().equals("x")
-                || !relative.getName(11).toString().equals("z")
-                || !relative.getName(21).toString().equals(leaf)) {
+        if (relative.getNameCount() != 22 || !relative.getName(0).toString().equals(tree) || !relative.getName(1).toString().equals("x") || !relative.getName(11).toString().equals("z") || !relative.getName(21).toString().equals(leaf)) {
             return Optional.empty();
         }
         Int1088 x = parseAxis(relative, 2);

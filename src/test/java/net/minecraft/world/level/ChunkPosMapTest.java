@@ -1,16 +1,18 @@
 package net.minecraft.world.level;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
+
+import org.junit.jupiter.api.Test;
+
+import java.lang.management.ManagementFactory;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.lang.management.ManagementFactory;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class ChunkPosMapTest {
     @Test
@@ -75,13 +77,16 @@ class ChunkPosMapTest {
     void rawProbesRetainEveryLimbAndDefaultReturnValue() {
         ChunkPosMap<String> map = new ChunkPosMap<>(1);
         map.defaultReturnValue("missing");
-        List<ChunkPos> keys = List.of(ChunkPos.ZERO, new ChunkPos(-1L, Long.MIN_VALUE),
-                new ChunkPos(Int1088.of(13L, 7L), Int1088.of(17L, -8L)),
-                new ChunkPos(Int1088.of(13L, 8L), Int1088.of(17L, -8L)),
-                new ChunkPos(Int1088.of(14L, 7L), Int1088.of(17L, -8L)),
-                new ChunkPos(Int1088.of(13L, 7L), Int1088.of(17L, -9L)),
-                new ChunkPos(Int1088.of(13L, 7L), Int1088.of(18L, -8L)),
-                new ChunkPos(WorldBounds.MIN_CHUNK, WorldBounds.MAX_CHUNK));
+        List<ChunkPos> keys =
+                List.of(
+                        ChunkPos.ZERO,
+                        new ChunkPos(-1L, Long.MIN_VALUE),
+                        new ChunkPos(Int1088.of(13L, 7L), Int1088.of(17L, -8L)),
+                        new ChunkPos(Int1088.of(13L, 8L), Int1088.of(17L, -8L)),
+                        new ChunkPos(Int1088.of(14L, 7L), Int1088.of(17L, -8L)),
+                        new ChunkPos(Int1088.of(13L, 7L), Int1088.of(17L, -9L)),
+                        new ChunkPos(Int1088.of(13L, 7L), Int1088.of(18L, -8L)),
+                        new ChunkPos(WorldBounds.MIN_CHUNK, WorldBounds.MAX_CHUNK));
         for (int i = 0; i < keys.size(); ++i) map.put(keys.get(i), "value" + i);
         map.put(null, "null key");
         for (ChunkPos key : keys) {
@@ -103,8 +108,7 @@ class ChunkPosMapTest {
         Map<ChunkPos, Integer> expected = new HashMap<>();
         Random random = new Random(0x128L);
         for (int i = 0; i < 4096; ++i) {
-            ChunkPos key = new ChunkPos(Int1088.of(random.nextLong(), random.nextInt(128) - 64),
-                    Int1088.of(random.nextLong(), random.nextInt(128) - 64));
+            ChunkPos key = new ChunkPos(Int1088.of(random.nextLong(), random.nextInt(128) - 64), Int1088.of(random.nextLong(), random.nextInt(128) - 64));
             map.put(key, Integer.valueOf(i));
             expected.put(key, i);
         }
@@ -129,7 +133,10 @@ class ChunkPosMapTest {
         int bucket = it.unimi.dsi.fastutil.HashCommon.mix(first.hashCode()) & 7;
         for (int i = 0; i < 1000; ++i) {
             ChunkPos candidate = new ChunkPos(i, 42);
-            if ((it.unimi.dsi.fastutil.HashCommon.mix(candidate.hashCode()) & 7) == bucket) { second = candidate; break; }
+            if ((it.unimi.dsi.fastutil.HashCommon.mix(candidate.hashCode()) & 7) == bucket) {
+                second = candidate;
+                break;
+            }
         }
         assertNotNull(second);
         assertNotEquals(first, second);
@@ -144,8 +151,7 @@ class ChunkPosMapTest {
     @Test
     void containingBlockProbeUsesSignedFullWidthShift() {
         ChunkPosMap<String> map = new ChunkPosMap<>();
-        for (Int1088 coordinate : List.of(Int1088.MIN, Int1088.MAX, Int1088.of(-1L, 7L),
-                Int1088.of(0L, -8L), Int1088.fromLong(-1L))) {
+        for (Int1088 coordinate : List.of(Int1088.MIN, Int1088.MAX, Int1088.of(-1L, 7L), Int1088.of(0L, -8L), Int1088.fromLong(-1L))) {
             BlockPos block = new BlockPos(coordinate, 64, coordinate);
             map.put(new ChunkPos(block), "found");
             assertEquals("found", map.getContaining(block));
@@ -167,8 +173,7 @@ class ChunkPosMapTest {
                 words[limb] = 1L;
                 Int1088 coordinate = Int1088.fromFixedLimbs(words);
                 if (sign < 0) coordinate = coordinate.negate();
-                for (ChunkPos key : List.of(new ChunkPos(coordinate, Int1088.ZERO),
-                        new ChunkPos(Int1088.ZERO, coordinate))) {
+                for (ChunkPos key : List.of(new ChunkPos(coordinate, Int1088.ZERO), new ChunkPos(Int1088.ZERO, coordinate))) {
                     int value = expected.size();
                     assertNull(expected.put(key, value));
                     map.put(key, value);

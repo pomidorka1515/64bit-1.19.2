@@ -1,7 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.function.Function;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -12,6 +12,8 @@ import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.function.Function;
 
 public class SetWalkTargetAwayFrom<T> extends Behavior<PathfinderMob> {
     private final MemoryModuleType<T> walkAwayFromMemory;
@@ -36,10 +38,8 @@ public class SetWalkTargetAwayFrom<T> extends Behavior<PathfinderMob> {
     }
 
     protected boolean checkExtraStartConditions(ServerLevel pLevel, PathfinderMob pOwner) {
-        if (this.alreadyWalkingAwayFromPosWithSameSpeed(pOwner))
-            return false;
-        return this.getPosToAvoid(pOwner).relativeTo(pOwner.sectorPosition()).lengthSqr()
-                < (double) (this.desiredDistance * this.desiredDistance);
+        if (this.alreadyWalkingAwayFromPosWithSameSpeed(pOwner)) return false;
+        return this.getPosToAvoid(pOwner).relativeTo(pOwner.sectorPosition()).lengthSqr() < (double) (this.desiredDistance * this.desiredDistance);
     }
 
     private SectorVec3 getPosToAvoid(PathfinderMob pPathfinder) {
@@ -69,8 +69,7 @@ public class SetWalkTargetAwayFrom<T> extends Behavior<PathfinderMob> {
         for (int i = 0; i < 10; ++i) {
             SectorVec3 target = LandRandomPos.getSectorPosAway(mob, 16, 7, avoid);
             if (target != null) {
-                mob.getBrain().setMemory(MemoryModuleType.WALK_TARGET,
-                        new WalkTarget(target, speedModifier, 0));
+                mob.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(target, speedModifier, 0));
                 return;
             }
         }

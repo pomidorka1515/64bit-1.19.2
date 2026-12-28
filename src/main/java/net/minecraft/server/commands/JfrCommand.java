@@ -4,8 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import java.nio.file.Path;
-import java.nio.file.Paths;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.commands.CommandSourceStack;
@@ -16,25 +15,34 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.util.profiling.jfr.Environment;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
 
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
 public class JfrCommand {
     private static final SimpleCommandExceptionType START_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.jfr.start.failed"));
-    private static final DynamicCommandExceptionType DUMP_FAILED = new DynamicCommandExceptionType((p_183652_) -> {
-        return Component.translatable("commands.jfr.dump.failed", p_183652_);
-    });
+    private static final DynamicCommandExceptionType DUMP_FAILED =
+            new DynamicCommandExceptionType(p_183652_ -> {
+                return Component.translatable("commands.jfr.dump.failed", p_183652_);
+            });
 
-    private JfrCommand() {
-    }
+    private JfrCommand() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> pDispatcher) {
-        pDispatcher.register(Commands.literal("jfr").requires((p_183661_) -> {
-                                                      return p_183661_.hasPermission(4);
-                                                  })
-                        .then(Commands.literal("start").executes((p_183657_) -> {
-                            return startJfr(p_183657_.getSource());
-                        }))
-                        .then(Commands.literal("stop").executes((p_183648_) -> {
-                            return stopJfr(p_183648_.getSource());
-                        })));
+        pDispatcher.register(
+                Commands.literal("jfr")
+                        .requires(p_183661_ -> {
+                            return p_183661_.hasPermission(4);
+                        })
+                        .then(
+                                Commands.literal("start")
+                                        .executes(p_183657_ -> {
+                                            return startJfr(p_183657_.getSource());
+                                        }))
+                        .then(
+                                Commands.literal("stop")
+                                        .executes(p_183648_ -> {
+                                            return stopJfr(p_183648_.getSource());
+                                        })));
     }
 
     private static int startJfr(CommandSourceStack pSource) throws CommandSyntaxException {
@@ -51,9 +59,12 @@ public class JfrCommand {
         try {
             Path path = Paths.get(".").relativize(JvmProfiler.INSTANCE.stop().normalize());
             Path path1 = pSource.getServer().isPublished() && !SharedConstants.IS_RUNNING_IN_IDE ? path : path.toAbsolutePath();
-            Component component = Component.literal(path.toString()).withStyle(ChatFormatting.UNDERLINE).withStyle((p_183655_) -> {
-                return p_183655_.withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, path1.toString())).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("chat.copy.click")));
-            });
+            Component component =
+                    Component.literal(path.toString())
+                            .withStyle(ChatFormatting.UNDERLINE)
+                            .withStyle(p_183655_ -> {
+                                return p_183655_.withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, path1.toString())).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("chat.copy.click")));
+                            });
             pSource.sendSuccess(Component.translatable("commands.jfr.stopped", component), false);
             return 1;
         } catch (Throwable throwable) {

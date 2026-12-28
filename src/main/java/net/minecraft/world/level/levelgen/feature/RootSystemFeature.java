@@ -1,16 +1,18 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
-import java.util.function.Predicate;
+
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Int1088;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.RootSystemConfiguration;
+
+import java.util.function.Predicate;
 
 public class RootSystemFeature extends Feature<RootSystemConfiguration> {
     public RootSystemFeature(Codec<RootSystemConfiguration> pCodec) {
@@ -89,9 +91,10 @@ public class RootSystemFeature extends Feature<RootSystemConfiguration> {
 
     private static void placeRootedDirt(WorldGenLevel pLevel, RootSystemConfiguration pConfig, RandomSource pRandom, Int1088 pX, Int1088 pZ, BlockPos.MutableBlockPos pPos) {
         int i = pConfig.rootRadius;
-        Predicate<BlockState> predicate = (p_204762_) -> {
-            return p_204762_.is(pConfig.rootReplaceable);
-        };
+        Predicate<BlockState> predicate =
+                p_204762_ -> {
+                    return p_204762_.is(pConfig.rootReplaceable);
+                };
 
         for (int j = 0; j < pConfig.rootPlacementAttempts; ++j) {
             pPos.setWithOffset(pPos, pRandom.nextInt(i) - pRandom.nextInt(i), 0, pRandom.nextInt(i) - pRandom.nextInt(i));

@@ -1,10 +1,11 @@
 package net.minecraft.network.chat;
 
-import java.time.Instant;
-import java.util.UUID;
 import net.minecraft.Util;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.Crypt;
+
+import java.time.Instant;
+import java.util.UUID;
 
 public record MessageSigner(UUID profileId, Instant timeStamp, long salt) {
     public MessageSigner(FriendlyByteBuf pBuffer) {

@@ -2,12 +2,11 @@ package net.minecraft.gametest.framework;
 
 import com.google.common.base.Stopwatch;
 import com.google.common.collect.Lists;
+
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
-import java.util.Collection;
-import java.util.concurrent.TimeUnit;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.server.level.ServerLevel;
@@ -16,10 +15,14 @@ import net.minecraft.world.level.block.entity.StructureBlockEntity;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 
+import java.util.Collection;
+import java.util.concurrent.TimeUnit;
+
+import javax.annotation.Nullable;
+
 public class GameTestInfo {
     private final TestFunction testFunction;
-    @Nullable
-    private BlockPos structureBlockPos;
+    @Nullable private BlockPos structureBlockPos;
     private final ServerLevel level;
     private final Collection<GameTestListener> listeners = Lists.newArrayList();
     private final int timeoutTicks;
@@ -31,10 +34,8 @@ public class GameTestInfo {
     private final Stopwatch timer = Stopwatch.createUnstarted();
     private boolean done;
     private final Rotation rotation;
-    @Nullable
-    private Throwable error;
-    @Nullable
-    private StructureBlockEntity structureBlockEntity;
+    @Nullable private Throwable error;
+    @Nullable private StructureBlockEntity structureBlockEntity;
 
     public GameTestInfo(TestFunction pFunction, Rotation pRotation, ServerLevel pServerLevel) {
         this.testFunction = pFunction;
@@ -57,11 +58,11 @@ public class GameTestInfo {
             this.tickInternal();
             if (this.isDone()) {
                 if (this.error != null) {
-                    this.listeners.forEach((p_177482_) -> {
+                    this.listeners.forEach(p_177482_ -> {
                         p_177482_.testFailed(this);
                     });
                 } else {
-                    this.listeners.forEach((p_177480_) -> {
+                    this.listeners.forEach(p_177480_ -> {
                         p_177480_.testPassed(this);
                     });
                 }
@@ -95,7 +96,7 @@ public class GameTestInfo {
                 if (this.sequences.isEmpty()) {
                     this.fail(new GameTestTimeoutException("Didn't succeed or fail within " + this.testFunction.getMaxTicks() + " ticks"));
                 } else {
-                    this.sequences.forEach((p_177478_) -> {
+                    this.sequences.forEach(p_177478_ -> {
                         p_177478_.tickAndFailIfNotComplete(this.tickCount);
                     });
                     if (this.error == null) {
@@ -103,7 +104,7 @@ public class GameTestInfo {
                     }
                 }
             } else {
-                this.sequences.forEach((p_177476_) -> {
+                this.sequences.forEach(p_177476_ -> {
                     p_177476_.tickAndContinue(this.tickCount);
                 });
             }
@@ -213,7 +214,7 @@ public class GameTestInfo {
         this.structureBlockPos = this.structureBlockEntity.getBlockPos();
         this.structureBlockEntity.setStructureName(this.getTestName());
         StructureUtils.addCommandBlockAndButtonToStartTest(this.structureBlockPos, new BlockPos(1, 0, -1), this.getRotation(), this.level);
-        this.listeners.forEach((p_127630_) -> {
+        this.listeners.forEach(p_127630_ -> {
             p_127630_.testStructureLoaded(this);
         });
     }

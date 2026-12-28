@@ -4,8 +4,7 @@ public final class EndRingsMode {
     public static final String LEVEL_DATA_KEY = "EndRingsMode";
     private static volatile boolean enabled = true;
 
-    private EndRingsMode() {
-    }
+    private EndRingsMode() {}
 
     public static boolean isEnabled() {
         return enabled;

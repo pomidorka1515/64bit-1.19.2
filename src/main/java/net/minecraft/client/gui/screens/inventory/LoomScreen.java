@@ -4,8 +4,7 @@ import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Pair;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
@@ -37,6 +36,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.List;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
     private static final ResourceLocation BG_LOCATION = new ResourceLocation("textures/gui/container/loom.png");
@@ -49,8 +52,7 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
     private static final int PATTERNS_X = 60;
     private static final int PATTERNS_Y = 13;
     private ModelPart flag;
-    @Nullable
-    private List<Pair<Holder<BannerPattern>, DyeColor>> resultBannerPatterns;
+    @Nullable private List<Pair<Holder<BannerPattern>, DyeColor>> resultBannerPatterns;
     private ItemStack bannerStack = ItemStack.EMPTY;
     private ItemStack dyeStack = ItemStack.EMPTY;
     private ItemStack patternStack = ItemStack.EMPTY;
@@ -128,7 +130,7 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
             int l2 = j + 13;
             List<Holder<BannerPattern>> list = this.menu.getSelectablePatterns();
 
-        label63:
+            label63:
             for (int l = 0; l < 4; ++l) {
                 for (int i1 = 0; i1 < 4; ++i1) {
                     int j1 = l + this.startRow;

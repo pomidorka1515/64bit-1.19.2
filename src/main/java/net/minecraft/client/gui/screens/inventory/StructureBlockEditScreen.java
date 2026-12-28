@@ -2,9 +2,7 @@ package net.minecraft.client.gui.screens.inventory;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.text.DecimalFormat;
-import java.text.DecimalFormatSymbols;
-import java.util.Locale;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -23,6 +21,10 @@ import net.minecraft.world.level.block.state.properties.StructureMode;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.Locale;
+
 @OnlyIn(Dist.CLIENT)
 public class StructureBlockEditScreen extends Screen {
     private static final Component NAME_LABEL = Component.translatable("structure_block.structure_name");
@@ -35,10 +37,12 @@ public class StructureBlockEditScreen extends Screen {
     private static final Component SHOW_AIR_LABEL = Component.translatable("structure_block.show_air");
     private static final Component SHOW_BOUNDING_BOX_LABEL = Component.translatable("structure_block.show_boundingbox");
     private static final ImmutableList<StructureMode> ALL_MODES = ImmutableList.copyOf(StructureMode.values());
-    private static final ImmutableList<StructureMode> DEFAULT_MODES = ALL_MODES.stream().filter((p_169859_) -> {
-                                                                                            return p_169859_ != StructureMode.DATA;
-                                                                                        })
-                                                                              .collect(ImmutableList.toImmutableList());
+    private static final ImmutableList<StructureMode> DEFAULT_MODES =
+            ALL_MODES.stream()
+                    .filter(p_169859_ -> {
+                        return p_169859_ != StructureMode.DATA;
+                    })
+                    .collect(ImmutableList.toImmutableList());
     private final StructureBlockEntity structure;
     private Mirror initialMirror = Mirror.NONE;
     private Rotation initialRotation = Rotation.NONE;
@@ -106,79 +110,200 @@ public class StructureBlockEditScreen extends Screen {
 
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.addRenderableWidget(new Button(this.width / 2 - 4 - 150, 210, 150, 20, CommonComponents.GUI_DONE, (p_99460_) -> {
-            this.onDone();
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 + 4, 210, 150, 20, CommonComponents.GUI_CANCEL, (p_99457_) -> {
-            this.onCancel();
-        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 4 - 150,
+                        210,
+                        150,
+                        20,
+                        CommonComponents.GUI_DONE,
+                        p_99460_ -> {
+                            this.onDone();
+                        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 + 4,
+                        210,
+                        150,
+                        20,
+                        CommonComponents.GUI_CANCEL,
+                        p_99457_ -> {
+                            this.onCancel();
+                        }));
         this.initialMirror = this.structure.getMirror();
         this.initialRotation = this.structure.getRotation();
         this.initialMode = this.structure.getMode();
         this.initialEntityIgnoring = this.structure.isIgnoreEntities();
         this.initialShowAir = this.structure.getShowAir();
         this.initialShowBoundingBox = this.structure.getShowBoundingBox();
-        this.saveButton = this.addRenderableWidget(new Button(this.width / 2 + 4 + 100, 185, 50, 20, Component.translatable("structure_block.button.save"), (p_99454_) -> {
-            if (this.structure.getMode() == StructureMode.SAVE) {
-                this.sendToServer(StructureBlockEntity.UpdateType.SAVE_AREA);
-                this.minecraft.setScreen((Screen) null);
-            }
-        }));
-        this.loadButton = this.addRenderableWidget(new Button(this.width / 2 + 4 + 100, 185, 50, 20, Component.translatable("structure_block.button.load"), (p_99451_) -> {
-            if (this.structure.getMode() == StructureMode.LOAD) {
-                this.sendToServer(StructureBlockEntity.UpdateType.LOAD_AREA);
-                this.minecraft.setScreen((Screen) null);
-            }
-        }));
-        this.addRenderableWidget(CycleButton.<StructureMode>builder((p_169852_) -> {
-                                                return Component.translatable("structure_block.mode." + p_169852_.getSerializedName());
-                                            })
+        this.saveButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 + 4 + 100,
+                                185,
+                                50,
+                                20,
+                                Component.translatable("structure_block.button.save"),
+                                p_99454_ -> {
+                                    if (this.structure.getMode() == StructureMode.SAVE) {
+                                        this.sendToServer(StructureBlockEntity.UpdateType.SAVE_AREA);
+                                        this.minecraft.setScreen((Screen) null);
+                                    }
+                                }));
+        this.loadButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 + 4 + 100,
+                                185,
+                                50,
+                                20,
+                                Component.translatable("structure_block.button.load"),
+                                p_99451_ -> {
+                                    if (this.structure.getMode() == StructureMode.LOAD) {
+                                        this.sendToServer(StructureBlockEntity.UpdateType.LOAD_AREA);
+                                        this.minecraft.setScreen((Screen) null);
+                                    }
+                                }));
+        this.addRenderableWidget(
+                CycleButton.<StructureMode>builder(
+                                p_169852_ -> {
+                                    return Component.translatable("structure_block.mode." + p_169852_.getSerializedName());
+                                })
                         .withValues(DEFAULT_MODES, ALL_MODES)
                         .displayOnlyValue()
                         .withInitialValue(this.initialMode)
-                        .create(this.width / 2 - 4 - 150, 185, 50, 20, Component.literal("MODE"), (p_169846_, p_169847_) -> {
-                            this.structure.setMode(p_169847_);
-                            this.updateMode(p_169847_);
-                        }));
-        this.detectButton = this.addRenderableWidget(new Button(this.width / 2 + 4 + 100, 120, 50, 20, Component.translatable("structure_block.button.detect_size"), (p_99443_) -> {
-            if (this.structure.getMode() == StructureMode.SAVE) {
-                this.sendToServer(StructureBlockEntity.UpdateType.SCAN_AREA);
-                this.minecraft.setScreen((Screen) null);
-            }
-        }));
-        this.includeEntitiesButton = this.addRenderableWidget(CycleButton.onOffBuilder(!this.structure.isIgnoreEntities()).displayOnlyValue().create(this.width / 2 + 4 + 100, 160, 50, 20, INCLUDE_ENTITIES_LABEL, (p_169861_, p_169862_) -> {
-            this.structure.setIgnoreEntities(!p_169862_);
-        }));
-        this.mirrorButton = this.addRenderableWidget(CycleButton.builder(Mirror::symbol).withValues(Mirror.values()).displayOnlyValue().withInitialValue(this.initialMirror).create(this.width / 2 - 20, 185, 40, 20, Component.literal("MIRROR"), (p_169843_, p_169844_) -> {
-            this.structure.setMirror(p_169844_);
-        }));
-        this.toggleAirButton = this.addRenderableWidget(CycleButton.onOffBuilder(this.structure.getShowAir()).displayOnlyValue().create(this.width / 2 + 4 + 100, 80, 50, 20, SHOW_AIR_LABEL, (p_169856_, p_169857_) -> {
-            this.structure.setShowAir(p_169857_);
-        }));
-        this.toggleBoundingBox = this.addRenderableWidget(CycleButton.onOffBuilder(this.structure.getShowBoundingBox()).displayOnlyValue().create(this.width / 2 + 4 + 100, 80, 50, 20, SHOW_BOUNDING_BOX_LABEL, (p_169849_, p_169850_) -> {
-            this.structure.setShowBoundingBox(p_169850_);
-        }));
-        this.rot0Button = this.addRenderableWidget(new Button(this.width / 2 - 1 - 40 - 1 - 40 - 20, 185, 40, 20, Component.literal("0"), (p_99425_) -> {
-            this.structure.setRotation(Rotation.NONE);
-            this.updateDirectionButtons();
-        }));
-        this.rot90Button = this.addRenderableWidget(new Button(this.width / 2 - 1 - 40 - 20, 185, 40, 20, Component.literal("90"), (p_99415_) -> {
-            this.structure.setRotation(Rotation.CLOCKWISE_90);
-            this.updateDirectionButtons();
-        }));
-        this.rot180Button = this.addRenderableWidget(new Button(this.width / 2 + 1 + 20, 185, 40, 20, Component.literal("180"), (p_169854_) -> {
-            this.structure.setRotation(Rotation.CLOCKWISE_180);
-            this.updateDirectionButtons();
-        }));
-        this.rot270Button = this.addRenderableWidget(new Button(this.width / 2 + 1 + 40 + 1 + 20, 185, 40, 20, Component.literal("270"), (p_169841_) -> {
-            this.structure.setRotation(Rotation.COUNTERCLOCKWISE_90);
-            this.updateDirectionButtons();
-        }));
-        this.nameEdit = new EditBox(this.font, this.width / 2 - 152, 40, 300, 20, Component.translatable("structure_block.structure_name")) {
-            public boolean charTyped(char p_99476_, int p_99477_) {
-                return !StructureBlockEditScreen.this.isValidCharacterForName(this.getValue(), p_99476_, this.getCursorPosition()) ? false : super.charTyped(p_99476_, p_99477_);
-            }
-        };
+                        .create(
+                                this.width / 2 - 4 - 150,
+                                185,
+                                50,
+                                20,
+                                Component.literal("MODE"),
+                                (p_169846_, p_169847_) -> {
+                                    this.structure.setMode(p_169847_);
+                                    this.updateMode(p_169847_);
+                                }));
+        this.detectButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 + 4 + 100,
+                                120,
+                                50,
+                                20,
+                                Component.translatable("structure_block.button.detect_size"),
+                                p_99443_ -> {
+                                    if (this.structure.getMode() == StructureMode.SAVE) {
+                                        this.sendToServer(StructureBlockEntity.UpdateType.SCAN_AREA);
+                                        this.minecraft.setScreen((Screen) null);
+                                    }
+                                }));
+        this.includeEntitiesButton =
+                this.addRenderableWidget(
+                        CycleButton.onOffBuilder(!this.structure.isIgnoreEntities())
+                                .displayOnlyValue()
+                                .create(
+                                        this.width / 2 + 4 + 100,
+                                        160,
+                                        50,
+                                        20,
+                                        INCLUDE_ENTITIES_LABEL,
+                                        (p_169861_, p_169862_) -> {
+                                            this.structure.setIgnoreEntities(!p_169862_);
+                                        }));
+        this.mirrorButton =
+                this.addRenderableWidget(
+                        CycleButton.builder(Mirror::symbol)
+                                .withValues(Mirror.values())
+                                .displayOnlyValue()
+                                .withInitialValue(this.initialMirror)
+                                .create(
+                                        this.width / 2 - 20,
+                                        185,
+                                        40,
+                                        20,
+                                        Component.literal("MIRROR"),
+                                        (p_169843_, p_169844_) -> {
+                                            this.structure.setMirror(p_169844_);
+                                        }));
+        this.toggleAirButton =
+                this.addRenderableWidget(
+                        CycleButton.onOffBuilder(this.structure.getShowAir())
+                                .displayOnlyValue()
+                                .create(
+                                        this.width / 2 + 4 + 100,
+                                        80,
+                                        50,
+                                        20,
+                                        SHOW_AIR_LABEL,
+                                        (p_169856_, p_169857_) -> {
+                                            this.structure.setShowAir(p_169857_);
+                                        }));
+        this.toggleBoundingBox =
+                this.addRenderableWidget(
+                        CycleButton.onOffBuilder(this.structure.getShowBoundingBox())
+                                .displayOnlyValue()
+                                .create(
+                                        this.width / 2 + 4 + 100,
+                                        80,
+                                        50,
+                                        20,
+                                        SHOW_BOUNDING_BOX_LABEL,
+                                        (p_169849_, p_169850_) -> {
+                                            this.structure.setShowBoundingBox(p_169850_);
+                                        }));
+        this.rot0Button =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 - 1 - 40 - 1 - 40 - 20,
+                                185,
+                                40,
+                                20,
+                                Component.literal("0"),
+                                p_99425_ -> {
+                                    this.structure.setRotation(Rotation.NONE);
+                                    this.updateDirectionButtons();
+                                }));
+        this.rot90Button =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 - 1 - 40 - 20,
+                                185,
+                                40,
+                                20,
+                                Component.literal("90"),
+                                p_99415_ -> {
+                                    this.structure.setRotation(Rotation.CLOCKWISE_90);
+                                    this.updateDirectionButtons();
+                                }));
+        this.rot180Button =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 + 1 + 20,
+                                185,
+                                40,
+                                20,
+                                Component.literal("180"),
+                                p_169854_ -> {
+                                    this.structure.setRotation(Rotation.CLOCKWISE_180);
+                                    this.updateDirectionButtons();
+                                }));
+        this.rot270Button =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 + 1 + 40 + 1 + 20,
+                                185,
+                                40,
+                                20,
+                                Component.literal("270"),
+                                p_169841_ -> {
+                                    this.structure.setRotation(Rotation.COUNTERCLOCKWISE_90);
+                                    this.updateDirectionButtons();
+                                }));
+        this.nameEdit =
+                new EditBox(this.font, this.width / 2 - 152, 40, 300, 20, Component.translatable("structure_block.structure_name")) {
+                    public boolean charTyped(char p_99476_, int p_99477_) {
+                        return !StructureBlockEditScreen.this.isValidCharacterForName(this.getValue(), p_99476_, this.getCursorPosition()) ? false : super.charTyped(p_99476_, p_99477_);
+                    }
+                };
         this.nameEdit.setMaxLength(128);
         this.nameEdit.setValue(this.structure.getStructureName());
         this.addWidget(this.nameEdit);
@@ -339,7 +464,24 @@ public class StructureBlockEditScreen extends Screen {
         Vec3i vec3i = new Vec3i(this.parseCoordinate(this.sizeXEdit.getValue()), this.parseCoordinate(this.sizeYEdit.getValue()), this.parseCoordinate(this.sizeZEdit.getValue()));
         float f = this.parseIntegrity(this.integrityEdit.getValue());
         long i = this.parseSeed(this.seedEdit.getValue());
-        this.minecraft.getConnection().send(new ServerboundSetStructureBlockPacket(this.structure.getBlockPos(), pUpdateType, this.structure.getMode(), this.nameEdit.getValue(), blockpos, vec3i, this.structure.getMirror(), this.structure.getRotation(), this.dataEdit.getValue(), this.structure.isIgnoreEntities(), this.structure.getShowAir(), this.structure.getShowBoundingBox(), f, i));
+        this.minecraft
+                .getConnection()
+                .send(
+                        new ServerboundSetStructureBlockPacket(
+                                this.structure.getBlockPos(),
+                                pUpdateType,
+                                this.structure.getMode(),
+                                this.nameEdit.getValue(),
+                                blockpos,
+                                vec3i,
+                                this.structure.getMirror(),
+                                this.structure.getRotation(),
+                                this.dataEdit.getValue(),
+                                this.structure.isIgnoreEntities(),
+                                this.structure.getShowAir(),
+                                this.structure.getShowBoundingBox(),
+                                f,
+                                i));
         return true;
     }
 

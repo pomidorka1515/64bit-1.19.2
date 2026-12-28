@@ -4,11 +4,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.datafixers.util.Pair;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+
 import net.minecraft.client.model.ShieldModel;
 import net.minecraft.client.model.SkullModelBase;
 import net.minecraft.client.model.TridentModel;
@@ -54,16 +50,26 @@ import net.minecraft.world.level.block.entity.TrappedChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.apache.commons.lang3.StringUtils;
+
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 @OnlyIn(Dist.CLIENT)
 public class BlockEntityWithoutLevelRenderer implements ResourceManagerReloadListener {
-    private static final ShulkerBoxBlockEntity[] SHULKER_BOXES = Arrays.stream(DyeColor.values()).sorted(Comparator.comparingInt(DyeColor::getId)).map((p_172557_) -> {
-                                                                                                                                                      return new ShulkerBoxBlockEntity(p_172557_, BlockPos.ZERO, Blocks.SHULKER_BOX.defaultBlockState());
-                                                                                                                                                  })
-                                                                         .toArray((p_172553_) -> {
-                                                                             return new ShulkerBoxBlockEntity[p_172553_];
-                                                                         });
+    private static final ShulkerBoxBlockEntity[] SHULKER_BOXES =
+            Arrays.stream(DyeColor.values())
+                    .sorted(Comparator.comparingInt(DyeColor::getId))
+                    .map(p_172557_ -> {
+                        return new ShulkerBoxBlockEntity(p_172557_, BlockPos.ZERO, Blocks.SHULKER_BOX.defaultBlockState());
+                    })
+                    .toArray(p_172553_ -> {
+                        return new ShulkerBoxBlockEntity[p_172553_];
+                    });
     private static final ShulkerBoxBlockEntity DEFAULT_SHULKER_BOX = new ShulkerBoxBlockEntity(BlockPos.ZERO, Blocks.SHULKER_BOX.defaultBlockState());
     private final ChestBlockEntity chest = new ChestBlockEntity(BlockPos.ZERO, Blocks.CHEST.defaultBlockState());
     private final ChestBlockEntity trappedChest = new TrappedChestBlockEntity(BlockPos.ZERO, Blocks.TRAPPED_CHEST.defaultBlockState());
@@ -101,9 +107,11 @@ public class BlockEntityWithoutLevelRenderer implements ResourceManagerReloadLis
                     } else if (compoundtag.contains("SkullOwner", 8) && !StringUtils.isBlank(compoundtag.getString("SkullOwner"))) {
                         gameprofile = new GameProfile((UUID) null, compoundtag.getString("SkullOwner"));
                         compoundtag.remove("SkullOwner");
-                        SkullBlockEntity.updateGameprofile(gameprofile, (p_172560_) -> {
-                            compoundtag.put("SkullOwner", NbtUtils.writeGameProfile(new CompoundTag(), p_172560_));
-                        });
+                        SkullBlockEntity.updateGameprofile(
+                                gameprofile,
+                                p_172560_ -> {
+                                    compoundtag.put("SkullOwner", NbtUtils.writeGameProfile(new CompoundTag(), p_172560_));
+                                });
                     }
                 }
 

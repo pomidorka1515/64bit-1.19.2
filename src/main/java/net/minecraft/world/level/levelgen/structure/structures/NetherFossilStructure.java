@@ -2,7 +2,7 @@ package net.minecraft.world.level.levelgen.structure.structures;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Optional;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
@@ -17,13 +17,21 @@ import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 
+import java.util.Optional;
+
 public class NetherFossilStructure extends Structure {
-    public static final Codec<NetherFossilStructure> CODEC = RecordCodecBuilder.create((p_228585_) -> {
-        return p_228585_.group(settingsCodec(p_228585_), HeightProvider.CODEC.fieldOf("height").forGetter((p_228583_) -> {
-                            return p_228583_.height;
-                        }))
-                .apply(p_228585_, NetherFossilStructure::new);
-    });
+    public static final Codec<NetherFossilStructure> CODEC =
+            RecordCodecBuilder.create(p_228585_ -> {
+                return p_228585_
+                        .group(
+                                settingsCodec(p_228585_),
+                                HeightProvider.CODEC
+                                        .fieldOf("height")
+                                        .forGetter(p_228583_ -> {
+                                            return p_228583_.height;
+                                        }))
+                        .apply(p_228585_, NetherFossilStructure::new);
+            });
     public final HeightProvider height;
 
     public NetherFossilStructure(Structure.StructureSettings p_228573_, HeightProvider p_228574_) {
@@ -54,9 +62,12 @@ public class NetherFossilStructure extends Structure {
             return Optional.empty();
         } else {
             BlockPos blockpos = new BlockPos(i, l, j);
-            return Optional.of(new Structure.GenerationStub(blockpos, (p_228581_) -> {
-                NetherFossilPieces.addPieces(p_228576_.structureTemplateManager(), p_228581_, worldgenrandom, blockpos);
-            }));
+            return Optional.of(
+                    new Structure.GenerationStub(
+                            blockpos,
+                            p_228581_ -> {
+                                NetherFossilPieces.addPieces(p_228576_.structureTemplateManager(), p_228581_, worldgenrandom, blockpos);
+                            }));
         }
     }
 

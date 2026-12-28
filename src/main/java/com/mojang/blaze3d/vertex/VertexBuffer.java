@@ -4,12 +4,15 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Matrix4f;
-import java.nio.ByteBuffer;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.nio.ByteBuffer;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class VertexBuffer implements AutoCloseable {
@@ -20,10 +23,8 @@ public class VertexBuffer implements AutoCloseable {
     private int vertexBufferId;
     private int indexBufferId;
     private int arrayObjectId;
-    @Nullable
-    private VertexFormat format;
-    @Nullable
-    private RenderSystem.AutoStorageIndexBuffer sequentialIndices;
+    @Nullable private VertexFormat format;
+    @Nullable private RenderSystem.AutoStorageIndexBuffer sequentialIndices;
     private VertexFormat.IndexType indexType;
     private int indexCount;
     private VertexFormat.Mode mode;

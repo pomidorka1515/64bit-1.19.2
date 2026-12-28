@@ -1,9 +1,7 @@
 package net.minecraft.client.model.geom;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
+
 import net.minecraft.client.model.AllayModel;
 import net.minecraft.client.model.ArmorStandArmorModel;
 import net.minecraft.client.model.ArmorStandModel;
@@ -95,6 +93,10 @@ import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @OnlyIn(Dist.CLIENT)
 public class LayerDefinitions {
@@ -290,14 +292,17 @@ public class LayerDefinitions {
         }
 
         LayerDefinition layerdefinition20 = SignRenderer.createSignLayer();
-        WoodType.values().forEach((p_171114_) -> {
-            builder.put(ModelLayers.createSignModelName(p_171114_), layerdefinition20);
-        });
+        WoodType.values()
+                .forEach(p_171114_ -> {
+                    builder.put(ModelLayers.createSignModelName(p_171114_), layerdefinition20);
+                });
         ImmutableMap<ModelLayerLocation, LayerDefinition> immutablemap = builder.build();
-        List<ModelLayerLocation> list = ModelLayers.getKnownLocations().filter((p_171117_) -> {
-                                                                           return !immutablemap.containsKey(p_171117_);
-                                                                       })
-                                                .collect(Collectors.toList());
+        List<ModelLayerLocation> list =
+                ModelLayers.getKnownLocations()
+                        .filter(p_171117_ -> {
+                            return !immutablemap.containsKey(p_171117_);
+                        })
+                        .collect(Collectors.toList());
         if (!list.isEmpty()) {
             throw new IllegalStateException("Missing layer definitions: " + list);
         } else {

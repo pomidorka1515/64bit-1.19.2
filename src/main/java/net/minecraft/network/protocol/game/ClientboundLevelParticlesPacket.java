@@ -10,9 +10,7 @@ import net.minecraft.world.phys.SectorVec3;
 /**
  * Particle packet whose horizontal origin remains split-coordinate exact.
  *
- * <p>The spread and velocity are local deltas and therefore remain ordinary
- * floats.  The source position is never reconstructed as an absolute X/Z
- * double on either side of the connection.</p>
+ * <p>The spread and velocity are local deltas and therefore remain ordinary floats. The source position is never reconstructed as an absolute X/Z double on either side of the connection.
  */
 public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketListener> {
     private final SectorVec3 position;
@@ -24,10 +22,7 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
     private final boolean overrideLimiter;
     private final ParticleOptions particle;
 
-    public <T extends ParticleOptions> ClientboundLevelParticlesPacket(T particle, boolean overrideLimiter,
-            SectorVec3 position,
-            float xDist, float yDist, float zDist,
-            float maxSpeed, int count) {
+    public <T extends ParticleOptions> ClientboundLevelParticlesPacket(T particle, boolean overrideLimiter, SectorVec3 position, float xDist, float yDist, float zDist, float maxSpeed, int count) {
         this.particle = particle;
         this.overrideLimiter = overrideLimiter;
         this.position = position;
@@ -76,13 +71,11 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
     }
 
     /** Lossy compatibility mirror; exact consumers must use {@link #getExactPosition()}. */
-
     public double getY() {
         return this.position.y();
     }
 
     /** Lossy compatibility mirror; exact consumers must use {@link #getExactPosition()}. */
-
     public float getXDist() {
         return this.xDist;
     }

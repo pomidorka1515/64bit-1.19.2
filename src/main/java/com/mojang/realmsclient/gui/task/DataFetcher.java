@@ -2,6 +2,13 @@ package com.mojang.realmsclient.gui.task;
 
 import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.util.TimeSource;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
+import org.slf4j.Logger;
+
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -10,11 +17,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
+
 import javax.annotation.Nullable;
-import net.minecraft.util.TimeSource;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import org.slf4j.Logger;
 
 @OnlyIn(Dist.CLIENT)
 public class DataFetcher {
@@ -43,8 +47,7 @@ public class DataFetcher {
     }
 
     @OnlyIn(Dist.CLIENT)
-    static record ComputationResult<T>(Either<T, Exception> value, long time) {
-    }
+    static record ComputationResult<T>(Either<T, Exception> value, long time) {}
 
     @OnlyIn(Dist.CLIENT)
     class SubscribedTask<T> {
@@ -114,8 +117,7 @@ public class DataFetcher {
     }
 
     @OnlyIn(Dist.CLIENT)
-    static record SuccessfulComputationResult<T>(T value, long time) {
-    }
+    static record SuccessfulComputationResult<T>(T value, long time) {}
 
     @OnlyIn(Dist.CLIENT)
     public class Task<T> {
@@ -123,10 +125,8 @@ public class DataFetcher {
         private final Callable<T> updater;
         private final long period;
         private final RepeatedDelayStrategy repeatStrategy;
-        @Nullable
-        private CompletableFuture<DataFetcher.ComputationResult<T>> pendingTask;
-        @Nullable
-        DataFetcher.SuccessfulComputationResult<T> lastResult;
+        @Nullable private CompletableFuture<DataFetcher.ComputationResult<T>> pendingTask;
+        @Nullable DataFetcher.SuccessfulComputationResult<T> lastResult;
         private long nextUpdate = -1L;
 
         Task(String p_239074_, Callable<T> p_239075_, long p_239076_, RepeatedDelayStrategy p_239077_) {
@@ -145,11 +145,13 @@ public class DataFetcher {
 
                 this.pendingTask = null;
                 long i = computationresult.time;
-                computationresult.value().ifLeft((p_239691_) -> {
-                                             this.lastResult = new DataFetcher.SuccessfulComputationResult<>(p_239691_, i);
-                                             this.nextUpdate = i + this.period * this.repeatStrategy.delayCyclesAfterSuccess();
-                                         })
-                        .ifRight((p_239281_) -> {
+                computationresult
+                        .value()
+                        .ifLeft(p_239691_ -> {
+                            this.lastResult = new DataFetcher.SuccessfulComputationResult<>(p_239691_, i);
+                            this.nextUpdate = i + this.period * this.repeatStrategy.delayCyclesAfterSuccess();
+                        })
+                        .ifRight(p_239281_ -> {
                             long j = this.repeatStrategy.delayCyclesAfterFailure();
                             DataFetcher.LOGGER.warn("Failed to process task {}, will repeat after {} cycles", this.id, j, p_239281_);
                             this.nextUpdate = i + this.period * j;
@@ -157,16 +159,19 @@ public class DataFetcher {
             }
 
             if (this.nextUpdate <= p_239710_) {
-                this.pendingTask = CompletableFuture.supplyAsync(() -> {
-                    try {
-                        T t = this.updater.call();
-                        long k = DataFetcher.this.timeSource.get(DataFetcher.this.resolution);
-                        return new DataFetcher.ComputationResult<>(Either.left(t), k);
-                    } catch (Exception exception) {
-                        long j = DataFetcher.this.timeSource.get(DataFetcher.this.resolution);
-                        return new DataFetcher.ComputationResult<>(Either.right(exception), j);
-                    }
-                }, DataFetcher.this.executor);
+                this.pendingTask =
+                        CompletableFuture.supplyAsync(
+                                () -> {
+                                    try {
+                                        T t = this.updater.call();
+                                        long k = DataFetcher.this.timeSource.get(DataFetcher.this.resolution);
+                                        return new DataFetcher.ComputationResult<>(Either.left(t), k);
+                                    } catch (Exception exception) {
+                                        long j = DataFetcher.this.timeSource.get(DataFetcher.this.resolution);
+                                        return new DataFetcher.ComputationResult<>(Either.right(exception), j);
+                                    }
+                                },
+                                DataFetcher.this.executor);
             }
         }
 

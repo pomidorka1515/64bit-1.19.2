@@ -1,6 +1,5 @@
 package net.minecraft.world.item.enchantment;
 
-import java.util.Map;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -8,6 +7,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
+
+import java.util.Map;
 
 public class ThornsEnchantment extends Enchantment {
     private static final float CHANCE_PER_LEVEL = 0.15F;
@@ -41,9 +42,13 @@ public class ThornsEnchantment extends Enchantment {
             }
 
             if (entry != null) {
-                entry.getValue().hurtAndBreak(2, pUser, (p_45208_) -> {
-                    p_45208_.broadcastBreakEvent(entry.getKey());
-                });
+                entry.getValue()
+                        .hurtAndBreak(
+                                2,
+                                pUser,
+                                p_45208_ -> {
+                                    p_45208_.broadcastBreakEvent(entry.getKey());
+                                });
             }
         }
     }

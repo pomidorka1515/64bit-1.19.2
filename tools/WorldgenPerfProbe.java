@@ -25,8 +25,7 @@ public final class WorldgenPerfProbe {
             }
             long offsets = System.nanoTime() - start;
             sink = sum;
-            System.out.printf("round %d: noise %.1f ns/op, offset+shift %.1f ns/op, checksum %d%n",
-                    round, noise / 200000.0, offsets / 200000.0, sum);
+            System.out.printf("round %d: noise %.1f ns/op, offset+shift %.1f ns/op, checksum %d%n", round, noise / 200000.0, offsets / 200000.0, sum);
         }
     }
 }

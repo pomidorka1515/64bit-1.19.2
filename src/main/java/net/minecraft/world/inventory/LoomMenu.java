@@ -1,7 +1,7 @@
 package net.minecraft.world.inventory;
 
 import com.google.common.collect.ImmutableList;
-import java.util.List;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
@@ -24,6 +24,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
+import java.util.List;
+
 public class LoomMenu extends AbstractContainerMenu {
     private static final int PATTERN_NOT_SET = -1;
     private static final int INV_SLOT_START = 4;
@@ -39,19 +41,21 @@ public class LoomMenu extends AbstractContainerMenu {
     private final Slot patternSlot;
     private final Slot resultSlot;
     long lastSoundTime;
-    private final Container inputContainer = new SimpleContainer(3) {
-        public void setChanged() {
-            super.setChanged();
-            LoomMenu.this.slotsChanged(this);
-            LoomMenu.this.slotUpdateListener.run();
-        }
-    };
-    private final Container outputContainer = new SimpleContainer(1) {
-        public void setChanged() {
-            super.setChanged();
-            LoomMenu.this.slotUpdateListener.run();
-        }
-    };
+    private final Container inputContainer =
+            new SimpleContainer(3) {
+                public void setChanged() {
+                    super.setChanged();
+                    LoomMenu.this.slotsChanged(this);
+                    LoomMenu.this.slotUpdateListener.run();
+                }
+            };
+    private final Container outputContainer =
+            new SimpleContainer(1) {
+                public void setChanged() {
+                    super.setChanged();
+                    LoomMenu.this.slotUpdateListener.run();
+                }
+            };
 
     public LoomMenu(int pContainerId, Inventory pPlayerInventory) {
         this(pContainerId, pPlayerInventory, ContainerLevelAccess.NULL);
@@ -60,43 +64,51 @@ public class LoomMenu extends AbstractContainerMenu {
     public LoomMenu(int pContainerId, Inventory pPlayerInventory, final ContainerLevelAccess pAccess) {
         super(MenuType.LOOM, pContainerId);
         this.access = pAccess;
-        this.bannerSlot = this.addSlot(new Slot(this.inputContainer, 0, 13, 26) {
-            public boolean mayPlace(ItemStack p_39918_) {
-                return p_39918_.getItem() instanceof BannerItem;
-            }
-        });
-        this.dyeSlot = this.addSlot(new Slot(this.inputContainer, 1, 33, 26) {
-            public boolean mayPlace(ItemStack p_39927_) {
-                return p_39927_.getItem() instanceof DyeItem;
-            }
-        });
-        this.patternSlot = this.addSlot(new Slot(this.inputContainer, 2, 23, 45) {
-            public boolean mayPlace(ItemStack p_39936_) {
-                return p_39936_.getItem() instanceof BannerPatternItem;
-            }
-        });
-        this.resultSlot = this.addSlot(new Slot(this.outputContainer, 0, 143, 58) {
-            public boolean mayPlace(ItemStack p_39950_) {
-                return false;
-            }
+        this.bannerSlot =
+                this.addSlot(
+                        new Slot(this.inputContainer, 0, 13, 26) {
+                            public boolean mayPlace(ItemStack p_39918_) {
+                                return p_39918_.getItem() instanceof BannerItem;
+                            }
+                        });
+        this.dyeSlot =
+                this.addSlot(
+                        new Slot(this.inputContainer, 1, 33, 26) {
+                            public boolean mayPlace(ItemStack p_39927_) {
+                                return p_39927_.getItem() instanceof DyeItem;
+                            }
+                        });
+        this.patternSlot =
+                this.addSlot(
+                        new Slot(this.inputContainer, 2, 23, 45) {
+                            public boolean mayPlace(ItemStack p_39936_) {
+                                return p_39936_.getItem() instanceof BannerPatternItem;
+                            }
+                        });
+        this.resultSlot =
+                this.addSlot(
+                        new Slot(this.outputContainer, 0, 143, 58) {
+                            public boolean mayPlace(ItemStack p_39950_) {
+                                return false;
+                            }
 
-            public void onTake(Player p_150617_, ItemStack p_150618_) {
-                LoomMenu.this.bannerSlot.remove(1);
-                LoomMenu.this.dyeSlot.remove(1);
-                if (!LoomMenu.this.bannerSlot.hasItem() || !LoomMenu.this.dyeSlot.hasItem()) {
-                    LoomMenu.this.selectedBannerPatternIndex.set(-1);
-                }
+                            public void onTake(Player p_150617_, ItemStack p_150618_) {
+                                LoomMenu.this.bannerSlot.remove(1);
+                                LoomMenu.this.dyeSlot.remove(1);
+                                if (!LoomMenu.this.bannerSlot.hasItem() || !LoomMenu.this.dyeSlot.hasItem()) {
+                                    LoomMenu.this.selectedBannerPatternIndex.set(-1);
+                                }
 
-                pAccess.execute((p_39952_, p_39953_) -> {
-                    long l = p_39952_.getGameTime();
-                    if (LoomMenu.this.lastSoundTime != l) {
-                        p_39952_.playSound((Player) null, p_39953_, SoundEvents.UI_LOOM_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
-                        LoomMenu.this.lastSoundTime = l;
-                    }
-                });
-                super.onTake(p_150617_, p_150618_);
-            }
-        });
+                                pAccess.execute((p_39952_, p_39953_) -> {
+                                    long l = p_39952_.getGameTime();
+                                    if (LoomMenu.this.lastSoundTime != l) {
+                                        p_39952_.playSound((Player) null, p_39953_, SoundEvents.UI_LOOM_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
+                                        LoomMenu.this.lastSoundTime = l;
+                                    }
+                                });
+                                super.onTake(p_150617_, p_150618_);
+                            }
+                        });
 
         for (int i = 0; i < 3; ++i) {
             for (int j = 0; j < 9; ++j) {

@@ -8,8 +8,7 @@ public class WorldPresetTags {
     public static final TagKey<WorldPreset> NORMAL = create("normal");
     public static final TagKey<WorldPreset> EXTENDED = create("extended");
 
-    private WorldPresetTags() {
-    }
+    private WorldPresetTags() {}
 
     private static TagKey<WorldPreset> create(String pName) {
         return TagKey.create(Registry.WORLD_PRESET_REGISTRY, new ResourceLocation(pName));

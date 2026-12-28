@@ -7,20 +7,25 @@ import com.mojang.logging.LogUtils;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
 import com.mojang.math.Vector4f;
+
 import it.unimi.dsi.fastutil.ints.IntArrays;
 import it.unimi.dsi.fastutil.ints.IntConsumer;
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
-import java.nio.FloatBuffer;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.apache.commons.lang3.mutable.MutableInt;
 import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
+
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.FloatBuffer;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class BufferBuilder extends DefaultedVertexConsumer implements BufferVertexConsumer {
@@ -32,22 +37,17 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
     private int renderedBufferPointer;
     private int nextElementByte;
     private int vertices;
-    @Nullable
-    private VertexFormatElement currentElement;
+    @Nullable private VertexFormatElement currentElement;
     private int elementIndex;
     private VertexFormat format;
     private VertexFormat.Mode mode;
     private boolean fastFormat;
     private boolean fullFormat;
     private boolean building;
-    @Nullable
-    private Vector3f[] sortingPoints;
-    @Nullable
-    private float[] sortingDistances;
-    @Nullable
-    private int[] sortingIndices;
-    @Nullable
-    private int[] sortingSupport;
+    @Nullable private Vector3f[] sortingPoints;
+    @Nullable private float[] sortingDistances;
+    @Nullable private int[] sortingIndices;
+    @Nullable private int[] sortingSupport;
     private float sortX = Float.NaN;
     private float sortY = Float.NaN;
     private float sortZ = Float.NaN;
@@ -143,19 +143,22 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
         IntConsumer intconsumer;
         switch (p_231160_) {
             case BYTE:
-                intconsumer = (p_231174_) -> {
-                    this.buffer.put(mutableint.getAndIncrement(), (byte) p_231174_);
-                };
+                intconsumer =
+                        p_231174_ -> {
+                            this.buffer.put(mutableint.getAndIncrement(), (byte) p_231174_);
+                        };
                 break;
             case SHORT:
-                intconsumer = (p_231167_) -> {
-                    this.buffer.putShort(mutableint.getAndAdd(2), (short) p_231167_);
-                };
+                intconsumer =
+                        p_231167_ -> {
+                            this.buffer.putShort(mutableint.getAndAdd(2), (short) p_231167_);
+                        };
                 break;
             case INT:
-                intconsumer = (p_231163_) -> {
-                    this.buffer.putInt(mutableint.getAndAdd(4), p_231163_);
-                };
+                intconsumer =
+                        p_231163_ -> {
+                            this.buffer.putInt(mutableint.getAndAdd(4), p_231163_);
+                        };
                 break;
             default:
                 throw new IncompatibleClassChangeError();
@@ -221,9 +224,14 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
             support[i] = i;
         }
 
-        IntArrays.mergeSort(aint, 0, count, (p_166784_, p_166785_) -> {
-            return Floats.compare(afloat[p_166785_], afloat[p_166784_]);
-        }, support);
+        IntArrays.mergeSort(
+                aint,
+                0,
+                count,
+                (p_166784_, p_166785_) -> {
+                    return Floats.compare(afloat[p_166785_], afloat[p_166784_]);
+                },
+                support);
         IntConsumer intconsumer = this.intConsumer(this.nextElementByte, pIndexType);
 
         for (int index = 0; index < count; index++) {
@@ -396,8 +404,7 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
             return;
         }
 
-        this.putBulkQuad(pPoseEntry, pQuad, 1.0F, 1.0F, 1.0F, 1.0F, pRed, pGreen, pBlue,
-            pCombinedLight, pCombinedLight, pCombinedLight, pCombinedLight, pCombinedOverlay, false);
+        this.putBulkQuad(pPoseEntry, pQuad, 1.0F, 1.0F, 1.0F, 1.0F, pRed, pGreen, pBlue, pCombinedLight, pCombinedLight, pCombinedLight, pCombinedLight, pCombinedOverlay, false);
     }
 
     @Override
@@ -409,20 +416,31 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
 
         // Snapshot all entries before accessing the pose or emitting any vertices,
         // just as the inherited implementation does with temporary arrays.
-        this.putBulkQuad(pPoseEntry, pQuad, pColorMuls[0], pColorMuls[1], pColorMuls[2], pColorMuls[3], pRed, pGreen, pBlue,
-            pCombinedLights[0], pCombinedLights[1], pCombinedLights[2], pCombinedLights[3], pCombinedOverlay, pMulColor);
+        this.putBulkQuad(pPoseEntry, pQuad, pColorMuls[0], pColorMuls[1], pColorMuls[2], pColorMuls[3], pRed, pGreen, pBlue, pCombinedLights[0], pCombinedLights[1], pCombinedLights[2], pCombinedLights[3], pCombinedOverlay, pMulColor);
     }
 
     private boolean canWriteBulkQuad(@Nullable BakedQuad pQuad) {
         // Preserve virtual callbacks, malformed-input behavior and unusual layouts
         // on the reference path. No new bulk-writer contract is exposed.
-        return this.getClass() == BufferBuilder.class && this.fastFormat && !this.defaultColorSet
-            && pQuad != null && pQuad.getClass() == BakedQuad.class
-            && pQuad.getVertices() != null && pQuad.getVertices().length == 32;
+        return this.getClass() == BufferBuilder.class && this.fastFormat && !this.defaultColorSet && pQuad != null && pQuad.getClass() == BakedQuad.class && pQuad.getVertices() != null && pQuad.getVertices().length == 32;
     }
 
-    private void putBulkQuad(PoseStack.Pose pPoseEntry, BakedQuad pQuad, float pBrightness0, float pBrightness1, float pBrightness2, float pBrightness3,
-                             float pRed, float pGreen, float pBlue, int pLight0, int pLight1, int pLight2, int pLight3, int pOverlay, boolean pMulColor) {
+    private void putBulkQuad(
+            PoseStack.Pose pPoseEntry,
+            BakedQuad pQuad,
+            float pBrightness0,
+            float pBrightness1,
+            float pBrightness2,
+            float pBrightness3,
+            float pRed,
+            float pGreen,
+            float pBlue,
+            int pLight0,
+            int pLight1,
+            int pLight2,
+            int pLight3,
+            int pOverlay,
+            boolean pMulColor) {
         int[] data = pQuad.getVertices();
         Vec3i face = pQuad.getDirection().getNormal();
         Vector3f normal = new Vector3f((float) face.getX().toDoubleRounded(), (float) face.getY(), (float) face.getZ().toDoubleRounded());
@@ -435,10 +453,22 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
             float brightness;
             int light;
             switch (vertex) {
-                case 0 -> { brightness = pBrightness0; light = pLight0; }
-                case 1 -> { brightness = pBrightness1; light = pLight1; }
-                case 2 -> { brightness = pBrightness2; light = pLight2; }
-                default -> { brightness = pBrightness3; light = pLight3; }
+                case 0 -> {
+                    brightness = pBrightness0;
+                    light = pLight0;
+                }
+                case 1 -> {
+                    brightness = pBrightness1;
+                    light = pLight1;
+                }
+                case 2 -> {
+                    brightness = pBrightness2;
+                    light = pLight2;
+                }
+                default -> {
+                    brightness = pBrightness3;
+                    light = pLight3;
+                }
             }
 
             float red;
@@ -462,8 +492,7 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
 
             position.set(Float.intBitsToFloat(data[offset]), Float.intBitsToFloat(data[offset + 1]), Float.intBitsToFloat(data[offset + 2]), 1.0F);
             position.transform(matrix);
-            this.vertex(position.x(), position.y(), position.z(), red, green, blue, 1.0F,
-                Float.intBitsToFloat(data[offset + 4]), Float.intBitsToFloat(data[offset + 5]), pOverlay, light, normal.x(), normal.y(), normal.z());
+            this.vertex(position.x(), position.y(), position.z(), red, green, blue, 1.0F, Float.intBitsToFloat(data[offset + 4]), Float.intBitsToFloat(data[offset + 5]), pOverlay, light, normal.x(), normal.y(), normal.z());
         }
     }
 
@@ -579,8 +608,7 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
     public static class SortState {
         final VertexFormat.Mode mode;
         final int vertices;
-        @Nullable
-        final Vector3f[] sortingPoints;
+        @Nullable final Vector3f[] sortingPoints;
         final float sortX;
         final float sortY;
         final float sortZ;

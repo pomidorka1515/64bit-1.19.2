@@ -1,16 +1,18 @@
 package net.minecraft.world.entity.boss.enderdragon.phases;
 
 import com.mojang.logging.LogUtils;
-import javax.annotation.Nullable;
+
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.phys.Vec3;
+
 import org.slf4j.Logger;
+
+import javax.annotation.Nullable;
 
 public class DragonChargePlayerPhase extends AbstractDragonPhaseInstance {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int CHARGE_RECOVERY_TIME = 10;
-    @Nullable
-    private net.minecraft.world.phys.SectorVec3 targetLocation;
+    @Nullable private net.minecraft.world.phys.SectorVec3 targetLocation;
     private int timeSinceCharge;
 
     public DragonChargePlayerPhase(EnderDragon pDragon) {

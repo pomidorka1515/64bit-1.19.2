@@ -2,9 +2,7 @@ package net.minecraft.world.level.levelgen;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -22,10 +20,15 @@ import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+
 public class FlatLevelSource extends ChunkGenerator {
-    public static final Codec<FlatLevelSource> CODEC = RecordCodecBuilder.create((p_204551_) -> {
-        return commonCodec(p_204551_).and(FlatLevelGeneratorSettings.CODEC.fieldOf("settings").forGetter(FlatLevelSource::settings)).apply(p_204551_, p_204551_.stable(FlatLevelSource::new));
-    });
+    public static final Codec<FlatLevelSource> CODEC =
+            RecordCodecBuilder.create(p_204551_ -> {
+                return commonCodec(p_204551_).and(FlatLevelGeneratorSettings.CODEC.fieldOf("settings").forGetter(FlatLevelSource::settings)).apply(p_204551_, p_204551_.stable(FlatLevelSource::new));
+            });
     private final FlatLevelGeneratorSettings settings;
 
     public FlatLevelSource(Registry<StructureSet> p_209099_, FlatLevelGeneratorSettings p_209100_) {
@@ -41,8 +44,7 @@ public class FlatLevelSource extends ChunkGenerator {
         return this.settings;
     }
 
-    public void buildSurface(WorldGenRegion pLevel, StructureManager pStructureManager, RandomState pRandom, ChunkAccess pChunk) {
-    }
+    public void buildSurface(WorldGenRegion pLevel, StructureManager pStructureManager, RandomState pRandom, ChunkAccess pChunk) {}
 
     public int getSpawnHeight(LevelHeightAccessor pLevel) {
         return pLevel.getMinBuildHeight() + Math.min(pLevel.getHeight(), this.settings.getLayers().size());
@@ -86,22 +88,23 @@ public class FlatLevelSource extends ChunkGenerator {
     }
 
     public NoiseColumn getBaseColumn(net.minecraft.core.Int1088 pX, net.minecraft.core.Int1088 pZ, LevelHeightAccessor pHeight, RandomState pRandom) {
-        return new NoiseColumn(pHeight.getMinBuildHeight(), this.settings.getLayers().stream().limit((long) pHeight.getHeight()).map((p_204549_) -> {
-                                                                                                                                        return p_204549_ == null ? Blocks.AIR.defaultBlockState() : p_204549_;
-                                                                                                                                    })
-                                                                      .toArray((p_204543_) -> {
-                                                                          return new BlockState[p_204543_];
-                                                                      }));
+        return new NoiseColumn(
+                pHeight.getMinBuildHeight(),
+                this.settings.getLayers().stream()
+                        .limit((long) pHeight.getHeight())
+                        .map(p_204549_ -> {
+                            return p_204549_ == null ? Blocks.AIR.defaultBlockState() : p_204549_;
+                        })
+                        .toArray(p_204543_ -> {
+                            return new BlockState[p_204543_];
+                        }));
     }
 
-    public void addDebugScreenInfo(List<String> pInfo, RandomState pRandom, BlockPos pPos) {
-    }
+    public void addDebugScreenInfo(List<String> pInfo, RandomState pRandom, BlockPos pPos) {}
 
-    public void applyCarvers(WorldGenRegion pLevel, long pSeed, RandomState pRandom, BiomeManager pBiomeManager, StructureManager pStructureManager, ChunkAccess pChunk, GenerationStep.Carving pStep) {
-    }
+    public void applyCarvers(WorldGenRegion pLevel, long pSeed, RandomState pRandom, BiomeManager pBiomeManager, StructureManager pStructureManager, ChunkAccess pChunk, GenerationStep.Carving pStep) {}
 
-    public void spawnOriginalMobs(WorldGenRegion pLevel) {
-    }
+    public void spawnOriginalMobs(WorldGenRegion pLevel) {}
 
     public int getMinY() {
         return 0;

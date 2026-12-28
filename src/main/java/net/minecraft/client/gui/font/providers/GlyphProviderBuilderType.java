@@ -3,11 +3,13 @@ package net.minecraft.client.gui.font.providers;
 import com.google.common.collect.Maps;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.font.SpaceProvider;
-import java.util.Map;
-import java.util.function.Function;
+
 import net.minecraft.Util;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Map;
+import java.util.function.Function;
 
 @OnlyIn(Dist.CLIENT)
 public enum GlyphProviderBuilderType {
@@ -16,11 +18,14 @@ public enum GlyphProviderBuilderType {
     SPACE("space", SpaceProvider::builderFromJson),
     LEGACY_UNICODE("legacy_unicode", LegacyUnicodeBitmapsProvider.Builder::fromJson);
 
-    private static final Map<String, GlyphProviderBuilderType> BY_NAME = Util.make(Maps.newHashMap(), (p_95418_) -> {
-        for (GlyphProviderBuilderType glyphproviderbuildertype : values()) {
-            p_95418_.put(glyphproviderbuildertype.name, glyphproviderbuildertype);
-        }
-    });
+    private static final Map<String, GlyphProviderBuilderType> BY_NAME =
+            Util.make(
+                    Maps.newHashMap(),
+                    p_95418_ -> {
+                        for (GlyphProviderBuilderType glyphproviderbuildertype : values()) {
+                            p_95418_.put(glyphproviderbuildertype.name, glyphproviderbuildertype);
+                        }
+                    });
     private final String name;
     private final Function<JsonObject, GlyphProviderBuilder> factory;
 

@@ -2,9 +2,7 @@ package net.minecraft.world.level.levelgen.structure.pools;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Vec3i;
@@ -17,14 +15,24 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
 public class ListPoolElement extends StructurePoolElement {
-    public static final Codec<ListPoolElement> CODEC = RecordCodecBuilder.create((p_210367_) -> {
-        return p_210367_.group(StructurePoolElement.CODEC.listOf().fieldOf("elements").forGetter((p_210369_) -> {
-                            return p_210369_.elements;
-                        }),
+    public static final Codec<ListPoolElement> CODEC =
+            RecordCodecBuilder.create(p_210367_ -> {
+                return p_210367_
+                        .group(
+                                StructurePoolElement.CODEC
+                                        .listOf()
+                                        .fieldOf("elements")
+                                        .forGetter(p_210369_ -> {
+                                            return p_210369_.elements;
+                                        }),
                                 projectionCodec())
-                .apply(p_210367_, ListPoolElement::new);
-    });
+                        .apply(p_210367_, ListPoolElement::new);
+            });
     private final List<StructurePoolElement> elements;
 
     public ListPoolElement(List<StructurePoolElement> p_210363_, StructureTemplatePool.Projection p_210364_) {
@@ -64,18 +72,31 @@ public class ListPoolElement extends StructurePoolElement {
     }
 
     public BoundingBox getBoundingBox(StructureTemplateManager p_227286_, BlockPos p_227287_, Rotation p_227288_) {
-        Stream<BoundingBox> stream = this.elements.stream().filter((p_210371_) -> {
-                                                               return p_210371_ != EmptyPoolElement.INSTANCE;
-                                                           })
-                                             .map((p_227298_) -> {
-                                                 return p_227298_.getBoundingBox(p_227286_, p_227287_, p_227288_);
-                                             });
-        return BoundingBox.encapsulatingBoxes(stream::iterator).orElseThrow(() -> {
-            return new IllegalStateException("Unable to calculate boundingbox for ListPoolElement");
-        });
+        Stream<BoundingBox> stream =
+                this.elements.stream()
+                        .filter(p_210371_ -> {
+                            return p_210371_ != EmptyPoolElement.INSTANCE;
+                        })
+                        .map(p_227298_ -> {
+                            return p_227298_.getBoundingBox(p_227286_, p_227287_, p_227288_);
+                        });
+        return BoundingBox.encapsulatingBoxes(stream::iterator)
+                .orElseThrow(() -> {
+                    return new IllegalStateException("Unable to calculate boundingbox for ListPoolElement");
+                });
     }
 
-    public boolean place(StructureTemplateManager p_227272_, WorldGenLevel p_227273_, StructureManager p_227274_, ChunkGenerator p_227275_, BlockPos p_227276_, BlockPos p_227277_, Rotation p_227278_, BoundingBox p_227279_, RandomSource p_227280_, boolean p_227281_) {
+    public boolean place(
+            StructureTemplateManager p_227272_,
+            WorldGenLevel p_227273_,
+            StructureManager p_227274_,
+            ChunkGenerator p_227275_,
+            BlockPos p_227276_,
+            BlockPos p_227277_,
+            Rotation p_227278_,
+            BoundingBox p_227279_,
+            RandomSource p_227280_,
+            boolean p_227281_) {
         for (StructurePoolElement structurepoolelement : this.elements) {
             if (!structurepoolelement.place(p_227272_, p_227273_, p_227274_, p_227275_, p_227276_, p_227277_, p_227278_, p_227279_, p_227280_, p_227281_)) {
                 return false;
@@ -100,7 +121,7 @@ public class ListPoolElement extends StructurePoolElement {
     }
 
     private void setProjectionOnEachElement(StructureTemplatePool.Projection pProjection) {
-        this.elements.forEach((p_210376_) -> {
+        this.elements.forEach(p_210376_ -> {
             p_210376_.setProjection(pProjection);
         });
     }

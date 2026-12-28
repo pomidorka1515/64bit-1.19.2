@@ -2,6 +2,7 @@ package net.minecraft.data.models.blockstates;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+
 import java.util.function.Function;
 
 public class VariantProperty<T> {

@@ -8,11 +8,13 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.phys.SectorVec3;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class EntitySpawnNbtTest {
     private static net.minecraft.world.level.Level level;
+
     @BeforeAll
     static void bootstrap() {
         SharedConstants.tryDetectVersion();
@@ -36,8 +38,7 @@ class EntitySpawnNbtTest {
 
     @Test
     void otherEntityTypesLoadFromMinimalSpawnNbt() {
-        for (String id : new String[] {"minecraft:armor_stand", "minecraft:area_effect_cloud",
-                "minecraft:marker", "minecraft:end_crystal", "minecraft:boat", "minecraft:falling_block"}) {
+        for (String id : new String[] {"minecraft:armor_stand", "minecraft:area_effect_cloud", "minecraft:marker", "minecraft:end_crystal", "minecraft:boat", "minecraft:falling_block"}) {
             CompoundTag tag = new CompoundTag();
             tag.putString("id", id);
             SectorVec3 position = position(Int1088.of(7L, 123L));
@@ -63,12 +64,17 @@ class EntitySpawnNbtTest {
         CompoundTag original = root.copy();
         SectorVec3 position = position(Int1088.MIN);
         int[] loadedCount = {0};
-        Entity entity = EntityType.loadEntityRecursive(root, level, position, loaded -> {
-            assertEquals(position, loaded.exactPosition());
-            assertTrue(loaded.isSilent());
-            loadedCount[0]++;
-            return loaded;
-        });
+        Entity entity =
+                EntityType.loadEntityRecursive(
+                        root,
+                        level,
+                        position,
+                        loaded -> {
+                            assertEquals(position, loaded.exactPosition());
+                            assertTrue(loaded.isSilent());
+                            loadedCount[0]++;
+                            return loaded;
+                        });
         assertNotNull(entity);
         assertEquals(3, loadedCount[0]);
         assertEquals(3L, entity.getSelfAndPassengers().count());
@@ -100,7 +106,6 @@ class EntitySpawnNbtTest {
     }
 
     private static Int1088[] coordinates() {
-        return new Int1088[] {Int1088.ZERO, Int1088.fromLong(-10L), Int1088.fromLong(1L << 54),
-                Int1088.of(7L, 123L), Int1088.of(7L, -123L), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX};
+        return new Int1088[] {Int1088.ZERO, Int1088.fromLong(-10L), Int1088.fromLong(1L << 54), Int1088.of(7L, 123L), Int1088.of(7L, -123L), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX};
     }
 }

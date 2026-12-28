@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.structure;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.util.StringRepresentable;
 
 public enum TerrainAdjustment implements StringRepresentable {

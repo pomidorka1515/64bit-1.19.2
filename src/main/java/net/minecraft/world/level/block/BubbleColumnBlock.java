@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block;
 
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -27,6 +26,8 @@ import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.Optional;
 
 public class BubbleColumnBlock extends Block implements BucketPickup {
     public static final BooleanProperty DRAG_DOWN = BlockStateProperties.DRAG;
@@ -103,13 +104,16 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
         if (pState.getValue(DRAG_DOWN)) {
             pLevel.addAlwaysVisibleParticle(ParticleTypes.CURRENT_DOWN, SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, d1 + 0.8D, pPos.getZ(), 0.0D), 0.0D, 0.0D, 0.0D);
             if (pRandom.nextInt(200) == 0) {
-                pLevel.playLocalSound(SectorVec3.fromBlockAndFraction(pPos.getX(), d0, d1, pPos.getZ(), d2), SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_AMBIENT, SoundSource.BLOCKS, 0.2F + pRandom.nextFloat() * 0.2F, 0.9F + pRandom.nextFloat() * 0.15F, false);
+                pLevel.playLocalSound(
+                        SectorVec3.fromBlockAndFraction(pPos.getX(), d0, d1, pPos.getZ(), d2), SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_AMBIENT, SoundSource.BLOCKS, 0.2F + pRandom.nextFloat() * 0.2F, 0.9F + pRandom.nextFloat() * 0.15F, false);
             }
         } else {
             pLevel.addAlwaysVisibleParticle(ParticleTypes.BUBBLE_COLUMN_UP, SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, d1, pPos.getZ(), 0.5D), 0.0D, 0.04D, 0.0D);
-            pLevel.addAlwaysVisibleParticle(ParticleTypes.BUBBLE_COLUMN_UP, SectorVec3.fromBlockAndFraction(pPos.getX(), (double) pRandom.nextFloat(), d1 + (double) pRandom.nextFloat(), pPos.getZ(), (double) pRandom.nextFloat()), 0.0D, 0.04D, 0.0D);
+            pLevel.addAlwaysVisibleParticle(
+                    ParticleTypes.BUBBLE_COLUMN_UP, SectorVec3.fromBlockAndFraction(pPos.getX(), (double) pRandom.nextFloat(), d1 + (double) pRandom.nextFloat(), pPos.getZ(), (double) pRandom.nextFloat()), 0.0D, 0.04D, 0.0D);
             if (pRandom.nextInt(200) == 0) {
-                pLevel.playLocalSound(SectorVec3.fromBlockAndFraction(pPos.getX(), d0, d1, pPos.getZ(), d2), SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, SoundSource.BLOCKS, 0.2F + pRandom.nextFloat() * 0.2F, 0.9F + pRandom.nextFloat() * 0.15F, false);
+                pLevel.playLocalSound(
+                        SectorVec3.fromBlockAndFraction(pPos.getX(), d0, d1, pPos.getZ(), d2), SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, SoundSource.BLOCKS, 0.2F + pRandom.nextFloat() * 0.2F, 0.9F + pRandom.nextFloat() * 0.15F, false);
             }
         }
     }

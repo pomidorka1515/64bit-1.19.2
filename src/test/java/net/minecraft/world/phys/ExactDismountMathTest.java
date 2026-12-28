@@ -1,21 +1,17 @@
 package net.minecraft.world.phys;
 
-import net.minecraft.core.Int1088;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import net.minecraft.core.Int1088;
 import net.minecraft.world.level.WorldBounds;
+
 import org.junit.jupiter.api.Test;
 
 /**
  * Regression coverage for the exact-dismount arithmetic used by vehicles.
  *
- * <p>The boat/horse dismount path applies a small horizontal escape offset to
- * the vehicle's exact split-coordinate position.  The previous lossy form
- * reconstructed {@code getX() + escape.x} as one global double, which at
- * coordinates near 2^63 snapped the dismounted passenger onto the 1024-block
- * double grid and flung every entity to 9223372036854774800.0.</p>
+ * <p>The boat/horse dismount path applies a small horizontal escape offset to the vehicle's exact split-coordinate position. The previous lossy form reconstructed {@code getX() + escape.x} as one global double, which at coordinates near
+ * 2^63 snapped the dismounted passenger onto the 1024-block double grid and flung every entity to 9223372036854774800.0.
  */
 class ExactDismountMathTest {
     /** The exact split used by Boat/AbstractHorse for their escape offsets. */
@@ -63,16 +59,14 @@ class ExactDismountMathTest {
 
     @Test
     void escapeOffsetsCrossHighWordSeamAndSaturateAtFullRangeEdges() {
-        SectorVec3 base = SectorVec3.fromBlockAndFraction(Int1088.of(-1L, 4L), 0.75D,
-                64.0D, Int1088.of(0L, -4L), 0.25D);
+        SectorVec3 base = SectorVec3.fromBlockAndFraction(Int1088.of(-1L, 4L), 0.75D, 64.0D, Int1088.of(0L, -4L), 0.25D);
         SectorVec3 moved = addEscape(base, 1.2D, -1.1D);
         assertEquals(Int1088.of(0L, 5L), moved.blockX());
         assertEquals(Int1088.of(-1L, -5L), moved.blockZ());
         assertEquals(0.95D, moved.subX(), 1.0E-12D);
         assertEquals(0.15D, moved.subZ(), 1.0E-12D);
         // Vehicle code applies the complete local offset through SectorVec3.add.
-        SectorVec3 edge = SectorVec3.fromBlockAndFraction(Int1088.MAX, 0.5D,
-                64.0D, Int1088.MIN, 0.5D).add(2.0D, 0.0D, -2.0D);
+        SectorVec3 edge = SectorVec3.fromBlockAndFraction(Int1088.MAX, 0.5D, 64.0D, Int1088.MIN, 0.5D).add(2.0D, 0.0D, -2.0D);
         assertEquals(Int1088.MAX, edge.blockX());
         assertEquals(Math.nextDown(1.0D), edge.subX());
         assertEquals(Int1088.MIN, edge.blockZ());

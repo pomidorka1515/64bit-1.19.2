@@ -4,13 +4,7 @@ import com.mojang.authlib.minecraft.TelemetryEvent;
 import com.mojang.authlib.minecraft.TelemetryPropertyContainer;
 import com.mojang.authlib.minecraft.TelemetrySession;
 import com.mojang.authlib.minecraft.UserApiService;
-import java.time.Instant;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.concurrent.Executor;
-import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicInteger;
-import javax.annotation.Nullable;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.WorldVersion;
@@ -19,21 +13,29 @@ import net.minecraft.world.level.GameType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.time.Instant;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class ClientTelemetryManager {
     private static final AtomicInteger THREAD_COUNT = new AtomicInteger(1);
-    private static final Executor EXECUTOR = Executors.newSingleThreadExecutor((p_193560_) -> {
-        Thread thread = new Thread(p_193560_);
-        thread.setName("Telemetry-Sender-#" + THREAD_COUNT.getAndIncrement());
-        return thread;
-    });
+    private static final Executor EXECUTOR =
+            Executors.newSingleThreadExecutor(p_193560_ -> {
+                Thread thread = new Thread(p_193560_);
+                thread.setName("Telemetry-Sender-#" + THREAD_COUNT.getAndIncrement());
+                return thread;
+            });
     private final Minecraft minecraft;
     private final TelemetrySession telemetrySession;
     private boolean worldLoadEventSent;
-    @Nullable
-    private ClientTelemetryManager.PlayerInfo playerInfo;
-    @Nullable
-    private String serverBrand;
+    @Nullable private ClientTelemetryManager.PlayerInfo playerInfo;
+    @Nullable private String serverBrand;
 
     public ClientTelemetryManager(Minecraft pMinecraft, UserApiService pService, Optional<String> pUserId, Optional<String> pClientId, UUID pDeviceSessionId) {
         this.minecraft = pMinecraft;
@@ -44,7 +46,7 @@ public class ClientTelemetryManager {
             addOptionalProperty("ClientId", pClientId, telemetrypropertycontainer);
             telemetrypropertycontainer.addProperty("deviceSessionId", pDeviceSessionId.toString());
             telemetrypropertycontainer.addProperty("WorldSessionId", UUID.randomUUID().toString());
-            this.telemetrySession.eventSetupFunction((p_193549_) -> {
+            this.telemetrySession.eventSetupFunction(p_193549_ -> {
                 p_193549_.addProperty("eventTimestampUtc", TelemetryConstants.TIMESTAMP_FORMATTER.format(Instant.now()));
             });
         } else {
@@ -53,7 +55,13 @@ public class ClientTelemetryManager {
     }
 
     private static void addOptionalProperty(String pId, Optional<String> pValueOpt, TelemetryPropertyContainer pContainer) {
-        pValueOpt.ifPresentOrElse((p_193556_) -> { pContainer.addProperty(pId, p_193556_); }, () -> { pContainer.addNullProperty(pId); });
+        pValueOpt.ifPresentOrElse(
+                p_193556_ -> {
+                    pContainer.addProperty(pId, p_193556_);
+                },
+                () -> {
+                    pContainer.addNullProperty(pId);
+                });
     }
 
     public void onPlayerInfoReceived(GameType pGameType, boolean pHardcore) {

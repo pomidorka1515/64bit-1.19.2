@@ -2,6 +2,9 @@ package net.minecraft;
 
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
+
+import net.minecraft.util.StringRepresentable;
+
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
@@ -9,8 +12,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+
 import javax.annotation.Nullable;
-import net.minecraft.util.StringRepresentable;
 
 public enum ChatFormatting implements StringRepresentable {
     BLACK("BLACK", '0', 0, 0),
@@ -38,19 +41,29 @@ public enum ChatFormatting implements StringRepresentable {
 
     public static final Codec<ChatFormatting> CODEC = StringRepresentable.fromEnum(ChatFormatting::values);
     public static final char PREFIX_CODE = '\u00a7';
-    private static final Map<String, ChatFormatting> FORMATTING_BY_NAME = Arrays.stream(values()).collect(Collectors.toMap((p_126660_) -> { return cleanName(p_126660_.name); }, (p_126652_) -> { return p_126652_; }));
+    private static final Map<String, ChatFormatting> FORMATTING_BY_NAME =
+            Arrays.stream(values())
+                    .collect(
+                            Collectors.toMap(
+                                    p_126660_ -> {
+                                        return cleanName(p_126660_.name);
+                                    },
+                                    p_126652_ -> {
+                                        return p_126652_;
+                                    }));
     private static final Pattern STRIP_FORMATTING_PATTERN = Pattern.compile("(?i)\u00a7[0-9A-FK-OR]");
     private static final ChatFormatting[] FORMATTING_BY_CODE = new ChatFormatting[128];
+
     static {
         for (ChatFormatting formatting : values()) FORMATTING_BY_CODE[formatting.code] = formatting;
     }
+
     private final String name;
     private final char code;
     private final boolean isFormat;
     private final String toString;
     private final int id;
-    @Nullable
-    private final Integer color;
+    @Nullable private final Integer color;
 
     private static String cleanName(String pString) {
         return pString.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
@@ -132,7 +145,7 @@ public enum ChatFormatting implements StringRepresentable {
         // F3 draws many formatting codes every frame. Avoid a String, byte
         // array and cloned enum array for every ASCII lookup.
         if (pFormattingCode < FORMATTING_BY_CODE.length) {
-            char code = pFormattingCode >= 'A' && pFormattingCode <= 'Z' ? (char)(pFormattingCode + ('a' - 'A')) : pFormattingCode;
+            char code = pFormattingCode >= 'A' && pFormattingCode <= 'Z' ? (char) (pFormattingCode + ('a' - 'A')) : pFormattingCode;
             return FORMATTING_BY_CODE[code];
         }
         char c0 = Character.toString(pFormattingCode).toLowerCase(Locale.ROOT).charAt(0);

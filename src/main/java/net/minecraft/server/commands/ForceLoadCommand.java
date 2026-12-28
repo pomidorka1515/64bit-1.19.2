@@ -5,57 +5,80 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import net.minecraft.core.Int1088;
+
 import it.unimi.dsi.fastutil.objects.ObjectSet;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.coordinates.ColumnPosArgument;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
-import net.minecraft.world.level.WorldBounds;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ColumnPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.WorldBounds;
 
 public class ForceLoadCommand {
     private static final int MAX_CHUNK_LIMIT = 256;
-    private static final Dynamic2CommandExceptionType ERROR_TOO_MANY_CHUNKS = new Dynamic2CommandExceptionType((p_137698_, p_137699_) -> {
-        return Component.translatable("commands.forceload.toobig", p_137698_, p_137699_);
-    });
-    private static final Dynamic2CommandExceptionType ERROR_NOT_TICKING = new Dynamic2CommandExceptionType((p_137691_, p_137692_) -> {
-        return Component.translatable("commands.forceload.query.failure", p_137691_, p_137692_);
-    });
+    private static final Dynamic2CommandExceptionType ERROR_TOO_MANY_CHUNKS =
+            new Dynamic2CommandExceptionType((p_137698_, p_137699_) -> {
+                return Component.translatable("commands.forceload.toobig", p_137698_, p_137699_);
+            });
+    private static final Dynamic2CommandExceptionType ERROR_NOT_TICKING =
+            new Dynamic2CommandExceptionType((p_137691_, p_137692_) -> {
+                return Component.translatable("commands.forceload.query.failure", p_137691_, p_137692_);
+            });
     private static final SimpleCommandExceptionType ERROR_ALL_ADDED = new SimpleCommandExceptionType(Component.translatable("commands.forceload.added.failure"));
     private static final SimpleCommandExceptionType ERROR_NONE_REMOVED = new SimpleCommandExceptionType(Component.translatable("commands.forceload.removed.failure"));
 
     public static void register(CommandDispatcher<CommandSourceStack> pDispatcher) {
-        pDispatcher.register(Commands.literal("forceload").requires((p_137703_) -> {
-                                                            return p_137703_.hasPermission(2);
+        pDispatcher.register(
+                Commands.literal("forceload")
+                        .requires(p_137703_ -> {
+                            return p_137703_.hasPermission(2);
+                        })
+                        .then(
+                                Commands.literal("add")
+                                        .then(
+                                                Commands.argument("from", ColumnPosArgument.columnPos())
+                                                        .executes(p_137711_ -> {
+                                                            return changeForceLoad(p_137711_.getSource(), ColumnPosArgument.getColumnPos(p_137711_, "from"), ColumnPosArgument.getColumnPos(p_137711_, "from"), true);
                                                         })
-                        .then(Commands.literal("add").then(Commands.argument("from", ColumnPosArgument.columnPos()).executes((p_137711_) -> {
-                                                                                                                       return changeForceLoad(p_137711_.getSource(), ColumnPosArgument.getColumnPos(p_137711_, "from"), ColumnPosArgument.getColumnPos(p_137711_, "from"), true);
-                                                                                                                   })
-                                        .then(Commands.argument("to", ColumnPosArgument.columnPos()).executes((p_137709_) -> {
-                                            return changeForceLoad(p_137709_.getSource(), ColumnPosArgument.getColumnPos(p_137709_, "from"), ColumnPosArgument.getColumnPos(p_137709_, "to"), true);
-                                        }))))
-                        .then(Commands.literal("remove").then(Commands.argument("from", ColumnPosArgument.columnPos()).executes((p_137707_) -> {
-                                                                                                                          return changeForceLoad(p_137707_.getSource(), ColumnPosArgument.getColumnPos(p_137707_, "from"), ColumnPosArgument.getColumnPos(p_137707_, "from"), false);
-                                                                                                                      })
-                                                                        .then(Commands.argument("to", ColumnPosArgument.columnPos()).executes((p_137705_) -> {
+                                                        .then(
+                                                                Commands.argument("to", ColumnPosArgument.columnPos())
+                                                                        .executes(p_137709_ -> {
+                                                                            return changeForceLoad(p_137709_.getSource(), ColumnPosArgument.getColumnPos(p_137709_, "from"), ColumnPosArgument.getColumnPos(p_137709_, "to"), true);
+                                                                        }))))
+                        .then(
+                                Commands.literal("remove")
+                                        .then(
+                                                Commands.argument("from", ColumnPosArgument.columnPos())
+                                                        .executes(p_137707_ -> {
+                                                            return changeForceLoad(p_137707_.getSource(), ColumnPosArgument.getColumnPos(p_137707_, "from"), ColumnPosArgument.getColumnPos(p_137707_, "from"), false);
+                                                        })
+                                                        .then(
+                                                                Commands.argument("to", ColumnPosArgument.columnPos())
+                                                                        .executes(p_137705_ -> {
                                                                             return changeForceLoad(p_137705_.getSource(), ColumnPosArgument.getColumnPos(p_137705_, "from"), ColumnPosArgument.getColumnPos(p_137705_, "to"), false);
                                                                         })))
-                                        .then(Commands.literal("all").executes((p_137701_) -> {
-                                            return removeAll(p_137701_.getSource());
-                                        })))
-                        .then(Commands.literal("query").executes((p_137694_) -> {
-                                                           return listForceLoad(p_137694_.getSource());
-                                                       })
-                                        .then(Commands.argument("pos", ColumnPosArgument.columnPos()).executes((p_137679_) -> {
-                                            return queryForceLoad(p_137679_.getSource(), ColumnPosArgument.getColumnPos(p_137679_, "pos"));
-                                        }))));
+                                        .then(
+                                                Commands.literal("all")
+                                                        .executes(p_137701_ -> {
+                                                            return removeAll(p_137701_.getSource());
+                                                        })))
+                        .then(
+                                Commands.literal("query")
+                                        .executes(p_137694_ -> {
+                                            return listForceLoad(p_137694_.getSource());
+                                        })
+                                        .then(
+                                                Commands.argument("pos", ColumnPosArgument.columnPos())
+                                                        .executes(p_137679_ -> {
+                                                            return queryForceLoad(p_137679_.getSource(), ColumnPosArgument.getColumnPos(p_137679_, "pos"));
+                                                        }))));
     }
 
     private static int queryForceLoad(CommandSourceStack p_137683_, ColumnPos p_137684_) throws CommandSyntaxException {
@@ -94,7 +117,7 @@ public class ForceLoadCommand {
         ServerLevel serverlevel = pSource.getLevel();
         ResourceKey<Level> resourcekey = serverlevel.dimension();
         ObjectSet<ChunkPos> longset = serverlevel.getForcedChunks();
-        longset.forEach((p_137675_) -> {
+        longset.forEach(p_137675_ -> {
             serverlevel.setChunkForced(p_137675_.x(), p_137675_.z(), false);
         });
         pSource.sendSuccess(Component.translatable("commands.forceload.removed.all", resourcekey.location()), true);
@@ -117,8 +140,8 @@ public class ForceLoadCommand {
             ChunkPos chunkpos = null;
             int j2 = 0;
 
-            for (Int1088 k2 = i1;; k2 = WorldBounds.addChunkOffset(k2, 1L)) {
-                for (Int1088 l2 = j1;; l2 = WorldBounds.addChunkOffset(l2, 1L)) {
+            for (Int1088 k2 = i1; ; k2 = WorldBounds.addChunkOffset(k2, 1L)) {
+                for (Int1088 l2 = j1; ; l2 = WorldBounds.addChunkOffset(l2, 1L)) {
                     boolean flag = serverlevel.setChunkForced(k2, l2, pAdd);
                     if (flag) {
                         ++j2;
@@ -126,15 +149,13 @@ public class ForceLoadCommand {
                             chunkpos = new ChunkPos(k2, l2);
                         }
                     }
-                    if (l2.equals(l1))
-                        break;
+                    if (l2.equals(l1)) break;
                 }
-                if (k2.equals(k1))
-                    break;
+                if (k2.equals(k1)) break;
             }
 
             if (j2 == 0) {
-                throw(pAdd ? ERROR_ALL_ADDED : ERROR_NONE_REMOVED).create();
+                throw (pAdd ? ERROR_ALL_ADDED : ERROR_NONE_REMOVED).create();
             } else {
                 if (j2 == 1) {
                     pSource.sendSuccess(Component.translatable("commands.forceload." + (pAdd ? "added" : "removed") + ".single", chunkpos, resourcekey.location()), true);

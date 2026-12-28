@@ -1,8 +1,9 @@
 package net.minecraft.world.inventory;
 
-import javax.annotation.Nullable;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+
+import javax.annotation.Nullable;
 
 @FunctionalInterface
 public interface MenuConstructor {

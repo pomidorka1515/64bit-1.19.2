@@ -12,12 +12,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
+
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.Reader;
-import java.util.List;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.gui.GuiComponent;
@@ -29,7 +27,13 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.util.RandomSource;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.Reader;
+import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
 public class WinScreen extends Screen {
@@ -165,7 +169,9 @@ public class WinScreen extends Screen {
             int i;
             String s1;
             String s2;
-            for (s = s.replaceAll("PLAYERNAME", this.minecraft.getUser().getName()); (i = s.indexOf(OBFUSCATE_TOKEN)) != -1; s = s1 + ChatFormatting.WHITE + ChatFormatting.OBFUSCATED + "XXXXXXXX".substring(0, randomsource.nextInt(4) + 3) + s2) {
+            for (s = s.replaceAll("PLAYERNAME", this.minecraft.getUser().getName());
+                    (i = s.indexOf(OBFUSCATE_TOKEN)) != -1;
+                    s = s1 + ChatFormatting.WHITE + ChatFormatting.OBFUSCATED + "XXXXXXXX".substring(0, randomsource.nextInt(4) + 3) + s2) {
                 s1 = s.substring(0, i);
                 s2 = s.substring(i + OBFUSCATE_TOKEN.length());
             }
@@ -264,10 +270,13 @@ public class WinScreen extends Screen {
         RenderSystem.setShaderTexture(0, LOGO_LOCATION);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.enableBlend();
-        this.blitOutlineBlack(i, j, (p_96890_, p_96891_) -> {
-            this.blit(pPoseStack, p_96890_ + 0, p_96891_, 0, 0, 155, 44);
-            this.blit(pPoseStack, p_96890_ + 155, p_96891_, 0, 45, 155, 44);
-        });
+        this.blitOutlineBlack(
+                i,
+                j,
+                (p_96890_, p_96891_) -> {
+                    this.blit(pPoseStack, p_96890_ + 0, p_96891_, 0, 0, 155, 44);
+                    this.blit(pPoseStack, p_96890_ + 155, p_96891_, 0, 45, 155, 44);
+                });
         RenderSystem.disableBlend();
         RenderSystem.setShaderTexture(0, EDITION_LOCATION);
         blit(pPoseStack, i + 88, j + 37, 0.0F, 0.0F, 98, 14, 128, 16);

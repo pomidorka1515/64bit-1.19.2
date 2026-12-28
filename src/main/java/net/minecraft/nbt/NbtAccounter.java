@@ -1,10 +1,10 @@
 package net.minecraft.nbt;
 
 public class NbtAccounter {
-    public static final NbtAccounter UNLIMITED = new NbtAccounter(0L) {
-        public void accountBits(long p_128927_) {
-        }
-    };
+    public static final NbtAccounter UNLIMITED =
+            new NbtAccounter(0L) {
+                public void accountBits(long p_128927_) {}
+            };
     private final long quota;
     private long usage;
 

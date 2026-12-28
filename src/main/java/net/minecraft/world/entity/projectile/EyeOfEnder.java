@@ -22,8 +22,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class EyeOfEnder extends Entity implements ItemSupplier {
     private static final EntityDataAccessor<ItemStack> DATA_ITEM_STACK = SynchedEntityData.defineId(EyeOfEnder.class, EntityDataSerializers.ITEM_STACK);
-    @javax.annotation.Nullable
-    private SectorVec3 targetPosition;
+    @javax.annotation.Nullable private SectorVec3 targetPosition;
     private double ty;
     private int life;
     private boolean surviveAfterDeath;
@@ -44,9 +43,14 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
 
     public void setItem(ItemStack pStack) {
         if (!pStack.is(Items.ENDER_EYE) || pStack.hasTag()) {
-            this.getEntityData().set(DATA_ITEM_STACK, Util.make(pStack.copy(), (p_36978_) -> {
-                p_36978_.setCount(1);
-            }));
+            this.getEntityData()
+                    .set(
+                            DATA_ITEM_STACK,
+                            Util.make(
+                                    pStack.copy(),
+                                    p_36978_ -> {
+                                        p_36978_.setCount(1);
+                                    }));
         }
     }
 
@@ -74,13 +78,11 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
     }
 
     public void signalTo(BlockPos pPos) {
-        SectorVec3 target = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.0D, (double) pPos.getY(),
-                pPos.getZ(), 0.0D);
+        SectorVec3 target = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.0D, (double) pPos.getY(), pPos.getZ(), 0.0D);
         Vec3 delta = target.relativeTo(this.sectorPosition());
         double horizontalDistance = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
         if (horizontalDistance > 12.0D) {
-            this.targetPosition = this.sectorPosition().add(delta.x / horizontalDistance * 12.0D, 8.0D,
-                    delta.z / horizontalDistance * 12.0D);
+            this.targetPosition = this.sectorPosition().add(delta.x / horizontalDistance * 12.0D, 8.0D, delta.z / horizontalDistance * 12.0D);
         } else {
             this.targetPosition = target;
         }
@@ -132,7 +134,8 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
                 this.level.addParticle(ParticleTypes.BUBBLE, this.particlePosition(vec3.x * 0.75D, vec3.y * 0.75D, vec3.z * 0.75D), vec3.x, vec3.y, vec3.z);
             }
         } else {
-            this.level.addParticle(ParticleTypes.PORTAL, this.particlePosition(vec3.x * 0.75D + this.random.nextDouble() * 0.6D - 0.3D, vec3.y * 0.75D - 0.5D, vec3.z * 0.75D + this.random.nextDouble() * 0.6D - 0.3D), vec3.x, vec3.y, vec3.z);
+            this.level.addParticle(
+                    ParticleTypes.PORTAL, this.particlePosition(vec3.x * 0.75D + this.random.nextDouble() * 0.6D - 0.3D, vec3.y * 0.75D - 0.5D, vec3.z * 0.75D + this.random.nextDouble() * 0.6D - 0.3D), vec3.x, vec3.y, vec3.z);
         }
 
         // The newly selected homing velocity applies on the next tick, matching vanilla ordering.

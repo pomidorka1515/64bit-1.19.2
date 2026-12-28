@@ -1,7 +1,7 @@
 package net.minecraft.client.particle;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -18,6 +18,8 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.FireworkRocketItem;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class FireworkParticles {
@@ -96,8 +98,7 @@ public class FireworkParticles {
             super.tick();
             if (this.trail && this.age < this.lifetime / 2 && (this.age + this.lifetime) % 2 == 0) {
                 net.minecraft.world.phys.SectorVec3 position = this.exactPosition();
-                FireworkParticles.SparkParticle fireworkparticles$sparkparticle = Particle.createAt(position,
-                        () -> new FireworkParticles.SparkParticle(this.level, 0.0D, position.y(), 0.0D, 0.0D, 0.0D, 0.0D, this.engine, this.sprites));
+                FireworkParticles.SparkParticle fireworkparticles$sparkparticle = Particle.createAt(position, () -> new FireworkParticles.SparkParticle(this.level, 0.0D, position.y(), 0.0D, 0.0D, 0.0D, 0.0D, this.engine, this.sprites));
                 fireworkparticles$sparkparticle.setAlpha(0.99F);
                 fireworkparticles$sparkparticle.setColor(this.rCol, this.gCol, this.bCol);
                 fireworkparticles$sparkparticle.age = fireworkparticles$sparkparticle.lifetime / 2;
@@ -209,10 +210,24 @@ public class FireworkParticles {
                         this.createParticleBall(0.5D, 4, aint, aint1, flag4, flag2);
                         break;
                     case STAR:
-                        this.createParticleShape(0.5D, new double[][] {{0.0D, 1.0D}, {0.3455D, 0.309D}, {0.9511D, 0.309D}, {0.3795918367346939D, -0.12653061224489795D}, {0.6122448979591837D, -0.8040816326530612D}, {0.0D, -0.35918367346938773D}}, aint, aint1, flag4, flag2, false);
+                        this.createParticleShape(
+                                0.5D,
+                                new double[][] {{0.0D, 1.0D}, {0.3455D, 0.309D}, {0.9511D, 0.309D}, {0.3795918367346939D, -0.12653061224489795D}, {0.6122448979591837D, -0.8040816326530612D}, {0.0D, -0.35918367346938773D}},
+                                aint,
+                                aint1,
+                                flag4,
+                                flag2,
+                                false);
                         break;
                     case CREEPER:
-                        this.createParticleShape(0.5D, new double[][] {{0.0D, 0.2D}, {0.2D, 0.2D}, {0.2D, 0.6D}, {0.6D, 0.6D}, {0.6D, 0.2D}, {0.2D, 0.2D}, {0.2D, 0.0D}, {0.4D, 0.0D}, {0.4D, -0.6D}, {0.2D, -0.6D}, {0.2D, -0.4D}, {0.0D, -0.4D}}, aint, aint1, flag4, flag2, true);
+                        this.createParticleShape(
+                                0.5D,
+                                new double[][] {{0.0D, 0.2D}, {0.2D, 0.2D}, {0.2D, 0.6D}, {0.6D, 0.6D}, {0.6D, 0.2D}, {0.2D, 0.2D}, {0.2D, 0.0D}, {0.4D, 0.0D}, {0.4D, -0.6D}, {0.2D, -0.6D}, {0.2D, -0.4D}, {0.0D, -0.4D}},
+                                aint,
+                                aint1,
+                                flag4,
+                                flag2,
+                                true);
                         break;
                     case BURST:
                         this.createParticleBurst(aint, aint1, flag4, flag2);
@@ -245,9 +260,8 @@ public class FireworkParticles {
         }
 
         private void createParticle(double pX, double pY, double pZ, double pMotionX, double pMotionY, double pMotionZ, int[] pSparkColors, int[] pSparkColorFades, boolean pHasTrail, boolean pHasTwinkle) {
-            FireworkParticles.SparkParticle fireworkparticles$sparkparticle = (FireworkParticles.SparkParticle) this.engine.createParticle(
-                    ParticleTypes.FIREWORK, this.exactPosition().add(pX - this.x, pY - this.y, pZ - this.z),
-                    pMotionX, pMotionY, pMotionZ);
+            FireworkParticles.SparkParticle fireworkparticles$sparkparticle =
+                    (FireworkParticles.SparkParticle) this.engine.createParticle(ParticleTypes.FIREWORK, this.exactPosition().add(pX - this.x, pY - this.y, pZ - this.z), pMotionX, pMotionY, pMotionZ);
             fireworkparticles$sparkparticle.setTrail(pHasTrail);
             fireworkparticles$sparkparticle.setFlicker(pHasTwinkle);
             fireworkparticles$sparkparticle.setAlpha(0.99F);

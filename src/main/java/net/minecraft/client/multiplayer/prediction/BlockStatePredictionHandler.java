@@ -1,9 +1,8 @@
 package net.minecraft.client.multiplayer.prediction;
 
-import java.util.Map.Entry;
-
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
+
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -12,6 +11,8 @@ import net.minecraft.world.phys.SectorVec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Map.Entry;
+
 @OnlyIn(Dist.CLIENT)
 public class BlockStatePredictionHandler implements AutoCloseable {
     private final Object2ObjectOpenHashMap<BlockPos, BlockStatePredictionHandler.ServerVerifiedState> serverVerifiedStates = new Object2ObjectOpenHashMap<>();
@@ -19,9 +20,11 @@ public class BlockStatePredictionHandler implements AutoCloseable {
     private boolean isPredicting;
 
     public void retainKnownServerState(BlockPos pPos, BlockState pState, LocalPlayer pPlayer) {
-        this.serverVerifiedStates.compute(pPos, (p_233862_, p_233863_) -> {
-            return p_233863_ != null ? p_233863_.setSequence(this.currentSequenceNr) : new BlockStatePredictionHandler.ServerVerifiedState(this.currentSequenceNr, pState, pPlayer.exactPosition());
-        });
+        this.serverVerifiedStates.compute(
+                pPos,
+                (p_233862_, p_233863_) -> {
+                    return p_233863_ != null ? p_233863_.setSequence(this.currentSequenceNr) : new BlockStatePredictionHandler.ServerVerifiedState(this.currentSequenceNr, pState, pPlayer.exactPosition());
+                });
     }
 
     public boolean updateKnownServerState(BlockPos pPos, BlockState pState) {

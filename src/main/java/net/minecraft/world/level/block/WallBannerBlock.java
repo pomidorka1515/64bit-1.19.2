@@ -2,7 +2,7 @@ package net.minecraft.world.level.block;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
-import java.util.Map;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.DyeColor;
@@ -17,9 +17,21 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.Map;
+
 public class WallBannerBlock extends AbstractBannerBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
-    private static final Map<Direction, VoxelShape> SHAPES = Maps.newEnumMap(ImmutableMap.of(Direction.NORTH, Block.box(0.0D, 0.0D, 14.0D, 16.0D, 12.5D, 16.0D), Direction.SOUTH, Block.box(0.0D, 0.0D, 0.0D, 16.0D, 12.5D, 2.0D), Direction.WEST, Block.box(14.0D, 0.0D, 0.0D, 16.0D, 12.5D, 16.0D), Direction.EAST, Block.box(0.0D, 0.0D, 0.0D, 2.0D, 12.5D, 16.0D)));
+    private static final Map<Direction, VoxelShape> SHAPES =
+            Maps.newEnumMap(
+                    ImmutableMap.of(
+                            Direction.NORTH,
+                            Block.box(0.0D, 0.0D, 14.0D, 16.0D, 12.5D, 16.0D),
+                            Direction.SOUTH,
+                            Block.box(0.0D, 0.0D, 0.0D, 16.0D, 12.5D, 2.0D),
+                            Direction.WEST,
+                            Block.box(14.0D, 0.0D, 0.0D, 16.0D, 12.5D, 16.0D),
+                            Direction.EAST,
+                            Block.box(0.0D, 0.0D, 0.0D, 2.0D, 12.5D, 16.0D)));
 
     public WallBannerBlock(DyeColor pColor, BlockBehaviour.Properties pProperties) {
         super(pColor, pProperties);

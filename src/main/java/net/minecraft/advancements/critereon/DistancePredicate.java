@@ -3,9 +3,11 @@ package net.minecraft.advancements.critereon;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
-import javax.annotation.Nullable;
+
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
+
+import javax.annotation.Nullable;
 
 public class DistancePredicate {
     public static final DistancePredicate ANY = new DistancePredicate(MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY);

@@ -6,32 +6,33 @@ import java.io.IOException;
 
 public class IntTag extends NumericTag {
     private static final int SELF_SIZE_IN_BITS = 96;
-    public static final TagType<IntTag> TYPE = new TagType.StaticSize<IntTag>() {
-        public IntTag load(DataInput p_128703_, int p_128704_, NbtAccounter p_128705_) throws IOException {
-            p_128705_.accountBits(96L);
-            return IntTag.valueOf(p_128703_.readInt());
-        }
+    public static final TagType<IntTag> TYPE =
+            new TagType.StaticSize<IntTag>() {
+                public IntTag load(DataInput p_128703_, int p_128704_, NbtAccounter p_128705_) throws IOException {
+                    p_128705_.accountBits(96L);
+                    return IntTag.valueOf(p_128703_.readInt());
+                }
 
-        public StreamTagVisitor.ValueResult parse(DataInput p_197483_, StreamTagVisitor p_197484_) throws IOException {
-            return p_197484_.visit(p_197483_.readInt());
-        }
+                public StreamTagVisitor.ValueResult parse(DataInput p_197483_, StreamTagVisitor p_197484_) throws IOException {
+                    return p_197484_.visit(p_197483_.readInt());
+                }
 
-        public int size() {
-            return 4;
-        }
+                public int size() {
+                    return 4;
+                }
 
-        public String getName() {
-            return "INT";
-        }
+                public String getName() {
+                    return "INT";
+                }
 
-        public String getPrettyName() {
-            return "TAG_Int";
-        }
+                public String getPrettyName() {
+                    return "TAG_Int";
+                }
 
-        public boolean isValue() {
-            return true;
-        }
-    };
+                public boolean isValue() {
+                    return true;
+                }
+            };
     private final int data;
 
     IntTag(int pData) {
@@ -111,8 +112,7 @@ public class IntTag extends NumericTag {
         private static final int LOW = -128;
         static final IntTag[] cache = new IntTag[1153];
 
-        private Cache() {
-        }
+        private Cache() {}
 
         static {
             for (int i = 0; i < cache.length; ++i) {

@@ -6,14 +6,11 @@ import net.minecraft.util.profiling.ProfilerFiller;
 public class InactiveMetricsRecorder implements MetricsRecorder {
     public static final MetricsRecorder INSTANCE = new InactiveMetricsRecorder();
 
-    public void end() {
-    }
+    public void end() {}
 
-    public void cancel() {
-    }
+    public void cancel() {}
 
-    public void startTick() {
-    }
+    public void startTick() {}
 
     public boolean isRecording() {
         return false;
@@ -23,6 +20,5 @@ public class InactiveMetricsRecorder implements MetricsRecorder {
         return InactiveProfiler.INSTANCE;
     }
 
-    public void endTick() {
-    }
+    public void endTick() {}
 }

@@ -2,9 +2,6 @@ package net.minecraft.world.level.levelgen;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.lang.management.ManagementFactory;
-import java.math.BigInteger;
-import java.util.List;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.data.BuiltinRegistries;
@@ -16,8 +13,13 @@ import net.minecraft.world.level.levelgen.synth.CoordinatePrecision;
 import net.minecraft.world.level.levelgen.synth.GenerationContext;
 import net.minecraft.world.level.levelgen.synth.GeneratorConfig;
 import net.minecraft.world.level.levelgen.synth.GeneratorMode;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import java.lang.management.ManagementFactory;
+import java.math.BigInteger;
+import java.util.List;
 
 class NoiseChunkTest {
     private static final BigInteger MIN = BigInteger.ONE.shiftLeft(1087).negate();
@@ -36,8 +38,7 @@ class NoiseChunkTest {
         var zField = NoiseChunk.class.getDeclaredField("cellStartBlockZ");
         xField.setAccessible(true);
         zField.setAccessible(true);
-        for (Int1088 origin : new Int1088[] {Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(90),
-                Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX}) {
+        for (Int1088 origin : new Int1088[] {Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(90), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX}) {
             NoiseChunk chunk = chunk(origin, origin);
             chunk.initializeForFirstCellX();
             chunk.advanceCellX(0);
@@ -55,8 +56,7 @@ class NoiseChunkTest {
 
     @Test
     void interpolatedPositionsAreReusedOnlyWhileCellAndOffsetStillMatch() {
-        for (Int1088 origin : new Int1088[]{Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(160),
-                Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX.subtractSaturated(Int1088.fromLong(15))}) {
+        for (Int1088 origin : new Int1088[] {Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(160), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX.subtractSaturated(Int1088.fromLong(15))}) {
             NoiseChunk chunk = chunk(origin, origin);
             assertNull(chunk.interpolatedBlockX());
             assertNull(chunk.interpolatedBlockZ());
@@ -119,24 +119,33 @@ class NoiseChunkTest {
         for (GeneratorMode mode : GeneratorMode.values()) {
             for (CoordinatePrecision precision : CoordinatePrecision.values()) {
                 try (GenerationContext ignored = GenerationContext.open(new GeneratorConfig(mode, precision))) {
-                    for (BigInteger origin : List.of(BigInteger.ZERO, BigInteger.ONE.shiftLeft(127),
-                            BigInteger.ONE.shiftLeft(1024).negate(), MIN, MAX.subtract(BigInteger.valueOf(15)))) {
+                    for (BigInteger origin : List.of(BigInteger.ZERO, BigInteger.ONE.shiftLeft(127), BigInteger.ONE.shiftLeft(1024).negate(), MIN, MAX.subtract(BigInteger.valueOf(15)))) {
                         NoiseChunk chunk = chunk(value(origin), value(origin));
                         chunk.initializeForFirstCellX();
                         chunk.advanceCellX(0);
                         chunk.selectCellYZ(0, 0);
                         double[] samples = new double[chunk.cellWidth * chunk.cellWidth * chunk.cellHeight];
-                        DensityFunction checker = new DensityFunction.SimpleFunction() {
-                            public double compute(DensityFunction.FunctionContext context) {
-                                assertAxis(origin.add(BigInteger.valueOf(chunk.inCellX)), context, true);
-                                assertAxis(origin.add(BigInteger.valueOf(chunk.inCellZ)), context, false);
-                                assertEquals(chunk.cellStartBlockY + chunk.inCellY, context.blockY());
-                                return context.blockY();
-                            }
-                            public double minValue() { return -Double.MAX_VALUE; }
-                            public double maxValue() { return Double.MAX_VALUE; }
-                            public KeyDispatchDataCodec<? extends DensityFunction> codec() { return DensityFunctions.Constant.CODEC; }
-                        };
+                        DensityFunction checker =
+                                new DensityFunction.SimpleFunction() {
+                                    public double compute(DensityFunction.FunctionContext context) {
+                                        assertAxis(origin.add(BigInteger.valueOf(chunk.inCellX)), context, true);
+                                        assertAxis(origin.add(BigInteger.valueOf(chunk.inCellZ)), context, false);
+                                        assertEquals(chunk.cellStartBlockY + chunk.inCellY, context.blockY());
+                                        return context.blockY();
+                                    }
+
+                                    public double minValue() {
+                                        return -Double.MAX_VALUE;
+                                    }
+
+                                    public double maxValue() {
+                                        return Double.MAX_VALUE;
+                                    }
+
+                                    public KeyDispatchDataCodec<? extends DensityFunction> codec() {
+                                        return DensityFunctions.Constant.CODEC;
+                                    }
+                                };
                         chunk.fillAllDirectly(samples, checker);
                         for (int index = 0; index < samples.length; ++index) {
                             assertSame(chunk, chunk.forIndex(index));
@@ -157,8 +166,7 @@ class NoiseChunkTest {
         for (GeneratorMode mode : GeneratorMode.values()) {
             for (CoordinatePrecision precision : CoordinatePrecision.values()) {
                 try (GenerationContext ignored = GenerationContext.open(new GeneratorConfig(mode, precision))) {
-                    for (Int1088 origin : new Int1088[] {Int1088.fromLong(-17), Int1088.ONE.shiftLeftSaturated(127),
-                            Int1088.ONE.shiftLeftSaturated(1024).negate(), Int1088.MIN, Int1088.MAX}) {
+                    for (Int1088 origin : new Int1088[] {Int1088.fromLong(-17), Int1088.ONE.shiftLeftSaturated(127), Int1088.ONE.shiftLeftSaturated(1024).negate(), Int1088.MIN, Int1088.MAX}) {
                         NoiseChunk chunk = chunk(origin, origin);
                         chunk.initializeForFirstCellX();
                         chunk.advanceCellX(0);
@@ -186,8 +194,7 @@ class NoiseChunkTest {
         org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         try (GenerationContext ignored = GenerationContext.open(new GeneratorConfig(GeneratorMode.PATCHED, CoordinatePrecision.PRECISE))) {
-            for (Int1088 origin : new Int1088[] {Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(127),
-                    Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX.subtractSaturated(Int1088.fromLong(15))}) {
+            for (Int1088 origin : new Int1088[] {Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(127), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX.subtractSaturated(Int1088.fromLong(15))}) {
                 NoiseChunk chunk = chunk(origin, origin);
                 chunk.initializeForFirstCellX();
                 chunk.advanceCellX(0);
@@ -207,14 +214,12 @@ class NoiseChunkTest {
 
     private static void sample(NoiseChunk chunk, DensityFunction cache, DensityFunction flat, int i) {
         chunk.forIndex(i & 63);
-        sink = cache.compute(chunk) + flat.compute(chunk) + ContextCoordinates.toDouble(chunk, true)
-                + ContextCoordinates.scaled(chunk, false, 0.125, 0.5) + chunk.blockXLimb(16);
+        sink = cache.compute(chunk) + flat.compute(chunk) + ContextCoordinates.toDouble(chunk, true) + ContextCoordinates.scaled(chunk, false, 0.125, 0.5) + chunk.blockXLimb(16);
     }
 
     @Test
     void flatCacheUsesFullQuartAddressAndFallsBackOutsideItsWindow() {
-        for (Int1088 origin : new Int1088[] {Int1088.ZERO, Int1088.fromLong(-16),
-                Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX.subtractSaturated(Int1088.fromLong(15))}) {
+        for (Int1088 origin : new Int1088[] {Int1088.ZERO, Int1088.fromLong(-16), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX.subtractSaturated(Int1088.fromLong(15))}) {
             NoiseChunk chunk = chunk(origin, origin);
             NoiseChunk.FlatCache flat = chunk.new FlatCache(DensityFunctions.constant(-1), false);
             for (int x = 0; x < flat.values.length; ++x) {
@@ -227,11 +232,8 @@ class NoiseChunkTest {
                     Int1088 z = value(exactOrigin.add(BigInteger.valueOf(dz)));
                     BigInteger qx = new BigInteger(x.toDecimalString()).shiftRight(2).subtract(exactOrigin.shiftRight(2));
                     BigInteger qz = new BigInteger(z.toDecimalString()).shiftRight(2).subtract(exactOrigin.shiftRight(2));
-                    boolean inside = qx.signum() >= 0 && qz.signum() >= 0
-                            && qx.compareTo(BigInteger.valueOf(flat.values.length)) < 0
-                            && qz.compareTo(BigInteger.valueOf(flat.values.length)) < 0;
-                    assertEquals(inside ? qx.intValue() * 10 + qz.intValue() : -1,
-                            flat.compute(new DensityFunction.SinglePointContext(x, 0, z)));
+                    boolean inside = qx.signum() >= 0 && qz.signum() >= 0 && qx.compareTo(BigInteger.valueOf(flat.values.length)) < 0 && qz.compareTo(BigInteger.valueOf(flat.values.length)) < 0;
+                    assertEquals(inside ? qx.intValue() * 10 + qz.intValue() : -1, flat.compute(new DensityFunction.SinglePointContext(x, 0, z)));
                 }
             }
             // Same low limbs but a different high address must never hit the flat array.
@@ -247,8 +249,7 @@ class NoiseChunkTest {
     private static void assertAxis(BigInteger expected, DensityFunction.FunctionContext context, boolean x) {
         expected = expected.max(MIN).min(MAX);
         int length = 17;
-        while (length > 1 && expected.shiftRight((length - 1) * 64).longValue()
-                == (expected.shiftRight((length - 2) * 64).longValue() >> 63)) --length;
+        while (length > 1 && expected.shiftRight((length - 1) * 64).longValue() == (expected.shiftRight((length - 2) * 64).longValue() >> 63)) --length;
         assertEquals(length, x ? context.blockXLimbCount() : context.blockZLimbCount());
         assertEquals(length == 1, x ? context.blockXFitsLong() : context.blockZFitsLong());
         for (int limb = 0; limb <= 17; ++limb) {
@@ -258,13 +259,10 @@ class NoiseChunkTest {
 
     private static NoiseChunk chunk(Int1088 x, Int1088 z) {
         DensityFunction zero = DensityFunctions.zero();
-        NoiseRouter router = new NoiseRouter(zero, zero, zero, zero, zero, zero, zero, zero, zero, zero,
-                zero, zero, zero, zero, zero);
+        NoiseRouter router = new NoiseRouter(zero, zero, zero, zero, zero, zero, zero, zero, zero, zero, zero, zero, zero, zero, zero);
         NoiseGeneratorSettings base = BuiltinRegistries.NOISE_GENERATOR_SETTINGS.getOrThrow(NoiseGeneratorSettings.OVERWORLD);
-        NoiseGeneratorSettings settings = new NoiseGeneratorSettings(base.noiseSettings(), base.defaultBlock(),
-                base.defaultFluid(), router, base.surfaceRule(), List.of(), 63, false, false, false, false);
+        NoiseGeneratorSettings settings = new NoiseGeneratorSettings(base.noiseSettings(), base.defaultBlock(), base.defaultFluid(), router, base.surfaceRule(), List.of(), 63, false, false, false, false);
         RandomState state = RandomState.create(settings, BuiltinRegistries.NOISE, 42L);
-        return new NoiseChunk(4, state, x, z, settings.noiseSettings(), DensityFunctions.BeardifierMarker.INSTANCE,
-                settings, (bx, y, bz) -> new Aquifer.FluidStatus(63, Blocks.WATER.defaultBlockState()), Blender.empty());
+        return new NoiseChunk(4, state, x, z, settings.noiseSettings(), DensityFunctions.BeardifierMarker.INSTANCE, settings, (bx, y, bz) -> new Aquifer.FluidStatus(63, Blocks.WATER.defaultBlockState()), Blender.empty());
     }
 }

@@ -3,8 +3,7 @@ package net.minecraft.world.level.levelgen.structure.structures;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Optional;
-import java.util.function.Function;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.data.worldgen.Pools;
@@ -18,34 +17,56 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
+import java.util.Optional;
+import java.util.function.Function;
+
 public final class JigsawStructure extends Structure {
     public static final int MAX_TOTAL_STRUCTURE_RANGE = 128;
-    public static final Codec<JigsawStructure> CODEC = RecordCodecBuilder.<JigsawStructure>mapCodec((p_227640_) -> {
-                                                                             return p_227640_.group(settingsCodec(p_227640_), StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter((p_227656_) -> {
-                                                                                                 return p_227656_.startPool;
-                                                                                             }),
-                                                                                                     ResourceLocation.CODEC.optionalFieldOf("start_jigsaw_name").forGetter((p_227654_) -> {
-                                                                                                         return p_227654_.startJigsawName;
-                                                                                                     }),
-                                                                                                     Codec.intRange(0, 7).fieldOf("size").forGetter((p_227652_) -> {
-                                                                                                         return p_227652_.maxDepth;
-                                                                                                     }),
-                                                                                                     HeightProvider.CODEC.fieldOf("start_height").forGetter((p_227649_) -> {
-                                                                                                         return p_227649_.startHeight;
-                                                                                                     }),
-                                                                                                     Codec.BOOL.fieldOf("use_expansion_hack").forGetter((p_227646_) -> {
-                                                                                                         return p_227646_.useExpansionHack;
-                                                                                                     }),
-                                                                                                     Heightmap.Types.CODEC.optionalFieldOf("project_start_to_heightmap").forGetter((p_227644_) -> {
-                                                                                                         return p_227644_.projectStartToHeightmap;
-                                                                                                     }),
-                                                                                                     Codec.intRange(1, 128).fieldOf("max_distance_from_center").forGetter((p_227642_) -> {
-                                                                                                         return p_227642_.maxDistanceFromCenter;
-                                                                                                     }))
-                                                                                     .apply(p_227640_, JigsawStructure::new);
-                                                                         })
-                                                               .flatXmap(verifyRange(), verifyRange())
-                                                               .codec();
+    public static final Codec<JigsawStructure> CODEC =
+            RecordCodecBuilder.<JigsawStructure>mapCodec(
+                            p_227640_ -> {
+                                return p_227640_
+                                        .group(
+                                                settingsCodec(p_227640_),
+                                                StructureTemplatePool.CODEC
+                                                        .fieldOf("start_pool")
+                                                        .forGetter(p_227656_ -> {
+                                                            return p_227656_.startPool;
+                                                        }),
+                                                ResourceLocation.CODEC
+                                                        .optionalFieldOf("start_jigsaw_name")
+                                                        .forGetter(p_227654_ -> {
+                                                            return p_227654_.startJigsawName;
+                                                        }),
+                                                Codec.intRange(0, 7)
+                                                        .fieldOf("size")
+                                                        .forGetter(p_227652_ -> {
+                                                            return p_227652_.maxDepth;
+                                                        }),
+                                                HeightProvider.CODEC
+                                                        .fieldOf("start_height")
+                                                        .forGetter(p_227649_ -> {
+                                                            return p_227649_.startHeight;
+                                                        }),
+                                                Codec.BOOL
+                                                        .fieldOf("use_expansion_hack")
+                                                        .forGetter(p_227646_ -> {
+                                                            return p_227646_.useExpansionHack;
+                                                        }),
+                                                Heightmap.Types.CODEC
+                                                        .optionalFieldOf("project_start_to_heightmap")
+                                                        .forGetter(p_227644_ -> {
+                                                            return p_227644_.projectStartToHeightmap;
+                                                        }),
+                                                Codec.intRange(1, 128)
+                                                        .fieldOf("max_distance_from_center")
+                                                        .forGetter(p_227642_ -> {
+                                                            return p_227642_.maxDistanceFromCenter;
+                                                        }))
+                                        .apply(p_227640_, JigsawStructure::new);
+                            })
+                    .flatXmap(verifyRange(), verifyRange())
+                    .codec();
     private final Holder<StructureTemplatePool> startPool;
     private final Optional<ResourceLocation> startJigsawName;
     private final int maxDepth;
@@ -55,7 +76,7 @@ public final class JigsawStructure extends Structure {
     private final int maxDistanceFromCenter;
 
     private static Function<JigsawStructure, DataResult<JigsawStructure>> verifyRange() {
-        return (p_227638_) -> {
+        return p_227638_ -> {
             byte b0;
             switch (p_227638_.terrainAdaptation()) {
                 case NONE:
@@ -75,7 +96,15 @@ public final class JigsawStructure extends Structure {
         };
     }
 
-    public JigsawStructure(Structure.StructureSettings p_227627_, Holder<StructureTemplatePool> p_227628_, Optional<ResourceLocation> p_227629_, int p_227630_, HeightProvider p_227631_, boolean p_227632_, Optional<Heightmap.Types> p_227633_, int p_227634_) {
+    public JigsawStructure(
+            Structure.StructureSettings p_227627_,
+            Holder<StructureTemplatePool> p_227628_,
+            Optional<ResourceLocation> p_227629_,
+            int p_227630_,
+            HeightProvider p_227631_,
+            boolean p_227632_,
+            Optional<Heightmap.Types> p_227633_,
+            int p_227634_) {
         super(p_227627_);
         this.startPool = p_227628_;
         this.startJigsawName = p_227629_;

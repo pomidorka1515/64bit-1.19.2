@@ -1,48 +1,68 @@
 package net.minecraft;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+
 import io.netty.util.ResourceLeakDetector;
 import io.netty.util.ResourceLeakDetector.Level;
-import java.time.Duration;
-import javax.annotation.Nullable;
+
 import net.minecraft.commands.BrigadierExceptions;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.ChunkPos;
 
-/**
- * Shared client/server constants. The 1088-bit coordinate wire format requires a matching fork jar
- * on both sides; vanilla clients and older coordinate forks are not compatible.
- */
+import java.time.Duration;
+
+import javax.annotation.Nullable;
+
+/** Shared client/server constants. The 1088-bit coordinate wire format requires a matching fork jar on both sides; vanilla clients and older coordinate forks are not compatible. */
 public class SharedConstants {
-    /** @deprecated */
-    @Deprecated
-    public static final boolean SNAPSHOT = false;
-    /** @deprecated */
-    @Deprecated
-    public static final int WORLD_VERSION = 3120;
-    /** @deprecated */
-    @Deprecated
-    public static final String SERIES = "main";
-    /** @deprecated */
-    @Deprecated
-    public static final String VERSION_STRING = "1.19.2";
-    /** @deprecated */
-    @Deprecated
-    public static final String RELEASE_TARGET = "1.19.2";
-    /** @deprecated */
-    @Deprecated
-    public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 0x4C534303;
-    /** @deprecated */
-    @Deprecated
-    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 103;
+    /**
+     * @deprecated
+     */
+    @Deprecated public static final boolean SNAPSHOT = false;
+
+    /**
+     * @deprecated
+     */
+    @Deprecated public static final int WORLD_VERSION = 3120;
+
+    /**
+     * @deprecated
+     */
+    @Deprecated public static final String SERIES = "main";
+
+    /**
+     * @deprecated
+     */
+    @Deprecated public static final String VERSION_STRING = "1.19.2";
+
+    /**
+     * @deprecated
+     */
+    @Deprecated public static final String RELEASE_TARGET = "1.19.2";
+
+    /**
+     * @deprecated
+     */
+    @Deprecated public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 0x4C534303;
+
+    /**
+     * @deprecated
+     */
+    @Deprecated public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 103;
+
     private static final int SNAPSHOT_PROTOCOL_BIT = 30;
     public static final boolean THROW_ON_TASK_FAILURE = false;
-    /** @deprecated */
-    @Deprecated
-    public static final int RESOURCE_PACK_FORMAT = 9;
-    /** @deprecated */
-    @Deprecated
-    public static final int DATA_PACK_FORMAT = 10;
+
+    /**
+     * @deprecated
+     */
+    @Deprecated public static final int RESOURCE_PACK_FORMAT = 9;
+
+    /**
+     * @deprecated
+     */
+    @Deprecated public static final int DATA_PACK_FORMAT = 10;
+
     public static final String DATA_VERSION_TAG = "DataVersion";
     public static final boolean CNC_PART_2_ITEMS_AND_BLOCKS = false;
     public static final boolean USE_NEW_RENDERSYSTEM = false;
@@ -136,8 +156,7 @@ public class SharedConstants {
     public static final float AVERAGE_GAME_TICKS_PER_RANDOM_TICK_PER_BLOCK = 1365.3334F;
     public static final float AVERAGE_RANDOM_TICKS_PER_BLOCK_PER_MINUTE = 0.87890625F;
     public static final float AVERAGE_RANDOM_TICKS_PER_BLOCK_PER_GAME_DAY = 17.578125F;
-    @Nullable
-    private static WorldVersion CURRENT_VERSION;
+    @Nullable private static WorldVersion CURRENT_VERSION;
 
     public static boolean isAllowedChatCharacter(char pCharacter) {
         return pCharacter != 167 && pCharacter >= ' ' && pCharacter != 127;
@@ -193,8 +212,7 @@ public class SharedConstants {
         } else {
             Int1088 i = pChunkPos.getMinBlockX();
             Int1088 j = pChunkPos.getMinBlockZ();
-            return i.compareTo(Int1088.fromLong(8192)) > 0 || i.compareTo(Int1088.ZERO) < 0
-                || j.compareTo(Int1088.fromLong(1024)) > 0 || j.compareTo(Int1088.ZERO) < 0;
+            return i.compareTo(Int1088.fromLong(8192)) > 0 || i.compareTo(Int1088.ZERO) < 0 || j.compareTo(Int1088.fromLong(1024)) > 0 || j.compareTo(Int1088.ZERO) < 0;
         }
     }
 

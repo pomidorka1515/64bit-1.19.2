@@ -17,17 +17,7 @@ import com.mojang.realmsclient.dto.UploadInfo;
 import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.exception.RetryCallException;
 import com.mojang.realmsclient.util.UploadTokenCache;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Locale;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.locks.ReentrantLock;
-import java.util.zip.GZIPOutputStream;
-import javax.annotation.Nullable;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.GameNarrator;
@@ -39,10 +29,24 @@ import net.minecraft.realms.RealmsScreen;
 import net.minecraft.world.level.storage.LevelSummary;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream;
 import org.apache.commons.compress.utils.IOUtils;
 import org.slf4j.Logger;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.ReentrantLock;
+import java.util.zip.GZIPOutputStream;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class RealmsUploadScreen extends RealmsScreen {
@@ -56,8 +60,7 @@ public class RealmsUploadScreen extends RealmsScreen {
     private final int slotId;
     private final UploadStatus uploadStatus;
     private final RateLimiter narrationRateLimiter;
-    @Nullable
-    private volatile Component[] errorMessage;
+    @Nullable private volatile Component[] errorMessage;
     private volatile Component status = Component.translatable("mco.upload.preparing");
     private volatile String progress;
     private volatile boolean cancelled;
@@ -67,10 +70,8 @@ public class RealmsUploadScreen extends RealmsScreen {
     private Button backButton;
     private Button cancelButton;
     private int tickCount;
-    @Nullable
-    private Long previousWrittenBytes;
-    @Nullable
-    private Long previousTimeSnapshot;
+    @Nullable private Long previousWrittenBytes;
+    @Nullable private Long previousTimeSnapshot;
     private long bytesPersSecond;
     private final Runnable callback;
 
@@ -87,13 +88,29 @@ public class RealmsUploadScreen extends RealmsScreen {
 
     public void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.backButton = this.addRenderableWidget(new Button(this.width / 2 - 100, this.height - 42, 200, 20, CommonComponents.GUI_BACK, (p_90118_) -> {
-            this.onBack();
-        }));
+        this.backButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 - 100,
+                                this.height - 42,
+                                200,
+                                20,
+                                CommonComponents.GUI_BACK,
+                                p_90118_ -> {
+                                    this.onBack();
+                                }));
         this.backButton.visible = false;
-        this.cancelButton = this.addRenderableWidget(new Button(this.width / 2 - 100, this.height - 42, 200, 20, CommonComponents.GUI_CANCEL, (p_90104_) -> {
-            this.onCancel();
-        }));
+        this.cancelButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 - 100,
+                                this.height - 42,
+                                200,
+                                20,
+                                CommonComponents.GUI_CANCEL,
+                                p_90104_ -> {
+                                    this.onCancel();
+                                }));
         if (!this.uploadStarted) {
             if (this.lastScreen.slot == -1) {
                 this.upload();
@@ -294,7 +311,7 @@ public class RealmsUploadScreen extends RealmsScreen {
                     if (this.verify(file1)) {
                         this.status = Component.translatable("mco.upload.uploading", this.selectedLevel.getLevelName());
                         FileUpload fileupload = new FileUpload(file1, this.worldId, this.slotId, uploadinfo, this.minecraft.getUser(), SharedConstants.getCurrentVersion().getName(), this.uploadStatus);
-                        fileupload.upload((p_167557_) -> {
+                        fileupload.upload(p_167557_ -> {
                             if (p_167557_.statusCode >= 200 && p_167557_.statusCode < 300) {
                                 this.uploadFinished = true;
                                 this.status = Component.translatable("mco.upload.done");
@@ -329,11 +346,15 @@ public class RealmsUploadScreen extends RealmsScreen {
                     Unit unit1 = Unit.getLargest(5368709120L);
                     if (Unit.humanReadable(k, unit).equals(Unit.humanReadable(5368709120L, unit1)) && unit != Unit.B) {
                         Unit unit2 = Unit.values()[unit.ordinal() - 1];
-                        this.setErrorMessage(Component.translatable("mco.upload.size.failure.line1", this.selectedLevel.getLevelName()), Component.translatable("mco.upload.size.failure.line2", Unit.humanReadable(k, unit2), Unit.humanReadable(5368709120L, unit2)));
+                        this.setErrorMessage(
+                                Component.translatable("mco.upload.size.failure.line1", this.selectedLevel.getLevelName()),
+                                Component.translatable("mco.upload.size.failure.line2", Unit.humanReadable(k, unit2), Unit.humanReadable(5368709120L, unit2)));
                         return;
                     }
 
-                    this.setErrorMessage(Component.translatable("mco.upload.size.failure.line1", this.selectedLevel.getLevelName()), Component.translatable("mco.upload.size.failure.line2", Unit.humanReadable(k, unit), Unit.humanReadable(5368709120L, unit1)));
+                    this.setErrorMessage(
+                            Component.translatable("mco.upload.size.failure.line1", this.selectedLevel.getLevelName()),
+                            Component.translatable("mco.upload.size.failure.line2", Unit.humanReadable(k, unit), Unit.humanReadable(5368709120L, unit1)));
                     return;
                 }
 
@@ -362,7 +383,8 @@ public class RealmsUploadScreen extends RealmsScreen {
 
                 return;
             }
-        })).start();
+        }))
+                .start();
     }
 
     private void setErrorMessage(Component... pErrorMessage) {

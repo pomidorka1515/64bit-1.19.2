@@ -50,9 +50,14 @@ public class PatrolSpawner implements CustomSpawner {
                             } else {
                                 int k = (24 + randomsource.nextInt(24)) * (randomsource.nextBoolean() ? -1 : 1);
                                 int l = (24 + randomsource.nextInt(24)) * (randomsource.nextBoolean() ? -1 : 1);
-                                BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos(WorldBounds.addBlockOffset(player.blockPosition().getX(), k), player.blockPosition().getY(), WorldBounds.addBlockOffset(player.blockPosition().getZ(), l));
+                                BlockPos.MutableBlockPos blockpos$mutableblockpos =
+                                        new BlockPos.MutableBlockPos(WorldBounds.addBlockOffset(player.blockPosition().getX(), k), player.blockPosition().getY(), WorldBounds.addBlockOffset(player.blockPosition().getZ(), l));
                                 int i1 = 10;
-                                if (!pLevel.hasChunksAt(WorldBounds.subtractBlockOffset(blockpos$mutableblockpos.getX(), 10L), WorldBounds.subtractBlockOffset(blockpos$mutableblockpos.getZ(), 10L), WorldBounds.addBlockOffset(blockpos$mutableblockpos.getX(), 10L), WorldBounds.addBlockOffset(blockpos$mutableblockpos.getZ(), 10L))) {
+                                if (!pLevel.hasChunksAt(
+                                        WorldBounds.subtractBlockOffset(blockpos$mutableblockpos.getX(), 10L),
+                                        WorldBounds.subtractBlockOffset(blockpos$mutableblockpos.getZ(), 10L),
+                                        WorldBounds.addBlockOffset(blockpos$mutableblockpos.getX(), 10L),
+                                        WorldBounds.addBlockOffset(blockpos$mutableblockpos.getZ(), 10L))) {
                                     return 0;
                                 } else {
                                     Holder<Biome> holder = pLevel.getBiome(blockpos$mutableblockpos);

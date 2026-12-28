@@ -1,9 +1,11 @@
 package net.minecraft.world.level.levelgen.synth;
 
 import com.mojang.logging.LogUtils;
-import java.util.Objects;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+
+import java.util.Objects;
 
 /** One immutable, atomically published world-generation policy. */
 public record GeneratorConfig(GeneratorMode mode, CoordinatePrecision precision) {
@@ -16,8 +18,13 @@ public record GeneratorConfig(GeneratorMode mode, CoordinatePrecision precision)
         Objects.requireNonNull(precision);
     }
 
-    public GeneratorConfig withMode(GeneratorMode value) { return new GeneratorConfig(value, this.precision); }
-    public GeneratorConfig withPrecision(CoordinatePrecision value) { return new GeneratorConfig(this.mode, value); }
+    public GeneratorConfig withMode(GeneratorMode value) {
+        return new GeneratorConfig(value, this.precision);
+    }
+
+    public GeneratorConfig withPrecision(CoordinatePrecision value) {
+        return new GeneratorConfig(this.mode, value);
+    }
 
     public void write(CompoundTag tag) {
         tag.putString(MODE_KEY, this.mode.serializedName());
@@ -26,13 +33,13 @@ public record GeneratorConfig(GeneratorMode mode, CoordinatePrecision precision)
     }
 
     public static GeneratorConfig read(CompoundTag tag) {
-        String legacy = tag.contains("FarlandsMode", Tag.TAG_STRING) ? tag.getString("FarlandsMode")
-                : tag.contains("FarlandsMode") ? Boolean.toString(tag.getBoolean("FarlandsMode")) : "32bit";
-        GeneratorMode mode = switch (legacy) {
-            case "64bit", "false" -> GeneratorMode.BIT_64;
-            case "off", "64bit-precise" -> GeneratorMode.PATCHED;
-            default -> GeneratorMode.BIT_32;
-        };
+        String legacy = tag.contains("FarlandsMode", Tag.TAG_STRING) ? tag.getString("FarlandsMode") : tag.contains("FarlandsMode") ? Boolean.toString(tag.getBoolean("FarlandsMode")) : "32bit";
+        GeneratorMode mode =
+                switch (legacy) {
+                    case "64bit", "false" -> GeneratorMode.BIT_64;
+                    case "off", "64bit-precise" -> GeneratorMode.PATCHED;
+                    default -> GeneratorMode.BIT_32;
+                };
         CoordinatePrecision precision = "64bit-precise".equals(legacy) ? CoordinatePrecision.PRECISE : CoordinatePrecision.LOSSY;
         if (tag.contains(MODE_KEY)) {
             mode = GeneratorMode.parse(tag.getString(MODE_KEY));
@@ -52,7 +59,6 @@ public record GeneratorConfig(GeneratorMode mode, CoordinatePrecision precision)
     }
 
     public String debugLine(boolean endRings) {
-        return "Config " + this.mode.generatorDescription() + " | " + this.precision.serializedName()
-                + " | end rings: " + endRings;
+        return "Config " + this.mode.generatorDescription() + " | " + this.precision.serializedName() + " | end rings: " + endRings;
     }
 }

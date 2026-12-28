@@ -3,7 +3,7 @@ package net.minecraft.world.entity.animal.frog;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Dynamic;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.DebugPackets;
@@ -35,14 +35,27 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
+import javax.annotation.Nullable;
+
 public class Tadpole extends AbstractFish {
-    @VisibleForTesting
-    public static int ticksToBeFrog = Math.abs(-24000);
+    @VisibleForTesting public static int ticksToBeFrog = Math.abs(-24000);
     public static float HITBOX_WIDTH = 0.4F;
     public static float HITBOX_HEIGHT = 0.3F;
     private int age;
     protected static final ImmutableList<SensorType<? extends Sensor<? super Tadpole>>> SENSOR_TYPES = ImmutableList.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.HURT_BY, SensorType.FROG_TEMPTATIONS);
-    protected static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(MemoryModuleType.LOOK_TARGET, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryModuleType.WALK_TARGET, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.PATH, MemoryModuleType.NEAREST_VISIBLE_ADULT, MemoryModuleType.TEMPTATION_COOLDOWN_TICKS, MemoryModuleType.IS_TEMPTED, MemoryModuleType.TEMPTING_PLAYER, MemoryModuleType.BREED_TARGET, MemoryModuleType.IS_PANICKING);
+    protected static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES =
+            ImmutableList.of(
+                    MemoryModuleType.LOOK_TARGET,
+                    MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
+                    MemoryModuleType.WALK_TARGET,
+                    MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
+                    MemoryModuleType.PATH,
+                    MemoryModuleType.NEAREST_VISIBLE_ADULT,
+                    MemoryModuleType.TEMPTATION_COOLDOWN_TICKS,
+                    MemoryModuleType.IS_TEMPTED,
+                    MemoryModuleType.TEMPTING_PLAYER,
+                    MemoryModuleType.BREED_TARGET,
+                    MemoryModuleType.IS_PANICKING);
 
     public Tadpole(EntityType<? extends AbstractFish> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
@@ -135,8 +148,7 @@ public class Tadpole extends AbstractFish {
         return true;
     }
 
-    public void setFromBucket(boolean pFromBucket) {
-    }
+    public void setFromBucket(boolean pFromBucket) {}
 
     public void saveToBucketTag(ItemStack pStack) {
         Bucketable.saveDefaultDataToBucketTag(this, pStack);
@@ -166,8 +178,13 @@ public class Tadpole extends AbstractFish {
     private void feed(Player pPlayer, ItemStack pStack) {
         this.usePlayerItem(pPlayer, pStack);
         this.ageUp(AgeableMob.getSpeedUpSecondsWhenFeeding(this.getTicksLeftUntilAdult()));
-        this.level.addParticle(ParticleTypes.HAPPY_VILLAGER, this.particlePosition((2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth(), this.random.nextDouble() * (double) this.getBbHeight() + 0.5D, (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth()),
-                0.0D, 0.0D, 0.0D);
+        this.level.addParticle(
+                ParticleTypes.HAPPY_VILLAGER,
+                this.particlePosition(
+                        (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth(), this.random.nextDouble() * (double) this.getBbHeight() + 0.5D, (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth()),
+                0.0D,
+                0.0D,
+                0.0D);
     }
 
     private void usePlayerItem(Player pPlayer, ItemStack pStack) {

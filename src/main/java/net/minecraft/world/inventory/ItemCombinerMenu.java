@@ -1,12 +1,13 @@
 package net.minecraft.world.inventory;
 
-import javax.annotation.Nullable;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+
+import javax.annotation.Nullable;
 
 public abstract class ItemCombinerMenu extends AbstractContainerMenu {
     public static final int INPUT_SLOT = 0;
@@ -17,12 +18,13 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
     private static final int USE_ROW_SLOT_START = 30;
     private static final int USE_ROW_SLOT_END = 39;
     protected final ResultContainer resultSlots = new ResultContainer();
-    protected final Container inputSlots = new SimpleContainer(2) {
-        public void setChanged() {
-            super.setChanged();
-            ItemCombinerMenu.this.slotsChanged(this);
-        }
-    };
+    protected final Container inputSlots =
+            new SimpleContainer(2) {
+                public void setChanged() {
+                    super.setChanged();
+                    ItemCombinerMenu.this.slotsChanged(this);
+                }
+            };
     protected final ContainerLevelAccess access;
     protected final Player player;
 
@@ -38,19 +40,20 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
         this.player = pPlayerInventory.player;
         this.addSlot(new Slot(this.inputSlots, 0, 27, 47));
         this.addSlot(new Slot(this.inputSlots, 1, 76, 47));
-        this.addSlot(new Slot(this.resultSlots, 2, 134, 47) {
-            public boolean mayPlace(ItemStack p_39818_) {
-                return false;
-            }
+        this.addSlot(
+                new Slot(this.resultSlots, 2, 134, 47) {
+                    public boolean mayPlace(ItemStack p_39818_) {
+                        return false;
+                    }
 
-            public boolean mayPickup(Player p_39813_) {
-                return ItemCombinerMenu.this.mayPickup(p_39813_, this.hasItem());
-            }
+                    public boolean mayPickup(Player p_39813_) {
+                        return ItemCombinerMenu.this.mayPickup(p_39813_, this.hasItem());
+                    }
 
-            public void onTake(Player p_150604_, ItemStack p_150605_) {
-                ItemCombinerMenu.this.onTake(p_150604_, p_150605_);
-            }
-        });
+                    public void onTake(Player p_150604_, ItemStack p_150605_) {
+                        ItemCombinerMenu.this.onTake(p_150604_, p_150605_);
+                    }
+                });
 
         for (int i = 0; i < 3; ++i) {
             for (int j = 0; j < 9; ++j) {
@@ -80,9 +83,11 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
     }
 
     public boolean stillValid(Player pPlayer) {
-        return this.access.evaluate((p_39785_, p_39786_) -> {
-            return this.isValidBlock(p_39785_.getBlockState(p_39786_)) && isWithinUsableDistance(pPlayer, p_39786_);
-        }, true);
+        return this.access.evaluate(
+                (p_39785_, p_39786_) -> {
+                    return this.isValidBlock(p_39785_.getBlockState(p_39786_)) && isWithinUsableDistance(pPlayer, p_39786_);
+                },
+                true);
     }
 
     protected boolean shouldQuickMoveToAdditionalSlot(ItemStack pStack) {

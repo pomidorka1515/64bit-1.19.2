@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.monster;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvent;
@@ -36,8 +35,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+
+import javax.annotation.Nullable;
 
 public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
     private static final int NUM_ILLUSIONS = 4;
@@ -118,7 +118,12 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
                 }
 
                 for (int l = 0; l < 16; ++l) {
-                    this.level.addParticle(ParticleTypes.CLOUD, this.particlePosition((2.0D * this.random.nextDouble() - 1.0D) * 0.5D * (double) this.getBbWidth(), this.random.nextDouble() * (double) this.getBbHeight(), 0.5D * (double) this.getBbWidth()), 0.0D, 0.0D, 0.0D);
+                    this.level.addParticle(
+                            ParticleTypes.CLOUD,
+                            this.particlePosition((2.0D * this.random.nextDouble() - 1.0D) * 0.5D * (double) this.getBbWidth(), this.random.nextDouble() * (double) this.getBbHeight(), 0.5D * (double) this.getBbWidth()),
+                            0.0D,
+                            0.0D,
+                            0.0D);
                 }
 
                 this.level.playLocalSound(this.sectorPosition(), SoundEvents.ILLUSIONER_MIRROR_MOVE, this.getSoundSource(), 1.0F, 1.0F, false);
@@ -172,8 +177,7 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
         return SoundEvents.ILLUSIONER_CAST_SPELL;
     }
 
-    public void applyRaidBuffs(int pWave, boolean pUnusedFalse) {
-    }
+    public void applyRaidBuffs(int pWave, boolean pUnusedFalse) {}
 
     public void performRangedAttack(LivingEntity pTarget, float pDistanceFactor) {
         ItemStack itemstack = this.getProjectile(this.getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, Items.BOW)));

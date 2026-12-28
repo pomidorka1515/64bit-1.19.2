@@ -1,14 +1,16 @@
 package net.minecraft.world.level.storage;
 
-import java.util.Locale;
-import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.timers.TimerQueue;
+
+import java.util.Locale;
+import java.util.UUID;
+
+import javax.annotation.Nullable;
 
 public interface ServerLevelData extends WritableLevelData {
     String getLevelName();
@@ -26,12 +28,16 @@ public interface ServerLevelData extends WritableLevelData {
     default void fillCrashReportCategory(CrashReportCategory pCrashReportCategory, LevelHeightAccessor pLevel) {
         WritableLevelData.super.fillCrashReportCategory(pCrashReportCategory, pLevel);
         pCrashReportCategory.setDetail("Level name", this::getLevelName);
-        pCrashReportCategory.setDetail("Level game mode", () -> {
-            return String.format(Locale.ROOT, "Game mode: %s (ID %d). Hardcore: %b. Cheats: %b", this.getGameType().getName(), this.getGameType().getId(), this.isHardcore(), this.getAllowCommands());
-        });
-        pCrashReportCategory.setDetail("Level weather", () -> {
-            return String.format(Locale.ROOT, "Rain time: %d (now: %b), thunder time: %d (now: %b)", this.getRainTime(), this.isRaining(), this.getThunderTime(), this.isThundering());
-        });
+        pCrashReportCategory.setDetail(
+                "Level game mode",
+                () -> {
+                    return String.format(Locale.ROOT, "Game mode: %s (ID %d). Hardcore: %b. Cheats: %b", this.getGameType().getName(), this.getGameType().getId(), this.isHardcore(), this.getAllowCommands());
+                });
+        pCrashReportCategory.setDetail(
+                "Level weather",
+                () -> {
+                    return String.format(Locale.ROOT, "Rain time: %d (now: %b), thunder time: %d (now: %b)", this.getRainTime(), this.isRaining(), this.getThunderTime(), this.isThundering());
+                });
     }
 
     int getClearWeatherTime();

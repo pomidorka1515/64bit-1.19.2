@@ -1,8 +1,5 @@
 package net.minecraft.world.level.block.entity;
 
-import java.util.List;
-import java.util.stream.IntStream;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -31,6 +28,11 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
+import java.util.stream.IntStream;
+
+import javax.annotation.Nullable;
+
 public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity implements WorldlyContainer {
     public static final int COLUMNS = 9;
     public static final int ROWS = 3;
@@ -46,8 +48,7 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
     private ShulkerBoxBlockEntity.AnimationStatus animationStatus = ShulkerBoxBlockEntity.AnimationStatus.CLOSED;
     private float progress;
     private float progressOld;
-    @Nullable
-    private final DyeColor color;
+    @Nullable private final DyeColor color;
 
     public ShulkerBoxBlockEntity(@Nullable DyeColor pColor, BlockPos pPos, BlockState pBlockState) {
         super(BlockEntityType.SHULKER_BOX, pPos, pBlockState);
@@ -109,7 +110,9 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
                 for (int i = 0; i < list.size(); ++i) {
                     Entity entity = list.get(i);
                     if (entity.getPistonPushReaction() != PushReaction.IGNORE) {
-                        entity.move(MoverType.SHULKER_BOX, new Vec3((aabb.getXsize() + 0.01D) * (double) direction.getStepX(), (aabb.getYsize() + 0.01D) * (double) direction.getStepY(), (aabb.getZsize() + 0.01D) * (double) direction.getStepZ()));
+                        entity.move(
+                                MoverType.SHULKER_BOX,
+                                new Vec3((aabb.getXsize() + 0.01D) * (double) direction.getStepX(), (aabb.getYsize() + 0.01D) * (double) direction.getStepY(), (aabb.getZsize() + 0.01D) * (double) direction.getStepZ()));
                     }
                 }
             }

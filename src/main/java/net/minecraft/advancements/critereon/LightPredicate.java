@@ -3,10 +3,12 @@ package net.minecraft.advancements.critereon;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.GsonHelper;
+
+import javax.annotation.Nullable;
 
 public class LightPredicate {
     public static final LightPredicate ANY = new LightPredicate(MinMaxBounds.Ints.ANY);

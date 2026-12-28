@@ -8,10 +8,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
-import java.util.List;
-import java.util.Set;
-import java.util.function.UnaryOperator;
-import javax.annotation.Nullable;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -22,11 +19,16 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
+import java.util.List;
+import java.util.Set;
+import java.util.function.UnaryOperator;
+
+import javax.annotation.Nullable;
+
 public class SetLoreFunction extends LootItemConditionalFunction {
     final boolean replace;
     final List<Component> lore;
-    @Nullable
-    final LootContext.EntityTarget resolutionContext;
+    @Nullable final LootContext.EntityTarget resolutionContext;
 
     public SetLoreFunction(LootItemCondition[] pConditions, boolean pReplace, List<Component> pLore, @Nullable LootContext.EntityTarget pResolutionContext) {
         super(pConditions);

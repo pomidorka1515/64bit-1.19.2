@@ -2,8 +2,7 @@ package net.minecraft.world.item.crafting;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.List;
-import java.util.Map;
+
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.CraftingContainer;
@@ -12,6 +11,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
+
+import java.util.List;
+import java.util.Map;
 
 public class RepairItemRecipe extends CustomRecipe {
     public RepairItemRecipe(ResourceLocation pId) {
@@ -71,12 +73,14 @@ public class RepairItemRecipe extends CustomRecipe {
                 Map<Enchantment, Long> map = Maps.newHashMap();
                 Map<Enchantment, Long> map1 = EnchantmentHelper.getEnchantments(itemstack3);
                 Map<Enchantment, Long> map2 = EnchantmentHelper.getEnchantments(itemstack4);
-                Registry.ENCHANTMENT.stream().filter(Enchantment::isCurse).forEach((p_44144_) -> {
-                    long j1 = Math.max(map1.getOrDefault(p_44144_, 0L), map2.getOrDefault(p_44144_, 0L));
-                    if (j1 > 0L) {
-                        map.put(p_44144_, j1);
-                    }
-                });
+                Registry.ENCHANTMENT.stream()
+                        .filter(Enchantment::isCurse)
+                        .forEach(p_44144_ -> {
+                            long j1 = Math.max(map1.getOrDefault(p_44144_, 0L), map2.getOrDefault(p_44144_, 0L));
+                            if (j1 > 0L) {
+                                map.put(p_44144_, j1);
+                            }
+                        });
                 if (!map.isEmpty()) {
                     EnchantmentHelper.setEnchantments(map, itemstack2);
                 }

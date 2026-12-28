@@ -2,9 +2,11 @@ package net.minecraft.world.phys.shapes;
 
 import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
 import it.unimi.dsi.fastutil.doubles.DoubleList;
-import java.util.Arrays;
+
 import net.minecraft.Util;
 import net.minecraft.core.Direction;
+
+import java.util.Arrays;
 
 public class ArrayVoxelShape extends VoxelShape {
     private final DoubleList xs;
@@ -12,7 +14,11 @@ public class ArrayVoxelShape extends VoxelShape {
     private final DoubleList zs;
 
     protected ArrayVoxelShape(DiscreteVoxelShape pShape, double[] pXs, double[] pYs, double[] pZs) {
-        this(pShape, (DoubleList) DoubleArrayList.wrap(Arrays.copyOf(pXs, pShape.getXSize() + 1)), (DoubleList) DoubleArrayList.wrap(Arrays.copyOf(pYs, pShape.getYSize() + 1)), (DoubleList) DoubleArrayList.wrap(Arrays.copyOf(pZs, pShape.getZSize() + 1)));
+        this(
+                pShape,
+                (DoubleList) DoubleArrayList.wrap(Arrays.copyOf(pXs, pShape.getXSize() + 1)),
+                (DoubleList) DoubleArrayList.wrap(Arrays.copyOf(pYs, pShape.getYSize() + 1)),
+                (DoubleList) DoubleArrayList.wrap(Arrays.copyOf(pZs, pShape.getZSize() + 1)));
     }
 
     ArrayVoxelShape(DiscreteVoxelShape pShape, DoubleList pXs, DoubleList pYs, DoubleList pZs) {

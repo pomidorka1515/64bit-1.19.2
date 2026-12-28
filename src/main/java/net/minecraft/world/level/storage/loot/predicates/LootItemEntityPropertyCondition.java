@@ -4,7 +4,7 @@ import com.google.common.collect.ImmutableSet;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
-import java.util.Set;
+
 import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.Entity;
@@ -12,6 +12,8 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.Set;
 
 public class LootItemEntityPropertyCondition implements LootItemCondition {
     final EntityPredicate predicate;

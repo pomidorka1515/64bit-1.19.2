@@ -1,10 +1,7 @@
 package net.minecraft.client.particle;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Supplier;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -22,20 +19,28 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Supplier;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public abstract class Particle {
     private static final AABB INITIAL_AABB = new AABB(0.0D, 0.0D, 0.0D, 0.0D, 0.0D, 0.0D);
     private static final double MAXIMUM_COLLISION_VELOCITY_SQUARED = Mth.square(100.0D);
+
     /**
-    * Particle providers still have Mojang's double-coordinate signature.  The
-    * engine installs the exact spawn coordinate here while invoking one, so a
-    * provider can keep its vanilla constructor shape without ever receiving a
-    * lossy horizontal world coordinate.
-    */
+     * Particle providers still have Mojang's double-coordinate signature. The engine installs the exact spawn coordinate here while invoking one, so a provider can keep its vanilla constructor shape without ever receiving a lossy
+     * horizontal world coordinate.
+     */
     private static final ThreadLocal<SectorVec3> SPAWN_POSITION = new ThreadLocal<>();
+
     protected final ClientLevel level;
+
     /** Fixed split-coordinate origin for the particle's small simulation frame. */
     private final SectorVec3 coordinateOrigin;
+
     private SectorVec3 cachedPosition;
     private SectorVec3 cachedOldPosition;
     private double cachedX, cachedY, cachedZ;
@@ -95,10 +100,8 @@ public abstract class Particle {
 
     /** Invokes a vanilla-shaped particle constructor at an exact world position. */
     public static <T extends Particle> T createAt(SectorVec3 position, Supplier<T> factory) {
-        if (position == null)
-            throw new NullPointerException("position");
-        if (factory == null)
-            throw new NullPointerException("factory");
+        if (position == null) throw new NullPointerException("position");
+        if (factory == null) throw new NullPointerException("factory");
         SectorVec3 previous = SPAWN_POSITION.get();
         SPAWN_POSITION.set(position);
         try {
@@ -220,18 +223,15 @@ public abstract class Particle {
         return this.oldExactPosition().lerpTo(this.exactPosition(), (double) partialTick);
     }
 
-    /** Returns a small render-space offset.  Vec3 is only used after rebasing to the camera. */
+    /** Returns a small render-space offset. Vec3 is only used after rebasing to the camera. */
     protected final Vec3 cameraRelativePosition(Camera camera, float partialTick) {
         // Render in the small frame directly. Normalizing three temporary world
         // positions per particle per frame dwarfed the actual vertex work.
-        if (partialTick < 0 || partialTick > 1 || !Float.isFinite(partialTick))
-            return this.interpolatedExactPosition(partialTick).relativeTo(camera.exactPosition());
+        if (partialTick < 0 || partialTick > 1 || !Float.isFinite(partialTick)) return this.interpolatedExactPosition(partialTick).relativeTo(camera.exactPosition());
         SectorVec3 old = this.oldExactPosition();
         SectorVec3 current = this.exactPosition();
         SectorVec3 origin = camera.exactPosition();
-        return new Vec3(old.lerpRelativeX(current, partialTick, origin),
-                old.lerpRelativeY(current, partialTick, origin),
-                old.lerpRelativeZ(current, partialTick, origin));
+        return new Vec3(old.lerpRelativeX(current, partialTick, origin), old.lerpRelativeY(current, partialTick, origin), old.lerpRelativeZ(current, partialTick, origin));
     }
 
     /** Borrowed render-only float coordinates, consumed before rendering another particle. */
@@ -244,9 +244,7 @@ public abstract class Particle {
             SectorVec3 old = this.oldExactPosition();
             SectorVec3 current = this.exactPosition();
             SectorVec3 origin = camera.exactPosition();
-            this.renderPosition.set((float) old.lerpRelativeX(current, partialTick, origin),
-                    (float) old.lerpRelativeY(current, partialTick, origin),
-                    (float) old.lerpRelativeZ(current, partialTick, origin));
+            this.renderPosition.set((float) old.lerpRelativeX(current, partialTick, origin), (float) old.lerpRelativeY(current, partialTick, origin), (float) old.lerpRelativeZ(current, partialTick, origin));
         }
         return this.renderPosition;
     }
@@ -257,8 +255,7 @@ public abstract class Particle {
         this.coordinateOrigin.blockPositionAfterOffset(this.x, this.y - this.coordinateOrigin.y(), this.z, this.queryPosition);
         // Sounds and other consumers may retain the address. Only replace the
         // immutable snapshot when a block boundary is actually crossed.
-        if (this.cachedBlockPosition == null || !this.queryPosition.equals(this.cachedBlockPosition))
-            this.cachedBlockPosition = this.queryPosition.immutable();
+        if (this.cachedBlockPosition == null || !this.queryPosition.equals(this.cachedBlockPosition)) this.cachedBlockPosition = this.queryPosition.immutable();
         return this.cachedBlockPosition;
     }
 
@@ -287,8 +284,7 @@ public abstract class Particle {
     }
 
     /** Spawns a child at a local offset from this exact particle position. */
-    protected final void addParticle(ParticleOptions options, double dx, double dy, double dz,
-            double xd, double yd, double zd) {
+    protected final void addParticle(ParticleOptions options, double dx, double dy, double dz, double xd, double yd, double zd) {
         this.level.addParticle(options, this.exactPosition().add(dx, dy, dz), xd, yd, zd);
     }
 
@@ -335,8 +331,7 @@ public abstract class Particle {
                 SectorVec3 position = this.exactPosition();
                 SectorAABB exactBox = SectorAABB.around(position, (double) this.bbWidth, (double) this.bbHeight);
                 SectorPhysicsOrigin origin = SectorPhysicsOrigin.from(position);
-                Vec3 vec3 = Entity.collideSectorBoundingBox((Entity) null, new Vec3(pX, pY, pZ),
-                        exactBox, exactBox.toLocalAABB(origin), this.level, List.of(), origin);
+                Vec3 vec3 = Entity.collideSectorBoundingBox((Entity) null, new Vec3(pX, pY, pZ), exactBox, exactBox.toLocalAABB(origin), this.level, List.of(), origin);
                 pX = vec3.x;
                 pY = vec3.y;
                 pZ = vec3.z;

@@ -2,9 +2,10 @@ package net.minecraft.core;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import org.junit.jupiter.api.Test;
+
 import java.math.BigInteger;
 import java.util.Random;
-import org.junit.jupiter.api.Test;
 
 class Int1088LocalDifferenceTest {
     private static final BigInteger LONG_MIN = BigInteger.valueOf(Long.MIN_VALUE);
@@ -12,14 +13,15 @@ class Int1088LocalDifferenceTest {
 
     @Test
     void localOffsetsAcrossEveryCarryChainRetainTheFullWorldIdentity() {
-        for (int bit = 64; bit <= 1024; bit += 64) for (int sign : new int[] {-1, 1}) {
-            Int1088 seam = Int1088.ONE.shiftLeftSaturated(bit).multiplySaturated(sign);
-            for (long offset : new long[] {Long.MIN_VALUE, -17, -1, 0, 1, 17, Long.MAX_VALUE}) {
-                Int1088 nearby = seam.addSaturated(offset);
-                check(seam, nearby);
-                check(nearby, seam);
+        for (int bit = 64; bit <= 1024; bit += 64)
+            for (int sign : new int[] {-1, 1}) {
+                Int1088 seam = Int1088.ONE.shiftLeftSaturated(bit).multiplySaturated(sign);
+                for (long offset : new long[] {Long.MIN_VALUE, -17, -1, 0, 1, 17, Long.MAX_VALUE}) {
+                    Int1088 nearby = seam.addSaturated(offset);
+                    check(seam, nearby);
+                    check(nearby, seam);
+                }
             }
-        }
     }
 
     @Test
@@ -27,9 +29,9 @@ class Int1088LocalDifferenceTest {
         long seed = 108806;
         System.out.println("local-difference seed=" + seed);
         Random random = new Random(seed);
-        Int1088[] edges = {Int1088.ZERO, Int1088.ONE, Int1088.fromLong(-1), Int1088.MIN, Int1088.MAX,
-                Int1088.fromLong(Long.MIN_VALUE), Int1088.fromLong(Long.MAX_VALUE),
-                Int1088.ONE.shiftLeftSaturated(1024), Int1088.ONE.shiftLeftSaturated(1024).negate()};
+        Int1088[] edges = {
+            Int1088.ZERO, Int1088.ONE, Int1088.fromLong(-1), Int1088.MIN, Int1088.MAX, Int1088.fromLong(Long.MIN_VALUE), Int1088.fromLong(Long.MAX_VALUE), Int1088.ONE.shiftLeftSaturated(1024), Int1088.ONE.shiftLeftSaturated(1024).negate()
+        };
         for (Int1088 a : edges) for (Int1088 b : edges) check(a, b);
         for (int limb = 1; limb < Int1088.LIMBS; ++limb) {
             Int1088 boundary = Int1088.ONE.shiftLeftSaturated(limb * 64);

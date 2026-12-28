@@ -1,11 +1,12 @@
 package net.minecraft.world.entity.ai.sensing;
 
-import java.util.Set;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+
+import java.util.Set;
 
 public abstract class Sensor<E extends LivingEntity> {
     private static final RandomSource RANDOM = RandomSource.createThreadSafe();
@@ -49,6 +50,8 @@ public abstract class Sensor<E extends LivingEntity> {
     }
 
     public static boolean isEntityAttackableIgnoringLineOfSight(LivingEntity pAttacker, LivingEntity pTarget) {
-        return pAttacker.getBrain().isMemoryValue(MemoryModuleType.ATTACK_TARGET, pTarget) ? ATTACK_TARGET_CONDITIONS_IGNORE_INVISIBILITY_AND_LINE_OF_SIGHT.test(pAttacker, pTarget) : ATTACK_TARGET_CONDITIONS_IGNORE_LINE_OF_SIGHT.test(pAttacker, pTarget);
+        return pAttacker.getBrain().isMemoryValue(MemoryModuleType.ATTACK_TARGET, pTarget)
+                ? ATTACK_TARGET_CONDITIONS_IGNORE_INVISIBILITY_AND_LINE_OF_SIGHT.test(pAttacker, pTarget)
+                : ATTACK_TARGET_CONDITIONS_IGNORE_LINE_OF_SIGHT.test(pAttacker, pTarget);
     }
 }

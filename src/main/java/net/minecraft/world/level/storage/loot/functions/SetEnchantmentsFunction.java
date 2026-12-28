@@ -8,8 +8,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSyntaxException;
-import java.util.Map;
-import java.util.Set;
+
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -23,6 +22,9 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
+
+import java.util.Map;
+import java.util.Set;
 
 public class SetEnchantmentsFunction extends LootItemConditionalFunction {
     final Map<Enchantment, NumberProvider> enchantments;
@@ -39,9 +41,10 @@ public class SetEnchantmentsFunction extends LootItemConditionalFunction {
     }
 
     public Set<LootContextParam<?>> getReferencedContextParams() {
-        return this.enchantments.values().stream().flatMap((p_165349_) -> {
-                                                      return p_165349_.getReferencedContextParams().stream();
-                                                  })
+        return this.enchantments.values().stream()
+                .flatMap(p_165349_ -> {
+                    return p_165349_.getReferencedContextParams().stream();
+                })
                 .collect(ImmutableSet.toImmutableSet());
     }
 
@@ -131,9 +134,12 @@ public class SetEnchantmentsFunction extends LootItemConditionalFunction {
                 for (Map.Entry<String, JsonElement> entry : jsonobject.entrySet()) {
                     String s = entry.getKey();
                     JsonElement jsonelement = entry.getValue();
-                    Enchantment enchantment = Registry.ENCHANTMENT.getOptional(new ResourceLocation(s)).orElseThrow(() -> {
-                        return new JsonSyntaxException("Unknown enchantment '" + s + "'");
-                    });
+                    Enchantment enchantment =
+                            Registry.ENCHANTMENT
+                                    .getOptional(new ResourceLocation(s))
+                                    .orElseThrow(() -> {
+                                        return new JsonSyntaxException("Unknown enchantment '" + s + "'");
+                                    });
                     NumberProvider numberprovider = p_165382_.deserialize(jsonelement, NumberProvider.class);
                     map.put(enchantment, numberprovider);
                 }

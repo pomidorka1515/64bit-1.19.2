@@ -1,5 +1,16 @@
 package com.mojang.blaze3d.platform;
 
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
+import org.lwjgl.stb.STBIEOFCallback;
+import org.lwjgl.stb.STBIIOCallbacks;
+import org.lwjgl.stb.STBIReadCallback;
+import org.lwjgl.stb.STBISkipCallback;
+import org.lwjgl.stb.STBImage;
+import org.lwjgl.system.MemoryStack;
+import org.lwjgl.system.MemoryUtil;
+
 import java.io.EOFException;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -10,15 +21,6 @@ import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
 import java.nio.channels.SeekableByteChannel;
 import java.util.function.Supplier;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import org.lwjgl.stb.STBIEOFCallback;
-import org.lwjgl.stb.STBIIOCallbacks;
-import org.lwjgl.stb.STBIReadCallback;
-import org.lwjgl.stb.STBISkipCallback;
-import org.lwjgl.stb.STBImage;
-import org.lwjgl.system.MemoryStack;
-import org.lwjgl.system.MemoryUtil;
 
 @OnlyIn(Dist.CLIENT)
 public class PngInfo {
@@ -132,7 +134,8 @@ public class PngInfo {
     }
 
     private static PngInfo.StbReader createCallbacks(InputStream pTextureStream) {
-        return (PngInfo.StbReader) (pTextureStream instanceof FileInputStream ? new PngInfo.StbReaderSeekableByteChannel(((FileInputStream) pTextureStream).getChannel()) : new PngInfo.StbReaderBufferedChannel(Channels.newChannel(pTextureStream)));
+        return (PngInfo.StbReader)
+                (pTextureStream instanceof FileInputStream ? new PngInfo.StbReaderSeekableByteChannel(((FileInputStream) pTextureStream).getChannel()) : new PngInfo.StbReaderBufferedChannel(Channels.newChannel(pTextureStream)));
     }
 
     @OnlyIn(Dist.CLIENT)

@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.animal;
 
-import java.util.List;
-import java.util.function.Predicate;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -26,17 +24,21 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
+import java.util.List;
+import java.util.function.Predicate;
+
 public class Pufferfish extends AbstractFish {
     private static final EntityDataAccessor<Integer> PUFF_STATE = SynchedEntityData.defineId(Pufferfish.class, EntityDataSerializers.INT);
     int inflateCounter;
     int deflateTimer;
-    private static final Predicate<LivingEntity> SCARY_MOB = (p_29634_) -> {
-        if (p_29634_ instanceof Player && ((Player) p_29634_).isCreative()) {
-            return false;
-        } else {
-            return p_29634_.getType() == EntityType.AXOLOTL || p_29634_.getMobType() != MobType.WATER;
-        }
-    };
+    private static final Predicate<LivingEntity> SCARY_MOB =
+            p_29634_ -> {
+                if (p_29634_ instanceof Player && ((Player) p_29634_).isCreative()) {
+                    return false;
+                } else {
+                    return p_29634_.getType() == EntityType.AXOLOTL || p_29634_.getMobType() != MobType.WATER;
+                }
+            };
     static final TargetingConditions targetingConditions = TargetingConditions.forNonCombat().ignoreInvisibilityTesting().ignoreLineOfSight().selector(SCARY_MOB);
     public static final int STATE_SMALL = 0;
     public static final int STATE_MID = 1;
@@ -118,9 +120,13 @@ public class Pufferfish extends AbstractFish {
     public void aiStep() {
         super.aiStep();
         if (this.isAlive() && this.getPuffState() > 0) {
-            for (Mob mob : this.level.getEntitiesOfClass(Mob.class, this.exactBoundingBox().inflate(0.3D), (p_149013_) -> {
-                     return targetingConditions.test(this, p_149013_);
-                 })) {
+            for (Mob mob :
+                    this.level.getEntitiesOfClass(
+                            Mob.class,
+                            this.exactBoundingBox().inflate(0.3D),
+                            p_149013_ -> {
+                                return targetingConditions.test(this, p_149013_);
+                            })) {
                 if (mob.isAlive()) {
                     this.touch(mob);
                 }
@@ -186,9 +192,13 @@ public class Pufferfish extends AbstractFish {
         }
 
         public boolean canUse() {
-            List<LivingEntity> list = this.fish.level.getEntitiesOfClass(LivingEntity.class, this.fish.exactBoundingBox().inflate(2.0D), (p_149015_) -> {
-                return Pufferfish.targetingConditions.test(this.fish, p_149015_);
-            });
+            List<LivingEntity> list =
+                    this.fish.level.getEntitiesOfClass(
+                            LivingEntity.class,
+                            this.fish.exactBoundingBox().inflate(2.0D),
+                            p_149015_ -> {
+                                return Pufferfish.targetingConditions.test(this.fish, p_149015_);
+                            });
             return !list.isEmpty();
         }
 

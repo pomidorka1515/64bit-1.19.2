@@ -1,14 +1,17 @@
 package net.minecraft.client.resources.model;
 
 import com.mojang.datafixers.util.Pair;
-import java.util.Collection;
-import java.util.Set;
-import java.util.function.Function;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Collection;
+import java.util.Set;
+import java.util.function.Function;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public interface UnbakedModel {

@@ -1,15 +1,18 @@
 package net.minecraft.world.ticks;
 
 import com.google.common.collect.Lists;
+
 import it.unimi.dsi.fastutil.objects.ObjectOpenCustomHashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.function.Function;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.ChunkPos;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
 
 public class ProtoChunkTicks<T> implements SerializableTickContainer<T>, TickContainerAccess<T> {
     private final List<SavedTick<T>> ticks = Lists.newArrayList();

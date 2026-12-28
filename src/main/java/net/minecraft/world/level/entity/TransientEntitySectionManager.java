@@ -1,14 +1,16 @@
 package net.minecraft.world.level.entity;
 
 import com.mojang.logging.LogUtils;
-import it.unimi.dsi.fastutil.longs.LongSet;
+
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
+
 import org.slf4j.Logger;
 
 public class TransientEntitySectionManager<T extends EntityAccess> {
@@ -21,37 +23,48 @@ public class TransientEntitySectionManager<T extends EntityAccess> {
 
     public TransientEntitySectionManager(Class<T> pClazz, LevelCallback<T> pCallbacks) {
         this.entityStorage = new EntityLookup<>();
-        this.sectionStorage = new EntitySectionStorage<>(pClazz, (p_157647_) -> {
-            return this.tickingChunks.contains(p_157647_) ? Visibility.TICKING : Visibility.TRACKED;
-        });
+        this.sectionStorage =
+                new EntitySectionStorage<>(
+                        pClazz,
+                        p_157647_ -> {
+                            return this.tickingChunks.contains(p_157647_) ? Visibility.TICKING : Visibility.TRACKED;
+                        });
         this.callbacks = pCallbacks;
         this.entityGetter = new LevelEntityGetterAdapter<>(this.entityStorage, this.sectionStorage);
     }
 
     public void startTicking(ChunkPos pPos) {
         this.tickingChunks.add(pPos);
-        this.sectionStorage.getExistingSectionsInChunk(pPos).forEach((p_157663_) -> {
-            Visibility visibility = p_157663_.updateChunkStatus(Visibility.TICKING);
-            if (!visibility.isTicking()) {
-                p_157663_.getEntities().filter((p_157666_) -> {
-                                           return !p_157666_.isAlwaysTicking();
-                                       })
-                        .forEach(this.callbacks::onTickingStart);
-            }
-        });
+        this.sectionStorage
+                .getExistingSectionsInChunk(pPos)
+                .forEach(p_157663_ -> {
+                    Visibility visibility = p_157663_.updateChunkStatus(Visibility.TICKING);
+                    if (!visibility.isTicking()) {
+                        p_157663_
+                                .getEntities()
+                                .filter(p_157666_ -> {
+                                    return !p_157666_.isAlwaysTicking();
+                                })
+                                .forEach(this.callbacks::onTickingStart);
+                    }
+                });
     }
 
     public void stopTicking(ChunkPos pPos) {
         this.tickingChunks.remove(pPos);
-        this.sectionStorage.getExistingSectionsInChunk(pPos).forEach((p_157656_) -> {
-            Visibility visibility = p_157656_.updateChunkStatus(Visibility.TRACKED);
-            if (visibility.isTicking()) {
-                p_157656_.getEntities().filter((p_157661_) -> {
-                                           return !p_157661_.isAlwaysTicking();
-                                       })
-                        .forEach(this.callbacks::onTickingEnd);
-            }
-        });
+        this.sectionStorage
+                .getExistingSectionsInChunk(pPos)
+                .forEach(p_157656_ -> {
+                    Visibility visibility = p_157656_.updateChunkStatus(Visibility.TRACKED);
+                    if (visibility.isTicking()) {
+                        p_157656_
+                                .getEntities()
+                                .filter(p_157661_ -> {
+                                    return !p_157661_.isAlwaysTicking();
+                                })
+                                .forEach(this.callbacks::onTickingEnd);
+                    }
+                });
     }
 
     public LevelEntityGetter<T> getEntityGetter() {

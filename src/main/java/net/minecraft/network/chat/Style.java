@@ -10,71 +10,111 @@ import com.google.gson.JsonSerializer;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.lang.reflect.Type;
-import java.util.Objects;
-import java.util.Optional;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.ResourceLocationException;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 
+import java.lang.reflect.Type;
+import java.util.Objects;
+import java.util.Optional;
+
+import javax.annotation.Nullable;
+
 public class Style {
     public static final Style EMPTY = new Style((TextColor) null, (Boolean) null, (Boolean) null, (Boolean) null, (Boolean) null, (Boolean) null, (ClickEvent) null, (HoverEvent) null, (String) null, (ResourceLocation) null);
-    public static final Codec<Style> FORMATTING_CODEC = RecordCodecBuilder.create((p_237256_) -> {
-        return p_237256_.group(TextColor.CODEC.optionalFieldOf("color").forGetter((p_237281_) -> {
-                            return Optional.ofNullable(p_237281_.color);
-                        }),
-                                Codec.BOOL.optionalFieldOf("bold").forGetter((p_237279_) -> {
-                                    return Optional.ofNullable(p_237279_.bold);
-                                }),
-                                Codec.BOOL.optionalFieldOf("italic").forGetter((p_237277_) -> {
-                                    return Optional.ofNullable(p_237277_.italic);
-                                }),
-                                Codec.BOOL.optionalFieldOf("underlined").forGetter((p_237275_) -> {
-                                    return Optional.ofNullable(p_237275_.underlined);
-                                }),
-                                Codec.BOOL.optionalFieldOf("strikethrough").forGetter((p_237273_) -> {
-                                    return Optional.ofNullable(p_237273_.strikethrough);
-                                }),
-                                Codec.BOOL.optionalFieldOf("obfuscated").forGetter((p_237271_) -> {
-                                    return Optional.ofNullable(p_237271_.obfuscated);
-                                }),
-                                Codec.STRING.optionalFieldOf("insertion").forGetter((p_237269_) -> {
-                                    return Optional.ofNullable(p_237269_.insertion);
-                                }),
-                                ResourceLocation.CODEC.optionalFieldOf("font").forGetter((p_237267_) -> {
-                                    return Optional.ofNullable(p_237267_.font);
-                                }))
-                .apply(p_237256_, Style::create);
-    });
+    public static final Codec<Style> FORMATTING_CODEC =
+            RecordCodecBuilder.create(p_237256_ -> {
+                return p_237256_
+                        .group(
+                                TextColor.CODEC
+                                        .optionalFieldOf("color")
+                                        .forGetter(p_237281_ -> {
+                                            return Optional.ofNullable(p_237281_.color);
+                                        }),
+                                Codec.BOOL
+                                        .optionalFieldOf("bold")
+                                        .forGetter(p_237279_ -> {
+                                            return Optional.ofNullable(p_237279_.bold);
+                                        }),
+                                Codec.BOOL
+                                        .optionalFieldOf("italic")
+                                        .forGetter(p_237277_ -> {
+                                            return Optional.ofNullable(p_237277_.italic);
+                                        }),
+                                Codec.BOOL
+                                        .optionalFieldOf("underlined")
+                                        .forGetter(p_237275_ -> {
+                                            return Optional.ofNullable(p_237275_.underlined);
+                                        }),
+                                Codec.BOOL
+                                        .optionalFieldOf("strikethrough")
+                                        .forGetter(p_237273_ -> {
+                                            return Optional.ofNullable(p_237273_.strikethrough);
+                                        }),
+                                Codec.BOOL
+                                        .optionalFieldOf("obfuscated")
+                                        .forGetter(p_237271_ -> {
+                                            return Optional.ofNullable(p_237271_.obfuscated);
+                                        }),
+                                Codec.STRING
+                                        .optionalFieldOf("insertion")
+                                        .forGetter(p_237269_ -> {
+                                            return Optional.ofNullable(p_237269_.insertion);
+                                        }),
+                                ResourceLocation.CODEC
+                                        .optionalFieldOf("font")
+                                        .forGetter(p_237267_ -> {
+                                            return Optional.ofNullable(p_237267_.font);
+                                        }))
+                        .apply(p_237256_, Style::create);
+            });
     public static final ResourceLocation DEFAULT_FONT = new ResourceLocation("minecraft", "default");
-    @Nullable
-    final TextColor color;
-    @Nullable
-    final Boolean bold;
-    @Nullable
-    final Boolean italic;
-    @Nullable
-    final Boolean underlined;
-    @Nullable
-    final Boolean strikethrough;
-    @Nullable
-    final Boolean obfuscated;
-    @Nullable
-    final ClickEvent clickEvent;
-    @Nullable
-    final HoverEvent hoverEvent;
-    @Nullable
-    final String insertion;
-    @Nullable
-    final ResourceLocation font;
+    @Nullable final TextColor color;
+    @Nullable final Boolean bold;
+    @Nullable final Boolean italic;
+    @Nullable final Boolean underlined;
+    @Nullable final Boolean strikethrough;
+    @Nullable final Boolean obfuscated;
+    @Nullable final ClickEvent clickEvent;
+    @Nullable final HoverEvent hoverEvent;
+    @Nullable final String insertion;
+    @Nullable final ResourceLocation font;
 
-    private static Style create(Optional<TextColor> p_237258_, Optional<Boolean> p_237259_, Optional<Boolean> p_237260_, Optional<Boolean> p_237261_, Optional<Boolean> p_237262_, Optional<Boolean> p_237263_, Optional<String> p_237264_, Optional<ResourceLocation> p_237265_) {
-        return new Style(p_237258_.orElse((TextColor) null), p_237259_.orElse((Boolean) null), p_237260_.orElse((Boolean) null), p_237261_.orElse((Boolean) null), p_237262_.orElse((Boolean) null), p_237263_.orElse((Boolean) null), (ClickEvent) null, (HoverEvent) null, p_237264_.orElse((String) null), p_237265_.orElse((ResourceLocation) null));
+    private static Style create(
+            Optional<TextColor> p_237258_,
+            Optional<Boolean> p_237259_,
+            Optional<Boolean> p_237260_,
+            Optional<Boolean> p_237261_,
+            Optional<Boolean> p_237262_,
+            Optional<Boolean> p_237263_,
+            Optional<String> p_237264_,
+            Optional<ResourceLocation> p_237265_) {
+        return new Style(
+                p_237258_.orElse((TextColor) null),
+                p_237259_.orElse((Boolean) null),
+                p_237260_.orElse((Boolean) null),
+                p_237261_.orElse((Boolean) null),
+                p_237262_.orElse((Boolean) null),
+                p_237263_.orElse((Boolean) null),
+                (ClickEvent) null,
+                (HoverEvent) null,
+                p_237264_.orElse((String) null),
+                p_237265_.orElse((ResourceLocation) null));
     }
 
-    Style(@Nullable TextColor pColor, @Nullable Boolean pBold, @Nullable Boolean pItalic, @Nullable Boolean pUnderlined, @Nullable Boolean pStrikethrough, @Nullable Boolean pObfuscated, @Nullable ClickEvent pClickEvent, @Nullable HoverEvent pHoverEvent, @Nullable String pInsertion, @Nullable ResourceLocation pFont) {
+    Style(
+            @Nullable TextColor pColor,
+            @Nullable Boolean pBold,
+            @Nullable Boolean pItalic,
+            @Nullable Boolean pUnderlined,
+            @Nullable Boolean pStrikethrough,
+            @Nullable Boolean pObfuscated,
+            @Nullable ClickEvent pClickEvent,
+            @Nullable HoverEvent pHoverEvent,
+            @Nullable String pInsertion,
+            @Nullable ResourceLocation pFont) {
         this.color = pColor;
         this.bold = pBold;
         this.italic = pItalic;
@@ -291,7 +331,19 @@ public class Style {
         if (this == EMPTY) {
             return pStyle;
         } else {
-            return pStyle == EMPTY ? this : new Style(this.color != null ? this.color : pStyle.color, this.bold != null ? this.bold : pStyle.bold, this.italic != null ? this.italic : pStyle.italic, this.underlined != null ? this.underlined : pStyle.underlined, this.strikethrough != null ? this.strikethrough : pStyle.strikethrough, this.obfuscated != null ? this.obfuscated : pStyle.obfuscated, this.clickEvent != null ? this.clickEvent : pStyle.clickEvent, this.hoverEvent != null ? this.hoverEvent : pStyle.hoverEvent, this.insertion != null ? this.insertion : pStyle.insertion, this.font != null ? this.font : pStyle.font);
+            return pStyle == EMPTY
+                    ? this
+                    : new Style(
+                            this.color != null ? this.color : pStyle.color,
+                            this.bold != null ? this.bold : pStyle.bold,
+                            this.italic != null ? this.italic : pStyle.italic,
+                            this.underlined != null ? this.underlined : pStyle.underlined,
+                            this.strikethrough != null ? this.strikethrough : pStyle.strikethrough,
+                            this.obfuscated != null ? this.obfuscated : pStyle.obfuscated,
+                            this.clickEvent != null ? this.clickEvent : pStyle.clickEvent,
+                            this.hoverEvent != null ? this.hoverEvent : pStyle.hoverEvent,
+                            this.insertion != null ? this.insertion : pStyle.insertion,
+                            this.font != null ? this.font : pStyle.font);
         }
     }
 
@@ -352,7 +404,16 @@ public class Style {
             return false;
         } else {
             Style style = (Style) pOther;
-            return this.isBold() == style.isBold() && Objects.equals(this.getColor(), style.getColor()) && this.isItalic() == style.isItalic() && this.isObfuscated() == style.isObfuscated() && this.isStrikethrough() == style.isStrikethrough() && this.isUnderlined() == style.isUnderlined() && Objects.equals(this.getClickEvent(), style.getClickEvent()) && Objects.equals(this.getHoverEvent(), style.getHoverEvent()) && Objects.equals(this.getInsertion(), style.getInsertion()) && Objects.equals(this.getFont(), style.getFont());
+            return this.isBold() == style.isBold()
+                    && Objects.equals(this.getColor(), style.getColor())
+                    && this.isItalic() == style.isItalic()
+                    && this.isObfuscated() == style.isObfuscated()
+                    && this.isStrikethrough() == style.isStrikethrough()
+                    && this.isUnderlined() == style.isUnderlined()
+                    && Objects.equals(this.getClickEvent(), style.getClickEvent())
+                    && Objects.equals(this.getHoverEvent(), style.getHoverEvent())
+                    && Objects.equals(this.getInsertion(), style.getInsertion())
+                    && Objects.equals(this.getFont(), style.getFont());
         }
     }
 

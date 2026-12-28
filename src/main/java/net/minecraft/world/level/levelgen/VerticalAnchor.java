@@ -2,9 +2,11 @@ package net.minecraft.world.level.levelgen;
 
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
-import java.util.function.Function;
+
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.dimension.DimensionType;
+
+import java.util.function.Function;
 
 public interface VerticalAnchor {
     Codec<VerticalAnchor> CODEC = ExtraCodecs.xor(VerticalAnchor.Absolute.CODEC, ExtraCodecs.xor(VerticalAnchor.AboveBottom.CODEC, VerticalAnchor.BelowTop.CODEC)).xmap(VerticalAnchor::merge, VerticalAnchor::split);
@@ -32,13 +34,17 @@ public interface VerticalAnchor {
     }
 
     private static VerticalAnchor merge(Either<VerticalAnchor.Absolute, Either<VerticalAnchor.AboveBottom, VerticalAnchor.BelowTop>> p_158925_) {
-        return p_158925_.map(Function.identity(), (p_209698_) -> {
-            return p_209698_.map(Function.identity(), Function.identity());
-        });
+        return p_158925_.map(
+                Function.identity(),
+                p_209698_ -> {
+                    return p_209698_.map(Function.identity(), Function.identity());
+                });
     }
 
     private static Either<VerticalAnchor.Absolute, Either<VerticalAnchor.AboveBottom, VerticalAnchor.BelowTop>> split(VerticalAnchor p_158927_) {
-        return p_158927_ instanceof VerticalAnchor.Absolute ? Either.left((VerticalAnchor.Absolute) p_158927_) : Either.right(p_158927_ instanceof VerticalAnchor.AboveBottom ? Either.left((VerticalAnchor.AboveBottom) p_158927_) : Either.right((VerticalAnchor.BelowTop) p_158927_));
+        return p_158927_ instanceof VerticalAnchor.Absolute
+                ? Either.left((VerticalAnchor.Absolute) p_158927_)
+                : Either.right(p_158927_ instanceof VerticalAnchor.AboveBottom ? Either.left((VerticalAnchor.AboveBottom) p_158927_) : Either.right((VerticalAnchor.BelowTop) p_158927_));
     }
 
     int resolveY(WorldGenerationContext pContext);

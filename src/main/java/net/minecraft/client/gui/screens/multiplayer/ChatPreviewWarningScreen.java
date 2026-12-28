@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screens.multiplayer;
 
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
@@ -14,13 +13,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class ChatPreviewWarningScreen extends WarningScreen {
     private static final Component TITLE = Component.translatable("chatPreview.warning.title").withStyle(ChatFormatting.BOLD);
     private static final Component CHECK = Component.translatable("chatPreview.warning.check");
     private final ServerData serverData;
-    @Nullable
-    private final Screen lastScreen;
+    @Nullable private final Screen lastScreen;
 
     private static Component content() {
         ChatPreviewStatus chatpreviewstatus = Minecraft.getInstance().options.chatPreview().get();
@@ -34,15 +34,29 @@ public class ChatPreviewWarningScreen extends WarningScreen {
     }
 
     protected void initButtons(int p_232840_) {
-        this.addRenderableWidget(new Button(this.width / 2 - 155, 100 + p_232840_, 150, 20, Component.translatable("menu.disconnect"), (p_232846_) -> {
-            this.minecraft.level.disconnect();
-            this.minecraft.clearLevel();
-            this.minecraft.setScreen(new JoinMultiplayerScreen(new TitleScreen()));
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 + 5, 100 + p_232840_, 150, 20, CommonComponents.GUI_PROCEED, (p_232842_) -> {
-            this.updateOptions();
-            this.onClose();
-        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 155,
+                        100 + p_232840_,
+                        150,
+                        20,
+                        Component.translatable("menu.disconnect"),
+                        p_232846_ -> {
+                            this.minecraft.level.disconnect();
+                            this.minecraft.clearLevel();
+                            this.minecraft.setScreen(new JoinMultiplayerScreen(new TitleScreen()));
+                        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 + 5,
+                        100 + p_232840_,
+                        150,
+                        20,
+                        CommonComponents.GUI_PROCEED,
+                        p_232842_ -> {
+                            this.updateOptions();
+                            this.onClose();
+                        }));
     }
 
     public boolean shouldCloseOnEsc() {

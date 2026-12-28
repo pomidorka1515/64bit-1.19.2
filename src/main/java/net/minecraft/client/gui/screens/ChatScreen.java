@@ -4,13 +4,9 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.tree.CommandNode;
-import java.util.List;
-import java.util.Objects;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
-import net.minecraft.client.GuiMessageTag;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.StringSplitter;
 import net.minecraft.client.gui.chat.ChatPreviewAnimator;
@@ -33,7 +29,14 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.apache.commons.lang3.StringUtils;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class ChatScreen extends Screen {
@@ -67,11 +70,12 @@ public class ChatScreen extends Screen {
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.historyPos = this.minecraft.gui.getChat().getRecentChat().size();
-        this.input = new EditBox(this.minecraft.fontFilterFishy, 4, this.height - 12, this.width - 4, 12, Component.translatable("chat.editBox")) {
-            protected MutableComponent createNarrationMessage() {
-                return super.createNarrationMessage().append(ChatScreen.this.commandSuggestions.getNarrationMessage());
-            }
-        };
+        this.input =
+                new EditBox(this.minecraft.fontFilterFishy, 4, this.height - 12, this.width - 4, 12, Component.translatable("chat.editBox")) {
+                    protected MutableComponent createNarrationMessage() {
+                        return super.createNarrationMessage().append(ChatScreen.this.commandSuggestions.getNarrationMessage());
+                    }
+                };
         this.input.setMaxLength(256);
         this.input.setBordered(false);
         this.input.setValue(this.initial);
@@ -301,7 +305,9 @@ public class ChatScreen extends Screen {
             return null;
         } else {
             Component component = this.peekPreview();
-            return this.chatPreviewStatus == ChatPreviewStatus.CONFIRM && !this.previewNotRequired ? Objects.requireNonNullElse(component, (Component) (this.chatPreview.queryEquals(s) && !s.startsWith("/") ? Component.literal(s) : PREVIEW_INPUT_HINT)) : component;
+            return this.chatPreviewStatus == ChatPreviewStatus.CONFIRM && !this.previewNotRequired
+                    ? Objects.requireNonNullElse(component, (Component) (this.chatPreview.queryEquals(s) && !s.startsWith("/") ? Component.literal(s) : PREVIEW_INPUT_HINT))
+                    : component;
         }
     }
 
@@ -358,9 +364,10 @@ public class ChatScreen extends Screen {
     private void renderChatPreviewHighlights(PoseStack pPoseStack, FormattedCharSequence pSequence, int pMinY, int pChatOpacity) {
         int i = pMinY + 9;
         int j = pChatOpacity << 24 | 10533887;
-        Predicate<Style> predicate = (p_242204_) -> {
-            return p_242204_.getHoverEvent() != null || p_242204_.getClickEvent() != null;
-        };
+        Predicate<Style> predicate =
+                p_242204_ -> {
+                    return p_242204_.getHoverEvent() != null || p_242204_.getClickEvent() != null;
+                };
 
         for (StringSplitter.Span stringsplitter$span : this.font.getSplitter().findSpans(pSequence, predicate)) {
             int k = Mth.floor(stringsplitter$span.left());

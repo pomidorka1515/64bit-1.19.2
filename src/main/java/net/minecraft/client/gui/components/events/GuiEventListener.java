@@ -7,8 +7,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 public interface GuiEventListener {
     long DOUBLE_CLICK_THRESHOLD_MS = 250L;
 
-    default void mouseMoved(double pMouseX, double pMouseY) {
-    }
+    default void mouseMoved(double pMouseX, double pMouseY) {}
 
     default boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
         return false;

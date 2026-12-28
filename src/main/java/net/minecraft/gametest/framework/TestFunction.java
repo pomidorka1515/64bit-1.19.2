@@ -1,7 +1,8 @@
 package net.minecraft.gametest.framework;
 
-import java.util.function.Consumer;
 import net.minecraft.world.level.block.Rotation;
+
+import java.util.function.Consumer;
 
 public class TestFunction {
     private final String batchName;

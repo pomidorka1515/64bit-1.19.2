@@ -2,28 +2,31 @@ package net.minecraft.nbt;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.io.IOException;
-import java.nio.file.Path;
-import java.util.Arrays;
-import java.util.Random;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import com.mojang.serialization.Dynamic;
+
 import net.minecraft.SharedConstants;
-import net.minecraft.core.Int1088;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityLoadingTestLevel;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.pools.JigsawJunction;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.phys.SectorVec3;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.Random;
 
 class NbtInt1088Test {
     @BeforeAll
@@ -32,13 +35,11 @@ class NbtInt1088Test {
         Bootstrap.bootStrap();
     }
 
-    @TempDir
-    Path directory;
+    @TempDir Path directory;
 
     @Test
     void fixedArraysRoundTripThroughCompressedNbt() throws IOException {
-        Int1088[] values = {Int1088.MIN, Int1088.MAX, Int1088.ZERO, Int1088.ONE,
-            Int1088.fromLong(-1), Int1088.fromLong(Long.MIN_VALUE), Int1088.of(0, 1)};
+        Int1088[] values = {Int1088.MIN, Int1088.MAX, Int1088.ZERO, Int1088.ONE, Int1088.fromLong(-1), Int1088.fromLong(Long.MIN_VALUE), Int1088.of(0, 1)};
         CompoundTag tag = new CompoundTag();
         for (int i = 0; i < values.length; ++i) {
             String key = "axis" + i;
@@ -92,10 +93,10 @@ class NbtInt1088Test {
 
     @Test
     void blockPositionsRoundTripAndRejectLegacyCoordinates() {
-        for (BlockPos pos : new BlockPos[] {
-                new BlockPos(Int1088.MIN, Integer.MIN_VALUE, Int1088.MAX),
-                new BlockPos(Int1088.ONE.shiftLeftSaturated(127), 65, Int1088.ONE.shiftLeftSaturated(1024)),
-                new BlockPos(Int1088.of(0, 1), 64, Int1088.fromLong(-1))}) {
+        for (BlockPos pos :
+                new BlockPos[] {
+                    new BlockPos(Int1088.MIN, Integer.MIN_VALUE, Int1088.MAX), new BlockPos(Int1088.ONE.shiftLeftSaturated(127), 65, Int1088.ONE.shiftLeftSaturated(1024)), new BlockPos(Int1088.of(0, 1), 64, Int1088.fromLong(-1))
+                }) {
             CompoundTag encoded = NbtUtils.writeBlockPos(pos);
             assertEquals(pos, NbtUtils.readBlockPos(encoded));
             assertEquals(Tag.TAG_INT, encoded.getTagType("Y"));
@@ -122,8 +123,7 @@ class NbtInt1088Test {
         tag.putLong("X", 1);
         tag.putLong("XHi", 0);
         assertRejected(tag);
-        Tag[] invalid = {ByteTag.valueOf((byte) 1), IntTag.valueOf(1), StringTag.valueOf("1"),
-            new ByteArrayTag(new byte[17]), new IntArrayTag(new int[17]), new ListTag(), new CompoundTag()};
+        Tag[] invalid = {ByteTag.valueOf((byte) 1), IntTag.valueOf(1), StringTag.valueOf("1"), new ByteArrayTag(new byte[17]), new IntArrayTag(new int[17]), new ListTag(), new CompoundTag()};
         for (Tag value : invalid) {
             tag.put("X", value);
             assertRejected(tag);
@@ -195,16 +195,19 @@ class NbtInt1088Test {
     @Test
     void entityAndAuxiliaryPositionsRoundTripAndRejectPartialOrLegacyAxes() {
         Level level = EntityLoadingTestLevel.create();
-        EntityType<?>[] types = {EntityType.DOLPHIN, EntityType.TURTLE, EntityType.TURTLE, EntityType.PHANTOM,
-                EntityType.VEX, EntityType.ITEM_FRAME, EntityType.ARMOR_STAND};
-        String[][] keys = {{"TreasurePosX", "TreasurePosY", "TreasurePosZ"}, {"HomePosX", "HomePosY", "HomePosZ"},
-                {"TravelPosX", "TravelPosY", "TravelPosZ"}, {"AX", "AY", "AZ"}, {"BoundX", "BoundY", "BoundZ"},
-                {"TileX", "TileY", "TileZ"}, {"SleepingX", "SleepingY", "SleepingZ"}};
+        EntityType<?>[] types = {EntityType.DOLPHIN, EntityType.TURTLE, EntityType.TURTLE, EntityType.PHANTOM, EntityType.VEX, EntityType.ITEM_FRAME, EntityType.ARMOR_STAND};
+        String[][] keys = {
+            {"TreasurePosX", "TreasurePosY", "TreasurePosZ"},
+            {"HomePosX", "HomePosY", "HomePosZ"},
+            {"TravelPosX", "TravelPosY", "TravelPosZ"},
+            {"AX", "AY", "AZ"},
+            {"BoundX", "BoundY", "BoundZ"},
+            {"TileX", "TileY", "TileZ"},
+            {"SleepingX", "SleepingY", "SleepingZ"}
+        };
         for (int i = 0; i < types.length; ++i) {
             for (Int1088 coordinate : wideCoordinates()) {
-                Entity entity = types[i] == EntityType.ITEM_FRAME
-                        ? new net.minecraft.world.entity.decoration.ItemFrame(level, new BlockPos(coordinate, 65, coordinate.not()), net.minecraft.core.Direction.NORTH)
-                        : types[i].create(level);
+                Entity entity = types[i] == EntityType.ITEM_FRAME ? new net.minecraft.world.entity.decoration.ItemFrame(level, new BlockPos(coordinate, 65, coordinate.not()), net.minecraft.core.Direction.NORTH) : types[i].create(level);
                 assertNotNull(entity);
                 SectorVec3 pos = SectorVec3.fromBlockAndFraction(coordinate, 0.25D, 64.5D, coordinate.not(), 0.75D);
                 entity.applyExactPosition(pos);
@@ -277,8 +280,7 @@ class NbtInt1088Test {
             assertEquals(Tag.TAG_INT, savedRaid.getTagType("CY"));
             assertAxesRejected(savedRaid, "CX", "CZ", tag -> new net.minecraft.world.entity.raid.Raid(null, tag));
 
-            var hive = new net.minecraft.world.level.block.entity.BeehiveBlockEntity(pos,
-                    net.minecraft.world.level.block.Blocks.BEEHIVE.defaultBlockState());
+            var hive = new net.minecraft.world.level.block.entity.BeehiveBlockEntity(pos, net.minecraft.world.level.block.Blocks.BEEHIVE.defaultBlockState());
             CompoundTag hiveTag = new CompoundTag();
             hiveTag.put("FlowerPos", NbtUtils.writeBlockPos(pos));
             hive.load(hiveTag);
@@ -294,9 +296,9 @@ class NbtInt1088Test {
     @Test
     void primarySpawnAndBorderRoundTripWithoutWideningY() {
         var registries = net.minecraft.core.RegistryAccess.builtinCopy();
-        var settings = new net.minecraft.world.level.LevelSettings("nbt-test", net.minecraft.world.level.GameType.SURVIVAL,
-                false, net.minecraft.world.Difficulty.NORMAL, false, new net.minecraft.world.level.GameRules(),
-                net.minecraft.world.level.DataPackConfig.DEFAULT);
+        var settings =
+                new net.minecraft.world.level.LevelSettings(
+                        "nbt-test", net.minecraft.world.level.GameType.SURVIVAL, false, net.minecraft.world.Difficulty.NORMAL, false, new net.minecraft.world.level.GameRules(), net.minecraft.world.level.DataPackConfig.DEFAULT);
         var generator = net.minecraft.world.level.levelgen.presets.WorldPresets.createNormalWorldFromPreset(registries, 0L);
         for (Int1088 coordinate : wideCoordinates()) {
             var data = new net.minecraft.world.level.storage.PrimaryLevelData(settings, generator, com.mojang.serialization.Lifecycle.stable());
@@ -305,9 +307,8 @@ class NbtInt1088Test {
             data.setZSpawn(coordinate.not());
             CompoundTag tag = data.createTag(registries, null);
             var version = net.minecraft.world.level.storage.LevelVersion.parse(new Dynamic<Tag>(NbtOps.INSTANCE, tag));
-            java.util.function.Function<CompoundTag, net.minecraft.world.level.storage.PrimaryLevelData> read = value ->
-                    net.minecraft.world.level.storage.PrimaryLevelData.parse(new Dynamic<Tag>(NbtOps.INSTANCE, value), null,
-                            settings, version, generator, com.mojang.serialization.Lifecycle.stable());
+            java.util.function.Function<CompoundTag, net.minecraft.world.level.storage.PrimaryLevelData> read =
+                    value -> net.minecraft.world.level.storage.PrimaryLevelData.parse(new Dynamic<Tag>(NbtOps.INSTANCE, value), null, settings, version, generator, com.mojang.serialization.Lifecycle.stable());
             var restored = read.apply(tag);
             assertEquals(coordinate, restored.getXSpawn());
             assertEquals(coordinate.not(), restored.getZSpawn());
@@ -340,24 +341,21 @@ class NbtInt1088Test {
             var manager = new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager(resources, access);
             var context = new net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext(resources, registries, manager);
             var rotation = net.minecraft.world.level.block.Rotation.NONE;
-            var processors = registries.registryOrThrow(net.minecraft.core.Registry.PROCESSOR_LIST_REGISTRY)
-                    .getHolderOrThrow(net.minecraft.resources.ResourceKey.create(net.minecraft.core.Registry.PROCESSOR_LIST_REGISTRY,
-                            new net.minecraft.resources.ResourceLocation("minecraft:empty")));
-            var element = net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement.single("nbt-test", processors)
-                    .apply(StructureTemplatePool.Projection.RIGID);
-            var structure = registries.registryOrThrow(net.minecraft.core.Registry.STRUCTURE_REGISTRY)
-                    .get(new net.minecraft.resources.ResourceLocation("minecraft:village_plains"));
+            var processors =
+                    registries
+                            .registryOrThrow(net.minecraft.core.Registry.PROCESSOR_LIST_REGISTRY)
+                            .getHolderOrThrow(net.minecraft.resources.ResourceKey.create(net.minecraft.core.Registry.PROCESSOR_LIST_REGISTRY, new net.minecraft.resources.ResourceLocation("minecraft:empty")));
+            var element = net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement.single("nbt-test", processors).apply(StructureTemplatePool.Projection.RIGID);
+            var structure = registries.registryOrThrow(net.minecraft.core.Registry.STRUCTURE_REGISTRY).get(new net.minecraft.resources.ResourceLocation("minecraft:village_plains"));
             assertNotNull(structure);
             for (Int1088 coordinate : wideCoordinates()) {
                 BlockPos pos = new BlockPos(coordinate, 65, coordinate.not());
-                var piece = new net.minecraft.world.level.levelgen.structure.structures.IglooPieces.IglooPiece(manager,
-                        new net.minecraft.resources.ResourceLocation("igloo/top"), pos, rotation, 0);
+                var piece = new net.minecraft.world.level.levelgen.structure.structures.IglooPieces.IglooPiece(manager, new net.minecraft.resources.ResourceLocation("igloo/top"), pos, rotation, 0);
                 CompoundTag tag = piece.createTag(context);
                 assertEquals(pos, new net.minecraft.world.level.levelgen.structure.structures.IglooPieces.IglooPiece(manager, tag).templatePosition());
                 assertAxesRejected(tag, "TPX", "TPZ", value -> new net.minecraft.world.level.levelgen.structure.structures.IglooPieces.IglooPiece(manager, value));
 
-                var pool = new net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece(manager, element, pos,
-                        0, rotation, new net.minecraft.world.level.levelgen.structure.BoundingBox(pos));
+                var pool = new net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece(manager, element, pos, 0, rotation, new net.minecraft.world.level.levelgen.structure.BoundingBox(pos));
                 pool.addJunction(new JigsawJunction(coordinate, 65, coordinate.not(), 0, StructureTemplatePool.Projection.RIGID));
                 CompoundTag poolTag = pool.createTag(context);
                 var restoredPool = new net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece(context, poolTag);
@@ -366,14 +364,12 @@ class NbtInt1088Test {
                 assertAxesRejected(poolTag, "PosX", "PosZ", value -> new net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece(context, value));
 
                 var chunk = new net.minecraft.world.level.ChunkPos(pos);
-                var start = new net.minecraft.world.level.levelgen.structure.StructureStart(structure, chunk, 0,
-                        new net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer(java.util.List.of(pool)));
+                var start = new net.minecraft.world.level.levelgen.structure.StructureStart(structure, chunk, 0, new net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer(java.util.List.of(pool)));
                 CompoundTag startTag = start.createTag(context, chunk);
                 var restoredStart = net.minecraft.world.level.levelgen.structure.StructureStart.loadStaticStart(context, startTag, 0L);
                 assertNotNull(restoredStart);
                 assertEquals(chunk, restoredStart.getChunkPos());
-                assertAxesRejected(startTag, "ChunkX", "ChunkZ", value ->
-                        net.minecraft.world.level.levelgen.structure.StructureStart.loadStaticStart(context, value, 0L));
+                assertAxesRejected(startTag, "ChunkX", "ChunkZ", value -> net.minecraft.world.level.levelgen.structure.StructureStart.loadStaticStart(context, value, 0L));
             }
         }
     }
@@ -387,10 +383,8 @@ class NbtInt1088Test {
 
     @Test
     void inheritedPlayerDeathTargetRequiresPerAxisNbtArrays() {
-        var target = net.minecraft.core.GlobalPos.of(Level.OVERWORLD,
-                new BlockPos(Int1088.ONE.shiftLeftSaturated(1024), 65, Int1088.MIN));
-        CompoundTag encoded = (CompoundTag) net.minecraft.core.GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, target)
-                .result().orElseThrow();
+        var target = net.minecraft.core.GlobalPos.of(Level.OVERWORLD, new BlockPos(Int1088.ONE.shiftLeftSaturated(1024), 65, Int1088.MIN));
+        CompoundTag encoded = (CompoundTag) net.minecraft.core.GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, target).result().orElseThrow();
         // S5.2 / storage §2.2: a persisted BlockPos is X/Z LongArray[17], Y int.
         CompoundTag position = assertInstanceOf(CompoundTag.class, encoded.get("pos"));
         assertEquals(17, position.getLongArray("X").length);
@@ -408,8 +402,7 @@ class NbtInt1088Test {
                 CompoundTag encoded = (CompoundTag) codec.encodeStart(ops, target).result().orElseThrow();
                 assertEquals(target, codec.parse(ops, encoded).result().orElseThrow());
                 for (String axis : new String[] {"X", "Z", "Y"}) {
-                    for (Tag bad : new Tag[] {LongTag.valueOf(0), new LongArrayTag(new long[16]),
-                            new LongArrayTag(new long[18]), new ListTag()}) {
+                    for (Tag bad : new Tag[] {LongTag.valueOf(0), new LongArrayTag(new long[16]), new LongArrayTag(new long[18]), new ListTag()}) {
                         CompoundTag malformed = encoded.copy();
                         malformed.getCompound("pos").put(axis, bad);
                         assertTrue(codec.parse(ops, malformed).error().isPresent());
@@ -426,11 +419,13 @@ class NbtInt1088Test {
             assertEquals(35, json.getAsJsonObject().getAsJsonArray("pos").size());
             assertEquals(target, codec.parse(com.mojang.serialization.JsonOps.INSTANCE, json).result().orElseThrow());
 
-            var memories = java.util.List.of(net.minecraft.world.entity.ai.memory.MemoryModuleType.HOME,
-                    net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE,
-                    net.minecraft.world.entity.ai.memory.MemoryModuleType.POTENTIAL_JOB_SITE,
-                    net.minecraft.world.entity.ai.memory.MemoryModuleType.MEETING_POINT,
-                    net.minecraft.world.entity.ai.memory.MemoryModuleType.LIKED_NOTEBLOCK_POSITION);
+            var memories =
+                    java.util.List.of(
+                            net.minecraft.world.entity.ai.memory.MemoryModuleType.HOME,
+                            net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE,
+                            net.minecraft.world.entity.ai.memory.MemoryModuleType.POTENTIAL_JOB_SITE,
+                            net.minecraft.world.entity.ai.memory.MemoryModuleType.MEETING_POINT,
+                            net.minecraft.world.entity.ai.memory.MemoryModuleType.LIKED_NOTEBLOCK_POSITION);
             for (var memory : memories) {
                 var memoryCodec = memory.getCodec().orElseThrow();
                 var value = net.minecraft.world.entity.ai.memory.ExpirableValue.of(target, 40L);
@@ -446,11 +441,16 @@ class NbtInt1088Test {
 
     @Test
     void playerDeathTargetsRoundTripAndMalformedTargetsRejectLoad() {
-        var player = new net.minecraft.world.entity.player.Player(EntityLoadingTestLevel.create(), BlockPos.ZERO, 0.0F,
-                new com.mojang.authlib.GameProfile(new java.util.UUID(0, 1), "nbt-test"), null) {
-            public boolean isSpectator() { return false; }
-            public boolean isCreative() { return false; }
-        };
+        var player =
+                new net.minecraft.world.entity.player.Player(EntityLoadingTestLevel.create(), BlockPos.ZERO, 0.0F, new com.mojang.authlib.GameProfile(new java.util.UUID(0, 1), "nbt-test"), null) {
+                    public boolean isSpectator() {
+                        return false;
+                    }
+
+                    public boolean isCreative() {
+                        return false;
+                    }
+                };
         for (Int1088 coordinate : wideCoordinates()) {
             var target = net.minecraft.core.GlobalPos.of(Level.OVERWORLD, new BlockPos(coordinate, 65, coordinate.not()));
             player.setLastDeathLocation(java.util.Optional.of(target));

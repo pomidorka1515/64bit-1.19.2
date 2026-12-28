@@ -2,15 +2,27 @@ package com.mojang.math;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
+
 import it.unimi.dsi.fastutil.floats.Float2FloatFunction;
+
 import net.minecraft.Util;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 public final class Vector3f {
-    public static final Codec<Vector3f> CODEC = Codec.FLOAT.listOf().comapFlatMap((p_176767_) -> { return Util.fixedSize(p_176767_, 3).map((p_176774_) -> {
-                                                                                                       return new Vector3f(p_176774_.get(0), p_176774_.get(1), p_176774_.get(2));
-                                                                                                   }); }, (p_176776_) -> { return ImmutableList.of(p_176776_.x, p_176776_.y, p_176776_.z); });
+    public static final Codec<Vector3f> CODEC =
+            Codec.FLOAT
+                    .listOf()
+                    .comapFlatMap(
+                            p_176767_ -> {
+                                return Util.fixedSize(p_176767_, 3)
+                                        .map(p_176774_ -> {
+                                            return new Vector3f(p_176774_.get(0), p_176774_.get(1), p_176774_.get(2));
+                                        });
+                            },
+                            p_176776_ -> {
+                                return ImmutableList.of(p_176776_.x, p_176776_.y, p_176776_.z);
+                            });
     public static Vector3f XN = new Vector3f(-1.0F, 0.0F, 0.0F);
     public static Vector3f XP = new Vector3f(1.0F, 0.0F, 0.0F);
     public static Vector3f YN = new Vector3f(0.0F, -1.0F, 0.0F);
@@ -22,8 +34,7 @@ public final class Vector3f {
     private float y;
     private float z;
 
-    public Vector3f() {
-    }
+    public Vector3f() {}
 
     public Vector3f(float pX, float pY, float pZ) {
         this.x = pX;

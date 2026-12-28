@@ -3,13 +3,15 @@ package net.minecraft.world.level.storage.loot.functions;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
-import java.util.Set;
+
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.IntRange;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+
+import java.util.Set;
 
 public class LimitCount extends LootItemConditionalFunction {
     final IntRange limiter;
@@ -34,7 +36,7 @@ public class LimitCount extends LootItemConditionalFunction {
     }
 
     public static LootItemConditionalFunction.Builder<?> limitCount(IntRange pCountLimit) {
-        return simpleBuilder((p_165219_) -> {
+        return simpleBuilder(p_165219_ -> {
             return new LimitCount(p_165219_, pCountLimit);
         });
     }

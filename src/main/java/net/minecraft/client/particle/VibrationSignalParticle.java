@@ -3,8 +3,7 @@ package net.minecraft.client.particle;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Quaternion;
 import com.mojang.math.Vector3f;
-import java.util.Optional;
-import java.util.function.Consumer;
+
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.VibrationParticleOption;
@@ -13,6 +12,9 @@ import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Optional;
+import java.util.function.Consumer;
 
 @OnlyIn(Dist.CLIENT)
 public class VibrationSignalParticle extends TextureSheetParticle {
@@ -31,16 +33,24 @@ public class VibrationSignalParticle extends TextureSheetParticle {
         float f = Mth.sin(((float) this.age + pPartialTicks - ((float) Math.PI * 2F)) * 0.05F) * 2.0F;
         float f1 = Mth.lerp(pPartialTicks, this.yRotO, this.yRot);
         float f2 = 1.0472F;
-        this.renderSignal(pBuffer, pRenderInfo, pPartialTicks, (p_172487_) -> {
-            p_172487_.mul(Vector3f.YP.rotation(f1));
-            p_172487_.mul(Vector3f.XP.rotation(-1.0472F));
-            p_172487_.mul(Vector3f.YP.rotation(f));
-        });
-        this.renderSignal(pBuffer, pRenderInfo, pPartialTicks, (p_172473_) -> {
-            p_172473_.mul(Vector3f.YP.rotation(-(float) Math.PI + f1));
-            p_172473_.mul(Vector3f.XP.rotation(1.0472F));
-            p_172473_.mul(Vector3f.YP.rotation(f));
-        });
+        this.renderSignal(
+                pBuffer,
+                pRenderInfo,
+                pPartialTicks,
+                p_172487_ -> {
+                    p_172487_.mul(Vector3f.YP.rotation(f1));
+                    p_172487_.mul(Vector3f.XP.rotation(-1.0472F));
+                    p_172487_.mul(Vector3f.YP.rotation(f));
+                });
+        this.renderSignal(
+                pBuffer,
+                pRenderInfo,
+                pPartialTicks,
+                p_172473_ -> {
+                    p_172473_.mul(Vector3f.YP.rotation(-(float) Math.PI + f1));
+                    p_172473_.mul(Vector3f.XP.rotation(1.0472F));
+                    p_172473_.mul(Vector3f.YP.rotation(f));
+                });
     }
 
     private void renderSignal(VertexConsumer pBuffer, Camera pRenderInfo, float pPartialTicks, Consumer<Quaternion> pQuaternionConsumer) {

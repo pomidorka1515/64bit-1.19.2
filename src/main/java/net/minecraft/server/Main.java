@@ -6,18 +6,11 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
-import java.awt.GraphicsEnvironment;
-import java.io.File;
-import java.net.Proxy;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.function.BooleanSupplier;
+
 import joptsimple.OptionParser;
 import joptsimple.OptionSet;
 import joptsimple.OptionSpec;
+
 import net.minecraft.CrashReport;
 import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.SharedConstants;
@@ -52,7 +45,18 @@ import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.LevelSummary;
 import net.minecraft.world.level.storage.PrimaryLevelData;
 import net.minecraft.world.level.storage.WorldData;
+
 import org.slf4j.Logger;
+
+import java.awt.GraphicsEnvironment;
+import java.io.File;
+import java.net.Proxy;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.BooleanSupplier;
 
 public class Main {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -130,37 +134,56 @@ public class Main {
                 LOGGER.warn("Safe mode active, only vanilla datapack will be loaded");
             }
 
-            PackRepository packrepository = new PackRepository(PackType.SERVER_DATA, new ServerPacksSource(), new FolderRepositorySource(levelstoragesource$levelstorageaccess.getLevelPath(LevelResource.DATAPACK_DIR).toFile(), PackSource.WORLD));
+            PackRepository packrepository =
+                    new PackRepository(PackType.SERVER_DATA, new ServerPacksSource(), new FolderRepositorySource(levelstoragesource$levelstorageaccess.getLevelPath(LevelResource.DATAPACK_DIR).toFile(), PackSource.WORLD));
 
             WorldStem worldstem;
             try {
                 DataPackConfig datapackconfig = Objects.requireNonNullElse(levelstoragesource$levelstorageaccess.getDataPacks(), DataPackConfig.DEFAULT);
                 WorldLoader.PackConfig worldloader$packconfig = new WorldLoader.PackConfig(packrepository, datapackconfig, flag);
                 WorldLoader.InitConfig worldloader$initconfig = new WorldLoader.InitConfig(worldloader$packconfig, Commands.CommandSelection.DEDICATED, dedicatedserversettings.getProperties().functionPermissionLevel);
-                worldstem = Util.blockUntilDone((p_236696_) -> {
-                                    return WorldStem.load(worldloader$initconfig, (p_236717_, p_236718_) -> {
-                                        RegistryAccess.Writable registryaccess$writable = RegistryAccess.builtinCopy();
-                                        DynamicOps<Tag> dynamicops = RegistryOps.createAndLoad(NbtOps.INSTANCE, registryaccess$writable, p_236717_);
-                                        WorldData worlddata1 = levelstoragesource$levelstorageaccess.getDataTag(dynamicops, p_236718_, registryaccess$writable.allElementsLifecycle());
-                                        if (worlddata1 != null) {
-                                            return Pair.of(worlddata1, registryaccess$writable.freeze());
-                                        } else {
-                                            LevelSettings levelsettings;
-                                            WorldGenSettings worldgensettings;
-                                            if (optionset.has(optionspec2)) {
-                                                levelsettings = MinecraftServer.DEMO_SETTINGS;
-                                                worldgensettings = WorldPresets.demoSettings(registryaccess$writable);
-                                            } else {
-                                                DedicatedServerProperties dedicatedserverproperties = dedicatedserversettings.getProperties();
-                                                levelsettings = new LevelSettings(dedicatedserverproperties.levelName, dedicatedserverproperties.gamemode, dedicatedserverproperties.hardcore, dedicatedserverproperties.difficulty, false, new GameRules(), p_236718_);
-                                                worldgensettings = optionset.has(optionspec3) ? dedicatedserverproperties.getWorldGenSettings(registryaccess$writable).withBonusChest() : dedicatedserverproperties.getWorldGenSettings(registryaccess$writable);
-                                            }
+                worldstem =
+                        Util.blockUntilDone(
+                                        p_236696_ -> {
+                                            return WorldStem.load(
+                                                    worldloader$initconfig,
+                                                    (p_236717_, p_236718_) -> {
+                                                        RegistryAccess.Writable registryaccess$writable = RegistryAccess.builtinCopy();
+                                                        DynamicOps<Tag> dynamicops = RegistryOps.createAndLoad(NbtOps.INSTANCE, registryaccess$writable, p_236717_);
+                                                        WorldData worlddata1 = levelstoragesource$levelstorageaccess.getDataTag(dynamicops, p_236718_, registryaccess$writable.allElementsLifecycle());
+                                                        if (worlddata1 != null) {
+                                                            return Pair.of(worlddata1, registryaccess$writable.freeze());
+                                                        } else {
+                                                            LevelSettings levelsettings;
+                                                            WorldGenSettings worldgensettings;
+                                                            if (optionset.has(optionspec2)) {
+                                                                levelsettings = MinecraftServer.DEMO_SETTINGS;
+                                                                worldgensettings = WorldPresets.demoSettings(registryaccess$writable);
+                                                            } else {
+                                                                DedicatedServerProperties dedicatedserverproperties = dedicatedserversettings.getProperties();
+                                                                levelsettings =
+                                                                        new LevelSettings(
+                                                                                dedicatedserverproperties.levelName,
+                                                                                dedicatedserverproperties.gamemode,
+                                                                                dedicatedserverproperties.hardcore,
+                                                                                dedicatedserverproperties.difficulty,
+                                                                                false,
+                                                                                new GameRules(),
+                                                                                p_236718_);
+                                                                worldgensettings =
+                                                                        optionset.has(optionspec3)
+                                                                                ? dedicatedserverproperties.getWorldGenSettings(registryaccess$writable).withBonusChest()
+                                                                                : dedicatedserverproperties.getWorldGenSettings(registryaccess$writable);
+                                                            }
 
-                                            PrimaryLevelData primaryleveldata = new PrimaryLevelData(levelsettings, worldgensettings, Lifecycle.stable());
-                                            return Pair.of(primaryleveldata, registryaccess$writable.freeze());
-                                        }
-                                    }, Util.backgroundExecutor(), p_236696_);
-                                }).get();
+                                                            PrimaryLevelData primaryleveldata = new PrimaryLevelData(levelsettings, worldgensettings, Lifecycle.stable());
+                                                            return Pair.of(primaryleveldata, registryaccess$writable.freeze());
+                                                        }
+                                                    },
+                                                    Util.backgroundExecutor(),
+                                                    p_236696_);
+                                        })
+                                .get();
             } catch (Exception exception) {
                 LOGGER.warn("Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode", (Throwable) exception);
                 return;
@@ -170,30 +193,36 @@ public class Main {
             dedicatedserversettings.getProperties().getWorldGenSettings(registryaccess$frozen);
             WorldData worlddata = worldstem.worldData();
             if (optionset.has(optionspec4)) {
-                forceUpgrade(levelstoragesource$levelstorageaccess, optionset.has(optionspec5), () -> {
-                    return true;
-                }, worlddata.worldGenSettings());
+                forceUpgrade(
+                        levelstoragesource$levelstorageaccess,
+                        optionset.has(optionspec5),
+                        () -> {
+                            return true;
+                        },
+                        worlddata.worldGenSettings());
             }
 
             levelstoragesource$levelstorageaccess.saveDataTag(registryaccess$frozen, worlddata);
-            final DedicatedServer dedicatedserver = MinecraftServer.spin((p_236710_) -> {
-                DedicatedServer dedicatedserver1 = new DedicatedServer(p_236710_, levelstoragesource$levelstorageaccess, packrepository, worldstem, dedicatedserversettings, services, LoggerChunkProgressListener::new);
-                dedicatedserver1.setSingleplayerProfile(optionset.has(optionspec8) ? new GameProfile((UUID) null, optionset.valueOf(optionspec8)) : null);
-                dedicatedserver1.setPort(optionset.valueOf(optionspec11));
-                dedicatedserver1.setDemo(optionset.has(optionspec2));
-                dedicatedserver1.setId(optionset.valueOf(optionspec12));
-                boolean flag1 = !optionset.has(optionspec) && !optionset.valuesOf(optionspec14).contains("nogui");
-                if (flag1 && !GraphicsEnvironment.isHeadless()) {
-                    dedicatedserver1.showGui();
-                }
+            final DedicatedServer dedicatedserver =
+                    MinecraftServer.spin(p_236710_ -> {
+                        DedicatedServer dedicatedserver1 = new DedicatedServer(p_236710_, levelstoragesource$levelstorageaccess, packrepository, worldstem, dedicatedserversettings, services, LoggerChunkProgressListener::new);
+                        dedicatedserver1.setSingleplayerProfile(optionset.has(optionspec8) ? new GameProfile((UUID) null, optionset.valueOf(optionspec8)) : null);
+                        dedicatedserver1.setPort(optionset.valueOf(optionspec11));
+                        dedicatedserver1.setDemo(optionset.has(optionspec2));
+                        dedicatedserver1.setId(optionset.valueOf(optionspec12));
+                        boolean flag1 = !optionset.has(optionspec) && !optionset.valuesOf(optionspec14).contains("nogui");
+                        if (flag1 && !GraphicsEnvironment.isHeadless()) {
+                            dedicatedserver1.showGui();
+                        }
 
-                return dedicatedserver1;
-            });
-            Thread thread = new Thread("Server Shutdown Thread") {
-                public void run() {
-                    dedicatedserver.halt(true);
-                }
-            };
+                        return dedicatedserver1;
+                    });
+            Thread thread =
+                    new Thread("Server Shutdown Thread") {
+                        public void run() {
+                            dedicatedserver.halt(true);
+                        }
+                    };
             thread.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER));
             Runtime.getRuntime().addShutdownHook(thread);
         } catch (Exception exception1) {

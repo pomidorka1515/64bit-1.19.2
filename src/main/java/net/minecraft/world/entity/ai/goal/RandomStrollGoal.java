@@ -1,16 +1,17 @@
 package net.minecraft.world.entity.ai.goal;
 
-import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.phys.SectorVec3;
 
+import java.util.EnumSet;
+
+import javax.annotation.Nullable;
+
 public class RandomStrollGoal extends Goal {
     public static final int DEFAULT_INTERVAL = 120;
     protected final PathfinderMob mob;
-    @Nullable
-    protected SectorVec3 wantedPosition;
+    @Nullable protected SectorVec3 wantedPosition;
     protected final double speedModifier;
     protected int interval;
     protected boolean forceTrigger;
@@ -47,8 +48,7 @@ public class RandomStrollGoal extends Goal {
             }
 
             this.wantedPosition = this.getPosition();
-            if (this.wantedPosition == null)
-                return false;
+            if (this.wantedPosition == null) return false;
             this.forceTrigger = false;
             return true;
         }

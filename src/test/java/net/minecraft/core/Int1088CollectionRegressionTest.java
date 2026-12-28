@@ -2,6 +2,8 @@ package net.minecraft.core;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import org.junit.jupiter.api.Test;
+
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -9,7 +11,6 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Random;
-import org.junit.jupiter.api.Test;
 
 /** Behavioral replacements for the removed pair-key collection tests. */
 class Int1088CollectionRegressionTest {
@@ -80,14 +81,24 @@ class Int1088CollectionRegressionTest {
         }
         var lc = longs.cursor();
         int count = 0;
-        while (lc.advance()) { assertEquals(longModel.get(big(lc.key())).longValue(), lc.value()); ++count; }
+        while (lc.advance()) {
+            assertEquals(longModel.get(big(lc.key())).longValue(), lc.value());
+            ++count;
+        }
         assertEquals(longModel.size(), count);
         var bc = bytes.cursor();
         count = 0;
-        while (bc.advance()) { assertEquals(byteModel.get(big(bc.key())).byteValue(), bc.value()); ++count; }
+        while (bc.advance()) {
+            assertEquals(byteModel.get(big(bc.key())).byteValue(), bc.value());
+            ++count;
+        }
         assertEquals(byteModel.size(), count);
-        longs.clear(); bytes.clear(); set.clear();
-        assertTrue(longs.isEmpty()); assertTrue(bytes.isEmpty()); assertTrue(set.isEmpty());
+        longs.clear();
+        bytes.clear();
+        set.clear();
+        assertTrue(longs.isEmpty());
+        assertTrue(bytes.isEmpty());
+        assertTrue(set.isEmpty());
     }
 
     @Test
@@ -106,7 +117,8 @@ class Int1088CollectionRegressionTest {
                     assertEquals(expected.put(key, value), actual.put(key, value));
                 }
                 case 1 -> {
-                    order.remove(key); order.add(0, key);
+                    order.remove(key);
+                    order.add(0, key);
                     assertEquals(expected.put(key, value), actual.putAndMoveToFirst(key, value));
                 }
                 case 2 -> {
@@ -114,7 +126,10 @@ class Int1088CollectionRegressionTest {
                     assertEquals(expected.remove(key), actual.remove(key));
                 }
                 case 3 -> {
-                    if (expected.containsKey(key)) { order.remove(key); order.add(0, key); }
+                    if (expected.containsKey(key)) {
+                        order.remove(key);
+                        order.add(0, key);
+                    }
                     assertEquals(expected.get(key), actual.getAndMoveToFirst(key));
                 }
                 case 4 -> {
@@ -164,7 +179,8 @@ class Int1088CollectionRegressionTest {
                 model.put(group, previous | bit);
             } else if (operation == 1) {
                 assertEquals((previous & bit) != 0, actual.rem(x, y, z));
-                if ((previous & ~bit) == 0) model.remove(group); else model.put(group, previous & ~bit);
+                if ((previous & ~bit) == 0) model.remove(group);
+                else model.put(group, previous & ~bit);
             } else if (!model.isEmpty()) {
                 removeFirst(model, actual, out);
             }
@@ -184,6 +200,7 @@ class Int1088CollectionRegressionTest {
         assertEquals(group.z.or(BigInteger.valueOf(index >>> 2 & 3)), big(Int1088.fromLimbs(out.z, 0, out.zLength)));
         assertEquals(group.y | index & 3, out.y);
         long remaining = entry.getValue() & ~(1L << index);
-        if (remaining == 0) model.remove(group); else model.put(group, remaining);
+        if (remaining == 0) model.remove(group);
+        else model.put(group, remaining);
     }
 }

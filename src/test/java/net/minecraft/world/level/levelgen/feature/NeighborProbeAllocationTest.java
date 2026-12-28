@@ -1,15 +1,17 @@
 package net.minecraft.world.level.levelgen.feature;
 
-import java.lang.management.ManagementFactory;
-import java.util.function.Function;
-import java.util.function.Predicate;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.lang.management.ManagementFactory;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
 class NeighborProbeAllocationTest {
     private static volatile boolean sink;

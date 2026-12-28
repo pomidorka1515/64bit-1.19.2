@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.animal;
 
-import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -29,11 +27,14 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 
+import java.util.UUID;
+
+import javax.annotation.Nullable;
+
 public abstract class Animal extends AgeableMob {
     protected static final int PARENT_AGE_AFTER_BREEDING = 6000;
     private int inLove;
-    @Nullable
-    private UUID loveCause;
+    @Nullable private UUID loveCause;
 
     protected Animal(EntityType<? extends Animal> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
@@ -61,7 +62,13 @@ public abstract class Animal extends AgeableMob {
                 double d0 = this.random.nextGaussian() * 0.02D;
                 double d1 = this.random.nextGaussian() * 0.02D;
                 double d2 = this.random.nextGaussian() * 0.02D;
-                this.level.addParticle(ParticleTypes.HEART, this.particlePosition((2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth(), this.random.nextDouble() * (double) this.getBbHeight() + 0.5D, (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth()), d0, d1, d2);
+                this.level.addParticle(
+                        ParticleTypes.HEART,
+                        this.particlePosition(
+                                (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth(), this.random.nextDouble() * (double) this.getBbHeight() + 0.5D, (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth()),
+                        d0,
+                        d1,
+                        d2);
             }
         }
     }
@@ -233,7 +240,13 @@ public abstract class Animal extends AgeableMob {
                 double d0 = this.random.nextGaussian() * 0.02D;
                 double d1 = this.random.nextGaussian() * 0.02D;
                 double d2 = this.random.nextGaussian() * 0.02D;
-                this.level.addParticle(ParticleTypes.HEART, this.particlePosition((2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth(), this.random.nextDouble() * (double) this.getBbHeight() + 0.5D, (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth()), d0, d1, d2);
+                this.level.addParticle(
+                        ParticleTypes.HEART,
+                        this.particlePosition(
+                                (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth(), this.random.nextDouble() * (double) this.getBbHeight() + 0.5D, (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth()),
+                        d0,
+                        d1,
+                        d2);
             }
         } else {
             super.handleEntityEvent(pId);

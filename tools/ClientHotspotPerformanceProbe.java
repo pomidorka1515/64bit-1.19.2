@@ -8,8 +8,7 @@ public final class ClientHotspotPerformanceProbe extends HotspotMeasurement {
     public static void main(String[] args) {
         for (int bits : new int[] {0, 160, 1024}) {
             for (int sign : new int[] {-1, 1}) {
-                Int1088 first = bits == 0 ? Int1088.fromLong(-16)
-                        : Int1088.ONE.shiftLeftSaturated(bits).multiplySaturated(sign);
+                Int1088 first = bits == 0 ? Int1088.fromLong(-16) : Int1088.ONE.shiftLeftSaturated(bits).multiplySaturated(sign);
                 ViewArea.AxisIndex axis = new ViewArea.AxisIndex(first, 33);
                 BlockPos[] positions = new BlockPos[1024];
                 for (int i = 0; i < positions.length; ++i) {
@@ -28,8 +27,7 @@ public final class ClientHotspotPerformanceProbe extends HotspotMeasurement {
         long checksum = 0;
         for (int i = 0; i < OPERATIONS; ++i) {
             BlockPos pos = positions[i & 1023];
-            checksum += optimized ? axis.slot(axis.blockOffset(pos, true))
-                    : ViewArea.floorMod(pos.getX().shiftRight(4), 33);
+            checksum += optimized ? axis.slot(axis.blockOffset(pos, true)) : ViewArea.floorMod(pos.getX().shiftRight(4), 33);
         }
         return checksum;
     }

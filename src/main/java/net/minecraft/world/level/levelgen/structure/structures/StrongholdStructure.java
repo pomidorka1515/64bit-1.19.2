@@ -1,12 +1,14 @@
 package net.minecraft.world.level.levelgen.structure.structures;
 
 import com.mojang.serialization.Codec;
-import java.util.List;
-import java.util.Optional;
+
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
+
+import java.util.List;
+import java.util.Optional;
 
 public class StrongholdStructure extends Structure {
     public static final Codec<StrongholdStructure> CODEC = simpleCodec(StrongholdStructure::new);
@@ -16,9 +18,12 @@ public class StrongholdStructure extends Structure {
     }
 
     public Optional<Structure.GenerationStub> findGenerationPoint(Structure.GenerationContext p_229941_) {
-        return Optional.of(new Structure.GenerationStub(p_229941_.chunkPos().getWorldPosition(), (p_229944_) -> {
-            generatePieces(p_229944_, p_229941_);
-        }));
+        return Optional.of(
+                new Structure.GenerationStub(
+                        p_229941_.chunkPos().getWorldPosition(),
+                        p_229944_ -> {
+                            generatePieces(p_229944_, p_229941_);
+                        }));
     }
 
     private static void generatePieces(StructurePiecesBuilder p_229946_, Structure.GenerationContext p_229947_) {

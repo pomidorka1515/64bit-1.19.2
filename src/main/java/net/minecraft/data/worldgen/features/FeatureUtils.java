@@ -1,6 +1,5 @@
 package net.minecraft.data.worldgen.features;
 
-import java.util.List;
 import net.minecraft.Util;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -17,9 +16,21 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
+import java.util.List;
+
 public class FeatureUtils {
     public static Holder<? extends ConfiguredFeature<?, ?>> bootstrap(Registry<ConfiguredFeature<?, ?>> p_236678_) {
-        List<Holder<? extends ConfiguredFeature<?, ?>>> list = List.of(AquaticFeatures.KELP, CaveFeatures.MOSS_PATCH_BONEMEAL, EndFeatures.CHORUS_PLANT, MiscOverworldFeatures.SPRING_LAVA_OVERWORLD, NetherFeatures.BASALT_BLOBS, OreFeatures.ORE_ANCIENT_DEBRIS_LARGE, PileFeatures.PILE_HAY, TreeFeatures.AZALEA_TREE, VegetationFeatures.TREES_OLD_GROWTH_PINE_TAIGA);
+        List<Holder<? extends ConfiguredFeature<?, ?>>> list =
+                List.of(
+                        AquaticFeatures.KELP,
+                        CaveFeatures.MOSS_PATCH_BONEMEAL,
+                        EndFeatures.CHORUS_PLANT,
+                        MiscOverworldFeatures.SPRING_LAVA_OVERWORLD,
+                        NetherFeatures.BASALT_BLOBS,
+                        OreFeatures.ORE_ANCIENT_DEBRIS_LARGE,
+                        PileFeatures.PILE_HAY,
+                        TreeFeatures.AZALEA_TREE,
+                        VegetationFeatures.TREES_OLD_GROWTH_PINE_TAIGA);
         return Util.getRandom(list, RandomSource.create());
     }
 

@@ -3,7 +3,7 @@ package net.minecraft.world.level.storage.loot.entries;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
-import java.util.function.Consumer;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
@@ -14,6 +14,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+
+import java.util.function.Consumer;
 
 public class TagEntry extends LootPoolSingletonContainer {
     final TagKey<Item> tag;
@@ -30,9 +32,11 @@ public class TagEntry extends LootPoolSingletonContainer {
     }
 
     public void createItemStack(Consumer<ItemStack> pStackConsumer, LootContext pLootContext) {
-        Registry.ITEM.getTagOrEmpty(this.tag).forEach((p_205094_) -> {
-            pStackConsumer.accept(new ItemStack(p_205094_));
-        });
+        Registry.ITEM
+                .getTagOrEmpty(this.tag)
+                .forEach(p_205094_ -> {
+                    pStackConsumer.accept(new ItemStack(p_205094_));
+                });
     }
 
     private boolean expandTag(LootContext pContext, Consumer<LootPoolEntry> pGeneratorConsumer) {
@@ -40,11 +44,12 @@ public class TagEntry extends LootPoolSingletonContainer {
             return false;
         } else {
             for (final Holder<Item> holder : Registry.ITEM.getTagOrEmpty(this.tag)) {
-                pGeneratorConsumer.accept(new LootPoolSingletonContainer.EntryBase() {
-                    public void createItemStack(Consumer<ItemStack> p_79869_, LootContext p_79870_) {
-                        p_79869_.accept(new ItemStack(holder));
-                    }
-                });
+                pGeneratorConsumer.accept(
+                        new LootPoolSingletonContainer.EntryBase() {
+                            public void createItemStack(Consumer<ItemStack> p_79869_, LootContext p_79870_) {
+                                p_79869_.accept(new ItemStack(holder));
+                            }
+                        });
             }
 
             return true;

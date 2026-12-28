@@ -1,6 +1,7 @@
 package net.minecraft.world.level;
 
 import com.mojang.serialization.Dynamic;
+
 import net.minecraft.world.Difficulty;
 
 public final class LevelSettings {
@@ -24,12 +25,20 @@ public final class LevelSettings {
 
     public static LevelSettings parse(Dynamic<?> pDynamic, DataPackConfig pCodec) {
         GameType gametype = GameType.byId(pDynamic.get("GameType").asInt(0));
-        return new LevelSettings(pDynamic.get("LevelName").asString(""), gametype, pDynamic.get("hardcore").asBoolean(false), pDynamic.get("Difficulty").asNumber().map((p_46928_) -> {
-                                                                                                                                                                       return Difficulty.byId(p_46928_.byteValue());
-                                                                                                                                                                   })
-                                                                                                                                      .result()
-                                                                                                                                      .orElse(Difficulty.NORMAL),
-                pDynamic.get("allowCommands").asBoolean(gametype == GameType.CREATIVE), new GameRules(pDynamic.get("GameRules")), pCodec);
+        return new LevelSettings(
+                pDynamic.get("LevelName").asString(""),
+                gametype,
+                pDynamic.get("hardcore").asBoolean(false),
+                pDynamic.get("Difficulty")
+                        .asNumber()
+                        .map(p_46928_ -> {
+                            return Difficulty.byId(p_46928_.byteValue());
+                        })
+                        .result()
+                        .orElse(Difficulty.NORMAL),
+                pDynamic.get("allowCommands").asBoolean(gametype == GameType.CREATIVE),
+                new GameRules(pDynamic.get("GameRules")),
+                pCodec);
     }
 
     public String levelName() {

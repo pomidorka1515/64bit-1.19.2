@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.heightproviders;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.Registry;
 
 public interface HeightProviderType<P extends HeightProvider> {
@@ -14,8 +15,11 @@ public interface HeightProviderType<P extends HeightProvider> {
     Codec<P> codec();
 
     private static <P extends HeightProvider> HeightProviderType<P> register(String pKey, Codec<P> pCodec) {
-        return Registry.register(Registry.HEIGHT_PROVIDER_TYPES, pKey, () -> {
-            return pCodec;
-        });
+        return Registry.register(
+                Registry.HEIGHT_PROVIDER_TYPES,
+                pKey,
+                () -> {
+                    return pCodec;
+                });
     }
 }

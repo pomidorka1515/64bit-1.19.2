@@ -3,6 +3,7 @@
 @FieldsAreNonnullByDefault
 package net.minecraft.world.entity.animal.horse;
 
-import javax.annotation.ParametersAreNonnullByDefault;
 import net.minecraft.FieldsAreNonnullByDefault;
 import net.minecraft.MethodsReturnNonnullByDefault;
+
+import javax.annotation.ParametersAreNonnullByDefault;

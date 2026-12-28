@@ -7,8 +7,15 @@ import com.mojang.math.Vector3f;
 import com.mojang.math.Vector4f;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+
+import net.minecraft.Util;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.entity.Entity;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -18,12 +25,8 @@ import java.util.List;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+
 import javax.annotation.Nullable;
-import net.minecraft.Util;
-import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
-import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.entity.Entity;
 
 public enum Direction implements StringRepresentable {
     DOWN(0, 1, -1, "down", Direction.AxisDirection.NEGATIVE, Direction.Axis.Y, new Vec3i(0, -1, 0)),
@@ -43,22 +46,41 @@ public enum Direction implements StringRepresentable {
     private final Direction.AxisDirection axisDirection;
     private final Vec3i normal;
     private static final Direction[] VALUES = values();
-    private static final Direction[] BY_3D_DATA = Arrays.stream(VALUES).sorted(Comparator.comparingInt((p_235687_) -> {
-                                                                           return p_235687_.data3d;
-                                                                       }))
-                                                          .toArray((p_235681_) -> {
-                                                              return new Direction[p_235681_];
-                                                          });
-    private static final Direction[] BY_2D_DATA = Arrays.stream(VALUES).filter((p_235685_) -> {
-                                                                           return p_235685_.getAxis().isHorizontal();
-                                                                       })
-                                                          .sorted(Comparator.comparingInt((p_235683_) -> {
-                                                              return p_235683_.data2d;
-                                                          }))
-                                                          .toArray((p_235677_) -> {
-                                                              return new Direction[p_235677_];
-                                                          });
-    private static final Object2ObjectMap<BlockPos, Direction> BY_NORMAL = Arrays.stream(VALUES).collect(Collectors.toMap((p_235679_) -> { return (new BlockPos(p_235679_.getNormal())); }, (p_235675_) -> { return p_235675_; }, (p_235670_, p_235671_) -> { throw new IllegalArgumentException("Duplicate keys"); }, Object2ObjectOpenHashMap::new));
+    private static final Direction[] BY_3D_DATA =
+            Arrays.stream(VALUES)
+                    .sorted(
+                            Comparator.comparingInt(p_235687_ -> {
+                                return p_235687_.data3d;
+                            }))
+                    .toArray(p_235681_ -> {
+                        return new Direction[p_235681_];
+                    });
+    private static final Direction[] BY_2D_DATA =
+            Arrays.stream(VALUES)
+                    .filter(p_235685_ -> {
+                        return p_235685_.getAxis().isHorizontal();
+                    })
+                    .sorted(
+                            Comparator.comparingInt(p_235683_ -> {
+                                return p_235683_.data2d;
+                            }))
+                    .toArray(p_235677_ -> {
+                        return new Direction[p_235677_];
+                    });
+    private static final Object2ObjectMap<BlockPos, Direction> BY_NORMAL =
+            Arrays.stream(VALUES)
+                    .collect(
+                            Collectors.toMap(
+                                    p_235679_ -> {
+                                        return (new BlockPos(p_235679_.getNormal()));
+                                    },
+                                    p_235675_ -> {
+                                        return p_235675_;
+                                    },
+                                    (p_235670_, p_235671_) -> {
+                                        throw new IllegalArgumentException("Duplicate keys");
+                                    },
+                                    Object2ObjectOpenHashMap::new));
 
     private Direction(int p_122356_, int p_122357_, int p_122358_, String p_122359_, Direction.AxisDirection p_122360_, Direction.Axis p_122361_, Vec3i p_122362_) {
         this.data3d = p_122356_;
@@ -404,10 +426,8 @@ public enum Direction implements StringRepresentable {
     @Nullable
     public static Direction fromNormal(int pX, int pY, int pZ) {
         if (pX == 0) {
-            if (pY == 0)
-                return pZ == 1 ? SOUTH : pZ == -1 ? NORTH : null;
-            if (pZ == 0)
-                return pY == 1 ? UP : pY == -1 ? DOWN : null;
+            if (pY == 0) return pZ == 1 ? SOUTH : pZ == -1 ? NORTH : null;
+            if (pZ == 0) return pY == 1 ? UP : pY == -1 ? DOWN : null;
         } else if (pY == 0 && pZ == 0) {
             return pX == 1 ? EAST : pX == -1 ? WEST : null;
         }

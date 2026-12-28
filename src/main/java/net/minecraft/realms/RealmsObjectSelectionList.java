@@ -1,10 +1,11 @@
 package net.minecraft.realms;
 
-import java.util.Collection;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Collection;
 
 @OnlyIn(Dist.CLIENT)
 public abstract class RealmsObjectSelectionList<E extends ObjectSelectionList.Entry<E>> extends ObjectSelectionList<E> {
@@ -24,8 +25,7 @@ public abstract class RealmsObjectSelectionList<E extends ObjectSelectionList.En
         this.setSelectedItem(pIndex);
     }
 
-    public void itemClicked(int p_120751_, int p_120752_, double p_120753_, double p_120754_, int p_120755_) {
-    }
+    public void itemClicked(int p_120751_, int p_120752_, double p_120753_, double p_120754_, int p_120755_) {}
 
     public int getMaxPosition() {
         return 0;

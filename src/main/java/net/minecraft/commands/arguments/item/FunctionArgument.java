@@ -7,22 +7,26 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.datafixers.util.Either;
 import com.mojang.datafixers.util.Pair;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
+
 import net.minecraft.commands.CommandFunction;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+
 public class FunctionArgument implements ArgumentType<FunctionArgument.Result> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "#foo");
-    private static final DynamicCommandExceptionType ERROR_UNKNOWN_TAG = new DynamicCommandExceptionType((p_120927_) -> {
-        return Component.translatable("arguments.function.tag.unknown", p_120927_);
-    });
-    private static final DynamicCommandExceptionType ERROR_UNKNOWN_FUNCTION = new DynamicCommandExceptionType((p_120917_) -> {
-        return Component.translatable("arguments.function.unknown", p_120917_);
-    });
+    private static final DynamicCommandExceptionType ERROR_UNKNOWN_TAG =
+            new DynamicCommandExceptionType(p_120927_ -> {
+                return Component.translatable("arguments.function.tag.unknown", p_120927_);
+            });
+    private static final DynamicCommandExceptionType ERROR_UNKNOWN_FUNCTION =
+            new DynamicCommandExceptionType(p_120917_ -> {
+                return Component.translatable("arguments.function.unknown", p_120917_);
+            });
 
     public static FunctionArgument functions() {
         return new FunctionArgument();
@@ -56,9 +60,13 @@ public class FunctionArgument implements ArgumentType<FunctionArgument.Result> {
     }
 
     static CommandFunction getFunction(CommandContext<CommandSourceStack> pContext, ResourceLocation pId) throws CommandSyntaxException {
-        return pContext.getSource().getServer().getFunctions().get(pId).orElseThrow(() -> {
-            return ERROR_UNKNOWN_FUNCTION.create(pId.toString());
-        });
+        return pContext.getSource()
+                .getServer()
+                .getFunctions()
+                .get(pId)
+                .orElseThrow(() -> {
+                    return ERROR_UNKNOWN_FUNCTION.create(pId.toString());
+                });
     }
 
     static Collection<CommandFunction> getFunctionTag(CommandContext<CommandSourceStack> pContext, ResourceLocation pId) throws CommandSyntaxException {

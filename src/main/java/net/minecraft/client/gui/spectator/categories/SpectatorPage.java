@@ -1,11 +1,13 @@
 package net.minecraft.client.gui.spectator.categories;
 
 import com.google.common.base.MoreObjects;
-import java.util.List;
+
 import net.minecraft.client.gui.spectator.SpectatorMenu;
 import net.minecraft.client.gui.spectator.SpectatorMenuItem;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
 public class SpectatorPage {

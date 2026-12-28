@@ -1,12 +1,14 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.function.BiPredicate;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
+
+import java.util.function.BiPredicate;
 
 public class DismountOrSkipMounting<E extends LivingEntity, T extends Entity> extends Behavior<E> {
     private final int maxWalkDistToRideTarget;

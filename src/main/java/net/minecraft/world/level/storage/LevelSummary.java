@@ -1,7 +1,5 @@
 package net.minecraft.world.level.storage;
 
-import java.nio.file.Path;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.WorldVersion;
@@ -10,7 +8,12 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
+
 import org.apache.commons.lang3.StringUtils;
+
+import java.nio.file.Path;
+
+import javax.annotation.Nullable;
 
 public class LevelSummary implements Comparable<LevelSummary> {
     private final LevelSettings settings;
@@ -19,8 +22,7 @@ public class LevelSummary implements Comparable<LevelSummary> {
     private final ForkSaveFormat.Format format;
     private final boolean locked;
     private final Path icon;
-    @Nullable
-    private Component info;
+    @Nullable private Component info;
 
     public LevelSummary(LevelSettings pSettings, LevelVersion pLevelVersion, String pLevelId, ForkSaveFormat.Format pFormat, boolean pLocked, Path pIcon) {
         this.settings = pSettings;
@@ -132,7 +134,8 @@ public class LevelSummary implements Comparable<LevelSummary> {
         } else if (this.isLocked()) {
             return Component.translatable("selectWorld.locked").withStyle(ChatFormatting.RED);
         } else {
-            MutableComponent mutablecomponent = this.isHardcore() ? Component.empty().append(Component.translatable("gameMode.hardcore").withStyle(ChatFormatting.DARK_RED)) : Component.translatable("gameMode." + this.getGameMode().getName());
+            MutableComponent mutablecomponent =
+                    this.isHardcore() ? Component.empty().append(Component.translatable("gameMode.hardcore").withStyle(ChatFormatting.DARK_RED)) : Component.translatable("gameMode." + this.getGameMode().getName());
             if (this.hasCheats()) {
                 mutablecomponent.append(", ").append(Component.translatable("selectWorld.cheats"));
             }

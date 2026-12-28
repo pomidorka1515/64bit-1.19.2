@@ -1,11 +1,7 @@
 package net.minecraft.world.level.block;
 
 import it.unimi.dsi.fastutil.floats.Float2FloatFunction;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.BiPredicate;
-import java.util.function.Supplier;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -32,7 +28,6 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -54,6 +49,13 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.function.BiPredicate;
+import java.util.function.Supplier;
+
+import javax.annotation.Nullable;
+
 public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements SimpleWaterloggedBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<ChestType> TYPE = BlockStateProperties.CHEST_TYPE;
@@ -66,52 +68,55 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
     protected static final VoxelShape WEST_AABB = Block.box(0.0D, 0.0D, 1.0D, 15.0D, 14.0D, 15.0D);
     protected static final VoxelShape EAST_AABB = Block.box(1.0D, 0.0D, 1.0D, 16.0D, 14.0D, 15.0D);
     protected static final VoxelShape AABB = Block.box(1.0D, 0.0D, 1.0D, 15.0D, 14.0D, 15.0D);
-    private static final DoubleBlockCombiner.Combiner<ChestBlockEntity, Optional<Container>> CHEST_COMBINER = new DoubleBlockCombiner.Combiner<ChestBlockEntity, Optional<Container>>() {
-        public Optional<Container> acceptDouble(ChestBlockEntity p_51591_, ChestBlockEntity p_51592_) {
-            return Optional.of(new CompoundContainer(p_51591_, p_51592_));
-        }
-
-        public Optional<Container> acceptSingle(ChestBlockEntity p_51589_) {
-            return Optional.of(p_51589_);
-        }
-
-        public Optional<Container> acceptNone() {
-            return Optional.empty();
-        }
-    };
-    private static final DoubleBlockCombiner.Combiner<ChestBlockEntity, Optional<MenuProvider>> MENU_PROVIDER_COMBINER = new DoubleBlockCombiner.Combiner<ChestBlockEntity, Optional<MenuProvider>>() {
-        public Optional<MenuProvider> acceptDouble(final ChestBlockEntity p_51604_, final ChestBlockEntity p_51605_) {
-            final Container container = new CompoundContainer(p_51604_, p_51605_);
-            return Optional.of(new MenuProvider() {
-                @Nullable
-                public AbstractContainerMenu createMenu(int p_51622_, Inventory p_51623_, Player p_51624_) {
-                    if (p_51604_.canOpen(p_51624_) && p_51605_.canOpen(p_51624_)) {
-                        p_51604_.unpackLootTable(p_51623_.player);
-                        p_51605_.unpackLootTable(p_51623_.player);
-                        return ChestMenu.sixRows(p_51622_, p_51623_, container);
-                    } else {
-                        return null;
-                    }
+    private static final DoubleBlockCombiner.Combiner<ChestBlockEntity, Optional<Container>> CHEST_COMBINER =
+            new DoubleBlockCombiner.Combiner<ChestBlockEntity, Optional<Container>>() {
+                public Optional<Container> acceptDouble(ChestBlockEntity p_51591_, ChestBlockEntity p_51592_) {
+                    return Optional.of(new CompoundContainer(p_51591_, p_51592_));
                 }
 
-                public Component getDisplayName() {
-                    if (p_51604_.hasCustomName()) {
-                        return p_51604_.getDisplayName();
-                    } else {
-                        return (Component) (p_51605_.hasCustomName() ? p_51605_.getDisplayName() : Component.translatable("container.chestDouble"));
-                    }
+                public Optional<Container> acceptSingle(ChestBlockEntity p_51589_) {
+                    return Optional.of(p_51589_);
                 }
-            });
-        }
 
-        public Optional<MenuProvider> acceptSingle(ChestBlockEntity p_51602_) {
-            return Optional.of(p_51602_);
-        }
+                public Optional<Container> acceptNone() {
+                    return Optional.empty();
+                }
+            };
+    private static final DoubleBlockCombiner.Combiner<ChestBlockEntity, Optional<MenuProvider>> MENU_PROVIDER_COMBINER =
+            new DoubleBlockCombiner.Combiner<ChestBlockEntity, Optional<MenuProvider>>() {
+                public Optional<MenuProvider> acceptDouble(final ChestBlockEntity p_51604_, final ChestBlockEntity p_51605_) {
+                    final Container container = new CompoundContainer(p_51604_, p_51605_);
+                    return Optional.of(
+                            new MenuProvider() {
+                                @Nullable
+                                public AbstractContainerMenu createMenu(int p_51622_, Inventory p_51623_, Player p_51624_) {
+                                    if (p_51604_.canOpen(p_51624_) && p_51605_.canOpen(p_51624_)) {
+                                        p_51604_.unpackLootTable(p_51623_.player);
+                                        p_51605_.unpackLootTable(p_51623_.player);
+                                        return ChestMenu.sixRows(p_51622_, p_51623_, container);
+                                    } else {
+                                        return null;
+                                    }
+                                }
 
-        public Optional<MenuProvider> acceptNone() {
-            return Optional.empty();
-        }
-    };
+                                public Component getDisplayName() {
+                                    if (p_51604_.hasCustomName()) {
+                                        return p_51604_.getDisplayName();
+                                    } else {
+                                        return (Component) (p_51605_.hasCustomName() ? p_51605_.getDisplayName() : Component.translatable("container.chestDouble"));
+                                    }
+                                }
+                            });
+                }
+
+                public Optional<MenuProvider> acceptSingle(ChestBlockEntity p_51602_) {
+                    return Optional.of(p_51602_);
+                }
+
+                public Optional<MenuProvider> acceptNone() {
+                    return Optional.empty();
+                }
+            };
 
     protected ChestBlock(BlockBehaviour.Properties pProperties, Supplier<BlockEntityType<? extends ChestBlockEntity>> pBlockEntityType) {
         super(pProperties, pBlockEntityType);
@@ -258,9 +263,10 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
     public DoubleBlockCombiner.NeighborCombineResult<? extends ChestBlockEntity> combine(BlockState pState, Level pLevel, BlockPos pPos, boolean pOverride) {
         BiPredicate<LevelAccessor, BlockPos> bipredicate;
         if (pOverride) {
-            bipredicate = (p_51578_, p_51579_) -> {
-                return false;
-            };
+            bipredicate =
+                    (p_51578_, p_51579_) -> {
+                        return false;
+                    };
         } else {
             bipredicate = ChestBlock::isChestBlockedAt;
         }
@@ -276,7 +282,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
     public static DoubleBlockCombiner.Combiner<ChestBlockEntity, Float2FloatFunction> opennessCombiner(final LidBlockEntity pLid) {
         return new DoubleBlockCombiner.Combiner<ChestBlockEntity, Float2FloatFunction>() {
             public Float2FloatFunction acceptDouble(ChestBlockEntity p_51633_, ChestBlockEntity p_51634_) {
-                return (p_51638_) -> {
+                return p_51638_ -> {
                     return Math.max(p_51633_.getOpenNess(p_51638_), p_51634_.getOpenNess(p_51638_));
                 };
             }

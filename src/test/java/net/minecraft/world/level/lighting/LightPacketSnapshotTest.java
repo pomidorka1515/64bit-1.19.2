@@ -3,7 +3,7 @@ package net.minecraft.world.level.lighting;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.netty.buffer.Unpooled;
-import java.util.BitSet;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
@@ -15,15 +15,24 @@ import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LightChunkGetter;
+
 import org.junit.jupiter.api.Test;
+
+import java.util.BitSet;
 
 class LightPacketSnapshotTest {
     @Test
     void retainedLayersSurviveCowUpdatesAndRepeatedEncodesAcrossMaskWords() {
-        LightChunkGetter source = new LightChunkGetter() {
-            public BlockGetter getChunkForLighting(Int1088 x, Int1088 z) { return EmptyBlockGetter.INSTANCE; }
-            public BlockGetter getLevel() { return EmptyBlockGetter.INSTANCE; }
-        };
+        LightChunkGetter source =
+                new LightChunkGetter() {
+                    public BlockGetter getChunkForLighting(Int1088 x, Int1088 z) {
+                        return EmptyBlockGetter.INSTANCE;
+                    }
+
+                    public BlockGetter getLevel() {
+                        return EmptyBlockGetter.INSTANCE;
+                    }
+                };
         BlockLightEngine light = new BlockLightEngine(source);
         ChunkPos chunk = new ChunkPos(Int1088.ONE.shiftLeftSaturated(160), Int1088.fromLong(-23));
         BitSet selected = new BitSet();
@@ -37,11 +46,20 @@ class LightPacketSnapshotTest {
             light.storage.changedSections.add(section);
         }
         light.storage.swapSectionMap();
-        LevelLightEngine engine = new LevelLightEngine(source, false, false) {
-            public int getMinLightSection() { return 0; }
-            public int getLightSectionCount() { return 192; }
-            public LayerLightEventListener getLayerListener(LightLayer layer) { return light; }
-        };
+        LevelLightEngine engine =
+                new LevelLightEngine(source, false, false) {
+                    public int getMinLightSection() {
+                        return 0;
+                    }
+
+                    public int getLightSectionCount() {
+                        return 192;
+                    }
+
+                    public LayerLightEventListener getLayerListener(LightLayer layer) {
+                        return light;
+                    }
+                };
         DataLayer published = light.getDataLayerData(SectionPos.of(chunk, 64));
         ClientboundLightUpdatePacketData packet = new ClientboundLightUpdatePacketData(chunk, engine, selected, selected, true);
         assertSame(published.getData(), packet.getSkyUpdates().get(2));

@@ -1,11 +1,7 @@
 package net.minecraft.world.level.chunk;
 
-import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
 
-import java.util.Map;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -28,6 +24,11 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.ticks.BlackholeTickAccess;
 import net.minecraft.world.ticks.TickContainerAccess;
+
+import java.util.Map;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
 
 public class ImposterProtoChunk extends ProtoChunk {
     private final LevelChunk wrapped;
@@ -87,8 +88,7 @@ public class ImposterProtoChunk extends ProtoChunk {
         return this.wrapped.getSections();
     }
 
-    public void setHeightmap(Heightmap.Types pType, long[] pData) {
-    }
+    public void setHeightmap(Heightmap.Types pType, long[] pData) {}
 
     private Heightmap.Types fixType(Heightmap.Types pType) {
         if (pType == Heightmap.Types.WORLD_SURFACE_WG) {
@@ -119,29 +119,25 @@ public class ImposterProtoChunk extends ProtoChunk {
         return this.wrapped.getStartForStructure(pStructure);
     }
 
-    public void setStartForStructure(Structure pStructure, StructureStart pStructureStart) {
-    }
+    public void setStartForStructure(Structure pStructure, StructureStart pStructureStart) {}
 
     public Map<Structure, StructureStart> getAllStarts() {
         return this.wrapped.getAllStarts();
     }
 
-    public void setAllStarts(Map<Structure, StructureStart> pStructureStarts) {
-    }
+    public void setAllStarts(Map<Structure, StructureStart> pStructureStarts) {}
 
     public ObjectSet<ChunkPos> getReferencesForStructure(Structure pStructure) {
         return this.wrapped.getReferencesForStructure(pStructure);
     }
 
-    public void addReferenceForStructure(Structure pStructure, long pReference) {
-    }
+    public void addReferenceForStructure(Structure pStructure, long pReference) {}
 
     public Map<Structure, ObjectSet<ChunkPos>> getAllReferences() {
         return this.wrapped.getAllReferences();
     }
 
-    public void setAllReferences(Map<Structure, ObjectSet<ChunkPos>> pStructureReferencesMap) {
-    }
+    public void setAllReferences(Map<Structure, ObjectSet<ChunkPos>> pStructureReferencesMap) {}
 
     public void setUnsaved(boolean pUnsaved) {
         this.wrapped.setUnsaved(pUnsaved);
@@ -155,14 +151,11 @@ public class ImposterProtoChunk extends ProtoChunk {
         return this.wrapped.getStatus();
     }
 
-    public void removeBlockEntity(BlockPos pPos) {
-    }
+    public void removeBlockEntity(BlockPos pPos) {}
 
-    public void markPosForPostprocessing(BlockPos pPos) {
-    }
+    public void markPosForPostprocessing(BlockPos pPos) {}
 
-    public void setBlockEntityNbt(CompoundTag pTag) {
-    }
+    public void setBlockEntityNbt(CompoundTag pTag) {}
 
     @Nullable
     public CompoundTag getBlockEntityNbt(BlockPos pPos) {

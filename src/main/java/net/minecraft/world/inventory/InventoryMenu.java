@@ -1,6 +1,7 @@
 package net.minecraft.world.inventory;
 
 import com.mojang.datafixers.util.Pair;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -51,30 +52,31 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
 
         for (int k = 0; k < 4; ++k) {
             final EquipmentSlot equipmentslot = SLOT_IDS[k];
-            this.addSlot(new Slot(pPlayerInventory, 39 - k, 8, 8 + k * 18) {
-                public void set(ItemStack p_219985_) {
-                    ItemStack itemstack = this.getItem();
-                    super.set(p_219985_);
-                    pOwner.onEquipItem(equipmentslot, itemstack, p_219985_);
-                }
+            this.addSlot(
+                    new Slot(pPlayerInventory, 39 - k, 8, 8 + k * 18) {
+                        public void set(ItemStack p_219985_) {
+                            ItemStack itemstack = this.getItem();
+                            super.set(p_219985_);
+                            pOwner.onEquipItem(equipmentslot, itemstack, p_219985_);
+                        }
 
-                public int getMaxStackSize() {
-                    return 1;
-                }
+                        public int getMaxStackSize() {
+                            return 1;
+                        }
 
-                public boolean mayPlace(ItemStack p_39746_) {
-                    return equipmentslot == Mob.getEquipmentSlotForItem(p_39746_);
-                }
+                        public boolean mayPlace(ItemStack p_39746_) {
+                            return equipmentslot == Mob.getEquipmentSlotForItem(p_39746_);
+                        }
 
-                public boolean mayPickup(Player p_39744_) {
-                    ItemStack itemstack = this.getItem();
-                    return !itemstack.isEmpty() && !p_39744_.isCreative() && EnchantmentHelper.hasBindingCurse(itemstack) ? false : super.mayPickup(p_39744_);
-                }
+                        public boolean mayPickup(Player p_39744_) {
+                            ItemStack itemstack = this.getItem();
+                            return !itemstack.isEmpty() && !p_39744_.isCreative() && EnchantmentHelper.hasBindingCurse(itemstack) ? false : super.mayPickup(p_39744_);
+                        }
 
-                public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
-                    return Pair.of(InventoryMenu.BLOCK_ATLAS, InventoryMenu.TEXTURE_EMPTY_SLOTS[equipmentslot.getIndex()]);
-                }
-            });
+                        public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
+                            return Pair.of(InventoryMenu.BLOCK_ATLAS, InventoryMenu.TEXTURE_EMPTY_SLOTS[equipmentslot.getIndex()]);
+                        }
+                    });
         }
 
         for (int l = 0; l < 3; ++l) {
@@ -87,11 +89,12 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
             this.addSlot(new Slot(pPlayerInventory, i1, 8 + i1 * 18, 142));
         }
 
-        this.addSlot(new Slot(pPlayerInventory, 40, 77, 62) {
-            public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
-                return Pair.of(InventoryMenu.BLOCK_ATLAS, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD);
-            }
-        });
+        this.addSlot(
+                new Slot(pPlayerInventory, 40, 77, 62) {
+                    public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
+                        return Pair.of(InventoryMenu.BLOCK_ATLAS, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD);
+                    }
+                });
     }
 
     public static boolean isHotbarSlot(int pIndex) {

@@ -1,7 +1,7 @@
 package net.minecraft.world.level.dimension.end;
 
 import com.google.common.collect.ImmutableList;
-import java.util.List;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -9,9 +9,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.level.levelgen.feature.SpikeFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.SpikeConfiguration;
+import net.minecraft.world.phys.SectorVec3;
+
+import java.util.List;
 
 public enum DragonRespawnAnimation {
     START {
@@ -53,11 +55,18 @@ public enum DragonRespawnAnimation {
                     } else {
                         int k = 10;
 
-                        for (BlockPos blockpos : BlockPos.betweenClosed(new BlockPos(spikefeature$endspike.getCenterX() - 10, spikefeature$endspike.getHeight() - 10, spikefeature$endspike.getCenterZ() - 10), new BlockPos(spikefeature$endspike.getCenterX() + 10, spikefeature$endspike.getHeight() + 10, spikefeature$endspike.getCenterZ() + 10))) {
+                        for (BlockPos blockpos :
+                                BlockPos.betweenClosed(
+                                        new BlockPos(spikefeature$endspike.getCenterX() - 10, spikefeature$endspike.getHeight() - 10, spikefeature$endspike.getCenterZ() - 10),
+                                        new BlockPos(spikefeature$endspike.getCenterX() + 10, spikefeature$endspike.getHeight() + 10, spikefeature$endspike.getCenterZ() + 10))) {
                             p_64035_.removeBlock(blockpos, false);
                         }
 
-                        p_64035_.explode((Entity) null, SectorVec3.fromBlockAndFraction(spikefeature$endspike.getCenterX(), 0.5D, (double) spikefeature$endspike.getHeight(), spikefeature$endspike.getCenterZ(), 0.5D), 5.0F, Explosion.BlockInteraction.DESTROY);
+                        p_64035_.explode(
+                                (Entity) null,
+                                SectorVec3.fromBlockAndFraction(spikefeature$endspike.getCenterX(), 0.5D, (double) spikefeature$endspike.getHeight(), spikefeature$endspike.getCenterZ(), 0.5D),
+                                5.0F,
+                                Explosion.BlockInteraction.DESTROY);
                         SpikeConfiguration spikeconfiguration = new SpikeConfiguration(true, ImmutableList.of(spikefeature$endspike), new BlockPos(0, 128, 0));
                         Feature.END_SPIKE.place(spikeconfiguration, p_64035_, p_64035_.getChunkSource().getGenerator(), RandomSource.create(), new BlockPos(spikefeature$endspike.getCenterX(), 45, spikefeature$endspike.getCenterZ()));
                     }
@@ -75,8 +84,7 @@ public enum DragonRespawnAnimation {
 
                 for (EndCrystal endcrystal : p_64046_) {
                     endcrystal.setBeamTarget((BlockPos) null);
-                    p_64044_.explode(endcrystal, endcrystal.particlePosition(0.0D, 0.0D, 0.0D), 6.0F,
-                            Explosion.BlockInteraction.NONE);
+                    p_64044_.explode(endcrystal, endcrystal.particlePosition(0.0D, 0.0D, 0.0D), 6.0F, Explosion.BlockInteraction.NONE);
                     endcrystal.discard();
                 }
             } else if (p_64047_ >= 80) {
@@ -91,8 +99,7 @@ public enum DragonRespawnAnimation {
         }
     },
     END {
-        public void tick(ServerLevel p_64053_, EndDragonFight p_64054_, List<EndCrystal> p_64055_, int p_64056_, BlockPos p_64057_) {
-        }
+        public void tick(ServerLevel p_64053_, EndDragonFight p_64054_, List<EndCrystal> p_64055_, int p_64056_, BlockPos p_64057_) {}
     };
 
     public abstract void tick(ServerLevel pLevel, EndDragonFight pManager, List<EndCrystal> pCrystals, int pTicks, BlockPos pPos);

@@ -3,8 +3,7 @@ package net.minecraft.world.level.levelgen.feature.trunkplacers;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
-import java.util.function.BiConsumer;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -13,10 +12,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
 
+import java.util.List;
+import java.util.function.BiConsumer;
+
 public class MegaJungleTrunkPlacer extends GiantTrunkPlacer {
-    public static final Codec<MegaJungleTrunkPlacer> CODEC = RecordCodecBuilder.create((p_70206_) -> {
-        return trunkPlacerParts(p_70206_).apply(p_70206_, MegaJungleTrunkPlacer::new);
-    });
+    public static final Codec<MegaJungleTrunkPlacer> CODEC =
+            RecordCodecBuilder.create(p_70206_ -> {
+                return trunkPlacerParts(p_70206_).apply(p_70206_, MegaJungleTrunkPlacer::new);
+            });
 
     public MegaJungleTrunkPlacer(int p_70193_, int p_70194_, int p_70195_) {
         super(p_70193_, p_70194_, p_70195_);

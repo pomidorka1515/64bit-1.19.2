@@ -1,8 +1,7 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
-import java.util.BitSet;
-import java.util.function.Function;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
@@ -15,6 +14,9 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
 import net.minecraft.world.level.levelgen.synth.FarlandsMode;
+
+import java.util.BitSet;
+import java.util.function.Function;
 
 public class OreFeature extends Feature<OreConfiguration> {
     public OreFeature(Codec<OreConfiguration> pCodec) {
@@ -76,11 +78,9 @@ public class OreFeature extends Feature<OreConfiguration> {
 
         long maxX = WorldBounds.addBlockOffset(k, j1);
         long maxZ = WorldBounds.addBlockOffset(i1, j1);
-        for (long l1 = k;; l1 = WorldBounds.addBlockOffset(l1, 1L)) {
-            for (long i2 = i1;; i2 = WorldBounds.addBlockOffset(i2, 1L)) {
-                if (l <= worldgenlevel.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,
-                        WorldBounds.addBlockOffset(blockpos.getX(), l1 - centerX),
-                        WorldBounds.addBlockOffset(blockpos.getZ(), i2 - centerZ))) {
+        for (long l1 = k; ; l1 = WorldBounds.addBlockOffset(l1, 1L)) {
+            for (long i2 = i1; ; i2 = WorldBounds.addBlockOffset(i2, 1L)) {
+                if (l <= worldgenlevel.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, WorldBounds.addBlockOffset(blockpos.getX(), l1 - centerX), WorldBounds.addBlockOffset(blockpos.getZ(), i2 - centerZ))) {
                     return this.doPlace(worldgenlevel, randomsource, oreconfiguration, d0, d1, d2, d3, d4, d5, centerX, centerZ, preciseEllipsoid, k, l, i1, j1, k1, blockpos);
                 }
                 if (i2 == maxZ) {
@@ -95,11 +95,46 @@ public class OreFeature extends Feature<OreConfiguration> {
         return false;
     }
 
-    protected boolean doPlace(WorldGenLevel pLevel, RandomSource pRandom, OreConfiguration pConfig, double pMinX, double pMaxX, double pMinZ, double pMaxZ, double pMinY, double pMaxY, long centerX, long centerZ, boolean preciseEllipsoid, long pX, int pY, long pZ, int pWidth, int pHeight) {
+    protected boolean doPlace(
+            WorldGenLevel pLevel,
+            RandomSource pRandom,
+            OreConfiguration pConfig,
+            double pMinX,
+            double pMaxX,
+            double pMinZ,
+            double pMaxZ,
+            double pMinY,
+            double pMaxY,
+            long centerX,
+            long centerZ,
+            boolean preciseEllipsoid,
+            long pX,
+            int pY,
+            long pZ,
+            int pWidth,
+            int pHeight) {
         return this.doPlace(pLevel, pRandom, pConfig, pMinX, pMaxX, pMinZ, pMaxZ, pMinY, pMaxY, centerX, centerZ, preciseEllipsoid, pX, pY, pZ, pWidth, pHeight, new BlockPos(centerX, pY, centerZ));
     }
 
-    private boolean doPlace(WorldGenLevel pLevel, RandomSource pRandom, OreConfiguration pConfig, double pMinX, double pMaxX, double pMinZ, double pMaxZ, double pMinY, double pMaxY, long centerX, long centerZ, boolean preciseEllipsoid, long pX, int pY, long pZ, int pWidth, int pHeight, BlockPos exactOrigin) {
+    private boolean doPlace(
+            WorldGenLevel pLevel,
+            RandomSource pRandom,
+            OreConfiguration pConfig,
+            double pMinX,
+            double pMaxX,
+            double pMinZ,
+            double pMaxZ,
+            double pMinY,
+            double pMaxY,
+            long centerX,
+            long centerZ,
+            boolean preciseEllipsoid,
+            long pX,
+            int pY,
+            long pZ,
+            int pWidth,
+            int pHeight,
+            BlockPos exactOrigin) {
         int i = 0;
         BitSet bitset = new BitSet(pWidth * pHeight * pWidth);
         BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
@@ -172,13 +207,13 @@ public class OreFeature extends Feature<OreConfiguration> {
                         l1 = Math.max(safeFloor(d15 + d9), i1);
                     }
 
-                    for (long i2 = k4;; i2 = WorldBounds.addBlockOffset(i2, 1L)) {
+                    for (long i2 = k4; ; i2 = WorldBounds.addBlockOffset(i2, 1L)) {
                         double d5 = ((preciseEllipsoid ? WorldBounds.signedDifference(i2, centerX) : (double) i2) + 0.5D - d11) / d9;
                         if (d5 * d5 < 1.0D) {
                             for (int j2 = l; j2 <= k1; ++j2) {
                                 double d6 = ((double) j2 + 0.5D - d13) / d9;
                                 if (d5 * d5 + d6 * d6 < 1.0D) {
-                                    for (long k2 = i1;; k2 = WorldBounds.addBlockOffset(k2, 1L)) {
+                                    for (long k2 = i1; ; k2 = WorldBounds.addBlockOffset(k2, 1L)) {
                                         double d7 = ((preciseEllipsoid ? WorldBounds.signedDifference(k2, centerZ) : (double) k2) + 0.5D - d15) / d9;
                                         if (d5 * d5 + d6 * d6 + d7 * d7 < 1.0D && !pLevel.isOutsideBuildHeight(j2)) {
                                             long l2 = (long) WorldBounds.signedDifference(i2, pX) + (j2 - pY) * pWidth + (long) WorldBounds.signedDifference(k2, pZ) * pWidth * pHeight;
@@ -186,8 +221,7 @@ public class OreFeature extends Feature<OreConfiguration> {
                                                 bitset.set((int) l2);
                                                 // Only ellipsoid content math is projected. Resolve world sections
                                                 // and neighbor reads using the original full-width anchor.
-                                                blockpos$mutableblockpos.set(WorldBounds.addBlockOffset(exactOrigin.getX(), i2 - centerX), j2,
-                                                        WorldBounds.addBlockOffset(exactOrigin.getZ(), k2 - centerZ));
+                                                blockpos$mutableblockpos.set(WorldBounds.addBlockOffset(exactOrigin.getX(), i2 - centerX), j2, WorldBounds.addBlockOffset(exactOrigin.getZ(), k2 - centerZ));
                                                 if (pLevel.ensureCanWrite(blockpos$mutableblockpos)) {
                                                     LevelChunkSection levelchunksection = bulksectionaccess.getSection(blockpos$mutableblockpos);
                                                     if (levelchunksection != null) {
@@ -239,7 +273,8 @@ public class OreFeature extends Feature<OreConfiguration> {
         return Mth.lfloor(WorldBounds.clampAbsoluteDouble(coordinate));
     }
 
-    public static boolean canPlaceOre(BlockState pState, Function<BlockPos, BlockState> pAdjacentStateAccessor, RandomSource pRandom, OreConfiguration pConfig, OreConfiguration.TargetBlockState pTargetState, BlockPos.MutableBlockPos pMutablePos) {
+    public static boolean canPlaceOre(
+            BlockState pState, Function<BlockPos, BlockState> pAdjacentStateAccessor, RandomSource pRandom, OreConfiguration pConfig, OreConfiguration.TargetBlockState pTargetState, BlockPos.MutableBlockPos pMutablePos) {
         if (!pTargetState.target.test(pState, pRandom)) {
             return false;
         } else if (shouldSkipAirCheck(pRandom, pConfig.discardChanceOnAirExposure)) {

@@ -1,11 +1,7 @@
 package net.minecraft.world.effect;
 
 import com.google.common.collect.Maps;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.function.Supplier;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
@@ -18,15 +14,22 @@ import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Supplier;
+
+import javax.annotation.Nullable;
+
 public class MobEffect {
     private final Map<Attribute, AttributeModifier> attributeModifiers = Maps.newHashMap();
     private final MobEffectCategory category;
     private final int color;
-    @Nullable
-    private String descriptionId;
-    private Supplier<MobEffectInstance.FactorData> factorDataFactory = () -> {
-        return null;
-    };
+    @Nullable private String descriptionId;
+    private Supplier<MobEffectInstance.FactorData> factorDataFactory =
+            () -> {
+                return null;
+            };
 
     @Nullable
     public static MobEffect byId(int pPotionID) {
@@ -179,7 +182,8 @@ public class MobEffect {
             if (attributeinstance != null) {
                 AttributeModifier attributemodifier = entry.getValue();
                 attributeinstance.removeModifier(attributemodifier);
-                attributeinstance.addPermanentModifier(new AttributeModifier(attributemodifier.getId(), this.getDescriptionId() + " " + pAmplifier, this.getAttributeModifierValue(pAmplifier, attributemodifier), attributemodifier.getOperation()));
+                attributeinstance.addPermanentModifier(
+                        new AttributeModifier(attributemodifier.getId(), this.getDescriptionId() + " " + pAmplifier, this.getAttributeModifierValue(pAmplifier, attributemodifier), attributemodifier.getOperation()));
             }
         }
     }

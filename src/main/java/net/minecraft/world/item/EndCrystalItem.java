@@ -1,6 +1,5 @@
 package net.minecraft.world.item;
 
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
@@ -13,6 +12,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.end.EndDragonFight;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
+
+import java.util.List;
 
 public class EndCrystalItem extends Item {
     public EndCrystalItem(Item.Properties pProperties) {

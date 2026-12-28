@@ -1,9 +1,7 @@
 package net.minecraft.world.scores;
 
 import com.google.common.collect.Sets;
-import java.util.Collection;
-import java.util.Set;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -11,6 +9,11 @@ import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+
+import java.util.Collection;
+import java.util.Set;
+
+import javax.annotation.Nullable;
 
 public class PlayerTeam extends Team {
     private static final int BIT_FRIENDLY_FIRE = 0;

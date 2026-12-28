@@ -1,7 +1,5 @@
 package net.minecraft.world.level.block;
 
-import java.util.function.BiPredicate;
-import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.LevelAccessor;
@@ -10,8 +8,19 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 
+import java.util.function.BiPredicate;
+import java.util.function.Function;
+
 public class DoubleBlockCombiner {
-    public static <S extends BlockEntity> DoubleBlockCombiner.NeighborCombineResult<S> combineWithNeigbour(BlockEntityType<S> p_52823_, Function<BlockState, DoubleBlockCombiner.BlockType> p_52824_, Function<BlockState, Direction> p_52825_, DirectionProperty p_52826_, BlockState p_52827_, LevelAccessor p_52828_, BlockPos p_52829_, BiPredicate<LevelAccessor, BlockPos> p_52830_) {
+    public static <S extends BlockEntity> DoubleBlockCombiner.NeighborCombineResult<S> combineWithNeigbour(
+            BlockEntityType<S> p_52823_,
+            Function<BlockState, DoubleBlockCombiner.BlockType> p_52824_,
+            Function<BlockState, Direction> p_52825_,
+            DirectionProperty p_52826_,
+            BlockState p_52827_,
+            LevelAccessor p_52828_,
+            BlockPos p_52829_,
+            BiPredicate<LevelAccessor, BlockPos> p_52830_) {
         S s = p_52823_.getBlockEntity(p_52828_, p_52829_);
         if (s == null) {
             return DoubleBlockCombiner.Combiner::acceptNone;

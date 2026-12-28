@@ -2,13 +2,18 @@ package net.minecraft.world.level;
 
 import it.unimi.dsi.fastutil.HashCommon;
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
+
 import net.minecraft.core.Int1088;
 
 /** Insertion-ordered chunk map with borrowed-coordinate, allocation-free reads. */
 public class ChunkPosLinkedMap<V> extends Object2ObjectLinkedOpenHashMap<ChunkPos, V> {
-    public ChunkPosLinkedMap() { super(); }
+    public ChunkPosLinkedMap() {
+        super();
+    }
 
-    public ChunkPosLinkedMap(int expected, float loadFactor) { super(expected, loadFactor); }
+    public ChunkPosLinkedMap(int expected, float loadFactor) {
+        super(expected, loadFactor);
+    }
 
     /** Removes the stored key, preserving fastutil's linked order and shift bookkeeping. */
     public V remove(Int1088 x, Int1088 z) {
@@ -45,9 +50,7 @@ public class ChunkPosLinkedMap<V> extends Object2ObjectLinkedOpenHashMap<ChunkPo
     }
 
     public V get(long[] x, int xl, long[] z, int zl) {
-        int hash = xl == 1 && zl == 1 ? ChunkPos.hash(x[0], z[0])
-                : net.minecraft.core.Int1088Math.hashXZ(x, 0, xl)
-                ^ Integer.rotateLeft(net.minecraft.core.Int1088Math.hashXZ(z, 0, zl), 16);
+        int hash = xl == 1 && zl == 1 ? ChunkPos.hash(x[0], z[0]) : net.minecraft.core.Int1088Math.hashXZ(x, 0, xl) ^ Integer.rotateLeft(net.minecraft.core.Int1088Math.hashXZ(z, 0, zl), 16);
         int slot = HashCommon.mix(hash) & this.mask;
         Object[] keys = this.key;
         ChunkPos current;

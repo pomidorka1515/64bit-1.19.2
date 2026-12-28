@@ -25,9 +25,8 @@ public class Containers {
     }
 
     public static void dropContents(Level pLevel, BlockPos pPos, NonNullList<ItemStack> pStackList) {
-        SectorVec3 position = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.0D, (double) pPos.getY(),
-                pPos.getZ(), 0.0D);
-        pStackList.forEach((p_19009_) -> dropItemStack(pLevel, position, p_19009_));
+        SectorVec3 position = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.0D, (double) pPos.getY(), pPos.getZ(), 0.0D);
+        pStackList.forEach(p_19009_ -> dropItemStack(pLevel, position, p_19009_));
     }
 
     /** Creates a randomized item split around an exact world position. */
@@ -35,23 +34,16 @@ public class Containers {
         double d0 = (double) EntityType.ITEM.getWidth();
         double d1 = 1.0D - d0;
         double d2 = d0 / 2.0D;
-        SectorVec3 position = SectorVec3.fromBlockAndFraction(pX.blockX(), 0.0D,
-                                                Math.floor(pX.y()) + pLevel.random.nextDouble() * d1, pX.blockZ(), 0.0D)
-                                      .add(pLevel.random.nextDouble() * d1 + d2, 0.0D, pLevel.random.nextDouble() * d1 + d2);
+        SectorVec3 position = SectorVec3.fromBlockAndFraction(pX.blockX(), 0.0D, Math.floor(pX.y()) + pLevel.random.nextDouble() * d1, pX.blockZ(), 0.0D).add(pLevel.random.nextDouble() * d1 + d2, 0.0D, pLevel.random.nextDouble() * d1 + d2);
 
         while (!pStack.isEmpty()) {
-            ItemEntity itementity = createItemEntity(pLevel, position,
-                    pStack.split(pLevel.random.nextInt(21) + 10));
+            ItemEntity itementity = createItemEntity(pLevel, position, pStack.split(pLevel.random.nextInt(21) + 10));
             itementity.setDeltaMovement(pLevel.random.triangle(0.0D, 0.11485000171139836D), pLevel.random.triangle(0.2D, 0.11485000171139836D), pLevel.random.triangle(0.0D, 0.11485000171139836D));
             pLevel.addFreshEntity(itementity);
         }
     }
 
-    /**
-    * Compatibility entry point for legacy double callers. Block/entity callers
-    * use the exact overload above so their X/Z fraction never reaches an
-    * absolute double first.
-    */
+    /** Compatibility entry point for legacy double callers. Block/entity callers use the exact overload above so their X/Z fraction never reaches an absolute double first. */
     public static void dropItemStack(Level pLevel, double pX, double pY, double pZ, ItemStack pStack) {
         dropItemStack(pLevel, SectorVec3.fromApproximate(pX, pY, pZ), pStack);
     }

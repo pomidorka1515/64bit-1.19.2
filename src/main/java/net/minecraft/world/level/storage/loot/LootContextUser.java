@@ -1,8 +1,10 @@
 package net.minecraft.world.level.storage.loot;
 
 import com.google.common.collect.ImmutableSet;
-import java.util.Set;
+
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
+
+import java.util.Set;
 
 public interface LootContextUser {
     default Set<LootContextParam<?>> getReferencedContextParams() {

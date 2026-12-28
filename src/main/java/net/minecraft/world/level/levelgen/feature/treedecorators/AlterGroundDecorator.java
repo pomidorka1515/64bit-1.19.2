@@ -2,15 +2,23 @@ package net.minecraft.world.level.levelgen.feature.treedecorators;
 
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
-import java.util.List;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
+import java.util.List;
+
 public class AlterGroundDecorator extends TreeDecorator {
-    public static final Codec<AlterGroundDecorator> CODEC = BlockStateProvider.CODEC.fieldOf("provider").xmap(AlterGroundDecorator::new, (p_69327_) -> {
-                                                                                                            return p_69327_.provider;
-                                                                                                        }).codec();
+    public static final Codec<AlterGroundDecorator> CODEC =
+            BlockStateProvider.CODEC
+                    .fieldOf("provider")
+                    .xmap(
+                            AlterGroundDecorator::new,
+                            p_69327_ -> {
+                                return p_69327_.provider;
+                            })
+                    .codec();
     private final BlockStateProvider provider;
 
     public AlterGroundDecorator(BlockStateProvider p_69306_) {
@@ -36,10 +44,11 @@ public class AlterGroundDecorator extends TreeDecorator {
 
         if (!list.isEmpty()) {
             int i = list.get(0).getY();
-            list.stream().filter((p_69310_) -> {
-                             return p_69310_.getY() == i;
-                         })
-                    .forEach((p_225978_) -> {
+            list.stream()
+                    .filter(p_69310_ -> {
+                        return p_69310_.getY() == i;
+                    })
+                    .forEach(p_225978_ -> {
                         this.placeCircle(pContext, p_225978_.west().north());
                         this.placeCircle(pContext, p_225978_.east(2).north());
                         this.placeCircle(pContext, p_225978_.west().south(2));

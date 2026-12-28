@@ -5,9 +5,7 @@ import com.google.common.collect.Ordering;
 import com.google.common.collect.Sets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import java.util.Iterator;
-import java.util.Map;
-import java.util.Set;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -16,6 +14,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Set;
 
 @OnlyIn(Dist.CLIENT)
 public class NeighborsUpdateRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -27,9 +29,12 @@ public class NeighborsUpdateRenderer implements DebugRenderer.SimpleDebugRendere
     }
 
     public void addUpdate(long pGameTime, BlockPos pPos) {
-        Map<BlockPos, Integer> map = this.lastUpdate.computeIfAbsent(pGameTime, (p_113606_) -> {
-            return Maps.newHashMap();
-        });
+        Map<BlockPos, Integer> map =
+                this.lastUpdate.computeIfAbsent(
+                        pGameTime,
+                        p_113606_ -> {
+                            return Maps.newHashMap();
+                        });
         int i = map.getOrDefault(pPos, 0);
         map.put(pPos, i + 1);
     }

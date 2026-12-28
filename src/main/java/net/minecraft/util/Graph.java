@@ -1,13 +1,13 @@
 package net.minecraft.util;
 
 import com.google.common.collect.ImmutableSet;
+
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 
 public final class Graph {
-    private Graph() {
-    }
+    private Graph() {}
 
     public static <T> boolean depthFirstSearch(Map<T, Set<T>> p_184557_, Set<T> p_184558_, Set<T> p_184559_, Consumer<T> p_184560_, T p_184561_) {
         if (p_184558_.contains(p_184561_)) {

@@ -1,16 +1,10 @@
 package net.minecraft.world.entity.vehicle;
 
-import net.minecraft.world.phys.SectorAABB;
-
-import net.minecraft.world.phys.SectorVec3;
-
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Pair;
-import java.util.List;
-import java.util.Map;
-import javax.annotation.Nullable;
+
 import net.minecraft.BlockUtil;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -49,7 +43,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.SectorAABB;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+import java.util.Map;
+
+import javax.annotation.Nullable;
 
 public abstract class AbstractMinecart extends Entity {
     private static final EntityDataAccessor<Integer> DATA_ID_HURT = SynchedEntityData.defineId(AbstractMinecart.class, EntityDataSerializers.INT);
@@ -61,32 +62,34 @@ public abstract class AbstractMinecart extends Entity {
     private static final ImmutableMap<Pose, ImmutableList<Integer>> POSE_DISMOUNT_HEIGHTS = ImmutableMap.of(Pose.STANDING, ImmutableList.of(0, 1, -1), Pose.CROUCHING, ImmutableList.of(0, 1, -1), Pose.SWIMMING, ImmutableList.of(0, 1));
     protected static final float WATER_SLOWDOWN_FACTOR = 0.95F;
     private boolean flipped;
-    private static final Map<RailShape, Pair<Vec3i, Vec3i>> EXITS = Util.make(Maps.newEnumMap(RailShape.class), (p_38135_) -> {
-        Vec3i vec3i = Direction.WEST.getNormal();
-        Vec3i vec3i1 = Direction.EAST.getNormal();
-        Vec3i vec3i2 = Direction.NORTH.getNormal();
-        Vec3i vec3i3 = Direction.SOUTH.getNormal();
-        Vec3i vec3i4 = vec3i.below();
-        Vec3i vec3i5 = vec3i1.below();
-        Vec3i vec3i6 = vec3i2.below();
-        Vec3i vec3i7 = vec3i3.below();
-        p_38135_.put(RailShape.NORTH_SOUTH, Pair.of(vec3i2, vec3i3));
-        p_38135_.put(RailShape.EAST_WEST, Pair.of(vec3i, vec3i1));
-        p_38135_.put(RailShape.ASCENDING_EAST, Pair.of(vec3i4, vec3i1));
-        p_38135_.put(RailShape.ASCENDING_WEST, Pair.of(vec3i, vec3i5));
-        p_38135_.put(RailShape.ASCENDING_NORTH, Pair.of(vec3i2, vec3i7));
-        p_38135_.put(RailShape.ASCENDING_SOUTH, Pair.of(vec3i6, vec3i3));
-        p_38135_.put(RailShape.SOUTH_EAST, Pair.of(vec3i3, vec3i1));
-        p_38135_.put(RailShape.SOUTH_WEST, Pair.of(vec3i3, vec3i));
-        p_38135_.put(RailShape.NORTH_WEST, Pair.of(vec3i2, vec3i));
-        p_38135_.put(RailShape.NORTH_EAST, Pair.of(vec3i2, vec3i1));
-    });
+    private static final Map<RailShape, Pair<Vec3i, Vec3i>> EXITS =
+            Util.make(
+                    Maps.newEnumMap(RailShape.class),
+                    p_38135_ -> {
+                        Vec3i vec3i = Direction.WEST.getNormal();
+                        Vec3i vec3i1 = Direction.EAST.getNormal();
+                        Vec3i vec3i2 = Direction.NORTH.getNormal();
+                        Vec3i vec3i3 = Direction.SOUTH.getNormal();
+                        Vec3i vec3i4 = vec3i.below();
+                        Vec3i vec3i5 = vec3i1.below();
+                        Vec3i vec3i6 = vec3i2.below();
+                        Vec3i vec3i7 = vec3i3.below();
+                        p_38135_.put(RailShape.NORTH_SOUTH, Pair.of(vec3i2, vec3i3));
+                        p_38135_.put(RailShape.EAST_WEST, Pair.of(vec3i, vec3i1));
+                        p_38135_.put(RailShape.ASCENDING_EAST, Pair.of(vec3i4, vec3i1));
+                        p_38135_.put(RailShape.ASCENDING_WEST, Pair.of(vec3i, vec3i5));
+                        p_38135_.put(RailShape.ASCENDING_NORTH, Pair.of(vec3i2, vec3i7));
+                        p_38135_.put(RailShape.ASCENDING_SOUTH, Pair.of(vec3i6, vec3i3));
+                        p_38135_.put(RailShape.SOUTH_EAST, Pair.of(vec3i3, vec3i1));
+                        p_38135_.put(RailShape.SOUTH_WEST, Pair.of(vec3i3, vec3i));
+                        p_38135_.put(RailShape.NORTH_WEST, Pair.of(vec3i2, vec3i));
+                        p_38135_.put(RailShape.NORTH_EAST, Pair.of(vec3i2, vec3i1));
+                    });
     private int lSteps;
     private double lx;
     private double ly;
     private double lz;
-    @Nullable
-    private SectorVec3 exactLerpTarget;
+    @Nullable private SectorVec3 exactLerpTarget;
     private double lyr;
     private double lxr;
     private double lxd;
@@ -181,9 +184,12 @@ public abstract class AbstractMinecart extends Entity {
                 for (int i : POSE_DISMOUNT_HEIGHTS.get(pose)) {
                     for (int[] aint1 : aint) {
                         blockpos$mutableblockpos.setWithOffset(blockpos, aint1[0], i, aint1[1]);
-                        double d0 = this.level.getBlockFloorHeight(DismountHelper.nonClimbableShape(this.level, blockpos$mutableblockpos), () -> {
-                            return DismountHelper.nonClimbableShape(this.level, blockpos$mutableblockpos.below());
-                        });
+                        double d0 =
+                                this.level.getBlockFloorHeight(
+                                        DismountHelper.nonClimbableShape(this.level, blockpos$mutableblockpos),
+                                        () -> {
+                                            return DismountHelper.nonClimbableShape(this.level, blockpos$mutableblockpos.below());
+                                        });
                         if (DismountHelper.isBlockFloorValid(d0)) {
                             AABB aabb = new AABB((double) (-f), 0.0D, (double) (-f), (double) f, (double) entitydimensions.height, (double) f);
                             Vec3 vec3 = Vec3.upFromBottomCenterOf(blockpos$mutableblockpos, d0);
@@ -202,9 +208,13 @@ public abstract class AbstractMinecart extends Entity {
             for (Pose pose1 : immutablelist) {
                 double d2 = (double) pLivingEntity.getDimensions(pose1).height;
                 int j = Mth.ceil(d1 - (double) blockpos$mutableblockpos.getY() + d2);
-                double d3 = DismountHelper.findCeilingFrom(blockpos$mutableblockpos, j, (p_38149_) -> {
-                    return this.level.getBlockState(p_38149_).getCollisionShape(this.level, p_38149_);
-                });
+                double d3 =
+                        DismountHelper.findCeilingFrom(
+                                blockpos$mutableblockpos,
+                                j,
+                                p_38149_ -> {
+                                    return this.level.getBlockState(p_38149_).getCollisionShape(this.level, p_38149_);
+                                });
                 if (d1 + d2 <= d3) {
                     pLivingEntity.setPose(pose1);
                     break;
@@ -233,15 +243,15 @@ public abstract class AbstractMinecart extends Entity {
 
                 for (int i : POSE_DISMOUNT_HEIGHTS.get(pose)) {
                     for (int[] aint1 : aint) {
-                        blockpos$mutableblockpos.set(WorldBounds.addBlockOffset(blockpos.getX(), (long) aint1[0]),
-                                blockpos.getY() + i, WorldBounds.addBlockOffset(blockpos.getZ(), (long) aint1[1]));
-                        double d0 = this.level.getBlockFloorHeight(DismountHelper.nonClimbableShape(this.level, blockpos$mutableblockpos), () -> {
-                            return DismountHelper.nonClimbableShape(this.level, blockpos$mutableblockpos.below());
-                        });
+                        blockpos$mutableblockpos.set(WorldBounds.addBlockOffset(blockpos.getX(), (long) aint1[0]), blockpos.getY() + i, WorldBounds.addBlockOffset(blockpos.getZ(), (long) aint1[1]));
+                        double d0 =
+                                this.level.getBlockFloorHeight(
+                                        DismountHelper.nonClimbableShape(this.level, blockpos$mutableblockpos),
+                                        () -> {
+                                            return DismountHelper.nonClimbableShape(this.level, blockpos$mutableblockpos.below());
+                                        });
                         if (DismountHelper.isBlockFloorValid(d0)) {
-                            SectorVec3 candidate = SectorVec3.fromBlockAndFraction(
-                                    blockpos$mutableblockpos.getX(), 0.5D, (double) blockpos$mutableblockpos.getY() + d0,
-                                    blockpos$mutableblockpos.getZ(), 0.5D);
+                            SectorVec3 candidate = SectorVec3.fromBlockAndFraction(blockpos$mutableblockpos.getX(), 0.5D, (double) blockpos$mutableblockpos.getY() + d0, blockpos$mutableblockpos.getZ(), 0.5D);
                             if (DismountHelper.canExactDismountTo(this.level, passenger, candidate, pose)) {
                                 passenger.setPose(pose);
                                 return candidate;
@@ -338,8 +348,7 @@ public abstract class AbstractMinecart extends Entity {
                 this.setXRot(this.getXRot() + (float) (this.lxr - (double) this.getXRot()) / (float) this.lSteps);
                 --this.lSteps;
                 this.applyExactPosition(nextPosition);
-                if (this.lSteps == 0)
-                    this.exactLerpTarget = null;
+                if (this.lSteps == 0) this.exactLerpTarget = null;
                 this.setRot(this.getYRot(), this.getXRot());
             } else {
                 this.reapplyPosition();
@@ -424,8 +433,7 @@ public abstract class AbstractMinecart extends Entity {
         return (this.isInWater() ? 4.0D : 8.0D) / 20.0D;
     }
 
-    public void activateMinecart(BlockPos position, boolean powered) {
-    }
+    public void activateMinecart(BlockPos position, boolean powered) {}
 
     protected void comeOffTrack() {
         double d0 = this.getMaxSpeed();
@@ -543,11 +551,9 @@ public abstract class AbstractMinecart extends Entity {
         vec31 = this.getDeltaMovement();
         this.move(MoverType.SELF, new Vec3(Mth.clamp(d24 * vec31.x, -d25, d25), 0.0D, Mth.clamp(d24 * vec31.z, -d25, d25)));
         SectorVec3 postMovePosition = this.sectorPosition();
-        if (vec3i.getY() != 0 && postMovePosition.blockX().subtract(pPos.getX()).equals(vec3i.getX())
-                && postMovePosition.blockZ().subtract(pPos.getZ()).equals(vec3i.getZ())) {
+        if (vec3i.getY() != 0 && postMovePosition.blockX().subtract(pPos.getX()).equals(vec3i.getX()) && postMovePosition.blockZ().subtract(pPos.getZ()).equals(vec3i.getZ())) {
             this.applyExactPosition(postMovePosition.withY(postMovePosition.y() + (double) vec3i.getY()));
-        } else if (vec3i1.getY() != 0 && postMovePosition.blockX().subtract(pPos.getX()).equals(vec3i1.getX())
-                && postMovePosition.blockZ().subtract(pPos.getZ()).equals(vec3i1.getZ())) {
+        } else if (vec3i1.getY() != 0 && postMovePosition.blockX().subtract(pPos.getX()).equals(vec3i1.getX()) && postMovePosition.blockZ().subtract(pPos.getZ()).equals(vec3i1.getZ())) {
             this.applyExactPosition(postMovePosition.withY(postMovePosition.y() + (double) vec3i1.getY()));
         }
 
@@ -655,11 +661,9 @@ public abstract class AbstractMinecart extends Entity {
         railX += directionX / directionLength * offset;
         railZ += directionZ / directionLength * offset;
         SectorVec3 offsetPosition = SectorVec3.fromBlockAndFraction(blockX, railX, railY, blockZ, railZ);
-        if (firstExit.getY() != 0 && offsetPosition.blockX().subtract(blockX).equals(firstExit.getX())
-                && offsetPosition.blockZ().subtract(blockZ).equals(firstExit.getZ())) {
+        if (firstExit.getY() != 0 && offsetPosition.blockX().subtract(blockX).equals(firstExit.getX()) && offsetPosition.blockZ().subtract(blockZ).equals(firstExit.getZ())) {
             offsetPosition = offsetPosition.withY(offsetPosition.y() + (double) firstExit.getY());
-        } else if (secondExit.getY() != 0 && offsetPosition.blockX().subtract(blockX).equals(secondExit.getX())
-                && offsetPosition.blockZ().subtract(blockZ).equals(secondExit.getZ())) {
+        } else if (secondExit.getY() != 0 && offsetPosition.blockX().subtract(blockX).equals(secondExit.getX()) && offsetPosition.blockZ().subtract(blockZ).equals(secondExit.getZ())) {
             offsetPosition = offsetPosition.withY(offsetPosition.y() + (double) secondExit.getY());
         }
 
@@ -721,18 +725,12 @@ public abstract class AbstractMinecart extends Entity {
         return SectorVec3.fromBlockAndFraction(blockX, snappedX, snappedY, blockZ, snappedZ);
     }
 
-    /**
-    * The display block can extend beyond the physical cart. Preserve the exact
-    * X/Z metadata when the entity index performs a sector query.
-    */
+    /** The display block can extend beyond the physical cart. Preserve the exact X/Z metadata when the entity index performs a sector query. */
     @Override
     @Nullable
     public SectorAABB getSectorBoundingBoxForCulling() {
         SectorAABB box = super.getSectorBoundingBoxForCulling();
-        return box == null || !this.hasCustomDisplay() ? box
-                                                       : box.inflate((double) Math.abs(this.getDisplayOffset()) / 16.0D,
-                                                                 (double) Math.abs(this.getDisplayOffset()) / 16.0D,
-                                                                 (double) Math.abs(this.getDisplayOffset()) / 16.0D);
+        return box == null || !this.hasCustomDisplay() ? box : box.inflate((double) Math.abs(this.getDisplayOffset()) / 16.0D, (double) Math.abs(this.getDisplayOffset()) / 16.0D, (double) Math.abs(this.getDisplayOffset()) / 16.0D);
     }
 
     protected void readAdditionalSaveData(CompoundTag pCompound) {

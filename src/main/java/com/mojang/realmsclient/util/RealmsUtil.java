@@ -9,27 +9,33 @@ import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import com.mojang.util.UUIDTypeAdapter;
-import java.util.Date;
-import java.util.Map;
-import java.util.concurrent.TimeUnit;
+
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Date;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 @OnlyIn(Dist.CLIENT)
 public class RealmsUtil {
     private static final YggdrasilAuthenticationService AUTHENTICATION_SERVICE = new YggdrasilAuthenticationService(Minecraft.getInstance().getProxy());
     static final MinecraftSessionService SESSION_SERVICE = AUTHENTICATION_SERVICE.createMinecraftSessionService();
-    public static LoadingCache<String, GameProfile> gameProfileCache = CacheBuilder.newBuilder().expireAfterWrite(60L, TimeUnit.MINUTES).build(new CacheLoader<String, GameProfile>() {
-        public GameProfile load(String p_90229_) throws Exception {
-            GameProfile gameprofile = RealmsUtil.SESSION_SERVICE.fillProfileProperties(new GameProfile(UUIDTypeAdapter.fromString(p_90229_), (String) null), false);
-            if (gameprofile == null) {
-                throw new Exception("Couldn't get profile");
-            } else {
-                return gameprofile;
-            }
-        }
-    });
+    public static LoadingCache<String, GameProfile> gameProfileCache =
+            CacheBuilder.newBuilder()
+                    .expireAfterWrite(60L, TimeUnit.MINUTES)
+                    .build(
+                            new CacheLoader<String, GameProfile>() {
+                                public GameProfile load(String p_90229_) throws Exception {
+                                    GameProfile gameprofile = RealmsUtil.SESSION_SERVICE.fillProfileProperties(new GameProfile(UUIDTypeAdapter.fromString(p_90229_), (String) null), false);
+                                    if (gameprofile == null) {
+                                        throw new Exception("Couldn't get profile");
+                                    } else {
+                                        return gameprofile;
+                                    }
+                                }
+                            });
     private static final int MINUTES = 60;
     private static final int HOURS = 3600;
     private static final int DAYS = 86400;

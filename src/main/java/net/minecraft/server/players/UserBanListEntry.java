@@ -2,11 +2,14 @@ package net.minecraft.server.players;
 
 import com.google.gson.JsonObject;
 import com.mojang.authlib.GameProfile;
+
+import net.minecraft.network.chat.Component;
+
 import java.util.Date;
 import java.util.Objects;
 import java.util.UUID;
+
 import javax.annotation.Nullable;
-import net.minecraft.network.chat.Component;
 
 public class UserBanListEntry extends BanListEntry<GameProfile> {
     public UserBanListEntry(GameProfile pUser) {

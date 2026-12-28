@@ -1,6 +1,5 @@
 package net.minecraft.client.multiplayer;
 
-import com.google.common.primitives.Longs;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.exceptions.AuthenticationException;
 import com.mojang.authlib.exceptions.AuthenticationUnavailableException;
@@ -9,11 +8,7 @@ import com.mojang.authlib.exceptions.InvalidCredentialsException;
 import com.mojang.authlib.exceptions.UserBannedException;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.logging.LogUtils;
-import java.security.PublicKey;
-import java.util.function.Consumer;
-import javax.annotation.Nullable;
-import javax.crypto.Cipher;
-import javax.crypto.SecretKey;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -36,17 +31,23 @@ import net.minecraft.realms.DisconnectedRealmsScreen;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.util.Crypt;
 import net.minecraft.util.HttpUtil;
-import net.minecraft.util.Signer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.security.PublicKey;
+import java.util.function.Consumer;
+
+import javax.annotation.Nullable;
+import javax.crypto.Cipher;
+import javax.crypto.SecretKey;
 
 @OnlyIn(Dist.CLIENT)
 public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListener {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final Minecraft minecraft;
-    @Nullable
-    private final Screen parent;
+    @Nullable private final Screen parent;
     private final Consumer<Component> updateStatus;
     private final Connection connection;
     private GameProfile localGameProfile;
@@ -88,9 +89,11 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
             }
 
             this.updateStatus.accept(Component.translatable("connect.encrypting"));
-            this.connection.send(serverboundkeypacket, PacketSendListener.thenRun(() -> {
-                this.connection.setEncryptionKey(cipher, cipher1);
-            }));
+            this.connection.send(
+                    serverboundkeypacket,
+                    PacketSendListener.thenRun(() -> {
+                        this.connection.setEncryptionKey(cipher, cipher1);
+                    }));
         });
     }
 
@@ -138,9 +141,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
     public void handleDisconnect(ClientboundLoginDisconnectPacket pPacket) {
         Component reason = pPacket.getReason();
         if (reason.getContents() instanceof TranslatableContents contents
-                && (contents.getKey().equals("multiplayer.disconnect.incompatible")
-                || contents.getKey().equals("multiplayer.disconnect.outdated_client")
-                || contents.getKey().equals("multiplayer.disconnect.outdated_server"))) {
+                && (contents.getKey().equals("multiplayer.disconnect.incompatible") || contents.getKey().equals("multiplayer.disconnect.outdated_client") || contents.getKey().equals("multiplayer.disconnect.outdated_server"))) {
             LOGGER.info("Server rejected network protocol: {}", reason.getString());
             reason = Component.literal("Incompatible server\n\nThis client requires a server running the same fork.\nVanilla Minecraft servers are not supported.");
         }

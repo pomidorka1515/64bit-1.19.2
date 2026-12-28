@@ -1,6 +1,5 @@
 package net.minecraft.client.model;
 
-import java.util.Arrays;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -11,6 +10,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Arrays;
+
 @OnlyIn(Dist.CLIENT)
 public class SquidModel<T extends Entity> extends HierarchicalModel<T> {
     private final ModelPart[] tentacles = new ModelPart[8];
@@ -18,9 +19,11 @@ public class SquidModel<T extends Entity> extends HierarchicalModel<T> {
 
     public SquidModel(ModelPart pRoot) {
         this.root = pRoot;
-        Arrays.setAll(this.tentacles, (p_170995_) -> {
-            return pRoot.getChild(createTentacleName(p_170995_));
-        });
+        Arrays.setAll(
+                this.tentacles,
+                p_170995_ -> {
+                    return pRoot.getChild(createTentacleName(p_170995_));
+                });
     }
 
     private static String createTentacleName(int pIndex) {

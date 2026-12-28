@@ -1,8 +1,7 @@
 package net.minecraft.client.resources.sounds;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
-import java.util.Optional;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.BlockPos;
@@ -12,13 +11,17 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
-import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.level.biome.AmbientAdditionsSettings;
 import net.minecraft.world.level.biome.AmbientMoodSettings;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Optional;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class BiomeAmbientSoundsHandler implements AmbientSoundHandler {
@@ -32,8 +35,7 @@ public class BiomeAmbientSoundsHandler implements AmbientSoundHandler {
     private Optional<AmbientMoodSettings> moodSettings = Optional.empty();
     private Optional<AmbientAdditionsSettings> additionsSettings = Optional.empty();
     private float moodiness;
-    @Nullable
-    private Biome previousBiome;
+    @Nullable private Biome previousBiome;
 
     public BiomeAmbientSoundsHandler(LocalPlayer pPlayer, SoundManager pSoundManager, BiomeManager pBiomeManager) {
         this.random = pPlayer.level.getRandom();
@@ -54,31 +56,32 @@ public class BiomeAmbientSoundsHandler implements AmbientSoundHandler {
             this.moodSettings = biome.getAmbientMood();
             this.additionsSettings = biome.getAmbientAdditions();
             this.loopSounds.values().forEach(BiomeAmbientSoundsHandler.LoopSoundInstance::fadeOut);
-            biome.getAmbientLoop().ifPresent((p_119653_) -> {
-                this.loopSounds.compute(biome, (p_174924_, p_174925_) -> {
-                    if (p_174925_ == null) {
-                        p_174925_ = new BiomeAmbientSoundsHandler.LoopSoundInstance(p_119653_);
-                        this.soundManager.play(p_174925_);
-                    }
+            biome.getAmbientLoop()
+                    .ifPresent(p_119653_ -> {
+                        this.loopSounds.compute(
+                                biome,
+                                (p_174924_, p_174925_) -> {
+                                    if (p_174925_ == null) {
+                                        p_174925_ = new BiomeAmbientSoundsHandler.LoopSoundInstance(p_119653_);
+                                        this.soundManager.play(p_174925_);
+                                    }
 
-                    p_174925_.fadeIn();
-                    return p_174925_;
-                });
-            });
+                                    p_174925_.fadeIn();
+                                    return p_174925_;
+                                });
+                    });
         }
 
-        this.additionsSettings.ifPresent((p_119648_) -> {
+        this.additionsSettings.ifPresent(p_119648_ -> {
             if (this.random.nextDouble() < p_119648_.getTickChance()) {
                 this.soundManager.play(SimpleSoundInstance.forAmbientAddition(p_119648_.getSoundEvent()));
             }
         });
-        this.moodSettings.ifPresent((p_119650_) -> {
+        this.moodSettings.ifPresent(p_119650_ -> {
             Level level = this.player.level;
             int i = p_119650_.getBlockSearchExtent() * 2 + 1;
             SectorVec3 eye = this.player.exactEyePosition();
-            BlockPos blockpos = moodSample(eye, this.random.nextInt(i) - p_119650_.getBlockSearchExtent(),
-                    this.random.nextInt(i) - p_119650_.getBlockSearchExtent(),
-                    this.random.nextInt(i) - p_119650_.getBlockSearchExtent());
+            BlockPos blockpos = moodSample(eye, this.random.nextInt(i) - p_119650_.getBlockSearchExtent(), this.random.nextInt(i) - p_119650_.getBlockSearchExtent(), this.random.nextInt(i) - p_119650_.getBlockSearchExtent());
             int j = level.getBrightness(LightLayer.SKY, blockpos);
             if (j > 0) {
                 this.moodiness -= (float) j / (float) level.getMaxLightLevel() * 0.001F;
@@ -87,8 +90,7 @@ public class BiomeAmbientSoundsHandler implements AmbientSoundHandler {
             }
 
             if (this.moodiness >= 1.0F) {
-                SectorVec3 candidate = SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.5D,
-                        (double) blockpos.getY() + 0.5D, blockpos.getZ(), 0.5D);
+                SectorVec3 candidate = SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.5D, (double) blockpos.getY() + 0.5D, blockpos.getZ(), 0.5D);
                 double d3 = candidate.relativeX(eye);
                 double d4 = candidate.relativeY(eye);
                 double d5 = candidate.relativeZ(eye);

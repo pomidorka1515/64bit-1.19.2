@@ -2,6 +2,7 @@ package net.minecraft.server.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -11,10 +12,12 @@ public class SaveOffCommand {
     private static final SimpleCommandExceptionType ERROR_ALREADY_OFF = new SimpleCommandExceptionType(Component.translatable("commands.save.alreadyOff"));
 
     public static void register(CommandDispatcher<CommandSourceStack> pDispatcher) {
-        pDispatcher.register(Commands.literal("save-off").requires((p_138289_) -> {
-                                                           return p_138289_.hasPermission(4);
-                                                       })
-                        .executes((p_138287_) -> {
+        pDispatcher.register(
+                Commands.literal("save-off")
+                        .requires(p_138289_ -> {
+                            return p_138289_.hasPermission(4);
+                        })
+                        .executes(p_138287_ -> {
                             CommandSourceStack commandsourcestack = p_138287_.getSource();
                             boolean flag = false;
 

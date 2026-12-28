@@ -1,14 +1,7 @@
 package net.minecraft.gametest.framework;
 
 import com.mojang.authlib.GameProfile;
-import java.util.List;
-import java.util.UUID;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.function.Predicate;
-import java.util.function.Supplier;
-import java.util.stream.LongStream;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
@@ -42,6 +35,16 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
+import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+import java.util.stream.LongStream;
+
+import javax.annotation.Nullable;
+
 public class GameTestHelper {
     private final GameTestInfo testInfo;
     private boolean finalCheckAdded;
@@ -65,9 +68,14 @@ public class GameTestHelper {
 
     public void killAllEntities() {
         AABB aabb = this.getBounds();
-        List<Entity> list = this.getLevel().getEntitiesOfClass(Entity.class, aabb.inflate(1.0D), (p_177131_) -> {
-            return !(p_177131_ instanceof Player);
-        });
+        List<Entity> list =
+                this.getLevel()
+                        .getEntitiesOfClass(
+                                Entity.class,
+                                aabb.inflate(1.0D),
+                                p_177131_ -> {
+                                    return !(p_177131_ instanceof Player);
+                                });
         list.forEach(Entity::kill);
     }
 
@@ -126,10 +134,13 @@ public class GameTestHelper {
     }
 
     public GameTestSequence walkTo(Mob pMob, BlockPos pPos, float pSpeed) {
-        return this.startSequence().thenExecuteAfter(2, () -> {
-            Path path = pMob.getNavigation().createPath(this.absolutePos(pPos), 0);
-            pMob.getNavigation().moveTo(path, (double) pSpeed);
-        });
+        return this.startSequence()
+                .thenExecuteAfter(
+                        2,
+                        () -> {
+                            Path path = pMob.getNavigation().createPath(this.absolutePos(pPos), 0);
+                            pMob.getNavigation().moveTo(path, (double) pSpeed);
+                        });
     }
 
     public void pressButton(int pX, int pY, int pZ) {
@@ -137,7 +148,14 @@ public class GameTestHelper {
     }
 
     public void pressButton(BlockPos pPos) {
-        this.assertBlockState(pPos, (p_177212_) -> { return p_177212_.is(BlockTags.BUTTONS); }, () -> { return "Expected button"; });
+        this.assertBlockState(
+                pPos,
+                p_177212_ -> {
+                    return p_177212_.is(BlockTags.BUTTONS);
+                },
+                () -> {
+                    return "Expected button";
+                });
         BlockPos blockpos = this.absolutePos(pPos);
         BlockState blockstate = this.getLevel().getBlockState(blockpos);
         ButtonBlock buttonblock = (ButtonBlock) blockstate.getBlock();
@@ -182,9 +200,11 @@ public class GameTestHelper {
 
     public void pulseRedstone(BlockPos pPos, long pDelay) {
         this.setBlock(pPos, Blocks.REDSTONE_BLOCK);
-        this.runAfterDelay(pDelay, () -> {
-            this.setBlock(pPos, Blocks.AIR);
-        });
+        this.runAfterDelay(
+                pDelay,
+                () -> {
+                    this.setBlock(pPos, Blocks.AIR);
+                });
     }
 
     public void destroyBlock(BlockPos pPos) {
@@ -221,9 +241,12 @@ public class GameTestHelper {
 
     public void assertBlockPresent(Block pBlock, BlockPos pPos) {
         BlockState blockstate = this.getBlockState(pPos);
-        this.assertBlock(pPos, (p_177216_) -> {
-            return blockstate.is(pBlock);
-        }, "Expected " + pBlock.getName().getString() + ", got " + blockstate.getBlock().getName().getString());
+        this.assertBlock(
+                pPos,
+                p_177216_ -> {
+                    return blockstate.is(pBlock);
+                },
+                "Expected " + pBlock.getName().getString() + ", got " + blockstate.getBlock().getName().getString());
     }
 
     public void assertBlockNotPresent(Block pBlock, int pX, int pY, int pZ) {
@@ -231,9 +254,12 @@ public class GameTestHelper {
     }
 
     public void assertBlockNotPresent(Block pBlock, BlockPos pPos) {
-        this.assertBlock(pPos, (p_177251_) -> {
-            return !this.getBlockState(pPos).is(pBlock);
-        }, "Did not expect " + pBlock.getName().getString());
+        this.assertBlock(
+                pPos,
+                p_177251_ -> {
+                    return !this.getBlockState(pPos).is(pBlock);
+                },
+                "Did not expect " + pBlock.getName().getString());
     }
 
     public void succeedWhenBlockPresent(Block pBlock, int pX, int pY, int pZ) {
@@ -247,23 +273,43 @@ public class GameTestHelper {
     }
 
     public void assertBlock(BlockPos pPos, Predicate<Block> pPredicate, String pExceptionMessage) {
-        this.assertBlock(pPos, pPredicate, () -> {
-            return pExceptionMessage;
-        });
+        this.assertBlock(
+                pPos,
+                pPredicate,
+                () -> {
+                    return pExceptionMessage;
+                });
     }
 
     public void assertBlock(BlockPos p_177276_, Predicate<Block> p_177277_, Supplier<String> p_177278_) {
-        this.assertBlockState(p_177276_, (p_177296_) -> {
-            return p_177277_.test(p_177296_.getBlock());
-        }, p_177278_);
+        this.assertBlockState(
+                p_177276_,
+                p_177296_ -> {
+                    return p_177277_.test(p_177296_.getBlock());
+                },
+                p_177278_);
     }
 
     public <T extends Comparable<T>> void assertBlockProperty(BlockPos p_177256_, Property<T> p_177257_, T p_177258_) {
-        this.assertBlockState(p_177256_, (p_177223_) -> { return p_177223_.hasProperty(p_177257_) && p_177223_.<T>getValue(p_177257_).equals(p_177258_); }, () -> { return "Expected property " + p_177257_.getName() + " to be " + p_177258_; });
+        this.assertBlockState(
+                p_177256_,
+                p_177223_ -> {
+                    return p_177223_.hasProperty(p_177257_) && p_177223_.<T>getValue(p_177257_).equals(p_177258_);
+                },
+                () -> {
+                    return "Expected property " + p_177257_.getName() + " to be " + p_177258_;
+                });
     }
 
     public <T extends Comparable<T>> void assertBlockProperty(BlockPos p_177260_, Property<T> p_177261_, Predicate<T> p_177262_, String p_177263_) {
-        this.assertBlockState(p_177260_, (p_177300_) -> { return p_177262_.test(p_177300_.getValue(p_177261_)); }, () -> { return p_177263_; });
+        this.assertBlockState(
+                p_177260_,
+                p_177300_ -> {
+                    return p_177262_.test(p_177300_.getValue(p_177261_));
+                },
+                () -> {
+                    return p_177263_;
+                });
     }
 
     public void assertBlockState(BlockPos pPos, Predicate<BlockState> pPredicate, Supplier<String> pExceptionMessage) {
@@ -320,9 +366,10 @@ public class GameTestHelper {
     public void assertEntityInstancePresent(Entity pEntity, BlockPos pPos) {
         BlockPos blockpos = this.absolutePos(pPos);
         List<? extends Entity> list = this.getLevel().getEntities(pEntity.getType(), new AABB(blockpos), Entity::isAlive);
-        list.stream().filter((p_177139_) -> {
-                         return p_177139_ == pEntity;
-                     })
+        list.stream()
+                .filter(p_177139_ -> {
+                    return p_177139_ == pEntity;
+                })
                 .findFirst()
                 .orElseThrow(() -> {
                     return new GameTestAssertPosException("Expected " + pEntity.getType().toShortString(), blockpos, pPos, this.testInfo.getTick());
@@ -392,9 +439,10 @@ public class GameTestHelper {
     public void assertEntityTouching(EntityType<?> pType, double pX, double pY, double pZ) {
         Vec3 vec3 = new Vec3(pX, pY, pZ);
         Vec3 vec31 = this.absoluteVec(vec3);
-        Predicate<? super Entity> predicate = (p_177346_) -> {
-            return p_177346_.getSectorBoundingBox().toLocalAABB(vec31.exactPosition()).intersects(Vec3.ZERO, Vec3.ZERO);
-        };
+        Predicate<? super Entity> predicate =
+                p_177346_ -> {
+                    return p_177346_.getSectorBoundingBox().toLocalAABB(vec31.exactPosition()).intersects(Vec3.ZERO, Vec3.ZERO);
+                };
         List<? extends Entity> list = this.getLevel().getEntities(pType, this.getBounds(), predicate);
         if (list.isEmpty()) {
             throw new GameTestAssertException("Expected " + pType.toShortString() + " to touch " + vec31 + " (relative " + vec3 + ")");
@@ -404,9 +452,10 @@ public class GameTestHelper {
     public void assertEntityNotTouching(EntityType<?> pType, double pX, double pY, double pZ) {
         Vec3 vec3 = new Vec3(pX, pY, pZ);
         Vec3 vec31 = this.absoluteVec(vec3);
-        Predicate<? super Entity> predicate = (p_177231_) -> {
-            return !p_177231_.getSectorBoundingBox().toLocalAABB(vec31.exactPosition()).intersects(Vec3.ZERO, Vec3.ZERO);
-        };
+        Predicate<? super Entity> predicate =
+                p_177231_ -> {
+                    return !p_177231_.getSectorBoundingBox().toLocalAABB(vec31.exactPosition()).intersects(Vec3.ZERO, Vec3.ZERO);
+                };
         List<? extends Entity> list = this.getLevel().getEntities(pType, this.getBounds(), predicate);
         if (list.isEmpty()) {
             throw new GameTestAssertException("Did not expect " + pType.toShortString() + " to touch " + vec31 + " (relative " + vec3 + ")");
@@ -451,10 +500,11 @@ public class GameTestHelper {
     }
 
     public void assertSameBlockStates(BoundingBox pBoundingBox, BlockPos pPos) {
-        BlockPos.betweenClosedStream(pBoundingBox).forEach((p_177267_) -> {
-            BlockPos blockpos = pPos.offset(p_177267_.getX().subtractSaturated(pBoundingBox.minX()), p_177267_.getY() - pBoundingBox.minY(), p_177267_.getZ().subtractSaturated(pBoundingBox.minZ()));
-            this.assertSameBlockState(p_177267_, blockpos);
-        });
+        BlockPos.betweenClosedStream(pBoundingBox)
+                .forEach(p_177267_ -> {
+                    BlockPos blockpos = pPos.offset(p_177267_.getX().subtractSaturated(pBoundingBox.minX()), p_177267_.getY() - pBoundingBox.minY(), p_177267_.getZ().subtractSaturated(pBoundingBox.minZ()));
+                    this.assertSameBlockState(p_177267_, blockpos);
+                });
     }
 
     public void assertSameBlockState(BlockPos pTestPos, BlockPos pComparisonPos) {
@@ -466,15 +516,19 @@ public class GameTestHelper {
     }
 
     public void assertAtTickTimeContainerContains(long pTickTime, BlockPos pPos, Item pItem) {
-        this.runAtTickTime(pTickTime, () -> {
-            this.assertContainerContains(pPos, pItem);
-        });
+        this.runAtTickTime(
+                pTickTime,
+                () -> {
+                    this.assertContainerContains(pPos, pItem);
+                });
     }
 
     public void assertAtTickTimeContainerEmpty(long pTickTime, BlockPos pPos) {
-        this.runAtTickTime(pTickTime, () -> {
-            this.assertContainerEmpty(pPos);
-        });
+        this.runAtTickTime(
+                pTickTime,
+                () -> {
+                    this.assertContainerEmpty(pPos);
+                });
     }
 
     public <E extends Entity, T> void succeedWhenEntityData(BlockPos p_177350_, EntityType<E> p_177351_, Function<E, T> p_177352_, T p_177353_) {
@@ -575,15 +629,19 @@ public class GameTestHelper {
     }
 
     public void failIf(Runnable pCriterion) {
-        this.testInfo.createSequence().thenWaitUntil(pCriterion).thenFail(() -> {
-            return new GameTestAssertException("Fail conditions met");
-        });
+        this.testInfo
+                .createSequence()
+                .thenWaitUntil(pCriterion)
+                .thenFail(() -> {
+                    return new GameTestAssertException("Fail conditions met");
+                });
     }
 
     public void failIfEver(Runnable pCriterion) {
-        LongStream.range(this.testInfo.getTick(), (long) this.testInfo.getTimeoutTicks()).forEach((p_177365_) -> {
-            this.testInfo.setRunAtTickTime(p_177365_, pCriterion::run);
-        });
+        LongStream.range(this.testInfo.getTick(), (long) this.testInfo.getTimeoutTicks())
+                .forEach(p_177365_ -> {
+                    this.testInfo.setRunAtTickTime(p_177365_, pCriterion::run);
+                });
     }
 
     public GameTestSequence startSequence() {
@@ -627,8 +685,9 @@ public class GameTestHelper {
     }
 
     public void onEachTick(Runnable pTask) {
-        LongStream.range(this.testInfo.getTick(), (long) this.testInfo.getTimeoutTicks()).forEach((p_177283_) -> {
-            this.testInfo.setRunAtTickTime(p_177283_, pTask::run);
-        });
+        LongStream.range(this.testInfo.getTick(), (long) this.testInfo.getTimeoutTicks())
+                .forEach(p_177283_ -> {
+                    this.testInfo.setRunAtTickTime(p_177283_, pTask::run);
+                });
     }
 }

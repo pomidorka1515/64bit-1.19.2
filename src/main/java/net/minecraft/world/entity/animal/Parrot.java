@@ -3,11 +3,7 @@ package net.minecraft.world.entity.animal;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -66,52 +62,63 @@ import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
+
 public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
     private static final EntityDataAccessor<Integer> DATA_VARIANT_ID = SynchedEntityData.defineId(Parrot.class, EntityDataSerializers.INT);
-    private static final Predicate<Mob> NOT_PARROT_PREDICATE = new Predicate<Mob>() {
-        public boolean test(@Nullable Mob p_29453_) {
-            return p_29453_ != null && Parrot.MOB_SOUND_MAP.containsKey(p_29453_.getType());
-        }
-    };
+    private static final Predicate<Mob> NOT_PARROT_PREDICATE =
+            new Predicate<Mob>() {
+                public boolean test(@Nullable Mob p_29453_) {
+                    return p_29453_ != null && Parrot.MOB_SOUND_MAP.containsKey(p_29453_.getType());
+                }
+            };
     private static final Item POISONOUS_FOOD = Items.COOKIE;
     private static final Set<Item> TAME_FOOD = Sets.newHashSet(Items.WHEAT_SEEDS, Items.MELON_SEEDS, Items.PUMPKIN_SEEDS, Items.BEETROOT_SEEDS);
     private static final int VARIANTS = 5;
-    static final Map<EntityType<?>, SoundEvent> MOB_SOUND_MAP = Util.make(Maps.newHashMap(), (p_29398_) -> {
-        p_29398_.put(EntityType.BLAZE, SoundEvents.PARROT_IMITATE_BLAZE);
-        p_29398_.put(EntityType.CAVE_SPIDER, SoundEvents.PARROT_IMITATE_SPIDER);
-        p_29398_.put(EntityType.CREEPER, SoundEvents.PARROT_IMITATE_CREEPER);
-        p_29398_.put(EntityType.DROWNED, SoundEvents.PARROT_IMITATE_DROWNED);
-        p_29398_.put(EntityType.ELDER_GUARDIAN, SoundEvents.PARROT_IMITATE_ELDER_GUARDIAN);
-        p_29398_.put(EntityType.ENDER_DRAGON, SoundEvents.PARROT_IMITATE_ENDER_DRAGON);
-        p_29398_.put(EntityType.ENDERMITE, SoundEvents.PARROT_IMITATE_ENDERMITE);
-        p_29398_.put(EntityType.EVOKER, SoundEvents.PARROT_IMITATE_EVOKER);
-        p_29398_.put(EntityType.GHAST, SoundEvents.PARROT_IMITATE_GHAST);
-        p_29398_.put(EntityType.GUARDIAN, SoundEvents.PARROT_IMITATE_GUARDIAN);
-        p_29398_.put(EntityType.HOGLIN, SoundEvents.PARROT_IMITATE_HOGLIN);
-        p_29398_.put(EntityType.HUSK, SoundEvents.PARROT_IMITATE_HUSK);
-        p_29398_.put(EntityType.ILLUSIONER, SoundEvents.PARROT_IMITATE_ILLUSIONER);
-        p_29398_.put(EntityType.MAGMA_CUBE, SoundEvents.PARROT_IMITATE_MAGMA_CUBE);
-        p_29398_.put(EntityType.PHANTOM, SoundEvents.PARROT_IMITATE_PHANTOM);
-        p_29398_.put(EntityType.PIGLIN, SoundEvents.PARROT_IMITATE_PIGLIN);
-        p_29398_.put(EntityType.PIGLIN_BRUTE, SoundEvents.PARROT_IMITATE_PIGLIN_BRUTE);
-        p_29398_.put(EntityType.PILLAGER, SoundEvents.PARROT_IMITATE_PILLAGER);
-        p_29398_.put(EntityType.RAVAGER, SoundEvents.PARROT_IMITATE_RAVAGER);
-        p_29398_.put(EntityType.SHULKER, SoundEvents.PARROT_IMITATE_SHULKER);
-        p_29398_.put(EntityType.SILVERFISH, SoundEvents.PARROT_IMITATE_SILVERFISH);
-        p_29398_.put(EntityType.SKELETON, SoundEvents.PARROT_IMITATE_SKELETON);
-        p_29398_.put(EntityType.SLIME, SoundEvents.PARROT_IMITATE_SLIME);
-        p_29398_.put(EntityType.SPIDER, SoundEvents.PARROT_IMITATE_SPIDER);
-        p_29398_.put(EntityType.STRAY, SoundEvents.PARROT_IMITATE_STRAY);
-        p_29398_.put(EntityType.VEX, SoundEvents.PARROT_IMITATE_VEX);
-        p_29398_.put(EntityType.VINDICATOR, SoundEvents.PARROT_IMITATE_VINDICATOR);
-        p_29398_.put(EntityType.WARDEN, SoundEvents.PARROT_IMITATE_WARDEN);
-        p_29398_.put(EntityType.WITCH, SoundEvents.PARROT_IMITATE_WITCH);
-        p_29398_.put(EntityType.WITHER, SoundEvents.PARROT_IMITATE_WITHER);
-        p_29398_.put(EntityType.WITHER_SKELETON, SoundEvents.PARROT_IMITATE_WITHER_SKELETON);
-        p_29398_.put(EntityType.ZOGLIN, SoundEvents.PARROT_IMITATE_ZOGLIN);
-        p_29398_.put(EntityType.ZOMBIE, SoundEvents.PARROT_IMITATE_ZOMBIE);
-        p_29398_.put(EntityType.ZOMBIE_VILLAGER, SoundEvents.PARROT_IMITATE_ZOMBIE_VILLAGER);
-    });
+    static final Map<EntityType<?>, SoundEvent> MOB_SOUND_MAP =
+            Util.make(
+                    Maps.newHashMap(),
+                    p_29398_ -> {
+                        p_29398_.put(EntityType.BLAZE, SoundEvents.PARROT_IMITATE_BLAZE);
+                        p_29398_.put(EntityType.CAVE_SPIDER, SoundEvents.PARROT_IMITATE_SPIDER);
+                        p_29398_.put(EntityType.CREEPER, SoundEvents.PARROT_IMITATE_CREEPER);
+                        p_29398_.put(EntityType.DROWNED, SoundEvents.PARROT_IMITATE_DROWNED);
+                        p_29398_.put(EntityType.ELDER_GUARDIAN, SoundEvents.PARROT_IMITATE_ELDER_GUARDIAN);
+                        p_29398_.put(EntityType.ENDER_DRAGON, SoundEvents.PARROT_IMITATE_ENDER_DRAGON);
+                        p_29398_.put(EntityType.ENDERMITE, SoundEvents.PARROT_IMITATE_ENDERMITE);
+                        p_29398_.put(EntityType.EVOKER, SoundEvents.PARROT_IMITATE_EVOKER);
+                        p_29398_.put(EntityType.GHAST, SoundEvents.PARROT_IMITATE_GHAST);
+                        p_29398_.put(EntityType.GUARDIAN, SoundEvents.PARROT_IMITATE_GUARDIAN);
+                        p_29398_.put(EntityType.HOGLIN, SoundEvents.PARROT_IMITATE_HOGLIN);
+                        p_29398_.put(EntityType.HUSK, SoundEvents.PARROT_IMITATE_HUSK);
+                        p_29398_.put(EntityType.ILLUSIONER, SoundEvents.PARROT_IMITATE_ILLUSIONER);
+                        p_29398_.put(EntityType.MAGMA_CUBE, SoundEvents.PARROT_IMITATE_MAGMA_CUBE);
+                        p_29398_.put(EntityType.PHANTOM, SoundEvents.PARROT_IMITATE_PHANTOM);
+                        p_29398_.put(EntityType.PIGLIN, SoundEvents.PARROT_IMITATE_PIGLIN);
+                        p_29398_.put(EntityType.PIGLIN_BRUTE, SoundEvents.PARROT_IMITATE_PIGLIN_BRUTE);
+                        p_29398_.put(EntityType.PILLAGER, SoundEvents.PARROT_IMITATE_PILLAGER);
+                        p_29398_.put(EntityType.RAVAGER, SoundEvents.PARROT_IMITATE_RAVAGER);
+                        p_29398_.put(EntityType.SHULKER, SoundEvents.PARROT_IMITATE_SHULKER);
+                        p_29398_.put(EntityType.SILVERFISH, SoundEvents.PARROT_IMITATE_SILVERFISH);
+                        p_29398_.put(EntityType.SKELETON, SoundEvents.PARROT_IMITATE_SKELETON);
+                        p_29398_.put(EntityType.SLIME, SoundEvents.PARROT_IMITATE_SLIME);
+                        p_29398_.put(EntityType.SPIDER, SoundEvents.PARROT_IMITATE_SPIDER);
+                        p_29398_.put(EntityType.STRAY, SoundEvents.PARROT_IMITATE_STRAY);
+                        p_29398_.put(EntityType.VEX, SoundEvents.PARROT_IMITATE_VEX);
+                        p_29398_.put(EntityType.VINDICATOR, SoundEvents.PARROT_IMITATE_VINDICATOR);
+                        p_29398_.put(EntityType.WARDEN, SoundEvents.PARROT_IMITATE_WARDEN);
+                        p_29398_.put(EntityType.WITCH, SoundEvents.PARROT_IMITATE_WITCH);
+                        p_29398_.put(EntityType.WITHER, SoundEvents.PARROT_IMITATE_WITHER);
+                        p_29398_.put(EntityType.WITHER_SKELETON, SoundEvents.PARROT_IMITATE_WITHER_SKELETON);
+                        p_29398_.put(EntityType.ZOGLIN, SoundEvents.PARROT_IMITATE_ZOGLIN);
+                        p_29398_.put(EntityType.ZOMBIE, SoundEvents.PARROT_IMITATE_ZOMBIE);
+                        p_29398_.put(EntityType.ZOMBIE_VILLAGER, SoundEvents.PARROT_IMITATE_ZOMBIE_VILLAGER);
+                    });
     public float flap;
     public float flapSpeed;
     public float oFlapSpeed;
@@ -119,8 +126,7 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
     private float flapping = 1.0F;
     private float nextFlap = 1.0F;
     private boolean partyParrot;
-    @Nullable
-    private BlockPos jukebox;
+    @Nullable private BlockPos jukebox;
 
     public Parrot(EntityType<? extends Parrot> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
@@ -285,8 +291,7 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
         return false;
     }
 
-    protected void checkFallDamage(double pY, boolean pOnGround, BlockState pState, BlockPos pPos) {
-    }
+    protected void checkFallDamage(double pY, boolean pOnGround, BlockState pState, BlockPos pPos) {}
 
     public boolean canMate(Animal pOtherAnimal) {
         return false;
@@ -430,15 +435,12 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
             BlockPos.MutableBlockPos below = new BlockPos.MutableBlockPos();
             BlockPos.MutableBlockPos above = new BlockPos.MutableBlockPos();
 
-            for (BlockPos candidate : BlockPos.betweenClosed(center.offset(-3L, -6, -3L),
-                         center.offset(3L, 6, 3L))) {
+            for (BlockPos candidate : BlockPos.betweenClosed(center.offset(-3L, -6, -3L), center.offset(3L, 6, 3L))) {
                 if (!center.equals(candidate)) {
                     BlockState blockstate = this.mob.level.getBlockState(below.setWithOffset(candidate, Direction.DOWN));
                     boolean suitableTree = blockstate.getBlock() instanceof LeavesBlock || blockstate.is(BlockTags.LOGS);
-                    if (suitableTree && this.mob.level.isEmptyBlock(candidate)
-                            && this.mob.level.isEmptyBlock(above.setWithOffset(candidate, Direction.UP))) {
-                        return SectorVec3.fromBlockAndFraction(candidate.getX(), 0.5D, candidate.getY(),
-                                candidate.getZ(), 0.5D);
+                    if (suitableTree && this.mob.level.isEmptyBlock(candidate) && this.mob.level.isEmptyBlock(above.setWithOffset(candidate, Direction.UP))) {
+                        return SectorVec3.fromBlockAndFraction(candidate.getX(), 0.5D, candidate.getY(), candidate.getZ(), 0.5D);
                     }
                 }
             }

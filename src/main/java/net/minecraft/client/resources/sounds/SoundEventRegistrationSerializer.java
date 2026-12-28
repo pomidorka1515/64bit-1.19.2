@@ -7,14 +7,17 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import java.lang.reflect.Type;
-import java.util.List;
+
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.valueproviders.ConstantFloat;
 import net.minecraft.util.valueproviders.FloatProvider;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.apache.commons.lang3.Validate;
+
+import java.lang.reflect.Type;
+import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
 public class SoundEventRegistrationSerializer implements JsonDeserializer<SoundEventRegistration> {

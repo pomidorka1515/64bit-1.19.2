@@ -6,6 +6,7 @@ import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.SectorVec3;
+
 import org.junit.jupiter.api.Test;
 
 /** Horizontal widening must not change vertical types or arithmetic. */

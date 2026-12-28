@@ -1,13 +1,16 @@
 package net.minecraft;
 
 import com.google.common.collect.Lists;
-import java.util.List;
-import java.util.Locale;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.List;
+import java.util.Locale;
+
+import javax.annotation.Nullable;
 
 public class CrashReportCategory {
     private final String title;
@@ -23,10 +26,23 @@ public class CrashReportCategory {
     }
 
     public static String formatLocation(LevelHeightAccessor pLevelHeightAccess, BlockPos pPos) {
-        return "World: (" + pPos.getX() + "," + pPos.getY() + "," + pPos.getZ()
-            + "), Section: (" + pPos.getX().shiftRight(4) + "," + SectionPos.blockToSectionCoord(pPos.getY())
-            + "," + pPos.getZ().shiftRight(4) + "), Region: (" + pPos.getX().shiftRight(9)
-            + "," + pPos.getZ().shiftRight(9) + ")";
+        return "World: ("
+                + pPos.getX()
+                + ","
+                + pPos.getY()
+                + ","
+                + pPos.getZ()
+                + "), Section: ("
+                + pPos.getX().shiftRight(4)
+                + ","
+                + SectionPos.blockToSectionCoord(pPos.getY())
+                + ","
+                + pPos.getZ().shiftRight(4)
+                + "), Region: ("
+                + pPos.getX().shiftRight(9)
+                + ","
+                + pPos.getZ().shiftRight(9)
+                + ")";
     }
 
     public static String formatLocation(LevelHeightAccessor pLevelHeightAccess, int pX, int pY, int pZ) {
@@ -114,7 +130,10 @@ public class CrashReportCategory {
     public boolean validateStackTrace(StackTraceElement pS1, StackTraceElement pS2) {
         if (this.stackTrace.length != 0 && pS1 != null) {
             StackTraceElement stacktraceelement = this.stackTrace[0];
-            if (stacktraceelement.isNativeMethod() == pS1.isNativeMethod() && stacktraceelement.getClassName().equals(pS1.getClassName()) && stacktraceelement.getFileName().equals(pS1.getFileName()) && stacktraceelement.getMethodName().equals(pS1.getMethodName())) {
+            if (stacktraceelement.isNativeMethod() == pS1.isNativeMethod()
+                    && stacktraceelement.getClassName().equals(pS1.getClassName())
+                    && stacktraceelement.getFileName().equals(pS1.getFileName())
+                    && stacktraceelement.getMethodName().equals(pS1.getMethodName())) {
                 if (pS2 != null != this.stackTrace.length > 1) {
                     return false;
                 } else if (pS2 != null && !this.stackTrace[1].equals(pS2)) {
@@ -167,9 +186,11 @@ public class CrashReportCategory {
             pCategory.setDetail("Block", pState::toString);
         }
 
-        pCategory.setDetail("Block location", () -> {
-            return formatLocation(pLevelHeightAccessor, pPos);
-        });
+        pCategory.setDetail(
+                "Block location",
+                () -> {
+                    return formatLocation(pLevelHeightAccessor, pPos);
+                });
     }
 
     static class Entry {

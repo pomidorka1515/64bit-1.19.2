@@ -1,12 +1,14 @@
 package net.minecraft.client.gui.components;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.function.Consumer;
+
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.function.Consumer;
 
 @OnlyIn(Dist.CLIENT)
 public class Button extends AbstractButton {
@@ -44,7 +46,7 @@ public class Button extends AbstractButton {
 
     public void updateNarration(NarrationElementOutput pNarrationElementOutput) {
         this.defaultButtonNarrationText(pNarrationElementOutput);
-        this.onTooltip.narrateTooltip((p_168841_) -> {
+        this.onTooltip.narrateTooltip(p_168841_ -> {
             pNarrationElementOutput.add(NarratedElementType.HINT, p_168841_);
         });
     }
@@ -58,7 +60,6 @@ public class Button extends AbstractButton {
     public interface OnTooltip {
         void onTooltip(Button pButton, PoseStack pPoseStack, int pMouseX, int pMouseY);
 
-        default void narrateTooltip(Consumer<Component> pContents) {
-        }
+        default void narrateTooltip(Consumer<Component> pContents) {}
     }
 }

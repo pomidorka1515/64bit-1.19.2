@@ -9,22 +9,27 @@ import com.mojang.blaze3d.font.GlyphProvider;
 import com.mojang.blaze3d.font.SheetGlyphInfo;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
+
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import it.unimi.dsi.fastutil.ints.IntSets;
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.List;
-import java.util.function.Function;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.List;
+import java.util.function.Function;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class BitmapProvider implements GlyphProvider {
@@ -171,31 +176,32 @@ public class BitmapProvider implements GlyphProvider {
         }
 
         public BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> p_232640_) {
-            return p_232640_.apply(new SheetGlyphInfo() {
-                public float getOversample() {
-                    return 1.0F / Glyph.this.scale;
-                }
+            return p_232640_.apply(
+                    new SheetGlyphInfo() {
+                        public float getOversample() {
+                            return 1.0F / Glyph.this.scale;
+                        }
 
-                public int getPixelWidth() {
-                    return Glyph.this.width;
-                }
+                        public int getPixelWidth() {
+                            return Glyph.this.width;
+                        }
 
-                public int getPixelHeight() {
-                    return Glyph.this.height;
-                }
+                        public int getPixelHeight() {
+                            return Glyph.this.height;
+                        }
 
-                public float getBearingY() {
-                    return SheetGlyphInfo.super.getBearingY() + 7.0F - (float) Glyph.this.ascent;
-                }
+                        public float getBearingY() {
+                            return SheetGlyphInfo.super.getBearingY() + 7.0F - (float) Glyph.this.ascent;
+                        }
 
-                public void upload(int p_232658_, int p_232659_) {
-                    Glyph.this.image.upload(0, p_232658_, p_232659_, Glyph.this.offsetX, Glyph.this.offsetY, Glyph.this.width, Glyph.this.height, false, false);
-                }
+                        public void upload(int p_232658_, int p_232659_) {
+                            Glyph.this.image.upload(0, p_232658_, p_232659_, Glyph.this.offsetX, Glyph.this.offsetY, Glyph.this.width, Glyph.this.height, false, false);
+                        }
 
-                public boolean isColored() {
-                    return Glyph.this.image.format().components() > 1;
-                }
-            });
+                        public boolean isColored() {
+                            return Glyph.this.image.format().components() > 1;
+                        }
+                    });
         }
     }
 }

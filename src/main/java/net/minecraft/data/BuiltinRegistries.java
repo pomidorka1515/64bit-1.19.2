@@ -3,9 +3,7 @@ package net.minecraft.data;
 import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Lifecycle;
-import java.util.Map;
-import java.util.function.Function;
-import java.util.function.Supplier;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
@@ -41,24 +39,36 @@ import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
+
 import org.slf4j.Logger;
+
+import java.util.Map;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 public class BuiltinRegistries {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<ResourceLocation, Supplier<? extends Holder<?>>> LOADERS = Maps.newLinkedHashMap();
-    private static final WritableRegistry<WritableRegistry<?>> WRITABLE_REGISTRY = new MappedRegistry<>(ResourceKey.createRegistryKey(new ResourceLocation("root")), Lifecycle.experimental(), (Function<WritableRegistry<?>, Holder.Reference<WritableRegistry<?>>>) null);
+    private static final WritableRegistry<WritableRegistry<?>> WRITABLE_REGISTRY =
+            new MappedRegistry<>(ResourceKey.createRegistryKey(new ResourceLocation("root")), Lifecycle.experimental(), (Function<WritableRegistry<?>, Holder.Reference<WritableRegistry<?>>>) null);
     public static final Registry<? extends Registry<?>> REGISTRY = WRITABLE_REGISTRY;
     public static final Registry<DimensionType> DIMENSION_TYPE = registerSimple(Registry.DIMENSION_TYPE_REGISTRY, DimensionTypes::bootstrap);
-    public static final Registry<ConfiguredWorldCarver<?>> CONFIGURED_CARVER = registerSimple(Registry.CONFIGURED_CARVER_REGISTRY, (p_236013_) -> {
-        return Carvers.CAVE;
-    });
+    public static final Registry<ConfiguredWorldCarver<?>> CONFIGURED_CARVER =
+            registerSimple(
+                    Registry.CONFIGURED_CARVER_REGISTRY,
+                    p_236013_ -> {
+                        return Carvers.CAVE;
+                    });
     public static final Registry<ConfiguredFeature<?, ?>> CONFIGURED_FEATURE = registerSimple(Registry.CONFIGURED_FEATURE_REGISTRY, (RegistryBootstrap) FeatureUtils::bootstrap);
     public static final Registry<PlacedFeature> PLACED_FEATURE = registerSimple(Registry.PLACED_FEATURE_REGISTRY, PlacementUtils::bootstrap);
     public static final Registry<Structure> STRUCTURES = registerSimple(Registry.STRUCTURE_REGISTRY, Structures::bootstrap);
     public static final Registry<StructureSet> STRUCTURE_SETS = registerSimple(Registry.STRUCTURE_SET_REGISTRY, StructureSets::bootstrap);
-    public static final Registry<StructureProcessorList> PROCESSOR_LIST = registerSimple(Registry.PROCESSOR_LIST_REGISTRY, (p_236008_) -> {
-        return ProcessorLists.ZOMBIE_PLAINS;
-    });
+    public static final Registry<StructureProcessorList> PROCESSOR_LIST =
+            registerSimple(
+                    Registry.PROCESSOR_LIST_REGISTRY,
+                    p_236008_ -> {
+                        return ProcessorLists.ZOMBIE_PLAINS;
+                    });
     public static final Registry<StructureTemplatePool> TEMPLATE_POOL = registerSimple(Registry.TEMPLATE_POOL_REGISTRY, Pools::bootstrap);
     public static final Registry<Biome> BIOME = registerSimple(Registry.BIOME_REGISTRY, Biomes::bootstrap);
     public static final Registry<NormalNoise.NoiseParameters> NOISE = registerSimple(Registry.NOISE_REGISTRY, NoiseData::bootstrap);
@@ -79,9 +89,11 @@ public class BuiltinRegistries {
 
     private static <T, R extends WritableRegistry<T>> R internalRegister(ResourceKey<? extends Registry<T>> pRegistryKey, R pRegistry, BuiltinRegistries.RegistryBootstrap<T> pBootstrap, Lifecycle pLifecycle) {
         ResourceLocation resourcelocation = pRegistryKey.location();
-        LOADERS.put(resourcelocation, () -> {
-            return pBootstrap.run(pRegistry);
-        });
+        LOADERS.put(
+                resourcelocation,
+                () -> {
+                    return pBootstrap.run(pRegistry);
+                });
         WRITABLE_REGISTRY.register((ResourceKey) pRegistryKey, pRegistry, pLifecycle);
         return pRegistry;
     }
@@ -102,8 +114,7 @@ public class BuiltinRegistries {
         return ((WritableRegistry) pRegistry).register(pResourceKey, pValue, Lifecycle.stable());
     }
 
-    public static void bootstrap() {
-    }
+    public static void bootstrap() {}
 
     static {
         LOADERS.forEach((p_236005_, p_236006_) -> {

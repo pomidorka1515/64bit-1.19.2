@@ -1,9 +1,11 @@
 package net.minecraft.core;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.Test;
+
 import java.math.BigInteger;
 import java.util.Random;
-import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class Int1088WorldgenArithmeticTest {
     private static final BigInteger MIN = BigInteger.ONE.shiftLeft(1087).negate();
@@ -16,15 +18,15 @@ class Int1088WorldgenArithmeticTest {
             BigInteger value = new BigInteger(width - 1, random).setBit(width - 2);
             if (random.nextBoolean()) value = value.negate();
             Int1088 coordinate = Int1088.parseDecimal(value.toString());
-            for (int divisor : new int[]{1, 13, 37, Integer.MAX_VALUE}) {
+            for (int divisor : new int[] {1, 13, 37, Integer.MAX_VALUE}) {
                 assertEquals(value.remainder(BigInteger.valueOf(divisor)).intValue(), coordinate.remainder(divisor));
             }
-            for (long offset : new long[]{0, 1, -1, Long.MIN_VALUE, Long.MAX_VALUE, random.nextLong()}) {
+            for (long offset : new long[] {0, 1, -1, Long.MIN_VALUE, Long.MAX_VALUE, random.nextLong()}) {
                 BigInteger expected = value.add(BigInteger.valueOf(offset)).max(MIN).min(MAX);
                 assertEquals(expected.toString(), coordinate.addSaturated(Int1088.fromLong(offset)).toString());
                 assertEquals(expected.toString(), Int1088.fromLong(offset).addSaturated(coordinate).toString());
             }
-            for (int shift : new int[]{0, 1, 4, 63, 64, 65, 1087, 1088, 1200, random.nextInt(1200)}) {
+            for (int shift : new int[] {0, 1, 4, 63, 64, 65, 1087, 1088, 1200, random.nextInt(1200)}) {
                 assertEquals(value.shiftRight(shift).toString(), coordinate.shiftRight(shift).toString());
             }
         }
@@ -33,12 +35,10 @@ class Int1088WorldgenArithmeticTest {
     @Test
     void carriesBorrowsAndSaturationAtLimbBoundaries() {
         for (int bit = 127; bit <= 1087; bit += 64) {
-            for (BigInteger value : new BigInteger[]{BigInteger.ONE.shiftLeft(bit).subtract(BigInteger.ONE),
-                    BigInteger.ONE.shiftLeft(bit).negate()}) {
+            for (BigInteger value : new BigInteger[] {BigInteger.ONE.shiftLeft(bit).subtract(BigInteger.ONE), BigInteger.ONE.shiftLeft(bit).negate()}) {
                 Int1088 coordinate = Int1088.parseDecimal(value.toString());
-                for (long offset : new long[]{1, -1, Long.MIN_VALUE, Long.MAX_VALUE}) {
-                    assertEquals(value.add(BigInteger.valueOf(offset)).max(MIN).min(MAX).toString(),
-                            coordinate.addSaturated(Int1088.fromLong(offset)).toString());
+                for (long offset : new long[] {1, -1, Long.MIN_VALUE, Long.MAX_VALUE}) {
+                    assertEquals(value.add(BigInteger.valueOf(offset)).max(MIN).min(MAX).toString(), coordinate.addSaturated(Int1088.fromLong(offset)).toString());
                 }
             }
         }
@@ -46,8 +46,7 @@ class Int1088WorldgenArithmeticTest {
 
     @Test
     void cachedHashesMatchPrimitiveViewsAndMutablePositions() {
-        for (Int1088 x : new Int1088[]{Int1088.ZERO, Int1088.fromLong(-53),
-                Int1088.ONE.shiftLeftSaturated(127), Int1088.ONE.shiftLeftSaturated(512), Int1088.MIN, Int1088.MAX}) {
+        for (Int1088 x : new Int1088[] {Int1088.ZERO, Int1088.fromLong(-53), Int1088.ONE.shiftLeftSaturated(127), Int1088.ONE.shiftLeftSaturated(512), Int1088.MIN, Int1088.MAX}) {
             long[] words = new long[Int1088.LIMBS];
             x.copyFixed(words, 0);
             long expected = Int1088Math.hash(words, 0, words.length);

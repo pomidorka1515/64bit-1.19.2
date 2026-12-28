@@ -3,6 +3,14 @@ package net.minecraft.util.thread;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Queues;
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.util.profiling.metrics.MetricCategory;
+import net.minecraft.util.profiling.metrics.MetricSampler;
+import net.minecraft.util.profiling.metrics.MetricsRegistry;
+import net.minecraft.util.profiling.metrics.ProfilerMeasured;
+
+import org.slf4j.Logger;
+
 import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.CompletableFuture;
@@ -10,11 +18,6 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.locks.LockSupport;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
-import net.minecraft.util.profiling.metrics.MetricCategory;
-import net.minecraft.util.profiling.metrics.MetricSampler;
-import net.minecraft.util.profiling.metrics.MetricsRegistry;
-import net.minecraft.util.profiling.metrics.ProfilerMeasured;
-import org.slf4j.Logger;
 
 public abstract class BlockableEventLoop<R extends Runnable> implements ProfilerMeasured, ProcessorHandle<R>, Executor {
     private final String name;
@@ -54,10 +57,12 @@ public abstract class BlockableEventLoop<R extends Runnable> implements Profiler
     }
 
     private CompletableFuture<Void> submitAsync(Runnable pTask) {
-        return CompletableFuture.supplyAsync(() -> {
-            pTask.run();
-            return null;
-        }, this);
+        return CompletableFuture.supplyAsync(
+                () -> {
+                    pTask.run();
+                    return null;
+                },
+                this);
     }
 
     public CompletableFuture<Void> submit(Runnable pTask) {
@@ -99,8 +104,7 @@ public abstract class BlockableEventLoop<R extends Runnable> implements Profiler
     }
 
     protected void runAllTasks() {
-        while (this.pollTask()) {
-        }
+        while (this.pollTask()) {}
     }
 
     public boolean pollTask() {

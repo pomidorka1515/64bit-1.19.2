@@ -2,7 +2,7 @@ package net.minecraft.world.level.block;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
-import java.util.Map;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,6 +15,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.Map;
+
 public class PipeBlock extends Block {
     private static final Direction[] DIRECTIONS = Direction.values();
     public static final BooleanProperty NORTH = BlockStateProperties.NORTH;
@@ -23,14 +25,18 @@ public class PipeBlock extends Block {
     public static final BooleanProperty WEST = BlockStateProperties.WEST;
     public static final BooleanProperty UP = BlockStateProperties.UP;
     public static final BooleanProperty DOWN = BlockStateProperties.DOWN;
-    public static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION = ImmutableMap.copyOf(Util.make(Maps.newEnumMap(Direction.class), (p_55164_) -> {
-        p_55164_.put(Direction.NORTH, NORTH);
-        p_55164_.put(Direction.EAST, EAST);
-        p_55164_.put(Direction.SOUTH, SOUTH);
-        p_55164_.put(Direction.WEST, WEST);
-        p_55164_.put(Direction.UP, UP);
-        p_55164_.put(Direction.DOWN, DOWN);
-    }));
+    public static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION =
+            ImmutableMap.copyOf(
+                    Util.make(
+                            Maps.newEnumMap(Direction.class),
+                            p_55164_ -> {
+                                p_55164_.put(Direction.NORTH, NORTH);
+                                p_55164_.put(Direction.EAST, EAST);
+                                p_55164_.put(Direction.SOUTH, SOUTH);
+                                p_55164_.put(Direction.WEST, WEST);
+                                p_55164_.put(Direction.UP, UP);
+                                p_55164_.put(Direction.DOWN, DOWN);
+                            }));
     protected final VoxelShape[] shapeByIndex;
 
     protected PipeBlock(float pApothem, BlockBehaviour.Properties pProperties) {
@@ -46,7 +52,14 @@ public class PipeBlock extends Block {
 
         for (int i = 0; i < DIRECTIONS.length; ++i) {
             Direction direction = DIRECTIONS[i];
-            avoxelshape[i] = Shapes.box(0.5D + Math.min((double) (-pApothem), (double) direction.getStepX() * 0.5D), 0.5D + Math.min((double) (-pApothem), (double) direction.getStepY() * 0.5D), 0.5D + Math.min((double) (-pApothem), (double) direction.getStepZ() * 0.5D), 0.5D + Math.max((double) pApothem, (double) direction.getStepX() * 0.5D), 0.5D + Math.max((double) pApothem, (double) direction.getStepY() * 0.5D), 0.5D + Math.max((double) pApothem, (double) direction.getStepZ() * 0.5D));
+            avoxelshape[i] =
+                    Shapes.box(
+                            0.5D + Math.min((double) (-pApothem), (double) direction.getStepX() * 0.5D),
+                            0.5D + Math.min((double) (-pApothem), (double) direction.getStepY() * 0.5D),
+                            0.5D + Math.min((double) (-pApothem), (double) direction.getStepZ() * 0.5D),
+                            0.5D + Math.max((double) pApothem, (double) direction.getStepX() * 0.5D),
+                            0.5D + Math.max((double) pApothem, (double) direction.getStepY() * 0.5D),
+                            0.5D + Math.max((double) pApothem, (double) direction.getStepZ() * 0.5D));
         }
 
         VoxelShape[] avoxelshape1 = new VoxelShape[64];

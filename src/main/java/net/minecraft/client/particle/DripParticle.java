@@ -68,8 +68,7 @@ public class DripParticle extends TextureSheetParticle {
         }
     }
 
-    protected void postMoveUpdate() {
-    }
+    protected void postMoveUpdate() {}
 
     @OnlyIn(Dist.CLIENT)
     static class CoolingDripHangParticle extends DripParticle.DripHangParticle {

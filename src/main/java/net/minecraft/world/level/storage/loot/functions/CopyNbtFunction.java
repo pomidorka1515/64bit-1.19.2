@@ -10,9 +10,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import java.util.List;
-import java.util.Set;
-import java.util.function.Supplier;
+
 import net.minecraft.commands.arguments.NbtPathArgument;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -24,6 +22,10 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.nbt.ContextNbtProvider;
 import net.minecraft.world.level.storage.loot.providers.nbt.NbtProvider;
+
+import java.util.List;
+import java.util.Set;
+import java.util.function.Supplier;
 
 public class CopyNbtFunction extends LootItemConditionalFunction {
     final NbtProvider source;
@@ -54,7 +56,7 @@ public class CopyNbtFunction extends LootItemConditionalFunction {
     public ItemStack run(ItemStack pStack, LootContext pContext) {
         Tag tag = this.source.get(pContext);
         if (tag != null) {
-            this.operations.forEach((p_80255_) -> {
+            this.operations.forEach(p_80255_ -> {
                 p_80255_.apply(pStack::getOrCreateTag, tag);
             });
         }
@@ -146,9 +148,9 @@ public class CopyNbtFunction extends LootItemConditionalFunction {
         APPEND("append") {
             public void merge(Tag p_80373_, NbtPathArgument.NbtPath p_80374_, List<Tag> p_80375_) throws CommandSyntaxException {
                 List<Tag> list = p_80374_.getOrCreate(p_80373_, ListTag::new);
-                list.forEach((p_80371_) -> {
+                list.forEach(p_80371_ -> {
                     if (p_80371_ instanceof ListTag) {
-                        p_80375_.forEach((p_165187_) -> {
+                        p_80375_.forEach(p_165187_ -> {
                             ((ListTag) p_80371_).add(p_165187_.copy());
                         });
                     }
@@ -158,9 +160,9 @@ public class CopyNbtFunction extends LootItemConditionalFunction {
         MERGE("merge") {
             public void merge(Tag p_80387_, NbtPathArgument.NbtPath p_80388_, List<Tag> p_80389_) throws CommandSyntaxException {
                 List<Tag> list = p_80388_.getOrCreate(p_80387_, CompoundTag::new);
-                list.forEach((p_80385_) -> {
+                list.forEach(p_80385_ -> {
                     if (p_80385_ instanceof CompoundTag) {
-                        p_80389_.forEach((p_165190_) -> {
+                        p_80389_.forEach(p_165190_ -> {
                             if (p_165190_ instanceof CompoundTag) {
                                 ((CompoundTag) p_80385_).merge((CompoundTag) p_165190_);
                             }

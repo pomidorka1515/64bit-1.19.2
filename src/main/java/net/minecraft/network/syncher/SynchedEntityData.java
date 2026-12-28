@@ -2,25 +2,31 @@ package net.minecraft.network.syncher;
 
 import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
+
 import io.netty.handler.codec.DecoderException;
 import io.netty.handler.codec.EncoderException;
+
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Objects;
-import java.util.concurrent.locks.ReadWriteLock;
-import java.util.concurrent.locks.ReentrantReadWriteLock;
-import javax.annotation.Nullable;
+
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
+
 import org.apache.commons.lang3.ObjectUtils;
 import org.slf4j.Logger;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.concurrent.locks.ReadWriteLock;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
+
+import javax.annotation.Nullable;
 
 public class SynchedEntityData {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -240,7 +246,16 @@ public class SynchedEntityData {
 
     private <T> void assignValue(SynchedEntityData.DataItem<T> pTarget, SynchedEntityData.DataItem<?> pSource) {
         if (!Objects.equals(pSource.accessor.getSerializer(), pTarget.accessor.getSerializer())) {
-            throw new IllegalStateException(String.format(Locale.ROOT, "Invalid entity data item type for field %d on entity %s: old=%s(%s), new=%s(%s)", pTarget.accessor.getId(), this.entity, pTarget.value, pTarget.value.getClass(), pSource.value, pSource.value.getClass()));
+            throw new IllegalStateException(
+                    String.format(
+                            Locale.ROOT,
+                            "Invalid entity data item type for field %d on entity %s: old=%s(%s), new=%s(%s)",
+                            pTarget.accessor.getId(),
+                            this.entity,
+                            pTarget.value,
+                            pTarget.value.getClass(),
+                            pSource.value,
+                            pSource.value.getClass()));
         } else {
             pTarget.setValue((T) pSource.getValue());
         }

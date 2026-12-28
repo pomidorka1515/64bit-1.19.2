@@ -16,10 +16,73 @@ public class EnchantmentNames {
     private static final Style ROOT_STYLE = Style.EMPTY.withFont(ALT_FONT);
     private static final EnchantmentNames INSTANCE = new EnchantmentNames();
     private final RandomSource random = RandomSource.create();
-    private final String[] words = new String[] {"the", "elder", "scrolls", "klaatu", "berata", "niktu", "xyzzy", "bless", "curse", "light", "darkness", "fire", "air", "earth", "water", "hot", "dry", "cold", "wet", "ignite", "snuff", "embiggen", "twist", "shorten", "stretch", "fiddle", "destroy", "imbue", "galvanize", "enchant", "free", "limited", "range", "of", "towards", "inside", "sphere", "cube", "self", "other", "ball", "mental", "physical", "grow", "shrink", "demon", "elemental", "spirit", "animal", "creature", "beast", "humanoid", "undead", "fresh", "stale", "phnglui", "mglwnafh", "cthulhu", "rlyeh", "wgahnagl", "fhtagn", "baguette"};
+    private final String[] words =
+            new String[] {
+                "the",
+                "elder",
+                "scrolls",
+                "klaatu",
+                "berata",
+                "niktu",
+                "xyzzy",
+                "bless",
+                "curse",
+                "light",
+                "darkness",
+                "fire",
+                "air",
+                "earth",
+                "water",
+                "hot",
+                "dry",
+                "cold",
+                "wet",
+                "ignite",
+                "snuff",
+                "embiggen",
+                "twist",
+                "shorten",
+                "stretch",
+                "fiddle",
+                "destroy",
+                "imbue",
+                "galvanize",
+                "enchant",
+                "free",
+                "limited",
+                "range",
+                "of",
+                "towards",
+                "inside",
+                "sphere",
+                "cube",
+                "self",
+                "other",
+                "ball",
+                "mental",
+                "physical",
+                "grow",
+                "shrink",
+                "demon",
+                "elemental",
+                "spirit",
+                "animal",
+                "creature",
+                "beast",
+                "humanoid",
+                "undead",
+                "fresh",
+                "stale",
+                "phnglui",
+                "mglwnafh",
+                "cthulhu",
+                "rlyeh",
+                "wgahnagl",
+                "fhtagn",
+                "baguette"
+            };
 
-    private EnchantmentNames() {
-    }
+    private EnchantmentNames() {}
 
     public static EnchantmentNames getInstance() {
         return INSTANCE;

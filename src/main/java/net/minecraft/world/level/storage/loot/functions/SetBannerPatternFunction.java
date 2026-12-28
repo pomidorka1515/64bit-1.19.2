@@ -7,8 +7,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.datafixers.util.Pair;
-import java.util.List;
-import java.util.Optional;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
@@ -23,6 +22,9 @@ import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+
+import java.util.List;
+import java.util.Optional;
 
 public class SetBannerPatternFunction extends LootItemConditionalFunction {
     final List<Pair<Holder<BannerPattern>, DyeColor>> patterns;
@@ -94,13 +96,18 @@ public class SetBannerPatternFunction extends LootItemConditionalFunction {
         public void serialize(JsonObject p_165307_, SetBannerPatternFunction p_165308_, JsonSerializationContext p_165309_) {
             super.serialize(p_165307_, p_165308_, p_165309_);
             JsonArray jsonarray = new JsonArray();
-            p_165308_.patterns.forEach((p_231003_) -> {
+            p_165308_.patterns.forEach(p_231003_ -> {
                 JsonObject jsonobject = new JsonObject();
-                jsonobject.addProperty("pattern", p_231003_.getFirst().unwrapKey().orElseThrow(() -> {
-                                                                                      return new JsonSyntaxException("Unknown pattern: " + p_231003_.getFirst());
-                                                                                  })
-                                                          .location()
-                                                          .toString());
+                jsonobject.addProperty(
+                        "pattern",
+                        p_231003_
+                                .getFirst()
+                                .unwrapKey()
+                                .orElseThrow(() -> {
+                                    return new JsonSyntaxException("Unknown pattern: " + p_231003_.getFirst());
+                                })
+                                .location()
+                                .toString());
                 jsonobject.addProperty("color", p_231003_.getSecond().getName());
                 jsonarray.add(jsonobject);
             });

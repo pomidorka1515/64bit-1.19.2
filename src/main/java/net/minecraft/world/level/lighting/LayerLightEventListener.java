@@ -1,10 +1,11 @@
 package net.minecraft.world.level.lighting;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.DataLayer;
+
+import javax.annotation.Nullable;
 
 public interface LayerLightEventListener extends LightEventListener {
     @Nullable
@@ -24,11 +25,9 @@ public interface LayerLightEventListener extends LightEventListener {
             return 0;
         }
 
-        public void checkBlock(BlockPos pPos) {
-        }
+        public void checkBlock(BlockPos pPos) {}
 
-        public void onBlockEmissionIncrease(BlockPos pPos, int pEmissionLevel) {
-        }
+        public void onBlockEmissionIncrease(BlockPos pPos, int pEmissionLevel) {}
 
         public boolean hasLightWork() {
             return false;
@@ -38,10 +37,8 @@ public interface LayerLightEventListener extends LightEventListener {
             return pPos;
         }
 
-        public void updateSectionStatus(SectionPos pPos, boolean pIsEmpty) {
-        }
+        public void updateSectionStatus(SectionPos pPos, boolean pIsEmpty) {}
 
-        public void enableLightSources(ChunkPos pChunkPos, boolean pIsQueueEmpty) {
-        }
+        public void enableLightSources(ChunkPos pChunkPos, boolean pIsQueueEmpty) {}
     }
 }

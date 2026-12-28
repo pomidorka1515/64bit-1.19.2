@@ -3,7 +3,7 @@ package net.minecraft.world.entity.monster.piglin;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
-import java.util.Optional;
+
 import net.minecraft.core.GlobalPos;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,6 +28,8 @@ import net.minecraft.world.entity.ai.behavior.StrollToPoi;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.schedule.Activity;
+
+import java.util.Optional;
 
 public class PiglinBruteAi {
     private static final int ANGER_DURATION = 600;
@@ -65,19 +67,37 @@ public class PiglinBruteAi {
     }
 
     private static void initFightActivity(PiglinBrute pPiglinBrute, Brain<PiglinBrute> pBrain) {
-        pBrain.addActivityAndRemoveMemoryWhenStopped(Activity.FIGHT, 10, ImmutableList.of(new StopAttackingIfTargetInvalid<>((p_35118_) -> {
-            return !isNearestValidAttackTarget(pPiglinBrute, p_35118_);
-        }),
-                                                                                   new SetWalkTargetFromAttackTargetIfTargetOutOfReach(1.0F), new MeleeAttack(20)),
+        pBrain.addActivityAndRemoveMemoryWhenStopped(
+                Activity.FIGHT,
+                10,
+                ImmutableList.of(
+                        new StopAttackingIfTargetInvalid<>(p_35118_ -> {
+                            return !isNearestValidAttackTarget(pPiglinBrute, p_35118_);
+                        }),
+                        new SetWalkTargetFromAttackTargetIfTargetOutOfReach(1.0F),
+                        new MeleeAttack(20)),
                 MemoryModuleType.ATTACK_TARGET);
     }
 
     private static RunOne<PiglinBrute> createIdleLookBehaviors() {
-        return new RunOne<>(ImmutableList.of(Pair.of(new SetEntityLookTarget(EntityType.PLAYER, 8.0F), 1), Pair.of(new SetEntityLookTarget(EntityType.PIGLIN, 8.0F), 1), Pair.of(new SetEntityLookTarget(EntityType.PIGLIN_BRUTE, 8.0F), 1), Pair.of(new SetEntityLookTarget(8.0F), 1), Pair.of(new DoNothing(30, 60), 1)));
+        return new RunOne<>(
+                ImmutableList.of(
+                        Pair.of(new SetEntityLookTarget(EntityType.PLAYER, 8.0F), 1),
+                        Pair.of(new SetEntityLookTarget(EntityType.PIGLIN, 8.0F), 1),
+                        Pair.of(new SetEntityLookTarget(EntityType.PIGLIN_BRUTE, 8.0F), 1),
+                        Pair.of(new SetEntityLookTarget(8.0F), 1),
+                        Pair.of(new DoNothing(30, 60), 1)));
     }
 
     private static RunOne<PiglinBrute> createIdleMovementBehaviors() {
-        return new RunOne<>(ImmutableList.of(Pair.of(new RandomStroll(0.6F), 2), Pair.of(InteractWith.of(EntityType.PIGLIN, 8, MemoryModuleType.INTERACTION_TARGET, 0.6F, 2), 2), Pair.of(InteractWith.of(EntityType.PIGLIN_BRUTE, 8, MemoryModuleType.INTERACTION_TARGET, 0.6F, 2), 2), Pair.of(new StrollToPoi(MemoryModuleType.HOME, 0.6F, 2, 100), 2), Pair.of(new StrollAroundPoi(MemoryModuleType.HOME, 0.6F, 5), 2), Pair.of(new DoNothing(30, 60), 1)));
+        return new RunOne<>(
+                ImmutableList.of(
+                        Pair.of(new RandomStroll(0.6F), 2),
+                        Pair.of(InteractWith.of(EntityType.PIGLIN, 8, MemoryModuleType.INTERACTION_TARGET, 0.6F, 2), 2),
+                        Pair.of(InteractWith.of(EntityType.PIGLIN_BRUTE, 8, MemoryModuleType.INTERACTION_TARGET, 0.6F, 2), 2),
+                        Pair.of(new StrollToPoi(MemoryModuleType.HOME, 0.6F, 2, 100), 2),
+                        Pair.of(new StrollAroundPoi(MemoryModuleType.HOME, 0.6F, 5), 2),
+                        Pair.of(new DoNothing(30, 60), 1)));
     }
 
     protected static void updateActivity(PiglinBrute pPiglinBrute) {
@@ -93,9 +113,10 @@ public class PiglinBruteAi {
     }
 
     private static boolean isNearestValidAttackTarget(AbstractPiglin pPiglinBrute, LivingEntity pTarget) {
-        return findNearestValidAttackTarget(pPiglinBrute).filter((p_35085_) -> {
-                                                         return p_35085_ == pTarget;
-                                                     })
+        return findNearestValidAttackTarget(pPiglinBrute)
+                .filter(p_35085_ -> {
+                    return p_35085_ == pTarget;
+                })
                 .isPresent();
     }
 
@@ -110,9 +131,12 @@ public class PiglinBruteAi {
     }
 
     private static Optional<? extends LivingEntity> getTargetIfWithinRange(AbstractPiglin pPiglinBrute, MemoryModuleType<? extends LivingEntity> pMemoryType) {
-        return pPiglinBrute.getBrain().getMemory(pMemoryType).filter((p_35108_) -> {
-            return p_35108_.closerThan(pPiglinBrute, 12.0D);
-        });
+        return pPiglinBrute
+                .getBrain()
+                .getMemory(pMemoryType)
+                .filter(p_35108_ -> {
+                    return p_35108_.closerThan(pPiglinBrute, 12.0D);
+                });
     }
 
     protected static void wasHurtBy(PiglinBrute pPiglinBrute, LivingEntity pTarget) {
@@ -133,10 +157,13 @@ public class PiglinBruteAi {
     }
 
     private static void playActivitySound(PiglinBrute pPiglinBrute) {
-        pPiglinBrute.getBrain().getActiveNonCoreActivity().ifPresent((p_35104_) -> {
-            if (p_35104_ == Activity.FIGHT) {
-                pPiglinBrute.playAngrySound();
-            }
-        });
+        pPiglinBrute
+                .getBrain()
+                .getActiveNonCoreActivity()
+                .ifPresent(p_35104_ -> {
+                    if (p_35104_ == Activity.FIGHT) {
+                        pPiglinBrute.playAngrySound();
+                    }
+                });
     }
 }

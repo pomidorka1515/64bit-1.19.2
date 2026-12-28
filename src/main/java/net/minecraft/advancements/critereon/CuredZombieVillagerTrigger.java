@@ -1,6 +1,7 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.monster.Zombie;
@@ -23,9 +24,11 @@ public class CuredZombieVillagerTrigger extends SimpleCriterionTrigger<CuredZomb
     public void trigger(ServerPlayer pPlayer, Zombie pZombie, Villager pVillager) {
         LootContext lootcontext = EntityPredicate.createContext(pPlayer, pZombie);
         LootContext lootcontext1 = EntityPredicate.createContext(pPlayer, pVillager);
-        this.trigger(pPlayer, (p_24285_) -> {
-            return p_24285_.matches(lootcontext, lootcontext1);
-        });
+        this.trigger(
+                pPlayer,
+                p_24285_ -> {
+                    return p_24285_.matches(lootcontext, lootcontext1);
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {

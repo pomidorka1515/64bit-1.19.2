@@ -1,6 +1,7 @@
 package com.mojang.blaze3d.vertex;
 
 import com.mojang.blaze3d.platform.GlStateManager;
+
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -125,26 +126,56 @@ public class VertexFormatElement {
 
     @OnlyIn(Dist.CLIENT)
     public static enum Usage {
-        POSITION("Position", (p_167043_, p_167044_, p_167045_, p_167046_, p_167047_, p_167048_) -> {
-         GlStateManager._enableVertexAttribArray(p_167048_);
-         GlStateManager._vertexAttribPointer(p_167048_, p_167043_, p_167044_, false, p_167045_, p_167046_); }, (p_167040_, p_167041_) -> { GlStateManager._disableVertexAttribArray(p_167041_); }),
-        NORMAL("Normal", (p_167033_, p_167034_, p_167035_, p_167036_, p_167037_, p_167038_) -> {
-         GlStateManager._enableVertexAttribArray(p_167038_);
-         GlStateManager._vertexAttribPointer(p_167038_, p_167033_, p_167034_, true, p_167035_, p_167036_); }, (p_167030_, p_167031_) -> { GlStateManager._disableVertexAttribArray(p_167031_); }),
-        COLOR("Vertex Color", (p_167023_, p_167024_, p_167025_, p_167026_, p_167027_, p_167028_) -> {
-         GlStateManager._enableVertexAttribArray(p_167028_);
-         GlStateManager._vertexAttribPointer(p_167028_, p_167023_, p_167024_, true, p_167025_, p_167026_); }, (p_167020_, p_167021_) -> { GlStateManager._disableVertexAttribArray(p_167021_); }),
-        UV("UV", (p_167013_, p_167014_, p_167015_, p_167016_, p_167017_, p_167018_) -> {
-            GlStateManager._enableVertexAttribArray(p_167018_);
-            if (p_167014_ == 5126) {
-                GlStateManager._vertexAttribPointer(p_167018_, p_167013_, p_167014_, false, p_167015_, p_167016_);
-            } else {
-                GlStateManager._vertexAttribIPointer(p_167018_, p_167013_, p_167014_, p_167015_, p_167016_);
-            } }, (p_167010_, p_167011_) -> { GlStateManager._disableVertexAttribArray(p_167011_); }),
+        POSITION(
+                "Position",
+                (p_167043_, p_167044_, p_167045_, p_167046_, p_167047_, p_167048_) -> {
+                    GlStateManager._enableVertexAttribArray(p_167048_);
+                    GlStateManager._vertexAttribPointer(p_167048_, p_167043_, p_167044_, false, p_167045_, p_167046_);
+                },
+                (p_167040_, p_167041_) -> {
+                    GlStateManager._disableVertexAttribArray(p_167041_);
+                }),
+        NORMAL(
+                "Normal",
+                (p_167033_, p_167034_, p_167035_, p_167036_, p_167037_, p_167038_) -> {
+                    GlStateManager._enableVertexAttribArray(p_167038_);
+                    GlStateManager._vertexAttribPointer(p_167038_, p_167033_, p_167034_, true, p_167035_, p_167036_);
+                },
+                (p_167030_, p_167031_) -> {
+                    GlStateManager._disableVertexAttribArray(p_167031_);
+                }),
+        COLOR(
+                "Vertex Color",
+                (p_167023_, p_167024_, p_167025_, p_167026_, p_167027_, p_167028_) -> {
+                    GlStateManager._enableVertexAttribArray(p_167028_);
+                    GlStateManager._vertexAttribPointer(p_167028_, p_167023_, p_167024_, true, p_167025_, p_167026_);
+                },
+                (p_167020_, p_167021_) -> {
+                    GlStateManager._disableVertexAttribArray(p_167021_);
+                }),
+        UV(
+                "UV",
+                (p_167013_, p_167014_, p_167015_, p_167016_, p_167017_, p_167018_) -> {
+                    GlStateManager._enableVertexAttribArray(p_167018_);
+                    if (p_167014_ == 5126) {
+                        GlStateManager._vertexAttribPointer(p_167018_, p_167013_, p_167014_, false, p_167015_, p_167016_);
+                    } else {
+                        GlStateManager._vertexAttribIPointer(p_167018_, p_167013_, p_167014_, p_167015_, p_167016_);
+                    }
+                },
+                (p_167010_, p_167011_) -> {
+                    GlStateManager._disableVertexAttribArray(p_167011_);
+                }),
         PADDING("Padding", (p_167003_, p_167004_, p_167005_, p_167006_, p_167007_, p_167008_) -> {}, (p_167000_, p_167001_) -> {}),
-        GENERIC("Generic", (p_166993_, p_166994_, p_166995_, p_166996_, p_166997_, p_166998_) -> {
-         GlStateManager._enableVertexAttribArray(p_166998_);
-         GlStateManager._vertexAttribPointer(p_166998_, p_166993_, p_166994_, false, p_166995_, p_166996_); }, (p_166990_, p_166991_) -> { GlStateManager._disableVertexAttribArray(p_166991_); });
+        GENERIC(
+                "Generic",
+                (p_166993_, p_166994_, p_166995_, p_166996_, p_166997_, p_166998_) -> {
+                    GlStateManager._enableVertexAttribArray(p_166998_);
+                    GlStateManager._vertexAttribPointer(p_166998_, p_166993_, p_166994_, false, p_166995_, p_166996_);
+                },
+                (p_166990_, p_166991_) -> {
+                    GlStateManager._disableVertexAttribArray(p_166991_);
+                });
 
         private final String name;
         private final VertexFormatElement.Usage.SetupState setupState;

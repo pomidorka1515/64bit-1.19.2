@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.WorldGenLevel;
@@ -23,8 +24,7 @@ public class DesertWellFeature extends Feature<NoneFeatureConfiguration> {
         WorldGenLevel worldgenlevel = p_159571_.level();
         BlockPos blockpos = p_159571_.origin();
 
-        for (blockpos = blockpos.above(); worldgenlevel.isEmptyBlock(blockpos) && blockpos.getY() > worldgenlevel.getMinBuildHeight() + 2; blockpos = blockpos.below()) {
-        }
+        for (blockpos = blockpos.above(); worldgenlevel.isEmptyBlock(blockpos) && blockpos.getY() > worldgenlevel.getMinBuildHeight() + 2; blockpos = blockpos.below()) {}
 
         if (!IS_SAND.test(worldgenlevel.getBlockState(blockpos))) {
             return false;

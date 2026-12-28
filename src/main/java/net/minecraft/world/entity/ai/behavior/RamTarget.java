@@ -1,10 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Function;
-import java.util.function.ToDoubleFunction;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -25,6 +22,11 @@ import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.ToDoubleFunction;
+
 public class RamTarget extends Behavior<Goat> {
     public static final int TIME_OUT_DURATION = 200;
     public static final float RAM_SPEED_FORCE_FACTOR = 1.65F;
@@ -36,7 +38,13 @@ public class RamTarget extends Behavior<Goat> {
     private final Function<Goat, SoundEvent> getImpactSound;
     private final Function<Goat, SoundEvent> getHornBreakSound;
 
-    public RamTarget(Function<Goat, UniformInt> pGetTimeBetweenRams, TargetingConditions pRamTargeting, float pSpeed, ToDoubleFunction<Goat> pGetKnockbackForce, Function<Goat, SoundEvent> pGetImpactSound, Function<Goat, SoundEvent> pGetHornBreakSound) {
+    public RamTarget(
+            Function<Goat, UniformInt> pGetTimeBetweenRams,
+            TargetingConditions pRamTargeting,
+            float pSpeed,
+            ToDoubleFunction<Goat> pGetKnockbackForce,
+            Function<Goat, SoundEvent> pGetImpactSound,
+            Function<Goat, SoundEvent> pGetHornBreakSound) {
         super(ImmutableMap.of(MemoryModuleType.RAM_COOLDOWN_TICKS, MemoryStatus.VALUE_ABSENT, MemoryModuleType.RAM_TARGET, MemoryStatus.VALUE_PRESENT), 200);
         this.getTimeBetweenRams = pGetTimeBetweenRams;
         this.ramTargeting = pRamTargeting;
@@ -59,10 +67,7 @@ public class RamTarget extends Behavior<Goat> {
         BlockPos blockpos = pEntity.blockPosition();
         Brain<?> brain = pEntity.getBrain();
         net.minecraft.world.phys.SectorVec3 vec3 = brain.getMemory(MemoryModuleType.RAM_TARGET).get();
-        this.ramDirection = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.0D,
-                                                                       vec3.y(), blockpos.getZ(), 0.0D)
-                                    .relativeTo(vec3)
-                                    .normalize();
+        this.ramDirection = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.0D, vec3.y(), blockpos.getZ(), 0.0D).relativeTo(vec3).normalize();
         brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(vec3, this.speed, 0));
     }
 

@@ -70,8 +70,7 @@ public class BiomeTags {
     public static final TagKey<Biome> MORE_FREQUENT_DROWNED_SPAWNS = create("more_frequent_drowned_spawns");
     public static final TagKey<Biome> ALLOWS_SURFACE_SLIME_SPAWNS = create("allows_surface_slime_spawns");
 
-    private BiomeTags() {
-    }
+    private BiomeTags() {}
 
     private static TagKey<Biome> create(String pName) {
         return TagKey.create(Registry.BIOME_REGISTRY, new ResourceLocation(pName));

@@ -1,8 +1,5 @@
 package net.minecraft.world.level.block.piston;
 
-import java.util.Collections;
-import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -32,6 +29,11 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.Collections;
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 public class MovingPistonBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = PistonHeadBlock.FACING;

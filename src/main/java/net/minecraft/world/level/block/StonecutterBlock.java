@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -23,6 +22,8 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import javax.annotation.Nullable;
 
 public class StonecutterBlock extends Block {
     private static final Component CONTAINER_TITLE = Component.translatable("container.stonecutter");
@@ -50,9 +51,11 @@ public class StonecutterBlock extends Block {
 
     @Nullable
     public MenuProvider getMenuProvider(BlockState pState, Level pLevel, BlockPos pPos) {
-        return new SimpleMenuProvider((p_57074_, p_57075_, p_57076_) -> {
-            return new StonecutterMenu(p_57074_, p_57075_, ContainerLevelAccess.create(pLevel, pPos));
-        }, CONTAINER_TITLE);
+        return new SimpleMenuProvider(
+                (p_57074_, p_57075_, p_57076_) -> {
+                    return new StonecutterMenu(p_57074_, p_57075_, ContainerLevelAccess.create(pLevel, pPos));
+                },
+                CONTAINER_TITLE);
     }
 
     public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {

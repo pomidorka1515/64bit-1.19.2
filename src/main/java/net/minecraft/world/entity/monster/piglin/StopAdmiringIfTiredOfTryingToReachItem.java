@@ -1,19 +1,30 @@
 package net.minecraft.world.entity.monster.piglin;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.Optional;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 
+import java.util.Optional;
+
 public class StopAdmiringIfTiredOfTryingToReachItem<E extends Piglin> extends Behavior<E> {
     private final int maxTimeToReachItem;
     private final int disableTime;
 
     public StopAdmiringIfTiredOfTryingToReachItem(int pMaxTimeToReachItem, int pDisableTime) {
-        super(ImmutableMap.of(MemoryModuleType.ADMIRING_ITEM, MemoryStatus.VALUE_PRESENT, MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM, MemoryStatus.VALUE_PRESENT, MemoryModuleType.TIME_TRYING_TO_REACH_ADMIRE_ITEM, MemoryStatus.REGISTERED, MemoryModuleType.DISABLE_WALK_TO_ADMIRE_ITEM, MemoryStatus.REGISTERED));
+        super(
+                ImmutableMap.of(
+                        MemoryModuleType.ADMIRING_ITEM,
+                        MemoryStatus.VALUE_PRESENT,
+                        MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM,
+                        MemoryStatus.VALUE_PRESENT,
+                        MemoryModuleType.TIME_TRYING_TO_REACH_ADMIRE_ITEM,
+                        MemoryStatus.REGISTERED,
+                        MemoryModuleType.DISABLE_WALK_TO_ADMIRE_ITEM,
+                        MemoryStatus.REGISTERED));
         this.maxTimeToReachItem = pMaxTimeToReachItem;
         this.disableTime = pDisableTime;
     }

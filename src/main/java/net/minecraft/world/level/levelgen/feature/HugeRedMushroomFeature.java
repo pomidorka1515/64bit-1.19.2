@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelAccessor;
@@ -30,8 +31,18 @@ public class HugeRedMushroomFeature extends AbstractHugeMushroomFeature {
                         p_225086_.setWithOffset(p_225084_, l, i, i1);
                         if (!p_225082_.getBlockState(p_225086_).isSolidRender(p_225082_, p_225086_)) {
                             BlockState blockstate = p_225087_.capProvider.getState(p_225083_, p_225084_);
-                            if (blockstate.hasProperty(HugeMushroomBlock.WEST) && blockstate.hasProperty(HugeMushroomBlock.EAST) && blockstate.hasProperty(HugeMushroomBlock.NORTH) && blockstate.hasProperty(HugeMushroomBlock.SOUTH) && blockstate.hasProperty(HugeMushroomBlock.UP)) {
-                                blockstate = blockstate.setValue(HugeMushroomBlock.UP, Boolean.valueOf(i >= p_225085_ - 1)).setValue(HugeMushroomBlock.WEST, Boolean.valueOf(l < -k)).setValue(HugeMushroomBlock.EAST, Boolean.valueOf(l > k)).setValue(HugeMushroomBlock.NORTH, Boolean.valueOf(i1 < -k)).setValue(HugeMushroomBlock.SOUTH, Boolean.valueOf(i1 > k));
+                            if (blockstate.hasProperty(HugeMushroomBlock.WEST)
+                                    && blockstate.hasProperty(HugeMushroomBlock.EAST)
+                                    && blockstate.hasProperty(HugeMushroomBlock.NORTH)
+                                    && blockstate.hasProperty(HugeMushroomBlock.SOUTH)
+                                    && blockstate.hasProperty(HugeMushroomBlock.UP)) {
+                                blockstate =
+                                        blockstate
+                                                .setValue(HugeMushroomBlock.UP, Boolean.valueOf(i >= p_225085_ - 1))
+                                                .setValue(HugeMushroomBlock.WEST, Boolean.valueOf(l < -k))
+                                                .setValue(HugeMushroomBlock.EAST, Boolean.valueOf(l > k))
+                                                .setValue(HugeMushroomBlock.NORTH, Boolean.valueOf(i1 < -k))
+                                                .setValue(HugeMushroomBlock.SOUTH, Boolean.valueOf(i1 > k));
                             }
 
                             this.setBlock(p_225082_, p_225086_, blockstate);

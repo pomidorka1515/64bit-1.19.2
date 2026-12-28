@@ -35,8 +35,7 @@ public final class NoiseSampling {
 
     static void observeFractions(double x, double y, double z) {
         ExtrapolationCapture capture = EXTRAPOLATION_CAPTURE.get();
-        if (capture != null && (!(x >= 0.0D && x < 1.0D)
-                || !(y >= 0.0D && y < 1.0D) || !(z >= 0.0D && z < 1.0D))) {
+        if (capture != null && (!(x >= 0.0D && x < 1.0D) || !(y >= 0.0D && y < 1.0D) || !(z >= 0.0D && z < 1.0D))) {
             capture.extrapolated = true;
         }
     }
@@ -45,10 +44,11 @@ public final class NoiseSampling {
     public static final class ExtrapolationCapture {
         private boolean extrapolated;
 
-        public boolean extrapolated() { return this.extrapolated; }
+        public boolean extrapolated() {
+            return this.extrapolated;
+        }
 
-        public double sample(net.minecraft.world.level.levelgen.DensityFunction function,
-                net.minecraft.world.level.levelgen.DensityFunction.FunctionContext context) {
+        public double sample(net.minecraft.world.level.levelgen.DensityFunction function, net.minecraft.world.level.levelgen.DensityFunction.FunctionContext context) {
             ExtrapolationCapture previous = EXTRAPOLATION_CAPTURE.get();
             if (previous == this) throw new IllegalStateException("Recursive capture reuse");
             this.extrapolated = false;
@@ -63,10 +63,7 @@ public final class NoiseSampling {
         }
     }
 
-
-    public static double sample(ImprovedNoise noise,
-            long x, double xScale, double shiftX, long y, double yScale, double shiftY,
-            long z, double zScale, double shiftZ, int octave, double smear, double smearOffset) {
+    public static double sample(ImprovedNoise noise, long x, double xScale, double shiftX, long y, double yScale, double shiftY, long z, double zScale, double shiftZ, int octave, double smear, double smearOffset) {
         Axes axes = SCRATCH.get();
         WorldgenCoordinate.scale(x, xScale, octave, axes.x);
         WorldgenCoordinate.scale(y, yScale, octave, axes.y);
@@ -77,12 +74,8 @@ public final class NoiseSampling {
         return noise.sampleRouted(axes.x, axes.y, axes.z, smear, smearOffset);
     }
 
-    public static double sample(ImprovedNoise noise,
-            Int1088 x, double xScale, double shiftX, Int1088 y, double yScale, double shiftY,
-            Int1088 z, double zScale, double shiftZ, int octave, double smear, double smearOffset) {
-        if (x.fitsLong() && y.fitsLong() && z.fitsLong())
-            return sample(noise, x.lowLimb(), xScale, shiftX, y.lowLimb(), yScale, shiftY,
-                    z.lowLimb(), zScale, shiftZ, octave, smear, smearOffset);
+    public static double sample(ImprovedNoise noise, Int1088 x, double xScale, double shiftX, Int1088 y, double yScale, double shiftY, Int1088 z, double zScale, double shiftZ, int octave, double smear, double smearOffset) {
+        if (x.fitsLong() && y.fitsLong() && z.fitsLong()) return sample(noise, x.lowLimb(), xScale, shiftX, y.lowLimb(), yScale, shiftY, z.lowLimb(), zScale, shiftZ, octave, smear, smearOffset);
         Axes axes = SCRATCH.get();
         axes.prepareCaches();
         GeneratorConfig config = GenerationContext.current();
@@ -92,15 +85,28 @@ public final class NoiseSampling {
         return noise.sampleRouted(axes.x, axes.y, axes.z, smear, smearOffset);
     }
 
-    public static double sample(ImprovedNoise noise,
-            long[] x, int xo, int xl, double xScale, double shiftX,
-            long[] y, int yo, int yl, double yScale, double shiftY,
-            long[] z, int zo, int zl, double zScale, double shiftZ,
-            int octave, double smear, double smearOffset) {
-        if (WorldgenCoordinate.fitsLong(x, xo, xl) && WorldgenCoordinate.fitsLong(y, yo, yl)
-                && WorldgenCoordinate.fitsLong(z, zo, zl))
-            return sample(noise, x[xo], xScale, shiftX, y[yo], yScale, shiftY,
-                    z[zo], zScale, shiftZ, octave, smear, smearOffset);
+    public static double sample(
+            ImprovedNoise noise,
+            long[] x,
+            int xo,
+            int xl,
+            double xScale,
+            double shiftX,
+            long[] y,
+            int yo,
+            int yl,
+            double yScale,
+            double shiftY,
+            long[] z,
+            int zo,
+            int zl,
+            double zScale,
+            double shiftZ,
+            int octave,
+            double smear,
+            double smearOffset) {
+        if (WorldgenCoordinate.fitsLong(x, xo, xl) && WorldgenCoordinate.fitsLong(y, yo, yl) && WorldgenCoordinate.fitsLong(z, zo, zl))
+            return sample(noise, x[xo], xScale, shiftX, y[yo], yScale, shiftY, z[zo], zScale, shiftZ, octave, smear, smearOffset);
         Axes axes = SCRATCH.get();
         axes.prepareCaches();
         GeneratorConfig config = GenerationContext.current();
@@ -120,10 +126,8 @@ public final class NoiseSampling {
         GeneratorMode mode = config.mode();
         long cell = axis.lattice + carry;
         boolean overflow = ((axis.lattice ^ cell) & (carry ^ cell)) < 0L;
-        if (mode != GeneratorMode.PATCHED && (!Double.isNaN(axis.failureMagnitude) || overflow
-                || mode.uses32BitArithmetic() && (cell < Integer.MIN_VALUE || cell > Integer.MAX_VALUE))) {
-            double failure = !Double.isNaN(axis.failureMagnitude) ? axis.failureMagnitude + shift
-                    : (double) axis.lattice + local;
+        if (mode != GeneratorMode.PATCHED && (!Double.isNaN(axis.failureMagnitude) || overflow || mode.uses32BitArithmetic() && (cell < Integer.MIN_VALUE || cell > Integer.MAX_VALUE))) {
+            double failure = !Double.isNaN(axis.failureMagnitude) ? axis.failureMagnitude + shift : (double) axis.lattice + local;
             long floor = FarlandsMode.floor(failure, mode.uses32BitArithmetic());
             axis.lattice = floor;
             axis.fraction = failure - (double) floor;
@@ -136,6 +140,7 @@ public final class NoiseSampling {
 
     private static final class Axes {
         AxisCache cx, cy, cz;
+
         void prepareCaches() {
             if (cx == null) {
                 cx = new AxisCache();
@@ -143,15 +148,13 @@ public final class NoiseSampling {
                 cz = new AxisCache();
             }
         }
+
         final PreciseNoiseCoordinate.Split x = new PreciseNoiseCoordinate.Split();
         final PreciseNoiseCoordinate.Split y = new PreciseNoiseCoordinate.Split();
         final PreciseNoiseCoordinate.Split z = new PreciseNoiseCoordinate.Split();
     }
 
-    /** Bounded per-thread memo of exact routed axes, shared by neighbouring samples.
-     * Never reduce coordinates modulo a period: upper words affect the gradients.
-     * Cache only the final vertex pair, not mutable extended-lattice scratch.
-     */
+    /** Bounded per-thread memo of exact routed axes, shared by neighbouring samples. Never reduce coordinates modulo a period: upper words affect the gradients. Cache only the final vertex pair, not mutable extended-lattice scratch. */
     private static final class AxisCache {
         private static final int SIZE = 2048;
         final long[] keys = new long[SIZE * Int1088.LIMBS];
@@ -162,19 +165,15 @@ public final class NoiseSampling {
         final GeneratorConfig[] configs = new GeneratorConfig[SIZE];
 
         private int slot(long low, double scale, int octave, double shift) {
-            long hash = low * 0x9e3779b97f4a7c15L ^ Double.doubleToRawLongBits(scale)
-                    ^ Long.rotateLeft(Double.doubleToRawLongBits(shift), 23) ^ octave * 0x632be59bd9b4e019L;
+            long hash = low * 0x9e3779b97f4a7c15L ^ Double.doubleToRawLongBits(scale) ^ Long.rotateLeft(Double.doubleToRawLongBits(shift), 23) ^ octave * 0x632be59bd9b4e019L;
             return (int) net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(hash) & (SIZE - 1);
         }
 
         private boolean matches(int slot, int length, double scale, int octave, double shift, GeneratorConfig config) {
-            return lengths[slot] == length && configs[slot] == config
-                    && scales[slot] == Double.doubleToRawLongBits(scale) && octaves[slot] == octave
-                    && shifts[slot] == Double.doubleToRawLongBits(shift);
+            return lengths[slot] == length && configs[slot] == config && scales[slot] == Double.doubleToRawLongBits(scale) && octaves[slot] == octave && shifts[slot] == Double.doubleToRawLongBits(shift);
         }
 
-        void sample(long value, double scale, int octave, double shift, PreciseNoiseCoordinate.Split out,
-                GeneratorConfig config) {
+        void sample(long value, double scale, int octave, double shift, PreciseNoiseCoordinate.Split out, GeneratorConfig config) {
             int slot = slot(value, scale, octave, shift);
             if (matches(slot, 1, scale, octave, shift, config) && keys[slot * Int1088.LIMBS] == value) {
                 load(slot, out);
@@ -185,31 +184,34 @@ public final class NoiseSampling {
             keys[slot * Int1088.LIMBS] = value;
         }
 
-        void sample(Int1088 value, double scale, int octave, double shift, PreciseNoiseCoordinate.Split out,
-                GeneratorConfig config) {
+        void sample(Int1088 value, double scale, int octave, double shift, PreciseNoiseCoordinate.Split out, GeneratorConfig config) {
             int length = value.limbCount(), slot = slot(value.lowLimb(), scale, octave, shift);
             boolean hit = matches(slot, length, scale, octave, shift, config);
             for (int i = 0; hit && i < length; ++i) hit = keys[slot * Int1088.LIMBS + i] == value.limb(i);
-            if (hit) { load(slot, out); return; }
+            if (hit) {
+                load(slot, out);
+                return;
+            }
             WorldgenCoordinate.scale(value, scale, octave, out);
             save(slot, length, scale, octave, shift, out, config);
             for (int i = 0; i < length; ++i) keys[slot * Int1088.LIMBS + i] = value.limb(i);
         }
 
-        void sample(long[] value, int offset, int length, double scale, int octave, double shift,
-                PreciseNoiseCoordinate.Split out, GeneratorConfig config) {
+        void sample(long[] value, int offset, int length, double scale, int octave, double shift, PreciseNoiseCoordinate.Split out, GeneratorConfig config) {
             length = net.minecraft.core.Int1088Math.canonicalLength(value, offset, length);
             int slot = slot(value[offset], scale, octave, shift);
             boolean hit = matches(slot, length, scale, octave, shift, config);
             for (int i = 0; hit && i < length; ++i) hit = keys[slot * Int1088.LIMBS + i] == value[offset + i];
-            if (hit) { load(slot, out); return; }
+            if (hit) {
+                load(slot, out);
+                return;
+            }
             WorldgenCoordinate.scale(value, offset, length, scale, octave, out);
             save(slot, length, scale, octave, shift, out, config);
             System.arraycopy(value, offset, keys, slot * Int1088.LIMBS, length);
         }
 
-        private void save(int slot, int length, double scale, int octave, double shift,
-                PreciseNoiseCoordinate.Split out, GeneratorConfig config) {
+        private void save(int slot, int length, double scale, int octave, double shift, PreciseNoiseCoordinate.Split out, GeneratorConfig config) {
             route(out, shift, config);
             out.computeVertices();
             out.verticesReady = true;

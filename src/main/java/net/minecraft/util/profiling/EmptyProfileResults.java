@@ -7,8 +7,7 @@ import java.util.List;
 public class EmptyProfileResults implements ProfileResults {
     public static final EmptyProfileResults EMPTY = new EmptyProfileResults();
 
-    private EmptyProfileResults() {
-    }
+    private EmptyProfileResults() {}
 
     public List<ResultField> getTimes(String pSectionPath) {
         return Collections.emptyList();

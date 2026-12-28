@@ -1,7 +1,8 @@
 package net.minecraft.util.profiling;
 
-import java.util.function.Supplier;
 import net.minecraft.util.profiling.metrics.MetricCategory;
+
+import java.util.function.Supplier;
 
 public interface ProfilerFiller {
     String ROOT = "root";
@@ -38,57 +39,59 @@ public interface ProfilerFiller {
         if (pFirst == InactiveProfiler.INSTANCE) {
             return pSecond;
         } else {
-            return pSecond == InactiveProfiler.INSTANCE ? pFirst : new ProfilerFiller() {
-                public void startTick() {
-                    pFirst.startTick();
-                    pSecond.startTick();
-                }
+            return pSecond == InactiveProfiler.INSTANCE
+                    ? pFirst
+                    : new ProfilerFiller() {
+                        public void startTick() {
+                            pFirst.startTick();
+                            pSecond.startTick();
+                        }
 
-                public void endTick() {
-                    pFirst.endTick();
-                    pSecond.endTick();
-                }
+                        public void endTick() {
+                            pFirst.endTick();
+                            pSecond.endTick();
+                        }
 
-                public void push(String p_18594_) {
-                    pFirst.push(p_18594_);
-                    pSecond.push(p_18594_);
-                }
+                        public void push(String p_18594_) {
+                            pFirst.push(p_18594_);
+                            pSecond.push(p_18594_);
+                        }
 
-                public void push(Supplier<String> p_18596_) {
-                    pFirst.push(p_18596_);
-                    pSecond.push(p_18596_);
-                }
+                        public void push(Supplier<String> p_18596_) {
+                            pFirst.push(p_18596_);
+                            pSecond.push(p_18596_);
+                        }
 
-                public void markForCharting(MetricCategory p_145961_) {
-                    pFirst.markForCharting(p_145961_);
-                    pSecond.markForCharting(p_145961_);
-                }
+                        public void markForCharting(MetricCategory p_145961_) {
+                            pFirst.markForCharting(p_145961_);
+                            pSecond.markForCharting(p_145961_);
+                        }
 
-                public void pop() {
-                    pFirst.pop();
-                    pSecond.pop();
-                }
+                        public void pop() {
+                            pFirst.pop();
+                            pSecond.pop();
+                        }
 
-                public void popPush(String p_18599_) {
-                    pFirst.popPush(p_18599_);
-                    pSecond.popPush(p_18599_);
-                }
+                        public void popPush(String p_18599_) {
+                            pFirst.popPush(p_18599_);
+                            pSecond.popPush(p_18599_);
+                        }
 
-                public void popPush(Supplier<String> p_18601_) {
-                    pFirst.popPush(p_18601_);
-                    pSecond.popPush(p_18601_);
-                }
+                        public void popPush(Supplier<String> p_18601_) {
+                            pFirst.popPush(p_18601_);
+                            pSecond.popPush(p_18601_);
+                        }
 
-                public void incrementCounter(String p_185263_, int p_185264_) {
-                    pFirst.incrementCounter(p_185263_, p_185264_);
-                    pSecond.incrementCounter(p_185263_, p_185264_);
-                }
+                        public void incrementCounter(String p_185263_, int p_185264_) {
+                            pFirst.incrementCounter(p_185263_, p_185264_);
+                            pSecond.incrementCounter(p_185263_, p_185264_);
+                        }
 
-                public void incrementCounter(Supplier<String> p_185266_, int p_185267_) {
-                    pFirst.incrementCounter(p_185266_, p_185267_);
-                    pSecond.incrementCounter(p_185266_, p_185267_);
-                }
-            };
+                        public void incrementCounter(Supplier<String> p_185266_, int p_185267_) {
+                            pFirst.incrementCounter(p_185266_, p_185267_);
+                            pSecond.incrementCounter(p_185266_, p_185267_);
+                        }
+                    };
         }
     }
 }

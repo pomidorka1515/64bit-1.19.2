@@ -1,10 +1,7 @@
 package net.minecraft.world.entity.animal;
 
 import com.google.common.collect.Maps;
-import java.util.Arrays;
-import java.util.Map;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -60,30 +57,45 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
+import java.util.Arrays;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
+
 public class Sheep extends Animal implements Shearable {
     private static final int EAT_ANIMATION_TICKS = 40;
     private static final EntityDataAccessor<Byte> DATA_WOOL_ID = SynchedEntityData.defineId(Sheep.class, EntityDataSerializers.BYTE);
-    private static final Map<DyeColor, ItemLike> ITEM_BY_DYE = Util.make(Maps.newEnumMap(DyeColor.class), (p_29841_) -> {
-        p_29841_.put(DyeColor.WHITE, Blocks.WHITE_WOOL);
-        p_29841_.put(DyeColor.ORANGE, Blocks.ORANGE_WOOL);
-        p_29841_.put(DyeColor.MAGENTA, Blocks.MAGENTA_WOOL);
-        p_29841_.put(DyeColor.LIGHT_BLUE, Blocks.LIGHT_BLUE_WOOL);
-        p_29841_.put(DyeColor.YELLOW, Blocks.YELLOW_WOOL);
-        p_29841_.put(DyeColor.LIME, Blocks.LIME_WOOL);
-        p_29841_.put(DyeColor.PINK, Blocks.PINK_WOOL);
-        p_29841_.put(DyeColor.GRAY, Blocks.GRAY_WOOL);
-        p_29841_.put(DyeColor.LIGHT_GRAY, Blocks.LIGHT_GRAY_WOOL);
-        p_29841_.put(DyeColor.CYAN, Blocks.CYAN_WOOL);
-        p_29841_.put(DyeColor.PURPLE, Blocks.PURPLE_WOOL);
-        p_29841_.put(DyeColor.BLUE, Blocks.BLUE_WOOL);
-        p_29841_.put(DyeColor.BROWN, Blocks.BROWN_WOOL);
-        p_29841_.put(DyeColor.GREEN, Blocks.GREEN_WOOL);
-        p_29841_.put(DyeColor.RED, Blocks.RED_WOOL);
-        p_29841_.put(DyeColor.BLACK, Blocks.BLACK_WOOL);
-    });
-    private static final Map<DyeColor, float[]> COLORARRAY_BY_COLOR = Maps.<DyeColor, float[]>newEnumMap(Arrays.stream(DyeColor.values()).collect(Collectors.toMap((p_29868_) -> {
-        return p_29868_;
-    }, Sheep::createSheepColor)));
+    private static final Map<DyeColor, ItemLike> ITEM_BY_DYE =
+            Util.make(
+                    Maps.newEnumMap(DyeColor.class),
+                    p_29841_ -> {
+                        p_29841_.put(DyeColor.WHITE, Blocks.WHITE_WOOL);
+                        p_29841_.put(DyeColor.ORANGE, Blocks.ORANGE_WOOL);
+                        p_29841_.put(DyeColor.MAGENTA, Blocks.MAGENTA_WOOL);
+                        p_29841_.put(DyeColor.LIGHT_BLUE, Blocks.LIGHT_BLUE_WOOL);
+                        p_29841_.put(DyeColor.YELLOW, Blocks.YELLOW_WOOL);
+                        p_29841_.put(DyeColor.LIME, Blocks.LIME_WOOL);
+                        p_29841_.put(DyeColor.PINK, Blocks.PINK_WOOL);
+                        p_29841_.put(DyeColor.GRAY, Blocks.GRAY_WOOL);
+                        p_29841_.put(DyeColor.LIGHT_GRAY, Blocks.LIGHT_GRAY_WOOL);
+                        p_29841_.put(DyeColor.CYAN, Blocks.CYAN_WOOL);
+                        p_29841_.put(DyeColor.PURPLE, Blocks.PURPLE_WOOL);
+                        p_29841_.put(DyeColor.BLUE, Blocks.BLUE_WOOL);
+                        p_29841_.put(DyeColor.BROWN, Blocks.BROWN_WOOL);
+                        p_29841_.put(DyeColor.GREEN, Blocks.GREEN_WOOL);
+                        p_29841_.put(DyeColor.RED, Blocks.RED_WOOL);
+                        p_29841_.put(DyeColor.BLACK, Blocks.BLACK_WOOL);
+                    });
+    private static final Map<DyeColor, float[]> COLORARRAY_BY_COLOR =
+            Maps.<DyeColor, float[]>newEnumMap(
+                    Arrays.stream(DyeColor.values())
+                            .collect(
+                                    Collectors.toMap(
+                                            p_29868_ -> {
+                                                return p_29868_;
+                                            },
+                                            Sheep::createSheepColor)));
     private int eatAnimationTick;
     private EatBlockGoal eatBlockGoal;
 
@@ -215,9 +227,12 @@ public class Sheep extends Animal implements Shearable {
             if (!this.level.isClientSide && this.readyForShearing()) {
                 this.shear(SoundSource.PLAYERS);
                 this.gameEvent(GameEvent.SHEAR, pPlayer);
-                itemstack.hurtAndBreak(1, pPlayer, (p_29822_) -> {
-                    p_29822_.broadcastBreakEvent(pHand);
-                });
+                itemstack.hurtAndBreak(
+                        1,
+                        pPlayer,
+                        p_29822_ -> {
+                            p_29822_.broadcastBreakEvent(pHand);
+                        });
                 return InteractionResult.SUCCESS;
             } else {
                 return InteractionResult.CONSUME;
@@ -235,7 +250,10 @@ public class Sheep extends Animal implements Shearable {
         for (int j = 0; j < i; ++j) {
             ItemEntity itementity = this.spawnAtLocation(ITEM_BY_DYE.get(this.getColor()), 1);
             if (itementity != null) {
-                itementity.setDeltaMovement(itementity.getDeltaMovement().add((double) ((this.random.nextFloat() - this.random.nextFloat()) * 0.1F), (double) (this.random.nextFloat() * 0.05F), (double) ((this.random.nextFloat() - this.random.nextFloat()) * 0.1F)));
+                itementity.setDeltaMovement(
+                        itementity
+                                .getDeltaMovement()
+                                .add((double) ((this.random.nextFloat() - this.random.nextFloat()) * 0.1F), (double) (this.random.nextFloat() * 0.05F), (double) ((this.random.nextFloat() - this.random.nextFloat()) * 0.1F)));
             }
         }
     }
@@ -334,12 +352,15 @@ public class Sheep extends Animal implements Shearable {
         DyeColor dyecolor = ((Sheep) pFather).getColor();
         DyeColor dyecolor1 = ((Sheep) pMother).getColor();
         CraftingContainer craftingcontainer = makeContainer(dyecolor, dyecolor1);
-        return this.level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, craftingcontainer, this.level).map((p_29828_) -> {
-                                                                                                                 return p_29828_.assemble(craftingcontainer);
-                                                                                                             })
+        return this.level
+                .getRecipeManager()
+                .getRecipeFor(RecipeType.CRAFTING, craftingcontainer, this.level)
+                .map(p_29828_ -> {
+                    return p_29828_.assemble(craftingcontainer);
+                })
                 .map(ItemStack::getItem)
-                .filter(DyeItem.class ::isInstance)
-                .map(DyeItem.class ::cast)
+                .filter(DyeItem.class::isInstance)
+                .map(DyeItem.class::cast)
                 .map(DyeItem::getDyeColor)
                 .orElseGet(() -> {
                     return this.level.random.nextBoolean() ? dyecolor : dyecolor1;
@@ -347,15 +368,19 @@ public class Sheep extends Animal implements Shearable {
     }
 
     private static CraftingContainer makeContainer(DyeColor pFatherColor, DyeColor pMotherColor) {
-        CraftingContainer craftingcontainer = new CraftingContainer(new AbstractContainerMenu((MenuType) null, -1) {
-            public ItemStack quickMoveStack(Player p_218264_, int p_218265_) {
-                return ItemStack.EMPTY;
-            }
+        CraftingContainer craftingcontainer =
+                new CraftingContainer(
+                        new AbstractContainerMenu((MenuType) null, -1) {
+                            public ItemStack quickMoveStack(Player p_218264_, int p_218265_) {
+                                return ItemStack.EMPTY;
+                            }
 
-            public boolean stillValid(Player p_29888_) {
-                return false;
-            }
-        }, 2, 1);
+                            public boolean stillValid(Player p_29888_) {
+                                return false;
+                            }
+                        },
+                        2,
+                        1);
         craftingcontainer.setItem(0, new ItemStack(DyeItem.byColor(pFatherColor)));
         craftingcontainer.setItem(1, new ItemStack(DyeItem.byColor(pMotherColor)));
         return craftingcontainer;

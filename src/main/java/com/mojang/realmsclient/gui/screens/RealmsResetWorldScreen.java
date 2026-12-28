@@ -13,7 +13,7 @@ import com.mojang.realmsclient.util.task.LongRunningTask;
 import com.mojang.realmsclient.util.task.ResettingGeneratedWorldTask;
 import com.mojang.realmsclient.util.task.ResettingTemplateWorldTask;
 import com.mojang.realmsclient.util.task.SwitchSlotTask;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -24,7 +24,10 @@ import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class RealmsResetWorldScreen extends RealmsScreen {
@@ -78,48 +81,92 @@ public class RealmsResetWorldScreen extends RealmsScreen {
     }
 
     public void init() {
-        this.addRenderableWidget(new Button(this.width / 2 - 40, row(14) - 10, 80, 20, this.buttonTitle, (p_89419_) -> {
-            this.minecraft.setScreen(this.lastScreen);
-        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 40,
+                        row(14) - 10,
+                        80,
+                        20,
+                        this.buttonTitle,
+                        p_89419_ -> {
+                            this.minecraft.setScreen(this.lastScreen);
+                        }));
         (new Thread("Realms-reset-world-fetcher") {
-            public void run() {
-                RealmsClient realmsclient = RealmsClient.create();
+                    public void run() {
+                        RealmsClient realmsclient = RealmsClient.create();
 
-                try {
-                    WorldTemplatePaginatedList worldtemplatepaginatedlist = realmsclient.fetchWorldTemplates(1, 10, RealmsServer.WorldType.NORMAL);
-                    WorldTemplatePaginatedList worldtemplatepaginatedlist1 = realmsclient.fetchWorldTemplates(1, 10, RealmsServer.WorldType.ADVENTUREMAP);
-                    WorldTemplatePaginatedList worldtemplatepaginatedlist2 = realmsclient.fetchWorldTemplates(1, 10, RealmsServer.WorldType.EXPERIENCE);
-                    WorldTemplatePaginatedList worldtemplatepaginatedlist3 = realmsclient.fetchWorldTemplates(1, 10, RealmsServer.WorldType.INSPIRATION);
-                    RealmsResetWorldScreen.this.minecraft.execute(() -> {
-                        RealmsResetWorldScreen.this.templates = worldtemplatepaginatedlist;
-                        RealmsResetWorldScreen.this.adventuremaps = worldtemplatepaginatedlist1;
-                        RealmsResetWorldScreen.this.experiences = worldtemplatepaginatedlist2;
-                        RealmsResetWorldScreen.this.inspirations = worldtemplatepaginatedlist3;
-                    });
-                } catch (RealmsServiceException realmsserviceexception) {
-                    RealmsResetWorldScreen.LOGGER.error("Couldn't fetch templates in reset world", (Throwable) realmsserviceexception);
-                }
-            }
-        }).start();
+                        try {
+                            WorldTemplatePaginatedList worldtemplatepaginatedlist = realmsclient.fetchWorldTemplates(1, 10, RealmsServer.WorldType.NORMAL);
+                            WorldTemplatePaginatedList worldtemplatepaginatedlist1 = realmsclient.fetchWorldTemplates(1, 10, RealmsServer.WorldType.ADVENTUREMAP);
+                            WorldTemplatePaginatedList worldtemplatepaginatedlist2 = realmsclient.fetchWorldTemplates(1, 10, RealmsServer.WorldType.EXPERIENCE);
+                            WorldTemplatePaginatedList worldtemplatepaginatedlist3 = realmsclient.fetchWorldTemplates(1, 10, RealmsServer.WorldType.INSPIRATION);
+                            RealmsResetWorldScreen.this.minecraft.execute(() -> {
+                                RealmsResetWorldScreen.this.templates = worldtemplatepaginatedlist;
+                                RealmsResetWorldScreen.this.adventuremaps = worldtemplatepaginatedlist1;
+                                RealmsResetWorldScreen.this.experiences = worldtemplatepaginatedlist2;
+                                RealmsResetWorldScreen.this.inspirations = worldtemplatepaginatedlist3;
+                            });
+                        } catch (RealmsServiceException realmsserviceexception) {
+                            RealmsResetWorldScreen.LOGGER.error("Couldn't fetch templates in reset world", (Throwable) realmsserviceexception);
+                        }
+                    }
+                })
+                .start();
         this.addLabel(new RealmsLabel(this.subtitle, this.width / 2, 22, this.subtitleColor));
-        this.addRenderableWidget(new RealmsResetWorldScreen.FrameButton(this.frame(1), row(0) + 10, Component.translatable("mco.reset.world.generate"), NEW_WORLD_LOCATION, (p_89417_) -> {
-            this.minecraft.setScreen(new RealmsResetNormalWorldScreen(this::generationSelectionCallback, this.title));
-        }));
-        this.addRenderableWidget(new RealmsResetWorldScreen.FrameButton(this.frame(2), row(0) + 10, Component.translatable("mco.reset.world.upload"), UPLOAD_LOCATION, (p_89415_) -> {
-            this.minecraft.setScreen(new RealmsSelectFileToUploadScreen(this.serverData.id, this.slot != -1 ? this.slot : this.serverData.activeSlot, this, this.callback));
-        }));
-        this.addRenderableWidget(new RealmsResetWorldScreen.FrameButton(this.frame(3), row(0) + 10, Component.translatable("mco.reset.world.template"), SURVIVAL_SPAWN_LOCATION, (p_89412_) -> {
-            this.minecraft.setScreen(new RealmsSelectWorldTemplateScreen(Component.translatable("mco.reset.world.template"), this::templateSelectionCallback, RealmsServer.WorldType.NORMAL, this.templates));
-        }));
-        this.addRenderableWidget(new RealmsResetWorldScreen.FrameButton(this.frame(1), row(6) + 20, Component.translatable("mco.reset.world.adventure"), ADVENTURE_MAP_LOCATION, (p_89407_) -> {
-            this.minecraft.setScreen(new RealmsSelectWorldTemplateScreen(Component.translatable("mco.reset.world.adventure"), this::templateSelectionCallback, RealmsServer.WorldType.ADVENTUREMAP, this.adventuremaps));
-        }));
-        this.addRenderableWidget(new RealmsResetWorldScreen.FrameButton(this.frame(2), row(6) + 20, Component.translatable("mco.reset.world.experience"), EXPERIENCE_LOCATION, (p_89402_) -> {
-            this.minecraft.setScreen(new RealmsSelectWorldTemplateScreen(Component.translatable("mco.reset.world.experience"), this::templateSelectionCallback, RealmsServer.WorldType.EXPERIENCE, this.experiences));
-        }));
-        this.addRenderableWidget(new RealmsResetWorldScreen.FrameButton(this.frame(3), row(6) + 20, Component.translatable("mco.reset.world.inspiration"), INSPIRATION_LOCATION, (p_89381_) -> {
-            this.minecraft.setScreen(new RealmsSelectWorldTemplateScreen(Component.translatable("mco.reset.world.inspiration"), this::templateSelectionCallback, RealmsServer.WorldType.INSPIRATION, this.inspirations));
-        }));
+        this.addRenderableWidget(
+                new RealmsResetWorldScreen.FrameButton(
+                        this.frame(1),
+                        row(0) + 10,
+                        Component.translatable("mco.reset.world.generate"),
+                        NEW_WORLD_LOCATION,
+                        p_89417_ -> {
+                            this.minecraft.setScreen(new RealmsResetNormalWorldScreen(this::generationSelectionCallback, this.title));
+                        }));
+        this.addRenderableWidget(
+                new RealmsResetWorldScreen.FrameButton(
+                        this.frame(2),
+                        row(0) + 10,
+                        Component.translatable("mco.reset.world.upload"),
+                        UPLOAD_LOCATION,
+                        p_89415_ -> {
+                            this.minecraft.setScreen(new RealmsSelectFileToUploadScreen(this.serverData.id, this.slot != -1 ? this.slot : this.serverData.activeSlot, this, this.callback));
+                        }));
+        this.addRenderableWidget(
+                new RealmsResetWorldScreen.FrameButton(
+                        this.frame(3),
+                        row(0) + 10,
+                        Component.translatable("mco.reset.world.template"),
+                        SURVIVAL_SPAWN_LOCATION,
+                        p_89412_ -> {
+                            this.minecraft.setScreen(new RealmsSelectWorldTemplateScreen(Component.translatable("mco.reset.world.template"), this::templateSelectionCallback, RealmsServer.WorldType.NORMAL, this.templates));
+                        }));
+        this.addRenderableWidget(
+                new RealmsResetWorldScreen.FrameButton(
+                        this.frame(1),
+                        row(6) + 20,
+                        Component.translatable("mco.reset.world.adventure"),
+                        ADVENTURE_MAP_LOCATION,
+                        p_89407_ -> {
+                            this.minecraft.setScreen(new RealmsSelectWorldTemplateScreen(Component.translatable("mco.reset.world.adventure"), this::templateSelectionCallback, RealmsServer.WorldType.ADVENTUREMAP, this.adventuremaps));
+                        }));
+        this.addRenderableWidget(
+                new RealmsResetWorldScreen.FrameButton(
+                        this.frame(2),
+                        row(6) + 20,
+                        Component.translatable("mco.reset.world.experience"),
+                        EXPERIENCE_LOCATION,
+                        p_89402_ -> {
+                            this.minecraft.setScreen(new RealmsSelectWorldTemplateScreen(Component.translatable("mco.reset.world.experience"), this::templateSelectionCallback, RealmsServer.WorldType.EXPERIENCE, this.experiences));
+                        }));
+        this.addRenderableWidget(
+                new RealmsResetWorldScreen.FrameButton(
+                        this.frame(3),
+                        row(6) + 20,
+                        Component.translatable("mco.reset.world.inspiration"),
+                        INSPIRATION_LOCATION,
+                        p_89381_ -> {
+                            this.minecraft.setScreen(new RealmsSelectWorldTemplateScreen(Component.translatable("mco.reset.world.inspiration"), this::templateSelectionCallback, RealmsServer.WorldType.INSPIRATION, this.inspirations));
+                        }));
     }
 
     public Component getNarrationMessage() {
@@ -175,9 +222,13 @@ public class RealmsResetWorldScreen extends RealmsScreen {
     }
 
     public void switchSlot(Runnable p_89383_) {
-        this.startTask(new SwitchSlotTask(this.serverData.id, this.slot, () -> {
-            this.minecraft.execute(p_89383_);
-        }));
+        this.startTask(
+                new SwitchSlotTask(
+                        this.serverData.id,
+                        this.slot,
+                        () -> {
+                            this.minecraft.execute(p_89383_);
+                        }));
     }
 
     private void templateSelectionCallback(@Nullable WorldTemplate p_167454_) {

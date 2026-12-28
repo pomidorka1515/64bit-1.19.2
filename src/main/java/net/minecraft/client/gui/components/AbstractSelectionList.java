@@ -8,12 +8,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import java.util.AbstractList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Objects;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
@@ -26,6 +21,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.AbstractList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entry<E>> extends AbstractContainerEventHandler implements Widget, NarratableEntry {
@@ -44,12 +47,10 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     private boolean renderHeader;
     protected int headerHeight;
     private boolean scrolling;
-    @Nullable
-    private E selected;
+    @Nullable private E selected;
     private boolean renderBackground = true;
     private boolean renderTopAndBottom = true;
-    @Nullable
-    private E hovered;
+    @Nullable private E hovered;
 
     public AbstractSelectionList(Minecraft pMinecraft, int pWidth, int pHeight, int pY0, int pY1, int pItemHeight) {
         this.minecraft = pMinecraft;
@@ -172,17 +173,13 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return this.getItemCount() * this.itemHeight + this.headerHeight;
     }
 
-    protected void clickedHeader(int pMouseX, int pMouseY) {
-    }
+    protected void clickedHeader(int pMouseX, int pMouseY) {}
 
-    protected void renderHeader(PoseStack pPoseStack, int pX, int pY, Tesselator pTesselator) {
-    }
+    protected void renderHeader(PoseStack pPoseStack, int pX, int pY, Tesselator pTesselator) {}
 
-    protected void renderBackground(PoseStack pPoseStack) {
-    }
+    protected void renderBackground(PoseStack pPoseStack) {}
 
-    protected void renderDecorations(PoseStack pPoseStack, int pMouseX, int pMouseY) {
-    }
+    protected void renderDecorations(PoseStack pPoseStack, int pMouseX, int pMouseY) {}
 
     public void render(PoseStack pPoseStack, int pMouseX, int pMouseY, float pPartialTick) {
         this.renderBackground(pPoseStack);
@@ -395,9 +392,11 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     }
 
     protected void moveSelection(AbstractSelectionList.SelectionDirection pOrdering) {
-        this.moveSelection(pOrdering, (p_93510_) -> {
-            return true;
-        });
+        this.moveSelection(
+                pOrdering,
+                p_93510_ -> {
+                    return true;
+                });
     }
 
     protected void refreshSelection() {
@@ -533,9 +532,10 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
 
     @OnlyIn(Dist.CLIENT)
     public abstract static class Entry<E extends AbstractSelectionList.Entry<E>> implements GuiEventListener {
-        /** @deprecated */
-        @Deprecated
-        AbstractSelectionList<E> list;
+        /**
+         * @deprecated
+         */
+        @Deprecated AbstractSelectionList<E> list;
 
         public abstract void render(PoseStack pPoseStack, int pIndex, int pTop, int pLeft, int pWidth, int pHeight, int pMouseX, int pMouseY, boolean pIsMouseOver, float pPartialTick);
 

@@ -4,8 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -22,8 +21,23 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyC
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Team;
 
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
+
 public class EntityPredicate {
-    public static final EntityPredicate ANY = new EntityPredicate(EntityTypePredicate.ANY, DistancePredicate.ANY, LocationPredicate.ANY, LocationPredicate.ANY, MobEffectsPredicate.ANY, NbtPredicate.ANY, EntityFlagsPredicate.ANY, EntityEquipmentPredicate.ANY, EntitySubPredicate.ANY, (String) null);
+    public static final EntityPredicate ANY =
+            new EntityPredicate(
+                    EntityTypePredicate.ANY,
+                    DistancePredicate.ANY,
+                    LocationPredicate.ANY,
+                    LocationPredicate.ANY,
+                    MobEffectsPredicate.ANY,
+                    NbtPredicate.ANY,
+                    EntityFlagsPredicate.ANY,
+                    EntityEquipmentPredicate.ANY,
+                    EntitySubPredicate.ANY,
+                    (String) null);
     private final EntityTypePredicate entityType;
     private final DistancePredicate distanceToPlayer;
     private final LocationPredicate location;
@@ -36,10 +50,19 @@ public class EntityPredicate {
     private final EntityPredicate vehicle;
     private final EntityPredicate passenger;
     private final EntityPredicate targetedEntity;
-    @Nullable
-    private final String team;
+    @Nullable private final String team;
 
-    private EntityPredicate(EntityTypePredicate pEntityType, DistancePredicate pDistanceToPlayer, LocationPredicate pLocation, LocationPredicate pSteppingOnLocation, MobEffectsPredicate pEffects, NbtPredicate pNbt, EntityFlagsPredicate pFlags, EntityEquipmentPredicate pEquipment, EntitySubPredicate pSubPredicate, @Nullable String pTeam) {
+    private EntityPredicate(
+            EntityTypePredicate pEntityType,
+            DistancePredicate pDistanceToPlayer,
+            LocationPredicate pLocation,
+            LocationPredicate pSteppingOnLocation,
+            MobEffectsPredicate pEffects,
+            NbtPredicate pNbt,
+            EntityFlagsPredicate pFlags,
+            EntityEquipmentPredicate pEquipment,
+            EntitySubPredicate pSubPredicate,
+            @Nullable String pTeam) {
         this.entityType = pEntityType;
         this.distanceToPlayer = pDistanceToPlayer;
         this.location = pLocation;
@@ -55,7 +78,20 @@ public class EntityPredicate {
         this.team = pTeam;
     }
 
-    EntityPredicate(EntityTypePredicate pEntityType, DistancePredicate pDistanceToPlayer, LocationPredicate pLocation, LocationPredicate pSteppingOnLocation, MobEffectsPredicate pEffects, NbtPredicate pNbt, EntityFlagsPredicate pFlags, EntityEquipmentPredicate pEquipment, EntitySubPredicate pSubPredicate, EntityPredicate pVehicle, EntityPredicate pPassenger, EntityPredicate pTargetedEntity, @Nullable String pTeam) {
+    EntityPredicate(
+            EntityTypePredicate pEntityType,
+            DistancePredicate pDistanceToPlayer,
+            LocationPredicate pLocation,
+            LocationPredicate pSteppingOnLocation,
+            MobEffectsPredicate pEffects,
+            NbtPredicate pNbt,
+            EntityFlagsPredicate pFlags,
+            EntityEquipmentPredicate pEquipment,
+            EntitySubPredicate pSubPredicate,
+            EntityPredicate pVehicle,
+            EntityPredicate pPassenger,
+            EntityPredicate pTargetedEntity,
+            @Nullable String pTeam) {
         this.entityType = pEntityType;
         this.distanceToPlayer = pDistanceToPlayer;
         this.location = pLocation;
@@ -113,9 +149,11 @@ public class EntityPredicate {
                     return false;
                 } else if (!this.vehicle.matches(pLevel, pPosition, pEntity.getVehicle())) {
                     return false;
-                } else if (this.passenger != ANY && pEntity.getPassengers().stream().noneMatch((p_150322_) -> {
-                               return this.passenger.matches(pLevel, pPosition, p_150322_);
-                           })) {
+                } else if (this.passenger != ANY
+                        && pEntity.getPassengers().stream()
+                                .noneMatch(p_150322_ -> {
+                                    return this.passenger.matches(pLevel, pPosition, p_150322_);
+                                })) {
                     return false;
                 } else if (!this.targetedEntity.matches(pLevel, pPosition, pEntity instanceof Mob ? ((Mob) pEntity).getTarget() : null)) {
                     return false;
@@ -154,7 +192,21 @@ public class EntityPredicate {
             EntityPredicate entitypredicate1 = fromJson(jsonobject.get("passenger"));
             EntityPredicate entitypredicate2 = fromJson(jsonobject.get("targeted_entity"));
             String s = GsonHelper.getAsString(jsonobject, "team", (String) null);
-            return (new EntityPredicate.Builder()).entityType(entitytypepredicate).distance(distancepredicate).located(locationpredicate).steppingOn(locationpredicate1).effects(mobeffectspredicate).nbt(nbtpredicate).flags(entityflagspredicate).equipment(entityequipmentpredicate).subPredicate(entitysubpredicate).team(s).vehicle(entitypredicate).passenger(entitypredicate1).targetedEntity(entitypredicate2).build();
+            return (new EntityPredicate.Builder())
+                    .entityType(entitytypepredicate)
+                    .distance(distancepredicate)
+                    .located(locationpredicate)
+                    .steppingOn(locationpredicate1)
+                    .effects(mobeffectspredicate)
+                    .nbt(nbtpredicate)
+                    .flags(entityflagspredicate)
+                    .equipment(entityequipmentpredicate)
+                    .subPredicate(entitysubpredicate)
+                    .team(s)
+                    .vehicle(entitypredicate)
+                    .passenger(entitypredicate1)
+                    .targetedEntity(entitypredicate2)
+                    .build();
         } else {
             return ANY;
         }
@@ -183,7 +235,11 @@ public class EntityPredicate {
     }
 
     public static LootContext createContext(ServerPlayer pPlayer, Entity pEntity) {
-        return (new LootContext.Builder(pPlayer.getLevel())).withParameter(LootContextParams.THIS_ENTITY, pEntity).withParameter(LootContextParams.ORIGIN, pPlayer.exactPositionVector()).withRandom(pPlayer.getRandom()).create(LootContextParamSets.ADVANCEMENT_ENTITY);
+        return (new LootContext.Builder(pPlayer.getLevel()))
+                .withParameter(LootContextParams.THIS_ENTITY, pEntity)
+                .withParameter(LootContextParams.ORIGIN, pPlayer.exactPositionVector())
+                .withRandom(pPlayer.getRandom())
+                .create(LootContextParamSets.ADVANCEMENT_ENTITY);
     }
 
     public static class Builder {
@@ -199,8 +255,7 @@ public class EntityPredicate {
         private EntityPredicate vehicle = EntityPredicate.ANY;
         private EntityPredicate passenger = EntityPredicate.ANY;
         private EntityPredicate targetedEntity = EntityPredicate.ANY;
-        @Nullable
-        private String team;
+        @Nullable private String team;
 
         public static EntityPredicate.Builder entity() {
             return new EntityPredicate.Builder();
@@ -282,7 +337,8 @@ public class EntityPredicate {
         }
 
         public EntityPredicate build() {
-            return new EntityPredicate(this.entityType, this.distanceToPlayer, this.location, this.steppingOnLocation, this.effects, this.nbt, this.flags, this.equipment, this.subPredicate, this.vehicle, this.passenger, this.targetedEntity, this.team);
+            return new EntityPredicate(
+                    this.entityType, this.distanceToPlayer, this.location, this.steppingOnLocation, this.effects, this.nbt, this.flags, this.equipment, this.subPredicate, this.vehicle, this.passenger, this.targetedEntity, this.team);
         }
     }
 

@@ -6,8 +6,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.math.Quaternion;
 import com.mojang.math.Vector3f;
-import java.util.Map;
-import java.util.stream.Stream;
+
 import net.minecraft.client.model.BoatModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -20,6 +19,9 @@ import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Map;
+import java.util.stream.Stream;
+
 @OnlyIn(Dist.CLIENT)
 public class BoatRenderer extends EntityRenderer<Boat> {
     private final Map<Boat.Type, Pair<ResourceLocation, BoatModel>> boatResources;
@@ -27,7 +29,16 @@ public class BoatRenderer extends EntityRenderer<Boat> {
     public BoatRenderer(EntityRendererProvider.Context p_234563_, boolean p_234564_) {
         super(p_234563_);
         this.shadowRadius = 0.8F;
-        this.boatResources = Stream.of(Boat.Type.values()).collect(ImmutableMap.toImmutableMap((p_173938_) -> { return p_173938_; }, (p_234575_) -> { return Pair.of(new ResourceLocation(getTextureLocation(p_234575_, p_234564_)), this.createBoatModel(p_234563_, p_234575_, p_234564_)); }));
+        this.boatResources =
+                Stream.of(Boat.Type.values())
+                        .collect(
+                                ImmutableMap.toImmutableMap(
+                                        p_173938_ -> {
+                                            return p_173938_;
+                                        },
+                                        p_234575_ -> {
+                                            return Pair.of(new ResourceLocation(getTextureLocation(p_234575_, p_234564_)), this.createBoatModel(p_234563_, p_234575_, p_234564_));
+                                        }));
     }
 
     private BoatModel createBoatModel(EntityRendererProvider.Context p_234569_, Boat.Type p_234570_, boolean p_234571_) {

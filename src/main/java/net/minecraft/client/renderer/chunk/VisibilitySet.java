@@ -1,9 +1,10 @@
 package net.minecraft.client.renderer.chunk;
 
-import java.util.Set;
 import net.minecraft.core.Direction;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Set;
 
 @OnlyIn(Dist.CLIENT)
 public class VisibilitySet {
@@ -35,8 +36,7 @@ public class VisibilitySet {
     }
 
     public void set(Direction pFace, Direction pOtherFace, boolean pVisible) {
-        long mask = 1L << (pFace.ordinal() + pOtherFace.ordinal() * FACINGS)
-                | 1L << (pOtherFace.ordinal() + pFace.ordinal() * FACINGS);
+        long mask = 1L << (pFace.ordinal() + pOtherFace.ordinal() * FACINGS) | 1L << (pOtherFace.ordinal() + pFace.ordinal() * FACINGS);
         if (pVisible) this.data |= mask;
         else this.data &= ~mask;
     }

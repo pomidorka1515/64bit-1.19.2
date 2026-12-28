@@ -4,17 +4,19 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
-import javax.annotation.Nullable;
+
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class DynamicTexture extends AbstractTexture {
     private static final Logger LOGGER = LogUtils.getLogger();
-    @Nullable
-    private NativeImage pixels;
+    @Nullable private NativeImage pixels;
 
     public DynamicTexture(NativeImage pPixels) {
         this.pixels = pPixels;
@@ -35,8 +37,7 @@ public class DynamicTexture extends AbstractTexture {
         TextureUtil.prepareImage(this.getId(), this.pixels.getWidth(), this.pixels.getHeight());
     }
 
-    public void load(ResourceManager pManager) {
-    }
+    public void load(ResourceManager pManager) {}
 
     public void upload() {
         if (this.pixels != null) {

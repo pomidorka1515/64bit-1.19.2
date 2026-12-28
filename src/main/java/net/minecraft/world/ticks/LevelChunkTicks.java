@@ -1,7 +1,13 @@
 package net.minecraft.world.ticks;
 
 import com.google.common.collect.ImmutableList;
+
 import it.unimi.dsi.fastutil.objects.ObjectOpenCustomHashSet;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.world.level.ChunkPos;
+
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
@@ -12,21 +18,16 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
+
 import javax.annotation.Nullable;
-import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.world.level.ChunkPos;
 
 public class LevelChunkTicks<T> implements SerializableTickContainer<T>, TickContainerAccess<T> {
     private final Queue<ScheduledTick<T>> tickQueue = new PriorityQueue<>(ScheduledTick.DRAIN_ORDER);
-    @Nullable
-    private List<SavedTick<T>> pendingTicks;
+    @Nullable private List<SavedTick<T>> pendingTicks;
     private final Set<ScheduledTick<?>> ticksPerPosition = new ObjectOpenCustomHashSet<>(ScheduledTick.UNIQUE_TICK_HASH);
-    @Nullable
-    private BiConsumer<LevelChunkTicks<T>, ScheduledTick<T>> onTickAdded;
+    @Nullable private BiConsumer<LevelChunkTicks<T>, ScheduledTick<T>> onTickAdded;
 
-    public LevelChunkTicks() {
-    }
+    public LevelChunkTicks() {}
 
     public LevelChunkTicks(List<SavedTick<T>> pPendingTicks) {
         this.pendingTicks = pPendingTicks;

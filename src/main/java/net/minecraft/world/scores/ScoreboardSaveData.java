@@ -110,12 +110,13 @@ public class ScoreboardSaveData extends SavedData {
     private void loadObjectives(ListTag pTag) {
         for (int i = 0; i < pTag.size(); ++i) {
             CompoundTag compoundtag = pTag.getCompound(i);
-            ObjectiveCriteria.byName(compoundtag.getString("CriteriaName")).ifPresent((p_83523_) -> {
-                String s = compoundtag.getString("Name");
-                Component component = Component.Serializer.fromJson(compoundtag.getString("DisplayName"));
-                ObjectiveCriteria.RenderType objectivecriteria$rendertype = ObjectiveCriteria.RenderType.byId(compoundtag.getString("RenderType"));
-                this.scoreboard.addObjective(s, p_83523_, component, objectivecriteria$rendertype);
-            });
+            ObjectiveCriteria.byName(compoundtag.getString("CriteriaName"))
+                    .ifPresent(p_83523_ -> {
+                        String s = compoundtag.getString("Name");
+                        Component component = Component.Serializer.fromJson(compoundtag.getString("DisplayName"));
+                        ObjectiveCriteria.RenderType objectivecriteria$rendertype = ObjectiveCriteria.RenderType.byId(compoundtag.getString("RenderType"));
+                        this.scoreboard.addObjective(s, p_83523_, component, objectivecriteria$rendertype);
+                    });
         }
     }
 

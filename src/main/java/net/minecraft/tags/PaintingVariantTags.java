@@ -7,8 +7,7 @@ import net.minecraft.world.entity.decoration.PaintingVariant;
 public class PaintingVariantTags {
     public static final TagKey<PaintingVariant> PLACEABLE = create("placeable");
 
-    private PaintingVariantTags() {
-    }
+    private PaintingVariantTags() {}
 
     private static TagKey<PaintingVariant> create(String pName) {
         return TagKey.create(Registry.PAINTING_VARIANT_REGISTRY, new ResourceLocation(pName));

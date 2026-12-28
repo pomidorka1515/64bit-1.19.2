@@ -10,9 +10,12 @@ public enum Markings {
     WHITE_DOTS(3),
     BLACK_DOTS(4);
 
-    private static final Markings[] BY_ID = Arrays.stream(values()).sorted(Comparator.comparingInt(Markings::getId)).toArray((p_30873_) -> {
-        return new Markings[p_30873_];
-    });
+    private static final Markings[] BY_ID =
+            Arrays.stream(values())
+                    .sorted(Comparator.comparingInt(Markings::getId))
+                    .toArray(p_30873_ -> {
+                        return new Markings[p_30873_];
+                    });
     private final int id;
 
     private Markings(int p_30868_) {

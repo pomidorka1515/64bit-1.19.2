@@ -1,11 +1,14 @@
 package net.minecraft.client;
 
 import com.google.common.collect.Lists;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.network.chat.FormattedText;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class ComponentCollector {

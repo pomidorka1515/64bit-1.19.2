@@ -1,8 +1,10 @@
 package net.minecraft.client.gui.screens;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+
 import net.minecraft.Util;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.gui.narration.NarratedElementType;
@@ -20,22 +22,25 @@ public class LevelLoadingScreen extends Screen {
     private final StoringChunkProgressListener progressListener;
     private long lastNarration = -1L;
     private boolean done;
-    private static final Object2IntMap<ChunkStatus> COLORS = Util.make(new Object2IntOpenHashMap<>(), (p_96157_) -> {
-        p_96157_.defaultReturnValue(0);
-        p_96157_.put(ChunkStatus.EMPTY, 5526612);
-        p_96157_.put(ChunkStatus.STRUCTURE_STARTS, 10066329);
-        p_96157_.put(ChunkStatus.STRUCTURE_REFERENCES, 6250897);
-        p_96157_.put(ChunkStatus.BIOMES, 8434258);
-        p_96157_.put(ChunkStatus.NOISE, 13750737);
-        p_96157_.put(ChunkStatus.SURFACE, 7497737);
-        p_96157_.put(ChunkStatus.CARVERS, 7169628);
-        p_96157_.put(ChunkStatus.LIQUID_CARVERS, 3159410);
-        p_96157_.put(ChunkStatus.FEATURES, 2213376);
-        p_96157_.put(ChunkStatus.LIGHT, 13421772);
-        p_96157_.put(ChunkStatus.SPAWN, 15884384);
-        p_96157_.put(ChunkStatus.HEIGHTMAPS, 15658734);
-        p_96157_.put(ChunkStatus.FULL, 16777215);
-    });
+    private static final Object2IntMap<ChunkStatus> COLORS =
+            Util.make(
+                    new Object2IntOpenHashMap<>(),
+                    p_96157_ -> {
+                        p_96157_.defaultReturnValue(0);
+                        p_96157_.put(ChunkStatus.EMPTY, 5526612);
+                        p_96157_.put(ChunkStatus.STRUCTURE_STARTS, 10066329);
+                        p_96157_.put(ChunkStatus.STRUCTURE_REFERENCES, 6250897);
+                        p_96157_.put(ChunkStatus.BIOMES, 8434258);
+                        p_96157_.put(ChunkStatus.NOISE, 13750737);
+                        p_96157_.put(ChunkStatus.SURFACE, 7497737);
+                        p_96157_.put(ChunkStatus.CARVERS, 7169628);
+                        p_96157_.put(ChunkStatus.LIQUID_CARVERS, 3159410);
+                        p_96157_.put(ChunkStatus.FEATURES, 2213376);
+                        p_96157_.put(ChunkStatus.LIGHT, 13421772);
+                        p_96157_.put(ChunkStatus.SPAWN, 15884384);
+                        p_96157_.put(ChunkStatus.HEIGHTMAPS, 15658734);
+                        p_96157_.put(ChunkStatus.FULL, 16777215);
+                    });
 
     public LevelLoadingScreen(StoringChunkProgressListener pProgressListener) {
         super(GameNarrator.NO_TITLE);

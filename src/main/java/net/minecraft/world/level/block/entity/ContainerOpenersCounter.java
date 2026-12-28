@@ -62,8 +62,7 @@ public abstract class ContainerOpenersCounter {
     }
 
     static boolean isWithinRecheckRange(SectorVec3 pLevel, BlockPos pPos) {
-        SectorVec3 origin = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.0D,
-                pPos.getY(), pPos.getZ(), 0.0D);
+        SectorVec3 origin = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.0D, pPos.getY(), pPos.getZ(), 0.0D);
         double x = pLevel.relativeX(origin);
         double y = pLevel.relativeY(origin);
         double z = pLevel.relativeZ(origin);

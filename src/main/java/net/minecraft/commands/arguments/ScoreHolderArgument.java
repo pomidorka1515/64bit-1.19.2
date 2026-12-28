@@ -8,11 +8,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
-import java.util.function.Supplier;
+
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -23,21 +19,30 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.function.Supplier;
+
 public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Result> {
-    public static final SuggestionProvider<CommandSourceStack> SUGGEST_SCORE_HOLDERS = (p_108221_, p_108222_) -> {
-        StringReader stringreader = new StringReader(p_108222_.getInput());
-        stringreader.setCursor(p_108222_.getStart());
-        EntitySelectorParser entityselectorparser = new EntitySelectorParser(stringreader);
+    public static final SuggestionProvider<CommandSourceStack> SUGGEST_SCORE_HOLDERS =
+            (p_108221_, p_108222_) -> {
+                StringReader stringreader = new StringReader(p_108222_.getInput());
+                stringreader.setCursor(p_108222_.getStart());
+                EntitySelectorParser entityselectorparser = new EntitySelectorParser(stringreader);
 
-        try {
-            entityselectorparser.parse();
-        } catch (CommandSyntaxException commandsyntaxexception) {
-        }
+                try {
+                    entityselectorparser.parse();
+                } catch (CommandSyntaxException commandsyntaxexception) {
+                }
 
-        return entityselectorparser.fillSuggestions(p_108222_, (p_171606_) -> {
-            SharedSuggestionProvider.suggest(p_108221_.getSource().getOnlinePlayerNames(), p_171606_);
-        });
-    };
+                return entityselectorparser.fillSuggestions(
+                        p_108222_,
+                        p_171606_ -> {
+                            SharedSuggestionProvider.suggest(p_108221_.getSource().getOnlinePlayerNames(), p_171606_);
+                        });
+            };
     private static final Collection<String> EXAMPLES = Arrays.asList("Player", "0123", "*", "@e");
     private static final SimpleCommandExceptionType ERROR_NO_RESULTS = new SimpleCommandExceptionType(Component.translatable("argument.scoreHolder.empty"));
     final boolean multiple;

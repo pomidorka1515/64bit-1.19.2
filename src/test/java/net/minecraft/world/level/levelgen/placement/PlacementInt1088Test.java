@@ -9,6 +9,7 @@ import net.minecraft.core.Int1088;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.feature.SpikeFeature;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -27,9 +28,7 @@ class PlacementInt1088Test {
         BlockPos pos = InSquarePlacement.spread().getPositions(null, actual, origin).findFirst().orElseThrow();
         assertEquals(origin.offset(expected.nextInt(16), 0, expected.nextInt(16)), pos);
         assertEquals(expected.nextLong(), actual.nextLong());
-        assertEquals(origin.offset(3, 2, 3), RandomOffsetPlacement.of(
-                net.minecraft.util.valueproviders.ConstantInt.of(3), net.minecraft.util.valueproviders.ConstantInt.of(2))
-                .getPositions(null, actual, origin).findFirst().orElseThrow());
+        assertEquals(origin.offset(3, 2, 3), RandomOffsetPlacement.of(net.minecraft.util.valueproviders.ConstantInt.of(3), net.minecraft.util.valueproviders.ConstantInt.of(2)).getPositions(null, actual, origin).findFirst().orElseThrow());
     }
 
     @Test

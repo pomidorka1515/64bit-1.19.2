@@ -15,6 +15,12 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.ProfileLookupCallback;
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.Util;
+import net.minecraft.core.UUIDUtil;
+
+import org.slf4j.Logger;
+
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -38,10 +44,8 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
+
 import javax.annotation.Nullable;
-import net.minecraft.Util;
-import net.minecraft.core.UUIDUtil;
-import org.slf4j.Logger;
 
 public class GameProfileCache {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -55,8 +59,7 @@ public class GameProfileCache {
     private final Gson gson = (new GsonBuilder()).create();
     private final File file;
     private final AtomicLong operationCount = new AtomicLong();
-    @Nullable
-    private Executor executor;
+    @Nullable private Executor executor;
 
     public GameProfileCache(GameProfileRepository pProfileRepository, File pFile) {
         this.profileRepository = pProfileRepository;
@@ -80,15 +83,16 @@ public class GameProfileCache {
 
     private static Optional<GameProfile> lookupGameProfile(GameProfileRepository pProfileRepo, String pName) {
         final AtomicReference<GameProfile> atomicreference = new AtomicReference<>();
-        ProfileLookupCallback profilelookupcallback = new ProfileLookupCallback() {
-            public void onProfileLookupSucceeded(GameProfile p_11017_) {
-                atomicreference.set(p_11017_);
-            }
+        ProfileLookupCallback profilelookupcallback =
+                new ProfileLookupCallback() {
+                    public void onProfileLookupSucceeded(GameProfile p_11017_) {
+                        atomicreference.set(p_11017_);
+                    }
 
-            public void onProfileLookupFailed(GameProfile p_11014_, Exception p_11015_) {
-                atomicreference.set((GameProfile) null);
-            }
-        };
+                    public void onProfileLookupFailed(GameProfile p_11014_, Exception p_11015_) {
+                        atomicreference.set((GameProfile) null);
+                    }
+                };
         pProfileRepo.findProfilesByNames(new String[] {pName}, Agent.MINECRAFT, profilelookupcallback);
         GameProfile gameprofile = atomicreference.get();
         if (!usesAuthentication() && gameprofile == null) {
@@ -157,17 +161,31 @@ public class GameProfileCache {
         } else {
             CompletableFuture<Optional<GameProfile>> completablefuture = this.requests.get(p_143968_);
             if (completablefuture != null) {
-                this.requests.put(p_143968_, completablefuture.whenCompleteAsync((p_143984_, p_143985_) -> {
-                    p_143969_.accept(p_143984_);
-                }, this.executor));
+                this.requests.put(
+                        p_143968_,
+                        completablefuture.whenCompleteAsync(
+                                (p_143984_, p_143985_) -> {
+                                    p_143969_.accept(p_143984_);
+                                },
+                                this.executor));
             } else {
-                this.requests.put(p_143968_, CompletableFuture.supplyAsync(() -> {
-                                                                  return this.get(p_143968_);
-                                                              }, Util.backgroundExecutor()).whenCompleteAsync((p_143965_, p_143966_) -> {
-                                                                                               this.requests.remove(p_143968_);
-                                                                                           }, this.executor).whenCompleteAsync((p_143978_, p_143979_) -> {
-                    p_143969_.accept(p_143978_);
-                }, this.executor));
+                this.requests.put(
+                        p_143968_,
+                        CompletableFuture.supplyAsync(
+                                        () -> {
+                                            return this.get(p_143968_);
+                                        },
+                                        Util.backgroundExecutor())
+                                .whenCompleteAsync(
+                                        (p_143965_, p_143966_) -> {
+                                            this.requests.remove(p_143968_);
+                                        },
+                                        this.executor)
+                                .whenCompleteAsync(
+                                        (p_143978_, p_143979_) -> {
+                                            p_143969_.accept(p_143978_);
+                                        },
+                                        this.executor));
             }
         }
     }
@@ -201,36 +219,37 @@ public class GameProfileCache {
             Reader reader = Files.newReader(this.file, StandardCharsets.UTF_8);
 
             Object object;
-        label61: {
-            try {
-                JsonArray jsonarray = this.gson.fromJson(reader, JsonArray.class);
-                if (jsonarray == null) {
-                    object = list;
-                    break label61;
-                }
-
-                DateFormat dateformat = createDateFormat();
-                jsonarray.forEach((p_143973_) -> {
-                    readGameProfile(p_143973_, dateformat).ifPresent(list::add);
-                });
-            } catch (Throwable throwable1) {
-                if (reader != null) {
-                    try {
-                        reader.close();
-                    } catch (Throwable throwable) {
-                        throwable1.addSuppressed(throwable);
+            label61:
+            {
+                try {
+                    JsonArray jsonarray = this.gson.fromJson(reader, JsonArray.class);
+                    if (jsonarray == null) {
+                        object = list;
+                        break label61;
                     }
+
+                    DateFormat dateformat = createDateFormat();
+                    jsonarray.forEach(p_143973_ -> {
+                        readGameProfile(p_143973_, dateformat).ifPresent(list::add);
+                    });
+                } catch (Throwable throwable1) {
+                    if (reader != null) {
+                        try {
+                            reader.close();
+                        } catch (Throwable throwable) {
+                            throwable1.addSuppressed(throwable);
+                        }
+                    }
+
+                    throw throwable1;
                 }
 
-                throw throwable1;
-            }
+                if (reader != null) {
+                    reader.close();
+                }
 
-            if (reader != null) {
-                reader.close();
+                return list;
             }
-
-            return list;
-        }
 
             if (reader != null) {
                 reader.close();
@@ -248,9 +267,10 @@ public class GameProfileCache {
     public void save() {
         JsonArray jsonarray = new JsonArray();
         DateFormat dateformat = createDateFormat();
-        this.getTopMRUProfiles(1000).forEach((p_143962_) -> {
-            jsonarray.add(writeGameProfile(p_143962_, dateformat));
-        });
+        this.getTopMRUProfiles(1000)
+                .forEach(p_143962_ -> {
+                    jsonarray.add(writeGameProfile(p_143962_, dateformat));
+                });
         String s = this.gson.toJson((JsonElement) jsonarray);
 
         try {

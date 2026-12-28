@@ -3,9 +3,7 @@ package net.minecraft;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.netty.buffer.Unpooled;
-import java.math.BigInteger;
-import java.nio.file.Files;
-import java.nio.file.Path;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
@@ -16,8 +14,13 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ChunkPosMap;
 import net.minecraft.world.level.chunk.storage.RegionPaths;
 import net.minecraft.world.level.chunk.storage.RegionPos;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+
+import java.math.BigInteger;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 class CoordinateTypeFlipIntegrationTest {
     @TempDir Path root;
@@ -29,11 +32,9 @@ class CoordinateTypeFlipIntegrationTest {
         try {
             for (int limb = 2; limb < Int1088.LIMBS; ++limb) {
                 for (int sign : new int[] {-1, 1}) {
-                    BigInteger expectedX = BigInteger.ONE.shiftLeft(limb * 64)
-                            .multiply(BigInteger.valueOf(sign)).add(BigInteger.valueOf(39));
+                    BigInteger expectedX = BigInteger.ONE.shiftLeft(limb * 64).multiply(BigInteger.valueOf(sign)).add(BigInteger.valueOf(39));
                     BigInteger expectedZ = expectedX.negate().add(BigInteger.valueOf(91));
-                    BlockPos original = new BlockPos(Int1088.parseDecimal(expectedX.toString()),
-                            Integer.MIN_VALUE, Int1088.parseDecimal(expectedZ.toString()));
+                    BlockPos original = new BlockPos(Int1088.parseDecimal(expectedX.toString()), Integer.MIN_VALUE, Int1088.parseDecimal(expectedZ.toString()));
                     CompoundTag tag = NbtUtils.writeBlockPos(original);
                     assertEquals(17, tag.getLongArray("X").length);
                     assertEquals(17, tag.getLongArray("Z").length);

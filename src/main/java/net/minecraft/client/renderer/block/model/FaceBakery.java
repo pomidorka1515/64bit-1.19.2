@@ -6,7 +6,7 @@ import com.mojang.math.Quaternion;
 import com.mojang.math.Transformation;
 import com.mojang.math.Vector3f;
 import com.mojang.math.Vector4f;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.renderer.FaceInfo;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.ModelState;
@@ -18,6 +18,8 @@ import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class FaceBakery {
     public static final int VERTEX_INT_SIZE = 8;
@@ -27,7 +29,8 @@ public class FaceBakery {
     private static final int COLOR_INDEX = 3;
     public static final int UV_INDEX = 4;
 
-    public BakedQuad bakeQuad(Vector3f pPosFrom, Vector3f pPosTo, BlockElementFace pFace, TextureAtlasSprite pSprite, Direction pFacing, ModelState pTransform, @Nullable BlockElementRotation pPartRotation, boolean pShade, ResourceLocation pModelLocation) {
+    public BakedQuad bakeQuad(
+            Vector3f pPosFrom, Vector3f pPosTo, BlockElementFace pFace, TextureAtlasSprite pSprite, Direction pFacing, ModelState pTransform, @Nullable BlockElementRotation pPartRotation, boolean pShade, ResourceLocation pModelLocation) {
         BlockFaceUV blockfaceuv = pFace.uv;
         if (pTransform.isUvLocked()) {
             blockfaceuv = recomputeUVs(pFace.uv, pFacing, pTransform.getRotation(), pModelLocation);
@@ -53,9 +56,14 @@ public class FaceBakery {
     }
 
     public static BlockFaceUV recomputeUVs(BlockFaceUV pUv, Direction pFacing, Transformation pModelRotation, ResourceLocation pModelLocation) {
-        Matrix4f matrix4f = BlockMath.getUVLockTransform(pModelRotation, pFacing, () -> {
-                                         return "Unable to resolve UVLock for model: " + pModelLocation;
-                                     }).getMatrix();
+        Matrix4f matrix4f =
+                BlockMath.getUVLockTransform(
+                                pModelRotation,
+                                pFacing,
+                                () -> {
+                                    return "Unable to resolve UVLock for model: " + pModelLocation;
+                                })
+                        .getMatrix();
         float f = pUv.getU(pUv.getReverseIndex(0));
         float f1 = pUv.getV(pUv.getReverseIndex(0));
         Vector4f vector4f = new Vector4f(f / 16.0F, f1 / 16.0F, 0.0F, 1.0F);
@@ -117,7 +125,8 @@ public class FaceBakery {
         return afloat;
     }
 
-    private void bakeVertex(int[] pVertexData, int pVertexIndex, Direction pFacing, BlockFaceUV pBlockFaceUV, float[] pPosDiv16, TextureAtlasSprite pSprite, Transformation pRotation, @Nullable BlockElementRotation pPartRotation, boolean pShade) {
+    private void bakeVertex(
+            int[] pVertexData, int pVertexIndex, Direction pFacing, BlockFaceUV pBlockFaceUV, float[] pPosDiv16, TextureAtlasSprite pSprite, Transformation pRotation, @Nullable BlockElementRotation pPartRotation, boolean pShade) {
         FaceInfo.VertexInfo faceinfo$vertexinfo = FaceInfo.fromFacing(pFacing).getVertexInfo(pVertexIndex);
         Vector3f vector3f = new Vector3f(pPosDiv16[faceinfo$vertexinfo.xFace], pPosDiv16[faceinfo$vertexinfo.yFace], pPosDiv16[faceinfo$vertexinfo.zFace]);
         this.applyElementRotation(vector3f, pPartRotation);

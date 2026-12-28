@@ -1,7 +1,5 @@
 package net.minecraft.world.level.block;
 
-import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -14,7 +12,6 @@ import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ComparatorBlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -26,6 +23,10 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.ticks.TickPriority;
+
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 public class ComparatorBlock extends DiodeBlock implements EntityBlock {
     public static final EnumProperty<ComparatorMode> MODE = BlockStateProperties.MODE_COMPARATOR;
@@ -94,9 +95,13 @@ public class ComparatorBlock extends DiodeBlock implements EntityBlock {
 
     @Nullable
     private ItemFrame getItemFrame(Level pLevel, Direction pFacing, BlockPos pPos) {
-        List<ItemFrame> list = pLevel.getEntitiesOfClass(ItemFrame.class, new AABB(pPos), (p_51890_) -> {
-            return p_51890_ != null && p_51890_.getDirection() == pFacing;
-        });
+        List<ItemFrame> list =
+                pLevel.getEntitiesOfClass(
+                        ItemFrame.class,
+                        new AABB(pPos),
+                        p_51890_ -> {
+                            return p_51890_ != null && p_51890_.getDirection() == pFacing;
+                        });
         return list.size() == 1 ? list.get(0) : null;
     }
 

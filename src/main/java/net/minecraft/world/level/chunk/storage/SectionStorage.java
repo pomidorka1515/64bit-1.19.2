@@ -8,19 +8,11 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.OptionalDynamic;
+
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 
-import java.io.IOException;
-import java.nio.file.Path;
-import java.util.Map;
-import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionException;
-import java.util.function.BooleanSupplier;
-import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.RegistryAccess;
@@ -31,7 +23,19 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
+
 import org.slf4j.Logger;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.function.BooleanSupplier;
+import java.util.function.Function;
+
+import javax.annotation.Nullable;
 
 public class SectionStorage<R> implements AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -100,9 +104,10 @@ public class SectionStorage<R> implements AutoCloseable {
             if (optional.isPresent()) {
                 return optional.get();
             } else {
-                R r = this.factory.apply(() -> {
-                    this.setDirty(pSectionKey);
-                });
+                R r =
+                        this.factory.apply(() -> {
+                            this.setDirty(pSectionKey);
+                        });
                 this.storage.put(pSectionKey, Optional.of(r));
                 return r;
             }
@@ -116,14 +121,16 @@ public class SectionStorage<R> implements AutoCloseable {
     }
 
     private CompletableFuture<Optional<CompoundTag>> tryRead(ChunkPos pChunkPos) {
-        return this.worker.loadAsync(pChunkPos).exceptionally((p_223526_) -> {
-            if (p_223526_ instanceof IOException ioexception) {
-                LOGGER.error("Error reading chunk {} data from disk", pChunkPos, ioexception);
-                return Optional.empty();
-            } else {
-                throw new CompletionException(p_223526_);
-            }
-        });
+        return this.worker
+                .loadAsync(pChunkPos)
+                .exceptionally(p_223526_ -> {
+                    if (p_223526_ instanceof IOException ioexception) {
+                        LOGGER.error("Error reading chunk {} data from disk", pChunkPos, ioexception);
+                        return Optional.empty();
+                    } else {
+                        throw new CompletionException(p_223526_);
+                    }
+                });
     }
 
     private <T> void readColumn(ChunkPos pChunkPos, DynamicOps<T> pOps, @Nullable T pValue) {
@@ -137,15 +144,20 @@ public class SectionStorage<R> implements AutoCloseable {
 
             for (int l = this.levelHeightAccessor.getMinSection(); l < this.levelHeightAccessor.getMaxSection(); ++l) {
                 SectionPos i1 = getKey(pChunkPos, l);
-                Optional<R> optional = optionaldynamic.get(Integer.toString(l)).result().map((p_223519_) -> {
-                    return this.codec.apply(() -> {
-                                         this.setDirty(i1);
-                                     })
-                            .parse(p_223519_)
-                            .getOrThrow(false, LOGGER::error);
-                });
+                Optional<R> optional =
+                        optionaldynamic
+                                .get(Integer.toString(l))
+                                .result()
+                                .map(p_223519_ -> {
+                                    return this.codec
+                                            .apply(() -> {
+                                                this.setDirty(i1);
+                                            })
+                                            .parse(p_223519_)
+                                            .getOrThrow(false, LOGGER::error);
+                                });
                 this.storage.put(i1, optional);
-                optional.ifPresent((p_223523_) -> {
+                optional.ifPresent(p_223523_ -> {
                     this.onSectionLoad(i1);
                 });
             }
@@ -171,14 +183,18 @@ public class SectionStorage<R> implements AutoCloseable {
             this.dirty.remove(j);
             Optional<R> optional = this.storage.get(j);
             if (optional != null && optional.isPresent()) {
-                DataResult<T> dataresult = this.codec.apply(() -> {
-                                                         this.setDirty(j);
-                                                     })
-                                                   .encodeStart(pOps, optional.get());
+                DataResult<T> dataresult =
+                        this.codec
+                                .apply(() -> {
+                                    this.setDirty(j);
+                                })
+                                .encodeStart(pOps, optional.get());
                 String s = Integer.toString(i);
-                dataresult.resultOrPartial(LOGGER::error).ifPresent((p_223531_) -> {
-                    map.put(pOps.createString(s), p_223531_);
-                });
+                dataresult
+                        .resultOrPartial(LOGGER::error)
+                        .ifPresent(p_223531_ -> {
+                            map.put(pOps.createString(s), p_223531_);
+                        });
             }
         }
 
@@ -189,8 +205,7 @@ public class SectionStorage<R> implements AutoCloseable {
         return SectionPos.of(pChunkPos.x(), pSectionY, pChunkPos.z());
     }
 
-    protected void onSectionLoad(SectionPos pSectionKey) {
-    }
+    protected void onSectionLoad(SectionPos pSectionKey) {}
 
     protected void setDirty(SectionPos pSectionPos) {
         Optional<R> optional = this.storage.get(pSectionPos);

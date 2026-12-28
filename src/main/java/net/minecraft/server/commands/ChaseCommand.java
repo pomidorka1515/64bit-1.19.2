@@ -5,8 +5,7 @@ import com.google.common.collect.ImmutableBiMap;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import java.io.IOException;
-import javax.annotation.Nullable;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -15,39 +14,57 @@ import net.minecraft.server.chase.ChaseClient;
 import net.minecraft.server.chase.ChaseServer;
 import net.minecraft.world.level.Level;
 
+import java.io.IOException;
+
+import javax.annotation.Nullable;
+
 public class ChaseCommand {
     private static final String DEFAULT_CONNECT_HOST = "localhost";
     private static final String DEFAULT_BIND_ADDRESS = "0.0.0.0";
     private static final int DEFAULT_PORT = 10000;
     private static final int BROADCAST_INTERVAL_MS = 100;
     public static BiMap<String, ResourceKey<Level>> DIMENSION_NAMES = ImmutableBiMap.of("o", Level.OVERWORLD, "n", Level.NETHER, "e", Level.END);
-    @Nullable
-    private static ChaseServer chaseServer;
-    @Nullable
-    private static ChaseClient chaseClient;
+    @Nullable private static ChaseServer chaseServer;
+    @Nullable private static ChaseClient chaseClient;
 
     public static void register(CommandDispatcher<CommandSourceStack> pDispatcher) {
-        pDispatcher.register(Commands.literal("chase").then(Commands.literal("follow").then(Commands.argument("host", StringArgumentType.string()).executes((p_196104_) -> {
-                                                                                                                                                    return follow(p_196104_.getSource(), StringArgumentType.getString(p_196104_, "host"), 10000);
-                                                                                                                                                })
-                                                                                                    .then(Commands.argument("port", IntegerArgumentType.integer(1, 65535)).executes((p_196102_) -> {
-                                                                                                        return follow(p_196102_.getSource(), StringArgumentType.getString(p_196102_, "host"), IntegerArgumentType.getInteger(p_196102_, "port"));
-                                                                                                    })))
-                                                                    .executes((p_196100_) -> {
-                                                                        return follow(p_196100_.getSource(), "localhost", 10000);
-                                                                    }))
-                        .then(Commands.literal("lead").then(Commands.argument("bind_address", StringArgumentType.string()).executes((p_196098_) -> {
-                                                                                                                              return lead(p_196098_.getSource(), StringArgumentType.getString(p_196098_, "bind_address"), 10000);
-                                                                                                                          })
-                                                                      .then(Commands.argument("port", IntegerArgumentType.integer(1024, 65535)).executes((p_196096_) -> {
-                                                                          return lead(p_196096_.getSource(), StringArgumentType.getString(p_196096_, "bind_address"), IntegerArgumentType.getInteger(p_196096_, "port"));
-                                                                      })))
-                                        .executes((p_196088_) -> {
+        pDispatcher.register(
+                Commands.literal("chase")
+                        .then(
+                                Commands.literal("follow")
+                                        .then(
+                                                Commands.argument("host", StringArgumentType.string())
+                                                        .executes(p_196104_ -> {
+                                                            return follow(p_196104_.getSource(), StringArgumentType.getString(p_196104_, "host"), 10000);
+                                                        })
+                                                        .then(
+                                                                Commands.argument("port", IntegerArgumentType.integer(1, 65535))
+                                                                        .executes(p_196102_ -> {
+                                                                            return follow(p_196102_.getSource(), StringArgumentType.getString(p_196102_, "host"), IntegerArgumentType.getInteger(p_196102_, "port"));
+                                                                        })))
+                                        .executes(p_196100_ -> {
+                                            return follow(p_196100_.getSource(), "localhost", 10000);
+                                        }))
+                        .then(
+                                Commands.literal("lead")
+                                        .then(
+                                                Commands.argument("bind_address", StringArgumentType.string())
+                                                        .executes(p_196098_ -> {
+                                                            return lead(p_196098_.getSource(), StringArgumentType.getString(p_196098_, "bind_address"), 10000);
+                                                        })
+                                                        .then(
+                                                                Commands.argument("port", IntegerArgumentType.integer(1024, 65535))
+                                                                        .executes(p_196096_ -> {
+                                                                            return lead(p_196096_.getSource(), StringArgumentType.getString(p_196096_, "bind_address"), IntegerArgumentType.getInteger(p_196096_, "port"));
+                                                                        })))
+                                        .executes(p_196088_ -> {
                                             return lead(p_196088_.getSource(), "0.0.0.0", 10000);
                                         }))
-                        .then(Commands.literal("stop").executes((p_196080_) -> {
-                            return stop(p_196080_.getSource());
-                        })));
+                        .then(
+                                Commands.literal("stop")
+                                        .executes(p_196080_ -> {
+                                            return stop(p_196080_.getSource());
+                                        })));
     }
 
     private static int stop(CommandSourceStack pSource) {

@@ -1,6 +1,7 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.GsonHelper;
@@ -18,9 +19,11 @@ public class LootTableTrigger extends SimpleCriterionTrigger<LootTableTrigger.Tr
     }
 
     public void trigger(ServerPlayer pPlayer, ResourceLocation pLootTable) {
-        this.trigger(pPlayer, (p_54606_) -> {
-            return p_54606_.matches(pLootTable);
-        });
+        this.trigger(
+                pPlayer,
+                p_54606_ -> {
+                    return p_54606_.matches(pLootTable);
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {

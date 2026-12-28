@@ -1,26 +1,25 @@
 package net.minecraft.core;
 
-import java.lang.reflect.Modifier;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.minecraft.world.level.ChunkPos;
+
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.lang.reflect.Modifier;
 
 class BlockPosFootprintTest {
     @Test
     void positionsDoNotCarryDerivedCachesOrDuplicateAxisSnapshots() {
-        assertEquals(0, java.util.Arrays.stream(BlockPos.class.getDeclaredFields())
-                .filter(field -> !Modifier.isStatic(field.getModifiers())).count());
-        assertEquals(0, java.util.Arrays.stream(BlockPos.MutableBlockPos.class.getDeclaredFields())
-                .filter(field -> !Modifier.isStatic(field.getModifiers()) && field.getType() == Int1088.class).count());
+        assertEquals(0, java.util.Arrays.stream(BlockPos.class.getDeclaredFields()).filter(field -> !Modifier.isStatic(field.getModifiers())).count());
+        assertEquals(0, java.util.Arrays.stream(BlockPos.MutableBlockPos.class.getDeclaredFields()).filter(field -> !Modifier.isStatic(field.getModifiers()) && field.getType() == Int1088.class).count());
     }
 
     @Test
     void derivedSnapshotsSurviveMutationAndFullWidthCacheCollisions() {
         Int1088 wide = Int1088.ONE.shiftLeftSaturated(1024);
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        for (Int1088 base : new Int1088[]{Int1088.MIN, wide.negate(), Int1088.fromLong(-17),
-                Int1088.ZERO, Int1088.fromLong(Long.MAX_VALUE), wide, Int1088.MAX}) {
+        for (Int1088 base : new Int1088[] {Int1088.MIN, wide.negate(), Int1088.fromLong(-17), Int1088.ZERO, Int1088.fromLong(Long.MAX_VALUE), wide, Int1088.MAX}) {
             cursor.set(base, -17, base);
             BlockPos original = new BlockPos(cursor);
             ChunkPos chunk = cursor.chunkPosition();
@@ -50,7 +49,7 @@ class BlockPosFootprintTest {
 
     @Test
     void sharedAxisSnapshotsRemainImmutableAcrossDirectIteratorWrites() {
-        for (Int1088 base : new Int1088[]{Int1088.fromLong(-1), Int1088.ONE.shiftLeftSaturated(1024)}) {
+        for (Int1088 base : new Int1088[] {Int1088.fromLong(-1), Int1088.ONE.shiftLeftSaturated(1024)}) {
             var iterator = BlockPos.betweenClosed(base, 0, base, base.addSaturated(1), 0, base).iterator();
             BlockPos cursor = iterator.next();
             Int1088 x = cursor.getX(), z = cursor.getZ();

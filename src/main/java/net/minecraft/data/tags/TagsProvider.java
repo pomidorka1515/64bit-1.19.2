@@ -4,14 +4,7 @@ import com.google.common.collect.Maps;
 import com.google.gson.JsonElement;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.JsonOps;
-import java.io.IOException;
-import java.nio.file.Path;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Objects;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
+
 import net.minecraft.core.Registry;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
@@ -23,7 +16,17 @@ import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagFile;
 import net.minecraft.tags.TagKey;
 import net.minecraft.tags.TagManager;
+
 import org.slf4j.Logger;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public abstract class TagsProvider<T> implements DataProvider {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -47,10 +50,12 @@ public abstract class TagsProvider<T> implements DataProvider {
         this.addTags();
         this.builders.forEach((p_236449_, p_236450_) -> {
             List<TagEntry> list = p_236450_.build();
-            List<TagEntry> list1 = list.stream().filter((p_236444_) -> {
-                                                    return !p_236444_.verifyIfPresent(this.registry::containsKey, this.builders::containsKey);
-                                                })
-                                           .toList();
+            List<TagEntry> list1 =
+                    list.stream()
+                            .filter(p_236444_ -> {
+                                return !p_236444_.verifyIfPresent(this.registry::containsKey, this.builders::containsKey);
+                            })
+                            .toList();
             if (!list1.isEmpty()) {
                 throw new IllegalArgumentException(String.format(Locale.ROOT, "Couldn't define tag %s as it is missing following references: %s", p_236449_, list1.stream().map(Objects::toString).collect(Collectors.joining(","))));
             } else {
@@ -72,9 +77,11 @@ public abstract class TagsProvider<T> implements DataProvider {
     }
 
     protected TagBuilder getOrCreateRawBuilder(TagKey<T> pTag) {
-        return this.builders.computeIfAbsent(pTag.location(), (p_236442_) -> {
-            return TagBuilder.create();
-        });
+        return this.builders.computeIfAbsent(
+                pTag.location(),
+                p_236442_ -> {
+                    return TagBuilder.create();
+                });
     }
 
     protected static class TagAppender<T> {
@@ -117,9 +124,11 @@ public abstract class TagsProvider<T> implements DataProvider {
 
         @SafeVarargs
         public final TagsProvider.TagAppender<T> add(T... pToAdd) {
-            Stream.<T>of(pToAdd).map(this.registry::getKey).forEach((p_126587_) -> {
-                this.builder.addElement(p_126587_);
-            });
+            Stream.<T>of(pToAdd)
+                    .map(this.registry::getKey)
+                    .forEach(p_126587_ -> {
+                        this.builder.addElement(p_126587_);
+                    });
             return this;
         }
     }

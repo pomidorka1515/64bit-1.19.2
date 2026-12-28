@@ -5,6 +5,21 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+
+import net.minecraft.client.gui.components.AbstractOptionSliderButton;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.TooltipAccessor;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
+import net.minecraft.util.OptionEnum;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
+import org.slf4j.Logger;
+
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -18,18 +33,6 @@ import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
 import java.util.function.ToIntFunction;
 import java.util.stream.IntStream;
-import net.minecraft.client.gui.components.AbstractOptionSliderButton;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.CycleButton;
-import net.minecraft.client.gui.components.TooltipAccessor;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
-import net.minecraft.util.OptionEnum;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import org.slf4j.Logger;
 
 @OnlyIn(Dist.CLIENT)
 public final class OptionInstance<T> {
@@ -50,29 +53,37 @@ public final class OptionInstance<T> {
     }
 
     public static OptionInstance<Boolean> createBoolean(String pKey, boolean pInitialValue) {
-        return createBoolean(pKey, noTooltip(), pInitialValue, (p_231548_) -> {});
+        return createBoolean(pKey, noTooltip(), pInitialValue, p_231548_ -> {});
     }
 
     public static OptionInstance<Boolean> createBoolean(String pKey, OptionInstance.TooltipSupplierFactory<Boolean> pTooltip, boolean pInitialValue) {
-        return createBoolean(pKey, pTooltip, pInitialValue, (p_231513_) -> {});
+        return createBoolean(pKey, pTooltip, pInitialValue, p_231513_ -> {});
     }
 
     public static OptionInstance<Boolean> createBoolean(String pKey, OptionInstance.TooltipSupplierFactory<Boolean> pTooltip, boolean pInitialValue, Consumer<Boolean> pOnValueUpdate) {
-        return new OptionInstance<>(pKey, pTooltip, (p_231544_, p_231545_) -> {
-            return p_231545_ ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF;
-        }, BOOLEAN_VALUES, pInitialValue, pOnValueUpdate);
+        return new OptionInstance<>(
+                pKey,
+                pTooltip,
+                (p_231544_, p_231545_) -> {
+                    return p_231545_ ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF;
+                },
+                BOOLEAN_VALUES,
+                pInitialValue,
+                pOnValueUpdate);
     }
 
     public OptionInstance(String p_231492_, OptionInstance.TooltipSupplierFactory<T> p_231493_, OptionInstance.CaptionBasedToString<T> p_231494_, OptionInstance.ValueSet<T> p_231495_, T p_231496_, Consumer<T> p_231497_) {
         this(p_231492_, p_231493_, p_231494_, p_231495_, p_231495_.codec(), p_231496_, p_231497_);
     }
 
-    public OptionInstance(String p_231484_, OptionInstance.TooltipSupplierFactory<T> p_231485_, OptionInstance.CaptionBasedToString<T> p_231486_, OptionInstance.ValueSet<T> p_231487_, Codec<T> p_231488_, T p_231489_, Consumer<T> p_231490_) {
+    public OptionInstance(
+            String p_231484_, OptionInstance.TooltipSupplierFactory<T> p_231485_, OptionInstance.CaptionBasedToString<T> p_231486_, OptionInstance.ValueSet<T> p_231487_, Codec<T> p_231488_, T p_231489_, Consumer<T> p_231490_) {
         this.caption = Component.translatable(p_231484_);
         this.tooltip = p_231485_;
-        this.toString = (p_231506_) -> {
-            return p_231486_.toString(this.caption, p_231506_);
-        };
+        this.toString =
+                p_231506_ -> {
+                    return p_231486_.toString(this.caption, p_231506_);
+                };
         this.values = p_231487_;
         this.codec = p_231488_;
         this.initialValue = p_231489_;
@@ -81,17 +92,17 @@ public final class OptionInstance<T> {
     }
 
     public static <T> OptionInstance.TooltipSupplierFactory<T> noTooltip() {
-        return (p_231500_) -> {
-            return (p_231553_) -> {
+        return p_231500_ -> {
+            return p_231553_ -> {
                 return ImmutableList.of();
             };
         };
     }
 
     public static <T> OptionInstance.TooltipSupplierFactory<T> cachedConstantTooltip(Component pTooltip) {
-        return (p_231542_) -> {
+        return p_231542_ -> {
             List<FormattedCharSequence> list = splitTooltip(p_231542_, pTooltip);
-            return (p_231534_) -> {
+            return p_231534_ -> {
                 return list;
             };
         };
@@ -125,10 +136,13 @@ public final class OptionInstance<T> {
     }
 
     public void set(T p_231515_) {
-        T t = this.values.validateValue(p_231515_).orElseGet(() -> {
-            LOGGER.error("Illegal option value " + p_231515_ + " for " + this.caption);
-            return this.initialValue;
-        });
+        T t =
+                this.values
+                        .validateValue(p_231515_)
+                        .orElseGet(() -> {
+                            LOGGER.error("Illegal option value " + p_231515_ + " for " + this.caption);
+                            return this.initialValue;
+                        });
         if (!Minecraft.getInstance().isRunning()) {
             this.value = t;
         } else {
@@ -178,10 +192,13 @@ public final class OptionInstance<T> {
         }
 
         public Codec<Integer> codec() {
-            Function<Integer, DataResult<Integer>> function = (p_231596_) -> {
-                int i = this.maxSupplier.getAsInt() + 1;
-                return p_231596_.compareTo(this.minInclusive) >= 0 && p_231596_.compareTo(i) <= 0 ? DataResult.success(p_231596_) : DataResult.error("Value " + p_231596_ + " outside of range [" + this.minInclusive + ":" + i + "]", p_231596_);
-            };
+            Function<Integer, DataResult<Integer>> function =
+                    p_231596_ -> {
+                        int i = this.maxSupplier.getAsInt() + 1;
+                        return p_231596_.compareTo(this.minInclusive) >= 0 && p_231596_.compareTo(i) <= 0
+                                ? DataResult.success(p_231596_)
+                                : DataResult.error("Value " + p_231596_ + " outside of range [" + this.minInclusive + ":" + i + "]", p_231596_);
+                    };
             return Codec.INT.flatXmap(function, function);
         }
 
@@ -207,11 +224,21 @@ public final class OptionInstance<T> {
         }
 
         default Function<OptionInstance<T>, AbstractWidget> createButton(OptionInstance.TooltipSupplier<T> p_231612_, Options p_231613_, int p_231614_, int p_231615_, int p_231616_) {
-            return (p_231610_) -> {
-                return CycleButton.builder(p_231610_.toString).withValues(this.valueListSupplier()).withTooltip(p_231612_).withInitialValue(p_231610_.value).create(p_231614_, p_231615_, p_231616_, 20, p_231610_.caption, (p_231620_, p_231621_) -> {
-                    this.valueSetter().set(p_231610_, p_231621_);
-                    p_231613_.save();
-                });
+            return p_231610_ -> {
+                return CycleButton.builder(p_231610_.toString)
+                        .withValues(this.valueListSupplier())
+                        .withTooltip(p_231612_)
+                        .withInitialValue(p_231610_.value)
+                        .create(
+                                p_231614_,
+                                p_231615_,
+                                p_231616_,
+                                20,
+                                p_231610_.caption,
+                                (p_231620_, p_231621_) -> {
+                                    this.valueSetter().set(p_231610_, p_231621_);
+                                    p_231613_.save();
+                                });
             };
         }
 
@@ -269,7 +296,7 @@ public final class OptionInstance<T> {
             return Mth.floor(Mth.map(p_231656_, 0.0D, 1.0D, (double) this.minInclusive(), (double) this.maxInclusive()));
         }
 
-        default<R> OptionInstance.SliderableValueSet<R> xmap(final IntFunction<? extends R> p_231658_, final ToIntFunction<? super R> p_231659_) {
+        default <R> OptionInstance.SliderableValueSet<R> xmap(final IntFunction<? extends R> p_231658_, final ToIntFunction<? super R> p_231659_) {
             return new OptionInstance.SliderableValueSet<R>() {
                 public Optional<R> validateValue(R p_231674_) {
                     return IntRangeBase.this.validateValue(Integer.valueOf(p_231659_.applyAsInt(p_231674_))).map(p_231658_::apply);
@@ -338,7 +365,9 @@ public final class OptionInstance<T> {
         boolean createCycleButton();
 
         default Function<OptionInstance<T>, AbstractWidget> createButton(OptionInstance.TooltipSupplier<T> p_231713_, Options p_231714_, int p_231715_, int p_231716_, int p_231717_) {
-            return this.createCycleButton() ? OptionInstance.CycleableValueSet.super.createButton(p_231713_, p_231714_, p_231715_, p_231716_, p_231717_) : OptionInstance.SliderableValueSet.super.createButton(p_231713_, p_231714_, p_231715_, p_231716_, p_231717_);
+            return this.createCycleButton()
+                    ? OptionInstance.CycleableValueSet.super.createButton(p_231713_, p_231714_, p_231715_, p_231716_, p_231717_)
+                    : OptionInstance.SliderableValueSet.super.createButton(p_231713_, p_231714_, p_231715_, p_231716_, p_231717_);
         }
     }
 
@@ -349,7 +378,7 @@ public final class OptionInstance<T> {
         T fromSliderValue(double pValue);
 
         default Function<OptionInstance<T>, AbstractWidget> createButton(OptionInstance.TooltipSupplier<T> p_231719_, Options p_231720_, int p_231721_, int p_231722_, int p_231723_) {
-            return (p_231730_) -> {
+            return p_231730_ -> {
                 return new OptionInstance.OptionInstanceSliderButton<>(p_231720_, p_231721_, p_231722_, p_231723_, 20, p_231730_, this, p_231719_);
             };
         }
@@ -357,16 +386,13 @@ public final class OptionInstance<T> {
 
     @FunctionalInterface
     @OnlyIn(Dist.CLIENT)
-    public interface TooltipSupplier<T> extends Function<T, List<FormattedCharSequence>> {
-    }
+    public interface TooltipSupplier<T> extends Function<T, List<FormattedCharSequence>> {}
 
     @OnlyIn(Dist.CLIENT)
-    public interface TooltipSupplierFactory<T> extends Function<Minecraft, OptionInstance.TooltipSupplier<T>> {
-    }
+    public interface TooltipSupplierFactory<T> extends Function<Minecraft, OptionInstance.TooltipSupplier<T>> {}
 
     @OnlyIn(Dist.CLIENT)
-    public static enum UnitDouble implements OptionInstance
-    .SliderableValueSet<Double> {
+    public static enum UnitDouble implements OptionInstance.SliderableValueSet<Double> {
         INSTANCE;
 
         public Optional<Double> validateValue(Double p_231747_) {
@@ -381,31 +407,40 @@ public final class OptionInstance<T> {
             return p_231741_;
         }
 
-      public <R> OptionInstance.SliderableValueSet<R> xmap(final DoubleFunction<? extends R> p_231751_, final ToDoubleFunction<? super R> p_231752_) {
-          return new OptionInstance.SliderableValueSet<R>() {
-              public Optional<R> validateValue(R p_231773_) {
-                  return UnitDouble.this.validateValue(p_231752_.applyAsDouble(p_231773_)).map(p_231751_::apply);
-              }
+        public <R> OptionInstance.SliderableValueSet<R> xmap(final DoubleFunction<? extends R> p_231751_, final ToDoubleFunction<? super R> p_231752_) {
+            return new OptionInstance.SliderableValueSet<R>() {
+                public Optional<R> validateValue(R p_231773_) {
+                    return UnitDouble.this.validateValue(p_231752_.applyAsDouble(p_231773_)).map(p_231751_::apply);
+                }
 
-              public double toSliderValue(R p_231777_) {
-                  return UnitDouble.this.toSliderValue(p_231752_.applyAsDouble(p_231777_));
-              }
+                public double toSliderValue(R p_231777_) {
+                    return UnitDouble.this.toSliderValue(p_231752_.applyAsDouble(p_231777_));
+                }
 
-              public R fromSliderValue(double p_231775_) {
-                  return p_231751_.apply(UnitDouble.this.fromSliderValue(p_231775_));
-              }
+                public R fromSliderValue(double p_231775_) {
+                    return p_231751_.apply(UnitDouble.this.fromSliderValue(p_231775_));
+                }
 
-              public Codec<R> codec() {
-                  return UnitDouble.this.codec().xmap(p_231751_::apply, p_231752_::applyAsDouble);
-              }
-          };
-      }
+                public Codec<R> codec() {
+                    return UnitDouble.this.codec().xmap(p_231751_::apply, p_231752_::applyAsDouble);
+                }
+            };
+        }
 
-      public Codec<Double> codec() {
-          return Codec.either(Codec.doubleRange(0.0D, 1.0D), Codec.BOOL).xmap((p_231743_) -> {
-              return p_231743_.map((p_231760_) -> { return p_231760_; }, (p_231745_) -> { return p_231745_ ? 1.0D : 0.0D; });
-          }, Either::left);
-      }
+        public Codec<Double> codec() {
+            return Codec.either(Codec.doubleRange(0.0D, 1.0D), Codec.BOOL)
+                    .xmap(
+                            p_231743_ -> {
+                                return p_231743_.map(
+                                        p_231760_ -> {
+                                            return p_231760_;
+                                        },
+                                        p_231745_ -> {
+                                            return p_231745_ ? 1.0D : 0.0D;
+                                        });
+                            },
+                            Either::left);
+        }
     }
 
     @OnlyIn(Dist.CLIENT)

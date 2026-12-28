@@ -1,6 +1,5 @@
 package net.minecraft.world.level.levelgen.placement;
 
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.ChunkPos;
@@ -12,6 +11,8 @@ import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
+
+import java.util.Optional;
 
 public class PlacementContext extends WorldGenerationContext {
     private final WorldGenLevel level;

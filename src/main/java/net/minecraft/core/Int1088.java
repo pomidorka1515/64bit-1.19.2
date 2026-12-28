@@ -1,13 +1,15 @@
 package net.minecraft.core;
 
 import com.mojang.serialization.Codec;
+
 import java.util.Arrays;
 import java.util.Objects;
+
 import javax.annotation.concurrent.Immutable;
 
-/** Immutable signed 1088-bit coordinate value, with little-endian significant limbs.
- * Allocate values at identity/API boundaries; use {@link Int1088Math} with caller-owned
- * buffers inside hot loops. World-facing arithmetic must use the saturating variants.
+/**
+ * Immutable signed 1088-bit coordinate value, with little-endian significant limbs. Allocate values at identity/API boundaries; use {@link Int1088Math} with caller-owned buffers inside hot loops. World-facing arithmetic must use the
+ * saturating variants.
  */
 @Immutable
 public final class Int1088 implements Comparable<Int1088> {
@@ -15,8 +17,8 @@ public final class Int1088 implements Comparable<Int1088> {
     public static final int BITS = 1088;
     public static final int SIGN_BIT = 1087;
     public static final Codec<Int1088> CODEC = Int1088Codec.CODEC;
-    public static final Int1088 ZERO = new Int1088(new long[]{0});
-    public static final Int1088 ONE = new Int1088(new long[]{1});
+    public static final Int1088 ZERO = new Int1088(new long[] {0});
+    public static final Int1088 ONE = new Int1088(new long[] {1});
     public static final Int1088 MAX;
     public static final Int1088 MIN;
 
@@ -109,8 +111,7 @@ public final class Int1088 implements Comparable<Int1088> {
         }
 
         private static boolean matches(Int1088 value, long[] src, int off, int length, long low, long high) {
-            return value != null && value.l0 == low && value.l1 == high && value.length == length
-                    && (length <= 2 || Arrays.equals(value.rest, 2, length, src, off + 2, off + length));
+            return value != null && value.l0 == low && value.l1 == high && value.length == length && (length <= 2 || Arrays.equals(value.rest, 2, length, src, off + 2, off + length));
         }
     }
 
@@ -237,16 +238,13 @@ public final class Int1088 implements Comparable<Int1088> {
 
     /** Common local-distance case; compare the immutable high words in bulk. */
     boolean sameUpperLimbs(Int1088 other) {
-        return this == other || this.length == other.length && this.l1 == other.l1
-                && (this.rest == other.rest || this.rest != null
-                && Arrays.equals(this.rest, 2, this.length, other.rest, 2, other.length));
+        return this == other || this.length == other.length && this.l1 == other.l1 && (this.rest == other.rest || this.rest != null && Arrays.equals(this.rest, 2, this.length, other.rest, 2, other.length));
     }
 
     /** Compares all bits above the low word with a canonical, sign-extended limb view. */
     boolean sameUpperLimbs(long[] other, int otherLength) {
         if (this.length <= 2 && otherLength <= 2) return this.l1 == other[1];
-        return this.length == otherLength && (this.length == 1 || this.l1 == other[1]
-                && (this.length == 2 || Arrays.equals(this.rest, 2, this.length, other, 2, otherLength)));
+        return this.length == otherLength && (this.length == 1 || this.l1 == other[1] && (this.length == 2 || Arrays.equals(this.rest, 2, this.length, other, 2, otherLength)));
     }
 
     boolean sameBitsAboveLowWord(Int1088 other) {
@@ -300,10 +298,8 @@ public final class Int1088 implements Comparable<Int1088> {
                 propagate = step > 0 ? word == -1L : word == 0L;
                 ++i;
             }
-            if (i < this.length)
-                return Arrays.equals(this.rest, i, this.length, origin.rest, i, this.length);
-            return (this.rest[this.length - 1] >> 63)
-                    == (origin.rest[this.length - 1] >> 63) + (propagate ? step : 0L);
+            if (i < this.length) return Arrays.equals(this.rest, i, this.length, origin.rest, i, this.length);
+            return (this.rest[this.length - 1] >> 63) == (origin.rest[this.length - 1] >> 63) + (propagate ? step : 0L);
         }
         int end = Math.max(this.length, origin.length);
         for (int i = 1; i < end; ++i) {
@@ -314,8 +310,7 @@ public final class Int1088 implements Comparable<Int1088> {
                 // The remaining words are unchanged; use the bulk comparison
                 // when both values have the same canonical width.
                 if (this.length == origin.length && i + 1 < end) {
-                    return this.rest == origin.rest
-                            || java.util.Arrays.equals(this.rest, i + 1, end, origin.rest, i + 1, end);
+                    return this.rest == origin.rest || java.util.Arrays.equals(this.rest, i + 1, end, origin.rest, i + 1, end);
                 }
                 step = 0;
             }
@@ -326,8 +321,7 @@ public final class Int1088 implements Comparable<Int1088> {
     }
 
     public Int1088 copy() {
-        return this.fitsLong() ? new Int1088(this.l0) : this.length == 2 ? new Int1088(this.l0, this.l1)
-                : new Int1088(this.rest.clone());
+        return this.fitsLong() ? new Int1088(this.l0) : this.length == 2 ? new Int1088(this.l0, this.l1) : new Int1088(this.rest.clone());
     }
 
     public void copyFixed(long[] dst, int offset) {
@@ -365,8 +359,7 @@ public final class Int1088 implements Comparable<Int1088> {
         if (this.length == 2) {
             long low = this.l0 + offset;
             long high = this.l1;
-            if (offset < 0 ? Long.compareUnsigned(low, this.l0) > 0
-                    : Long.compareUnsigned(low, this.l0) < 0) high += offset < 0 ? -1 : 1;
+            if (offset < 0 ? Long.compareUnsigned(low, this.l0) > 0 : Long.compareUnsigned(low, this.l0) < 0) high += offset < 0 ? -1 : 1;
             if (((this.l1 ^ high) & (offset ^ high)) >= 0) {
                 return fromPair(low, high);
             }
@@ -387,8 +380,7 @@ public final class Int1088 implements Comparable<Int1088> {
         long previous = out[0];
         out[0] = previous + offset;
         // Adding a negative offset propagates a borrow, a positive one a carry.
-        boolean propagate = offset < 0 ? Long.compareUnsigned(out[0], previous) > 0
-                : Long.compareUnsigned(out[0], previous) < 0;
+        boolean propagate = offset < 0 ? Long.compareUnsigned(out[0], previous) > 0 : Long.compareUnsigned(out[0], previous) < 0;
         long step = offset < 0 ? -1L : 1L;
         for (int i = 1; propagate && i < length; ++i) {
             previous = out[i];
@@ -424,9 +416,7 @@ public final class Int1088 implements Comparable<Int1088> {
     private Int1088 binaryArithmetic(Int1088 other, boolean subtract, boolean saturate) {
         try (Int1088Scratch scratch = Int1088Scratch.acquire()) {
             long[] out = scratch.limbs();
-            int length = subtract
-                    ? (saturate ? Int1088Math.subtractSaturated(this, other, out) : Int1088Math.subtract(this, other, out))
-                    : (saturate ? Int1088Math.addSaturated(this, other, out) : Int1088Math.add(this, other, out));
+            int length = subtract ? (saturate ? Int1088Math.subtractSaturated(this, other, out) : Int1088Math.subtract(this, other, out)) : (saturate ? Int1088Math.addSaturated(this, other, out) : Int1088Math.add(this, other, out));
             return fromLimbs(out, 0, length);
         }
     }
@@ -448,8 +438,7 @@ public final class Int1088 implements Comparable<Int1088> {
         int words = bits >>> 6, shift = bits & 63;
         int length = this.length - words;
         // A sub-word shift can discard at most one canonical sign word.
-        if (length > 1 && this.rightShiftWord(this.length - 1, shift)
-                == (this.rightShiftWord(this.length - 2, shift) >> 63)) --length;
+        if (length > 1 && this.rightShiftWord(this.length - 1, shift) == (this.rightShiftWord(this.length - 2, shift) >> 63)) --length;
         if (length == 1) return fromLong(this.rightShiftWord(words, shift));
         if (length == 2) return fromPair(this.rightShiftWord(words, shift), this.rightShiftWord(words + 1, shift));
         LimbCache cache = LIMB_CACHE.get();
@@ -474,7 +463,8 @@ public final class Int1088 implements Comparable<Int1088> {
             long r = this.lowLimb() << bits;
             if ((r >> bits) == this.lowLimb()) return fromLong(r);
         }
-        try (Int1088Scratch input = Int1088Scratch.acquire(); Int1088Scratch output = Int1088Scratch.acquire()) {
+        try (Int1088Scratch input = Int1088Scratch.acquire();
+                Int1088Scratch output = Int1088Scratch.acquire()) {
             input.copyFrom(this);
             long[] out = output.limbs();
             return fromLimbs(out, 0, Int1088Math.shiftLeftSaturated(input.limbs(), 0, this.length, bits, out, 0));
@@ -555,7 +545,8 @@ public final class Int1088 implements Comparable<Int1088> {
             long a = this.lowLimb(), r = a * factor;
             if (Math.multiplyHigh(a, factor) == (r >> 63)) return fromLong(r);
         }
-        try (Int1088Scratch input = Int1088Scratch.acquire(); Int1088Scratch output = Int1088Scratch.acquire()) {
+        try (Int1088Scratch input = Int1088Scratch.acquire();
+                Int1088Scratch output = Int1088Scratch.acquire()) {
             input.copyFrom(this);
             long[] out = output.limbs();
             return fromLimbs(out, 0, Int1088Math.multiplySaturated(input.limbs(), 0, this.length, factor, out, 0));
@@ -602,7 +593,8 @@ public final class Int1088 implements Comparable<Int1088> {
         if (divisor <= 0) throw new IllegalArgumentException("Divisor must be positive");
         if (divisor == 1) return this;
         if (this.fitsLong()) return fromLong(Math.floorDiv(this.lowLimb(), (long) divisor));
-        try (Int1088Scratch input = Int1088Scratch.acquire(); Int1088Scratch output = Int1088Scratch.acquire()) {
+        try (Int1088Scratch input = Int1088Scratch.acquire();
+                Int1088Scratch output = Int1088Scratch.acquire()) {
             input.copyFrom(this);
             long[] out = output.limbs();
             return fromLimbs(out, 0, Int1088Math.floorDivide(input.limbs(), 0, this.length, divisor, out, 0));
@@ -619,9 +611,9 @@ public final class Int1088 implements Comparable<Int1088> {
         // thread-local scratch slots instead; the escaping value snapshots the
         // quotient before the slots are returned.
         try (Int1088Scratch dividendScratch = Int1088Scratch.acquire();
-             Int1088Scratch denominatorScratch = Int1088Scratch.acquire();
-             Int1088Scratch quotientScratch = Int1088Scratch.acquire();
-             Int1088Scratch remainderScratch = Int1088Scratch.acquire()) {
+                Int1088Scratch denominatorScratch = Int1088Scratch.acquire();
+                Int1088Scratch quotientScratch = Int1088Scratch.acquire();
+                Int1088Scratch remainderScratch = Int1088Scratch.acquire()) {
             long[] dividend = dividendScratch.limbs();
             long[] denominator = denominatorScratch.limbs();
             long[] quotient = quotientScratch.limbs();
@@ -643,15 +635,13 @@ public final class Int1088 implements Comparable<Int1088> {
                     carry = next;
                 }
                 int comparison = 0;
-                for (int i = LIMBS - 1; comparison == 0 && i >= 0; --i)
-                    comparison = Long.compareUnsigned(rem[i], denominator[i]);
+                for (int i = LIMBS - 1; comparison == 0 && i >= 0; --i) comparison = Long.compareUnsigned(rem[i], denominator[i]);
                 if (comparison >= 0) {
                     long borrow = 0;
                     for (int i = 0; i < LIMBS; ++i) {
                         long a = rem[i], b = denominator[i], difference = a - b;
                         rem[i] = difference - borrow;
-                        borrow = Long.compareUnsigned(a, b) < 0
-                                || Long.compareUnsigned(difference, borrow) < 0 ? 1 : 0;
+                        borrow = Long.compareUnsigned(a, b) < 0 || Long.compareUnsigned(difference, borrow) < 0 ? 1 : 0;
                     }
                     quotient[bit >>> 6] |= 1L << (bit & 63);
                 }
@@ -690,7 +680,7 @@ public final class Int1088 implements Comparable<Int1088> {
         int index = negative || text.charAt(0) == '+' ? 1 : 0;
         if (index == text.length()) throw new NumberFormatException("Missing decimal digits");
         try (Int1088Scratch magnitudeScratch = Int1088Scratch.acquire();
-             Int1088Scratch productScratch = Int1088Scratch.acquire()) {
+                Int1088Scratch productScratch = Int1088Scratch.acquire()) {
             long[] magnitude = magnitudeScratch.limbs();
             long[] product = productScratch.limbs();
             java.util.Arrays.fill(magnitude, 0, LIMBS, 0L);

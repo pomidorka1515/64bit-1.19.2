@@ -3,12 +3,20 @@ package net.minecraft.util.profiling;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
+
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongList;
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import it.unimi.dsi.fastutil.objects.Object2LongMaps;
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
+
+import net.minecraft.Util;
+import net.minecraft.util.profiling.metrics.MetricCategory;
+
+import org.apache.commons.lang3.tuple.Pair;
+import org.slf4j.Logger;
+
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -16,11 +24,8 @@ import java.util.Set;
 import java.util.function.IntSupplier;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
+
 import javax.annotation.Nullable;
-import net.minecraft.Util;
-import net.minecraft.util.profiling.metrics.MetricCategory;
-import org.apache.commons.lang3.tuple.Pair;
-import org.slf4j.Logger;
 
 public class ActiveProfiler implements ProfileCollector {
     private static final long WARNING_TIME_NANOS = Duration.ofMillis(100L).toNanos();
@@ -34,8 +39,7 @@ public class ActiveProfiler implements ProfileCollector {
     private final int startTimeTicks;
     private String path = "";
     private boolean started;
-    @Nullable
-    private ActiveProfiler.PathEntry currentEntry;
+    @Nullable private ActiveProfiler.PathEntry currentEntry;
     private final boolean warn;
     private final Set<Pair<String, MetricCategory>> chartedPaths = new ObjectArraySet<>();
 
@@ -65,9 +69,11 @@ public class ActiveProfiler implements ProfileCollector {
             this.pop();
             this.started = false;
             if (!this.path.isEmpty()) {
-                LOGGER.error("Profiler tick ended before path was fully popped (remainder: '{}'). Mismatched push/pop?", LogUtils.defer(() -> {
-                    return ProfileResults.demanglePath(this.path);
-                }));
+                LOGGER.error(
+                        "Profiler tick ended before path was fully popped (remainder: '{}'). Mismatched push/pop?",
+                        LogUtils.defer(() -> {
+                            return ProfileResults.demanglePath(this.path);
+                        }));
             }
         }
     }
@@ -111,9 +117,11 @@ public class ActiveProfiler implements ProfileCollector {
             activeprofiler$pathentry.maxDuration = Math.max(activeprofiler$pathentry.maxDuration, k);
             activeprofiler$pathentry.minDuration = Math.min(activeprofiler$pathentry.minDuration, k);
             if (this.warn && k > WARNING_TIME_NANOS) {
-                LOGGER.warn("Something's taking too long! '{}' took aprox {} ms", LogUtils.defer(() -> {
-                    return ProfileResults.demanglePath(this.path);
-                }),
+                LOGGER.warn(
+                        "Something's taking too long! '{}' took aprox {} ms",
+                        LogUtils.defer(() -> {
+                            return ProfileResults.demanglePath(this.path);
+                        }),
                         LogUtils.defer(() -> {
                             return (double) k / 1000000.0D;
                         }));
@@ -136,9 +144,12 @@ public class ActiveProfiler implements ProfileCollector {
 
     private ActiveProfiler.PathEntry getCurrentEntry() {
         if (this.currentEntry == null) {
-            this.currentEntry = this.entries.computeIfAbsent(this.path, (p_18405_) -> {
-                return new ActiveProfiler.PathEntry();
-            });
+            this.currentEntry =
+                    this.entries.computeIfAbsent(
+                            this.path,
+                            p_18405_ -> {
+                                return new ActiveProfiler.PathEntry();
+                            });
         }
 
         return this.currentEntry;

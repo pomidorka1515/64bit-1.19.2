@@ -1,11 +1,13 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
-import javax.annotation.Nullable;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.phys.Vec3;
+
+import javax.annotation.Nullable;
 
 public class LighthingBoltPredicate implements EntitySubPredicate {
     private static final String BLOCKS_SET_ON_FIRE_KEY = "blocks_set_on_fire";
@@ -41,9 +43,13 @@ public class LighthingBoltPredicate implements EntitySubPredicate {
         if (!(pEntity instanceof LightningBolt lightningbolt)) {
             return false;
         } else {
-            return this.blocksSetOnFire.matches(lightningbolt.getBlocksSetOnFire()) && (this.entityStruck == EntityPredicate.ANY || lightningbolt.getHitEntities().anyMatch((p_153245_) -> {
-                return this.entityStruck.matches(pLevel, pPosition, p_153245_);
-            }));
+            return this.blocksSetOnFire.matches(lightningbolt.getBlocksSetOnFire())
+                    && (this.entityStruck == EntityPredicate.ANY
+                            || lightningbolt
+                                    .getHitEntities()
+                                    .anyMatch(p_153245_ -> {
+                                        return this.entityStruck.matches(pLevel, pPosition, p_153245_);
+                                    }));
         }
     }
 }

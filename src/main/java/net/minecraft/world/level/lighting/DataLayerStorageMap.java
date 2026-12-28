@@ -1,10 +1,12 @@
 package net.minecraft.world.level.lighting;
 
-import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.chunk.DataLayer;
+
+import java.util.Map;
+
+import javax.annotation.Nullable;
 
 public abstract class DataLayerStorageMap<M extends DataLayerStorageMap<M>> {
     private static final int CACHE_SIZE = 64;

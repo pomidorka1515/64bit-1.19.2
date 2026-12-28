@@ -6,10 +6,7 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
-import java.util.Set;
-import java.util.UUID;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+
 import net.minecraft.CrashReportCategory;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
@@ -35,10 +32,16 @@ import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.EndRingsMode;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
-import net.minecraft.world.level.levelgen.synth.FarlandsMode;
 import net.minecraft.world.level.timers.TimerCallbacks;
 import net.minecraft.world.level.timers.TimerQueue;
+
 import org.slf4j.Logger;
+
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
 
 public class PrimaryLevelData implements ServerLevelData, WorldData {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -47,7 +50,9 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     private LevelSettings settings;
     private volatile net.minecraft.world.level.levelgen.synth.GeneratorConfig generatorConfig = net.minecraft.world.level.levelgen.synth.GeneratorConfig.DEFAULT;
 
-    public net.minecraft.world.level.levelgen.synth.GeneratorConfig generatorConfig() { return this.generatorConfig; }
+    public net.minecraft.world.level.levelgen.synth.GeneratorConfig generatorConfig() {
+        return this.generatorConfig;
+    }
 
     public void setGeneratorConfig(net.minecraft.world.level.levelgen.synth.GeneratorConfig config) {
         this.generatorConfig = java.util.Objects.requireNonNull(config);
@@ -57,6 +62,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         this.setGeneratorConfig(net.minecraft.world.level.levelgen.synth.GeneratorConfig.read(tag));
         return this;
     }
+
     private final WorldGenSettings worldGenSettings;
     private final Lifecycle worldGenSettingsLifecycle;
     private Int1088 xSpawn;
@@ -65,8 +71,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     private float spawnAngle;
     private long gameTime;
     private long dayTime;
-    @Nullable
-    private CompoundTag loadedPlayerTag;
+    @Nullable private CompoundTag loadedPlayerTag;
     private final int version;
     private int clearWeatherTime;
     private boolean raining;
@@ -77,17 +82,42 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     private boolean difficultyLocked;
     private WorldBorder.Settings worldBorder;
     private CompoundTag endDragonFightData;
-    @Nullable
-    private CompoundTag customBossEvents;
+    @Nullable private CompoundTag customBossEvents;
     private int wanderingTraderSpawnDelay;
     private int wanderingTraderSpawnChance;
-    @Nullable
-    private UUID wanderingTraderId;
+    @Nullable private UUID wanderingTraderId;
     private final Set<String> knownServerBrands;
     private boolean wasModded;
     private final TimerQueue<MinecraftServer> scheduledEvents;
 
-    private PrimaryLevelData(@Nullable CompoundTag pLoadedPlayerTag, boolean pWasModded, Int1088 pXSpawn, int pYSpawn, Int1088 pZSpawn, float pSpawnAngle, long pGameTime, long pDayTime, int pVersion, int pClearWeatherTime, int pRainTime, boolean pRaining, int pThunderTime, boolean pThundering, boolean pInitialized, boolean pDifficultyLocked, WorldBorder.Settings pWorldBorder, int pWanderingTraderSpawnDelay, int pWanderingTraderSpawnChance, @Nullable UUID pWanderingTraderId, Set<String> pKnownServerBrands, TimerQueue<MinecraftServer> pScheduledEvents, @Nullable CompoundTag pCustomBossEvents, CompoundTag pEndDragonFightData, LevelSettings pSettings, WorldGenSettings pWorldGenSettings, Lifecycle pWorldGenSettingsLifecycle) {
+    private PrimaryLevelData(
+            @Nullable CompoundTag pLoadedPlayerTag,
+            boolean pWasModded,
+            Int1088 pXSpawn,
+            int pYSpawn,
+            Int1088 pZSpawn,
+            float pSpawnAngle,
+            long pGameTime,
+            long pDayTime,
+            int pVersion,
+            int pClearWeatherTime,
+            int pRainTime,
+            boolean pRaining,
+            int pThunderTime,
+            boolean pThundering,
+            boolean pInitialized,
+            boolean pDifficultyLocked,
+            WorldBorder.Settings pWorldBorder,
+            int pWanderingTraderSpawnDelay,
+            int pWanderingTraderSpawnChance,
+            @Nullable UUID pWanderingTraderId,
+            Set<String> pKnownServerBrands,
+            TimerQueue<MinecraftServer> pScheduledEvents,
+            @Nullable CompoundTag pCustomBossEvents,
+            CompoundTag pEndDragonFightData,
+            LevelSettings pSettings,
+            WorldGenSettings pWorldGenSettings,
+            Lifecycle pWorldGenSettingsLifecycle) {
         if (!pWorldGenSettings.dimensions().containsKey(LevelStem.OVERWORLD)) {
             throw new IllegalStateException("Missing Overworld dimension data");
         } else {
@@ -122,23 +152,84 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     public PrimaryLevelData(LevelSettings pLevelSettings, WorldGenSettings pWorldGenSettings, Lifecycle pWorldGenSettingsLifecycle) {
-        this((CompoundTag) null, false, Int1088.ZERO, 0, Int1088.ZERO, 0.0F, 0L, 0L, ForkSaveFormat.STORAGE_VERSION, 0, 0, false, 0, false, false, false, WorldBorder.DEFAULT_SETTINGS, 0, 0, (UUID) null, Sets.newLinkedHashSet(), new TimerQueue<>(TimerCallbacks.SERVER_CALLBACKS), (CompoundTag) null, new CompoundTag(), pLevelSettings.copy(), pWorldGenSettings, pWorldGenSettingsLifecycle);
+        this(
+                (CompoundTag) null,
+                false,
+                Int1088.ZERO,
+                0,
+                Int1088.ZERO,
+                0.0F,
+                0L,
+                0L,
+                ForkSaveFormat.STORAGE_VERSION,
+                0,
+                0,
+                false,
+                0,
+                false,
+                false,
+                false,
+                WorldBorder.DEFAULT_SETTINGS,
+                0,
+                0,
+                (UUID) null,
+                Sets.newLinkedHashSet(),
+                new TimerQueue<>(TimerCallbacks.SERVER_CALLBACKS),
+                (CompoundTag) null,
+                new CompoundTag(),
+                pLevelSettings.copy(),
+                pWorldGenSettings,
+                pWorldGenSettingsLifecycle);
     }
 
     public static PrimaryLevelData parse(Dynamic<Tag> pDynamic, @Nullable CompoundTag pPlayerNBT, LevelSettings pLevelSettings, LevelVersion pVersionData, WorldGenSettings pGeneratorSettings, Lifecycle pLifecycle) {
         long i = pDynamic.get("Time").asLong(0L);
-        CompoundTag compoundtag = (CompoundTag) pDynamic.get("DragonFight").result().map(Dynamic::getValue).orElseGet(() -> {
-            return pDynamic.get("DimensionData").get("1").get("DragonFight").orElseEmptyMap().getValue();
-        });
+        CompoundTag compoundtag =
+                (CompoundTag)
+                        pDynamic.get("DragonFight")
+                                .result()
+                                .map(Dynamic::getValue)
+                                .orElseGet(() -> {
+                                    return pDynamic.get("DimensionData").get("1").get("DragonFight").orElseEmptyMap().getValue();
+                                });
         EndRingsMode.setEnabled(pDynamic.get(EndRingsMode.LEVEL_DATA_KEY).asBoolean(true));
         if (!(pDynamic.getValue() instanceof CompoundTag levelTag)) {
             throw new IllegalArgumentException("Level data must be a compound");
         }
-        return new PrimaryLevelData(pPlayerNBT, pDynamic.get("WasModded").asBoolean(false), NbtUtils.readInt1088(levelTag, "SpawnX"), pDynamic.get("SpawnY").asInt(0), NbtUtils.readInt1088(levelTag, "SpawnZ"), pDynamic.get("SpawnAngle").asFloat(0.0F), i, pDynamic.get("DayTime").asLong(i), pVersionData.levelDataVersion(), pDynamic.get("clearWeatherTime").asInt(0), pDynamic.get("rainTime").asInt(0), pDynamic.get("raining").asBoolean(false), pDynamic.get("thunderTime").asInt(0), pDynamic.get("thundering").asBoolean(false), pDynamic.get("initialized").asBoolean(true), pDynamic.get("DifficultyLocked").asBoolean(false), WorldBorder.Settings.read(pDynamic, WorldBorder.DEFAULT_SETTINGS), pDynamic.get("WanderingTraderSpawnDelay").asInt(0), pDynamic.get("WanderingTraderSpawnChance").asInt(0), pDynamic.get("WanderingTraderId").read(UUIDUtil.CODEC).result().orElse((UUID) null), pDynamic.get("ServerBrands").asStream().flatMap((p_78529_) -> {
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     return p_78529_.asString().result().stream();
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 })
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  .collect(Collectors.toCollection(Sets::newLinkedHashSet)),
-                new TimerQueue<>(TimerCallbacks.SERVER_CALLBACKS, pDynamic.get("ScheduledEvents").asStream()), (CompoundTag) pDynamic.get("CustomBossEvents").orElseEmptyMap().getValue(), compoundtag, pLevelSettings, pGeneratorSettings, pLifecycle).withGeneratorConfig(levelTag);
+        return new PrimaryLevelData(
+                        pPlayerNBT,
+                        pDynamic.get("WasModded").asBoolean(false),
+                        NbtUtils.readInt1088(levelTag, "SpawnX"),
+                        pDynamic.get("SpawnY").asInt(0),
+                        NbtUtils.readInt1088(levelTag, "SpawnZ"),
+                        pDynamic.get("SpawnAngle").asFloat(0.0F),
+                        i,
+                        pDynamic.get("DayTime").asLong(i),
+                        pVersionData.levelDataVersion(),
+                        pDynamic.get("clearWeatherTime").asInt(0),
+                        pDynamic.get("rainTime").asInt(0),
+                        pDynamic.get("raining").asBoolean(false),
+                        pDynamic.get("thunderTime").asInt(0),
+                        pDynamic.get("thundering").asBoolean(false),
+                        pDynamic.get("initialized").asBoolean(true),
+                        pDynamic.get("DifficultyLocked").asBoolean(false),
+                        WorldBorder.Settings.read(pDynamic, WorldBorder.DEFAULT_SETTINGS),
+                        pDynamic.get("WanderingTraderSpawnDelay").asInt(0),
+                        pDynamic.get("WanderingTraderSpawnChance").asInt(0),
+                        pDynamic.get("WanderingTraderId").read(UUIDUtil.CODEC).result().orElse((UUID) null),
+                        pDynamic.get("ServerBrands")
+                                .asStream()
+                                .flatMap(p_78529_ -> {
+                                    return p_78529_.asString().result().stream();
+                                })
+                                .collect(Collectors.toCollection(Sets::newLinkedHashSet)),
+                        new TimerQueue<>(TimerCallbacks.SERVER_CALLBACKS, pDynamic.get("ScheduledEvents").asStream()),
+                        (CompoundTag) pDynamic.get("CustomBossEvents").orElseEmptyMap().getValue(),
+                        compoundtag,
+                        pLevelSettings,
+                        pGeneratorSettings,
+                        pLifecycle)
+                .withGeneratorConfig(levelTag);
     }
 
     public CompoundTag createTag(RegistryAccess pRegistries, @Nullable CompoundTag pHostPlayerNBT) {
@@ -166,9 +257,12 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         pNbt.put("Version", compoundtag);
         pNbt.putInt("DataVersion", SharedConstants.getCurrentVersion().getWorldVersion());
         DynamicOps<Tag> dynamicops = RegistryOps.create(NbtOps.INSTANCE, pRegistry);
-        WorldGenSettings.CODEC.encodeStart(dynamicops, this.worldGenSettings).resultOrPartial(Util.prefix("WorldGenSettings: ", LOGGER::error)).ifPresent((p_78574_) -> {
-            pNbt.put("WorldGenSettings", p_78574_);
-        });
+        WorldGenSettings.CODEC
+                .encodeStart(dynamicops, this.worldGenSettings)
+                .resultOrPartial(Util.prefix("WorldGenSettings: ", LOGGER::error))
+                .ifPresent(p_78574_ -> {
+                    pNbt.put("WorldGenSettings", p_78574_);
+                });
         pNbt.putInt("GameType", this.settings.gameType().getId());
         NbtUtils.writeInt1088(pNbt, "SpawnX", this.xSpawn);
         pNbt.putInt("SpawnY", this.ySpawn);
@@ -197,9 +291,12 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
             pNbt.put("Player", pPlayerNBT);
         }
 
-        DataPackConfig.CODEC.encodeStart(NbtOps.INSTANCE, this.settings.getDataPackConfig()).result().ifPresent((p_78560_) -> {
-            pNbt.put("DataPacks", p_78560_);
-        });
+        DataPackConfig.CODEC
+                .encodeStart(NbtOps.INSTANCE, this.settings.getDataPackConfig())
+                .result()
+                .ifPresent(p_78560_ -> {
+                    pNbt.put("DataPacks", p_78560_);
+                });
         if (this.customBossEvents != null) {
             pNbt.put("CustomBossEvents", this.customBossEvents);
         }

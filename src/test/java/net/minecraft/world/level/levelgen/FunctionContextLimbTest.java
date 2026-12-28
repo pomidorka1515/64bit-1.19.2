@@ -1,18 +1,19 @@
 package net.minecraft.world.level.levelgen;
 
-import net.minecraft.core.Int1088;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.minecraft.SharedConstants;
+import net.minecraft.core.Int1088;
 import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.server.Bootstrap;
-import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.synth.CoordinatePrecision;
 import net.minecraft.world.level.levelgen.synth.GenerationContext;
 import net.minecraft.world.level.levelgen.synth.GeneratorConfig;
 import net.minecraft.world.level.levelgen.synth.GeneratorMode;
-import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 
 class FunctionContextLimbTest {
     @Test
@@ -48,9 +49,9 @@ class FunctionContextLimbTest {
         try (GenerationContext ignored = GenerationContext.open(new GeneratorConfig(GeneratorMode.PATCHED, CoordinatePrecision.PRECISE))) {
             NoiseGeneratorSettings settings = BuiltinRegistries.NOISE_GENERATOR_SETTINGS.getOrThrow(NoiseGeneratorSettings.OVERWORLD);
             RandomState random = RandomState.create(settings, BuiltinRegistries.NOISE, 0L);
-            NoiseChunk chunk = new NoiseChunk(1, random, Int1088.ZERO, Int1088.ZERO, settings.noiseSettings(),
-                    DensityFunctions.BeardifierMarker.INSTANCE, settings,
-                    (x, y, z) -> new Aquifer.FluidStatus(63, Blocks.WATER.defaultBlockState()), Blender.empty());
+            NoiseChunk chunk =
+                    new NoiseChunk(
+                            1, random, Int1088.ZERO, Int1088.ZERO, settings.noiseSettings(), DensityFunctions.BeardifierMarker.INSTANCE, settings, (x, y, z) -> new Aquifer.FluidStatus(63, Blocks.WATER.defaultBlockState()), Blender.empty());
             var xField = NoiseChunk.class.getDeclaredField("cellStartBlockX");
             var zField = NoiseChunk.class.getDeclaredField("cellStartBlockZ");
             xField.setAccessible(true);

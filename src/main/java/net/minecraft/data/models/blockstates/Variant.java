@@ -4,6 +4,7 @@ import com.google.common.collect.Maps;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -33,9 +34,11 @@ public class Variant implements Supplier<JsonElement> {
 
     public JsonElement get() {
         JsonObject jsonobject = new JsonObject();
-        this.values.values().forEach((p_125507_) -> {
-            p_125507_.addToVariant(jsonobject);
-        });
+        this.values
+                .values()
+                .forEach(p_125507_ -> {
+                    p_125507_.addToVariant(jsonobject);
+                });
         return jsonobject;
     }
 
@@ -44,7 +47,7 @@ public class Variant implements Supplier<JsonElement> {
             return pDefinitions.get(0).get();
         } else {
             JsonArray jsonarray = new JsonArray();
-            pDefinitions.forEach((p_125504_) -> {
+            pDefinitions.forEach(p_125504_ -> {
                 jsonarray.add(p_125504_.get());
             });
             return jsonarray;

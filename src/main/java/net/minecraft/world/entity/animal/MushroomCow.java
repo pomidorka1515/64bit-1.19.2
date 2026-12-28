@@ -1,8 +1,5 @@
 package net.minecraft.world.entity.animal;
 
-import java.util.Optional;
-import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -40,16 +37,20 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FlowerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+
 import org.apache.commons.lang3.tuple.Pair;
+
+import java.util.Optional;
+import java.util.UUID;
+
+import javax.annotation.Nullable;
 
 public class MushroomCow extends Cow implements Shearable {
     private static final EntityDataAccessor<String> DATA_TYPE = SynchedEntityData.defineId(MushroomCow.class, EntityDataSerializers.STRING);
     private static final int MUTATE_CHANCE = 1024;
-    @Nullable
-    private MobEffect effect;
+    @Nullable private MobEffect effect;
     private int effectDuration;
-    @Nullable
-    private UUID lastLightningBoltUUID;
+    @Nullable private UUID lastLightningBoltUUID;
 
     public MushroomCow(EntityType<? extends MushroomCow> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
@@ -107,17 +108,19 @@ public class MushroomCow extends Cow implements Shearable {
             this.shear(SoundSource.PLAYERS);
             this.gameEvent(GameEvent.SHEAR, pPlayer);
             if (!this.level.isClientSide) {
-                itemstack.hurtAndBreak(1, pPlayer, (p_28927_) -> {
-                    p_28927_.broadcastBreakEvent(pHand);
-                });
+                itemstack.hurtAndBreak(
+                        1,
+                        pPlayer,
+                        p_28927_ -> {
+                            p_28927_.broadcastBreakEvent(pHand);
+                        });
             }
 
             return InteractionResult.sidedSuccess(this.level.isClientSide);
         } else if (this.getMushroomType() == MushroomCow.MushroomType.BROWN && itemstack.is(ItemTags.SMALL_FLOWERS)) {
             if (this.effect != null) {
                 for (int i = 0; i < 2; ++i) {
-                    this.level.addParticle(ParticleTypes.SMOKE, this.particlePosition(this.random.nextDouble() / 2.0D, (double) this.getBbHeight() * 0.5D, this.random.nextDouble() / 2.0D),
-                            0.0D, this.random.nextDouble() / 5.0D, 0.0D);
+                    this.level.addParticle(ParticleTypes.SMOKE, this.particlePosition(this.random.nextDouble() / 2.0D, (double) this.getBbHeight() * 0.5D, this.random.nextDouble() / 2.0D), 0.0D, this.random.nextDouble() / 5.0D, 0.0D);
                 }
             } else {
                 Optional<Pair<MobEffect, Integer>> optional = this.getEffectFromItemStack(itemstack);
@@ -131,8 +134,7 @@ public class MushroomCow extends Cow implements Shearable {
                 }
 
                 for (int j = 0; j < 4; ++j) {
-                    this.level.addParticle(ParticleTypes.EFFECT, this.particlePosition(this.random.nextDouble() / 2.0D, (double) this.getBbHeight() * 0.5D, this.random.nextDouble() / 2.0D),
-                            0.0D, this.random.nextDouble() / 5.0D, 0.0D);
+                    this.level.addParticle(ParticleTypes.EFFECT, this.particlePosition(this.random.nextDouble() / 2.0D, (double) this.getBbHeight() * 0.5D, this.random.nextDouble() / 2.0D), 0.0D, this.random.nextDouble() / 5.0D, 0.0D);
                 }
 
                 this.effect = pair.getLeft();
@@ -168,8 +170,7 @@ public class MushroomCow extends Cow implements Shearable {
             this.level.addFreshEntity(cow);
 
             for (int i = 0; i < 5; ++i) {
-                this.level.addFreshEntity(new ItemEntity(this.level, this.sectorPosition().withY(this.getY(1.0D)),
-                        new ItemStack(this.getMushroomType().blockState.getBlock())));
+                this.level.addFreshEntity(new ItemEntity(this.level, this.sectorPosition().withY(this.getY(1.0D)), new ItemStack(this.getMushroomType().blockState.getBlock())));
             }
         }
     }

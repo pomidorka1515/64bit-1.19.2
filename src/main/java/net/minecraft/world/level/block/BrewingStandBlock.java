@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.stats.Stats;
@@ -24,11 +23,13 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
-import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import javax.annotation.Nullable;
 
 public class BrewingStandBlock extends BaseEntityBlock {
     public static final BooleanProperty[] HAS_BOTTLE = new BooleanProperty[] {BlockStateProperties.HAS_BOTTLE_0, BlockStateProperties.HAS_BOTTLE_1, BlockStateProperties.HAS_BOTTLE_2};
@@ -80,8 +81,12 @@ public class BrewingStandBlock extends BaseEntityBlock {
     }
 
     public void animateTick(BlockState pState, Level pLevel, BlockPos pPos, RandomSource pRandom) {
-        pLevel.addParticle(ParticleTypes.SMOKE, SectorVec3.fromBlockAndFraction(pPos.getX(), 0.4D + (double) pRandom.nextFloat() * 0.2D, (double) pPos.getY() + 0.7D + (double) pRandom.nextFloat() * 0.3D, pPos.getZ(), 0.4D + (double) pRandom.nextFloat() * 0.2D),
-                0.0D, 0.0D, 0.0D);
+        pLevel.addParticle(
+                ParticleTypes.SMOKE,
+                SectorVec3.fromBlockAndFraction(pPos.getX(), 0.4D + (double) pRandom.nextFloat() * 0.2D, (double) pPos.getY() + 0.7D + (double) pRandom.nextFloat() * 0.3D, pPos.getZ(), 0.4D + (double) pRandom.nextFloat() * 0.2D),
+                0.0D,
+                0.0D,
+                0.0D);
     }
 
     public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {

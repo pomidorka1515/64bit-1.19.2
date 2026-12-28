@@ -1,6 +1,7 @@
 package net.minecraft.util;
 
 import io.netty.util.internal.ThreadLocalRandom;
+
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.PositionalRandomFactory;
 import net.minecraft.world.level.levelgen.RandomSupport;
@@ -8,15 +9,18 @@ import net.minecraft.world.level.levelgen.SingleThreadedRandomSource;
 import net.minecraft.world.level.levelgen.ThreadSafeLegacyRandomSource;
 
 public interface RandomSource {
-    /** @deprecated */
-    @Deprecated
-    double GAUSSIAN_SPREAD_FACTOR = 2.297D;
+    /**
+     * @deprecated
+     */
+    @Deprecated double GAUSSIAN_SPREAD_FACTOR = 2.297D;
 
     static RandomSource create() {
         return create(RandomSupport.generateUniqueSeed());
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     static RandomSource createThreadSafe() {
         return new ThreadSafeLegacyRandomSource(RandomSupport.generateUniqueSeed());

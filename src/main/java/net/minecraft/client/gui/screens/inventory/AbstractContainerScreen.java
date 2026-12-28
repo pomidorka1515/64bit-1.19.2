@@ -5,8 +5,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Pair;
-import java.util.Set;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -24,6 +23,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Set;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> extends Screen implements MenuAccess<T> {
     public static final ResourceLocation INVENTORY_LOCATION = new ResourceLocation("textures/gui/container/inventory.png");
@@ -39,16 +42,11 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
     protected int inventoryLabelY;
     protected final T menu;
     protected final Component playerInventoryTitle;
-    @Nullable
-    protected Slot hoveredSlot;
-    @Nullable
-    private Slot clickedSlot;
-    @Nullable
-    private Slot snapbackEnd;
-    @Nullable
-    private Slot quickdropSlot;
-    @Nullable
-    private Slot lastClickSlot;
+    @Nullable protected Slot hoveredSlot;
+    @Nullable private Slot clickedSlot;
+    @Nullable private Slot snapbackEnd;
+    @Nullable private Slot quickdropSlot;
+    @Nullable private Slot lastClickSlot;
     protected int leftPos;
     protected int topPos;
     private boolean isSplittingStack;
@@ -403,7 +401,13 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                     }
                 }
             }
-        } else if (this.isQuickCrafting && slot != null && !itemstack.isEmpty() && (itemstack.getCount() > this.quickCraftSlots.size() || this.quickCraftingType == 2) && AbstractContainerMenu.canItemQuickReplace(slot, itemstack, true) && slot.mayPlace(itemstack) && this.menu.canDragTo(slot)) {
+        } else if (this.isQuickCrafting
+                && slot != null
+                && !itemstack.isEmpty()
+                && (itemstack.getCount() > this.quickCraftSlots.size() || this.quickCraftingType == 2)
+                && AbstractContainerMenu.canItemQuickReplace(slot, itemstack, true)
+                && slot.mayPlace(itemstack)
+                && this.menu.canDragTo(slot)) {
             this.quickCraftSlots.add(slot);
             this.recalculateQuickCraftRemaining();
         }
@@ -595,8 +599,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         }
     }
 
-    protected void containerTick() {
-    }
+    protected void containerTick() {}
 
     public T getMenu() {
         return this.menu;

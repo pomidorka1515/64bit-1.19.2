@@ -1,10 +1,13 @@
 package net.minecraft.core;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import it.unimi.dsi.fastutil.HashCommon;
+
+import org.junit.jupiter.api.Test;
+
 import java.util.Arrays;
 import java.util.Random;
-import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class Int1088HashTest {
     // Independent original algorithm: also locks down every unrolled suffix constant.
@@ -40,11 +43,11 @@ class Int1088HashTest {
 
     @Test
     void signedLongBoundariesAndRedundantSecondLimbMatchOriginalHash() {
-        for (long low : new long[]{0, 1, -1, Long.MIN_VALUE, Long.MAX_VALUE}) {
+        for (long low : new long[] {0, 1, -1, Long.MIN_VALUE, Long.MAX_VALUE}) {
             long[] words = {low, low >> 63};
             assertEquals(reference(words, 0, 1), Int1088Math.hash(low));
             assertEquals(reference(words, 0, 1), Int1088Math.hash(low, low >> 63));
-            for (long high : new long[]{0, 1, -1, Long.MIN_VALUE, Long.MAX_VALUE}) {
+            for (long high : new long[] {0, 1, -1, Long.MIN_VALUE, Long.MAX_VALUE}) {
                 words[1] = high;
                 assertEquals(reference(words, 0, 2), Int1088Math.hash(low, high));
             }

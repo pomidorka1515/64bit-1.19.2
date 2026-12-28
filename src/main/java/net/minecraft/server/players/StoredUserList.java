@@ -9,6 +9,12 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.Util;
+import net.minecraft.util.GsonHelper;
+
+import org.slf4j.Logger;
+
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -17,10 +23,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+
 import javax.annotation.Nullable;
-import net.minecraft.Util;
-import net.minecraft.util.GsonHelper;
-import org.slf4j.Logger;
 
 public abstract class StoredUserList<K, V extends StoredUserEntry<K>> {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -104,9 +108,10 @@ public abstract class StoredUserList<K, V extends StoredUserEntry<K>> {
 
     public void save() throws IOException {
         JsonArray jsonarray = new JsonArray();
-        this.map.values().stream().map((p_11392_) -> {
-                                      return Util.make(new JsonObject(), p_11392_::serialize);
-                                  })
+        this.map.values().stream()
+                .map(p_11392_ -> {
+                    return Util.make(new JsonObject(), p_11392_::serialize);
+                })
                 .forEach(jsonarray::add);
         BufferedWriter bufferedwriter = Files.newWriter(this.file, StandardCharsets.UTF_8);
 

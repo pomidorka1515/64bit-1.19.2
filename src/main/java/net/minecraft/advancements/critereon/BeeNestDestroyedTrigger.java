@@ -2,7 +2,7 @@ package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -10,6 +10,8 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+
+import javax.annotation.Nullable;
 
 public class BeeNestDestroyedTrigger extends SimpleCriterionTrigger<BeeNestDestroyedTrigger.TriggerInstance> {
     static final ResourceLocation ID = new ResourceLocation("bee_nest_destroyed");
@@ -29,23 +31,26 @@ public class BeeNestDestroyedTrigger extends SimpleCriterionTrigger<BeeNestDestr
     private static Block deserializeBlock(JsonObject pJson) {
         if (pJson.has("block")) {
             ResourceLocation resourcelocation = new ResourceLocation(GsonHelper.getAsString(pJson, "block"));
-            return Registry.BLOCK.getOptional(resourcelocation).orElseThrow(() -> {
-                return new JsonSyntaxException("Unknown block type '" + resourcelocation + "'");
-            });
+            return Registry.BLOCK
+                    .getOptional(resourcelocation)
+                    .orElseThrow(() -> {
+                        return new JsonSyntaxException("Unknown block type '" + resourcelocation + "'");
+                    });
         } else {
             return null;
         }
     }
 
     public void trigger(ServerPlayer pPlayer, BlockState pState, ItemStack pStack, int pNumBees) {
-        this.trigger(pPlayer, (p_146660_) -> {
-            return p_146660_.matches(pState, pStack, pNumBees);
-        });
+        this.trigger(
+                pPlayer,
+                p_146660_ -> {
+                    return p_146660_.matches(pState, pStack, pNumBees);
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        @Nullable
-        private final Block block;
+        @Nullable private final Block block;
         private final ItemPredicate item;
         private final MinMaxBounds.Ints numBees;
 

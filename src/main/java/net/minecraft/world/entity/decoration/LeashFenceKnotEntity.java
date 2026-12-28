@@ -1,11 +1,5 @@
 package net.minecraft.world.entity.decoration;
 
-import net.minecraft.world.phys.SectorAABB;
-
-import net.minecraft.world.phys.SectorVec3;
-
-import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -25,7 +19,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.SectorAABB;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 public class LeashFenceKnotEntity extends HangingEntity {
     public static final double OFFSET_Y = 0.375D;
@@ -40,15 +40,13 @@ public class LeashFenceKnotEntity extends HangingEntity {
     }
 
     protected void recalculateBoundingBox() {
-        this.applyExactPosition(SectorVec3.fromBlockAndFraction(
-                this.pos.getX(), 0.5D, (double) this.pos.getY() + 0.375D, this.pos.getZ(), 0.5D));
+        this.applyExactPosition(SectorVec3.fromBlockAndFraction(this.pos.getX(), 0.5D, (double) this.pos.getY() + 0.375D, this.pos.getZ(), 0.5D));
         double d0 = (double) this.getType().getWidth() / 2.0D;
         double d1 = (double) this.getType().getHeight();
         this.setBoundingBox(AABB.fromSectorBounds(net.minecraft.world.phys.SectorAABB.around(this.sectorPosition(), d0 * 2.0D, d1)));
     }
 
-    public void setDirection(Direction pFacingDirection) {
-    }
+    public void setDirection(Direction pFacingDirection) {}
 
     public int getWidth() {
         return 9;
@@ -70,11 +68,9 @@ public class LeashFenceKnotEntity extends HangingEntity {
         this.playSound(SoundEvents.LEASH_KNOT_BREAK, 1.0F, 1.0F);
     }
 
-    public void addAdditionalSaveData(CompoundTag pCompound) {
-    }
+    public void addAdditionalSaveData(CompoundTag pCompound) {}
 
-    public void readAdditionalSaveData(CompoundTag pCompound) {
-    }
+    public void readAdditionalSaveData(CompoundTag pCompound) {}
 
     public InteractionResult interact(Player pPlayer, InteractionHand pHand) {
         if (this.level.isClientSide) {
@@ -84,9 +80,7 @@ public class LeashFenceKnotEntity extends HangingEntity {
             double d0 = 7.0D;
             // Vanilla box spans [getY-7, getY+7] in Y and 14 blocks in X/Z; build
             // the same span in split coordinates so the entity index query stays exact.
-            SectorAABB exact = SectorAABB.around(
-                                                 this.sectorPosition(), 14.0D, 14.0D)
-                                       .move(0.0D, -7.0D, 0.0D);
+            SectorAABB exact = SectorAABB.around(this.sectorPosition(), 14.0D, 14.0D).move(0.0D, -7.0D, 0.0D);
             List<Mob> list = this.level.getEntitiesOfClass(Mob.class, AABB.fromSectorBounds(exact));
 
             for (Mob mob : list) {
@@ -120,7 +114,8 @@ public class LeashFenceKnotEntity extends HangingEntity {
         int j = pPos.getY();
         var k = pPos.getZ();
 
-        for (LeashFenceKnotEntity leashfenceknotentity : pLevel.getEntitiesOfClass(LeashFenceKnotEntity.class, AABB.fromSectorBounds(net.minecraft.world.phys.SectorAABB.around(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(i, 0.0D, j - 1.0D, k, 0.0D), 2.0D, 2.0D)))) {
+        for (LeashFenceKnotEntity leashfenceknotentity :
+                pLevel.getEntitiesOfClass(LeashFenceKnotEntity.class, AABB.fromSectorBounds(net.minecraft.world.phys.SectorAABB.around(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(i, 0.0D, j - 1.0D, k, 0.0D), 2.0D, 2.0D)))) {
             if (leashfenceknotentity.getPos().equals(pPos)) {
                 return leashfenceknotentity;
             }

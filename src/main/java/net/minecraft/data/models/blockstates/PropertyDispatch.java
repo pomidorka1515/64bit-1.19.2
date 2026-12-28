@@ -3,6 +3,9 @@ package net.minecraft.data.models.blockstates;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
+
+import net.minecraft.world.level.block.state.properties.Property;
+
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -10,7 +13,6 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.minecraft.world.level.block.state.properties.Property;
 
 public abstract class PropertyDispatch {
     private final Map<Selector, List<Variant>> values = Maps.newHashMap();
@@ -32,14 +34,18 @@ public abstract class PropertyDispatch {
         Stream<Selector> stream = Stream.of(Selector.empty());
 
         for (Property<?> property : list) {
-            stream = stream.flatMap((p_125316_) -> {
-                return property.getAllValues().map(p_125316_::extend);
-            });
+            stream =
+                    stream.flatMap(p_125316_ -> {
+                        return property.getAllValues().map(p_125316_::extend);
+                    });
         }
 
-        List<Selector> list1 = stream.filter((p_125318_) -> {
-                                         return !this.values.containsKey(p_125318_);
-                                     }).collect(Collectors.toList());
+        List<Selector> list1 =
+                stream.filter(
+                                p_125318_ -> {
+                                    return !this.values.containsKey(p_125318_);
+                                })
+                        .collect(Collectors.toList());
         if (!list1.isEmpty()) {
             throw new IllegalStateException("Missing definition for properties: " + list1);
         }
@@ -59,11 +65,13 @@ public abstract class PropertyDispatch {
         return new PropertyDispatch.C3<>(pProperty1, pProperty2, pProperty3);
     }
 
-    public static <T1 extends Comparable<T1>, T2 extends Comparable<T2>, T3 extends Comparable<T3>, T4 extends Comparable<T4>> PropertyDispatch.C4<T1, T2, T3, T4> properties(Property<T1> pProperty1, Property<T2> pProperty2, Property<T3> pProperty3, Property<T4> pProperty4) {
+    public static <T1 extends Comparable<T1>, T2 extends Comparable<T2>, T3 extends Comparable<T3>, T4 extends Comparable<T4>> PropertyDispatch.C4<T1, T2, T3, T4> properties(
+            Property<T1> pProperty1, Property<T2> pProperty2, Property<T3> pProperty3, Property<T4> pProperty4) {
         return new PropertyDispatch.C4<>(pProperty1, pProperty2, pProperty3, pProperty4);
     }
 
-    public static <T1 extends Comparable<T1>, T2 extends Comparable<T2>, T3 extends Comparable<T3>, T4 extends Comparable<T4>, T5 extends Comparable<T5>> PropertyDispatch.C5<T1, T2, T3, T4, T5> properties(Property<T1> pProperty1, Property<T2> pProperty2, Property<T3> pProperty3, Property<T4> pProperty4, Property<T5> pProperty5) {
+    public static <T1 extends Comparable<T1>, T2 extends Comparable<T2>, T3 extends Comparable<T3>, T4 extends Comparable<T4>, T5 extends Comparable<T5>> PropertyDispatch.C5<T1, T2, T3, T4, T5> properties(
+            Property<T1> pProperty1, Property<T2> pProperty2, Property<T3> pProperty3, Property<T4> pProperty4, Property<T5> pProperty5) {
         return new PropertyDispatch.C5<>(pProperty1, pProperty2, pProperty3, pProperty4, pProperty5);
     }
 
@@ -89,16 +97,20 @@ public abstract class PropertyDispatch {
         }
 
         public PropertyDispatch generate(Function<T1, Variant> pPropertyValueToVariantMapper) {
-            this.property1.getPossibleValues().forEach((p_125340_) -> {
-                this.select(p_125340_, pPropertyValueToVariantMapper.apply(p_125340_));
-            });
+            this.property1
+                    .getPossibleValues()
+                    .forEach(p_125340_ -> {
+                        this.select(p_125340_, pPropertyValueToVariantMapper.apply(p_125340_));
+                    });
             return this;
         }
 
         public PropertyDispatch generateList(Function<T1, List<Variant>> pPropertyValueToVariantsMapper) {
-            this.property1.getPossibleValues().forEach((p_176312_) -> {
-                this.select(p_176312_, pPropertyValueToVariantsMapper.apply(p_176312_));
-            });
+            this.property1
+                    .getPossibleValues()
+                    .forEach(p_176312_ -> {
+                        this.select(p_176312_, pPropertyValueToVariantsMapper.apply(p_176312_));
+                    });
             return this;
         }
     }
@@ -127,20 +139,28 @@ public abstract class PropertyDispatch {
         }
 
         public PropertyDispatch generate(BiFunction<T1, T2, Variant> pPropertyValuesToVariantMapper) {
-            this.property1.getPossibleValues().forEach((p_125376_) -> {
-                this.property2.getPossibleValues().forEach((p_176322_) -> {
-                    this.select((T1) p_125376_, p_176322_, pPropertyValuesToVariantMapper.apply((T1) p_125376_, p_176322_));
-                });
-            });
+            this.property1
+                    .getPossibleValues()
+                    .forEach(p_125376_ -> {
+                        this.property2
+                                .getPossibleValues()
+                                .forEach(p_176322_ -> {
+                                    this.select((T1) p_125376_, p_176322_, pPropertyValuesToVariantMapper.apply((T1) p_125376_, p_176322_));
+                                });
+                    });
             return this;
         }
 
         public PropertyDispatch generateList(BiFunction<T1, T2, List<Variant>> pPropertyValuesToVariantsMapper) {
-            this.property1.getPossibleValues().forEach((p_125366_) -> {
-                this.property2.getPossibleValues().forEach((p_176318_) -> {
-                    this.select((T1) p_125366_, p_176318_, pPropertyValuesToVariantsMapper.apply((T1) p_125366_, p_176318_));
-                });
-            });
+            this.property1
+                    .getPossibleValues()
+                    .forEach(p_125366_ -> {
+                        this.property2
+                                .getPossibleValues()
+                                .forEach(p_176318_ -> {
+                                    this.select((T1) p_125366_, p_176318_, pPropertyValuesToVariantsMapper.apply((T1) p_125366_, p_176318_));
+                                });
+                    });
             return this;
         }
     }
@@ -171,24 +191,36 @@ public abstract class PropertyDispatch {
         }
 
         public PropertyDispatch generate(PropertyDispatch.TriFunction<T1, T2, T3, Variant> pPropertyValuesToVariantMapper) {
-            this.property1.getPossibleValues().forEach((p_125404_) -> {
-                this.property2.getPossibleValues().forEach((p_176343_) -> {
-                    this.property3.getPossibleValues().forEach((p_176339_) -> {
-                        this.select((T1) p_125404_, (T2) p_176343_, p_176339_, pPropertyValuesToVariantMapper.apply((T1) p_125404_, (T2) p_176343_, p_176339_));
+            this.property1
+                    .getPossibleValues()
+                    .forEach(p_125404_ -> {
+                        this.property2
+                                .getPossibleValues()
+                                .forEach(p_176343_ -> {
+                                    this.property3
+                                            .getPossibleValues()
+                                            .forEach(p_176339_ -> {
+                                                this.select((T1) p_125404_, (T2) p_176343_, p_176339_, pPropertyValuesToVariantMapper.apply((T1) p_125404_, (T2) p_176343_, p_176339_));
+                                            });
+                                });
                     });
-                });
-            });
             return this;
         }
 
         public PropertyDispatch generateList(PropertyDispatch.TriFunction<T1, T2, T3, List<Variant>> pPropertyValuesToVariantsMapper) {
-            this.property1.getPossibleValues().forEach((p_176334_) -> {
-                this.property2.getPossibleValues().forEach((p_176331_) -> {
-                    this.property3.getPossibleValues().forEach((p_176327_) -> {
-                        this.select((T1) p_176334_, (T2) p_176331_, p_176327_, pPropertyValuesToVariantsMapper.apply((T1) p_176334_, (T2) p_176331_, p_176327_));
+            this.property1
+                    .getPossibleValues()
+                    .forEach(p_176334_ -> {
+                        this.property2
+                                .getPossibleValues()
+                                .forEach(p_176331_ -> {
+                                    this.property3
+                                            .getPossibleValues()
+                                            .forEach(p_176327_ -> {
+                                                this.select((T1) p_176334_, (T2) p_176331_, p_176327_, pPropertyValuesToVariantsMapper.apply((T1) p_176334_, (T2) p_176331_, p_176327_));
+                                            });
+                                });
                     });
-                });
-            });
             return this;
         }
     }
@@ -221,28 +253,44 @@ public abstract class PropertyDispatch {
         }
 
         public PropertyDispatch generate(PropertyDispatch.QuadFunction<T1, T2, T3, T4, Variant> pPropertyValuesToVariantMapper) {
-            this.property1.getPossibleValues().forEach((p_176385_) -> {
-                this.property2.getPossibleValues().forEach((p_176380_) -> {
-                    this.property3.getPossibleValues().forEach((p_176376_) -> {
-                        this.property4.getPossibleValues().forEach((p_176371_) -> {
-                            this.select((T1) p_176385_, (T2) p_176380_, (T3) p_176376_, p_176371_, pPropertyValuesToVariantMapper.apply((T1) p_176385_, (T2) p_176380_, (T3) p_176376_, p_176371_));
-                        });
+            this.property1
+                    .getPossibleValues()
+                    .forEach(p_176385_ -> {
+                        this.property2
+                                .getPossibleValues()
+                                .forEach(p_176380_ -> {
+                                    this.property3
+                                            .getPossibleValues()
+                                            .forEach(p_176376_ -> {
+                                                this.property4
+                                                        .getPossibleValues()
+                                                        .forEach(p_176371_ -> {
+                                                            this.select((T1) p_176385_, (T2) p_176380_, (T3) p_176376_, p_176371_, pPropertyValuesToVariantMapper.apply((T1) p_176385_, (T2) p_176380_, (T3) p_176376_, p_176371_));
+                                                        });
+                                            });
+                                });
                     });
-                });
-            });
             return this;
         }
 
         public PropertyDispatch generateList(PropertyDispatch.QuadFunction<T1, T2, T3, T4, List<Variant>> pPropertyValuesToVariantsMapper) {
-            this.property1.getPossibleValues().forEach((p_176365_) -> {
-                this.property2.getPossibleValues().forEach((p_176360_) -> {
-                    this.property3.getPossibleValues().forEach((p_176356_) -> {
-                        this.property4.getPossibleValues().forEach((p_176351_) -> {
-                            this.select((T1) p_176365_, (T2) p_176360_, (T3) p_176356_, p_176351_, pPropertyValuesToVariantsMapper.apply((T1) p_176365_, (T2) p_176360_, (T3) p_176356_, p_176351_));
-                        });
+            this.property1
+                    .getPossibleValues()
+                    .forEach(p_176365_ -> {
+                        this.property2
+                                .getPossibleValues()
+                                .forEach(p_176360_ -> {
+                                    this.property3
+                                            .getPossibleValues()
+                                            .forEach(p_176356_ -> {
+                                                this.property4
+                                                        .getPossibleValues()
+                                                        .forEach(p_176351_ -> {
+                                                            this.select((T1) p_176365_, (T2) p_176360_, (T3) p_176356_, p_176351_, pPropertyValuesToVariantsMapper.apply((T1) p_176365_, (T2) p_176360_, (T3) p_176356_, p_176351_));
+                                                        });
+                                            });
+                                });
                     });
-                });
-            });
             return this;
         }
     }
@@ -277,32 +325,64 @@ public abstract class PropertyDispatch {
         }
 
         public PropertyDispatch generate(PropertyDispatch.PentaFunction<T1, T2, T3, T4, T5, Variant> pPropertyValuesToVariantMapper) {
-            this.property1.getPossibleValues().forEach((p_176439_) -> {
-                this.property2.getPossibleValues().forEach((p_176434_) -> {
-                    this.property3.getPossibleValues().forEach((p_176430_) -> {
-                        this.property4.getPossibleValues().forEach((p_176425_) -> {
-                            this.property5.getPossibleValues().forEach((p_176419_) -> {
-                                this.select((T1) p_176439_, (T2) p_176434_, (T3) p_176430_, (T4) p_176425_, p_176419_, pPropertyValuesToVariantMapper.apply((T1) p_176439_, (T2) p_176434_, (T3) p_176430_, (T4) p_176425_, p_176419_));
-                            });
-                        });
+            this.property1
+                    .getPossibleValues()
+                    .forEach(p_176439_ -> {
+                        this.property2
+                                .getPossibleValues()
+                                .forEach(p_176434_ -> {
+                                    this.property3
+                                            .getPossibleValues()
+                                            .forEach(p_176430_ -> {
+                                                this.property4
+                                                        .getPossibleValues()
+                                                        .forEach(p_176425_ -> {
+                                                            this.property5
+                                                                    .getPossibleValues()
+                                                                    .forEach(p_176419_ -> {
+                                                                        this.select(
+                                                                                (T1) p_176439_,
+                                                                                (T2) p_176434_,
+                                                                                (T3) p_176430_,
+                                                                                (T4) p_176425_,
+                                                                                p_176419_,
+                                                                                pPropertyValuesToVariantMapper.apply((T1) p_176439_, (T2) p_176434_, (T3) p_176430_, (T4) p_176425_, p_176419_));
+                                                                    });
+                                                        });
+                                            });
+                                });
                     });
-                });
-            });
             return this;
         }
 
         public PropertyDispatch generateList(PropertyDispatch.PentaFunction<T1, T2, T3, T4, T5, List<Variant>> pPropertyValuesToVariantsMapper) {
-            this.property1.getPossibleValues().forEach((p_176412_) -> {
-                this.property2.getPossibleValues().forEach((p_176407_) -> {
-                    this.property3.getPossibleValues().forEach((p_176403_) -> {
-                        this.property4.getPossibleValues().forEach((p_176398_) -> {
-                            this.property5.getPossibleValues().forEach((p_176392_) -> {
-                                this.select((T1) p_176412_, (T2) p_176407_, (T3) p_176403_, (T4) p_176398_, p_176392_, pPropertyValuesToVariantsMapper.apply((T1) p_176412_, (T2) p_176407_, (T3) p_176403_, (T4) p_176398_, p_176392_));
-                            });
-                        });
+            this.property1
+                    .getPossibleValues()
+                    .forEach(p_176412_ -> {
+                        this.property2
+                                .getPossibleValues()
+                                .forEach(p_176407_ -> {
+                                    this.property3
+                                            .getPossibleValues()
+                                            .forEach(p_176403_ -> {
+                                                this.property4
+                                                        .getPossibleValues()
+                                                        .forEach(p_176398_ -> {
+                                                            this.property5
+                                                                    .getPossibleValues()
+                                                                    .forEach(p_176392_ -> {
+                                                                        this.select(
+                                                                                (T1) p_176412_,
+                                                                                (T2) p_176407_,
+                                                                                (T3) p_176403_,
+                                                                                (T4) p_176398_,
+                                                                                p_176392_,
+                                                                                pPropertyValuesToVariantsMapper.apply((T1) p_176412_, (T2) p_176407_, (T3) p_176403_, (T4) p_176398_, p_176392_));
+                                                                    });
+                                                        });
+                                            });
+                                });
                     });
-                });
-            });
             return this;
         }
     }

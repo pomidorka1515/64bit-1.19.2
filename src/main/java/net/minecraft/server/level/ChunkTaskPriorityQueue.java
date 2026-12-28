@@ -3,25 +3,30 @@ package net.minecraft.server.level;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Either;
+
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
+
+import net.minecraft.world.level.ChunkPos;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+
 import javax.annotation.Nullable;
-import net.minecraft.world.level.ChunkPos;
 
 public class ChunkTaskPriorityQueue<T> {
     public static final int PRIORITY_LEVEL_COUNT = ChunkMap.MAX_CHUNK_DISTANCE + 2;
     // A chunk key has two full-width axes; retain structural keys and FIFO insertion order.
-    private final List<Object2ObjectLinkedOpenHashMap<ChunkPos, List<Optional<T>>>> taskQueue = IntStream.range(0, PRIORITY_LEVEL_COUNT).mapToObj((p_140520_) -> {
-                                                                                                                                            return new Object2ObjectLinkedOpenHashMap<ChunkPos, List<Optional<T>>>();
-                                                                                                                                        })
-                                                                                                        .collect(Collectors.toList());
+    private final List<Object2ObjectLinkedOpenHashMap<ChunkPos, List<Optional<T>>>> taskQueue =
+            IntStream.range(0, PRIORITY_LEVEL_COUNT)
+                    .mapToObj(p_140520_ -> {
+                        return new Object2ObjectLinkedOpenHashMap<ChunkPos, List<Optional<T>>>();
+                    })
+                    .collect(Collectors.toList());
     private volatile int firstQueue = PRIORITY_LEVEL_COUNT;
     private final String name;
     private final ObjectSet<ChunkPos> acquired = new ObjectOpenHashSet<>();
@@ -43,18 +48,28 @@ public class ChunkTaskPriorityQueue<T> {
             }
 
             if (list != null && !list.isEmpty()) {
-                this.taskQueue.get(p_140524_).computeIfAbsent(p_140523_, (p_140547_) -> {
-                                                 return Lists.newArrayList();
-                                             }).addAll(list);
+                this.taskQueue
+                        .get(p_140524_)
+                        .computeIfAbsent(
+                                p_140523_,
+                                p_140547_ -> {
+                                    return Lists.newArrayList();
+                                })
+                        .addAll(list);
                 this.firstQueue = Math.min(this.firstQueue, p_140524_);
             }
         }
     }
 
     protected void submit(Optional<T> pTask, ChunkPos pChunkPos, int pChunkLevel) {
-        this.taskQueue.get(pChunkLevel).computeIfAbsent(pChunkPos, (p_140545_) -> {
-                                         return Lists.newArrayList();
-                                     }).add(pTask);
+        this.taskQueue
+                .get(pChunkLevel)
+                .computeIfAbsent(
+                        pChunkPos,
+                        p_140545_ -> {
+                            return Lists.newArrayList();
+                        })
+                .add(pTask);
         this.firstQueue = Math.min(this.firstQueue, pChunkLevel);
     }
 
@@ -65,7 +80,7 @@ public class ChunkTaskPriorityQueue<T> {
                 if (pFullClear) {
                     list.clear();
                 } else {
-                    list.removeIf((p_140534_) -> {
+                    list.removeIf(p_140534_ -> {
                         return !p_140534_.isPresent();
                     });
                 }
@@ -101,14 +116,16 @@ public class ChunkTaskPriorityQueue<T> {
             ChunkPos j = long2objectlinkedopenhashmap.firstKey();
 
             List<Optional<T>> list;
-            for (list = long2objectlinkedopenhashmap.removeFirst(); this.hasWork() && this.taskQueue.get(this.firstQueue).isEmpty(); ++this.firstQueue) {
-            }
+            for (list = long2objectlinkedopenhashmap.removeFirst(); this.hasWork() && this.taskQueue.get(this.firstQueue).isEmpty(); ++this.firstQueue) {}
 
-            return list.stream().map((p_140529_) -> {
-                return p_140529_.<Either<T, Runnable>>map(Either::left).orElseGet(() -> {
-                    return Either.right(this.acquire(j));
-                });
-            });
+            return list.stream()
+                    .map(p_140529_ -> {
+                        return p_140529_
+                                .<Either<T, Runnable>>map(Either::left)
+                                .orElseGet(() -> {
+                                    return Either.right(this.acquire(j));
+                                });
+                    });
         }
     }
 

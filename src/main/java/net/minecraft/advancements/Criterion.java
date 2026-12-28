@@ -4,17 +4,19 @@ import com.google.common.collect.Maps;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
-import java.util.Map;
-import javax.annotation.Nullable;
+
 import net.minecraft.advancements.critereon.DeserializationContext;
 import net.minecraft.advancements.critereon.SerializationContext;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 
+import java.util.Map;
+
+import javax.annotation.Nullable;
+
 public class Criterion {
-    @Nullable
-    private final CriterionTriggerInstance trigger;
+    @Nullable private final CriterionTriggerInstance trigger;
 
     public Criterion(CriterionTriggerInstance pTrigger) {
         this.trigger = pTrigger;
@@ -24,8 +26,7 @@ public class Criterion {
         this.trigger = null;
     }
 
-    public void serializeToNetwork(FriendlyByteBuf pBuffer) {
-    }
+    public void serializeToNetwork(FriendlyByteBuf pBuffer) {}
 
     public static Criterion criterionFromJson(JsonObject pJson, DeserializationContext pContext) {
         ResourceLocation resourcelocation = new ResourceLocation(GsonHelper.getAsString(pJson, "trigger"));
@@ -57,9 +58,12 @@ public class Criterion {
     }
 
     public static void serializeToNetwork(Map<String, Criterion> pCriteria, FriendlyByteBuf pBuffer) {
-        pBuffer.writeMap(pCriteria, FriendlyByteBuf::writeUtf, (p_145258_, p_145259_) -> {
-            p_145259_.serializeToNetwork(p_145258_);
-        });
+        pBuffer.writeMap(
+                pCriteria,
+                FriendlyByteBuf::writeUtf,
+                (p_145258_, p_145259_) -> {
+                    p_145259_.serializeToNetwork(p_145258_);
+                });
     }
 
     @Nullable

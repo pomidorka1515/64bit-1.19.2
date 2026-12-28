@@ -1,6 +1,12 @@
 package net.minecraft.server.rcon.thread;
 
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.server.ServerInterface;
+import net.minecraft.server.rcon.PktUtils;
+
+import org.slf4j.Logger;
+
 import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
@@ -8,9 +14,6 @@ import java.io.IOException;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
-import net.minecraft.server.ServerInterface;
-import net.minecraft.server.rcon.PktUtils;
-import org.slf4j.Logger;
 
 public class RconClient extends GenericThread {
     private static final Logger LOGGER = LogUtils.getLogger();

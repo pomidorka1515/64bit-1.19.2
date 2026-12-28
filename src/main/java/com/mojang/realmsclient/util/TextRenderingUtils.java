@@ -2,17 +2,19 @@ package com.mojang.realmsclient.util;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
-import javax.annotation.Nullable;
+
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class TextRenderingUtils {
-    private TextRenderingUtils() {
-    }
+    private TextRenderingUtils() {}
 
     @VisibleForTesting
     protected static List<String> lineBreak(String p_90249_) {
@@ -108,10 +110,8 @@ public class TextRenderingUtils {
     @OnlyIn(Dist.CLIENT)
     public static class LineSegment {
         private final String fullText;
-        @Nullable
-        private final String linkTitle;
-        @Nullable
-        private final String linkUrl;
+        @Nullable private final String linkTitle;
+        @Nullable private final String linkUrl;
 
         private LineSegment(String pFullText) {
             this.fullText = pFullText;
@@ -130,7 +130,9 @@ public class TextRenderingUtils {
                 return true;
             } else if (pOther != null && this.getClass() == pOther.getClass()) {
                 TextRenderingUtils.LineSegment textrenderingutils$linesegment = (TextRenderingUtils.LineSegment) pOther;
-                return Objects.equals(this.fullText, textrenderingutils$linesegment.fullText) && Objects.equals(this.linkTitle, textrenderingutils$linesegment.linkTitle) && Objects.equals(this.linkUrl, textrenderingutils$linesegment.linkUrl);
+                return Objects.equals(this.fullText, textrenderingutils$linesegment.fullText)
+                        && Objects.equals(this.linkTitle, textrenderingutils$linesegment.linkTitle)
+                        && Objects.equals(this.linkUrl, textrenderingutils$linesegment.linkUrl);
             } else {
                 return false;
             }

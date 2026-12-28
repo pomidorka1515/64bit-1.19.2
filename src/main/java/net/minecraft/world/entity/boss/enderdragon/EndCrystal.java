@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.boss.enderdragon;
 
-import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -20,6 +18,10 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.dimension.end.EndDragonFight;
+
+import java.util.Optional;
+
+import javax.annotation.Nullable;
 
 public class EndCrystal extends Entity {
     private static final EntityDataAccessor<Optional<BlockPos>> DATA_BEAM_TARGET = SynchedEntityData.defineId(EndCrystal.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
@@ -87,8 +89,7 @@ public class EndCrystal extends Entity {
             if (!this.isRemoved() && !this.level.isClientSide) {
                 this.remove(Entity.RemovalReason.KILLED);
                 if (!pSource.isExplosion()) {
-                    this.level.explode((Entity) null, this.particlePosition(0.0D, 0.0D, 0.0D), 6.0F,
-                            Explosion.BlockInteraction.DESTROY);
+                    this.level.explode((Entity) null, this.particlePosition(0.0D, 0.0D, 0.0D), 6.0F, Explosion.BlockInteraction.DESTROY);
                 }
 
                 this.onDestroyedBy(pSource);

@@ -1,6 +1,7 @@
 package net.minecraft.util;
 
 import com.google.common.base.Charsets;
+
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;

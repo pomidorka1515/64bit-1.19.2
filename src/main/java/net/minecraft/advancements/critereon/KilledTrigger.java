@@ -1,6 +1,7 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,9 +26,11 @@ public class KilledTrigger extends SimpleCriterionTrigger<KilledTrigger.TriggerI
 
     public void trigger(ServerPlayer pPlayer, Entity pEntity, DamageSource pSource) {
         LootContext lootcontext = EntityPredicate.createContext(pPlayer, pEntity);
-        this.trigger(pPlayer, (p_48112_) -> {
-            return p_48112_.matches(pPlayer, lootcontext, pSource);
-        });
+        this.trigger(
+                pPlayer,
+                p_48112_ -> {
+                    return p_48112_.matches(pPlayer, lootcontext, pSource);
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {

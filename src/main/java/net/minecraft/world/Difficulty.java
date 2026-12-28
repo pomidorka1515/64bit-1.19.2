@@ -1,9 +1,11 @@
 package net.minecraft.world;
 
+import net.minecraft.network.chat.Component;
+
 import java.util.Arrays;
 import java.util.Comparator;
+
 import javax.annotation.Nullable;
-import net.minecraft.network.chat.Component;
 
 public enum Difficulty {
     PEACEFUL(0, "peaceful"),
@@ -11,9 +13,12 @@ public enum Difficulty {
     NORMAL(2, "normal"),
     HARD(3, "hard");
 
-    private static final Difficulty[] BY_ID = Arrays.stream(values()).sorted(Comparator.comparingInt(Difficulty::getId)).toArray((p_19035_) -> {
-        return new Difficulty[p_19035_];
-    });
+    private static final Difficulty[] BY_ID =
+            Arrays.stream(values())
+                    .sorted(Comparator.comparingInt(Difficulty::getId))
+                    .toArray(p_19035_ -> {
+                        return new Difficulty[p_19035_];
+                    });
     private final int id;
     private final String key;
 

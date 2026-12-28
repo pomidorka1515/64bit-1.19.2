@@ -1,6 +1,7 @@
 package net.minecraft.world.level.biome;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.Registry;
 
 public class BiomeSources {

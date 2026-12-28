@@ -5,14 +5,14 @@ import com.google.common.collect.Sets;
 import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.font.GlyphProvider;
 import com.mojang.blaze3d.font.SheetGlyphInfo;
+
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
-import java.util.List;
-import java.util.Set;
+
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.client.gui.font.glyphs.SpecialGlyphs;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -21,6 +21,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
+import java.util.Set;
 
 @OnlyIn(Dist.CLIENT)
 public class FontSet implements AutoCloseable {
@@ -62,9 +65,13 @@ public class FontSet implements AutoCloseable {
                 if (glyphinfo != null) {
                     set.add(glyphprovider1);
                     if (glyphinfo != SpecialGlyphs.MISSING) {
-                        this.glyphsByWidth.computeIfAbsent(Mth.ceil(glyphinfo.getAdvance(false)), (p_232567_) -> {
-                                              return new IntArrayList();
-                                          }).add(p_232561_);
+                        this.glyphsByWidth
+                                .computeIfAbsent(
+                                        Mth.ceil(glyphinfo.getAdvance(false)),
+                                        p_232567_ -> {
+                                            return new IntArrayList();
+                                        })
+                                .add(p_232561_);
                     }
                     break;
                 }

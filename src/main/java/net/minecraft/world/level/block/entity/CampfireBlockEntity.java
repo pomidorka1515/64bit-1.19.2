@@ -1,7 +1,5 @@
 package net.minecraft.world.level.block.entity;
 
-import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -20,11 +18,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CampfireCookingRecipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.SectorVec3;
+
+import java.util.Optional;
+
+import javax.annotation.Nullable;
 
 public class CampfireBlockEntity extends BlockEntity implements Clearable {
     private static final int BURN_COOL_SPEED = 2;
@@ -48,10 +50,14 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
                 int j = pBlockEntity.cookingProgress[i]++;
                 if (pBlockEntity.cookingProgress[i] >= pBlockEntity.cookingTime[i]) {
                     Container container = new SimpleContainer(itemstack);
-                    ItemStack itemstack1 = pBlockEntity.quickCheck.getRecipeFor(container, pLevel).map((p_155305_) -> {
-                                                                                                      return p_155305_.assemble(container);
-                                                                                                  })
-                                                   .orElse(itemstack);
+                    ItemStack itemstack1 =
+                            pBlockEntity
+                                    .quickCheck
+                                    .getRecipeFor(container, pLevel)
+                                    .map(p_155305_ -> {
+                                        return p_155305_.assemble(container);
+                                    })
+                                    .orElse(itemstack);
                     Containers.dropItemStack(pLevel, SectorVec3.fromBlockAndFraction(pPos.getX(), 0.0D, pPos.getY(), pPos.getZ(), 0.0D), itemstack1);
                     pBlockEntity.items.set(i, ItemStack.EMPTY);
                     pLevel.sendBlockUpdated(pPos, pState, pState, 3);
@@ -94,12 +100,13 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
             if (!pBlockEntity.items.get(j).isEmpty() && randomsource.nextFloat() < 0.2F) {
                 Direction direction = Direction.from2DDataValue(Math.floorMod(j + l, 4));
                 float f = 0.3125F;
-                SectorVec3 particlePosition = SectorVec3.fromBlockAndFraction(pPos.getX(),
-                        0.5D - (double) ((float) direction.getStepX() * 0.3125F)
-                                + (double) ((float) direction.getClockWise().getStepX() * 0.3125F),
-                        (double) pPos.getY() + 0.5D, pPos.getZ(),
-                        0.5D - (double) ((float) direction.getStepZ() * 0.3125F)
-                                + (double) ((float) direction.getClockWise().getStepZ() * 0.3125F));
+                SectorVec3 particlePosition =
+                        SectorVec3.fromBlockAndFraction(
+                                pPos.getX(),
+                                0.5D - (double) ((float) direction.getStepX() * 0.3125F) + (double) ((float) direction.getClockWise().getStepX() * 0.3125F),
+                                (double) pPos.getY() + 0.5D,
+                                pPos.getZ(),
+                                0.5D - (double) ((float) direction.getStepZ() * 0.3125F) + (double) ((float) direction.getClockWise().getStepZ() * 0.3125F));
 
                 for (int k = 0; k < 4; ++k) {
                     pLevel.addParticle(ParticleTypes.SMOKE, particlePosition, 0.0D, 5.0E-4D, 0.0D);

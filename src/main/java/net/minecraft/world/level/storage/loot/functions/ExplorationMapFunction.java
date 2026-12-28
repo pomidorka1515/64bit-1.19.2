@@ -5,8 +5,7 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import com.mojang.logging.LogUtils;
-import java.util.Locale;
-import java.util.Set;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
@@ -25,7 +24,11 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.phys.Vec3;
+
 import org.slf4j.Logger;
+
+import java.util.Locale;
+import java.util.Set;
 
 public class ExplorationMapFunction extends LootItemConditionalFunction {
     static final Logger LOGGER = LogUtils.getLogger();

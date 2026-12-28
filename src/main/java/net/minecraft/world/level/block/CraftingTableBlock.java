@@ -33,8 +33,10 @@ public class CraftingTableBlock extends Block {
     }
 
     public MenuProvider getMenuProvider(BlockState pState, Level pLevel, BlockPos pPos) {
-        return new SimpleMenuProvider((p_52229_, p_52230_, p_52231_) -> {
-            return new CraftingMenu(p_52229_, p_52230_, ContainerLevelAccess.create(pLevel, pPos));
-        }, CONTAINER_TITLE);
+        return new SimpleMenuProvider(
+                (p_52229_, p_52230_, p_52231_) -> {
+                    return new CraftingMenu(p_52229_, p_52230_, ContainerLevelAccess.create(pLevel, pPos));
+                },
+                CONTAINER_TITLE);
     }
 }

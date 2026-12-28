@@ -1,7 +1,7 @@
 package net.minecraft.world.level.levelgen.placement;
 
 import com.mojang.serialization.Codec;
-import java.util.stream.Stream;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.util.RandomSource;
@@ -12,12 +12,22 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
-/** @deprecated */
+import java.util.stream.Stream;
+
+/**
+ * @deprecated
+ */
 @Deprecated
 public class CountOnEveryLayerPlacement extends PlacementModifier {
-    public static final Codec<CountOnEveryLayerPlacement> CODEC = IntProvider.codec(0, 256).fieldOf("count").xmap(CountOnEveryLayerPlacement::new, (p_191611_) -> {
-                                                                                                                return p_191611_.count;
-                                                                                                            }).codec();
+    public static final Codec<CountOnEveryLayerPlacement> CODEC =
+            IntProvider.codec(0, 256)
+                    .fieldOf("count")
+                    .xmap(
+                            CountOnEveryLayerPlacement::new,
+                            p_191611_ -> {
+                                return p_191611_.count;
+                            })
+                    .codec();
     private final IntProvider count;
 
     private CountOnEveryLayerPlacement(IntProvider p_191603_) {

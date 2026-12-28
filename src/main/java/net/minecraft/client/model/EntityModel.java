@@ -1,11 +1,12 @@
 package net.minecraft.client.model;
 
-import java.util.function.Function;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.function.Function;
 
 @OnlyIn(Dist.CLIENT)
 public abstract class EntityModel<T extends Entity> extends Model {
@@ -23,8 +24,7 @@ public abstract class EntityModel<T extends Entity> extends Model {
 
     public abstract void setupAnim(T pEntity, float pLimbSwing, float pLimbSwingAmount, float pAgeInTicks, float pNetHeadYaw, float pHeadPitch);
 
-    public void prepareMobModel(T pEntity, float pLimbSwing, float pLimbSwingAmount, float pPartialTick) {
-    }
+    public void prepareMobModel(T pEntity, float pLimbSwing, float pLimbSwingAmount, float pPartialTick) {}
 
     public void copyPropertiesTo(EntityModel<T> pOtherModel) {
         pOtherModel.attackTime = this.attackTime;

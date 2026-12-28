@@ -5,8 +5,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Ordering;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.Collection;
-import java.util.List;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.spectator.SpectatorGui;
@@ -20,11 +19,15 @@ import net.minecraft.world.level.GameType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Collection;
+import java.util.List;
+
 @OnlyIn(Dist.CLIENT)
 public class TeleportToPlayerMenuCategory implements SpectatorMenuCategory, SpectatorMenuItem {
-    private static final Ordering<PlayerInfo> PROFILE_ORDER = Ordering.from((p_101870_, p_101871_) -> {
-        return ComparisonChain.start().compare(p_101870_.getProfile().getId(), p_101871_.getProfile().getId()).result();
-    });
+    private static final Ordering<PlayerInfo> PROFILE_ORDER =
+            Ordering.from((p_101870_, p_101871_) -> {
+                return ComparisonChain.start().compare(p_101870_.getProfile().getId(), p_101871_.getProfile().getId()).result();
+            });
     private static final Component TELEPORT_TEXT = Component.translatable("spectatorMenu.teleport");
     private static final Component TELEPORT_PROMPT = Component.translatable("spectatorMenu.teleport.prompt");
     private final List<SpectatorMenuItem> items = Lists.newArrayList();

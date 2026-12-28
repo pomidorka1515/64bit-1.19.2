@@ -4,11 +4,7 @@ import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Multimap;
 import com.mojang.logging.LogUtils;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
-import javax.annotation.Nullable;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -43,8 +39,15 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
+
 import org.slf4j.Logger;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+import javax.annotation.Nullable;
 
 public class Item implements ItemLike {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -55,18 +58,14 @@ public class Item implements ItemLike {
     public static final int EAT_DURATION = 32;
     public static final int MAX_BAR_WIDTH = 13;
     private final Holder.Reference<Item> builtInRegistryHolder = Registry.ITEM.createIntrusiveHolder(this);
-    @Nullable
-    protected final CreativeModeTab category;
+    @Nullable protected final CreativeModeTab category;
     private final Rarity rarity;
     private final int maxStackSize;
     private final int maxDamage;
     private final boolean isFireResistant;
-    @Nullable
-    private final Item craftingRemainingItem;
-    @Nullable
-    private String descriptionId;
-    @Nullable
-    private final FoodProperties foodProperties;
+    @Nullable private final Item craftingRemainingItem;
+    @Nullable private String descriptionId;
+    @Nullable private final FoodProperties foodProperties;
 
     public static int getId(Item pItem) {
         return pItem == null ? 0 : Registry.ITEM.getId(pItem);
@@ -76,7 +75,9 @@ public class Item implements ItemLike {
         return Registry.ITEM.byId(pId);
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public static Item byBlock(Block pBlock) {
         return BY_BLOCK.getOrDefault(pBlock, Items.AIR);
@@ -98,20 +99,19 @@ public class Item implements ItemLike {
         }
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public Holder.Reference<Item> builtInRegistryHolder() {
         return this.builtInRegistryHolder;
     }
 
-    public void onUseTick(Level pLevel, LivingEntity pLivingEntity, ItemStack pStack, int pRemainingUseDuration) {
-    }
+    public void onUseTick(Level pLevel, LivingEntity pLivingEntity, ItemStack pStack, int pRemainingUseDuration) {}
 
-    public void onDestroyed(ItemEntity pItemEntity) {
-    }
+    public void onDestroyed(ItemEntity pItemEntity) {}
 
-    public void verifyTagAfterLoad(CompoundTag pCompoundTag) {
-    }
+    public void verifyTagAfterLoad(CompoundTag pCompoundTag) {}
 
     public boolean canAttackBlock(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer) {
         return true;
@@ -233,11 +233,9 @@ public class Item implements ItemLike {
         return this.craftingRemainingItem != null;
     }
 
-    public void inventoryTick(ItemStack pStack, Level pLevel, Entity pEntity, int pSlotId, boolean pIsSelected) {
-    }
+    public void inventoryTick(ItemStack pStack, Level pLevel, Entity pEntity, int pSlotId, boolean pIsSelected) {}
 
-    public void onCraftedBy(ItemStack pStack, Level pLevel, Player pPlayer) {
-    }
+    public void onCraftedBy(ItemStack pStack, Level pLevel, Player pPlayer) {}
 
     public boolean isComplex() {
         return false;
@@ -255,11 +253,9 @@ public class Item implements ItemLike {
         }
     }
 
-    public void releaseUsing(ItemStack pStack, Level pLevel, LivingEntity pLivingEntity, int pTimeCharged) {
-    }
+    public void releaseUsing(ItemStack pStack, Level pLevel, LivingEntity pLivingEntity, int pTimeCharged) {}
 
-    public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {
-    }
+    public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {}
 
     public Optional<TooltipComponent> getTooltipImage(ItemStack pStack) {
         return Optional.empty();
@@ -374,13 +370,10 @@ public class Item implements ItemLike {
     public static class Properties {
         int maxStackSize = 64;
         int maxDamage;
-        @Nullable
-        Item craftingRemainingItem;
-        @Nullable
-        CreativeModeTab category;
+        @Nullable Item craftingRemainingItem;
+        @Nullable CreativeModeTab category;
         Rarity rarity = Rarity.COMMON;
-        @Nullable
-        FoodProperties foodProperties;
+        @Nullable FoodProperties foodProperties;
         boolean isFireResistant;
 
         public Item.Properties food(FoodProperties pFood) {

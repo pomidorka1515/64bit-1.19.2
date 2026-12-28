@@ -1,12 +1,13 @@
 package net.minecraft.world.entity.ai.goal;
 
-import java.util.EnumSet;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Items;
+
+import java.util.EnumSet;
 
 public class RangedBowAttackGoal<T extends Monster & RangedAttackMob> extends Goal {
     private final T mob;

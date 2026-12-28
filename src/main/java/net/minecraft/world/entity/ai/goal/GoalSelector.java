@@ -3,6 +3,11 @@ package net.minecraft.world.entity.ai.goal;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.util.profiling.ProfilerFiller;
+
+import org.slf4j.Logger;
+
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.Iterator;
@@ -10,20 +15,21 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import net.minecraft.util.profiling.ProfilerFiller;
-import org.slf4j.Logger;
 
 public class GoalSelector {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final WrappedGoal NO_GOAL = new WrappedGoal(Integer.MAX_VALUE, new Goal() {
-        public boolean canUse() {
-            return false;
-        }
-    }) {
-        public boolean isRunning() {
-            return false;
-        }
-    };
+    private static final WrappedGoal NO_GOAL =
+            new WrappedGoal(
+                    Integer.MAX_VALUE,
+                    new Goal() {
+                        public boolean canUse() {
+                            return false;
+                        }
+                    }) {
+                public boolean isRunning() {
+                    return false;
+                }
+            };
     private final Map<Goal.Flag, WrappedGoal> lockedFlags = new EnumMap<>(Goal.Flag.class);
     private final Set<WrappedGoal> availableGoals = Sets.newLinkedHashSet();
     private final Supplier<ProfilerFiller> profiler;
@@ -45,12 +51,13 @@ public class GoalSelector {
     }
 
     public void removeGoal(Goal pGoal) {
-        this.availableGoals.stream().filter((p_25378_) -> {
-                                        return p_25378_.getGoal() == pGoal;
-                                    })
+        this.availableGoals.stream()
+                .filter(p_25378_ -> {
+                    return p_25378_.getGoal() == pGoal;
+                })
                 .filter(WrappedGoal::isRunning)
                 .forEach(WrappedGoal::stop);
-        this.availableGoals.removeIf((p_25367_) -> {
+        this.availableGoals.removeIf(p_25367_ -> {
             return p_25367_.getGoal() == pGoal;
         });
     }

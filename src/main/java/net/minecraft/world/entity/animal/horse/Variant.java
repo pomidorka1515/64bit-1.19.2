@@ -12,9 +12,12 @@ public enum Variant {
     GRAY(5),
     DARKBROWN(6);
 
-    private static final Variant[] BY_ID = Arrays.stream(values()).sorted(Comparator.comparingInt(Variant::getId)).toArray((p_30989_) -> {
-        return new Variant[p_30989_];
-    });
+    private static final Variant[] BY_ID =
+            Arrays.stream(values())
+                    .sorted(Comparator.comparingInt(Variant::getId))
+                    .toArray(p_30989_ -> {
+                        return new Variant[p_30989_];
+                    });
     private final int id;
 
     private Variant(int p_30984_) {

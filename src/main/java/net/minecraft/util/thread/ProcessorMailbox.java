@@ -2,18 +2,22 @@ package net.minecraft.util.thread;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.logging.LogUtils;
+
 import it.unimi.dsi.fastutil.ints.Int2BooleanFunction;
-import java.util.List;
-import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.concurrent.Executor;
-import java.util.concurrent.RejectedExecutionException;
-import java.util.concurrent.atomic.AtomicInteger;
+
 import net.minecraft.Util;
 import net.minecraft.util.profiling.metrics.MetricCategory;
 import net.minecraft.util.profiling.metrics.MetricSampler;
 import net.minecraft.util.profiling.metrics.MetricsRegistry;
 import net.minecraft.util.profiling.metrics.ProfilerMeasured;
+
 import org.slf4j.Logger;
+
+import java.util.List;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.Executor;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class ProcessorMailbox<T> implements ProfilerMeasured, ProcessorHandle<T>, AutoCloseable, Runnable {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -89,7 +93,7 @@ public class ProcessorMailbox<T> implements ProfilerMeasured, ProcessorHandle<T>
 
     public void run() {
         try {
-            this.pollUntil((p_18746_) -> {
+            this.pollUntil(p_18746_ -> {
                 return p_18746_ == 0;
             });
         } finally {
@@ -100,7 +104,7 @@ public class ProcessorMailbox<T> implements ProfilerMeasured, ProcessorHandle<T>
 
     public void runAll() {
         try {
-            this.pollUntil((p_182331_) -> {
+            this.pollUntil(p_182331_ -> {
                 return true;
             });
         } finally {
@@ -130,8 +134,7 @@ public class ProcessorMailbox<T> implements ProfilerMeasured, ProcessorHandle<T>
 
     private int pollUntil(Int2BooleanFunction p_18748_) {
         int i;
-        for (i = 0; p_18748_.get(i) && this.pollTask(); ++i) {
-        }
+        for (i = 0; p_18748_.get(i) && this.pollTask(); ++i) {}
 
         return i;
     }

@@ -22,5 +22,13 @@ public class AquaticFeatures {
     public static final Holder<ConfiguredFeature<CountConfiguration, ?>> SEA_PICKLE = FeatureUtils.register("sea_pickle", Feature.SEA_PICKLE, new CountConfiguration(20));
     public static final Holder<ConfiguredFeature<SimpleBlockConfiguration, ?>> SEAGRASS_SIMPLE = FeatureUtils.register("seagrass_simple", Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(BlockStateProvider.simple(Blocks.SEAGRASS)));
     public static final Holder<ConfiguredFeature<NoneFeatureConfiguration, ?>> KELP = FeatureUtils.register("kelp", Feature.KELP);
-    public static final Holder<ConfiguredFeature<SimpleRandomFeatureConfiguration, ?>> WARM_OCEAN_VEGETATION = FeatureUtils.register("warm_ocean_vegetation", Feature.SIMPLE_RANDOM_SELECTOR, new SimpleRandomFeatureConfiguration(HolderSet.direct(PlacementUtils.inlinePlaced(Feature.CORAL_TREE, FeatureConfiguration.NONE), PlacementUtils.inlinePlaced(Feature.CORAL_CLAW, FeatureConfiguration.NONE), PlacementUtils.inlinePlaced(Feature.CORAL_MUSHROOM, FeatureConfiguration.NONE))));
+    public static final Holder<ConfiguredFeature<SimpleRandomFeatureConfiguration, ?>> WARM_OCEAN_VEGETATION =
+            FeatureUtils.register(
+                    "warm_ocean_vegetation",
+                    Feature.SIMPLE_RANDOM_SELECTOR,
+                    new SimpleRandomFeatureConfiguration(
+                            HolderSet.direct(
+                                    PlacementUtils.inlinePlaced(Feature.CORAL_TREE, FeatureConfiguration.NONE),
+                                    PlacementUtils.inlinePlaced(Feature.CORAL_CLAW, FeatureConfiguration.NONE),
+                                    PlacementUtils.inlinePlaced(Feature.CORAL_MUSHROOM, FeatureConfiguration.NONE))));
 }

@@ -2,8 +2,10 @@ package net.minecraft.world.entity.schedule;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
+
 import it.unimi.dsi.fastutil.ints.Int2ObjectAVLTreeMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectSortedMap;
+
 import java.util.Collection;
 import java.util.List;
 
@@ -29,7 +31,7 @@ public class Timeline {
 
     private void sortAndDeduplicateKeyframes() {
         Int2ObjectSortedMap<Keyframe> int2objectsortedmap = new Int2ObjectAVLTreeMap<>();
-        this.keyframes.forEach((p_38065_) -> {
+        this.keyframes.forEach(p_38065_ -> {
             int2objectsortedmap.put(p_38065_.getTimeStamp(), p_38065_);
         });
         this.keyframes.clear();

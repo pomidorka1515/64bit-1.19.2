@@ -16,7 +16,15 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 public class ChorusPlantBlock extends PipeBlock {
     protected ChorusPlantBlock(BlockBehaviour.Properties p_51707_) {
         super(0.3125F, p_51707_);
-        this.registerDefaultState(this.stateDefinition.any().setValue(NORTH, Boolean.valueOf(false)).setValue(EAST, Boolean.valueOf(false)).setValue(SOUTH, Boolean.valueOf(false)).setValue(WEST, Boolean.valueOf(false)).setValue(UP, Boolean.valueOf(false)).setValue(DOWN, Boolean.valueOf(false)));
+        this.registerDefaultState(
+                this.stateDefinition
+                        .any()
+                        .setValue(NORTH, Boolean.valueOf(false))
+                        .setValue(EAST, Boolean.valueOf(false))
+                        .setValue(SOUTH, Boolean.valueOf(false))
+                        .setValue(WEST, Boolean.valueOf(false))
+                        .setValue(UP, Boolean.valueOf(false))
+                        .setValue(DOWN, Boolean.valueOf(false)));
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext pContext) {
@@ -30,7 +38,13 @@ public class ChorusPlantBlock extends PipeBlock {
         BlockState blockstate3 = pLevel.getBlockState(pPos.east());
         BlockState blockstate4 = pLevel.getBlockState(pPos.south());
         BlockState blockstate5 = pLevel.getBlockState(pPos.west());
-        return this.defaultBlockState().setValue(DOWN, Boolean.valueOf(blockstate.is(this) || blockstate.is(Blocks.CHORUS_FLOWER) || blockstate.is(Blocks.END_STONE))).setValue(UP, Boolean.valueOf(blockstate1.is(this) || blockstate1.is(Blocks.CHORUS_FLOWER))).setValue(NORTH, Boolean.valueOf(blockstate2.is(this) || blockstate2.is(Blocks.CHORUS_FLOWER))).setValue(EAST, Boolean.valueOf(blockstate3.is(this) || blockstate3.is(Blocks.CHORUS_FLOWER))).setValue(SOUTH, Boolean.valueOf(blockstate4.is(this) || blockstate4.is(Blocks.CHORUS_FLOWER))).setValue(WEST, Boolean.valueOf(blockstate5.is(this) || blockstate5.is(Blocks.CHORUS_FLOWER)));
+        return this.defaultBlockState()
+                .setValue(DOWN, Boolean.valueOf(blockstate.is(this) || blockstate.is(Blocks.CHORUS_FLOWER) || blockstate.is(Blocks.END_STONE)))
+                .setValue(UP, Boolean.valueOf(blockstate1.is(this) || blockstate1.is(Blocks.CHORUS_FLOWER)))
+                .setValue(NORTH, Boolean.valueOf(blockstate2.is(this) || blockstate2.is(Blocks.CHORUS_FLOWER)))
+                .setValue(EAST, Boolean.valueOf(blockstate3.is(this) || blockstate3.is(Blocks.CHORUS_FLOWER)))
+                .setValue(SOUTH, Boolean.valueOf(blockstate4.is(this) || blockstate4.is(Blocks.CHORUS_FLOWER)))
+                .setValue(WEST, Boolean.valueOf(blockstate5.is(this) || blockstate5.is(Blocks.CHORUS_FLOWER)));
     }
 
     public BlockState updateShape(BlockState pState, Direction pFacing, BlockState pFacingState, LevelAccessor pLevel, BlockPos pCurrentPos, BlockPos pFacingPos) {

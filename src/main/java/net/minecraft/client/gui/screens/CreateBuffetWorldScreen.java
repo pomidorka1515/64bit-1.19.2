@@ -2,11 +2,7 @@ package net.minecraft.client.gui.screens;
 
 import com.ibm.icu.text.Collator;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.Comparator;
-import java.util.Locale;
-import java.util.Objects;
-import java.util.function.Consumer;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
@@ -21,6 +17,13 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Comparator;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.function.Consumer;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class CreateBuffetWorldScreen extends Screen {
@@ -37,10 +40,13 @@ public class CreateBuffetWorldScreen extends Screen {
         this.parent = pParent;
         this.applySettings = pApplySettings;
         this.biomes = pContext.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY);
-        Holder<Biome> holder = this.biomes.getHolder(Biomes.PLAINS).or(() -> {
-                                                                       return this.biomes.holders().findAny();
-                                                                   })
-                                       .orElseThrow();
+        Holder<Biome> holder =
+                this.biomes
+                        .getHolder(Biomes.PLAINS)
+                        .or(() -> {
+                            return this.biomes.holders().findAny();
+                        })
+                        .orElseThrow();
         this.biome = pContext.worldGenSettings().overworld().getBiomeSource().possibleBiomes().stream().findFirst().orElse(holder);
     }
 
@@ -52,16 +58,33 @@ public class CreateBuffetWorldScreen extends Screen {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.list = new CreateBuffetWorldScreen.BiomeList();
         this.addWidget(this.list);
-        this.doneButton = this.addRenderableWidget(new Button(this.width / 2 - 155, this.height - 28, 150, 20, CommonComponents.GUI_DONE, (p_95761_) -> {
-            this.applySettings.accept(this.biome);
-            this.minecraft.setScreen(this.parent);
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 + 5, this.height - 28, 150, 20, CommonComponents.GUI_CANCEL, (p_232736_) -> {
-            this.minecraft.setScreen(this.parent);
-        }));
-        this.list.setSelected(this.list.children().stream().filter((p_232738_) -> {
-                                                               return Objects.equals(p_232738_.biome, this.biome);
-                                                           })
+        this.doneButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 - 155,
+                                this.height - 28,
+                                150,
+                                20,
+                                CommonComponents.GUI_DONE,
+                                p_95761_ -> {
+                                    this.applySettings.accept(this.biome);
+                                    this.minecraft.setScreen(this.parent);
+                                }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 + 5,
+                        this.height - 28,
+                        150,
+                        20,
+                        CommonComponents.GUI_CANCEL,
+                        p_232736_ -> {
+                            this.minecraft.setScreen(this.parent);
+                        }));
+        this.list.setSelected(
+                this.list.children().stream()
+                        .filter(p_232738_ -> {
+                            return Objects.equals(p_232738_.biome, this.biome);
+                        })
                         .findFirst()
                         .orElse((CreateBuffetWorldScreen.BiomeList.Entry) null));
     }
@@ -83,13 +106,19 @@ public class CreateBuffetWorldScreen extends Screen {
         BiomeList() {
             super(CreateBuffetWorldScreen.this.minecraft, CreateBuffetWorldScreen.this.width, CreateBuffetWorldScreen.this.height, 40, CreateBuffetWorldScreen.this.height - 37, 16);
             Collator collator = Collator.getInstance(Locale.getDefault());
-            CreateBuffetWorldScreen.this.biomes.holders().map((p_205389_) -> {
-                                                             return new CreateBuffetWorldScreen.BiomeList.Entry(p_205389_);
-                                                         })
-                    .sorted(Comparator.comparing((p_203142_) -> {
-                        return p_203142_.name.getString();
-                    }, collator))
-                    .forEach((p_203138_) -> {
+            CreateBuffetWorldScreen.this
+                    .biomes
+                    .holders()
+                    .map(p_205389_ -> {
+                        return new CreateBuffetWorldScreen.BiomeList.Entry(p_205389_);
+                    })
+                    .sorted(
+                            Comparator.comparing(
+                                    p_203142_ -> {
+                                        return p_203142_.name.getString();
+                                    },
+                                    collator))
+                    .forEach(p_203138_ -> {
                         this.addEntry(p_203138_);
                     });
         }

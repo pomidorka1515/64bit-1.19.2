@@ -1,9 +1,11 @@
 package net.minecraft.gametest.framework;
 
 import com.google.common.collect.Lists;
+
 import java.util.Collection;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
+
 import javax.annotation.Nullable;
 
 public class MultipleTestTracker {
@@ -13,11 +15,9 @@ public class MultipleTestTracker {
     private static final char FAILED_OPTIONAL_TEST_CHAR = 'x';
     private static final char FAILED_REQUIRED_TEST_CHAR = 'X';
     private final Collection<GameTestInfo> tests = Lists.newArrayList();
-    @Nullable
-    private final Collection<GameTestListener> listeners = Lists.newArrayList();
+    @Nullable private final Collection<GameTestListener> listeners = Lists.newArrayList();
 
-    public MultipleTestTracker() {
-    }
+    public MultipleTestTracker() {}
 
     public MultipleTestTracker(Collection<GameTestInfo> pTestInfos) {
         this.tests.addAll(pTestInfos);
@@ -30,23 +30,22 @@ public class MultipleTestTracker {
 
     public void addListener(GameTestListener pTestListener) {
         this.listeners.add(pTestListener);
-        this.tests.forEach((p_127815_) -> {
+        this.tests.forEach(p_127815_ -> {
             p_127815_.addListener(pTestListener);
         });
     }
 
     public void addFailureListener(final Consumer<GameTestInfo> p_127808_) {
-        this.addListener(new GameTestListener() {
-            public void testStructureLoaded(GameTestInfo p_127830_) {
-            }
+        this.addListener(
+                new GameTestListener() {
+                    public void testStructureLoaded(GameTestInfo p_127830_) {}
 
-            public void testPassed(GameTestInfo p_177685_) {
-            }
+                    public void testPassed(GameTestInfo p_177685_) {}
 
-            public void testFailed(GameTestInfo p_127832_) {
-                p_127808_.accept(p_127832_);
-            }
-        });
+                    public void testFailed(GameTestInfo p_127832_) {
+                        p_127808_.accept(p_127832_);
+                    }
+                });
     }
 
     public int getFailedRequiredCount() {
@@ -88,7 +87,7 @@ public class MultipleTestTracker {
     public String getProgressBar() {
         StringBuffer stringbuffer = new StringBuffer();
         stringbuffer.append('[');
-        this.tests.forEach((p_127806_) -> {
+        this.tests.forEach(p_127806_ -> {
             if (!p_127806_.hasStarted()) {
                 stringbuffer.append(' ');
             } else if (p_127806_.hasSucceeded()) {

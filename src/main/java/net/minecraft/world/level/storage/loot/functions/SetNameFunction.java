@@ -6,9 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
-import java.util.Set;
-import java.util.function.UnaryOperator;
-import javax.annotation.Nullable;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
@@ -18,13 +16,18 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+
 import org.slf4j.Logger;
+
+import java.util.Set;
+import java.util.function.UnaryOperator;
+
+import javax.annotation.Nullable;
 
 public class SetNameFunction extends LootItemConditionalFunction {
     private static final Logger LOGGER = LogUtils.getLogger();
     final Component name;
-    @Nullable
-    final LootContext.EntityTarget resolutionContext;
+    @Nullable final LootContext.EntityTarget resolutionContext;
 
     SetNameFunction(LootItemCondition[] pConditions, @Nullable Component pName, @Nullable LootContext.EntityTarget pResolutionContext) {
         super(pConditions);
@@ -45,7 +48,7 @@ public class SetNameFunction extends LootItemConditionalFunction {
             Entity entity = pLootContext.getParamOrNull(pResolutionContext.getParam());
             if (entity != null) {
                 CommandSourceStack commandsourcestack = entity.createCommandSourceStack().withPermission(2);
-                return (p_81147_) -> {
+                return p_81147_ -> {
                     try {
                         return ComponentUtils.updateForEntity(commandsourcestack, p_81147_, entity, 0);
                     } catch (CommandSyntaxException commandsyntaxexception) {
@@ -56,7 +59,7 @@ public class SetNameFunction extends LootItemConditionalFunction {
             }
         }
 
-        return (p_81152_) -> {
+        return p_81152_ -> {
             return p_81152_;
         };
     }
@@ -70,13 +73,13 @@ public class SetNameFunction extends LootItemConditionalFunction {
     }
 
     public static LootItemConditionalFunction.Builder<?> setName(Component pName) {
-        return simpleBuilder((p_165468_) -> {
+        return simpleBuilder(p_165468_ -> {
             return new SetNameFunction(p_165468_, pName, (LootContext.EntityTarget) null);
         });
     }
 
     public static LootItemConditionalFunction.Builder<?> setName(Component pName, LootContext.EntityTarget pResolutionContext) {
-        return simpleBuilder((p_165465_) -> {
+        return simpleBuilder(p_165465_ -> {
             return new SetNameFunction(p_165465_, pName, pResolutionContext);
         });
     }

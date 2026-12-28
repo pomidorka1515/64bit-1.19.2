@@ -5,8 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.logging.LogUtils;
 import com.mojang.math.Vector3f;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
@@ -25,7 +24,12 @@ import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.scores.Team;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public abstract class LivingEntityRenderer<T extends LivingEntity, M extends EntityModel<T>> extends EntityRenderer<T> implements RenderLayerParent<T, M> {
@@ -220,8 +224,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         return 0.0F;
     }
 
-    protected void scale(T pLivingEntity, PoseStack pMatrixStack, float pPartialTickTime) {
-    }
+    protected void scale(T pLivingEntity, PoseStack pMatrixStack, float pPartialTickTime) {}
 
     protected boolean shouldShowName(T pEntity) {
         double d0 = this.entityRenderDispatcher.distanceToSqr(pEntity);

@@ -4,10 +4,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.gson.JsonArray;
 import com.mojang.serialization.JsonOps;
-import java.util.Random;
+
 import net.minecraft.nbt.LongArrayTag;
 import net.minecraft.nbt.NbtOps;
+
 import org.junit.jupiter.api.Test;
+
+import java.util.Random;
 
 class Int1088CodecTest {
     @Test
@@ -27,7 +30,7 @@ class Int1088CodecTest {
 
     @Test
     void rejectsWrongLengthsAndMalformedInput() {
-        for (int length : new int[]{0, 1, 2, 16, 18, 19, 100}) {
+        for (int length : new int[] {0, 1, 2, 16, 18, 19, 100}) {
             var result = Int1088.CODEC.parse(NbtOps.INSTANCE, new LongArrayTag(new long[length]));
             assertTrue(result.result().isEmpty());
             assertTrue(result.error().orElseThrow().message().contains("exactly 17 limbs"));
@@ -40,7 +43,7 @@ class Int1088CodecTest {
 
     @Test
     void canonicalizesFixedSignExtension() {
-        for (long number : new long[]{0, 1, -1, Long.MIN_VALUE, Long.MAX_VALUE}) {
+        for (long number : new long[] {0, 1, -1, Long.MIN_VALUE, Long.MAX_VALUE}) {
             long[] words = new long[Int1088.LIMBS];
             java.util.Arrays.fill(words, number < 0 ? -1L : 0L);
             words[0] = number;

@@ -5,10 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
-import java.util.function.Function;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
@@ -21,16 +18,35 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
+
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
+import java.util.function.Function;
+
 public class WorldGenSettings {
-    public static final Codec<WorldGenSettings> CODEC = RecordCodecBuilder.<WorldGenSettings>create((p_64626_) -> {
-                                                                              return p_64626_.group(Codec.LONG.fieldOf("seed").stable().forGetter(WorldGenSettings::seed), Codec.BOOL.fieldOf("generate_features").orElse(true).stable().forGetter(WorldGenSettings::generateStructures), Codec.BOOL.fieldOf("bonus_chest").orElse(false).stable().forGetter(WorldGenSettings::generateBonusChest), RegistryCodecs.dataPackAwareCodec(Registry.LEVEL_STEM_REGISTRY, Lifecycle.stable(), LevelStem.CODEC).xmap(LevelStem::sortMap, Function.identity()).fieldOf("dimensions").forGetter(WorldGenSettings::dimensions), Codec.STRING.optionalFieldOf("legacy_custom_options").stable().forGetter((p_158959_) -> {
-                                                                                                 return p_158959_.legacyCustomOptions;
-                                                                                             }))
-                                                                                      .apply(p_64626_, p_64626_.stable(WorldGenSettings::new));
-                                                                          })
-                                                                .comapFlatMap(WorldGenSettings::guardExperimental, Function.identity());
+    public static final Codec<WorldGenSettings> CODEC =
+            RecordCodecBuilder.<WorldGenSettings>create(
+                            p_64626_ -> {
+                                return p_64626_.group(
+                                                Codec.LONG.fieldOf("seed").stable().forGetter(WorldGenSettings::seed),
+                                                Codec.BOOL.fieldOf("generate_features").orElse(true).stable().forGetter(WorldGenSettings::generateStructures),
+                                                Codec.BOOL.fieldOf("bonus_chest").orElse(false).stable().forGetter(WorldGenSettings::generateBonusChest),
+                                                RegistryCodecs.dataPackAwareCodec(Registry.LEVEL_STEM_REGISTRY, Lifecycle.stable(), LevelStem.CODEC)
+                                                        .xmap(LevelStem::sortMap, Function.identity())
+                                                        .fieldOf("dimensions")
+                                                        .forGetter(WorldGenSettings::dimensions),
+                                                Codec.STRING
+                                                        .optionalFieldOf("legacy_custom_options")
+                                                        .stable()
+                                                        .forGetter(p_158959_ -> {
+                                                            return p_158959_.legacyCustomOptions;
+                                                        }))
+                                        .apply(p_64626_, p_64626_.stable(WorldGenSettings::new));
+                            })
+                    .comapFlatMap(WorldGenSettings::guardExperimental, Function.identity());
     private final long seed;
     private final boolean generateStructures;
     private final boolean generateBonusChest;

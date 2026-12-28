@@ -2,6 +2,15 @@ package net.minecraft.server.rcon.thread;
 
 import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.Util;
+import net.minecraft.server.ServerInterface;
+import net.minecraft.server.rcon.NetworkDataOutputStream;
+import net.minecraft.server.rcon.PktUtils;
+import net.minecraft.util.RandomSource;
+
+import org.slf4j.Logger;
+
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
@@ -14,13 +23,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.Locale;
 import java.util.Map;
+
 import javax.annotation.Nullable;
-import net.minecraft.Util;
-import net.minecraft.server.ServerInterface;
-import net.minecraft.server.rcon.NetworkDataOutputStream;
-import net.minecraft.server.rcon.PktUtils;
-import net.minecraft.util.RandomSource;
-import org.slf4j.Logger;
 
 public class QueryThreadGs4 extends GenericThread {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -207,9 +211,11 @@ public class QueryThreadGs4 extends GenericThread {
             long i = Util.getMillis();
             if (i >= this.lastChallengeCheck + 30000L) {
                 this.lastChallengeCheck = i;
-                this.validChallenges.values().removeIf((p_11546_) -> {
-                    return p_11546_.before(i);
-                });
+                this.validChallenges
+                        .values()
+                        .removeIf(p_11546_ -> {
+                            return p_11546_.before(i);
+                        });
             }
         }
     }

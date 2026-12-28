@@ -4,9 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Map;
-import java.util.Optional;
-import java.util.function.Function;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
@@ -16,14 +14,24 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+
 public class WorldPreset {
-    public static final Codec<WorldPreset> DIRECT_CODEC = RecordCodecBuilder.<WorldPreset>create((p_226426_) -> {
-                                                                                return p_226426_.group(Codec.unboundedMap(ResourceKey.codec(Registry.LEVEL_STEM_REGISTRY), LevelStem.CODEC).fieldOf("dimensions").forGetter((p_226430_) -> {
-                                                                                                    return p_226430_.dimensions;
-                                                                                                }))
-                                                                                        .apply(p_226426_, WorldPreset::new);
-                                                                            })
-                                                                  .flatXmap(WorldPreset::requireOverworld, WorldPreset::requireOverworld);
+    public static final Codec<WorldPreset> DIRECT_CODEC =
+            RecordCodecBuilder.<WorldPreset>create(
+                            p_226426_ -> {
+                                return p_226426_
+                                        .group(
+                                                Codec.unboundedMap(ResourceKey.codec(Registry.LEVEL_STEM_REGISTRY), LevelStem.CODEC)
+                                                        .fieldOf("dimensions")
+                                                        .forGetter(p_226430_ -> {
+                                                            return p_226430_.dimensions;
+                                                        }))
+                                        .apply(p_226426_, WorldPreset::new);
+                            })
+                    .flatXmap(WorldPreset::requireOverworld, WorldPreset::requireOverworld);
     public static final Codec<Holder<WorldPreset>> CODEC = RegistryFileCodec.create(Registry.WORLD_PRESET_REGISTRY, DIRECT_CODEC);
     private final Map<ResourceKey<LevelStem>, LevelStem> dimensions;
 
@@ -33,12 +41,13 @@ public class WorldPreset {
 
     private Registry<LevelStem> createRegistry() {
         WritableRegistry<LevelStem> writableregistry = new MappedRegistry<>(Registry.LEVEL_STEM_REGISTRY, Lifecycle.experimental(), (Function<LevelStem, Holder.Reference<LevelStem>>) null);
-        LevelStem.keysInOrder(this.dimensions.keySet().stream()).forEach((p_226433_) -> {
-            LevelStem levelstem = this.dimensions.get(p_226433_);
-            if (levelstem != null) {
-                writableregistry.register(p_226433_, levelstem, Lifecycle.stable());
-            }
-        });
+        LevelStem.keysInOrder(this.dimensions.keySet().stream())
+                .forEach(p_226433_ -> {
+                    LevelStem levelstem = this.dimensions.get(p_226433_);
+                    if (levelstem != null) {
+                        writableregistry.register(p_226433_, levelstem, Lifecycle.stable());
+                    }
+                });
         return writableregistry.freeze();
     }
 
@@ -55,9 +64,10 @@ public class WorldPreset {
     }
 
     public LevelStem overworldOrThrow() {
-        return this.overworld().orElseThrow(() -> {
-            return new IllegalStateException("Can't find overworld in this preset");
-        });
+        return this.overworld()
+                .orElseThrow(() -> {
+                    return new IllegalStateException("Can't find overworld in this preset");
+                });
     }
 
     private static DataResult<WorldPreset> requireOverworld(WorldPreset p_238379_) {

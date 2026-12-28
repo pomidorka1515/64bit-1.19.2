@@ -1,8 +1,9 @@
 package net.minecraft.world.level.entity;
 
+import net.minecraft.world.level.ChunkPos;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.minecraft.world.level.ChunkPos;
 
 public class ChunkEntities<T> {
     private final ChunkPos pos;

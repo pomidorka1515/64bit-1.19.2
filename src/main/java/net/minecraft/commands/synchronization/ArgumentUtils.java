@@ -10,10 +10,13 @@ import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.core.Registry;
+
+import org.slf4j.Logger;
+
 import java.util.Collection;
 import java.util.Set;
-import net.minecraft.core.Registry;
-import org.slf4j.Logger;
 
 public class ArgumentUtils {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -118,9 +121,11 @@ public class ArgumentUtils {
                 p_235421_.add(argumentcommandnode.getType());
             }
 
-            p_235420_.getChildren().forEach((p_235426_) -> {
-                findUsedArgumentTypes(p_235426_, p_235421_, p_235422_);
-            });
+            p_235420_
+                    .getChildren()
+                    .forEach(p_235426_ -> {
+                        findUsedArgumentTypes(p_235426_, p_235421_, p_235422_);
+                    });
             CommandNode<T> commandnode = p_235420_.getRedirect();
             if (commandnode != null) {
                 findUsedArgumentTypes(commandnode, p_235421_, p_235422_);

@@ -1,9 +1,10 @@
 package net.minecraft.world.item;
 
-import javax.annotation.Nullable;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+
+import javax.annotation.Nullable;
 
 public class ComplexItem extends Item {
     public ComplexItem(Item.Properties pProperties) {

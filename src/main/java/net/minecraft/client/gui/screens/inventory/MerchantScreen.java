@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screens.inventory;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.CommonComponents;
@@ -66,12 +67,18 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
         int k = j + 16 + 2;
 
         for (int l = 0; l < 7; ++l) {
-            this.tradeOfferButtons[l] = this.addRenderableWidget(new MerchantScreen.TradeOfferButton(i + 5, k, l, (p_99174_) -> {
-                if (p_99174_ instanceof MerchantScreen.TradeOfferButton) {
-                    this.shopItem = ((MerchantScreen.TradeOfferButton) p_99174_).getIndex() + this.scrollOff;
-                    this.postButtonClick();
-                }
-            }));
+            this.tradeOfferButtons[l] =
+                    this.addRenderableWidget(
+                            new MerchantScreen.TradeOfferButton(
+                                    i + 5,
+                                    k,
+                                    l,
+                                    p_99174_ -> {
+                                        if (p_99174_ instanceof MerchantScreen.TradeOfferButton) {
+                                            this.shopItem = ((MerchantScreen.TradeOfferButton) p_99174_).getIndex() + this.scrollOff;
+                                            this.postButtonClick();
+                                        }
+                                    }));
             k += 20;
         }
     }

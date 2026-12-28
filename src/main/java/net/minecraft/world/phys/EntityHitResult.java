@@ -1,12 +1,12 @@
 package net.minecraft.world.phys;
 
-import javax.annotation.Nullable;
 import net.minecraft.world.entity.Entity;
+
+import javax.annotation.Nullable;
 
 public class EntityHitResult extends HitResult {
     private final Entity entity;
-    @Nullable
-    private final SectorVec3 exactLocation;
+    @Nullable private final SectorVec3 exactLocation;
 
     public EntityHitResult(Entity pEntity) {
         this(pEntity, pEntity.exactPosition());

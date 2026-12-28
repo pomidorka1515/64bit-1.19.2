@@ -3,8 +3,7 @@ package net.minecraft.network;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.netty.buffer.Unpooled;
-import java.util.ArrayList;
-import java.util.List;
+
 import net.minecraft.DetectedVersion;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
@@ -14,8 +13,12 @@ import net.minecraft.network.protocol.handshake.ClientIntentionPacket;
 import net.minecraft.network.protocol.login.ClientboundLoginDisconnectPacket;
 import net.minecraft.server.network.ServerHandshakePacketListenerImpl;
 import net.minecraft.server.network.ServerLoginPacketListenerImpl;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
 
 class CoordinateHandshakeTest {
     @BeforeAll
@@ -62,13 +65,11 @@ class CoordinateHandshakeTest {
                 buffer.writeShort(25565);
                 buffer.writeVarInt(ConnectionProtocol.LOGIN.getId());
                 RecordingConnection connection = new RecordingConnection();
-                new ServerHandshakePacketListenerImpl(null, connection)
-                        .handleIntention(new ClientIntentionPacket(buffer));
+                new ServerHandshakePacketListenerImpl(null, connection).handleIntention(new ClientIntentionPacket(buffer));
                 assertEquals(ConnectionProtocol.LOGIN, connection.protocol);
                 assertNull(connection.listener);
                 assertEquals(1, connection.sent.size());
-                ClientboundLoginDisconnectPacket disconnect = assertInstanceOf(
-                        ClientboundLoginDisconnectPacket.class, connection.sent.get(0));
+                ClientboundLoginDisconnectPacket disconnect = assertInstanceOf(ClientboundLoginDisconnectPacket.class, connection.sent.get(0));
                 assertSame(connection.reason, disconnect.getReason());
                 assertTrue(connection.reason.getString().contains("matching 1088-bit coordinate fork jar"));
             } finally {

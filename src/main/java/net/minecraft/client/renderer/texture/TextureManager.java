@@ -6,13 +6,7 @@ import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.RealmsMainScreen;
-import java.io.IOException;
-import java.util.Iterator;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
+
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -25,7 +19,16 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.io.IOException;
+import java.util.Iterator;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 
 @OnlyIn(Dist.CLIENT)
 public class TextureManager implements PreparableReloadListener, Tickable, AutoCloseable {
@@ -101,9 +104,11 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
             CrashReport crashreport = CrashReport.forThrowable(throwable, "Registering texture");
             CrashReportCategory crashreportcategory = crashreport.addCategory("Resource location being registered");
             crashreportcategory.setDetail("Resource location", pPath);
-            crashreportcategory.setDetail("Texture object class", () -> {
-                return pTexture.getClass().getName();
-            });
+            crashreportcategory.setDetail(
+                    "Texture object class",
+                    () -> {
+                        return pTexture.getClass().getName();
+                    });
             throw new ReportedException(crashreport);
         }
     }
@@ -140,18 +145,23 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
         if (!this.byPath.containsKey(pPath)) {
             PreloadedTexture preloadedtexture = new PreloadedTexture(this.resourceManager, pPath, pBackgroundExecutor);
             this.byPath.put(pPath, preloadedtexture);
-            return preloadedtexture.getFuture().thenRunAsync(() -> {
-                this.register(pPath, preloadedtexture);
-            }, TextureManager::execute);
+            return preloadedtexture
+                    .getFuture()
+                    .thenRunAsync(
+                            () -> {
+                                this.register(pPath, preloadedtexture);
+                            },
+                            TextureManager::execute);
         } else {
             return CompletableFuture.completedFuture((Void) null);
         }
     }
 
     private static void execute(Runnable p_118489_) {
-        Minecraft.getInstance().execute(() -> {
-            RenderSystem.recordRenderCall(p_118489_::run);
-        });
+        Minecraft.getInstance()
+                .execute(() -> {
+                    RenderSystem.recordRenderCall(p_118489_::run);
+                });
     }
 
     public void tick() {
@@ -174,21 +184,29 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
         this.prefixRegister.clear();
     }
 
-    public CompletableFuture<Void> reload(PreparableReloadListener.PreparationBarrier pStage, ResourceManager pResourceManager, ProfilerFiller pPreparationsProfiler, ProfilerFiller pReloadProfiler, Executor pBackgroundExecutor, Executor pGameExecutor) {
-        return CompletableFuture.allOf(TitleScreen.preloadResources(this, pBackgroundExecutor), this.preload(AbstractWidget.WIDGETS_LOCATION, pBackgroundExecutor)).thenCompose(pStage::wait).thenAcceptAsync((p_118485_) -> {
-            MissingTextureAtlasSprite.getTexture();
-            RealmsMainScreen.updateTeaserImages(this.resourceManager);
-            Iterator<Map.Entry<ResourceLocation, AbstractTexture>> iterator = this.byPath.entrySet().iterator();
+    public CompletableFuture<Void> reload(
+            PreparableReloadListener.PreparationBarrier pStage, ResourceManager pResourceManager, ProfilerFiller pPreparationsProfiler, ProfilerFiller pReloadProfiler, Executor pBackgroundExecutor, Executor pGameExecutor) {
+        return CompletableFuture.allOf(TitleScreen.preloadResources(this, pBackgroundExecutor), this.preload(AbstractWidget.WIDGETS_LOCATION, pBackgroundExecutor))
+                .thenCompose(pStage::wait)
+                .thenAcceptAsync(
+                        p_118485_ -> {
+                            MissingTextureAtlasSprite.getTexture();
+                            RealmsMainScreen.updateTeaserImages(this.resourceManager);
+                            Iterator<Map.Entry<ResourceLocation, AbstractTexture>> iterator = this.byPath.entrySet().iterator();
 
-            while (iterator.hasNext()) {
-                Map.Entry<ResourceLocation, AbstractTexture> entry = iterator.next();
-                ResourceLocation resourcelocation = entry.getKey();
-                AbstractTexture abstracttexture = entry.getValue();
-                if (abstracttexture == MissingTextureAtlasSprite.getTexture() && !resourcelocation.equals(MissingTextureAtlasSprite.getLocation())) {
-                    iterator.remove();
-                } else {
-                    abstracttexture.reset(this, pResourceManager, resourcelocation, pGameExecutor);
-                }
-            } }, (p_118505_) -> { RenderSystem.recordRenderCall(p_118505_::run); });
+                            while (iterator.hasNext()) {
+                                Map.Entry<ResourceLocation, AbstractTexture> entry = iterator.next();
+                                ResourceLocation resourcelocation = entry.getKey();
+                                AbstractTexture abstracttexture = entry.getValue();
+                                if (abstracttexture == MissingTextureAtlasSprite.getTexture() && !resourcelocation.equals(MissingTextureAtlasSprite.getLocation())) {
+                                    iterator.remove();
+                                } else {
+                                    abstracttexture.reset(this, pResourceManager, resourcelocation, pGameExecutor);
+                                }
+                            }
+                        },
+                        p_118505_ -> {
+                            RenderSystem.recordRenderCall(p_118505_::run);
+                        });
     }
 }

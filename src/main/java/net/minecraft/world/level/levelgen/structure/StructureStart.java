@@ -1,8 +1,7 @@
 package net.minecraft.world.level.levelgen.structure;
 
 import com.mojang.logging.LogUtils;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
@@ -18,7 +17,12 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.structures.OceanMonumentStructure;
+
 import org.slf4j.Logger;
+
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 public final class StructureStart {
     public static final String INVALID_START_ID = "INVALID";
@@ -28,8 +32,7 @@ public final class StructureStart {
     private final PiecesContainer pieceContainer;
     private final ChunkPos chunkPos;
     private int references;
-    @Nullable
-    private volatile BoundingBox cachedBoundingBox;
+    @Nullable private volatile BoundingBox cachedBoundingBox;
 
     public StructureStart(Structure pStructure, ChunkPos pChunkPos, int pReferences, PiecesContainer pPieceContainer) {
         this.structure = pStructure;
@@ -52,8 +55,7 @@ public final class StructureStart {
             } else {
                 Int1088 chunkX = NbtUtils.readInt1088(p_226859_, "ChunkX");
                 Int1088 chunkZ = NbtUtils.readInt1088(p_226859_, "ChunkZ");
-                if (chunkX.compareTo(ChunkPos.MIN_CHUNK_COORDINATE) < 0 || chunkX.compareTo(ChunkPos.MAX_CHUNK_COORDINATE) > 0
-                        || chunkZ.compareTo(ChunkPos.MIN_CHUNK_COORDINATE) < 0 || chunkZ.compareTo(ChunkPos.MAX_CHUNK_COORDINATE) > 0) {
+                if (chunkX.compareTo(ChunkPos.MIN_CHUNK_COORDINATE) < 0 || chunkX.compareTo(ChunkPos.MAX_CHUNK_COORDINATE) > 0 || chunkZ.compareTo(ChunkPos.MIN_CHUNK_COORDINATE) < 0 || chunkZ.compareTo(ChunkPos.MAX_CHUNK_COORDINATE) > 0) {
                     throw new IllegalArgumentException("Structure start is outside the chunk coordinate domain");
                 }
                 ChunkPos chunkpos = new ChunkPos(chunkX, chunkZ);

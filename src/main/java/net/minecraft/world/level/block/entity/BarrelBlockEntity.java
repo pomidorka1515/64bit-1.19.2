@@ -21,29 +21,29 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class BarrelBlockEntity extends RandomizableContainerBlockEntity {
     private NonNullList<ItemStack> items = NonNullList.withSize(27, ItemStack.EMPTY);
-    private ContainerOpenersCounter openersCounter = new ContainerOpenersCounter() {
-        protected void onOpen(Level p_155062_, BlockPos p_155063_, BlockState p_155064_) {
-            BarrelBlockEntity.this.playSound(p_155064_, SoundEvents.BARREL_OPEN);
-            BarrelBlockEntity.this.updateBlockState(p_155064_, true);
-        }
+    private ContainerOpenersCounter openersCounter =
+            new ContainerOpenersCounter() {
+                protected void onOpen(Level p_155062_, BlockPos p_155063_, BlockState p_155064_) {
+                    BarrelBlockEntity.this.playSound(p_155064_, SoundEvents.BARREL_OPEN);
+                    BarrelBlockEntity.this.updateBlockState(p_155064_, true);
+                }
 
-        protected void onClose(Level p_155072_, BlockPos p_155073_, BlockState p_155074_) {
-            BarrelBlockEntity.this.playSound(p_155074_, SoundEvents.BARREL_CLOSE);
-            BarrelBlockEntity.this.updateBlockState(p_155074_, false);
-        }
+                protected void onClose(Level p_155072_, BlockPos p_155073_, BlockState p_155074_) {
+                    BarrelBlockEntity.this.playSound(p_155074_, SoundEvents.BARREL_CLOSE);
+                    BarrelBlockEntity.this.updateBlockState(p_155074_, false);
+                }
 
-        protected void openerCountChanged(Level p_155066_, BlockPos p_155067_, BlockState p_155068_, int p_155069_, int p_155070_) {
-        }
+                protected void openerCountChanged(Level p_155066_, BlockPos p_155067_, BlockState p_155068_, int p_155069_, int p_155070_) {}
 
-        protected boolean isOwnContainer(Player p_155060_) {
-            if (p_155060_.containerMenu instanceof ChestMenu) {
-                Container container = ((ChestMenu) p_155060_.containerMenu).getContainer();
-                return container == BarrelBlockEntity.this;
-            } else {
-                return false;
-            }
-        }
-    };
+                protected boolean isOwnContainer(Player p_155060_) {
+                    if (p_155060_.containerMenu instanceof ChestMenu) {
+                        Container container = ((ChestMenu) p_155060_.containerMenu).getContainer();
+                        return container == BarrelBlockEntity.this;
+                    } else {
+                        return false;
+                    }
+                }
+            };
 
     public BarrelBlockEntity(BlockPos pPos, BlockState pBlockState) {
         super(BlockEntityType.BARREL, pPos, pBlockState);
@@ -111,6 +111,7 @@ public class BarrelBlockEntity extends RandomizableContainerBlockEntity {
         double d0 = 0.5D + (double) vec3i.getX().lowLimb() / 2.0D;
         double d1 = (double) this.worldPosition.getY() + 0.5D + (double) vec3i.getY() / 2.0D;
         double d2 = 0.5D + (double) vec3i.getZ().lowLimb() / 2.0D;
-        this.level.playSound((Player) null, net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(this.worldPosition.getX(), d0, d1, this.worldPosition.getZ(), d2), pSound, SoundSource.BLOCKS, 0.5F, this.level.random.nextFloat() * 0.1F + 0.9F);
+        this.level.playSound(
+                (Player) null, net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(this.worldPosition.getX(), d0, d1, this.worldPosition.getZ(), d2), pSound, SoundSource.BLOCKS, 0.5F, this.level.random.nextFloat() * 0.1F + 0.9F);
     }
 }

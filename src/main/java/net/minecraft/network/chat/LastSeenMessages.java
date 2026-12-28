@@ -1,12 +1,13 @@
 package net.minecraft.network.chat;
 
+import net.minecraft.network.FriendlyByteBuf;
+
 import java.io.DataOutput;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import net.minecraft.network.FriendlyByteBuf;
 
 public record LastSeenMessages(List<LastSeenMessages.Entry> entries) {
     public static LastSeenMessages EMPTY = new LastSeenMessages(List.of());
@@ -17,9 +18,11 @@ public record LastSeenMessages(List<LastSeenMessages.Entry> entries) {
     }
 
     public void write(FriendlyByteBuf pBuffer) {
-        pBuffer.writeCollection(this.entries, (p_242176_, p_242457_) -> {
-            p_242457_.write(p_242176_);
-        });
+        pBuffer.writeCollection(
+                this.entries,
+                (p_242176_, p_242457_) -> {
+                    p_242457_.write(p_242176_);
+                });
     }
 
     public void updateHash(DataOutput pOutput) throws IOException {
@@ -51,9 +54,11 @@ public record LastSeenMessages(List<LastSeenMessages.Entry> entries) {
 
         public void write(FriendlyByteBuf pBuffer) {
             this.lastSeen.write(pBuffer);
-            pBuffer.writeOptional(this.lastReceived, (p_242427_, p_242226_) -> {
-                p_242226_.write(p_242427_);
-            });
+            pBuffer.writeOptional(
+                    this.lastReceived,
+                    (p_242427_, p_242226_) -> {
+                        p_242226_.write(p_242427_);
+                    });
         }
     }
 }

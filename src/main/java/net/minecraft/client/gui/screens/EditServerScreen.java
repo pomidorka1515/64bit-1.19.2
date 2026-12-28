@@ -1,7 +1,9 @@
 package net.minecraft.client.gui.screens;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -41,26 +43,51 @@ public class EditServerScreen extends Screen {
         this.nameEdit = new EditBox(this.font, this.width / 2 - 100, 66, 200, 20, Component.translatable("addServer.enterName"));
         this.nameEdit.setFocus(true);
         this.nameEdit.setValue(this.serverData.name);
-        this.nameEdit.setResponder((p_169304_) -> {
+        this.nameEdit.setResponder(p_169304_ -> {
             this.updateAddButtonStatus();
         });
         this.addWidget(this.nameEdit);
         this.ipEdit = new EditBox(this.font, this.width / 2 - 100, 106, 200, 20, Component.translatable("addServer.enterIp"));
         this.ipEdit.setMaxLength(128);
         this.ipEdit.setValue(this.serverData.ip);
-        this.ipEdit.setResponder((p_169302_) -> {
+        this.ipEdit.setResponder(p_169302_ -> {
             this.updateAddButtonStatus();
         });
         this.addWidget(this.ipEdit);
-        this.addRenderableWidget(CycleButton.builder(ServerData.ServerPackStatus::getName).withValues(ServerData.ServerPackStatus.values()).withInitialValue(this.serverData.getResourcePackStatus()).create(this.width / 2 - 100, this.height / 4 + 72, 200, 20, Component.translatable("addServer.resourcePack"), (p_169299_, p_169300_) -> {
-            this.serverData.setResourcePackStatus(p_169300_);
-        }));
-        this.addButton = this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 96 + 18, 200, 20, Component.translatable("addServer.add"), (p_96030_) -> {
-            this.onAdd();
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 120 + 18, 200, 20, CommonComponents.GUI_CANCEL, (p_169297_) -> {
-            this.callback.accept(false);
-        }));
+        this.addRenderableWidget(
+                CycleButton.builder(ServerData.ServerPackStatus::getName)
+                        .withValues(ServerData.ServerPackStatus.values())
+                        .withInitialValue(this.serverData.getResourcePackStatus())
+                        .create(
+                                this.width / 2 - 100,
+                                this.height / 4 + 72,
+                                200,
+                                20,
+                                Component.translatable("addServer.resourcePack"),
+                                (p_169299_, p_169300_) -> {
+                                    this.serverData.setResourcePackStatus(p_169300_);
+                                }));
+        this.addButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 - 100,
+                                this.height / 4 + 96 + 18,
+                                200,
+                                20,
+                                Component.translatable("addServer.add"),
+                                p_96030_ -> {
+                                    this.onAdd();
+                                }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 100,
+                        this.height / 4 + 120 + 18,
+                        200,
+                        20,
+                        CommonComponents.GUI_CANCEL,
+                        p_169297_ -> {
+                            this.callback.accept(false);
+                        }));
         this.updateAddButtonStatus();
     }
 

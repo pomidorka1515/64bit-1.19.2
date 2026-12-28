@@ -2,9 +2,7 @@ package net.minecraft.client.renderer.blockentity;
 
 import com.google.common.collect.ImmutableMap;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.Map;
-import java.util.function.Supplier;
-import javax.annotation.Nullable;
+
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -26,6 +24,11 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Map;
+import java.util.function.Supplier;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class BlockEntityRenderDispatcher implements ResourceManagerReloadListener {
@@ -67,9 +70,11 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
             if (pBlockEntity.hasLevel() && pBlockEntity.getType().isValid(pBlockEntity.getBlockState())) {
                 SectorVec3 cameraPosition = this.camera.getExactPosition();
                 if (blockentityrenderer.shouldRender(pBlockEntity, cameraPosition)) {
-                    tryRender(pBlockEntity, () -> {
-                        setupAndRender(blockentityrenderer, pBlockEntity, pPartialTick, pPoseStack, pBufferSource);
-                    });
+                    tryRender(
+                            pBlockEntity,
+                            () -> {
+                                setupAndRender(blockentityrenderer, pBlockEntity, pPartialTick, pPoseStack, pBufferSource);
+                            });
                 }
             }
         }
@@ -92,9 +97,11 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
         if (blockentityrenderer == null) {
             return true;
         } else {
-            tryRender(pBlockEntity, () -> {
-                blockentityrenderer.render(pBlockEntity, 0.0F, pPoseStack, pBufferSource, pPackedLight, pPackedOverlay);
-            });
+            tryRender(
+                    pBlockEntity,
+                    () -> {
+                        blockentityrenderer.render(pBlockEntity, 0.0F, pPoseStack, pBufferSource, pPackedLight, pPackedOverlay);
+                    });
             return false;
         }
     }
@@ -118,7 +125,8 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
     }
 
     public void onResourceManagerReload(ResourceManager pResourceManager) {
-        BlockEntityRendererProvider.Context blockentityrendererprovider$context = new BlockEntityRendererProvider.Context(this, this.blockRenderDispatcher.get(), this.itemRenderer.get(), this.entityRenderer.get(), this.entityModelSet, this.font);
+        BlockEntityRendererProvider.Context blockentityrendererprovider$context =
+                new BlockEntityRendererProvider.Context(this, this.blockRenderDispatcher.get(), this.itemRenderer.get(), this.entityRenderer.get(), this.entityModelSet, this.font);
         this.renderers = BlockEntityRenderers.createEntityRenderers(blockentityrendererprovider$context);
     }
 }

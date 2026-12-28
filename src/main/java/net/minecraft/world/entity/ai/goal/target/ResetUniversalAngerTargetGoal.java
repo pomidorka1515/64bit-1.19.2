@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.ai.goal.target;
 
-import java.util.List;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -9,6 +8,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.phys.AABB;
+
+import java.util.List;
 
 public class ResetUniversalAngerTargetGoal<T extends Mob & NeutralMob> extends Goal {
     private static final int ALERT_RANGE_Y = 10;
@@ -33,10 +34,11 @@ public class ResetUniversalAngerTargetGoal<T extends Mob & NeutralMob> extends G
         this.lastHurtByPlayerTimestamp = this.mob.getLastHurtByMobTimestamp();
         this.mob.forgetCurrentTargetAndRefreshUniversalAnger();
         if (this.alertOthersOfSameType) {
-            this.getNearbyMobsOfSameType().stream().filter((p_26127_) -> {
-                                                       return p_26127_ != this.mob;
-                                                   })
-                    .map((p_26125_) -> {
+            this.getNearbyMobsOfSameType().stream()
+                    .filter(p_26127_ -> {
+                        return p_26127_ != this.mob;
+                    })
+                    .map(p_26125_ -> {
                         return (NeutralMob) p_26125_;
                     })
                     .forEach(NeutralMob::forgetCurrentTargetAndRefreshUniversalAnger);

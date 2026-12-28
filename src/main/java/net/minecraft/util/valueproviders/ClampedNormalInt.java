@@ -3,29 +3,45 @@ package net.minecraft.util.valueproviders;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.function.Function;
+
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
+import java.util.function.Function;
+
 public class ClampedNormalInt extends IntProvider {
-    public static final Codec<ClampedNormalInt> CODEC = RecordCodecBuilder.<ClampedNormalInt>create((p_185887_) -> {
-                                                                              return p_185887_.group(Codec.FLOAT.fieldOf("mean").forGetter((p_185905_) -> {
-                                                                                                  return p_185905_.mean;
-                                                                                              }),
-                                                                                                      Codec.FLOAT.fieldOf("deviation").forGetter((p_185903_) -> {
-                                                                                                          return p_185903_.deviation;
-                                                                                                      }),
-                                                                                                      Codec.INT.fieldOf("min_inclusive").forGetter((p_185901_) -> {
-                                                                                                          return p_185901_.min_inclusive;
-                                                                                                      }),
-                                                                                                      Codec.INT.fieldOf("max_inclusive").forGetter((p_185898_) -> {
-                                                                                                          return p_185898_.max_inclusive;
-                                                                                                      }))
-                                                                                      .apply(p_185887_, ClampedNormalInt::new);
-                                                                          })
-                                                                .comapFlatMap((p_185885_) -> {
-                                                                    return p_185885_.max_inclusive < p_185885_.min_inclusive ? DataResult.error("Max must be larger than min: [" + p_185885_.min_inclusive + ", " + p_185885_.max_inclusive + "]") : DataResult.success(p_185885_);
-                                                                }, Function.identity());
+    public static final Codec<ClampedNormalInt> CODEC =
+            RecordCodecBuilder.<ClampedNormalInt>create(
+                            p_185887_ -> {
+                                return p_185887_
+                                        .group(
+                                                Codec.FLOAT
+                                                        .fieldOf("mean")
+                                                        .forGetter(p_185905_ -> {
+                                                            return p_185905_.mean;
+                                                        }),
+                                                Codec.FLOAT
+                                                        .fieldOf("deviation")
+                                                        .forGetter(p_185903_ -> {
+                                                            return p_185903_.deviation;
+                                                        }),
+                                                Codec.INT
+                                                        .fieldOf("min_inclusive")
+                                                        .forGetter(p_185901_ -> {
+                                                            return p_185901_.min_inclusive;
+                                                        }),
+                                                Codec.INT
+                                                        .fieldOf("max_inclusive")
+                                                        .forGetter(p_185898_ -> {
+                                                            return p_185898_.max_inclusive;
+                                                        }))
+                                        .apply(p_185887_, ClampedNormalInt::new);
+                            })
+                    .comapFlatMap(
+                            p_185885_ -> {
+                                return p_185885_.max_inclusive < p_185885_.min_inclusive ? DataResult.error("Max must be larger than min: [" + p_185885_.min_inclusive + ", " + p_185885_.max_inclusive + "]") : DataResult.success(p_185885_);
+                            },
+                            Function.identity());
     private float mean;
     private float deviation;
     private int min_inclusive;

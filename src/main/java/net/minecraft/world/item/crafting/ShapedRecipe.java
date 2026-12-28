@@ -8,8 +8,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSyntaxException;
-import java.util.Map;
-import java.util.Set;
+
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
@@ -20,6 +19,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+
+import java.util.Map;
+import java.util.Set;
 
 public class ShapedRecipe implements CraftingRecipe {
     final int width;
@@ -176,26 +178,26 @@ public class ShapedRecipe implements CraftingRecipe {
 
     public boolean isIncomplete() {
         NonNullList<Ingredient> nonnulllist = this.getIngredients();
-        return nonnulllist.isEmpty() || nonnulllist.stream().filter((p_151277_) -> {
-                                                                return !p_151277_.isEmpty();
-                                                            })
-                                                .anyMatch((p_151273_) -> {
-                                                    return p_151273_.getItems().length == 0;
-                                                });
+        return nonnulllist.isEmpty()
+                || nonnulllist.stream()
+                        .filter(p_151277_ -> {
+                            return !p_151277_.isEmpty();
+                        })
+                        .anyMatch(p_151273_ -> {
+                            return p_151273_.getItems().length == 0;
+                        });
     }
 
     private static int firstNonSpace(String pEntry) {
         int i;
-        for (i = 0; i < pEntry.length() && pEntry.charAt(i) == ' '; ++i) {
-        }
+        for (i = 0; i < pEntry.length() && pEntry.charAt(i) == ' '; ++i) {}
 
         return i;
     }
 
     private static int lastNonSpace(String pEntry) {
         int i;
-        for (i = pEntry.length() - 1; i >= 0 && pEntry.charAt(i) == ' '; --i) {
-        }
+        for (i = pEntry.length() - 1; i >= 0 && pEntry.charAt(i) == ' '; --i) {}
 
         return i;
     }
@@ -259,9 +261,12 @@ public class ShapedRecipe implements CraftingRecipe {
 
     public static Item itemFromJson(JsonObject pItemObject) {
         String s = GsonHelper.getAsString(pItemObject, "item");
-        Item item = Registry.ITEM.getOptional(new ResourceLocation(s)).orElseThrow(() -> {
-            return new JsonSyntaxException("Unknown item '" + s + "'");
-        });
+        Item item =
+                Registry.ITEM
+                        .getOptional(new ResourceLocation(s))
+                        .orElseThrow(() -> {
+                            return new JsonSyntaxException("Unknown item '" + s + "'");
+                        });
         if (item == Items.AIR) {
             throw new JsonSyntaxException("Invalid item: " + s);
         } else {

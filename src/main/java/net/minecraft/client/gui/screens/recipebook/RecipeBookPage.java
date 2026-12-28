@@ -3,9 +3,7 @@ package net.minecraft.client.gui.screens.recipebook;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.List;
-import java.util.function.Consumer;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.StateSwitchingButton;
@@ -14,12 +12,16 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.List;
+import java.util.function.Consumer;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class RecipeBookPage {
     public static final int ITEMS_PER_PAGE = 20;
     private final List<RecipeButton> buttons = Lists.newArrayListWithCapacity(20);
-    @Nullable
-    private RecipeButton hoveredButton;
+    @Nullable private RecipeButton hoveredButton;
     private final OverlayRecipeComponent overlay = new OverlayRecipeComponent();
     private Minecraft minecraft;
     private final List<RecipeShownListener> showListeners = Lists.newArrayList();
@@ -29,10 +31,8 @@ public class RecipeBookPage {
     private int totalPages;
     private int currentPage;
     private RecipeBook recipeBook;
-    @Nullable
-    private Recipe<?> lastClickedRecipe;
-    @Nullable
-    private RecipeCollection lastClickedRecipeCollection;
+    @Nullable private Recipe<?> lastClickedRecipe;
+    @Nullable private RecipeCollection lastClickedRecipeCollection;
 
     public RecipeBookPage() {
         for (int i = 0; i < 20; ++i) {

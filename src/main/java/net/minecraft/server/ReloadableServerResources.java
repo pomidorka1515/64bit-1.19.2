@@ -1,11 +1,7 @@
 package net.minecraft.server;
 
 import com.mojang.logging.LogUtils;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
-import java.util.stream.Collectors;
+
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.Holder;
@@ -23,7 +19,14 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.loot.ItemModifierManager;
 import net.minecraft.world.level.storage.loot.LootTables;
 import net.minecraft.world.level.storage.loot.PredicateManager;
+
 import org.slf4j.Logger;
+
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.stream.Collectors;
 
 public class ReloadableServerResources {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -80,24 +83,37 @@ public class ReloadableServerResources {
 
     public static CompletableFuture<ReloadableServerResources> loadResources(ResourceManager p_206862_, RegistryAccess.Frozen p_206863_, Commands.CommandSelection p_206864_, int p_206865_, Executor p_206866_, Executor p_206867_) {
         ReloadableServerResources reloadableserverresources = new ReloadableServerResources(p_206863_, p_206864_, p_206865_);
-        return SimpleReloadInstance.create(p_206862_, reloadableserverresources.listeners(), p_206866_, p_206867_, DATA_RELOAD_INITIAL_TASK, LOGGER.isDebugEnabled()).done().whenComplete((p_214309_, p_214310_) -> {
-                                                                                                                                                                                reloadableserverresources.commandBuildContext.missingTagAccessPolicy(CommandBuildContext.MissingTagAccessPolicy.FAIL);
-                                                                                                                                                                            })
-                .thenApply((p_214306_) -> {
+        return SimpleReloadInstance.create(p_206862_, reloadableserverresources.listeners(), p_206866_, p_206867_, DATA_RELOAD_INITIAL_TASK, LOGGER.isDebugEnabled())
+                .done()
+                .whenComplete((p_214309_, p_214310_) -> {
+                    reloadableserverresources.commandBuildContext.missingTagAccessPolicy(CommandBuildContext.MissingTagAccessPolicy.FAIL);
+                })
+                .thenApply(p_214306_ -> {
                     return reloadableserverresources;
                 });
     }
 
     public void updateRegistryTags(RegistryAccess p_206869_) {
-        this.tagManager.getResult().forEach((p_214315_) -> {
-            updateRegistryTags(p_206869_, p_214315_);
-        });
+        this.tagManager
+                .getResult()
+                .forEach(p_214315_ -> {
+                    updateRegistryTags(p_206869_, p_214315_);
+                });
         Blocks.rebuildCache();
     }
 
     private static <T> void updateRegistryTags(RegistryAccess p_206871_, TagManager.LoadResult<T> p_206872_) {
         ResourceKey<? extends Registry<T>> resourcekey = p_206872_.key();
-        Map<TagKey<T>, List<Holder<T>>> map = p_206872_.tags().entrySet().stream().collect(Collectors.toUnmodifiableMap((p_214303_) -> { return TagKey.create(resourcekey, p_214303_.getKey()); }, (p_214312_) -> { return List.copyOf(p_214312_.getValue()); }));
+        Map<TagKey<T>, List<Holder<T>>> map =
+                p_206872_.tags().entrySet().stream()
+                        .collect(
+                                Collectors.toUnmodifiableMap(
+                                        p_214303_ -> {
+                                            return TagKey.create(resourcekey, p_214303_.getKey());
+                                        },
+                                        p_214312_ -> {
+                                            return List.copyOf(p_214312_.getValue());
+                                        }));
         p_206871_.registryOrThrow(resourcekey).bindTags(map);
     }
 }

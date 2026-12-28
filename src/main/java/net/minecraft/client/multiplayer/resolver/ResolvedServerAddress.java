@@ -1,8 +1,9 @@
 package net.minecraft.client.multiplayer.resolver;
 
-import java.net.InetSocketAddress;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.net.InetSocketAddress;
 
 @OnlyIn(Dist.CLIENT)
 public interface ResolvedServerAddress {

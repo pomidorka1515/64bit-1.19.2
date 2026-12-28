@@ -1,13 +1,16 @@
 package com.mojang.blaze3d.audio;
 
 import com.mojang.logging.LogUtils;
-import javax.sound.sampled.AudioFormat;
-import javax.sound.sampled.AudioFormat.Encoding;
+
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.lwjgl.openal.AL10;
 import org.lwjgl.openal.ALC10;
 import org.slf4j.Logger;
+
+import javax.sound.sampled.AudioFormat;
+import javax.sound.sampled.AudioFormat.Encoding;
 
 @OnlyIn(Dist.CLIENT)
 public class OpenAlUtil {

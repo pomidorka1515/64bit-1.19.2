@@ -5,11 +5,13 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.MapCodec;
-import java.util.Optional;
+
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.ExtraCodecs;
+
+import java.util.Optional;
 
 public class RegistryOps<T> extends DelegatingOps<T> {
     private final Optional<RegistryLoader.Bound> loader;
@@ -51,11 +53,13 @@ public class RegistryOps<T> extends DelegatingOps<T> {
     }
 
     public static <E> MapCodec<Registry<E>> retrieveRegistry(ResourceKey<? extends Registry<? extends E>> p_206833_) {
-        return ExtraCodecs.retrieveContext((p_206830_) -> {
+        return ExtraCodecs.retrieveContext(p_206830_ -> {
             if (p_206830_ instanceof RegistryOps<?> registryops) {
-                return registryops.registry(p_206833_).map((p_206825_) -> {
-                                                          return DataResult.<Registry<E>>success(p_206825_, p_206825_.elementsLifecycle());
-                                                      })
+                return registryops
+                        .registry(p_206833_)
+                        .map(p_206825_ -> {
+                            return DataResult.<Registry<E>>success(p_206825_, p_206825_.elementsLifecycle());
+                        })
                         .orElseGet(() -> {
                             return DataResult.error("Unknown registry: " + p_206833_);
                         });

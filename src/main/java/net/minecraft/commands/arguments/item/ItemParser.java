@@ -7,10 +7,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.datafixers.util.Either;
-import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
-import java.util.function.Function;
-import javax.annotation.Nullable;
+
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -24,14 +21,22 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
+
+import javax.annotation.Nullable;
+
 public class ItemParser {
     private static final SimpleCommandExceptionType ERROR_NO_TAGS_ALLOWED = new SimpleCommandExceptionType(Component.translatable("argument.item.tag.disallowed"));
-    private static final DynamicCommandExceptionType ERROR_UNKNOWN_ITEM = new DynamicCommandExceptionType((p_121013_) -> {
-        return Component.translatable("argument.item.id.invalid", p_121013_);
-    });
-    private static final DynamicCommandExceptionType ERROR_UNKNOWN_TAG = new DynamicCommandExceptionType((p_235313_) -> {
-        return Component.translatable("arguments.item.tag.unknown", p_235313_);
-    });
+    private static final DynamicCommandExceptionType ERROR_UNKNOWN_ITEM =
+            new DynamicCommandExceptionType(p_121013_ -> {
+                return Component.translatable("argument.item.id.invalid", p_121013_);
+            });
+    private static final DynamicCommandExceptionType ERROR_UNKNOWN_TAG =
+            new DynamicCommandExceptionType(p_235313_ -> {
+                return Component.translatable("arguments.item.tag.unknown", p_235313_);
+            });
     private static final char SYNTAX_START_NBT = '{';
     private static final char SYNTAX_TAG = '#';
     private static final Function<SuggestionsBuilder, CompletableFuture<Suggestions>> SUGGEST_NOTHING = SuggestionsBuilder::buildFuture;
@@ -39,8 +44,7 @@ public class ItemParser {
     private final StringReader reader;
     private final boolean allowTags;
     private Either<Holder<Item>, HolderSet<Item>> result;
-    @Nullable
-    private CompoundTag nbt;
+    @Nullable private CompoundTag nbt;
     private Function<SuggestionsBuilder, CompletableFuture<Suggestions>> suggestions = SUGGEST_NOTHING;
 
     private ItemParser(HolderLookup<Item> pItems, StringReader pReader, boolean pAllowTags) {
@@ -55,9 +59,13 @@ public class ItemParser {
         try {
             ItemParser itemparser = new ItemParser(pLookup, pReader, false);
             itemparser.parse();
-            Holder<Item> holder = itemparser.result.left().orElseThrow(() -> {
-                return new IllegalStateException("Parser returned unexpected tag name");
-            });
+            Holder<Item> holder =
+                    itemparser
+                            .result
+                            .left()
+                            .orElseThrow(() -> {
+                                return new IllegalStateException("Parser returned unexpected tag name");
+                            });
             return new ItemParser.ItemResult(holder, itemparser.nbt);
         } catch (CommandSyntaxException commandsyntaxexception) {
             pReader.setCursor(i);
@@ -71,7 +79,13 @@ public class ItemParser {
         try {
             ItemParser itemparser = new ItemParser(pLookup, pReader, true);
             itemparser.parse();
-            return itemparser.result.mapBoth((p_235301_) -> { return new ItemParser.ItemResult(p_235301_, itemparser.nbt); }, (p_235304_) -> { return new ItemParser.TagResult(p_235304_, itemparser.nbt); });
+            return itemparser.result.mapBoth(
+                    p_235301_ -> {
+                        return new ItemParser.ItemResult(p_235301_, itemparser.nbt);
+                    },
+                    p_235304_ -> {
+                        return new ItemParser.TagResult(p_235304_, itemparser.nbt);
+                    });
         } catch (CommandSyntaxException commandsyntaxexception) {
             pReader.setCursor(i);
             throw commandsyntaxexception;
@@ -95,10 +109,12 @@ public class ItemParser {
         int i = this.reader.getCursor();
         ResourceLocation resourcelocation = ResourceLocation.read(this.reader);
         Optional<Holder<Item>> optional = this.items.get(ResourceKey.create(Registry.ITEM_REGISTRY, resourcelocation));
-        this.result = Either.left(optional.orElseThrow(() -> {
-            this.reader.setCursor(i);
-            return ERROR_UNKNOWN_ITEM.createWithContext(this.reader, resourcelocation);
-        }));
+        this.result =
+                Either.left(
+                        optional.orElseThrow(() -> {
+                            this.reader.setCursor(i);
+                            return ERROR_UNKNOWN_ITEM.createWithContext(this.reader, resourcelocation);
+                        }));
     }
 
     private void readTag() throws CommandSyntaxException {
@@ -110,10 +126,12 @@ public class ItemParser {
             this.suggestions = this::suggestTag;
             ResourceLocation resourcelocation = ResourceLocation.read(this.reader);
             Optional<? extends HolderSet<Item>> optional = this.items.get(TagKey.create(Registry.ITEM_REGISTRY, resourcelocation));
-            this.result = Either.right(optional.orElseThrow(() -> {
-                this.reader.setCursor(i);
-                return ERROR_UNKNOWN_TAG.createWithContext(this.reader, resourcelocation);
-            }));
+            this.result =
+                    Either.right(
+                            optional.orElseThrow(() -> {
+                                this.reader.setCursor(i);
+                                return ERROR_UNKNOWN_TAG.createWithContext(this.reader, resourcelocation);
+                            }));
         }
     }
 
@@ -162,9 +180,7 @@ public class ItemParser {
         return this.suggestItem(p_235326_);
     }
 
-    public static record ItemResult(Holder<Item> item, @Nullable CompoundTag nbt) {
-    }
+    public static record ItemResult(Holder<Item> item, @Nullable CompoundTag nbt) {}
 
-    public static record TagResult(HolderSet<Item> tag, @Nullable CompoundTag nbt) {
-    }
+    public static record TagResult(HolderSet<Item> tag, @Nullable CompoundTag nbt) {}
 }

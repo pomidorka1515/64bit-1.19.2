@@ -7,19 +7,19 @@ import net.minecraft.world.level.WorldBounds;
 /**
  * An exact X/Z position split into a block coordinate and a local fraction.
  *
- * <p>{@link Vec3} remains the ordinary (and deliberately inexact at very large
- * coordinates) vector type.  This type must be used whenever a player's exact
- * world X/Z coordinates participate in physics. {@link #toExactVec3()}
- * retains the split position when crossing a Vec3 API boundary.</p>
+ * <p>{@link Vec3} remains the ordinary (and deliberately inexact at very large coordinates) vector type. This type must be used whenever a player's exact world X/Z coordinates participate in physics. {@link #toExactVec3()} retains the
+ * split position when crossing a Vec3 API boundary.
  */
 public final class SectorVec3 {
-    public static final com.mojang.serialization.Codec<SectorVec3> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.create(instance -> instance.group(
-            Int1088.CODEC.fieldOf("block_x").forGetter(SectorVec3::blockX),
-            com.mojang.serialization.Codec.DOUBLE.fieldOf("sub_x").forGetter(SectorVec3::subX),
-            com.mojang.serialization.Codec.DOUBLE.fieldOf("y").forGetter(SectorVec3::y),
-            Int1088.CODEC.fieldOf("block_z").forGetter(SectorVec3::blockZ),
-            com.mojang.serialization.Codec.DOUBLE.fieldOf("sub_z").forGetter(SectorVec3::subZ)
-    ).apply(instance, SectorVec3::fromBlockAndFraction));
+    public static final com.mojang.serialization.Codec<SectorVec3> CODEC =
+            com.mojang.serialization.codecs.RecordCodecBuilder.create(instance ->
+                    instance.group(
+                                    Int1088.CODEC.fieldOf("block_x").forGetter(SectorVec3::blockX),
+                                    com.mojang.serialization.Codec.DOUBLE.fieldOf("sub_x").forGetter(SectorVec3::subX),
+                                    com.mojang.serialization.Codec.DOUBLE.fieldOf("y").forGetter(SectorVec3::y),
+                                    Int1088.CODEC.fieldOf("block_z").forGetter(SectorVec3::blockZ),
+                                    com.mojang.serialization.Codec.DOUBLE.fieldOf("sub_z").forGetter(SectorVec3::subZ))
+                            .apply(instance, SectorVec3::fromBlockAndFraction));
     private static final double TWO_TO_THE_63 = 0x1.0p63;
 
     private final Int1088 blockX;
@@ -44,20 +44,17 @@ public final class SectorVec3 {
 
     public static SectorVec3 fromBlockAndFraction(Int1088 blockX, double subX, double y, Int1088 blockZ, double subZ) {
         if (subX >= 0.0D && subX < 1.0D && subZ >= 0.0D && subZ < 1.0D) {
-            return new SectorVec3(blockX, subX == 0.0D ? 0.0D : subX,
-                    Double.isFinite(y) ? y : 0.0D, blockZ, subZ == 0.0D ? 0.0D : subZ);
+            return new SectorVec3(blockX, subX == 0.0D ? 0.0D : subX, Double.isFinite(y) ? y : 0.0D, blockZ, subZ == 0.0D ? 0.0D : subZ);
         }
         // Local carries need no Axis carriers, even when this factory cannot
         // be inlined by the caller (for example, entity position updates).
         subX = finiteFractionOrZero(subX);
         subZ = finiteFractionOrZero(subZ);
         double floorX = Math.floor(subX), floorZ = Math.floor(subZ);
-        if (floorX >= -TWO_TO_THE_63 && floorX < TWO_TO_THE_63
-                && floorZ >= -TWO_TO_THE_63 && floorZ < TWO_TO_THE_63) {
+        if (floorX >= -TWO_TO_THE_63 && floorX < TWO_TO_THE_63 && floorZ >= -TWO_TO_THE_63 && floorZ < TWO_TO_THE_63) {
             long carryX = (long) floorX, carryZ = (long) floorZ;
             Int1088 x = blockX.addSaturated(carryX), z = blockZ.addSaturated(carryZ);
-            return new SectorVec3(x, carriedFraction(blockX, x, carryX, subX - floorX),
-                    Double.isFinite(y) ? y : 0.0D, z, carriedFraction(blockZ, z, carryZ, subZ - floorZ));
+            return new SectorVec3(x, carriedFraction(blockX, x, carryX, subX - floorX), Double.isFinite(y) ? y : 0.0D, z, carriedFraction(blockZ, z, carryZ, subZ - floorZ));
         }
         Axis x = normalize(blockX, finiteFractionOrZero(subX));
         Axis z = normalize(blockZ, finiteFractionOrZero(subZ));
@@ -70,8 +67,7 @@ public final class SectorVec3 {
         // Most physics coordinates are already normalized, or cross a single
         // block boundary. Avoid constructing full-width saturation thresholds
         // for these common cases.
-        if (fraction >= 0.0D && fraction < 1.0D)
-            return new Axis(block, fraction == 0.0D ? 0.0D : fraction);
+        if (fraction >= 0.0D && fraction < 1.0D) return new Axis(block, fraction == 0.0D ? 0.0D : fraction);
         if (fraction >= 1.0D && fraction < 2.0D) {
             if (block.equals(Int1088.MAX)) return new Axis(Int1088.MAX, Math.nextDown(1.0D));
             return new Axis(block.addSaturated(Int1088.ONE), clampFraction(fraction - 1.0D));
@@ -87,21 +83,16 @@ public final class SectorVec3 {
             return new Axis(result, carriedFraction(block, result, carry, fraction - floor));
         }
         Int1088 carry = Int1088.fromDoubleFloorSaturated(floor);
-        if (carry.signum() > 0 && block.compareTo(Int1088.MAX.subtract(carry)) > 0)
-            return new Axis(Int1088.MAX, Math.nextDown(1.0D));
-        if (carry.signum() < 0 && block.compareTo(Int1088.MIN.subtract(carry)) < 0)
-            return new Axis(Int1088.MIN, 0.0D);
+        if (carry.signum() > 0 && block.compareTo(Int1088.MAX.subtract(carry)) > 0) return new Axis(Int1088.MAX, Math.nextDown(1.0D));
+        if (carry.signum() < 0 && block.compareTo(Int1088.MIN.subtract(carry)) < 0) return new Axis(Int1088.MIN, 0.0D);
         return new Axis(block.addSaturated(carry), clampFraction(fraction - floor));
     }
 
     static double carriedFraction(Int1088 block, Int1088 result, long carry, double fraction) {
         // Only a saturated endpoint needs an overflow check. Ordinary local
         // movement never constructs MAX - carry / MIN - carry thresholds.
-        if (carry > 0 && result == Int1088.MAX && WorldBounds.signedDifferenceAsLong(result, block) < carry)
-            return Math.nextDown(1.0D);
-        if (carry < 0 && result == Int1088.MIN && (carry == Long.MIN_VALUE
-                ? block.lowLimb() >= 0L : WorldBounds.signedDifferenceAsLong(block, result) < -carry))
-            return 0.0D;
+        if (carry > 0 && result == Int1088.MAX && WorldBounds.signedDifferenceAsLong(result, block) < carry) return Math.nextDown(1.0D);
+        if (carry < 0 && result == Int1088.MIN && (carry == Long.MIN_VALUE ? block.lowLimb() >= 0L : WorldBounds.signedDifferenceAsLong(block, result) < -carry)) return 0.0D;
         return clampFraction(fraction);
     }
 
@@ -111,17 +102,14 @@ public final class SectorVec3 {
 
     /** Keeps round-off at a voxel boundary from escaping the split-coordinate invariant. */
     private static double clampFraction(double fraction) {
-        if (!(fraction >= 0.0D))
-            return 0.0D;
-        if (fraction >= 1.0D)
-            return Math.nextDown(1.0D);
+        if (!(fraction >= 0.0D)) return 0.0D;
+        if (fraction >= 1.0D) return Math.nextDown(1.0D);
         return fraction == 0.0D ? 0.0D : fraction;
     }
 
     /** Creates an exact split position from decimal text without passing through a double. */
     public static SectorVec3 fromDecimal(String x, double y, String z) {
-        if (!Double.isFinite(y))
-            throw new IllegalArgumentException("y must be finite: " + y);
+        if (!Double.isFinite(y)) throw new IllegalArgumentException("y must be finite: " + y);
         DecimalCoordinate decimalX = DecimalCoordinate.parse(x);
         DecimalCoordinate decimalZ = DecimalCoordinate.parse(z);
         return fromBlockAndFraction(decimalX.block, decimalX.fraction, y, decimalZ.block, decimalZ.fraction);
@@ -149,10 +137,8 @@ public final class SectorVec3 {
                 String integer = point < 0 ? text.substring(start) : text.substring(start, point);
                 String digits = point < 0 ? "" : text.substring(point + 1);
                 if (integer.isEmpty() && digits.isEmpty()) throw new NumberFormatException(text);
-                for (int i = 0; i < integer.length(); i++)
-                    if (integer.charAt(i) < '0' || integer.charAt(i) > '9') throw new NumberFormatException(text);
-                for (int i = 0; i < digits.length(); i++)
-                    if (digits.charAt(i) < '0' || digits.charAt(i) > '9') throw new NumberFormatException(text);
+                for (int i = 0; i < integer.length(); i++) if (integer.charAt(i) < '0' || integer.charAt(i) > '9') throw new NumberFormatException(text);
+                for (int i = 0; i < digits.length(); i++) if (digits.charAt(i) < '0' || digits.charAt(i) > '9') throw new NumberFormatException(text);
                 Int1088 block = Int1088.parseDecimal((negative ? "-" : "") + (integer.isEmpty() ? "0" : integer));
                 double fraction = digits.isEmpty() ? 0.0D : Double.parseDouble("0." + digits);
                 if (negative && fraction != 0.0D) {
@@ -182,16 +168,13 @@ public final class SectorVec3 {
         requireFinite(x, "x");
         requireFinite(y, "y");
         requireFinite(z, "z");
-        return fromBlockAndFraction(Int1088.fromDoubleFloorSaturated(x), approximateFraction(x), y,
-                Int1088.fromDoubleFloorSaturated(z), approximateFraction(z));
+        return fromBlockAndFraction(Int1088.fromDoubleFloorSaturated(x), approximateFraction(x), y, Int1088.fromDoubleFloorSaturated(z), approximateFraction(z));
     }
 
     /**
-    * Splits a legacy absolute double at the nearest representable world edge.
-    * Legacy particle and sound code still supplies these doubles, so rejecting
-    * a finite coordinate here can crash the render thread before it can use the
-    * exact sector-relative path.
-    */
+     * Splits a legacy absolute double at the nearest representable world edge. Legacy particle and sound code still supplies these doubles, so rejecting a finite coordinate here can crash the render thread before it can use the exact
+     * sector-relative path.
+     */
     private static double approximateFraction(double coordinate) {
         double clamped = WorldBounds.clampAbsoluteDouble(coordinate);
         return clamped - Math.floor(clamped);
@@ -223,10 +206,7 @@ public final class SectorVec3 {
         return this.y - (double) this.sectorY();
     }
 
-    /**
-    * Formats a split coordinate without first reconstructing it as a double.
-    * This is important for coordinates beyond the 53-bit precision of doubles.
-    */
+    /** Formats a split coordinate without first reconstructing it as a double. This is important for coordinates beyond the 53-bit precision of doubles. */
     public static String formatCoordinate(long sector, double sub, int fractionalDigits) {
         return formatCoordinate(Int1088.fromLong(sector), sub, fractionalDigits);
     }
@@ -270,8 +250,7 @@ public final class SectorVec3 {
         if (roundUp && incrementDigits(rounded)) magnitude = incrementMagnitude(magnitude);
         boolean zero = magnitude.equals("0");
         for (char digit : rounded) zero &= digit == '0';
-        return (negative && !zero ? "-" : "") + magnitude
-                + (fractionalDigits == 0 ? "" : "." + new String(rounded));
+        return (negative && !zero ? "-" : "") + magnitude + (fractionalDigits == 0 ? "" : "." + new String(rounded));
     }
 
     private static boolean incrementDigits(char[] digits) {
@@ -322,8 +301,7 @@ public final class SectorVec3 {
         if (origin == null) {
             // Preserve the same checked Y conversion as blockPosition().
             double blockY = Math.floor(this.y);
-            if (blockY < Integer.MIN_VALUE || blockY > (double) Integer.MAX_VALUE)
-                throw new IllegalStateException("Y coordinate is outside BlockPos's integer range: " + this.y);
+            if (blockY < Integer.MIN_VALUE || blockY > (double) Integer.MAX_VALUE) throw new IllegalStateException("Y coordinate is outside BlockPos's integer range: " + this.y);
             this.cachedPhysicsOrigin = origin = new SectorPhysicsOrigin(this.blockX, (int) blockY, this.blockZ);
         }
         return origin;
@@ -334,8 +312,7 @@ public final class SectorVec3 {
         requireFinite(dy, "dy");
         double x = Math.floor(this.subX + dx), z = Math.floor(this.subZ + dz);
         double blockY = Math.floor(this.y + dy);
-        if (blockY < Integer.MIN_VALUE || blockY > Integer.MAX_VALUE)
-            throw new IllegalStateException("Y coordinate is outside BlockPos's integer range: " + (this.y + dy));
+        if (blockY < Integer.MIN_VALUE || blockY > Integer.MAX_VALUE) throw new IllegalStateException("Y coordinate is outside BlockPos's integer range: " + (this.y + dy));
         if (x >= -TWO_TO_THE_63 && x < TWO_TO_THE_63 && z >= -TWO_TO_THE_63 && z < TWO_TO_THE_63) {
             target.set(this.blockX, (int) blockY, this.blockZ);
             return target.setWithOffset(target, (long) x, 0, (long) z);
@@ -352,20 +329,17 @@ public final class SectorVec3 {
         double newSubZ = this.subZ + dz;
         double newY = this.y + dy;
         requireFinite(newY, "normalized y movement");
-        if (this.isInsideWorld() && newSubX == this.subX && newSubZ == this.subZ
-                && Double.doubleToLongBits(newY) == Double.doubleToLongBits(this.y)) return this;
+        if (this.isInsideWorld() && newSubX == this.subX && newSubZ == this.subZ && Double.doubleToLongBits(newY) == Double.doubleToLongBits(this.y)) return this;
         // Keep the hot path primitive: Axis carriers in a shared, general
         // normalizer otherwise escape when the JIT cannot inline that method.
         double floorX = Math.floor(newSubX);
         double floorZ = Math.floor(newSubZ);
-        if (floorX >= -TWO_TO_THE_63 && floorX < TWO_TO_THE_63
-                && floorZ >= -TWO_TO_THE_63 && floorZ < TWO_TO_THE_63) {
+        if (floorX >= -TWO_TO_THE_63 && floorX < TWO_TO_THE_63 && floorZ >= -TWO_TO_THE_63 && floorZ < TWO_TO_THE_63) {
             long carryX = (long) floorX;
             long carryZ = (long) floorZ;
             Int1088 x = this.blockX.addSaturated(carryX);
             Int1088 z = this.blockZ.addSaturated(carryZ);
-            return new SectorVec3(x, carriedFraction(this.blockX, x, carryX, newSubX - floorX),
-                    newY, z, carriedFraction(this.blockZ, z, carryZ, newSubZ - floorZ));
+            return new SectorVec3(x, carriedFraction(this.blockX, x, carryX, newSubX - floorX), newY, z, carriedFraction(this.blockZ, z, carryZ, newSubZ - floorZ));
         }
         Axis x = Double.isInfinite(newSubX) ? new Axis(newSubX > 0 ? Int1088.MAX : Int1088.MIN, newSubX > 0 ? Math.nextDown(1.0D) : 0.0D) : normalize(this.blockX, newSubX);
         Axis z = Double.isInfinite(newSubZ) ? new Axis(newSubZ > 0 ? Int1088.MAX : Int1088.MIN, newSubZ > 0 ? Math.nextDown(1.0D) : 0.0D) : normalize(this.blockZ, newSubZ);
@@ -378,20 +352,15 @@ public final class SectorVec3 {
         return new SectorVec3(this.blockX, this.subX, y, this.blockZ, this.subZ);
     }
 
-    /**
-     * Render-only displacement. Retains any displacement beyond the world
-     * edge in the local component; never use this to move an entity.
-     */
+    /** Render-only displacement. Retains any displacement beyond the world edge in the local component; never use this to move an entity. */
     public SectorVec3 offsetCamera(double dx, double dy, double dz) {
         SectorVec3 bounded = this.add(dx, dy, dz);
-        return new SectorVec3(bounded.blockX, bounded.subX + (dx - bounded.relativeX(this)),
-                bounded.y, bounded.blockZ, bounded.subZ + (dz - bounded.relativeZ(this)));
+        return new SectorVec3(bounded.blockX, bounded.subX + (dx - bounded.relativeX(this)), bounded.y, bounded.blockZ, bounded.subZ + (dz - bounded.relativeZ(this)));
     }
 
     /** Whether this render-only position has a representable block address. */
     public boolean isInsideWorld() {
-        return this.subX >= 0.0D && this.subX < 1.0D
-                && this.subZ >= 0.0D && this.subZ < 1.0D;
+        return this.subX >= 0.0D && this.subX < 1.0D && this.subZ >= 0.0D && this.subZ < 1.0D;
     }
 
     /** Returns this position with an independently supplied normalized X component. */
@@ -426,25 +395,14 @@ public final class SectorVec3 {
         return withZ(value.block, value.fraction);
     }
 
-    /**
-    * Interpolates in split-coordinate space. The interpolation delta is formed
-    * before any conversion to an absolute double, so rendering cannot turn a
-    * large-coordinate player into a staircase of representable doubles.
-    */
+    /** Interpolates in split-coordinate space. The interpolation delta is formed before any conversion to an absolute double, so rendering cannot turn a large-coordinate player into a staircase of representable doubles. */
     public SectorVec3 lerpTo(SectorVec3 target, double amount) {
-        if (target == null)
-            throw new NullPointerException("target");
-        if (!Double.isFinite(amount))
-            throw new IllegalArgumentException("amount must be finite");
-        return this.add(target.relativeX(this) * amount, target.relativeY(this) * amount,
-                target.relativeZ(this) * amount);
+        if (target == null) throw new NullPointerException("target");
+        if (!Double.isFinite(amount)) throw new IllegalArgumentException("amount must be finite");
+        return this.add(target.relativeX(this) * amount, target.relativeY(this) * amount, target.relativeZ(this) * amount);
     }
 
-    /**
-     * Render interpolation in a local frame, without allocating or normalizing
-     * a world position. Callers must use local endpoints and an amount in [0, 1];
-     * extrapolation requiring world-edge saturation must use {@link #lerpTo}.
-     */
+    /** Render interpolation in a local frame, without allocating or normalizing a world position. Callers must use local endpoints and an amount in [0, 1]; extrapolation requiring world-edge saturation must use {@link #lerpTo}. */
     public double lerpRelativeX(SectorVec3 target, double amount, SectorVec3 origin) {
         return this.relativeX(origin) + target.relativeX(this) * amount;
     }
@@ -458,20 +416,17 @@ public final class SectorVec3 {
     }
 
     public double relativeX(SectorVec3 other) {
-        if (other == null)
-            throw new NullPointerException("other");
+        if (other == null) throw new NullPointerException("other");
         return signedDifference(this.blockX, other.blockX) + (this.subX - other.subX);
     }
 
     public double relativeY(SectorVec3 other) {
-        if (other == null)
-            throw new NullPointerException("other");
+        if (other == null) throw new NullPointerException("other");
         return this.y - other.y;
     }
 
     public double relativeZ(SectorVec3 other) {
-        if (other == null)
-            throw new NullPointerException("other");
+        if (other == null) throw new NullPointerException("other");
         return signedDifference(this.blockZ, other.blockZ) + (this.subZ - other.subZ);
     }
 
@@ -494,8 +449,7 @@ public final class SectorVec3 {
     }
 
     public Vec3 toLocal(Int1088 originBlockX, int originBlockY, Int1088 originBlockZ) {
-        return new Vec3(signedDifference(this.blockX, originBlockX) + this.subX,
-                this.y - (double) originBlockY, signedDifference(this.blockZ, originBlockZ) + this.subZ);
+        return new Vec3(signedDifference(this.blockX, originBlockX) + this.subX, this.y - (double) originBlockY, signedDifference(this.blockZ, originBlockZ) + this.subZ);
     }
 
     /** Compatibility carrier that retains the authoritative split position. */
@@ -509,8 +463,7 @@ public final class SectorVec3 {
 
     /** Precision guard for local physics; the shared limit is span-based, not high-word-based. */
     public boolean localSpanExceeds(SectorVec3 other) {
-        return WorldBounds.localSpanExceeds(this.blockX, other.blockX)
-                || WorldBounds.localSpanExceeds(this.blockZ, other.blockZ);
+        return WorldBounds.localSpanExceeds(this.blockX, other.blockX) || WorldBounds.localSpanExceeds(this.blockZ, other.blockZ);
     }
 
     public boolean isLocalTo(SectorVec3 other) {
@@ -529,14 +482,10 @@ public final class SectorVec3 {
 
     @Override
     public boolean equals(Object object) {
-        if (this == object)
-            return true;
-        if (!(object instanceof SectorVec3))
-            return false;
+        if (this == object) return true;
+        if (!(object instanceof SectorVec3)) return false;
         SectorVec3 other = (SectorVec3) object;
-        return this.blockX.equals(other.blockX) && Double.compare(this.subX, other.subX) == 0
-                && Double.compare(this.y, other.y) == 0 && this.blockZ.equals(other.blockZ)
-                && Double.compare(this.subZ, other.subZ) == 0;
+        return this.blockX.equals(other.blockX) && Double.compare(this.subX, other.subX) == 0 && Double.compare(this.y, other.y) == 0 && this.blockZ.equals(other.blockZ) && Double.compare(this.subZ, other.subZ) == 0;
     }
 
     @Override
@@ -550,7 +499,6 @@ public final class SectorVec3 {
 
     @Override
     public String toString() {
-        return "SectorVec3[blockX=" + this.blockX + ", subX=" + this.subX + ", y=" + this.y
-                + ", blockZ=" + this.blockZ + ", subZ=" + this.subZ + "]";
+        return "SectorVec3[blockX=" + this.blockX + ", subX=" + this.subX + ", y=" + this.y + ", blockZ=" + this.blockZ + ", subZ=" + this.subZ + "]";
     }
 }

@@ -3,10 +3,12 @@ package net.minecraft.world.level.levelgen.structure.pools;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
+
 import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
+
 import java.util.Objects;
 
 public class JigsawJunction {
@@ -53,12 +55,18 @@ public class JigsawJunction {
         builder.put(pOps.createString("source_x"), Int1088.CODEC.encodeStart(pOps, this.sourceX).result().orElseThrow())
                 .put(pOps.createString("source_z"), Int1088.CODEC.encodeStart(pOps, this.sourceZ).result().orElseThrow())
                 .put(pOps.createString("source_ground_y"), pOps.createInt(this.sourceGroundY))
-                .put(pOps.createString("delta_y"), pOps.createInt(this.deltaY)).put(pOps.createString("dest_proj"), pOps.createString(this.destProjection.getName()));
+                .put(pOps.createString("delta_y"), pOps.createInt(this.deltaY))
+                .put(pOps.createString("dest_proj"), pOps.createString(this.destProjection.getName()));
         return new Dynamic<>(pOps, pOps.createMap(builder.build()));
     }
 
     public static <T> JigsawJunction deserialize(Dynamic<T> pDynamic) {
-        return new JigsawJunction(readCoordinate(pDynamic, "source_x"), pDynamic.get("source_ground_y").asInt(0), readCoordinate(pDynamic, "source_z"), pDynamic.get("delta_y").asInt(0), StructureTemplatePool.Projection.byName(pDynamic.get("dest_proj").asString("")));
+        return new JigsawJunction(
+                readCoordinate(pDynamic, "source_x"),
+                pDynamic.get("source_ground_y").asInt(0),
+                readCoordinate(pDynamic, "source_z"),
+                pDynamic.get("delta_y").asInt(0),
+                StructureTemplatePool.Projection.byName(pDynamic.get("dest_proj").asString("")));
     }
 
     private static <T> Int1088 readCoordinate(Dynamic<T> dynamic, String key) {
@@ -68,8 +76,7 @@ public class JigsawJunction {
             }
             return NbtUtils.readInt1088(tag, key);
         }
-        return dynamic.get(key).result().flatMap(value -> Int1088.CODEC.parse(value).result())
-                .orElseThrow(() -> new IllegalArgumentException("Invalid " + key));
+        return dynamic.get(key).result().flatMap(value -> Int1088.CODEC.parse(value).result()).orElseThrow(() -> new IllegalArgumentException("Invalid " + key));
     }
 
     public boolean equals(Object pOther) {

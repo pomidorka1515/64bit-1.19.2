@@ -1,7 +1,5 @@
 package net.minecraft.world.level.block;
 
-import java.util.Map;
-import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.world.item.Item;
@@ -9,6 +7,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.Map;
+import java.util.function.Predicate;
 
 public class PowderSnowCauldronBlock extends LayeredCauldronBlock {
     public PowderSnowCauldronBlock(BlockBehaviour.Properties p_154290_, Predicate<Biome.Precipitation> p_154291_, Map<Item, CauldronInteraction> p_154292_) {

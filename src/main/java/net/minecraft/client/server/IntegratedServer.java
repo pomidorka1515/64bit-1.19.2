@@ -4,12 +4,7 @@ import com.google.common.base.MoreObjects;
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
-import java.io.File;
-import java.io.IOException;
-import java.net.InetAddress;
-import java.util.UUID;
-import java.util.function.BooleanSupplier;
-import javax.annotation.Nullable;
+
 import net.minecraft.CrashReport;
 import net.minecraft.SharedConstants;
 import net.minecraft.SystemReport;
@@ -27,7 +22,16 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.io.File;
+import java.io.IOException;
+import java.net.InetAddress;
+import java.util.UUID;
+import java.util.function.BooleanSupplier;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class IntegratedServer extends MinecraftServer {
@@ -36,15 +40,13 @@ public class IntegratedServer extends MinecraftServer {
     private final Minecraft minecraft;
     private boolean paused = true;
     private int publishedPort = -1;
-    @Nullable
-    private GameType publishedGameType;
-    @Nullable
-    private LanServerPinger lanPinger;
-    @Nullable
-    private UUID uuid;
+    @Nullable private GameType publishedGameType;
+    @Nullable private LanServerPinger lanPinger;
+    @Nullable private UUID uuid;
     private int previousSimulationDistance = 0;
 
-    public IntegratedServer(Thread pServerThread, Minecraft pMinecraft, LevelStorageSource.LevelStorageAccess pStorageSource, PackRepository pPackRepository, WorldStem pWorldStem, Services pServices, ChunkProgressListenerFactory pProgressListenerFactory) {
+    public IntegratedServer(
+            Thread pServerThread, Minecraft pMinecraft, LevelStorageSource.LevelStorageAccess pStorageSource, PackRepository pPackRepository, WorldStem pWorldStem, Services pServices, ChunkProgressListenerFactory pProgressListenerFactory) {
         super(pServerThread, pStorageSource, pPackRepository, pWorldStem, pMinecraft.getProxy(), pServices, pProgressListenerFactory);
         this.setSingleplayerProfile(pMinecraft.getUser().getGameProfile());
         this.setDemo(pMinecraft.isDemo());
@@ -132,9 +134,11 @@ public class IntegratedServer extends MinecraftServer {
 
     public SystemReport fillServerSystemReport(SystemReport pReport) {
         pReport.setDetail("Type", "Integrated Server (map_client.txt)");
-        pReport.setDetail("Is Modded", () -> {
-            return this.getModdedStatus().fullDescription();
-        });
+        pReport.setDetail(
+                "Is Modded",
+                () -> {
+                    return this.getModdedStatus().fullDescription();
+                });
         pReport.setDetail("Launched Version", this.minecraft::getLaunchedVersion);
         return pReport;
     }

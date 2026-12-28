@@ -21,15 +21,13 @@ public final class RenderChunkScanPerfProbe {
     }
 
     public static void main(String[] args) {
-        for (int bit : new int[]{0, 512}) {
+        for (int bit : new int[] {0, 512}) {
             Int1088 origin = bit == 0 ? Int1088.ZERO : Int1088.ONE.shiftLeftSaturated(bit);
             BlockPos[] positions = new BlockPos[SECTIONS];
             for (int i = 0; i < SECTIONS; ++i) {
-                positions[i] = new BlockPos.MutableBlockPos().set(
-                        origin.addSaturated(Int1088.fromLong((i & 63) * 16L)), 64,
-                        origin.addSaturated(Int1088.fromLong((i >>> 6) * 16L)));
+                positions[i] = new BlockPos.MutableBlockPos().set(origin.addSaturated(Int1088.fromLong((i & 63) * 16L)), 64, origin.addSaturated(Int1088.fromLong((i >>> 6) * 16L)));
             }
-            for (int stride : new int[]{0, 16, 1}) {
+            for (int stride : new int[] {0, 16, 1}) {
                 boolean[] dirty = new boolean[SECTIONS];
                 for (int i = 0; i < SECTIONS; ++i) dirty[i] = stride != 0 && i % stride == 0;
                 for (int round = 0; round < 6; ++round) {
@@ -40,9 +38,8 @@ public final class RenderChunkScanPerfProbe {
                     long end = System.nanoTime();
                     if (before != after) throw new AssertionError("checksum mismatch");
                     sink = after;
-                    System.out.printf("bit %d dirty stride %d round %d: before %.1f after %.1f ns/section, checksum %d%n",
-                            bit, stride, round, (middle - start) / (double)(SECTIONS * REPEATS),
-                            (end - middle) / (double)(SECTIONS * REPEATS), after);
+                    System.out.printf(
+                            "bit %d dirty stride %d round %d: before %.1f after %.1f ns/section, checksum %d%n", bit, stride, round, (middle - start) / (double) (SECTIONS * REPEATS), (end - middle) / (double) (SECTIONS * REPEATS), after);
                 }
             }
         }

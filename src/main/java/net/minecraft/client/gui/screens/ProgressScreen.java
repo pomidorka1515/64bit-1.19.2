@@ -1,19 +1,19 @@
 package net.minecraft.client.gui.screens;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.GameNarrator;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ProgressListener;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class ProgressScreen extends Screen implements ProgressListener {
-    @Nullable
-    private Component header;
-    @Nullable
-    private Component stage;
+    @Nullable private Component header;
+    @Nullable private Component stage;
     private int progress;
     private boolean stop;
     private final boolean clearScreenAfterStop;

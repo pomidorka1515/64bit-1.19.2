@@ -2,7 +2,7 @@ package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
@@ -12,6 +12,8 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+
+import javax.annotation.Nullable;
 
 public class PlacedBlockTrigger extends SimpleCriterionTrigger<PlacedBlockTrigger.TriggerInstance> {
     static final ResourceLocation ID = new ResourceLocation("placed_block");
@@ -24,9 +26,11 @@ public class PlacedBlockTrigger extends SimpleCriterionTrigger<PlacedBlockTrigge
         Block block = deserializeBlock(pJson);
         StatePropertiesPredicate statepropertiespredicate = StatePropertiesPredicate.fromJson(pJson.get("state"));
         if (block != null) {
-            statepropertiespredicate.checkState(block.getStateDefinition(), (p_59475_) -> {
-                throw new JsonSyntaxException("Block " + block + " has no property " + p_59475_ + ":");
-            });
+            statepropertiespredicate.checkState(
+                    block.getStateDefinition(),
+                    p_59475_ -> {
+                        throw new JsonSyntaxException("Block " + block + " has no property " + p_59475_ + ":");
+                    });
         }
 
         LocationPredicate locationpredicate = LocationPredicate.fromJson(pJson.get("location"));
@@ -38,9 +42,11 @@ public class PlacedBlockTrigger extends SimpleCriterionTrigger<PlacedBlockTrigge
     private static Block deserializeBlock(JsonObject pObject) {
         if (pObject.has("block")) {
             ResourceLocation resourcelocation = new ResourceLocation(GsonHelper.getAsString(pObject, "block"));
-            return Registry.BLOCK.getOptional(resourcelocation).orElseThrow(() -> {
-                return new JsonSyntaxException("Unknown block type '" + resourcelocation + "'");
-            });
+            return Registry.BLOCK
+                    .getOptional(resourcelocation)
+                    .orElseThrow(() -> {
+                        return new JsonSyntaxException("Unknown block type '" + resourcelocation + "'");
+                    });
         } else {
             return null;
         }
@@ -48,14 +54,15 @@ public class PlacedBlockTrigger extends SimpleCriterionTrigger<PlacedBlockTrigge
 
     public void trigger(ServerPlayer pPlayer, BlockPos pPos, ItemStack pItem) {
         BlockState blockstate = pPlayer.getLevel().getBlockState(pPos);
-        this.trigger(pPlayer, (p_59481_) -> {
-            return p_59481_.matches(blockstate, pPos, pPlayer.getLevel(), pItem);
-        });
+        this.trigger(
+                pPlayer,
+                p_59481_ -> {
+                    return p_59481_.matches(blockstate, pPos, pPlayer.getLevel(), pItem);
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        @Nullable
-        private final Block block;
+        @Nullable private final Block block;
         private final StatePropertiesPredicate state;
         private final LocationPredicate location;
         private final ItemPredicate item;

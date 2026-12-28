@@ -5,13 +5,16 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import java.util.Deque;
-import java.util.List;
-import java.util.Optional;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.ServerFunctionManager;
+
+import java.util.Deque;
+import java.util.List;
+import java.util.Optional;
+
+import javax.annotation.Nullable;
 
 public class CommandFunction {
     private final CommandFunction.Entry[] entries;
@@ -66,8 +69,7 @@ public class CommandFunction {
 
     public static class CacheableFunction {
         public static final CommandFunction.CacheableFunction NONE = new CommandFunction.CacheableFunction((ResourceLocation) null);
-        @Nullable
-        private final ResourceLocation id;
+        @Nullable private final ResourceLocation id;
         private boolean resolved;
         private Optional<CommandFunction> function = Optional.empty();
 
@@ -95,9 +97,10 @@ public class CommandFunction {
 
         @Nullable
         public ResourceLocation getId() {
-            return this.function.map((p_78001_) -> {
-                                    return p_78001_.id;
-                                })
+            return this.function
+                    .map(p_78001_ -> {
+                        return p_78001_.id;
+                    })
                     .orElse(this.id);
         }
     }
@@ -109,7 +112,9 @@ public class CommandFunction {
             this.parse = pParse;
         }
 
-        public void execute(ServerFunctionManager pFunctionManager, CommandSourceStack pSource, Deque<ServerFunctionManager.QueuedCommand> pQueuedCommands, int pCommandLimit, int pDepth, @Nullable ServerFunctionManager.TraceCallbacks pTracer) throws CommandSyntaxException {
+        public void execute(
+                ServerFunctionManager pFunctionManager, CommandSourceStack pSource, Deque<ServerFunctionManager.QueuedCommand> pQueuedCommands, int pCommandLimit, int pDepth, @Nullable ServerFunctionManager.TraceCallbacks pTracer)
+                throws CommandSyntaxException {
             if (pTracer != null) {
                 String s = this.parse.getReader().getString();
                 pTracer.onCommand(pDepth, s);
@@ -121,9 +126,14 @@ public class CommandFunction {
         }
 
         private int execute(ServerFunctionManager pFunctionManager, CommandSourceStack pSource) throws CommandSyntaxException {
-            return pFunctionManager.getDispatcher().execute(Commands.mapSource(this.parse, (p_242934_) -> {
-                return pSource;
-            }));
+            return pFunctionManager
+                    .getDispatcher()
+                    .execute(
+                            Commands.mapSource(
+                                    this.parse,
+                                    p_242934_ -> {
+                                        return pSource;
+                                    }));
         }
 
         public String toString() {
@@ -133,7 +143,8 @@ public class CommandFunction {
 
     @FunctionalInterface
     public interface Entry {
-        void execute(ServerFunctionManager pFunctionManager, CommandSourceStack pSource, Deque<ServerFunctionManager.QueuedCommand> pQueuedCommands, int pCommandLimit, int pDepth, @Nullable ServerFunctionManager.TraceCallbacks pTracer) throws CommandSyntaxException;
+        void execute(ServerFunctionManager pFunctionManager, CommandSourceStack pSource, Deque<ServerFunctionManager.QueuedCommand> pQueuedCommands, int pCommandLimit, int pDepth, @Nullable ServerFunctionManager.TraceCallbacks pTracer)
+                throws CommandSyntaxException;
     }
 
     public static class FunctionEntry implements CommandFunction.Entry {
@@ -143,22 +154,28 @@ public class CommandFunction {
             this.function = new CommandFunction.CacheableFunction(pFunction);
         }
 
-        public void execute(ServerFunctionManager pFunctionManager, CommandSourceStack pSource, Deque<ServerFunctionManager.QueuedCommand> pQueuedCommands, int pCommandLimit, int pDepth, @Nullable ServerFunctionManager.TraceCallbacks pTracer) {
-            Util.ifElse(this.function.get(pFunctionManager), (p_164900_) -> {
-                CommandFunction.Entry[] acommandfunction$entry = p_164900_.getEntries();
-                if (pTracer != null) {
-                    pTracer.onCall(pDepth, p_164900_.getId(), acommandfunction$entry.length);
-                }
+        public void execute(
+                ServerFunctionManager pFunctionManager, CommandSourceStack pSource, Deque<ServerFunctionManager.QueuedCommand> pQueuedCommands, int pCommandLimit, int pDepth, @Nullable ServerFunctionManager.TraceCallbacks pTracer) {
+            Util.ifElse(
+                    this.function.get(pFunctionManager),
+                    p_164900_ -> {
+                        CommandFunction.Entry[] acommandfunction$entry = p_164900_.getEntries();
+                        if (pTracer != null) {
+                            pTracer.onCall(pDepth, p_164900_.getId(), acommandfunction$entry.length);
+                        }
 
-                int i = pCommandLimit - pQueuedCommands.size();
-                int j = Math.min(acommandfunction$entry.length, i);
+                        int i = pCommandLimit - pQueuedCommands.size();
+                        int j = Math.min(acommandfunction$entry.length, i);
 
-                for (int k = j - 1; k >= 0; --k) {
-                    pQueuedCommands.addFirst(new ServerFunctionManager.QueuedCommand(pSource, pDepth + 1, acommandfunction$entry[k]));
-                } }, () -> {
-                if (pTracer != null) {
-                    pTracer.onCall(pDepth, this.function.getId(), -1);
-                } });
+                        for (int k = j - 1; k >= 0; --k) {
+                            pQueuedCommands.addFirst(new ServerFunctionManager.QueuedCommand(pSource, pDepth + 1, acommandfunction$entry[k]));
+                        }
+                    },
+                    () -> {
+                        if (pTracer != null) {
+                            pTracer.onCall(pDepth, this.function.getId(), -1);
+                        }
+                    });
         }
 
         public String toString() {

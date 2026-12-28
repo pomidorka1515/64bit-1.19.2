@@ -1,7 +1,5 @@
 package net.minecraft.world.level.block;
 
-import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -9,6 +7,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootContext;
+
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 public class PlayerWallHeadBlock extends WallSkullBlock {
     protected PlayerWallHeadBlock(BlockBehaviour.Properties p_55185_) {

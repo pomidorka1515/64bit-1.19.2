@@ -22,18 +22,20 @@ public class CartographyTableMenu extends AbstractContainerMenu {
     private static final int USE_ROW_SLOT_END = 39;
     private final ContainerLevelAccess access;
     long lastSoundTime;
-    public final Container container = new SimpleContainer(2) {
-        public void setChanged() {
-            CartographyTableMenu.this.slotsChanged(this);
-            super.setChanged();
-        }
-    };
-    private final ResultContainer resultContainer = new ResultContainer() {
-        public void setChanged() {
-            CartographyTableMenu.this.slotsChanged(this);
-            super.setChanged();
-        }
-    };
+    public final Container container =
+            new SimpleContainer(2) {
+                public void setChanged() {
+                    CartographyTableMenu.this.slotsChanged(this);
+                    super.setChanged();
+                }
+            };
+    private final ResultContainer resultContainer =
+            new ResultContainer() {
+                public void setChanged() {
+                    CartographyTableMenu.this.slotsChanged(this);
+                    super.setChanged();
+                }
+            };
 
     public CartographyTableMenu(int pContainerId, Inventory pPlayerInventory) {
         this(pContainerId, pPlayerInventory, ContainerLevelAccess.NULL);
@@ -42,35 +44,38 @@ public class CartographyTableMenu extends AbstractContainerMenu {
     public CartographyTableMenu(int pContainerId, Inventory pPlayerInventory, final ContainerLevelAccess pAccess) {
         super(MenuType.CARTOGRAPHY_TABLE, pContainerId);
         this.access = pAccess;
-        this.addSlot(new Slot(this.container, 0, 15, 15) {
-            public boolean mayPlace(ItemStack p_39194_) {
-                return p_39194_.is(Items.FILLED_MAP);
-            }
-        });
-        this.addSlot(new Slot(this.container, 1, 15, 52) {
-            public boolean mayPlace(ItemStack p_39203_) {
-                return p_39203_.is(Items.PAPER) || p_39203_.is(Items.MAP) || p_39203_.is(Items.GLASS_PANE);
-            }
-        });
-        this.addSlot(new Slot(this.resultContainer, 2, 145, 39) {
-            public boolean mayPlace(ItemStack p_39217_) {
-                return false;
-            }
-
-            public void onTake(Player p_150509_, ItemStack p_150510_) {
-                CartographyTableMenu.this.slots.get(0).remove(1);
-                CartographyTableMenu.this.slots.get(1).remove(1);
-                p_150510_.getItem().onCraftedBy(p_150510_, p_150509_.level, p_150509_);
-                pAccess.execute((p_39219_, p_39220_) -> {
-                    long l = p_39219_.getGameTime();
-                    if (CartographyTableMenu.this.lastSoundTime != l) {
-                        p_39219_.playSound((Player) null, p_39220_, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
-                        CartographyTableMenu.this.lastSoundTime = l;
+        this.addSlot(
+                new Slot(this.container, 0, 15, 15) {
+                    public boolean mayPlace(ItemStack p_39194_) {
+                        return p_39194_.is(Items.FILLED_MAP);
                     }
                 });
-                super.onTake(p_150509_, p_150510_);
-            }
-        });
+        this.addSlot(
+                new Slot(this.container, 1, 15, 52) {
+                    public boolean mayPlace(ItemStack p_39203_) {
+                        return p_39203_.is(Items.PAPER) || p_39203_.is(Items.MAP) || p_39203_.is(Items.GLASS_PANE);
+                    }
+                });
+        this.addSlot(
+                new Slot(this.resultContainer, 2, 145, 39) {
+                    public boolean mayPlace(ItemStack p_39217_) {
+                        return false;
+                    }
+
+                    public void onTake(Player p_150509_, ItemStack p_150510_) {
+                        CartographyTableMenu.this.slots.get(0).remove(1);
+                        CartographyTableMenu.this.slots.get(1).remove(1);
+                        p_150510_.getItem().onCraftedBy(p_150510_, p_150509_.level, p_150509_);
+                        pAccess.execute((p_39219_, p_39220_) -> {
+                            long l = p_39219_.getGameTime();
+                            if (CartographyTableMenu.this.lastSoundTime != l) {
+                                p_39219_.playSound((Player) null, p_39220_, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
+                                CartographyTableMenu.this.lastSoundTime = l;
+                            }
+                        });
+                        super.onTake(p_150509_, p_150510_);
+                    }
+                });
 
         for (int i = 0; i < 3; ++i) {
             for (int j = 0; j < 9; ++j) {

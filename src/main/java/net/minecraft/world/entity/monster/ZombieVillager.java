@@ -3,11 +3,9 @@ package net.minecraft.world.entity.monster;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
-import java.util.UUID;
-import javax.annotation.Nullable;
+
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.WorldBounds;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -42,10 +40,16 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+
 import org.slf4j.Logger;
+
+import java.util.UUID;
+
+import javax.annotation.Nullable;
 
 public class ZombieVillager extends Zombie implements VillagerDataHolder {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -56,19 +60,18 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
     private static final int MAX_SPECIAL_BLOCKS_COUNT = 14;
     private static final int SPECIAL_BLOCK_RADIUS = 4;
     private int villagerConversionTime;
-    @Nullable
-    private UUID conversionStarter;
-    @Nullable
-    private Tag gossips;
-    @Nullable
-    private CompoundTag tradeOffers;
+    @Nullable private UUID conversionStarter;
+    @Nullable private Tag gossips;
+    @Nullable private CompoundTag tradeOffers;
     private int villagerXp;
 
     public ZombieVillager(EntityType<? extends ZombieVillager> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
-        Registry.VILLAGER_PROFESSION.getRandom(this.random).ifPresent((p_204069_) -> {
-            this.setVillagerData(this.getVillagerData().setProfession(p_204069_.value()));
-        });
+        Registry.VILLAGER_PROFESSION
+                .getRandom(this.random)
+                .ifPresent(p_204069_ -> {
+                    this.setVillagerData(this.getVillagerData().setProfession(p_204069_.value()));
+                });
     }
 
     protected void defineSynchedData() {
@@ -79,9 +82,12 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
 
     public void addAdditionalSaveData(CompoundTag pCompound) {
         super.addAdditionalSaveData(pCompound);
-        VillagerData.CODEC.encodeStart(NbtOps.INSTANCE, this.getVillagerData()).resultOrPartial(LOGGER::error).ifPresent((p_204072_) -> {
-            pCompound.put("VillagerData", p_204072_);
-        });
+        VillagerData.CODEC
+                .encodeStart(NbtOps.INSTANCE, this.getVillagerData())
+                .resultOrPartial(LOGGER::error)
+                .ifPresent(p_204072_ -> {
+                    pCompound.put("VillagerData", p_204072_);
+                });
         if (this.tradeOffers != null) {
             pCompound.put("Offers", this.tradeOffers);
         }

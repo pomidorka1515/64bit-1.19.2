@@ -1,19 +1,15 @@
 package net.minecraft.world.level;
 
-import net.minecraft.core.Int1088;
-
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.datafixers.util.Pair;
+
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -44,6 +40,13 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+import javax.annotation.Nullable;
+
 public class Explosion {
     private static final ExplosionDamageCalculator EXPLOSION_DAMAGE_CALCULATOR = new ExplosionDamageCalculator();
     private static final int MAX_DROPS_PER_COMBINED_STACK = 16;
@@ -51,10 +54,11 @@ public class Explosion {
     private final Explosion.BlockInteraction blockInteraction;
     private final RandomSource random = RandomSource.create();
     private final Level level;
+
     /** Exact explosion origin; legacy x/y/z access is derived only at compatibility boundaries. */
     private final SectorVec3 position;
-    @Nullable
-    private final Entity source;
+
+    @Nullable private final Entity source;
     private final float radius;
     private final DamageSource damageSource;
     private final ExplosionDamageCalculator damageCalculator;
@@ -84,8 +88,7 @@ public class Explosion {
         this(pLevel, pSource, SectorVec3.fromApproximate(pToBlowX, pToBlowY, pToBlowZ), pRadius, pFire, pBlockInteraction, pPositions);
     }
 
-    public Explosion(Level level, @Nullable Entity source, SectorVec3 position, float radius, boolean fire,
-            Explosion.BlockInteraction blockInteraction, List<BlockPos> toBlow) {
+    public Explosion(Level level, @Nullable Entity source, SectorVec3 position, float radius, boolean fire, Explosion.BlockInteraction blockInteraction, List<BlockPos> toBlow) {
         this(level, source, position, radius, fire, blockInteraction);
         this.toBlow.addAll(toBlow);
     }
@@ -95,21 +98,28 @@ public class Explosion {
         this(pLevel, pSource, SectorVec3.fromApproximate(pToBlowX, pToBlowY, pToBlowZ), pRadius, pFire, pBlockInteraction);
     }
 
-    public Explosion(Level level, @Nullable Entity source, SectorVec3 position, float radius, boolean fire,
-            Explosion.BlockInteraction blockInteraction) {
+    public Explosion(Level level, @Nullable Entity source, SectorVec3 position, float radius, boolean fire, Explosion.BlockInteraction blockInteraction) {
         this(level, source, (DamageSource) null, (ExplosionDamageCalculator) null, position, radius, fire, blockInteraction);
     }
 
     /** Legacy absolute-double construction boundary. Prefer the SectorVec3 constructors. */
-    public Explosion(Level pLevel, @Nullable Entity pSource, @Nullable DamageSource pDamageSource, @Nullable ExplosionDamageCalculator pDamageCalculator, double pToBlowX, double pToBlowY, double pToBlowZ, float pRadius, boolean pFire, Explosion.BlockInteraction pBlockInteraction) {
+    public Explosion(
+            Level pLevel,
+            @Nullable Entity pSource,
+            @Nullable DamageSource pDamageSource,
+            @Nullable ExplosionDamageCalculator pDamageCalculator,
+            double pToBlowX,
+            double pToBlowY,
+            double pToBlowZ,
+            float pRadius,
+            boolean pFire,
+            Explosion.BlockInteraction pBlockInteraction) {
         this(pLevel, pSource, pDamageSource, pDamageCalculator, SectorVec3.fromApproximate(pToBlowX, pToBlowY, pToBlowZ), pRadius, pFire, pBlockInteraction);
     }
 
-    public Explosion(Level level, @Nullable Entity source, @Nullable DamageSource damageSource,
-            @Nullable ExplosionDamageCalculator damageCalculator, SectorVec3 position, float radius,
-            boolean fire, Explosion.BlockInteraction blockInteraction) {
-        if (position == null)
-            throw new NullPointerException("position");
+    public Explosion(
+            Level level, @Nullable Entity source, @Nullable DamageSource damageSource, @Nullable ExplosionDamageCalculator damageCalculator, SectorVec3 position, float radius, boolean fire, Explosion.BlockInteraction blockInteraction) {
+        if (position == null) throw new NullPointerException("position");
         this.level = level;
         this.source = source;
         this.position = position;
@@ -160,8 +170,7 @@ public class Explosion {
                                 set.add(blockpos);
                             }
 
-                            rayPosition = rayPosition.add(d0 * (double) 0.3F, d1 * (double) 0.3F,
-                                    d2 * (double) 0.3F);
+                            rayPosition = rayPosition.add(d0 * (double) 0.3F, d1 * (double) 0.3F, d2 * (double) 0.3F);
                         }
                     }
                 }
@@ -191,27 +200,25 @@ public class Explosion {
         }
     }
 
-    private void hurtEntity(Entity entity, float blastDiameter, Int1088 minX, Int1088 maxX, int minY, int maxY,
-            Int1088 minZ, Int1088 maxZ) {
-        if (entity == this.source || entity.ignoreExplosion())
-            return;
+    private void hurtEntity(Entity entity, float blastDiameter, Int1088 minX, Int1088 maxX, int minY, int maxY, Int1088 minZ, Int1088 maxZ) {
+        if (entity == this.source || entity.ignoreExplosion()) return;
         SectorVec3 entityPosition = entity.exactPosition();
         if (!(entity instanceof PrimedTnt)) {
             entityPosition = entityPosition.withY(entity.getEyeY());
         }
 
-        if (entityPosition.blockX().compareTo(minX) < 0 || entityPosition.blockX().compareTo(maxX) > 0
-                || entityPosition.y() < (double) minY || entityPosition.y() > (double) maxY
-                || entityPosition.blockZ().compareTo(minZ) < 0 || entityPosition.blockZ().compareTo(maxZ) > 0)
-            return;
+        if (entityPosition.blockX().compareTo(minX) < 0
+                || entityPosition.blockX().compareTo(maxX) > 0
+                || entityPosition.y() < (double) minY
+                || entityPosition.y() > (double) maxY
+                || entityPosition.blockZ().compareTo(minZ) < 0
+                || entityPosition.blockZ().compareTo(maxZ) > 0) return;
 
         Vec3 relativePosition = entityPosition.relativeTo(this.position);
         double normalizedDistance = Math.sqrt(relativePosition.lengthSqr()) / (double) blastDiameter;
-        if (normalizedDistance > 1.0D)
-            return;
+        if (normalizedDistance > 1.0D) return;
         double length = Math.sqrt(relativePosition.lengthSqr());
-        if (length == 0.0D)
-            return;
+        if (length == 0.0D) return;
 
         double xDirection = relativePosition.x / length;
         double yDirection = relativePosition.y / length;
@@ -224,8 +231,7 @@ public class Explosion {
             knockback = ProtectionEnchantment.getExplosionKnockbackAfterDampener((LivingEntity) entity, damageFactor);
         }
 
-        entity.setDeltaMovement(entity.getDeltaMovement().add(xDirection * knockback, yDirection * knockback,
-                zDirection * knockback));
+        entity.setDeltaMovement(entity.getDeltaMovement().add(xDirection * knockback, yDirection * knockback, zDirection * knockback));
         if (entity instanceof Player) {
             Player player = (Player) entity;
             if (!player.isSpectator() && (!player.isCreative() || !player.getAbilities().flying)) {
@@ -243,8 +249,7 @@ public class Explosion {
         double stepZ = 1.0D / (width * 2.0D + 1.0D);
         double offsetX = (1.0D - Math.floor(1.0D / stepX) * stepX) / 2.0D;
         double offsetZ = (1.0D - Math.floor(1.0D / stepZ) * stepZ) / 2.0D;
-        if (stepX < 0.0D || stepY < 0.0D || stepZ < 0.0D)
-            return 0.0F;
+        if (stepX < 0.0D || stepY < 0.0D || stepZ < 0.0D) return 0.0F;
 
         int visible = 0;
         int samples = 0;
@@ -255,23 +260,16 @@ public class Explosion {
                 for (double sampleZ = 0.0D; sampleZ <= 1.0D; sampleZ += stepZ) {
                     SectorVec3 sample;
                     if (feet != null) {
-                        sample = feet.add(Mth.lerp(sampleX, -(double) entity.getBbWidth() * 0.5D,
-                                                  (double) entity.getBbWidth() * 0.5D)
-                                        + offsetX,
-                                Mth.lerp(sampleY, 0.0D, (double) entity.getBbHeight()),
-                                Mth.lerp(sampleZ, -(double) entity.getBbWidth() * 0.5D,
-                                        (double) entity.getBbWidth() * 0.5D)
-                                        + offsetZ);
+                        sample =
+                                feet.add(
+                                        Mth.lerp(sampleX, -(double) entity.getBbWidth() * 0.5D, (double) entity.getBbWidth() * 0.5D) + offsetX,
+                                        Mth.lerp(sampleY, 0.0D, (double) entity.getBbHeight()),
+                                        Mth.lerp(sampleZ, -(double) entity.getBbWidth() * 0.5D, (double) entity.getBbWidth() * 0.5D) + offsetZ);
                     } else {
-                        sample = entityPosition.add(Mth.lerp(sampleX, -width * 0.5D, width * 0.5D) + offsetX,
-                                Mth.lerp(sampleY, -eyeOffset, height - eyeOffset),
-                                Mth.lerp(sampleZ, -width * 0.5D, width * 0.5D) + offsetZ);
+                        sample = entityPosition.add(Mth.lerp(sampleX, -width * 0.5D, width * 0.5D) + offsetX, Mth.lerp(sampleY, -eyeOffset, height - eyeOffset), Mth.lerp(sampleZ, -width * 0.5D, width * 0.5D) + offsetZ);
                     }
 
-                    if (SectorClipper.clip(this.level, sample, this.position, entity,
-                                             ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE)
-                                    .getType()
-                            == HitResult.Type.MISS) {
+                    if (SectorClipper.clip(this.level, sample, this.position, entity, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE).getType() == HitResult.Type.MISS) {
                         ++visible;
                     }
                     ++samples;
@@ -287,9 +285,7 @@ public class Explosion {
 
     public void finalizeExplosion(boolean pSpawnParticles) {
         if (this.level.isClientSide) {
-            this.level.playLocalSound(this.position,
-                    SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 4.0F,
-                    (1.0F + (this.level.random.nextFloat() - this.level.random.nextFloat()) * 0.2F) * 0.7F, false);
+            this.level.playLocalSound(this.position, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 4.0F, (1.0F + (this.level.random.nextFloat() - this.level.random.nextFloat()) * 0.2F) * 0.7F, false);
         }
 
         boolean flag = this.blockInteraction != Explosion.BlockInteraction.NONE;
@@ -317,15 +313,23 @@ public class Explosion {
                         if ($$9 instanceof ServerLevel) {
                             ServerLevel serverlevel = (ServerLevel) $$9;
                             BlockEntity blockentity = blockstate.hasBlockEntity() ? this.level.getBlockEntity(blockpos) : null;
-                            LootContext.Builder lootcontext$builder = (new LootContext.Builder(serverlevel)).withRandom(this.level.random).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(blockpos)).withParameter(LootContextParams.TOOL, ItemStack.EMPTY).withOptionalParameter(LootContextParams.BLOCK_ENTITY, blockentity).withOptionalParameter(LootContextParams.THIS_ENTITY, this.source);
+                            LootContext.Builder lootcontext$builder =
+                                    (new LootContext.Builder(serverlevel))
+                                            .withRandom(this.level.random)
+                                            .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(blockpos))
+                                            .withParameter(LootContextParams.TOOL, ItemStack.EMPTY)
+                                            .withOptionalParameter(LootContextParams.BLOCK_ENTITY, blockentity)
+                                            .withOptionalParameter(LootContextParams.THIS_ENTITY, this.source);
                             if (this.blockInteraction == Explosion.BlockInteraction.DESTROY) {
                                 lootcontext$builder.withParameter(LootContextParams.EXPLOSION_RADIUS, this.radius);
                             }
 
                             blockstate.spawnAfterBreak(serverlevel, blockpos, ItemStack.EMPTY, flag1);
-                            blockstate.getDrops(lootcontext$builder).forEach((p_46074_) -> {
-                                addBlockDrops(objectarraylist, p_46074_, blockpos1);
-                            });
+                            blockstate
+                                    .getDrops(lootcontext$builder)
+                                    .forEach(p_46074_ -> {
+                                        addBlockDrops(objectarraylist, p_46074_, blockpos1);
+                                    });
                         }
                     }
 

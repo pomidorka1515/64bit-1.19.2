@@ -2,7 +2,7 @@ package net.minecraft.world.level.levelgen.feature.foliageplacers;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.function.BiConsumer;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
@@ -10,16 +10,26 @@ import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 
+import java.util.function.BiConsumer;
+
 public class RandomSpreadFoliagePlacer extends FoliagePlacer {
-    public static final Codec<RandomSpreadFoliagePlacer> CODEC = RecordCodecBuilder.create((p_161522_) -> {
-        return foliagePlacerParts(p_161522_).and(p_161522_.group(IntProvider.codec(1, 512).fieldOf("foliage_height").forGetter((p_161537_) -> {
-                                                return p_161537_.foliageHeight;
-                                            }),
-                                                         Codec.intRange(0, 256).fieldOf("leaf_placement_attempts").forGetter((p_161524_) -> {
-                                                             return p_161524_.leafPlacementAttempts;
-                                                         })))
-                .apply(p_161522_, RandomSpreadFoliagePlacer::new);
-    });
+    public static final Codec<RandomSpreadFoliagePlacer> CODEC =
+            RecordCodecBuilder.create(p_161522_ -> {
+                return foliagePlacerParts(p_161522_)
+                        .and(
+                                p_161522_.group(
+                                        IntProvider.codec(1, 512)
+                                                .fieldOf("foliage_height")
+                                                .forGetter(p_161537_ -> {
+                                                    return p_161537_.foliageHeight;
+                                                }),
+                                        Codec.intRange(0, 256)
+                                                .fieldOf("leaf_placement_attempts")
+                                                .forGetter(p_161524_ -> {
+                                                    return p_161524_.leafPlacementAttempts;
+                                                })))
+                        .apply(p_161522_, RandomSpreadFoliagePlacer::new);
+            });
     private final IntProvider foliageHeight;
     private final int leafPlacementAttempts;
 
@@ -33,12 +43,22 @@ public class RandomSpreadFoliagePlacer extends FoliagePlacer {
         return FoliagePlacerType.RANDOM_SPREAD_FOLIAGE_PLACER;
     }
 
-    protected void createFoliage(LevelSimulatedReader pLevel, BiConsumer<BlockPos, BlockState> pBlockSetter, RandomSource pRandom, TreeConfiguration pConfig, int pMaxFreeTreeHeight, FoliagePlacer.FoliageAttachment pAttachment, int pFoliageHeight, int pFoliageRadius, int pOffset) {
+    protected void createFoliage(
+            LevelSimulatedReader pLevel,
+            BiConsumer<BlockPos, BlockState> pBlockSetter,
+            RandomSource pRandom,
+            TreeConfiguration pConfig,
+            int pMaxFreeTreeHeight,
+            FoliagePlacer.FoliageAttachment pAttachment,
+            int pFoliageHeight,
+            int pFoliageRadius,
+            int pOffset) {
         BlockPos blockpos = pAttachment.pos();
         BlockPos.MutableBlockPos blockpos$mutableblockpos = blockpos.mutable();
 
         for (int i = 0; i < this.leafPlacementAttempts; ++i) {
-            blockpos$mutableblockpos.setWithOffset(blockpos, pRandom.nextInt(pFoliageRadius) - pRandom.nextInt(pFoliageRadius), pRandom.nextInt(pFoliageHeight) - pRandom.nextInt(pFoliageHeight), pRandom.nextInt(pFoliageRadius) - pRandom.nextInt(pFoliageRadius));
+            blockpos$mutableblockpos.setWithOffset(
+                    blockpos, pRandom.nextInt(pFoliageRadius) - pRandom.nextInt(pFoliageRadius), pRandom.nextInt(pFoliageHeight) - pRandom.nextInt(pFoliageHeight), pRandom.nextInt(pFoliageRadius) - pRandom.nextInt(pFoliageRadius));
             tryPlaceLeaf(pLevel, pBlockSetter, pRandom, pConfig, blockpos$mutableblockpos);
         }
     }

@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.chat;
 
-import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ServerboundChatPreviewPacket;
@@ -8,14 +7,15 @@ import net.minecraft.util.RandomSource;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class ChatPreviewRequests {
     private static final long MIN_REQUEST_INTERVAL_MS = 100L;
     private static final long MAX_REQUEST_INTERVAL_MS = 1000L;
     private final Minecraft minecraft;
     private final ChatPreviewRequests.QueryIdGenerator queryIdGenerator = new ChatPreviewRequests.QueryIdGenerator();
-    @Nullable
-    private ChatPreviewRequests.PendingPreview pending;
+    @Nullable private ChatPreviewRequests.PendingPreview pending;
     private long lastRequestTime;
 
     public ChatPreviewRequests(Minecraft p_232374_) {

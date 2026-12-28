@@ -1,9 +1,11 @@
 package net.minecraft.client.gui.components;
 
 import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.Test;
+
 import java.util.ArrayList;
 import java.util.List;
-import org.junit.jupiter.api.Test;
 
 class WorldgenInformationLayoutTest {
     @Test
@@ -26,8 +28,7 @@ class WorldgenInformationLayoutTest {
     private static List<String> wrap(String text, int width) {
         int characters = Math.max(1, width / 6);
         List<String> result = new ArrayList<>();
-        for (int i = 0; i < text.length(); i += characters)
-            result.add(text.substring(i, Math.min(text.length(), i + characters)));
+        for (int i = 0; i < text.length(); i += characters) result.add(text.substring(i, Math.min(text.length(), i + characters)));
         return result.isEmpty() ? List.of("") : result;
     }
 
@@ -46,8 +47,7 @@ class WorldgenInformationLayoutTest {
 
     @Test
     void retainsPreferredIntegerFontSizeWhenItFits() {
-        var layout = DebugInformationLayout.arrange(List.of("Group value: 1"), 1920, 1080, 3,
-                WorldgenInformationLayoutTest::wrap);
+        var layout = DebugInformationLayout.arrange(List.of("Group value: 1"), 1920, 1080, 3, WorldgenInformationLayoutTest::wrap);
         assertEquals(3, layout.pixelScale());
         assertEquals(1, layout.columns());
     }
@@ -62,8 +62,7 @@ class WorldgenInformationLayoutTest {
         assertTrue(244 * scale <= divider);
         // The last background ends at y = 9 * lineCount + 1.
         assertEquals(10 * scale, 1080 - (9 * worldgen.size() + 1) * scale, 0.001);
-        var right = DebugInformationLayout.arrange(List.of("GPU " + "hardware ".repeat(20)),
-                1920 - divider, 1080, 2, WorldgenInformationLayoutTest::wrap);
+        var right = DebugInformationLayout.arrange(List.of("GPU " + "hardware ".repeat(20)), 1920 - divider, 1080, 2, WorldgenInformationLayoutTest::wrap);
         assertTrue(right.lines().size() > 1);
         assertEquals(2, right.pixelScale());
     }
@@ -84,8 +83,7 @@ class WorldgenInformationLayoutTest {
     @Test
     void rightAlignedTextEndsTwoLogicalPixelsFromEdge() {
         for (int width : new int[] {576, 577, 578, 579}) {
-            var layout = DebugInformationLayout.arrange(List.of("Hardware"), width, 1080, 2,
-                    WorldgenInformationLayoutTest::wrap);
+            var layout = DebugInformationLayout.arrange(List.of("Hardware"), width, 1080, 2, WorldgenInformationLayoutTest::wrap);
             assertEquals(width / layout.pixelScale() - 2, layout.textX(0, 48, true) + 48);
             assertEquals(2, layout.textX(0, 48, false));
         }
@@ -93,8 +91,7 @@ class WorldgenInformationLayoutTest {
 
     @Test
     void multipleRightColumnsStayInsideTheirRegion() {
-        var layout = DebugInformationLayout.arrange(java.util.Collections.nCopies(60, "Hardware"),
-                854, 480, 2, WorldgenInformationLayoutTest::wrap);
+        var layout = DebugInformationLayout.arrange(java.util.Collections.nCopies(60, "Hardware"), 854, 480, 2, WorldgenInformationLayoutTest::wrap);
         assertEquals(2, layout.pixelScale());
         assertTrue(layout.columns() > 1);
         for (int i = 0; i < layout.lines().size(); i++) {

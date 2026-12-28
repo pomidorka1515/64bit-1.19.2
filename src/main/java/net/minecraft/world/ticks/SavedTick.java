@@ -1,15 +1,18 @@
 package net.minecraft.world.ticks;
 
 import it.unimi.dsi.fastutil.Hash;
-import java.util.Optional;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.level.ChunkPos;
+
+import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.function.Function;
+
+import javax.annotation.Nullable;
 
 public record SavedTick<T>(T type, BlockPos pos, int delay, TickPriority priority) {
     public SavedTick {
@@ -22,38 +25,42 @@ public record SavedTick<T>(T type, BlockPos pos, int delay, TickPriority priorit
     private static final String TAG_Z = "z";
     private static final String TAG_DELAY = "t";
     private static final String TAG_PRIORITY = "p";
-    public static final Hash.Strategy<SavedTick<?>> UNIQUE_TICK_HASH = new Hash.Strategy<SavedTick<?>>() {
-        public int hashCode(SavedTick<?> p_193364_) {
-            return 31 * p_193364_.pos().hashCode() + p_193364_.type().hashCode();
-        }
+    public static final Hash.Strategy<SavedTick<?>> UNIQUE_TICK_HASH =
+            new Hash.Strategy<SavedTick<?>>() {
+                public int hashCode(SavedTick<?> p_193364_) {
+                    return 31 * p_193364_.pos().hashCode() + p_193364_.type().hashCode();
+                }
 
-        public boolean equals(@Nullable SavedTick<?> p_193366_, @Nullable SavedTick<?> p_193367_) {
-            if (p_193366_ == p_193367_) {
-                return true;
-            } else if (p_193366_ != null && p_193367_ != null) {
-                return p_193366_.type() == p_193367_.type() && p_193366_.pos().equals(p_193367_.pos());
-            } else {
-                return false;
-            }
-        }
-    };
+                public boolean equals(@Nullable SavedTick<?> p_193366_, @Nullable SavedTick<?> p_193367_) {
+                    if (p_193366_ == p_193367_) {
+                        return true;
+                    } else if (p_193366_ != null && p_193367_ != null) {
+                        return p_193366_.type() == p_193367_.type() && p_193366_.pos().equals(p_193367_.pos());
+                    } else {
+                        return false;
+                    }
+                }
+            };
 
     public static <T> void loadTickList(ListTag p_193351_, Function<String, Optional<T>> p_193352_, ChunkPos p_193353_, Consumer<SavedTick<T>> p_193354_) {
         for (int j = 0; j < p_193351_.size(); ++j) {
             CompoundTag compoundtag = p_193351_.getCompound(j);
-            loadTick(compoundtag, p_193352_).ifPresent((p_210665_) -> {
-                if (p_193353_ != null && p_193353_.contains(p_210665_.pos())) {
-                    p_193354_.accept(p_210665_);
-                }
-            });
+            loadTick(compoundtag, p_193352_)
+                    .ifPresent(p_210665_ -> {
+                        if (p_193353_ != null && p_193353_.contains(p_210665_.pos())) {
+                            p_193354_.accept(p_210665_);
+                        }
+                    });
         }
     }
 
     public static <T> Optional<SavedTick<T>> loadTick(CompoundTag p_210670_, Function<String, Optional<T>> p_210671_) {
-        return p_210671_.apply(p_210670_.getString("i")).map((p_210668_) -> {
-            BlockPos blockpos = new BlockPos(NbtUtils.readInt1088(p_210670_, "x"), p_210670_.getInt("y"), NbtUtils.readInt1088(p_210670_, "z"));
-            return new SavedTick<>(p_210668_, blockpos, p_210670_.getInt("t"), TickPriority.byValue(p_210670_.getInt("p")));
-        });
+        return p_210671_
+                .apply(p_210670_.getString("i"))
+                .map(p_210668_ -> {
+                    BlockPos blockpos = new BlockPos(NbtUtils.readInt1088(p_210670_, "x"), p_210670_.getInt("y"), NbtUtils.readInt1088(p_210670_, "z"));
+                    return new SavedTick<>(p_210668_, blockpos, p_210670_.getInt("t"), TickPriority.byValue(p_210670_.getInt("p")));
+                });
     }
 
     private static CompoundTag saveTick(String p_193339_, BlockPos p_193340_, int p_193341_, TickPriority p_193342_) {

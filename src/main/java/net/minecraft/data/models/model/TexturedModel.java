@@ -1,12 +1,14 @@
 package net.minecraft.data.models.model;
 
 import com.google.gson.JsonElement;
+
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Block;
+
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.Block;
 
 public class TexturedModel {
     public static final TexturedModel.Provider CUBE = createDefault(TextureMapping::cube, ModelTemplates.CUBE_ALL);
@@ -60,7 +62,7 @@ public class TexturedModel {
     }
 
     private static TexturedModel.Provider createDefault(Function<Block, TextureMapping> pBlockToTextureMapping, ModelTemplate pModelTemplate) {
-        return (p_125948_) -> {
+        return p_125948_ -> {
             return new TexturedModel(pBlockToTextureMapping.apply(p_125948_), pModelTemplate);
         };
     }
@@ -82,7 +84,7 @@ public class TexturedModel {
         }
 
         default TexturedModel.Provider updateTexture(Consumer<TextureMapping> pTextureMappingConsumer) {
-            return (p_125963_) -> {
+            return p_125963_ -> {
                 return this.get(p_125963_).updateTextures(pTextureMappingConsumer);
             };
         }

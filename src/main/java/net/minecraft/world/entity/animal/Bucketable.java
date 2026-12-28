@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.animal;
 
-import java.util.Optional;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,6 +14,8 @@ import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
+import java.util.Optional;
+
 public interface Bucketable {
     boolean fromBucket();
 
@@ -28,7 +29,9 @@ public interface Bucketable {
 
     SoundEvent getPickupSound();
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     static void saveDefaultDataToBucketTag(Mob pMob, ItemStack pBucket) {
         CompoundTag compoundtag = pBucket.getOrCreateTag();
@@ -59,7 +62,9 @@ public interface Bucketable {
         compoundtag.putFloat("Health", pMob.getHealth());
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     static void loadDefaultDataFromBucketTag(Mob pMob, CompoundTag pTag) {
         if (pTag.contains("NoAI")) {

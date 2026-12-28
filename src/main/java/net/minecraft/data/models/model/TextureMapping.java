@@ -2,14 +2,16 @@ package net.minecraft.data.models.model;
 
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Stream;
+
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
 
 public class TextureMapping {
     private final Map<TextureSlot, ResourceLocation> slots = Maps.newHashMap();
@@ -213,7 +215,11 @@ public class TextureMapping {
     }
 
     public static TextureMapping orientableCube(Block pBlock) {
-        return (new TextureMapping()).put(TextureSlot.SIDE, getBlockTexture(pBlock, "_side")).put(TextureSlot.FRONT, getBlockTexture(pBlock, "_front")).put(TextureSlot.TOP, getBlockTexture(pBlock, "_top")).put(TextureSlot.BOTTOM, getBlockTexture(pBlock, "_bottom"));
+        return (new TextureMapping())
+                .put(TextureSlot.SIDE, getBlockTexture(pBlock, "_side"))
+                .put(TextureSlot.FRONT, getBlockTexture(pBlock, "_front"))
+                .put(TextureSlot.TOP, getBlockTexture(pBlock, "_top"))
+                .put(TextureSlot.BOTTOM, getBlockTexture(pBlock, "_bottom"));
     }
 
     public static TextureMapping orientableCubeOnlyTop(Block pBlock) {
@@ -229,11 +235,25 @@ public class TextureMapping {
     }
 
     public static TextureMapping craftingTable(Block pCraftingTableBlock, Block pCraftingTableMaterialBlock) {
-        return (new TextureMapping()).put(TextureSlot.PARTICLE, getBlockTexture(pCraftingTableBlock, "_front")).put(TextureSlot.DOWN, getBlockTexture(pCraftingTableMaterialBlock)).put(TextureSlot.UP, getBlockTexture(pCraftingTableBlock, "_top")).put(TextureSlot.NORTH, getBlockTexture(pCraftingTableBlock, "_front")).put(TextureSlot.EAST, getBlockTexture(pCraftingTableBlock, "_side")).put(TextureSlot.SOUTH, getBlockTexture(pCraftingTableBlock, "_side")).put(TextureSlot.WEST, getBlockTexture(pCraftingTableBlock, "_front"));
+        return (new TextureMapping())
+                .put(TextureSlot.PARTICLE, getBlockTexture(pCraftingTableBlock, "_front"))
+                .put(TextureSlot.DOWN, getBlockTexture(pCraftingTableMaterialBlock))
+                .put(TextureSlot.UP, getBlockTexture(pCraftingTableBlock, "_top"))
+                .put(TextureSlot.NORTH, getBlockTexture(pCraftingTableBlock, "_front"))
+                .put(TextureSlot.EAST, getBlockTexture(pCraftingTableBlock, "_side"))
+                .put(TextureSlot.SOUTH, getBlockTexture(pCraftingTableBlock, "_side"))
+                .put(TextureSlot.WEST, getBlockTexture(pCraftingTableBlock, "_front"));
     }
 
     public static TextureMapping fletchingTable(Block pFletchingTableBlock, Block pFletchingTableMaterialBlock) {
-        return (new TextureMapping()).put(TextureSlot.PARTICLE, getBlockTexture(pFletchingTableBlock, "_front")).put(TextureSlot.DOWN, getBlockTexture(pFletchingTableMaterialBlock)).put(TextureSlot.UP, getBlockTexture(pFletchingTableBlock, "_top")).put(TextureSlot.NORTH, getBlockTexture(pFletchingTableBlock, "_front")).put(TextureSlot.SOUTH, getBlockTexture(pFletchingTableBlock, "_front")).put(TextureSlot.EAST, getBlockTexture(pFletchingTableBlock, "_side")).put(TextureSlot.WEST, getBlockTexture(pFletchingTableBlock, "_side"));
+        return (new TextureMapping())
+                .put(TextureSlot.PARTICLE, getBlockTexture(pFletchingTableBlock, "_front"))
+                .put(TextureSlot.DOWN, getBlockTexture(pFletchingTableMaterialBlock))
+                .put(TextureSlot.UP, getBlockTexture(pFletchingTableBlock, "_top"))
+                .put(TextureSlot.NORTH, getBlockTexture(pFletchingTableBlock, "_front"))
+                .put(TextureSlot.SOUTH, getBlockTexture(pFletchingTableBlock, "_front"))
+                .put(TextureSlot.EAST, getBlockTexture(pFletchingTableBlock, "_side"))
+                .put(TextureSlot.WEST, getBlockTexture(pFletchingTableBlock, "_side"));
     }
 
     public static TextureMapping campfire(Block pCampfireBlock) {
@@ -241,16 +261,32 @@ public class TextureMapping {
     }
 
     public static TextureMapping candleCake(Block pCandleCakeBlock, boolean pLit) {
-        return (new TextureMapping()).put(TextureSlot.PARTICLE, getBlockTexture(Blocks.CAKE, "_side")).put(TextureSlot.BOTTOM, getBlockTexture(Blocks.CAKE, "_bottom")).put(TextureSlot.TOP, getBlockTexture(Blocks.CAKE, "_top")).put(TextureSlot.SIDE, getBlockTexture(Blocks.CAKE, "_side")).put(TextureSlot.CANDLE, getBlockTexture(pCandleCakeBlock, pLit ? "_lit" : ""));
+        return (new TextureMapping())
+                .put(TextureSlot.PARTICLE, getBlockTexture(Blocks.CAKE, "_side"))
+                .put(TextureSlot.BOTTOM, getBlockTexture(Blocks.CAKE, "_bottom"))
+                .put(TextureSlot.TOP, getBlockTexture(Blocks.CAKE, "_top"))
+                .put(TextureSlot.SIDE, getBlockTexture(Blocks.CAKE, "_side"))
+                .put(TextureSlot.CANDLE, getBlockTexture(pCandleCakeBlock, pLit ? "_lit" : ""));
     }
 
     public static TextureMapping cauldron(ResourceLocation pCauldronContentTextureLocation) {
-        return (new TextureMapping()).put(TextureSlot.PARTICLE, getBlockTexture(Blocks.CAULDRON, "_side")).put(TextureSlot.SIDE, getBlockTexture(Blocks.CAULDRON, "_side")).put(TextureSlot.TOP, getBlockTexture(Blocks.CAULDRON, "_top")).put(TextureSlot.BOTTOM, getBlockTexture(Blocks.CAULDRON, "_bottom")).put(TextureSlot.INSIDE, getBlockTexture(Blocks.CAULDRON, "_inner")).put(TextureSlot.CONTENT, pCauldronContentTextureLocation);
+        return (new TextureMapping())
+                .put(TextureSlot.PARTICLE, getBlockTexture(Blocks.CAULDRON, "_side"))
+                .put(TextureSlot.SIDE, getBlockTexture(Blocks.CAULDRON, "_side"))
+                .put(TextureSlot.TOP, getBlockTexture(Blocks.CAULDRON, "_top"))
+                .put(TextureSlot.BOTTOM, getBlockTexture(Blocks.CAULDRON, "_bottom"))
+                .put(TextureSlot.INSIDE, getBlockTexture(Blocks.CAULDRON, "_inner"))
+                .put(TextureSlot.CONTENT, pCauldronContentTextureLocation);
     }
 
     public static TextureMapping sculkShrieker(boolean p_236351_) {
         String s = p_236351_ ? "_can_summon" : "";
-        return (new TextureMapping()).put(TextureSlot.PARTICLE, getBlockTexture(Blocks.SCULK_SHRIEKER, "_bottom")).put(TextureSlot.SIDE, getBlockTexture(Blocks.SCULK_SHRIEKER, "_side")).put(TextureSlot.TOP, getBlockTexture(Blocks.SCULK_SHRIEKER, "_top")).put(TextureSlot.INNER_TOP, getBlockTexture(Blocks.SCULK_SHRIEKER, s + "_inner_top")).put(TextureSlot.BOTTOM, getBlockTexture(Blocks.SCULK_SHRIEKER, "_bottom"));
+        return (new TextureMapping())
+                .put(TextureSlot.PARTICLE, getBlockTexture(Blocks.SCULK_SHRIEKER, "_bottom"))
+                .put(TextureSlot.SIDE, getBlockTexture(Blocks.SCULK_SHRIEKER, "_side"))
+                .put(TextureSlot.TOP, getBlockTexture(Blocks.SCULK_SHRIEKER, "_top"))
+                .put(TextureSlot.INNER_TOP, getBlockTexture(Blocks.SCULK_SHRIEKER, s + "_inner_top"))
+                .put(TextureSlot.BOTTOM, getBlockTexture(Blocks.SCULK_SHRIEKER, "_bottom"));
     }
 
     public static TextureMapping layer0(Item pLayerZeroItem) {

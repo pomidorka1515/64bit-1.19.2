@@ -4,9 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
-import java.util.List;
-import java.util.function.BiFunction;
-import java.util.function.Consumer;
+
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -16,7 +14,12 @@ import net.minecraft.world.level.storage.loot.functions.FunctionUserBuilder;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctions;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+
 import org.apache.commons.lang3.ArrayUtils;
+
+import java.util.List;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
 
 public abstract class LootPoolSingletonContainer extends LootPoolEntryContainer {
     public static final int DEFAULT_WEIGHT = 1;
@@ -25,11 +28,12 @@ public abstract class LootPoolSingletonContainer extends LootPoolEntryContainer 
     protected final int quality;
     protected final LootItemFunction[] functions;
     final BiFunction<ItemStack, LootContext, ItemStack> compositeFunction;
-    private final LootPoolEntry entry = new LootPoolSingletonContainer.EntryBase() {
-        public void createItemStack(Consumer<ItemStack> p_79700_, LootContext p_79701_) {
-            LootPoolSingletonContainer.this.createItemStack(LootItemFunction.decorate(LootPoolSingletonContainer.this.compositeFunction, p_79700_, p_79701_), p_79701_);
-        }
-    };
+    private final LootPoolEntry entry =
+            new LootPoolSingletonContainer.EntryBase() {
+                public void createItemStack(Consumer<ItemStack> p_79700_, LootContext p_79701_) {
+                    LootPoolSingletonContainer.this.createItemStack(LootItemFunction.decorate(LootPoolSingletonContainer.this.compositeFunction, p_79700_, p_79701_), p_79701_);
+                }
+            };
 
     protected LootPoolSingletonContainer(int pWeight, int pQuality, LootItemCondition[] pConditions, LootItemFunction[] pFunctions) {
         super(pConditions);

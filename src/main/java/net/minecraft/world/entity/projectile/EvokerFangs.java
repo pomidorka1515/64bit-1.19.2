@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.projectile;
 
-import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -14,6 +12,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 
+import java.util.UUID;
+
+import javax.annotation.Nullable;
+
 public class EvokerFangs extends Entity {
     public static final int ATTACK_DURATION = 20;
     public static final int LIFE_OFFSET = 2;
@@ -22,10 +24,8 @@ public class EvokerFangs extends Entity {
     private boolean sentSpikeEvent;
     private int lifeTicks = 22;
     private boolean clientSideAttackStarted;
-    @Nullable
-    private LivingEntity owner;
-    @Nullable
-    private UUID ownerUUID;
+    @Nullable private LivingEntity owner;
+    @Nullable private UUID ownerUUID;
 
     public EvokerFangs(EntityType<? extends EvokerFangs> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
@@ -39,8 +39,7 @@ public class EvokerFangs extends Entity {
         this.applyExactPosition(net.minecraft.world.phys.SectorVec3.fromApproximate(pX, pY, pZ));
     }
 
-    protected void defineSynchedData() {
-    }
+    protected void defineSynchedData() {}
 
     public void setOwner(@Nullable LivingEntity pOwner) {
         this.owner = pOwner;
@@ -92,8 +91,7 @@ public class EvokerFangs extends Entity {
             }
         } else if (--this.warmupDelayTicks < 0) {
             if (this.warmupDelayTicks == -8) {
-                for (LivingEntity livingentity : this.getEntitiesInExactRange(LivingEntity.class,
-                             this.getSectorBoundingBox().inflate(0.2D, 0.0D, 0.2D), livingentity -> true)) {
+                for (LivingEntity livingentity : this.getEntitiesInExactRange(LivingEntity.class, this.getSectorBoundingBox().inflate(0.2D, 0.0D, 0.2D), livingentity -> true)) {
                     this.dealDamageTo(livingentity);
                 }
             }

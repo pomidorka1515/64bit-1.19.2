@@ -5,14 +5,14 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+
 import javax.annotation.Nullable;
 
 public class Resource {
     private final String packId;
     private final Resource.IoSupplier<InputStream> streamSupplier;
     private final Resource.IoSupplier<ResourceMetadata> metadataSupplier;
-    @Nullable
-    private ResourceMetadata cachedMetadata;
+    @Nullable private ResourceMetadata cachedMetadata;
 
     public Resource(String pPackId, Resource.IoSupplier<InputStream> pStreamSupplier, Resource.IoSupplier<ResourceMetadata> pMetadataSupplier) {
         this.packId = pPackId;
@@ -23,9 +23,10 @@ public class Resource {
     public Resource(String pPackId, Resource.IoSupplier<InputStream> pStreamSupplier) {
         this.packId = pPackId;
         this.streamSupplier = pStreamSupplier;
-        this.metadataSupplier = () -> {
-            return ResourceMetadata.EMPTY;
-        };
+        this.metadataSupplier =
+                () -> {
+                    return ResourceMetadata.EMPTY;
+                };
         this.cachedMetadata = ResourceMetadata.EMPTY;
     }
 

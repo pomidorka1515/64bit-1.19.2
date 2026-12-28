@@ -1,15 +1,7 @@
 package net.minecraft.world.entity.monster;
-import net.minecraft.world.level.WorldBounds;
-
-import net.minecraft.world.phys.SectorAABB;
-
-import net.minecraft.world.phys.SectorVec3;
 
 import com.mojang.math.Vector3f;
-import java.util.EnumSet;
-import java.util.Optional;
-import java.util.UUID;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -53,11 +45,20 @@ import net.minecraft.world.entity.projectile.ShulkerBullet;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.SectorAABB;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.EnumSet;
+import java.util.Optional;
+import java.util.UUID;
+
+import javax.annotation.Nullable;
 
 public class Shulker extends AbstractGolem implements Enemy {
     private static final UUID COVERED_ARMOR_MODIFIER_UUID = UUID.fromString("7E0292F2-9434-48D5-A29F-9583AF7DF27F");
@@ -72,14 +73,14 @@ public class Shulker extends AbstractGolem implements Enemy {
     private static final int OTHER_SHULKER_SCAN_RADIUS = 8;
     private static final int OTHER_SHULKER_LIMIT = 5;
     private static final float PEEK_PER_TICK = 0.05F;
-    static final Vector3f FORWARD = Util.make(() -> {
-        Vec3i vec3i = Direction.SOUTH.getNormal();
-        return new Vector3f((float) vec3i.getX().toDoubleSaturated(), (float) vec3i.getY(), (float) vec3i.getZ().toDoubleSaturated());
-    });
+    static final Vector3f FORWARD =
+            Util.make(() -> {
+                Vec3i vec3i = Direction.SOUTH.getNormal();
+                return new Vector3f((float) vec3i.getX().toDoubleSaturated(), (float) vec3i.getY(), (float) vec3i.getZ().toDoubleSaturated());
+            });
     private float currentPeekAmountO;
     private float currentPeekAmount;
-    @Nullable
-    private BlockPos clientOldAttachPosition;
+    @Nullable private BlockPos clientOldAttachPosition;
     private int clientSideTeleportInterpolation;
     private static final float MAX_LID_OPEN = 1.0F;
 
@@ -190,10 +191,9 @@ public class Shulker extends AbstractGolem implements Enemy {
         float f1 = this.getType().getWidth() / 2.0F;
         AABB local = getProgressAabb(direction, f);
         SectorVec3 pos = this.sectorPosition();
-        SectorAABB exact = SectorAABB.around(
-                                             pos, 1.0D, 1.0D)
-                                   .contract((double) f1, 0.0D, (double) f1);
-        return exact.move(0.0D, local.minY, 0.0D).expandTowards((double) direction.getStepX() * (local.getXsize() - 1.0D), (double) direction.getStepY() * (local.getYsize() - 1.0D), (double) direction.getStepZ() * (local.getZsize() - 1.0D));
+        SectorAABB exact = SectorAABB.around(pos, 1.0D, 1.0D).contract((double) f1, 0.0D, (double) f1);
+        return exact.move(0.0D, local.minY, 0.0D)
+                .expandTowards((double) direction.getStepX() * (local.getXsize() - 1.0D), (double) direction.getStepY() * (local.getYsize() - 1.0D), (double) direction.getStepZ() * (local.getZsize() - 1.0D));
     }
 
     private static float getPhysicalPeek(float pPeek) {
@@ -225,14 +225,16 @@ public class Shulker extends AbstractGolem implements Enemy {
         if (!(f2 <= 0.0F)) {
             AABB localDelta = getProgressDeltaAabb(direction, f1, f);
             SectorVec3 pos = this.sectorPosition();
-            SectorAABB exactDelta = SectorAABB.around(
-                                                      pos.add(-0.5D, 0.0D, -0.5D), localDelta.getXsize(), localDelta.getYsize())
-                                            .expandTowards((double) direction.getStepX() * (localDelta.maxX - 0.5D),
-                                                    (double) direction.getStepY() * localDelta.maxY,
-                                                    (double) direction.getStepZ() * (localDelta.maxZ - 0.5D));
-            for (Entity entity : this.level.getEntitiesExactAware(this, AABB.fromSectorBounds(exactDelta), EntitySelector.NO_SPECTATORS.and((p_149771_) -> {
-                     return !p_149771_.isPassengerOfSameVehicle(this);
-                 }))) {
+            SectorAABB exactDelta =
+                    SectorAABB.around(pos.add(-0.5D, 0.0D, -0.5D), localDelta.getXsize(), localDelta.getYsize())
+                            .expandTowards((double) direction.getStepX() * (localDelta.maxX - 0.5D), (double) direction.getStepY() * localDelta.maxY, (double) direction.getStepZ() * (localDelta.maxZ - 0.5D));
+            for (Entity entity :
+                    this.level.getEntitiesExactAware(
+                            this,
+                            AABB.fromSectorBounds(exactDelta),
+                            EntitySelector.NO_SPECTATORS.and(p_149771_ -> {
+                                return !p_149771_.isPassengerOfSameVehicle(this);
+                            }))) {
                 if (!(entity instanceof Shulker) && !entity.noPhysics) {
                     entity.move(MoverType.SHULKER, new Vec3((double) (f2 * (float) direction.getStepX()), (double) (f2 * (float) direction.getStepY()), (double) (f2 * (float) direction.getStepZ())));
                 }
@@ -247,7 +249,9 @@ public class Shulker extends AbstractGolem implements Enemy {
     public static AABB getProgressDeltaAabb(Direction pDirection, float pDelta, float pDeltaO) {
         double d0 = (double) Math.max(pDelta, pDeltaO);
         double d1 = (double) Math.min(pDelta, pDeltaO);
-        return (new AABB(BlockPos.ZERO)).expandTowards((double) pDirection.getStepX() * d0, (double) pDirection.getStepY() * d0, (double) pDirection.getStepZ() * d0).contract((double) (-pDirection.getStepX()) * (1.0D + d1), (double) (-pDirection.getStepY()) * (1.0D + d1), (double) (-pDirection.getStepZ()) * (1.0D + d1));
+        return (new AABB(BlockPos.ZERO))
+                .expandTowards((double) pDirection.getStepX() * d0, (double) pDirection.getStepY() * d0, (double) pDirection.getStepZ() * d0)
+                .contract((double) (-pDirection.getStepX()) * (1.0D + d1), (double) (-pDirection.getStepY()) * (1.0D + d1), (double) (-pDirection.getStepZ()) * (1.0D + d1));
     }
 
     public double getMyRidingOffset() {
@@ -295,8 +299,7 @@ public class Shulker extends AbstractGolem implements Enemy {
         return Vec3.ZERO;
     }
 
-    public void setDeltaMovement(Vec3 pMotion) {
-    }
+    public void setDeltaMovement(Vec3 pMotion) {}
 
     public void setPos(double pX, double pY, double pZ) {
         BlockPos blockpos = this.blockPosition();
@@ -367,8 +370,7 @@ public class Shulker extends AbstractGolem implements Enemy {
                         this.unRide();
                         this.setAttachFace(direction);
                         this.playSound(SoundEvents.SHULKER_TELEPORT, 1.0F, 1.0F);
-                        this.applyExactPosition(SectorVec3.fromBlockAndFraction(
-                                blockpos1.getX(), 0.5D, (double) blockpos1.getY(), blockpos1.getZ(), 0.5D));
+                        this.applyExactPosition(SectorVec3.fromBlockAndFraction(blockpos1.getX(), 0.5D, (double) blockpos1.getY(), blockpos1.getZ(), 0.5D));
                         this.level.gameEvent(GameEvent.TELEPORT, blockpos, GameEvent.Context.of(this));
                         this.entityData.set(DATA_PEEK_ID, (byte) 0);
                         this.setTarget((LivingEntity) null);
@@ -498,8 +500,7 @@ public class Shulker extends AbstractGolem implements Enemy {
         return 180;
     }
 
-    public void push(Entity pEntity) {
-    }
+    public void push(Entity pEntity) {}
 
     public float getPickRadius() {
         return 0.0F;
@@ -586,15 +587,20 @@ public class Shulker extends AbstractGolem implements Enemy {
             super(pMob);
         }
 
-        public void clientTick() {
-        }
+        public void clientTick() {}
     }
 
     static class ShulkerDefenseAttackGoal extends NearestAttackableTargetGoal<LivingEntity> {
         public ShulkerDefenseAttackGoal(Shulker pShulker) {
-            super(pShulker, LivingEntity.class, 10, true, false, (p_33501_) -> {
-                return p_33501_ instanceof Enemy;
-            });
+            super(
+                    pShulker,
+                    LivingEntity.class,
+                    10,
+                    true,
+                    false,
+                    p_33501_ -> {
+                        return p_33501_ instanceof Enemy;
+                    });
         }
 
         public boolean canUse() {
@@ -616,8 +622,7 @@ public class Shulker extends AbstractGolem implements Enemy {
             super(p_149820_);
         }
 
-        protected void clampHeadRotationToBody() {
-        }
+        protected void clampHeadRotationToBody() {}
 
         protected Optional<Float> getYRotD() {
             Direction direction = Shulker.this.getAttachFace().getOpposite();

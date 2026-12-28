@@ -1,6 +1,5 @@
 package net.minecraft.world.item.context;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -10,9 +9,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
+import javax.annotation.Nullable;
+
 public class UseOnContext {
-    @Nullable
-    private final Player player;
+    @Nullable private final Player player;
     private final InteractionHand hand;
     private final BlockHitResult hitResult;
     private final Level level;

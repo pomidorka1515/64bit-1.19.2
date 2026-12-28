@@ -3,7 +3,11 @@ package net.minecraft.util;
 import com.google.common.primitives.Longs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+
 import it.unimi.dsi.fastutil.bytes.ByteArrays;
+
+import net.minecraft.network.FriendlyByteBuf;
+
 import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.security.KeyFactory;
@@ -17,12 +21,12 @@ import java.security.spec.EncodedKeySpec;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.Base64;
+
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
-import net.minecraft.network.FriendlyByteBuf;
 
 public class Crypt {
     private static final String SYMMETRIC_ALGORITHM = "AES";
@@ -38,20 +42,26 @@ public class Crypt {
     private static final String RSA_PUBLIC_KEY_FOOTER = "-----END RSA PUBLIC KEY-----";
     public static final String MIME_LINE_SEPARATOR = "\n";
     public static final Base64.Encoder MIME_ENCODER = Base64.getMimeEncoder(76, "\n".getBytes(StandardCharsets.UTF_8));
-    public static final Codec<PublicKey> PUBLIC_KEY_CODEC = Codec.STRING.comapFlatMap((p_216087_) -> {
-        try {
-            return DataResult.success(stringToRsaPublicKey(p_216087_));
-        } catch (CryptException cryptexception) {
-            return DataResult.error(cryptexception.getMessage());
-        }
-    }, Crypt::rsaPublicKeyToString);
-    public static final Codec<PrivateKey> PRIVATE_KEY_CODEC = Codec.STRING.comapFlatMap((p_216085_) -> {
-        try {
-            return DataResult.success(stringToPemRsaPrivateKey(p_216085_));
-        } catch (CryptException cryptexception) {
-            return DataResult.error(cryptexception.getMessage());
-        }
-    }, Crypt::pemRsaPrivateKeyToString);
+    public static final Codec<PublicKey> PUBLIC_KEY_CODEC =
+            Codec.STRING.comapFlatMap(
+                    p_216087_ -> {
+                        try {
+                            return DataResult.success(stringToRsaPublicKey(p_216087_));
+                        } catch (CryptException cryptexception) {
+                            return DataResult.error(cryptexception.getMessage());
+                        }
+                    },
+                    Crypt::rsaPublicKeyToString);
+    public static final Codec<PrivateKey> PRIVATE_KEY_CODEC =
+            Codec.STRING.comapFlatMap(
+                    p_216085_ -> {
+                        try {
+                            return DataResult.success(stringToPemRsaPrivateKey(p_216085_));
+                        } catch (CryptException cryptexception) {
+                            return DataResult.error(cryptexception.getMessage());
+                        }
+                    },
+                    Crypt::pemRsaPrivateKeyToString);
 
     public static SecretKey generateSecretKey() throws CryptException {
         try {

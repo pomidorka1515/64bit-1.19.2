@@ -1,10 +1,12 @@
 package net.minecraft.util.profiling.jfr.event;
 
-import java.net.SocketAddress;
 import jdk.jfr.EventType;
 import jdk.jfr.Label;
 import jdk.jfr.Name;
+
 import net.minecraft.obfuscate.DontObfuscate;
+
+import java.net.SocketAddress;
 
 @Name("minecraft.PacketSent")
 @Label("Network Packet Sent")

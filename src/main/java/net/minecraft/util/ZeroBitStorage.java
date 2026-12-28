@@ -1,8 +1,9 @@
 package net.minecraft.util;
 
+import org.apache.commons.lang3.Validate;
+
 import java.util.Arrays;
 import java.util.function.IntConsumer;
-import org.apache.commons.lang3.Validate;
 
 public class ZeroBitStorage implements BitStorage {
     public static final long[] RAW = new long[0];

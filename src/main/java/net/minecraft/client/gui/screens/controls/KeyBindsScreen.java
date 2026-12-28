@@ -2,7 +2,7 @@ package net.minecraft.client.gui.screens.controls;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Options;
@@ -14,10 +14,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class KeyBindsScreen extends OptionsSubScreen {
-    @Nullable
-    public KeyMapping selectedKey;
+    @Nullable public KeyMapping selectedKey;
     public long lastKeySelection;
     private KeyBindsList keyBindsList;
     private Button resetButton;
@@ -29,16 +30,31 @@ public class KeyBindsScreen extends OptionsSubScreen {
     protected void init() {
         this.keyBindsList = new KeyBindsList(this, this.minecraft);
         this.addWidget(this.keyBindsList);
-        this.resetButton = this.addRenderableWidget(new Button(this.width / 2 - 155, this.height - 29, 150, 20, Component.translatable("controls.resetAll"), (p_193999_) -> {
-            for (KeyMapping keymapping : this.options.keyMappings) {
-                keymapping.setKey(keymapping.getDefaultKey());
-            }
+        this.resetButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 - 155,
+                                this.height - 29,
+                                150,
+                                20,
+                                Component.translatable("controls.resetAll"),
+                                p_193999_ -> {
+                                    for (KeyMapping keymapping : this.options.keyMappings) {
+                                        keymapping.setKey(keymapping.getDefaultKey());
+                                    }
 
-            KeyMapping.resetMapping();
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 155 + 160, this.height - 29, 150, 20, CommonComponents.GUI_DONE, (p_193996_) -> {
-            this.minecraft.setScreen(this.lastScreen);
-        }));
+                                    KeyMapping.resetMapping();
+                                }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 155 + 160,
+                        this.height - 29,
+                        150,
+                        20,
+                        CommonComponents.GUI_DONE,
+                        p_193996_ -> {
+                            this.minecraft.setScreen(this.lastScreen);
+                        }));
     }
 
     public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {

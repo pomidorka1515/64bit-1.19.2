@@ -2,14 +2,7 @@ package net.minecraft.world.level.block;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.EnumSet;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
-import java.util.function.Function;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,6 +21,16 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.EnumSet;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Function;
+
+import javax.annotation.Nullable;
+
 public abstract class MultifaceBlock extends Block {
     private static final float AABB_OFFSET = 1.0F;
     private static final VoxelShape UP_AABB = Block.box(0.0D, 15.0D, 0.0D, 16.0D, 16.0D, 16.0D);
@@ -37,14 +40,17 @@ public abstract class MultifaceBlock extends Block {
     private static final VoxelShape NORTH_AABB = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 16.0D, 1.0D);
     private static final VoxelShape SOUTH_AABB = Block.box(0.0D, 0.0D, 15.0D, 16.0D, 16.0D, 16.0D);
     private static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION = PipeBlock.PROPERTY_BY_DIRECTION;
-    private static final Map<Direction, VoxelShape> SHAPE_BY_DIRECTION = Util.make(Maps.newEnumMap(Direction.class), (p_153923_) -> {
-        p_153923_.put(Direction.NORTH, NORTH_AABB);
-        p_153923_.put(Direction.EAST, EAST_AABB);
-        p_153923_.put(Direction.SOUTH, SOUTH_AABB);
-        p_153923_.put(Direction.WEST, WEST_AABB);
-        p_153923_.put(Direction.UP, UP_AABB);
-        p_153923_.put(Direction.DOWN, DOWN_AABB);
-    });
+    private static final Map<Direction, VoxelShape> SHAPE_BY_DIRECTION =
+            Util.make(
+                    Maps.newEnumMap(Direction.class),
+                    p_153923_ -> {
+                        p_153923_.put(Direction.NORTH, NORTH_AABB);
+                        p_153923_.put(Direction.EAST, EAST_AABB);
+                        p_153923_.put(Direction.SOUTH, SOUTH_AABB);
+                        p_153923_.put(Direction.WEST, WEST_AABB);
+                        p_153923_.put(Direction.UP, UP_AABB);
+                        p_153923_.put(Direction.DOWN, DOWN_AABB);
+                    });
     protected static final Direction[] DIRECTIONS = Direction.values();
     private final ImmutableMap<BlockState, VoxelShape> shapesCache;
     private final boolean canRotate;
@@ -148,9 +154,10 @@ public abstract class MultifaceBlock extends Block {
         Level level = pContext.getLevel();
         BlockPos blockpos = pContext.getClickedPos();
         BlockState blockstate = level.getBlockState(blockpos);
-        return Arrays.stream(pContext.getNearestLookingDirections()).map((p_153865_) -> {
-                                                                         return this.getStateForPlacement(blockstate, level, blockpos, p_153865_);
-                                                                     })
+        return Arrays.stream(pContext.getNearestLookingDirections())
+                .map(p_153865_ -> {
+                    return this.getStateForPlacement(blockstate, level, blockpos, p_153865_);
+                })
                 .filter(Objects::nonNull)
                 .findFirst()
                 .orElse((BlockState) null);
@@ -254,15 +261,17 @@ public abstract class MultifaceBlock extends Block {
     }
 
     protected static boolean hasAnyFace(BlockState pState) {
-        return Arrays.stream(DIRECTIONS).anyMatch((p_221583_) -> {
-            return hasFace(pState, p_221583_);
-        });
+        return Arrays.stream(DIRECTIONS)
+                .anyMatch(p_221583_ -> {
+                    return hasFace(pState, p_221583_);
+                });
     }
 
     private static boolean hasAnyVacantFace(BlockState pState) {
-        return Arrays.stream(DIRECTIONS).anyMatch((p_221580_) -> {
-            return !hasFace(pState, p_221580_);
-        });
+        return Arrays.stream(DIRECTIONS)
+                .anyMatch(p_221580_ -> {
+                    return !hasFace(pState, p_221580_);
+                });
     }
 
     public abstract MultifaceSpreader getSpreader();

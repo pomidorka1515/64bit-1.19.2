@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block;
 
-import java.util.function.ToIntFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -25,13 +24,16 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.function.ToIntFunction;
+
 public class LightBlock extends Block implements SimpleWaterloggedBlock {
     public static final int MAX_LEVEL = 15;
     public static final IntegerProperty LEVEL = BlockStateProperties.LEVEL;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-    public static final ToIntFunction<BlockState> LIGHT_EMISSION = (p_153701_) -> {
-        return p_153701_.getValue(LEVEL);
-    };
+    public static final ToIntFunction<BlockState> LIGHT_EMISSION =
+            p_153701_ -> {
+                return p_153701_.getValue(LEVEL);
+            };
 
     public LightBlock(BlockBehaviour.Properties pProperties) {
         super(pProperties);

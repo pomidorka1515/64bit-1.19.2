@@ -1,16 +1,19 @@
 package net.minecraft.network.protocol.login;
 
 import com.mojang.datafixers.util.Either;
-import java.security.PrivateKey;
-import java.security.PublicKey;
-import java.util.Arrays;
-import java.util.Optional;
-import javax.crypto.SecretKey;
+
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.util.Crypt;
 import net.minecraft.util.CryptException;
 import net.minecraft.world.entity.player.ProfilePublicKey;
+
+import java.security.PrivateKey;
+import java.security.PublicKey;
+import java.util.Arrays;
+import java.util.Optional;
+
+import javax.crypto.SecretKey;
 
 public class ServerboundKeyPacket implements Packet<ServerLoginPacketListener> {
     private final byte[] keybytes;
@@ -45,10 +48,20 @@ public class ServerboundKeyPacket implements Packet<ServerLoginPacketListener> {
     }
 
     public boolean isChallengeSignatureValid(byte[] p_238072_, ProfilePublicKey p_238073_) {
-        return this.nonceOrSaltSignature.map((p_238066_) -> { return false; }, (p_238064_) -> { return p_238073_.createSignatureValidator().validate((p_238070_) -> {
-                                                                                                    p_238070_.update(p_238072_);
-                                                                                                    p_238070_.update(p_238064_.saltAsBytes());
-                                                                                                }, p_238064_.signature()); });
+        return this.nonceOrSaltSignature.map(
+                p_238066_ -> {
+                    return false;
+                },
+                p_238064_ -> {
+                    return p_238073_
+                            .createSignatureValidator()
+                            .validate(
+                                    p_238070_ -> {
+                                        p_238070_.update(p_238072_);
+                                        p_238070_.update(p_238064_.saltAsBytes());
+                                    },
+                                    p_238064_.signature());
+                });
     }
 
     public boolean isNonceValid(byte[] pNonce, PrivateKey pKey) {

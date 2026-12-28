@@ -8,18 +8,19 @@ import com.mojang.bridge.game.PerformanceMetrics;
 import com.mojang.bridge.game.RunningGame;
 import com.mojang.bridge.launcher.Launcher;
 import com.mojang.bridge.launcher.SessionEventListener;
-import javax.annotation.Nullable;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.FrameTimer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class Game implements RunningGame {
     private final Minecraft minecraft;
-    @Nullable
-    private final Launcher launcher;
+    @Nullable private final Launcher launcher;
     private SessionEventListener listener = SessionEventListener.NONE;
 
     public Game(Minecraft pMinecraft) {

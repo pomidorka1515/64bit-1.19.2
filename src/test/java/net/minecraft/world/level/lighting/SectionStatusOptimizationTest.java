@@ -2,22 +2,30 @@ package net.minecraft.world.level.lighting;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.chunk.LightChunkGetter;
+
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
 class SectionStatusOptimizationTest {
-    private static final LightChunkGetter SOURCE = new LightChunkGetter() {
-        public BlockGetter getChunkForLighting(Int1088 x, Int1088 z) { return EmptyBlockGetter.INSTANCE; }
-        public BlockGetter getLevel() { return EmptyBlockGetter.INSTANCE; }
-    };
+    private static final LightChunkGetter SOURCE =
+            new LightChunkGetter() {
+                public BlockGetter getChunkForLighting(Int1088 x, Int1088 z) {
+                    return EmptyBlockGetter.INSTANCE;
+                }
+
+                public BlockGetter getLevel() {
+                    return EmptyBlockGetter.INSTANCE;
+                }
+            };
 
     @Test
     void specializedScanMatchesOriginalWithPendingStatusesAndExcludedNeighbors() {
@@ -72,16 +80,14 @@ class SectionStatusOptimizationTest {
                     assertEquals(original.dataSectionSet, optimized.dataSectionSet);
                     assertEquals(original.changedSections, optimized.changedSections);
                     assertEquals(original.sectionsAffectedByLightUpdates, optimized.sectionsAffectedByLightUpdates);
-                    for (SectionPos section : original.changedSections)
-                        assertEquals(original.getLevel(section), optimized.getLevel(section));
+                    for (SectionPos section : original.changedSections) assertEquals(original.getLevel(section), optimized.getLevel(section));
                 }
             }
         }
     }
 
     private static Int1088[] coordinates() {
-        return new Int1088[] {Int1088.ZERO, Int1088.of(-1, 7), Int1088.of(0, -9),
-                Int1088.ONE.shiftLeftSaturated(1000), WorldBounds.MIN_CHUNK, WorldBounds.MAX_CHUNK};
+        return new Int1088[] {Int1088.ZERO, Int1088.of(-1, 7), Int1088.of(0, -9), Int1088.ONE.shiftLeftSaturated(1000), WorldBounds.MIN_CHUNK, WorldBounds.MAX_CHUNK};
     }
 
     private static List<SectionPos> neighborhood(SectionPos center) {
@@ -116,23 +122,26 @@ class SectionStatusOptimizationTest {
 
         @Override
         protected int getComputedLevel(SectionPos section, SectionPos excluded, int level) {
-            return this.original ? this.originalComputedLevel(section, excluded, level)
-                    : super.getComputedLevel(section, excluded, level);
+            return this.original ? this.originalComputedLevel(section, excluded, level) : super.getComputedLevel(section, excluded, level);
         }
 
         int originalComputedLevel(SectionPos section, SectionPos excluded, int level) {
             for (SectionPos position : neighborhood(section)) {
                 SectionPos neighbor = position.equals(section) ? null : position;
                 if (neighbor == null ? excluded != null : !neighbor.equals(excluded)) {
-                    level = Math.min(level, this.computeLevelFromNeighbor(neighbor, section,
-                            neighbor == null ? 0 : this.getLevel(neighbor)));
+                    level = Math.min(level, this.computeLevelFromNeighbor(neighbor, section, neighbor == null ? 0 : this.getLevel(neighbor)));
                     if (level == 0) return level;
                 }
             }
             return level;
         }
 
-        boolean pending() { return this.hasWork(); }
-        int step() { return this.runUpdates(1); }
+        boolean pending() {
+            return this.hasWork();
+        }
+
+        int step() {
+            return this.runUpdates(1);
+        }
     }
 }

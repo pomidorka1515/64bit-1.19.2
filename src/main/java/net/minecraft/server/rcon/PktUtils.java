@@ -10,8 +10,7 @@ public class PktUtils {
         int i = pLength - 1;
 
         int j;
-        for (j = pOffset > i ? i : pOffset; 0 != pInput[j] && j < i; ++j) {
-        }
+        for (j = pOffset > i ? i : pOffset; 0 != pInput[j] && j < i; ++j) {}
 
         return new String(pInput, pOffset, j - pOffset, StandardCharsets.UTF_8);
     }

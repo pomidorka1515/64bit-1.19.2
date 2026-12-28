@@ -4,12 +4,22 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Queues;
 import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
-import it.unimi.dsi.fastutil.longs.LongSet;
-import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
+
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap.Entry;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMaps;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.server.level.ChunkHolder;
+import net.minecraft.util.CsvOutput;
+import net.minecraft.util.VisibleForDebug;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.ChunkPosMap;
+
+import org.slf4j.Logger;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -21,15 +31,6 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.SectionPos;
-import net.minecraft.server.level.ChunkHolder;
-import net.minecraft.util.CsvOutput;
-import net.minecraft.util.VisibleForDebug;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.ChunkPosMap;
-import org.slf4j.Logger;
 
 public class PersistentEntitySectionManager<T extends EntityAccess> implements AutoCloseable {
     static final Logger LOGGER = LogUtils.getLogger();
@@ -103,13 +104,13 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
     }
 
     public void addLegacyChunkEntities(Stream<T> pEntities) {
-        pEntities.forEach((p_157607_) -> {
+        pEntities.forEach(p_157607_ -> {
             this.addEntity(p_157607_, true);
         });
     }
 
     public void addWorldGenChunkEntities(Stream<T> pEntities) {
-        pEntities.forEach((p_157605_) -> {
+        pEntities.forEach(p_157605_ -> {
             this.addEntity(p_157605_, false);
         });
     }
@@ -147,38 +148,48 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
             this.ensureChunkQueuedForLoad(pPos);
         }
 
-        this.sectionStorage.getExistingSectionsInChunk(pPos).forEach((p_157545_) -> {
-            Visibility visibility = p_157545_.updateChunkStatus(pVisibility);
-            boolean flag = visibility.isAccessible();
-            boolean flag1 = pVisibility.isAccessible();
-            boolean flag2 = visibility.isTicking();
-            boolean flag3 = pVisibility.isTicking();
-            if (flag2 && !flag3) {
-                p_157545_.getEntities().filter((p_157603_) -> {
-                                           return !p_157603_.isAlwaysTicking();
-                                       })
-                        .forEach(this::stopTicking);
-            }
+        this.sectionStorage
+                .getExistingSectionsInChunk(pPos)
+                .forEach(p_157545_ -> {
+                    Visibility visibility = p_157545_.updateChunkStatus(pVisibility);
+                    boolean flag = visibility.isAccessible();
+                    boolean flag1 = pVisibility.isAccessible();
+                    boolean flag2 = visibility.isTicking();
+                    boolean flag3 = pVisibility.isTicking();
+                    if (flag2 && !flag3) {
+                        p_157545_
+                                .getEntities()
+                                .filter(p_157603_ -> {
+                                    return !p_157603_.isAlwaysTicking();
+                                })
+                                .forEach(this::stopTicking);
+                    }
 
-            if (flag && !flag1) {
-                p_157545_.getEntities().filter((p_157601_) -> {
-                                           return !p_157601_.isAlwaysTicking();
-                                       })
-                        .forEach(this::stopTracking);
-            } else if (!flag && flag1) {
-                p_157545_.getEntities().filter((p_157599_) -> {
-                                           return !p_157599_.isAlwaysTicking();
-                                       })
-                        .forEach(this::startTracking);
-            }
+                    if (flag && !flag1) {
+                        p_157545_
+                                .getEntities()
+                                .filter(p_157601_ -> {
+                                    return !p_157601_.isAlwaysTicking();
+                                })
+                                .forEach(this::stopTracking);
+                    } else if (!flag && flag1) {
+                        p_157545_
+                                .getEntities()
+                                .filter(p_157599_ -> {
+                                    return !p_157599_.isAlwaysTicking();
+                                })
+                                .forEach(this::startTracking);
+                    }
 
-            if (!flag2 && flag3) {
-                p_157545_.getEntities().filter((p_157597_) -> {
-                                           return !p_157597_.isAlwaysTicking();
-                                       })
-                        .forEach(this::startTicking);
-            }
-        });
+                    if (!flag2 && flag3) {
+                        p_157545_
+                                .getEntities()
+                                .filter(p_157597_ -> {
+                                    return !p_157597_.isAlwaysTicking();
+                                })
+                                .forEach(this::startTicking);
+                    }
+                });
     }
 
     private void ensureChunkQueuedForLoad(ChunkPos pChunkPosValue) {
@@ -193,10 +204,13 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
         if (persistententitysectionmanager$chunkloadstatus == PersistentEntitySectionManager.ChunkLoadStatus.PENDING) {
             return false;
         } else {
-            List<T> list = this.sectionStorage.getExistingSectionsInChunk(p_157513_).flatMap((p_157542_) -> {
-                                                                                        return p_157542_.getEntities().filter(EntityAccess::shouldBeSaved);
-                                                                                    })
-                                   .collect(Collectors.toList());
+            List<T> list =
+                    this.sectionStorage
+                            .getExistingSectionsInChunk(p_157513_)
+                            .flatMap(p_157542_ -> {
+                                return p_157542_.getEntities().filter(EntityAccess::shouldBeSaved);
+                            })
+                            .collect(Collectors.toList());
             if (list.isEmpty()) {
                 if (persistententitysectionmanager$chunkloadstatus == PersistentEntitySectionManager.ChunkLoadStatus.LOADED) {
                     this.permanentStorage.storeEntities(new ChunkEntities<>(p_157513_, ImmutableList.of()));
@@ -217,16 +231,22 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
     private void requestChunkLoad(ChunkPos pChunkPosValue) {
         this.chunkLoadStatuses.put(pChunkPosValue, PersistentEntitySectionManager.ChunkLoadStatus.PENDING);
         ChunkPos chunkpos = pChunkPosValue;
-        this.permanentStorage.loadEntities(chunkpos).thenAccept(this.loadingInbox::add).exceptionally((p_157532_) -> {
-            LOGGER.error("Failed to read chunk {}", chunkpos, p_157532_);
-            return null;
-        });
+        this.permanentStorage
+                .loadEntities(chunkpos)
+                .thenAccept(this.loadingInbox::add)
+                .exceptionally(p_157532_ -> {
+                    LOGGER.error("Failed to read chunk {}", chunkpos, p_157532_);
+                    return null;
+                });
     }
 
     private boolean processChunkUnload(ChunkPos pChunkPosValue) {
-        boolean flag = this.storeChunkSections(pChunkPosValue, (p_157595_) -> {
-            p_157595_.getPassengersAndSelf().forEach(this::unloadEntity);
-        });
+        boolean flag =
+                this.storeChunkSections(
+                        pChunkPosValue,
+                        p_157595_ -> {
+                            p_157595_.getPassengersAndSelf().forEach(this::unloadEntity);
+                        });
         if (!flag) {
             return false;
         } else {
@@ -241,7 +261,7 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
     }
 
     private void processUnloads() {
-        this.chunksToUnload.removeIf((p_157584_) -> {
+        this.chunksToUnload.removeIf(p_157584_ -> {
             return this.chunkVisibility.get(p_157584_) != Visibility.HIDDEN ? true : this.processChunkUnload(p_157584_);
         });
     }
@@ -249,9 +269,11 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
     private void processPendingLoads() {
         ChunkEntities<T> chunkentities;
         while ((chunkentities = this.loadingInbox.poll()) != null) {
-            chunkentities.getEntities().forEach((p_157593_) -> {
-                this.addEntity(p_157593_, true);
-            });
+            chunkentities
+                    .getEntities()
+                    .forEach(p_157593_ -> {
+                        this.addEntity(p_157593_, true);
+                    });
             this.chunkLoadStatuses.put(chunkentities.getPos(), PersistentEntitySectionManager.ChunkLoadStatus.LOADED);
         }
     }
@@ -274,14 +296,15 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
     }
 
     public void autoSave() {
-        this.getAllChunksToSave().forEach((p_157579_) -> {
-            boolean flag = this.chunkVisibility.get(p_157579_) == Visibility.HIDDEN;
-            if (flag) {
-                this.processChunkUnload(p_157579_);
-            } else {
-                this.storeChunkSections(p_157579_, (p_157591_) -> {});
-            }
-        });
+        this.getAllChunksToSave()
+                .forEach(p_157579_ -> {
+                    boolean flag = this.chunkVisibility.get(p_157579_) == Visibility.HIDDEN;
+                    if (flag) {
+                        this.processChunkUnload(p_157579_);
+                    } else {
+                        this.storeChunkSections(p_157579_, p_157591_ -> {});
+                    }
+                });
     }
 
     public void saveAll() {
@@ -290,9 +313,9 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
         while (!longset.isEmpty()) {
             this.permanentStorage.flush(false);
             this.processPendingLoads();
-            longset.removeIf((p_157574_) -> {
+            longset.removeIf(p_157574_ -> {
                 boolean flag = this.chunkVisibility.get(p_157574_) == Visibility.HIDDEN;
-                return flag ? this.processChunkUnload(p_157574_) : this.storeChunkSections(p_157574_, (p_157589_) -> {});
+                return flag ? this.processChunkUnload(p_157574_) : this.storeChunkSections(p_157574_, p_157589_ -> {});
             });
         }
 
@@ -326,24 +349,40 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
 
     public void dumpSections(Writer p_157549_) throws IOException {
         CsvOutput csvoutput = CsvOutput.builder().addColumn("x").addColumn("y").addColumn("z").addColumn("visibility").addColumn("load_status").addColumn("entity_count").build(p_157549_);
-        this.sectionStorage.getAllChunksWithExistingSections().forEach((ChunkPos p_157517_) -> {
-            PersistentEntitySectionManager.ChunkLoadStatus persistententitysectionmanager$chunkloadstatus = this.chunkLoadStatuses.get(p_157517_);
-            this.sectionStorage.getExistingSectionPositionsInChunk(p_157517_).forEach((p_157521_) -> {
-                EntitySection<T> entitysection = this.sectionStorage.getSection(p_157521_);
-                if (entitysection != null) {
-                    try {
-                        csvoutput.writeRow(p_157521_.x(), p_157521_.y(), p_157521_.z(), entitysection.getStatus(), persistententitysectionmanager$chunkloadstatus, entitysection.size());
-                    } catch (IOException ioexception) {
-                        throw new UncheckedIOException(ioexception);
-                    }
-                }
-            });
-        });
+        this.sectionStorage
+                .getAllChunksWithExistingSections()
+                .forEach((ChunkPos p_157517_) -> {
+                    PersistentEntitySectionManager.ChunkLoadStatus persistententitysectionmanager$chunkloadstatus = this.chunkLoadStatuses.get(p_157517_);
+                    this.sectionStorage
+                            .getExistingSectionPositionsInChunk(p_157517_)
+                            .forEach(p_157521_ -> {
+                                EntitySection<T> entitysection = this.sectionStorage.getSection(p_157521_);
+                                if (entitysection != null) {
+                                    try {
+                                        csvoutput.writeRow(p_157521_.x(), p_157521_.y(), p_157521_.z(), entitysection.getStatus(), persistententitysectionmanager$chunkloadstatus, entitysection.size());
+                                    } catch (IOException ioexception) {
+                                        throw new UncheckedIOException(ioexception);
+                                    }
+                                }
+                            });
+                });
     }
 
     @VisibleForDebug
     public String gatherStats() {
-        return this.knownUuids.size() + "," + this.visibleEntityStorage.count() + "," + this.sectionStorage.count() + "," + this.chunkLoadStatuses.size() + "," + this.chunkVisibility.size() + "," + this.loadingInbox.size() + "," + this.chunksToUnload.size();
+        return this.knownUuids.size()
+                + ","
+                + this.visibleEntityStorage.count()
+                + ","
+                + this.sectionStorage.count()
+                + ","
+                + this.chunkLoadStatuses.size()
+                + ","
+                + this.chunkVisibility.size()
+                + ","
+                + this.loadingInbox.size()
+                + ","
+                + this.chunksToUnload.size();
     }
 
     class Callback implements EntityInLevelCallback {

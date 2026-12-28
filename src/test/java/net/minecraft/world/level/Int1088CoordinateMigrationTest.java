@@ -2,11 +2,13 @@ package net.minecraft.world.level;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
+
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 class Int1088CoordinateMigrationTest {
     private static final Int1088 WIDE = Int1088.ONE.shiftLeftSaturated(1024);
@@ -30,9 +32,7 @@ class Int1088CoordinateMigrationTest {
         SectionPos section = SectionPos.of(pos);
         assertTrue(section.contains(pos));
         assertEquals(WIDE, section.minBlockX());
-        List<BlockPos> points = BlockPos.betweenClosedStream(
-                Int1088.MAX.subtractSaturated(Int1088.ONE), 0, WIDE,
-                Int1088.MAX, 0, WIDE).map(BlockPos::immutable).toList();
+        List<BlockPos> points = BlockPos.betweenClosedStream(Int1088.MAX.subtractSaturated(Int1088.ONE), 0, WIDE, Int1088.MAX, 0, WIDE).map(BlockPos::immutable).toList();
         assertEquals(2, points.size());
         assertEquals(Int1088.MAX, points.get(1).getX());
         assertEquals(WIDE, points.get(1).getZ());

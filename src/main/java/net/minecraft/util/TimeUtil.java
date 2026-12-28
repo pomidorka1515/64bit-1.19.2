@@ -1,7 +1,8 @@
 package net.minecraft.util;
 
-import java.util.concurrent.TimeUnit;
 import net.minecraft.util.valueproviders.UniformInt;
+
+import java.util.concurrent.TimeUnit;
 
 public class TimeUtil {
     public static final long NANOSECONDS_PER_SECOND = TimeUnit.SECONDS.toNanos(1L);

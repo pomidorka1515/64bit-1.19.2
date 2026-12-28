@@ -4,16 +4,7 @@ import com.google.common.primitives.Ints;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.exceptions.AuthenticationUnavailableException;
 import com.mojang.logging.LogUtils;
-import java.net.InetAddress;
-import java.net.InetSocketAddress;
-import java.net.SocketAddress;
-import java.security.PrivateKey;
-import java.time.Duration;
-import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
-import javax.annotation.Nullable;
-import javax.crypto.Cipher;
-import javax.crypto.SecretKey;
+
 import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.Connection;
@@ -34,10 +25,21 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Crypt;
 import net.minecraft.util.CryptException;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.SignatureValidator;
 import net.minecraft.world.entity.player.ProfilePublicKey;
+
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
+
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.SocketAddress;
+import java.security.PrivateKey;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import javax.annotation.Nullable;
+import javax.crypto.Cipher;
+import javax.crypto.SecretKey;
 
 public class ServerLoginPacketListenerImpl implements TickablePacketListener, ServerLoginPacketListener {
     private static final AtomicInteger UNIQUE_THREAD_ID = new AtomicInteger(0);
@@ -49,13 +51,10 @@ public class ServerLoginPacketListenerImpl implements TickablePacketListener, Se
     public final Connection connection;
     ServerLoginPacketListenerImpl.State state = ServerLoginPacketListenerImpl.State.HELLO;
     private int tick;
-    @Nullable
-    GameProfile gameProfile;
+    @Nullable GameProfile gameProfile;
     private final String serverId = "";
-    @Nullable
-    private ServerPlayer delayedAcceptPlayer;
-    @Nullable
-    private ProfilePublicKey.Data profilePublicKeyData;
+    @Nullable private ServerPlayer delayedAcceptPlayer;
+    @Nullable private ProfilePublicKey.Data profilePublicKeyData;
 
     public ServerLoginPacketListenerImpl(MinecraftServer pServer, Connection pConnection) {
         this.server = pServer;
@@ -105,9 +104,11 @@ public class ServerLoginPacketListenerImpl implements TickablePacketListener, Se
         } else {
             this.state = ServerLoginPacketListenerImpl.State.ACCEPTED;
             if (this.server.getCompressionThreshold() >= 0 && !this.connection.isMemoryConnection()) {
-                this.connection.send(new ClientboundLoginCompressionPacket(this.server.getCompressionThreshold()), PacketSendListener.thenRun(() -> {
-                    this.connection.setupCompression(this.server.getCompressionThreshold(), true);
-                }));
+                this.connection.send(
+                        new ClientboundLoginCompressionPacket(this.server.getCompressionThreshold()),
+                        PacketSendListener.thenRun(() -> {
+                            this.connection.setupCompression(this.server.getCompressionThreshold(), true);
+                        }));
             }
 
             this.connection.send(new ClientboundGameProfilePacket(this.gameProfile));
@@ -162,9 +163,11 @@ public class ServerLoginPacketListenerImpl implements TickablePacketListener, Se
     }
 
     public static boolean isValidUsername(String pUsername) {
-        return pUsername.chars().filter((p_203791_) -> {
-                                    return p_203791_ <= 32 || p_203791_ >= 127;
-                                })
+        return pUsername
+                .chars()
+                .filter(p_203791_ -> {
+                    return p_203791_ <= 32 || p_203791_ >= 127;
+                })
                 .findAny()
                 .isEmpty();
     }
@@ -194,41 +197,42 @@ public class ServerLoginPacketListenerImpl implements TickablePacketListener, Se
             throw new IllegalStateException("Protocol error", cryptexception);
         }
 
-        Thread thread = new Thread("User Authenticator #" + UNIQUE_THREAD_ID.incrementAndGet()) {
-            public void run() {
-                GameProfile gameprofile = ServerLoginPacketListenerImpl.this.gameProfile;
+        Thread thread =
+                new Thread("User Authenticator #" + UNIQUE_THREAD_ID.incrementAndGet()) {
+                    public void run() {
+                        GameProfile gameprofile = ServerLoginPacketListenerImpl.this.gameProfile;
 
-                try {
-                    ServerLoginPacketListenerImpl.this.gameProfile = ServerLoginPacketListenerImpl.this.server.getSessionService().hasJoinedServer(new GameProfile((UUID) null, gameprofile.getName()), s, this.getAddress());
-                    if (ServerLoginPacketListenerImpl.this.gameProfile != null) {
-                        ServerLoginPacketListenerImpl.LOGGER.info("UUID of player {} is {}", ServerLoginPacketListenerImpl.this.gameProfile.getName(), ServerLoginPacketListenerImpl.this.gameProfile.getId());
-                        ServerLoginPacketListenerImpl.this.state = ServerLoginPacketListenerImpl.State.READY_TO_ACCEPT;
-                    } else if (ServerLoginPacketListenerImpl.this.server.isSingleplayer()) {
-                        ServerLoginPacketListenerImpl.LOGGER.warn("Failed to verify username but will let them in anyway!");
-                        ServerLoginPacketListenerImpl.this.gameProfile = gameprofile;
-                        ServerLoginPacketListenerImpl.this.state = ServerLoginPacketListenerImpl.State.READY_TO_ACCEPT;
-                    } else {
-                        ServerLoginPacketListenerImpl.this.disconnect(Component.translatable("multiplayer.disconnect.unverified_username"));
-                        ServerLoginPacketListenerImpl.LOGGER.error("Username '{}' tried to join with an invalid session", (Object) gameprofile.getName());
+                        try {
+                            ServerLoginPacketListenerImpl.this.gameProfile = ServerLoginPacketListenerImpl.this.server.getSessionService().hasJoinedServer(new GameProfile((UUID) null, gameprofile.getName()), s, this.getAddress());
+                            if (ServerLoginPacketListenerImpl.this.gameProfile != null) {
+                                ServerLoginPacketListenerImpl.LOGGER.info("UUID of player {} is {}", ServerLoginPacketListenerImpl.this.gameProfile.getName(), ServerLoginPacketListenerImpl.this.gameProfile.getId());
+                                ServerLoginPacketListenerImpl.this.state = ServerLoginPacketListenerImpl.State.READY_TO_ACCEPT;
+                            } else if (ServerLoginPacketListenerImpl.this.server.isSingleplayer()) {
+                                ServerLoginPacketListenerImpl.LOGGER.warn("Failed to verify username but will let them in anyway!");
+                                ServerLoginPacketListenerImpl.this.gameProfile = gameprofile;
+                                ServerLoginPacketListenerImpl.this.state = ServerLoginPacketListenerImpl.State.READY_TO_ACCEPT;
+                            } else {
+                                ServerLoginPacketListenerImpl.this.disconnect(Component.translatable("multiplayer.disconnect.unverified_username"));
+                                ServerLoginPacketListenerImpl.LOGGER.error("Username '{}' tried to join with an invalid session", (Object) gameprofile.getName());
+                            }
+                        } catch (AuthenticationUnavailableException authenticationunavailableexception) {
+                            if (ServerLoginPacketListenerImpl.this.server.isSingleplayer()) {
+                                ServerLoginPacketListenerImpl.LOGGER.warn("Authentication servers are down but will let them in anyway!");
+                                ServerLoginPacketListenerImpl.this.gameProfile = gameprofile;
+                                ServerLoginPacketListenerImpl.this.state = ServerLoginPacketListenerImpl.State.READY_TO_ACCEPT;
+                            } else {
+                                ServerLoginPacketListenerImpl.this.disconnect(Component.translatable("multiplayer.disconnect.authservers_down"));
+                                ServerLoginPacketListenerImpl.LOGGER.error("Couldn't verify username because servers are unavailable");
+                            }
+                        }
                     }
-                } catch (AuthenticationUnavailableException authenticationunavailableexception) {
-                    if (ServerLoginPacketListenerImpl.this.server.isSingleplayer()) {
-                        ServerLoginPacketListenerImpl.LOGGER.warn("Authentication servers are down but will let them in anyway!");
-                        ServerLoginPacketListenerImpl.this.gameProfile = gameprofile;
-                        ServerLoginPacketListenerImpl.this.state = ServerLoginPacketListenerImpl.State.READY_TO_ACCEPT;
-                    } else {
-                        ServerLoginPacketListenerImpl.this.disconnect(Component.translatable("multiplayer.disconnect.authservers_down"));
-                        ServerLoginPacketListenerImpl.LOGGER.error("Couldn't verify username because servers are unavailable");
-                    }
-                }
-            }
 
-            @Nullable
-            private InetAddress getAddress() {
-                SocketAddress socketaddress = ServerLoginPacketListenerImpl.this.connection.getRemoteAddress();
-                return ServerLoginPacketListenerImpl.this.server.getPreventProxyConnections() && socketaddress instanceof InetSocketAddress ? ((InetSocketAddress) socketaddress).getAddress() : null;
-            }
-        };
+                    @Nullable
+                    private InetAddress getAddress() {
+                        SocketAddress socketaddress = ServerLoginPacketListenerImpl.this.connection.getRemoteAddress();
+                        return ServerLoginPacketListenerImpl.this.server.getPreventProxyConnections() && socketaddress instanceof InetSocketAddress ? ((InetSocketAddress) socketaddress).getAddress() : null;
+                    }
+                };
         thread.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER));
         thread.start();
     }

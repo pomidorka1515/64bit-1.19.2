@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.monster;
 
-import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvent;
@@ -33,9 +31,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.InfestedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.EnumSet;
+
+import javax.annotation.Nullable;
+
 public class Silverfish extends Monster {
-    @Nullable
-    private Silverfish.SilverfishWakeUpFriendsGoal friendsGoal;
+    @Nullable private Silverfish.SilverfishWakeUpFriendsGoal friendsGoal;
 
     public Silverfish(EntityType<? extends Silverfish> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
@@ -124,8 +125,7 @@ public class Silverfish extends Monster {
     }
 
     static class SilverfishMergeWithStoneGoal extends RandomStrollGoal {
-        @Nullable
-        private Direction selectedDirection;
+        @Nullable private Direction selectedDirection;
         private boolean doMerge;
 
         public SilverfishMergeWithStoneGoal(Silverfish pSilverfish) {

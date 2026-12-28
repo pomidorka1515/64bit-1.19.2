@@ -1,7 +1,5 @@
 package net.minecraft.world.level.levelgen.presets;
 
-import java.util.Map;
-import java.util.Optional;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -27,6 +25,9 @@ import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
+
+import java.util.Map;
+import java.util.Optional;
 
 public class WorldPresets {
     public static final ResourceKey<WorldPreset> NORMAL = register("normal");

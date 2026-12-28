@@ -1,10 +1,5 @@
 package net.minecraft.world.entity.ai.behavior;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Function;
-import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -15,13 +10,27 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.Predicate;
+
 public class LongJumpToPreferredBlock<E extends Mob> extends LongJumpToRandomPos<E> {
     private final TagKey<Block> preferredBlockTag;
     private final float preferredBlocksChance;
     private final List<LongJumpToRandomPos.PossibleJump> notPrefferedJumpCandidates = new ArrayList<>();
     private boolean currentlyWantingPreferredOnes;
 
-    public LongJumpToPreferredBlock(UniformInt pTimeBetweenLongJumps, int pMaxLongJumpHeight, int pMaxLongJumpWidth, float pMaxLongJumpVelocity, Function<E, SoundEvent> pGetJumpSound, TagKey<Block> pPreferredBlockTag, float pPreferredBlocksChance, Predicate<BlockState> pAcceptableLandingSpot) {
+    public LongJumpToPreferredBlock(
+            UniformInt pTimeBetweenLongJumps,
+            int pMaxLongJumpHeight,
+            int pMaxLongJumpWidth,
+            float pMaxLongJumpVelocity,
+            Function<E, SoundEvent> pGetJumpSound,
+            TagKey<Block> pPreferredBlockTag,
+            float pPreferredBlocksChance,
+            Predicate<BlockState> pAcceptableLandingSpot) {
         super(pTimeBetweenLongJumps, pMaxLongJumpHeight, pMaxLongJumpWidth, pMaxLongJumpVelocity, pGetJumpSound, pAcceptableLandingSpot);
         this.preferredBlockTag = pPreferredBlockTag;
         this.preferredBlocksChance = pPreferredBlocksChance;

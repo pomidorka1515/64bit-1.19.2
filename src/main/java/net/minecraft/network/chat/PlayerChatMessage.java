@@ -1,13 +1,15 @@
 package net.minecraft.network.chat;
 
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.util.SignatureValidator;
+import net.minecraft.world.entity.player.ProfilePublicKey;
+
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
+
 import javax.annotation.Nullable;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.util.SignatureValidator;
-import net.minecraft.world.entity.player.ProfilePublicKey;
 
 public record PlayerChatMessage(SignedMessageHeader signedHeader, MessageSignature headerSignature, SignedMessageBody signedBody, Optional<Component> unsignedContent, FilterMask filterMask) {
     public static final Duration MESSAGE_EXPIRES_AFTER_SERVER = Duration.ofMinutes(5L);

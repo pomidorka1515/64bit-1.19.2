@@ -1,8 +1,5 @@
 package net.minecraft.world.entity.animal;
 
-import java.util.List;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityType;
@@ -12,9 +9,13 @@ import net.minecraft.world.entity.ai.goal.FollowFlockLeaderGoal;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 
+import java.util.List;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
+
 public abstract class AbstractSchoolingFish extends AbstractFish {
-    @Nullable
-    private AbstractSchoolingFish leader;
+    @Nullable private AbstractSchoolingFish leader;
     private int schoolSize = 1;
 
     public AbstractSchoolingFish(EntityType<? extends AbstractSchoolingFish> pEntityType, Level pLevel) {
@@ -90,10 +91,12 @@ public abstract class AbstractSchoolingFish extends AbstractFish {
     }
 
     public void addFollowers(Stream<? extends AbstractSchoolingFish> pFollowers) {
-        pFollowers.limit((long) (this.getMaxSchoolSize() - this.schoolSize)).filter((p_27538_) -> {
-                                                                              return p_27538_ != this;
-                                                                          })
-                .forEach((p_27536_) -> {
+        pFollowers
+                .limit((long) (this.getMaxSchoolSize() - this.schoolSize))
+                .filter(p_27538_ -> {
+                    return p_27538_ != this;
+                })
+                .forEach(p_27536_ -> {
                     p_27536_.startFollowing(this);
                 });
     }

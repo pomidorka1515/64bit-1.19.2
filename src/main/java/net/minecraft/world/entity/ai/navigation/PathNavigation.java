@@ -1,10 +1,7 @@
 package net.minecraft.world.entity.ai.navigation;
 
 import com.google.common.collect.ImmutableSet;
-import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
@@ -27,17 +24,21 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
+
 public abstract class PathNavigation {
     private static final int MAX_TIME_RECOMPUTE = 20;
     protected final Mob mob;
     protected final Level level;
-    @Nullable
-    protected Path path;
+    @Nullable protected Path path;
     protected double speedModifier;
     protected int tick;
     protected int lastStuckCheck;
-    @Nullable
-    protected SectorVec3 lastStuckCheckPos;
+    @Nullable protected SectorVec3 lastStuckCheckPos;
     protected Vec3i timeoutCachedNode = Vec3i.ZERO;
     protected long timeoutTimer;
     protected long lastTimeoutCheck;
@@ -46,8 +47,7 @@ public abstract class PathNavigation {
     protected boolean hasDelayedRecomputation;
     protected long timeLastRecompute;
     protected NodeEvaluator nodeEvaluator;
-    @Nullable
-    private BlockPos targetPos;
+    @Nullable private BlockPos targetPos;
     private int reachRange;
     private float maxVisitedNodesMultiplier = 1.0F;
     private final PathFinder pathFinder;
@@ -218,8 +218,7 @@ public abstract class PathNavigation {
             } else if (this.path != null && !this.path.isDone()) {
                 SectorVec3 next = this.path.getNextExactEntityPos(this.mob);
                 SectorVec3 mobPosition = this.getTempMobSectorPos();
-                if (mobPosition.y() > next.y() && !this.mob.isOnGround()
-                        && mobPosition.blockX().equals(next.blockX()) && mobPosition.blockZ().equals(next.blockZ())) {
+                if (mobPosition.y() > next.y() && !this.mob.isOnGround() && mobPosition.blockX().equals(next.blockX()) && mobPosition.blockZ().equals(next.blockZ())) {
                     this.path.advance();
                 }
             }
@@ -227,9 +226,7 @@ public abstract class PathNavigation {
             DebugPackets.sendPathFindingPacket(this.level, this.mob, this.path, this.maxDistanceToWaypoint);
             if (!this.isDone()) {
                 net.minecraft.world.phys.SectorVec3 exactTarget = this.path.getNextExactEntityPos(this.mob);
-                this.mob.getMoveControl().setWantedPosition(exactTarget.withY(this.getGroundY(
-                                                                    exactTarget.blockPosition(), exactTarget.y())),
-                        this.speedModifier);
+                this.mob.getMoveControl().setWantedPosition(exactTarget.withY(this.getGroundY(exactTarget.blockPosition(), exactTarget.y())), this.speedModifier);
             }
         }
     }
@@ -239,16 +236,13 @@ public abstract class PathNavigation {
     }
 
     protected double getGroundY(BlockPos blockPos, double targetY) {
-        return this.level.getBlockState(blockPos.below()).isAir() ? targetY
-                                                                  : WalkNodeEvaluator.getFloorLevel(this.level, blockPos);
+        return this.level.getBlockState(blockPos.below()).isAir() ? targetY : WalkNodeEvaluator.getFloorLevel(this.level, blockPos);
     }
 
     protected void followThePath() {
         this.maxDistanceToWaypoint = this.mob.getBbWidth() > 0.75F ? this.mob.getBbWidth() / 2.0F : 0.75F - this.mob.getBbWidth() / 2.0F;
         Vec3i vec3i = this.path.getNextNodePos();
-        Vec3 nodeDelta = SectorVec3.fromBlockAndFraction(vec3i.getX(), 0.5D, (double) vec3i.getY(),
-                                           vec3i.getZ(), 0.5D)
-                                 .relativeTo(this.mob.sectorPosition());
+        Vec3 nodeDelta = SectorVec3.fromBlockAndFraction(vec3i.getX(), 0.5D, (double) vec3i.getY(), vec3i.getZ(), 0.5D).relativeTo(this.mob.sectorPosition());
         double d0 = Math.abs(nodeDelta.x);
         double d1 = Math.abs(nodeDelta.y);
         double d2 = Math.abs(nodeDelta.z);
@@ -264,21 +258,16 @@ public abstract class PathNavigation {
         if (this.path.getNextNodeIndex() + 1 >= this.path.getNodeCount()) {
             return false;
         }
-        SectorVec3 currentNode = SectorVec3.fromBlockAndFraction(this.path.getNextNode().x, 0.5D,
-                (double) this.path.getNextNode().y, this.path.getNextNode().z, 0.5D);
+        SectorVec3 currentNode = SectorVec3.fromBlockAndFraction(this.path.getNextNode().x, 0.5D, (double) this.path.getNextNode().y, this.path.getNextNode().z, 0.5D);
         SectorVec3 mobPosition = this.getTempMobSectorPos();
         Vec3 mobFromNode = mobPosition.relativeTo(currentNode);
-        if (mobFromNode.lengthSqr() >= 4.0D)
-            return false;
+        if (mobFromNode.lengthSqr() >= 4.0D) return false;
 
         SectorVec3 target = this.path.getNextExactEntityPos(this.mob);
-        if (this.canMoveDirectlyLocal(mobPosition, target))
-            return true;
+        if (this.canMoveDirectlyLocal(mobPosition, target)) return true;
 
         Node following = this.path.getNode(this.path.getNextNodeIndex() + 1);
-        Vec3 nextDirection = SectorVec3.fromBlockAndFraction(following.x, 0.5D, (double) following.y,
-                                               following.z, 0.5D)
-                                     .relativeTo(currentNode);
+        Vec3 nextDirection = SectorVec3.fromBlockAndFraction(following.x, 0.5D, (double) following.y, following.z, 0.5D).relativeTo(currentNode);
         return nextDirection.dot(mobFromNode) > 0.0D;
     }
 
@@ -289,8 +278,7 @@ public abstract class PathNavigation {
     protected void doStuckDetection() {
         SectorVec3 mobPosition = this.getTempMobSectorPos();
         if (this.tick - this.lastStuckCheck > 100) {
-            if (this.lastStuckCheckPos != null
-                    && mobPosition.relativeTo(this.lastStuckCheckPos).lengthSqr() < 2.25D) {
+            if (this.lastStuckCheckPos != null && mobPosition.relativeTo(this.lastStuckCheckPos).lengthSqr() < 2.25D) {
                 this.isStuck = true;
                 this.stop();
             } else {
@@ -307,8 +295,7 @@ public abstract class PathNavigation {
                 this.timeoutTimer += Util.getMillis() - this.lastTimeoutCheck;
             } else {
                 this.timeoutCachedNode = vec3i;
-                SectorVec3 nodePosition = SectorVec3.fromBlockAndFraction(vec3i.getX(), 0.5D,
-                        (double) vec3i.getY(), vec3i.getZ(), 0.5D);
+                SectorVec3 nodePosition = SectorVec3.fromBlockAndFraction(vec3i.getX(), 0.5D, (double) vec3i.getY(), vec3i.getZ(), 0.5D);
                 double d0 = nodePosition.relativeTo(mobPosition).length();
                 this.timeoutLimit = this.mob.getSpeed() > 0.0F ? d0 / (double) this.mob.getSpeed() * 1000.0D : 0.0D;
             }
@@ -346,10 +333,7 @@ public abstract class PathNavigation {
         this.path = null;
     }
 
-    /**
-    * Navigation's reference point. Specialized navigators override this to
-    * preserve their vanilla surface/body-center semantics in exact coordinates.
-    */
+    /** Navigation's reference point. Specialized navigators override this to preserve their vanilla surface/body-center semantics in exact coordinates. */
     protected SectorVec3 getTempMobSectorPos() {
         return this.mob.sectorPosition();
     }
@@ -381,10 +365,15 @@ public abstract class PathNavigation {
     }
 
     protected static boolean isClearForMovementBetween(Mob p_217804_, Vec3 p_217805_, Vec3 p_217806_) {
-        return net.minecraft.world.level.SectorClipper.clip(p_217804_.level,
-                net.minecraft.world.phys.ExactVec3.position(p_217805_),
-                net.minecraft.world.phys.ExactVec3.position(p_217806_).add(0.0D, p_217804_.getBbHeight() * 0.5D, 0.0D),
-                p_217804_, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE).getType() == HitResult.Type.MISS;
+        return net.minecraft.world.level.SectorClipper.clip(
+                                p_217804_.level,
+                                net.minecraft.world.phys.ExactVec3.position(p_217805_),
+                                net.minecraft.world.phys.ExactVec3.position(p_217806_).add(0.0D, p_217804_.getBbHeight() * 0.5D, 0.0D),
+                                p_217804_,
+                                ClipContext.Block.COLLIDER,
+                                ClipContext.Fluid.NONE)
+                        .getType()
+                == HitResult.Type.MISS;
     }
 
     public boolean isStableDestination(BlockPos pPos) {
@@ -409,12 +398,9 @@ public abstract class PathNavigation {
             return false;
         } else if (this.path != null && !this.path.isDone() && this.path.getNodeCount() != 0) {
             Node node = this.path.getEndNode();
-            SectorVec3 nodePosition = SectorVec3.fromBlockAndFraction(node.x, 0.5D, (double) node.y,
-                    node.z, 0.5D);
+            SectorVec3 nodePosition = SectorVec3.fromBlockAndFraction(node.x, 0.5D, (double) node.y, node.z, 0.5D);
             SectorVec3 midpoint = this.mob.sectorPosition().lerpTo(nodePosition, 0.5D);
-            Vec3 delta = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D,
-                                           (double) pPos.getY() + 0.5D, pPos.getZ(), 0.5D)
-                                 .relativeTo(midpoint);
+            Vec3 delta = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 0.5D, pPos.getZ(), 0.5D).relativeTo(midpoint);
             double range = (double) (this.path.getNodeCount() - this.path.getNextNodeIndex());
             return delta.lengthSqr() < range * range;
         } else {

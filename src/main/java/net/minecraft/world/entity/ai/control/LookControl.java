@@ -1,12 +1,13 @@
 package net.minecraft.world.entity.ai.control;
 
-import java.util.Optional;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.Optional;
 
 public class LookControl implements Control {
     protected final Mob mob;
@@ -25,8 +26,7 @@ public class LookControl implements Control {
     }
 
     public void setLookAt(Entity pEntity) {
-        this.setLookAtExact(pEntity.sectorPosition().withY(getWantedY(pEntity)),
-                (float) this.mob.getHeadRotSpeed(), (float) this.mob.getMaxHeadXRot());
+        this.setLookAtExact(pEntity.sectorPosition().withY(getWantedY(pEntity)), (float) this.mob.getHeadRotSpeed(), (float) this.mob.getMaxHeadXRot());
     }
 
     public void setLookAt(Entity pEntity, float pDeltaYaw, float pDeltaPitch) {
@@ -60,12 +60,14 @@ public class LookControl implements Control {
 
         if (this.lookAtCooldown > 0) {
             --this.lookAtCooldown;
-            this.getYRotD().ifPresent((p_181130_) -> {
-                this.mob.yHeadRot = this.rotateTowards(this.mob.yHeadRot, p_181130_, this.yMaxRotSpeed);
-            });
-            this.getXRotD().ifPresent((p_181128_) -> {
-                this.mob.setXRot(this.rotateTowards(this.mob.getXRot(), p_181128_, this.xMaxRotAngle));
-            });
+            this.getYRotD()
+                    .ifPresent(p_181130_ -> {
+                        this.mob.yHeadRot = this.rotateTowards(this.mob.yHeadRot, p_181130_, this.yMaxRotSpeed);
+                    });
+            this.getXRotD()
+                    .ifPresent(p_181128_ -> {
+                        this.mob.setXRot(this.rotateTowards(this.mob.getXRot(), p_181128_, this.xMaxRotAngle));
+                    });
         } else {
             this.mob.yHeadRot = this.rotateTowards(this.mob.yHeadRot, this.mob.yBodyRot, 10.0F);
         }

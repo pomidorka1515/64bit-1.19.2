@@ -1,10 +1,8 @@
 package net.minecraft.world.entity.boss.enderdragon;
-import net.minecraft.world.phys.SectorVec3;
 
 import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -47,8 +45,14 @@ import net.minecraft.world.level.pathfinder.BinaryHeap;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
+
 import org.slf4j.Logger;
+
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 public class EnderDragon extends Mob implements Enemy {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -75,10 +79,8 @@ public class EnderDragon extends Mob implements Enemy {
     public boolean inWall;
     public int dragonDeathTime;
     public float yRotA;
-    @Nullable
-    public EndCrystal nearestCrystal;
-    @Nullable
-    private final EndDragonFight dragonFight;
+    @Nullable public EndCrystal nearestCrystal;
+    @Nullable private final EndDragonFight dragonFight;
     private final EnderDragonPhaseManager phaseManager;
     private int growlTime = 100;
     private float sittingDamageReceived;
@@ -197,8 +199,7 @@ public class EnderDragon extends Mob implements Enemy {
                 this.positions[this.posPointer][1] = this.getY();
                 if (this.level.isClientSide) {
                     if (this.lerpSteps > 0) {
-                        SectorVec3 target = this.exactLerpTarget != null ? this.exactLerpTarget
-                                : SectorVec3.fromApproximate(this.lerpX, this.lerpY, this.lerpZ);
+                        SectorVec3 target = this.exactLerpTarget != null ? this.exactLerpTarget : SectorVec3.fromApproximate(this.lerpX, this.lerpY, this.lerpZ);
                         SectorVec3 interpolated = this.sectorPosition().lerpTo(target, 1.0D / (double) this.lerpSteps);
                         double d2 = Mth.wrapDegrees(this.lerpYRot - (double) this.getYRot());
                         this.setYRot(this.getYRot() + (float) d2 / (float) this.lerpSteps);
@@ -404,22 +405,18 @@ public class EnderDragon extends Mob implements Enemy {
                 BlockState state = this.level.getBlockState(position);
                 if (!state.isAir() && !state.is(BlockTags.DRAGON_TRANSPARENT)) {
                     if (this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) && !state.is(BlockTags.DRAGON_IMMUNE)) {
-                        if (this.level.removeBlock(position, false))
-                            removed = position.immutable();
+                        if (this.level.removeBlock(position, false)) removed = position.immutable();
                     } else {
                         blocked = true;
                     }
                 }
             }
-            if (removed != null)
-                this.level.levelEvent(2008, removed, 0);
+            if (removed != null) this.level.levelEvent(2008, removed, 0);
             return blocked;
         }
         net.minecraft.world.phys.SectorVec3 min = net.minecraft.world.phys.SectorVec3.fromApproximate(pArea.minX, pArea.minY, pArea.minZ);
         net.minecraft.world.phys.SectorVec3 max = net.minecraft.world.phys.SectorVec3.fromApproximate(pArea.maxX, pArea.maxY, pArea.maxZ);
-        return this.checkWalls(AABB.fromSectorBounds(new net.minecraft.world.phys.SectorAABB(
-                min.blockX(), min.subX(), min.y(), min.blockZ(), min.subZ(),
-                max.blockX(), max.subX(), max.y(), max.blockZ(), max.subZ())));
+        return this.checkWalls(AABB.fromSectorBounds(new net.minecraft.world.phys.SectorAABB(min.blockX(), min.subX(), min.y(), min.blockZ(), min.subZ(), max.blockX(), max.subX(), max.y(), max.blockZ(), max.subZ())));
     }
 
     public boolean hurt(EnderDragonPart pPart, DamageSource pSource, float pDamage) {
@@ -712,8 +709,7 @@ public class EnderDragon extends Mob implements Enemy {
         }
     }
 
-    public void checkDespawn() {
-    }
+    public void checkDespawn() {}
 
     public EnderDragonPart[] getSubEntities() {
         return this.subEntities;

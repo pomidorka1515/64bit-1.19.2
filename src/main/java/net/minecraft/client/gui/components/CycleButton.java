@@ -1,11 +1,7 @@
 package net.minecraft.client.gui.components;
 
 import com.google.common.collect.ImmutableList;
-import java.util.Collection;
-import java.util.List;
-import java.util.function.BooleanSupplier;
-import java.util.function.Function;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -17,6 +13,13 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.function.Function;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
@@ -32,7 +35,21 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
     private final OptionInstance.TooltipSupplier<T> tooltipSupplier;
     private final boolean displayOnlyValue;
 
-    CycleButton(int pX, int pY, int pWidth, int pHeight, Component pMessage, Component pName, int pIndex, T pValue, CycleButton.ValueListSupplier<T> pValues, Function<T, Component> pValueStringifier, Function<CycleButton<T>, MutableComponent> pNarrationProvider, CycleButton.OnValueChange<T> pOnValueChange, OptionInstance.TooltipSupplier<T> pTooltipSupplier, boolean pDisplayOnlyValue) {
+    CycleButton(
+            int pX,
+            int pY,
+            int pWidth,
+            int pHeight,
+            Component pMessage,
+            Component pName,
+            int pIndex,
+            T pValue,
+            CycleButton.ValueListSupplier<T> pValues,
+            Function<T, Component> pValueStringifier,
+            Function<CycleButton<T>, MutableComponent> pNarrationProvider,
+            CycleButton.OnValueChange<T> pOnValueChange,
+            OptionInstance.TooltipSupplier<T> pTooltipSupplier,
+            boolean pDisplayOnlyValue) {
         super(pX, pY, pWidth, pHeight, pMessage);
         this.name = pName;
         this.index = pIndex;
@@ -134,15 +151,17 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
     }
 
     public static CycleButton.Builder<Boolean> booleanBuilder(Component pComponentOn, Component pComponentOff) {
-        return (new CycleButton.Builder<Boolean>((p_168902_) -> {
+        return (new CycleButton.Builder<Boolean>(p_168902_ -> {
             return p_168902_ ? pComponentOn : pComponentOff;
-        })).withValues(BOOLEAN_OPTIONS);
+        }))
+                .withValues(BOOLEAN_OPTIONS);
     }
 
     public static CycleButton.Builder<Boolean> onOffBuilder() {
-        return (new CycleButton.Builder<Boolean>((p_168891_) -> {
+        return (new CycleButton.Builder<Boolean>(p_168891_ -> {
             return p_168891_ ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF;
-        })).withValues(BOOLEAN_OPTIONS);
+        }))
+                .withValues(BOOLEAN_OPTIONS);
     }
 
     public static CycleButton.Builder<Boolean> onOffBuilder(boolean pInitialValue) {
@@ -152,12 +171,12 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
     @OnlyIn(Dist.CLIENT)
     public static class Builder<T> {
         private int initialIndex;
-        @Nullable
-        private T initialValue;
+        @Nullable private T initialValue;
         private final Function<T, Component> valueStringifier;
-        private OptionInstance.TooltipSupplier<T> tooltipSupplier = (p_168964_) -> {
-            return ImmutableList.of();
-        };
+        private OptionInstance.TooltipSupplier<T> tooltipSupplier =
+                p_168964_ -> {
+                    return ImmutableList.of();
+                };
         private Function<CycleButton<T>, MutableComponent> narrationProvider = CycleButton::createDefaultNarrationMessage;
         private CycleButton.ValueListSupplier<T> values = CycleButton.ValueListSupplier.create(ImmutableList.of());
         private boolean displayOnlyValue;

@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.item;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -17,11 +16,12 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 
+import javax.annotation.Nullable;
+
 public class PrimedTnt extends Entity {
     private static final EntityDataAccessor<Integer> DATA_FUSE_ID = SynchedEntityData.defineId(PrimedTnt.class, EntityDataSerializers.INT);
     private static final int DEFAULT_FUSE_TIME = 80;
-    @Nullable
-    private LivingEntity owner;
+    @Nullable private LivingEntity owner;
 
     public PrimedTnt(EntityType<? extends PrimedTnt> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
@@ -75,16 +75,14 @@ public class PrimedTnt extends Entity {
         } else {
             this.updateInWaterStateAndDoFluidPushing();
             if (this.level.isClientSide) {
-                this.level.addParticle(ParticleTypes.SMOKE, this.particlePosition(0.0D, 0.5D, 0.0D),
-                        0.0D, 0.0D, 0.0D);
+                this.level.addParticle(ParticleTypes.SMOKE, this.particlePosition(0.0D, 0.5D, 0.0D), 0.0D, 0.0D, 0.0D);
             }
         }
     }
 
     private void explode() {
         float f = 4.0F;
-        this.level.explode(this, this.particlePosition(0.0D, (double) this.getBbHeight() * 0.0625D, 0.0D),
-                4.0F, Explosion.BlockInteraction.BREAK);
+        this.level.explode(this, this.particlePosition(0.0D, (double) this.getBbHeight() * 0.0625D, 0.0D), 4.0F, Explosion.BlockInteraction.BREAK);
     }
 
     protected void addAdditionalSaveData(CompoundTag pCompound) {

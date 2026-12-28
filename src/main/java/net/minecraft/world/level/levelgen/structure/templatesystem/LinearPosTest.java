@@ -2,26 +2,41 @@ package net.minecraft.world.level.levelgen.structure.templatesystem;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
 public class LinearPosTest extends PosRuleTest {
-    public static final Codec<LinearPosTest> CODEC = RecordCodecBuilder.create((p_74160_) -> {
-        return p_74160_.group(Codec.FLOAT.fieldOf("min_chance").orElse(0.0F).forGetter((p_163737_) -> {
-                           return p_163737_.minChance;
-                       }),
-                               Codec.FLOAT.fieldOf("max_chance").orElse(0.0F).forGetter((p_163735_) -> {
-                                   return p_163735_.maxChance;
-                               }),
-                               Codec.INT.fieldOf("min_dist").orElse(0).forGetter((p_163733_) -> {
-                                   return p_163733_.minDist;
-                               }),
-                               Codec.INT.fieldOf("max_dist").orElse(0).forGetter((p_163731_) -> {
-                                   return p_163731_.maxDist;
-                               }))
-                .apply(p_74160_, LinearPosTest::new);
-    });
+    public static final Codec<LinearPosTest> CODEC =
+            RecordCodecBuilder.create(p_74160_ -> {
+                return p_74160_.group(
+                                Codec.FLOAT
+                                        .fieldOf("min_chance")
+                                        .orElse(0.0F)
+                                        .forGetter(p_163737_ -> {
+                                            return p_163737_.minChance;
+                                        }),
+                                Codec.FLOAT
+                                        .fieldOf("max_chance")
+                                        .orElse(0.0F)
+                                        .forGetter(p_163735_ -> {
+                                            return p_163735_.maxChance;
+                                        }),
+                                Codec.INT
+                                        .fieldOf("min_dist")
+                                        .orElse(0)
+                                        .forGetter(p_163733_ -> {
+                                            return p_163733_.minDist;
+                                        }),
+                                Codec.INT
+                                        .fieldOf("max_dist")
+                                        .orElse(0)
+                                        .forGetter(p_163731_ -> {
+                                            return p_163731_.maxDist;
+                                        }))
+                        .apply(p_74160_, LinearPosTest::new);
+            });
     private final float minChance;
     private final float maxChance;
     private final int minDist;

@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -22,8 +21,10 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.SectorVec3;
+
+import javax.annotation.Nullable;
 
 public class NoteBlock extends Block {
     public static final EnumProperty<NoteBlockInstrument> INSTRUMENT = BlockStateProperties.NOTEBLOCK_INSTRUMENT;
@@ -84,8 +85,7 @@ public class NoteBlock extends Block {
         int i = pState.getValue(NOTE);
         float f = (float) Math.pow(2.0D, (double) (i - 12) / 12.0D);
         pLevel.playSound((Player) null, pPos, pState.getValue(INSTRUMENT).getSoundEvent(), SoundSource.RECORDS, 3.0F, f);
-        pLevel.addParticle(ParticleTypes.NOTE, SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 1.2D, pPos.getZ(), 0.5D),
-                (double) i / 24.0D, 0.0D, 0.0D);
+        pLevel.addParticle(ParticleTypes.NOTE, SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 1.2D, pPos.getZ(), 0.5D), (double) i / 24.0D, 0.0D, 0.0D);
         return true;
     }
 

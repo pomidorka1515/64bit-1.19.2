@@ -2,12 +2,15 @@ package net.minecraft.network.chat;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
+
 import it.unimi.dsi.fastutil.ints.Int2IntFunction;
+
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.StringDecomposer;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.function.UnaryOperator;
-import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.StringDecomposer;
 
 public class SubStringSource {
     private final String plainText;
@@ -53,25 +56,37 @@ public class SubStringSource {
     }
 
     public static SubStringSource create(FormattedText pFormattedText) {
-        return create(pFormattedText, (p_178527_) -> { return p_178527_; }, (p_178529_) -> { return p_178529_; });
+        return create(
+                pFormattedText,
+                p_178527_ -> {
+                    return p_178527_;
+                },
+                p_178529_ -> {
+                    return p_178529_;
+                });
     }
 
     public static SubStringSource create(FormattedText pFormattedText, Int2IntFunction pReverseCharModifier, UnaryOperator<String> pTextTransformer) {
         StringBuilder stringbuilder = new StringBuilder();
         List<Style> list = Lists.newArrayList();
-        pFormattedText.visit((p_131249_, p_131250_) -> {
-            StringDecomposer.iterateFormatted(p_131250_, p_131249_, (p_178533_, p_178534_, p_178535_) -> {
-                stringbuilder.appendCodePoint(p_178535_);
-                int i = Character.charCount(p_178535_);
+        pFormattedText.visit(
+                (p_131249_, p_131250_) -> {
+                    StringDecomposer.iterateFormatted(
+                            p_131250_,
+                            p_131249_,
+                            (p_178533_, p_178534_, p_178535_) -> {
+                                stringbuilder.appendCodePoint(p_178535_);
+                                int i = Character.charCount(p_178535_);
 
-                for (int j = 0; j < i; ++j) {
-                    list.add(p_178534_);
-                }
+                                for (int j = 0; j < i; ++j) {
+                                    list.add(p_178534_);
+                                }
 
-                return true;
-            });
-            return Optional.empty();
-        }, Style.EMPTY);
+                                return true;
+                            });
+                    return Optional.empty();
+                },
+                Style.EMPTY);
         return new SubStringSource(pTextTransformer.apply(stringbuilder.toString()), list, pReverseCharModifier);
     }
 }

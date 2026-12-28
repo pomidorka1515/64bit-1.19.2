@@ -1,7 +1,8 @@
 package net.minecraft.world.item;
 
-import java.util.List;
 import net.minecraft.nbt.CompoundTag;
+
+import java.util.List;
 
 public interface DyeableLeatherItem {
     String TAG_COLOR = "color";

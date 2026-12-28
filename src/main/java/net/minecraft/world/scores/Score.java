@@ -1,19 +1,20 @@
 package net.minecraft.world.scores;
 
 import java.util.Comparator;
+
 import javax.annotation.Nullable;
 
 public class Score {
-    public static final Comparator<Score> SCORE_COMPARATOR = (p_83396_, p_83397_) -> {
-        if (p_83396_.getScore() > p_83397_.getScore()) {
-            return 1;
-        } else {
-            return p_83396_.getScore() < p_83397_.getScore() ? -1 : p_83397_.getOwner().compareToIgnoreCase(p_83396_.getOwner());
-        }
-    };
+    public static final Comparator<Score> SCORE_COMPARATOR =
+            (p_83396_, p_83397_) -> {
+                if (p_83396_.getScore() > p_83397_.getScore()) {
+                    return 1;
+                } else {
+                    return p_83396_.getScore() < p_83397_.getScore() ? -1 : p_83397_.getOwner().compareToIgnoreCase(p_83396_.getOwner());
+                }
+            };
     private final Scoreboard scoreboard;
-    @Nullable
-    private final Objective objective;
+    @Nullable private final Objective objective;
     private final String owner;
     private int count;
     private boolean locked;

@@ -6,13 +6,13 @@ import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.MapLike;
 import com.mojang.serialization.RecordBuilder;
+
 import java.util.Optional;
 import java.util.stream.Stream;
 
 /** Strict persistence boundaries; only sampling, never saved world identity, projects to low 64 bits. */
 public final class WorldgenPlacementCodecs {
-    private WorldgenPlacementCodecs() {
-    }
+    private WorldgenPlacementCodecs() {}
 
     /** Unlike optionalFieldOf, a present but invalid placement must not become an absent one. */
     public static <A> MapCodec<Optional<A>> optionalField(Codec<A> codec, String name) {
@@ -38,8 +38,6 @@ public final class WorldgenPlacementCodecs {
     }
 
     public static <A> MapCodec<A> optionalField(Codec<A> codec, String name, A defaultValue) {
-        return optionalField(codec, name).xmap(value -> value.orElse(defaultValue),
-                value -> value.equals(defaultValue) ? Optional.empty() : Optional.of(value));
+        return optionalField(codec, name).xmap(value -> value.orElse(defaultValue), value -> value.equals(defaultValue) ? Optional.empty() : Optional.of(value));
     }
-
 }

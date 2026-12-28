@@ -3,6 +3,7 @@ package com.mojang.realmsclient.gui.screens;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.realmsclient.exception.RealmsServiceException;
+
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
@@ -55,9 +56,16 @@ public class RealmsGenericErrorScreen extends RealmsScreen {
     }
 
     public void init() {
-        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height - 52, 200, 20, Component.literal("Ok"), (p_88686_) -> {
-            this.minecraft.setScreen(this.nextScreen);
-        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 100,
+                        this.height - 52,
+                        200,
+                        20,
+                        Component.literal("Ok"),
+                        p_88686_ -> {
+                            this.minecraft.setScreen(this.nextScreen);
+                        }));
         this.line2Split = MultiLineLabel.create(this.font, this.lines.getSecond(), this.width * 3 / 4);
     }
 

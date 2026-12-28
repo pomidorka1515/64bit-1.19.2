@@ -5,24 +5,7 @@ import com.google.common.hash.Hashing;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.DirectoryStream;
-import java.nio.file.Files;
-import java.nio.file.LinkOption;
-import java.nio.file.Path;
-import java.nio.file.StandardWatchEventKinds;
-import java.nio.file.WatchEvent;
-import java.nio.file.WatchKey;
-import java.nio.file.WatchService;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Consumer;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -40,8 +23,29 @@ import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.slf4j.Logger;
+
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.nio.file.StandardWatchEventKinds;
+import java.nio.file.WatchEvent;
+import java.nio.file.WatchKey;
+import java.nio.file.WatchService;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class PackSelectionScreen extends Screen {
@@ -53,8 +57,7 @@ public class PackSelectionScreen extends Screen {
     private static final ResourceLocation DEFAULT_ICON = new ResourceLocation("textures/misc/unknown_pack.png");
     private final PackSelectionModel model;
     private final Screen lastScreen;
-    @Nullable
-    private PackSelectionScreen.Watcher watcher;
+    @Nullable private PackSelectionScreen.Watcher watcher;
     private long ticksToReload;
     private TransferableSelectionList availablePackList;
     private TransferableSelectionList selectedPackList;
@@ -87,17 +90,36 @@ public class PackSelectionScreen extends Screen {
     }
 
     protected void init() {
-        this.doneButton = this.addRenderableWidget(new Button(this.width / 2 + 4, this.height - 48, 150, 20, CommonComponents.GUI_DONE, (p_100036_) -> {
-            this.onClose();
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 154, this.height - 48, 150, 20, Component.translatable("pack.openFolder"), (p_100004_) -> { Util.getPlatform().openFile(this.packDir); }, new Button.OnTooltip() {
-         public void onTooltip(Button p_170019_, PoseStack p_170020_, int p_170021_, int p_170022_) {
-            PackSelectionScreen.this.renderTooltip(p_170020_, PackSelectionScreen.DIRECTORY_BUTTON_TOOLTIP, p_170021_, p_170022_);
-         }
+        this.doneButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 + 4,
+                                this.height - 48,
+                                150,
+                                20,
+                                CommonComponents.GUI_DONE,
+                                p_100036_ -> {
+                                    this.onClose();
+                                }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 154,
+                        this.height - 48,
+                        150,
+                        20,
+                        Component.translatable("pack.openFolder"),
+                        p_100004_ -> {
+                            Util.getPlatform().openFile(this.packDir);
+                        },
+                        new Button.OnTooltip() {
+                            public void onTooltip(Button p_170019_, PoseStack p_170020_, int p_170021_, int p_170022_) {
+                                PackSelectionScreen.this.renderTooltip(p_170020_, PackSelectionScreen.DIRECTORY_BUTTON_TOOLTIP, p_170021_, p_170022_);
+                            }
 
-         public void narrateTooltip(Consumer<Component> p_170017_) {
-            p_170017_.accept(PackSelectionScreen.DIRECTORY_BUTTON_TOOLTIP);
-         } }));
+                            public void narrateTooltip(Consumer<Component> p_170017_) {
+                                p_170017_.accept(PackSelectionScreen.DIRECTORY_BUTTON_TOOLTIP);
+                            }
+                        }));
         this.availablePackList = new TransferableSelectionList(this.minecraft, 200, this.height, Component.translatable("pack.available.title"));
         this.availablePackList.setLeftPos(this.width / 2 - 4 - 200);
         this.addWidget(this.availablePackList);
@@ -132,7 +154,7 @@ public class PackSelectionScreen extends Screen {
 
     private void updateList(TransferableSelectionList pSelection, Stream<PackSelectionModel.Entry> pModels) {
         pSelection.children().clear();
-        pModels.forEach((p_170000_) -> {
+        pModels.forEach(p_170000_ -> {
             pSelection.children().add(new TransferableSelectionList.PackEntry(this.minecraft, pSelection, this, p_170000_));
         });
     }
@@ -155,12 +177,12 @@ public class PackSelectionScreen extends Screen {
 
     protected static void copyPacks(Minecraft pMinecraft, List<Path> pPacks, Path pOutDir) {
         MutableBoolean mutableboolean = new MutableBoolean();
-        pPacks.forEach((p_170009_) -> {
+        pPacks.forEach(p_170009_ -> {
             try {
                 Stream<Path> stream = Files.walk(p_170009_);
 
                 try {
-                    stream.forEach((p_170005_) -> {
+                    stream.forEach(p_170005_ -> {
                         try {
                             Util.copyBetweenDirs(p_170009_.getParent(), pOutDir, p_170005_);
                         } catch (IOException ioexception1) {
@@ -195,14 +217,18 @@ public class PackSelectionScreen extends Screen {
 
     public void onFilesDrop(List<Path> pPacks) {
         String s = pPacks.stream().map(Path::getFileName).map(Path::toString).collect(Collectors.joining(", "));
-        this.minecraft.setScreen(new ConfirmScreen((p_170012_) -> {
-            if (p_170012_) {
-                copyPacks(this.minecraft, pPacks, this.packDir.toPath());
-                this.reload();
-            }
+        this.minecraft.setScreen(
+                new ConfirmScreen(
+                        p_170012_ -> {
+                            if (p_170012_) {
+                                copyPacks(this.minecraft, pPacks, this.packDir.toPath());
+                                this.reload();
+                            }
 
-            this.minecraft.setScreen(this);
-        }, Component.translatable("pack.dropConfirm"), Component.literal(s)));
+                            this.minecraft.setScreen(this);
+                        },
+                        Component.translatable("pack.dropConfirm"),
+                        Component.literal(s)));
     }
 
     private ResourceLocation loadPackIcon(TextureManager pTextureManager, Pack pPack) {
@@ -210,62 +236,64 @@ public class PackSelectionScreen extends Screen {
             PackResources packresources = pPack.open();
 
             ResourceLocation $$4;
-        label84: {
-            ResourceLocation resourcelocation2;
-            try {
-                InputStream inputstream = packresources.getRootResource("pack.png");
-
-            label86: {
+            label84:
+            {
+                ResourceLocation resourcelocation2;
                 try {
-                    if (inputstream != null) {
-                        String s = pPack.getId();
-                        ResourceLocation resourcelocation1 = new ResourceLocation("minecraft", "pack/" + Util.sanitizeName(s, ResourceLocation::validPathChar) + "/" + Hashing.sha1().hashUnencodedChars(s) + "/icon");
-                        NativeImage nativeimage = NativeImage.read(inputstream);
-                        pTextureManager.register(resourcelocation1, new DynamicTexture(nativeimage));
-                        resourcelocation2 = resourcelocation1;
-                        break label86;
+                    InputStream inputstream = packresources.getRootResource("pack.png");
+
+                    label86:
+                    {
+                        try {
+                            if (inputstream != null) {
+                                String s = pPack.getId();
+                                ResourceLocation resourcelocation1 = new ResourceLocation("minecraft", "pack/" + Util.sanitizeName(s, ResourceLocation::validPathChar) + "/" + Hashing.sha1().hashUnencodedChars(s) + "/icon");
+                                NativeImage nativeimage = NativeImage.read(inputstream);
+                                pTextureManager.register(resourcelocation1, new DynamicTexture(nativeimage));
+                                resourcelocation2 = resourcelocation1;
+                                break label86;
+                            }
+
+                            $$4 = DEFAULT_ICON;
+                        } catch (Throwable throwable2) {
+                            if (inputstream != null) {
+                                try {
+                                    inputstream.close();
+                                } catch (Throwable throwable1) {
+                                    throwable2.addSuppressed(throwable1);
+                                }
+                            }
+
+                            throw throwable2;
+                        }
+
+                        if (inputstream != null) {
+                            inputstream.close();
+                        }
+                        break label84;
                     }
 
-                    $$4 = DEFAULT_ICON;
-                } catch (Throwable throwable2) {
                     if (inputstream != null) {
+                        inputstream.close();
+                    }
+                } catch (Throwable throwable3) {
+                    if (packresources != null) {
                         try {
-                            inputstream.close();
-                        } catch (Throwable throwable1) {
-                            throwable2.addSuppressed(throwable1);
+                            packresources.close();
+                        } catch (Throwable throwable) {
+                            throwable3.addSuppressed(throwable);
                         }
                     }
 
-                    throw throwable2;
+                    throw throwable3;
                 }
 
-                if (inputstream != null) {
-                    inputstream.close();
-                }
-                break label84;
-            }
-
-                if (inputstream != null) {
-                    inputstream.close();
-                }
-            } catch (Throwable throwable3) {
                 if (packresources != null) {
-                    try {
-                        packresources.close();
-                    } catch (Throwable throwable) {
-                        throwable3.addSuppressed(throwable);
-                    }
+                    packresources.close();
                 }
 
-                throw throwable3;
+                return resourcelocation2;
             }
-
-            if (packresources != null) {
-                packresources.close();
-            }
-
-            return resourcelocation2;
-        }
 
             if (packresources != null) {
                 packresources.close();
@@ -281,9 +309,11 @@ public class PackSelectionScreen extends Screen {
     }
 
     private ResourceLocation getPackIcon(Pack p_99990_) {
-        return this.packIcons.computeIfAbsent(p_99990_.getId(), (p_169997_) -> {
-            return this.loadPackIcon(this.minecraft.getTextureManager(), p_99990_);
-        });
+        return this.packIcons.computeIfAbsent(
+                p_99990_.getId(),
+                p_169997_ -> {
+                    return this.loadPackIcon(this.minecraft.getTextureManager(), p_99990_);
+                });
     }
 
     @OnlyIn(Dist.CLIENT)

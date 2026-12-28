@@ -1,6 +1,5 @@
 package net.minecraft.world.level.levelgen.feature;
 
-import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -11,6 +10,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.PointedDripstoneBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DripstoneThickness;
+
+import java.util.function.Consumer;
 
 public class DripstoneUtils {
     protected static double getDripstoneHeight(double pRadius, double pMaxRadius, double pScale, double pMinRadius) {
@@ -76,14 +77,18 @@ public class DripstoneUtils {
     protected static void growPointedDripstone(LevelAccessor pLevel, BlockPos pPos, Direction pDirection, int pHeight, boolean pMergeTip) {
         if (isDripstoneBase(pLevel.getBlockState(pPos.relative(pDirection.getOpposite())))) {
             BlockPos.MutableBlockPos blockpos$mutableblockpos = pPos.mutable();
-            buildBaseToTipColumn(pDirection, pHeight, pMergeTip, (p_190846_) -> {
-                if (p_190846_.is(Blocks.POINTED_DRIPSTONE)) {
-                    p_190846_ = p_190846_.setValue(PointedDripstoneBlock.WATERLOGGED, Boolean.valueOf(pLevel.isWaterAt(blockpos$mutableblockpos)));
-                }
+            buildBaseToTipColumn(
+                    pDirection,
+                    pHeight,
+                    pMergeTip,
+                    p_190846_ -> {
+                        if (p_190846_.is(Blocks.POINTED_DRIPSTONE)) {
+                            p_190846_ = p_190846_.setValue(PointedDripstoneBlock.WATERLOGGED, Boolean.valueOf(pLevel.isWaterAt(blockpos$mutableblockpos)));
+                        }
 
-                pLevel.setBlock(blockpos$mutableblockpos, p_190846_, 2);
-                blockpos$mutableblockpos.move(pDirection);
-            });
+                        pLevel.setBlock(blockpos$mutableblockpos, p_190846_, 2);
+                        blockpos$mutableblockpos.move(pDirection);
+                    });
         }
     }
 

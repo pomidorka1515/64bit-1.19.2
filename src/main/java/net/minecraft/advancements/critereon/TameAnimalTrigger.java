@@ -1,6 +1,7 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.animal.Animal;
@@ -20,9 +21,11 @@ public class TameAnimalTrigger extends SimpleCriterionTrigger<TameAnimalTrigger.
 
     public void trigger(ServerPlayer pPlayer, Animal pEntity) {
         LootContext lootcontext = EntityPredicate.createContext(pPlayer, pEntity);
-        this.trigger(pPlayer, (p_68838_) -> {
-            return p_68838_.matches(lootcontext);
-        });
+        this.trigger(
+                pPlayer,
+                p_68838_ -> {
+                    return p_68838_.matches(lootcontext);
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {

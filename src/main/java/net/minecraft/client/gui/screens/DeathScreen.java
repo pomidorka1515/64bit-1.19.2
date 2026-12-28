@@ -2,8 +2,7 @@ package net.minecraft.client.gui.screens;
 
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.ClickEvent;
@@ -12,6 +11,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class DeathScreen extends Screen {
@@ -30,19 +33,41 @@ public class DeathScreen extends Screen {
     protected void init() {
         this.delayTicker = 0;
         this.exitButtons.clear();
-        this.exitButtons.add(this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 72, 200, 20, this.hardcore ? Component.translatable("deathScreen.spectate") : Component.translatable("deathScreen.respawn"), (p_95930_) -> {
-            this.minecraft.player.respawn();
-            this.minecraft.setScreen((Screen) null);
-        })));
-        this.exitButtons.add(this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 96, 200, 20, Component.translatable("deathScreen.titleScreen"), (p_95925_) -> {
-            if (this.hardcore) {
-                this.exitToTitleScreen();
-            } else {
-                ConfirmScreen confirmscreen = new ConfirmScreen(this::confirmResult, Component.translatable("deathScreen.quit.confirm"), CommonComponents.EMPTY, Component.translatable("deathScreen.titleScreen"), Component.translatable("deathScreen.respawn"));
-                this.minecraft.setScreen(confirmscreen);
-                confirmscreen.setDelay(20);
-            }
-        })));
+        this.exitButtons.add(
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 - 100,
+                                this.height / 4 + 72,
+                                200,
+                                20,
+                                this.hardcore ? Component.translatable("deathScreen.spectate") : Component.translatable("deathScreen.respawn"),
+                                p_95930_ -> {
+                                    this.minecraft.player.respawn();
+                                    this.minecraft.setScreen((Screen) null);
+                                })));
+        this.exitButtons.add(
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 - 100,
+                                this.height / 4 + 96,
+                                200,
+                                20,
+                                Component.translatable("deathScreen.titleScreen"),
+                                p_95925_ -> {
+                                    if (this.hardcore) {
+                                        this.exitToTitleScreen();
+                                    } else {
+                                        ConfirmScreen confirmscreen =
+                                                new ConfirmScreen(
+                                                        this::confirmResult,
+                                                        Component.translatable("deathScreen.quit.confirm"),
+                                                        CommonComponents.EMPTY,
+                                                        Component.translatable("deathScreen.titleScreen"),
+                                                        Component.translatable("deathScreen.respawn"));
+                                        this.minecraft.setScreen(confirmscreen);
+                                        confirmscreen.setDelay(20);
+                                    }
+                                })));
 
         for (Button button : this.exitButtons) {
             button.active = false;

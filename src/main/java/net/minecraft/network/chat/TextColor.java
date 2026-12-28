@@ -3,29 +3,45 @@ package net.minecraft.network.chat;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+
+import net.minecraft.ChatFormatting;
+
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Stream;
+
 import javax.annotation.Nullable;
-import net.minecraft.ChatFormatting;
 
 public final class TextColor {
     private static final String CUSTOM_COLOR_PREFIX = "#";
-    public static final Codec<TextColor> CODEC = Codec.STRING.comapFlatMap((p_237299_) -> {
-        TextColor textcolor = parseColor(p_237299_);
-        return textcolor != null ? DataResult.success(textcolor) : DataResult.error("String is not a valid color name or hex color code");
-    }, TextColor::serialize);
-    private static final Map<ChatFormatting, TextColor> LEGACY_FORMAT_TO_COLOR = Stream.of(ChatFormatting.values()).filter(ChatFormatting::isColor).collect(ImmutableMap.toImmutableMap(Function.identity(), (p_237301_) -> {
-        return new TextColor(p_237301_.getColor(), p_237301_.getName());
-    }));
-    private static final Map<String, TextColor> NAMED_COLORS = LEGACY_FORMAT_TO_COLOR.values().stream().collect(ImmutableMap.toImmutableMap((p_237297_) -> {
-        return p_237297_.name;
-    }, Function.identity()));
+    public static final Codec<TextColor> CODEC =
+            Codec.STRING.comapFlatMap(
+                    p_237299_ -> {
+                        TextColor textcolor = parseColor(p_237299_);
+                        return textcolor != null ? DataResult.success(textcolor) : DataResult.error("String is not a valid color name or hex color code");
+                    },
+                    TextColor::serialize);
+    private static final Map<ChatFormatting, TextColor> LEGACY_FORMAT_TO_COLOR =
+            Stream.of(ChatFormatting.values())
+                    .filter(ChatFormatting::isColor)
+                    .collect(
+                            ImmutableMap.toImmutableMap(
+                                    Function.identity(),
+                                    p_237301_ -> {
+                                        return new TextColor(p_237301_.getColor(), p_237301_.getName());
+                                    }));
+    private static final Map<String, TextColor> NAMED_COLORS =
+            LEGACY_FORMAT_TO_COLOR.values().stream()
+                    .collect(
+                            ImmutableMap.toImmutableMap(
+                                    p_237297_ -> {
+                                        return p_237297_.name;
+                                    },
+                                    Function.identity()));
     private final int value;
-    @Nullable
-    private final String name;
+    @Nullable private final String name;
 
     private TextColor(int pValue, String pName) {
         this.value = pValue;

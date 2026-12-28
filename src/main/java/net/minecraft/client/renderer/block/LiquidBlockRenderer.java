@@ -1,6 +1,7 @@
 package net.minecraft.client.renderer.block;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -61,8 +62,7 @@ public class LiquidBlockRenderer {
             if (voxelshape1.isEmpty()) return false;
             // A full neighbor covers every touching fluid face. An upward face
             // below Y=1 does not touch it (same epsilon as Shapes.blockOccudes).
-            if (voxelshape1 == Shapes.block())
-                return pFace != Direction.UP || Math.abs((double) pHeight - 1.0D) <= 1.0E-7D;
+            if (voxelshape1 == Shapes.block()) return pFace != Direction.UP || Math.abs((double) pHeight - 1.0D) <= 1.0E-7D;
             VoxelShape voxelshape = Shapes.box(0.0D, 0.0D, 0.0D, 1.0D, (double) pHeight, 1.0D);
             return Shapes.blockOccudes(voxelshape, voxelshape1, pFace);
         } else {

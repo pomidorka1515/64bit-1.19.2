@@ -1,10 +1,11 @@
 package net.minecraft.world.level.chunk;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LightLayer;
+
+import javax.annotation.Nullable;
 
 public interface LightChunkGetter {
     @Nullable
@@ -15,8 +16,7 @@ public interface LightChunkGetter {
         return this.getChunkForLighting(Int1088.fromLong(pChunkX), Int1088.fromLong(pChunkZ));
     }
 
-    default void onLightUpdate(LightLayer pLayer, SectionPos pPos) {
-    }
+    default void onLightUpdate(LightLayer pLayer, SectionPos pPos) {}
 
     BlockGetter getLevel();
 }

@@ -1,7 +1,5 @@
 package net.minecraft.world.level.redstone;
 
-import java.util.Locale;
-import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -12,6 +10,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.Locale;
+
+import javax.annotation.Nullable;
 
 public interface NeighborUpdater {
     Direction[] UPDATE_ORDER = new Direction[] {Direction.WEST, Direction.EAST, Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH};
@@ -42,13 +44,15 @@ public interface NeighborUpdater {
         } catch (Throwable throwable) {
             CrashReport crashreport = CrashReport.forThrowable(throwable, "Exception while updating neighbours");
             CrashReportCategory crashreportcategory = crashreport.addCategory("Block being updated");
-            crashreportcategory.setDetail("Source block type", () -> {
-                try {
-                    return String.format(Locale.ROOT, "ID #%s (%s // %s)", Registry.BLOCK.getKey(p_230767_), p_230767_.getDescriptionId(), p_230767_.getClass().getCanonicalName());
-                } catch (Throwable throwable1) {
-                    return "ID #" + Registry.BLOCK.getKey(p_230767_);
-                }
-            });
+            crashreportcategory.setDetail(
+                    "Source block type",
+                    () -> {
+                        try {
+                            return String.format(Locale.ROOT, "ID #%s (%s // %s)", Registry.BLOCK.getKey(p_230767_), p_230767_.getDescriptionId(), p_230767_.getClass().getCanonicalName());
+                        } catch (Throwable throwable1) {
+                            return "ID #" + Registry.BLOCK.getKey(p_230767_);
+                        }
+                    });
             CrashReportCategory.populateBlockDetails(crashreportcategory, p_230764_, p_230766_, p_230765_);
             throw new ReportedException(crashreport);
         }

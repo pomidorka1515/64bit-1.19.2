@@ -7,6 +7,7 @@ import jdk.jfr.EventType;
 import jdk.jfr.Label;
 import jdk.jfr.Name;
 import jdk.jfr.StackTrace;
+
 import net.minecraft.obfuscate.DontObfuscate;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.ChunkPos;
@@ -21,21 +22,27 @@ import net.minecraft.world.level.Level;
 public class ChunkGenerationEvent extends Event {
     public static final String EVENT_NAME = "minecraft.ChunkGeneration";
     public static final EventType TYPE = EventType.getEventType(ChunkGenerationEvent.class);
+
     @Name("worldPosX")
     @Label("First Block X World Position")
     public final String worldPosX;
+
     @Name("worldPosZ")
     @Label("First Block Z World Position")
     public final String worldPosZ;
+
     @Name("chunkPosX")
     @Label("Chunk X Position")
     public final String chunkPosX;
+
     @Name("chunkPosZ")
     @Label("Chunk Z Position")
     public final String chunkPosZ;
+
     @Name("status")
     @Label("Status")
     public final String targetStatus;
+
     @Name("level")
     @Label("Level")
     public final String level;
@@ -57,7 +64,6 @@ public class ChunkGenerationEvent extends Event {
         public static final String STATUS = "status";
         public static final String LEVEL = "level";
 
-        private Fields() {
-        }
+        private Fields() {}
     }
 }

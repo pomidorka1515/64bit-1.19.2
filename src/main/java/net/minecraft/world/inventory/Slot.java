@@ -1,12 +1,15 @@
 package net.minecraft.world.inventory;
 
 import com.mojang.datafixers.util.Pair;
-import java.util.Optional;
-import javax.annotation.Nullable;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+
+import java.util.Optional;
+
+import javax.annotation.Nullable;
 
 public class Slot {
     private final int slot;
@@ -29,14 +32,11 @@ public class Slot {
         }
     }
 
-    protected void onQuickCraft(ItemStack pStack, int pAmount) {
-    }
+    protected void onQuickCraft(ItemStack pStack, int pAmount) {}
 
-    protected void onSwapCraft(int pNumItemsCrafted) {
-    }
+    protected void onSwapCraft(int pNumItemsCrafted) {}
 
-    protected void checkTakeAchievements(ItemStack pStack) {
-    }
+    protected void checkTakeAchievements(ItemStack pStack) {}
 
     public void onTake(Player pPlayer, ItemStack pStack) {
         this.setChanged();
@@ -115,7 +115,7 @@ public class Slot {
 
     public ItemStack safeTake(int pCount, int pDecrement, Player pPlayer) {
         Optional<ItemStack> optional = this.tryRemove(pCount, pDecrement, pPlayer);
-        optional.ifPresent((p_150655_) -> {
+        optional.ifPresent(p_150655_ -> {
             this.onTake(pPlayer, p_150655_);
         });
         return optional.orElse(ItemStack.EMPTY);

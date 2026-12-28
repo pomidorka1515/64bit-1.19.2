@@ -4,8 +4,7 @@ import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
-import java.util.List;
-import java.util.Locale;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
@@ -25,7 +24,11 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.pools.JigsawJunction;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+
 import org.slf4j.Logger;
+
+import java.util.List;
+import java.util.Locale;
 
 public class PoolElementStructurePiece extends StructurePiece {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -51,14 +54,18 @@ public class PoolElementStructurePiece extends StructurePiece {
         this.position = new BlockPos(NbtUtils.readInt1088(pTag, "PosX"), pTag.getInt("PosY"), NbtUtils.readInt1088(pTag, "PosZ"));
         this.groundLevelDelta = pTag.getInt("ground_level_delta");
         DynamicOps<Tag> dynamicops = RegistryOps.create(NbtOps.INSTANCE, pContext.registryAccess());
-        this.element = StructurePoolElement.CODEC.parse(dynamicops, pTag.getCompound("pool_element")).resultOrPartial(LOGGER::error).orElseThrow(() -> {
-            return new IllegalStateException("Invalid pool element found");
-        });
+        this.element =
+                StructurePoolElement.CODEC
+                        .parse(dynamicops, pTag.getCompound("pool_element"))
+                        .resultOrPartial(LOGGER::error)
+                        .orElseThrow(() -> {
+                            return new IllegalStateException("Invalid pool element found");
+                        });
         this.rotation = Rotation.valueOf(pTag.getString("rotation"));
         this.boundingBox = this.element.getBoundingBox(this.structureTemplateManager, this.position, this.rotation);
         ListTag listtag = pTag.getList("junctions", 10);
         this.junctions.clear();
-        listtag.forEach((p_204943_) -> {
+        listtag.forEach(p_204943_ -> {
             this.junctions.add(JigsawJunction.deserialize(new Dynamic<>(dynamicops, p_204943_)));
         });
     }
@@ -69,9 +76,12 @@ public class PoolElementStructurePiece extends StructurePiece {
         NbtUtils.writeInt1088(pTag, "PosZ", this.position.getZ());
         pTag.putInt("ground_level_delta", this.groundLevelDelta);
         DynamicOps<Tag> dynamicops = RegistryOps.create(NbtOps.INSTANCE, pContext.registryAccess());
-        StructurePoolElement.CODEC.encodeStart(dynamicops, this.element).resultOrPartial(LOGGER::error).ifPresent((p_163125_) -> {
-            pTag.put("pool_element", p_163125_);
-        });
+        StructurePoolElement.CODEC
+                .encodeStart(dynamicops, this.element)
+                .resultOrPartial(LOGGER::error)
+                .ifPresent(p_163125_ -> {
+                    pTag.put("pool_element", p_163125_);
+                });
         pTag.putString("rotation", this.rotation.name());
         ListTag listtag = new ListTag();
 

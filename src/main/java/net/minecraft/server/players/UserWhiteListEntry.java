@@ -2,6 +2,7 @@ package net.minecraft.server.players;
 
 import com.google.gson.JsonObject;
 import com.mojang.authlib.GameProfile;
+
 import java.util.UUID;
 
 public class UserWhiteListEntry extends StoredUserEntry<GameProfile> {

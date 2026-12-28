@@ -8,12 +8,23 @@ import com.google.common.util.concurrent.MoreExecutors;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
+
 import it.unimi.dsi.fastutil.Hash;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.TimeSource;
+import net.minecraft.world.level.block.state.properties.Property;
+
+import org.slf4j.Logger;
+
 import java.io.File;
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
@@ -63,16 +74,8 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 
-import net.minecraft.core.SectionPos;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.Bootstrap;
-import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
-import net.minecraft.util.TimeSource;
-import net.minecraft.world.level.block.state.properties.Property;
-import org.slf4j.Logger;
+import javax.annotation.Nullable;
 
 public class Util {
     static final Logger LOGGER = LogUtils.getLogger();
@@ -84,20 +87,23 @@ public class Util {
     private static final ExecutorService IO_POOL = makeIoExecutor();
     private static final DateTimeFormatter FILENAME_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss", Locale.ROOT);
     public static TimeSource.NanoTimeSource timeSource = System::nanoTime;
-    public static final Ticker TICKER = new Ticker() {
-        public long read() {
-            return Util.timeSource.getAsLong();
-        }
-    };
+    public static final Ticker TICKER =
+            new Ticker() {
+                public long read() {
+                    return Util.timeSource.getAsLong();
+                }
+            };
     public static final UUID NIL_UUID = new UUID(0L, 0L);
-    public static final FileSystemProvider ZIP_FILE_SYSTEM_PROVIDER = FileSystemProvider.installedProviders().stream().filter((p_201865_) -> {
-                                                                                                                          return p_201865_.getScheme().equalsIgnoreCase("jar");
-                                                                                                                      })
-                                                                              .findFirst()
-                                                                              .orElseThrow(() -> {
-                                                                                  return new IllegalStateException("No jar file system provider found");
-                                                                              });
-    private static Consumer<String> thePauser = (p_201905_) -> {};
+    public static final FileSystemProvider ZIP_FILE_SYSTEM_PROVIDER =
+            FileSystemProvider.installedProviders().stream()
+                    .filter(p_201865_ -> {
+                        return p_201865_.getScheme().equalsIgnoreCase("jar");
+                    })
+                    .findFirst()
+                    .orElseThrow(() -> {
+                        return new IllegalStateException("No jar file system provider found");
+                    });
+    private static Consumer<String> thePauser = p_201905_ -> {};
 
     public static <K, V> Collector<Map.Entry<? extends K, ? extends V>, ?, Map<K, V>> toMap() {
         return Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue);
@@ -133,21 +139,27 @@ public class Util {
         if (i <= 0) {
             executorservice = MoreExecutors.newDirectExecutorService();
         } else {
-            executorservice = new ForkJoinPool(i, (p_201863_) -> {
-                ForkJoinWorkerThread forkjoinworkerthread = new ForkJoinWorkerThread(p_201863_) {
-                    protected void onTermination(Throwable p_211561_) {
-                        if (p_211561_ != null) {
-                            Util.LOGGER.warn("{} died", this.getName(), p_211561_);
-                        } else {
-                            Util.LOGGER.debug("{} shutdown", (Object) this.getName());
-                        }
+            executorservice =
+                    new ForkJoinPool(
+                            i,
+                            p_201863_ -> {
+                                ForkJoinWorkerThread forkjoinworkerthread =
+                                        new ForkJoinWorkerThread(p_201863_) {
+                                            protected void onTermination(Throwable p_211561_) {
+                                                if (p_211561_ != null) {
+                                                    Util.LOGGER.warn("{} died", this.getName(), p_211561_);
+                                                } else {
+                                                    Util.LOGGER.debug("{} shutdown", (Object) this.getName());
+                                                }
 
-                        super.onTermination(p_211561_);
-                    }
-                };
-                forkjoinworkerthread.setName("Worker-" + pServiceName + "-" + WORKER_COUNT.getAndIncrement());
-                return forkjoinworkerthread;
-            }, Util::onThreadException, true);
+                                                super.onTermination(p_211561_);
+                                            }
+                                        };
+                                forkjoinworkerthread.setName("Worker-" + pServiceName + "-" + WORKER_COUNT.getAndIncrement());
+                                return forkjoinworkerthread;
+                            },
+                            Util::onThreadException,
+                            true);
         }
 
         return executorservice;
@@ -204,7 +216,7 @@ public class Util {
     }
 
     private static ExecutorService makeIoExecutor() {
-        return Executors.newCachedThreadPool((p_201860_) -> {
+        return Executors.newCachedThreadPool(p_201860_ -> {
             Thread thread = new Thread(p_201860_);
             thread.setName("IO-Worker-" + WORKER_COUNT.getAndIncrement());
             thread.setUncaughtExceptionHandler(Util::onThreadException);
@@ -237,34 +249,38 @@ public class Util {
     }
 
     public static Runnable wrapThreadWithTaskName(String pName, Runnable pTask) {
-        return SharedConstants.IS_RUNNING_IN_IDE ? () -> {
-            Thread thread = Thread.currentThread();
-            String s = thread.getName();
-            thread.setName(pName);
+        return SharedConstants.IS_RUNNING_IN_IDE
+                ? () -> {
+                    Thread thread = Thread.currentThread();
+                    String s = thread.getName();
+                    thread.setName(pName);
 
-            try {
-                pTask.run();
-            } finally {
-                thread.setName(s);
-            }
-        } : pTask;
+                    try {
+                        pTask.run();
+                    } finally {
+                        thread.setName(s);
+                    }
+                }
+                : pTask;
     }
 
     public static <V> Supplier<V> wrapThreadWithTaskName(String pName, Supplier<V> pTask) {
-        return SharedConstants.IS_RUNNING_IN_IDE ? () -> {
-            Thread thread = Thread.currentThread();
-            String s = thread.getName();
-            thread.setName(pName);
+        return SharedConstants.IS_RUNNING_IN_IDE
+                ? () -> {
+                    Thread thread = Thread.currentThread();
+                    String s = thread.getName();
+                    thread.setName(pName);
 
-            Object object;
-            try {
-                object = pTask.get();
-            } finally {
-                thread.setName(s);
-            }
+                    Object object;
+                    try {
+                        object = pTask.get();
+                    } finally {
+                        thread.setName(s);
+                    }
 
-            return (V) object;
-        } : pTask;
+                    return (V) object;
+                }
+                : pTask;
     }
 
     public static Util.OS getPlatform() {
@@ -286,9 +302,10 @@ public class Util {
 
     public static Stream<String> getVmArguments() {
         RuntimeMXBean runtimemxbean = ManagementFactory.getRuntimeMXBean();
-        return runtimemxbean.getInputArguments().stream().filter((p_201903_) -> {
-            return p_201903_.startsWith("-X");
-        });
+        return runtimemxbean.getInputArguments().stream()
+                .filter(p_201903_ -> {
+                    return p_201903_.startsWith("-X");
+                });
     }
 
     public static <T> T lastOf(List<T> pList) {
@@ -362,7 +379,7 @@ public class Util {
             return pFutures.get(0).thenApply(List::of);
         } else {
             CompletableFuture<Void> completablefuture = CompletableFuture.allOf(pFutures.toArray(new CompletableFuture[0]));
-            return completablefuture.thenApply((p_203746_) -> {
+            return completablefuture.thenApply(p_203746_ -> {
                 return pFutures.stream().map(CompletableFuture::join).toList();
             });
         }
@@ -375,32 +392,37 @@ public class Util {
 
     public static <V> CompletableFuture<List<V>> sequenceFailFastAndCancel(List<? extends CompletableFuture<? extends V>> p_214685_) {
         CompletableFuture<List<V>> completablefuture = new CompletableFuture<>();
-        return fallibleSequence(p_214685_, (p_214630_) -> {
-            for (CompletableFuture<? extends V> completablefuture1 : p_214685_) {
-                completablefuture1.cancel(true);
-            }
+        return fallibleSequence(
+                        p_214685_,
+                        p_214630_ -> {
+                            for (CompletableFuture<? extends V> completablefuture1 : p_214685_) {
+                                completablefuture1.cancel(true);
+                            }
 
-            completablefuture.completeExceptionally(p_214630_);
-        }).applyToEither(completablefuture, Function.identity());
+                            completablefuture.completeExceptionally(p_214630_);
+                        })
+                .applyToEither(completablefuture, Function.identity());
     }
 
     private static <V> CompletableFuture<List<V>> fallibleSequence(List<? extends CompletableFuture<? extends V>> p_214632_, Consumer<Throwable> p_214633_) {
         List<V> list = Lists.newArrayListWithCapacity(p_214632_.size());
         CompletableFuture<?>[] completablefuture = new CompletableFuture[p_214632_.size()];
-        p_214632_.forEach((p_214641_) -> {
+        p_214632_.forEach(p_214641_ -> {
             int i = list.size();
             list.add((V) null);
-            completablefuture[i] = p_214641_.whenComplete((p_214650_, p_214651_) -> {
-                if (p_214651_ != null) {
-                    p_214633_.accept(p_214651_);
-                } else {
-                    list.set(i, p_214650_);
-                }
-            });
+            completablefuture[i] =
+                    p_214641_.whenComplete((p_214650_, p_214651_) -> {
+                        if (p_214651_ != null) {
+                            p_214633_.accept(p_214651_);
+                        } else {
+                            list.set(i, p_214650_);
+                        }
+                    });
         });
-        return CompletableFuture.allOf(completablefuture).thenApply((p_214626_) -> {
-            return list;
-        });
+        return CompletableFuture.allOf(completablefuture)
+                .thenApply(p_214626_ -> {
+                    return list;
+                });
     }
 
     public static <T> Optional<T> ifElse(Optional<T> pOpt, Consumer<T> pConsumer, Runnable pOrElse) {
@@ -609,7 +631,7 @@ public class Util {
     }
 
     public static Consumer<String> prefix(String pPrefix, Consumer<String> pConsumer) {
-        return (p_214645_) -> {
+        return p_214645_ -> {
             pConsumer.accept(pPrefix + p_214645_);
         };
     }
@@ -644,18 +666,19 @@ public class Util {
     }
 
     public static void startTimerHackThread() {
-        Thread thread = new Thread("Timer hack thread") {
-            public void run() {
-                while (true) {
-                    try {
-                        Thread.sleep(2147483647L);
-                    } catch (InterruptedException interruptedexception) {
-                        Util.LOGGER.warn("Timer hack thread interrupted, that really should not happen");
-                        return;
+        Thread thread =
+                new Thread("Timer hack thread") {
+                    public void run() {
+                        while (true) {
+                            try {
+                                Thread.sleep(2147483647L);
+                            } catch (InterruptedException interruptedexception) {
+                                Util.LOGGER.warn("Timer hack thread interrupted, that really should not happen");
+                                return;
+                            }
+                        }
                     }
-                }
-            }
-        };
+                };
         thread.setDaemon(true);
         thread.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER));
         thread.start();
@@ -668,9 +691,12 @@ public class Util {
     }
 
     public static String sanitizeName(String pFileName, CharPredicate pCharacterValidator) {
-        return pFileName.toLowerCase(Locale.ROOT).chars().mapToObj((p_214666_) -> {
-                                                             return pCharacterValidator.test((char) p_214666_) ? Character.toString((char) p_214666_) : "_";
-                                                         })
+        return pFileName
+                .toLowerCase(Locale.ROOT)
+                .chars()
+                .mapToObj(p_214666_ -> {
+                    return pCharacterValidator.test((char) p_214666_) ? Character.toString((char) p_214666_) : "_";
+                })
                 .collect(Collectors.joining());
     }
 
@@ -693,9 +719,11 @@ public class Util {
             private final Map<Pair<T, U>, R> cache = Maps.newHashMap();
 
             public R apply(T p_214700_, U p_214701_) {
-                return this.cache.computeIfAbsent(Pair.of(p_214700_, p_214701_), (p_214698_) -> {
-                    return pMemoBiFunction.apply(p_214698_.getFirst(), p_214698_.getSecond());
-                });
+                return this.cache.computeIfAbsent(
+                        Pair.of(p_214700_, p_214701_),
+                        p_214698_ -> {
+                            return pMemoBiFunction.apply(p_214698_.getFirst(), p_214698_.getSecond());
+                        });
             }
 
             public String toString() {
@@ -797,8 +825,7 @@ public class Util {
         return object2intmap;
     }
 
-    static enum IdentityStrategy implements Hash
-    .Strategy<Object> {
+    static enum IdentityStrategy implements Hash.Strategy<Object> {
         INSTANCE;
 
         public int hashCode(Object pObject) {
@@ -833,9 +860,12 @@ public class Util {
 
         public void openUrl(URL pUrl) {
             try {
-                Process process = AccessController.doPrivileged((PrivilegedExceptionAction<Process>) (() -> {
-                    return Runtime.getRuntime().exec(this.getOpenUrlArguments(pUrl));
-                }));
+                Process process =
+                        AccessController.doPrivileged(
+                                (PrivilegedExceptionAction<Process>)
+                                        (() -> {
+                                            return Runtime.getRuntime().exec(this.getOpenUrlArguments(pUrl));
+                                        }));
                 process.getInputStream().close();
                 process.getErrorStream().close();
                 process.getOutputStream().close();
@@ -883,10 +913,8 @@ public class Util {
     }
 
     public static boolean safeCompare(Object a, Object b) {
-        if (a == b)
-            return true;
-        if (a == null || b == null)
-            return false;
+        if (a == b) return true;
+        if (a == null || b == null) return false;
         return a.equals(b);
     }
 }

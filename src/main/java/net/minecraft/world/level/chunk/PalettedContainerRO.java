@@ -1,13 +1,15 @@
 package net.minecraft.world.level.chunk;
 
 import com.mojang.serialization.DataResult;
+
+import net.minecraft.core.IdMap;
+import net.minecraft.network.FriendlyByteBuf;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.LongStream;
-import net.minecraft.core.IdMap;
-import net.minecraft.network.FriendlyByteBuf;
 
 public interface PalettedContainerRO<T> {
     T get(long p_238291_, int p_238292_, long p_238293_);
@@ -26,8 +28,7 @@ public interface PalettedContainerRO<T> {
 
     PalettedContainerRO.PackedData<T> pack(IdMap<T> p_238441_, PalettedContainer.Strategy p_238442_);
 
-    public static record PackedData<T>(List<T> paletteEntries, Optional<LongStream> storage) {
-    }
+    public static record PackedData<T>(List<T> paletteEntries, Optional<LongStream> storage) {}
 
     public interface Unpacker<T, C extends PalettedContainerRO<T>> {
         DataResult<C> read(IdMap<T> p_238364_, PalettedContainer.Strategy p_238365_, PalettedContainerRO.PackedData<T> p_238366_);

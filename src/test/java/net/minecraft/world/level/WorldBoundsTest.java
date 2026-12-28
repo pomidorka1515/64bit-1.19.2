@@ -4,19 +4,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-
-import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Cursor3D;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+
 import org.junit.jupiter.api.Test;
+
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
 
 class WorldBoundsTest {
     private static volatile long productSink;
@@ -51,8 +51,7 @@ class WorldBoundsTest {
         assertEquals(Long.MAX_VALUE, WorldBounds.signedDifferenceAsLong(Int1088.of(Long.MIN_VALUE, 0L), Int1088.ZERO));
         assertEquals(Long.MIN_VALUE, WorldBounds.signedDifferenceAsLong(Int1088.MIN, Int1088.MAX));
         boolean[] exact = new boolean[1];
-        for (long delta : new long[] {-WorldBounds.MAX_SAFE_LOCAL_SPAN - 1L, -WorldBounds.MAX_SAFE_LOCAL_SPAN,
-                -1L, 0L, 1L, WorldBounds.MAX_SAFE_LOCAL_SPAN, WorldBounds.MAX_SAFE_LOCAL_SPAN + 1L}) {
+        for (long delta : new long[] {-WorldBounds.MAX_SAFE_LOCAL_SPAN - 1L, -WorldBounds.MAX_SAFE_LOCAL_SPAN, -1L, 0L, 1L, WorldBounds.MAX_SAFE_LOCAL_SPAN, WorldBounds.MAX_SAFE_LOCAL_SPAN + 1L}) {
             Int1088 value = boundary.add(Int1088.fromLong(delta));
             assertEquals((double) delta, WorldBounds.signedDifference(value, boundary, exact));
             assertEquals(Math.abs(delta) <= WorldBounds.MAX_SAFE_LOCAL_SPAN, exact[0]);
@@ -63,14 +62,23 @@ class WorldBoundsTest {
 
     @Test
     void fullWidthRangesAndDifferencesMatchBigInteger() {
-        Int1088[] edges = {Int1088.MIN, Int1088.MIN.add(Int1088.ONE), Int1088.fromLong(Long.MIN_VALUE),
-                Int1088.fromLong(-1L), Int1088.ZERO, Int1088.ONE, Int1088.fromLong(Long.MAX_VALUE),
-                Int1088.of(Long.MIN_VALUE, 0L), Int1088.of(-1L, 0L), Int1088.of(0L, 1L), Int1088.MAX};
+        Int1088[] edges = {
+            Int1088.MIN,
+            Int1088.MIN.add(Int1088.ONE),
+            Int1088.fromLong(Long.MIN_VALUE),
+            Int1088.fromLong(-1L),
+            Int1088.ZERO,
+            Int1088.ONE,
+            Int1088.fromLong(Long.MAX_VALUE),
+            Int1088.of(Long.MIN_VALUE, 0L),
+            Int1088.of(-1L, 0L),
+            Int1088.of(0L, 1L),
+            Int1088.MAX
+        };
         for (int limb = 1; limb < Int1088.LIMBS; ++limb) {
             for (int sign : new int[] {-1, 1}) {
                 BigInteger boundary = BigInteger.ONE.shiftLeft(64 * limb).multiply(BigInteger.valueOf(sign));
-                assertFullWidthRange(Int1088.parseDecimal(boundary.subtract(BigInteger.ONE).toString()),
-                        Int1088.parseDecimal(boundary.add(BigInteger.ONE).toString()));
+                assertFullWidthRange(Int1088.parseDecimal(boundary.subtract(BigInteger.ONE).toString()), Int1088.parseDecimal(boundary.add(BigInteger.ONE).toString()));
             }
         }
         for (Int1088 a : edges) {
@@ -117,8 +125,7 @@ class WorldBoundsTest {
         if (ascending) {
             Int1088 middle = WorldBounds.middleBlockCoordinate(a, b);
             assertTrue(WorldBounds.isWithinBlockRange(middle, a, b));
-            assertEquals(clamp1088(wide(middle).subtract(first)).toString(),
-                    WorldBounds.blockOffsetInRange(middle, a, b).toString());
+            assertEquals(clamp1088(wide(middle).subtract(first)).toString(), WorldBounds.blockOffsetInRange(middle, a, b).toString());
         }
     }
 
@@ -138,9 +145,9 @@ class WorldBoundsTest {
 
     @Test
     void fullWidthArithmeticMatchesBigInteger() {
-        Int1088[] edges = {Int1088.MIN, Int1088.MIN.add(Int1088.ONE), Int1088.fromLong(Long.MIN_VALUE),
-                Int1088.fromLong(-1L), Int1088.ZERO, Int1088.ONE, Int1088.fromLong(Long.MAX_VALUE),
-                Int1088.of(0L, 1L), Int1088.MAX.subtract(Int1088.ONE), Int1088.MAX};
+        Int1088[] edges = {
+            Int1088.MIN, Int1088.MIN.add(Int1088.ONE), Int1088.fromLong(Long.MIN_VALUE), Int1088.fromLong(-1L), Int1088.ZERO, Int1088.ONE, Int1088.fromLong(Long.MAX_VALUE), Int1088.of(0L, 1L), Int1088.MAX.subtract(Int1088.ONE), Int1088.MAX
+        };
         long[] offsets = {Long.MIN_VALUE, Integer.MIN_VALUE, -1L, 0L, 1L, Integer.MAX_VALUE, Long.MAX_VALUE};
         for (Int1088 a : edges) {
             for (long offset : offsets) {
@@ -152,13 +159,11 @@ class WorldBoundsTest {
                     for (long otherFactor : offsets) {
                         BigInteger firstProduct = clamp1088(wide(a).multiply(BigInteger.valueOf(factor)));
                         BigInteger secondProduct = clamp1088(wide(b).multiply(BigInteger.valueOf(otherFactor)));
-                        assertEquals(clamp1088(firstProduct.subtract(secondProduct)).toString(),
-                                WorldBounds.crossComponent(a, factor, b, otherFactor).toString());
+                        assertEquals(clamp1088(firstProduct.subtract(secondProduct)).toString(), WorldBounds.crossComponent(a, factor, b, otherFactor).toString());
                     }
                 }
                 for (Int1088 c : edges) {
-                    assertEquals(clamp1088(wide(a).add(wide(b)).subtract(wide(c))).toString(),
-                            WorldBounds.addSubtract(a, b, c).toString());
+                    assertEquals(clamp1088(wide(a).add(wide(b)).subtract(wide(c))).toString(), WorldBounds.addSubtract(a, b, c).toString());
                 }
             }
             for (int offset : new int[] {Integer.MIN_VALUE, -1, 0, 1, Integer.MAX_VALUE}) {
@@ -176,12 +181,10 @@ class WorldBoundsTest {
             long otherFactor = random.nextLong();
             assertFullWidthOffset(a, factor);
             assertEquals(clamp1088(wide(a).add(wide(b))).toString(), WorldBounds.addBlockOffset(a, b).toString());
-            assertEquals(clamp1088(wide(a).add(wide(b)).subtract(wide(c))).toString(),
-                    WorldBounds.addSubtract(a, b, c).toString());
+            assertEquals(clamp1088(wide(a).add(wide(b)).subtract(wide(c))).toString(), WorldBounds.addSubtract(a, b, c).toString());
             BigInteger firstProduct = clamp1088(wide(a).multiply(BigInteger.valueOf(factor)));
             BigInteger secondProduct = clamp1088(wide(b).multiply(BigInteger.valueOf(otherFactor)));
-            assertEquals(clamp1088(firstProduct.subtract(secondProduct)).toString(),
-                    WorldBounds.crossComponent(a, factor, b, otherFactor).toString());
+            assertEquals(clamp1088(firstProduct.subtract(secondProduct)).toString(), WorldBounds.crossComponent(a, factor, b, otherFactor).toString());
         }
         assertEquals(Int1088.ZERO, WorldBounds.crossComponent(Int1088.MAX, 2L, Int1088.MAX, 2L));
         assertEquals(Int1088.MAX, WorldBounds.addSubtract(Int1088.MAX, Int1088.MAX, Int1088.MAX));
@@ -220,20 +223,17 @@ class WorldBoundsTest {
 
     @Test
     void saturatedLongProductsMatchBigInteger() {
-        long[] edges = {Long.MIN_VALUE, Long.MIN_VALUE + 1L, -3037000500L, -3037000499L,
-                -1L, 0L, 1L, 3037000499L, 3037000500L, Long.MAX_VALUE - 1L, Long.MAX_VALUE};
+        long[] edges = {Long.MIN_VALUE, Long.MIN_VALUE + 1L, -3037000500L, -3037000499L, -1L, 0L, 1L, 3037000499L, 3037000500L, Long.MAX_VALUE - 1L, Long.MAX_VALUE};
         for (long a : edges) {
             for (long b : edges) {
-                assertEquals(clampLong(BigInteger.valueOf(a).multiply(BigInteger.valueOf(b))),
-                        WorldBounds.multiplySaturated(a, b));
+                assertEquals(clampLong(BigInteger.valueOf(a).multiply(BigInteger.valueOf(b))), WorldBounds.multiplySaturated(a, b));
             }
         }
         Random random = new Random(0x5204L);
         for (int i = 0; i < 10000; ++i) {
             long a = random.nextLong();
             long b = random.nextLong();
-            assertEquals(clampLong(BigInteger.valueOf(a).multiply(BigInteger.valueOf(b))),
-                    WorldBounds.multiplySaturated(a, b));
+            assertEquals(clampLong(BigInteger.valueOf(a).multiply(BigInteger.valueOf(b))), WorldBounds.multiplySaturated(a, b));
         }
     }
 
@@ -243,12 +243,9 @@ class WorldBoundsTest {
         for (long a : edges) {
             for (long b : edges) {
                 for (long c : edges) {
-                    assertEquals(clampLong(BigInteger.valueOf(a).add(BigInteger.valueOf(b)).subtract(BigInteger.valueOf(c))),
-                            WorldBounds.addSubtract(a, b, c));
+                    assertEquals(clampLong(BigInteger.valueOf(a).add(BigInteger.valueOf(b)).subtract(BigInteger.valueOf(c))), WorldBounds.addSubtract(a, b, c));
                     for (long d : edges) {
-                        assertEquals(clampLong(BigInteger.valueOf(a).multiply(BigInteger.valueOf(b))
-                                        .subtract(BigInteger.valueOf(c).multiply(BigInteger.valueOf(d)))),
-                                WorldBounds.crossComponent(a, b, c, d));
+                        assertEquals(clampLong(BigInteger.valueOf(a).multiply(BigInteger.valueOf(b)).subtract(BigInteger.valueOf(c).multiply(BigInteger.valueOf(d)))), WorldBounds.crossComponent(a, b, c, d));
                     }
                 }
             }
@@ -308,10 +305,8 @@ class WorldBoundsTest {
         for (Int1088 edge : new Int1088[] {WorldBounds.MIN_CHUNK, WorldBounds.MAX_CHUNK}) {
             assertEquals(edge, WorldBounds.tryAddChunkOffset(edge, 0L));
         }
-        assertEquals(WorldBounds.MAX_CHUNK.subtract(Int1088.ONE),
-                WorldBounds.tryAddChunkOffset(WorldBounds.MAX_CHUNK, -1L));
-        assertEquals(WorldBounds.MIN_CHUNK.add(Int1088.ONE),
-                WorldBounds.tryAddChunkOffset(WorldBounds.MIN_CHUNK, 1L));
+        assertEquals(WorldBounds.MAX_CHUNK.subtract(Int1088.ONE), WorldBounds.tryAddChunkOffset(WorldBounds.MAX_CHUNK, -1L));
+        assertEquals(WorldBounds.MIN_CHUNK.add(Int1088.ONE), WorldBounds.tryAddChunkOffset(WorldBounds.MIN_CHUNK, 1L));
         assertNull(WorldBounds.tryAddChunkOffset(Int1088.MAX, Long.MIN_VALUE));
         assertNull(WorldBounds.tryAddChunkOffset(Int1088.MIN, Long.MAX_VALUE));
         assertEquals(WorldBounds.MAX_CHUNK, WorldBounds.addChunkOffset(Int1088.MAX, Long.MAX_VALUE));
@@ -357,10 +352,8 @@ class WorldBoundsTest {
         assertEquals(WorldBounds.MAX_CHUNK, WorldBounds.regionToChunk(Int1088.MAX, -1L));
         assertEquals(WorldBounds.MIN_CHUNK, WorldBounds.regionToChunk(Int1088.MIN, 1L));
         assertEquals(Int1088.fromLong(-1L), WorldBounds.regionToChunk(Int1088.fromLong(-1L), 31L));
-        assertEquals(WorldBounds.MIN_CHUNK,
-                WorldBounds.regionToChunk(WorldBounds.MIN_CHUNK.shiftRight(5), 0L));
-        assertEquals(WorldBounds.MAX_CHUNK,
-                WorldBounds.regionToChunk(WorldBounds.MAX_CHUNK.shiftRight(5), 31L));
+        assertEquals(WorldBounds.MIN_CHUNK, WorldBounds.regionToChunk(WorldBounds.MIN_CHUNK.shiftRight(5), 0L));
+        assertEquals(WorldBounds.MAX_CHUNK, WorldBounds.regionToChunk(WorldBounds.MAX_CHUNK.shiftRight(5), 31L));
     }
 
     @Test
@@ -440,22 +433,26 @@ class WorldBoundsTest {
         List<SectionPos> atMaximum = new ArrayList<>();
         SectionPos.aroundAndAtBlockPos(Int1088.MAX, 64, Int1088.MAX, atMaximum::add);
         assertFalse(atMaximum.isEmpty());
-        assertTrue(atMaximum.stream().allMatch(section -> WorldBounds.isWithinBlockRange(section.x(), WorldBounds.MAX_CHUNK.subtract(Int1088.ONE), WorldBounds.MAX_CHUNK)
-                && WorldBounds.isWithinBlockRange(section.z(), WorldBounds.MAX_CHUNK.subtract(Int1088.ONE), WorldBounds.MAX_CHUNK)));
+        assertTrue(
+                atMaximum.stream()
+                        .allMatch(section ->
+                                WorldBounds.isWithinBlockRange(section.x(), WorldBounds.MAX_CHUNK.subtract(Int1088.ONE), WorldBounds.MAX_CHUNK)
+                                        && WorldBounds.isWithinBlockRange(section.z(), WorldBounds.MAX_CHUNK.subtract(Int1088.ONE), WorldBounds.MAX_CHUNK)));
 
         List<SectionPos> atMinimum = new ArrayList<>();
         SectionPos.aroundAndAtBlockPos(Int1088.MIN, 64, Int1088.MIN, atMinimum::add);
         assertFalse(atMinimum.isEmpty());
-        assertTrue(atMinimum.stream().allMatch(section -> WorldBounds.isWithinBlockRange(section.x(), WorldBounds.MIN_CHUNK, WorldBounds.MIN_CHUNK.add(Int1088.ONE))
-                && WorldBounds.isWithinBlockRange(section.z(), WorldBounds.MIN_CHUNK, WorldBounds.MIN_CHUNK.add(Int1088.ONE))));
+        assertTrue(
+                atMinimum.stream()
+                        .allMatch(section ->
+                                WorldBounds.isWithinBlockRange(section.x(), WorldBounds.MIN_CHUNK, WorldBounds.MIN_CHUNK.add(Int1088.ONE))
+                                        && WorldBounds.isWithinBlockRange(section.z(), WorldBounds.MIN_CHUNK, WorldBounds.MIN_CHUNK.add(Int1088.ONE))));
     }
 
     @Test
     void sectionRangesAtWorldEdgesRemainInsideTheChunkDomain() {
-        assertTrue(SectionPos.cube(SectionPos.of(WorldBounds.MAX_CHUNK, 0, WorldBounds.MAX_CHUNK), 2)
-                        .allMatch(section -> WorldBounds.isValidChunk(section.x(), section.z())));
-        assertTrue(SectionPos.aroundChunk(new ChunkPos(WorldBounds.MIN_CHUNK, WorldBounds.MIN_CHUNK), 2, 0, 1)
-                        .allMatch(section -> WorldBounds.isValidChunk(section.x(), section.z())));
+        assertTrue(SectionPos.cube(SectionPos.of(WorldBounds.MAX_CHUNK, 0, WorldBounds.MAX_CHUNK), 2).allMatch(section -> WorldBounds.isValidChunk(section.x(), section.z())));
+        assertTrue(SectionPos.aroundChunk(new ChunkPos(WorldBounds.MIN_CHUNK, WorldBounds.MIN_CHUNK), 2, 0, 1).allMatch(section -> WorldBounds.isValidChunk(section.x(), section.z())));
     }
 
     @Test
@@ -560,10 +557,8 @@ class WorldBoundsTest {
         assertEquals(Int1088.MAX, SectionPos.sectionToBlockCoord(WorldBounds.MAX_CHUNK, 16L));
         assertEquals(Int1088.MIN, SectionPos.sectionToBlockCoord(WorldBounds.MIN_CHUNK, -1L));
         assertEquals(Int1088.fromLong(1L << 40), SectionPos.posToSectionCoord((double) (1L << 44)));
-        assertEquals(4L, SectionPos.betweenClosedStream(WorldBounds.MAX_CHUNK.subtract(Int1088.ONE), 0, WorldBounds.MAX_CHUNK.subtract(Int1088.ONE),
-                WorldBounds.MAX_CHUNK, 0, WorldBounds.MAX_CHUNK).count());
-        List<SectionPos> sections = SectionPos.betweenClosedStream(WorldBounds.MAX_CHUNK.subtract(Int1088.ONE), 0, WorldBounds.MAX_CHUNK.subtract(Int1088.ONE),
-                WorldBounds.MAX_CHUNK, 0, WorldBounds.MAX_CHUNK).toList();
+        assertEquals(4L, SectionPos.betweenClosedStream(WorldBounds.MAX_CHUNK.subtract(Int1088.ONE), 0, WorldBounds.MAX_CHUNK.subtract(Int1088.ONE), WorldBounds.MAX_CHUNK, 0, WorldBounds.MAX_CHUNK).count());
+        List<SectionPos> sections = SectionPos.betweenClosedStream(WorldBounds.MAX_CHUNK.subtract(Int1088.ONE), 0, WorldBounds.MAX_CHUNK.subtract(Int1088.ONE), WorldBounds.MAX_CHUNK, 0, WorldBounds.MAX_CHUNK).toList();
         assertEquals(4, sections.size());
         assertEquals(maximum.offset(0L, -4, 0L), sections.get(3));
         assertEquals(0L, SectionPos.betweenClosedStream(1L, 0, 0L, 0L, 0, 0L).count());

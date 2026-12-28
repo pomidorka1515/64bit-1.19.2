@@ -1,7 +1,7 @@
 package net.minecraft.client.gui.screens.multiplayer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.screens.Screen;
@@ -9,14 +9,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public abstract class WarningScreen extends Screen {
     private final Component content;
-    @Nullable
-    private final Component check;
+    @Nullable private final Component check;
     private final Component narration;
-    @Nullable
-    protected Checkbox stopShowing;
+    @Nullable protected Checkbox stopShowing;
     private MultiLineLabel message = MultiLineLabel.EMPTY;
 
     protected WarningScreen(Component pTitle, Component pContent, Component pNarration) {

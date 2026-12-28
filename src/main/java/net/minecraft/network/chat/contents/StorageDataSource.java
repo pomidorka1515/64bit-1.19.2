@@ -1,9 +1,10 @@
 package net.minecraft.network.chat.contents;
 
-import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+
+import java.util.stream.Stream;
 
 public record StorageDataSource(ResourceLocation id) implements DataSource {
     public Stream<CompoundTag> getData(CommandSourceStack p_237491_) {

@@ -1,7 +1,7 @@
 package net.minecraft.world.level.levelgen.structure.templatesystem;
 
 import com.mojang.serialization.Codec;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -13,10 +13,18 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 
+import javax.annotation.Nullable;
+
 public class BlockAgeProcessor extends StructureProcessor {
-    public static final Codec<BlockAgeProcessor> CODEC = Codec.FLOAT.fieldOf("mossiness").xmap(BlockAgeProcessor::new, (p_74023_) -> {
-                                                                                             return p_74023_.mossiness;
-                                                                                         }).codec();
+    public static final Codec<BlockAgeProcessor> CODEC =
+            Codec.FLOAT
+                    .fieldOf("mossiness")
+                    .xmap(
+                            BlockAgeProcessor::new,
+                            p_74023_ -> {
+                                return p_74023_.mossiness;
+                            })
+                    .codec();
     private static final float PROBABILITY_OF_REPLACING_FULL_BLOCK = 0.5F;
     private static final float PROBABILITY_OF_REPLACING_STAIRS = 0.5F;
     private static final float PROBABILITY_OF_REPLACING_OBSIDIAN = 0.15F;
@@ -28,7 +36,8 @@ public class BlockAgeProcessor extends StructureProcessor {
     }
 
     @Nullable
-    public StructureTemplate.StructureBlockInfo processBlock(LevelReader p_74016_, BlockPos p_74017_, BlockPos p_74018_, StructureTemplate.StructureBlockInfo p_74019_, StructureTemplate.StructureBlockInfo p_74020_, StructurePlaceSettings p_74021_) {
+    public StructureTemplate.StructureBlockInfo processBlock(
+            LevelReader p_74016_, BlockPos p_74017_, BlockPos p_74018_, StructureTemplate.StructureBlockInfo p_74019_, StructureTemplate.StructureBlockInfo p_74020_, StructurePlaceSettings p_74021_) {
         RandomSource randomsource = p_74021_.getRandom(p_74020_.pos);
         BlockState blockstate = p_74020_.state;
         BlockPos blockpos = p_74020_.pos;

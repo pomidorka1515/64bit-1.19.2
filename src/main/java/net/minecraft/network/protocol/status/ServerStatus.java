@@ -9,23 +9,22 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import com.mojang.authlib.GameProfile;
-import java.lang.reflect.Type;
-import java.util.UUID;
-import javax.annotation.Nullable;
+
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.GsonHelper;
+
+import java.lang.reflect.Type;
+import java.util.UUID;
+
+import javax.annotation.Nullable;
 
 public class ServerStatus {
     public static final int FAVICON_WIDTH = 64;
     public static final int FAVICON_HEIGHT = 64;
-    @Nullable
-    private Component description;
-    @Nullable
-    private ServerStatus.Players players;
-    @Nullable
-    private ServerStatus.Version version;
-    @Nullable
-    private String favicon;
+    @Nullable private Component description;
+    @Nullable private ServerStatus.Players players;
+    @Nullable private ServerStatus.Version version;
+    @Nullable private String favicon;
     private boolean previewsChat;
 
     @Nullable
@@ -75,8 +74,7 @@ public class ServerStatus {
     public static class Players {
         private final int maxPlayers;
         private final int numPlayers;
-        @Nullable
-        private GameProfile[] sample;
+        @Nullable private GameProfile[] sample;
 
         public Players(int pMaxPlayers, int pNumPlayers) {
             this.maxPlayers = pMaxPlayers;
@@ -169,7 +167,6 @@ public class ServerStatus {
             if (jsonobject.has("previewsChat")) {
                 serverstatus.setPreviewsChat(GsonHelper.getAsBoolean(jsonobject, "previewsChat"));
             }
-
 
             return serverstatus;
         }

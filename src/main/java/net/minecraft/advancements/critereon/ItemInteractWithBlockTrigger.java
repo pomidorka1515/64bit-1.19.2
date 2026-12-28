@@ -1,6 +1,7 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -28,9 +29,11 @@ public class ItemInteractWithBlockTrigger extends SimpleCriterionTrigger<ItemInt
 
     public void trigger(ServerPlayer pPlayer, BlockPos pPos, ItemStack pStack) {
         BlockState blockstate = pPlayer.getLevel().getBlockState(pPos);
-        this.trigger(pPlayer, (p_220053_) -> {
-            return p_220053_.matches(blockstate, pPlayer.getLevel(), pPos, pStack);
-        });
+        this.trigger(
+                pPlayer,
+                p_220053_ -> {
+                    return p_220053_.matches(blockstate, pPlayer.getLevel(), pPos, pStack);
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {

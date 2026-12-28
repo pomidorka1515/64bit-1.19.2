@@ -1,13 +1,15 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.Optional;
+
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.npc.Villager;
+
+import java.util.Optional;
 
 public class WorkAtPoi extends Behavior<Villager> {
     private static final int CHECK_COOLDOWN = 300;
@@ -33,9 +35,10 @@ public class WorkAtPoi extends Behavior<Villager> {
     protected void start(ServerLevel pLevel, Villager pEntity, long pGameTime) {
         Brain<Villager> brain = pEntity.getBrain();
         brain.setMemory(MemoryModuleType.LAST_WORKED_AT_POI, pGameTime);
-        brain.getMemory(MemoryModuleType.JOB_SITE).ifPresent((p_24821_) -> {
-            brain.setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(p_24821_.pos()));
-        });
+        brain.getMemory(MemoryModuleType.JOB_SITE)
+                .ifPresent(p_24821_ -> {
+                    brain.setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(p_24821_.pos()));
+                });
         pEntity.playWorkSound();
         this.useWorkstation(pLevel, pEntity);
         if (pEntity.shouldRestock()) {
@@ -43,8 +46,7 @@ public class WorkAtPoi extends Behavior<Villager> {
         }
     }
 
-    protected void useWorkstation(ServerLevel pLevel, Villager pVillager) {
-    }
+    protected void useWorkstation(ServerLevel pLevel, Villager pVillager) {}
 
     protected boolean canStillUse(ServerLevel pLevel, Villager pEntity, long pGameTime) {
         Optional<GlobalPos> optional = pEntity.getBrain().getMemory(MemoryModuleType.JOB_SITE);

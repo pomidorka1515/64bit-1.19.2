@@ -1,16 +1,18 @@
 package net.minecraft.world.entity.boss.enderdragon.phases;
 
 import com.mojang.logging.LogUtils;
-import javax.annotation.Nullable;
+
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+
 import org.slf4j.Logger;
+
+import javax.annotation.Nullable;
 
 public class EnderDragonPhaseManager {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final EnderDragon dragon;
     private final DragonPhaseInstance[] phases = new DragonPhaseInstance[EnderDragonPhase.getCount()];
-    @Nullable
-    private DragonPhaseInstance currentPhase;
+    @Nullable private DragonPhaseInstance currentPhase;
 
     public EnderDragonPhaseManager(EnderDragon pDragon) {
         this.dragon = pDragon;

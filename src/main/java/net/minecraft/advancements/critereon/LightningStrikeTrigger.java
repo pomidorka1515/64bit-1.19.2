@@ -1,13 +1,15 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
-import java.util.List;
-import java.util.stream.Collectors;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.level.storage.loot.LootContext;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 public class LightningStrikeTrigger extends SimpleCriterionTrigger<LightningStrikeTrigger.TriggerInstance> {
     static final ResourceLocation ID = new ResourceLocation("lightning_strike");
@@ -23,14 +25,18 @@ public class LightningStrikeTrigger extends SimpleCriterionTrigger<LightningStri
     }
 
     public void trigger(ServerPlayer pPlayer, LightningBolt pLightning, List<Entity> pNearbyEntities) {
-        List<LootContext> list = pNearbyEntities.stream().map((p_153390_) -> {
-                                                       return EntityPredicate.createContext(pPlayer, p_153390_);
-                                                   })
-                                         .collect(Collectors.toList());
+        List<LootContext> list =
+                pNearbyEntities.stream()
+                        .map(p_153390_ -> {
+                            return EntityPredicate.createContext(pPlayer, p_153390_);
+                        })
+                        .collect(Collectors.toList());
         LootContext lootcontext = EntityPredicate.createContext(pPlayer, pLightning);
-        this.trigger(pPlayer, (p_153402_) -> {
-            return p_153402_.matches(lootcontext, list);
-        });
+        this.trigger(
+                pPlayer,
+                p_153402_ -> {
+                    return p_153402_.matches(lootcontext, list);
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {

@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -19,8 +20,7 @@ public class IceSpikeFeature extends Feature<NoneFeatureConfiguration> {
         RandomSource randomsource = p_159882_.random();
 
         WorldGenLevel worldgenlevel;
-        for (worldgenlevel = p_159882_.level(); worldgenlevel.isEmptyBlock(blockpos) && blockpos.getY() > worldgenlevel.getMinBuildHeight() + 2; blockpos = blockpos.below()) {
-        }
+        for (worldgenlevel = p_159882_.level(); worldgenlevel.isEmptyBlock(blockpos) && blockpos.getY() > worldgenlevel.getMinBuildHeight() + 2; blockpos = blockpos.below()) {}
 
         if (!worldgenlevel.getBlockState(blockpos).is(Blocks.SNOW_BLOCK)) {
             return false;

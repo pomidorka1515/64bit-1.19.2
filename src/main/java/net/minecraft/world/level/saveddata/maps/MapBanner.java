@@ -1,7 +1,5 @@
 package net.minecraft.world.level.saveddata.maps;
 
-import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -11,11 +9,14 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
+import java.util.Objects;
+
+import javax.annotation.Nullable;
+
 public class MapBanner {
     private final BlockPos pos;
     private final DyeColor color;
-    @Nullable
-    private final Component name;
+    @Nullable private final Component name;
 
     public MapBanner(BlockPos pPos, DyeColor pColor, @Nullable Component pName) {
         this.pos = pPos;

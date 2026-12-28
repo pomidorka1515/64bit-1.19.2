@@ -38,7 +38,12 @@ public class EndermiteModel<T extends Entity> extends HierarchicalModel<T> {
         float f = -3.5F;
 
         for (int i = 0; i < 4; ++i) {
-            partdefinition.addOrReplaceChild(createSegmentName(i), CubeListBuilder.create().texOffs(BODY_TEXS[i][0], BODY_TEXS[i][1]).addBox((float) BODY_SIZES[i][0] * -0.5F, 0.0F, (float) BODY_SIZES[i][2] * -0.5F, (float) BODY_SIZES[i][0], (float) BODY_SIZES[i][1], (float) BODY_SIZES[i][2]), PartPose.offset(0.0F, (float) (24 - BODY_SIZES[i][1]), f));
+            partdefinition.addOrReplaceChild(
+                    createSegmentName(i),
+                    CubeListBuilder.create()
+                            .texOffs(BODY_TEXS[i][0], BODY_TEXS[i][1])
+                            .addBox((float) BODY_SIZES[i][0] * -0.5F, 0.0F, (float) BODY_SIZES[i][2] * -0.5F, (float) BODY_SIZES[i][0], (float) BODY_SIZES[i][1], (float) BODY_SIZES[i][2]),
+                    PartPose.offset(0.0F, (float) (24 - BODY_SIZES[i][1]), f));
             if (i < 3) {
                 f += (float) (BODY_SIZES[i][2] + BODY_SIZES[i + 1][2]) * 0.5F;
             }

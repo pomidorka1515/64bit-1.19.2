@@ -3,6 +3,7 @@ package net.minecraft.network.protocol.game;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.netty.buffer.Unpooled;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
@@ -11,6 +12,7 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.SectorVec3;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -23,12 +25,9 @@ class ClientboundSoundPacketTest {
 
     @Test
     void preservesSplitSoundOriginBeyondIntAndDoublePrecision() {
-        for (Int1088 coordinate : new Int1088[] {Int1088.ZERO, Int1088.fromLong(Long.MIN_VALUE),
-                Int1088.fromLong(Long.MAX_VALUE), Int1088.of(-41L, 37L), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX}) {
-            SectorVec3 position = SectorVec3.fromBlockAndFraction(coordinate, 0.375D, 72.25D,
-                    coordinate, 0.625D);
-            ClientboundSoundPacket sent = new ClientboundSoundPacket(SoundEvents.NOTE_BLOCK_HARP, SoundSource.BLOCKS,
-                    position, 1.25F, 0.75F, 918273645L);
+        for (Int1088 coordinate : new Int1088[] {Int1088.ZERO, Int1088.fromLong(Long.MIN_VALUE), Int1088.fromLong(Long.MAX_VALUE), Int1088.of(-41L, 37L), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX}) {
+            SectorVec3 position = SectorVec3.fromBlockAndFraction(coordinate, 0.375D, 72.25D, coordinate, 0.625D);
+            ClientboundSoundPacket sent = new ClientboundSoundPacket(SoundEvents.NOTE_BLOCK_HARP, SoundSource.BLOCKS, position, 1.25F, 0.75F, 918273645L);
 
             FriendlyByteBuf bytes = new FriendlyByteBuf(Unpooled.buffer());
             try {

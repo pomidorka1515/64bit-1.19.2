@@ -4,15 +4,11 @@ import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
+
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
 import it.unimi.dsi.fastutil.shorts.ShortList;
-import java.util.Arrays;
-import java.util.EnumSet;
-import java.util.Map;
-import java.util.Map.Entry;
-import java.util.Objects;
-import javax.annotation.Nullable;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -62,7 +58,15 @@ import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.ticks.LevelChunkTicks;
 import net.minecraft.world.ticks.ProtoChunkTicks;
+
 import org.slf4j.Logger;
+
+import java.util.EnumSet;
+import java.util.Map;
+import java.util.Map.Entry;
+import java.util.Objects;
+
+import javax.annotation.Nullable;
 
 public class ChunkSerializer {
     private static final Codec<PalettedContainer<BlockState>> BLOCK_STATE_CODEC = PalettedContainer.codecRW(Block.BLOCK_STATE_REGISTRY, BlockState.CODEC, PalettedContainer.Strategy.SECTION_STATES, Blocks.AIR.defaultBlockState());
@@ -103,20 +107,25 @@ public class ChunkSerializer {
             if (l >= 0 && l < alevelchunksection.length) {
                 PalettedContainer<BlockState> palettedcontainer;
                 if (compoundtag.contains("block_states", 10)) {
-                    palettedcontainer = BLOCK_STATE_CODEC.parse(NbtOps.INSTANCE, compoundtag.getCompound("block_states")).promotePartial((p_188283_) -> {
-                                                                                                                             logErrors(pPos, k, p_188283_);
-                                                                                                                         })
-                                                .getOrThrow(false, LOGGER::error);
+                    palettedcontainer =
+                            BLOCK_STATE_CODEC
+                                    .parse(NbtOps.INSTANCE, compoundtag.getCompound("block_states"))
+                                    .promotePartial(p_188283_ -> {
+                                        logErrors(pPos, k, p_188283_);
+                                    })
+                                    .getOrThrow(false, LOGGER::error);
                 } else {
                     palettedcontainer = new PalettedContainer<>(Block.BLOCK_STATE_REGISTRY, Blocks.AIR.defaultBlockState(), PalettedContainer.Strategy.SECTION_STATES);
                 }
 
                 PalettedContainerRO<Holder<Biome>> palettedcontainerro;
                 if (compoundtag.contains("biomes", 10)) {
-                    palettedcontainerro = codec.parse(NbtOps.INSTANCE, compoundtag.getCompound("biomes")).promotePartial((p_188274_) -> {
-                                                                                                             logErrors(pPos, k, p_188274_);
-                                                                                                         })
-                                                  .getOrThrow(false, LOGGER::error);
+                    palettedcontainerro =
+                            codec.parse(NbtOps.INSTANCE, compoundtag.getCompound("biomes"))
+                                    .promotePartial(p_188274_ -> {
+                                        logErrors(pPos, k, p_188274_);
+                                    })
+                                    .getOrThrow(false, LOGGER::error);
                 } else {
                     palettedcontainerro = new PalettedContainer<>(registry.asHolderIdMap(), registry.getHolderOrThrow(Biomes.PLAINS), PalettedContainer.Strategy.SECTION_BIOMES);
                 }
@@ -155,20 +164,36 @@ public class ChunkSerializer {
 
         ChunkAccess chunkaccess;
         if (chunkstatus$chunktype == ChunkStatus.ChunkType.LEVELCHUNK) {
-            LevelChunkTicks<Block> levelchunkticks = LevelChunkTicks.load(pTag.getList("block_ticks", 10), (p_188287_) -> {
-                return Registry.BLOCK.getOptional(ResourceLocation.tryParse(p_188287_));
-            }, pPos);
-            LevelChunkTicks<Fluid> levelchunkticks1 = LevelChunkTicks.load(pTag.getList("fluid_ticks", 10), (p_188285_) -> {
-                return Registry.FLUID.getOptional(ResourceLocation.tryParse(p_188285_));
-            }, pPos);
+            LevelChunkTicks<Block> levelchunkticks =
+                    LevelChunkTicks.load(
+                            pTag.getList("block_ticks", 10),
+                            p_188287_ -> {
+                                return Registry.BLOCK.getOptional(ResourceLocation.tryParse(p_188287_));
+                            },
+                            pPos);
+            LevelChunkTicks<Fluid> levelchunkticks1 =
+                    LevelChunkTicks.load(
+                            pTag.getList("fluid_ticks", 10),
+                            p_188285_ -> {
+                                return Registry.FLUID.getOptional(ResourceLocation.tryParse(p_188285_));
+                            },
+                            pPos);
             chunkaccess = new LevelChunk(pLevel.getLevel(), pPos, upgradedata, levelchunkticks, levelchunkticks1, j1, alevelchunksection, postLoadChunk(pLevel, pTag), blendingdata);
         } else {
-            ProtoChunkTicks<Block> protochunkticks = ProtoChunkTicks.load(pTag.getList("block_ticks", 10), (p_196906_) -> {
-                return Registry.BLOCK.getOptional(ResourceLocation.tryParse(p_196906_));
-            }, pPos);
-            ProtoChunkTicks<Fluid> protochunkticks1 = ProtoChunkTicks.load(pTag.getList("fluid_ticks", 10), (p_188276_) -> {
-                return Registry.FLUID.getOptional(ResourceLocation.tryParse(p_188276_));
-            }, pPos);
+            ProtoChunkTicks<Block> protochunkticks =
+                    ProtoChunkTicks.load(
+                            pTag.getList("block_ticks", 10),
+                            p_196906_ -> {
+                                return Registry.BLOCK.getOptional(ResourceLocation.tryParse(p_196906_));
+                            },
+                            pPos);
+            ProtoChunkTicks<Fluid> protochunkticks1 =
+                    ProtoChunkTicks.load(
+                            pTag.getList("fluid_ticks", 10),
+                            p_188276_ -> {
+                                return Registry.FLUID.getOptional(ResourceLocation.tryParse(p_188276_));
+                            },
+                            pPos);
             ProtoChunk protochunk = new ProtoChunk(pPos, upgradedata, alevelchunksection, protochunkticks, protochunkticks1, pLevel, registry, blendingdata);
             chunkaccess = protochunk;
             protochunk.setInhabitedTime(j1);
@@ -282,16 +307,22 @@ public class ChunkSerializer {
         compoundtag.putString("Status", pChunk.getStatus().getName());
         BlendingData blendingdata = pChunk.getBlendingData();
         if (blendingdata != null) {
-            BlendingData.CODEC.encodeStart(NbtOps.INSTANCE, blendingdata).resultOrPartial(LOGGER::error).ifPresent((p_196909_) -> {
-                compoundtag.put("blending_data", p_196909_);
-            });
+            BlendingData.CODEC
+                    .encodeStart(NbtOps.INSTANCE, blendingdata)
+                    .resultOrPartial(LOGGER::error)
+                    .ifPresent(p_196909_ -> {
+                        compoundtag.put("blending_data", p_196909_);
+                    });
         }
 
         BelowZeroRetrogen belowzeroretrogen = pChunk.getBelowZeroRetrogen();
         if (belowzeroretrogen != null) {
-            BelowZeroRetrogen.CODEC.encodeStart(NbtOps.INSTANCE, belowzeroretrogen).resultOrPartial(LOGGER::error).ifPresent((p_188279_) -> {
-                compoundtag.put("below_zero_retrogen", p_188279_);
-            });
+            BelowZeroRetrogen.CODEC
+                    .encodeStart(NbtOps.INSTANCE, belowzeroretrogen)
+                    .resultOrPartial(LOGGER::error)
+                    .ifPresent(p_188279_ -> {
+                        compoundtag.put("below_zero_retrogen", p_188279_);
+                    });
         }
 
         UpgradeData upgradedata = pChunk.getUpgradeData();
@@ -384,12 +415,24 @@ public class ChunkSerializer {
 
     private static void saveTicks(ServerLevel pLevel, CompoundTag pTag, ChunkAccess.TicksToSave pTicksToSave) {
         long i = pLevel.getLevelData().getGameTime();
-        pTag.put("block_ticks", pTicksToSave.blocks().save(i, (p_196894_) -> {
-            return Registry.BLOCK.getKey(p_196894_).toString();
-        }));
-        pTag.put("fluid_ticks", pTicksToSave.fluids().save(i, (p_196896_) -> {
-            return Registry.FLUID.getKey(p_196896_).toString();
-        }));
+        pTag.put(
+                "block_ticks",
+                pTicksToSave
+                        .blocks()
+                        .save(
+                                i,
+                                p_196894_ -> {
+                                    return Registry.BLOCK.getKey(p_196894_).toString();
+                                }));
+        pTag.put(
+                "fluid_ticks",
+                pTicksToSave
+                        .fluids()
+                        .save(
+                                i,
+                                p_196896_ -> {
+                                    return Registry.FLUID.getKey(p_196896_).toString();
+                                }));
     }
 
     public static ChunkStatus.ChunkType getChunkTypeFromTag(@Nullable CompoundTag pChunkNBT) {
@@ -400,27 +443,29 @@ public class ChunkSerializer {
     private static LevelChunk.PostLoadProcessor postLoadChunk(ServerLevel pLevel, CompoundTag pTag) {
         ListTag listtag = getListOfCompoundsOrNull(pTag, "entities");
         ListTag listtag1 = getListOfCompoundsOrNull(pTag, "block_entities");
-        return listtag == null && listtag1 == null ? null : (p_196904_) -> {
-            if (listtag != null) {
-                pLevel.addLegacyChunkEntities(EntityType.loadEntitiesRecursive(listtag, pLevel));
-            }
+        return listtag == null && listtag1 == null
+                ? null
+                : p_196904_ -> {
+                    if (listtag != null) {
+                        pLevel.addLegacyChunkEntities(EntityType.loadEntitiesRecursive(listtag, pLevel));
+                    }
 
-            if (listtag1 != null) {
-                for (int i = 0; i < listtag1.size(); ++i) {
-                    CompoundTag compoundtag = listtag1.getCompound(i);
-                    boolean flag = compoundtag.getBoolean("keepPacked");
-                    if (flag) {
-                        p_196904_.setBlockEntityNbt(compoundtag);
-                    } else {
-                        BlockPos blockpos = BlockEntity.getPosFromTag(compoundtag);
-                        BlockEntity blockentity = BlockEntity.loadStatic(blockpos, p_196904_.getBlockState(blockpos), compoundtag);
-                        if (blockentity != null) {
-                            p_196904_.setBlockEntity(blockentity);
+                    if (listtag1 != null) {
+                        for (int i = 0; i < listtag1.size(); ++i) {
+                            CompoundTag compoundtag = listtag1.getCompound(i);
+                            boolean flag = compoundtag.getBoolean("keepPacked");
+                            if (flag) {
+                                p_196904_.setBlockEntityNbt(compoundtag);
+                            } else {
+                                BlockPos blockpos = BlockEntity.getPosFromTag(compoundtag);
+                                BlockEntity blockentity = BlockEntity.loadStatic(blockpos, p_196904_.getBlockState(blockpos), compoundtag);
+                                if (blockentity != null) {
+                                    p_196904_.setBlockEntity(blockentity);
+                                }
+                            }
                         }
                     }
-                }
-            }
-        };
+                };
     }
 
     @Nullable
@@ -497,22 +542,25 @@ public class ChunkSerializer {
                 LOGGER.warn("Found reference to unknown structure '{}' in chunk {}, discarding", resourcelocation, pPos);
             } else {
                 Tag referenceTag = compoundtag.get(s);
-                if (!(referenceTag instanceof ListTag references)
-                        || !references.isEmpty() && references.getElementType() != Tag.TAG_COMPOUND) {
+                if (!(referenceTag instanceof ListTag references) || !references.isEmpty() && references.getElementType() != Tag.TAG_COMPOUND) {
                     throw new IllegalArgumentException("Expected list of coordinate compounds for structure reference " + s);
                 }
                 ObjectSet<ChunkPos> set = fromTag(references);
                 if (set.size() != 0) {
-                    map.put(structure, new ObjectOpenHashSet<>(set.stream().filter((p_208153_) -> {
-                                                                               ChunkPos chunkpos = p_208153_;
-                                                                               if (chunkpos.getChessboardDistance(pPos) > 8) {
-                                                                                   LOGGER.warn("Found invalid structure reference [ {} @ {} ] for chunk {}.", resourcelocation, chunkpos, pPos);
-                                                                                   return false;
-                                                                               } else {
-                                                                                   return true;
-                                                                               }
-                                                                           })
-                                                       .toList()));
+                    map.put(
+                            structure,
+                            new ObjectOpenHashSet<>(
+                                    set.stream()
+                                            .filter(p_208153_ -> {
+                                                ChunkPos chunkpos = p_208153_;
+                                                if (chunkpos.getChessboardDistance(pPos) > 8) {
+                                                    LOGGER.warn("Found invalid structure reference [ {} @ {} ] for chunk {}.", resourcelocation, chunkpos, pPos);
+                                                    return false;
+                                                } else {
+                                                    return true;
+                                                }
+                                            })
+                                            .toList()));
                 }
             }
         }
@@ -534,8 +582,7 @@ public class ChunkSerializer {
     private static ChunkPos readChunkPos(CompoundTag pTag, String pXKey, String pZKey) {
         Int1088 x = NbtUtils.readInt1088(pTag, pXKey);
         Int1088 z = NbtUtils.readInt1088(pTag, pZKey);
-        if (x.compareTo(ChunkPos.MIN_CHUNK_COORDINATE) < 0 || x.compareTo(ChunkPos.MAX_CHUNK_COORDINATE) > 0
-                || z.compareTo(ChunkPos.MIN_CHUNK_COORDINATE) < 0 || z.compareTo(ChunkPos.MAX_CHUNK_COORDINATE) > 0) {
+        if (x.compareTo(ChunkPos.MIN_CHUNK_COORDINATE) < 0 || x.compareTo(ChunkPos.MAX_CHUNK_COORDINATE) > 0 || z.compareTo(ChunkPos.MIN_CHUNK_COORDINATE) < 0 || z.compareTo(ChunkPos.MAX_CHUNK_COORDINATE) > 0) {
             throw new IllegalArgumentException("Chunk position is outside the chunk coordinate domain");
         }
         return new ChunkPos(x, z);

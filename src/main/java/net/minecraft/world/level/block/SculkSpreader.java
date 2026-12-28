@@ -7,17 +7,11 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -33,7 +27,18 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+
 import org.slf4j.Logger;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+import javax.annotation.Nullable;
 
 public class SculkSpreader {
     public static final int MAX_GROWTH_RATE_RADIUS = 24;
@@ -113,9 +118,13 @@ public class SculkSpreader {
     }
 
     public void save(CompoundTag pTag) {
-        SculkSpreader.ChargeCursor.CODEC.listOf().encodeStart(NbtOps.INSTANCE, this.cursors).resultOrPartial(LOGGER::error).ifPresent((p_222273_) -> {
-            pTag.put("cursors", p_222273_);
-        });
+        SculkSpreader.ChargeCursor.CODEC
+                .listOf()
+                .encodeStart(NbtOps.INSTANCE, this.cursors)
+                .resultOrPartial(LOGGER::error)
+                .ifPresent(p_222273_ -> {
+                    pTag.put("cursors", p_222273_);
+                });
     }
 
     public void addCursors(BlockPos pPos, int pCharge) {
@@ -144,9 +153,11 @@ public class SculkSpreader {
                     p_222256_.levelEvent(3006, sculkspreader$chargecursor.getPos(), 0);
                 } else {
                     BlockPos blockpos = sculkspreader$chargecursor.getPos();
-                    object2intmap.computeInt(blockpos, (p_222264_, p_222265_) -> {
-                        return (p_222265_ == null ? 0 : p_222265_) + sculkspreader$chargecursor.charge;
-                    });
+                    object2intmap.computeInt(
+                            blockpos,
+                            (p_222264_, p_222265_) -> {
+                                return (p_222265_ == null ? 0 : p_222265_) + sculkspreader$chargecursor.charge;
+                            });
                     SculkSpreader.ChargeCursor sculkspreader$chargecursor1 = map.get(blockpos);
                     if (sculkspreader$chargecursor1 == null) {
                         map.put(blockpos, sculkspreader$chargecursor);
@@ -179,32 +190,51 @@ public class SculkSpreader {
     }
 
     public static class ChargeCursor {
-        private static final ObjectArrayList<Vec3i> NON_CORNER_NEIGHBOURS = Util.make(new ObjectArrayList<>(18), (p_222338_) -> {
-            BlockPos.betweenClosedStream(new BlockPos(-1, -1, -1), new BlockPos(1, 1, 1)).filter((p_222336_) -> {
-                                                                                             return (p_222336_.getX().equals(net.minecraft.core.Int1088.ZERO) || p_222336_.getY() == 0 || p_222336_.getZ().equals(net.minecraft.core.Int1088.ZERO)) && !p_222336_.equals(BlockPos.ZERO);
-                                                                                         })
-                    .map(BlockPos::immutable)
-                    .forEach(p_222338_::add);
-        });
+        private static final ObjectArrayList<Vec3i> NON_CORNER_NEIGHBOURS =
+                Util.make(
+                        new ObjectArrayList<>(18),
+                        p_222338_ -> {
+                            BlockPos.betweenClosedStream(new BlockPos(-1, -1, -1), new BlockPos(1, 1, 1))
+                                    .filter(p_222336_ -> {
+                                        return (p_222336_.getX().equals(net.minecraft.core.Int1088.ZERO) || p_222336_.getY() == 0 || p_222336_.getZ().equals(net.minecraft.core.Int1088.ZERO)) && !p_222336_.equals(BlockPos.ZERO);
+                                    })
+                                    .map(BlockPos::immutable)
+                                    .forEach(p_222338_::add);
+                        });
         public static final int MAX_CURSOR_DECAY_DELAY = 1;
         private BlockPos pos;
         int charge;
         private int updateDelay;
         private int decayDelay;
-        @Nullable
-        private Set<Direction> facings;
-        private static final Codec<Set<Direction>> DIRECTION_SET = Direction.CODEC.listOf().xmap((p_222340_) -> {
-            return Sets.newEnumSet(p_222340_, Direction.class);
-        }, Lists::newArrayList);
-        public static final Codec<SculkSpreader.ChargeCursor> CODEC = RecordCodecBuilder.create((p_222330_) -> {
-            return p_222330_.group(BlockPos.CODEC.fieldOf("pos").forGetter(SculkSpreader.ChargeCursor::getPos), Codec.intRange(0, 1000).fieldOf("charge").orElse(0).forGetter(SculkSpreader.ChargeCursor::getCharge), Codec.intRange(0, 1).fieldOf("decay_delay").orElse(1).forGetter(SculkSpreader.ChargeCursor::getDecayDelay), Codec.intRange(0, Integer.MAX_VALUE).fieldOf("update_delay").orElse(0).forGetter((p_222346_) -> {
-                                return p_222346_.updateDelay;
-                            }),
-                                    DIRECTION_SET.optionalFieldOf("facings").forGetter((p_222343_) -> {
-                                        return Optional.ofNullable(p_222343_.getFacingData());
-                                    }))
-                    .apply(p_222330_, SculkSpreader.ChargeCursor::new);
-        });
+        @Nullable private Set<Direction> facings;
+        private static final Codec<Set<Direction>> DIRECTION_SET =
+                Direction.CODEC
+                        .listOf()
+                        .xmap(
+                                p_222340_ -> {
+                                    return Sets.newEnumSet(p_222340_, Direction.class);
+                                },
+                                Lists::newArrayList);
+        public static final Codec<SculkSpreader.ChargeCursor> CODEC =
+                RecordCodecBuilder.create(p_222330_ -> {
+                    return p_222330_
+                            .group(
+                                    BlockPos.CODEC.fieldOf("pos").forGetter(SculkSpreader.ChargeCursor::getPos),
+                                    Codec.intRange(0, 1000).fieldOf("charge").orElse(0).forGetter(SculkSpreader.ChargeCursor::getCharge),
+                                    Codec.intRange(0, 1).fieldOf("decay_delay").orElse(1).forGetter(SculkSpreader.ChargeCursor::getDecayDelay),
+                                    Codec.intRange(0, Integer.MAX_VALUE)
+                                            .fieldOf("update_delay")
+                                            .orElse(0)
+                                            .forGetter(p_222346_ -> {
+                                                return p_222346_.updateDelay;
+                                            }),
+                                    DIRECTION_SET
+                                            .optionalFieldOf("facings")
+                                            .forGetter(p_222343_ -> {
+                                                return Optional.ofNullable(p_222343_.getFacingData());
+                                            }))
+                            .apply(p_222330_, SculkSpreader.ChargeCursor::new);
+                });
 
         private ChargeCursor(BlockPos p_222299_, int p_222300_, int p_222301_, int p_222302_, Optional<Set<Direction>> p_222303_) {
             this.pos = p_222299_;

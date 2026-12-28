@@ -1,6 +1,5 @@
 package net.minecraft.data.tags;
 
-import java.util.function.Function;
 import net.minecraft.core.Registry;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.tags.BlockTags;
@@ -10,6 +9,8 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+
+import java.util.function.Function;
 
 public class ItemTagsProvider extends TagsProvider<Item> {
     private final Function<TagKey<Block>, TagBuilder> blockTags;
@@ -74,23 +75,106 @@ public class ItemTagsProvider extends TagsProvider<Item> {
         this.copy(BlockTags.DIRT, ItemTags.DIRT);
         this.copy(BlockTags.TERRACOTTA, ItemTags.TERRACOTTA);
         this.copy(BlockTags.COMPLETES_FIND_TREE_TUTORIAL, ItemTags.COMPLETES_FIND_TREE_TUTORIAL);
-        this.tag(ItemTags.BANNERS).add(Items.WHITE_BANNER, Items.ORANGE_BANNER, Items.MAGENTA_BANNER, Items.LIGHT_BLUE_BANNER, Items.YELLOW_BANNER, Items.LIME_BANNER, Items.PINK_BANNER, Items.GRAY_BANNER, Items.LIGHT_GRAY_BANNER, Items.CYAN_BANNER, Items.PURPLE_BANNER, Items.BLUE_BANNER, Items.BROWN_BANNER, Items.GREEN_BANNER, Items.RED_BANNER, Items.BLACK_BANNER);
+        this.tag(ItemTags.BANNERS)
+                .add(
+                        Items.WHITE_BANNER,
+                        Items.ORANGE_BANNER,
+                        Items.MAGENTA_BANNER,
+                        Items.LIGHT_BLUE_BANNER,
+                        Items.YELLOW_BANNER,
+                        Items.LIME_BANNER,
+                        Items.PINK_BANNER,
+                        Items.GRAY_BANNER,
+                        Items.LIGHT_GRAY_BANNER,
+                        Items.CYAN_BANNER,
+                        Items.PURPLE_BANNER,
+                        Items.BLUE_BANNER,
+                        Items.BROWN_BANNER,
+                        Items.GREEN_BANNER,
+                        Items.RED_BANNER,
+                        Items.BLACK_BANNER);
         this.tag(ItemTags.BOATS).add(Items.OAK_BOAT, Items.SPRUCE_BOAT, Items.BIRCH_BOAT, Items.JUNGLE_BOAT, Items.ACACIA_BOAT, Items.DARK_OAK_BOAT, Items.MANGROVE_BOAT).addTag(ItemTags.CHEST_BOATS);
         this.tag(ItemTags.CHEST_BOATS).add(Items.OAK_CHEST_BOAT, Items.SPRUCE_CHEST_BOAT, Items.BIRCH_CHEST_BOAT, Items.JUNGLE_CHEST_BOAT, Items.ACACIA_CHEST_BOAT, Items.DARK_OAK_CHEST_BOAT, Items.MANGROVE_CHEST_BOAT);
         this.tag(ItemTags.FISHES).add(Items.COD, Items.COOKED_COD, Items.SALMON, Items.COOKED_SALMON, Items.PUFFERFISH, Items.TROPICAL_FISH);
         this.copy(BlockTags.STANDING_SIGNS, ItemTags.SIGNS);
-        this.tag(ItemTags.CREEPER_DROP_MUSIC_DISCS).add(Items.MUSIC_DISC_13, Items.MUSIC_DISC_CAT, Items.MUSIC_DISC_BLOCKS, Items.MUSIC_DISC_CHIRP, Items.MUSIC_DISC_FAR, Items.MUSIC_DISC_MALL, Items.MUSIC_DISC_MELLOHI, Items.MUSIC_DISC_STAL, Items.MUSIC_DISC_STRAD, Items.MUSIC_DISC_WARD, Items.MUSIC_DISC_11, Items.MUSIC_DISC_WAIT);
+        this.tag(ItemTags.CREEPER_DROP_MUSIC_DISCS)
+                .add(
+                        Items.MUSIC_DISC_13,
+                        Items.MUSIC_DISC_CAT,
+                        Items.MUSIC_DISC_BLOCKS,
+                        Items.MUSIC_DISC_CHIRP,
+                        Items.MUSIC_DISC_FAR,
+                        Items.MUSIC_DISC_MALL,
+                        Items.MUSIC_DISC_MELLOHI,
+                        Items.MUSIC_DISC_STAL,
+                        Items.MUSIC_DISC_STRAD,
+                        Items.MUSIC_DISC_WARD,
+                        Items.MUSIC_DISC_11,
+                        Items.MUSIC_DISC_WAIT);
         this.tag(ItemTags.MUSIC_DISCS).addTag(ItemTags.CREEPER_DROP_MUSIC_DISCS).add(Items.MUSIC_DISC_PIGSTEP).add(Items.MUSIC_DISC_OTHERSIDE).add(Items.MUSIC_DISC_5);
         this.tag(ItemTags.COALS).add(Items.COAL, Items.CHARCOAL);
         this.tag(ItemTags.ARROWS).add(Items.ARROW, Items.TIPPED_ARROW, Items.SPECTRAL_ARROW);
         this.tag(ItemTags.LECTERN_BOOKS).add(Items.WRITTEN_BOOK, Items.WRITABLE_BOOK);
         this.tag(ItemTags.BEACON_PAYMENT_ITEMS).add(Items.NETHERITE_INGOT, Items.EMERALD, Items.DIAMOND, Items.GOLD_INGOT, Items.IRON_INGOT);
         this.tag(ItemTags.PIGLIN_REPELLENTS).add(Items.SOUL_TORCH).add(Items.SOUL_LANTERN).add(Items.SOUL_CAMPFIRE);
-        this.tag(ItemTags.PIGLIN_LOVED).addTag(ItemTags.GOLD_ORES).add(Items.GOLD_BLOCK, Items.GILDED_BLACKSTONE, Items.LIGHT_WEIGHTED_PRESSURE_PLATE, Items.GOLD_INGOT, Items.BELL, Items.CLOCK, Items.GOLDEN_CARROT, Items.GLISTERING_MELON_SLICE, Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE, Items.GOLDEN_HELMET, Items.GOLDEN_CHESTPLATE, Items.GOLDEN_LEGGINGS, Items.GOLDEN_BOOTS, Items.GOLDEN_HORSE_ARMOR, Items.GOLDEN_SWORD, Items.GOLDEN_PICKAXE, Items.GOLDEN_SHOVEL, Items.GOLDEN_AXE, Items.GOLDEN_HOE, Items.RAW_GOLD, Items.RAW_GOLD_BLOCK);
+        this.tag(ItemTags.PIGLIN_LOVED)
+                .addTag(ItemTags.GOLD_ORES)
+                .add(
+                        Items.GOLD_BLOCK,
+                        Items.GILDED_BLACKSTONE,
+                        Items.LIGHT_WEIGHTED_PRESSURE_PLATE,
+                        Items.GOLD_INGOT,
+                        Items.BELL,
+                        Items.CLOCK,
+                        Items.GOLDEN_CARROT,
+                        Items.GLISTERING_MELON_SLICE,
+                        Items.GOLDEN_APPLE,
+                        Items.ENCHANTED_GOLDEN_APPLE,
+                        Items.GOLDEN_HELMET,
+                        Items.GOLDEN_CHESTPLATE,
+                        Items.GOLDEN_LEGGINGS,
+                        Items.GOLDEN_BOOTS,
+                        Items.GOLDEN_HORSE_ARMOR,
+                        Items.GOLDEN_SWORD,
+                        Items.GOLDEN_PICKAXE,
+                        Items.GOLDEN_SHOVEL,
+                        Items.GOLDEN_AXE,
+                        Items.GOLDEN_HOE,
+                        Items.RAW_GOLD,
+                        Items.RAW_GOLD_BLOCK);
         this.tag(ItemTags.IGNORED_BY_PIGLIN_BABIES).add(Items.LEATHER);
         this.tag(ItemTags.PIGLIN_FOOD).add(Items.PORKCHOP, Items.COOKED_PORKCHOP);
         this.tag(ItemTags.FOX_FOOD).add(Items.SWEET_BERRIES, Items.GLOW_BERRIES);
-        this.tag(ItemTags.NON_FLAMMABLE_WOOD).add(Items.WARPED_STEM, Items.STRIPPED_WARPED_STEM, Items.WARPED_HYPHAE, Items.STRIPPED_WARPED_HYPHAE, Items.CRIMSON_STEM, Items.STRIPPED_CRIMSON_STEM, Items.CRIMSON_HYPHAE, Items.STRIPPED_CRIMSON_HYPHAE, Items.CRIMSON_PLANKS, Items.WARPED_PLANKS, Items.CRIMSON_SLAB, Items.WARPED_SLAB, Items.CRIMSON_PRESSURE_PLATE, Items.WARPED_PRESSURE_PLATE, Items.CRIMSON_FENCE, Items.WARPED_FENCE, Items.CRIMSON_TRAPDOOR, Items.WARPED_TRAPDOOR, Items.CRIMSON_FENCE_GATE, Items.WARPED_FENCE_GATE, Items.CRIMSON_STAIRS, Items.WARPED_STAIRS, Items.CRIMSON_BUTTON, Items.WARPED_BUTTON, Items.CRIMSON_DOOR, Items.WARPED_DOOR, Items.CRIMSON_SIGN, Items.WARPED_SIGN);
+        this.tag(ItemTags.NON_FLAMMABLE_WOOD)
+                .add(
+                        Items.WARPED_STEM,
+                        Items.STRIPPED_WARPED_STEM,
+                        Items.WARPED_HYPHAE,
+                        Items.STRIPPED_WARPED_HYPHAE,
+                        Items.CRIMSON_STEM,
+                        Items.STRIPPED_CRIMSON_STEM,
+                        Items.CRIMSON_HYPHAE,
+                        Items.STRIPPED_CRIMSON_HYPHAE,
+                        Items.CRIMSON_PLANKS,
+                        Items.WARPED_PLANKS,
+                        Items.CRIMSON_SLAB,
+                        Items.WARPED_SLAB,
+                        Items.CRIMSON_PRESSURE_PLATE,
+                        Items.WARPED_PRESSURE_PLATE,
+                        Items.CRIMSON_FENCE,
+                        Items.WARPED_FENCE,
+                        Items.CRIMSON_TRAPDOOR,
+                        Items.WARPED_TRAPDOOR,
+                        Items.CRIMSON_FENCE_GATE,
+                        Items.WARPED_FENCE_GATE,
+                        Items.CRIMSON_STAIRS,
+                        Items.WARPED_STAIRS,
+                        Items.CRIMSON_BUTTON,
+                        Items.WARPED_BUTTON,
+                        Items.CRIMSON_DOOR,
+                        Items.WARPED_DOOR,
+                        Items.CRIMSON_SIGN,
+                        Items.WARPED_SIGN);
         this.tag(ItemTags.STONE_TOOL_MATERIALS).add(Items.COBBLESTONE, Items.BLACKSTONE, Items.COBBLED_DEEPSLATE);
         this.tag(ItemTags.STONE_CRAFTING_MATERIALS).add(Items.COBBLESTONE, Items.BLACKSTONE, Items.COBBLED_DEEPSLATE);
         this.tag(ItemTags.FREEZE_IMMUNE_WEARABLES).add(Items.LEATHER_BOOTS, Items.LEATHER_LEGGINGS, Items.LEATHER_CHESTPLATE, Items.LEATHER_HELMET, Items.LEATHER_HORSE_ARMOR);

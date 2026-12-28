@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block;
 
-import java.util.function.ToIntFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -14,6 +13,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.function.ToIntFunction;
 
 public interface CaveVines {
     VoxelShape SHAPE = Block.box(1.0D, 0.0D, 1.0D, 15.0D, 16.0D, 15.0D);
@@ -36,7 +37,7 @@ public interface CaveVines {
     }
 
     static ToIntFunction<BlockState> emission(int pBerries) {
-        return (p_181216_) -> {
+        return p_181216_ -> {
             return p_181216_.getValue(BlockStateProperties.BERRIES) ? pBerries : 0;
         };
     }

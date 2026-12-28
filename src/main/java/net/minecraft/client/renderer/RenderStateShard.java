@@ -6,10 +6,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.OptionalDouble;
-import java.util.function.Supplier;
+
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -17,7 +14,13 @@ import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.apache.commons.lang3.tuple.Triple;
+
+import java.util.Objects;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.function.Supplier;
 
 @OnlyIn(Dist.CLIENT)
 public abstract class RenderStateShard {
@@ -25,34 +28,68 @@ public abstract class RenderStateShard {
     protected final String name;
     private final Runnable setupState;
     private final Runnable clearState;
-    protected static final RenderStateShard.TransparencyStateShard NO_TRANSPARENCY = new RenderStateShard.TransparencyStateShard("no_transparency", () -> {
-        RenderSystem.disableBlend();
-    }, () -> {});
-    protected static final RenderStateShard.TransparencyStateShard ADDITIVE_TRANSPARENCY = new RenderStateShard.TransparencyStateShard("additive_transparency", () -> {
-      RenderSystem.enableBlend();
-      RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE); }, () -> {
-      RenderSystem.disableBlend();
-      RenderSystem.defaultBlendFunc(); });
-    protected static final RenderStateShard.TransparencyStateShard LIGHTNING_TRANSPARENCY = new RenderStateShard.TransparencyStateShard("lightning_transparency", () -> {
-      RenderSystem.enableBlend();
-      RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE); }, () -> {
-      RenderSystem.disableBlend();
-      RenderSystem.defaultBlendFunc(); });
-    protected static final RenderStateShard.TransparencyStateShard GLINT_TRANSPARENCY = new RenderStateShard.TransparencyStateShard("glint_transparency", () -> {
-      RenderSystem.enableBlend();
-      RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_COLOR, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE); }, () -> {
-      RenderSystem.disableBlend();
-      RenderSystem.defaultBlendFunc(); });
-    protected static final RenderStateShard.TransparencyStateShard CRUMBLING_TRANSPARENCY = new RenderStateShard.TransparencyStateShard("crumbling_transparency", () -> {
-      RenderSystem.enableBlend();
-      RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.DST_COLOR, GlStateManager.DestFactor.SRC_COLOR, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO); }, () -> {
-      RenderSystem.disableBlend();
-      RenderSystem.defaultBlendFunc(); });
-    protected static final RenderStateShard.TransparencyStateShard TRANSLUCENT_TRANSPARENCY = new RenderStateShard.TransparencyStateShard("translucent_transparency", () -> {
-      RenderSystem.enableBlend();
-      RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA); }, () -> {
-      RenderSystem.disableBlend();
-      RenderSystem.defaultBlendFunc(); });
+    protected static final RenderStateShard.TransparencyStateShard NO_TRANSPARENCY =
+            new RenderStateShard.TransparencyStateShard(
+                    "no_transparency",
+                    () -> {
+                        RenderSystem.disableBlend();
+                    },
+                    () -> {});
+    protected static final RenderStateShard.TransparencyStateShard ADDITIVE_TRANSPARENCY =
+            new RenderStateShard.TransparencyStateShard(
+                    "additive_transparency",
+                    () -> {
+                        RenderSystem.enableBlend();
+                        RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
+                    },
+                    () -> {
+                        RenderSystem.disableBlend();
+                        RenderSystem.defaultBlendFunc();
+                    });
+    protected static final RenderStateShard.TransparencyStateShard LIGHTNING_TRANSPARENCY =
+            new RenderStateShard.TransparencyStateShard(
+                    "lightning_transparency",
+                    () -> {
+                        RenderSystem.enableBlend();
+                        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+                    },
+                    () -> {
+                        RenderSystem.disableBlend();
+                        RenderSystem.defaultBlendFunc();
+                    });
+    protected static final RenderStateShard.TransparencyStateShard GLINT_TRANSPARENCY =
+            new RenderStateShard.TransparencyStateShard(
+                    "glint_transparency",
+                    () -> {
+                        RenderSystem.enableBlend();
+                        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_COLOR, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE);
+                    },
+                    () -> {
+                        RenderSystem.disableBlend();
+                        RenderSystem.defaultBlendFunc();
+                    });
+    protected static final RenderStateShard.TransparencyStateShard CRUMBLING_TRANSPARENCY =
+            new RenderStateShard.TransparencyStateShard(
+                    "crumbling_transparency",
+                    () -> {
+                        RenderSystem.enableBlend();
+                        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.DST_COLOR, GlStateManager.DestFactor.SRC_COLOR, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
+                    },
+                    () -> {
+                        RenderSystem.disableBlend();
+                        RenderSystem.defaultBlendFunc();
+                    });
+    protected static final RenderStateShard.TransparencyStateShard TRANSLUCENT_TRANSPARENCY =
+            new RenderStateShard.TransparencyStateShard(
+                    "translucent_transparency",
+                    () -> {
+                        RenderSystem.enableBlend();
+                        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+                    },
+                    () -> {
+                        RenderSystem.disableBlend();
+                        RenderSystem.defaultBlendFunc();
+                    });
     protected static final RenderStateShard.ShaderStateShard NO_SHADER = new RenderStateShard.ShaderStateShard();
     protected static final RenderStateShard.ShaderStateShard BLOCK_SHADER = new RenderStateShard.ShaderStateShard(GameRenderer::getBlockShader);
     protected static final RenderStateShard.ShaderStateShard NEW_ENTITY_SHADER = new RenderStateShard.ShaderStateShard(GameRenderer::getNewEntityShader);
@@ -109,8 +146,24 @@ public abstract class RenderStateShard {
     protected static final RenderStateShard.TextureStateShard BLOCK_SHEET = new RenderStateShard.TextureStateShard(TextureAtlas.LOCATION_BLOCKS, false, false);
     protected static final RenderStateShard.EmptyTextureStateShard NO_TEXTURE = new RenderStateShard.EmptyTextureStateShard();
     protected static final RenderStateShard.TexturingStateShard DEFAULT_TEXTURING = new RenderStateShard.TexturingStateShard("default_texturing", () -> {}, () -> {});
-    protected static final RenderStateShard.TexturingStateShard GLINT_TEXTURING = new RenderStateShard.TexturingStateShard("glint_texturing", () -> { setupGlintTexturing(8.0F); }, () -> { RenderSystem.resetTextureMatrix(); });
-    protected static final RenderStateShard.TexturingStateShard ENTITY_GLINT_TEXTURING = new RenderStateShard.TexturingStateShard("entity_glint_texturing", () -> { setupGlintTexturing(0.16F); }, () -> { RenderSystem.resetTextureMatrix(); });
+    protected static final RenderStateShard.TexturingStateShard GLINT_TEXTURING =
+            new RenderStateShard.TexturingStateShard(
+                    "glint_texturing",
+                    () -> {
+                        setupGlintTexturing(8.0F);
+                    },
+                    () -> {
+                        RenderSystem.resetTextureMatrix();
+                    });
+    protected static final RenderStateShard.TexturingStateShard ENTITY_GLINT_TEXTURING =
+            new RenderStateShard.TexturingStateShard(
+                    "entity_glint_texturing",
+                    () -> {
+                        setupGlintTexturing(0.16F);
+                    },
+                    () -> {
+                        RenderSystem.resetTextureMatrix();
+                    });
     protected static final RenderStateShard.LightmapStateShard LIGHTMAP = new RenderStateShard.LightmapStateShard(true);
     protected static final RenderStateShard.LightmapStateShard NO_LIGHTMAP = new RenderStateShard.LightmapStateShard(false);
     protected static final RenderStateShard.OverlayStateShard OVERLAY = new RenderStateShard.OverlayStateShard(true);
@@ -124,56 +177,106 @@ public abstract class RenderStateShard {
     protected static final RenderStateShard.WriteMaskStateShard COLOR_WRITE = new RenderStateShard.WriteMaskStateShard(true, false);
     protected static final RenderStateShard.WriteMaskStateShard DEPTH_WRITE = new RenderStateShard.WriteMaskStateShard(false, true);
     protected static final RenderStateShard.LayeringStateShard NO_LAYERING = new RenderStateShard.LayeringStateShard("no_layering", () -> {}, () -> {});
-    protected static final RenderStateShard.LayeringStateShard POLYGON_OFFSET_LAYERING = new RenderStateShard.LayeringStateShard("polygon_offset_layering", () -> {
-      RenderSystem.polygonOffset(-1.0F, -10.0F);
-      RenderSystem.enablePolygonOffset(); }, () -> {
-      RenderSystem.polygonOffset(0.0F, 0.0F);
-      RenderSystem.disablePolygonOffset(); });
-    protected static final RenderStateShard.LayeringStateShard VIEW_OFFSET_Z_LAYERING = new RenderStateShard.LayeringStateShard("view_offset_z_layering", () -> {
-      PoseStack posestack = RenderSystem.getModelViewStack();
-      posestack.pushPose();
-      posestack.scale(0.99975586F, 0.99975586F, 0.99975586F);
-      RenderSystem.applyModelViewMatrix(); }, () -> {
-      PoseStack posestack = RenderSystem.getModelViewStack();
-      posestack.popPose();
-      RenderSystem.applyModelViewMatrix(); });
+    protected static final RenderStateShard.LayeringStateShard POLYGON_OFFSET_LAYERING =
+            new RenderStateShard.LayeringStateShard(
+                    "polygon_offset_layering",
+                    () -> {
+                        RenderSystem.polygonOffset(-1.0F, -10.0F);
+                        RenderSystem.enablePolygonOffset();
+                    },
+                    () -> {
+                        RenderSystem.polygonOffset(0.0F, 0.0F);
+                        RenderSystem.disablePolygonOffset();
+                    });
+    protected static final RenderStateShard.LayeringStateShard VIEW_OFFSET_Z_LAYERING =
+            new RenderStateShard.LayeringStateShard(
+                    "view_offset_z_layering",
+                    () -> {
+                        PoseStack posestack = RenderSystem.getModelViewStack();
+                        posestack.pushPose();
+                        posestack.scale(0.99975586F, 0.99975586F, 0.99975586F);
+                        RenderSystem.applyModelViewMatrix();
+                    },
+                    () -> {
+                        PoseStack posestack = RenderSystem.getModelViewStack();
+                        posestack.popPose();
+                        RenderSystem.applyModelViewMatrix();
+                    });
     protected static final RenderStateShard.OutputStateShard MAIN_TARGET = new RenderStateShard.OutputStateShard("main_target", () -> {}, () -> {});
-    protected static final RenderStateShard.OutputStateShard OUTLINE_TARGET = new RenderStateShard.OutputStateShard("outline_target", () -> { Minecraft.getInstance().levelRenderer.entityTarget().bindWrite(false); }, () -> { Minecraft.getInstance().getMainRenderTarget().bindWrite(false); });
-    protected static final RenderStateShard.OutputStateShard TRANSLUCENT_TARGET = new RenderStateShard.OutputStateShard("translucent_target", () -> {
-        if (Minecraft.useShaderTransparency()) {
-            Minecraft.getInstance().levelRenderer.getTranslucentTarget().bindWrite(false);
-        } }, () -> {
-        if (Minecraft.useShaderTransparency()) {
-            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
-        } });
-    protected static final RenderStateShard.OutputStateShard PARTICLES_TARGET = new RenderStateShard.OutputStateShard("particles_target", () -> {
-        if (Minecraft.useShaderTransparency()) {
-            Minecraft.getInstance().levelRenderer.getParticlesTarget().bindWrite(false);
-        } }, () -> {
-        if (Minecraft.useShaderTransparency()) {
-            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
-        } });
-    protected static final RenderStateShard.OutputStateShard WEATHER_TARGET = new RenderStateShard.OutputStateShard("weather_target", () -> {
-        if (Minecraft.useShaderTransparency()) {
-            Minecraft.getInstance().levelRenderer.getWeatherTarget().bindWrite(false);
-        } }, () -> {
-        if (Minecraft.useShaderTransparency()) {
-            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
-        } });
-    protected static final RenderStateShard.OutputStateShard CLOUDS_TARGET = new RenderStateShard.OutputStateShard("clouds_target", () -> {
-        if (Minecraft.useShaderTransparency()) {
-            Minecraft.getInstance().levelRenderer.getCloudsTarget().bindWrite(false);
-        } }, () -> {
-        if (Minecraft.useShaderTransparency()) {
-            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
-        } });
-    protected static final RenderStateShard.OutputStateShard ITEM_ENTITY_TARGET = new RenderStateShard.OutputStateShard("item_entity_target", () -> {
-        if (Minecraft.useShaderTransparency()) {
-            Minecraft.getInstance().levelRenderer.getItemEntityTarget().bindWrite(false);
-        } }, () -> {
-        if (Minecraft.useShaderTransparency()) {
-            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
-        } });
+    protected static final RenderStateShard.OutputStateShard OUTLINE_TARGET =
+            new RenderStateShard.OutputStateShard(
+                    "outline_target",
+                    () -> {
+                        Minecraft.getInstance().levelRenderer.entityTarget().bindWrite(false);
+                    },
+                    () -> {
+                        Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+                    });
+    protected static final RenderStateShard.OutputStateShard TRANSLUCENT_TARGET =
+            new RenderStateShard.OutputStateShard(
+                    "translucent_target",
+                    () -> {
+                        if (Minecraft.useShaderTransparency()) {
+                            Minecraft.getInstance().levelRenderer.getTranslucentTarget().bindWrite(false);
+                        }
+                    },
+                    () -> {
+                        if (Minecraft.useShaderTransparency()) {
+                            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+                        }
+                    });
+    protected static final RenderStateShard.OutputStateShard PARTICLES_TARGET =
+            new RenderStateShard.OutputStateShard(
+                    "particles_target",
+                    () -> {
+                        if (Minecraft.useShaderTransparency()) {
+                            Minecraft.getInstance().levelRenderer.getParticlesTarget().bindWrite(false);
+                        }
+                    },
+                    () -> {
+                        if (Minecraft.useShaderTransparency()) {
+                            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+                        }
+                    });
+    protected static final RenderStateShard.OutputStateShard WEATHER_TARGET =
+            new RenderStateShard.OutputStateShard(
+                    "weather_target",
+                    () -> {
+                        if (Minecraft.useShaderTransparency()) {
+                            Minecraft.getInstance().levelRenderer.getWeatherTarget().bindWrite(false);
+                        }
+                    },
+                    () -> {
+                        if (Minecraft.useShaderTransparency()) {
+                            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+                        }
+                    });
+    protected static final RenderStateShard.OutputStateShard CLOUDS_TARGET =
+            new RenderStateShard.OutputStateShard(
+                    "clouds_target",
+                    () -> {
+                        if (Minecraft.useShaderTransparency()) {
+                            Minecraft.getInstance().levelRenderer.getCloudsTarget().bindWrite(false);
+                        }
+                    },
+                    () -> {
+                        if (Minecraft.useShaderTransparency()) {
+                            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+                        }
+                    });
+    protected static final RenderStateShard.OutputStateShard ITEM_ENTITY_TARGET =
+            new RenderStateShard.OutputStateShard(
+                    "item_entity_target",
+                    () -> {
+                        if (Minecraft.useShaderTransparency()) {
+                            Minecraft.getInstance().levelRenderer.getItemEntityTarget().bindWrite(false);
+                        }
+                    },
+                    () -> {
+                        if (Minecraft.useShaderTransparency()) {
+                            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+                        }
+                    });
     protected static final RenderStateShard.LineStateShard DEFAULT_LINE = new RenderStateShard.LineStateShard(OptionalDouble.of(1.0D));
 
     public RenderStateShard(String pName, Runnable pSetupState, Runnable pClearState) {
@@ -221,13 +324,19 @@ public abstract class RenderStateShard {
     @OnlyIn(Dist.CLIENT)
     protected static class CullStateShard extends RenderStateShard.BooleanStateShard {
         public CullStateShard(boolean pUseCull) {
-            super("cull", () -> {
-                if (!pUseCull) {
-                    RenderSystem.disableCull();
-                } }, () -> {
-                if (!pUseCull) {
-                    RenderSystem.enableCull();
-                } }, pUseCull);
+            super(
+                    "cull",
+                    () -> {
+                        if (!pUseCull) {
+                            RenderSystem.disableCull();
+                        }
+                    },
+                    () -> {
+                        if (!pUseCull) {
+                            RenderSystem.enableCull();
+                        }
+                    },
+                    pUseCull);
         }
     }
 
@@ -236,15 +345,20 @@ public abstract class RenderStateShard {
         private final String functionName;
 
         public DepthTestStateShard(String pFunctionName, int pDepthFunc) {
-            super("depth_test", () -> {
-                if (pDepthFunc != 519) {
-                    RenderSystem.enableDepthTest();
-                    RenderSystem.depthFunc(pDepthFunc);
-                } }, () -> {
-                if (pDepthFunc != 519) {
-                    RenderSystem.disableDepthTest();
-                    RenderSystem.depthFunc(515);
-                } });
+            super(
+                    "depth_test",
+                    () -> {
+                        if (pDepthFunc != 519) {
+                            RenderSystem.enableDepthTest();
+                            RenderSystem.depthFunc(pDepthFunc);
+                        }
+                    },
+                    () -> {
+                        if (pDepthFunc != 519) {
+                            RenderSystem.disableDepthTest();
+                            RenderSystem.depthFunc(515);
+                        }
+                    });
             this.functionName = pFunctionName;
         }
 
@@ -278,13 +392,19 @@ public abstract class RenderStateShard {
     @OnlyIn(Dist.CLIENT)
     protected static class LightmapStateShard extends RenderStateShard.BooleanStateShard {
         public LightmapStateShard(boolean pUseLightmap) {
-            super("lightmap", () -> {
-                if (pUseLightmap) {
-                    Minecraft.getInstance().gameRenderer.lightTexture().turnOnLightLayer();
-                } }, () -> {
-                if (pUseLightmap) {
-                    Minecraft.getInstance().gameRenderer.lightTexture().turnOffLightLayer();
-                } }, pUseLightmap);
+            super(
+                    "lightmap",
+                    () -> {
+                        if (pUseLightmap) {
+                            Minecraft.getInstance().gameRenderer.lightTexture().turnOnLightLayer();
+                        }
+                    },
+                    () -> {
+                        if (pUseLightmap) {
+                            Minecraft.getInstance().gameRenderer.lightTexture().turnOffLightLayer();
+                        }
+                    },
+                    pUseLightmap);
         }
     }
 
@@ -293,17 +413,22 @@ public abstract class RenderStateShard {
         private final OptionalDouble width;
 
         public LineStateShard(OptionalDouble pWidth) {
-            super("line_width", () -> {
-                if (!Objects.equals(pWidth, OptionalDouble.of(1.0D))) {
-                    if (pWidth.isPresent()) {
-                        RenderSystem.lineWidth((float) pWidth.getAsDouble());
-                    } else {
-                        RenderSystem.lineWidth(Math.max(2.5F, (float) Minecraft.getInstance().getWindow().getWidth() / 1920.0F * 2.5F));
-                    }
-                } }, () -> {
-                if (!Objects.equals(pWidth, OptionalDouble.of(1.0D))) {
-                    RenderSystem.lineWidth(1.0F);
-                } });
+            super(
+                    "line_width",
+                    () -> {
+                        if (!Objects.equals(pWidth, OptionalDouble.of(1.0D))) {
+                            if (pWidth.isPresent()) {
+                                RenderSystem.lineWidth((float) pWidth.getAsDouble());
+                            } else {
+                                RenderSystem.lineWidth(Math.max(2.5F, (float) Minecraft.getInstance().getWindow().getWidth() / 1920.0F * 2.5F));
+                            }
+                        }
+                    },
+                    () -> {
+                        if (!Objects.equals(pWidth, OptionalDouble.of(1.0D))) {
+                            RenderSystem.lineWidth(1.0F);
+                        }
+                    });
             this.width = pWidth;
         }
 
@@ -317,15 +442,17 @@ public abstract class RenderStateShard {
         private final Optional<ResourceLocation> cutoutTexture;
 
         MultiTextureStateShard(ImmutableList<Triple<ResourceLocation, Boolean, Boolean>> pTextures) {
-            super(() -> {
-                int i = 0;
+            super(
+                    () -> {
+                        int i = 0;
 
-                for (Triple<ResourceLocation, Boolean, Boolean> triple : pTextures) {
-                    TextureManager texturemanager = Minecraft.getInstance().getTextureManager();
-                    texturemanager.getTexture(triple.getLeft()).setFilter(triple.getMiddle(), triple.getRight());
-                    RenderSystem.setShaderTexture(i++, triple.getLeft());
-                }
-            }, () -> {});
+                        for (Triple<ResourceLocation, Boolean, Boolean> triple : pTextures) {
+                            TextureManager texturemanager = Minecraft.getInstance().getTextureManager();
+                            texturemanager.getTexture(triple.getLeft()).setFilter(triple.getMiddle(), triple.getRight());
+                            RenderSystem.setShaderTexture(i++, triple.getLeft());
+                        }
+                    },
+                    () -> {});
             this.cutoutTexture = pTextures.stream().findFirst().map(Triple::getLeft);
         }
 
@@ -355,7 +482,14 @@ public abstract class RenderStateShard {
     @OnlyIn(Dist.CLIENT)
     protected static final class OffsetTexturingStateShard extends RenderStateShard.TexturingStateShard {
         public OffsetTexturingStateShard(float pU, float pV) {
-            super("offset_texturing", () -> { RenderSystem.setTextureMatrix(Matrix4f.createTranslateMatrix(pU, pV, 0.0F)); }, () -> { RenderSystem.resetTextureMatrix(); });
+            super(
+                    "offset_texturing",
+                    () -> {
+                        RenderSystem.setTextureMatrix(Matrix4f.createTranslateMatrix(pU, pV, 0.0F));
+                    },
+                    () -> {
+                        RenderSystem.resetTextureMatrix();
+                    });
         }
     }
 
@@ -369,13 +503,19 @@ public abstract class RenderStateShard {
     @OnlyIn(Dist.CLIENT)
     protected static class OverlayStateShard extends RenderStateShard.BooleanStateShard {
         public OverlayStateShard(boolean pUseOverlay) {
-            super("overlay", () -> {
-                if (pUseOverlay) {
-                    Minecraft.getInstance().gameRenderer.overlayTexture().setupOverlayColor();
-                } }, () -> {
-                if (pUseOverlay) {
-                    Minecraft.getInstance().gameRenderer.overlayTexture().teardownOverlayColor();
-                } }, pUseOverlay);
+            super(
+                    "overlay",
+                    () -> {
+                        if (pUseOverlay) {
+                            Minecraft.getInstance().gameRenderer.overlayTexture().setupOverlayColor();
+                        }
+                    },
+                    () -> {
+                        if (pUseOverlay) {
+                            Minecraft.getInstance().gameRenderer.overlayTexture().teardownOverlayColor();
+                        }
+                    },
+                    pUseOverlay);
         }
     }
 
@@ -384,18 +524,24 @@ public abstract class RenderStateShard {
         private final Optional<Supplier<ShaderInstance>> shader;
 
         public ShaderStateShard(Supplier<ShaderInstance> pShader) {
-            super("shader", () -> {
-                RenderSystem.setShader(pShader);
-            }, () -> {});
+            super(
+                    "shader",
+                    () -> {
+                        RenderSystem.setShader(pShader);
+                    },
+                    () -> {});
             this.shader = Optional.of(pShader);
         }
 
         public ShaderStateShard() {
-            super("shader", () -> {
-                RenderSystem.setShader(() -> {
-                    return null;
-                });
-            }, () -> {});
+            super(
+                    "shader",
+                    () -> {
+                        RenderSystem.setShader(() -> {
+                            return null;
+                        });
+                    },
+                    () -> {});
             this.shader = Optional.empty();
         }
 
@@ -411,12 +557,14 @@ public abstract class RenderStateShard {
         private final boolean mipmap;
 
         public TextureStateShard(ResourceLocation pTexture, boolean pBlur, boolean pMipmap) {
-            super(() -> {
-                RenderSystem.enableTexture();
-                TextureManager texturemanager = Minecraft.getInstance().getTextureManager();
-                texturemanager.getTexture(pTexture).setFilter(pBlur, pMipmap);
-                RenderSystem.setShaderTexture(0, pTexture);
-            }, () -> {});
+            super(
+                    () -> {
+                        RenderSystem.enableTexture();
+                        TextureManager texturemanager = Minecraft.getInstance().getTextureManager();
+                        texturemanager.getTexture(pTexture).setFilter(pBlur, pMipmap);
+                        RenderSystem.setShaderTexture(0, pTexture);
+                    },
+                    () -> {});
             this.texture = Optional.of(pTexture);
             this.blur = pBlur;
             this.mipmap = pMipmap;
@@ -451,21 +599,26 @@ public abstract class RenderStateShard {
         private final boolean writeDepth;
 
         public WriteMaskStateShard(boolean pWriteColor, boolean pWriteDepth) {
-            super("write_mask_state", () -> {
-                if (!pWriteDepth) {
-                    RenderSystem.depthMask(pWriteDepth);
-                }
+            super(
+                    "write_mask_state",
+                    () -> {
+                        if (!pWriteDepth) {
+                            RenderSystem.depthMask(pWriteDepth);
+                        }
 
-                if (!pWriteColor) {
-                    RenderSystem.colorMask(pWriteColor, pWriteColor, pWriteColor, pWriteColor);
-                } }, () -> {
-                if (!pWriteDepth) {
-                    RenderSystem.depthMask(true);
-                }
+                        if (!pWriteColor) {
+                            RenderSystem.colorMask(pWriteColor, pWriteColor, pWriteColor, pWriteColor);
+                        }
+                    },
+                    () -> {
+                        if (!pWriteDepth) {
+                            RenderSystem.depthMask(true);
+                        }
 
-                if (!pWriteColor) {
-                    RenderSystem.colorMask(true, true, true, true);
-                } });
+                        if (!pWriteColor) {
+                            RenderSystem.colorMask(true, true, true, true);
+                        }
+                    });
             this.writeColor = pWriteColor;
             this.writeDepth = pWriteDepth;
         }

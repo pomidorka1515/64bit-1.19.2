@@ -1,6 +1,5 @@
 package net.minecraft.client.renderer.chunk;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Int1088Map;
@@ -9,6 +8,8 @@ import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class RenderRegionCache {
@@ -38,8 +39,7 @@ public class RenderRegionCache {
 
     @Nullable
     public RenderChunkRegion createRegion(Level p_200466_, BlockPos p_200467_, BlockPos p_200468_, int p_200469_) {
-        if (p_200469_ < 0 || p_200467_.getX().compareTo(p_200468_.getX()) > 0
-                || p_200467_.getZ().compareTo(p_200468_.getZ()) > 0) {
+        if (p_200469_ < 0 || p_200467_.getX().compareTo(p_200468_.getX()) > 0 || p_200467_.getZ().compareTo(p_200468_.getZ()) > 0) {
             throw new IllegalArgumentException("Invalid render region bounds");
         }
         Int1088 i = WorldBounds.addBlockOffset(p_200467_.getX(), -(long) p_200469_).shiftRight(4);
@@ -98,8 +98,7 @@ public class RenderRegionCache {
     @OnlyIn(Dist.CLIENT)
     static final class ChunkInfo {
         private final LevelChunk chunk;
-        @Nullable
-        private RenderChunk renderChunk;
+        @Nullable private RenderChunk renderChunk;
 
         ChunkInfo(LevelChunk pChunk) {
             this.chunk = pChunk;

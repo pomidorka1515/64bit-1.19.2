@@ -4,13 +4,16 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.DecoderException;
-import java.util.Random;
-import net.minecraft.core.Int1088;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.SectorVec3;
+
 import org.junit.jupiter.api.Test;
+
+import java.util.Random;
 
 class NetworkInt1088Test {
     @Test
@@ -75,15 +78,25 @@ class NetworkInt1088Test {
             buf.release();
         }
     }
+
     @Test
     void roundTripsAndUsesCanonicalLimbOrder() {
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         try {
-            Int1088[] values = {Int1088.ZERO, Int1088.ONE, Int1088.fromLong(-1),
-                    Int1088.fromLong(Long.MIN_VALUE), Int1088.fromLong(Long.MAX_VALUE),
-                    Int1088.of(Long.MIN_VALUE, 0), Int1088.of(0, Long.MIN_VALUE, 0),
-                    Int1088.of(0, Long.MIN_VALUE), Int1088.of(0, 0, 1),
-                    Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX};
+            Int1088[] values = {
+                Int1088.ZERO,
+                Int1088.ONE,
+                Int1088.fromLong(-1),
+                Int1088.fromLong(Long.MIN_VALUE),
+                Int1088.fromLong(Long.MAX_VALUE),
+                Int1088.of(Long.MIN_VALUE, 0),
+                Int1088.of(0, Long.MIN_VALUE, 0),
+                Int1088.of(0, Long.MIN_VALUE),
+                Int1088.of(0, 0, 1),
+                Int1088.ONE.shiftLeftSaturated(1024),
+                Int1088.MIN,
+                Int1088.MAX
+            };
             for (Int1088 value : values) checkRoundTrip(buf, value);
             Random random = new Random(1088);
             for (int i = 0; i < 1000; ++i) {

@@ -1,9 +1,5 @@
 package net.minecraft.world.entity.ai.goal.target;
 
-import java.util.EnumSet;
-import java.util.Iterator;
-import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,14 +11,19 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.phys.AABB;
 
+import java.util.EnumSet;
+import java.util.Iterator;
+import java.util.List;
+
+import javax.annotation.Nullable;
+
 public class HurtByTargetGoal extends TargetGoal {
     private static final TargetingConditions HURT_BY_TARGETING = TargetingConditions.forCombat().ignoreLineOfSight().ignoreInvisibilityTesting();
     private static final int ALERT_RANGE_Y = 10;
     private boolean alertSameType;
     private int timestamp;
     private final Class<?>[] toIgnoreDamage;
-    @Nullable
-    private Class<?>[] toIgnoreAlert;
+    @Nullable private Class<?>[] toIgnoreAlert;
 
     public HurtByTargetGoal(PathfinderMob pMob, Class<?>... pToIgnoreDamage) {
         super(pMob, true);

@@ -2,6 +2,7 @@ package net.minecraft.nbt;
 
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
+
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
@@ -11,93 +12,95 @@ import java.util.Objects;
 
 public class ListTag extends CollectionTag<Tag> {
     private static final int SELF_SIZE_IN_BITS = 296;
-    public static final TagType<ListTag> TYPE = new TagType.VariableSize<ListTag>() {
-        public ListTag load(DataInput p_128792_, int p_128793_, NbtAccounter p_128794_) throws IOException {
-            p_128794_.accountBits(296L);
-            if (p_128793_ > 512) {
-                throw new RuntimeException("Tried to read NBT tag with too high complexity, depth > 512");
-            } else {
-                byte b0 = p_128792_.readByte();
-                int i = p_128792_.readInt();
-                if (b0 == 0 && i > 0) {
-                    throw new RuntimeException("Missing type on ListTag");
-                } else {
-                    p_128794_.accountBits(32L * (long) i);
-                    TagType<?> tagtype = TagTypes.getType(b0);
-                    List<Tag> list = Lists.newArrayListWithCapacity(i);
+    public static final TagType<ListTag> TYPE =
+            new TagType.VariableSize<ListTag>() {
+                public ListTag load(DataInput p_128792_, int p_128793_, NbtAccounter p_128794_) throws IOException {
+                    p_128794_.accountBits(296L);
+                    if (p_128793_ > 512) {
+                        throw new RuntimeException("Tried to read NBT tag with too high complexity, depth > 512");
+                    } else {
+                        byte b0 = p_128792_.readByte();
+                        int i = p_128792_.readInt();
+                        if (b0 == 0 && i > 0) {
+                            throw new RuntimeException("Missing type on ListTag");
+                        } else {
+                            p_128794_.accountBits(32L * (long) i);
+                            TagType<?> tagtype = TagTypes.getType(b0);
+                            List<Tag> list = Lists.newArrayListWithCapacity(i);
 
-                    for (int j = 0; j < i; ++j) {
-                        list.add(tagtype.load(p_128792_, p_128793_ + 1, p_128794_));
-                    }
-
-                    return new ListTag(list, b0);
-                }
-            }
-        }
-
-        public StreamTagVisitor.ValueResult parse(DataInput p_197491_, StreamTagVisitor p_197492_) throws IOException {
-            TagType<?> tagtype = TagTypes.getType(p_197491_.readByte());
-            int i = p_197491_.readInt();
-            switch (p_197492_.visitList(tagtype, i)) {
-                case HALT:
-                    return StreamTagVisitor.ValueResult.HALT;
-                case BREAK:
-                    tagtype.skip(p_197491_, i);
-                    return p_197492_.visitContainerEnd();
-                default:
-                    int j = 0;
-
-                    while (true) {
-                    label45: {
-                        if (j < i) {
-                            switch (p_197492_.visitElement(tagtype, j)) {
-                                case HALT:
-                                    return StreamTagVisitor.ValueResult.HALT;
-                                case BREAK:
-                                    tagtype.skip(p_197491_);
-                                    break;
-                                case SKIP:
-                                    tagtype.skip(p_197491_);
-                                    break label45;
-                                default:
-                                    switch (tagtype.parse(p_197491_, p_197492_)) {
-                                        case HALT:
-                                            return StreamTagVisitor.ValueResult.HALT;
-                                        case BREAK:
-                                            break;
-                                        default:
-                                            break label45;
-                                    }
+                            for (int j = 0; j < i; ++j) {
+                                list.add(tagtype.load(p_128792_, p_128793_ + 1, p_128794_));
                             }
+
+                            return new ListTag(list, b0);
                         }
-
-                        int k = i - 1 - j;
-                        if (k > 0) {
-                            tagtype.skip(p_197491_, k);
-                        }
-
-                        return p_197492_.visitContainerEnd();
                     }
+                }
 
-                        ++j;
+                public StreamTagVisitor.ValueResult parse(DataInput p_197491_, StreamTagVisitor p_197492_) throws IOException {
+                    TagType<?> tagtype = TagTypes.getType(p_197491_.readByte());
+                    int i = p_197491_.readInt();
+                    switch (p_197492_.visitList(tagtype, i)) {
+                        case HALT:
+                            return StreamTagVisitor.ValueResult.HALT;
+                        case BREAK:
+                            tagtype.skip(p_197491_, i);
+                            return p_197492_.visitContainerEnd();
+                        default:
+                            int j = 0;
+
+                            while (true) {
+                                label45:
+                                {
+                                    if (j < i) {
+                                        switch (p_197492_.visitElement(tagtype, j)) {
+                                            case HALT:
+                                                return StreamTagVisitor.ValueResult.HALT;
+                                            case BREAK:
+                                                tagtype.skip(p_197491_);
+                                                break;
+                                            case SKIP:
+                                                tagtype.skip(p_197491_);
+                                                break label45;
+                                            default:
+                                                switch (tagtype.parse(p_197491_, p_197492_)) {
+                                                    case HALT:
+                                                        return StreamTagVisitor.ValueResult.HALT;
+                                                    case BREAK:
+                                                        break;
+                                                    default:
+                                                        break label45;
+                                                }
+                                        }
+                                    }
+
+                                    int k = i - 1 - j;
+                                    if (k > 0) {
+                                        tagtype.skip(p_197491_, k);
+                                    }
+
+                                    return p_197492_.visitContainerEnd();
+                                }
+
+                                ++j;
+                            }
                     }
-            }
-        }
+                }
 
-        public void skip(DataInput p_197489_) throws IOException {
-            TagType<?> tagtype = TagTypes.getType(p_197489_.readByte());
-            int i = p_197489_.readInt();
-            tagtype.skip(p_197489_, i);
-        }
+                public void skip(DataInput p_197489_) throws IOException {
+                    TagType<?> tagtype = TagTypes.getType(p_197489_.readByte());
+                    int i = p_197489_.readInt();
+                    tagtype.skip(p_197489_, i);
+                }
 
-        public String getName() {
-            return "LIST";
-        }
+                public String getName() {
+                    return "LIST";
+                }
 
-        public String getPrettyName() {
-            return "TAG_List";
-        }
-    };
+                public String getPrettyName() {
+                    return "TAG_List";
+                }
+            };
     private final List<Tag> list;
     private byte type;
 

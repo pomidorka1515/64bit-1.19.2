@@ -1,7 +1,5 @@
 package net.minecraft.world.level.material;
 
-import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
@@ -24,6 +22,10 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.SectorVec3;
+
+import java.util.Optional;
+
+import javax.annotation.Nullable;
 
 public abstract class LavaFluid extends FlowingFluid {
     public static final float MIN_LEVEL_CUTOFF = 0.44444445F;
@@ -48,17 +50,17 @@ public abstract class LavaFluid extends FlowingFluid {
                 double d1 = (double) pPos.getY() + 1.0D;
                 double d2 = pRandom.nextDouble();
                 pLevel.addParticle(ParticleTypes.LAVA, SectorVec3.fromBlockAndFraction(pPos.getX(), d0, d1, pPos.getZ(), d2), 0.0D, 0.0D, 0.0D);
-                pLevel.playLocalSound(SectorVec3.fromBlockAndFraction(pPos.getX(), d0, d1,
-                                                 pPos.getZ(), d2),
-                        SoundEvents.LAVA_POP, SoundSource.BLOCKS,
-                        0.2F + pRandom.nextFloat() * 0.2F, 0.9F + pRandom.nextFloat() * 0.15F, false);
+                pLevel.playLocalSound(SectorVec3.fromBlockAndFraction(pPos.getX(), d0, d1, pPos.getZ(), d2), SoundEvents.LAVA_POP, SoundSource.BLOCKS, 0.2F + pRandom.nextFloat() * 0.2F, 0.9F + pRandom.nextFloat() * 0.15F, false);
             }
 
             if (pRandom.nextInt(200) == 0) {
-                pLevel.playLocalSound(SectorVec3.fromBlockAndFraction(pPos.getX(), 0.0D,
-                                                 (double) pPos.getY(), pPos.getZ(), 0.0D),
-                        SoundEvents.LAVA_AMBIENT, SoundSource.BLOCKS,
-                        0.2F + pRandom.nextFloat() * 0.2F, 0.9F + pRandom.nextFloat() * 0.15F, false);
+                pLevel.playLocalSound(
+                        SectorVec3.fromBlockAndFraction(pPos.getX(), 0.0D, (double) pPos.getY(), pPos.getZ(), 0.0D),
+                        SoundEvents.LAVA_AMBIENT,
+                        SoundSource.BLOCKS,
+                        0.2F + pRandom.nextFloat() * 0.2F,
+                        0.9F + pRandom.nextFloat() * 0.15F,
+                        false);
             }
         }
     }
@@ -149,7 +151,12 @@ public abstract class LavaFluid extends FlowingFluid {
 
     public int getSpreadDelay(Level p_76203_, BlockPos p_76204_, FluidState p_76205_, FluidState p_76206_) {
         int i = this.getTickDelay(p_76203_);
-        if (!p_76205_.isEmpty() && !p_76206_.isEmpty() && !p_76205_.getValue(FALLING) && !p_76206_.getValue(FALLING) && p_76206_.getHeight(p_76203_, p_76204_) > p_76205_.getHeight(p_76203_, p_76204_) && p_76203_.getRandom().nextInt(4) != 0) {
+        if (!p_76205_.isEmpty()
+                && !p_76206_.isEmpty()
+                && !p_76205_.getValue(FALLING)
+                && !p_76206_.getValue(FALLING)
+                && p_76206_.getHeight(p_76203_, p_76204_) > p_76205_.getHeight(p_76203_, p_76204_)
+                && p_76203_.getRandom().nextInt(4) != 0) {
             i *= 4;
         }
 

@@ -1,11 +1,12 @@
 package net.minecraft.world.level.chunk;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Predicate;
 import net.minecraft.core.IdMap;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.CrudeIncrementalIntIdentityHashBiMap;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
 
 public class HashMapPalette<T> implements Palette<T> {
     private final IdMap<T> registry;

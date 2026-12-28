@@ -2,8 +2,7 @@ package net.minecraft.commands.arguments.item;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -12,13 +11,17 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
+
 public class ItemInput implements Predicate<ItemStack> {
-    private static final Dynamic2CommandExceptionType ERROR_STACK_TOO_BIG = new Dynamic2CommandExceptionType((p_120986_, p_120987_) -> {
-        return Component.translatable("arguments.item.overstacked", p_120986_, p_120987_);
-    });
+    private static final Dynamic2CommandExceptionType ERROR_STACK_TOO_BIG =
+            new Dynamic2CommandExceptionType((p_120986_, p_120987_) -> {
+                return Component.translatable("arguments.item.overstacked", p_120986_, p_120987_);
+            });
     private final Holder<Item> item;
-    @Nullable
-    private final CompoundTag tag;
+    @Nullable private final CompoundTag tag;
 
     public ItemInput(Holder<Item> pItem, @Nullable CompoundTag pTag) {
         this.item = pItem;
@@ -56,9 +59,12 @@ public class ItemInput implements Predicate<ItemStack> {
     }
 
     private String getItemName() {
-        return this.item.unwrapKey().<Object>map(ResourceKey::location).orElseGet(() -> {
-                                                                           return "unknown[" + this.item + "]";
-                                                                       })
+        return this.item
+                .unwrapKey()
+                .<Object>map(ResourceKey::location)
+                .orElseGet(() -> {
+                    return "unknown[" + this.item + "]";
+                })
                 .toString();
     }
 }

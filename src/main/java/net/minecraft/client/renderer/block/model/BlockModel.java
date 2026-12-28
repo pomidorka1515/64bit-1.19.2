@@ -15,18 +15,7 @@ import com.google.gson.JsonParseException;
 import com.mojang.datafixers.util.Either;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
-import java.io.Reader;
-import java.io.StringReader;
-import java.lang.reflect.Type;
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -42,29 +31,51 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.io.Reader;
+import java.io.StringReader;
+import java.lang.reflect.Type;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class BlockModel implements UnbakedModel {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final FaceBakery FACE_BAKERY = new FaceBakery();
+
     @VisibleForTesting
-    static final Gson GSON = (new GsonBuilder()).registerTypeAdapter(BlockModel.class, new BlockModel.Deserializer()).registerTypeAdapter(BlockElement.class, new BlockElement.Deserializer()).registerTypeAdapter(BlockElementFace.class, new BlockElementFace.Deserializer()).registerTypeAdapter(BlockFaceUV.class, new BlockFaceUV.Deserializer()).registerTypeAdapter(ItemTransform.class, new ItemTransform.Deserializer()).registerTypeAdapter(ItemTransforms.class, new ItemTransforms.Deserializer()).registerTypeAdapter(ItemOverride.class, new ItemOverride.Deserializer()).create();
+    static final Gson GSON =
+            (new GsonBuilder())
+                    .registerTypeAdapter(BlockModel.class, new BlockModel.Deserializer())
+                    .registerTypeAdapter(BlockElement.class, new BlockElement.Deserializer())
+                    .registerTypeAdapter(BlockElementFace.class, new BlockElementFace.Deserializer())
+                    .registerTypeAdapter(BlockFaceUV.class, new BlockFaceUV.Deserializer())
+                    .registerTypeAdapter(ItemTransform.class, new ItemTransform.Deserializer())
+                    .registerTypeAdapter(ItemTransforms.class, new ItemTransforms.Deserializer())
+                    .registerTypeAdapter(ItemOverride.class, new ItemOverride.Deserializer())
+                    .create();
+
     private static final char REFERENCE_CHAR = '#';
     public static final String PARTICLE_TEXTURE_REFERENCE = "particle";
     private final List<BlockElement> elements;
-    @Nullable
-    private final BlockModel.GuiLight guiLight;
+    @Nullable private final BlockModel.GuiLight guiLight;
     private final boolean hasAmbientOcclusion;
     private final ItemTransforms transforms;
     private final List<ItemOverride> overrides;
     public String name = "";
-    @VisibleForTesting
-    protected final Map<String, Either<Material, String>> textureMap;
-    @Nullable
-    protected BlockModel parent;
-    @Nullable
-    protected ResourceLocation parentLocation;
+    @VisibleForTesting protected final Map<String, Either<Material, String>> textureMap;
+    @Nullable protected BlockModel parent;
+    @Nullable protected ResourceLocation parentLocation;
 
     public static BlockModel fromStream(Reader pReader) {
         return GsonHelper.fromJson(GSON, pReader, BlockModel.class);
@@ -74,7 +85,14 @@ public class BlockModel implements UnbakedModel {
         return fromStream(new StringReader(pJsonString));
     }
 
-    public BlockModel(@Nullable ResourceLocation pParentLocation, List<BlockElement> pElements, Map<String, Either<Material, String>> pTextureMap, boolean pHasAmbientOcclusion, @Nullable BlockModel.GuiLight pGuiLight, ItemTransforms pTransforms, List<ItemOverride> pOverrides) {
+    public BlockModel(
+            @Nullable ResourceLocation pParentLocation,
+            List<BlockElement> pElements,
+            Map<String, Either<Material, String>> pTextureMap,
+            boolean pHasAmbientOcclusion,
+            @Nullable BlockModel.GuiLight pGuiLight,
+            ItemTransforms pTransforms,
+            List<ItemOverride> pOverrides) {
         this.elements = pElements;
         this.hasAmbientOcclusion = pHasAmbientOcclusion;
         this.guiLight = pGuiLight;
@@ -166,14 +184,14 @@ public class BlockModel implements UnbakedModel {
             }
         }
 
-        this.overrides.forEach((p_111475_) -> {
+        this.overrides.forEach(p_111475_ -> {
             UnbakedModel unbakedmodel1 = pModelGetter.apply(p_111475_.getModel());
             if (!Objects.equals(unbakedmodel1, this)) {
                 set1.addAll(unbakedmodel1.getMaterials(pModelGetter, pMissingTextureErrors));
             }
         });
         if (this.getRootModel() == ModelBakery.GENERATION_MARKER) {
-            ItemModelGenerator.LAYERS.forEach((p_111467_) -> {
+            ItemModelGenerator.LAYERS.forEach(p_111467_ -> {
                 set1.add(this.getMaterial(p_111467_));
             });
         }
@@ -199,7 +217,8 @@ public class BlockModel implements UnbakedModel {
                     if (blockelementface.cullForDirection == null) {
                         simplebakedmodel$builder.addUnculledFace(bakeFace(blockelement, blockelementface, textureatlassprite1, direction, pTransform, pLocation));
                     } else {
-                        simplebakedmodel$builder.addCulledFace(Direction.rotate(pTransform.getRotation().getMatrix(), blockelementface.cullForDirection), bakeFace(blockelement, blockelementface, textureatlassprite1, direction, pTransform, pLocation));
+                        simplebakedmodel$builder.addCulledFace(
+                                Direction.rotate(pTransform.getRotation().getMatrix(), blockelementface.cullForDirection), bakeFace(blockelement, blockelementface, textureatlassprite1, direction, pTransform, pLocation));
                     }
                 }
             }

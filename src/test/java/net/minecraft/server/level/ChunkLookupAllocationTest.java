@@ -1,10 +1,9 @@
 package net.minecraft.server.level;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.mojang.datafixers.util.Either;
-import java.lang.management.ManagementFactory;
-import java.lang.reflect.Field;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.atomic.AtomicReference;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.server.Bootstrap;
@@ -13,9 +12,14 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ChunkPosLinkedMap;
 import net.minecraft.world.level.chunk.*;
-import org.junit.jupiter.api.Test;
+
 import org.junit.jupiter.api.Assumptions;
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+
+import java.lang.management.ManagementFactory;
+import java.lang.reflect.Field;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
 
 class ChunkLookupAllocationTest {
     private static volatile ChunkAccess sink;
@@ -41,8 +45,7 @@ class ChunkLookupAllocationTest {
         var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
         Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
-        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(160),
-                Int1088.ONE.shiftLeftSaturated(1024).negate()}) {
+        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(160), Int1088.ONE.shiftLeftSaturated(1024).negate()}) {
             Int1088[] xs = new Int1088[16];
             long[][] limbs = new long[16][Int1088.LIMBS];
             for (int i = 0; i < xs.length; ++i) {
@@ -64,13 +67,16 @@ class ChunkLookupAllocationTest {
             // this exercises the real path instead of the early off-thread return.
             long[] measuredBytes = new long[1];
             AtomicReference<Throwable> failure = new AtomicReference<>();
-            Thread lookupThread = new Thread(() -> {
-                try {
-                    measuredBytes[0] = measureLookups(bean, cache, xs, limbs, z, missing, base);
-                } catch (Throwable throwable) {
-                    failure.set(throwable);
-                }
-            }, "chunk-lookup-allocation");
+            Thread lookupThread =
+                    new Thread(
+                            () -> {
+                                try {
+                                    measuredBytes[0] = measureLookups(bean, cache, xs, limbs, z, missing, base);
+                                } catch (Throwable throwable) {
+                                    failure.set(throwable);
+                                }
+                            },
+                            "chunk-lookup-allocation");
             set(cache, ServerChunkCache.class, "mainThread", lookupThread);
             lookupThread.start();
             lookupThread.join();
@@ -86,8 +92,7 @@ class ChunkLookupAllocationTest {
         }
     }
 
-    private static long measureLookups(com.sun.management.ThreadMXBean bean, ServerChunkCache cache,
-            Int1088[] xs, long[][] limbs, long[] z, Int1088 missing, Int1088 base) {
+    private static long measureLookups(com.sun.management.ThreadMXBean bean, ServerChunkCache cache, Int1088[] xs, long[][] limbs, long[] z, Int1088 missing, Int1088 base) {
         // Class loading elsewhere in the suite can deoptimize these polymorphic
         // calls. Require consecutive steady-state samples after bounded warmup;
         // persistent per-lookup allocation still fails the original budget.
@@ -104,8 +109,7 @@ class ChunkLookupAllocationTest {
         return allocated;
     }
 
-    private static void runLookups(ServerChunkCache cache, Int1088[] xs, long[][] limbs, long[] z,
-            Int1088 missing, Int1088 base, int count) {
+    private static void runLookups(ServerChunkCache cache, Int1088[] xs, long[][] limbs, long[] z, Int1088 missing, Int1088 base, int count) {
         for (int i = 0; i < count; ++i) {
             int n = i & 15;
             sink = cache.getChunkNow(xs[n], base, ChunkStatus.FULL);
@@ -125,14 +129,25 @@ class ChunkLookupAllocationTest {
 
     private static class Holder extends ChunkHolder {
         CompletableFuture<Either<ChunkAccess, ChunkLoadingFailure>> future;
-        Holder() { super(null, 33, null, null, null, null); }
-        @Override public CompletableFuture<Either<ChunkAccess, ChunkLoadingFailure>> getFutureIfPresent(ChunkStatus status) {
+
+        Holder() {
+            super(null, 33, null, null, null, null);
+        }
+
+        @Override
+        public CompletableFuture<Either<ChunkAccess, ChunkLoadingFailure>> getFutureIfPresent(ChunkStatus status) {
             return future;
         }
     }
 
     private static class TestLevel extends ServerLevel {
-        TestLevel() { super(null, null, null, null, null, null, null, false, 0, null, false); }
-        @Override public ProfilerFiller getProfiler() { return InactiveProfiler.INSTANCE; }
+        TestLevel() {
+            super(null, null, null, null, null, null, null, false, 0, null, false);
+        }
+
+        @Override
+        public ProfilerFiller getProfiler() {
+            return InactiveProfiler.INSTANCE;
+        }
     }
 }

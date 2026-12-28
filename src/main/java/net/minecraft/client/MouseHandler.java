@@ -2,16 +2,19 @@ package net.minecraft.client;
 
 import com.mojang.blaze3d.Blaze3D;
 import com.mojang.blaze3d.platform.InputConstants;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.Arrays;
-import java.util.List;
+
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.util.Mth;
 import net.minecraft.util.SmoothDouble;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.lwjgl.glfw.GLFWDropCallback;
+
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
 public class MouseHandler {
@@ -81,13 +84,19 @@ public class MouseHandler {
                     Screen screen = this.minecraft.screen;
                     if (flag) {
                         screen.afterMouseAction();
-                        Screen.wrapScreenError(() -> {
-                            aboolean[0] = screen.mouseClicked(d0, d1, i);
-                        }, "mouseClicked event handler", screen.getClass().getCanonicalName());
+                        Screen.wrapScreenError(
+                                () -> {
+                                    aboolean[0] = screen.mouseClicked(d0, d1, i);
+                                },
+                                "mouseClicked event handler",
+                                screen.getClass().getCanonicalName());
                     } else {
-                        Screen.wrapScreenError(() -> {
-                            aboolean[0] = screen.mouseReleased(d0, d1, i);
-                        }, "mouseReleased event handler", screen.getClass().getCanonicalName());
+                        Screen.wrapScreenError(
+                                () -> {
+                                    aboolean[0] = screen.mouseReleased(d0, d1, i);
+                                },
+                                "mouseReleased event handler",
+                                screen.getClass().getCanonicalName());
                     }
                 }
             }
@@ -156,22 +165,34 @@ public class MouseHandler {
     }
 
     public void setup(long pWindowPointer) {
-        InputConstants.setupMouseCallbacks(pWindowPointer, (p_91591_, p_91592_, p_91593_) -> { this.minecraft.execute(() -> {
-                                                                                             this.onMove(p_91591_, p_91592_, p_91593_);
-                                                                                         }); }, (p_91566_, p_91567_, p_91568_, p_91569_) -> { this.minecraft.execute(() -> {
-                                                                                                                                                                                                                            this.onPress(p_91566_, p_91567_, p_91568_, p_91569_);
-                                                                                                                                                                                                                        }); }, (p_91576_, p_91577_, p_91578_) -> { this.minecraft.execute(() -> {
-                                                                                                                                                                                                                                                                                                                                                            this.onScroll(p_91576_, p_91577_, p_91578_);
-                                                                                                                                                                                                                                                                                                                                                        }); }, (p_91536_, p_91537_, p_91538_) -> {
-         Path[] apath = new Path[p_91537_];
+        InputConstants.setupMouseCallbacks(
+                pWindowPointer,
+                (p_91591_, p_91592_, p_91593_) -> {
+                    this.minecraft.execute(() -> {
+                        this.onMove(p_91591_, p_91592_, p_91593_);
+                    });
+                },
+                (p_91566_, p_91567_, p_91568_, p_91569_) -> {
+                    this.minecraft.execute(() -> {
+                        this.onPress(p_91566_, p_91567_, p_91568_, p_91569_);
+                    });
+                },
+                (p_91576_, p_91577_, p_91578_) -> {
+                    this.minecraft.execute(() -> {
+                        this.onScroll(p_91576_, p_91577_, p_91578_);
+                    });
+                },
+                (p_91536_, p_91537_, p_91538_) -> {
+                    Path[] apath = new Path[p_91537_];
 
-         for(int i = 0; i < p_91537_; ++i) {
-            apath[i] = Paths.get(GLFWDropCallback.getName(p_91538_, i));
-         }
+                    for (int i = 0; i < p_91537_; ++i) {
+                        apath[i] = Paths.get(GLFWDropCallback.getName(p_91538_, i));
+                    }
 
-         this.minecraft.execute(() -> {
-            this.onDrop(p_91536_, Arrays.asList(apath));
-         }); });
+                    this.minecraft.execute(() -> {
+                        this.onDrop(p_91536_, Arrays.asList(apath));
+                    });
+                });
     }
 
     private void onMove(long pWindowPointer, double pXpos, double pYpos) {
@@ -186,15 +207,21 @@ public class MouseHandler {
             if (screen != null && this.minecraft.getOverlay() == null) {
                 double d0 = pXpos * (double) this.minecraft.getWindow().getGuiScaledWidth() / (double) this.minecraft.getWindow().getScreenWidth();
                 double d1 = pYpos * (double) this.minecraft.getWindow().getGuiScaledHeight() / (double) this.minecraft.getWindow().getScreenHeight();
-                Screen.wrapScreenError(() -> {
-                    screen.mouseMoved(d0, d1);
-                }, "mouseMoved event handler", screen.getClass().getCanonicalName());
+                Screen.wrapScreenError(
+                        () -> {
+                            screen.mouseMoved(d0, d1);
+                        },
+                        "mouseMoved event handler",
+                        screen.getClass().getCanonicalName());
                 if (this.activeButton != -1 && this.mousePressedTime > 0.0D) {
                     double d2 = (pXpos - this.xpos) * (double) this.minecraft.getWindow().getGuiScaledWidth() / (double) this.minecraft.getWindow().getScreenWidth();
                     double d3 = (pYpos - this.ypos) * (double) this.minecraft.getWindow().getGuiScaledHeight() / (double) this.minecraft.getWindow().getScreenHeight();
-                    Screen.wrapScreenError(() -> {
-                        screen.mouseDragged(d0, d1, this.activeButton, d2, d3);
-                    }, "mouseDragged event handler", screen.getClass().getCanonicalName());
+                    Screen.wrapScreenError(
+                            () -> {
+                                screen.mouseDragged(d0, d1, this.activeButton, d2, d3);
+                            },
+                            "mouseDragged event handler",
+                            screen.getClass().getCanonicalName());
                 }
 
                 screen.afterMouseMove();

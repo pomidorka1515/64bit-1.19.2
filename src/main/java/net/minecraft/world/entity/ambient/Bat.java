@@ -1,8 +1,5 @@
 package net.minecraft.world.entity.ambient;
 
-import java.time.LocalDate;
-import java.time.temporal.ChronoField;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -28,14 +25,18 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
+import java.time.LocalDate;
+import java.time.temporal.ChronoField;
+
+import javax.annotation.Nullable;
+
 public class Bat extends AmbientCreature {
     public static final float FLAP_DEGREES_PER_TICK = 74.48451F;
     public static final int TICKS_PER_FLAP = Mth.ceil(2.4166098F);
     private static final EntityDataAccessor<Byte> DATA_ID_FLAGS = SynchedEntityData.defineId(Bat.class, EntityDataSerializers.BYTE);
     private static final int FLAG_RESTING = 1;
     private static final TargetingConditions BAT_RESTING_TARGETING = TargetingConditions.forNonCombat().range(4.0D);
-    @Nullable
-    private BlockPos targetPosition;
+    @Nullable private BlockPos targetPosition;
 
     public Bat(EntityType<? extends Bat> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
@@ -76,11 +77,9 @@ public class Bat extends AmbientCreature {
         return false;
     }
 
-    protected void doPush(Entity pEntity) {
-    }
+    protected void doPush(Entity pEntity) {}
 
-    protected void pushEntities() {
-    }
+    protected void pushEntities() {}
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 6.0D);
@@ -138,15 +137,10 @@ public class Bat extends AmbientCreature {
             }
 
             if (this.targetPosition == null || this.random.nextInt(30) == 0 || this.targetPosition.closerToCenterThan(this.sectorPosition(), 2.0D)) {
-                this.targetPosition = this.blockPosition().offset(
-                        (long) this.random.nextInt(7) - (long) this.random.nextInt(7),
-                        this.random.nextInt(6) - 2,
-                        (long) this.random.nextInt(7) - (long) this.random.nextInt(7));
+                this.targetPosition = this.blockPosition().offset((long) this.random.nextInt(7) - (long) this.random.nextInt(7), this.random.nextInt(6) - 2, (long) this.random.nextInt(7) - (long) this.random.nextInt(7));
             }
 
-            Vec3 targetDelta = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(this.targetPosition.getX(),
-                                                                          0.5D, (double) this.targetPosition.getY() + 0.1D, this.targetPosition.getZ(), 0.5D)
-                                       .relativeTo(this.sectorPosition());
+            Vec3 targetDelta = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(this.targetPosition.getX(), 0.5D, (double) this.targetPosition.getY() + 0.1D, this.targetPosition.getZ(), 0.5D).relativeTo(this.sectorPosition());
             double d2 = targetDelta.x;
             double d0 = targetDelta.y;
             double d1 = targetDelta.z;
@@ -171,8 +165,7 @@ public class Bat extends AmbientCreature {
         return false;
     }
 
-    protected void checkFallDamage(double pY, boolean pOnGround, BlockState pState, BlockPos pPos) {
-    }
+    protected void checkFallDamage(double pY, boolean pOnGround, BlockState pState, BlockPos pPos) {}
 
     public boolean isIgnoringBlockTriggers() {
         return true;

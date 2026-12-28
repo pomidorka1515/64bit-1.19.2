@@ -1,14 +1,14 @@
 package net.minecraft.client.gui.components.events;
 
-import javax.annotation.Nullable;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public abstract class AbstractContainerEventHandler extends GuiComponent implements ContainerEventHandler {
-    @Nullable
-    private GuiEventListener focused;
+    @Nullable private GuiEventListener focused;
     private boolean isDragging;
 
     public final boolean isDragging() {

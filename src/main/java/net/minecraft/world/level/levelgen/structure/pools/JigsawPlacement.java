@@ -3,10 +3,7 @@ package net.minecraft.world.level.levelgen.structure.pools;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Queues;
 import com.mojang.logging.LogUtils;
-import java.util.Deque;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -39,13 +36,20 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.slf4j.Logger;
+
+import java.util.Deque;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 public class JigsawPlacement {
     static final Logger LOGGER = LogUtils.getLogger();
 
-    public static Optional<Structure.GenerationStub> addPieces(Structure.GenerationContext p_227239_, Holder<StructureTemplatePool> p_227240_, Optional<ResourceLocation> p_227241_, int p_227242_, BlockPos p_227243_, boolean p_227244_, Optional<Heightmap.Types> p_227245_, int p_227246_) {
+    public static Optional<Structure.GenerationStub> addPieces(
+            Structure.GenerationContext p_227239_, Holder<StructureTemplatePool> p_227240_, Optional<ResourceLocation> p_227241_, int p_227242_, BlockPos p_227243_, boolean p_227244_, Optional<Heightmap.Types> p_227245_, int p_227246_) {
         RegistryAccess registryaccess = p_227239_.registryAccess();
         ChunkGenerator chunkgenerator = p_227239_.chunkGenerator();
         StructureTemplateManager structuretemplatemanager = p_227239_.structureTemplateManager();
@@ -74,7 +78,9 @@ public class JigsawPlacement {
 
             Vec3i vec3i = blockpos.subtract(p_227243_);
             BlockPos blockpos1 = p_227243_.subtract(vec3i);
-            PoolElementStructurePiece poolelementstructurepiece = new PoolElementStructurePiece(structuretemplatemanager, structurepoolelement, blockpos1, structurepoolelement.getGroundLevelDelta(), rotation, structurepoolelement.getBoundingBox(structuretemplatemanager, blockpos1, rotation));
+            PoolElementStructurePiece poolelementstructurepiece =
+                    new PoolElementStructurePiece(
+                            structuretemplatemanager, structurepoolelement, blockpos1, structurepoolelement.getGroundLevelDelta(), rotation, structurepoolelement.getBoundingBox(structuretemplatemanager, blockpos1, rotation));
             BoundingBox boundingbox = poolelementstructurepiece.getBoundingBox();
             Int1088 i = WorldBounds.middleBlockCoordinate(boundingbox.minX(), boundingbox.maxX());
             Int1088 j = WorldBounds.middleBlockCoordinate(boundingbox.minZ(), boundingbox.maxZ());
@@ -88,17 +94,20 @@ public class JigsawPlacement {
             int l = boundingbox.minY() + poolelementstructurepiece.getGroundLevelDelta();
             poolelementstructurepiece.move(0, k - l, 0);
             int i1 = k + vec3i.getY();
-            return Optional.of(new Structure.GenerationStub(new BlockPos(i, i1, j), (p_227237_) -> {
-                List<PoolElementStructurePiece> list = Lists.newArrayList();
-                list.add(poolelementstructurepiece);
-                if (p_227242_ > 0) {
-                    BlockPos shapeOrigin = new BlockPos(i, i1, j);
-                    AABB aabb = new AABB(-p_227246_, -p_227246_, -p_227246_, (double) p_227246_ + 1.0D, (double) p_227246_ + 1.0D, (double) p_227246_ + 1.0D);
-                    VoxelShape voxelshape = Shapes.join(Shapes.create(aabb), Shapes.create(boundingbox.toLocalAABB(shapeOrigin)), BooleanOp.ONLY_FIRST);
-                    addPieces(p_227239_.randomState(), p_227242_, p_227244_, chunkgenerator, structuretemplatemanager, levelheightaccessor, worldgenrandom, registry, poolelementstructurepiece, list, voxelshape, shapeOrigin);
-                    list.forEach(p_227237_::addPiece);
-                }
-            }));
+            return Optional.of(
+                    new Structure.GenerationStub(
+                            new BlockPos(i, i1, j),
+                            p_227237_ -> {
+                                List<PoolElementStructurePiece> list = Lists.newArrayList();
+                                list.add(poolelementstructurepiece);
+                                if (p_227242_ > 0) {
+                                    BlockPos shapeOrigin = new BlockPos(i, i1, j);
+                                    AABB aabb = new AABB(-p_227246_, -p_227246_, -p_227246_, (double) p_227246_ + 1.0D, (double) p_227246_ + 1.0D, (double) p_227246_ + 1.0D);
+                                    VoxelShape voxelshape = Shapes.join(Shapes.create(aabb), Shapes.create(boundingbox.toLocalAABB(shapeOrigin)), BooleanOp.ONLY_FIRST);
+                                    addPieces(p_227239_.randomState(), p_227242_, p_227244_, chunkgenerator, structuretemplatemanager, levelheightaccessor, worldgenrandom, registry, poolelementstructurepiece, list, voxelshape, shapeOrigin);
+                                    list.forEach(p_227237_::addPiece);
+                                }
+                            }));
         }
     }
 
@@ -117,7 +126,19 @@ public class JigsawPlacement {
         return optional;
     }
 
-    private static void addPieces(RandomState p_227211_, int p_227212_, boolean p_227213_, ChunkGenerator p_227214_, StructureTemplateManager p_227215_, LevelHeightAccessor p_227216_, RandomSource p_227217_, Registry<StructureTemplatePool> p_227218_, PoolElementStructurePiece p_227219_, List<PoolElementStructurePiece> p_227220_, VoxelShape p_227221_, BlockPos shapeOrigin) {
+    private static void addPieces(
+            RandomState p_227211_,
+            int p_227212_,
+            boolean p_227213_,
+            ChunkGenerator p_227214_,
+            StructureTemplateManager p_227215_,
+            LevelHeightAccessor p_227216_,
+            RandomSource p_227217_,
+            Registry<StructureTemplatePool> p_227218_,
+            PoolElementStructurePiece p_227219_,
+            List<PoolElementStructurePiece> p_227220_,
+            VoxelShape p_227221_,
+            BlockPos shapeOrigin) {
         JigsawPlacement.Placer jigsawplacement$placer = new JigsawPlacement.Placer(p_227218_, p_227212_, p_227214_, p_227215_, p_227220_, p_227217_, shapeOrigin);
         jigsawplacement$placer.placing.addLast(new JigsawPlacement.PieceState(p_227219_, new MutableObject<>(p_227221_), 0));
 
@@ -132,9 +153,19 @@ public class JigsawPlacement {
         StructureTemplateManager structuretemplatemanager = p_227204_.getStructureManager();
         StructureManager structuremanager = p_227204_.structureManager();
         RandomSource randomsource = p_227204_.getRandom();
-        Structure.GenerationContext structure$generationcontext = new Structure.GenerationContext(p_227204_.registryAccess(), chunkgenerator, chunkgenerator.getBiomeSource(), p_227204_.getChunkSource().randomState(), structuretemplatemanager, p_227204_.getSeed(), new ChunkPos(p_227208_), p_227204_, (p_227255_) -> {
-            return true;
-        });
+        Structure.GenerationContext structure$generationcontext =
+                new Structure.GenerationContext(
+                        p_227204_.registryAccess(),
+                        chunkgenerator,
+                        chunkgenerator.getBiomeSource(),
+                        p_227204_.getChunkSource().randomState(),
+                        structuretemplatemanager,
+                        p_227204_.getSeed(),
+                        new ChunkPos(p_227208_),
+                        p_227204_,
+                        p_227255_ -> {
+                            return true;
+                        });
         Optional<Structure.GenerationStub> optional = addPieces(structure$generationcontext, p_227205_, Optional.of(p_227206_), p_227207_, p_227208_, false, Optional.empty(), 128);
         if (optional.isPresent()) {
             StructurePiecesBuilder structurepiecesbuilder = optional.get().getPiecesBuilder();
@@ -175,7 +206,14 @@ public class JigsawPlacement {
         private final BlockPos shapeOrigin;
         final Deque<JigsawPlacement.PieceState> placing = Queues.newArrayDeque();
 
-        Placer(Registry<StructureTemplatePool> pPools, int pMaxDepth, ChunkGenerator pChunkGenerator, StructureTemplateManager pStructureTemplateManager, List<? super PoolElementStructurePiece> pPieces, RandomSource pRandom, BlockPos shapeOrigin) {
+        Placer(
+                Registry<StructureTemplatePool> pPools,
+                int pMaxDepth,
+                ChunkGenerator pChunkGenerator,
+                StructureTemplateManager pStructureTemplateManager,
+                List<? super PoolElementStructurePiece> pPieces,
+                RandomSource pRandom,
+                BlockPos shapeOrigin) {
             this.pools = pPools;
             this.maxDepth = pMaxDepth;
             this.chunkGenerator = pChunkGenerator;
@@ -195,7 +233,7 @@ public class JigsawPlacement {
             BoundingBox boundingbox = p_227265_.getBoundingBox();
             int i = boundingbox.minY();
 
-        label139:
+            label139:
             for (StructureTemplate.StructureBlockInfo structuretemplate$structureblockinfo : structurepoolelement.getShuffledJigsawBlocks(this.structureTemplateManager, blockpos, rotation, this.random)) {
                 Direction direction = JigsawBlock.getFrontFacing(structuretemplate$structureblockinfo.state);
                 BlockPos blockpos1 = structuretemplate$structureblockinfo.pos;
@@ -236,28 +274,35 @@ public class JigsawPlacement {
                                 BoundingBox boundingbox1 = structurepoolelement1.getBoundingBox(this.structureTemplateManager, BlockPos.ZERO, rotation1);
                                 int l;
                                 if (p_227268_ && boundingbox1.getYSpan() <= 16) {
-                                    l = list1.stream().mapToInt((p_210332_) -> {
-                                                          if (!boundingbox1.isInside(p_210332_.pos.relative(JigsawBlock.getFrontFacing(p_210332_.state)))) {
-                                                              return 0;
-                                                          } else {
-                                                              ResourceLocation resourcelocation2 = new ResourceLocation(p_210332_.nbt.getString("pool"));
-                                                              Optional<StructureTemplatePool> optional2 = this.pools.getOptional(resourcelocation2);
-                                                              Optional<StructureTemplatePool> optional3 = optional2.flatMap((p_210344_) -> {
-                                                                  return this.pools.getOptional(p_210344_.getFallback());
-                                                              });
-                                                              int j3 = optional2.map((p_210342_) -> {
-                                                                                    return p_210342_.getMaxSize(this.structureTemplateManager);
-                                                                                })
-                                                                               .orElse(0);
-                                                              int k3 = optional3.map((p_210340_) -> {
-                                                                                    return p_210340_.getMaxSize(this.structureTemplateManager);
-                                                                                })
-                                                                               .orElse(0);
-                                                              return Math.max(j3, k3);
-                                                          }
-                                                      })
-                                                .max()
-                                                .orElse(0);
+                                    l =
+                                            list1.stream()
+                                                    .mapToInt(p_210332_ -> {
+                                                        if (!boundingbox1.isInside(p_210332_.pos.relative(JigsawBlock.getFrontFacing(p_210332_.state)))) {
+                                                            return 0;
+                                                        } else {
+                                                            ResourceLocation resourcelocation2 = new ResourceLocation(p_210332_.nbt.getString("pool"));
+                                                            Optional<StructureTemplatePool> optional2 = this.pools.getOptional(resourcelocation2);
+                                                            Optional<StructureTemplatePool> optional3 =
+                                                                    optional2.flatMap(p_210344_ -> {
+                                                                        return this.pools.getOptional(p_210344_.getFallback());
+                                                                    });
+                                                            int j3 =
+                                                                    optional2
+                                                                            .map(p_210342_ -> {
+                                                                                return p_210342_.getMaxSize(this.structureTemplateManager);
+                                                                            })
+                                                                            .orElse(0);
+                                                            int k3 =
+                                                                    optional3
+                                                                            .map(p_210340_ -> {
+                                                                                return p_210340_.getMaxSize(this.structureTemplateManager);
+                                                                            })
+                                                                            .orElse(0);
+                                                            return Math.max(j3, k3);
+                                                        }
+                                                    })
+                                                    .max()
+                                                    .orElse(0);
                                 } else {
                                     l = 0;
                                 }

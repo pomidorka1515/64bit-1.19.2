@@ -13,6 +13,7 @@ import net.minecraft.world.level.levelgen.synth.GenerationContext;
 import net.minecraft.world.level.levelgen.synth.GeneratorConfig;
 import net.minecraft.world.level.levelgen.synth.GeneratorMode;
 import net.minecraft.world.level.levelgen.synth.ImprovedNoise;
+
 import org.junit.jupiter.api.Test;
 
 class PatchedLossyNoiseTest {
@@ -59,18 +60,15 @@ class PatchedLossyNoiseTest {
                         for (int y = -64; y < 320; y += 8) {
                             var point = new DensityFunction.SinglePointContext(x, y, z);
                             assertTrue(Double.isFinite(state.router().finalDensity().compute(point)), "density at " + point);
-                            state.router().mapAll(function -> {
-                                if (function instanceof DensityFunctions.WeirdScaledSampler sampler)
-                                    assertBounded(sampler.compute(point), sampler.maxValue());
-                                return function;
-                            });
+                            state.router()
+                                    .mapAll(function -> {
+                                        if (function instanceof DensityFunctions.WeirdScaledSampler sampler) assertBounded(sampler.compute(point), sampler.maxValue());
+                                        return function;
+                                    });
                         }
-                        for (var key : java.util.List.of(
-                                Noises.BADLANDS_PILLAR, Noises.BADLANDS_PILLAR_ROOF, Noises.BADLANDS_SURFACE,
-                                Noises.ICEBERG_PILLAR, Noises.ICEBERG_PILLAR_ROOF, Noises.ICEBERG_SURFACE)) {
+                        for (var key : java.util.List.of(Noises.BADLANDS_PILLAR, Noises.BADLANDS_PILLAR_ROOF, Noises.BADLANDS_SURFACE, Noises.ICEBERG_PILLAR, Noises.ICEBERG_PILLAR_ROOF, Noises.ICEBERG_SURFACE)) {
                             var noise = state.getOrCreateNoise(key);
-                            for (double scale : new double[] {1.0D, 0.2D, 0.25D, 1.28D})
-                                assertBounded(SurfaceSystem.sampleNoise(noise, x, scale, z), noise.maxValue());
+                            for (double scale : new double[] {1.0D, 0.2D, 0.25D, 1.28D}) assertBounded(SurfaceSystem.sampleNoise(noise, x, scale, z), noise.maxValue());
                         }
                     }
                 }

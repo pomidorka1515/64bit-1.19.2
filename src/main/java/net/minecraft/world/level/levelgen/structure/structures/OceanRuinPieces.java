@@ -1,7 +1,7 @@
 package net.minecraft.world.level.levelgen.structure.structures;
 
 import com.google.common.collect.Lists;
-import java.util.List;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
@@ -43,15 +43,69 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
+import java.util.List;
+
 public class OceanRuinPieces {
-    private static final ResourceLocation[] WARM_RUINS = new ResourceLocation[] {new ResourceLocation("underwater_ruin/warm_1"), new ResourceLocation("underwater_ruin/warm_2"), new ResourceLocation("underwater_ruin/warm_3"), new ResourceLocation("underwater_ruin/warm_4"), new ResourceLocation("underwater_ruin/warm_5"), new ResourceLocation("underwater_ruin/warm_6"), new ResourceLocation("underwater_ruin/warm_7"), new ResourceLocation("underwater_ruin/warm_8")};
-    private static final ResourceLocation[] RUINS_BRICK = new ResourceLocation[] {new ResourceLocation("underwater_ruin/brick_1"), new ResourceLocation("underwater_ruin/brick_2"), new ResourceLocation("underwater_ruin/brick_3"), new ResourceLocation("underwater_ruin/brick_4"), new ResourceLocation("underwater_ruin/brick_5"), new ResourceLocation("underwater_ruin/brick_6"), new ResourceLocation("underwater_ruin/brick_7"), new ResourceLocation("underwater_ruin/brick_8")};
-    private static final ResourceLocation[] RUINS_CRACKED = new ResourceLocation[] {new ResourceLocation("underwater_ruin/cracked_1"), new ResourceLocation("underwater_ruin/cracked_2"), new ResourceLocation("underwater_ruin/cracked_3"), new ResourceLocation("underwater_ruin/cracked_4"), new ResourceLocation("underwater_ruin/cracked_5"), new ResourceLocation("underwater_ruin/cracked_6"), new ResourceLocation("underwater_ruin/cracked_7"), new ResourceLocation("underwater_ruin/cracked_8")};
-    private static final ResourceLocation[] RUINS_MOSSY = new ResourceLocation[] {new ResourceLocation("underwater_ruin/mossy_1"), new ResourceLocation("underwater_ruin/mossy_2"), new ResourceLocation("underwater_ruin/mossy_3"), new ResourceLocation("underwater_ruin/mossy_4"), new ResourceLocation("underwater_ruin/mossy_5"), new ResourceLocation("underwater_ruin/mossy_6"), new ResourceLocation("underwater_ruin/mossy_7"), new ResourceLocation("underwater_ruin/mossy_8")};
-    private static final ResourceLocation[] BIG_RUINS_BRICK = new ResourceLocation[] {new ResourceLocation("underwater_ruin/big_brick_1"), new ResourceLocation("underwater_ruin/big_brick_2"), new ResourceLocation("underwater_ruin/big_brick_3"), new ResourceLocation("underwater_ruin/big_brick_8")};
-    private static final ResourceLocation[] BIG_RUINS_MOSSY = new ResourceLocation[] {new ResourceLocation("underwater_ruin/big_mossy_1"), new ResourceLocation("underwater_ruin/big_mossy_2"), new ResourceLocation("underwater_ruin/big_mossy_3"), new ResourceLocation("underwater_ruin/big_mossy_8")};
-    private static final ResourceLocation[] BIG_RUINS_CRACKED = new ResourceLocation[] {new ResourceLocation("underwater_ruin/big_cracked_1"), new ResourceLocation("underwater_ruin/big_cracked_2"), new ResourceLocation("underwater_ruin/big_cracked_3"), new ResourceLocation("underwater_ruin/big_cracked_8")};
-    private static final ResourceLocation[] BIG_WARM_RUINS = new ResourceLocation[] {new ResourceLocation("underwater_ruin/big_warm_4"), new ResourceLocation("underwater_ruin/big_warm_5"), new ResourceLocation("underwater_ruin/big_warm_6"), new ResourceLocation("underwater_ruin/big_warm_7")};
+    private static final ResourceLocation[] WARM_RUINS =
+            new ResourceLocation[] {
+                new ResourceLocation("underwater_ruin/warm_1"),
+                new ResourceLocation("underwater_ruin/warm_2"),
+                new ResourceLocation("underwater_ruin/warm_3"),
+                new ResourceLocation("underwater_ruin/warm_4"),
+                new ResourceLocation("underwater_ruin/warm_5"),
+                new ResourceLocation("underwater_ruin/warm_6"),
+                new ResourceLocation("underwater_ruin/warm_7"),
+                new ResourceLocation("underwater_ruin/warm_8")
+            };
+    private static final ResourceLocation[] RUINS_BRICK =
+            new ResourceLocation[] {
+                new ResourceLocation("underwater_ruin/brick_1"),
+                new ResourceLocation("underwater_ruin/brick_2"),
+                new ResourceLocation("underwater_ruin/brick_3"),
+                new ResourceLocation("underwater_ruin/brick_4"),
+                new ResourceLocation("underwater_ruin/brick_5"),
+                new ResourceLocation("underwater_ruin/brick_6"),
+                new ResourceLocation("underwater_ruin/brick_7"),
+                new ResourceLocation("underwater_ruin/brick_8")
+            };
+    private static final ResourceLocation[] RUINS_CRACKED =
+            new ResourceLocation[] {
+                new ResourceLocation("underwater_ruin/cracked_1"),
+                new ResourceLocation("underwater_ruin/cracked_2"),
+                new ResourceLocation("underwater_ruin/cracked_3"),
+                new ResourceLocation("underwater_ruin/cracked_4"),
+                new ResourceLocation("underwater_ruin/cracked_5"),
+                new ResourceLocation("underwater_ruin/cracked_6"),
+                new ResourceLocation("underwater_ruin/cracked_7"),
+                new ResourceLocation("underwater_ruin/cracked_8")
+            };
+    private static final ResourceLocation[] RUINS_MOSSY =
+            new ResourceLocation[] {
+                new ResourceLocation("underwater_ruin/mossy_1"),
+                new ResourceLocation("underwater_ruin/mossy_2"),
+                new ResourceLocation("underwater_ruin/mossy_3"),
+                new ResourceLocation("underwater_ruin/mossy_4"),
+                new ResourceLocation("underwater_ruin/mossy_5"),
+                new ResourceLocation("underwater_ruin/mossy_6"),
+                new ResourceLocation("underwater_ruin/mossy_7"),
+                new ResourceLocation("underwater_ruin/mossy_8")
+            };
+    private static final ResourceLocation[] BIG_RUINS_BRICK =
+            new ResourceLocation[] {
+                new ResourceLocation("underwater_ruin/big_brick_1"), new ResourceLocation("underwater_ruin/big_brick_2"), new ResourceLocation("underwater_ruin/big_brick_3"), new ResourceLocation("underwater_ruin/big_brick_8")
+            };
+    private static final ResourceLocation[] BIG_RUINS_MOSSY =
+            new ResourceLocation[] {
+                new ResourceLocation("underwater_ruin/big_mossy_1"), new ResourceLocation("underwater_ruin/big_mossy_2"), new ResourceLocation("underwater_ruin/big_mossy_3"), new ResourceLocation("underwater_ruin/big_mossy_8")
+            };
+    private static final ResourceLocation[] BIG_RUINS_CRACKED =
+            new ResourceLocation[] {
+                new ResourceLocation("underwater_ruin/big_cracked_1"), new ResourceLocation("underwater_ruin/big_cracked_2"), new ResourceLocation("underwater_ruin/big_cracked_3"), new ResourceLocation("underwater_ruin/big_cracked_8")
+            };
+    private static final ResourceLocation[] BIG_WARM_RUINS =
+            new ResourceLocation[] {
+                new ResourceLocation("underwater_ruin/big_warm_4"), new ResourceLocation("underwater_ruin/big_warm_5"), new ResourceLocation("underwater_ruin/big_warm_6"), new ResourceLocation("underwater_ruin/big_warm_7")
+            };
 
     private static ResourceLocation getSmallWarmRuin(RandomSource pRandom) {
         return Util.getRandom(WARM_RUINS, pRandom);
@@ -136,9 +190,13 @@ public class OceanRuinPieces {
         }
 
         public OceanRuinPiece(StructureTemplateManager p_229026_, CompoundTag p_229027_) {
-            super(StructurePieceType.OCEAN_RUIN, p_229027_, p_229026_, (p_229053_) -> {
-                return makeSettings(Rotation.valueOf(p_229027_.getString("Rot")));
-            });
+            super(
+                    StructurePieceType.OCEAN_RUIN,
+                    p_229027_,
+                    p_229026_,
+                    p_229053_ -> {
+                        return makeSettings(Rotation.valueOf(p_229027_.getString("Rot")));
+                    });
             this.integrity = p_229027_.getFloat("Integrity");
             this.biomeType = OceanRuinStructure.Type.valueOf(p_229027_.getString("BiomeType"));
             this.isLarge = p_229027_.getBoolean("IsLarge");
@@ -181,7 +239,9 @@ public class OceanRuinPieces {
             this.placeSettings.clearProcessors().addProcessor(new BlockRotProcessor(this.integrity)).addProcessor(BlockIgnoreProcessor.STRUCTURE_AND_AIR);
             int i = pLevel.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, this.templatePosition.getX(), this.templatePosition.getZ());
             this.templatePosition = new BlockPos(this.templatePosition.getX(), i, this.templatePosition.getZ());
-            BlockPos blockpos = StructureTemplate.transform(new BlockPos(this.template.getSize().getX().subtract(Int1088.ONE), 0, this.template.getSize().getZ().subtract(Int1088.ONE)), Mirror.NONE, this.placeSettings.getRotation(), BlockPos.ZERO).offset(this.templatePosition);
+            BlockPos blockpos =
+                    StructureTemplate.transform(new BlockPos(this.template.getSize().getX().subtract(Int1088.ONE), 0, this.template.getSize().getZ().subtract(Int1088.ONE)), Mirror.NONE, this.placeSettings.getRotation(), BlockPos.ZERO)
+                            .offset(this.templatePosition);
             this.templatePosition = new BlockPos(this.templatePosition.getX(), this.getHeight(this.templatePosition, pLevel, blockpos), this.templatePosition.getZ());
             super.postProcess(pLevel, pStructureManager, pGenerator, pRandom, pBox, pChunkPos, pPos);
         }
@@ -199,7 +259,9 @@ public class OceanRuinPieces {
                 BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos(i1, k1, j1);
                 BlockState blockstate = pLevel.getBlockState(blockpos$mutableblockpos);
 
-                for (FluidState fluidstate = pLevel.getFluidState(blockpos$mutableblockpos); (blockstate.isAir() || fluidstate.is(FluidTags.WATER) || blockstate.is(BlockTags.ICE)) && k1 > pLevel.getMinBuildHeight() + 1; fluidstate = pLevel.getFluidState(blockpos$mutableblockpos)) {
+                for (FluidState fluidstate = pLevel.getFluidState(blockpos$mutableblockpos);
+                        (blockstate.isAir() || fluidstate.is(FluidTags.WATER) || blockstate.is(BlockTags.ICE)) && k1 > pLevel.getMinBuildHeight() + 1;
+                        fluidstate = pLevel.getFluidState(blockpos$mutableblockpos)) {
                     --k1;
                     blockpos$mutableblockpos.set(i1, k1, j1);
                     blockstate = pLevel.getBlockState(blockpos$mutableblockpos);

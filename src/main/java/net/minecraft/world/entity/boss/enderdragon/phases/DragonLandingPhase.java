@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.boss.enderdragon.phases;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -8,9 +7,10 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.EndPodiumFeature;
 import net.minecraft.world.phys.Vec3;
 
+import javax.annotation.Nullable;
+
 public class DragonLandingPhase extends AbstractDragonPhaseInstance {
-    @Nullable
-    private net.minecraft.world.phys.SectorVec3 targetLocation;
+    @Nullable private net.minecraft.world.phys.SectorVec3 targetLocation;
 
     public DragonLandingPhase(EnderDragon pDragon) {
         super(pDragon);
@@ -24,8 +24,12 @@ public class DragonLandingPhase extends AbstractDragonPhaseInstance {
         for (int i = 0; i < 8; ++i) {
             RandomSource randomsource = this.dragon.getRandom();
             Vec3 vec31 = this.dragon.getDeltaMovement();
-            this.dragon.level.addParticle(ParticleTypes.DRAGON_BREATH, this.dragon.particlePosition(headRelative.x + randomsource.nextGaussian() / 2.0D, headRelative.y + (double) this.dragon.getBbHeight() * 0.5D + randomsource.nextGaussian() / 2.0D, headRelative.z + randomsource.nextGaussian() / 2.0D),
-                    -vec3.x * (double) 0.08F + vec31.x, -vec3.y * (double) 0.3F + vec31.y,
+            this.dragon.level.addParticle(
+                    ParticleTypes.DRAGON_BREATH,
+                    this.dragon.particlePosition(
+                            headRelative.x + randomsource.nextGaussian() / 2.0D, headRelative.y + (double) this.dragon.getBbHeight() * 0.5D + randomsource.nextGaussian() / 2.0D, headRelative.z + randomsource.nextGaussian() / 2.0D),
+                    -vec3.x * (double) 0.08F + vec31.x,
+                    -vec3.y * (double) 0.3F + vec31.y,
                     -vec3.z * (double) 0.08F + vec31.z);
             vec3.yRot(0.19634955F);
         }

@@ -1,6 +1,7 @@
 package net.minecraft.world.phys.shapes;
 
 import it.unimi.dsi.fastutil.doubles.DoubleList;
+
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 

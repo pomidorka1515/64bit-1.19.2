@@ -1,10 +1,9 @@
 package net.minecraft.world.entity.projectile;
 
 import com.google.common.collect.Lists;
+
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
-import java.util.Arrays;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -44,6 +43,11 @@ import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.Arrays;
+import java.util.List;
+
+import javax.annotation.Nullable;
+
 public abstract class AbstractArrow extends Projectile {
     private static final double ARROW_BASE_DAMAGE = 2.0D;
     private static final EntityDataAccessor<Byte> ID_FLAGS = SynchedEntityData.defineId(AbstractArrow.class, EntityDataSerializers.BYTE);
@@ -51,8 +55,7 @@ public abstract class AbstractArrow extends Projectile {
     private static final int FLAG_CRIT = 1;
     private static final int FLAG_NOPHYSICS = 2;
     private static final int FLAG_CROSSBOW = 4;
-    @Nullable
-    private BlockState lastState;
+    @Nullable private BlockState lastState;
     protected boolean inGround;
     protected int inGroundTime;
     public AbstractArrow.Pickup pickup = AbstractArrow.Pickup.DISALLOWED;
@@ -61,10 +64,8 @@ public abstract class AbstractArrow extends Projectile {
     private double baseDamage = 2.0D;
     private int knockback;
     private SoundEvent soundEvent = this.getDefaultHitGroundSoundEvent();
-    @Nullable
-    private IntOpenHashSet piercingIgnoreEntityIds;
-    @Nullable
-    private List<Entity> piercedAndKilledEntities;
+    @Nullable private IntOpenHashSet piercingIgnoreEntityIds;
+    @Nullable private List<Entity> piercedAndKilledEntities;
 
     protected AbstractArrow(EntityType<? extends AbstractArrow> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
@@ -167,8 +168,7 @@ public abstract class AbstractArrow extends Projectile {
             this.inGroundTime = 0;
             SectorVec3 exactStart = this.sectorPosition();
             SectorVec3 exactEnd = exactStart.add(vec3.x, vec3.y, vec3.z);
-            HitResult hitresult = net.minecraft.world.level.SectorClipper.clip(this.level, exactStart, exactEnd, this,
-                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE);
+            HitResult hitresult = net.minecraft.world.level.SectorClipper.clip(this.level, exactStart, exactEnd, this, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE);
             SectorVec3 exactHit = hitresult.getExactLocation();
             SectorVec3 rayEnd = hitresult.getType() != HitResult.Type.MISS && exactHit != null ? exactHit : exactEnd;
             while (!this.isRemoved()) {
@@ -243,7 +243,12 @@ public abstract class AbstractArrow extends Projectile {
 
     private boolean shouldFall() {
         SectorVec3 position = this.sectorPosition();
-        return this.inGround && this.level.noCollision(AABB.fromSectorBounds(new net.minecraft.world.phys.SectorAABB(position.blockX(), position.subX(), position.y(), position.blockZ(), position.subZ(), position.blockX(), position.subX(), position.y(), position.blockZ(), position.subZ()).inflate(0.06D, 0.06D, 0.06D)));
+        return this.inGround
+                && this.level.noCollision(
+                        AABB.fromSectorBounds(
+                                new net.minecraft.world.phys.SectorAABB(
+                                                position.blockX(), position.subX(), position.y(), position.blockZ(), position.subZ(), position.blockX(), position.subX(), position.y(), position.blockZ(), position.subZ())
+                                        .inflate(0.06D, 0.06D, 0.06D)));
     }
 
     private void startFalling() {
@@ -387,8 +392,7 @@ public abstract class AbstractArrow extends Projectile {
         this.lastState = this.level.getBlockState(pResult.getBlockPos());
         super.onHitBlock(pResult);
         SectorVec3 exactHit = pResult.getExactLocation();
-        Vec3 vec3 = exactHit == null ? net.minecraft.world.phys.ExactVec3.position(pResult.getLocation()).relativeTo(this.sectorPosition())
-                                     : exactHit.relativeTo(this.sectorPosition());
+        Vec3 vec3 = exactHit == null ? net.minecraft.world.phys.ExactVec3.position(pResult.getLocation()).relativeTo(this.sectorPosition()) : exactHit.relativeTo(this.sectorPosition());
         this.setDeltaMovement(vec3);
         Vec3 vec31 = vec3.normalize().scale((double) 0.05F);
         this.applyExactPosition(this.sectorPosition().add(-vec31.x, -vec31.y, -vec31.z));
@@ -410,8 +414,7 @@ public abstract class AbstractArrow extends Projectile {
         return this.soundEvent;
     }
 
-    protected void doPostHurtEffects(LivingEntity pTarget) {
-    }
+    protected void doPostHurtEffects(LivingEntity pTarget) {}
 
     @Nullable
     protected EntityHitResult findHitEntity(SectorVec3 start, SectorVec3 end) {

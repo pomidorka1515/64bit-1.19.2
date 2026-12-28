@@ -1,17 +1,18 @@
 package net.minecraft.stats;
 
+import net.minecraft.core.Registry;
+import net.minecraft.network.chat.Component;
+
 import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.Map;
+
 import javax.annotation.Nullable;
-import net.minecraft.core.Registry;
-import net.minecraft.network.chat.Component;
 
 public class StatType<T> implements Iterable<Stat<T>> {
     private final Registry<T> registry;
     private final Map<T, Stat<T>> map = new IdentityHashMap<>();
-    @Nullable
-    private Component displayName;
+    @Nullable private Component displayName;
 
     public StatType(Registry<T> pRegistry) {
         this.registry = pRegistry;
@@ -22,9 +23,11 @@ public class StatType<T> implements Iterable<Stat<T>> {
     }
 
     public Stat<T> get(T pValue, StatFormatter pFormatter) {
-        return this.map.computeIfAbsent(pValue, (p_12896_) -> {
-            return new Stat<>(this, p_12896_, pFormatter);
-        });
+        return this.map.computeIfAbsent(
+                pValue,
+                p_12896_ -> {
+                    return new Stat<>(this, p_12896_, pFormatter);
+                });
     }
 
     public Registry<T> getRegistry() {

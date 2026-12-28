@@ -3,6 +3,7 @@ package net.minecraft.server.commands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
@@ -21,12 +22,16 @@ public class DebugPathCommand {
     private static final SimpleCommandExceptionType ERROR_NOT_COMPLETE = new SimpleCommandExceptionType(Component.literal("Target not reached"));
 
     public static void register(CommandDispatcher<CommandSourceStack> pDispatcher) {
-        pDispatcher.register(Commands.literal("debugpath").requires((p_180128_) -> {
-                                                            return p_180128_.hasPermission(2);
-                                                        })
-                        .then(Commands.argument("to", BlockPosArgument.blockPos()).executes((p_180126_) -> {
-                            return fillBlocks(p_180126_.getSource(), BlockPosArgument.getLoadedBlockPos(p_180126_, "to"));
-                        })));
+        pDispatcher.register(
+                Commands.literal("debugpath")
+                        .requires(p_180128_ -> {
+                            return p_180128_.hasPermission(2);
+                        })
+                        .then(
+                                Commands.argument("to", BlockPosArgument.blockPos())
+                                        .executes(p_180126_ -> {
+                                            return fillBlocks(p_180126_.getSource(), BlockPosArgument.getLoadedBlockPos(p_180126_, "to"));
+                                        })));
     }
 
     private static int fillBlocks(CommandSourceStack pStack, BlockPos pPos) throws CommandSyntaxException {

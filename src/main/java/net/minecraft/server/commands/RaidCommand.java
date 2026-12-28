@@ -3,7 +3,7 @@ package net.minecraft.server.commands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import javax.annotation.Nullable;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ComponentArgument;
@@ -24,32 +24,56 @@ import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.entity.raid.Raids;
 
+import javax.annotation.Nullable;
+
 public class RaidCommand {
     public static void register(CommandDispatcher<CommandSourceStack> pDispatcher) {
-        pDispatcher.register(Commands.literal("raid").requires((p_180498_) -> {
-                                                       return p_180498_.hasPermission(3);
-                                                   })
-                        .then(Commands.literal("start").then(Commands.argument("omenlvl", IntegerArgumentType.integer(0)).executes((p_180502_) -> {
-                            return start(p_180502_.getSource(), IntegerArgumentType.getInteger(p_180502_, "omenlvl"));
-                        })))
-                        .then(Commands.literal("stop").executes((p_180500_) -> {
-                            return stop(p_180500_.getSource());
-                        }))
-                        .then(Commands.literal("check").executes((p_180496_) -> {
-                            return check(p_180496_.getSource());
-                        }))
-                        .then(Commands.literal("sound").then(Commands.argument("type", ComponentArgument.textComponent()).executes((p_180492_) -> {
-                            return playSound(p_180492_.getSource(), ComponentArgument.getComponent(p_180492_, "type"));
-                        })))
-                        .then(Commands.literal("spawnleader").executes((p_180488_) -> {
-                            return spawnLeader(p_180488_.getSource());
-                        }))
-                        .then(Commands.literal("setomen").then(Commands.argument("level", IntegerArgumentType.integer(0)).executes((p_180481_) -> {
-                            return setBadOmenLevel(p_180481_.getSource(), IntegerArgumentType.getInteger(p_180481_, "level"));
-                        })))
-                        .then(Commands.literal("glow").executes((p_180471_) -> {
-                            return glow(p_180471_.getSource());
-                        })));
+        pDispatcher.register(
+                Commands.literal("raid")
+                        .requires(p_180498_ -> {
+                            return p_180498_.hasPermission(3);
+                        })
+                        .then(
+                                Commands.literal("start")
+                                        .then(
+                                                Commands.argument("omenlvl", IntegerArgumentType.integer(0))
+                                                        .executes(p_180502_ -> {
+                                                            return start(p_180502_.getSource(), IntegerArgumentType.getInteger(p_180502_, "omenlvl"));
+                                                        })))
+                        .then(
+                                Commands.literal("stop")
+                                        .executes(p_180500_ -> {
+                                            return stop(p_180500_.getSource());
+                                        }))
+                        .then(
+                                Commands.literal("check")
+                                        .executes(p_180496_ -> {
+                                            return check(p_180496_.getSource());
+                                        }))
+                        .then(
+                                Commands.literal("sound")
+                                        .then(
+                                                Commands.argument("type", ComponentArgument.textComponent())
+                                                        .executes(p_180492_ -> {
+                                                            return playSound(p_180492_.getSource(), ComponentArgument.getComponent(p_180492_, "type"));
+                                                        })))
+                        .then(
+                                Commands.literal("spawnleader")
+                                        .executes(p_180488_ -> {
+                                            return spawnLeader(p_180488_.getSource());
+                                        }))
+                        .then(
+                                Commands.literal("setomen")
+                                        .then(
+                                                Commands.argument("level", IntegerArgumentType.integer(0))
+                                                        .executes(p_180481_ -> {
+                                                            return setBadOmenLevel(p_180481_.getSource(), IntegerArgumentType.getInteger(p_180481_, "level"));
+                                                        })))
+                        .then(
+                                Commands.literal("glow")
+                                        .executes(p_180471_ -> {
+                                            return glow(p_180471_.getSource());
+                                        })));
     }
 
     private static int glow(CommandSourceStack pSource) throws CommandSyntaxException {

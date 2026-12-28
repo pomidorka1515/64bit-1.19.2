@@ -2,13 +2,15 @@ package net.minecraft.world.level.pathfinder;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.PathNavigationRegion;
+
+import javax.annotation.Nullable;
 
 public abstract class NodeEvaluator {
     protected PathNavigationRegion level;
@@ -45,11 +47,7 @@ public abstract class NodeEvaluator {
         return this.getNodeUnchecked(pX, pY, pZ);
     }
 
-    /**
-    * Creates the coordinate node without invoking an evaluator's passability
-    * filtering override. Goals are allowed to be blocked; the search still needs
-    * a non-null target node so it can find the closest reachable position.
-    */
+    /** Creates the coordinate node without invoking an evaluator's passability filtering override. Goals are allowed to be blocked; the search still needs a non-null target node so it can find the closest reachable position. */
     protected final Node getNodeUnchecked(Int1088 x, int y, Int1088 z) {
         return this.nodes.computeIfAbsent(new Node.NodeKey(x, y, z), key -> new Node(x, y, z));
     }

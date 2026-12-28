@@ -2,15 +2,17 @@ package net.minecraft.world.level.lighting;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.chunk.DataLayer;
+
 import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 class LightingIdentityTest {
     private static List<BlockPos> positions() {
@@ -104,20 +106,41 @@ class LightingIdentityTest {
         private final List<BlockPos> updated = new ArrayList<>();
         private int snapshots;
 
-        TestGraph() { super(16, 2, 2); }
-        void enqueue(BlockPos pos) { this.checkEdge(null, pos, 3, true); }
-        @Override protected BlockPos queuedKey(BlockPos pos) {
+        TestGraph() {
+            super(16, 2, 2);
+        }
+
+        void enqueue(BlockPos pos) {
+            this.checkEdge(null, pos, 3, true);
+        }
+
+        @Override
+        protected BlockPos queuedKey(BlockPos pos) {
             ++this.snapshots;
             return pos.immutable();
         }
-        protected boolean isSource(BlockPos pos) { return pos == null; }
-        protected int getComputedLevel(BlockPos pos, BlockPos excluded, int level) { return level; }
+
+        protected boolean isSource(BlockPos pos) {
+            return pos == null;
+        }
+
+        protected int getComputedLevel(BlockPos pos, BlockPos excluded, int level) {
+            return level;
+        }
+
         protected void checkNeighborsAfterUpdate(BlockPos pos, int level, boolean decreasing) {}
-        protected int getLevel(BlockPos pos) { return this.levels.getOrDefault(pos, 15); }
+
+        protected int getLevel(BlockPos pos) {
+            return this.levels.getOrDefault(pos, 15);
+        }
+
         protected void setLevel(BlockPos pos, int level) {
             this.levels.put(pos, level);
             this.updated.add(pos);
         }
-        protected int computeLevelFromNeighbor(BlockPos from, BlockPos to, int level) { return level + 1; }
+
+        protected int computeLevelFromNeighbor(BlockPos from, BlockPos to, int level) {
+            return level + 1;
+        }
     }
 }

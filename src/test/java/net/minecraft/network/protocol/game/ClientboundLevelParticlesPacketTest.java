@@ -3,6 +3,7 @@ package net.minecraft.network.protocol.game;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.netty.buffer.Unpooled;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
@@ -10,6 +11,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.phys.SectorVec3;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -22,11 +24,9 @@ class ClientboundLevelParticlesPacketTest {
 
     @Test
     void preservesSplitParticleOriginBeyondDoublePrecision() {
-        for (Int1088 coordinate : new Int1088[] {Int1088.ZERO, Int1088.fromLong(Long.MIN_VALUE),
-                Int1088.fromLong(Long.MAX_VALUE), Int1088.of(-29L, 17L), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX}) {
+        for (Int1088 coordinate : new Int1088[] {Int1088.ZERO, Int1088.fromLong(Long.MIN_VALUE), Int1088.fromLong(Long.MAX_VALUE), Int1088.of(-29L, 17L), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX}) {
             SectorVec3 position = SectorVec3.fromBlockAndFraction(coordinate, 0.375D, 72.25D, coordinate, 0.625D);
-            ClientboundLevelParticlesPacket sent = new ClientboundLevelParticlesPacket(ParticleTypes.FLAME, true,
-                    position, 1.25F, 2.5F, 3.75F, 0.5F, 14);
+            ClientboundLevelParticlesPacket sent = new ClientboundLevelParticlesPacket(ParticleTypes.FLAME, true, position, 1.25F, 2.5F, 3.75F, 0.5F, 14);
 
             FriendlyByteBuf bytes = new FriendlyByteBuf(Unpooled.buffer());
             try {

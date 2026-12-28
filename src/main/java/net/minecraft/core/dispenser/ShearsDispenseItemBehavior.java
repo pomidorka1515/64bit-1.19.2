@@ -37,9 +37,11 @@ public class ShearsDispenseItemBehavior extends OptionalDispenseItemBehavior {
 
     private static boolean tryShearBeehive(ServerLevel pLevel, BlockPos pPos) {
         BlockState blockstate = pLevel.getBlockState(pPos);
-        if (blockstate.is(BlockTags.BEEHIVES, (p_202454_) -> {
-                return p_202454_.hasProperty(BeehiveBlock.HONEY_LEVEL) && p_202454_.getBlock() instanceof BeehiveBlock;
-            })) {
+        if (blockstate.is(
+                BlockTags.BEEHIVES,
+                p_202454_ -> {
+                    return p_202454_.hasProperty(BeehiveBlock.HONEY_LEVEL) && p_202454_.getBlock() instanceof BeehiveBlock;
+                })) {
             int i = blockstate.getValue(BeehiveBlock.HONEY_LEVEL);
             if (i >= 5) {
                 pLevel.playSound((Player) null, pPos, SoundEvents.BEEHIVE_SHEAR, SoundSource.BLOCKS, 1.0F, 1.0F);

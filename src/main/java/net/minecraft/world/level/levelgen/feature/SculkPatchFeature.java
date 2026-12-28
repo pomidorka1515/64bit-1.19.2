@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -66,9 +67,13 @@ public class SculkPatchFeature extends Feature<SculkPatchConfiguration> {
         if (blockstate.getBlock() instanceof SculkBehaviour) {
             return true;
         } else {
-            return !blockstate.isAir() && (!blockstate.is(Blocks.WATER) || !blockstate.getFluidState().isSource()) ? false : Direction.stream().map(pPos::relative).anyMatch((p_225245_) -> {
-                return pLevel.getBlockState(p_225245_).isCollisionShapeFullBlock(pLevel, p_225245_);
-            });
+            return !blockstate.isAir() && (!blockstate.is(Blocks.WATER) || !blockstate.getFluidState().isSource())
+                    ? false
+                    : Direction.stream()
+                            .map(pPos::relative)
+                            .anyMatch(p_225245_ -> {
+                                return pLevel.getBlockState(p_225245_).isCollisionShapeFullBlock(pLevel, p_225245_);
+                            });
         }
     }
 }

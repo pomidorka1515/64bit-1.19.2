@@ -2,6 +2,7 @@ package net.minecraft.world.item;
 
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -46,17 +47,23 @@ public class SwordItem extends TieredItem implements Vanishable {
     }
 
     public boolean hurtEnemy(ItemStack pStack, LivingEntity pTarget, LivingEntity pAttacker) {
-        pStack.hurtAndBreak(1, pAttacker, (p_43296_) -> {
-            p_43296_.broadcastBreakEvent(EquipmentSlot.MAINHAND);
-        });
+        pStack.hurtAndBreak(
+                1,
+                pAttacker,
+                p_43296_ -> {
+                    p_43296_.broadcastBreakEvent(EquipmentSlot.MAINHAND);
+                });
         return true;
     }
 
     public boolean mineBlock(ItemStack pStack, Level pLevel, BlockState pState, BlockPos pPos, LivingEntity pEntityLiving) {
         if (pState.getDestroySpeed(pLevel, pPos) != 0.0F) {
-            pStack.hurtAndBreak(2, pEntityLiving, (p_43276_) -> {
-                p_43276_.broadcastBreakEvent(EquipmentSlot.MAINHAND);
-            });
+            pStack.hurtAndBreak(
+                    2,
+                    pEntityLiving,
+                    p_43276_ -> {
+                        p_43276_.broadcastBreakEvent(EquipmentSlot.MAINHAND);
+                    });
         }
 
         return true;

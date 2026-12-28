@@ -4,11 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
-import java.util.Collection;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
@@ -28,10 +24,18 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldBounds;
-import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.phys.SectorVec3;
+
 import org.slf4j.Logger;
+
+import java.util.Collection;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+
+import javax.annotation.Nullable;
 
 public class MapItemSavedData extends SavedData {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -89,9 +93,12 @@ public class MapItemSavedData extends SavedData {
     }
 
     public static MapItemSavedData load(CompoundTag pCompoundTag) {
-        ResourceKey<Level> resourcekey = DimensionType.parseLegacy(new Dynamic<>(NbtOps.INSTANCE, pCompoundTag.get("dimension"))).resultOrPartial(LOGGER::error).orElseThrow(() -> {
-            return new IllegalArgumentException("Invalid map dimension: " + pCompoundTag.get("dimension"));
-        });
+        ResourceKey<Level> resourcekey =
+                DimensionType.parseLegacy(new Dynamic<>(NbtOps.INSTANCE, pCompoundTag.get("dimension")))
+                        .resultOrPartial(LOGGER::error)
+                        .orElseThrow(() -> {
+                            return new IllegalArgumentException("Invalid map dimension: " + pCompoundTag.get("dimension"));
+                        });
         Int1088 i = NbtUtils.readInt1088(pCompoundTag, "xCenter");
         Int1088 j = NbtUtils.readInt1088(pCompoundTag, "zCenter");
         byte b0 = (byte) Mth.clamp(pCompoundTag.getByte("scale"), 0, 4);
@@ -124,9 +131,12 @@ public class MapItemSavedData extends SavedData {
     }
 
     public CompoundTag save(CompoundTag pCompound) {
-        ResourceLocation.CODEC.encodeStart(NbtOps.INSTANCE, this.dimension.location()).resultOrPartial(LOGGER::error).ifPresent((p_77954_) -> {
-            pCompound.put("dimension", p_77954_);
-        });
+        ResourceLocation.CODEC
+                .encodeStart(NbtOps.INSTANCE, this.dimension.location())
+                .resultOrPartial(LOGGER::error)
+                .ifPresent(p_77954_ -> {
+                    pCompound.put("dimension", p_77954_);
+                });
         NbtUtils.writeInt1088(pCompound, "xCenter", this.x);
         NbtUtils.writeInt1088(pCompound, "zCenter", this.z);
         pCompound.putByte("scale", this.scale);
@@ -182,7 +192,14 @@ public class MapItemSavedData extends SavedData {
             if (!mapitemsaveddata$holdingplayer1.player.isRemoved() && (mapitemsaveddata$holdingplayer1.player.getInventory().contains(pMapStack) || pMapStack.isFramed())) {
                 if (!pMapStack.isFramed() && mapitemsaveddata$holdingplayer1.player.level.dimension() == this.dimension && this.trackingPosition) {
                     SectorVec3 position = mapitemsaveddata$holdingplayer1.player.sectorPosition();
-                    this.addDecorationRelative(MapDecoration.Type.PLAYER, mapitemsaveddata$holdingplayer1.player.level, s, WorldBounds.signedDifference(position.blockX(), this.x) + position.subX(), WorldBounds.signedDifference(position.blockZ(), this.z) + position.subZ(), (double) mapitemsaveddata$holdingplayer1.player.getYRot(), (Component) null);
+                    this.addDecorationRelative(
+                            MapDecoration.Type.PLAYER,
+                            mapitemsaveddata$holdingplayer1.player.level,
+                            s,
+                            WorldBounds.signedDifference(position.blockX(), this.x) + position.subX(),
+                            WorldBounds.signedDifference(position.blockZ(), this.z) + position.subZ(),
+                            (double) mapitemsaveddata$holdingplayer1.player.getYRot(),
+                            (Component) null);
                 }
             } else {
                 this.carriedByPlayers.remove(mapitemsaveddata$holdingplayer1.player);
@@ -211,7 +228,14 @@ public class MapItemSavedData extends SavedData {
             for (int j = 0; j < listtag.size(); ++j) {
                 CompoundTag compoundtag1 = listtag.getCompound(j);
                 if (!this.decorations.containsKey(compoundtag1.getString("id"))) {
-                    this.addDecoration(MapDecoration.Type.byIcon(compoundtag1.getByte("type")), pPlayer.level, compoundtag1.getString("id"), NbtUtils.readInt1088(compoundtag1, "x"), NbtUtils.readInt1088(compoundtag1, "z"), compoundtag1.getDouble("rot"), (Component) null);
+                    this.addDecoration(
+                            MapDecoration.Type.byIcon(compoundtag1.getByte("type")),
+                            pPlayer.level,
+                            compoundtag1.getString("id"),
+                            NbtUtils.readInt1088(compoundtag1, "x"),
+                            NbtUtils.readInt1088(compoundtag1, "z"),
+                            compoundtag1.getDouble("rot"),
+                            (Component) null);
                 }
             }
         }

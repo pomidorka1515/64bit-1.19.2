@@ -1,11 +1,13 @@
 package net.minecraft.network.chat;
 
-import java.security.SignatureException;
-import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.SignatureUpdater;
+
+import java.security.SignatureException;
+import java.util.UUID;
+
+import javax.annotation.Nullable;
 
 public record SignedMessageHeader(@Nullable MessageSignature previousSignature, UUID sender) {
     public SignedMessageHeader(FriendlyByteBuf pBuffer) {
@@ -13,9 +15,11 @@ public record SignedMessageHeader(@Nullable MessageSignature previousSignature, 
     }
 
     public void write(FriendlyByteBuf pBuffer) {
-        pBuffer.writeNullable(this.previousSignature, (p_241348_, p_241289_) -> {
-            p_241289_.write(p_241348_);
-        });
+        pBuffer.writeNullable(
+                this.previousSignature,
+                (p_241348_, p_241289_) -> {
+                    p_241289_.write(p_241348_);
+                });
         pBuffer.writeUUID(this.sender);
     }
 

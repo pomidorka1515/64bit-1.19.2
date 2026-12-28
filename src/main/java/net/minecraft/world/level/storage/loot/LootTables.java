@@ -4,14 +4,17 @@ import com.google.common.collect.ImmutableMap;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.mojang.logging.LogUtils;
-import java.util.Map;
-import java.util.Set;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+
 import org.slf4j.Logger;
+
+import java.util.Map;
+import java.util.Set;
 
 public class LootTables extends SimpleJsonResourceReloadListener {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -49,9 +52,11 @@ public class LootTables extends SimpleJsonResourceReloadListener {
         immutablemap.forEach((p_79221_, p_79222_) -> {
             validate(validationcontext, p_79221_, p_79222_);
         });
-        validationcontext.getProblems().forEach((p_79211_, p_79212_) -> {
-            LOGGER.warn("Found validation problem in {}: {}", p_79211_, p_79212_);
-        });
+        validationcontext
+                .getProblems()
+                .forEach((p_79211_, p_79212_) -> {
+                    LOGGER.warn("Found validation problem in {}: {}", p_79211_, p_79212_);
+                });
         this.tables = immutablemap;
     }
 

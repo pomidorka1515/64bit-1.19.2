@@ -1,13 +1,15 @@
 package net.minecraft.client.gui.screens.worldselection;
 
 import com.mojang.serialization.Lifecycle;
-import java.util.function.BiFunction;
-import java.util.function.UnaryOperator;
+
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.server.ReloadableServerResources;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.function.BiFunction;
+import java.util.function.UnaryOperator;
 
 @OnlyIn(Dist.CLIENT)
 public record WorldCreationContext(WorldGenSettings worldGenSettings, Lifecycle worldSettingsStability, RegistryAccess.Frozen registryAccess, ReloadableServerResources dataPackResources) {
@@ -27,11 +29,9 @@ public record WorldCreationContext(WorldGenSettings worldGenSettings, Lifecycle 
 
     @FunctionalInterface
     @OnlyIn(Dist.CLIENT)
-    public interface SimpleUpdater extends UnaryOperator<WorldGenSettings> {
-    }
+    public interface SimpleUpdater extends UnaryOperator<WorldGenSettings> {}
 
     @FunctionalInterface
     @OnlyIn(Dist.CLIENT)
-    public interface Updater extends BiFunction<RegistryAccess.Frozen, WorldGenSettings, WorldGenSettings> {
-    }
+    public interface Updater extends BiFunction<RegistryAccess.Frozen, WorldGenSettings, WorldGenSettings> {}
 }

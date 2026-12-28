@@ -1,8 +1,7 @@
 package net.minecraft.data.info;
 
 import com.mojang.brigadier.CommandDispatcher;
-import java.io.IOException;
-import java.nio.file.Path;
+
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -11,6 +10,9 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
+
+import java.io.IOException;
+import java.nio.file.Path;
 
 public class CommandsReport implements DataProvider {
     private final DataGenerator generator;

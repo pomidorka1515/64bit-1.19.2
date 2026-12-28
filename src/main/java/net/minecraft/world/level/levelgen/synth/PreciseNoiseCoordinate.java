@@ -5,13 +5,11 @@ public final class PreciseNoiseCoordinate {
     private static final long MASK_32 = 0xffffffffL;
     private static final ThreadLocal<Split> SCRATCH = ThreadLocal.withInitial(Split::new);
 
-    private PreciseNoiseCoordinate() {
-    }
+    private PreciseNoiseCoordinate() {}
 
     public static boolean needsPrecisePath(long coordinate) {
         return true;
     }
-
 
     /** Splits coordinate * scale, retaining the lattice modulo 2^64 for noise permutation lookup. */
     public static long scaledLattice(long coordinate, double scale) {
@@ -121,16 +119,14 @@ public final class PreciseNoiseCoordinate {
 
     /** Multiplies a split coordinate by 2^power, carrying between parts. */
     public static long powerOfTwoLattice(long lattice, double fraction, int power) {
-        if (power >= 0)
-            return (lattice << power) + (long) Math.floor(Math.scalb(fraction, power));
+        if (power >= 0) return (lattice << power) + (long) Math.floor(Math.scalb(fraction, power));
         int shift = -power;
         long divisor = 1L << shift;
         return (lattice >> shift) + (long) Math.floor(((double) (lattice & (divisor - 1L)) + fraction) / (double) divisor);
     }
 
     public static double powerOfTwoFraction(long lattice, double fraction, int power) {
-        if (power >= 0)
-            return normalize(Math.scalb(fraction, power));
+        if (power >= 0) return normalize(Math.scalb(fraction, power));
         int shift = -power;
         long divisor = 1L << shift;
         return normalize(((double) (lattice & (divisor - 1L)) + fraction) / (double) divisor);
@@ -180,11 +176,9 @@ public final class PreciseNoiseCoordinate {
     }
 
     public static double normalize(double fraction) {
-        if (Double.isNaN(fraction))
-            return 0.0D;
+        if (Double.isNaN(fraction)) return 0.0D;
         fraction -= Math.floor(fraction);
-        if (fraction < 0.0D)
-            return 0.0D;
+        if (fraction < 0.0D) return 0.0D;
         return fraction >= 1.0D ? Math.nextDown(1.0D) : fraction;
     }
 
@@ -192,8 +186,10 @@ public final class PreciseNoiseCoordinate {
     public static final class Split {
         public long lattice;
         public double fraction;
+
         /** Only populated after exact arithmetic classifies a signed-long overflow. */
         public double failureMagnitude = Double.NaN;
+
         // Enough for an Int1088 times any finite double at ordinary noise octaves.
         // Retained separately so the public modulo-2^64 arithmetic stays unchanged.
         long[] extendedLattice = new long[35];
@@ -225,8 +221,7 @@ public final class PreciseNoiseCoordinate {
                 long extra = word ^ (previous >> 63);
                 if (extra != 0) {
                     wide = true;
-                    upperHash ^= net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(
-                            extra + i * 0x9e3779b97f4a7c15L);
+                    upperHash ^= net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(extra + i * 0x9e3779b97f4a7c15L);
                 }
                 previous = word;
             }
@@ -244,8 +239,7 @@ public final class PreciseNoiseCoordinate {
             for (int i = 1; i < extendedLength; ++i) {
                 old = extendedLattice[i];
                 sum = old + extension + carry;
-                carry = carry == 0 ? (Long.compareUnsigned(sum, old) < 0 ? 1 : 0)
-                        : (Long.compareUnsigned(sum, old) <= 0 ? 1 : 0);
+                carry = carry == 0 ? (Long.compareUnsigned(sum, old) < 0 ? 1 : 0) : (Long.compareUnsigned(sum, old) <= 0 ? 1 : 0);
                 extendedLattice[i] = sum;
             }
         }
@@ -264,8 +258,7 @@ public final class PreciseNoiseCoordinate {
                 long extra = word ^ (previous >> 63);
                 if (extra != 0) {
                     wide = true;
-                    hash ^= net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(
-                            extra + i * 0x9e3779b97f4a7c15L);
+                    hash ^= net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(extra + i * 0x9e3779b97f4a7c15L);
                 }
                 previous = word;
             }

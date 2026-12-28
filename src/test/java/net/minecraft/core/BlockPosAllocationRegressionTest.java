@@ -1,12 +1,14 @@
 package net.minecraft.core;
 
-import java.lang.management.ManagementFactory;
-import java.util.Random;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldBounds;
+
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.lang.management.ManagementFactory;
+import java.util.Random;
 
 class BlockPosAllocationRegressionTest {
     private static volatile long checksumSink;
@@ -29,7 +31,6 @@ class BlockPosAllocationRegressionTest {
         BlockPos pos = new BlockPos(Int1088.of(Long.MIN_VALUE, 17L), 64, Int1088.of(Long.MIN_VALUE, -18L));
         assertTrue(pos.compareTo(new BlockPos(Int1088.of(Long.MAX_VALUE, 17L), Integer.MAX_VALUE, Int1088.ZERO)) > 0);
         assertTrue(pos.compareTo(new BlockPos(pos.getX(), 65, pos.getZ())) < 0);
-
     }
 
     @Test
@@ -39,7 +40,7 @@ class BlockPosAllocationRegressionTest {
         for (Int1088 x : edges) {
             for (Int1088 z : edges) {
                 BlockPos origin = new BlockPos(x, Integer.MAX_VALUE, z);
-                for (long delta : new long[]{Long.MIN_VALUE, -1L, 0L, 1L, Long.MAX_VALUE}) {
+                for (long delta : new long[] {Long.MIN_VALUE, -1L, 0L, 1L, Long.MAX_VALUE}) {
                     BlockPos expected = origin.offset(delta, 1, delta);
                     assertSame(scratch, scratch.setWithOffset(origin, delta, 1, delta));
                     assertEquals(expected, scratch);
@@ -71,11 +72,9 @@ class BlockPosAllocationRegressionTest {
         var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
         org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
-        for (Int1088 origin : new Int1088[] {Int1088.fromLong(-8), Int1088.fromLong(Long.MAX_VALUE - 7),
-                Int1088.ONE.shiftLeftSaturated(1024).subtractSaturated(Int1088.fromLong(8)),
-                Int1088.MIN, Int1088.MAX.subtractSaturated(Int1088.fromLong(15))}) {
-            var iterable = BlockPos.betweenClosed(origin, 0, origin, origin.addSaturated(Int1088.fromLong(15)), 15,
-                    origin.addSaturated(Int1088.fromLong(15)));
+        for (Int1088 origin :
+                new Int1088[] {Int1088.fromLong(-8), Int1088.fromLong(Long.MAX_VALUE - 7), Int1088.ONE.shiftLeftSaturated(1024).subtractSaturated(Int1088.fromLong(8)), Int1088.MIN, Int1088.MAX.subtractSaturated(Int1088.fromLong(15))}) {
+            var iterable = BlockPos.betweenClosed(origin, 0, origin, origin.addSaturated(Int1088.fromLong(15)), 15, origin.addSaturated(Int1088.fromLong(15)));
             for (int i = 0; i < 20; ++i) checksumSink = traverse(iterable);
             long thread = Thread.currentThread().getId();
             long before = bean.getThreadAllocatedBytes(thread);
@@ -91,8 +90,7 @@ class BlockPosAllocationRegressionTest {
         org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         var random = net.minecraft.util.RandomSource.create(0x108843);
-        for (Int1088[] bounds : new Int1088[][] {{Int1088.fromLong(-8), Int1088.fromLong(7)},
-                {Int1088.MIN, Int1088.MAX}}) {
+        for (Int1088[] bounds : new Int1088[][] {{Int1088.fromLong(-8), Int1088.fromLong(7)}, {Int1088.MIN, Int1088.MAX}}) {
             var iterable = BlockPos.randomBetweenClosed(random, 10000, bounds[0], 0, bounds[0], bounds[1], 15, bounds[1]);
             for (int i = 0; i < 20; ++i) checksumSink = traverse(iterable);
             long thread = Thread.currentThread().getId();
@@ -166,9 +164,7 @@ class BlockPosAllocationRegressionTest {
 
     @Test
     void primitiveDoubleOffsetsPreserveSaturationAndSpecialValues() {
-        double[] offsets = {Double.NaN, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY,
-                -0x1p128, Math.nextUp(-0x1p128), -0x1p127, Math.nextDown(-0x1p127),
-                0x1p127, Math.nextDown(0x1p128), 0x1p128, -1.5D, -0.0D, 0.5D};
+        double[] offsets = {Double.NaN, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, -0x1p128, Math.nextUp(-0x1p128), -0x1p127, Math.nextDown(-0x1p127), 0x1p127, Math.nextDown(0x1p128), 0x1p128, -1.5D, -0.0D, 0.5D};
         Int1088[] coordinates = {Int1088.MIN, Int1088.MAX, Int1088.ZERO, Int1088.of(-1L, 17L)};
         for (Int1088 coordinate : coordinates) {
             for (double offset : offsets) {
@@ -188,8 +184,7 @@ class BlockPosAllocationRegressionTest {
             for (Int1088 b : edges) assertDifference(a, b);
         }
         for (int i = 0; i < 10000; ++i) {
-            assertDifference(Int1088.of(random.nextLong(), random.nextLong()),
-                    Int1088.of(random.nextLong(), random.nextLong()));
+            assertDifference(Int1088.of(random.nextLong(), random.nextLong()), Int1088.of(random.nextLong(), random.nextLong()));
         }
     }
 
@@ -197,5 +192,4 @@ class BlockPosAllocationRegressionTest {
         Int1088 expected = a.subtractSaturated(b);
         assertEquals(new BlockPos(expected, 5, expected), new BlockPos(a, 12, a).subtract(new BlockPos(b, 7, b)));
     }
-
 }

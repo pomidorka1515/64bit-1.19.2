@@ -1,7 +1,8 @@
 package net.minecraft.gametest.framework;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+
+import javax.annotation.Nullable;
 
 public class GameTestAssertPosException extends GameTestAssertException {
     private final BlockPos absolutePos;

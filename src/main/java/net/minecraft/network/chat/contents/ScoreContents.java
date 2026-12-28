@@ -2,8 +2,7 @@ package net.minecraft.network.chat.contents;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.selector.EntitySelector;
@@ -17,11 +16,14 @@ import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.Score;
 import net.minecraft.world.scores.Scoreboard;
 
+import java.util.List;
+
+import javax.annotation.Nullable;
+
 public class ScoreContents implements ComponentContents {
     private static final String SCORER_PLACEHOLDER = "*";
     private final String name;
-    @Nullable
-    private final EntitySelector selector;
+    @Nullable private final EntitySelector selector;
     private final String objective;
 
     @Nullable

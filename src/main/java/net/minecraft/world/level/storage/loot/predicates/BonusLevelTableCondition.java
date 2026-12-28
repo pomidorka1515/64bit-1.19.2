@@ -5,7 +5,7 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSerializationContext;
-import java.util.Set;
+
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -15,6 +15,8 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+
+import java.util.Set;
 
 public class BonusLevelTableCondition implements LootItemCondition {
     final Enchantment enchantment;
@@ -54,9 +56,12 @@ public class BonusLevelTableCondition implements LootItemCondition {
 
         public BonusLevelTableCondition deserialize(JsonObject p_81547_, JsonDeserializationContext p_81548_) {
             ResourceLocation resourcelocation = new ResourceLocation(GsonHelper.getAsString(p_81547_, "enchantment"));
-            Enchantment enchantment = Registry.ENCHANTMENT.getOptional(resourcelocation).orElseThrow(() -> {
-                return new JsonParseException("Invalid enchantment id: " + resourcelocation);
-            });
+            Enchantment enchantment =
+                    Registry.ENCHANTMENT
+                            .getOptional(resourcelocation)
+                            .orElseThrow(() -> {
+                                return new JsonParseException("Invalid enchantment id: " + resourcelocation);
+                            });
             float[] afloat = GsonHelper.getAsObject(p_81547_, "chances", p_81548_, float[].class);
             return new BonusLevelTableCondition(enchantment, afloat);
         }

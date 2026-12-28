@@ -1,15 +1,17 @@
 package net.minecraft.network.chat.contents;
 
-import java.util.function.Function;
-import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
 
+import java.util.function.Function;
+import java.util.function.Supplier;
+
 public class KeybindResolver {
-    static Function<String, Supplier<Component>> keyResolver = (p_237363_) -> {
-        return () -> {
-            return Component.literal(p_237363_);
-        };
-    };
+    static Function<String, Supplier<Component>> keyResolver =
+            p_237363_ -> {
+                return () -> {
+                    return Component.literal(p_237363_);
+                };
+            };
 
     public static void setKeyResolver(Function<String, Supplier<Component>> pKeyResolver) {
         keyResolver = pKeyResolver;

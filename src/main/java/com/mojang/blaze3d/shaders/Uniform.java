@@ -7,12 +7,15 @@ import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
 import com.mojang.math.Vector4f;
-import java.nio.FloatBuffer;
-import java.nio.IntBuffer;
+
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
+
+import java.nio.FloatBuffer;
+import java.nio.IntBuffer;
 
 @OnlyIn(Dist.CLIENT)
 public class Uniform extends AbstractUniform implements AutoCloseable {
@@ -391,8 +394,7 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
     }
 
     public void upload() {
-        if (!this.dirty) {
-        }
+        if (!this.dirty) {}
 
         this.dirty = false;
         if (this.type <= 3) {

@@ -1,39 +1,41 @@
 package net.minecraft.nbt;
 
+import net.minecraft.util.Mth;
+
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
-import net.minecraft.util.Mth;
 
 public class DoubleTag extends NumericTag {
     private static final int SELF_SIZE_IN_BITS = 128;
     public static final DoubleTag ZERO = new DoubleTag(0.0D);
-    public static final TagType<DoubleTag> TYPE = new TagType.StaticSize<DoubleTag>() {
-        public DoubleTag load(DataInput p_128524_, int p_128525_, NbtAccounter p_128526_) throws IOException {
-            p_128526_.accountBits(128L);
-            return DoubleTag.valueOf(p_128524_.readDouble());
-        }
+    public static final TagType<DoubleTag> TYPE =
+            new TagType.StaticSize<DoubleTag>() {
+                public DoubleTag load(DataInput p_128524_, int p_128525_, NbtAccounter p_128526_) throws IOException {
+                    p_128526_.accountBits(128L);
+                    return DoubleTag.valueOf(p_128524_.readDouble());
+                }
 
-        public StreamTagVisitor.ValueResult parse(DataInput p_197454_, StreamTagVisitor p_197455_) throws IOException {
-            return p_197455_.visit(p_197454_.readDouble());
-        }
+                public StreamTagVisitor.ValueResult parse(DataInput p_197454_, StreamTagVisitor p_197455_) throws IOException {
+                    return p_197455_.visit(p_197454_.readDouble());
+                }
 
-        public int size() {
-            return 8;
-        }
+                public int size() {
+                    return 8;
+                }
 
-        public String getName() {
-            return "DOUBLE";
-        }
+                public String getName() {
+                    return "DOUBLE";
+                }
 
-        public String getPrettyName() {
-            return "TAG_Double";
-        }
+                public String getPrettyName() {
+                    return "TAG_Double";
+                }
 
-        public boolean isValue() {
-            return true;
-        }
-    };
+                public boolean isValue() {
+                    return true;
+                }
+            };
     private final double data;
 
     private DoubleTag(double pData) {

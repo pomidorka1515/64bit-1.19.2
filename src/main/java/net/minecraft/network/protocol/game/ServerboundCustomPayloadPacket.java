@@ -1,6 +1,7 @@
 package net.minecraft.network.protocol.game;
 
 import io.netty.buffer.ByteBuf;
+
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceLocation;

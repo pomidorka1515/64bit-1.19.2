@@ -7,23 +7,28 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+
+import net.minecraft.network.chat.Component;
+
 import java.util.List;
 import java.util.regex.Pattern;
-import net.minecraft.network.chat.Component;
 
 public class TagParser {
     public static final SimpleCommandExceptionType ERROR_TRAILING_DATA = new SimpleCommandExceptionType(Component.translatable("argument.nbt.trailing"));
     public static final SimpleCommandExceptionType ERROR_EXPECTED_KEY = new SimpleCommandExceptionType(Component.translatable("argument.nbt.expected.key"));
     public static final SimpleCommandExceptionType ERROR_EXPECTED_VALUE = new SimpleCommandExceptionType(Component.translatable("argument.nbt.expected.value"));
-    public static final Dynamic2CommandExceptionType ERROR_INSERT_MIXED_LIST = new Dynamic2CommandExceptionType((p_129366_, p_129367_) -> {
-        return Component.translatable("argument.nbt.list.mixed", p_129366_, p_129367_);
-    });
-    public static final Dynamic2CommandExceptionType ERROR_INSERT_MIXED_ARRAY = new Dynamic2CommandExceptionType((p_129357_, p_129358_) -> {
-        return Component.translatable("argument.nbt.array.mixed", p_129357_, p_129358_);
-    });
-    public static final DynamicCommandExceptionType ERROR_INVALID_ARRAY = new DynamicCommandExceptionType((p_129355_) -> {
-        return Component.translatable("argument.nbt.array.invalid", p_129355_);
-    });
+    public static final Dynamic2CommandExceptionType ERROR_INSERT_MIXED_LIST =
+            new Dynamic2CommandExceptionType((p_129366_, p_129367_) -> {
+                return Component.translatable("argument.nbt.list.mixed", p_129366_, p_129367_);
+            });
+    public static final Dynamic2CommandExceptionType ERROR_INSERT_MIXED_ARRAY =
+            new Dynamic2CommandExceptionType((p_129357_, p_129358_) -> {
+                return Component.translatable("argument.nbt.array.mixed", p_129357_, p_129358_);
+            });
+    public static final DynamicCommandExceptionType ERROR_INVALID_ARRAY =
+            new DynamicCommandExceptionType(p_129355_ -> {
+                return Component.translatable("argument.nbt.array.invalid", p_129355_);
+            });
     public static final char ELEMENT_SEPARATOR = ',';
     public static final char NAME_VALUE_SEPARATOR = ':';
     private static final char LIST_OPEN = '[';
@@ -103,8 +108,7 @@ public class TagParser {
 
             if (INT_PATTERN.matcher(pValue).matches()) {
                 long value = Long.parseLong(pValue);
-                return value >= Integer.MIN_VALUE && value <= Integer.MAX_VALUE
-                    ? IntTag.valueOf((int) value) : LongTag.valueOf(value);
+                return value >= Integer.MIN_VALUE && value <= Integer.MAX_VALUE ? IntTag.valueOf((int) value) : LongTag.valueOf(value);
             }
 
             if (DOUBLE_PATTERN.matcher(pValue).matches()) {

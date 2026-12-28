@@ -28,9 +28,12 @@ public class FoodOnAStickItem<T extends Entity & ItemSteerable> extends Item {
             if (pPlayer.isPassenger() && entity instanceof ItemSteerable && entity.getType() == this.canInteractWith) {
                 ItemSteerable itemsteerable = (ItemSteerable) entity;
                 if (itemsteerable.boost()) {
-                    itemstack.hurtAndBreak(this.consumeItemDamage, pPlayer, (p_41312_) -> {
-                        p_41312_.broadcastBreakEvent(pHand);
-                    });
+                    itemstack.hurtAndBreak(
+                            this.consumeItemDamage,
+                            pPlayer,
+                            p_41312_ -> {
+                                p_41312_.broadcastBreakEvent(pHand);
+                            });
                     if (itemstack.isEmpty()) {
                         ItemStack itemstack1 = new ItemStack(Items.FISHING_ROD);
                         itemstack1.setTag(itemstack.getTag());

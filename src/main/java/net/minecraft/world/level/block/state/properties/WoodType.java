@@ -1,6 +1,7 @@
 package net.minecraft.world.level.block.state.properties;
 
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
+
 import java.util.Set;
 import java.util.stream.Stream;
 

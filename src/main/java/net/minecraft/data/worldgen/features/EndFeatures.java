@@ -1,6 +1,7 @@
 package net.minecraft.data.worldgen.features;
 
 import com.google.common.collect.ImmutableList;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;

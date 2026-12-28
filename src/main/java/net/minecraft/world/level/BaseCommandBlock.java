@@ -1,8 +1,5 @@
 package net.minecraft.world.level;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -18,6 +15,11 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
+import javax.annotation.Nullable;
+
 public abstract class BaseCommandBlock implements CommandSource {
     private static final SimpleDateFormat TIME_FORMAT = new SimpleDateFormat("HH:mm:ss");
     private static final Component DEFAULT_NAME = Component.literal("@");
@@ -25,8 +27,7 @@ public abstract class BaseCommandBlock implements CommandSource {
     private boolean updateLastExecution = true;
     private int successCount;
     private boolean trackOutput = true;
-    @Nullable
-    private Component lastOutput;
+    @Nullable private Component lastOutput;
     private String command = "";
     private Component name = DEFAULT_NAME;
 
@@ -112,19 +113,23 @@ public abstract class BaseCommandBlock implements CommandSource {
                 if (minecraftserver.isCommandBlockEnabled() && !StringUtil.isNullOrEmpty(this.command)) {
                     try {
                         this.lastOutput = null;
-                        CommandSourceStack commandsourcestack = this.createCommandSourceStack().withCallback((p_45417_, p_45418_, p_45419_) -> {
-                            if (p_45418_) {
-                                ++this.successCount;
-                            }
-                        });
+                        CommandSourceStack commandsourcestack =
+                                this.createCommandSourceStack()
+                                        .withCallback((p_45417_, p_45418_, p_45419_) -> {
+                                            if (p_45418_) {
+                                                ++this.successCount;
+                                            }
+                                        });
                         minecraftserver.getCommands().performPrefixedCommand(commandsourcestack, this.command);
                     } catch (Throwable throwable) {
                         CrashReport crashreport = CrashReport.forThrowable(throwable, "Executing command block");
                         CrashReportCategory crashreportcategory = crashreport.addCategory("Command to be executed");
                         crashreportcategory.setDetail("Command", this::getCommand);
-                        crashreportcategory.setDetail("Name", () -> {
-                            return this.getName().getString();
-                        });
+                        crashreportcategory.setDetail(
+                                "Name",
+                                () -> {
+                                    return this.getName().getString();
+                                });
                         throw new ReportedException(crashreport);
                     }
                 }

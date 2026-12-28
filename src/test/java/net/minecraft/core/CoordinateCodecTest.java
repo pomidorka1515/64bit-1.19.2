@@ -5,12 +5,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.serialization.Codec;
-import java.util.List;
+
 import net.minecraft.nbt.LongArrayTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.ChunkPos;
+
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 class CoordinateCodecTest {
     @Test
@@ -34,8 +37,7 @@ class CoordinateCodecTest {
 
     @Test
     void fixedLimbEncodingRetainsAllLimbsAndIntegerHeight() {
-        for (Int1088 x : new Int1088[] {Int1088.MIN, Int1088.MAX, Int1088.ZERO,
-                Int1088.of(Long.MIN_VALUE, 1), Int1088.of(456, -123)}) {
+        for (Int1088 x : new Int1088[] {Int1088.MIN, Int1088.MAX, Int1088.ZERO, Int1088.of(Long.MIN_VALUE, 1), Int1088.of(456, -123)}) {
             for (int y : new int[] {Integer.MIN_VALUE, 0, Integer.MAX_VALUE}) {
                 Int1088 z = x.not();
                 assertRoundTrip(Vec3i.CODEC, new Vec3i(x, y, z));
@@ -68,8 +70,7 @@ class CoordinateCodecTest {
     @Test
     void outOfRangeHeightIsRejectedRatherThanTruncated() {
         for (Codec<? extends Vec3i> codec : List.of(Vec3i.CODEC, BlockPos.CODEC)) {
-            for (long y : new long[] {Long.MIN_VALUE, (long) Integer.MIN_VALUE - 1,
-                    (long) Integer.MAX_VALUE + 1, Long.MAX_VALUE}) {
+            for (long y : new long[] {Long.MIN_VALUE, (long) Integer.MIN_VALUE - 1, (long) Integer.MAX_VALUE + 1, Long.MAX_VALUE}) {
                 long[] words = new long[35];
                 words[17] = y;
                 var result = codec.parse(NbtOps.INSTANCE, new LongArrayTag(words));

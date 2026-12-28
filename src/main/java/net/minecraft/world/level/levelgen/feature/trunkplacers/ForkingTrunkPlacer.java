@@ -3,23 +3,26 @@ package net.minecraft.world.level.levelgen.feature.trunkplacers;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
-import java.util.OptionalInt;
-import java.util.function.BiConsumer;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
-import net.minecraft.world.level.WorldBounds;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelSimulatedReader;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
 
+import java.util.List;
+import java.util.OptionalInt;
+import java.util.function.BiConsumer;
+
 public class ForkingTrunkPlacer extends TrunkPlacer {
-    public static final Codec<ForkingTrunkPlacer> CODEC = RecordCodecBuilder.create((p_70161_) -> {
-        return trunkPlacerParts(p_70161_).apply(p_70161_, ForkingTrunkPlacer::new);
-    });
+    public static final Codec<ForkingTrunkPlacer> CODEC =
+            RecordCodecBuilder.create(p_70161_ -> {
+                return trunkPlacerParts(p_70161_).apply(p_70161_, ForkingTrunkPlacer::new);
+            });
 
     public ForkingTrunkPlacer(int p_70148_, int p_70149_, int p_70150_) {
         super(p_70148_, p_70149_, p_70150_);

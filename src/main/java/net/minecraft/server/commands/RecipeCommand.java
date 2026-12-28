@@ -3,8 +3,7 @@ package net.minecraft.server.commands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import java.util.Collection;
-import java.util.Collections;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -14,26 +13,51 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.crafting.Recipe;
 
+import java.util.Collection;
+import java.util.Collections;
+
 public class RecipeCommand {
     private static final SimpleCommandExceptionType ERROR_GIVE_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.recipe.give.failed"));
     private static final SimpleCommandExceptionType ERROR_TAKE_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.recipe.take.failed"));
 
     public static void register(CommandDispatcher<CommandSourceStack> pDispatcher) {
-        pDispatcher.register(Commands.literal("recipe").requires((p_138205_) -> {
-                                                         return p_138205_.hasPermission(2);
-                                                     })
-                        .then(Commands.literal("give").then(Commands.argument("targets", EntityArgument.players()).then(Commands.argument("recipe", ResourceLocationArgument.id()).suggests(SuggestionProviders.ALL_RECIPES).executes((p_138219_) -> {
-                                                                                                                      return giveRecipes(p_138219_.getSource(), EntityArgument.getPlayers(p_138219_, "targets"), Collections.singleton(ResourceLocationArgument.getRecipe(p_138219_, "recipe")));
-                                                                                                                  }))
-                                        .then(Commands.literal("*").executes((p_138217_) -> {
-                                            return giveRecipes(p_138217_.getSource(), EntityArgument.getPlayers(p_138217_, "targets"), p_138217_.getSource().getServer().getRecipeManager().getRecipes());
-                                        }))))
-                        .then(Commands.literal("take").then(Commands.argument("targets", EntityArgument.players()).then(Commands.argument("recipe", ResourceLocationArgument.id()).suggests(SuggestionProviders.ALL_RECIPES).executes((p_138211_) -> {
-                                                                                                                      return takeRecipes(p_138211_.getSource(), EntityArgument.getPlayers(p_138211_, "targets"), Collections.singleton(ResourceLocationArgument.getRecipe(p_138211_, "recipe")));
-                                                                                                                  }))
-                                        .then(Commands.literal("*").executes((p_138203_) -> {
-                                            return takeRecipes(p_138203_.getSource(), EntityArgument.getPlayers(p_138203_, "targets"), p_138203_.getSource().getServer().getRecipeManager().getRecipes());
-                                        })))));
+        pDispatcher.register(
+                Commands.literal("recipe")
+                        .requires(p_138205_ -> {
+                            return p_138205_.hasPermission(2);
+                        })
+                        .then(
+                                Commands.literal("give")
+                                        .then(
+                                                Commands.argument("targets", EntityArgument.players())
+                                                        .then(
+                                                                Commands.argument("recipe", ResourceLocationArgument.id())
+                                                                        .suggests(SuggestionProviders.ALL_RECIPES)
+                                                                        .executes(p_138219_ -> {
+                                                                            return giveRecipes(
+                                                                                    p_138219_.getSource(), EntityArgument.getPlayers(p_138219_, "targets"), Collections.singleton(ResourceLocationArgument.getRecipe(p_138219_, "recipe")));
+                                                                        }))
+                                                        .then(
+                                                                Commands.literal("*")
+                                                                        .executes(p_138217_ -> {
+                                                                            return giveRecipes(p_138217_.getSource(), EntityArgument.getPlayers(p_138217_, "targets"), p_138217_.getSource().getServer().getRecipeManager().getRecipes());
+                                                                        }))))
+                        .then(
+                                Commands.literal("take")
+                                        .then(
+                                                Commands.argument("targets", EntityArgument.players())
+                                                        .then(
+                                                                Commands.argument("recipe", ResourceLocationArgument.id())
+                                                                        .suggests(SuggestionProviders.ALL_RECIPES)
+                                                                        .executes(p_138211_ -> {
+                                                                            return takeRecipes(
+                                                                                    p_138211_.getSource(), EntityArgument.getPlayers(p_138211_, "targets"), Collections.singleton(ResourceLocationArgument.getRecipe(p_138211_, "recipe")));
+                                                                        }))
+                                                        .then(
+                                                                Commands.literal("*")
+                                                                        .executes(p_138203_ -> {
+                                                                            return takeRecipes(p_138203_.getSource(), EntityArgument.getPlayers(p_138203_, "targets"), p_138203_.getSource().getServer().getRecipeManager().getRecipes());
+                                                                        })))));
     }
 
     private static int giveRecipes(CommandSourceStack pSource, Collection<ServerPlayer> pTargets, Collection<Recipe<?>> pRecipes) throws CommandSyntaxException {

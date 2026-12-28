@@ -2,7 +2,7 @@ package net.minecraft.world.level.levelgen.feature.foliageplacers;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.function.BiConsumer;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
@@ -10,10 +10,13 @@ import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 
+import java.util.function.BiConsumer;
+
 public class AcaciaFoliagePlacer extends FoliagePlacer {
-    public static final Codec<AcaciaFoliagePlacer> CODEC = RecordCodecBuilder.create((p_68380_) -> {
-        return foliagePlacerParts(p_68380_).apply(p_68380_, AcaciaFoliagePlacer::new);
-    });
+    public static final Codec<AcaciaFoliagePlacer> CODEC =
+            RecordCodecBuilder.create(p_68380_ -> {
+                return foliagePlacerParts(p_68380_).apply(p_68380_, AcaciaFoliagePlacer::new);
+            });
 
     public AcaciaFoliagePlacer(IntProvider p_161343_, IntProvider p_161344_) {
         super(p_161343_, p_161344_);
@@ -23,7 +26,16 @@ public class AcaciaFoliagePlacer extends FoliagePlacer {
         return FoliagePlacerType.ACACIA_FOLIAGE_PLACER;
     }
 
-    protected void createFoliage(LevelSimulatedReader p_225499_, BiConsumer<BlockPos, BlockState> p_225500_, RandomSource p_225501_, TreeConfiguration p_225502_, int p_225503_, FoliagePlacer.FoliageAttachment p_225504_, int p_225505_, int p_225506_, int p_225507_) {
+    protected void createFoliage(
+            LevelSimulatedReader p_225499_,
+            BiConsumer<BlockPos, BlockState> p_225500_,
+            RandomSource p_225501_,
+            TreeConfiguration p_225502_,
+            int p_225503_,
+            FoliagePlacer.FoliageAttachment p_225504_,
+            int p_225505_,
+            int p_225506_,
+            int p_225507_) {
         boolean flag = p_225504_.doubleTrunk();
         BlockPos blockpos = p_225504_.pos().above(p_225507_);
         this.placeLeavesRow(p_225499_, p_225500_, p_225501_, p_225502_, blockpos, p_225506_ + p_225504_.radiusOffset(), -1 - p_225505_, flag);

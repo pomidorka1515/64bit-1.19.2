@@ -1,6 +1,7 @@
 package net.minecraft.client.renderer.block.model;
 
 import com.mojang.math.Vector3f;
+
 import net.minecraft.core.Direction;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;

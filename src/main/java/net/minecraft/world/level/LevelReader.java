@@ -1,7 +1,5 @@
 package net.minecraft.world.level;
 
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Direction;
@@ -9,7 +7,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Int1088Math;
 import net.minecraft.core.Int1088Scratch;
-import net.minecraft.core.QuartPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -21,6 +18,10 @@ import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
+
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
 
 public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeManager.NoiseBiomeSource {
     @Nullable
@@ -37,7 +38,9 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
         return this.getChunk(Int1088.fromLimbs(x, 0, xl), Int1088.fromLimbs(z, 0, zl), status, load);
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     default boolean hasChunk(long pChunkX, long pChunkZ) {
         return this.hasChunk(net.minecraft.core.Int1088.fromLong(pChunkX), net.minecraft.core.Int1088.fromLong(pChunkZ));
@@ -53,8 +56,7 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
         int height = this.getMinBuildHeight();
         if (this.hasChunk(chunkX, chunkZ)) {
             ChunkAccess chunk = this.getChunk(chunkX, chunkZ, ChunkStatus.HEIGHTMAPS, true);
-            if (chunk != null)
-                height = chunk.getHeight(pHeightmapType, (int) (pX.lowLimb() & 15L), (int) (pZ.lowLimb() & 15L)) + 1;
+            if (chunk != null) height = chunk.getHeight(pHeightmapType, (int) (pX.lowLimb() & 15L), (int) (pZ.lowLimb() & 15L)) + 1;
         }
         return height;
     }
@@ -79,12 +81,12 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
 
     default int getBlockTint(BlockPos pBlockPos, ColorResolver pColorResolver) {
         // ColorResolver's legacy double arguments are visual sampling hints only.
-        return pColorResolver.getColor(this.getBiome(pBlockPos).value(),
-                pBlockPos.getX().toDoubleSaturated(), pBlockPos.getZ().toDoubleSaturated());
+        return pColorResolver.getColor(this.getBiome(pBlockPos).value(), pBlockPos.getX().toDoubleSaturated(), pBlockPos.getZ().toDoubleSaturated());
     }
 
     default Holder<Biome> getNoiseBiome(long pX, int pY, long pZ) {
-        try (Int1088Scratch x = Int1088Scratch.acquire(); Int1088Scratch z = Int1088Scratch.acquire()) {
+        try (Int1088Scratch x = Int1088Scratch.acquire();
+                Int1088Scratch z = Int1088Scratch.acquire()) {
             x.limbs()[0] = pX;
             z.limbs()[0] = pZ;
             return this.getNoiseBiome(x.limbs(), 1, pY, z.limbs(), 1);
@@ -92,7 +94,8 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
     }
 
     default Holder<Biome> getNoiseBiome(Int1088 pX, int pY, Int1088 pZ) {
-        try (Int1088Scratch x = Int1088Scratch.acquire(); Int1088Scratch z = Int1088Scratch.acquire()) {
+        try (Int1088Scratch x = Int1088Scratch.acquire();
+                Int1088Scratch z = Int1088Scratch.acquire()) {
             x.copyFrom(pX);
             z.copyFrom(pZ);
             return this.getNoiseBiome(x.limbs(), x.length(), pY, z.limbs(), z.length());
@@ -100,13 +103,13 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
     }
 
     default Holder<Biome> getNoiseBiome(long[] x, int xl, int y, long[] z, int zl) {
-        try (Int1088Scratch sx = Int1088Scratch.acquire(); Int1088Scratch sz = Int1088Scratch.acquire()) {
+        try (Int1088Scratch sx = Int1088Scratch.acquire();
+                Int1088Scratch sz = Int1088Scratch.acquire()) {
             int sxl = Int1088Math.shiftRight(x, 0, xl, 2, sx.limbs(), 0);
             int szl = Int1088Math.shiftRight(z, 0, zl, 2, sz.limbs(), 0);
             ChunkAccess chunk = this.getChunk(sx.limbs(), sxl, sz.limbs(), szl, ChunkStatus.BIOMES, false);
             // Only palette-local coordinates may be projected after exact chunk lookup.
-            return chunk != null ? chunk.getNoiseBiome(x[0], y, z[0])
-                    : this.getUncachedNoiseBiome(Int1088.fromLimbs(x, 0, xl), y, Int1088.fromLimbs(z, 0, zl));
+            return chunk != null ? chunk.getNoiseBiome(x[0], y, z[0]) : this.getUncachedNoiseBiome(Int1088.fromLimbs(x, 0, xl), y, Int1088.fromLimbs(z, 0, zl));
         }
     }
 
@@ -118,7 +121,9 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
 
     boolean isClientSide();
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     int getSeaLevel();
 
@@ -167,7 +172,9 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
         return this.getLightLevelDependentMagicValue(p_220420_) - 0.5F;
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     default float getLightLevelDependentMagicValue(BlockPos p_220418_) {
         float f = (float) this.getMaxLocalRawBrightness(p_220418_) / 15.0F;
@@ -216,8 +223,9 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
     default boolean containsAnyLiquid(AABB pBb) {
         net.minecraft.world.phys.SectorAABB exactBox = pBb.getSectorBounds();
         if (exactBox != null) {
-            for (BlockPos pos : BlockPos.betweenClosed(exactBox.minBlockXForRange(), exactBox.minBlockYForRange(), exactBox.minBlockZForRange(),
-                    exactBox.maxBlockXForRangeInclusive(), exactBox.maxBlockYExclusive() - 1, exactBox.maxBlockZForRangeInclusive())) {
+            for (BlockPos pos :
+                    BlockPos.betweenClosed(
+                            exactBox.minBlockXForRange(), exactBox.minBlockYForRange(), exactBox.minBlockZForRange(), exactBox.maxBlockXForRangeInclusive(), exactBox.maxBlockYExclusive() - 1, exactBox.maxBlockZForRangeInclusive())) {
                 if (!this.getFluidState(pos).isEmpty()) {
                     return true;
                 }
@@ -254,7 +262,9 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
         return this.getRawBrightness(pPos, pAmount);
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     default boolean hasChunkAt(long pX, long pZ) {
         return this.hasChunkAt(Int1088.fromLong(pX), Int1088.fromLong(pZ));
@@ -264,56 +274,57 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
         return this.hasChunk(SectionPos.blockToSectionCoord(pX), SectionPos.blockToSectionCoord(pZ));
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     default boolean hasChunkAt(BlockPos pPos) {
         return this.hasChunkAt(pPos.getX(), pPos.getZ());
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     default boolean hasChunksAt(BlockPos pFrom, BlockPos pTo) {
         return this.hasChunksAt(pFrom.getX(), pFrom.getY(), pFrom.getZ(), pTo.getX(), pTo.getY(), pTo.getZ());
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     default boolean hasChunksAt(long pFromX, int pFromY, long pFromZ, long pToX, int pToY, long pToZ) {
-        return this.hasChunksAt(Int1088.fromLong(pFromX), pFromY, Int1088.fromLong(pFromZ),
-                Int1088.fromLong(pToX), pToY, Int1088.fromLong(pToZ));
+        return this.hasChunksAt(Int1088.fromLong(pFromX), pFromY, Int1088.fromLong(pFromZ), Int1088.fromLong(pToX), pToY, Int1088.fromLong(pToZ));
     }
 
     default boolean hasChunksAt(Int1088 pFromX, int pFromY, Int1088 pFromZ, Int1088 pToX, int pToY, Int1088 pToZ) {
         return pToY >= this.getMinBuildHeight() && pFromY < this.getMaxBuildHeight() ? this.hasChunksAt(pFromX, pFromZ, pToX, pToZ) : false;
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     default boolean hasChunksAt(long pFromX, long pFromZ, long pToX, long pToZ) {
-        return this.hasChunksAt(Int1088.fromLong(pFromX), Int1088.fromLong(pFromZ),
-                Int1088.fromLong(pToX), Int1088.fromLong(pToZ));
+        return this.hasChunksAt(Int1088.fromLong(pFromX), Int1088.fromLong(pFromZ), Int1088.fromLong(pToX), Int1088.fromLong(pToZ));
     }
 
     default boolean hasChunksAt(Int1088 pFromX, Int1088 pFromZ, Int1088 pToX, Int1088 pToZ) {
-        if (WorldBounds.localSpanExceeds(pFromX, pToX) || WorldBounds.localSpanExceeds(pFromZ, pToZ))
-            return false;
+        if (WorldBounds.localSpanExceeds(pFromX, pToX) || WorldBounds.localSpanExceeds(pFromZ, pToZ)) return false;
         Int1088 firstX = SectionPos.blockToSectionCoord(pFromX.compareTo(pToX) <= 0 ? pFromX : pToX);
         Int1088 lastX = SectionPos.blockToSectionCoord(pFromX.compareTo(pToX) <= 0 ? pToX : pFromX);
         Int1088 firstZ = SectionPos.blockToSectionCoord(pFromZ.compareTo(pToZ) <= 0 ? pFromZ : pToZ);
         Int1088 lastZ = SectionPos.blockToSectionCoord(pFromZ.compareTo(pToZ) <= 0 ? pToZ : pFromZ);
         long width = WorldBounds.signedDifferenceAsLong(lastX, firstX) + 1L;
         long depth = WorldBounds.signedDifferenceAsLong(lastZ, firstZ) + 1L;
-        if (width > Integer.MAX_VALUE / depth)
-            return false;
-        for (Int1088 x = firstX;; x = WorldBounds.addChunkOffset(x, 1L)) {
-            for (Int1088 z = firstZ;; z = WorldBounds.addChunkOffset(z, 1L)) {
-                if (!this.hasChunk(x, z))
-                    return false;
-                if (z.equals(lastZ))
-                    break;
+        if (width > Integer.MAX_VALUE / depth) return false;
+        for (Int1088 x = firstX; ; x = WorldBounds.addChunkOffset(x, 1L)) {
+            for (Int1088 z = firstZ; ; z = WorldBounds.addChunkOffset(z, 1L)) {
+                if (!this.hasChunk(x, z)) return false;
+                if (z.equals(lastZ)) break;
             }
-            if (x.equals(lastX))
-                break;
+            if (x.equals(lastX)) break;
         }
         return true;
     }

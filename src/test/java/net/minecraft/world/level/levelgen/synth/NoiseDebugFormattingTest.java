@@ -3,8 +3,8 @@ package net.minecraft.world.level.levelgen.synth;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 
 class NoiseDebugFormattingTest {
     @BeforeAll
@@ -38,8 +38,7 @@ class NoiseDebugFormattingTest {
         ImprovedNoise.beginDebugCapture();
         try {
             noise.sampleRouted(x, yz, yz, 0.0D, 0.0D);
-            assertEquals("Grid Sample point: 9.22e18 index: 9.22e18",
-                    ImprovedNoise.getDebugString());
+            assertEquals("Grid Sample point: 9.22e18 index: 9.22e18", ImprovedNoise.getDebugString());
             noise.noise(0.0D, 0.0D, 0.0D);
             assertTrue(ImprovedNoise.getDebugString().matches("Grid Sample point: -?\\d+\\.\\d{2} index: -?\\d+"));
         } finally {

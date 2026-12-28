@@ -1,13 +1,15 @@
 package net.minecraft.world.scores;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Map;
 import java.util.stream.Collectors;
+
 import javax.annotation.Nullable;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 
 public abstract class Team {
     public boolean isAlliedTo(@Nullable Team pOther) {
@@ -42,7 +44,16 @@ public abstract class Team {
         PUSH_OTHER_TEAMS("pushOtherTeams", 2),
         PUSH_OWN_TEAM("pushOwnTeam", 3);
 
-        private static final Map<String, Team.CollisionRule> BY_NAME = Arrays.stream(values()).collect(Collectors.toMap((p_83559_) -> { return p_83559_.name; }, (p_83554_) -> { return p_83554_; }));
+        private static final Map<String, Team.CollisionRule> BY_NAME =
+                Arrays.stream(values())
+                        .collect(
+                                Collectors.toMap(
+                                        p_83559_ -> {
+                                            return p_83559_.name;
+                                        },
+                                        p_83554_ -> {
+                                            return p_83554_;
+                                        }));
         public final String name;
         public final int id;
 
@@ -67,7 +78,16 @@ public abstract class Team {
         HIDE_FOR_OTHER_TEAMS("hideForOtherTeams", 2),
         HIDE_FOR_OWN_TEAM("hideForOwnTeam", 3);
 
-        private static final Map<String, Team.Visibility> BY_NAME = Arrays.stream(values()).collect(Collectors.toMap((p_83583_) -> { return p_83583_.name; }, (p_83578_) -> { return p_83578_; }));
+        private static final Map<String, Team.Visibility> BY_NAME =
+                Arrays.stream(values())
+                        .collect(
+                                Collectors.toMap(
+                                        p_83583_ -> {
+                                            return p_83583_.name;
+                                        },
+                                        p_83578_ -> {
+                                            return p_83578_;
+                                        }));
         public final String name;
         public final int id;
 

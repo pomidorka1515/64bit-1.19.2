@@ -2,12 +2,7 @@ package net.minecraft.world.item.enchantment;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.Collection;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
@@ -26,8 +21,17 @@ import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+
 import org.apache.commons.lang3.mutable.MutableFloat;
 import org.apache.commons.lang3.mutable.MutableInt;
+
+import java.util.Collection;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
 
 public class EnchantmentHelper {
     private static final String TAG_ENCH_ID = "id";
@@ -104,9 +108,11 @@ public class EnchantmentHelper {
 
         for (int i = 0; i < pSerialized.size(); ++i) {
             CompoundTag compoundtag = pSerialized.getCompound(i);
-            Registry.ENCHANTMENT.getOptional(getEnchantmentId(compoundtag)).ifPresent((p_44871_) -> {
-                map.put(p_44871_, getEnchantmentLevel(compoundtag));
-            });
+            Registry.ENCHANTMENT
+                    .getOptional(getEnchantmentId(compoundtag))
+                    .ifPresent(p_44871_ -> {
+                        map.put(p_44871_, getEnchantmentLevel(compoundtag));
+                    });
         }
 
         return map;
@@ -139,9 +145,11 @@ public class EnchantmentHelper {
 
             for (int i = 0; i < listtag.size(); ++i) {
                 CompoundTag compoundtag = listtag.getCompound(i);
-                Registry.ENCHANTMENT.getOptional(getEnchantmentId(compoundtag)).ifPresent((p_182437_) -> {
-                    pVisitor.accept(p_182437_, getEnchantmentLevel(compoundtag));
-                });
+                Registry.ENCHANTMENT
+                        .getOptional(getEnchantmentId(compoundtag))
+                        .ifPresent(p_182437_ -> {
+                            pVisitor.accept(p_182437_, getEnchantmentLevel(compoundtag));
+                        });
             }
         }
     }
@@ -154,18 +162,21 @@ public class EnchantmentHelper {
 
     public static int getDamageProtection(Iterable<ItemStack> pStacks, DamageSource pSource) {
         MutableInt mutableint = new MutableInt();
-        runIterationOnInventory((p_44892_, p_44893_) -> {
-            mutableint.setValue((int) Math.min(Integer.MAX_VALUE,
-                (long) mutableint.intValue() + Math.max(0, p_44892_.getDamageProtection(p_44893_, pSource))));
-        }, pStacks);
+        runIterationOnInventory(
+                (p_44892_, p_44893_) -> {
+                    mutableint.setValue((int) Math.min(Integer.MAX_VALUE, (long) mutableint.intValue() + Math.max(0, p_44892_.getDamageProtection(p_44893_, pSource))));
+                },
+                pStacks);
         return mutableint.intValue();
     }
 
     public static float getDamageBonus(ItemStack pStack, MobType pCreatureAttribute) {
         MutableFloat mutablefloat = new MutableFloat();
-        runIterationOnItem((p_44887_, p_44888_) -> {
-            mutablefloat.add(p_44887_.getDamageBonus(p_44888_, pCreatureAttribute));
-        }, pStack);
+        runIterationOnItem(
+                (p_44887_, p_44888_) -> {
+                    mutablefloat.add(p_44887_.getDamageBonus(p_44888_, pCreatureAttribute));
+                },
+                pStack);
         return mutablefloat.floatValue();
     }
 
@@ -175,9 +186,10 @@ public class EnchantmentHelper {
     }
 
     public static void doPostHurtEffects(LivingEntity pTarget, Entity pAttacker) {
-        EnchantmentHelper.EnchantmentVisitor enchantmenthelper$enchantmentvisitor = (p_44902_, p_44903_) -> {
-            p_44902_.doPostHurt(pTarget, pAttacker, p_44903_);
-        };
+        EnchantmentHelper.EnchantmentVisitor enchantmenthelper$enchantmentvisitor =
+                (p_44902_, p_44903_) -> {
+                    p_44902_.doPostHurt(pTarget, pAttacker, p_44903_);
+                };
         if (pTarget != null) {
             runIterationOnInventory(enchantmenthelper$enchantmentvisitor, pTarget.getAllSlots());
         }
@@ -188,9 +200,10 @@ public class EnchantmentHelper {
     }
 
     public static void doPostDamageEffects(LivingEntity pAttacker, Entity pTarget) {
-        EnchantmentHelper.EnchantmentVisitor enchantmenthelper$enchantmentvisitor = (p_44829_, p_44830_) -> {
-            p_44829_.doPostAttack(pAttacker, pTarget, p_44830_);
-        };
+        EnchantmentHelper.EnchantmentVisitor enchantmenthelper$enchantmentvisitor =
+                (p_44829_, p_44830_) -> {
+                    p_44829_.doPostAttack(pAttacker, pTarget, p_44830_);
+                };
         if (pAttacker != null) {
             runIterationOnInventory(enchantmenthelper$enchantmentvisitor, pAttacker.getAllSlots());
         }
@@ -290,9 +303,12 @@ public class EnchantmentHelper {
 
     @Nullable
     public static Map.Entry<EquipmentSlot, ItemStack> getRandomItemWith(Enchantment pTargetEnchantment, LivingEntity pEntity) {
-        return getRandomItemWith(pTargetEnchantment, pEntity, (p_44941_) -> {
-            return true;
-        });
+        return getRandomItemWith(
+                pTargetEnchantment,
+                pEntity,
+                p_44941_ -> {
+                    return true;
+                });
     }
 
     @Nullable

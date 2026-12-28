@@ -1,14 +1,14 @@
 package net.minecraft.world.damagesource;
 
-import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
+import javax.annotation.Nullable;
+
 public class IndirectEntityDamageSource extends EntityDamageSource {
-    @Nullable
-    private final Entity owner;
+    @Nullable private final Entity owner;
 
     public IndirectEntityDamageSource(String pDamageTypeId, Entity pSource, @Nullable Entity pIndirectEntity) {
         super(pDamageTypeId, pSource);
@@ -30,6 +30,8 @@ public class IndirectEntityDamageSource extends EntityDamageSource {
         ItemStack itemstack = this.owner instanceof LivingEntity ? ((LivingEntity) this.owner).getMainHandItem() : ItemStack.EMPTY;
         String s = "death.attack." + this.msgId;
         String s1 = s + ".item";
-        return !itemstack.isEmpty() && itemstack.hasCustomHoverName() ? Component.translatable(s1, pLivingEntity.getDisplayName(), component, itemstack.getDisplayName()) : Component.translatable(s, pLivingEntity.getDisplayName(), component);
+        return !itemstack.isEmpty() && itemstack.hasCustomHoverName()
+                ? Component.translatable(s1, pLivingEntity.getDisplayName(), component, itemstack.getDisplayName())
+                : Component.translatable(s, pLivingEntity.getDisplayName(), component);
     }
 }

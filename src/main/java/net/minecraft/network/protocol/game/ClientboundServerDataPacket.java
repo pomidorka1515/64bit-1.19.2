@@ -1,10 +1,12 @@
 package net.minecraft.network.protocol.game;
 
-import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
+
+import java.util.Optional;
+
+import javax.annotation.Nullable;
 
 public class ClientboundServerDataPacket implements Packet<ClientGamePacketListener> {
     private final Optional<Component> motd;
@@ -44,5 +46,4 @@ public class ClientboundServerDataPacket implements Packet<ClientGamePacketListe
     public boolean previewsChat() {
         return this.previewsChat;
     }
-
 }

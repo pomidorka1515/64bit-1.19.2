@@ -2,21 +2,15 @@
 // asserts a timing. S10.09 compares the same named rows against this output.
 package net.minecraft.bench;
 
-import net.minecraft.core.Int1088;
-import net.minecraft.core.Vec3i;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.lang.management.ManagementFactory;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Locale;
-import javax.annotation.Nullable;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Cursor3D;
+import net.minecraft.core.Int1088;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
@@ -33,32 +27,38 @@ import net.minecraft.world.phys.SectorAABB;
 import net.minecraft.world.phys.SectorPhysicsOrigin;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import java.lang.management.ManagementFactory;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+
+import javax.annotation.Nullable;
 
 class CoordinateBenchmark {
     // Five invocations can leave block traversal in tiered compilation during
     // measurement, inflating its median by 2-3x. Warm up before comparing rows.
-    private static final int WARMUP = Integer.parseInt(
-            System.getenv().getOrDefault("COORDINATE_BENCH_WARMUP", "50"));
+    private static final int WARMUP = Integer.parseInt(System.getenv().getOrDefault("COORDINATE_BENCH_WARMUP", "50"));
     private static final int SAMPLES = 9;
+
     /** Far enough that a double cannot name the block, matching the current exact-position paths. */
     private static final long FAR = 1L << 53;
+
     private static final Int1088 WIDE_X = Int1088.ONE.shiftLeftSaturated(1024);
     private static final Int1088 WIDE_Z = WIDE_X.negate();
-    private static final long[] REGION_COORDS = {
-            0L, -1L, 1L, 105283943060505L, -105283943060506L, Long.MIN_VALUE >> 5, Long.MAX_VALUE >> 5, 1L << 40
-    };
+    private static final long[] REGION_COORDS = {0L, -1L, 1L, 105283943060505L, -105283943060506L, Long.MIN_VALUE >> 5, Long.MAX_VALUE >> 5, 1L << 40};
 
     private static final long[] SINK = new long[1];
     private static final com.sun.management.ThreadMXBean ALLOCATIONS = allocationCounter();
 
     private static com.sun.management.ThreadMXBean allocationCounter() {
-        if (ManagementFactory.getThreadMXBean() instanceof com.sun.management.ThreadMXBean bean
-                && bean.isThreadAllocatedMemorySupported()) {
+        if (ManagementFactory.getThreadMXBean() instanceof com.sun.management.ThreadMXBean bean && bean.isThreadAllocatedMemorySupported()) {
             bean.setThreadAllocatedMemoryEnabled(true);
             return bean;
         }
@@ -75,10 +75,8 @@ class CoordinateBenchmark {
     void recordBaseline() throws Exception {
         StringBuilder report = new StringBuilder(2048);
         report.append("coordinate-benchmark\n");
-        report.append("java ").append(System.getProperty("java.version"))
-                .append(" (").append(System.getProperty("java.vm.name")).append(")\n");
-        report.append("os ").append(System.getProperty("os.name")).append(' ')
-                .append(System.getProperty("os.arch")).append('\n');
+        report.append("java ").append(System.getProperty("java.version")).append(" (").append(System.getProperty("java.vm.name")).append(")\n");
+        report.append("os ").append(System.getProperty("os.name")).append(' ').append(System.getProperty("os.arch")).append('\n');
         report.append("warmup ").append(WARMUP).append(" samples ").append(SAMPLES).append('\n');
         report.append("non-gating true\n");
         report.append("metric,ops,median_ns,min_ns,max_ns,median_ns_per_op,checksum\n");
@@ -110,18 +108,14 @@ class CoordinateBenchmark {
         report.append(allocations("sector-vec3-relative-math", this::relativeMath));
         report.append(allocations("air-collision-small", () -> this.airCollisions(1)));
         report.append(allocations("air-collision-large", () -> this.airCollisions(8)));
-        report.append("block-iteration: BlockPos.betweenClosed 16x16x16 at ")
-                .append(FAR).append(" plus Cursor3D.advance over the same span, 32 reps\n");
+        report.append("block-iteration: BlockPos.betweenClosed 16x16x16 at ").append(FAR).append(" plus Cursor3D.advance over the same span, 32 reps\n");
         report.append("block-iteration-wide: same work at X=2^1024, Z=-2^1024; full upper-limb checksum\n");
-        report.append("collision-iteration: SectorBlockCollisions player box 0.6x1.8 at ")
-                .append(FAR).append(", ns/sweep over 2000 sweeps\n");
+        report.append("collision-iteration: SectorBlockCollisions player box 0.6x1.8 at ").append(FAR).append(", ns/sweep over 2000 sweeps\n");
         report.append("collision-iteration-wide: same player box at X=2^1024, Z=-2^1024\n");
-        report.append("chunk-key-lookup: Object2ObjectOpenHashMap<ChunkPos,Integer>.get(new ChunkPos) ")
-                .append("over a 33x33 window, 20 reps; setup excluded\n");
+        report.append("chunk-key-lookup: Object2ObjectOpenHashMap<ChunkPos,Integer>.get(new ChunkPos) ").append("over a 33x33 window, 20 reps; setup excluded\n");
         report.append("chunk-key-raw-lookup: ChunkPosMap.get(long x,long z), same window/checksum; setup excluded\n");
         report.append("chunk-key-lookup-wide: prebuilt exact ChunkPos probes at X=2^1024, Z=-2^1024; setup excluded\n");
-        report.append("S4.4 S0 budget: block-iteration <= 7.7308 ns/op (7.028 * 1.10); ")
-                .append("chunk-key-raw-lookup <= 6.5318 ns/op (5.938 * 1.10)\n");
+        report.append("S4.4 S0 budget: block-iteration <= 7.7308 ns/op (7.028 * 1.10); ").append("chunk-key-raw-lookup <= 6.5318 ns/op (5.938 * 1.10)\n");
         report.append("chunk-key comparison: historical setup-inclusive results (including 124 ns/op) are not comparable; ")
                 .append("the object-probe row is honest, not evidence of a regression. The raw row remains the optimization target.\n");
         report.append("chunk-coordinate-access: RangeCursor over a 33x33 window, raw region/block limbs; no per-entry snapshots\n");
@@ -150,8 +144,7 @@ class CoordinateBenchmark {
             SINK[0] ^= result.checksum;
         }
         Arrays.sort(bytes);
-        return String.format(Locale.ROOT, "allocation %s,%d,%d,%.3f%n",
-                name, ops, bytes[SAMPLES / 2], (double) bytes[SAMPLES / 2] / ops);
+        return String.format(Locale.ROOT, "allocation %s,%d,%d,%.3f%n", name, ops, bytes[SAMPLES / 2], (double) bytes[SAMPLES / 2] / ops);
     }
 
     private static String measure(String name, Work work) {
@@ -176,8 +169,7 @@ class CoordinateBenchmark {
         long[] sorted = nanos.clone();
         Arrays.sort(sorted);
         long median = sorted[sorted.length / 2];
-        return String.format(Locale.ROOT, "%s,%d,%d,%d,%d,%.3f,%d%n",
-                name, ops, median, sorted[0], sorted[sorted.length - 1], (double) median / (double) ops, checksum);
+        return String.format(Locale.ROOT, "%s,%d,%d,%d,%d,%.3f,%d%n", name, ops, median, sorted[0], sorted[sorted.length - 1], (double) median / (double) ops, checksum);
     }
 
     private Result iterateBlocks() {
@@ -275,8 +267,7 @@ class CoordinateBenchmark {
     private final ChunkPosMap<Integer> rawChunkKeys = createRawChunkKeys();
     private final ChunkPosMap<Integer> wideChunkKeys = createWideChunkKeys();
     private final ChunkPos[] wideProbes = createWideProbes();
-    private final Object2ObjectOpenHashMap<ChunkPos, Integer> objectChunkKeys =
-            new Object2ObjectOpenHashMap<>(this.rawChunkKeys);
+    private final Object2ObjectOpenHashMap<ChunkPos, Integer> objectChunkKeys = new Object2ObjectOpenHashMap<>(this.rawChunkKeys);
 
     private static ChunkPosMap<Integer> createRawChunkKeys() {
         ChunkPosMap<Integer> keys = new ChunkPosMap<>(1089);
@@ -344,9 +335,9 @@ class CoordinateBenchmark {
         long ops = 0L;
         for (int rep = 0; rep < 4000; ++rep) {
             for (long region : REGION_COORDS) {
-                String name = net.minecraft.world.level.chunk.storage.RegionPaths.regionFile(Path.of("benchmark"),
-                        new net.minecraft.world.level.chunk.storage.RegionPos(Int1088.fromLong(region),
-                                Int1088.fromLong(region ^ 0x5A5A5A5A5A5A5A5AL))).toString();
+                String name =
+                        net.minecraft.world.level.chunk.storage.RegionPaths.regionFile(Path.of("benchmark"), new net.minecraft.world.level.chunk.storage.RegionPos(Int1088.fromLong(region), Int1088.fromLong(region ^ 0x5A5A5A5A5A5A5A5AL)))
+                                .toString();
                 checksum += name.length();
                 checksum += name.charAt(2);
                 ++ops;
@@ -385,8 +376,7 @@ class CoordinateBenchmark {
         long checksum = 1L;
         for (int i = 0; i < BLOCK_RESULTS.length; ++i) {
             pos.setWithOffset(origin, i & 15, (i >>> 4) & 15, (i >>> 8) & 15);
-            checksum += pos.hashCode() + pos.compareTo(origin)
-                    + ChunkPos.hash(pos.getX().shiftRight(4), pos.getZ().shiftRight(4));
+            checksum += pos.hashCode() + pos.compareTo(origin) + ChunkPos.hash(pos.getX().shiftRight(4), pos.getZ().shiftRight(4));
         }
         return new Result(BLOCK_RESULTS.length, checksum);
     }
@@ -397,8 +387,7 @@ class CoordinateBenchmark {
         long ops = 0L;
         var positions = ChunkPos.rangeClosedCursor(center, 16);
         while (positions.advance()) {
-            checksum += positions.getChessboardDistance(center) + positions.getRegionX().lowLimb()
-                    + positions.getRegionZ().lowLimb() + (positions.x().lowLimb() << 4) + (positions.z().lowLimb() << 4);
+            checksum += positions.getChessboardDistance(center) + positions.getRegionX().lowLimb() + positions.getRegionZ().lowLimb() + (positions.x().lowLimb() << 4) + (positions.z().lowLimb() << 4);
             ++ops;
         }
         return new Result(ops, checksum);
@@ -424,8 +413,7 @@ class CoordinateBenchmark {
     private Result airCollisions(int span) {
         CollisionGetter level = new SingleBlockCollisionGetter(new BlockPos(FAR + 100, 64, FAR + 100));
         SectorPhysicsOrigin origin = new SectorPhysicsOrigin(FAR, 64, FAR);
-        SectorAABB box = new SectorAABB(FAR + 2, 0.25, 64, FAR + 2, 0.25,
-                FAR + 2 + span, 0.75, 65 + span, FAR + 2 + span, 0.75);
+        SectorAABB box = new SectorAABB(FAR + 2, 0.25, 64, FAR + 2, 0.25, FAR + 2 + span, 0.75, 65 + span, FAR + 2 + span, 0.75);
         AABB local = box.toLocalAABB(origin);
         for (int sweep = 0; sweep < 2000; ++sweep) {
             try (var collisions = SectorBlockCollisions.acquire(level, null, box, local, origin, false)) {
@@ -443,8 +431,7 @@ class CoordinateBenchmark {
         }
     }
 
-    private record Result(long ops, long checksum) {
-    }
+    private record Result(long ops, long checksum) {}
 
     private static final class SingleBlockCollisionGetter implements CollisionGetter {
         private final BlockPos solid;

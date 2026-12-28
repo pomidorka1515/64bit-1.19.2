@@ -2,9 +2,6 @@ package net.minecraft.world.entity;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.lang.reflect.Method;
-import java.math.BigDecimal;
-import java.math.BigInteger;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
@@ -13,13 +10,18 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.boss.enderdragon.phases.DragonChargePlayerPhase;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.ExactVec3;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.ExactVec3;
 import net.minecraft.world.phys.SectorAABB;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import java.lang.reflect.Method;
+import java.math.BigDecimal;
+import java.math.BigInteger;
 
 class SectorEntityCoordinatesTest {
     @Test
@@ -48,15 +50,13 @@ class SectorEntityCoordinatesTest {
         TestEntity entity = new TestEntity(null);
         for (Int1088 coordinate : coordinates()) {
             for (double fraction : new double[] {0.0D, 0.125D, 0.5D, 0.75D, Math.nextDown(1.0D)}) {
-                SectorVec3 position = SectorVec3.fromBlockAndFraction(coordinate, fraction, 64.5D,
-                        coordinate.not(), fraction);
+                SectorVec3 position = SectorVec3.fromBlockAndFraction(coordinate, fraction, 64.5D, coordinate.not(), fraction);
                 entity.applyExactPosition(position);
                 for (Pose pose : Pose.values()) {
                     EntityDimensions dimensions = entity.getDimensions(pose);
-                    SectorAABB expected = new SectorAABB(position.blockX(), position.subX(), position.y(),
-                            position.blockZ(), position.subZ(), position.blockX(), position.subX(),
-                            position.y() + dimensions.height, position.blockZ(), position.subZ())
-                            .inflate(dimensions.width * 0.5D, 0.0D, dimensions.width * 0.5D);
+                    SectorAABB expected =
+                            new SectorAABB(position.blockX(), position.subX(), position.y(), position.blockZ(), position.subZ(), position.blockX(), position.subX(), position.y() + dimensions.height, position.blockZ(), position.subZ())
+                                    .inflate(dimensions.width * 0.5D, 0.0D, dimensions.width * 0.5D);
                     assertEquals(expected, entity.getSectorBoundingBoxForPose(pose));
                 }
                 SectorAABB expectedCube = SectorAABB.around(position.add(0.5D, 0.0D, 0.5D), 1.0D, 1.0D);
@@ -107,28 +107,26 @@ class SectorEntityCoordinatesTest {
         }
         try (java.io.InputStream input = Entity.class.getResourceAsStream("Entity.class")) {
             assertNotNull(input);
-            new org.objectweb.asm.ClassReader(input).accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9) {
-                @Override
-                public org.objectweb.asm.MethodVisitor visitMethod(int access, String name, String descriptor,
-                        String signature, String[] exceptions) {
-                    if (!(name.equals("setDeltaMovement") || name.equals("moveRelative")
-                            || name.equals("applyFluidFlow")
-                            || name.equals("push") && descriptor.equals("(DDD)V"))) return null;
-                    return new org.objectweb.asm.MethodVisitor(org.objectweb.asm.Opcodes.ASM9) {
-                        @Override
-                        public void visitTypeInsn(int opcode, String type) {
-                            assertFalse(opcode == org.objectweb.asm.Opcodes.NEW
-                                    && type.equals("net/minecraft/world/phys/Vec3"), name);
-                        }
+            new org.objectweb.asm.ClassReader(input)
+                    .accept(
+                            new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9) {
+                                @Override
+                                public org.objectweb.asm.MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                                    if (!(name.equals("setDeltaMovement") || name.equals("moveRelative") || name.equals("applyFluidFlow") || name.equals("push") && descriptor.equals("(DDD)V"))) return null;
+                                    return new org.objectweb.asm.MethodVisitor(org.objectweb.asm.Opcodes.ASM9) {
+                                        @Override
+                                        public void visitTypeInsn(int opcode, String type) {
+                                            assertFalse(opcode == org.objectweb.asm.Opcodes.NEW && type.equals("net/minecraft/world/phys/Vec3"), name);
+                                        }
 
-                        @Override
-                        public void visitMethodInsn(int opcode, String owner, String method,
-                                String desc, boolean isInterface) {
-                            assertNotEquals("getDeltaMovement", method, name);
-                        }
-                    };
-                }
-            }, org.objectweb.asm.ClassReader.SKIP_DEBUG | org.objectweb.asm.ClassReader.SKIP_FRAMES);
+                                        @Override
+                                        public void visitMethodInsn(int opcode, String owner, String method, String desc, boolean isInterface) {
+                                            assertNotEquals("getDeltaMovement", method, name);
+                                        }
+                                    };
+                                }
+                            },
+                            org.objectweb.asm.ClassReader.SKIP_DEBUG | org.objectweb.asm.ClassReader.SKIP_FRAMES);
         }
     }
 
@@ -136,13 +134,11 @@ class SectorEntityCoordinatesTest {
     void movementSettersSanitizeComponentsAndReturnIndependentSnapshots() {
         TestEntity entity = new TestEntity(null);
         assertEquals(Vec3.ZERO, entity.getDeltaMovement());
-        double[] values = {0.0D, -0.0D, 1.25D, -3.5D, Double.MAX_VALUE,
-                Double.MIN_VALUE, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY};
+        double[] values = {0.0D, -0.0D, 1.25D, -3.5D, Double.MAX_VALUE, Double.MIN_VALUE, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY};
         for (double x : values) {
             for (double y : values) {
                 for (double z : values) {
-                    Vec3 expected = new Vec3(Double.isFinite(x) ? x : 0.0D,
-                            Double.isFinite(y) ? y : 0.0D, Double.isFinite(z) ? z : 0.0D);
+                    Vec3 expected = new Vec3(Double.isFinite(x) ? x : 0.0D, Double.isFinite(y) ? y : 0.0D, Double.isFinite(z) ? z : 0.0D);
                     entity.setDeltaMovement(x, y, z);
                     Vec3 snapshot = entity.getDeltaMovement();
                     assertEquals(expected, snapshot);
@@ -158,10 +154,10 @@ class SectorEntityCoordinatesTest {
     @Test
     void scalarRelativeMovementAndPushMatchVectorArithmetic() {
         TestEntity entity = new TestEntity(null);
-        for (Vec3 input : new Vec3[] {Vec3.ZERO, new Vec3(-0.0D, -0.0D, -0.0D),
-                new Vec3(1.0E-5D, 0, 0), new Vec3(0.1D, -0.2D, 0.3D),
-                new Vec3(3, -4, 5), new Vec3(Double.MAX_VALUE, 0, 0),
-                new Vec3(Double.NaN, 1, 0), new Vec3(Double.POSITIVE_INFINITY, 0, 1)}) {
+        for (Vec3 input :
+                new Vec3[] {
+                    Vec3.ZERO, new Vec3(-0.0D, -0.0D, -0.0D), new Vec3(1.0E-5D, 0, 0), new Vec3(0.1D, -0.2D, 0.3D), new Vec3(3, -4, 5), new Vec3(Double.MAX_VALUE, 0, 0), new Vec3(Double.NaN, 1, 0), new Vec3(Double.POSITIVE_INFINITY, 0, 1)
+                }) {
             for (float yaw : new float[] {0, 45, -90, 179}) {
                 for (float amount : new float[] {0, 0.1F, -2, Float.NaN, Float.POSITIVE_INFINITY}) {
                     Vec3 initial = new Vec3(-0.0D, 0.25D, -0.5D);
@@ -170,8 +166,7 @@ class SectorEntityCoordinatesTest {
                         Vec3 scaled = (input.lengthSqr() > 1.0D ? input.normalize() : input).scale(amount);
                         float sin = net.minecraft.util.Mth.sin(yaw * ((float) Math.PI / 180F));
                         float cos = net.minecraft.util.Mth.cos(yaw * ((float) Math.PI / 180F));
-                        acceleration = new Vec3(scaled.x * cos - scaled.z * sin, scaled.y,
-                                scaled.z * cos + scaled.x * sin);
+                        acceleration = new Vec3(scaled.x * cos - scaled.z * sin, scaled.y, scaled.z * cos + scaled.x * sin);
                     }
                     entity.setDeltaMovement(initial.add(acceleration));
                     Vec3 expected = entity.getDeltaMovement();
@@ -191,12 +186,10 @@ class SectorEntityCoordinatesTest {
 
     @Test
     void scalarFluidFlowMatchesVectorOperations() throws Exception {
-        Method apply = Entity.class.getDeclaredMethod("applyFluidFlow", double.class, double.class,
-                double.class, int.class, double.class, boolean.class);
+        Method apply = Entity.class.getDeclaredMethod("applyFluidFlow", double.class, double.class, double.class, int.class, double.class, boolean.class);
         apply.setAccessible(true);
         TestEntity entity = new TestEntity(null);
-        for (Vec3 sum : new Vec3[] {Vec3.ZERO, new Vec3(1.0E-8D, 0, 0),
-                new Vec3(0.1D, -0.2D, 0.3D), new Vec3(-1.0D, 0.5D, 2.0D)}) {
+        for (Vec3 sum : new Vec3[] {Vec3.ZERO, new Vec3(1.0E-8D, 0, 0), new Vec3(0.1D, -0.2D, 0.3D), new Vec3(-1.0D, 0.5D, 2.0D)}) {
             for (Vec3 velocity : new Vec3[] {Vec3.ZERO, new Vec3(0.02D, -0.1D, 0.03D)}) {
                 for (boolean normalize : new boolean[] {false, true}) {
                     for (int count : new int[] {1, 3, 64}) {
@@ -206,8 +199,7 @@ class SectorEntityCoordinatesTest {
                                 Vec3 flow = sum.scale(1.0D / count);
                                 if (normalize) flow = flow.normalize();
                                 flow = flow.scale(scale);
-                                if (Math.abs(velocity.x) < 0.003D && Math.abs(velocity.z) < 0.003D
-                                        && flow.length() < 0.0045000000000000005D) {
+                                if (Math.abs(velocity.x) < 0.003D && Math.abs(velocity.z) < 0.003D && flow.length() < 0.0045000000000000005D) {
                                     flow = flow.normalize().scale(0.0045000000000000005D);
                                 }
                                 expected = velocity.add(flow);
@@ -238,8 +230,7 @@ class SectorEntityCoordinatesTest {
                     () -> assertEquals(target, jump.target));
         }
         Vec3 ordinary = new Vec3(-2.75D, 64.5D, 3.125D);
-        assertEquals(SectorVec3.fromApproximate(ordinary),
-                new WalkTarget(ordinary, 1.0F, 0).getTarget().currentExactPosition());
+        assertEquals(SectorVec3.fromApproximate(ordinary), new WalkTarget(ordinary, 1.0F, 0).getTarget().currentExactPosition());
         charge.setTarget(ordinary);
         assertEquals(SectorVec3.fromApproximate(ordinary), charge.getExactFlyTargetLocation());
     }
@@ -253,24 +244,20 @@ class SectorEntityCoordinatesTest {
         for (Int1088 coordinate : coordinates()) {
             SectorVec3 position = position(coordinate);
             Entity[] entities = {
-                    new net.minecraft.world.entity.vehicle.Boat(level, position),
-                    new net.minecraft.world.entity.item.ItemEntity(level, position,
-                            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE)),
-                    new net.minecraft.world.entity.item.PrimedTnt(level, position, null),
-                    new net.minecraft.world.entity.projectile.FireworkRocketEntity(level, position,
-                            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.FIREWORK_ROCKET))
+                new net.minecraft.world.entity.vehicle.Boat(level, position),
+                new net.minecraft.world.entity.item.ItemEntity(level, position, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE)),
+                new net.minecraft.world.entity.item.PrimedTnt(level, position, null),
+                new net.minecraft.world.entity.projectile.FireworkRocketEntity(level, position, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.FIREWORK_ROCKET))
             };
             for (Entity entity : entities) {
                 assertEquals(position, entity.exactPosition(), entity.getClass().getSimpleName());
             }
-            for (net.minecraft.world.entity.vehicle.AbstractMinecart.Type type
-                    : net.minecraft.world.entity.vehicle.AbstractMinecart.Type.values()) {
+            for (net.minecraft.world.entity.vehicle.AbstractMinecart.Type type : net.minecraft.world.entity.vehicle.AbstractMinecart.Type.values()) {
                 Entity cart = net.minecraft.world.entity.vehicle.AbstractMinecart.createMinecart(level, position, type);
                 assertEquals(position, cart.exactPosition(), type.name());
                 assertEquals(position, cart.oldExactPosition(), type.name());
             }
-            net.minecraft.world.entity.decoration.ItemFrame frame = new net.minecraft.world.entity.decoration.ItemFrame(
-                    level, position.blockPosition(), net.minecraft.core.Direction.NORTH);
+            net.minecraft.world.entity.decoration.ItemFrame frame = new net.minecraft.world.entity.decoration.ItemFrame(level, position.blockPosition(), net.minecraft.core.Direction.NORTH);
             assertEquals(position.blockPosition(), frame.getPos());
             assertEquals(position.blockX(), frame.exactPosition().blockX());
         }
@@ -297,8 +284,7 @@ class SectorEntityCoordinatesTest {
         entity.noPhysics = true;
         SectorVec3 start = position(Int1088.ONE.shiftLeftSaturated(160));
         entity.applyExactPosition(start);
-        var custom = net.minecraft.world.phys.AABB.fromSectorBounds(
-                net.minecraft.world.phys.SectorAABB.around(start, 4.0D, 7.0D));
+        var custom = net.minecraft.world.phys.AABB.fromSectorBounds(net.minecraft.world.phys.SectorAABB.around(start, 4.0D, 7.0D));
         entity.setBoundingBox(custom);
         assertSame(custom, entity.exactBoundingBox());
         assertSame(custom.getSectorBounds(), entity.getSectorBoundingBox());
@@ -316,17 +302,18 @@ class SectorEntityCoordinatesTest {
         entity.applyExactPosition(start);
         SectorVec3 target = start.add(0.125D, 0.125D, 0.125D);
         int[] calls = {0};
-        entity.setLevelCallback(new net.minecraft.world.level.entity.EntityInLevelCallback() {
-            public void onMove() {
-                calls[0]++;
-                assertEquals(target, entity.exactPosition());
-                assertEquals(target, ExactVec3.position(entity.exactPositionVector()));
-                assertEquals(target.blockPosition(), entity.blockPosition());
-                assertEquals(target.y(), entity.exactBoundingBox().minY);
-            }
+        entity.setLevelCallback(
+                new net.minecraft.world.level.entity.EntityInLevelCallback() {
+                    public void onMove() {
+                        calls[0]++;
+                        assertEquals(target, entity.exactPosition());
+                        assertEquals(target, ExactVec3.position(entity.exactPositionVector()));
+                        assertEquals(target.blockPosition(), entity.blockPosition());
+                        assertEquals(target.y(), entity.exactBoundingBox().minY);
+                    }
 
-            public void onRemove(Entity.RemovalReason reason) {}
-        });
+                    public void onRemove(Entity.RemovalReason reason) {}
+                });
         entity.move(MoverType.SELF, new Vec3(0.125D, 0.125D, 0.125D));
         entity.move(MoverType.SELF, Vec3.ZERO);
         entity.applyExactPosition(target);
@@ -406,8 +393,7 @@ class SectorEntityCoordinatesTest {
             SectorVec3 target = position(coordinate);
             vehicle.teleportTo(target);
             assertEquals(target, vehicle.exactPosition());
-            assertEquals(target.withY(target.y() + vehicle.getPassengersRidingOffset()
-                    + passenger.getMyRidingOffset()), passenger.exactPosition());
+            assertEquals(target.withY(target.y() + vehicle.getPassengersRidingOffset() + passenger.getMyRidingOffset()), passenger.exactPosition());
         }
         passenger.stopRiding();
         SectorVec3 destination = position(Int1088.ONE.shiftLeftSaturated(1024)).add(0.5D, 1.0D, -0.5D);
@@ -438,8 +424,7 @@ class SectorEntityCoordinatesTest {
         scale.setAccessible(true);
         for (Int1088 coordinate : coordinates()) {
             for (double fraction : new double[] {0.0D, 0.125D, 0.75D}) {
-                SectorVec3 origin = SectorVec3.fromBlockAndFraction(coordinate, fraction, 72.5D,
-                        coordinate.not(), 1.0D - fraction - 0.125D);
+                SectorVec3 origin = SectorVec3.fromBlockAndFraction(coordinate, fraction, 72.5D, coordinate.not(), 1.0D - fraction - 0.125D);
                 for (double factor : new double[] {0.125D, 1.0D, 8.0D}) {
                     SectorVec3 actual = (SectorVec3) scale.invoke(null, origin, factor);
                     assertAxis(origin.blockX(), origin.subX(), factor, actual.blockX(), actual.subX());
@@ -450,10 +435,8 @@ class SectorEntityCoordinatesTest {
         }
     }
 
-    private static void assertAxis(Int1088 block, double fraction, double factor,
-            Int1088 actualBlock, double actualFraction) {
-        BigDecimal scaled = new BigDecimal(new BigInteger(block.toDecimalString()))
-                .add(new BigDecimal(fraction)).multiply(new BigDecimal(factor));
+    private static void assertAxis(Int1088 block, double fraction, double factor, Int1088 actualBlock, double actualFraction) {
+        BigDecimal scaled = new BigDecimal(new BigInteger(block.toDecimalString())).add(new BigDecimal(fraction)).multiply(new BigDecimal(factor));
         BigInteger floor = scaled.setScale(0, java.math.RoundingMode.FLOOR).toBigIntegerExact();
         BigInteger min = BigInteger.ONE.shiftLeft(1087).negate();
         BigInteger max = BigInteger.ONE.shiftLeft(1087).subtract(BigInteger.ONE);
@@ -500,11 +483,19 @@ class SectorEntityCoordinatesTest {
     }
 
     private static final class TestEntity extends Entity {
-        TestEntity(Level level) { super(EntityType.PIG, level); }
+        TestEntity(Level level) {
+            super(EntityType.PIG, level);
+        }
+
         protected void defineSynchedData() {}
+
         protected void readAdditionalSaveData(CompoundTag tag) {}
+
         protected void addAdditionalSaveData(CompoundTag tag) {}
-        public Packet<?> getAddEntityPacket() { return null; }
+
+        public Packet<?> getAddEntityPacket() {
+            return null;
+        }
     }
 
     private static final class CapturingJump extends net.minecraft.world.entity.ai.behavior.LongJumpToRandomPos<Mob> {

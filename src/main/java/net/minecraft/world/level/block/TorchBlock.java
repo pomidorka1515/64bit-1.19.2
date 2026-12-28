@@ -38,8 +38,7 @@ public class TorchBlock extends Block {
     }
 
     public void animateTick(BlockState pState, Level pLevel, BlockPos pPos, RandomSource pRandom) {
-        SectorVec3 particlePosition = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D,
-                (double) pPos.getY() + 0.7D, pPos.getZ(), 0.5D);
+        SectorVec3 particlePosition = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 0.7D, pPos.getZ(), 0.5D);
         pLevel.addParticle(ParticleTypes.SMOKE, particlePosition, 0.0D, 0.0D, 0.0D);
         pLevel.addParticle(this.flameParticle, particlePosition, 0.0D, 0.0D, 0.0D);
     }

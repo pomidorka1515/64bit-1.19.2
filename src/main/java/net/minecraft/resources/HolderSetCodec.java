@@ -5,15 +5,17 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Function;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
 
 public class HolderSetCodec<E> implements Codec<HolderSet<E>> {
     private final ResourceKey<? extends Registry<E>> registryKey;
@@ -24,9 +26,20 @@ public class HolderSetCodec<E> implements Codec<HolderSet<E>> {
     private static <E> Codec<List<Holder<E>>> homogenousList(Codec<Holder<E>> pHolderCodec, boolean pDisallowInline) {
         Function<List<Holder<E>>, DataResult<List<Holder<E>>>> function = ExtraCodecs.ensureHomogenous(Holder::kind);
         Codec<List<Holder<E>>> codec = pHolderCodec.listOf().flatXmap(function, function);
-        return pDisallowInline ? codec : Codec.either(codec, pHolderCodec).xmap((p_206664_) -> { return p_206664_.map((p_206694_) -> {
-                                                                                            return p_206694_;
-                                                                                        }, List::of); }, (p_206684_) -> { return p_206684_.size() == 1 ? Either.right(p_206684_.get(0)) : Either.left(p_206684_); });
+        return pDisallowInline
+                ? codec
+                : Codec.either(codec, pHolderCodec)
+                        .xmap(
+                                p_206664_ -> {
+                                    return p_206664_.map(
+                                            p_206694_ -> {
+                                                return p_206694_;
+                                            },
+                                            List::of);
+                                },
+                                p_206684_ -> {
+                                    return p_206684_.size() == 1 ? Either.right(p_206684_.get(0)) : Either.left(p_206684_);
+                                });
     }
 
     public static <E> Codec<HolderSet<E>> create(ResourceKey<? extends Registry<E>> pRegistryKey, Codec<Holder<E>> pHolderCodec, boolean pDisallowInline) {
@@ -45,11 +58,13 @@ public class HolderSetCodec<E> implements Codec<HolderSet<E>> {
             Optional<? extends Registry<E>> optional = registryops.registry(this.registryKey);
             if (optional.isPresent()) {
                 Registry<E> registry = optional.get();
-                return this.registryAwareCodec.decode(p_206696_, p_206697_).map((p_206682_) -> {
-                    return p_206682_.mapFirst((p_206679_) -> {
-                        return p_206679_.map(registry::getOrCreateTag, HolderSet::direct);
-                    });
-                });
+                return this.registryAwareCodec
+                        .decode(p_206696_, p_206697_)
+                        .map(p_206682_ -> {
+                            return p_206682_.mapFirst(p_206679_ -> {
+                                return p_206679_.map(registry::getOrCreateTag, HolderSet::direct);
+                            });
+                        });
             }
         }
 
@@ -72,20 +87,23 @@ public class HolderSetCodec<E> implements Codec<HolderSet<E>> {
     }
 
     private <T> DataResult<Pair<HolderSet<E>, T>> decodeWithoutRegistry(DynamicOps<T> p_206671_, T p_206672_) {
-        return this.elementCodec.listOf().decode(p_206671_, p_206672_).flatMap((p_206666_) -> {
-            List<Holder.Direct<E>> list = new ArrayList<>();
+        return this.elementCodec
+                .listOf()
+                .decode(p_206671_, p_206672_)
+                .flatMap(p_206666_ -> {
+                    List<Holder.Direct<E>> list = new ArrayList<>();
 
-            for (Holder<E> holder : p_206666_.getFirst()) {
-                if (!(holder instanceof Holder.Direct)) {
-                    return DataResult.error("Can't decode element " + holder + " without registry");
-                }
+                    for (Holder<E> holder : p_206666_.getFirst()) {
+                        if (!(holder instanceof Holder.Direct)) {
+                            return DataResult.error("Can't decode element " + holder + " without registry");
+                        }
 
-                Holder.Direct<E> direct = (Holder.Direct) holder;
-                list.add(direct);
-            }
+                        Holder.Direct<E> direct = (Holder.Direct) holder;
+                        list.add(direct);
+                    }
 
-            return DataResult.success(new Pair<>(HolderSet.direct(list), p_206666_.getSecond()));
-        });
+                    return DataResult.success(new Pair<>(HolderSet.direct(list), p_206666_.getSecond()));
+                });
     }
 
     private <T> DataResult<T> encodeWithoutRegistry(HolderSet<E> p_206690_, DynamicOps<T> p_206691_, T p_206692_) {

@@ -1,7 +1,5 @@
 package net.minecraft.client;
 
-import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -10,12 +8,15 @@ import net.minecraft.network.protocol.game.ServerboundEntityTagQuery;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.function.Consumer;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class DebugQueryHandler {
     private final ClientPacketListener connection;
     private int transactionId = -1;
-    @Nullable
-    private Consumer<CompoundTag> callback;
+    @Nullable private Consumer<CompoundTag> callback;
 
     public DebugQueryHandler(ClientPacketListener pConnection) {
         this.connection = pConnection;

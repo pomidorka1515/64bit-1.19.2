@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.npc;
 
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -19,6 +18,8 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.phys.AABB;
+
+import java.util.List;
 
 public class CatSpawner implements CustomSpawner {
     private static final int TICK_DELAY = 1200;
@@ -40,7 +41,8 @@ public class CatSpawner implements CustomSpawner {
                     int j = (8 + randomsource.nextInt(24)) * (randomsource.nextBoolean() ? -1 : 1);
                     BlockPos blockpos = player.blockPosition().offset(i, 0, j);
                     int k = 10;
-                    if (!pLevel.hasChunksAt(WorldBounds.subtractBlockOffset(blockpos.getX(), 10), WorldBounds.subtractBlockOffset(blockpos.getZ(), 10), WorldBounds.addBlockOffset(blockpos.getX(), 10), WorldBounds.addBlockOffset(blockpos.getZ(), 10))) {
+                    if (!pLevel.hasChunksAt(
+                            WorldBounds.subtractBlockOffset(blockpos.getX(), 10), WorldBounds.subtractBlockOffset(blockpos.getZ(), 10), WorldBounds.addBlockOffset(blockpos.getX(), 10), WorldBounds.addBlockOffset(blockpos.getZ(), 10))) {
                         return 0;
                     } else {
                         if (NaturalSpawner.isSpawnPositionOk(SpawnPlacements.Type.ON_GROUND, pLevel, blockpos, EntityType.CAT)) {
@@ -64,9 +66,16 @@ public class CatSpawner implements CustomSpawner {
 
     private int spawnInVillage(ServerLevel pServerLevel, BlockPos pPos) {
         int i = 48;
-        if (pServerLevel.getPoiManager().getCountInRange((p_219610_) -> {
-                return p_219610_.is(PoiTypes.HOME);
-            }, pPos, 48, PoiManager.Occupancy.IS_OCCUPIED) > 4L) {
+        if (pServerLevel
+                        .getPoiManager()
+                        .getCountInRange(
+                                p_219610_ -> {
+                                    return p_219610_.is(PoiTypes.HOME);
+                                },
+                                pPos,
+                                48,
+                                PoiManager.Occupancy.IS_OCCUPIED)
+                > 4L) {
             List<Cat> list = pServerLevel.getEntitiesOfClass(Cat.class, getSpawnBox(pPos).inflate(48.0D, 8.0D, 48.0D));
             if (list.size() < 5) {
                 return this.spawnCat(pPos, pServerLevel);
@@ -83,8 +92,7 @@ public class CatSpawner implements CustomSpawner {
     }
 
     private static AABB getSpawnBox(BlockPos pos) {
-        return AABB.fromSectorBounds(net.minecraft.world.phys.SectorAABB.around(
-                net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pos.getX(), 0.5D, pos.getY(), pos.getZ(), 0.5D), 1.0D, 1.0D));
+        return AABB.fromSectorBounds(net.minecraft.world.phys.SectorAABB.around(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pos.getX(), 0.5D, pos.getY(), pos.getZ(), 0.5D), 1.0D, 1.0D));
     }
 
     private int spawnCat(BlockPos pPos, ServerLevel pServerLevel) {

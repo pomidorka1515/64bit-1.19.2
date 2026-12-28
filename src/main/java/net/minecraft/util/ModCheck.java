@@ -1,7 +1,8 @@
 package net.minecraft.util;
 
-import java.util.function.Supplier;
 import org.apache.commons.lang3.ObjectUtils;
+
+import java.util.function.Supplier;
 
 public record ModCheck(ModCheck.Confidence confidence, String description) {
     public static ModCheck identify(String p_184601_, Supplier<String> p_184602_, String p_184603_, Class<?> p_184604_) {
@@ -9,7 +10,9 @@ public record ModCheck(ModCheck.Confidence confidence, String description) {
         if (!p_184601_.equals(s)) {
             return new ModCheck(ModCheck.Confidence.DEFINITELY, p_184603_ + " brand changed to '" + s + "'");
         } else {
-            return p_184604_.getSigners() == null ? new ModCheck(ModCheck.Confidence.VERY_LIKELY, p_184603_ + " jar signature invalidated") : new ModCheck(ModCheck.Confidence.PROBABLY_NOT, p_184603_ + " jar signature and brand is untouched");
+            return p_184604_.getSigners() == null
+                    ? new ModCheck(ModCheck.Confidence.VERY_LIKELY, p_184603_ + " jar signature invalidated")
+                    : new ModCheck(ModCheck.Confidence.PROBABLY_NOT, p_184603_ + " jar signature and brand is untouched");
         }
     }
 

@@ -7,21 +7,22 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
-import java.lang.reflect.Type;
-import java.util.Objects;
-import java.util.Set;
-import javax.annotation.Nullable;
+
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 
+import java.lang.reflect.Type;
+import java.util.Objects;
+import java.util.Set;
+
+import javax.annotation.Nullable;
+
 public class IntRange {
-    @Nullable
-    final NumberProvider min;
-    @Nullable
-    final NumberProvider max;
+    @Nullable final NumberProvider min;
+    @Nullable final NumberProvider max;
     private final IntRange.IntLimiter limiter;
     private final IntRange.IntChecker predicate;
 
@@ -43,34 +44,42 @@ public class IntRange {
         this.max = pMax;
         if (pMin == null) {
             if (pMax == null) {
-                this.limiter = (p_165050_, p_165051_) -> {
-                    return p_165051_;
-                };
-                this.predicate = (p_165043_, p_165044_) -> {
-                    return true;
-                };
+                this.limiter =
+                        (p_165050_, p_165051_) -> {
+                            return p_165051_;
+                        };
+                this.predicate =
+                        (p_165043_, p_165044_) -> {
+                            return true;
+                        };
             } else {
-                this.limiter = (p_165054_, p_165055_) -> {
-                    return Math.min(pMax.getInt(p_165054_), p_165055_);
-                };
-                this.predicate = (p_165047_, p_165048_) -> {
-                    return p_165048_ <= pMax.getInt(p_165047_);
-                };
+                this.limiter =
+                        (p_165054_, p_165055_) -> {
+                            return Math.min(pMax.getInt(p_165054_), p_165055_);
+                        };
+                this.predicate =
+                        (p_165047_, p_165048_) -> {
+                            return p_165048_ <= pMax.getInt(p_165047_);
+                        };
             }
         } else if (pMax == null) {
-            this.limiter = (p_165033_, p_165034_) -> {
-                return Math.max(pMin.getInt(p_165033_), p_165034_);
-            };
-            this.predicate = (p_165019_, p_165020_) -> {
-                return p_165020_ >= pMin.getInt(p_165019_);
-            };
+            this.limiter =
+                    (p_165033_, p_165034_) -> {
+                        return Math.max(pMin.getInt(p_165033_), p_165034_);
+                    };
+            this.predicate =
+                    (p_165019_, p_165020_) -> {
+                        return p_165020_ >= pMin.getInt(p_165019_);
+                    };
         } else {
-            this.limiter = (p_165038_, p_165039_) -> {
-                return Mth.clamp(p_165039_, pMin.getInt(p_165038_), pMax.getInt(p_165038_));
-            };
-            this.predicate = (p_165024_, p_165025_) -> {
-                return p_165025_ >= pMin.getInt(p_165024_) && p_165025_ <= pMax.getInt(p_165024_);
-            };
+            this.limiter =
+                    (p_165038_, p_165039_) -> {
+                        return Mth.clamp(p_165039_, pMin.getInt(p_165038_), pMax.getInt(p_165038_));
+                    };
+            this.predicate =
+                    (p_165024_, p_165025_) -> {
+                        return p_165025_ >= pMin.getInt(p_165024_) && p_165025_ <= pMax.getInt(p_165024_);
+                    };
         }
     }
 

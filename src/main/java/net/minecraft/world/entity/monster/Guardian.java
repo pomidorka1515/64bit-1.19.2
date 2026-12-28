@@ -1,8 +1,5 @@
 package net.minecraft.world.entity.monster;
 
-import java.util.EnumSet;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -44,6 +41,11 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.EnumSet;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
+
 public class Guardian extends Monster {
     protected static final int ATTACK_TIME = 80;
     private static final EntityDataAccessor<Boolean> DATA_ID_MOVING = SynchedEntityData.defineId(Guardian.class, EntityDataSerializers.BOOLEAN);
@@ -53,12 +55,10 @@ public class Guardian extends Monster {
     private float clientSideTailAnimationSpeed;
     private float clientSideSpikesAnimation;
     private float clientSideSpikesAnimationO;
-    @Nullable
-    private LivingEntity clientSideCachedAttackTarget;
+    @Nullable private LivingEntity clientSideCachedAttackTarget;
     private int clientSideAttackTime;
     private boolean clientSideTouchedGround;
-    @Nullable
-    protected RandomStrollGoal randomStrollGoal;
+    @Nullable protected RandomStrollGoal randomStrollGoal;
 
     public Guardian(EntityType<? extends Guardian> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
@@ -218,7 +218,15 @@ public class Guardian extends Monster {
                     Vec3 vec31 = this.getViewVector(0.0F);
 
                     for (int i = 0; i < 2; ++i) {
-                        this.level.addParticle(ParticleTypes.BUBBLE, this.particlePosition((2.0D * this.random.nextDouble() - 1.0D) * 0.5D * (double) this.getBbWidth() - vec31.x * 1.5D, this.random.nextDouble() * (double) this.getBbHeight() - vec31.y * 1.5D, (2.0D * this.random.nextDouble() - 1.0D) * 0.5D * (double) this.getBbWidth() - vec31.z * 1.5D), 0.0D, 0.0D, 0.0D);
+                        this.level.addParticle(
+                                ParticleTypes.BUBBLE,
+                                this.particlePosition(
+                                        (2.0D * this.random.nextDouble() - 1.0D) * 0.5D * (double) this.getBbWidth() - vec31.x * 1.5D,
+                                        this.random.nextDouble() * (double) this.getBbHeight() - vec31.y * 1.5D,
+                                        (2.0D * this.random.nextDouble() - 1.0D) * 0.5D * (double) this.getBbWidth() - vec31.z * 1.5D),
+                                0.0D,
+                                0.0D,
+                                0.0D);
                     }
                 }
 
@@ -288,7 +296,10 @@ public class Guardian extends Monster {
     }
 
     public static boolean checkGuardianSpawnRules(EntityType<? extends Guardian> pGuardian, LevelAccessor pLevel, MobSpawnType pSpawnType, BlockPos pPos, RandomSource pRandom) {
-        return (pRandom.nextInt(20) == 0 || !pLevel.canSeeSkyFromBelowWater(pPos)) && pLevel.getDifficulty() != Difficulty.PEACEFUL && (pSpawnType == MobSpawnType.SPAWNER || pLevel.getFluidState(pPos).is(FluidTags.WATER)) && pLevel.getFluidState(pPos.below()).is(FluidTags.WATER);
+        return (pRandom.nextInt(20) == 0 || !pLevel.canSeeSkyFromBelowWater(pPos))
+                && pLevel.getDifficulty() != Difficulty.PEACEFUL
+                && (pSpawnType == MobSpawnType.SPAWNER || pLevel.getFluidState(pPos).is(FluidTags.WATER))
+                && pLevel.getFluidState(pPos.below()).is(FluidTags.WATER);
     }
 
     public boolean hurt(DamageSource pSource, float pAmount) {

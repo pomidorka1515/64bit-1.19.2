@@ -1,11 +1,12 @@
 package net.minecraft.network.protocol.game;
 
-import java.util.UUID;
-import java.util.function.Function;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.BossEvent;
+
+import java.util.UUID;
+import java.util.function.Function;
 
 public class ClientboundBossEventPacket implements Packet<ClientGamePacketListener> {
     private static final int FLAG_DARKEN = 1;
@@ -13,18 +14,18 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
     private static final int FLAG_FOG = 4;
     private final UUID id;
     private final ClientboundBossEventPacket.Operation operation;
-    static final ClientboundBossEventPacket.Operation REMOVE_OPERATION = new ClientboundBossEventPacket.Operation() {
-        public ClientboundBossEventPacket.OperationType getType() {
-            return ClientboundBossEventPacket.OperationType.REMOVE;
-        }
+    static final ClientboundBossEventPacket.Operation REMOVE_OPERATION =
+            new ClientboundBossEventPacket.Operation() {
+                public ClientboundBossEventPacket.OperationType getType() {
+                    return ClientboundBossEventPacket.OperationType.REMOVE;
+                }
 
-        public void dispatch(UUID p_178660_, ClientboundBossEventPacket.Handler p_178661_) {
-            p_178661_.remove(p_178660_);
-        }
+                public void dispatch(UUID p_178660_, ClientboundBossEventPacket.Handler p_178661_) {
+                    p_178661_.remove(p_178660_);
+                }
 
-        public void write(FriendlyByteBuf p_178663_) {
-        }
-    };
+                public void write(FriendlyByteBuf p_178663_) {}
+            };
 
     private ClientboundBossEventPacket(UUID pId, ClientboundBossEventPacket.Operation pOperation) {
         this.id = pId;
@@ -140,23 +141,17 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
     }
 
     public interface Handler {
-        default void add(UUID pId, Component pName, float pProgress, BossEvent.BossBarColor pColor, BossEvent.BossBarOverlay pOverlay, boolean pDarkenScreen, boolean pPlayMusic, boolean pCreateWorldFog) {
-        }
+        default void add(UUID pId, Component pName, float pProgress, BossEvent.BossBarColor pColor, BossEvent.BossBarOverlay pOverlay, boolean pDarkenScreen, boolean pPlayMusic, boolean pCreateWorldFog) {}
 
-        default void remove(UUID pId) {
-        }
+        default void remove(UUID pId) {}
 
-        default void updateProgress(UUID pId, float pProgress) {
-        }
+        default void updateProgress(UUID pId, float pProgress) {}
 
-        default void updateName(UUID pId, Component pName) {
-        }
+        default void updateName(UUID pId, Component pName) {}
 
-        default void updateStyle(UUID pId, BossEvent.BossBarColor pColor, BossEvent.BossBarOverlay pOverlay) {
-        }
+        default void updateStyle(UUID pId, BossEvent.BossBarColor pColor, BossEvent.BossBarOverlay pOverlay) {}
 
-        default void updateProperties(UUID pId, boolean pDarkenScreen, boolean pPlayMusic, boolean pCreateWorldFog) {
-        }
+        default void updateProperties(UUID pId, boolean pDarkenScreen, boolean pPlayMusic, boolean pCreateWorldFog) {}
     }
 
     interface Operation {
@@ -169,7 +164,7 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
 
     static enum OperationType {
         ADD(ClientboundBossEventPacket.AddOperation::new),
-        REMOVE((p_178719_) -> {
+        REMOVE(p_178719_ -> {
             return ClientboundBossEventPacket.REMOVE_OPERATION;
         }),
         UPDATE_PROGRESS(ClientboundBossEventPacket.UpdateProgressOperation::new),

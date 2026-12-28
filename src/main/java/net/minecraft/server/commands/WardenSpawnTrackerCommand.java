@@ -3,23 +3,33 @@ package net.minecraft.server.commands;
 import com.google.common.collect.ImmutableList;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
-import java.util.Collection;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 
+import java.util.Collection;
+
 public class WardenSpawnTrackerCommand {
     public static void register(CommandDispatcher<CommandSourceStack> pDispatcher) {
-        pDispatcher.register(Commands.literal("warden_spawn_tracker").requires((p_214778_) -> {
-                                                                       return p_214778_.hasPermission(2);
-                                                                   })
-                        .then(Commands.literal("clear").executes((p_214787_) -> {
-                            return resetTracker(p_214787_.getSource(), ImmutableList.of(p_214787_.getSource().getPlayerOrException()));
-                        }))
-                        .then(Commands.literal("set").then(Commands.argument("warning_level", IntegerArgumentType.integer(0, 4)).executes((p_214776_) -> {
-                            return setWarningLevel(p_214776_.getSource(), ImmutableList.of(p_214776_.getSource().getPlayerOrException()), IntegerArgumentType.getInteger(p_214776_, "warning_level"));
-                        }))));
+        pDispatcher.register(
+                Commands.literal("warden_spawn_tracker")
+                        .requires(p_214778_ -> {
+                            return p_214778_.hasPermission(2);
+                        })
+                        .then(
+                                Commands.literal("clear")
+                                        .executes(p_214787_ -> {
+                                            return resetTracker(p_214787_.getSource(), ImmutableList.of(p_214787_.getSource().getPlayerOrException()));
+                                        }))
+                        .then(
+                                Commands.literal("set")
+                                        .then(
+                                                Commands.argument("warning_level", IntegerArgumentType.integer(0, 4))
+                                                        .executes(p_214776_ -> {
+                                                            return setWarningLevel(p_214776_.getSource(), ImmutableList.of(p_214776_.getSource().getPlayerOrException()), IntegerArgumentType.getInteger(p_214776_, "warning_level"));
+                                                        }))));
     }
 
     private static int setWarningLevel(CommandSourceStack pSource, Collection<? extends Player> pTargets, int pWarningLevel) {

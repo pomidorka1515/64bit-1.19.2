@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -23,10 +22,19 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import javax.annotation.Nullable;
+
 public class MangrovePropaguleBlock extends SaplingBlock implements SimpleWaterloggedBlock {
     public static final IntegerProperty AGE = BlockStateProperties.AGE_4;
     public static final int MAX_AGE = 4;
-    private static final VoxelShape[] SHAPE_PER_AGE = new VoxelShape[] {Block.box(7.0D, 13.0D, 7.0D, 9.0D, 16.0D, 9.0D), Block.box(7.0D, 10.0D, 7.0D, 9.0D, 16.0D, 9.0D), Block.box(7.0D, 7.0D, 7.0D, 9.0D, 16.0D, 9.0D), Block.box(7.0D, 3.0D, 7.0D, 9.0D, 16.0D, 9.0D), Block.box(7.0D, 0.0D, 7.0D, 9.0D, 16.0D, 9.0D)};
+    private static final VoxelShape[] SHAPE_PER_AGE =
+            new VoxelShape[] {
+                Block.box(7.0D, 13.0D, 7.0D, 9.0D, 16.0D, 9.0D),
+                Block.box(7.0D, 10.0D, 7.0D, 9.0D, 16.0D, 9.0D),
+                Block.box(7.0D, 7.0D, 7.0D, 9.0D, 16.0D, 9.0D),
+                Block.box(7.0D, 3.0D, 7.0D, 9.0D, 16.0D, 9.0D),
+                Block.box(7.0D, 0.0D, 7.0D, 9.0D, 16.0D, 9.0D)
+            };
     private static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final BooleanProperty HANGING = BlockStateProperties.HANGING;
     private static final float GROW_TALL_MANGROVE_PROBABILITY = 0.85F;

@@ -2,8 +2,7 @@ package net.minecraft.client.gui.screens;
 
 import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
-import java.util.Map;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AnvilScreen;
 import net.minecraft.client.gui.screens.inventory.BeaconScreen;
@@ -32,7 +31,12 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.util.Map;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class MenuScreens {

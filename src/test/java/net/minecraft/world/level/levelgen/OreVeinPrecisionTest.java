@@ -4,8 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.HashSet;
-import java.util.Set;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.data.BuiltinRegistries;
@@ -14,16 +12,17 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.synth.FarlandsMode;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.util.HashSet;
+import java.util.Set;
+
 /**
- * Guards the 3D sampling of the ore-vein noise chain (vein_toggle, vein_ridged,
- * vein_gap) consumed by OreVeinifier. The planar-crush bug showed up when one of
- * the three sample axes silently collapsed at 64-bit coordinates (fraction lost
- * to double rounding, Y leaking into Z, or axes swapped), turning vein material
- * into flat 2D sheets.
+ * Guards the 3D sampling of the ore-vein noise chain (vein_toggle, vein_ridged, vein_gap) consumed by OreVeinifier. The planar-crush bug showed up when one of the three sample axes silently collapsed at 64-bit coordinates (fraction lost to
+ * double rounding, Y leaking into Z, or axes swapped), turning vein material into flat 2D sheets.
  */
 class OreVeinPrecisionTest {
     private static final long HUGE_X = 3L << 58;
@@ -53,9 +52,7 @@ class OreVeinPrecisionTest {
     }
 
     private static DensityFunction veinRidged() {
-        return DensityFunctions.add(
-                DensityFunctions.constant(-0.08D),
-                DensityFunctions.max(veinNoise(Noises.ORE_VEIN_A, 4.0D).abs(), veinNoise(Noises.ORE_VEIN_B, 4.0D).abs()));
+        return DensityFunctions.add(DensityFunctions.constant(-0.08D), DensityFunctions.max(veinNoise(Noises.ORE_VEIN_A, 4.0D).abs(), veinNoise(Noises.ORE_VEIN_B, 4.0D).abs()));
     }
 
     private static DensityFunction.FunctionContext context(long x, int y, long z) {
@@ -105,9 +102,7 @@ class OreVeinPrecisionTest {
     void shiftedNoiseKeepsBothHorizontalAxesAtHugeCoordinates() {
         FarlandsMode.setMode(FarlandsMode.Mode.BIT_64_PRECISE);
         DensityFunction.NoiseHolder shift = holder(Noises.SHIFT);
-        DensityFunctions.ShiftedNoise shifted = new DensityFunctions.ShiftedNoise(
-                new DensityFunctions.ShiftA(shift), DensityFunctions.zero(), new DensityFunctions.ShiftB(shift),
-                0.25D, 0.0D, holder(Noises.TEMPERATURE));
+        DensityFunctions.ShiftedNoise shifted = new DensityFunctions.ShiftedNoise(new DensityFunctions.ShiftA(shift), DensityFunctions.zero(), new DensityFunctions.ShiftB(shift), 0.25D, 0.0D, holder(Noises.TEMPERATURE));
         double base = shifted.compute(context(HUGE_X, VEIN_Y, HUGE_Z));
         assertTrue(axisVaries(shifted, base, HUGE_X, VEIN_Y, HUGE_Z, 1, 0, 0), "shifted noise must vary along X");
         assertTrue(axisVaries(shifted, base, HUGE_X, VEIN_Y, HUGE_Z, 0, 0, 1), "shifted noise must vary along Z");
@@ -119,11 +114,7 @@ class OreVeinPrecisionTest {
         long x = 1_000_003L;
         long z = -2_500_007L;
         int y = -30;
-        DensityFunctions.Noise[] functions = {
-                veinNoise(Noises.ORE_VEININESS, 1.5D),
-                veinNoise(Noises.ORE_VEIN_A, 4.0D),
-                veinNoise(Noises.ORE_VEIN_B, 4.0D),
-                veinNoise(Noises.ORE_GAP, 1.0D)};
+        DensityFunctions.Noise[] functions = {veinNoise(Noises.ORE_VEININESS, 1.5D), veinNoise(Noises.ORE_VEIN_A, 4.0D), veinNoise(Noises.ORE_VEIN_B, 4.0D), veinNoise(Noises.ORE_GAP, 1.0D)};
 
         long[] expectedOff = new long[functions.length];
         FarlandsMode.setMode(FarlandsMode.Mode.OFF);
@@ -133,8 +124,7 @@ class OreVeinPrecisionTest {
 
         FarlandsMode.setMode(FarlandsMode.Mode.BIT_64_PRECISE);
         for (int i = 0; i < functions.length; ++i) {
-            assertEquals(Double.longBitsToDouble(expectedOff[i]), functions[i].compute(context(x, y, z)), 1.0E-6D,
-                    "exact routing differs only by local floating-point rounding at ordinary coordinates");
+            assertEquals(Double.longBitsToDouble(expectedOff[i]), functions[i].compute(context(x, y, z)), 1.0E-6D, "exact routing differs only by local floating-point rounding at ordinary coordinates");
         }
     }
 
@@ -148,8 +138,7 @@ class OreVeinPrecisionTest {
         FarlandsMode.setMode(FarlandsMode.Mode.BIT_64_PRECISE);
         long precise = bits(gap.compute(context(HUGE_X, VEIN_Y, HUGE_Z)));
         assertNotEquals(off, precise, "precise mode must replace the crushed legacy double sampling at huge coordinates");
-        assertEquals(bits(gap.noise().getValueScaled(HUGE_X, 1.0D, VEIN_Y, 1.0D, HUGE_Z)), precise,
-                "the density function must delegate to the split-coordinate NormalNoise path");
+        assertEquals(bits(gap.noise().getValueScaled(HUGE_X, 1.0D, VEIN_Y, 1.0D, HUGE_Z)), precise, "the density function must delegate to the split-coordinate NormalNoise path");
     }
 
     @Test

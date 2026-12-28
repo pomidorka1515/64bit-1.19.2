@@ -1,13 +1,10 @@
 package net.minecraft.tags;
 
 import com.mojang.datafixers.util.Pair;
+
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.stream.Collectors;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
@@ -16,12 +13,20 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
 public class TagNetworkSerialization {
     public static Map<ResourceKey<? extends Registry<?>>, TagNetworkSerialization.NetworkPayload> serializeTagsToNetwork(RegistryAccess p_203951_) {
-        return p_203951_.networkSafeRegistries().map((p_203949_) -> {
-                                                    return Pair.of(p_203949_.key(), serializeToNetwork(p_203949_.value()));
-                                                })
-                .filter((p_203941_) -> {
+        return p_203951_
+                .networkSafeRegistries()
+                .map(p_203949_ -> {
+                    return Pair.of(p_203949_.key(), serializeToNetwork(p_203949_.value()));
+                })
+                .filter(p_203941_ -> {
                     return !p_203941_.getSecond().isEmpty();
                 })
                 .collect(Collectors.toMap(Pair::getFirst, Pair::getSecond));
@@ -29,20 +34,22 @@ public class TagNetworkSerialization {
 
     private static <T> TagNetworkSerialization.NetworkPayload serializeToNetwork(Registry<T> p_203943_) {
         Map<ResourceLocation, IntList> map = new HashMap<>();
-        p_203943_.getTags().forEach((p_203947_) -> {
-            HolderSet<T> holderset = p_203947_.getSecond();
-            IntList intlist = new IntArrayList(holderset.size());
+        p_203943_
+                .getTags()
+                .forEach(p_203947_ -> {
+                    HolderSet<T> holderset = p_203947_.getSecond();
+                    IntList intlist = new IntArrayList(holderset.size());
 
-            for (Holder<T> holder : holderset) {
-                if (holder.kind() != Holder.Kind.REFERENCE) {
-                    throw new IllegalStateException("Can't serialize unregistered value " + holder);
-                }
+                    for (Holder<T> holder : holderset) {
+                        if (holder.kind() != Holder.Kind.REFERENCE) {
+                            throw new IllegalStateException("Can't serialize unregistered value " + holder);
+                        }
 
-                intlist.add(p_203943_.getId(holder.value()));
-            }
+                        intlist.add(p_203943_.getId(holder.value()));
+                    }
 
-            map.put(p_203947_.getFirst().location(), intlist);
-        });
+                    map.put(p_203947_.getFirst().location(), intlist);
+                });
         return new TagNetworkSerialization.NetworkPayload(map);
     }
 

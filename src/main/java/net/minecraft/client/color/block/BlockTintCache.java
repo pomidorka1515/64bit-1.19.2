@@ -2,10 +2,6 @@ package net.minecraft.client.color.block;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 
-import java.util.Arrays;
-import java.util.concurrent.locks.ReentrantReadWriteLock;
-import java.util.function.ToIntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
@@ -15,6 +11,12 @@ import net.minecraft.world.level.ChunkPosLinkedMap;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Arrays;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
+import java.util.function.ToIntFunction;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class BlockTintCache {
@@ -30,8 +32,7 @@ public class BlockTintCache {
 
     public int getColor(BlockPos pPos) {
         BlockTintCache.LatestCacheInfo blocktintcache$latestcacheinfo = this.latestChunkOnThread.get();
-        if (!sameSection(pPos.getX(), blocktintcache$latestcacheinfo.x) || !sameSection(pPos.getZ(), blocktintcache$latestcacheinfo.z)
-                || blocktintcache$latestcacheinfo.cache == null || blocktintcache$latestcacheinfo.cache.invalid) {
+        if (!sameSection(pPos.getX(), blocktintcache$latestcacheinfo.x) || !sameSection(pPos.getZ(), blocktintcache$latestcacheinfo.z) || blocktintcache$latestcacheinfo.cache == null || blocktintcache$latestcacheinfo.cache.invalid) {
             Int1088 i = SectionPos.blockToSectionCoord(pPos.getX());
             Int1088 j = SectionPos.blockToSectionCoord(pPos.getZ());
             blocktintcache$latestcacheinfo.x = i;
@@ -57,8 +58,7 @@ public class BlockTintCache {
         if (section == null) return false;
         if (block.fitsLong() && section.fitsLong()) return (block.lowLimb() >> 4) == section.lowLimb();
         for (int i = 0; i < Int1088.LIMBS; ++i) {
-            long shifted = i == Int1088.LIMBS - 1 ? block.limb(i) >> 4
-                    : (block.limb(i) >>> 4) | (block.limb(i + 1) << 60);
+            long shifted = i == Int1088.LIMBS - 1 ? block.limb(i) >> 4 : (block.limb(i) >>> 4) | (block.limb(i + 1) << 60);
             if (shifted != section.limb(i)) return false;
         }
         return true;
@@ -78,8 +78,7 @@ public class BlockTintCache {
                     Int1088 z = WorldBounds.tryAddChunkOffset(pChunkZ, j);
                     if (x != null && z != null) {
                         CacheData removed = this.cache.remove(x, z);
-                        if (removed != null)
-                            removed.invalid = true;
+                        if (removed != null) removed.invalid = true;
                     }
                 }
             }
@@ -156,9 +155,12 @@ public class BlockTintCache {
 
             int[] aint1;
             try {
-                aint1 = this.cache.computeIfAbsent(pHeight, (p_193826_) -> {
-                    return this.allocateLayer();
-                });
+                aint1 =
+                        this.cache.computeIfAbsent(
+                                pHeight,
+                                p_193826_ -> {
+                                    return this.allocateLayer();
+                                });
             } finally {
                 this.lock.writeLock().unlock();
             }
@@ -177,10 +179,8 @@ public class BlockTintCache {
     static class LatestCacheInfo {
         public Int1088 x;
         public Int1088 z;
-        @Nullable
-        BlockTintCache.CacheData cache;
+        @Nullable BlockTintCache.CacheData cache;
 
-        private LatestCacheInfo() {
-        }
+        private LatestCacheInfo() {}
     }
 }

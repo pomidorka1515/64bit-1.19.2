@@ -1,8 +1,7 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
-import java.util.List;
-import java.util.stream.Stream;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -10,6 +9,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+
+import java.util.List;
+import java.util.stream.Stream;
 
 public class CoralClawFeature extends CoralFeature {
     public CoralClawFeature(Codec<NoneFeatureConfiguration> p_65422_) {

@@ -3,37 +3,43 @@ package net.minecraft.core;
 import com.google.common.base.MoreObjects;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.WorldBounds;
+
 import java.util.function.Function;
 import java.util.stream.LongStream;
 
 import javax.annotation.concurrent.Immutable;
-import net.minecraft.util.Mth;
-import net.minecraft.world.level.WorldBounds;
 
 @Immutable
 public class Vec3i implements Comparable<Vec3i> {
     /** Exactly thirty-five longs [x limb 0..16, y, z limb 0..16]; the old five-long pair form is rejected. */
-    public static final Codec<Vec3i> CODEC = Codec.LONG_STREAM.comapFlatMap(stream -> {
-        long[] coordinates = stream.limit(36L).toArray();
-        if (coordinates.length != 2 * Int1088.LIMBS + 1) {
-            return DataResult.error("Vec3i requires exactly 35 longs [17 x limbs, y, 17 z limbs]");
-        }
-        long y = coordinates[Int1088.LIMBS];
-        if (y < Integer.MIN_VALUE || y > Integer.MAX_VALUE) {
-            return DataResult.error("Vec3i y coordinate must fit in an int");
-        }
-        long[] xLimbs = new long[Int1088.LIMBS];
-        long[] zLimbs = new long[Int1088.LIMBS];
-        System.arraycopy(coordinates, 0, xLimbs, 0, Int1088.LIMBS);
-        System.arraycopy(coordinates, Int1088.LIMBS + 1, zLimbs, 0, Int1088.LIMBS);
-        return DataResult.success(new Vec3i(Int1088.fromFixedLimbs(xLimbs), (int) y, Int1088.fromFixedLimbs(zLimbs)));
-    }, value -> {
-        long[] coordinates = new long[2 * Int1088.LIMBS + 1];
-        value.getX().copyFixed(coordinates, 0);
-        coordinates[Int1088.LIMBS] = value.getY();
-        value.getZ().copyFixed(coordinates, Int1088.LIMBS + 1);
-        return LongStream.of(coordinates);
-    });
+    public static final Codec<Vec3i> CODEC =
+            Codec.LONG_STREAM.comapFlatMap(
+                    stream -> {
+                        long[] coordinates = stream.limit(36L).toArray();
+                        if (coordinates.length != 2 * Int1088.LIMBS + 1) {
+                            return DataResult.error("Vec3i requires exactly 35 longs [17 x limbs, y, 17 z limbs]");
+                        }
+                        long y = coordinates[Int1088.LIMBS];
+                        if (y < Integer.MIN_VALUE || y > Integer.MAX_VALUE) {
+                            return DataResult.error("Vec3i y coordinate must fit in an int");
+                        }
+                        long[] xLimbs = new long[Int1088.LIMBS];
+                        long[] zLimbs = new long[Int1088.LIMBS];
+                        System.arraycopy(coordinates, 0, xLimbs, 0, Int1088.LIMBS);
+                        System.arraycopy(coordinates, Int1088.LIMBS + 1, zLimbs, 0, Int1088.LIMBS);
+                        return DataResult.success(new Vec3i(Int1088.fromFixedLimbs(xLimbs), (int) y, Int1088.fromFixedLimbs(zLimbs)));
+                    },
+                    value -> {
+                        long[] coordinates = new long[2 * Int1088.LIMBS + 1];
+                        value.getX().copyFixed(coordinates, 0);
+                        coordinates[Int1088.LIMBS] = value.getY();
+                        value.getZ().copyFixed(coordinates, Int1088.LIMBS + 1);
+                        return LongStream.of(coordinates);
+                    });
+
     public static final Vec3i ZERO = new Vec3i(0, 0, 0);
     // Shared with mutable subclasses as immutable snapshots, never mutable limbs.
     protected Int1088 xValue;
@@ -43,10 +49,17 @@ public class Vec3i implements Comparable<Vec3i> {
     private long narrowX, narrowZ;
 
     private static Function<Vec3i, DataResult<Vec3i>> checkOffsetAxes(int p_194646_) {
-        return (p_194649_) -> {
+        return p_194649_ -> {
             Int1088 min = Int1088.fromLong(-(long) p_194646_);
             Int1088 max = Int1088.fromLong(p_194646_);
-            return p_194649_.getX().compareTo(min) > 0 && p_194649_.getX().compareTo(max) < 0 && p_194649_.getY() > -(long) p_194646_ && p_194649_.getY() < p_194646_ && p_194649_.getZ().compareTo(min) > 0 && p_194649_.getZ().compareTo(max) < 0 ? DataResult.success(p_194649_) : DataResult.error("Position out of range, expected at most " + p_194646_ + ": " + p_194649_);
+            return p_194649_.getX().compareTo(min) > 0
+                            && p_194649_.getX().compareTo(max) < 0
+                            && p_194649_.getY() > -(long) p_194646_
+                            && p_194649_.getY() < p_194646_
+                            && p_194649_.getZ().compareTo(min) > 0
+                            && p_194649_.getZ().compareTo(max) < 0
+                    ? DataResult.success(p_194649_)
+                    : DataResult.error("Position out of range, expected at most " + p_194646_ + ": " + p_194649_);
         };
     }
 
@@ -126,30 +139,58 @@ public class Vec3i implements Comparable<Vec3i> {
         return this.zValue;
     }
 
-    public Int1088 x() { return this.getX(); }
-    public int y() { return this.getY(); }
-    public Int1088 z() { return this.getZ(); }
+    public Int1088 x() {
+        return this.getX();
+    }
+
+    public int y() {
+        return this.getY();
+    }
+
+    public Int1088 z() {
+        return this.getZ();
+    }
 
     public long xLimb(int pIndex) {
         if (pIndex < 0 || pIndex >= Int1088.LIMBS) throw new IndexOutOfBoundsException(pIndex);
         return this.xValue == null ? (pIndex == 0 ? this.narrowX : this.narrowX >> 63) : this.xValue.limbUnchecked(pIndex);
     }
+
     public long zLimb(int pIndex) {
         if (pIndex < 0 || pIndex >= Int1088.LIMBS) throw new IndexOutOfBoundsException(pIndex);
         return this.zValue == null ? (pIndex == 0 ? this.narrowZ : this.narrowZ >> 63) : this.zValue.limbUnchecked(pIndex);
     }
-    public int xLimbCount() { return this.xValue == null ? 1 : this.xValue.limbCount(); }
-    public int zLimbCount() { return this.zValue == null ? 1 : this.zValue.limbCount(); }
-    public boolean xFitsLong() { return this.xValue == null || this.xValue.fitsLong(); }
-    public boolean zFitsLong() { return this.zValue == null || this.zValue.fitsLong(); }
-    public long xLow() { return this.xValue == null ? this.narrowX : this.xValue.lowLimb(); }
-    public long zLow() { return this.zValue == null ? this.narrowZ : this.zValue.lowLimb(); }
+
+    public int xLimbCount() {
+        return this.xValue == null ? 1 : this.xValue.limbCount();
+    }
+
+    public int zLimbCount() {
+        return this.zValue == null ? 1 : this.zValue.limbCount();
+    }
+
+    public boolean xFitsLong() {
+        return this.xValue == null || this.xValue.fitsLong();
+    }
+
+    public boolean zFitsLong() {
+        return this.zValue == null || this.zValue.fitsLong();
+    }
+
+    public long xLow() {
+        return this.xValue == null ? this.narrowX : this.xValue.lowLimb();
+    }
+
+    public long zLow() {
+        return this.zValue == null ? this.narrowZ : this.zValue.lowLimb();
+    }
 
     /** Copies a sign-extended axis without materializing mutable coordinate values. */
     public void copyX(long[] target) {
         if (this.xValue != null) this.xValue.copyFixed(target, 0);
         else copyNarrow(this.narrowX, target);
     }
+
     public void copyZ(long[] target) {
         if (this.zValue != null) this.zValue.copyFixed(target, 0);
         else copyNarrow(this.narrowZ, target);
@@ -162,17 +203,15 @@ public class Vec3i implements Comparable<Vec3i> {
     }
 
     /**
-     * Local section slot in precomputed inclusive block bounds, or -1; no mutable axis materialization.
-     * The first block must be section-aligned, and size is the exact inclusive span in blocks,
-     * positive and less than 2^63. Bounds must not wrap the signed coordinate domain.
+     * Local section slot in precomputed inclusive block bounds, or -1; no mutable axis materialization. The first block must be section-aligned, and size is the exact inclusive span in blocks, positive and less than 2^63. Bounds must not
+     * wrap the signed coordinate domain.
      */
     public int xSectionIndex(Int1088 first, Int1088 last, long size) {
-        return this.xValue == null ? Int1088.boundedSectionIndex(this.narrowX, first, last, size)
-                : this.xValue.boundedSectionIndex(first, last, size);
+        return this.xValue == null ? Int1088.boundedSectionIndex(this.narrowX, first, last, size) : this.xValue.boundedSectionIndex(first, last, size);
     }
+
     public int zSectionIndex(Int1088 first, Int1088 last, long size) {
-        return this.zValue == null ? Int1088.boundedSectionIndex(this.narrowZ, first, last, size)
-                : this.zValue.boundedSectionIndex(first, last, size);
+        return this.zValue == null ? Int1088.boundedSectionIndex(this.narrowZ, first, last, size) : this.zValue.boundedSectionIndex(first, last, size);
     }
 
     protected Vec3i setX(long pX) {
@@ -203,9 +242,9 @@ public class Vec3i implements Comparable<Vec3i> {
     }
 
     public Vec3i offset(double pDx, double pDy, double pDz) {
-        return pDx == 0.0D && pDy == 0.0D && pDz == 0.0D ? this : new Vec3i(
-                WorldBounds.addDoubleBlockOffset(this.getX(), pDx), Double.isFinite(pDy) ? Mth.floor((double) this.getY() + pDy) : this.getY(),
-                WorldBounds.addDoubleBlockOffset(this.getZ(), pDz));
+        return pDx == 0.0D && pDy == 0.0D && pDz == 0.0D
+                ? this
+                : new Vec3i(WorldBounds.addDoubleBlockOffset(this.getX(), pDx), Double.isFinite(pDy) ? Mth.floor((double) this.getY() + pDy) : this.getY(), WorldBounds.addDoubleBlockOffset(this.getZ(), pDz));
     }
 
     public Vec3i offset(long pDx, int pDy, long pDz) {
@@ -220,22 +259,18 @@ public class Vec3i implements Comparable<Vec3i> {
         if (pDx.signum() == 0 && pDy == 0 && pDz.signum() == 0) {
             return this;
         }
-        return new Vec3i(this.getX().addSaturated(pDx), WorldBounds.addSaturated(this.getY(), pDy),
-                this.getZ().addSaturated(pDz));
+        return new Vec3i(this.getX().addSaturated(pDx), WorldBounds.addSaturated(this.getY(), pDy), this.getZ().addSaturated(pDz));
     }
 
     public Vec3i subtract(Vec3i pVector) {
-        return new Vec3i(this.getX().subtractSaturated(pVector.getX()),
-                (int) Math.max(Integer.MIN_VALUE, Math.min(Integer.MAX_VALUE, (long) this.getY() - pVector.getY())),
-                this.getZ().subtractSaturated(pVector.getZ()));
+        return new Vec3i(this.getX().subtractSaturated(pVector.getX()), (int) Math.max(Integer.MIN_VALUE, Math.min(Integer.MAX_VALUE, (long) this.getY() - pVector.getY())), this.getZ().subtractSaturated(pVector.getZ()));
     }
 
     public Vec3i multiply(int pScalar) {
         if (pScalar == 1) {
             return this;
         } else {
-            return pScalar == 0 ? ZERO : new Vec3i(this.getX().multiplySaturated(pScalar),
-                    WorldBounds.multiplySaturated(this.getY(), pScalar), this.getZ().multiplySaturated(pScalar));
+            return pScalar == 0 ? ZERO : new Vec3i(this.getX().multiplySaturated(pScalar), WorldBounds.multiplySaturated(this.getY(), pScalar), this.getZ().multiplySaturated(pScalar));
         }
     }
 
@@ -292,8 +327,7 @@ public class Vec3i implements Comparable<Vec3i> {
     }
 
     public Vec3i relative(Direction pDirection, int pDistance) {
-        return this.offset((long) pDirection.getStepX() * pDistance, pDirection.getStepY() * pDistance,
-                (long) pDirection.getStepZ() * pDistance);
+        return this.offset((long) pDirection.getStepX() * pDistance, pDirection.getStepY() * pDistance, (long) pDirection.getStepZ() * pDistance);
     }
 
     public Vec3i relative(Direction.Axis pAxis, int pAmount) {
@@ -308,18 +342,12 @@ public class Vec3i implements Comparable<Vec3i> {
     }
 
     public Vec3i cross(Vec3i pVector) {
-        return new Vec3i(crossComponent(pVector.getZ(), this.getY(), this.getZ(), pVector.getY()),
-                crossY(this.getZ(), pVector.getX(), this.getX(), pVector.getZ()),
-                crossComponent(this.getX(), pVector.getY(), pVector.getX(), this.getY()));
+        return new Vec3i(crossComponent(pVector.getZ(), this.getY(), this.getZ(), pVector.getY()), crossY(this.getZ(), pVector.getX(), this.getX(), pVector.getZ()), crossComponent(this.getX(), pVector.getY(), pVector.getX(), this.getY()));
     }
 
-    /**
-     * Full a*b - c*d determinant, reduced only at the final 1088-bit boundary.
-     * Saturating each product separately would lose cancellation.
-     */
+    /** Full a*b - c*d determinant, reduced only at the final 1088-bit boundary. Saturating each product separately would lose cancellation. */
     private static Int1088 crossComponent(Int1088 a, long b, Int1088 c, long d) {
-        return saturateWide(wideDifference(wideProduct(a, Int1088.fromLong(b)),
-                wideProduct(c, Int1088.fromLong(d))));
+        return saturateWide(wideDifference(wideProduct(a, Int1088.fromLong(b)), wideProduct(c, Int1088.fromLong(d))));
     }
 
     /** Keep the complete 2176-bit determinant until the final vertical int clamp. */
@@ -457,8 +485,7 @@ public class Vec3i implements Comparable<Vec3i> {
     }
 
     public double distToCenterSqr(Position pPosition) {
-        if (pPosition instanceof net.minecraft.world.phys.Vec3 vector
-                && !(vector instanceof net.minecraft.world.phys.ExactVec3)) {
+        if (pPosition instanceof net.minecraft.world.phys.Vec3 vector && !(vector instanceof net.minecraft.world.phys.ExactVec3)) {
             return this.distToCenterSqr(vector.x, vector.y, vector.z);
         }
         return this.distToCenterSqr(pPosition.exactPosition());
@@ -546,5 +573,4 @@ public class Vec3i implements Comparable<Vec3i> {
     protected int zHash() {
         return this.getZ().hashXZ();
     }
-
 }

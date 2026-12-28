@@ -3,10 +3,7 @@ package net.minecraft.world.entity.monster.warden;
 import com.google.common.annotations.VisibleForTesting;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
-import java.util.Collections;
-import java.util.Optional;
-import java.util.function.BiConsumer;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -66,8 +63,15 @@ import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.Vec3;
+
 import org.jetbrains.annotations.Contract;
 import org.slf4j.Logger;
+
+import java.util.Collections;
+import java.util.Optional;
+import java.util.function.BiConsumer;
+
+import javax.annotation.Nullable;
 
 public class Warden extends Monster implements VibrationListener.VibrationListenerConfig {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -132,7 +136,8 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
     }
 
     public boolean checkSpawnObstruction(LevelReader pLevel) {
-        return super.checkSpawnObstruction(pLevel) && pLevel.noCollision(this, net.minecraft.world.phys.AABB.fromSectorBounds(net.minecraft.world.phys.SectorAABB.around(this.sectorPosition(), this.getType().getDimensions().width, this.getType().getDimensions().height)));
+        return super.checkSpawnObstruction(pLevel)
+                && pLevel.noCollision(this, net.minecraft.world.phys.AABB.fromSectorBounds(net.minecraft.world.phys.SectorAABB.around(this.sectorPosition(), this.getType().getDimensions().width, this.getType().getDimensions().height)));
     }
 
     public float getWalkTargetValue(BlockPos pPos, LevelReader pLevel) {
@@ -160,7 +165,12 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 500.0D).add(Attributes.MOVEMENT_SPEED, (double) 0.3F).add(Attributes.KNOCKBACK_RESISTANCE, 1.0D).add(Attributes.ATTACK_KNOCKBACK, 1.5D).add(Attributes.ATTACK_DAMAGE, 30.0D);
+        return Monster.createMonsterAttributes()
+                .add(Attributes.MAX_HEALTH, 500.0D)
+                .add(Attributes.MOVEMENT_SPEED, (double) 0.3F)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 1.0D)
+                .add(Attributes.ATTACK_KNOCKBACK, 1.5D)
+                .add(Attributes.ATTACK_DAMAGE, 30.0D);
     }
 
     public boolean dampensVibrations() {
@@ -296,7 +306,12 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
             BlockState blockstate = this.getBlockStateOn();
             if (blockstate.getRenderShape() != RenderShape.INVISIBLE) {
                 for (int i = 0; i < 30; ++i) {
-                    this.level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, blockstate), this.particlePosition((double) Mth.randomBetween(randomsource, -0.7F, 0.7F), 0.0D, (double) Mth.randomBetween(randomsource, -0.7F, 0.7F)), 0.0D, 0.0D, 0.0D);
+                    this.level.addParticle(
+                            new BlockParticleOption(ParticleTypes.BLOCK, blockstate),
+                            this.particlePosition((double) Mth.randomBetween(randomsource, -0.7F, 0.7F), 0.0D, (double) Mth.randomBetween(randomsource, -0.7F, 0.7F)),
+                            0.0D,
+                            0.0D,
+                            0.0D);
                 }
             }
         }
@@ -357,7 +372,14 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
     @Contract("null->false")
     public boolean canTargetEntity(@Nullable Entity p_219386_) {
         if (p_219386_ instanceof LivingEntity livingentity) {
-            if (this.level == p_219386_.level && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(p_219386_) && !this.isAlliedTo(p_219386_) && livingentity.getType() != EntityType.ARMOR_STAND && livingentity.getType() != EntityType.WARDEN && !livingentity.isInvulnerable() && !livingentity.isDeadOrDying() && this.level.getWorldBorder().isWithinBounds(livingentity.exactBoundingBox())) {
+            if (this.level == p_219386_.level
+                    && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(p_219386_)
+                    && !this.isAlliedTo(p_219386_)
+                    && livingentity.getType() != EntityType.ARMOR_STAND
+                    && livingentity.getType() != EntityType.WARDEN
+                    && !livingentity.isInvulnerable()
+                    && !livingentity.isDeadOrDying()
+                    && this.level.getWorldBorder().isWithinBounds(livingentity.exactBoundingBox())) {
                 return true;
             }
         }
@@ -376,27 +398,39 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
 
     public void addAdditionalSaveData(CompoundTag pCompound) {
         super.addAdditionalSaveData(pCompound);
-        AngerManagement.codec(this::canTargetEntity).encodeStart(NbtOps.INSTANCE, this.angerManagement).resultOrPartial(LOGGER::error).ifPresent((p_219437_) -> {
-            pCompound.put("anger", p_219437_);
-        });
-        VibrationListener.codec(this).encodeStart(NbtOps.INSTANCE, this.dynamicGameEventListener.getListener()).resultOrPartial(LOGGER::error).ifPresent((p_219418_) -> {
-            pCompound.put("listener", p_219418_);
-        });
+        AngerManagement.codec(this::canTargetEntity)
+                .encodeStart(NbtOps.INSTANCE, this.angerManagement)
+                .resultOrPartial(LOGGER::error)
+                .ifPresent(p_219437_ -> {
+                    pCompound.put("anger", p_219437_);
+                });
+        VibrationListener.codec(this)
+                .encodeStart(NbtOps.INSTANCE, this.dynamicGameEventListener.getListener())
+                .resultOrPartial(LOGGER::error)
+                .ifPresent(p_219418_ -> {
+                    pCompound.put("listener", p_219418_);
+                });
     }
 
     public void readAdditionalSaveData(CompoundTag pCompound) {
         super.readAdditionalSaveData(pCompound);
         if (pCompound.contains("anger")) {
-            AngerManagement.codec(this::canTargetEntity).parse(new Dynamic<>(NbtOps.INSTANCE, pCompound.get("anger"))).resultOrPartial(LOGGER::error).ifPresent((p_219394_) -> {
-                this.angerManagement = p_219394_;
-            });
+            AngerManagement.codec(this::canTargetEntity)
+                    .parse(new Dynamic<>(NbtOps.INSTANCE, pCompound.get("anger")))
+                    .resultOrPartial(LOGGER::error)
+                    .ifPresent(p_219394_ -> {
+                        this.angerManagement = p_219394_;
+                    });
             this.syncClientAngerLevel();
         }
 
         if (pCompound.contains("listener", 10)) {
-            VibrationListener.codec(this).parse(new Dynamic<>(NbtOps.INSTANCE, pCompound.getCompound("listener"))).resultOrPartial(LOGGER::error).ifPresent((p_219408_) -> {
-                this.dynamicGameEventListener.updateListener(p_219408_, this.level);
-            });
+            VibrationListener.codec(this)
+                    .parse(new Dynamic<>(NbtOps.INSTANCE, pCompound.getCompound("listener")))
+                    .resultOrPartial(LOGGER::error)
+                    .ifPresent(p_219408_ -> {
+                        this.dynamicGameEventListener.updateListener(p_219408_, this.level);
+                    });
         }
     }
 
@@ -505,7 +539,13 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
     }
 
     public boolean shouldListen(ServerLevel pLevel, GameEventListener pListener, BlockPos pPos, GameEvent pGameEvent, GameEvent.Context pContext) {
-        if (!this.isNoAi() && !this.isDeadOrDying() && !this.getBrain().hasMemoryValue(MemoryModuleType.VIBRATION_COOLDOWN) && !this.isDiggingOrEmerging() && pLevel.getWorldBorder().isWithinBounds(pPos) && !this.isRemoved() && this.level == pLevel) {
+        if (!this.isNoAi()
+                && !this.isDeadOrDying()
+                && !this.getBrain().hasMemoryValue(MemoryModuleType.VIBRATION_COOLDOWN)
+                && !this.isDiggingOrEmerging()
+                && pLevel.getWorldBorder().isWithinBounds(pPos)
+                && !this.isRemoved()
+                && this.level == pLevel) {
             Entity entity = pContext.sourceEntity();
             if (entity instanceof LivingEntity) {
                 LivingEntity livingentity = (LivingEntity) entity;

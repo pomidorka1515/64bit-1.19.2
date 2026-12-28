@@ -37,9 +37,12 @@ public class FlintAndSteelItem extends Item {
                 ItemStack itemstack = pContext.getItemInHand();
                 if (player instanceof ServerPlayer) {
                     CriteriaTriggers.PLACED_BLOCK.trigger((ServerPlayer) player, blockpos1, itemstack);
-                    itemstack.hurtAndBreak(1, player, (p_41300_) -> {
-                        p_41300_.broadcastBreakEvent(pContext.getHand());
-                    });
+                    itemstack.hurtAndBreak(
+                            1,
+                            player,
+                            p_41300_ -> {
+                                p_41300_.broadcastBreakEvent(pContext.getHand());
+                            });
                 }
 
                 return InteractionResult.sidedSuccess(level.isClientSide());
@@ -51,9 +54,13 @@ public class FlintAndSteelItem extends Item {
             level.setBlock(blockpos, blockstate.setValue(BlockStateProperties.LIT, Boolean.valueOf(true)), 11);
             level.gameEvent(player, GameEvent.BLOCK_CHANGE, blockpos);
             if (player != null) {
-                pContext.getItemInHand().hurtAndBreak(1, player, (p_41303_) -> {
-                    p_41303_.broadcastBreakEvent(pContext.getHand());
-                });
+                pContext.getItemInHand()
+                        .hurtAndBreak(
+                                1,
+                                player,
+                                p_41303_ -> {
+                                    p_41303_.broadcastBreakEvent(pContext.getHand());
+                                });
             }
 
             return InteractionResult.sidedSuccess(level.isClientSide());

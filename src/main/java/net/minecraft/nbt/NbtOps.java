@@ -10,6 +10,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.MapLike;
 import com.mojang.serialization.RecordBuilder;
+
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.List;
@@ -20,13 +21,13 @@ import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
+
 import javax.annotation.Nullable;
 
 public class NbtOps implements DynamicOps<Tag> {
     public static final NbtOps INSTANCE = new NbtOps();
 
-    protected NbtOps() {
-    }
+    protected NbtOps() {}
 
     public Tag empty() {
         return EndTag.INSTANCE;
@@ -125,7 +126,7 @@ public class NbtOps implements DynamicOps<Tag> {
 
     private static <T extends Tag> void fillOne(CollectionTag<T> pCollectionTag, Tag pMergingCollectionTag, Tag pElementTag) {
         if (pMergingCollectionTag instanceof CollectionTag<?> collectiontag) {
-            collectiontag.forEach((p_129064_) -> {
+            collectiontag.forEach(p_129064_ -> {
                 pCollectionTag.add((T) p_129064_);
             });
         }
@@ -135,12 +136,12 @@ public class NbtOps implements DynamicOps<Tag> {
 
     private static <T extends Tag> void fillMany(CollectionTag<T> pCollectionTag, Tag pMergingCollectionTag, List<Tag> pElementTags) {
         if (pMergingCollectionTag instanceof CollectionTag<?> collectiontag) {
-            collectiontag.forEach((p_129055_) -> {
+            collectiontag.forEach(p_129055_ -> {
                 pCollectionTag.add((T) p_129055_);
             });
         }
 
-        pElementTags.forEach((p_129007_) -> {
+        pElementTags.forEach(p_129007_ -> {
             pCollectionTag.add((T) p_129007_);
         });
     }
@@ -174,9 +175,11 @@ public class NbtOps implements DynamicOps<Tag> {
             CompoundTag compoundtag = new CompoundTag();
             if (p_129044_ instanceof CompoundTag) {
                 CompoundTag compoundtag1 = (CompoundTag) p_129044_;
-                compoundtag1.getAllKeys().forEach((p_129068_) -> {
-                    compoundtag.put(p_129068_, compoundtag1.get(p_129068_));
-                });
+                compoundtag1
+                        .getAllKeys()
+                        .forEach(p_129068_ -> {
+                            compoundtag.put(p_129068_, compoundtag1.get(p_129068_));
+                        });
             }
 
             compoundtag.put(p_129045_.getAsString(), p_129046_);
@@ -191,20 +194,24 @@ public class NbtOps implements DynamicOps<Tag> {
             CompoundTag compoundtag = new CompoundTag();
             if (p_129032_ instanceof CompoundTag) {
                 CompoundTag compoundtag1 = (CompoundTag) p_129032_;
-                compoundtag1.getAllKeys().forEach((p_129059_) -> {
-                    compoundtag.put(p_129059_, compoundtag1.get(p_129059_));
-                });
+                compoundtag1
+                        .getAllKeys()
+                        .forEach(p_129059_ -> {
+                            compoundtag.put(p_129059_, compoundtag1.get(p_129059_));
+                        });
             }
 
             List<Tag> list = Lists.newArrayList();
-            p_129033_.entries().forEach((p_128994_) -> {
-                Tag tag = p_128994_.getFirst();
-                if (!(tag instanceof StringTag)) {
-                    list.add(tag);
-                } else {
-                    compoundtag.put(tag.getAsString(), p_128994_.getSecond());
-                }
-            });
+            p_129033_
+                    .entries()
+                    .forEach(p_128994_ -> {
+                        Tag tag = p_128994_.getFirst();
+                        if (!(tag instanceof StringTag)) {
+                            list.add(tag);
+                        } else {
+                            compoundtag.put(tag.getAsString(), p_128994_.getSecond());
+                        }
+                    });
             return !list.isEmpty() ? DataResult.error("some keys are not strings: " + list, compoundtag) : DataResult.success(compoundtag);
         }
     }
@@ -213,9 +220,11 @@ public class NbtOps implements DynamicOps<Tag> {
         if (!(p_129070_ instanceof CompoundTag compoundtag)) {
             return DataResult.error("Not a map: " + p_129070_);
         } else {
-            return DataResult.success(compoundtag.getAllKeys().stream().map((p_129021_) -> {
-                return Pair.of(this.createString(p_129021_), compoundtag.get(p_129021_));
-            }));
+            return DataResult.success(
+                    compoundtag.getAllKeys().stream()
+                            .map(p_129021_ -> {
+                                return Pair.of(this.createString(p_129021_), compoundtag.get(p_129021_));
+                            }));
         }
     }
 
@@ -223,10 +232,12 @@ public class NbtOps implements DynamicOps<Tag> {
         if (!(p_129103_ instanceof CompoundTag compoundtag)) {
             return DataResult.error("Not a map: " + p_129103_);
         } else {
-            return DataResult.success((p_129024_) -> {
-                compoundtag.getAllKeys().forEach((p_178006_) -> {
-                    p_129024_.accept(this.createString(p_178006_), compoundtag.get(p_178006_));
-                });
+            return DataResult.success(p_129024_ -> {
+                compoundtag
+                        .getAllKeys()
+                        .forEach(p_178006_ -> {
+                            p_129024_.accept(this.createString(p_178006_), compoundtag.get(p_178006_));
+                        });
             });
         }
     }
@@ -235,43 +246,49 @@ public class NbtOps implements DynamicOps<Tag> {
         if (!(p_129105_ instanceof final CompoundTag compoundtag)) {
             return DataResult.error("Not a map: " + p_129105_);
         } else {
-            return DataResult.success(new MapLike<Tag>() {
-                @Nullable
-                public Tag get(Tag p_129174_) {
-                    return compoundtag.get(p_129174_.getAsString());
-                }
+            return DataResult.success(
+                    new MapLike<Tag>() {
+                        @Nullable
+                        public Tag get(Tag p_129174_) {
+                            return compoundtag.get(p_129174_.getAsString());
+                        }
 
-                @Nullable
-                public Tag get(String p_129169_) {
-                    return compoundtag.get(p_129169_);
-                }
+                        @Nullable
+                        public Tag get(String p_129169_) {
+                            return compoundtag.get(p_129169_);
+                        }
 
-                public Stream<Pair<Tag, Tag>> entries() {
-                    return compoundtag.getAllKeys().stream().map((p_129172_) -> {
-                        return Pair.of(NbtOps.this.createString(p_129172_), compoundtag.get(p_129172_));
+                        public Stream<Pair<Tag, Tag>> entries() {
+                            return compoundtag.getAllKeys().stream()
+                                    .map(p_129172_ -> {
+                                        return Pair.of(NbtOps.this.createString(p_129172_), compoundtag.get(p_129172_));
+                                    });
+                        }
+
+                        public String toString() {
+                            return "MapLike[" + compoundtag + "]";
+                        }
                     });
-                }
-
-                public String toString() {
-                    return "MapLike[" + compoundtag + "]";
-                }
-            });
         }
     }
 
     public Tag createMap(Stream<Pair<Tag, Tag>> p_129004_) {
         CompoundTag compoundtag = new CompoundTag();
-        p_129004_.forEach((p_129018_) -> {
+        p_129004_.forEach(p_129018_ -> {
             compoundtag.put(p_129018_.getFirst().getAsString(), p_129018_.getSecond());
         });
         return compoundtag;
     }
 
     public DataResult<Stream<Tag>> getStream(Tag p_129108_) {
-        return p_129108_ instanceof CollectionTag ? DataResult.success(((CollectionTag) p_129108_).stream().map((p_129158_) -> {
-            return p_129158_;
-        }))
-                                                  : DataResult.error("Not a list");
+        return p_129108_ instanceof CollectionTag
+                ? DataResult.success(
+                        ((CollectionTag) p_129108_)
+                                .stream()
+                                        .map(p_129158_ -> {
+                                            return p_129158_;
+                                        }))
+                : DataResult.error("Not a list");
     }
 
     public DataResult<Consumer<Consumer<Tag>>> getList(Tag p_129110_) {
@@ -313,19 +330,31 @@ public class NbtOps implements DynamicOps<Tag> {
         } else {
             Tag tag = peekingiterator.peek();
             if (tag instanceof ByteTag) {
-                List<Byte> list2 = Lists.newArrayList(Iterators.transform(peekingiterator, (p_129142_) -> {
-                    return ((ByteTag) p_129142_).getAsByte();
-                }));
+                List<Byte> list2 =
+                        Lists.newArrayList(
+                                Iterators.transform(
+                                        peekingiterator,
+                                        p_129142_ -> {
+                                            return ((ByteTag) p_129142_).getAsByte();
+                                        }));
                 return new ByteArrayTag(list2);
             } else if (tag instanceof IntTag) {
-                List<Integer> list1 = Lists.newArrayList(Iterators.transform(peekingiterator, (p_129140_) -> {
-                    return ((IntTag) p_129140_).getAsInt();
-                }));
+                List<Integer> list1 =
+                        Lists.newArrayList(
+                                Iterators.transform(
+                                        peekingiterator,
+                                        p_129140_ -> {
+                                            return ((IntTag) p_129140_).getAsInt();
+                                        }));
                 return new IntArrayTag(list1);
             } else if (tag instanceof LongTag) {
-                List<Long> list = Lists.newArrayList(Iterators.transform(peekingiterator, (p_129138_) -> {
-                    return ((LongTag) p_129138_).getAsLong();
-                }));
+                List<Long> list =
+                        Lists.newArrayList(
+                                Iterators.transform(
+                                        peekingiterator,
+                                        p_129138_ -> {
+                                            return ((LongTag) p_129138_).getAsLong();
+                                        }));
                 return new LongArrayTag(list);
             } else {
                 ListTag listtag = new ListTag();
@@ -345,10 +374,11 @@ public class NbtOps implements DynamicOps<Tag> {
     public Tag remove(Tag p_129035_, String p_129036_) {
         if (p_129035_ instanceof CompoundTag compoundtag) {
             CompoundTag compoundtag1 = new CompoundTag();
-            compoundtag.getAllKeys().stream().filter((p_128988_) -> {
-                                                 return !Objects.equals(p_128988_, p_129036_);
-                                             })
-                    .forEach((p_129028_) -> {
+            compoundtag.getAllKeys().stream()
+                    .filter(p_128988_ -> {
+                        return !Objects.equals(p_128988_, p_129036_);
+                    })
+                    .forEach(p_129028_ -> {
                         compoundtag1.put(p_129028_, compoundtag.get(p_129028_));
                     });
             return compoundtag1;

@@ -3,12 +3,14 @@ package net.minecraft.advancements.critereon;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.mojang.logging.LogUtils;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.loot.Deserializers;
 import net.minecraft.world.level.storage.loot.PredicateManager;
 import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+
 import org.slf4j.Logger;
 
 public class DeserializationContext {
@@ -24,15 +26,21 @@ public class DeserializationContext {
 
     public final LootItemCondition[] deserializeConditions(JsonArray pJson, String pId, LootContextParamSet pParameterSet) {
         LootItemCondition[] alootitemcondition = this.predicateGson.fromJson(pJson, LootItemCondition[].class);
-        ValidationContext validationcontext = new ValidationContext(pParameterSet, this.predicateManager::get, (p_25883_) -> {
-            return null;
-        });
+        ValidationContext validationcontext =
+                new ValidationContext(
+                        pParameterSet,
+                        this.predicateManager::get,
+                        p_25883_ -> {
+                            return null;
+                        });
 
         for (LootItemCondition lootitemcondition : alootitemcondition) {
             lootitemcondition.validate(validationcontext);
-            validationcontext.getProblems().forEach((p_25880_, p_25881_) -> {
-                LOGGER.warn("Found validation problem in advancement trigger {}/{}: {}", pId, p_25880_, p_25881_);
-            });
+            validationcontext
+                    .getProblems()
+                    .forEach((p_25880_, p_25881_) -> {
+                        LOGGER.warn("Found validation problem in advancement trigger {}/{}: {}", pId, p_25880_, p_25881_);
+                    });
         }
 
         return alootitemcondition;

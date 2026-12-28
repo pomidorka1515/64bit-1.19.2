@@ -5,10 +5,10 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
+
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
@@ -48,7 +48,10 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.RuleProcessor
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+
 import org.slf4j.Logger;
+
+import java.util.List;
 
 public class RuinedPortalPiece extends TemplateStructurePiece {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -58,16 +61,29 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
     private final RuinedPortalPiece.VerticalPlacement verticalPlacement;
     private final RuinedPortalPiece.Properties properties;
 
-    public RuinedPortalPiece(StructureTemplateManager pStructureTemplateManager, BlockPos pTemplatePosition, RuinedPortalPiece.VerticalPlacement pVerticalPlacement, RuinedPortalPiece.Properties pProperties, ResourceLocation pLocation, StructureTemplate pTemplate, Rotation pRotation, Mirror pMirror, BlockPos pPivotPos) {
+    public RuinedPortalPiece(
+            StructureTemplateManager pStructureTemplateManager,
+            BlockPos pTemplatePosition,
+            RuinedPortalPiece.VerticalPlacement pVerticalPlacement,
+            RuinedPortalPiece.Properties pProperties,
+            ResourceLocation pLocation,
+            StructureTemplate pTemplate,
+            Rotation pRotation,
+            Mirror pMirror,
+            BlockPos pPivotPos) {
         super(StructurePieceType.RUINED_PORTAL, 0, pStructureTemplateManager, pLocation, pLocation.toString(), makeSettings(pMirror, pRotation, pVerticalPlacement, pPivotPos, pProperties), pTemplatePosition);
         this.verticalPlacement = pVerticalPlacement;
         this.properties = pProperties;
     }
 
     public RuinedPortalPiece(StructureTemplateManager pStructureTemplateManager, CompoundTag pTag) {
-        super(StructurePieceType.RUINED_PORTAL, pTag, pStructureTemplateManager, (p_229188_) -> {
-            return makeSettings(pStructureTemplateManager, pTag, p_229188_);
-        });
+        super(
+                StructurePieceType.RUINED_PORTAL,
+                pTag,
+                pStructureTemplateManager,
+                p_229188_ -> {
+                    return makeSettings(pStructureTemplateManager, pTag, p_229188_);
+                });
         this.verticalPlacement = RuinedPortalPiece.VerticalPlacement.byName(pTag.getString("VerticalPlacement"));
         this.properties = RuinedPortalPiece.Properties.CODEC.parse(new Dynamic<>(NbtOps.INSTANCE, pTag.get("Properties"))).getOrThrow(true, LOGGER::error);
     }
@@ -77,15 +93,23 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
         pTag.putString("Rotation", this.placeSettings.getRotation().name());
         pTag.putString("Mirror", this.placeSettings.getMirror().name());
         pTag.putString("VerticalPlacement", this.verticalPlacement.getName());
-        RuinedPortalPiece.Properties.CODEC.encodeStart(NbtOps.INSTANCE, this.properties).resultOrPartial(LOGGER::error).ifPresent((p_229177_) -> {
-            pTag.put("Properties", p_229177_);
-        });
+        RuinedPortalPiece.Properties.CODEC
+                .encodeStart(NbtOps.INSTANCE, this.properties)
+                .resultOrPartial(LOGGER::error)
+                .ifPresent(p_229177_ -> {
+                    pTag.put("Properties", p_229177_);
+                });
     }
 
     private static StructurePlaceSettings makeSettings(StructureTemplateManager pStructureTemplateManager, CompoundTag pTag, ResourceLocation pLocation) {
         StructureTemplate structuretemplate = pStructureTemplateManager.getOrCreate(pLocation);
         BlockPos blockpos = new BlockPos(structuretemplate.getSize().getX().shiftRight(1), 0, structuretemplate.getSize().getZ().shiftRight(1));
-        return makeSettings(Mirror.valueOf(pTag.getString("Mirror")), Rotation.valueOf(pTag.getString("Rotation")), RuinedPortalPiece.VerticalPlacement.byName(pTag.getString("VerticalPlacement")), blockpos, RuinedPortalPiece.Properties.CODEC.parse(new Dynamic<>(NbtOps.INSTANCE, pTag.get("Properties"))).getOrThrow(true, LOGGER::error));
+        return makeSettings(
+                Mirror.valueOf(pTag.getString("Mirror")),
+                Rotation.valueOf(pTag.getString("Rotation")),
+                RuinedPortalPiece.VerticalPlacement.byName(pTag.getString("VerticalPlacement")),
+                blockpos,
+                RuinedPortalPiece.Properties.CODEC.parse(new Dynamic<>(NbtOps.INSTANCE, pTag.get("Properties"))).getOrThrow(true, LOGGER::error));
     }
 
     private static StructurePlaceSettings makeSettings(Mirror pMirror, Rotation pRotation, RuinedPortalPiece.VerticalPlacement pVerticalPlacement, BlockPos pPos, RuinedPortalPiece.Properties pProperties) {
@@ -97,7 +121,16 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
             list.add(getBlockReplaceRule(Blocks.NETHERRACK, 0.07F, Blocks.MAGMA_BLOCK));
         }
 
-        StructurePlaceSettings structureplacesettings = (new StructurePlaceSettings()).setRotation(pRotation).setMirror(pMirror).setRotationPivot(pPos).addProcessor(blockignoreprocessor).addProcessor(new RuleProcessor(list)).addProcessor(new BlockAgeProcessor(pProperties.mossiness)).addProcessor(new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE)).addProcessor(new LavaSubmergedBlockProcessor());
+        StructurePlaceSettings structureplacesettings =
+                (new StructurePlaceSettings())
+                        .setRotation(pRotation)
+                        .setMirror(pMirror)
+                        .setRotationPivot(pPos)
+                        .addProcessor(blockignoreprocessor)
+                        .addProcessor(new RuleProcessor(list))
+                        .addProcessor(new BlockAgeProcessor(pProperties.mossiness))
+                        .addProcessor(new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE))
+                        .addProcessor(new LavaSubmergedBlockProcessor());
         if (pProperties.replaceWithBlackstone) {
             structureplacesettings.addProcessor(BlackstoneReplaceProcessor.INSTANCE);
         }
@@ -121,21 +154,21 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
             this.spreadNetherrack(pRandom, pLevel);
             this.addNetherrackDripColumnsBelowPortal(pRandom, pLevel);
             if (this.properties.vines || this.properties.overgrown) {
-                BlockPos.betweenClosedStream(this.getBoundingBox()).forEach((p_229127_) -> {
-                    if (this.properties.vines) {
-                        this.maybeAddVines(pRandom, pLevel, p_229127_);
-                    }
+                BlockPos.betweenClosedStream(this.getBoundingBox())
+                        .forEach(p_229127_ -> {
+                            if (this.properties.vines) {
+                                this.maybeAddVines(pRandom, pLevel, p_229127_);
+                            }
 
-                    if (this.properties.overgrown) {
-                        this.maybeAddLeavesAbove(pRandom, pLevel, p_229127_);
-                    }
-                });
+                            if (this.properties.overgrown) {
+                                this.maybeAddLeavesAbove(pRandom, pLevel, p_229127_);
+                            }
+                        });
             }
         }
     }
 
-    protected void handleDataMarker(String pName, BlockPos pPos, ServerLevelAccessor pLevel, RandomSource pRandom, BoundingBox pBox) {
-    }
+    protected void handleDataMarker(String pName, BlockPos pPos, ServerLevelAccessor pLevel, RandomSource pRandom, BoundingBox pBox) {}
 
     private void maybeAddVines(RandomSource pRandom, LevelAccessor pLevel, BlockPos pPos) {
         BlockState blockstate = pLevel.getBlockState(pPos);
@@ -170,8 +203,8 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
         if (WorldBounds.localSpanExceeds(j, i) || WorldBounds.localSpanExceeds(l, k)) {
             throw new IllegalArgumentException("Portal footprint exceeds safe local span");
         }
-        for (Int1088 i1 = i;; i1 = WorldBounds.addBlockOffset(i1, 1L)) {
-            for (Int1088 j1 = k;; j1 = WorldBounds.addBlockOffset(j1, 1L)) {
+        for (Int1088 i1 = i; ; i1 = WorldBounds.addBlockOffset(i1, 1L)) {
+            for (Int1088 j1 = k; ; j1 = WorldBounds.addBlockOffset(j1, 1L)) {
                 BlockPos blockpos = new BlockPos(i1, this.boundingBox.minY(), j1);
                 if (pLevel.getBlockState(blockpos).is(Blocks.NETHERRACK)) {
                     this.addNetherrackDripColumn(pRandom, pLevel, blockpos.below());
@@ -207,8 +240,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
         Int1088 j = blockpos.getZ();
         float[] afloat = new float[] {1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 0.9F, 0.9F, 0.8F, 0.7F, 0.6F, 0.4F, 0.2F};
         int k = afloat.length;
-        if (this.boundingBox.getXSpan().compareTo(Int1088.fromLong(Integer.MAX_VALUE)) > 0
-                || this.boundingBox.getZSpan().compareTo(Int1088.fromLong(Integer.MAX_VALUE)) > 0) {
+        if (this.boundingBox.getXSpan().compareTo(Int1088.fromLong(Integer.MAX_VALUE)) > 0 || this.boundingBox.getZSpan().compareTo(Int1088.fromLong(Integer.MAX_VALUE)) > 0) {
             throw new IllegalArgumentException("Portal dimensions exceed local int range");
         }
         int l = Math.toIntExact((this.boundingBox.getXSpan().lowLimb() + this.boundingBox.getZSpan().lowLimb()) / 2);
@@ -221,8 +253,8 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
         Int1088 i2 = WorldBounds.subtractBlockOffset(j, k);
         Int1088 j2 = WorldBounds.addBlockOffset(j, k);
 
-        for (Int1088 k2 = k1;; k2 = WorldBounds.addBlockOffset(k2, 1L)) {
-            for (Int1088 l2 = i2;; l2 = WorldBounds.addBlockOffset(l2, 1L)) {
+        for (Int1088 k2 = k1; ; k2 = WorldBounds.addBlockOffset(k2, 1L)) {
+            for (Int1088 l2 = i2; ; l2 = WorldBounds.addBlockOffset(l2, 1L)) {
                 double i3 = WorldBounds.distance(k2, i) + WorldBounds.distance(l2, j);
                 double j3 = Math.max(0.0D, i3 + (double) i1);
                 if (j3 < (double) k) {
@@ -283,27 +315,42 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
     }
 
     public static class Properties {
-        public static final Codec<RuinedPortalPiece.Properties> CODEC = RecordCodecBuilder.create((p_229214_) -> {
-            return p_229214_.group(Codec.BOOL.fieldOf("cold").forGetter((p_229226_) -> {
-                                return p_229226_.cold;
-                            }),
-                                    Codec.FLOAT.fieldOf("mossiness").forGetter((p_229224_) -> {
-                                        return p_229224_.mossiness;
-                                    }),
-                                    Codec.BOOL.fieldOf("air_pocket").forGetter((p_229222_) -> {
-                                        return p_229222_.airPocket;
-                                    }),
-                                    Codec.BOOL.fieldOf("overgrown").forGetter((p_229220_) -> {
-                                        return p_229220_.overgrown;
-                                    }),
-                                    Codec.BOOL.fieldOf("vines").forGetter((p_229218_) -> {
-                                        return p_229218_.vines;
-                                    }),
-                                    Codec.BOOL.fieldOf("replace_with_blackstone").forGetter((p_229216_) -> {
-                                        return p_229216_.replaceWithBlackstone;
-                                    }))
-                    .apply(p_229214_, RuinedPortalPiece.Properties::new);
-        });
+        public static final Codec<RuinedPortalPiece.Properties> CODEC =
+                RecordCodecBuilder.create(p_229214_ -> {
+                    return p_229214_
+                            .group(
+                                    Codec.BOOL
+                                            .fieldOf("cold")
+                                            .forGetter(p_229226_ -> {
+                                                return p_229226_.cold;
+                                            }),
+                                    Codec.FLOAT
+                                            .fieldOf("mossiness")
+                                            .forGetter(p_229224_ -> {
+                                                return p_229224_.mossiness;
+                                            }),
+                                    Codec.BOOL
+                                            .fieldOf("air_pocket")
+                                            .forGetter(p_229222_ -> {
+                                                return p_229222_.airPocket;
+                                            }),
+                                    Codec.BOOL
+                                            .fieldOf("overgrown")
+                                            .forGetter(p_229220_ -> {
+                                                return p_229220_.overgrown;
+                                            }),
+                                    Codec.BOOL
+                                            .fieldOf("vines")
+                                            .forGetter(p_229218_ -> {
+                                                return p_229218_.vines;
+                                            }),
+                                    Codec.BOOL
+                                            .fieldOf("replace_with_blackstone")
+                                            .forGetter(p_229216_ -> {
+                                                return p_229216_.replaceWithBlackstone;
+                                            }))
+                            .apply(p_229214_, RuinedPortalPiece.Properties::new);
+                });
         public boolean cold;
         public float mossiness;
         public boolean airPocket;
@@ -311,8 +358,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
         public boolean vines;
         public boolean replaceWithBlackstone;
 
-        public Properties() {
-        }
+        public Properties() {}
 
         public Properties(boolean p_229207_, float p_229208_, boolean p_229209_, boolean p_229210_, boolean p_229211_, boolean p_229212_) {
             this.cold = p_229207_;

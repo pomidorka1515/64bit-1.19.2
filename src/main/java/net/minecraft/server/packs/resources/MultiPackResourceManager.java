@@ -1,6 +1,13 @@
 package net.minecraft.server.packs.resources;
 
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackResources;
+import net.minecraft.server.packs.PackType;
+
+import org.slf4j.Logger;
+
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
@@ -10,11 +17,8 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
+
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.PackResources;
-import net.minecraft.server.packs.PackType;
-import org.slf4j.Logger;
 
 public class MultiPackResourceManager implements CloseableResourceManager {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -24,18 +28,23 @@ public class MultiPackResourceManager implements CloseableResourceManager {
     public MultiPackResourceManager(PackType pType, List<PackResources> pPacks) {
         this.packs = List.copyOf(pPacks);
         Map<String, FallbackResourceManager> map = new HashMap<>();
-        List<String> list = pPacks.stream().flatMap((p_215471_) -> {
-                                                  return p_215471_.getNamespaces(pType).stream();
-                                              })
-                                    .distinct()
-                                    .toList();
+        List<String> list =
+                pPacks.stream()
+                        .flatMap(p_215471_ -> {
+                            return p_215471_.getNamespaces(pType).stream();
+                        })
+                        .distinct()
+                        .toList();
 
         for (PackResources packresources : pPacks) {
             ResourceFilterSection resourcefiltersection = this.getPackFilterSection(packresources);
             Set<String> set = packresources.getNamespaces(pType);
-            Predicate<ResourceLocation> predicate = resourcefiltersection != null ? (p_215474_) -> {
-                return resourcefiltersection.isPathFiltered(p_215474_.getPath());
-            } : null;
+            Predicate<ResourceLocation> predicate =
+                    resourcefiltersection != null
+                            ? p_215474_ -> {
+                                return resourcefiltersection.isPathFiltered(p_215474_.getPath());
+                            }
+                            : null;
 
             for (String s : list) {
                 boolean flag = set.contains(s);

@@ -7,8 +7,7 @@ import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorPreset;
 public class FlatLevelGeneratorPresetTags {
     public static final TagKey<FlatLevelGeneratorPreset> VISIBLE = create("visible");
 
-    private FlatLevelGeneratorPresetTags() {
-    }
+    private FlatLevelGeneratorPresetTags() {}
 
     private static TagKey<FlatLevelGeneratorPreset> create(String pName) {
         return TagKey.create(Registry.FLAT_LEVEL_GENERATOR_PRESET_REGISTRY, new ResourceLocation(pName));

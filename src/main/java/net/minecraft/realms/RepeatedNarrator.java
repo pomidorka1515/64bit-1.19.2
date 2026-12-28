@@ -1,12 +1,14 @@
 package net.minecraft.realms;
 
 import com.google.common.util.concurrent.RateLimiter;
-import java.time.Duration;
-import java.util.concurrent.atomic.AtomicReference;
+
 import net.minecraft.client.GameNarrator;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.time.Duration;
+import java.util.concurrent.atomic.AtomicReference;
 
 @OnlyIn(Dist.CLIENT)
 public class RepeatedNarrator {
@@ -18,9 +20,10 @@ public class RepeatedNarrator {
     }
 
     public void narrate(GameNarrator pNarrator, Component pNarration) {
-        RepeatedNarrator.Params repeatednarrator$params = this.params.updateAndGet((p_175080_) -> {
-            return p_175080_ != null && pNarration.equals(p_175080_.narration) ? p_175080_ : new RepeatedNarrator.Params(pNarration, RateLimiter.create((double) this.permitsPerSecond));
-        });
+        RepeatedNarrator.Params repeatednarrator$params =
+                this.params.updateAndGet(p_175080_ -> {
+                    return p_175080_ != null && pNarration.equals(p_175080_.narration) ? p_175080_ : new RepeatedNarrator.Params(pNarration, RateLimiter.create((double) this.permitsPerSecond));
+                });
         if (repeatednarrator$params.rateLimiter.tryAcquire(1)) {
             pNarrator.sayNow(pNarration);
         }

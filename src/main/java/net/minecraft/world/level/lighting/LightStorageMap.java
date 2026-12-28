@@ -1,5 +1,8 @@
 package net.minecraft.world.level.lighting;
 
+import net.minecraft.core.SectionPos;
+import net.minecraft.core.Vec3i;
+
 import java.util.AbstractMap;
 import java.util.AbstractSet;
 import java.util.Arrays;
@@ -8,14 +11,8 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import net.minecraft.core.Vec3i;
-import net.minecraft.core.SectionPos;
 
-/**
- * Single-writer, bucket-copy-on-write map for published light snapshots. A copy
- * shares immutable buckets, not a chain of earlier snapshots. DataLayer values
- * still use the storage's existing per-section copy-on-write protocol.
- */
+/** Single-writer, bucket-copy-on-write map for published light snapshots. A copy shares immutable buckets, not a chain of earlier snapshots. DataLayer values still use the storage's existing per-section copy-on-write protocol. */
 final class LightStorageMap<K, V> extends AbstractMap<K, V> {
     private static final int BUCKET_COUNT = 256;
     private final Bucket<K, V>[] buckets;
@@ -135,7 +132,9 @@ final class LightStorageMap<K, V> extends AbstractMap<K, V> {
     @Override
     public Set<Entry<K, V>> entrySet() {
         return new AbstractSet<>() {
-            public int size() { return LightStorageMap.this.size; }
+            public int size() {
+                return LightStorageMap.this.size;
+            }
 
             public Iterator<Entry<K, V>> iterator() {
                 return new Iterator<>() {
@@ -190,15 +189,16 @@ final class LightStorageMap<K, V> extends AbstractMap<K, V> {
             int slot = (hash >>> 8) & mask;
             Object stored;
             while ((stored = this.keys[slot]) != null) {
-                if (stored == masked || (stored != DELETED && this.hashes[slot] == hash
-                        && masked.equals(stored))) return slot;
+                if (stored == masked || (stored != DELETED && this.hashes[slot] == hash && masked.equals(stored))) return slot;
                 slot = (slot + 1) & mask;
             }
             return -1;
         }
 
         @SuppressWarnings("unchecked")
-        V value(int slot) { return (V) this.values[slot]; }
+        V value(int slot) {
+            return (V) this.values[slot];
+        }
 
         void insert(Object key, Object value, int hash) {
             if ((this.used + 1) * 3 >= this.keys.length * 2) {
@@ -230,10 +230,12 @@ final class LightStorageMap<K, V> extends AbstractMap<K, V> {
         Iterator<Entry<K, V>> iterator() {
             return new Iterator<>() {
                 private int slot;
+
                 public boolean hasNext() {
                     while (this.slot < keys.length && (keys[this.slot] == null || keys[this.slot] == DELETED)) ++this.slot;
                     return this.slot < keys.length;
                 }
+
                 @SuppressWarnings("unchecked")
                 public Entry<K, V> next() {
                     if (!this.hasNext()) throw new java.util.NoSuchElementException();

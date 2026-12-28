@@ -6,10 +6,12 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
+
+import net.minecraft.util.RandomSource;
+
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
-import net.minecraft.util.RandomSource;
 
 public class ShufflingList<U> {
     protected final List<ShufflingList.WeightedEntry<U>> entries;
@@ -24,9 +26,13 @@ public class ShufflingList<U> {
     }
 
     public static <U> Codec<ShufflingList<U>> codec(Codec<U> pCodec) {
-        return ShufflingList.WeightedEntry.<U>codec(pCodec).listOf().xmap(ShufflingList::new, (p_147926_) -> {
-            return p_147926_.entries;
-        });
+        return ShufflingList.WeightedEntry.<U>codec(pCodec)
+                .listOf()
+                .xmap(
+                        ShufflingList::new,
+                        p_147926_ -> {
+                            return p_147926_.entries;
+                        });
     }
 
     public ShufflingList<U> add(U pData, int pWeight) {
@@ -35,7 +41,7 @@ public class ShufflingList<U> {
     }
 
     public ShufflingList<U> shuffle() {
-        this.entries.forEach((p_147924_) -> {
+        this.entries.forEach(p_147924_ -> {
             p_147924_.setRandom(this.random.nextFloat());
         });
         this.entries.sort(Comparator.comparingDouble(ShufflingList.WeightedEntry::getRandWeight));
@@ -84,10 +90,12 @@ public class ShufflingList<U> {
             return new Codec<ShufflingList.WeightedEntry<E>>() {
                 public <T> DataResult<Pair<ShufflingList.WeightedEntry<E>, T>> decode(DynamicOps<T> p_147962_, T p_147963_) {
                     Dynamic<T> dynamic = new Dynamic<>(p_147962_, p_147963_);
-                    return dynamic.get("data").flatMap(pCodec::parse).map((p_147957_) -> {
-                                                                            return new ShufflingList.WeightedEntry<>(p_147957_, dynamic.get("weight").asInt(1));
-                                                                        })
-                            .map((p_147960_) -> {
+                    return dynamic.get("data")
+                            .flatMap(pCodec::parse)
+                            .map(p_147957_ -> {
+                                return new ShufflingList.WeightedEntry<>(p_147957_, dynamic.get("weight").asInt(1));
+                            })
+                            .map(p_147960_ -> {
                                 return Pair.of(p_147960_, p_147962_.empty());
                             });
                 }

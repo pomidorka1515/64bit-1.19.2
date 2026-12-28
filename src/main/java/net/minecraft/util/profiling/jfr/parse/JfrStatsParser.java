@@ -3,6 +3,18 @@ package net.minecraft.util.profiling.jfr.parse;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Pair;
+
+import jdk.jfr.consumer.RecordedEvent;
+import jdk.jfr.consumer.RecordingFile;
+
+import net.minecraft.util.profiling.jfr.stats.ChunkGenStat;
+import net.minecraft.util.profiling.jfr.stats.CpuLoadStat;
+import net.minecraft.util.profiling.jfr.stats.FileIOStat;
+import net.minecraft.util.profiling.jfr.stats.GcHeapStat;
+import net.minecraft.util.profiling.jfr.stats.NetworkPacketSummary;
+import net.minecraft.util.profiling.jfr.stats.ThreadAllocationStat;
+import net.minecraft.util.profiling.jfr.stats.TickTimeStat;
+
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
@@ -15,16 +27,8 @@ import java.util.NoSuchElementException;
 import java.util.Spliterators;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
+
 import javax.annotation.Nullable;
-import jdk.jfr.consumer.RecordedEvent;
-import jdk.jfr.consumer.RecordingFile;
-import net.minecraft.util.profiling.jfr.stats.ChunkGenStat;
-import net.minecraft.util.profiling.jfr.stats.CpuLoadStat;
-import net.minecraft.util.profiling.jfr.stats.FileIOStat;
-import net.minecraft.util.profiling.jfr.stats.GcHeapStat;
-import net.minecraft.util.profiling.jfr.stats.NetworkPacketSummary;
-import net.minecraft.util.profiling.jfr.stats.ThreadAllocationStat;
-import net.minecraft.util.profiling.jfr.stats.TickTimeStat;
 
 public class JfrStatsParser {
     private Instant recordingStarted = Instant.EPOCH;
@@ -40,8 +44,7 @@ public class JfrStatsParser {
     private final List<GcHeapStat> gcHeapStats = Lists.newArrayList();
     private final List<ThreadAllocationStat> threadAllocationStats = Lists.newArrayList();
     private final List<TickTimeStat> tickTimes = Lists.newArrayList();
-    @Nullable
-    private Duration worldCreationDuration = null;
+    @Nullable private Duration worldCreationDuration = null;
 
     private JfrStatsParser(Stream<RecordedEvent> pEvents) {
         this.capture(pEvents);
@@ -53,23 +56,24 @@ public class JfrStatsParser {
 
             JfrStatsResult jfrstatsresult;
             try {
-                Iterator<RecordedEvent> iterator = new Iterator<RecordedEvent>() {
-                    public boolean hasNext() {
-                        return recordingfile.hasMoreEvents();
-                    }
-
-                    public RecordedEvent next() {
-                        if (!this.hasNext()) {
-                            throw new NoSuchElementException();
-                        } else {
-                            try {
-                                return recordingfile.readEvent();
-                            } catch (IOException ioexception1) {
-                                throw new UncheckedIOException(ioexception1);
+                Iterator<RecordedEvent> iterator =
+                        new Iterator<RecordedEvent>() {
+                            public boolean hasNext() {
+                                return recordingfile.hasMoreEvents();
                             }
-                        }
-                    }
-                };
+
+                            public RecordedEvent next() {
+                                if (!this.hasNext()) {
+                                    throw new NoSuchElementException();
+                                } else {
+                                    try {
+                                        return recordingfile.readEvent();
+                                    } catch (IOException ioexception1) {
+                                        throw new UncheckedIOException(ioexception1);
+                                    }
+                                }
+                            }
+                        };
                 Stream<RecordedEvent> stream = StreamSupport.stream(Spliterators.spliteratorUnknownSize(iterator, 1297), false);
                 jfrstatsresult = (new JfrStatsParser(stream)).results();
             } catch (Throwable throwable1) {
@@ -91,11 +95,24 @@ public class JfrStatsParser {
 
     private JfrStatsResult results() {
         Duration duration = Duration.between(this.recordingStarted, this.recordingEnded);
-        return new JfrStatsResult(this.recordingStarted, this.recordingEnded, duration, this.worldCreationDuration, this.tickTimes, this.cpuLoadStat, GcHeapStat.summary(duration, this.gcHeapStats, this.gcTotalDuration, this.garbageCollections), ThreadAllocationStat.summary(this.threadAllocationStats), collectPacketStats(duration, this.receivedPackets), collectPacketStats(duration, this.sentPackets), FileIOStat.summary(duration, this.fileWrites), FileIOStat.summary(duration, this.fileReads), this.chunkGenStats);
+        return new JfrStatsResult(
+                this.recordingStarted,
+                this.recordingEnded,
+                duration,
+                this.worldCreationDuration,
+                this.tickTimes,
+                this.cpuLoadStat,
+                GcHeapStat.summary(duration, this.gcHeapStats, this.gcTotalDuration, this.garbageCollections),
+                ThreadAllocationStat.summary(this.threadAllocationStats),
+                collectPacketStats(duration, this.receivedPackets),
+                collectPacketStats(duration, this.sentPackets),
+                FileIOStat.summary(duration, this.fileWrites),
+                FileIOStat.summary(duration, this.fileReads),
+                this.chunkGenStats);
     }
 
     private void capture(Stream<RecordedEvent> pEvents) {
-        pEvents.forEach((p_185457_) -> {
+        pEvents.forEach(p_185457_ -> {
             if (p_185457_.getEndTime().isAfter(this.recordingEnded) || this.recordingEnded.equals(Instant.EPOCH)) {
                 this.recordingEnded = p_185457_.getEndTime();
             }
@@ -143,9 +160,13 @@ public class JfrStatsParser {
     }
 
     private void incrementPacket(RecordedEvent p_185459_, int p_185460_, Map<NetworkPacketSummary.PacketIdentification, JfrStatsParser.MutableCountAndSize> p_185461_) {
-        p_185461_.computeIfAbsent(NetworkPacketSummary.PacketIdentification.from(p_185459_), (p_185446_) -> {
-                     return new JfrStatsParser.MutableCountAndSize();
-                 }).increment(p_185460_);
+        p_185461_
+                .computeIfAbsent(
+                        NetworkPacketSummary.PacketIdentification.from(p_185459_),
+                        p_185446_ -> {
+                            return new JfrStatsParser.MutableCountAndSize();
+                        })
+                .increment(p_185460_);
     }
 
     private void appendFileIO(RecordedEvent p_185463_, List<FileIOStat> p_185464_, String p_185465_) {
@@ -153,10 +174,12 @@ public class JfrStatsParser {
     }
 
     private static NetworkPacketSummary collectPacketStats(Duration p_185450_, Map<NetworkPacketSummary.PacketIdentification, JfrStatsParser.MutableCountAndSize> p_185451_) {
-        List<Pair<NetworkPacketSummary.PacketIdentification, NetworkPacketSummary.PacketCountAndSize>> list = p_185451_.entrySet().stream().map((p_185453_) -> {
-                                                                                                                                               return Pair.of(p_185453_.getKey(), p_185453_.getValue().toCountAndSize());
-                                                                                                                                           })
-                                                                                                                      .toList();
+        List<Pair<NetworkPacketSummary.PacketIdentification, NetworkPacketSummary.PacketCountAndSize>> list =
+                p_185451_.entrySet().stream()
+                        .map(p_185453_ -> {
+                            return Pair.of(p_185453_.getKey(), p_185453_.getValue().toCountAndSize());
+                        })
+                        .toList();
         return new NetworkPacketSummary(p_185450_, list);
     }
 

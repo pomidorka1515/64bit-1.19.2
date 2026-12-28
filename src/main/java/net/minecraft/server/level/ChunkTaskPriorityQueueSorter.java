@@ -4,6 +4,16 @@ import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Sets;
 import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.Util;
+import net.minecraft.util.Unit;
+import net.minecraft.util.thread.ProcessorHandle;
+import net.minecraft.util.thread.ProcessorMailbox;
+import net.minecraft.util.thread.StrictQueue;
+import net.minecraft.world.level.ChunkPos;
+
+import org.slf4j.Logger;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -15,13 +25,6 @@ import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.minecraft.Util;
-import net.minecraft.util.Unit;
-import net.minecraft.util.thread.ProcessorHandle;
-import net.minecraft.util.thread.ProcessorMailbox;
-import net.minecraft.util.thread.StrictQueue;
-import net.minecraft.world.level.ChunkPos;
-import org.slf4j.Logger;
 
 public class ChunkTaskPriorityQueueSorter implements ChunkHolder.LevelChangeListener, AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -30,9 +33,14 @@ public class ChunkTaskPriorityQueueSorter implements ChunkHolder.LevelChangeList
     private final ProcessorMailbox<StrictQueue.IntRunnable> mailbox;
 
     public ChunkTaskPriorityQueueSorter(List<ProcessorHandle<?>> p_140555_, Executor p_140556_, int p_140557_) {
-        this.queues = p_140555_.stream().collect(Collectors.toMap(Function.identity(), (p_140561_) -> {
-            return new ChunkTaskPriorityQueue<>(p_140561_.name() + "_queue", p_140557_);
-        }));
+        this.queues =
+                p_140555_.stream()
+                        .collect(
+                                Collectors.toMap(
+                                        Function.identity(),
+                                        p_140561_ -> {
+                                            return new ChunkTaskPriorityQueue<>(p_140561_.name() + "_queue", p_140557_);
+                                        }));
         this.sleeping = Sets.newHashSet(p_140555_);
         this.mailbox = new ProcessorMailbox<>(new StrictQueue.FixedPriorityQueue(4), p_140556_, "sorter");
     }
@@ -46,12 +54,15 @@ public class ChunkTaskPriorityQueueSorter implements ChunkHolder.LevelChangeList
     }
 
     public static ChunkTaskPriorityQueueSorter.Message<Runnable> message(Runnable pTask, ChunkPos pPos, IntSupplier pLevel) {
-        return new ChunkTaskPriorityQueueSorter.Message<>((p_140634_) -> {
-            return () -> {
-                pTask.run();
-                p_140634_.tell(Unit.INSTANCE);
-            };
-        }, pPos, pLevel);
+        return new ChunkTaskPriorityQueueSorter.Message<>(
+                p_140634_ -> {
+                    return () -> {
+                        pTask.run();
+                        p_140634_.tell(Unit.INSTANCE);
+                    };
+                },
+                pPos,
+                pLevel);
     }
 
     public static ChunkTaskPriorityQueueSorter.Message<Runnable> message(ChunkHolder pChunkHolder, Runnable pTask) {
@@ -67,84 +78,115 @@ public class ChunkTaskPriorityQueueSorter implements ChunkHolder.LevelChangeList
     }
 
     public <T> ProcessorHandle<ChunkTaskPriorityQueueSorter.Message<T>> getProcessor(ProcessorHandle<T> p_140605_, boolean p_140606_) {
-        return this.mailbox.<ProcessorHandle<ChunkTaskPriorityQueueSorter.Message<T>>>ask((p_140610_) -> {
-                               return new StrictQueue.IntRunnable(0, () -> {
-                                   this.getQueue(p_140605_);
-                                   p_140610_.tell(ProcessorHandle.of("chunk priority sorter around " + p_140605_.name(), (p_143176_) -> {
-                                       this.submit(p_140605_, ((Message<T>) p_143176_).task, ((Message<T>) p_143176_).pos, ((Message<T>) p_143176_).level, p_140606_);
-                                   }));
-                               });
-                           })
+        return this.mailbox
+                .<ProcessorHandle<ChunkTaskPriorityQueueSorter.Message<T>>>ask(p_140610_ -> {
+                    return new StrictQueue.IntRunnable(
+                            0,
+                            () -> {
+                                this.getQueue(p_140605_);
+                                p_140610_.tell(
+                                        ProcessorHandle.of(
+                                                "chunk priority sorter around " + p_140605_.name(),
+                                                p_143176_ -> {
+                                                    this.submit(p_140605_, ((Message<T>) p_143176_).task, ((Message<T>) p_143176_).pos, ((Message<T>) p_143176_).level, p_140606_);
+                                                }));
+                            });
+                })
                 .join();
     }
 
     public ProcessorHandle<ChunkTaskPriorityQueueSorter.Release> getReleaseProcessor(ProcessorHandle<Runnable> p_140568_) {
-        return this.mailbox.<ProcessorHandle<ChunkTaskPriorityQueueSorter.Release>>ask((p_140581_) -> {
-                               return new StrictQueue.IntRunnable(0, () -> {
-                                   p_140581_.tell(ProcessorHandle.of("chunk priority sorter around " + p_140568_.name(), (p_143165_) -> {
-                                       this.release(p_140568_, ((Release) p_143165_).pos, ((Release) p_143165_).task, ((Release) p_143165_).clearQueue);
-                                   }));
-                               });
-                           })
+        return this.mailbox
+                .<ProcessorHandle<ChunkTaskPriorityQueueSorter.Release>>ask(p_140581_ -> {
+                    return new StrictQueue.IntRunnable(
+                            0,
+                            () -> {
+                                p_140581_.tell(
+                                        ProcessorHandle.of(
+                                                "chunk priority sorter around " + p_140568_.name(),
+                                                p_143165_ -> {
+                                                    this.release(p_140568_, ((Release) p_143165_).pos, ((Release) p_143165_).task, ((Release) p_143165_).clearQueue);
+                                                }));
+                            });
+                })
                 .join();
     }
 
     public void onLevelChange(ChunkPos p_140616_, IntSupplier p_140617_, int p_140618_, IntConsumer p_140619_) {
-        this.mailbox.tell(new StrictQueue.IntRunnable(0, () -> {
-            int i = p_140617_.getAsInt();
-            this.queues.values().forEach((p_143155_) -> {
-                p_143155_.resortChunkTasks(i, p_140616_, p_140618_);
-            });
-            p_140619_.accept(p_140618_);
-        }));
+        this.mailbox.tell(
+                new StrictQueue.IntRunnable(
+                        0,
+                        () -> {
+                            int i = p_140617_.getAsInt();
+                            this.queues
+                                    .values()
+                                    .forEach(p_143155_ -> {
+                                        p_143155_.resortChunkTasks(i, p_140616_, p_140618_);
+                                    });
+                            p_140619_.accept(p_140618_);
+                        }));
     }
 
     private <T> void release(ProcessorHandle<T> p_140570_, ChunkPos p_140571_, Runnable p_140572_, boolean p_140573_) {
-        this.mailbox.tell(new StrictQueue.IntRunnable(1, () -> {
-            ChunkTaskPriorityQueue<Function<ProcessorHandle<Unit>, T>> chunktaskpriorityqueue = this.getQueue(p_140570_);
-            chunktaskpriorityqueue.release(p_140571_, p_140573_);
-            if (this.sleeping.remove(p_140570_)) {
-                this.pollTask(chunktaskpriorityqueue, p_140570_);
-            }
+        this.mailbox.tell(
+                new StrictQueue.IntRunnable(
+                        1,
+                        () -> {
+                            ChunkTaskPriorityQueue<Function<ProcessorHandle<Unit>, T>> chunktaskpriorityqueue = this.getQueue(p_140570_);
+                            chunktaskpriorityqueue.release(p_140571_, p_140573_);
+                            if (this.sleeping.remove(p_140570_)) {
+                                this.pollTask(chunktaskpriorityqueue, p_140570_);
+                            }
 
-            p_140572_.run();
-        }));
+                            p_140572_.run();
+                        }));
     }
 
     private <T> void submit(ProcessorHandle<T> p_140590_, Function<ProcessorHandle<Unit>, T> p_140591_, ChunkPos p_140592_, IntSupplier p_140593_, boolean p_140594_) {
-        this.mailbox.tell(new StrictQueue.IntRunnable(2, () -> {
-            ChunkTaskPriorityQueue<Function<ProcessorHandle<Unit>, T>> chunktaskpriorityqueue = this.getQueue(p_140590_);
-            int i = p_140593_.getAsInt();
-            chunktaskpriorityqueue.submit(Optional.of(p_140591_), p_140592_, i);
-            if (p_140594_) {
-                chunktaskpriorityqueue.submit(Optional.empty(), p_140592_, i);
-            }
+        this.mailbox.tell(
+                new StrictQueue.IntRunnable(
+                        2,
+                        () -> {
+                            ChunkTaskPriorityQueue<Function<ProcessorHandle<Unit>, T>> chunktaskpriorityqueue = this.getQueue(p_140590_);
+                            int i = p_140593_.getAsInt();
+                            chunktaskpriorityqueue.submit(Optional.of(p_140591_), p_140592_, i);
+                            if (p_140594_) {
+                                chunktaskpriorityqueue.submit(Optional.empty(), p_140592_, i);
+                            }
 
-            if (this.sleeping.remove(p_140590_)) {
-                this.pollTask(chunktaskpriorityqueue, p_140590_);
-            }
-        }));
+                            if (this.sleeping.remove(p_140590_)) {
+                                this.pollTask(chunktaskpriorityqueue, p_140590_);
+                            }
+                        }));
     }
 
     private <T> void pollTask(ChunkTaskPriorityQueue<Function<ProcessorHandle<Unit>, T>> p_140646_, ProcessorHandle<T> p_140647_) {
-        this.mailbox.tell(new StrictQueue.IntRunnable(3, () -> {
-            Stream<Either<Function<ProcessorHandle<Unit>, T>, Runnable>> stream = p_140646_.pop();
-            if (stream == null) {
-                this.sleeping.add(p_140647_);
-            } else {
-                CompletableFuture.allOf(stream.map((p_143172_) -> {
-                                                  return p_143172_.map(p_140647_::ask, (p_143180_) -> {
-                                                      p_143180_.run();
-                                                      return CompletableFuture.completedFuture(Unit.INSTANCE);
-                                                  });
-                                              }).toArray((p_212890_) -> {
-                                     return new CompletableFuture[p_212890_];
-                                 }))
-                        .thenAccept((p_212894_) -> {
-                            this.pollTask(p_140646_, p_140647_);
-                        });
-            }
-        }));
+        this.mailbox.tell(
+                new StrictQueue.IntRunnable(
+                        3,
+                        () -> {
+                            Stream<Either<Function<ProcessorHandle<Unit>, T>, Runnable>> stream = p_140646_.pop();
+                            if (stream == null) {
+                                this.sleeping.add(p_140647_);
+                            } else {
+                                CompletableFuture.allOf(
+                                                stream.map(
+                                                                p_143172_ -> {
+                                                                    return p_143172_.map(
+                                                                            p_140647_::ask,
+                                                                            p_143180_ -> {
+                                                                                p_143180_.run();
+                                                                                return CompletableFuture.completedFuture(Unit.INSTANCE);
+                                                                            });
+                                                                })
+                                                        .toArray(p_212890_ -> {
+                                                            return new CompletableFuture[p_212890_];
+                                                        }))
+                                        .thenAccept(p_212894_ -> {
+                                            this.pollTask(p_140646_, p_140647_);
+                                        });
+                            }
+                        }));
     }
 
     private <T> ChunkTaskPriorityQueue<Function<ProcessorHandle<Unit>, T>> getQueue(ProcessorHandle<T> p_140653_) {
@@ -158,15 +200,22 @@ public class ChunkTaskPriorityQueueSorter implements ChunkHolder.LevelChangeList
 
     @VisibleForTesting
     public String getDebugStatus() {
-        return (String) this.queues.entrySet().stream().map((p_212898_) -> {
-                                                           return p_212898_.getKey().name() + "=[" + (String) p_212898_.getValue().getAcquired().stream().map((p_212896_) -> {
-                                                                                                                                                             return p_212896_ + ":" + p_212896_;
-                                                                                                                                                         })
-                                                                                                             .collect(Collectors.joining(","))
-                                                                   + "]";
-                                                       })
-                       .collect(Collectors.joining(","))
-                + ", s=" + this.sleeping.size();
+        return (String)
+                        this.queues.entrySet().stream()
+                                .map(p_212898_ -> {
+                                    return p_212898_.getKey().name()
+                                            + "=["
+                                            + (String)
+                                                    p_212898_.getValue().getAcquired().stream()
+                                                            .map(p_212896_ -> {
+                                                                return p_212896_ + ":" + p_212896_;
+                                                            })
+                                                            .collect(Collectors.joining(","))
+                                            + "]";
+                                })
+                                .collect(Collectors.joining(","))
+                + ", s="
+                + this.sleeping.size();
     }
 
     public void close() {

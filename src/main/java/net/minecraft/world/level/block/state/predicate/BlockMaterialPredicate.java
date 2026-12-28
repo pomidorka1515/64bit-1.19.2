@@ -1,16 +1,19 @@
 package net.minecraft.world.level.block.state.predicate;
 
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Material;
 
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
+
 public class BlockMaterialPredicate implements Predicate<BlockState> {
-    private static final BlockMaterialPredicate AIR = new BlockMaterialPredicate(Material.AIR) {
-        public boolean test(@Nullable BlockState p_61269_) {
-            return p_61269_ != null && p_61269_.isAir();
-        }
-    };
+    private static final BlockMaterialPredicate AIR =
+            new BlockMaterialPredicate(Material.AIR) {
+                public boolean test(@Nullable BlockState p_61269_) {
+                    return p_61269_ != null && p_61269_.isAir();
+                }
+            };
     private final Material material;
 
     BlockMaterialPredicate(Material pMaterial) {

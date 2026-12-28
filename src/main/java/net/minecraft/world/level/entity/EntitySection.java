@@ -1,13 +1,16 @@
 package net.minecraft.world.level.entity;
 
 import com.mojang.logging.LogUtils;
-import java.util.Collection;
-import java.util.function.Consumer;
-import java.util.stream.Stream;
+
 import net.minecraft.util.ClassInstanceMultiMap;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.phys.AABB;
+
 import org.slf4j.Logger;
+
+import java.util.Collection;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 public class EntitySection<T extends EntityAccess> {
     private static final Logger LOGGER = LogUtils.getLogger();

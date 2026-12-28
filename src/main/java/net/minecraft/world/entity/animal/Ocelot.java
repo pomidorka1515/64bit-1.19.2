@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.animal;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -49,16 +48,16 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
+import javax.annotation.Nullable;
+
 public class Ocelot extends Animal {
     public static final double CROUCH_SPEED_MOD = 0.6D;
     public static final double WALK_SPEED_MOD = 0.8D;
     public static final double SPRINT_SPEED_MOD = 1.33D;
     private static final Ingredient TEMPT_INGREDIENT = Ingredient.of(Items.COD, Items.SALMON);
     private static final EntityDataAccessor<Boolean> DATA_TRUSTING = SynchedEntityData.defineId(Ocelot.class, EntityDataSerializers.BOOLEAN);
-    @Nullable
-    private Ocelot.OcelotAvoidEntityGoal<Player> ocelotAvoidPlayersGoal;
-    @Nullable
-    private Ocelot.OcelotTemptGoal temptGoal;
+    @Nullable private Ocelot.OcelotAvoidEntityGoal<Player> ocelotAvoidPlayersGoal;
+    @Nullable private Ocelot.OcelotTemptGoal temptGoal;
 
     public Ocelot(EntityType<? extends Ocelot> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
@@ -199,7 +198,13 @@ public class Ocelot extends Animal {
             double d0 = this.random.nextGaussian() * 0.02D;
             double d1 = this.random.nextGaussian() * 0.02D;
             double d2 = this.random.nextGaussian() * 0.02D;
-            this.level.addParticle(particleoptions, this.particlePosition((2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth(), this.random.nextDouble() * (double) this.getBbHeight() + 0.5D, (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth()), d0, d1, d2);
+            this.level.addParticle(
+                    particleoptions,
+                    this.particlePosition(
+                            (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth(), this.random.nextDouble() * (double) this.getBbHeight() + 0.5D, (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth()),
+                    d0,
+                    d1,
+                    d2);
         }
     }
 

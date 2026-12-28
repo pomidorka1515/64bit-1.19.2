@@ -14,10 +14,8 @@ public final class NoiseVertexPerformanceProbe {
                     splits[i] = new PreciseNoiseCoordinate.Split();
                     WorldgenCoordinate.scale(base.addSaturated(i), 684.412, -3, splits[i]);
                 }
-                long old = ClientHotspotPerformanceProbe.measure("vertices bits=" + bits + " independent",
-                        () -> hash(splits, false));
-                long next = ClientHotspotPerformanceProbe.measure("vertices bits=" + bits + " paired",
-                        () -> hash(splits, true));
+                long old = ClientHotspotPerformanceProbe.measure("vertices bits=" + bits + " independent", () -> hash(splits, false));
+                long next = ClientHotspotPerformanceProbe.measure("vertices bits=" + bits + " paired", () -> hash(splits, true));
                 if (old != next) throw new AssertionError("Vertex checksum mismatch");
             }
         }

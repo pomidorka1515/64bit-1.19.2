@@ -1,6 +1,5 @@
 package net.minecraft.world.level;
 
-import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
@@ -12,6 +11,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.function.Predicate;
 
 public class ClipContext {
     private final Vec3 from;
@@ -44,14 +45,13 @@ public class ClipContext {
         return this.fluid.canPick(pState) ? pState.getShape(pLevel, pPos) : Shapes.empty();
     }
 
-    public static enum Block implements ClipContext
-    .ShapeGetter {
+    public static enum Block implements ClipContext.ShapeGetter {
         COLLIDER(BlockBehaviour.BlockStateBase::getCollisionShape),
-                OUTLINE(BlockBehaviour.BlockStateBase::getShape),
-                VISUAL(BlockBehaviour.BlockStateBase::getVisualShape),
-                FALLDAMAGE_RESETTING((p_201982_, p_201983_, p_201984_, p_201985_) -> {
-                    return p_201982_.is(BlockTags.FALL_DAMAGE_RESETTING) ? Shapes.block() : Shapes.empty();
-                });
+        OUTLINE(BlockBehaviour.BlockStateBase::getShape),
+        VISUAL(BlockBehaviour.BlockStateBase::getVisualShape),
+        FALLDAMAGE_RESETTING((p_201982_, p_201983_, p_201984_, p_201985_) -> {
+            return p_201982_.is(BlockTags.FALL_DAMAGE_RESETTING) ? Shapes.block() : Shapes.empty();
+        });
 
         private final ClipContext.ShapeGetter shapeGetter;
 
@@ -65,14 +65,14 @@ public class ClipContext {
     }
 
     public static enum Fluid {
-        NONE((p_45736_) -> {
+        NONE(p_45736_ -> {
             return false;
         }),
         SOURCE_ONLY(FluidState::isSource),
-        ANY((p_45734_) -> {
+        ANY(p_45734_ -> {
             return !p_45734_.isEmpty();
         }),
-        WATER((p_201988_) -> {
+        WATER(p_201988_ -> {
             return p_201988_.is(FluidTags.WATER);
         });
 

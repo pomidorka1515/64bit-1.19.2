@@ -1,8 +1,9 @@
 package com.mojang.realmsclient;
 
-import java.util.Arrays;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Arrays;
 
 @OnlyIn(Dist.CLIENT)
 public class KeyCombo {

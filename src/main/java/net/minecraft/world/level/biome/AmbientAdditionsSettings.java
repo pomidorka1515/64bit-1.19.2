@@ -2,18 +2,25 @@ package net.minecraft.world.level.biome;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import net.minecraft.sounds.SoundEvent;
 
 public class AmbientAdditionsSettings {
-    public static final Codec<AmbientAdditionsSettings> CODEC = RecordCodecBuilder.create((p_47382_) -> {
-        return p_47382_.group(SoundEvent.CODEC.fieldOf("sound").forGetter((p_151642_) -> {
-                           return p_151642_.soundEvent;
-                       }),
-                               Codec.DOUBLE.fieldOf("tick_chance").forGetter((p_151640_) -> {
-                                   return p_151640_.tickChance;
-                               }))
-                .apply(p_47382_, AmbientAdditionsSettings::new);
-    });
+    public static final Codec<AmbientAdditionsSettings> CODEC =
+            RecordCodecBuilder.create(p_47382_ -> {
+                return p_47382_.group(
+                                SoundEvent.CODEC
+                                        .fieldOf("sound")
+                                        .forGetter(p_151642_ -> {
+                                            return p_151642_.soundEvent;
+                                        }),
+                                Codec.DOUBLE
+                                        .fieldOf("tick_chance")
+                                        .forGetter(p_151640_ -> {
+                                            return p_151640_.tickChance;
+                                        }))
+                        .apply(p_47382_, AmbientAdditionsSettings::new);
+            });
     private final SoundEvent soundEvent;
     private final double tickChance;
 

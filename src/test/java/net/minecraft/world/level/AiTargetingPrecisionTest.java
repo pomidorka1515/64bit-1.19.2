@@ -2,8 +2,6 @@ package net.minecraft.world.level;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.List;
-import java.util.function.Predicate;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.server.Bootstrap;
@@ -16,8 +14,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.SectorVec3;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.function.Predicate;
 
 class AiTargetingPrecisionTest {
     @BeforeAll
@@ -28,9 +30,7 @@ class AiTargetingPrecisionTest {
 
     @Test
     void nearestTargetUsesExactExplicitOriginAndNotSourceFeet() {
-        for (Int1088 coordinate : new Int1088[] {Int1088.fromLong(1L << 60), Int1088.fromLong(-(1L << 60)),
-                Int1088.of(-1L, 123L), Int1088.of(0L, -123L), Int1088.MIN,
-                Int1088.MAX.subtract(Int1088.fromLong(8L))}) {
+        for (Int1088 coordinate : new Int1088[] {Int1088.fromLong(1L << 60), Int1088.fromLong(-(1L << 60)), Int1088.of(-1L, 123L), Int1088.of(0L, -123L), Int1088.MIN, Int1088.MAX.subtract(Int1088.fromLong(8L))}) {
             SectorVec3 origin = SectorVec3.fromBlockAndFraction(coordinate, 0.5D, 64.0D, coordinate, 0.5D);
             LivingEntity source = new TestLivingEntity();
             LivingEntity far = new TestLivingEntity();
@@ -54,16 +54,22 @@ class AiTargetingPrecisionTest {
         LivingEntity blocking = new TestLivingEntity();
         spawning.applyExactPosition(position);
         blocking.applyExactPosition(position.add(0.125D, 0.0D, 0.0D));
-        var index = (net.minecraft.world.level.entity.LevelEntityGetter<Entity>) java.lang.reflect.Proxy.newProxyInstance(
-                EntityGetter.class.getClassLoader(), new Class<?>[] {net.minecraft.world.level.entity.LevelEntityGetter.class},
-                (proxy, method, args) -> method.getName().equals("getAll") ? List.of(spawning, blocking)
-                        : java.lang.reflect.InvocationHandler.invokeDefault(proxy, method, args));
-        CollisionGetter level = (CollisionGetter) java.lang.reflect.Proxy.newProxyInstance(EntityGetter.class.getClassLoader(),
-                new Class<?>[] {CollisionGetter.class, EntityGetter.class}, (proxy, method, args) -> {
-                    if (method.getName().equals("getEntityGetterForSectorQueries")) return index;
-                    if (method.getName().equals("getSectorBlockCollisions")) return List.of();
-                    return java.lang.reflect.InvocationHandler.invokeDefault(proxy, method, args);
-                });
+        var index =
+                (net.minecraft.world.level.entity.LevelEntityGetter<Entity>)
+                        java.lang.reflect.Proxy.newProxyInstance(
+                                EntityGetter.class.getClassLoader(),
+                                new Class<?>[] {net.minecraft.world.level.entity.LevelEntityGetter.class},
+                                (proxy, method, args) -> method.getName().equals("getAll") ? List.of(spawning, blocking) : java.lang.reflect.InvocationHandler.invokeDefault(proxy, method, args));
+        CollisionGetter level =
+                (CollisionGetter)
+                        java.lang.reflect.Proxy.newProxyInstance(
+                                EntityGetter.class.getClassLoader(),
+                                new Class<?>[] {CollisionGetter.class, EntityGetter.class},
+                                (proxy, method, args) -> {
+                                    if (method.getName().equals("getEntityGetterForSectorQueries")) return index;
+                                    if (method.getName().equals("getSectorBlockCollisions")) return List.of();
+                                    return java.lang.reflect.InvocationHandler.invokeDefault(proxy, method, args);
+                                });
         assertFalse(level.isUnobstructed(spawning));
         assertFalse(level.noCollision(spawning));
         blocking.applyExactPosition(position.add(1.0D, 0.0D, 0.0D));
@@ -80,17 +86,40 @@ class AiTargetingPrecisionTest {
     }
 
     private static final class TestLivingEntity extends LivingEntity {
-        TestLivingEntity() { super(EntityType.PIG, null); }
-        public boolean canBeCollidedWith() { return true; }
-        public Iterable<net.minecraft.world.item.ItemStack> getArmorSlots() { return List.of(); }
-        public net.minecraft.world.item.ItemStack getItemBySlot(net.minecraft.world.entity.EquipmentSlot slot) { return net.minecraft.world.item.ItemStack.EMPTY; }
+        TestLivingEntity() {
+            super(EntityType.PIG, null);
+        }
+
+        public boolean canBeCollidedWith() {
+            return true;
+        }
+
+        public Iterable<net.minecraft.world.item.ItemStack> getArmorSlots() {
+            return List.of();
+        }
+
+        public net.minecraft.world.item.ItemStack getItemBySlot(net.minecraft.world.entity.EquipmentSlot slot) {
+            return net.minecraft.world.item.ItemStack.EMPTY;
+        }
+
         public void setItemSlot(net.minecraft.world.entity.EquipmentSlot slot, net.minecraft.world.item.ItemStack stack) {}
-        public net.minecraft.world.entity.HumanoidArm getMainArm() { return net.minecraft.world.entity.HumanoidArm.RIGHT; }
+
+        public net.minecraft.world.entity.HumanoidArm getMainArm() {
+            return net.minecraft.world.entity.HumanoidArm.RIGHT;
+        }
     }
 
     private static final class EmptyEntityGetter implements EntityGetter {
-        public List<Entity> getEntities(Entity entity, AABB area, Predicate<? super Entity> predicate) { return List.of(); }
-        public <T extends Entity> List<T> getEntities(EntityTypeTest<Entity, T> type, AABB area, Predicate<? super T> predicate) { return List.of(); }
-        public List<? extends Player> players() { return List.of(); }
+        public List<Entity> getEntities(Entity entity, AABB area, Predicate<? super Entity> predicate) {
+            return List.of();
+        }
+
+        public <T extends Entity> List<T> getEntities(EntityTypeTest<Entity, T> type, AABB area, Predicate<? super T> predicate) {
+            return List.of();
+        }
+
+        public List<? extends Player> players() {
+            return List.of();
+        }
     }
 }

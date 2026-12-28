@@ -1,43 +1,45 @@
 package net.minecraft.nbt;
 
+import org.apache.commons.lang3.ArrayUtils;
+
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
-import org.apache.commons.lang3.ArrayUtils;
 
 public class ByteArrayTag extends CollectionTag<ByteTag> {
     private static final int SELF_SIZE_IN_BITS = 192;
-    public static final TagType<ByteArrayTag> TYPE = new TagType.VariableSize<ByteArrayTag>() {
-        public ByteArrayTag load(DataInput p_128247_, int p_128248_, NbtAccounter p_128249_) throws IOException {
-            p_128249_.accountBits(192L);
-            int i = p_128247_.readInt();
-            p_128249_.accountBits(8L * (long) i);
-            byte[] abyte = new byte[i];
-            p_128247_.readFully(abyte);
-            return new ByteArrayTag(abyte);
-        }
+    public static final TagType<ByteArrayTag> TYPE =
+            new TagType.VariableSize<ByteArrayTag>() {
+                public ByteArrayTag load(DataInput p_128247_, int p_128248_, NbtAccounter p_128249_) throws IOException {
+                    p_128249_.accountBits(192L);
+                    int i = p_128247_.readInt();
+                    p_128249_.accountBits(8L * (long) i);
+                    byte[] abyte = new byte[i];
+                    p_128247_.readFully(abyte);
+                    return new ByteArrayTag(abyte);
+                }
 
-        public StreamTagVisitor.ValueResult parse(DataInput p_197433_, StreamTagVisitor p_197434_) throws IOException {
-            int i = p_197433_.readInt();
-            byte[] abyte = new byte[i];
-            p_197433_.readFully(abyte);
-            return p_197434_.visit(abyte);
-        }
+                public StreamTagVisitor.ValueResult parse(DataInput p_197433_, StreamTagVisitor p_197434_) throws IOException {
+                    int i = p_197433_.readInt();
+                    byte[] abyte = new byte[i];
+                    p_197433_.readFully(abyte);
+                    return p_197434_.visit(abyte);
+                }
 
-        public void skip(DataInput p_197431_) throws IOException {
-            p_197431_.skipBytes(p_197431_.readInt() * 1);
-        }
+                public void skip(DataInput p_197431_) throws IOException {
+                    p_197431_.skipBytes(p_197431_.readInt() * 1);
+                }
 
-        public String getName() {
-            return "BYTE[]";
-        }
+                public String getName() {
+                    return "BYTE[]";
+                }
 
-        public String getPrettyName() {
-            return "TAG_Byte_Array";
-        }
-    };
+                public String getPrettyName() {
+                    return "TAG_Byte_Array";
+                }
+            };
     private byte[] data;
 
     public ByteArrayTag(byte[] pData) {

@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.components;
 
-import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.GlUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -13,21 +12,10 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.datafixers.DataFixUtils;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Transformation;
+
 import it.unimi.dsi.fastutil.objects.ObjectSet;
 import it.unimi.dsi.fastutil.objects.ObjectSets;
 
-import java.lang.management.GarbageCollectorMXBean;
-import java.lang.management.ManagementFactory;
-import java.math.RoundingMode;
-import java.text.DecimalFormat;
-import java.text.DecimalFormatSymbols;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
@@ -45,8 +33,8 @@ import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
 import net.minecraft.network.Connection;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.FrameTimer;
 import net.minecraft.util.CoordinateFormat;
+import net.minecraft.util.FrameTimer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.Entity;
@@ -67,6 +55,20 @@ import net.minecraft.world.phys.SectorVec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.lang.management.GarbageCollectorMXBean;
+import java.lang.management.ManagementFactory;
+import java.math.RoundingMode;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class DebugScreenOverlay extends GuiComponent {
     private static final int MARGIN_RIGHT = 2;
@@ -78,8 +80,7 @@ public class DebugScreenOverlay extends GuiComponent {
     private final DebugTextRenderer textRenderer;
     private HitResult block;
     private HitResult liquid;
-    @Nullable
-    private ChunkPos lastPos;
+    @Nullable private ChunkPos lastPos;
     private final RegionDisplayCache regionDisplay = new RegionDisplayCache();
     private final PositionDisplayCache positionDisplay = new PositionDisplayCache();
     private final MemoryDisplayCache memoryDisplay = new MemoryDisplayCache();
@@ -93,10 +94,8 @@ public class DebugScreenOverlay extends GuiComponent {
     private String displayLine;
     // DecimalFormat is mutable; keep separate instances for callers on other threads.
     private static final ThreadLocal<NumberFormats> NUMBER_FORMATS = ThreadLocal.withInitial(NumberFormats::new);
-    @Nullable
-    private LevelChunk clientChunk;
-    @Nullable
-    private CompletableFuture<LevelChunk> serverChunk;
+    @Nullable private LevelChunk clientChunk;
+    @Nullable private CompletableFuture<LevelChunk> serverChunk;
     private static final int RED = -65536;
     private static final int YELLOW = -256;
     private static final int GREEN = -16711936;
@@ -153,8 +152,7 @@ public class DebugScreenOverlay extends GuiComponent {
         if (!right) {
             int widestLine = 0;
             for (String line : lines) widestLine = Math.max(widestLine, this.textRenderer.width(line));
-            float pixelScale = DebugInformationLayout.singleColumnScale(widestLine, lines.size(),
-                    divider, window.getHeight(), window.getGuiScale());
+            float pixelScale = DebugInformationLayout.singleColumnScale(widestLine, lines.size(), divider, window.getHeight(), window.getGuiScale());
             float scale = (float) (pixelScale / window.getGuiScale());
             pPoseStack.pushPose();
             // Scale the actual Minecraft font equally on both axes; never split lines or glyphs.
@@ -172,8 +170,7 @@ public class DebugScreenOverlay extends GuiComponent {
         }
         int origin = right ? divider : 0;
         int width = right ? window.getWidth() - divider : divider;
-        var layout = DebugInformationLayout.arrange(lines, width, window.getHeight(),
-                (int) window.getGuiScale(), this.textRenderer::wrap);
+        var layout = DebugInformationLayout.arrange(lines, width, window.getHeight(), (int) window.getGuiScale(), this.textRenderer::wrap);
         float scale = (float) (layout.pixelScale() / window.getGuiScale());
         pPoseStack.pushPose();
         pPoseStack.scale(scale, scale, 1.0F);
@@ -211,7 +208,15 @@ public class DebugScreenOverlay extends GuiComponent {
 
         BlockPos blockpos = this.minecraft.getCameraEntity().blockPosition();
         if (this.minecraft.showOnlyReducedInfo()) {
-            return Lists.newArrayList("Minecraft " + SharedConstants.getCurrentVersion().getName() + " (" + this.minecraft.getLaunchedVersion() + "/" + ClientBrandRetriever.getClientModName() + ")", this.minecraft.fpsString, s, this.minecraft.levelRenderer.getChunkStatistics(), this.minecraft.levelRenderer.getEntityStatistics(), "P: " + this.minecraft.particleEngine.countParticles() + ". T: " + this.minecraft.level.getEntityCount(), "", "Chunk-relative: " + (blockpos.getX().lowLimb() & 15) + " " + (blockpos.getY() & 15) + " " + (blockpos.getZ().lowLimb() & 15));
+            return Lists.newArrayList(
+                    "Minecraft " + SharedConstants.getCurrentVersion().getName() + " (" + this.minecraft.getLaunchedVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                    this.minecraft.fpsString,
+                    s,
+                    this.minecraft.levelRenderer.getChunkStatistics(),
+                    this.minecraft.levelRenderer.getEntityStatistics(),
+                    "P: " + this.minecraft.particleEngine.countParticles() + ". T: " + this.minecraft.level.getEntityCount(),
+                    "",
+                    "Chunk-relative: " + (blockpos.getX().lowLimb() & 15) + " " + (blockpos.getY() & 15) + " " + (blockpos.getZ().lowLimb() & 15));
         } else {
             Entity entity = this.minecraft.getCameraEntity();
             Direction direction = entity.getDirection();
@@ -242,7 +247,21 @@ public class DebugScreenOverlay extends GuiComponent {
 
             Level level = this.getLevel();
             ObjectSet<ChunkPos> longset = (level instanceof ServerLevel ? ((ServerLevel) level).getForcedChunks() : ObjectSets.EMPTY_SET);
-            List<String> list = Lists.newArrayList("Minecraft " + SharedConstants.getCurrentVersion().getName() + " (" + this.minecraft.getLaunchedVersion() + "/" + ClientBrandRetriever.getClientModName() + ("release".equalsIgnoreCase(this.minecraft.getVersionType()) ? "" : "/" + this.minecraft.getVersionType()) + ")", this.minecraft.fpsString, s, this.minecraft.levelRenderer.getChunkStatistics(), this.minecraft.levelRenderer.getEntityStatistics(), "P: " + this.minecraft.particleEngine.countParticles() + ". T: " + this.minecraft.level.getEntityCount());
+            List<String> list =
+                    Lists.newArrayList(
+                            "Minecraft "
+                                    + SharedConstants.getCurrentVersion().getName()
+                                    + " ("
+                                    + this.minecraft.getLaunchedVersion()
+                                    + "/"
+                                    + ClientBrandRetriever.getClientModName()
+                                    + ("release".equalsIgnoreCase(this.minecraft.getVersionType()) ? "" : "/" + this.minecraft.getVersionType())
+                                    + ")",
+                            this.minecraft.fpsString,
+                            s,
+                            this.minecraft.levelRenderer.getChunkStatistics(),
+                            this.minecraft.levelRenderer.getEntityStatistics(),
+                            "P: " + this.minecraft.particleEngine.countParticles() + ". T: " + this.minecraft.level.getEntityCount());
             list.add(this.minecraft.level.dimension().location() + " FC: " + longset.size());
 
             list.add("");
@@ -314,13 +333,20 @@ public class DebugScreenOverlay extends GuiComponent {
     }
 
     private static String printBiome(Holder<Biome> pBiomeHolder) {
-        return pBiomeHolder.unwrap().map((p_205377_) -> { return p_205377_.location().toString(); }, (p_205367_) -> { return "[unregistered " + p_205367_ + "]"; });
+        return pBiomeHolder
+                .unwrap()
+                .map(
+                        p_205377_ -> {
+                            return p_205377_.location().toString();
+                        },
+                        p_205367_ -> {
+                            return "[unregistered " + p_205367_ + "]";
+                        });
     }
 
     static String formatPrecision(double doublePrecision, double floatPrecision) {
         NumberFormats formats = NUMBER_FORMATS.get();
-        return "Precision double: " + formats.doublePrecision.format(doublePrecision).replace('E', 'e')
-                + " float: " + formats.floatPrecision.format(floatPrecision).replace('E', 'e');
+        return "Precision double: " + formats.doublePrecision.format(doublePrecision).replace('E', 'e') + " float: " + formats.floatPrecision.format(floatPrecision).replace('E', 'e');
     }
 
     static void addExactPositionLines(List<String> list, SectorVec3 exact) {
@@ -415,14 +441,12 @@ public class DebugScreenOverlay extends GuiComponent {
     }
 
     private static boolean containsBlock(@Nullable ChunkPos chunk, BlockPos block) {
-        return chunk != null && sameChunkCoordinate(block.getX(), chunk.x())
-                && sameChunkCoordinate(block.getZ(), chunk.z());
+        return chunk != null && sameChunkCoordinate(block.getX(), chunk.x()) && sameChunkCoordinate(block.getZ(), chunk.z());
     }
 
     private static boolean sameChunkCoordinate(Int1088 block, Int1088 chunk) {
         for (int i = 0; i < Int1088.LIMBS; ++i) {
-            long shifted = i == Int1088.LIMBS - 1 ? block.limb(i) >> 4
-                    : (block.limb(i) >>> 4) | (block.limb(i + 1) << 60);
+            long shifted = i == Int1088.LIMBS - 1 ? block.limb(i) >> 4 : (block.limb(i) >>> 4) | (block.limb(i + 1) << 60);
             if (shifted != chunk.limb(i)) return false;
         }
         return true;
@@ -468,12 +492,9 @@ public class DebugScreenOverlay extends GuiComponent {
             if (zChanged) {
                 this.z = position.blockZ();
             }
-            this.abbreviated = CoordinateFormat.abbreviated(this.x, position.subX())
-                    || CoordinateFormat.abbreviated(this.z, position.subZ());
-            if (xChanged || xFractionChanged) this.xLine = "X: " + (CoordinateFormat.abbreviated(this.x, position.subX())
-                    ? CoordinateFormat.overlayCoordinate(this.x, position.subX()) : formatCoordinate(this.x, position.subX()));
-            if (zChanged || zFractionChanged) this.zLine = "Z: " + (CoordinateFormat.abbreviated(this.z, position.subZ())
-                    ? CoordinateFormat.overlayCoordinate(this.z, position.subZ()) : formatCoordinate(this.z, position.subZ()));
+            this.abbreviated = CoordinateFormat.abbreviated(this.x, position.subX()) || CoordinateFormat.abbreviated(this.z, position.subZ());
+            if (xChanged || xFractionChanged) this.xLine = "X: " + (CoordinateFormat.abbreviated(this.x, position.subX()) ? CoordinateFormat.overlayCoordinate(this.x, position.subX()) : formatCoordinate(this.x, position.subX()));
+            if (zChanged || zFractionChanged) this.zLine = "Z: " + (CoordinateFormat.abbreviated(this.z, position.subZ()) ? CoordinateFormat.overlayCoordinate(this.z, position.subZ()) : formatCoordinate(this.z, position.subZ()));
             if (yChanged) this.yLine = "Y: " + fixed(position.y(), 5);
             if (fractionsChanged) this.subLine = formatSubPosition(position);
             this.subX = position.subX();
@@ -522,9 +543,11 @@ public class DebugScreenOverlay extends GuiComponent {
     }
 
     private Level getLevel() {
-        return DataFixUtils.orElse(Optional.ofNullable(this.minecraft.getSingleplayerServer()).flatMap((p_205373_) -> {
-            return Optional.ofNullable(p_205373_.getLevel(this.minecraft.level.dimension()));
-        }),
+        return DataFixUtils.orElse(
+                Optional.ofNullable(this.minecraft.getSingleplayerServer())
+                        .flatMap(p_205373_ -> {
+                            return Optional.ofNullable(p_205373_.getLevel(this.minecraft.level.dimension()));
+                        }),
                 this.minecraft.level);
     }
 
@@ -533,9 +556,19 @@ public class DebugScreenOverlay extends GuiComponent {
         if (this.serverChunk == null) {
             ServerLevel serverlevel = this.getServerLevel();
             if (serverlevel != null) {
-                this.serverChunk = serverlevel.getChunkSource().getChunkFuture(this.lastPos.x(), this.lastPos.z(), ChunkStatus.FULL, false).thenApply((p_205369_) -> {
-                    return p_205369_.map((p_205371_) -> { return (LevelChunk) p_205371_; }, (p_205363_) -> { return null; });
-                });
+                this.serverChunk =
+                        serverlevel
+                                .getChunkSource()
+                                .getChunkFuture(this.lastPos.x(), this.lastPos.z(), ChunkStatus.FULL, false)
+                                .thenApply(p_205369_ -> {
+                                    return p_205369_.map(
+                                            p_205371_ -> {
+                                                return (LevelChunk) p_205371_;
+                                            },
+                                            p_205363_ -> {
+                                                return null;
+                                            });
+                                });
             }
 
             if (this.serverChunk == null) {
@@ -561,8 +594,7 @@ public class DebugScreenOverlay extends GuiComponent {
         long l = j - k;
         this.memoryDisplay.update(l, j, i, this.allocationRateCalculator.bytesAllocatedPerSecond(l));
         if (this.hardwareInformation == null) {
-            this.hardwareInformation = List.of("Java: " + System.getProperty("java.version") + " " + (this.minecraft.is64Bit() ? 64 : 32) + "bit",
-                    "CPU: " + GlUtil.getCpuInfo(), GlUtil.getRenderer(), GlUtil.getOpenGLVersion());
+            this.hardwareInformation = List.of("Java: " + System.getProperty("java.version") + " " + (this.minecraft.is64Bit() ? 64 : 32) + "bit", "CPU: " + GlUtil.getCpuInfo(), GlUtil.getRenderer(), GlUtil.getOpenGLVersion());
         }
         int width = this.minecraft.getWindow().getWidth();
         int height = this.minecraft.getWindow().getHeight();
@@ -571,9 +603,18 @@ public class DebugScreenOverlay extends GuiComponent {
             this.displayHeight = height;
             this.displayLine = "Display: " + width + "x" + height + " (" + GlUtil.getVendor() + ")";
         }
-        List<String> list = Lists.newArrayList(this.hardwareInformation.get(0),
-                this.memoryDisplay.memoryLine, this.memoryDisplay.rateLine, this.memoryDisplay.allocatedLine, "",
-                this.hardwareInformation.get(1), "", this.displayLine, this.hardwareInformation.get(2), this.hardwareInformation.get(3));
+        List<String> list =
+                Lists.newArrayList(
+                        this.hardwareInformation.get(0),
+                        this.memoryDisplay.memoryLine,
+                        this.memoryDisplay.rateLine,
+                        this.memoryDisplay.allocatedLine,
+                        "",
+                        this.hardwareInformation.get(1),
+                        "",
+                        this.displayLine,
+                        this.hardwareInformation.get(2),
+                        this.hardwareInformation.get(3));
         if (this.minecraft.showOnlyReducedInfo()) {
             return list;
         } else {
@@ -589,9 +630,11 @@ public class DebugScreenOverlay extends GuiComponent {
                     list.add(this.getPropertyValueString(entry));
                 }
 
-                blockstate.getTags().map((p_205379_) -> {
-                                        return "#" + p_205379_.location();
-                                    })
+                blockstate
+                        .getTags()
+                        .map(p_205379_ -> {
+                            return "#" + p_205379_.location();
+                        })
                         .forEach(list::add);
             }
 
@@ -608,9 +651,11 @@ public class DebugScreenOverlay extends GuiComponent {
                         list.add(this.getPropertyValueString(entry1));
                     }
 
-                    fluidstate.getTags().map((p_205365_) -> {
-                                            return "#" + p_205365_.location();
-                                        })
+                    fluidstate
+                            .getTags()
+                            .map(p_205365_ -> {
+                                return "#" + p_205365_.location();
+                            })
                             .forEach(list::add);
                 }
             }

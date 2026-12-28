@@ -25,7 +25,10 @@ public class EndPodiumFeature extends Feature<NoneFeatureConfiguration> {
         BlockPos blockpos = pContext.origin();
         WorldGenLevel worldgenlevel = pContext.level();
 
-        for (BlockPos blockpos1 : BlockPos.betweenClosed(new BlockPos(WorldBounds.subtractBlockOffset(blockpos.getX(), 4L), blockpos.getY() - 1, WorldBounds.subtractBlockOffset(blockpos.getZ(), 4L)), new BlockPos(WorldBounds.addBlockOffset(blockpos.getX(), 4L), blockpos.getY() + 32, WorldBounds.addBlockOffset(blockpos.getZ(), 4L)))) {
+        for (BlockPos blockpos1 :
+                BlockPos.betweenClosed(
+                        new BlockPos(WorldBounds.subtractBlockOffset(blockpos.getX(), 4L), blockpos.getY() - 1, WorldBounds.subtractBlockOffset(blockpos.getZ(), 4L)),
+                        new BlockPos(WorldBounds.addBlockOffset(blockpos.getX(), 4L), blockpos.getY() + 32, WorldBounds.addBlockOffset(blockpos.getZ(), 4L)))) {
             boolean flag = blockpos1.closerThan(blockpos, 2.5D);
             if (flag || blockpos1.closerThan(blockpos, 3.5D)) {
                 if (blockpos1.getY() < blockpos.getY()) {

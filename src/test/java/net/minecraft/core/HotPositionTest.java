@@ -1,27 +1,25 @@
 package net.minecraft.core;
 
-import java.util.Random;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.minecraft.world.level.ChunkPos;
+
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.util.Random;
 
 class HotPositionTest {
     @Test
     void primitiveOffsetsMatchSaturatingValueArithmetic() {
-        Int1088[] edges = {Int1088.MIN, Int1088.MAX, Int1088.ZERO, Int1088.of(-1L, 17L),
-                Int1088.of(0L, -18L), Int1088.fromLong(Long.MIN_VALUE), Int1088.fromLong(Long.MAX_VALUE)};
+        Int1088[] edges = {Int1088.MIN, Int1088.MAX, Int1088.ZERO, Int1088.of(-1L, 17L), Int1088.of(0L, -18L), Int1088.fromLong(Long.MIN_VALUE), Int1088.fromLong(Long.MAX_VALUE)};
         long[] offsets = {Long.MIN_VALUE, Long.MAX_VALUE, -17L, -1L, 0L, 1L, 17L};
         for (Int1088 x : edges) {
             for (Int1088 z : edges) {
                 for (long delta : offsets) {
                     BlockPos pos = new BlockPos(x, 64, z);
-                    assertEquals(new BlockPos(x.addSaturated(Int1088.fromLong(delta)), 67,
-                            z.addSaturated(Int1088.fromLong(delta))), pos.offset(delta, 3, delta));
+                    assertEquals(new BlockPos(x.addSaturated(Int1088.fromLong(delta)), 67, z.addSaturated(Int1088.fromLong(delta))), pos.offset(delta, 3, delta));
                     for (Direction direction : Direction.values()) {
-                        assertEquals(new BlockPos(x.addSaturated(Int1088.fromLong(direction.getStepX())),
-                                64 + direction.getStepY(), z.addSaturated(Int1088.fromLong(direction.getStepZ()))),
-                                pos.relative(direction));
+                        assertEquals(new BlockPos(x.addSaturated(Int1088.fromLong(direction.getStepX())), 64 + direction.getStepY(), z.addSaturated(Int1088.fromLong(direction.getStepZ()))), pos.relative(direction));
                     }
                 }
             }
@@ -56,8 +54,7 @@ class HotPositionTest {
 
     @Test
     void copiesHashesOrderingAndChunkConversionRetainAllLimbs() {
-        Int1088[] coordinates = {Int1088.MIN, Int1088.MAX, Int1088.ZERO, Int1088.fromLong(-1L),
-                Int1088.of(-1L, 17L), Int1088.of(0L, -18L)};
+        Int1088[] coordinates = {Int1088.MIN, Int1088.MAX, Int1088.ZERO, Int1088.fromLong(-1L), Int1088.of(-1L, 17L), Int1088.of(0L, -18L)};
         for (Int1088 x : coordinates) {
             for (Int1088 z : coordinates) {
                 BlockPos pos = new BlockPos(x, 64, z);
@@ -75,8 +72,7 @@ class HotPositionTest {
                 for (Int1088 otherX : coordinates) {
                     BlockPos other = new BlockPos(otherX, 64, z);
                     assertEquals(Integer.signum(x.compareTo(otherX)), Integer.signum(pos.compareTo(other)));
-                    assertEquals(Integer.signum(z.compareTo(otherX)),
-                            Integer.signum(pos.compareTo(new BlockPos(x, 64, otherX))));
+                    assertEquals(Integer.signum(z.compareTo(otherX)), Integer.signum(pos.compareTo(new BlockPos(x, 64, otherX))));
                 }
                 assertTrue(pos.compareTo(pos.above()) < 0);
             }

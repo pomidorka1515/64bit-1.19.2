@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.monster;
 
-import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
@@ -52,6 +50,10 @@ import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.EnumSet;
+
+import javax.annotation.Nullable;
 
 public class Drowned extends Zombie implements RangedAttackMob {
     public static final float NAUTILUS_SHELL_CHANCE = 0.03F;
@@ -220,8 +222,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
         if (path != null) {
             BlockPos blockpos = path.getTarget();
             if (blockpos != null) {
-                double d0 = this.exactPositionDistanceToSqr(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(
-                        blockpos.getX(), 0.0D, (double) blockpos.getY(), blockpos.getZ(), 0.0D));
+                double d0 = this.exactPositionDistanceToSqr(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.0D, (double) blockpos.getY(), blockpos.getZ(), 0.0D));
                 if (d0 < 4.0D) {
                     return true;
                 }
@@ -420,9 +421,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
 
         public void tick() {
             if (this.drowned.getY() < (double) (this.seaLevel - 1) && (this.drowned.getNavigation().isDone() || this.drowned.closeToNextPos())) {
-                SectorVec3 target = DefaultRandomPos.getSectorPosTowards(this.drowned, 4, 8,
-                        this.drowned.sectorPosition().withY((double) (this.seaLevel - 1)),
-                        (double) ((float) Math.PI / 2F));
+                SectorVec3 target = DefaultRandomPos.getSectorPosTowards(this.drowned, 4, 8, this.drowned.sectorPosition().withY((double) (this.seaLevel - 1)), (double) ((float) Math.PI / 2F));
                 if (target == null) {
                     this.stuck = true;
                     return;

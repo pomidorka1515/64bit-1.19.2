@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -42,7 +43,10 @@ public class TryFindLand extends Behavior<PathfinderMob> {
                 if (blockpos1.getX() != blockpos.getX() || blockpos1.getZ() != blockpos.getZ()) {
                     BlockState blockstate = pLevel.getBlockState(blockpos1);
                     BlockState blockstate1 = pLevel.getBlockState(blockpos$mutableblockpos.setWithOffset(blockpos1, Direction.DOWN));
-                    if (!blockstate.is(Blocks.WATER) && pLevel.getFluidState(blockpos1).isEmpty() && blockstate.getCollisionShape(pLevel, blockpos1, collisioncontext).isEmpty() && blockstate1.isFaceSturdy(pLevel, blockpos$mutableblockpos, Direction.UP)) {
+                    if (!blockstate.is(Blocks.WATER)
+                            && pLevel.getFluidState(blockpos1).isEmpty()
+                            && blockstate.getCollisionShape(pLevel, blockpos1, collisioncontext).isEmpty()
+                            && blockstate1.isFaceSturdy(pLevel, blockpos$mutableblockpos, Direction.UP)) {
                         this.nextOkStartTime = pGameTime + 60L;
                         BehaviorUtils.setWalkAndLookTargetMemories(pEntity, blockpos1.immutable(), this.speedModifier, 1);
                         return;

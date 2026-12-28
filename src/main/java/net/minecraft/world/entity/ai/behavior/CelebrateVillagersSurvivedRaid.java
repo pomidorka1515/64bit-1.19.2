@@ -2,8 +2,7 @@ package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -18,9 +17,12 @@ import net.minecraft.world.item.FireworkRocketItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import java.util.List;
+
+import javax.annotation.Nullable;
+
 public class CelebrateVillagersSurvivedRaid extends Behavior<Villager> {
-    @Nullable
-    private Raid currentRaid;
+    @Nullable private Raid currentRaid;
 
     public CelebrateVillagersSurvivedRaid(int pMinDuration, int pMaxDuration) {
         super(ImmutableMap.of(), pMinDuration, pMaxDuration);

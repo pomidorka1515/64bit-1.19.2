@@ -9,7 +9,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.ModelBakery;
@@ -18,11 +18,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class ScreenEffectRenderer {
@@ -62,14 +64,10 @@ public class ScreenEffectRenderer {
             for (int i = 0; i < 8; ++i) {
                 // Keep the offset in split-coordinate space.  Calling getX()/getZ()
                 // here would first round the absolute coordinate to a double.
-                SectorVec3 sample = eye.add(
-                        ((float) ((i >> 0) % 2) - 0.5F) * (double) pPlayer.getBbWidth() * 0.8D,
-                        ((float) ((i >> 1) % 2) - 0.5F) * 0.1D,
-                        ((float) ((i >> 2) % 2) - 0.5F) * (double) pPlayer.getBbWidth() * 0.8D);
+                SectorVec3 sample = eye.add(((float) ((i >> 0) % 2) - 0.5F) * (double) pPlayer.getBbWidth() * 0.8D, ((float) ((i >> 1) % 2) - 0.5F) * 0.1D, ((float) ((i >> 2) % 2) - 0.5F) * (double) pPlayer.getBbWidth() * 0.8D);
                 blockpos$mutableblockpos.set(sample.blockPosition());
                 BlockState blockstate = pPlayer.level.getBlockState(blockpos$mutableblockpos);
-                if (blockstate.getRenderShape() != RenderShape.INVISIBLE
-                        && blockstate.isViewBlocking(pPlayer.level, blockpos$mutableblockpos)) {
+                if (blockstate.getRenderShape() != RenderShape.INVISIBLE && blockstate.isViewBlocking(pPlayer.level, blockpos$mutableblockpos)) {
                     return blockstate;
                 }
             }

@@ -7,9 +7,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.concurrent.CompletableFuture;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.Registry;
@@ -18,11 +16,16 @@ import net.minecraft.core.particles.ParticleType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.concurrent.CompletableFuture;
+
 public class ParticleArgument implements ArgumentType<ParticleOptions> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "particle with options");
-    public static final DynamicCommandExceptionType ERROR_UNKNOWN_PARTICLE = new DynamicCommandExceptionType((p_103941_) -> {
-        return Component.translatable("particle.notFound", p_103941_);
-    });
+    public static final DynamicCommandExceptionType ERROR_UNKNOWN_PARTICLE =
+            new DynamicCommandExceptionType(p_103941_ -> {
+                return Component.translatable("particle.notFound", p_103941_);
+            });
 
     public static ParticleArgument particle() {
         return new ParticleArgument();
@@ -42,9 +45,12 @@ public class ParticleArgument implements ArgumentType<ParticleOptions> {
 
     public static ParticleOptions readParticle(StringReader pReader) throws CommandSyntaxException {
         ResourceLocation resourcelocation = ResourceLocation.read(pReader);
-        ParticleType<?> particletype = Registry.PARTICLE_TYPE.getOptional(resourcelocation).orElseThrow(() -> {
-            return ERROR_UNKNOWN_PARTICLE.create(resourcelocation);
-        });
+        ParticleType<?> particletype =
+                Registry.PARTICLE_TYPE
+                        .getOptional(resourcelocation)
+                        .orElseThrow(() -> {
+                            return ERROR_UNKNOWN_PARTICLE.create(resourcelocation);
+                        });
         return readParticle(pReader, particletype);
     }
 

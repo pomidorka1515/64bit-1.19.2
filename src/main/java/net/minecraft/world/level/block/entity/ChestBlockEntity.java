@@ -26,28 +26,29 @@ import net.minecraft.world.level.block.state.properties.ChestType;
 public class ChestBlockEntity extends RandomizableContainerBlockEntity implements LidBlockEntity {
     private static final int EVENT_SET_OPEN_COUNT = 1;
     private NonNullList<ItemStack> items = NonNullList.withSize(27, ItemStack.EMPTY);
-    private final ContainerOpenersCounter openersCounter = new ContainerOpenersCounter() {
-        protected void onOpen(Level p_155357_, BlockPos p_155358_, BlockState p_155359_) {
-            ChestBlockEntity.playSound(p_155357_, p_155358_, p_155359_, SoundEvents.CHEST_OPEN);
-        }
+    private final ContainerOpenersCounter openersCounter =
+            new ContainerOpenersCounter() {
+                protected void onOpen(Level p_155357_, BlockPos p_155358_, BlockState p_155359_) {
+                    ChestBlockEntity.playSound(p_155357_, p_155358_, p_155359_, SoundEvents.CHEST_OPEN);
+                }
 
-        protected void onClose(Level p_155367_, BlockPos p_155368_, BlockState p_155369_) {
-            ChestBlockEntity.playSound(p_155367_, p_155368_, p_155369_, SoundEvents.CHEST_CLOSE);
-        }
+                protected void onClose(Level p_155367_, BlockPos p_155368_, BlockState p_155369_) {
+                    ChestBlockEntity.playSound(p_155367_, p_155368_, p_155369_, SoundEvents.CHEST_CLOSE);
+                }
 
-        protected void openerCountChanged(Level p_155361_, BlockPos p_155362_, BlockState p_155363_, int p_155364_, int p_155365_) {
-            ChestBlockEntity.this.signalOpenCount(p_155361_, p_155362_, p_155363_, p_155364_, p_155365_);
-        }
+                protected void openerCountChanged(Level p_155361_, BlockPos p_155362_, BlockState p_155363_, int p_155364_, int p_155365_) {
+                    ChestBlockEntity.this.signalOpenCount(p_155361_, p_155362_, p_155363_, p_155364_, p_155365_);
+                }
 
-        protected boolean isOwnContainer(Player p_155355_) {
-            if (!(p_155355_.containerMenu instanceof ChestMenu)) {
-                return false;
-            } else {
-                Container container = ((ChestMenu) p_155355_.containerMenu).getContainer();
-                return container == ChestBlockEntity.this || container instanceof CompoundContainer && ((CompoundContainer) container).contains(ChestBlockEntity.this);
-            }
-        }
-    };
+                protected boolean isOwnContainer(Player p_155355_) {
+                    if (!(p_155355_.containerMenu instanceof ChestMenu)) {
+                        return false;
+                    } else {
+                        Container container = ((ChestMenu) p_155355_.containerMenu).getContainer();
+                        return container == ChestBlockEntity.this || container instanceof CompoundContainer && ((CompoundContainer) container).contains(ChestBlockEntity.this);
+                    }
+                }
+            };
     private final ChestLidController chestLidController = new ChestLidController();
 
     protected ChestBlockEntity(BlockEntityType<?> pType, BlockPos pPos, BlockState pBlockState) {

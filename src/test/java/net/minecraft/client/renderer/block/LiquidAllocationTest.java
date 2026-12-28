@@ -1,8 +1,9 @@
 package net.minecraft.client.renderer.block;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import java.lang.management.ManagementFactory;
-import java.lang.reflect.Field;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
@@ -15,8 +16,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
+
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+
+import java.lang.management.ManagementFactory;
+import java.lang.reflect.Field;
 
 class LiquidAllocationTest {
     @Test
@@ -32,8 +36,7 @@ class LiquidAllocationTest {
         for (boolean shore : new boolean[] {false, true}) {
             world.shore = shore;
             long expected = 0;
-            for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(160),
-                    Int1088.ONE.shiftLeftSaturated(1024).negate()}) {
+            for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(160), Int1088.ONE.shiftLeftSaturated(1024).negate()}) {
                 world.base = base;
                 for (int i = 0; i < 20000; ++i) {
                     pos.set(base, 64, base);
@@ -42,16 +45,12 @@ class LiquidAllocationTest {
                 vertices.hash = 1;
                 vertices.count = 0;
                 long before = bean.getThreadAllocatedBytes(Thread.currentThread().getId());
-                for (int i = 0; i < 10000; ++i)
-                    renderer.tesselate(world, pos, vertices, world.water, world.water.getFluidState());
+                for (int i = 0; i < 10000; ++i) renderer.tesselate(world, pos, vertices, world.water, world.water.getFluidState());
                 long bytes = bean.getThreadAllocatedBytes(Thread.currentThread().getId()) - before;
-                System.out.printf("liquid shore=%s limbs=%d: %.2f B/block, vertices=%d hash=%d%n",
-                        shore, base.limbCount(), bytes / 10000.0, vertices.count, vertices.hash);
-                if (!Boolean.getBoolean("liquid.baseline"))
-                    assertTrue(bytes < 10000 * 8L, "liquid query allocations: " + bytes);
+                System.out.printf("liquid shore=%s limbs=%d: %.2f B/block, vertices=%d hash=%d%n", shore, base.limbCount(), bytes / 10000.0, vertices.count, vertices.hash);
+                if (!Boolean.getBoolean("liquid.baseline")) assertTrue(bytes < 10000 * 8L, "liquid query allocations: " + bytes);
                 assertTrue(vertices.count > 0);
-                assertEquals(shore ? 8135174647812538369L : 3673197669826146305L, vertices.hash,
-                        "vertex/UV checksum differs from commit 626587d");
+                assertEquals(shore ? 8135174647812538369L : 3673197669826146305L, vertices.hash, "vertex/UV checksum differs from commit 626587d");
                 if (expected == 0) expected = vertices.hash;
                 else assertEquals(expected, vertices.hash, "mesh changed at wide coordinates");
                 assertEquals(base, pos.getX(), "input cursor was modified");
@@ -63,17 +62,14 @@ class LiquidAllocationTest {
     void fullBlockOcclusionShortcutMatchesGeneralShapeMath() throws Exception {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        var method = LiquidBlockRenderer.class.getDeclaredMethod("isFaceOccludedByState",
-                BlockGetter.class, Direction.class, float.class, BlockPos.class, BlockState.class);
+        var method = LiquidBlockRenderer.class.getDeclaredMethod("isFaceOccludedByState", BlockGetter.class, Direction.class, float.class, BlockPos.class, BlockState.class);
         method.setAccessible(true);
         World world = new World();
         for (Direction direction : Direction.values()) {
             for (float height : new float[] {1 / 9.0F, 0.5F, 0.8F, 0.8888889F, 0.99999994F, 1}) {
                 var shape = net.minecraft.world.phys.shapes.Shapes.box(0, 0, 0, 1, height, 1);
-                boolean expected = net.minecraft.world.phys.shapes.Shapes.blockOccudes(shape,
-                        net.minecraft.world.phys.shapes.Shapes.block(), direction);
-                assertEquals(expected, method.invoke(null, world, direction, height,
-                        BlockPos.ZERO, Blocks.STONE.defaultBlockState()));
+                boolean expected = net.minecraft.world.phys.shapes.Shapes.blockOccudes(shape, net.minecraft.world.phys.shapes.Shapes.block(), direction);
+                assertEquals(expected, method.invoke(null, world, direction, height, BlockPos.ZERO, Blocks.STONE.defaultBlockState()));
             }
         }
     }
@@ -121,6 +117,7 @@ class LiquidAllocationTest {
         Int1088 base;
         boolean shore;
         Runnable callback;
+
         public BlockState getBlockState(BlockPos pos) {
             if (callback != null) {
                 Runnable run = callback;
@@ -131,32 +128,79 @@ class LiquidAllocationTest {
             if (pos.getY() < 64) return Blocks.STONE.defaultBlockState();
             return shore && pos.xLow() - base.lowLimb() > 0 ? Blocks.AIR.defaultBlockState() : water;
         }
-        public FluidState getFluidState(BlockPos pos) { return getBlockState(pos).getFluidState(); }
-        public BlockEntity getBlockEntity(BlockPos pos) { return null; }
-        public int getHeight() { return 384; }
-        public int getMinBuildHeight() { return -64; }
-        public float getShade(Direction direction, boolean shade) { return 1; }
-        public LevelLightEngine getLightEngine() { throw new AssertionError(); }
-        public int getBrightness(LightLayer layer, BlockPos pos) { return 15; }
-        public int getBlockTint(BlockPos pos, ColorResolver resolver) { return 0x3f76e4; }
+
+        public FluidState getFluidState(BlockPos pos) {
+            return getBlockState(pos).getFluidState();
+        }
+
+        public BlockEntity getBlockEntity(BlockPos pos) {
+            return null;
+        }
+
+        public int getHeight() {
+            return 384;
+        }
+
+        public int getMinBuildHeight() {
+            return -64;
+        }
+
+        public float getShade(Direction direction, boolean shade) {
+            return 1;
+        }
+
+        public LevelLightEngine getLightEngine() {
+            throw new AssertionError();
+        }
+
+        public int getBrightness(LightLayer layer, BlockPos pos) {
+            return 15;
+        }
+
+        public int getBlockTint(BlockPos pos, ColorResolver resolver) {
+            return 0x3f76e4;
+        }
     }
 
     private static class Vertices implements VertexConsumer {
         long hash;
         int count;
+
         public VertexConsumer vertex(double x, double y, double z) {
             hash = 31 * hash + Double.doubleToLongBits(x);
             hash = 31 * hash + Double.doubleToLongBits(y);
             hash = 31 * hash + Double.doubleToLongBits(z);
             return this;
         }
-        public VertexConsumer color(int r, int g, int b, int a) { return this; }
-        public VertexConsumer uv(float u, float v) { hash = 31 * hash + Float.floatToIntBits(u); hash = 31 * hash + Float.floatToIntBits(v); return this; }
-        public VertexConsumer overlayCoords(int u, int v) { return this; }
-        public VertexConsumer uv2(int u, int v) { return this; }
-        public VertexConsumer normal(float x, float y, float z) { return this; }
-        public void endVertex() { ++count; }
+
+        public VertexConsumer color(int r, int g, int b, int a) {
+            return this;
+        }
+
+        public VertexConsumer uv(float u, float v) {
+            hash = 31 * hash + Float.floatToIntBits(u);
+            hash = 31 * hash + Float.floatToIntBits(v);
+            return this;
+        }
+
+        public VertexConsumer overlayCoords(int u, int v) {
+            return this;
+        }
+
+        public VertexConsumer uv2(int u, int v) {
+            return this;
+        }
+
+        public VertexConsumer normal(float x, float y, float z) {
+            return this;
+        }
+
+        public void endVertex() {
+            ++count;
+        }
+
         public void defaultColor(int r, int g, int b, int a) {}
+
         public void unsetDefaultColor() {}
     }
 }

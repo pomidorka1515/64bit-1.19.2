@@ -1,8 +1,7 @@
 package net.minecraft.world.entity.monster;
 
 import com.google.common.annotations.VisibleForTesting;
-import java.util.EnumSet;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -42,6 +41,10 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.EnumSet;
+
+import javax.annotation.Nullable;
+
 public class Slime extends Mob implements Enemy {
     private static final EntityDataAccessor<Integer> ID_SIZE = SynchedEntityData.defineId(Slime.class, EntityDataSerializers.INT);
     public static final int MIN_SIZE = 1;
@@ -61,9 +64,17 @@ public class Slime extends Mob implements Enemy {
         this.goalSelector.addGoal(2, new Slime.SlimeAttackGoal(this));
         this.goalSelector.addGoal(3, new Slime.SlimeRandomDirectionGoal(this));
         this.goalSelector.addGoal(5, new Slime.SlimeKeepOnJumpingGoal(this));
-        this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, (p_33641_) -> {
-            return Math.abs(p_33641_.getY() - this.getY()) <= 4.0D;
-        }));
+        this.targetSelector.addGoal(
+                1,
+                new NearestAttackableTargetGoal<>(
+                        this,
+                        Player.class,
+                        10,
+                        true,
+                        false,
+                        p_33641_ -> {
+                            return Math.abs(p_33641_.getY() - this.getY()) <= 4.0D;
+                        }));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
     }
 
@@ -170,7 +181,7 @@ public class Slime extends Mob implements Enemy {
     }
 
     public EntityType<? extends Slime> getType() {
-      return (EntityType<? extends Slime>)super.getType();
+        return (EntityType<? extends Slime>) super.getType();
     }
 
     public void remove(Entity.RemovalReason pReason) {
@@ -251,7 +262,12 @@ public class Slime extends Mob implements Enemy {
 
     public static boolean checkSlimeSpawnRules(EntityType<Slime> pSlime, LevelAccessor pLevel, MobSpawnType pSpawnType, BlockPos pPos, RandomSource pRandom) {
         if (pLevel.getDifficulty() != Difficulty.PEACEFUL) {
-            if (pLevel.getBiome(pPos).is(BiomeTags.ALLOWS_SURFACE_SLIME_SPAWNS) && pPos.getY() > 50 && pPos.getY() < 70 && pRandom.nextFloat() < 0.5F && pRandom.nextFloat() < pLevel.getMoonBrightness() && pLevel.getMaxLocalRawBrightness(pPos) <= pRandom.nextInt(8)) {
+            if (pLevel.getBiome(pPos).is(BiomeTags.ALLOWS_SURFACE_SLIME_SPAWNS)
+                    && pPos.getY() > 50
+                    && pPos.getY() < 70
+                    && pRandom.nextFloat() < 0.5F
+                    && pRandom.nextFloat() < pLevel.getMoonBrightness()
+                    && pLevel.getMaxLocalRawBrightness(pPos) <= pRandom.nextInt(8)) {
                 return checkMobSpawnRules(pSlime, pLevel, pSpawnType, pPos, pRandom);
             }
 

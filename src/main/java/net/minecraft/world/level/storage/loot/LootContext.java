@@ -6,13 +6,7 @@ import com.google.common.collect.Sets;
 import com.google.gson.TypeAdapter;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
-import java.util.Map;
-import java.util.NoSuchElementException;
-import java.util.Set;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import javax.annotation.Nullable;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -23,6 +17,15 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+
+import java.io.IOException;
+import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Function;
+
+import javax.annotation.Nullable;
 
 public class LootContext {
     private final RandomSource random;
@@ -35,7 +38,14 @@ public class LootContext {
     private final Map<LootContextParam<?>, Object> params;
     private final Map<ResourceLocation, LootContext.DynamicDrop> dynamicDrops;
 
-    LootContext(RandomSource pRandom, float pLuck, ServerLevel pLevel, Function<ResourceLocation, LootTable> pLootTables, Function<ResourceLocation, LootItemCondition> pConditions, Map<LootContextParam<?>, Object> pParams, Map<ResourceLocation, LootContext.DynamicDrop> pDynamicDrops) {
+    LootContext(
+            RandomSource pRandom,
+            float pLuck,
+            ServerLevel pLevel,
+            Function<ResourceLocation, LootTable> pLootTables,
+            Function<ResourceLocation, LootItemCondition> pConditions,
+            Map<LootContextParam<?>, Object> pParams,
+            Map<ResourceLocation, LootContext.DynamicDrop> pDynamicDrops) {
         this.random = pRandom;
         this.luck = pLuck;
         this.level = pLevel;

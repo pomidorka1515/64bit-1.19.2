@@ -2,38 +2,52 @@ package net.minecraft.world.level.levelgen.structure.templatesystem;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Optional;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.Optional;
+
+import javax.annotation.Nullable;
+
 public class ProcessorRule {
-    public static final Codec<ProcessorRule> CODEC = RecordCodecBuilder.create((p_74246_) -> {
-        return p_74246_.group(RuleTest.CODEC.fieldOf("input_predicate").forGetter((p_163747_) -> {
-                           return p_163747_.inputPredicate;
-                       }),
-                               RuleTest.CODEC.fieldOf("location_predicate").forGetter((p_163745_) -> {
-                                   return p_163745_.locPredicate;
-                               }),
-                               PosRuleTest.CODEC.optionalFieldOf("position_predicate", PosAlwaysTrueTest.INSTANCE).forGetter((p_163743_) -> {
-                                   return p_163743_.posPredicate;
-                               }),
-                               BlockState.CODEC.fieldOf("output_state").forGetter((p_163741_) -> {
-                                   return p_163741_.outputState;
-                               }),
-                               CompoundTag.CODEC.optionalFieldOf("output_nbt").forGetter((p_163739_) -> {
-                                   return Optional.ofNullable(p_163739_.outputTag);
-                               }))
-                .apply(p_74246_, ProcessorRule::new);
-    });
+    public static final Codec<ProcessorRule> CODEC =
+            RecordCodecBuilder.create(p_74246_ -> {
+                return p_74246_.group(
+                                RuleTest.CODEC
+                                        .fieldOf("input_predicate")
+                                        .forGetter(p_163747_ -> {
+                                            return p_163747_.inputPredicate;
+                                        }),
+                                RuleTest.CODEC
+                                        .fieldOf("location_predicate")
+                                        .forGetter(p_163745_ -> {
+                                            return p_163745_.locPredicate;
+                                        }),
+                                PosRuleTest.CODEC
+                                        .optionalFieldOf("position_predicate", PosAlwaysTrueTest.INSTANCE)
+                                        .forGetter(p_163743_ -> {
+                                            return p_163743_.posPredicate;
+                                        }),
+                                BlockState.CODEC
+                                        .fieldOf("output_state")
+                                        .forGetter(p_163741_ -> {
+                                            return p_163741_.outputState;
+                                        }),
+                                CompoundTag.CODEC
+                                        .optionalFieldOf("output_nbt")
+                                        .forGetter(p_163739_ -> {
+                                            return Optional.ofNullable(p_163739_.outputTag);
+                                        }))
+                        .apply(p_74246_, ProcessorRule::new);
+            });
     private final RuleTest inputPredicate;
     private final RuleTest locPredicate;
     private final PosRuleTest posPredicate;
     private final BlockState outputState;
-    @Nullable
-    private final CompoundTag outputTag;
+    @Nullable private final CompoundTag outputTag;
 
     public ProcessorRule(RuleTest pInputPredicate, RuleTest pLocPredicate, BlockState pOutputState) {
         this(pInputPredicate, pLocPredicate, PosAlwaysTrueTest.INSTANCE, pOutputState, Optional.empty());

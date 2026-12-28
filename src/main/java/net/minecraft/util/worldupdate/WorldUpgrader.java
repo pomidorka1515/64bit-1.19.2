@@ -1,27 +1,18 @@
 package net.minecraft.util.worldupdate;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.mojang.logging.LogUtils;
+
 import it.unimi.dsi.fastutil.objects.Object2FloatMap;
 import it.unimi.dsi.fastutil.objects.Object2FloatMaps;
 import it.unimi.dsi.fastutil.objects.Object2FloatOpenCustomHashMap;
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Path;
-import java.nio.file.Files;
-import java.util.List;
-import java.util.ListIterator;
-import java.util.concurrent.CompletionException;
-import java.util.concurrent.ThreadFactory;
-import net.minecraft.core.Int1088;
-import net.minecraft.world.level.chunk.storage.RegionPaths;
-import net.minecraft.world.level.chunk.storage.RegionPos;
+
 import net.minecraft.ReportedException;
 import net.minecraft.Util;
+import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
@@ -31,9 +22,21 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.storage.ChunkStorage;
 import net.minecraft.world.level.chunk.storage.RegionFile;
+import net.minecraft.world.level.chunk.storage.RegionPaths;
+import net.minecraft.world.level.chunk.storage.RegionPos;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.storage.LevelStorageSource;
+
 import org.slf4j.Logger;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.ListIterator;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.ThreadFactory;
 
 public class WorldUpgrader {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -116,8 +119,7 @@ public class WorldUpgrader {
                             if (compoundtag != null) {
                                 Int1088 x = NbtUtils.readInt1088(compoundtag, "xPos");
                                 Int1088 z = NbtUtils.readInt1088(compoundtag, "zPos");
-                                if (x.compareTo(ChunkPos.MIN_CHUNK_COORDINATE) < 0 || x.compareTo(ChunkPos.MAX_CHUNK_COORDINATE) > 0
-                                        || z.compareTo(ChunkPos.MIN_CHUNK_COORDINATE) < 0 || z.compareTo(ChunkPos.MAX_CHUNK_COORDINATE) > 0) {
+                                if (x.compareTo(ChunkPos.MIN_CHUNK_COORDINATE) < 0 || x.compareTo(ChunkPos.MAX_CHUNK_COORDINATE) > 0 || z.compareTo(ChunkPos.MIN_CHUNK_COORDINATE) < 0 || z.compareTo(ChunkPos.MAX_CHUNK_COORDINATE) > 0) {
                                     throw new IllegalArgumentException("Chunk position outside domain at " + chunkpos);
                                 }
                                 ChunkPos chunkpos1 = new ChunkPos(x, z);
@@ -202,25 +204,27 @@ public class WorldUpgrader {
         List<ChunkPos> list = Lists.newArrayList();
         if (!Files.isDirectory(tree)) return list;
         try (var paths = Files.walk(tree)) {
-            paths.filter(Files::isRegularFile).filter(path -> path.getFileName().toString().equals("r.mca")).forEach(path -> {
-                RegionPos region = RegionPaths.parseRegionFile(root, path).orElse(null);
-                if (region == null) {
-                    LOGGER.warn("Ignoring invalid region path {}", path);
-                    return;
-                }
-                Int1088 x = region.x().shiftLeftSaturated(5);
-                Int1088 z = region.z().shiftLeftSaturated(5);
-                try (RegionFile file = new RegionFile(path, root, true)) {
-                    for (int dx = 0; dx < 32; ++dx) {
-                        for (int dz = 0; dz < 32; ++dz) {
-                            ChunkPos pos = new ChunkPos(x.add(Int1088.fromLong(dx)), z.add(Int1088.fromLong(dz)));
-                            if (file.doesChunkExist(pos)) list.add(pos);
+            paths.filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().equals("r.mca"))
+                    .forEach(path -> {
+                        RegionPos region = RegionPaths.parseRegionFile(root, path).orElse(null);
+                        if (region == null) {
+                            LOGGER.warn("Ignoring invalid region path {}", path);
+                            return;
                         }
-                    }
-                } catch (IOException e) {
-                    LOGGER.warn("Failed to scan region {}", path, e);
-                }
-            });
+                        Int1088 x = region.x().shiftLeftSaturated(5);
+                        Int1088 z = region.z().shiftLeftSaturated(5);
+                        try (RegionFile file = new RegionFile(path, root, true)) {
+                            for (int dx = 0; dx < 32; ++dx) {
+                                for (int dz = 0; dz < 32; ++dz) {
+                                    ChunkPos pos = new ChunkPos(x.add(Int1088.fromLong(dx)), z.add(Int1088.fromLong(dz)));
+                                    if (file.doesChunkExist(pos)) list.add(pos);
+                                }
+                            }
+                        } catch (IOException e) {
+                            LOGGER.warn("Failed to scan region {}", path, e);
+                        }
+                    });
         } catch (IOException e) {
             LOGGER.warn("Failed to scan region tree {}", tree, e);
         }

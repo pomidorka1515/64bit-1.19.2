@@ -11,10 +11,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Transformation;
 import com.mojang.math.Vector3f;
-import java.util.List;
-import java.util.function.Function;
-import java.util.function.LongSupplier;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.StringSplitter;
 import net.minecraft.client.gui.font.FontSet;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
@@ -33,6 +30,12 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringDecomposer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
+import java.util.function.Function;
+import java.util.function.LongSupplier;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class Font {
@@ -54,9 +57,10 @@ public class Font {
         this.fonts = pFonts;
         this.resourceVersion = resourceVersion;
         this.filterFishyGlyphs = pFilterFishyGlyphs;
-        this.splitter = new StringSplitter((p_92722_, p_92723_) -> {
-            return this.getFontSet(p_92723_.getFont()).getGlyphInfo(p_92722_, this.filterFishyGlyphs).getAdvance(p_92723_.isBold());
-        });
+        this.splitter =
+                new StringSplitter((p_92722_, p_92723_) -> {
+                    return this.getFontSet(p_92723_.getFont()).getGlyphInfo(p_92722_, this.filterFishyGlyphs).getAdvance(p_92723_.isBold());
+                });
     }
 
     FontSet getFontSet(ResourceLocation pFontLocation) {
@@ -297,8 +301,7 @@ public class Font {
         private FontSet lastFontSet;
         float x;
         float y;
-        @Nullable
-        private List<BakedGlyph.Effect> effects;
+        @Nullable private List<BakedGlyph.Effect> effects;
 
         private void addEffect(BakedGlyph.Effect pEffect) {
             if (this.effects == null) {

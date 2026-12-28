@@ -2,7 +2,7 @@ package net.minecraft.world.level.levelgen.structure;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
-import java.util.function.Function;
+
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,7 +26,10 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+
 import org.slf4j.Logger;
+
+import java.util.function.Function;
 
 public abstract class TemplateStructurePiece extends StructurePiece {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -35,7 +38,8 @@ public abstract class TemplateStructurePiece extends StructurePiece {
     protected StructurePlaceSettings placeSettings;
     protected BlockPos templatePosition;
 
-    public TemplateStructurePiece(StructurePieceType pType, int pGenDepth, StructureTemplateManager pStructureTemplateManager, ResourceLocation pLocation, String pTemplateName, StructurePlaceSettings pPlaceSettings, BlockPos pTemplatePosition) {
+    public TemplateStructurePiece(
+            StructurePieceType pType, int pGenDepth, StructureTemplateManager pStructureTemplateManager, ResourceLocation pLocation, String pTemplateName, StructurePlaceSettings pPlaceSettings, BlockPos pTemplatePosition) {
         super(pType, pGenDepth, pStructureTemplateManager.getOrCreate(pLocation).getBoundingBox(pPlaceSettings, pTemplatePosition));
         this.setOrientation(Direction.NORTH);
         this.templateName = pTemplateName;
@@ -98,7 +102,9 @@ public abstract class TemplateStructurePiece extends StructurePiece {
 
     protected abstract void handleDataMarker(String pName, BlockPos pPos, ServerLevelAccessor pLevel, RandomSource pRandom, BoundingBox pBox);
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public void move(long pX, int pY, long pZ) {
         this.move(Int1088.fromLong(pX), pY, Int1088.fromLong(pZ));

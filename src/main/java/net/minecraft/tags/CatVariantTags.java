@@ -8,8 +8,7 @@ public class CatVariantTags {
     public static final TagKey<CatVariant> DEFAULT_SPAWNS = create("default_spawns");
     public static final TagKey<CatVariant> FULL_MOON_SPAWNS = create("full_moon_spawns");
 
-    private CatVariantTags() {
-    }
+    private CatVariantTags() {}
 
     private static TagKey<CatVariant> create(String pName) {
         return TagKey.create(Registry.CAT_VARIANT_REGISTRY, new ResourceLocation(pName));

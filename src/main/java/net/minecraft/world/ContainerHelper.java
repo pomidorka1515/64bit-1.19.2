@@ -1,11 +1,12 @@
 package net.minecraft.world;
 
-import java.util.List;
-import java.util.function.Predicate;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.item.ItemStack;
+
+import java.util.List;
+import java.util.function.Predicate;
 
 public class ContainerHelper {
     public static ItemStack removeItem(List<ItemStack> pStacks, int pIndex, int pAmount) {

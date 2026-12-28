@@ -5,9 +5,11 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import java.lang.reflect.Type;
+
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.lang.reflect.Type;
 
 @OnlyIn(Dist.CLIENT)
 public class ItemTransforms {
@@ -36,7 +38,15 @@ public class ItemTransforms {
         this.fixed = pTransforms.fixed;
     }
 
-    public ItemTransforms(ItemTransform pThirdPersonLeftHand, ItemTransform pThirdPersonRightHand, ItemTransform pFirstPersonLeftHand, ItemTransform pFirstPersonRightHand, ItemTransform pHead, ItemTransform pGui, ItemTransform pGround, ItemTransform pFixed) {
+    public ItemTransforms(
+            ItemTransform pThirdPersonLeftHand,
+            ItemTransform pThirdPersonRightHand,
+            ItemTransform pFirstPersonLeftHand,
+            ItemTransform pFirstPersonRightHand,
+            ItemTransform pHead,
+            ItemTransform pGui,
+            ItemTransform pGround,
+            ItemTransform pFixed) {
         this.thirdPersonLeftHand = pThirdPersonLeftHand;
         this.thirdPersonRightHand = pThirdPersonRightHand;
         this.firstPersonLeftHand = pFirstPersonLeftHand;

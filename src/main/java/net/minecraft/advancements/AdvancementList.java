@@ -3,21 +3,24 @@ package net.minecraft.advancements;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.resources.ResourceLocation;
+
+import org.slf4j.Logger;
+
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
+
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
-import org.slf4j.Logger;
 
 public class AdvancementList {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final Map<ResourceLocation, Advancement> advancements = Maps.newHashMap();
     private final Set<Advancement> roots = Sets.newLinkedHashSet();
     private final Set<Advancement> tasks = Sets.newLinkedHashSet();
-    @Nullable
-    private AdvancementList.Listener listener;
+    @Nullable private AdvancementList.Listener listener;
 
     private void remove(Advancement pAdvancement) {
         for (Advancement advancement : pAdvancement.getChildren()) {

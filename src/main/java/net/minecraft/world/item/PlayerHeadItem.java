@@ -1,13 +1,16 @@
 package net.minecraft.world.item;
 
 import com.mojang.authlib.GameProfile;
-import java.util.UUID;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
+
 import org.apache.commons.lang3.StringUtils;
+
+import java.util.UUID;
 
 public class PlayerHeadItem extends StandingAndWallBlockItem {
     public static final String TAG_SKULL_OWNER = "SkullOwner";
@@ -41,9 +44,11 @@ public class PlayerHeadItem extends StandingAndWallBlockItem {
         super.verifyTagAfterLoad(pCompoundTag);
         if (pCompoundTag.contains("SkullOwner", 8) && !StringUtils.isBlank(pCompoundTag.getString("SkullOwner"))) {
             GameProfile gameprofile = new GameProfile((UUID) null, pCompoundTag.getString("SkullOwner"));
-            SkullBlockEntity.updateGameprofile(gameprofile, (p_151177_) -> {
-                pCompoundTag.put("SkullOwner", NbtUtils.writeGameProfile(new CompoundTag(), p_151177_));
-            });
+            SkullBlockEntity.updateGameprofile(
+                    gameprofile,
+                    p_151177_ -> {
+                        pCompoundTag.put("SkullOwner", NbtUtils.writeGameProfile(new CompoundTag(), p_151177_));
+                    });
         }
     }
 }

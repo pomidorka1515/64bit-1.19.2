@@ -14,16 +14,7 @@ import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import com.google.gson.stream.JsonReader;
 import com.mojang.brigadier.Message;
-import java.io.IOException;
-import java.io.StringReader;
-import java.lang.reflect.Field;
-import java.lang.reflect.Type;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.network.chat.contents.BlockDataSource;
 import net.minecraft.network.chat.contents.DataSource;
@@ -40,6 +31,18 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.LowerCaseEnumTypeAdapterFactory;
 
+import java.io.IOException;
+import java.io.StringReader;
+import java.lang.reflect.Field;
+import java.lang.reflect.Type;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import javax.annotation.Nullable;
+
 public interface Component extends Message, FormattedText {
     Style getStyle();
 
@@ -51,7 +54,7 @@ public interface Component extends Message, FormattedText {
 
     default String getString(int pMaxLength) {
         StringBuilder stringbuilder = new StringBuilder();
-        this.visit((p_130673_) -> {
+        this.visit(p_130673_ -> {
             int i = pMaxLength - stringbuilder.length();
             if (i <= 0) {
                 return STOP_ITERATION;
@@ -75,7 +78,7 @@ public interface Component extends Message, FormattedText {
 
     FormattedCharSequence getVisualOrderText();
 
-    default<T> Optional<T> visit(FormattedText.StyledContentConsumer<T> pAcceptor, Style pStyle) {
+    default <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> pAcceptor, Style pStyle) {
         Style style = this.getStyle().applyTo(pStyle);
         Optional<T> optional = this.getContents().visit(pAcceptor, style);
         if (optional.isPresent()) {
@@ -92,7 +95,7 @@ public interface Component extends Message, FormattedText {
         }
     }
 
-    default<T> Optional<T> visit(FormattedText.ContentConsumer<T> pAcceptor) {
+    default <T> Optional<T> visit(FormattedText.ContentConsumer<T> pAcceptor) {
         Optional<T> optional = this.getContents().visit(pAcceptor);
         if (optional.isPresent()) {
             return optional;
@@ -114,13 +117,15 @@ public interface Component extends Message, FormattedText {
 
     default List<Component> toFlatList(Style pStyle) {
         List<Component> list = Lists.newArrayList();
-        this.visit((p_178403_, p_178404_) -> {
-            if (!p_178404_.isEmpty()) {
-                list.add(literal(p_178404_).withStyle(p_178403_));
-            }
+        this.visit(
+                (p_178403_, p_178404_) -> {
+                    if (!p_178404_.isEmpty()) {
+                        list.add(literal(p_178404_).withStyle(p_178403_));
+                    }
 
-            return Optional.empty();
-        }, pStyle);
+                    return Optional.empty();
+                },
+                pStyle);
         return list;
     }
 
@@ -171,34 +176,37 @@ public interface Component extends Message, FormattedText {
     }
 
     public static class Serializer implements JsonDeserializer<MutableComponent>, JsonSerializer<Component> {
-        private static final Gson GSON = Util.make(() -> {
-            GsonBuilder gsonbuilder = new GsonBuilder();
-            gsonbuilder.disableHtmlEscaping();
-            gsonbuilder.registerTypeHierarchyAdapter(Component.class, new Component.Serializer());
-            gsonbuilder.registerTypeHierarchyAdapter(Style.class, new Style.Serializer());
-            gsonbuilder.registerTypeAdapterFactory(new LowerCaseEnumTypeAdapterFactory());
-            return gsonbuilder.create();
-        });
-        private static final Field JSON_READER_POS = Util.make(() -> {
-            try {
-                new JsonReader(new StringReader(""));
-                Field field = JsonReader.class.getDeclaredField("pos");
-                field.setAccessible(true);
-                return field;
-            } catch (NoSuchFieldException nosuchfieldexception) {
-                throw new IllegalStateException("Couldn't get field 'pos' for JsonReader", nosuchfieldexception);
-            }
-        });
-        private static final Field JSON_READER_LINESTART = Util.make(() -> {
-            try {
-                new JsonReader(new StringReader(""));
-                Field field = JsonReader.class.getDeclaredField("lineStart");
-                field.setAccessible(true);
-                return field;
-            } catch (NoSuchFieldException nosuchfieldexception) {
-                throw new IllegalStateException("Couldn't get field 'lineStart' for JsonReader", nosuchfieldexception);
-            }
-        });
+        private static final Gson GSON =
+                Util.make(() -> {
+                    GsonBuilder gsonbuilder = new GsonBuilder();
+                    gsonbuilder.disableHtmlEscaping();
+                    gsonbuilder.registerTypeHierarchyAdapter(Component.class, new Component.Serializer());
+                    gsonbuilder.registerTypeHierarchyAdapter(Style.class, new Style.Serializer());
+                    gsonbuilder.registerTypeAdapterFactory(new LowerCaseEnumTypeAdapterFactory());
+                    return gsonbuilder.create();
+                });
+        private static final Field JSON_READER_POS =
+                Util.make(() -> {
+                    try {
+                        new JsonReader(new StringReader(""));
+                        Field field = JsonReader.class.getDeclaredField("pos");
+                        field.setAccessible(true);
+                        return field;
+                    } catch (NoSuchFieldException nosuchfieldexception) {
+                        throw new IllegalStateException("Couldn't get field 'pos' for JsonReader", nosuchfieldexception);
+                    }
+                });
+        private static final Field JSON_READER_LINESTART =
+                Util.make(() -> {
+                    try {
+                        new JsonReader(new StringReader(""));
+                        Field field = JsonReader.class.getDeclaredField("lineStart");
+                        field.setAccessible(true);
+                        return field;
+                    } catch (NoSuchFieldException nosuchfieldexception) {
+                        throw new IllegalStateException("Couldn't get field 'lineStart' for JsonReader", nosuchfieldexception);
+                    }
+                });
 
         public MutableComponent deserialize(JsonElement pJson, Type pTypeOfT, JsonDeserializationContext pContext) throws JsonParseException {
             if (pJson.isJsonPrimitive()) {
@@ -403,7 +411,7 @@ public interface Component extends Message, FormattedText {
         }
 
         private void serializeSeparator(JsonSerializationContext pContext, JsonObject pJson, Optional<Component> pSeparator) {
-            pSeparator.ifPresent((p_178410_) -> {
+            pSeparator.ifPresent(p_178410_ -> {
                 pJson.add("separator", this.serialize(p_178410_, p_178410_.getClass(), pContext));
             });
         }

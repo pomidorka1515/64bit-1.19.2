@@ -5,8 +5,10 @@ public final class ExactVec3 extends Vec3 {
     private final SectorVec3 exact;
 
     public ExactVec3(SectorVec3 exact) {
-        super(net.minecraft.world.level.WorldBounds.clampAbsoluteDouble(exact.blockX().toDoubleSaturated() + exact.subX()),
-                exact.y(), net.minecraft.world.level.WorldBounds.clampAbsoluteDouble(exact.blockZ().toDoubleSaturated() + exact.subZ()));
+        super(
+                net.minecraft.world.level.WorldBounds.clampAbsoluteDouble(exact.blockX().toDoubleSaturated() + exact.subX()),
+                exact.y(),
+                net.minecraft.world.level.WorldBounds.clampAbsoluteDouble(exact.blockZ().toDoubleSaturated() + exact.subZ()));
         this.exact = exact;
     }
 

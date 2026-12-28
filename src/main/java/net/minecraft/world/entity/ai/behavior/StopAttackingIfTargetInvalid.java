@@ -1,14 +1,16 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.Optional;
-import java.util.function.BiConsumer;
-import java.util.function.Predicate;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
+
+import java.util.Optional;
+import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 
 public class StopAttackingIfTargetInvalid<E extends Mob> extends Behavior<E> {
     private static final int TIMEOUT_TO_GET_WITHIN_ATTACK_RANGE = 200;
@@ -32,15 +34,19 @@ public class StopAttackingIfTargetInvalid<E extends Mob> extends Behavior<E> {
     }
 
     public StopAttackingIfTargetInvalid(BiConsumer<E, LivingEntity> pOnTargetErased) {
-        this((p_147988_) -> {
-            return false;
-        }, pOnTargetErased);
+        this(
+                p_147988_ -> {
+                    return false;
+                },
+                pOnTargetErased);
     }
 
     public StopAttackingIfTargetInvalid() {
-        this((p_147986_) -> {
-            return false;
-        }, (p_217408_, p_217409_) -> {});
+        this(
+                p_147986_ -> {
+                    return false;
+                },
+                (p_217408_, p_217409_) -> {});
     }
 
     protected void start(ServerLevel pLevel, E pEntity, long pGameTime) {

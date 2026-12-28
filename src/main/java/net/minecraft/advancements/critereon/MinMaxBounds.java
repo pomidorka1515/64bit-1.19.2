@@ -8,20 +8,21 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.GsonHelper;
+
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
+
 import javax.annotation.Nullable;
-import net.minecraft.network.chat.Component;
-import net.minecraft.util.GsonHelper;
 
 public abstract class MinMaxBounds<T extends Number> {
     public static final SimpleCommandExceptionType ERROR_EMPTY = new SimpleCommandExceptionType(Component.translatable("argument.range.empty"));
     public static final SimpleCommandExceptionType ERROR_SWAPPED = new SimpleCommandExceptionType(Component.translatable("argument.range.swapped"));
-    @Nullable
-    protected final T min;
-    @Nullable
-    protected final T max;
+    @Nullable protected final T min;
+    @Nullable protected final T max;
 
     protected MinMaxBounds(@Nullable T pMin, @Nullable T pMax) {
         this.min = pMin;
@@ -77,7 +78,9 @@ public abstract class MinMaxBounds<T extends Number> {
         }
     }
 
-    protected static <T extends Number, R extends MinMaxBounds<T>> R fromReader(StringReader pReader, MinMaxBounds.BoundsFromReaderFactory<T, R> pBoundedFactory, Function<String, T> pValueFactory, Supplier<DynamicCommandExceptionType> pCommandExceptionSupplier, Function<T, T> pFormatter) throws CommandSyntaxException {
+    protected static <T extends Number, R extends MinMaxBounds<T>> R fromReader(
+            StringReader pReader, MinMaxBounds.BoundsFromReaderFactory<T, R> pBoundedFactory, Function<String, T> pValueFactory, Supplier<DynamicCommandExceptionType> pCommandExceptionSupplier, Function<T, T> pFormatter)
+            throws CommandSyntaxException {
         if (!pReader.canRead()) {
             throw ERROR_EMPTY.createWithContext(pReader);
         } else {
@@ -159,10 +162,8 @@ public abstract class MinMaxBounds<T extends Number> {
 
     public static class Doubles extends MinMaxBounds<Double> {
         public static final MinMaxBounds.Doubles ANY = new MinMaxBounds.Doubles((Double) null, (Double) null);
-        @Nullable
-        private final Double minSq;
-        @Nullable
-        private final Double maxSq;
+        @Nullable private final Double minSq;
+        @Nullable private final Double maxSq;
 
         private static MinMaxBounds.Doubles create(StringReader p_154796_, @Nullable Double p_154797_, @Nullable Double p_154798_) throws CommandSyntaxException {
             if (p_154797_ != null && p_154798_ != null && p_154797_ > p_154798_) {
@@ -220,9 +221,11 @@ public abstract class MinMaxBounds<T extends Number> {
         }
 
         public static MinMaxBounds.Doubles fromReader(StringReader pReader) throws CommandSyntaxException {
-            return fromReader(pReader, (p_154807_) -> {
-                return p_154807_;
-            });
+            return fromReader(
+                    pReader,
+                    p_154807_ -> {
+                        return p_154807_;
+                    });
         }
 
         public static MinMaxBounds.Doubles fromReader(StringReader pReader, Function<Double, Double> pFormatter) throws CommandSyntaxException {
@@ -232,10 +235,8 @@ public abstract class MinMaxBounds<T extends Number> {
 
     public static class Ints extends MinMaxBounds<Integer> {
         public static final MinMaxBounds.Ints ANY = new MinMaxBounds.Ints((Integer) null, (Integer) null);
-        @Nullable
-        private final Long minSq;
-        @Nullable
-        private final Long maxSq;
+        @Nullable private final Long minSq;
+        @Nullable private final Long maxSq;
 
         private static MinMaxBounds.Ints create(StringReader p_55378_, @Nullable Integer p_55379_, @Nullable Integer p_55380_) throws CommandSyntaxException {
             if (p_55379_ != null && p_55380_ != null && p_55379_ > p_55380_) {
@@ -293,9 +294,11 @@ public abstract class MinMaxBounds<T extends Number> {
         }
 
         public static MinMaxBounds.Ints fromReader(StringReader pReader) throws CommandSyntaxException {
-            return fromReader(pReader, (p_55389_) -> {
-                return p_55389_;
-            });
+            return fromReader(
+                    pReader,
+                    p_55389_ -> {
+                        return p_55389_;
+                    });
         }
 
         public static MinMaxBounds.Ints fromReader(StringReader pReader, Function<Integer, Integer> pValueFunction) throws CommandSyntaxException {
@@ -347,9 +350,11 @@ public abstract class MinMaxBounds<T extends Number> {
         }
 
         public static MinMaxBounds.Longs fromReader(StringReader pReader) throws CommandSyntaxException {
-            return fromReader(pReader, (pValue) -> {
-                return pValue;
-            });
+            return fromReader(
+                    pReader,
+                    pValue -> {
+                        return pValue;
+                    });
         }
 
         public static MinMaxBounds.Longs fromReader(StringReader pReader, Function<Long, Long> pFormatter) throws CommandSyntaxException {

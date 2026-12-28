@@ -3,10 +3,7 @@ package net.minecraft.client.gui.components;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
@@ -14,6 +11,12 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class OptionsList extends ContainerObjectSelectionList<OptionsList.Entry> {
@@ -84,11 +87,13 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Entry>
 
         public static OptionsList.Entry small(Options pOptions, int pGuiWidth, OptionInstance<?> pLeftOption, @Nullable OptionInstance<?> pRightOption) {
             AbstractWidget abstractwidget = pLeftOption.createButton(pOptions, pGuiWidth / 2 - 155, 0, 150);
-            return pRightOption == null ? new OptionsList.Entry(ImmutableMap.of(pLeftOption, abstractwidget)) : new OptionsList.Entry(ImmutableMap.of(pLeftOption, abstractwidget, pRightOption, pRightOption.createButton(pOptions, pGuiWidth / 2 - 155 + 160, 0, 150)));
+            return pRightOption == null
+                    ? new OptionsList.Entry(ImmutableMap.of(pLeftOption, abstractwidget))
+                    : new OptionsList.Entry(ImmutableMap.of(pLeftOption, abstractwidget, pRightOption, pRightOption.createButton(pOptions, pGuiWidth / 2 - 155 + 160, 0, 150)));
         }
 
         public void render(PoseStack pPoseStack, int pIndex, int pTop, int pLeft, int pWidth, int pHeight, int pMouseX, int pMouseY, boolean pIsMouseOver, float pPartialTick) {
-            this.children.forEach((p_94494_) -> {
+            this.children.forEach(p_94494_ -> {
                 p_94494_.y = pTop;
                 p_94494_.render(pPoseStack, pMouseX, pMouseY, pPartialTick);
             });

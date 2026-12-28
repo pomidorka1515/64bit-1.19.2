@@ -3,8 +3,6 @@ package net.minecraft.world.level.chunk;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 
-import javax.annotation.Nullable;
-
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -12,11 +10,12 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
+import javax.annotation.Nullable;
+
 public class BulkSectionAccess implements AutoCloseable {
     private final LevelAccessor level;
     private final Object2ObjectMap<SectionPos, LevelChunkSection> acquiredSections = new Object2ObjectOpenHashMap<>();
-    @Nullable
-    private LevelChunkSection lastSection;
+    @Nullable private LevelChunkSection lastSection;
     private SectionPos lastSectionKey;
 
     public BulkSectionAccess(LevelAccessor pLevel) {
@@ -29,12 +28,15 @@ public class BulkSectionAccess implements AutoCloseable {
         if (i >= 0 && i < this.level.getSectionsCount()) {
             SectionPos j = SectionPos.of(pPos);
             if (this.lastSection == null || Util.safeCompare(j, lastSectionKey)) {
-                this.lastSection = this.acquiredSections.computeIfAbsent(j, (p_156109_) -> {
-                    ChunkAccess chunkaccess = this.level.getChunk(SectionPos.blockToSectionCoord(pPos.getX()), SectionPos.blockToSectionCoord(pPos.getZ()));
-                    LevelChunkSection levelchunksection = chunkaccess.getSection(i);
-                    levelchunksection.acquire();
-                    return levelchunksection;
-                });
+                this.lastSection =
+                        this.acquiredSections.computeIfAbsent(
+                                j,
+                                p_156109_ -> {
+                                    ChunkAccess chunkaccess = this.level.getChunk(SectionPos.blockToSectionCoord(pPos.getX()), SectionPos.blockToSectionCoord(pPos.getZ()));
+                                    LevelChunkSection levelchunksection = chunkaccess.getSection(i);
+                                    levelchunksection.acquire();
+                                    return levelchunksection;
+                                });
                 this.lastSectionKey = j;
             }
 

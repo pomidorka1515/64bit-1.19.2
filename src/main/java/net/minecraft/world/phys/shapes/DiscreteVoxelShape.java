@@ -150,10 +150,22 @@ public abstract class DiscreteVoxelShape {
                                 i = k1;
                             }
                         } else {
-                            pLineConsumer.consume(axiscycle.cycle(i1, j1, k1, Direction.Axis.X), axiscycle.cycle(i1, j1, k1, Direction.Axis.Y), axiscycle.cycle(i1, j1, k1, Direction.Axis.Z), axiscycle.cycle(i1, j1, k1 + 1, Direction.Axis.X), axiscycle.cycle(i1, j1, k1 + 1, Direction.Axis.Y), axiscycle.cycle(i1, j1, k1 + 1, Direction.Axis.Z));
+                            pLineConsumer.consume(
+                                    axiscycle.cycle(i1, j1, k1, Direction.Axis.X),
+                                    axiscycle.cycle(i1, j1, k1, Direction.Axis.Y),
+                                    axiscycle.cycle(i1, j1, k1, Direction.Axis.Z),
+                                    axiscycle.cycle(i1, j1, k1 + 1, Direction.Axis.X),
+                                    axiscycle.cycle(i1, j1, k1 + 1, Direction.Axis.Y),
+                                    axiscycle.cycle(i1, j1, k1 + 1, Direction.Axis.Z));
                         }
                     } else if (i != -1) {
-                        pLineConsumer.consume(axiscycle.cycle(i1, j1, i, Direction.Axis.X), axiscycle.cycle(i1, j1, i, Direction.Axis.Y), axiscycle.cycle(i1, j1, i, Direction.Axis.Z), axiscycle.cycle(i1, j1, k1, Direction.Axis.X), axiscycle.cycle(i1, j1, k1, Direction.Axis.Y), axiscycle.cycle(i1, j1, k1, Direction.Axis.Z));
+                        pLineConsumer.consume(
+                                axiscycle.cycle(i1, j1, i, Direction.Axis.X),
+                                axiscycle.cycle(i1, j1, i, Direction.Axis.Y),
+                                axiscycle.cycle(i1, j1, i, Direction.Axis.Z),
+                                axiscycle.cycle(i1, j1, k1, Direction.Axis.X),
+                                axiscycle.cycle(i1, j1, k1, Direction.Axis.Y),
+                                axiscycle.cycle(i1, j1, k1, Direction.Axis.Z));
                         i = -1;
                     }
                 }

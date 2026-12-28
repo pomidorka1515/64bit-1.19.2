@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.animal;
 
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
@@ -68,6 +66,10 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
+
 public class Cat extends TamableAnimal {
     public static final double TEMPT_SPEED_MOD = 0.6D;
     public static final double WALK_SPEED_MOD = 0.8D;
@@ -78,8 +80,7 @@ public class Cat extends TamableAnimal {
     private static final EntityDataAccessor<Boolean> RELAX_STATE_ONE = SynchedEntityData.defineId(Cat.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_COLLAR_COLOR = SynchedEntityData.defineId(Cat.class, EntityDataSerializers.INT);
     private Cat.CatAvoidEntityGoal<Player> avoidPlayersGoal;
-    @Nullable
-    private TemptGoal temptGoal;
+    @Nullable private TemptGoal temptGoal;
     private float lieDownAmount;
     private float lieDownAmountO;
     private float lieDownAmountTail;
@@ -333,10 +334,12 @@ public class Cat extends TamableAnimal {
         pSpawnData = super.finalizeSpawn(pLevel, pDifficulty, pReason, pSpawnData, pDataTag);
         boolean flag = pLevel.getMoonBrightness() > 0.9F;
         TagKey<CatVariant> tagkey = flag ? CatVariantTags.FULL_MOON_SPAWNS : CatVariantTags.DEFAULT_SPAWNS;
-        Registry.CAT_VARIANT.getTag(tagkey).flatMap((p_218136_) -> {
-                                               return p_218136_.getRandomElement(pLevel.getRandom());
-                                           })
-                .ifPresent((p_218138_) -> {
+        Registry.CAT_VARIANT
+                .getTag(tagkey)
+                .flatMap(p_218136_ -> {
+                    return p_218136_.getRandomElement(pLevel.getRandom());
+                })
+                .ifPresent(p_218138_ -> {
                     this.setCatVariant(p_218138_.value());
                 });
         ServerLevel serverlevel = pLevel.getLevel();
@@ -455,10 +458,8 @@ public class Cat extends TamableAnimal {
 
     static class CatRelaxOnOwnerGoal extends Goal {
         private final Cat cat;
-        @Nullable
-        private Player ownerPlayer;
-        @Nullable
-        private BlockPos goalPos;
+        @Nullable private Player ownerPlayer;
+        @Nullable private BlockPos goalPos;
         private int onBedTicks;
 
         public CatRelaxOnOwnerGoal(Cat pCat) {
@@ -485,12 +486,15 @@ public class Cat extends TamableAnimal {
                     BlockPos blockpos = this.ownerPlayer.blockPosition();
                     BlockState blockstate = this.cat.level.getBlockState(blockpos);
                     if (blockstate.is(BlockTags.BEDS)) {
-                        this.goalPos = blockstate.getOptionalValue(BedBlock.FACING).map((p_28209_) -> {
-                                                                                       return blockpos.relative(p_28209_.getOpposite());
-                                                                                   })
-                                               .orElseGet(() -> {
-                                                   return new BlockPos(blockpos);
-                                               });
+                        this.goalPos =
+                                blockstate
+                                        .getOptionalValue(BedBlock.FACING)
+                                        .map(p_28209_ -> {
+                                            return blockpos.relative(p_28209_.getOpposite());
+                                        })
+                                        .orElseGet(() -> {
+                                            return new BlockPos(blockpos);
+                                        });
                         return !this.spaceIsOccupied();
                     }
                 }
@@ -536,21 +540,33 @@ public class Cat extends TamableAnimal {
             RandomSource randomsource = this.cat.getRandom();
             BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
             blockpos$mutableblockpos.set(this.cat.blockPosition());
-            this.cat.randomTeleport(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos$mutableblockpos.getX(),
-                                            (double) (randomsource.nextInt(11) - 5), (double) (blockpos$mutableblockpos.getY() + randomsource.nextInt(5) - 2),
-                                            blockpos$mutableblockpos.getZ(), (double) (randomsource.nextInt(11) - 5)),
+            this.cat.randomTeleport(
+                    net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(
+                            blockpos$mutableblockpos.getX(),
+                            (double) (randomsource.nextInt(11) - 5),
+                            (double) (blockpos$mutableblockpos.getY() + randomsource.nextInt(5) - 2),
+                            blockpos$mutableblockpos.getZ(),
+                            (double) (randomsource.nextInt(11) - 5)),
                     false);
             blockpos$mutableblockpos.set(this.cat.blockPosition());
             LootTable loottable = this.cat.level.getServer().getLootTables().get(BuiltInLootTables.CAT_MORNING_GIFT);
-            LootContext.Builder lootcontext$builder = (new LootContext.Builder((ServerLevel) this.cat.level)).withParameter(LootContextParams.ORIGIN, new net.minecraft.world.phys.ExactVec3(this.cat.sectorPosition())).withParameter(LootContextParams.THIS_ENTITY, this.cat).withRandom(randomsource);
+            LootContext.Builder lootcontext$builder =
+                    (new LootContext.Builder((ServerLevel) this.cat.level))
+                            .withParameter(LootContextParams.ORIGIN, new net.minecraft.world.phys.ExactVec3(this.cat.sectorPosition()))
+                            .withParameter(LootContextParams.THIS_ENTITY, this.cat)
+                            .withRandom(randomsource);
 
             for (ItemStack itemstack : loottable.getRandomItems(lootcontext$builder.create(LootContextParamSets.GIFT))) {
-                this.cat.level.addFreshEntity(new ItemEntity(this.cat.level,
-                        net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos$mutableblockpos.getX(),
-                                -(double) Mth.sin(this.cat.yBodyRot * ((float) Math.PI / 180F)),
-                                (double) blockpos$mutableblockpos.getY(), blockpos$mutableblockpos.getZ(),
-                                (double) Mth.cos(this.cat.yBodyRot * ((float) Math.PI / 180F))),
-                        itemstack));
+                this.cat.level.addFreshEntity(
+                        new ItemEntity(
+                                this.cat.level,
+                                net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(
+                                        blockpos$mutableblockpos.getX(),
+                                        -(double) Mth.sin(this.cat.yBodyRot * ((float) Math.PI / 180F)),
+                                        (double) blockpos$mutableblockpos.getY(),
+                                        blockpos$mutableblockpos.getZ(),
+                                        (double) Mth.cos(this.cat.yBodyRot * ((float) Math.PI / 180F))),
+                                itemstack));
             }
         }
 
@@ -575,8 +591,7 @@ public class Cat extends TamableAnimal {
     }
 
     static class CatTemptGoal extends TemptGoal {
-        @Nullable
-        private Player selectedPlayer;
+        @Nullable private Player selectedPlayer;
         private final Cat cat;
 
         public CatTemptGoal(Cat pCat, double pSpeedModifier, Ingredient pItems, boolean pCanScare) {

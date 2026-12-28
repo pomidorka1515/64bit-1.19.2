@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.network.chat.CommonComponents;
@@ -25,28 +26,60 @@ public class ShareToLanScreen extends Screen {
     }
 
     protected void init() {
-        this.addRenderableWidget(CycleButton.builder(GameType::getShortDisplayName).withValues(GameType.SURVIVAL, GameType.SPECTATOR, GameType.CREATIVE, GameType.ADVENTURE).withInitialValue(this.gameMode).create(this.width / 2 - 155, 100, 150, 20, GAME_MODE_LABEL, (p_169429_, p_169430_) -> {
-            this.gameMode = p_169430_;
-        }));
-        this.addRenderableWidget(CycleButton.onOffBuilder(this.commands).create(this.width / 2 + 5, 100, 150, 20, ALLOW_COMMANDS_LABEL, (p_169432_, p_169433_) -> {
-            this.commands = p_169433_;
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 155, this.height - 28, 150, 20, Component.translatable("lanServer.start"), (p_96660_) -> {
-            this.minecraft.setScreen((Screen) null);
-            int i = HttpUtil.getAvailablePort();
-            Component component;
-            if (this.minecraft.getSingleplayerServer().publishServer(this.gameMode, this.commands, i)) {
-                component = Component.translatable("commands.publish.started", i);
-            } else {
-                component = Component.translatable("commands.publish.failed");
-            }
+        this.addRenderableWidget(
+                CycleButton.builder(GameType::getShortDisplayName)
+                        .withValues(GameType.SURVIVAL, GameType.SPECTATOR, GameType.CREATIVE, GameType.ADVENTURE)
+                        .withInitialValue(this.gameMode)
+                        .create(
+                                this.width / 2 - 155,
+                                100,
+                                150,
+                                20,
+                                GAME_MODE_LABEL,
+                                (p_169429_, p_169430_) -> {
+                                    this.gameMode = p_169430_;
+                                }));
+        this.addRenderableWidget(
+                CycleButton.onOffBuilder(this.commands)
+                        .create(
+                                this.width / 2 + 5,
+                                100,
+                                150,
+                                20,
+                                ALLOW_COMMANDS_LABEL,
+                                (p_169432_, p_169433_) -> {
+                                    this.commands = p_169433_;
+                                }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 155,
+                        this.height - 28,
+                        150,
+                        20,
+                        Component.translatable("lanServer.start"),
+                        p_96660_ -> {
+                            this.minecraft.setScreen((Screen) null);
+                            int i = HttpUtil.getAvailablePort();
+                            Component component;
+                            if (this.minecraft.getSingleplayerServer().publishServer(this.gameMode, this.commands, i)) {
+                                component = Component.translatable("commands.publish.started", i);
+                            } else {
+                                component = Component.translatable("commands.publish.failed");
+                            }
 
-            this.minecraft.gui.getChat().addMessage(component);
-            this.minecraft.updateTitle();
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 + 5, this.height - 28, 150, 20, CommonComponents.GUI_CANCEL, (p_96657_) -> {
-            this.minecraft.setScreen(this.lastScreen);
-        }));
+                            this.minecraft.gui.getChat().addMessage(component);
+                            this.minecraft.updateTitle();
+                        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 + 5,
+                        this.height - 28,
+                        150,
+                        20,
+                        CommonComponents.GUI_CANCEL,
+                        p_96657_ -> {
+                            this.minecraft.setScreen(this.lastScreen);
+                        }));
     }
 
     public void render(PoseStack pPoseStack, int pMouseX, int pMouseY, float pPartialTick) {

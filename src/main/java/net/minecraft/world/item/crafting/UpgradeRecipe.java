@@ -1,7 +1,7 @@
 package net.minecraft.world.item.crafting;
 
 import com.google.gson.JsonObject;
-import java.util.stream.Stream;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -10,6 +10,8 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+
+import java.util.stream.Stream;
 
 public class UpgradeRecipe implements Recipe<Container> {
     final Ingredient base;
@@ -67,9 +69,10 @@ public class UpgradeRecipe implements Recipe<Container> {
     }
 
     public boolean isIncomplete() {
-        return Stream.of(this.base, this.addition).anyMatch((p_151284_) -> {
-            return p_151284_.getItems().length == 0;
-        });
+        return Stream.of(this.base, this.addition)
+                .anyMatch(p_151284_ -> {
+                    return p_151284_.getItems().length == 0;
+                });
     }
 
     public static class Serializer implements RecipeSerializer<UpgradeRecipe> {

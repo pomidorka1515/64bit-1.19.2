@@ -2,6 +2,7 @@ package net.minecraft.world.level.storage;
 
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.OptionalDynamic;
+
 import net.minecraft.SharedConstants;
 
 public class LevelVersion {
@@ -23,7 +24,15 @@ public class LevelVersion {
         int i = pNbt.get("version").asInt(0);
         long j = pNbt.get("LastPlayed").asLong(0L);
         OptionalDynamic<?> optionaldynamic = pNbt.get("Version");
-        return optionaldynamic.result().isPresent() ? new LevelVersion(i, j, optionaldynamic.get("Name").asString(SharedConstants.getCurrentVersion().getName()), optionaldynamic.get("Id").asInt(SharedConstants.getCurrentVersion().getDataVersion().getVersion()), optionaldynamic.get("Series").asString(DataVersion.MAIN_SERIES), optionaldynamic.get("Snapshot").asBoolean(!SharedConstants.getCurrentVersion().isStable())) : new LevelVersion(i, j, "", 0, DataVersion.MAIN_SERIES, false);
+        return optionaldynamic.result().isPresent()
+                ? new LevelVersion(
+                        i,
+                        j,
+                        optionaldynamic.get("Name").asString(SharedConstants.getCurrentVersion().getName()),
+                        optionaldynamic.get("Id").asInt(SharedConstants.getCurrentVersion().getDataVersion().getVersion()),
+                        optionaldynamic.get("Series").asString(DataVersion.MAIN_SERIES),
+                        optionaldynamic.get("Snapshot").asBoolean(!SharedConstants.getCurrentVersion().isStable()))
+                : new LevelVersion(i, j, "", 0, DataVersion.MAIN_SERIES, false);
     }
 
     public int levelDataVersion() {

@@ -98,8 +98,7 @@ public abstract class BaseRailBlock extends Block implements SimpleWaterloggedBl
         }
     }
 
-    protected void updateState(BlockState pState, Level pLevel, BlockPos pPos, Block pBlock) {
-    }
+    protected void updateState(BlockState pState, Level pLevel, BlockPos pPos, Block pBlock) {}
 
     protected BlockState updateDir(Level pLevel, BlockPos pPos, BlockState pState, boolean pPlacing) {
         if (pLevel.isClientSide) {

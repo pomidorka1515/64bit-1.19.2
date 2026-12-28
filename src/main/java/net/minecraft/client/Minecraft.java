@@ -32,31 +32,7 @@ import com.mojang.math.Matrix4f;
 import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.gui.RealmsDataFetcher;
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.net.Proxy;
-import java.net.SocketAddress;
-import java.nio.ByteBuffer;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.text.DecimalFormat;
-import java.text.DecimalFormatSymbols;
-import java.util.Collections;
-import java.util.List;
-import java.util.Locale;
-import java.util.MissingResourceException;
-import java.util.Optional;
-import java.util.Queue;
-import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.function.Supplier;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
@@ -73,7 +49,6 @@ import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.components.toasts.ToastComponent;
 import net.minecraft.client.gui.font.FontManager;
 import net.minecraft.client.gui.screens.ChatScreen;
-import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.GenericDirtMessageScreen;
@@ -210,7 +185,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.player.ProfilePublicKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -230,9 +204,37 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.apache.commons.io.FileUtils;
 import org.lwjgl.util.tinyfd.TinyFileDialogs;
 import org.slf4j.Logger;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.net.Proxy;
+import java.net.SocketAddress;
+import java.nio.ByteBuffer;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.MissingResourceException;
+import java.util.Optional;
+import java.util.Queue;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements WindowEventHandler {
@@ -309,25 +311,16 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private final BlockEntityRenderDispatcher blockEntityRenderDispatcher;
     private final UUID deviceSessionId = UUID.randomUUID();
     private final RealmsDataFetcher realmsDataFetcher;
-    @Nullable
-    public MultiPlayerGameMode gameMode;
-    @Nullable
-    public ClientLevel level;
-    @Nullable
-    public LocalPlayer player;
-    @Nullable
-    private IntegratedServer singleplayerServer;
-    @Nullable
-    private ServerData currentServer;
-    @Nullable
-    private Connection pendingConnection;
+    @Nullable public MultiPlayerGameMode gameMode;
+    @Nullable public ClientLevel level;
+    @Nullable public LocalPlayer player;
+    @Nullable private IntegratedServer singleplayerServer;
+    @Nullable private ServerData currentServer;
+    @Nullable private Connection pendingConnection;
     private boolean isLocalServer;
-    @Nullable
-    public Entity cameraEntity;
-    @Nullable
-    public Entity crosshairPickEntity;
-    @Nullable
-    public HitResult hitResult;
+    @Nullable public Entity cameraEntity;
+    @Nullable public Entity crosshairPickEntity;
+    @Nullable public HitResult hitResult;
     private int rightClickDelay;
     protected int missTime;
     private volatile boolean pause;
@@ -336,15 +329,12 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private long lastTime;
     private int frames;
     public boolean noRender;
-    @Nullable
-    public Screen screen;
-    @Nullable
-    private Overlay overlay;
+    @Nullable public Screen screen;
+    @Nullable private Overlay overlay;
     private boolean connectedToRealms;
     private Thread gameThread;
     private volatile boolean running;
-    @Nullable
-    private Supplier<CrashReport> delayedCrash;
+    @Nullable private Supplier<CrashReport> delayedCrash;
     private static int fps;
     public String fpsString = "";
     public boolean wireframe;
@@ -353,22 +343,21 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     public boolean smartCull = true;
     private boolean windowActive;
     private final Queue<Runnable> progressTasks = Queues.newConcurrentLinkedQueue();
-    @Nullable
-    private CompletableFuture<Void> pendingReload;
-    @Nullable
-    private ProfilerFiller profiler = InactiveProfiler.INSTANCE;
+    @Nullable private CompletableFuture<Void> pendingReload;
+    @Nullable private ProfilerFiller profiler = InactiveProfiler.INSTANCE;
     private int fpsPieRenderTicks;
-    private final ContinuousProfiler fpsPieProfiler = new ContinuousProfiler(Util.timeSource, () -> {
-        return this.fpsPieRenderTicks;
-    });
-    @Nullable
-    private ProfileResults fpsPieResults;
+    private final ContinuousProfiler fpsPieProfiler =
+            new ContinuousProfiler(
+                    Util.timeSource,
+                    () -> {
+                        return this.fpsPieRenderTicks;
+                    });
+    @Nullable private ProfileResults fpsPieResults;
     private MetricsRecorder metricsRecorder = InactiveMetricsRecorder.INSTANCE;
     private final ResourceLoadStateTracker reloadStateTracker = new ResourceLoadStateTracker();
     private long savedCpuDuration;
     private double gpuUtilization;
-    @Nullable
-    private TimerQuery.FrameProfile currentFrameProfile;
+    @Nullable private TimerQuery.FrameProfile currentFrameProfile;
     private final Realms32BitWarningStatus realms32BitWarningStatus;
     private final GameNarrator narrator;
     private final ChatListener chatListener;
@@ -517,7 +506,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 this.options.fullscreen().set(this.window.isFullscreen());
             }
         } else {
-            StringBuilder stringbuilder = new StringBuilder("Recovering from unsupported resolution (" + this.window.getWidth() + "x" + this.window.getHeight() + ").\nPlease make sure you have up-to-date drivers (see aka.ms/mcdriver for instructions).");
+            StringBuilder stringbuilder =
+                    new StringBuilder("Recovering from unsupported resolution (" + this.window.getWidth() + "x" + this.window.getHeight() + ").\nPlease make sure you have up-to-date drivers (see aka.ms/mcdriver for instructions).");
             if (GlDebug.isDebugEnabled()) {
                 stringbuilder.append("\n\nReported GL debug messages:\n").append(String.join("\n", GlDebug.getLastOpenGlDebugMessages()));
             }
@@ -539,19 +529,31 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         List<PackResources> list = this.resourcePackRepository.openAllSelected();
         this.reloadStateTracker.startReload(ResourceLoadStateTracker.ReloadReason.INITIAL, list);
         ReloadInstance reloadinstance = this.resourceManager.createReload(Util.backgroundExecutor(), this, RESOURCE_RELOAD_INITIAL_TASK, list);
-        this.setOverlay(new LoadingOverlay(this, reloadinstance, (p_210745_) -> {
-            Util.ifElse(p_210745_, this::rollbackResourcePacks, () -> {
-                if (SharedConstants.IS_RUNNING_IN_IDE) {
-                    this.selfTest();
-                }
+        this.setOverlay(
+                new LoadingOverlay(
+                        this,
+                        reloadinstance,
+                        p_210745_ -> {
+                            Util.ifElse(
+                                    p_210745_,
+                                    this::rollbackResourcePacks,
+                                    () -> {
+                                        if (SharedConstants.IS_RUNNING_IN_IDE) {
+                                            this.selfTest();
+                                        }
 
-                this.reloadStateTracker.finishReload();
-            });
-        }, false));
+                                        this.reloadStateTracker.finishReload();
+                                    });
+                        },
+                        false));
         if (s != null) {
-            reloadinstance.done().thenRunAsync(() -> {
-                ConnectScreen.startConnecting(new TitleScreen(), this, new ServerAddress(s, i), (ServerData) null);
-            }, this);
+            reloadinstance
+                    .done()
+                    .thenRunAsync(
+                            () -> {
+                                ConnectScreen.startConnecting(new TitleScreen(), this, new ServerAddress(s, i), (ServerData) null);
+                            },
+                            this);
         } else {
             this.setScreen(new TitleScreen(true));
         }
@@ -622,10 +624,11 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.options.resourcePacks.clear();
         this.options.incompatibleResourcePacks.clear();
         this.options.save();
-        this.reloadResourcePacks(true).thenRun(() -> {
-            ToastComponent toastcomponent = this.getToasts();
-            SystemToast.addOrUpdate(toastcomponent, SystemToast.SystemToastIds.PACK_LOAD_FAILURE, Component.translatable("resourcePack.load_fail"), pErrorMessage);
-        });
+        this.reloadResourcePacks(true)
+                .thenRun(() -> {
+                    ToastComponent toastcomponent = this.getToasts();
+                    SystemToast.addOrUpdate(toastcomponent, SystemToast.SystemToastIds.PACK_LOAD_FAILURE, Component.translatable("resourcePack.load_fail"), pErrorMessage);
+                });
     }
 
     public void run() {
@@ -683,32 +686,57 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     private void createSearchTrees() {
-        this.searchRegistry.register(SearchRegistry.CREATIVE_NAMES, (p_231451_) -> {
-            return new FullTextSearchTree<>((p_210797_) -> { return p_210797_.getTooltipLines((Player) null, TooltipFlag.Default.NORMAL).stream().map((p_210807_) -> {
-                                                                                                                                                     return ChatFormatting.stripFormatting(p_210807_.getString()).trim();
-                                                                                                                                                 })
-                                                                     .filter((p_210809_) -> {
-                                                                         return !p_210809_.isEmpty();
-                                                                     }); }, (p_91317_) -> { return Stream.of(Registry.ITEM.getKey(p_91317_.getItem())); }, p_231451_);
-        });
-        this.searchRegistry.register(SearchRegistry.CREATIVE_TAGS, (p_231430_) -> {
-            return new IdSearchTree<>((p_231353_) -> {
-                return p_231353_.getTags().map(TagKey::location);
-            }, p_231430_);
-        });
-        this.searchRegistry.register(SearchRegistry.RECIPE_COLLECTIONS, (p_231389_) -> {
-            return new FullTextSearchTree<>((p_231423_) -> { return p_231423_.getRecipes().stream().flatMap((p_231421_) -> {
-                                                                                                       return p_231421_.getResultItem().getTooltipLines((Player) null, TooltipFlag.Default.NORMAL).stream();
-                                                                                                   })
-                                                                     .map((p_231455_) -> {
-                                                                         return ChatFormatting.stripFormatting(p_231455_.getString()).trim();
-                                                                     })
-                                                                     .filter((p_231449_) -> {
-                                                                         return !p_231449_.isEmpty();
-                                                                     }); }, (p_231369_) -> { return p_231369_.getRecipes().stream().map((p_238858_) -> {
-                                                                                                                                                                                                                                                                                                                                                                                                                    return Registry.ITEM.getKey(p_238858_.getResultItem().getItem());
-                                                                                                                                                                                                                                                                                                                                                                                                                }); }, p_231389_);
-        });
+        this.searchRegistry.register(
+                SearchRegistry.CREATIVE_NAMES,
+                p_231451_ -> {
+                    return new FullTextSearchTree<>(
+                            p_210797_ -> {
+                                return p_210797_.getTooltipLines((Player) null, TooltipFlag.Default.NORMAL).stream()
+                                        .map(p_210807_ -> {
+                                            return ChatFormatting.stripFormatting(p_210807_.getString()).trim();
+                                        })
+                                        .filter(p_210809_ -> {
+                                            return !p_210809_.isEmpty();
+                                        });
+                            },
+                            p_91317_ -> {
+                                return Stream.of(Registry.ITEM.getKey(p_91317_.getItem()));
+                            },
+                            p_231451_);
+                });
+        this.searchRegistry.register(
+                SearchRegistry.CREATIVE_TAGS,
+                p_231430_ -> {
+                    return new IdSearchTree<>(
+                            p_231353_ -> {
+                                return p_231353_.getTags().map(TagKey::location);
+                            },
+                            p_231430_);
+                });
+        this.searchRegistry.register(
+                SearchRegistry.RECIPE_COLLECTIONS,
+                p_231389_ -> {
+                    return new FullTextSearchTree<>(
+                            p_231423_ -> {
+                                return p_231423_.getRecipes().stream()
+                                        .flatMap(p_231421_ -> {
+                                            return p_231421_.getResultItem().getTooltipLines((Player) null, TooltipFlag.Default.NORMAL).stream();
+                                        })
+                                        .map(p_231455_ -> {
+                                            return ChatFormatting.stripFormatting(p_231455_.getString()).trim();
+                                        })
+                                        .filter(p_231449_ -> {
+                                            return !p_231449_.isEmpty();
+                                        });
+                            },
+                            p_231369_ -> {
+                                return p_231369_.getRecipes().stream()
+                                        .map(p_238858_ -> {
+                                            return Registry.ITEM.getKey(p_238858_.getResultItem().getItem());
+                                        });
+                            },
+                            p_231389_);
+                });
     }
 
     private void onFullscreenError(int p_91114_, long p_91115_) {
@@ -742,15 +770,17 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     public void delayCrash(CrashReport pReport) {
-        this.delayedCrash = () -> {
-            return this.fillReport(pReport);
-        };
+        this.delayedCrash =
+                () -> {
+                    return this.fillReport(pReport);
+                };
     }
 
     public void delayCrashRaw(CrashReport pReport) {
-        this.delayedCrash = () -> {
-            return pReport;
-        };
+        this.delayedCrash =
+                () -> {
+                    return pReport;
+                };
     }
 
     public static void crash(CrashReport pReport) {
@@ -792,13 +822,21 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                     this.reloadStateTracker.startReload(ResourceLoadStateTracker.ReloadReason.MANUAL, list);
                 }
 
-                this.setOverlay(new LoadingOverlay(this, this.resourceManager.createReload(Util.backgroundExecutor(), this, RESOURCE_RELOAD_INITIAL_TASK, list), (p_231394_) -> {
-                    Util.ifElse(p_231394_, this::rollbackResourcePacks, () -> {
-                        this.levelRenderer.allChanged();
-                        this.reloadStateTracker.finishReload();
-                        completablefuture.complete((Void) null);
-                    });
-                }, true));
+                this.setOverlay(
+                        new LoadingOverlay(
+                                this,
+                                this.resourceManager.createReload(Util.backgroundExecutor(), this, RESOURCE_RELOAD_INITIAL_TASK, list),
+                                p_231394_ -> {
+                                    Util.ifElse(
+                                            p_231394_,
+                                            this::rollbackResourcePacks,
+                                            () -> {
+                                                this.levelRenderer.allChanged();
+                                                this.reloadStateTracker.finishReload();
+                                                completablefuture.complete((Void) null);
+                                            });
+                                },
+                                true));
                 return completablefuture;
             }
         }
@@ -976,9 +1014,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         if (this.pendingReload != null && !(this.overlay instanceof LoadingOverlay)) {
             CompletableFuture<Void> completablefuture = this.pendingReload;
             this.pendingReload = null;
-            this.reloadResourcePacks().thenRun(() -> {
-                completablefuture.complete((Void) null);
-            });
+            this.reloadResourcePacks()
+                    .thenRun(() -> {
+                        completablefuture.complete((Void) null);
+                    });
         }
 
         Runnable runnable;
@@ -1049,9 +1088,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         RenderSystem.applyModelViewMatrix();
         this.mainRenderTarget.blitToScreen(this.window.getWidth(), this.window.getHeight());
         if (flag1) {
-            TimerQuery.getInstance().ifPresent((p_231363_) -> {
-                this.currentFrameProfile = p_231363_.endProfile();
-            });
+            TimerQuery.getInstance()
+                    .ifPresent(p_231363_ -> {
+                        this.currentFrameProfile = p_231363_.endProfile();
+                    });
         }
 
         posestack.popPose();
@@ -1101,7 +1141,17 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             }
 
             fps = this.frames;
-            this.fpsString = String.format(Locale.ROOT, "%d fps T: %s%s%s%s B: %d%s", fps, l == 260 ? "inf" : l, this.options.enableVsync().get() ? " vsync" : "", this.options.graphicsMode().get(), this.options.cloudStatus().get() == CloudStatus.OFF ? "" : (this.options.cloudStatus().get() == CloudStatus.FAST ? " fast-clouds" : " fancy-clouds"), this.options.biomeBlendRadius().get(), s);
+            this.fpsString =
+                    String.format(
+                            Locale.ROOT,
+                            "%d fps T: %s%s%s%s B: %d%s",
+                            fps,
+                            l == 260 ? "inf" : l,
+                            this.options.enableVsync().get() ? " vsync" : "",
+                            this.options.graphicsMode().get(),
+                            this.options.cloudStatus().get() == CloudStatus.OFF ? "" : (this.options.cloudStatus().get() == CloudStatus.FAST ? " fast-clouds" : " fancy-clouds"),
+                            this.options.biomeBlendRadius().get(),
+                            s);
             this.lastTime += 1000L;
             this.frames = 0;
         }
@@ -1201,48 +1251,65 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.debugClientMetricsStop();
             return false;
         } else {
-            Consumer<ProfileResults> consumer = (p_231435_) -> {
-                if (p_231435_ != EmptyProfileResults.EMPTY) {
-                    int i = p_231435_.getTickDuration();
-                    double d0 = (double) p_231435_.getNanoDuration() / (double) TimeUtil.NANOSECONDS_PER_SECOND;
-                    this.execute(() -> {
-                        p_167947_.accept(Component.translatable("commands.debug.stopped", String.format(Locale.ROOT, "%.2f", d0), i, String.format(Locale.ROOT, "%.2f", (double) i / d0)));
-                    });
-                }
-            };
-            Consumer<Path> consumer1 = (p_231438_) -> {
-                Component component = Component.literal(p_231438_.toString()).withStyle(ChatFormatting.UNDERLINE).withStyle((p_231387_) -> {
-                    return p_231387_.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, p_231438_.toFile().getParent()));
-                });
-                this.execute(() -> {
-                    p_167947_.accept(Component.translatable("debug.profiling.stop", component));
-                });
-            };
+            Consumer<ProfileResults> consumer =
+                    p_231435_ -> {
+                        if (p_231435_ != EmptyProfileResults.EMPTY) {
+                            int i = p_231435_.getTickDuration();
+                            double d0 = (double) p_231435_.getNanoDuration() / (double) TimeUtil.NANOSECONDS_PER_SECOND;
+                            this.execute(() -> {
+                                p_167947_.accept(Component.translatable("commands.debug.stopped", String.format(Locale.ROOT, "%.2f", d0), i, String.format(Locale.ROOT, "%.2f", (double) i / d0)));
+                            });
+                        }
+                    };
+            Consumer<Path> consumer1 =
+                    p_231438_ -> {
+                        Component component =
+                                Component.literal(p_231438_.toString())
+                                        .withStyle(ChatFormatting.UNDERLINE)
+                                        .withStyle(p_231387_ -> {
+                                            return p_231387_.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, p_231438_.toFile().getParent()));
+                                        });
+                        this.execute(() -> {
+                            p_167947_.accept(Component.translatable("debug.profiling.stop", component));
+                        });
+                    };
             SystemReport systemreport = fillSystemReport(new SystemReport(), this, this.languageManager, this.launchedVersion, this.options);
-            Consumer<List<Path>> consumer2 = (p_231349_) -> {
-                Path path = this.archiveProfilingReport(systemreport, p_231349_);
-                consumer1.accept(path);
-            };
+            Consumer<List<Path>> consumer2 =
+                    p_231349_ -> {
+                        Path path = this.archiveProfilingReport(systemreport, p_231349_);
+                        consumer1.accept(path);
+                    };
             Consumer<Path> consumer3;
             if (this.singleplayerServer == null) {
-                consumer3 = (p_231404_) -> {
-                    consumer2.accept(ImmutableList.of(p_231404_));
-                };
+                consumer3 =
+                        p_231404_ -> {
+                            consumer2.accept(ImmutableList.of(p_231404_));
+                        };
             } else {
                 this.singleplayerServer.fillSystemReport(systemreport);
                 CompletableFuture<Path> completablefuture = new CompletableFuture<>();
                 CompletableFuture<Path> completablefuture1 = new CompletableFuture<>();
-                CompletableFuture.allOf(completablefuture, completablefuture1).thenRunAsync(() -> {
-                    consumer2.accept(ImmutableList.of(completablefuture.join(), completablefuture1.join()));
-                }, Util.ioPool());
-                this.singleplayerServer.startRecordingMetrics((p_231351_) -> {}, completablefuture1::complete);
+                CompletableFuture.allOf(completablefuture, completablefuture1)
+                        .thenRunAsync(
+                                () -> {
+                                    consumer2.accept(ImmutableList.of(completablefuture.join(), completablefuture1.join()));
+                                },
+                                Util.ioPool());
+                this.singleplayerServer.startRecordingMetrics(p_231351_ -> {}, completablefuture1::complete);
                 consumer3 = completablefuture::complete;
             }
 
-            this.metricsRecorder = ActiveMetricsRecorder.createStarted(new ClientMetricsSamplersProvider(Util.timeSource, this.levelRenderer), Util.timeSource, Util.ioPool(), new MetricsPersister("client"), (p_231401_) -> {
-                this.metricsRecorder = InactiveMetricsRecorder.INSTANCE;
-                consumer.accept(p_231401_);
-            }, consumer3);
+            this.metricsRecorder =
+                    ActiveMetricsRecorder.createStarted(
+                            new ClientMetricsSamplersProvider(Util.timeSource, this.levelRenderer),
+                            Util.timeSource,
+                            Util.ioPool(),
+                            new MetricsPersister("client"),
+                            p_231401_ -> {
+                                this.metricsRecorder = InactiveMetricsRecorder.INSTANCE;
+                                consumer.accept(p_231401_);
+                            },
+                            consumer3);
             return true;
         }
     }
@@ -1636,9 +1703,12 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
 
         if (this.screen != null) {
-            Screen.wrapScreenError(() -> {
-                this.screen.tick();
-            }, "Ticking screen", this.screen.getClass().getCanonicalName());
+            Screen.wrapScreenError(
+                    () -> {
+                        this.screen.tick();
+                    },
+                    "Ticking screen",
+                    this.screen.getClass().getCanonicalName());
         }
 
         if (!this.options.renderDebug) {
@@ -1791,14 +1861,11 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 this.gameMode.releaseUsingItem(this.player);
             }
 
-            while (this.options.keyAttack.consumeClick()) {
-            }
+            while (this.options.keyAttack.consumeClick()) {}
 
-            while (this.options.keyUse.consumeClick()) {
-            }
+            while (this.options.keyUse.consumeClick()) {}
 
-            while (this.options.keyPickItem.consumeClick()) {
-            }
+            while (this.options.keyPickItem.consumeClick()) {}
         } else {
             while (this.options.keyAttack.consumeClick()) {
                 flag2 |= this.startAttack();
@@ -1842,21 +1909,31 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             services.profileCache().setExecutor(this);
             SkullBlockEntity.setup(services, this);
             GameProfileCache.setUsesAuthentication(false);
-            this.singleplayerServer = MinecraftServer.spin((p_231361_) -> {
-                return new IntegratedServer(p_231361_, this, p_231382_, p_231383_, p_231384_, services, (p_231447_) -> {
-                    StoringChunkProgressListener storingchunkprogresslistener = new StoringChunkProgressListener(p_231447_ + 0);
-                    this.progressListener.set(storingchunkprogresslistener);
-                    return ProcessorChunkProgressListener.createStarted(storingchunkprogresslistener, this.progressTasks::add);
-                });
-            });
+            this.singleplayerServer =
+                    MinecraftServer.spin(p_231361_ -> {
+                        return new IntegratedServer(
+                                p_231361_,
+                                this,
+                                p_231382_,
+                                p_231383_,
+                                p_231384_,
+                                services,
+                                p_231447_ -> {
+                                    StoringChunkProgressListener storingchunkprogresslistener = new StoringChunkProgressListener(p_231447_ + 0);
+                                    this.progressListener.set(storingchunkprogresslistener);
+                                    return ProcessorChunkProgressListener.createStarted(storingchunkprogresslistener, this.progressTasks::add);
+                                });
+                    });
             this.isLocalServer = true;
         } catch (Throwable throwable) {
             CrashReport crashreport = CrashReport.forThrowable(throwable, "Starting integrated server");
             CrashReportCategory crashreportcategory = crashreport.addCategory("Starting integrated server");
             crashreportcategory.setDetail("Level ID", p_231381_);
-            crashreportcategory.setDetail("Level Name", () -> {
-                return p_231384_.worldData().getLevelName();
-            });
+            crashreportcategory.setDetail(
+                    "Level Name",
+                    () -> {
+                        return p_231384_.worldData().getLevelName();
+                    });
             throw new ReportedException(crashreport);
         }
 
@@ -1886,7 +1963,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.profiler.pop();
         SocketAddress socketaddress = this.singleplayerServer.getConnection().startMemoryChannel();
         Connection connection = Connection.connectToLocalServer(socketaddress);
-        connection.setListener(new ClientHandshakePacketListenerImpl(connection, this, (Screen) null, (p_231442_) -> {}));
+        connection.setListener(new ClientHandshakePacketListenerImpl(connection, this, (Screen) null, p_231442_ -> {}));
         connection.send(new ClientIntentionPacket(socketaddress.toString(), 0, ConnectionProtocol.LOGIN));
         connection.send(new ServerboundHelloPacket(this.getUser().getName(), Optional.empty(), Optional.ofNullable(this.getUser().getProfileId())));
         this.pendingConnection = connection;
@@ -2129,24 +2206,34 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     private static SystemReport fillSystemReport(SystemReport pReport, @Nullable Minecraft pMinecraft, @Nullable LanguageManager pLanguageManager, String pLaunchVersion, Options pOptions) {
-        pReport.setDetail("Launched Version", () -> {
-            return pLaunchVersion;
-        });
+        pReport.setDetail(
+                "Launched Version",
+                () -> {
+                    return pLaunchVersion;
+                });
         pReport.setDetail("Backend library", RenderSystem::getBackendDescription);
         pReport.setDetail("Backend API", RenderSystem::getApiDescription);
-        pReport.setDetail("Window size", () -> {
-            return pMinecraft != null ? pMinecraft.window.getWidth() + "x" + pMinecraft.window.getHeight() : "<not initialized>";
-        });
+        pReport.setDetail(
+                "Window size",
+                () -> {
+                    return pMinecraft != null ? pMinecraft.window.getWidth() + "x" + pMinecraft.window.getHeight() : "<not initialized>";
+                });
         pReport.setDetail("GL Caps", RenderSystem::getCapsString);
-        pReport.setDetail("GL debug messages", () -> {
-            return GlDebug.isDebugEnabled() ? String.join("\n", GlDebug.getLastOpenGlDebugMessages()) : "<disabled>";
-        });
-        pReport.setDetail("Using VBOs", () -> {
-            return "Yes";
-        });
-        pReport.setDetail("Is Modded", () -> {
-            return checkModStatus().fullDescription();
-        });
+        pReport.setDetail(
+                "GL debug messages",
+                () -> {
+                    return GlDebug.isDebugEnabled() ? String.join("\n", GlDebug.getLastOpenGlDebugMessages()) : "<disabled>";
+                });
+        pReport.setDetail(
+                "Using VBOs",
+                () -> {
+                    return "Yes";
+                });
+        pReport.setDetail(
+                "Is Modded",
+                () -> {
+                    return checkModStatus().fullDescription();
+                });
         pReport.setDetail("Type", "Client (map_client.txt)");
         if (pOptions != null) {
             if (instance != null) {
@@ -2157,28 +2244,32 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             }
 
             pReport.setDetail("Graphics mode", pOptions.graphicsMode().get().toString());
-            pReport.setDetail("Resource Packs", () -> {
-                StringBuilder stringbuilder = new StringBuilder();
+            pReport.setDetail(
+                    "Resource Packs",
+                    () -> {
+                        StringBuilder stringbuilder = new StringBuilder();
 
-                for (String s1 : pOptions.resourcePacks) {
-                    if (stringbuilder.length() > 0) {
-                        stringbuilder.append(", ");
-                    }
+                        for (String s1 : pOptions.resourcePacks) {
+                            if (stringbuilder.length() > 0) {
+                                stringbuilder.append(", ");
+                            }
 
-                    stringbuilder.append(s1);
-                    if (pOptions.incompatibleResourcePacks.contains(s1)) {
-                        stringbuilder.append(" (incompatible)");
-                    }
-                }
+                            stringbuilder.append(s1);
+                            if (pOptions.incompatibleResourcePacks.contains(s1)) {
+                                stringbuilder.append(" (incompatible)");
+                            }
+                        }
 
-                return stringbuilder.toString();
-            });
+                        return stringbuilder.toString();
+                    });
         }
 
         if (pLanguageManager != null) {
-            pReport.setDetail("Current Language", () -> {
-                return pLanguageManager.getSelected().toString();
-            });
+            pReport.setDetail(
+                    "Current Language",
+                    () -> {
+                        return pLanguageManager.getSelected().toString();
+                    });
         }
 
         pReport.setDetail("CPU", GlUtil::getCpuInfo);
@@ -2190,9 +2281,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     public CompletableFuture<Void> delayTextureReload() {
-        return this.submit(() -> this.reloadResourcePacks()).thenCompose((p_231391_) -> {
-            return p_231391_;
-        });
+        return this.submit(() -> this.reloadResourcePacks())
+                .thenCompose(p_231391_ -> {
+                    return p_231391_;
+                });
     }
 
     public void setCurrentServer(@Nullable ServerData pCurrentServer) {
@@ -2474,12 +2566,15 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 } catch (InterruptedException interruptedexception) {
                 }
 
-                Screenshot.grab(pGameDirectory, "panorama_" + k + ".png", rendertarget, (p_231415_) -> {});
+                Screenshot.grab(pGameDirectory, "panorama_" + k + ".png", rendertarget, p_231415_ -> {});
             }
 
-            Component component = Component.literal(pGameDirectory.getName()).withStyle(ChatFormatting.UNDERLINE).withStyle((p_231426_) -> {
-                return p_231426_.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, pGameDirectory.getAbsolutePath()));
-            });
+            Component component =
+                    Component.literal(pGameDirectory.getName())
+                            .withStyle(ChatFormatting.UNDERLINE)
+                            .withStyle(p_231426_ -> {
+                                return p_231426_.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, pGameDirectory.getAbsolutePath()));
+                            });
             return Component.translatable("screenshot.success", component);
         } catch (Exception exception) {
             LOGGER.error("Couldn't save image", (Throwable) exception);
@@ -2529,9 +2624,12 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
             File file1 = screenshot.close();
             GlUtil.freeMemory(bytebuffer);
-            Component component = Component.literal(file1.getName()).withStyle(ChatFormatting.UNDERLINE).withStyle((p_231379_) -> {
-                return p_231379_.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, file1.getAbsolutePath()));
-            });
+            Component component =
+                    Component.literal(file1.getName())
+                            .withStyle(ChatFormatting.UNDERLINE)
+                            .withStyle(p_231379_ -> {
+                                return p_231379_.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, file1.getAbsolutePath()));
+                            });
             return Component.translatable("screenshot.success", component);
         } catch (Exception exception) {
             LOGGER.warn("Couldn't save screenshot", (Throwable) exception);

@@ -1,11 +1,12 @@
 package net.minecraft.network.protocol.game;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.inventory.MenuType;
+
+import javax.annotation.Nullable;
 
 public class ClientboundOpenScreenPacket implements Packet<ClientGamePacketListener> {
     private final int containerId;

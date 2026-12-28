@@ -1,8 +1,7 @@
 package net.minecraft.server.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
-import java.util.Collection;
-import java.util.Collections;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.AngleArgument;
@@ -14,23 +13,38 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 
+import java.util.Collection;
+import java.util.Collections;
+
 public class SetSpawnCommand {
     public static void register(CommandDispatcher<CommandSourceStack> pDispatcher) {
-        pDispatcher.register(Commands.literal("spawnpoint").requires((p_138648_) -> {
-                                                             return p_138648_.hasPermission(2);
-                                                         })
-                        .executes((p_138659_) -> {
+        pDispatcher.register(
+                Commands.literal("spawnpoint")
+                        .requires(p_138648_ -> {
+                            return p_138648_.hasPermission(2);
+                        })
+                        .executes(p_138659_ -> {
                             return setSpawn(p_138659_.getSource(), Collections.singleton(p_138659_.getSource().getPlayerOrException()), p_138659_.getSource().getExactPosition().blockPosition(), 0.0F);
                         })
-                        .then(Commands.argument("targets", EntityArgument.players()).executes((p_138657_) -> {
-                                                                                        return setSpawn(p_138657_.getSource(), EntityArgument.getPlayers(p_138657_, "targets"), p_138657_.getSource().getExactPosition().blockPosition(), 0.0F);
-                                                                                    })
-                                        .then(Commands.argument("pos", BlockPosArgument.blockPos()).executes((p_138655_) -> {
-                                                                                                       return setSpawn(p_138655_.getSource(), EntityArgument.getPlayers(p_138655_, "targets"), BlockPosArgument.getSpawnablePos(p_138655_, "pos"), 0.0F);
-                                                                                                   })
-                                                        .then(Commands.argument("angle", AngleArgument.angle()).executes((p_138646_) -> {
-                                                            return setSpawn(p_138646_.getSource(), EntityArgument.getPlayers(p_138646_, "targets"), BlockPosArgument.getSpawnablePos(p_138646_, "pos"), AngleArgument.getAngle(p_138646_, "angle"));
-                                                        })))));
+                        .then(
+                                Commands.argument("targets", EntityArgument.players())
+                                        .executes(p_138657_ -> {
+                                            return setSpawn(p_138657_.getSource(), EntityArgument.getPlayers(p_138657_, "targets"), p_138657_.getSource().getExactPosition().blockPosition(), 0.0F);
+                                        })
+                                        .then(
+                                                Commands.argument("pos", BlockPosArgument.blockPos())
+                                                        .executes(p_138655_ -> {
+                                                            return setSpawn(p_138655_.getSource(), EntityArgument.getPlayers(p_138655_, "targets"), BlockPosArgument.getSpawnablePos(p_138655_, "pos"), 0.0F);
+                                                        })
+                                                        .then(
+                                                                Commands.argument("angle", AngleArgument.angle())
+                                                                        .executes(p_138646_ -> {
+                                                                            return setSpawn(
+                                                                                    p_138646_.getSource(),
+                                                                                    EntityArgument.getPlayers(p_138646_, "targets"),
+                                                                                    BlockPosArgument.getSpawnablePos(p_138646_, "pos"),
+                                                                                    AngleArgument.getAngle(p_138646_, "angle"));
+                                                                        })))));
     }
 
     private static int setSpawn(CommandSourceStack pSource, Collection<ServerPlayer> pTargets, BlockPos pPos, float pAngle) {

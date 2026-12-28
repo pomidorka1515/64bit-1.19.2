@@ -35,9 +35,11 @@ public class LoomBlock extends HorizontalDirectionalBlock {
     }
 
     public MenuProvider getMenuProvider(BlockState pState, Level pLevel, BlockPos pPos) {
-        return new SimpleMenuProvider((p_54783_, p_54784_, p_54785_) -> {
-            return new LoomMenu(p_54783_, p_54784_, ContainerLevelAccess.create(pLevel, pPos));
-        }, CONTAINER_TITLE);
+        return new SimpleMenuProvider(
+                (p_54783_, p_54784_, p_54785_) -> {
+                    return new LoomMenu(p_54783_, p_54784_, ContainerLevelAccess.create(pLevel, pPos));
+                },
+                CONTAINER_TITLE);
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext pContext) {

@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.schedule;
 
 import com.google.common.collect.Lists;
+
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -19,11 +20,13 @@ public class ScheduleBuilder {
 
     public Schedule build() {
         this.transitions.stream().map(ScheduleBuilder.ActivityTransition::getActivity).collect(Collectors.toSet()).forEach(this.schedule::ensureTimelineExistsFor);
-        this.transitions.forEach((p_38044_) -> {
+        this.transitions.forEach(p_38044_ -> {
             Activity activity = p_38044_.getActivity();
-            this.schedule.getAllTimelinesExceptFor(activity).forEach((p_150245_) -> {
-                p_150245_.addKeyframe(p_38044_.getTime(), 0.0F);
-            });
+            this.schedule
+                    .getAllTimelinesExceptFor(activity)
+                    .forEach(p_150245_ -> {
+                        p_150245_.addKeyframe(p_38044_.getTime(), 0.0F);
+                    });
             this.schedule.getTimelineFor(activity).addKeyframe(p_38044_.getTime(), 1.0F);
         });
         return this.schedule;

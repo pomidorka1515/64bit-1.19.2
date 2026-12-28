@@ -10,6 +10,7 @@ import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LightChunkGetter;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
 import org.apache.commons.lang3.mutable.MutableInt;
 
 public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorage.SkyDataLayerStorageMap, SkyLightSectionStorage> {
@@ -26,18 +27,14 @@ public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorag
     }
 
     protected int computeLevelFromNeighbor(BlockPos source, BlockPos target, int level) {
-        if (source == null || target == null)
-            return 15;
-        if (level >= 15)
-            return level;
+        if (source == null || target == null) return 15;
+        if (level >= 15) return level;
 
         BlockState targetState = this.getStateAndOpacity(target, this.opacity);
-        if (this.opacity.getValue() >= 15)
-            return 15;
+        if (this.opacity.getValue() >= 15) return 15;
 
         Direction direction = Direction.fromNormal(Vec3i.compareX(target, source), Integer.compare(target.getY(), source.getY()), Vec3i.compareZ(target, source));
-        if (direction == null)
-            return level;
+        if (direction == null) return level;
 
         return this.computeLevelFromNeighbor(source, target, level, targetState, this.opacity.intValue(), direction);
     }
@@ -46,8 +43,7 @@ public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorag
         BlockState sourceState = this.getStateAndOpacity(source, null);
         VoxelShape sourceShape = this.getShape(sourceState, source, direction);
         VoxelShape targetShape = this.getShape(targetState, target, direction.getOpposite());
-        if (Shapes.faceShapeOccludes(sourceShape, targetShape))
-            return 15;
+        if (Shapes.faceShapeOccludes(sourceShape, targetShape)) return 15;
 
         return direction == Direction.DOWN && level == 0 && opacity == 0 ? 0 : level + Math.max(1, opacity);
     }
@@ -64,19 +60,16 @@ public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorag
         }
 
         BlockPos below = this.updateNeighbor.setWithOffset(blockPos, 0, -(1 + emptySectionsBelow * 16), 0);
-        if (!below.equals(blockPos) && (sectionPos.contains(below) || this.storage.storingLightForSection(SectionPos.of(below))))
-            this.checkNeighbor(blockPos, below, level, decreasing);
+        if (!below.equals(blockPos) && (sectionPos.contains(below) || this.storage.storingLightForSection(SectionPos.of(below)))) this.checkNeighbor(blockPos, below, level, decreasing);
 
         BlockPos above = this.updateNeighbor.setWithOffset(blockPos, 0, 1, 0);
-        if (!above.equals(blockPos) && (sectionPos.contains(above) || this.storage.storingLightForSection(SectionPos.of(above))))
-            this.checkNeighbor(blockPos, above, level, decreasing);
+        if (!above.equals(blockPos) && (sectionPos.contains(above) || this.storage.storingLightForSection(SectionPos.of(above)))) this.checkNeighbor(blockPos, above, level, decreasing);
 
         for (Direction direction : HORIZONTALS) {
-            for (int distance = 0; distance <= emptySectionsBelow * 16 + 1;) {
+            for (int distance = 0; distance <= emptySectionsBelow * 16 + 1; ) {
                 BlockPos neighbor = this.updateNeighbor.setWithOffset(blockPos, direction.getStepX(), -distance, direction.getStepZ());
                 if (sectionPos.contains(neighbor)) {
-                    if (!neighbor.equals(blockPos))
-                        this.checkNeighbor(blockPos, neighbor, level, decreasing);
+                    if (!neighbor.equals(blockPos)) this.checkNeighbor(blockPos, neighbor, level, decreasing);
                     break;
                 }
                 // A whole 16-block span has the same section identity. In sparse
@@ -86,8 +79,7 @@ public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorag
                     for (; distance <= end; ++distance) {
                         BlockPos source = this.updateSource.setWithOffset(blockPos, 0, -distance, 0);
                         BlockPos target = this.updateNeighbor.setWithOffset(source, direction);
-                        if (!target.equals(source))
-                            this.checkNeighbor(source, target, level, decreasing);
+                        if (!target.equals(source)) this.checkNeighbor(source, target, level, decreasing);
                     }
                 } else {
                     distance = end + 1;
@@ -115,32 +107,24 @@ public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorag
                 if (neighborLayer != null) {
                     neighborLevel = 15 - neighborLayer.get(x & 15, y & 15, z & 15);
                 } else {
-                    if (direction == Direction.DOWN)
-                        continue;
+                    if (direction == Direction.DOWN) continue;
                     neighborLevel = 15 - this.storage.getLightValue(neighbor, true);
                 }
-                if (neighborLevel >= 15)
-                    continue;
+                if (neighborLevel >= 15) continue;
                 if (targetState == null) {
                     targetState = this.getStateAndOpacity(blockPos, opacity);
-                    if (opacity.intValue() >= 15)
-                        return Math.min(computedLevel, 15);
+                    if (opacity.intValue() >= 15) return Math.min(computedLevel, 15);
                 }
                 Direction incoming = direction.getOpposite();
                 // Y is an int: retain the actual direction even at wraparound.
-                if (direction.getAxis() == Direction.Axis.Y)
-                    incoming = blockPos.getY() > neighbor.getY() ? Direction.UP : Direction.DOWN;
-                int minimum = incoming == Direction.DOWN && neighborLevel == 0 && opacity.intValue() == 0
-                        ? 0 : neighborLevel + Math.max(1, opacity.intValue());
+                if (direction.getAxis() == Direction.Axis.Y) incoming = blockPos.getY() > neighbor.getY() ? Direction.UP : Direction.DOWN;
+                int minimum = incoming == Direction.DOWN && neighborLevel == 0 && opacity.intValue() == 0 ? 0 : neighborLevel + Math.max(1, opacity.intValue());
                 // Occlusion can only increase this bound. Avoid source state and
                 // shape queries for edges that cannot improve the current result.
-                if (Math.min(15, minimum) >= computedLevel)
-                    continue;
+                if (Math.min(15, minimum) >= computedLevel) continue;
                 int candidate = this.computeLevelFromNeighbor(neighbor, blockPos, neighborLevel, targetState, opacity.intValue(), incoming);
-                if (computedLevel > candidate)
-                    computedLevel = candidate;
-                if (computedLevel == 0)
-                    return computedLevel;
+                if (computedLevel > candidate) computedLevel = candidate;
+                if (computedLevel == 0) return computedLevel;
             }
         }
         return computedLevel;
@@ -159,8 +143,7 @@ public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorag
             searchPos.move(Direction.UP, 16);
             sectionPos = sectionPos.offset(Direction.UP);
         }
-        if (this.storage.storingLightForSection(sectionPos))
-            super.checkNode(searchPos);
+        if (this.storage.storingLightForSection(sectionPos)) super.checkNode(searchPos);
     }
 
     public String getDebugData(BlockPos blockPos) {

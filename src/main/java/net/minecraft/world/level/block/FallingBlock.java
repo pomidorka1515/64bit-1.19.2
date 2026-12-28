@@ -8,13 +8,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.FallingBlockEntity;
-import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Material;
+import net.minecraft.world.phys.SectorVec3;
 
 public class FallingBlock extends Block implements Fallable {
     public FallingBlock(BlockBehaviour.Properties pProperties) {
@@ -37,8 +37,7 @@ public class FallingBlock extends Block implements Fallable {
         }
     }
 
-    protected void falling(FallingBlockEntity pEntity) {
-    }
+    protected void falling(FallingBlockEntity pEntity) {}
 
     protected int getDelayAfterPlace() {
         return 2;
@@ -53,10 +52,8 @@ public class FallingBlock extends Block implements Fallable {
         if (pRandom.nextInt(16) == 0) {
             BlockPos blockpos = pPos.below();
             if (isFree(pLevel.getBlockState(blockpos))) {
-                pLevel.addParticle(new BlockParticleOption(ParticleTypes.FALLING_DUST, pState),
-                        SectorVec3.fromBlockAndFraction(pPos.getX(), pRandom.nextDouble(),
-                                (double) pPos.getY() - 0.05D, pPos.getZ(), pRandom.nextDouble()),
-                        0.0D, 0.0D, 0.0D);
+                pLevel.addParticle(
+                        new BlockParticleOption(ParticleTypes.FALLING_DUST, pState), SectorVec3.fromBlockAndFraction(pPos.getX(), pRandom.nextDouble(), (double) pPos.getY() - 0.05D, pPos.getZ(), pRandom.nextDouble()), 0.0D, 0.0D, 0.0D);
             }
         }
     }

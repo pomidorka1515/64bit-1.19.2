@@ -2,7 +2,7 @@ package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import java.util.List;
+
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.WardenModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -14,6 +14,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
 public class WardenEmissiveLayer<T extends Warden, M extends WardenModel<T>> extends RenderLayer<T, M> {
@@ -39,18 +41,24 @@ public class WardenEmissiveLayer<T extends Warden, M extends WardenModel<T>> ext
 
     private void onlyDrawSelectedParts() {
         List<ModelPart> list = this.drawSelector.getPartsToDraw(this.getParentModel());
-        this.getParentModel().root().getAllParts().forEach((p_234918_) -> {
-            p_234918_.skipDraw = true;
-        });
-        list.forEach((p_234916_) -> {
+        this.getParentModel()
+                .root()
+                .getAllParts()
+                .forEach(p_234918_ -> {
+                    p_234918_.skipDraw = true;
+                });
+        list.forEach(p_234916_ -> {
             p_234916_.skipDraw = false;
         });
     }
 
     private void resetDrawForAllParts() {
-        this.getParentModel().root().getAllParts().forEach((p_234913_) -> {
-            p_234913_.skipDraw = false;
-        });
+        this.getParentModel()
+                .root()
+                .getAllParts()
+                .forEach(p_234913_ -> {
+                    p_234913_.skipDraw = false;
+                });
     }
 
     @OnlyIn(Dist.CLIENT)

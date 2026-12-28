@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockSourceImpl;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Position;
+
 import org.junit.jupiter.api.Test;
 
 class ExactPositionInterfaceTest {
@@ -19,11 +20,9 @@ class ExactPositionInterfaceTest {
 
     @Test
     void exactVectorRetainsFractionsThroughPositionInterface() {
-        SectorVec3 exact = SectorVec3.fromBlockAndFraction(Int1088.of(3L, 9L), 0.125D,
-                64.0D, Int1088.of(7L, -9L), 0.875D);
+        SectorVec3 exact = SectorVec3.fromBlockAndFraction(Int1088.of(3L, 9L), 0.125D, 64.0D, Int1088.of(7L, -9L), 0.875D);
         Position position = exact.toExactVec3();
         assertEquals(exact, position.exactPosition());
-        assertEquals(new Vec3(0.25D, 1.0D, -0.5D),
-                position.exactPosition().add(0.25D, 1.0D, -0.5D).relativeTo(exact));
+        assertEquals(new Vec3(0.25D, 1.0D, -0.5D), position.exactPosition().add(0.25D, 1.0D, -0.5D).relativeTo(exact));
     }
 }

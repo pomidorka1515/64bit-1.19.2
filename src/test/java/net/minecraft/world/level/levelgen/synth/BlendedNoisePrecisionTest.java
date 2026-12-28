@@ -3,15 +3,17 @@ package net.minecraft.world.level.levelgen.synth;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.lang.reflect.Method;
-import net.minecraft.core.Int1088;
 import net.minecraft.SharedConstants;
+import net.minecraft.core.Int1088;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import java.lang.reflect.Method;
 
 class BlendedNoisePrecisionTest {
     private final FarlandsMode.Mode previousMode = FarlandsMode.getMode();
@@ -35,18 +37,19 @@ class BlendedNoisePrecisionTest {
     void fullWidthBaseTerrainDoesNotRepeatWithoutAnyClimateShifts() {
         BlendedNoise noise = netherNoise();
         try (GenerationContext ignored = GenerationContext.open(new GeneratorConfig(GeneratorMode.PATCHED, CoordinatePrecision.PRECISE))) {
-            for (int sign : new int[]{-1, 1}) for (boolean zAxis : new boolean[]{false, true}) {
-                boolean differs = false;
-                for (int offset = 0; offset < 256; offset += 17) {
-                    Int1088 a = Int1088.ONE.shiftLeftSaturated(1030).multiplySaturated(sign).add(Int1088.fromLong(offset));
-                    Int1088 b = Int1088.ONE.shiftLeftSaturated(1036).multiplySaturated(sign).add(Int1088.fromLong(offset));
-                    double first = noise.compute(new DensityFunction.SinglePointContext(zAxis ? Int1088.ZERO : a, 64, zAxis ? a : Int1088.ZERO));
-                    double second = noise.compute(new DensityFunction.SinglePointContext(zAxis ? Int1088.ZERO : b, 64, zAxis ? b : Int1088.ZERO));
-                    assertTrue(Double.isFinite(first) && Double.isFinite(second));
-                    differs |= first != second;
+            for (int sign : new int[] {-1, 1})
+                for (boolean zAxis : new boolean[] {false, true}) {
+                    boolean differs = false;
+                    for (int offset = 0; offset < 256; offset += 17) {
+                        Int1088 a = Int1088.ONE.shiftLeftSaturated(1030).multiplySaturated(sign).add(Int1088.fromLong(offset));
+                        Int1088 b = Int1088.ONE.shiftLeftSaturated(1036).multiplySaturated(sign).add(Int1088.fromLong(offset));
+                        double first = noise.compute(new DensityFunction.SinglePointContext(zAxis ? Int1088.ZERO : a, 64, zAxis ? a : Int1088.ZERO));
+                        double second = noise.compute(new DensityFunction.SinglePointContext(zAxis ? Int1088.ZERO : b, 64, zAxis ? b : Int1088.ZERO));
+                        assertTrue(Double.isFinite(first) && Double.isFinite(second));
+                        differs |= first != second;
+                    }
+                    assertTrue(differs, "Repeated base terrain: sign=" + sign + ", Z=" + zAxis);
                 }
-                assertTrue(differs, "Repeated base terrain: sign=" + sign + ", Z=" + zAxis);
-            }
         }
     }
 
@@ -61,8 +64,7 @@ class BlendedNoisePrecisionTest {
             ImprovedNoise.beginDebugCapture();
             try {
                 assertEquals(expected, noise.compute(context));
-                for (String line : new String[] {BlendedNoise.getDebugString(), BlendedNoise.getDebugString2(),
-                        ImprovedNoise.getDebugString(), ImprovedNoise.getDebugString2()}) {
+                for (String line : new String[] {BlendedNoise.getDebugString(), BlendedNoise.getDebugString2(), ImprovedNoise.getDebugString(), ImprovedNoise.getDebugString2()}) {
                     assertTrue(!line.contains("NaN") && !line.contains("Not evaluated"), line);
                 }
             } finally {
@@ -134,8 +136,7 @@ class BlendedNoisePrecisionTest {
             }
             FarlandsMode.setMode(mode);
             double value = noise.compute(new DensityFunction.SinglePointContext(1L << 50, 64, -(1L << 50)));
-            long expected = mode == FarlandsMode.Mode.BIT_32 || mode == FarlandsMode.Mode.BIT_32_HYBRID
-                    ? -1819006672169036745L : 4593914356291187830L;
+            long expected = mode == FarlandsMode.Mode.BIT_32 || mode == FarlandsMode.Mode.BIT_32_HYBRID ? -1819006672169036745L : 4593914356291187830L;
             assertEquals(expected, Double.doubleToRawLongBits(value), mode.toString());
         }
     }

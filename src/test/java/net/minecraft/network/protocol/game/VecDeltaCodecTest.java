@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import net.minecraft.core.Int1088;
 import net.minecraft.world.phys.SectorVec3;
+
 import org.junit.jupiter.api.Test;
 
 class VecDeltaCodecTest {
@@ -13,8 +14,7 @@ class VecDeltaCodecTest {
     @Test
     void repeatedRelativePacketsAdvanceFromPreviousPacketTarget() {
         VecDeltaCodec codec = new VecDeltaCodec();
-        SectorVec3 spawn = SectorVec3.fromBlockAndFraction(HUGE_X, 0.125D, 64.0D,
-                HUGE_Z, 0.875D);
+        SectorVec3 spawn = SectorVec3.fromBlockAndFraction(HUGE_X, 0.125D, 64.0D, HUGE_Z, 0.875D);
         codec.setBase(spawn);
 
         SectorVec3 firstTarget = codec.decodeExact(1024L, 0L, -512L);
@@ -32,8 +32,7 @@ class VecDeltaCodecTest {
     @Test
     void zeroRelativePacketKeepsExactBaseObject() {
         VecDeltaCodec codec = new VecDeltaCodec();
-        SectorVec3 base = SectorVec3.fromBlockAndFraction(HUGE_X, 0.333D, 80.0D,
-                HUGE_Z, 0.777D);
+        SectorVec3 base = SectorVec3.fromBlockAndFraction(HUGE_X, 0.333D, 80.0D, HUGE_Z, 0.777D);
         codec.setBase(base);
 
         assertSame(base, codec.decodeExact(0L, 0L, 0L));

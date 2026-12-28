@@ -1,17 +1,20 @@
 package net.minecraft.world.item;
 
-import java.util.function.Predicate;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 
+import java.util.function.Predicate;
+
 public abstract class ProjectileWeaponItem extends Item {
-    public static final Predicate<ItemStack> ARROW_ONLY = (p_43017_) -> {
-        return p_43017_.is(ItemTags.ARROWS);
-    };
-    public static final Predicate<ItemStack> ARROW_OR_FIREWORK = ARROW_ONLY.or((p_43015_) -> {
-        return p_43015_.is(Items.FIREWORK_ROCKET);
-    });
+    public static final Predicate<ItemStack> ARROW_ONLY =
+            p_43017_ -> {
+                return p_43017_.is(ItemTags.ARROWS);
+            };
+    public static final Predicate<ItemStack> ARROW_OR_FIREWORK =
+            ARROW_ONLY.or(p_43015_ -> {
+                return p_43015_.is(Items.FIREWORK_ROCKET);
+            });
 
     public ProjectileWeaponItem(Item.Properties pProperties) {
         super(pProperties);

@@ -1,10 +1,11 @@
 package net.minecraft.core;
 
-import java.lang.management.ManagementFactory;
-import java.util.Arrays;
+import static org.junit.jupiter.api.Assertions.*;
+
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.lang.management.ManagementFactory;
+import java.util.Arrays;
 
 class MutableCoordinateSnapshotTest {
     private static final Int1088[] ESCAPED = new Int1088[256];
@@ -13,7 +14,7 @@ class MutableCoordinateSnapshotTest {
     @Test
     void snapshotsSurviveEveryMutationPath() {
         Int1088 wide = Int1088.ONE.shiftLeftSaturated(1024).addSaturated(7);
-        for (Int1088 value : new Int1088[]{Int1088.fromLong(-12345), Int1088.of(7, 8), wide, Int1088.MIN, Int1088.MAX}) {
+        for (Int1088 value : new Int1088[] {Int1088.fromLong(-12345), Int1088.of(7, 8), wide, Int1088.MIN, Int1088.MAX}) {
             BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos(value, 64, value);
             assertSame(value, cursor.getX());
             assertSame(value, cursor.getZ());
@@ -49,7 +50,7 @@ class MutableCoordinateSnapshotTest {
 
     @Test
     void iteratorDirectWritesInvalidateSnapshotsIncludingAfterExternalMutation() {
-        for (Int1088 base : new Int1088[]{Int1088.fromLong(-2), Int1088.ONE.shiftLeftSaturated(1024)}) {
+        for (Int1088 base : new Int1088[] {Int1088.fromLong(-2), Int1088.ONE.shiftLeftSaturated(1024)}) {
             int index = 0;
             Int1088 previous = null;
             for (BlockPos pos : BlockPos.betweenClosed(base, 0, base, base.addSaturated(3), 1, base.addSaturated(1))) {
@@ -93,7 +94,7 @@ class MutableCoordinateSnapshotTest {
                 assertEquals(first, Int1088.fromLimbs(words, 2, length));
             }
         }
-        for (long value : new long[]{0, 1, -1, 12345, -12345, Long.MIN_VALUE, Long.MAX_VALUE}) {
+        for (long value : new long[] {0, 1, -1, 12345, -12345, Long.MIN_VALUE, Long.MAX_VALUE}) {
             Arrays.fill(words, value >> 63);
             words[2] = value;
             Int1088 first = Int1088.fromLimbs(words, 2, 1);
@@ -109,7 +110,7 @@ class MutableCoordinateSnapshotTest {
         var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
         org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
-        for (int bits : new int[]{0, 64, 160, 1024}) {
+        for (int bits : new int[] {0, 64, 160, 1024}) {
             Int1088 base = bits == 0 ? Int1088.fromLong(100000) : Int1088.ONE.shiftLeftSaturated(bits);
             BlockPos origin = new BlockPos(base, 64, base.negate());
             BlockPos.MutableBlockPos cursor = origin.mutable();

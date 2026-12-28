@@ -1,7 +1,8 @@
 package net.minecraft.world;
 
-import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
+
+import javax.annotation.Nullable;
 
 public interface Nameable {
     Component getName();

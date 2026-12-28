@@ -1,21 +1,16 @@
 package com.mojang.blaze3d.platform;
 
 import com.google.common.collect.Maps;
+
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
-import java.util.Map;
-import java.util.Objects;
-import java.util.OptionalInt;
-import java.util.function.BiFunction;
-import javax.annotation.Nullable;
+
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.LazyLoadedValue;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWCharModsCallbackI;
 import org.lwjgl.glfw.GLFWCursorPosCallbackI;
@@ -24,10 +19,19 @@ import org.lwjgl.glfw.GLFWKeyCallbackI;
 import org.lwjgl.glfw.GLFWMouseButtonCallbackI;
 import org.lwjgl.glfw.GLFWScrollCallbackI;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+import java.util.Map;
+import java.util.Objects;
+import java.util.OptionalInt;
+import java.util.function.BiFunction;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class InputConstants {
-    @Nullable
-    private static final MethodHandle GLFW_RAW_MOUSE_MOTION_SUPPORTED;
+    @Nullable private static final MethodHandle GLFW_RAW_MOUSE_MOTION_SUPPORTED;
     private static final int GLFW_RAW_MOUSE_MOTION;
     public static final int KEY_0 = 48;
     public static final int KEY_1 = 49;
@@ -247,9 +251,10 @@ public class InputConstants {
             this.name = pName;
             this.type = pType;
             this.value = pValue;
-            this.displayName = new LazyLoadedValue<>(() -> {
-                return pType.displayTextSupplier.apply(pValue, pName);
-            });
+            this.displayName =
+                    new LazyLoadedValue<>(() -> {
+                        return pType.displayTextSupplier.apply(pValue, pName);
+                    });
             NAME_MAP.put(pName, this);
         }
 
@@ -299,17 +304,23 @@ public class InputConstants {
 
     @OnlyIn(Dist.CLIENT)
     public static enum Type {
-        KEYSYM("key.keyboard", (p_84914_, p_84915_) -> {
-            String s = GLFW.glfwGetKeyName(p_84914_, -1);
-            return s != null ? Component.literal(s) : Component.translatable(p_84915_);
-        }),
-        SCANCODE("scancode", (p_84911_, p_84912_) -> {
-            String s = GLFW.glfwGetKeyName(-1, p_84911_);
-            return s != null ? Component.literal(s) : Component.translatable(p_84912_);
-        }),
-        MOUSE("key.mouse", (p_84904_, p_84905_) -> {
-            return Language.getInstance().has(p_84905_) ? Component.translatable(p_84905_) : Component.translatable("key.mouse", p_84904_ + 1);
-        });
+        KEYSYM(
+                "key.keyboard",
+                (p_84914_, p_84915_) -> {
+                    String s = GLFW.glfwGetKeyName(p_84914_, -1);
+                    return s != null ? Component.literal(s) : Component.translatable(p_84915_);
+                }),
+        SCANCODE(
+                "scancode",
+                (p_84911_, p_84912_) -> {
+                    String s = GLFW.glfwGetKeyName(-1, p_84911_);
+                    return s != null ? Component.literal(s) : Component.translatable(p_84912_);
+                }),
+        MOUSE(
+                "key.mouse",
+                (p_84904_, p_84905_) -> {
+                    return Language.getInstance().has(p_84905_) ? Component.translatable(p_84905_) : Component.translatable("key.mouse", p_84904_ + 1);
+                });
 
         private final Int2ObjectMap<InputConstants.Key> map = new Int2ObjectOpenHashMap<>();
         final String defaultPrefix;
@@ -326,15 +337,17 @@ public class InputConstants {
         }
 
         public InputConstants.Key getOrCreate(int pKeyCode) {
-            return this.map.computeIfAbsent(pKeyCode, (p_84907_) -> {
-                int i = p_84907_;
-                if (this == MOUSE) {
-                    i = p_84907_ + 1;
-                }
+            return this.map.computeIfAbsent(
+                    pKeyCode,
+                    p_84907_ -> {
+                        int i = p_84907_;
+                        if (this == MOUSE) {
+                            i = p_84907_ + 1;
+                        }
 
-                String s = this.defaultPrefix + "." + i;
-                return new InputConstants.Key(s, this, p_84907_);
-            });
+                        String s = this.defaultPrefix + "." + i;
+                        return new InputConstants.Key(s, this, p_84907_);
+                    });
         }
 
         static {

@@ -11,12 +11,7 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import java.io.Reader;
-import java.lang.reflect.Type;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.renderer.block.model.multipart.MultiPart;
 import net.minecraft.client.renderer.block.model.multipart.Selector;
 import net.minecraft.util.GsonHelper;
@@ -25,6 +20,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.io.Reader;
+import java.lang.reflect.Type;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class BlockModelDefinition {
@@ -115,7 +118,14 @@ public class BlockModelDefinition {
 
     @OnlyIn(Dist.CLIENT)
     public static final class Context {
-        protected final Gson gson = (new GsonBuilder()).registerTypeAdapter(BlockModelDefinition.class, new BlockModelDefinition.Deserializer()).registerTypeAdapter(Variant.class, new Variant.Deserializer()).registerTypeAdapter(MultiVariant.class, new MultiVariant.Deserializer()).registerTypeAdapter(MultiPart.class, new MultiPart.Deserializer(this)).registerTypeAdapter(Selector.class, new Selector.Deserializer()).create();
+        protected final Gson gson =
+                (new GsonBuilder())
+                        .registerTypeAdapter(BlockModelDefinition.class, new BlockModelDefinition.Deserializer())
+                        .registerTypeAdapter(Variant.class, new Variant.Deserializer())
+                        .registerTypeAdapter(MultiVariant.class, new MultiVariant.Deserializer())
+                        .registerTypeAdapter(MultiPart.class, new MultiPart.Deserializer(this))
+                        .registerTypeAdapter(Selector.class, new Selector.Deserializer())
+                        .create();
         private StateDefinition<Block, BlockState> definition;
 
         public StateDefinition<Block, BlockState> getDefinition() {
@@ -165,6 +175,5 @@ public class BlockModelDefinition {
     }
 
     @OnlyIn(Dist.CLIENT)
-    protected class MissingVariantException extends RuntimeException {
-    }
+    protected class MissingVariantException extends RuntimeException {}
 }

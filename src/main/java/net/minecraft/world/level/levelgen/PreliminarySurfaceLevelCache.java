@@ -1,7 +1,8 @@
 package net.minecraft.world.level.levelgen;
 
-import java.util.Arrays;
 import net.minecraft.core.Int1088;
+
+import java.util.Arrays;
 
 /** Chunk-owned, append-only cache. Probes borrow limb storage; entries own their keys. */
 final class PreliminarySurfaceLevelCache {
@@ -34,7 +35,8 @@ final class PreliminarySurfaceLevelCache {
         int slot = hash(column.x, column.xLength, column.z, 0, column.zLength) & (this.keys.length - 1);
         while (this.keys[slot] != null) {
             long[] key = this.keys[slot];
-            if (this.xLengths[slot] == column.xLength && key.length == column.xLength + column.zLength
+            if (this.xLengths[slot] == column.xLength
+                    && key.length == column.xLength + column.zLength
                     && Arrays.equals(key, 0, column.xLength, column.x, 0, column.xLength)
                     && Arrays.equals(key, column.xLength, key.length, column.z, 0, column.zLength)) return slot;
             slot = (slot + 1) & (this.keys.length - 1);
@@ -94,10 +96,24 @@ final class PreliminarySurfaceLevelCache {
             this.z[0] &= ~3L;
         }
 
-        public int blockXLimbCount() { return this.xLength; }
-        public long blockXLimb(int index) { return index < this.xLength ? this.x[index] : this.x[this.xLength - 1] >> 63; }
-        public int blockZLimbCount() { return this.zLength; }
-        public long blockZLimb(int index) { return index < this.zLength ? this.z[index] : this.z[this.zLength - 1] >> 63; }
-        public int blockY() { return this.y; }
+        public int blockXLimbCount() {
+            return this.xLength;
+        }
+
+        public long blockXLimb(int index) {
+            return index < this.xLength ? this.x[index] : this.x[this.xLength - 1] >> 63;
+        }
+
+        public int blockZLimbCount() {
+            return this.zLength;
+        }
+
+        public long blockZLimb(int index) {
+            return index < this.zLength ? this.z[index] : this.z[this.zLength - 1] >> 63;
+        }
+
+        public int blockY() {
+            return this.y;
+        }
     }
 }

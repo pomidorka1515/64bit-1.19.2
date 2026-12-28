@@ -17,8 +17,7 @@ public class TerrainParticle extends TextureSheetParticle {
     private final float vo;
 
     public TerrainParticle(ClientLevel pLevel, double pX, double pY, double pZ, double pXSpeed, double pYSpeed, double pZSpeed, BlockState pState) {
-        this(pLevel, pX, pY, pZ, pXSpeed, pYSpeed, pZSpeed, pState,
-                Particle.spawnPosition(pX, pY, pZ).blockPosition());
+        this(pLevel, pX, pY, pZ, pXSpeed, pYSpeed, pZSpeed, pState, Particle.spawnPosition(pX, pY, pZ).blockPosition());
     }
 
     public TerrainParticle(ClientLevel pLevel, double pX, double pY, double pZ, double pXSpeed, double pYSpeed, double pZSpeed, BlockState pState, BlockPos pPos) {

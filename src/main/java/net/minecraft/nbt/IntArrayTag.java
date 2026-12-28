@@ -1,51 +1,53 @@
 package net.minecraft.nbt;
 
+import org.apache.commons.lang3.ArrayUtils;
+
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
-import org.apache.commons.lang3.ArrayUtils;
 
 public class IntArrayTag extends CollectionTag<IntTag> {
     private static final int SELF_SIZE_IN_BITS = 192;
-    public static final TagType<IntArrayTag> TYPE = new TagType.VariableSize<IntArrayTag>() {
-        public IntArrayTag load(DataInput p_128662_, int p_128663_, NbtAccounter p_128664_) throws IOException {
-            p_128664_.accountBits(192L);
-            int i = p_128662_.readInt();
-            p_128664_.accountBits(32L * (long) i);
-            int[] aint = new int[i];
+    public static final TagType<IntArrayTag> TYPE =
+            new TagType.VariableSize<IntArrayTag>() {
+                public IntArrayTag load(DataInput p_128662_, int p_128663_, NbtAccounter p_128664_) throws IOException {
+                    p_128664_.accountBits(192L);
+                    int i = p_128662_.readInt();
+                    p_128664_.accountBits(32L * (long) i);
+                    int[] aint = new int[i];
 
-            for (int j = 0; j < i; ++j) {
-                aint[j] = p_128662_.readInt();
-            }
+                    for (int j = 0; j < i; ++j) {
+                        aint[j] = p_128662_.readInt();
+                    }
 
-            return new IntArrayTag(aint);
-        }
+                    return new IntArrayTag(aint);
+                }
 
-        public StreamTagVisitor.ValueResult parse(DataInput p_197478_, StreamTagVisitor p_197479_) throws IOException {
-            int i = p_197478_.readInt();
-            int[] aint = new int[i];
+                public StreamTagVisitor.ValueResult parse(DataInput p_197478_, StreamTagVisitor p_197479_) throws IOException {
+                    int i = p_197478_.readInt();
+                    int[] aint = new int[i];
 
-            for (int j = 0; j < i; ++j) {
-                aint[j] = p_197478_.readInt();
-            }
+                    for (int j = 0; j < i; ++j) {
+                        aint[j] = p_197478_.readInt();
+                    }
 
-            return p_197479_.visit(aint);
-        }
+                    return p_197479_.visit(aint);
+                }
 
-        public void skip(DataInput p_197476_) throws IOException {
-            p_197476_.skipBytes(p_197476_.readInt() * 4);
-        }
+                public void skip(DataInput p_197476_) throws IOException {
+                    p_197476_.skipBytes(p_197476_.readInt() * 4);
+                }
 
-        public String getName() {
-            return "INT[]";
-        }
+                public String getName() {
+                    return "INT[]";
+                }
 
-        public String getPrettyName() {
-            return "TAG_Int_Array";
-        }
-    };
+                public String getPrettyName() {
+                    return "TAG_Int_Array";
+                }
+            };
     private int[] data;
 
     public IntArrayTag(int[] pData) {

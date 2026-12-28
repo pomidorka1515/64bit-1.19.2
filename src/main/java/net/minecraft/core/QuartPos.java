@@ -6,8 +6,7 @@ public final class QuartPos {
     public static final int MASK = 3;
     private static final int SECTION_TO_QUARTS_BITS = 2;
 
-    private QuartPos() {
-    }
+    private QuartPos() {}
 
     public static int fromBlock(int pValue) {
         return pValue >> 2;

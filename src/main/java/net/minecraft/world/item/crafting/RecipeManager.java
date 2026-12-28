@@ -10,15 +10,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
@@ -29,7 +21,19 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+
 import org.slf4j.Logger;
+
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
 
 public class RecipeManager extends SimpleJsonResourceReloadListener {
     private static final Gson GSON = (new GsonBuilder()).setPrettyPrinting().disableHtmlEscaping().create();
@@ -52,18 +56,26 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
 
             try {
                 Recipe<?> recipe = fromJson(resourcelocation, GsonHelper.convertToJsonObject(entry.getValue(), "top element"));
-                map.computeIfAbsent(recipe.getType(), (p_44075_) -> {
-                       return ImmutableMap.builder();
-                   }).put(resourcelocation, recipe);
+                map.computeIfAbsent(
+                                recipe.getType(),
+                                p_44075_ -> {
+                                    return ImmutableMap.builder();
+                                })
+                        .put(resourcelocation, recipe);
                 builder.put(resourcelocation, recipe);
             } catch (IllegalArgumentException | JsonParseException jsonparseexception) {
                 LOGGER.error("Parsing error loading recipe {}", resourcelocation, jsonparseexception);
             }
         }
 
-        this.recipes = map.entrySet().stream().collect(ImmutableMap.toImmutableMap(Map.Entry::getKey, (p_44033_) -> {
-            return p_44033_.getValue().build();
-        }));
+        this.recipes =
+                map.entrySet().stream()
+                        .collect(
+                                ImmutableMap.toImmutableMap(
+                                        Map.Entry::getKey,
+                                        p_44033_ -> {
+                                            return p_44033_.getValue().build();
+                                        }));
         this.byName = builder.build();
         LOGGER.info("Loaded {} recipes", (int) map.size());
     }
@@ -73,9 +85,10 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
     }
 
     public <C extends Container, T extends Recipe<C>> Optional<T> getRecipeFor(RecipeType<T> pRecipeType, C pInventory, Level pLevel) {
-        return this.byType(pRecipeType).values().stream().filter((p_220266_) -> {
-                                                          return p_220266_.matches(pInventory, pLevel);
-                                                      })
+        return this.byType(pRecipeType).values().stream()
+                .filter(p_220266_ -> {
+                    return p_220266_.matches(pInventory, pLevel);
+                })
                 .findFirst();
     }
 
@@ -88,11 +101,12 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
             }
         }
 
-        return map.entrySet().stream().filter((p_220245_) -> {
-                                          return p_220245_.getValue().matches(p_220250_, p_220251_);
-                                      })
+        return map.entrySet().stream()
+                .filter(p_220245_ -> {
+                    return p_220245_.getValue().matches(p_220250_, p_220251_);
+                })
                 .findFirst()
-                .map((p_220256_) -> {
+                .map(p_220256_ -> {
                     return Pair.of(p_220256_.getKey(), p_220256_.getValue());
                 });
     }
@@ -102,12 +116,14 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
     }
 
     public <C extends Container, T extends Recipe<C>> List<T> getRecipesFor(RecipeType<T> pRecipeType, C pInventory, Level pLevel) {
-        return this.byType(pRecipeType).values().stream().filter((p_220241_) -> {
-                                                          return p_220241_.matches(pInventory, pLevel);
-                                                      })
-                .sorted(Comparator.comparing((p_220247_) -> {
-                    return p_220247_.getResultItem().getDescriptionId();
-                }))
+        return this.byType(pRecipeType).values().stream()
+                .filter(p_220241_ -> {
+                    return p_220241_.matches(pInventory, pLevel);
+                })
+                .sorted(
+                        Comparator.comparing(p_220247_ -> {
+                            return p_220247_.getResultItem().getDescriptionId();
+                        }))
                 .collect(Collectors.toList());
     }
 
@@ -135,23 +151,27 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
     }
 
     public Collection<Recipe<?>> getRecipes() {
-        return this.recipes.values().stream().flatMap((p_220270_) -> {
-                                                 return p_220270_.values().stream();
-                                             })
+        return this.recipes.values().stream()
+                .flatMap(p_220270_ -> {
+                    return p_220270_.values().stream();
+                })
                 .collect(Collectors.toSet());
     }
 
     public Stream<ResourceLocation> getRecipeIds() {
-        return this.recipes.values().stream().flatMap((p_220258_) -> {
-            return p_220258_.keySet().stream();
-        });
+        return this.recipes.values().stream()
+                .flatMap(p_220258_ -> {
+                    return p_220258_.keySet().stream();
+                });
     }
 
     public static Recipe<?> fromJson(ResourceLocation pRecipeId, JsonObject pJson) {
         String s = GsonHelper.getAsString(pJson, "type");
-        return Registry.RECIPE_SERIALIZER.getOptional(new ResourceLocation(s)).orElseThrow(() -> {
-                                                                                  return new JsonSyntaxException("Invalid or unsupported recipe type '" + s + "'");
-                                                                              })
+        return Registry.RECIPE_SERIALIZER
+                .getOptional(new ResourceLocation(s))
+                .orElseThrow(() -> {
+                    return new JsonSyntaxException("Invalid or unsupported recipe type '" + s + "'");
+                })
                 .fromJson(pRecipeId, pJson);
     }
 
@@ -159,10 +179,13 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
         this.hasErrors = false;
         Map<RecipeType<?>, Map<ResourceLocation, Recipe<?>>> map = Maps.newHashMap();
         ImmutableMap.Builder<ResourceLocation, Recipe<?>> builder = ImmutableMap.builder();
-        pRecipes.forEach((p_220262_) -> {
-            Map<ResourceLocation, Recipe<?>> map1 = map.computeIfAbsent(p_220262_.getType(), (p_220272_) -> {
-                return Maps.newHashMap();
-            });
+        pRecipes.forEach(p_220262_ -> {
+            Map<ResourceLocation, Recipe<?>> map1 =
+                    map.computeIfAbsent(
+                            p_220262_.getType(),
+                            p_220272_ -> {
+                                return Maps.newHashMap();
+                            });
             ResourceLocation resourcelocation = p_220262_.getId();
             Recipe<?> recipe = map1.put(resourcelocation, p_220262_);
             builder.put(resourcelocation, p_220262_);
@@ -176,8 +199,7 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
 
     public static <C extends Container, T extends Recipe<C>> RecipeManager.CachedCheck<C, T> createCheck(final RecipeType<T> p_220268_) {
         return new RecipeManager.CachedCheck<C, T>() {
-            @Nullable
-            private ResourceLocation lastRecipe;
+            @Nullable private ResourceLocation lastRecipe;
 
             public Optional<T> getRecipeFor(C p_220278_, Level p_220279_) {
                 RecipeManager recipemanager = p_220279_.getRecipeManager();

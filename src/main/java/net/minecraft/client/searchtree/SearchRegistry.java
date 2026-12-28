@@ -1,15 +1,16 @@
 package net.minecraft.client.searchtree;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
 import net.minecraft.client.gui.screens.recipebook.RecipeCollection;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 
 @OnlyIn(Dist.CLIENT)
 public class SearchRegistry implements ResourceManagerReloadListener {
@@ -46,12 +47,10 @@ public class SearchRegistry implements ResourceManagerReloadListener {
     }
 
     @OnlyIn(Dist.CLIENT)
-    public static class Key<T> {
-    }
+    public static class Key<T> {}
 
     @OnlyIn(Dist.CLIENT)
-    public interface TreeBuilderSupplier<T> extends Function<List<T>, RefreshableSearchTree<T>> {
-    }
+    public interface TreeBuilderSupplier<T> extends Function<List<T>, RefreshableSearchTree<T>> {}
 
     @OnlyIn(Dist.CLIENT)
     static class TreeEntry<T> {

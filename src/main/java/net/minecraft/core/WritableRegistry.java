@@ -1,8 +1,10 @@
 package net.minecraft.core;
 
 import com.mojang.serialization.Lifecycle;
-import java.util.OptionalInt;
+
 import net.minecraft.resources.ResourceKey;
+
+import java.util.OptionalInt;
 
 public abstract class WritableRegistry<T> extends Registry<T> {
     public WritableRegistry(ResourceKey<? extends Registry<T>> pKey, Lifecycle pLifecycle) {

@@ -1,13 +1,16 @@
 package net.minecraft.server;
 
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.SharedConstants;
+
+import org.slf4j.Logger;
+
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
-import net.minecraft.SharedConstants;
-import org.slf4j.Logger;
 
 public class Eula {
     private static final Logger LOGGER = LogUtils.getLogger();

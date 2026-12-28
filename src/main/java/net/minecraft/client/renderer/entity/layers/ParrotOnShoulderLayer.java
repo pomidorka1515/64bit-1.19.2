@@ -2,6 +2,7 @@ package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+
 import net.minecraft.client.model.ParrotModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.EntityModelSet;
@@ -32,10 +33,11 @@ public class ParrotOnShoulderLayer<T extends Player> extends RenderLayer<T, Play
 
     private void render(PoseStack pMatrixStack, MultiBufferSource pBuffer, int pPackedLight, T pLivingEntity, float pLimbSwing, float pLimbSwingAmount, float pNetHeadYaw, float pHeadPitch, boolean pLeftShoulder) {
         CompoundTag compoundtag = pLeftShoulder ? pLivingEntity.getShoulderEntityLeft() : pLivingEntity.getShoulderEntityRight();
-        EntityType.byString(compoundtag.getString("id")).filter((p_117294_) -> {
-                                                            return p_117294_ == EntityType.PARROT;
-                                                        })
-                .ifPresent((p_117338_) -> {
+        EntityType.byString(compoundtag.getString("id"))
+                .filter(p_117294_ -> {
+                    return p_117294_ == EntityType.PARROT;
+                })
+                .ifPresent(p_117338_ -> {
                     pMatrixStack.pushPose();
                     pMatrixStack.translate(pLeftShoulder ? (double) 0.4F : (double) -0.4F, pLivingEntity.isCrouching() ? (double) -1.3F : -1.5D, 0.0D);
                     VertexConsumer vertexconsumer = pBuffer.getBuffer(this.model.renderType(ParrotRenderer.PARROT_LOCATIONS[compoundtag.getInt("Variant")]));

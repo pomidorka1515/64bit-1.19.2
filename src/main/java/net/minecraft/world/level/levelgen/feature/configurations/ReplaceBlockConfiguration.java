@@ -3,17 +3,24 @@ package net.minecraft.world.level.levelgen.feature.configurations;
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
+
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockStateMatchTest;
 
+import java.util.List;
+
 public class ReplaceBlockConfiguration implements FeatureConfiguration {
-    public static final Codec<ReplaceBlockConfiguration> CODEC = RecordCodecBuilder.create((p_161087_) -> {
-        return p_161087_.group(Codec.list(OreConfiguration.TargetBlockState.CODEC).fieldOf("targets").forGetter((p_161089_) -> {
-                            return p_161089_.targetStates;
-                        }))
-                .apply(p_161087_, ReplaceBlockConfiguration::new);
-    });
+    public static final Codec<ReplaceBlockConfiguration> CODEC =
+            RecordCodecBuilder.create(p_161087_ -> {
+                return p_161087_
+                        .group(
+                                Codec.list(OreConfiguration.TargetBlockState.CODEC)
+                                        .fieldOf("targets")
+                                        .forGetter(p_161089_ -> {
+                                            return p_161089_.targetStates;
+                                        }))
+                        .apply(p_161087_, ReplaceBlockConfiguration::new);
+            });
     public final List<OreConfiguration.TargetBlockState> targetStates;
 
     public ReplaceBlockConfiguration(BlockState pTargetState, BlockState pState) {

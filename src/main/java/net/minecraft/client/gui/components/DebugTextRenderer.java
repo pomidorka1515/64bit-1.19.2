@@ -6,16 +6,18 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix4f;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /** Retains only the lines used by the current F3 frame, not an unbounded text history. */
 final class DebugTextRenderer implements AutoCloseable {
@@ -43,11 +45,13 @@ final class DebugTextRenderer implements AutoCloseable {
     }
 
     void endFrame() {
-        this.texts.values().removeIf(text -> {
-            if (text.frame == this.frame) return false;
-            text.close();
-            return true;
-        });
+        this.texts
+                .values()
+                .removeIf(text -> {
+                    if (text.frame == this.frame) return false;
+                    text.close();
+                    return true;
+                });
         this.wrapped.values().removeIf(value -> value.frame != this.frame);
     }
 
@@ -55,8 +59,7 @@ final class DebugTextRenderer implements AutoCloseable {
         WrapKey key = new WrapKey(line, width);
         Wrapped value = this.wrapped.get(key);
         if (value == null) {
-            value = new Wrapped(line.isEmpty() ? List.of(FormattedCharSequence.EMPTY)
-                    : this.font.split(Component.literal(line), width));
+            value = new Wrapped(line.isEmpty() ? List.of(FormattedCharSequence.EMPTY) : this.font.split(Component.literal(line), width));
             this.wrapped.put(key, value);
         }
         value.frame = this.frame;
@@ -170,6 +173,7 @@ final class DebugTextRenderer implements AutoCloseable {
     }
 
     private record Batch(RenderType type, VertexBuffer buffer) {}
+
     private record WrapKey(String line, int width) {}
 
     private static final class Wrapped {

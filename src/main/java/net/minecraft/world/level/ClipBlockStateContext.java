@@ -1,8 +1,9 @@
 package net.minecraft.world.level;
 
-import java.util.function.Predicate;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.function.Predicate;
 
 public class ClipBlockStateContext {
     private final Vec3 from;

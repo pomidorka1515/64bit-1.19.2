@@ -1,7 +1,5 @@
 package net.minecraft.world.level.material;
 
-import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -20,6 +18,10 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.Optional;
+
+import javax.annotation.Nullable;
+
 public abstract class Fluid {
     public static final IdMapper<FluidState> FLUID_STATE_REGISTRY = new IdMapper<>();
     protected final StateDefinition<Fluid, FluidState> stateDefinition;
@@ -33,8 +35,7 @@ public abstract class Fluid {
         this.registerDefaultState(this.stateDefinition.any());
     }
 
-    protected void createFluidStateDefinition(StateDefinition.Builder<Fluid, FluidState> pBuilder) {
-    }
+    protected void createFluidStateDefinition(StateDefinition.Builder<Fluid, FluidState> pBuilder) {}
 
     public StateDefinition<Fluid, FluidState> getStateDefinition() {
         return this.stateDefinition;
@@ -50,14 +51,11 @@ public abstract class Fluid {
 
     public abstract Item getBucket();
 
-    protected void animateTick(Level pLevel, BlockPos pPos, FluidState pState, RandomSource pRandom) {
-    }
+    protected void animateTick(Level pLevel, BlockPos pPos, FluidState pState, RandomSource pRandom) {}
 
-    protected void tick(Level pLevel, BlockPos pPos, FluidState pState) {
-    }
+    protected void tick(Level pLevel, BlockPos pPos, FluidState pState) {}
 
-    protected void randomTick(Level pLevel, BlockPos pPos, FluidState pState, RandomSource pRandom) {
-    }
+    protected void randomTick(Level pLevel, BlockPos pPos, FluidState pState, RandomSource pRandom) {}
 
     @Nullable
     protected ParticleOptions getDripParticle() {
@@ -94,7 +92,9 @@ public abstract class Fluid {
         return pFluid == this;
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public boolean is(TagKey<Fluid> pTag) {
         return this.builtInRegistryHolder.is(pTag);
@@ -106,7 +106,9 @@ public abstract class Fluid {
         return Optional.empty();
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public Holder.Reference<Fluid> builtInRegistryHolder() {
         return this.builtInRegistryHolder;

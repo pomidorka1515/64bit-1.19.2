@@ -5,10 +5,7 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Encoder;
 import com.mojang.serialization.JsonOps;
-import java.io.IOException;
-import java.nio.file.Path;
-import java.util.Map;
-import java.util.Optional;
+
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.data.CachedOutput;
@@ -16,7 +13,13 @@ import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
+
 import org.slf4j.Logger;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Map;
+import java.util.Optional;
 
 public class WorldgenRegistryDumpReport implements DataProvider {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -29,9 +32,10 @@ public class WorldgenRegistryDumpReport implements DataProvider {
     public void run(CachedOutput pOutput) {
         RegistryAccess registryaccess = RegistryAccess.BUILTIN.get();
         DynamicOps<JsonElement> dynamicops = RegistryOps.create(JsonOps.INSTANCE, registryaccess);
-        RegistryAccess.knownRegistries().forEach((p_236219_) -> {
-            this.dumpRegistryCap(pOutput, registryaccess, dynamicops, p_236219_);
-        });
+        RegistryAccess.knownRegistries()
+                .forEach(p_236219_ -> {
+                    this.dumpRegistryCap(pOutput, registryaccess, dynamicops, p_236219_);
+                });
     }
 
     private <T> void dumpRegistryCap(CachedOutput p_236205_, RegistryAccess p_236206_, DynamicOps<JsonElement> p_236207_, RegistryAccess.RegistryData<T> p_236208_) {
@@ -46,9 +50,12 @@ public class WorldgenRegistryDumpReport implements DataProvider {
 
     private static <E> void dumpValue(Path p_236210_, CachedOutput p_236211_, DynamicOps<JsonElement> p_236212_, Encoder<E> p_236213_, E p_236214_) {
         try {
-            Optional<JsonElement> optional = p_236213_.encodeStart(p_236212_, p_236214_).resultOrPartial((p_206405_) -> {
-                LOGGER.error("Couldn't serialize element {}: {}", p_236210_, p_206405_);
-            });
+            Optional<JsonElement> optional =
+                    p_236213_
+                            .encodeStart(p_236212_, p_236214_)
+                            .resultOrPartial(p_206405_ -> {
+                                LOGGER.error("Couldn't serialize element {}: {}", p_236210_, p_206405_);
+                            });
             if (optional.isPresent()) {
                 DataProvider.saveStable(p_236211_, optional.get(), p_236210_);
             }

@@ -1,18 +1,20 @@
 package net.minecraft.world.level.levelgen;
 
-import java.io.IOException;
-import java.util.Random;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.minecraft.core.Holder;
 import net.minecraft.data.worldgen.TerrainProvider;
 import net.minecraft.util.CubicSpline;
 import net.minecraft.util.Mth;
+
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.io.IOException;
+import java.util.Random;
 
 class SplineEvaluationTest {
     @org.junit.jupiter.api.BeforeAll
@@ -33,8 +35,7 @@ class SplineEvaluationTest {
             check(TerrainProvider.overworldJaggedness(continents, erosion, ridges, folded, amplified));
         }
         check(CubicSpline.constant(-0.0F));
-        check(CubicSpline.<DensityFunctions.Spline.Point, DensityFunctions.Spline.Coordinate>builder(continents)
-                .addPoint(0, 2, 0.5F).build());
+        check(CubicSpline.<DensityFunctions.Spline.Point, DensityFunctions.Spline.Coordinate>builder(continents).addPoint(0, 2, 0.5F).build());
     }
 
     private static DensityFunctions.Spline.Coordinate coordinate(int min, int max) {
@@ -43,8 +44,7 @@ class SplineEvaluationTest {
 
     @Test
     void codecAndVisitorPreserveEvaluation() {
-        var spline = TerrainProvider.<DensityFunctions.Spline.Point, DensityFunctions.Spline.Coordinate>overworldOffset(
-                coordinate(-64, 64), coordinate(-128, 128), coordinate(-256, 256), false);
+        var spline = TerrainProvider.<DensityFunctions.Spline.Point, DensityFunctions.Spline.Coordinate>overworldOffset(coordinate(-64, 64), coordinate(-128, 128), coordinate(-256, 256), false);
         var codec = CubicSpline.<DensityFunctions.Spline.Point, DensityFunctions.Spline.Coordinate>codec(DensityFunctions.Spline.Coordinate.CODEC);
         var json = codec.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, spline).result().orElseThrow();
         var decoded = codec.parse(com.mojang.serialization.JsonOps.INSTANCE, json).result().orElseThrow();
@@ -71,8 +71,7 @@ class SplineEvaluationTest {
     }
 
     // Independent copy of the original interpolation, including evaluation order.
-    private static float original(CubicSpline<DensityFunctions.Spline.Point, DensityFunctions.Spline.Coordinate> spline,
-                                  DensityFunctions.Spline.Point point) {
+    private static float original(CubicSpline<DensityFunctions.Spline.Point, DensityFunctions.Spline.Coordinate> spline, DensityFunctions.Spline.Point point) {
         if (spline instanceof CubicSpline.Constant<DensityFunctions.Spline.Point, DensityFunctions.Spline.Coordinate> constant) {
             return constant.value();
         }
@@ -102,23 +101,26 @@ class SplineEvaluationTest {
     void computeDoesNotConstructPointOrCaptureEvaluator() throws IOException {
         try (var input = DensityFunctions.Spline.class.getResourceAsStream("DensityFunctions$Spline.class")) {
             assertNotNull(input);
-            new ClassReader(input).accept(new ClassVisitor(Opcodes.ASM9) {
-                @Override
-                public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
-                    if (!name.equals("compute")) return null;
-                    return new MethodVisitor(Opcodes.ASM9) {
-                        @Override
-                        public void visitTypeInsn(int opcode, String type) {
-                            assertNotEquals(Opcodes.NEW, opcode, "compute must not allocate " + type);
-                        }
+            new ClassReader(input)
+                    .accept(
+                            new ClassVisitor(Opcodes.ASM9) {
+                                @Override
+                                public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                                    if (!name.equals("compute")) return null;
+                                    return new MethodVisitor(Opcodes.ASM9) {
+                                        @Override
+                                        public void visitTypeInsn(int opcode, String type) {
+                                            assertNotEquals(Opcodes.NEW, opcode, "compute must not allocate " + type);
+                                        }
 
-                        @Override
-                        public void visitInvokeDynamicInsn(String name, String descriptor, org.objectweb.asm.Handle bootstrap, Object... arguments) {
-                            fail("compute must reuse its static evaluator");
-                        }
-                    };
-                }
-            }, 0);
+                                        @Override
+                                        public void visitInvokeDynamicInsn(String name, String descriptor, org.objectweb.asm.Handle bootstrap, Object... arguments) {
+                                            fail("compute must reuse its static evaluator");
+                                        }
+                                    };
+                                }
+                            },
+                            0);
         }
     }
 }

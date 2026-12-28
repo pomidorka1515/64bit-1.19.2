@@ -2,19 +2,22 @@ package net.minecraft.world.level.chunk.storage;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.Random;
 import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.ChunkPos;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Random;
 
 class RegionFileStorageTest {
     @TempDir Path root;
 
-    @Test void independentRootsRoundTripExternalAndClear() throws Exception {
+    @Test
+    void independentRootsRoundTripExternalAndClear() throws Exception {
         ChunkPos pos = new ChunkPos(Int1088.of(7, 0, 1), Int1088.fromLong(-1));
         byte[] bytes = new byte[1100000];
         new Random(1088).nextBytes(bytes);
@@ -57,7 +60,8 @@ class RegionFileStorageTest {
         }
     }
 
-    @Test void evictionAndHighLimbRegionsRemainDistinct() throws Exception {
+    @Test
+    void evictionAndHighLimbRegionsRemainDistinct() throws Exception {
         long[] words = new long[Int1088.LIMBS];
         words[16] = 1L << 5;
         ChunkPos high = new ChunkPos(Int1088.fromFixedLimbs(words), Int1088.ZERO);
@@ -75,7 +79,6 @@ class RegionFileStorageTest {
             assertEquals(first, storage.read(zero));
             assertEquals(second, storage.read(high));
         }
-        assertNotEquals(RegionPaths.regionFile(root, new RegionPos(zero.getRegionX(), zero.getRegionZ())),
-                RegionPaths.regionFile(root, new RegionPos(high.getRegionX(), high.getRegionZ())));
+        assertNotEquals(RegionPaths.regionFile(root, new RegionPos(zero.getRegionX(), zero.getRegionZ())), RegionPaths.regionFile(root, new RegionPos(high.getRegionX(), high.getRegionZ())));
     }
 }

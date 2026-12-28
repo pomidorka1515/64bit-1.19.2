@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.WorldBounds;
+
 import org.junit.jupiter.api.Test;
 
 class SectorAABBTest {
@@ -15,10 +16,8 @@ class SectorAABBTest {
 
     @Test
     void containsKeepsHalfOpenBoundsAcrossWideCoordinatesAndWorldEdges() {
-        for (Int1088 coordinate : new Int1088[] {Int1088.MIN, Int1088.MAX, Int1088.ZERO,
-                Int1088.ONE.shiftLeftSaturated(64), Int1088.ONE.shiftLeftSaturated(1024).negate()}) {
-            SectorAABB box = new SectorAABB(coordinate, 0.25, 64, coordinate, 0.25,
-                    coordinate, 0.75, 66, coordinate, 0.75);
+        for (Int1088 coordinate : new Int1088[] {Int1088.MIN, Int1088.MAX, Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(64), Int1088.ONE.shiftLeftSaturated(1024).negate()}) {
+            SectorAABB box = new SectorAABB(coordinate, 0.25, 64, coordinate, 0.25, coordinate, 0.75, 66, coordinate, 0.75);
             for (double x : new double[] {0, 0.25, 0.5, Math.nextDown(0.75), 0.75}) {
                 for (double y : new double[] {63, 64, 65, 66}) {
                     for (double z : new double[] {0, 0.25, 0.5, Math.nextDown(0.75), 0.75}) {
@@ -30,12 +29,10 @@ class SectorAABBTest {
                 }
             }
             if (!coordinate.equals(Int1088.MIN)) {
-                org.junit.jupiter.api.Assertions.assertFalse(box.contains(SectorVec3.fromBlockAndFraction(
-                        coordinate.addSaturated(-1), 0.5, 65, coordinate, 0.5)));
+                org.junit.jupiter.api.Assertions.assertFalse(box.contains(SectorVec3.fromBlockAndFraction(coordinate.addSaturated(-1), 0.5, 65, coordinate, 0.5)));
             }
             if (!coordinate.equals(Int1088.MAX)) {
-                org.junit.jupiter.api.Assertions.assertFalse(box.contains(SectorVec3.fromBlockAndFraction(
-                        coordinate, 0.5, 65, coordinate.addSaturated(1), 0.5)));
+                org.junit.jupiter.api.Assertions.assertFalse(box.contains(SectorVec3.fromBlockAndFraction(coordinate, 0.5, 65, coordinate.addSaturated(1), 0.5)));
             }
         }
     }
@@ -45,8 +42,7 @@ class SectorAABBTest {
         var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
         org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
-        SectorVec3 point = SectorVec3.fromBlockAndFraction(
-                Int1088.ONE.shiftLeftSaturated(1024), 0.5, 65, Int1088.MIN, 0.5);
+        SectorVec3 point = SectorVec3.fromBlockAndFraction(Int1088.ONE.shiftLeftSaturated(1024), 0.5, 65, Int1088.MIN, 0.5);
         SectorAABB box = SectorAABB.around(point.withY(64), 0.5, 2);
         for (int i = 0; i < 30000; ++i) containsSink = box.contains(point);
         long thread = Thread.currentThread().getId();
@@ -58,22 +54,18 @@ class SectorAABBTest {
 
     @Test
     void exactClipMatchesLocalHitsWithFractionalOrigins() {
-        for (Int1088 coordinate : new Int1088[] {Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(64),
-                Int1088.ONE.shiftLeftSaturated(1024).negate()}) {
+        for (Int1088 coordinate : new Int1088[] {Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(64), Int1088.ONE.shiftLeftSaturated(1024).negate()}) {
             SectorVec3 center = SectorVec3.fromBlockAndFraction(coordinate, 0.375, 64.25, coordinate, 0.625);
             SectorAABB box = SectorAABB.around(center, 1, 2);
             AABB mirror = AABB.fromSectorBounds(box);
             SectorPhysicsOrigin origin = SectorPhysicsOrigin.from(center);
-            for (double[] delta : new double[][] {{2, 0.5, 0}, {-2, 0.5, 0},
-                    {0, 3, 0}, {0, -2, 0}, {0, 0.5, 2}, {0, 0.5, -2}, {2, 3, 2}}) {
+            for (double[] delta : new double[][] {{2, 0.5, 0}, {-2, 0.5, 0}, {0, 3, 0}, {0, -2, 0}, {0, 0.5, 2}, {0, 0.5, -2}, {2, 3, 2}}) {
                 SectorVec3 from = center.add(delta[0], delta[1], delta[2]);
                 SectorVec3 to = center.add(0, 1, 0);
                 Vec3 localFrom = origin.toLocal(from);
-                var expected = box.toLocalAABB(origin).clip(localFrom, origin.toLocal(to))
-                        .map(hit -> from.add(hit.x - localFrom.x, hit.y - localFrom.y, hit.z - localFrom.z));
+                var expected = box.toLocalAABB(origin).clip(localFrom, origin.toLocal(to)).map(hit -> from.add(hit.x - localFrom.x, hit.y - localFrom.y, hit.z - localFrom.z));
                 assertEquals(expected, mirror.clip(from.toExactVec3(), to.toExactVec3()).map(Vec3::exactPosition));
-                assertEquals(java.util.Optional.empty(), mirror.clip(from.toExactVec3(),
-                        from.add(delta[0], delta[1], delta[2]).toExactVec3()));
+                assertEquals(java.util.Optional.empty(), mirror.clip(from.toExactVec3(), from.add(delta[0], delta[1], delta[2]).toExactVec3()));
             }
         }
     }
@@ -92,8 +84,7 @@ class SectorAABBTest {
         for (Int1088 coordinate : coordinates) {
             for (double fraction : new double[] {0, 0.0005, 0.001, 0.5, 0.999, Math.nextDown(1.0)}) {
                 for (double size : new double[] {0, 0.0005, 0.002, 0.6, 1, 2, 64, 65}) {
-                    SectorAABB box = new SectorAABB(coordinate, fraction, -0.001, coordinate, fraction,
-                            coordinate, fraction + size, -0.001 + size, coordinate, fraction + size);
+                    SectorAABB box = new SectorAABB(coordinate, fraction, -0.001, coordinate, fraction, coordinate, fraction + size, -0.001 + size, coordinate, fraction + size);
                     for (double inset : new double[] {0, 0.001, 1}) {
                         SectorAABB expected = box.inflate(-inset, -inset, -inset);
                         assertEquals(expected.minBlockXForRange(), box.minBlockXForRange(inset));
@@ -113,8 +104,7 @@ class SectorAABBTest {
         var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
         org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
-        SectorAABB box = SectorAABB.around(SectorVec3.fromBlockAndFraction(
-                Int1088.ONE.shiftLeftSaturated(1024), 0.5, 64, Int1088.MIN, 0.5), 0.6, 1.8);
+        SectorAABB box = SectorAABB.around(SectorVec3.fromBlockAndFraction(Int1088.ONE.shiftLeftSaturated(1024), 0.5, 64, Int1088.MIN, 0.5), 0.6, 1.8);
         for (int i = 0; i < 30000; ++i) readInsetRanges(box);
         long thread = Thread.currentThread().getId();
         long before = bean.getThreadAllocatedBytes(thread);
@@ -134,16 +124,11 @@ class SectorAABBTest {
 
     @Test
     void compatibilityMirrorMatchesExactCornersWithoutTemporaryVectors() {
-        Int1088[] coordinates = {Int1088.MIN, Int1088.MAX, Int1088.fromLong(-1),
-                Int1088.fromLong(123), Int1088.ONE.shiftLeftSaturated(1024),
-                Int1088.ONE.shiftLeftSaturated(64).negate()};
+        Int1088[] coordinates = {Int1088.MIN, Int1088.MAX, Int1088.fromLong(-1), Int1088.fromLong(123), Int1088.ONE.shiftLeftSaturated(1024), Int1088.ONE.shiftLeftSaturated(64).negate()};
         for (Int1088 coordinate : coordinates) {
-            SectorAABB bounds = SectorAABB.around(
-                    SectorVec3.fromBlockAndFraction(coordinate, 0.25, 64, coordinate, 0.75), 1.5, 2);
-            Vec3 min = SectorVec3.fromBlockAndFraction(bounds.minBlockX(), bounds.minSubX(), bounds.minY(),
-                    bounds.minBlockZ(), bounds.minSubZ()).toExactVec3();
-            Vec3 max = SectorVec3.fromBlockAndFraction(bounds.maxBlockX(), bounds.maxSubX(), bounds.maxY(),
-                    bounds.maxBlockZ(), bounds.maxSubZ()).toExactVec3();
+            SectorAABB bounds = SectorAABB.around(SectorVec3.fromBlockAndFraction(coordinate, 0.25, 64, coordinate, 0.75), 1.5, 2);
+            Vec3 min = SectorVec3.fromBlockAndFraction(bounds.minBlockX(), bounds.minSubX(), bounds.minY(), bounds.minBlockZ(), bounds.minSubZ()).toExactVec3();
+            Vec3 max = SectorVec3.fromBlockAndFraction(bounds.maxBlockX(), bounds.maxSubX(), bounds.maxY(), bounds.maxBlockZ(), bounds.maxSubZ()).toExactVec3();
             AABB mirror = AABB.fromSectorBounds(bounds);
             assertEquals(min.x, mirror.minX);
             assertEquals(min.y, mirror.minY);
@@ -160,15 +145,13 @@ class SectorAABBTest {
         var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
         org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
-        SectorAABB bounds = SectorAABB.around(SectorVec3.fromBlockAndFraction(
-                Int1088.ONE.shiftLeftSaturated(1024), 0.25, 64, Int1088.MIN, 0.75), 1.5, 2);
+        SectorAABB bounds = SectorAABB.around(SectorVec3.fromBlockAndFraction(Int1088.ONE.shiftLeftSaturated(1024), 0.25, 64, Int1088.MIN, 0.75), 1.5, 2);
         for (int i = 0; i < 30000; ++i) mirrorSink = AABB.fromSectorBounds(bounds);
         long thread = Thread.currentThread().getId();
         long before = bean.getThreadAllocatedBytes(thread);
         for (int i = 0; i < 10000; ++i) mirrorSink = AABB.fromSectorBounds(bounds);
         long bytes = bean.getThreadAllocatedBytes(thread) - before;
-        org.junit.jupiter.api.Assertions.assertTrue(bytes <= 800000,
-                "expected only the escaping AABB result, allocated " + bytes + " bytes");
+        org.junit.jupiter.api.Assertions.assertTrue(bytes <= 800000, "expected only the escaping AABB result, allocated " + bytes + " bytes");
     }
 
     @Test
@@ -203,13 +186,14 @@ class SectorAABBTest {
         java.math.BigInteger min = new java.math.BigInteger(Int1088.MIN.toString());
         java.math.BigInteger max = new java.math.BigInteger(Int1088.MAX.toString());
         java.math.BigInteger wide = java.math.BigInteger.ONE.shiftLeft(1024);
-        for (java.math.BigInteger[] pair : new java.math.BigInteger[][] {
-                {min, max}, {min, min.add(java.math.BigInteger.ONE)},
-                {max.subtract(java.math.BigInteger.ONE), max}, {wide.negate(), wide.add(java.math.BigInteger.ONE)}}) {
+        for (java.math.BigInteger[] pair :
+                new java.math.BigInteger[][] {
+                    {min, max}, {min, min.add(java.math.BigInteger.ONE)},
+                    {max.subtract(java.math.BigInteger.ONE), max}, {wide.negate(), wide.add(java.math.BigInteger.ONE)}
+                }) {
             Int1088 low = Int1088.parseDecimal(pair[0].toString());
             Int1088 high = Int1088.parseDecimal(pair[1].toString());
-            SectorAABB box = new SectorAABB(low, 0.25D, 10, low, 0.25D,
-                    high, 0.75D, 12, high, 0.75D);
+            SectorAABB box = new SectorAABB(low, 0.25D, 10, low, 0.25D, high, 0.75D, 12, high, 0.75D);
             java.math.BigInteger sum = pair[0].add(pair[1]);
             // Fractional average is 0.5, plus 0.5 if the integer sum is odd.
             java.math.BigInteger block = sum.shiftRight(1);
@@ -226,8 +210,7 @@ class SectorAABBTest {
 
     @Test
     void edgeBoxesSaturateEndpointsAndInclusiveRanges() {
-        SectorAABB box = SectorAABB.around(
-                SectorVec3.fromBlockAndFraction(Int1088.MAX, 0.75D, 64, Int1088.MIN, 0.25D), 2, 1);
+        SectorAABB box = SectorAABB.around(SectorVec3.fromBlockAndFraction(Int1088.MAX, 0.75D, 64, Int1088.MIN, 0.25D), 2, 1);
         assertEquals(Int1088.MAX, box.maxBlockX());
         assertEquals(Math.nextDown(1.0D), box.maxSubX());
         assertEquals(Int1088.MIN, box.minBlockZ());
@@ -242,27 +225,22 @@ class SectorAABBTest {
     @Test
     void localConversionAcceptsLimitAndRejectsUnsafeSpansAndDistantOrigins() {
         SectorPhysicsOrigin origin = new SectorPhysicsOrigin(0L, 64, 0L);
-        SectorAABB limit = new SectorAABB(0L, 0.0D, 64.0D, 0L, 0.0D,
-                WorldBounds.MAX_SAFE_LOCAL_SPAN, 0.0D, 65.0D, 0L, 0.5D);
+        SectorAABB limit = new SectorAABB(0L, 0.0D, 64.0D, 0L, 0.0D, WorldBounds.MAX_SAFE_LOCAL_SPAN, 0.0D, 65.0D, 0L, 0.5D);
         assertEquals((double) WorldBounds.MAX_SAFE_LOCAL_SPAN, limit.toLocalAABB(origin).maxX);
         SectorVec3 fractionalOrigin = SectorVec3.fromBlockAndFraction(0L, 0.0D, 64.0D, 0L, 0.0D);
         assertEquals(limit.toLocalAABB(origin), limit.toLocalAABB(fractionalOrigin));
-        for (Int1088 far : new Int1088[] {Int1088.fromLong(WorldBounds.MAX_SAFE_LOCAL_SPAN + 1L),
-                Int1088.fromLong(1L << 62), Int1088.of(Long.MIN_VALUE, 0L), Int1088.ONE.shiftLeftSaturated(1024)}) {
-            SectorAABB wide = new SectorAABB(Int1088.ZERO, 0.0D, 64.0D, Int1088.ZERO, 0.0D,
-                    far, 0.0D, 65.0D, Int1088.ZERO, 0.5D);
+        for (Int1088 far : new Int1088[] {Int1088.fromLong(WorldBounds.MAX_SAFE_LOCAL_SPAN + 1L), Int1088.fromLong(1L << 62), Int1088.of(Long.MIN_VALUE, 0L), Int1088.ONE.shiftLeftSaturated(1024)}) {
+            SectorAABB wide = new SectorAABB(Int1088.ZERO, 0.0D, 64.0D, Int1088.ZERO, 0.0D, far, 0.0D, 65.0D, Int1088.ZERO, 0.5D);
             assertThrows(IllegalArgumentException.class, () -> wide.toLocalAABB(origin));
             assertThrows(IllegalArgumentException.class, () -> wide.toLocalAABB(fractionalOrigin));
-            SectorAABB distant = SectorAABB.around(
-                    SectorVec3.fromBlockAndFraction(far, 0.5D, 64.0D, far, 0.5D), 0.5D, 1.0D);
+            SectorAABB distant = SectorAABB.around(SectorVec3.fromBlockAndFraction(far, 0.5D, 64.0D, far, 0.5D), 0.5D, 1.0D);
             assertThrows(IllegalArgumentException.class, () -> distant.toLocalAABB(origin));
         }
     }
 
     @Test
     void highWordSeamMovementAndCacheKeysRemainExact() {
-        SectorVec3 position = SectorVec3.fromBlockAndFraction(Int1088.of(-1L, 9L), 0.75D,
-                64.0D, Int1088.of(0L, -9L), 0.25D);
+        SectorVec3 position = SectorVec3.fromBlockAndFraction(Int1088.of(-1L, 9L), 0.75D, 64.0D, Int1088.of(0L, -9L), 0.25D);
         SectorAABB box = SectorAABB.around(position, 0.5D, 1.0D);
         assertEquals(0.5D, box.toLocalAABB(SectorPhysicsOrigin.from(position)).maxZ);
         SectorAABB moved = box.move(1.0D, 0.0D, -1.0D);
@@ -273,8 +251,7 @@ class SectorAABBTest {
         java.util.Map<SectorAABB, String> cache = new java.util.HashMap<>();
         cache.put(box, "hit");
         assertEquals("hit", cache.get(same));
-        SectorAABB alias = SectorAABB.around(SectorVec3.fromBlockAndFraction(
-                Int1088.of(-1L, 10L), 0.75D, 64.0D, position.blockZ(), 0.25D), 0.5D, 1.0D);
+        SectorAABB alias = SectorAABB.around(SectorVec3.fromBlockAndFraction(Int1088.of(-1L, 10L), 0.75D, 64.0D, position.blockZ(), 0.25D), 0.5D, 1.0D);
         assertNotEquals(box, alias);
         assertEquals(null, cache.get(alias));
     }
@@ -282,11 +259,8 @@ class SectorAABBTest {
     @Test
     void compatibilitySettersPreserveUntouchedHugeEndpoints() {
         long huge = 1L << 60;
-        AABB box = AABB.fromSectorBounds(new SectorAABB(huge, 0.25D, 64.0D, -huge, 0.5D,
-                huge + 1, 0.75D, 66.0D, -huge + 1, 0.875D));
-        SectorAABB changed = box.setMinY(63.0D).setMaxY(67.0D)
-                .setMinX(box.minX).setMaxX(box.maxX)
-                .setMinZ(box.minZ).setMaxZ(box.maxZ).getSectorBounds();
+        AABB box = AABB.fromSectorBounds(new SectorAABB(huge, 0.25D, 64.0D, -huge, 0.5D, huge + 1, 0.75D, 66.0D, -huge + 1, 0.875D));
+        SectorAABB changed = box.setMinY(63.0D).setMaxY(67.0D).setMinX(box.minX).setMaxX(box.maxX).setMinZ(box.minZ).setMaxZ(box.maxZ).getSectorBounds();
         assertEquals(Int1088.fromLong(huge), changed.minBlockX());
         assertEquals(0.25D, changed.minSubX());
         assertEquals(Int1088.fromLong(huge + 1), changed.maxBlockX());
@@ -317,16 +291,14 @@ class SectorAABBTest {
         assertEquals(Int1088.fromLong(huge + 1), intersection.minBlockX());
         assertEquals(Int1088.fromLong(huge + 1), intersection.maxBlockX());
         assertEquals(0.5D, intersection.maxSubX());
-        SectorAABB structure = AABB.of(new net.minecraft.world.level.levelgen.structure.BoundingBox(
-                huge, 64, -huge, huge + 2, 66, -huge + 2)).getSectorBounds();
+        SectorAABB structure = AABB.of(new net.minecraft.world.level.levelgen.structure.BoundingBox(huge, 64, -huge, huge + 2, 66, -huge + 2)).getSectorBounds();
         assertEquals(Int1088.fromLong(huge + 3), structure.maxBlockX());
         assertEquals(Int1088.fromLong(-huge + 3), structure.maxBlockZ());
     }
 
     @Test
     void blockFactoryClampsAtSignedInt1088Edge() {
-        SectorAABB box = new AABB(new net.minecraft.core.BlockPos(Int1088.MAX, 64, Int1088.MIN))
-                .getSectorBounds();
+        SectorAABB box = new AABB(new net.minecraft.core.BlockPos(Int1088.MAX, 64, Int1088.MIN)).getSectorBounds();
         assertEquals(Int1088.MAX, box.maxBlockX());
         assertEquals(Math.nextDown(1.0D), box.maxSubX());
         assertEquals(Int1088.MIN.add(Int1088.ONE), box.maxBlockZ());
@@ -335,8 +307,7 @@ class SectorAABBTest {
     @Test
     void convertsHugeBoxToLocalCoordinates() {
         long huge = 1_000_000_000_000_000_000L;
-        SectorAABB box = new SectorAABB(huge, 0.25D, 64.0D, -huge, 0.5D,
-                huge, 0.85D, 65.8D, -huge, 0.9D);
+        SectorAABB box = new SectorAABB(huge, 0.25D, 64.0D, -huge, 0.5D, huge, 0.85D, 65.8D, -huge, 0.9D);
         AABB local = box.toLocalAABB(new SectorPhysicsOrigin(huge, 64, -huge));
         assertEquals(0.25D, local.minX, 0.0D);
         assertEquals(0.85D, local.maxX, 0.0D);
@@ -348,8 +319,7 @@ class SectorAABBTest {
 
     @Test
     void canonicalizesAndRangesBoundaryEndpoints() {
-        SectorAABB box = new SectorAABB(10L, 1.0D, 0.0D, 20L, 0.0D,
-                10L, 2.0D, 1.0D, 20L, 0.99999995D);
+        SectorAABB box = new SectorAABB(10L, 1.0D, 0.0D, 20L, 0.0D, 10L, 2.0D, 1.0D, 20L, 0.99999995D);
         assertEquals(Int1088.fromLong(11L), box.minBlockX());
         assertEquals(0.0D, box.minSubX());
         assertEquals(Int1088.fromLong(12L), box.maxBlockX());
@@ -360,10 +330,7 @@ class SectorAABBTest {
 
     @Test
     void movementCarriesExactEndpoints() {
-        SectorAABB box = SectorAABB.around(SectorVec3.fromBlockAndFraction(1L << 53, 0.9D, 4.0D,
-                                                   1L << 53, 0.1D),
-                                           0.6D, 1.8D)
-                                 .move(0.3D, 2.0D, -0.3D);
+        SectorAABB box = SectorAABB.around(SectorVec3.fromBlockAndFraction(1L << 53, 0.9D, 4.0D, 1L << 53, 0.1D), 0.6D, 1.8D).move(0.3D, 2.0D, -0.3D);
         assertEquals(Int1088.fromLong((1L << 53) + 1L), box.maxBlockX());
         assertEquals(0.5D, box.maxSubX(), 1.0E-12D);
         assertEquals(6.0D, box.minY(), 0.0D);
@@ -371,12 +338,9 @@ class SectorAABBTest {
 
     @Test
     void equalExactBoxesCanBeUsedAsCollisionCacheKeys() {
-        SectorVec3 position = SectorVec3.fromBlockAndFraction(1L << 53, 0.25D, 64.0D,
-                -(1L << 53), 0.75D);
+        SectorVec3 position = SectorVec3.fromBlockAndFraction(1L << 53, 0.25D, 64.0D, -(1L << 53), 0.75D);
         SectorAABB first = SectorAABB.around(position, 0.6D, 1.8D).move(1.0D, 0.0D, -1.0D);
-        SectorAABB equivalent = new SectorAABB((1L << 53), 0.95D, 64.0D, -(1L << 53) - 1L,
-                0.44999999999999996D, (1L << 53) + 1L, 0.55D, 65.8D, -(1L << 53),
-                0.050000000000000044D);
+        SectorAABB equivalent = new SectorAABB((1L << 53), 0.95D, 64.0D, -(1L << 53) - 1L, 0.44999999999999996D, (1L << 53) + 1L, 0.55D, 65.8D, -(1L << 53), 0.050000000000000044D);
         SectorAABB different = equivalent.move(0.0D, 1.0D, 0.0D);
 
         assertEquals(first, equivalent);
@@ -401,8 +365,7 @@ class SectorAABBTest {
     @Test
     void compatibilityAabbRetainsExactBoundsThroughQueryTransforms() {
         long huge = 53_905_378_846_979_544L;
-        SectorAABB exact = SectorAABB.around(
-                SectorVec3.fromBlockAndFraction(huge, 0.25D, 55.0D, huge + 744L, 0.75D), 0.6D, 1.95D);
+        SectorAABB exact = SectorAABB.around(SectorVec3.fromBlockAndFraction(huge, 0.25D, 55.0D, huge + 744L, 0.75D), 0.6D, 1.95D);
         AABB compatibility = AABB.fromSectorBounds(exact).inflate(16.0D, 4.0D, 16.0D).expandTowards(0.25D, -0.5D, -0.25D);
         SectorAABB transformed = compatibility.getSectorBounds();
         assertEquals(Int1088.fromLong(huge - 17L), transformed.minBlockX());

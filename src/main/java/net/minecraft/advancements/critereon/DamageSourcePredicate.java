@@ -3,35 +3,39 @@ package net.minecraft.advancements.critereon;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
-import javax.annotation.Nullable;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.phys.Vec3;
 
+import javax.annotation.Nullable;
+
 public class DamageSourcePredicate {
     public static final DamageSourcePredicate ANY = DamageSourcePredicate.Builder.damageType().build();
-    @Nullable
-    private final Boolean isProjectile;
-    @Nullable
-    private final Boolean isExplosion;
-    @Nullable
-    private final Boolean bypassesArmor;
-    @Nullable
-    private final Boolean bypassesInvulnerability;
-    @Nullable
-    private final Boolean bypassesMagic;
-    @Nullable
-    private final Boolean isFire;
-    @Nullable
-    private final Boolean isMagic;
-    @Nullable
-    private final Boolean isLightning;
+    @Nullable private final Boolean isProjectile;
+    @Nullable private final Boolean isExplosion;
+    @Nullable private final Boolean bypassesArmor;
+    @Nullable private final Boolean bypassesInvulnerability;
+    @Nullable private final Boolean bypassesMagic;
+    @Nullable private final Boolean isFire;
+    @Nullable private final Boolean isMagic;
+    @Nullable private final Boolean isLightning;
     private final EntityPredicate directEntity;
     private final EntityPredicate sourceEntity;
 
-    public DamageSourcePredicate(@Nullable Boolean pIsProjectile, @Nullable Boolean pIsExplosion, @Nullable Boolean pBypassesArmor, @Nullable Boolean pBypassesInvulnerability, @Nullable Boolean pBypassesMagic, @Nullable Boolean pIsFire, @Nullable Boolean pIsMagic, @Nullable Boolean pIsLightning, EntityPredicate pDirectEntity, EntityPredicate pSourceEntity) {
+    public DamageSourcePredicate(
+            @Nullable Boolean pIsProjectile,
+            @Nullable Boolean pIsExplosion,
+            @Nullable Boolean pBypassesArmor,
+            @Nullable Boolean pBypassesInvulnerability,
+            @Nullable Boolean pBypassesMagic,
+            @Nullable Boolean pIsFire,
+            @Nullable Boolean pIsMagic,
+            @Nullable Boolean pIsLightning,
+            EntityPredicate pDirectEntity,
+            EntityPredicate pSourceEntity) {
         this.isProjectile = pIsProjectile;
         this.isExplosion = pIsExplosion;
         this.bypassesArmor = pBypassesArmor;
@@ -124,22 +128,14 @@ public class DamageSourcePredicate {
     }
 
     public static class Builder {
-        @Nullable
-        private Boolean isProjectile;
-        @Nullable
-        private Boolean isExplosion;
-        @Nullable
-        private Boolean bypassesArmor;
-        @Nullable
-        private Boolean bypassesInvulnerability;
-        @Nullable
-        private Boolean bypassesMagic;
-        @Nullable
-        private Boolean isFire;
-        @Nullable
-        private Boolean isMagic;
-        @Nullable
-        private Boolean isLightning;
+        @Nullable private Boolean isProjectile;
+        @Nullable private Boolean isExplosion;
+        @Nullable private Boolean bypassesArmor;
+        @Nullable private Boolean bypassesInvulnerability;
+        @Nullable private Boolean bypassesMagic;
+        @Nullable private Boolean isFire;
+        @Nullable private Boolean isMagic;
+        @Nullable private Boolean isLightning;
         private EntityPredicate directEntity = EntityPredicate.ANY;
         private EntityPredicate sourceEntity = EntityPredicate.ANY;
 

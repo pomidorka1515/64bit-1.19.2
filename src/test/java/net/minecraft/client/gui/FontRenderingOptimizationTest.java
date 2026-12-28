@@ -1,19 +1,23 @@
 package net.minecraft.client.gui;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
+
 import net.minecraft.client.gui.font.FontSet;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
+
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 class FontRenderingOptimizationTest {
     @Test
@@ -21,7 +25,13 @@ class FontRenderingOptimizationTest {
         RecordingGlyph glyph = new RecordingGlyph();
         FontSet set = fontSet(glyph);
         AtomicInteger resolutions = new AtomicInteger();
-        Font font = new Font(location -> { resolutions.incrementAndGet(); return set; }, false);
+        Font font =
+                new Font(
+                        location -> {
+                            resolutions.incrementAndGet();
+                            return set;
+                        },
+                        false);
         Matrix4f pose = Matrix4f.createTranslateMatrix(10, 20, 30);
         Matrix4f before = pose.copy();
         assertEquals(20, font.drawInBatch("abc", 2, 3, 0xffffff, false, pose, type -> null, false, 0, 15728880, false));
@@ -36,10 +46,15 @@ class FontRenderingOptimizationTest {
         RecordingGlyph glyph = new RecordingGlyph();
         FontSet set = fontSet(glyph);
         List<ResourceLocation> resolutions = new ArrayList<>();
-        Font font = new Font(location -> { resolutions.add(location); return set; }, false);
+        Font font =
+                new Font(
+                        location -> {
+                            resolutions.add(location);
+                            return set;
+                        },
+                        false);
         Style alternate = Style.EMPTY.withFont(new ResourceLocation("alternate"));
-        FormattedCharSequence sequence = sink -> sink.accept(0, Style.EMPTY, 'a')
-                && sink.accept(1, Style.EMPTY, 'b') && sink.accept(2, alternate, 'c');
+        FormattedCharSequence sequence = sink -> sink.accept(0, Style.EMPTY, 'a') && sink.accept(1, Style.EMPTY, 'b') && sink.accept(2, alternate, 'c');
         Matrix4f pose = Matrix4f.createTranslateMatrix(10, 20, 30);
         Matrix4f before = pose.copy();
         Matrix4f foreground = pose.copy();
@@ -72,8 +87,7 @@ class FontRenderingOptimizationTest {
         }
 
         @Override
-        public void render(boolean italic, float x, float y, Matrix4f pose, VertexConsumer buffer,
-                           float red, float green, float blue, float alpha, int light) {
+        public void render(boolean italic, float x, float y, Matrix4f pose, VertexConsumer buffer, float red, float green, float blue, float alpha, int light) {
             this.poses.add(pose);
         }
     }

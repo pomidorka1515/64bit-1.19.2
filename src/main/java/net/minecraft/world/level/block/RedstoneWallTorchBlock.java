@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -17,6 +16,8 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import javax.annotation.Nullable;
 
 public class RedstoneWallTorchBlock extends RedstoneTorchBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
@@ -52,7 +53,17 @@ public class RedstoneWallTorchBlock extends RedstoneTorchBlock {
     public void animateTick(BlockState pState, Level pLevel, BlockPos pPos, RandomSource pRandom) {
         if (pState.getValue(LIT)) {
             Direction direction = pState.getValue(FACING).getOpposite();
-            pLevel.addParticle(this.flameParticle, SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D + (pRandom.nextDouble() - 0.5D) * 0.2D + 0.27D * (double) direction.getStepX(), (double) pPos.getY() + 0.92D + (pRandom.nextDouble() - 0.5D) * 0.2D, pPos.getZ(), 0.5D + (pRandom.nextDouble() - 0.5D) * 0.2D + 0.27D * (double) direction.getStepZ()), 0.0D, 0.0D, 0.0D);
+            pLevel.addParticle(
+                    this.flameParticle,
+                    SectorVec3.fromBlockAndFraction(
+                            pPos.getX(),
+                            0.5D + (pRandom.nextDouble() - 0.5D) * 0.2D + 0.27D * (double) direction.getStepX(),
+                            (double) pPos.getY() + 0.92D + (pRandom.nextDouble() - 0.5D) * 0.2D,
+                            pPos.getZ(),
+                            0.5D + (pRandom.nextDouble() - 0.5D) * 0.2D + 0.27D * (double) direction.getStepZ()),
+                    0.0D,
+                    0.0D,
+                    0.0D);
         }
     }
 

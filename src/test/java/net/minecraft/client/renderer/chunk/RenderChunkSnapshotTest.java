@@ -1,6 +1,7 @@
 package net.minecraft.client.renderer.chunk;
 
-import java.util.Random;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -9,9 +10,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.PalettedContainer;
+
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.util.Random;
 
 class RenderChunkSnapshotTest {
     @Test
@@ -20,9 +22,7 @@ class RenderChunkSnapshotTest {
         Bootstrap.bootStrap();
         PalettedContainer<BlockState> air = states(Blocks.AIR.defaultBlockState());
         PalettedContainer<BlockState> stone = states(Blocks.STONE.defaultBlockState());
-        LevelChunkSection[] sections = {
-                new LevelChunkSection(-4, air, null),
-                new LevelChunkSection(-3, stone, null)};
+        LevelChunkSection[] sections = {new LevelChunkSection(-4, air, null), new LevelChunkSection(-3, stone, null)};
         PalettedContainer<BlockState>[] snapshot = RenderChunk.copySections(sections);
         assertEquals(2, snapshot.length);
         assertNull(snapshot[0]);
@@ -39,7 +39,7 @@ class RenderChunkSnapshotTest {
     @Test
     void capturedMinimumSectionMatchesHeightAccessorForAllVerticalRanges() {
         Random random = new Random(1488);
-        for (int minY : new int[]{-64, 0, 64, -2048, 2032}) {
+        for (int minY : new int[] {-64, 0, 64, -2048, 2032}) {
             LevelHeightAccessor height = LevelHeightAccessor.create(minY, 384);
             int minSection = height.getMinSection();
             for (int y = minY - 17; y <= minY + 401; ++y) {
@@ -49,7 +49,7 @@ class RenderChunkSnapshotTest {
                 int y = random.nextInt();
                 assertEquals(height.getSectionIndex(y), RenderChunk.sectionIndex(y, minSection));
             }
-            for (int y : new int[]{Integer.MIN_VALUE, Integer.MAX_VALUE}) {
+            for (int y : new int[] {Integer.MIN_VALUE, Integer.MAX_VALUE}) {
                 assertEquals(height.getSectionIndex(y), RenderChunk.sectionIndex(y, minSection));
             }
         }

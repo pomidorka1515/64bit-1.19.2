@@ -2,7 +2,6 @@ package net.minecraft.world.entity.ai.goal;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.PathfinderMob;
 
 public class TryFindWaterGoal extends Goal {

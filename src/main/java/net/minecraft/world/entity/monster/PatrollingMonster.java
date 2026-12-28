@@ -1,8 +1,5 @@
 package net.minecraft.world.entity.monster;
 
-import java.util.EnumSet;
-import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -22,9 +19,13 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.EnumSet;
+import java.util.List;
+
+import javax.annotation.Nullable;
+
 public abstract class PatrollingMonster extends Monster {
-    @Nullable
-    private BlockPos patrolTarget;
+    @Nullable private BlockPos patrolTarget;
     private boolean patrolLeader;
     private boolean patrolling;
 
@@ -150,11 +151,9 @@ public abstract class PatrollingMonster extends Monster {
             return this.mob.isPatrolling() && this.mob.getTarget() == null && !this.mob.isVehicle() && this.mob.hasPatrolTarget() && !flag;
         }
 
-        public void start() {
-        }
+        public void start() {}
 
-        public void stop() {
-        }
+        public void stop() {}
 
         public void tick() {
             boolean flag = this.mob.isPatrolLeader();
@@ -167,9 +166,7 @@ public abstract class PatrollingMonster extends Monster {
                     this.mob.findPatrolTarget();
                 } else {
                     BlockPos target = this.mob.getPatrolTarget();
-                    Vec3 vec3 = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(target.getX(), 0.5D,
-                                                                           (double) target.getY(), target.getZ(), 0.5D)
-                                        .relativeTo(this.mob.sectorPosition());
+                    Vec3 vec3 = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(target.getX(), 0.5D, (double) target.getY(), target.getZ(), 0.5D).relativeTo(this.mob.sectorPosition());
                     Vec3 vec32 = vec3.scale(-1.0D);
                     vec3 = vec32.yRot(90.0F).scale(0.4D).add(vec3);
                     Vec3 vec33 = vec3.normalize().scale(10.0D);
@@ -188,9 +185,12 @@ public abstract class PatrollingMonster extends Monster {
         }
 
         private List<PatrollingMonster> findPatrolCompanions() {
-            return this.mob.level.getEntitiesOfClass(PatrollingMonster.class, this.mob.exactBoundingBox().inflate(16.0D), (p_33089_) -> {
-                return p_33089_.canJoinPatrol() && !p_33089_.is(this.mob);
-            });
+            return this.mob.level.getEntitiesOfClass(
+                    PatrollingMonster.class,
+                    this.mob.exactBoundingBox().inflate(16.0D),
+                    p_33089_ -> {
+                        return p_33089_.canJoinPatrol() && !p_33089_.is(this.mob);
+                    });
         }
 
         private boolean moveRandomly() {

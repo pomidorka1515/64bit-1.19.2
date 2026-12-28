@@ -3,18 +3,22 @@ package net.minecraft.world.entity.ai.attributes;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
+
+import net.minecraft.core.Registry;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+
 import javax.annotation.Nullable;
-import net.minecraft.core.Registry;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 
 public class AttributeInstance {
     private final Attribute attribute;
@@ -48,9 +52,11 @@ public class AttributeInstance {
     }
 
     public Set<AttributeModifier> getModifiers(AttributeModifier.Operation pOperation) {
-        return this.modifiersByOperation.computeIfAbsent(pOperation, (p_22124_) -> {
-            return Sets.newHashSet();
-        });
+        return this.modifiersByOperation.computeIfAbsent(
+                pOperation,
+                p_22124_ -> {
+                    return Sets.newHashSet();
+                });
     }
 
     public Set<AttributeModifier> getModifiers() {

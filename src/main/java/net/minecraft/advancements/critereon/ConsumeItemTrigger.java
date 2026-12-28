@@ -2,6 +2,7 @@ package net.minecraft.advancements.critereon;
 
 import com.google.common.collect.ImmutableSet;
 import com.google.gson.JsonObject;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -22,9 +23,11 @@ public class ConsumeItemTrigger extends SimpleCriterionTrigger<ConsumeItemTrigge
     }
 
     public void trigger(ServerPlayer pPlayer, ItemStack pItem) {
-        this.trigger(pPlayer, (p_23687_) -> {
-            return p_23687_.matches(pItem);
-        });
+        this.trigger(
+                pPlayer,
+                p_23687_ -> {
+                    return p_23687_.matches(pItem);
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
@@ -44,7 +47,9 @@ public class ConsumeItemTrigger extends SimpleCriterionTrigger<ConsumeItemTrigge
         }
 
         public static ConsumeItemTrigger.TriggerInstance usedItem(ItemLike pItem) {
-            return new ConsumeItemTrigger.TriggerInstance(EntityPredicate.Composite.ANY, new ItemPredicate((TagKey<Item>) null, ImmutableSet.of(pItem.asItem()), MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, EnchantmentPredicate.NONE, EnchantmentPredicate.NONE, (Potion) null, NbtPredicate.ANY));
+            return new ConsumeItemTrigger.TriggerInstance(
+                    EntityPredicate.Composite.ANY,
+                    new ItemPredicate((TagKey<Item>) null, ImmutableSet.of(pItem.asItem()), MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, EnchantmentPredicate.NONE, EnchantmentPredicate.NONE, (Potion) null, NbtPredicate.ANY));
         }
 
         public boolean matches(ItemStack pItem) {

@@ -8,16 +8,10 @@ import com.mojang.blaze3d.font.GlyphProvider;
 import com.mojang.blaze3d.font.SheetGlyphInfo;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
+
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.Arrays;
-import java.util.IllegalFormatException;
-import java.util.Locale;
-import java.util.Map;
-import java.util.function.Function;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.resources.ResourceLocation;
@@ -25,7 +19,18 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Arrays;
+import java.util.IllegalFormatException;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.Function;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
@@ -51,67 +56,69 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
             try {
                 InputStream inputstream = this.resourceManager.open(resourcelocation);
 
-            label90: {
-                try {
-                    NativeImage nativeimage;
-                label104: {
-                    nativeimage = NativeImage.read(NativeImage.Format.RGBA, inputstream);
-
+                label90:
+                {
                     try {
-                        if (nativeimage.getWidth() == 256 && nativeimage.getHeight() == 256) {
-                            int k = 0;
+                        NativeImage nativeimage;
+                        label104:
+                        {
+                            nativeimage = NativeImage.read(NativeImage.Format.RGBA, inputstream);
 
-                            while (true) {
-                                if (k >= 256) {
-                                    break label104;
-                                }
-
-                                byte b0 = pSizes[j + k];
-                                if (b0 != 0 && getLeft(b0) > getRight(b0)) {
-                                    pSizes[j + k] = 0;
-                                }
-
-                                ++k;
-                            }
-                        }
-                    } catch (Throwable throwable2) {
-                        if (nativeimage != null) {
                             try {
+                                if (nativeimage.getWidth() == 256 && nativeimage.getHeight() == 256) {
+                                    int k = 0;
+
+                                    while (true) {
+                                        if (k >= 256) {
+                                            break label104;
+                                        }
+
+                                        byte b0 = pSizes[j + k];
+                                        if (b0 != 0 && getLeft(b0) > getRight(b0)) {
+                                            pSizes[j + k] = 0;
+                                        }
+
+                                        ++k;
+                                    }
+                                }
+                            } catch (Throwable throwable2) {
+                                if (nativeimage != null) {
+                                    try {
+                                        nativeimage.close();
+                                    } catch (Throwable throwable1) {
+                                        throwable2.addSuppressed(throwable1);
+                                    }
+                                }
+
+                                throw throwable2;
+                            }
+
+                            if (nativeimage != null) {
                                 nativeimage.close();
-                            } catch (Throwable throwable1) {
-                                throwable2.addSuppressed(throwable1);
+                            }
+                            break label90;
+                        }
+
+                        if (nativeimage != null) {
+                            nativeimage.close();
+                        }
+                    } catch (Throwable throwable3) {
+                        if (inputstream != null) {
+                            try {
+                                inputstream.close();
+                            } catch (Throwable throwable) {
+                                throwable3.addSuppressed(throwable);
                             }
                         }
 
-                        throw throwable2;
+                        throw throwable3;
                     }
 
-                    if (nativeimage != null) {
-                        nativeimage.close();
-                    }
-                    break label90;
-                }
-
-                    if (nativeimage != null) {
-                        nativeimage.close();
-                    }
-                } catch (Throwable throwable3) {
                     if (inputstream != null) {
-                        try {
-                            inputstream.close();
-                        } catch (Throwable throwable) {
-                            throwable3.addSuppressed(throwable);
-                        }
+                        inputstream.close();
                     }
-
-                    throw throwable3;
+                    continue;
                 }
-
-                if (inputstream != null) {
-                    inputstream.close();
-                }
-                continue;
-            }
 
                 if (inputstream != null) {
                     inputstream.close();
@@ -274,27 +281,28 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
         }
 
         public BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> p_232670_) {
-            return p_232670_.apply(new SheetGlyphInfo() {
-                public float getOversample() {
-                    return 2.0F;
-                }
+            return p_232670_.apply(
+                    new SheetGlyphInfo() {
+                        public float getOversample() {
+                            return 2.0F;
+                        }
 
-                public int getPixelWidth() {
-                    return Glyph.this.width;
-                }
+                        public int getPixelWidth() {
+                            return Glyph.this.width;
+                        }
 
-                public int getPixelHeight() {
-                    return Glyph.this.height;
-                }
+                        public int getPixelHeight() {
+                            return Glyph.this.height;
+                        }
 
-                public void upload(int p_232685_, int p_232686_) {
-                    Glyph.this.source.upload(0, p_232685_, p_232686_, Glyph.this.sourceX, Glyph.this.sourceY, Glyph.this.width, Glyph.this.height, false, false);
-                }
+                        public void upload(int p_232685_, int p_232686_) {
+                            Glyph.this.source.upload(0, p_232685_, p_232686_, Glyph.this.sourceX, Glyph.this.sourceY, Glyph.this.width, Glyph.this.height, false, false);
+                        }
 
-                public boolean isColored() {
-                    return Glyph.this.source.format().components() > 1;
-                }
-            });
+                        public boolean isColored() {
+                            return Glyph.this.source.format().components() > 1;
+                        }
+                    });
         }
     }
 }

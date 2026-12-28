@@ -5,7 +5,7 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import com.mojang.authlib.GameProfile;
-import java.util.Set;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.GsonHelper;
@@ -16,6 +16,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+
+import java.util.Set;
 
 public class FillPlayerHead extends LootItemConditionalFunction {
     final LootContext.EntityTarget entityTarget;
@@ -46,7 +48,7 @@ public class FillPlayerHead extends LootItemConditionalFunction {
     }
 
     public static LootItemConditionalFunction.Builder<?> fillPlayerHead(LootContext.EntityTarget pEntityTarget) {
-        return simpleBuilder((p_165211_) -> {
+        return simpleBuilder(p_165211_ -> {
             return new FillPlayerHead(p_165211_, pEntityTarget);
         });
     }

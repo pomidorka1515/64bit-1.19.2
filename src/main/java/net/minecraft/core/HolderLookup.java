@@ -1,10 +1,11 @@
 package net.minecraft.core;
 
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagKey;
+
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.tags.TagKey;
 
 public interface HolderLookup<T> {
     Optional<Holder<T>> get(ResourceKey<T> pKey);

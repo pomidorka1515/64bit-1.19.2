@@ -11,10 +11,7 @@ import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.logging.LogUtils;
-import java.util.Collection;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
+
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -26,7 +23,13 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+
 import org.slf4j.Logger;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public class EnchantRandomlyFunction extends LootItemConditionalFunction {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -46,10 +49,13 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
         Enchantment enchantment;
         if (this.enchantments.isEmpty()) {
             boolean flag = pStack.is(Items.BOOK);
-            List<Enchantment> list = Registry.ENCHANTMENT.stream().filter(Enchantment::isDiscoverable).filter((p_80436_) -> {
-                                                                                                          return flag || p_80436_.canEnchant(pStack);
-                                                                                                      })
-                                             .collect(Collectors.toList());
+            List<Enchantment> list =
+                    Registry.ENCHANTMENT.stream()
+                            .filter(Enchantment::isDiscoverable)
+                            .filter(p_80436_ -> {
+                                return flag || p_80436_.canEnchant(pStack);
+                            })
+                            .collect(Collectors.toList());
             if (list.isEmpty()) {
                 LOGGER.warn("Couldn't find a compatible enchantment for {}", (Object) pStack);
                 return pStack;
@@ -82,7 +88,7 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
     }
 
     public static LootItemConditionalFunction.Builder<?> randomApplicableEnchantment() {
-        return simpleBuilder((p_80438_) -> {
+        return simpleBuilder(p_80438_ -> {
             return new EnchantRandomlyFunction(p_80438_, ImmutableList.of());
         });
     }
@@ -128,9 +134,12 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
             if (pObject.has("enchantments")) {
                 for (JsonElement jsonelement : GsonHelper.getAsJsonArray(pObject, "enchantments")) {
                     String s = GsonHelper.convertToString(jsonelement, "enchantment");
-                    Enchantment enchantment = Registry.ENCHANTMENT.getOptional(new ResourceLocation(s)).orElseThrow(() -> {
-                        return new JsonSyntaxException("Unknown enchantment '" + s + "'");
-                    });
+                    Enchantment enchantment =
+                            Registry.ENCHANTMENT
+                                    .getOptional(new ResourceLocation(s))
+                                    .orElseThrow(() -> {
+                                        return new JsonSyntaxException("Unknown enchantment '" + s + "'");
+                                    });
                     list.add(enchantment);
                 }
             }

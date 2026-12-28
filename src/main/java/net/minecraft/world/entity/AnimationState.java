@@ -1,7 +1,8 @@
 package net.minecraft.world.entity;
 
-import java.util.function.Consumer;
 import net.minecraft.util.Mth;
+
+import java.util.function.Consumer;
 
 public class AnimationState {
     private static final long STOPPED = Long.MAX_VALUE;

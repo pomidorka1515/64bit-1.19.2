@@ -5,8 +5,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import java.util.Collection;
-import java.util.Set;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -15,26 +14,43 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.world.entity.Entity;
 
+import java.util.Collection;
+import java.util.Set;
+
 public class TagCommand {
     private static final SimpleCommandExceptionType ERROR_ADD_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.tag.add.failed"));
     private static final SimpleCommandExceptionType ERROR_REMOVE_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.tag.remove.failed"));
 
     public static void register(CommandDispatcher<CommandSourceStack> pDispatcher) {
-        pDispatcher.register(Commands.literal("tag").requires((p_138844_) -> {
-                                                      return p_138844_.hasPermission(2);
-                                                  })
-                        .then(Commands.argument("targets", EntityArgument.entities()).then(Commands.literal("add").then(Commands.argument("name", StringArgumentType.word()).executes((p_138861_) -> {
-                                                                                         return addTag(p_138861_.getSource(), EntityArgument.getEntities(p_138861_, "targets"), StringArgumentType.getString(p_138861_, "name"));
-                                                                                     })))
-                                        .then(Commands.literal("remove").then(Commands.argument("name", StringArgumentType.word()).suggests((p_138841_, p_138842_) -> {
-                                                                                                                                      return SharedSuggestionProvider.suggest(getTags(EntityArgument.getEntities(p_138841_, "targets")), p_138842_);
-                                                                                                                                  })
-                                                        .executes((p_138855_) -> {
-                                                            return removeTag(p_138855_.getSource(), EntityArgument.getEntities(p_138855_, "targets"), StringArgumentType.getString(p_138855_, "name"));
-                                                        })))
-                                        .then(Commands.literal("list").executes((p_138839_) -> {
-                                            return listTags(p_138839_.getSource(), EntityArgument.getEntities(p_138839_, "targets"));
-                                        }))));
+        pDispatcher.register(
+                Commands.literal("tag")
+                        .requires(p_138844_ -> {
+                            return p_138844_.hasPermission(2);
+                        })
+                        .then(
+                                Commands.argument("targets", EntityArgument.entities())
+                                        .then(
+                                                Commands.literal("add")
+                                                        .then(
+                                                                Commands.argument("name", StringArgumentType.word())
+                                                                        .executes(p_138861_ -> {
+                                                                            return addTag(p_138861_.getSource(), EntityArgument.getEntities(p_138861_, "targets"), StringArgumentType.getString(p_138861_, "name"));
+                                                                        })))
+                                        .then(
+                                                Commands.literal("remove")
+                                                        .then(
+                                                                Commands.argument("name", StringArgumentType.word())
+                                                                        .suggests((p_138841_, p_138842_) -> {
+                                                                            return SharedSuggestionProvider.suggest(getTags(EntityArgument.getEntities(p_138841_, "targets")), p_138842_);
+                                                                        })
+                                                                        .executes(p_138855_ -> {
+                                                                            return removeTag(p_138855_.getSource(), EntityArgument.getEntities(p_138855_, "targets"), StringArgumentType.getString(p_138855_, "name"));
+                                                                        })))
+                                        .then(
+                                                Commands.literal("list")
+                                                        .executes(p_138839_ -> {
+                                                            return listTags(p_138839_.getSource(), EntityArgument.getEntities(p_138839_, "targets"));
+                                                        }))));
     }
 
     private static Collection<String> getTags(Collection<? extends Entity> pEntities) {

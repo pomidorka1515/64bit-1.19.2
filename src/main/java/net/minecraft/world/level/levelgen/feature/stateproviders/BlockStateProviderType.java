@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.feature.stateproviders;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.Registry;
 
 public class BlockStateProviderType<P extends BlockStateProvider> {

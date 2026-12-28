@@ -1,14 +1,17 @@
 package net.minecraft.client;
 
 import com.mojang.logging.LogUtils;
-import java.io.File;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.client.player.inventory.Hotbar;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.io.File;
 
 @OnlyIn(Dist.CLIENT)
 public class HotbarManager {
@@ -32,7 +35,6 @@ public class HotbarManager {
             if (compoundtag == null) {
                 return;
             }
-
 
             for (int i = 0; i < 9; ++i) {
                 this.hotbars[i].fromTag(compoundtag.getList(String.valueOf(i), 10));

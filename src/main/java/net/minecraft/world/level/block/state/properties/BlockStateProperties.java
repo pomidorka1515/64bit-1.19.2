@@ -47,9 +47,12 @@ public class BlockStateProperties {
     public static final BooleanProperty SOUTH = BooleanProperty.create("south");
     public static final BooleanProperty WEST = BooleanProperty.create("west");
     public static final DirectionProperty FACING = DirectionProperty.create("facing", Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.UP, Direction.DOWN);
-    public static final DirectionProperty FACING_HOPPER = DirectionProperty.create("facing", (p_61456_) -> {
-        return p_61456_ != Direction.UP;
-    });
+    public static final DirectionProperty FACING_HOPPER =
+            DirectionProperty.create(
+                    "facing",
+                    p_61456_ -> {
+                        return p_61456_ != Direction.UP;
+                    });
     public static final DirectionProperty HORIZONTAL_FACING = DirectionProperty.create("facing", Direction.Plane.HORIZONTAL);
     public static final EnumProperty<FrontAndTop> ORIENTATION = EnumProperty.create("orientation", FrontAndTop.class);
     public static final EnumProperty<AttachFace> ATTACH_FACE = EnumProperty.create("face", AttachFace.class);
@@ -65,9 +68,13 @@ public class BlockStateProperties {
     public static final EnumProperty<DoubleBlockHalf> DOUBLE_BLOCK_HALF = EnumProperty.create("half", DoubleBlockHalf.class);
     public static final EnumProperty<Half> HALF = EnumProperty.create("half", Half.class);
     public static final EnumProperty<RailShape> RAIL_SHAPE = EnumProperty.create("shape", RailShape.class);
-    public static final EnumProperty<RailShape> RAIL_SHAPE_STRAIGHT = EnumProperty.create("shape", RailShape.class, (p_61454_) -> {
-        return p_61454_ != RailShape.NORTH_EAST && p_61454_ != RailShape.NORTH_WEST && p_61454_ != RailShape.SOUTH_EAST && p_61454_ != RailShape.SOUTH_WEST;
-    });
+    public static final EnumProperty<RailShape> RAIL_SHAPE_STRAIGHT =
+            EnumProperty.create(
+                    "shape",
+                    RailShape.class,
+                    p_61454_ -> {
+                        return p_61454_ != RailShape.NORTH_EAST && p_61454_ != RailShape.NORTH_WEST && p_61454_ != RailShape.SOUTH_EAST && p_61454_ != RailShape.SOUTH_WEST;
+                    });
     public static final int MAX_AGE_1 = 1;
     public static final int MAX_AGE_2 = 2;
     public static final int MAX_AGE_3 = 3;

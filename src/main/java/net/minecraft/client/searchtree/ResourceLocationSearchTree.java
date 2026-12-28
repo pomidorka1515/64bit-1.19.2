@@ -1,12 +1,13 @@
 package net.minecraft.client.searchtree;
 
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Function;
 import java.util.stream.Stream;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 public interface ResourceLocationSearchTree<T> {
@@ -30,10 +31,12 @@ public interface ResourceLocationSearchTree<T> {
             final SuffixArray<T> suffixarray1 = new SuffixArray<>();
 
             for (T t : p_235213_) {
-                p_235214_.apply(t).forEach((p_235210_) -> {
-                    suffixarray.add(t, p_235210_.getNamespace().toLowerCase(Locale.ROOT));
-                    suffixarray1.add(t, p_235210_.getPath().toLowerCase(Locale.ROOT));
-                });
+                p_235214_
+                        .apply(t)
+                        .forEach(p_235210_ -> {
+                            suffixarray.add(t, p_235210_.getNamespace().toLowerCase(Locale.ROOT));
+                            suffixarray1.add(t, p_235210_.getPath().toLowerCase(Locale.ROOT));
+                        });
             }
 
             suffixarray.generate();

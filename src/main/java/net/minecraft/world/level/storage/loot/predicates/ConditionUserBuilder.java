@@ -5,7 +5,7 @@ import java.util.function.Function;
 public interface ConditionUserBuilder<T extends ConditionUserBuilder<T>> {
     T when(LootItemCondition.Builder pConditionBuilder);
 
-    default<E> T when(Iterable<E> p_231041_, Function<E, LootItemCondition.Builder> p_231042_) {
+    default <E> T when(Iterable<E> p_231041_, Function<E, LootItemCondition.Builder> p_231042_) {
         T t = this.unwrap();
 
         for (E e : p_231041_) {

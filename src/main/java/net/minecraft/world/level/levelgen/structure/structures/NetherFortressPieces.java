@@ -1,8 +1,7 @@
 package net.minecraft.world.level.levelgen.structure.structures;
 
 import com.google.common.collect.Lists;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
@@ -28,14 +27,36 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
+import java.util.List;
+
+import javax.annotation.Nullable;
+
 public class NetherFortressPieces {
     private static final int MAX_DEPTH = 30;
     private static final int LOWEST_Y_POSITION = 10;
     public static final int MAGIC_START_Y = 64;
-    static final NetherFortressPieces.PieceWeight[] BRIDGE_PIECE_WEIGHTS = new NetherFortressPieces.PieceWeight[] {new NetherFortressPieces.PieceWeight(NetherFortressPieces.BridgeStraight.class, 30, 0, true), new NetherFortressPieces.PieceWeight(NetherFortressPieces.BridgeCrossing.class, 10, 4), new NetherFortressPieces.PieceWeight(NetherFortressPieces.RoomCrossing.class, 10, 4), new NetherFortressPieces.PieceWeight(NetherFortressPieces.StairsRoom.class, 10, 3), new NetherFortressPieces.PieceWeight(NetherFortressPieces.MonsterThrone.class, 5, 2), new NetherFortressPieces.PieceWeight(NetherFortressPieces.CastleEntrance.class, 5, 1)};
-    static final NetherFortressPieces.PieceWeight[] CASTLE_PIECE_WEIGHTS = new NetherFortressPieces.PieceWeight[] {new NetherFortressPieces.PieceWeight(NetherFortressPieces.CastleSmallCorridorPiece.class, 25, 0, true), new NetherFortressPieces.PieceWeight(NetherFortressPieces.CastleSmallCorridorCrossingPiece.class, 15, 5), new NetherFortressPieces.PieceWeight(NetherFortressPieces.CastleSmallCorridorRightTurnPiece.class, 5, 10), new NetherFortressPieces.PieceWeight(NetherFortressPieces.CastleSmallCorridorLeftTurnPiece.class, 5, 10), new NetherFortressPieces.PieceWeight(NetherFortressPieces.CastleCorridorStairsPiece.class, 10, 3, true), new NetherFortressPieces.PieceWeight(NetherFortressPieces.CastleCorridorTBalconyPiece.class, 7, 2), new NetherFortressPieces.PieceWeight(NetherFortressPieces.CastleStalkRoom.class, 5, 2)};
+    static final NetherFortressPieces.PieceWeight[] BRIDGE_PIECE_WEIGHTS =
+            new NetherFortressPieces.PieceWeight[] {
+                new NetherFortressPieces.PieceWeight(NetherFortressPieces.BridgeStraight.class, 30, 0, true),
+                new NetherFortressPieces.PieceWeight(NetherFortressPieces.BridgeCrossing.class, 10, 4),
+                new NetherFortressPieces.PieceWeight(NetherFortressPieces.RoomCrossing.class, 10, 4),
+                new NetherFortressPieces.PieceWeight(NetherFortressPieces.StairsRoom.class, 10, 3),
+                new NetherFortressPieces.PieceWeight(NetherFortressPieces.MonsterThrone.class, 5, 2),
+                new NetherFortressPieces.PieceWeight(NetherFortressPieces.CastleEntrance.class, 5, 1)
+            };
+    static final NetherFortressPieces.PieceWeight[] CASTLE_PIECE_WEIGHTS =
+            new NetherFortressPieces.PieceWeight[] {
+                new NetherFortressPieces.PieceWeight(NetherFortressPieces.CastleSmallCorridorPiece.class, 25, 0, true),
+                new NetherFortressPieces.PieceWeight(NetherFortressPieces.CastleSmallCorridorCrossingPiece.class, 15, 5),
+                new NetherFortressPieces.PieceWeight(NetherFortressPieces.CastleSmallCorridorRightTurnPiece.class, 5, 10),
+                new NetherFortressPieces.PieceWeight(NetherFortressPieces.CastleSmallCorridorLeftTurnPiece.class, 5, 10),
+                new NetherFortressPieces.PieceWeight(NetherFortressPieces.CastleCorridorStairsPiece.class, 10, 3, true),
+                new NetherFortressPieces.PieceWeight(NetherFortressPieces.CastleCorridorTBalconyPiece.class, 7, 2),
+                new NetherFortressPieces.PieceWeight(NetherFortressPieces.CastleStalkRoom.class, 5, 2)
+            };
 
-    static NetherFortressPieces.NetherBridgePiece findAndCreateBridgePieceFactory(NetherFortressPieces.PieceWeight pWeight, StructurePieceAccessor pPieces, RandomSource pRandom, Int1088 pX, int pY, Int1088 pZ, Direction pOrientation, int pGenDepth) {
+    static NetherFortressPieces.NetherBridgePiece findAndCreateBridgePieceFactory(
+            NetherFortressPieces.PieceWeight pWeight, StructurePieceAccessor pPieces, RandomSource pRandom, Int1088 pX, int pY, Int1088 pZ, Direction pOrientation, int pGenDepth) {
         Class<? extends NetherFortressPieces.NetherBridgePiece> oclass = pWeight.pieceClass;
         NetherFortressPieces.NetherBridgePiece netherfortresspieces$netherbridgepiece = null;
         if (oclass == NetherFortressPieces.BridgeStraight.class) {
@@ -891,8 +912,7 @@ public class NetherFortressPieces {
             super(pType, pTag);
         }
 
-        protected void addAdditionalSaveData(StructurePieceSerializationContext pContext, CompoundTag pTag) {
-        }
+        protected void addAdditionalSaveData(StructurePieceSerializationContext pContext, CompoundTag pTag) {}
 
         private int updatePieceWeight(List<NetherFortressPieces.PieceWeight> pWeights) {
             boolean flag = false;
@@ -909,7 +929,8 @@ public class NetherFortressPieces {
             return flag ? i : -1;
         }
 
-        private NetherFortressPieces.NetherBridgePiece generatePiece(NetherFortressPieces.StartPiece pStartPiece, List<NetherFortressPieces.PieceWeight> pWeights, StructurePieceAccessor pPieces, RandomSource pRandom, Int1088 pX, int pY, Int1088 pZ, Direction pOrientation, int pGenDepth) {
+        private NetherFortressPieces.NetherBridgePiece generatePiece(
+                NetherFortressPieces.StartPiece pStartPiece, List<NetherFortressPieces.PieceWeight> pWeights, StructurePieceAccessor pPieces, RandomSource pRandom, Int1088 pX, int pY, Int1088 pZ, Direction pOrientation, int pGenDepth) {
             int i = this.updatePieceWeight(pWeights);
             boolean flag = i > 0 && pGenDepth <= 30;
             int j = 0;
@@ -925,7 +946,8 @@ public class NetherFortressPieces {
                             break;
                         }
 
-                        NetherFortressPieces.NetherBridgePiece netherfortresspieces$netherbridgepiece = NetherFortressPieces.findAndCreateBridgePieceFactory(netherfortresspieces$pieceweight, pPieces, pRandom, pX, pY, pZ, pOrientation, pGenDepth);
+                        NetherFortressPieces.NetherBridgePiece netherfortresspieces$netherbridgepiece =
+                                NetherFortressPieces.findAndCreateBridgePieceFactory(netherfortresspieces$pieceweight, pPieces, pRandom, pX, pY, pZ, pOrientation, pGenDepth);
                         if (netherfortresspieces$netherbridgepiece != null) {
                             ++netherfortresspieces$pieceweight.placeCount;
                             pStartPiece.previousPiece = netherfortresspieces$pieceweight;
@@ -942,7 +964,8 @@ public class NetherFortressPieces {
             return NetherFortressPieces.BridgeEndFiller.createPiece(pPieces, pRandom, pX, pY, pZ, pOrientation, pGenDepth);
         }
 
-        private StructurePiece generateAndAddPiece(NetherFortressPieces.StartPiece pStartPiece, StructurePieceAccessor pPieces, RandomSource pRandom, Int1088 pX, int pY, Int1088 pZ, @Nullable Direction pOrientation, int pGenDepth, boolean pCastlePiece) {
+        private StructurePiece generateAndAddPiece(
+                NetherFortressPieces.StartPiece pStartPiece, StructurePieceAccessor pPieces, RandomSource pRandom, Int1088 pX, int pY, Int1088 pZ, @Nullable Direction pOrientation, int pGenDepth, boolean pCastlePiece) {
             if (WorldBounds.distance(pX, pStartPiece.getBoundingBox().minX()) <= 112L && WorldBounds.distance(pZ, pStartPiece.getBoundingBox().minZ()) <= 112L) {
                 List<NetherFortressPieces.PieceWeight> list = pStartPiece.availableBridgePieces;
                 if (pCastlePiece) {
@@ -967,13 +990,49 @@ public class NetherFortressPieces {
             if (direction != null) {
                 switch (direction) {
                     case NORTH:
-                        return this.generateAndAddPiece(pStartPiece, pPieces, pRandom, WorldBounds.addBlockOffset(this.boundingBox.minX(), pOffsetX), this.boundingBox.minY() + pOffsetY, WorldBounds.subtractBlockOffset(this.boundingBox.minZ(), 1L), direction, this.getGenDepth(), pCastlePiece);
+                        return this.generateAndAddPiece(
+                                pStartPiece,
+                                pPieces,
+                                pRandom,
+                                WorldBounds.addBlockOffset(this.boundingBox.minX(), pOffsetX),
+                                this.boundingBox.minY() + pOffsetY,
+                                WorldBounds.subtractBlockOffset(this.boundingBox.minZ(), 1L),
+                                direction,
+                                this.getGenDepth(),
+                                pCastlePiece);
                     case SOUTH:
-                        return this.generateAndAddPiece(pStartPiece, pPieces, pRandom, WorldBounds.addBlockOffset(this.boundingBox.minX(), pOffsetX), this.boundingBox.minY() + pOffsetY, WorldBounds.addBlockOffset(this.boundingBox.maxZ(), 1L), direction, this.getGenDepth(), pCastlePiece);
+                        return this.generateAndAddPiece(
+                                pStartPiece,
+                                pPieces,
+                                pRandom,
+                                WorldBounds.addBlockOffset(this.boundingBox.minX(), pOffsetX),
+                                this.boundingBox.minY() + pOffsetY,
+                                WorldBounds.addBlockOffset(this.boundingBox.maxZ(), 1L),
+                                direction,
+                                this.getGenDepth(),
+                                pCastlePiece);
                     case WEST:
-                        return this.generateAndAddPiece(pStartPiece, pPieces, pRandom, WorldBounds.subtractBlockOffset(this.boundingBox.minX(), 1L), this.boundingBox.minY() + pOffsetY, WorldBounds.addBlockOffset(this.boundingBox.minZ(), pOffsetX), direction, this.getGenDepth(), pCastlePiece);
+                        return this.generateAndAddPiece(
+                                pStartPiece,
+                                pPieces,
+                                pRandom,
+                                WorldBounds.subtractBlockOffset(this.boundingBox.minX(), 1L),
+                                this.boundingBox.minY() + pOffsetY,
+                                WorldBounds.addBlockOffset(this.boundingBox.minZ(), pOffsetX),
+                                direction,
+                                this.getGenDepth(),
+                                pCastlePiece);
                     case EAST:
-                        return this.generateAndAddPiece(pStartPiece, pPieces, pRandom, WorldBounds.addBlockOffset(this.boundingBox.maxX(), 1L), this.boundingBox.minY() + pOffsetY, WorldBounds.addBlockOffset(this.boundingBox.minZ(), pOffsetX), direction, this.getGenDepth(), pCastlePiece);
+                        return this.generateAndAddPiece(
+                                pStartPiece,
+                                pPieces,
+                                pRandom,
+                                WorldBounds.addBlockOffset(this.boundingBox.maxX(), 1L),
+                                this.boundingBox.minY() + pOffsetY,
+                                WorldBounds.addBlockOffset(this.boundingBox.minZ(), pOffsetX),
+                                direction,
+                                this.getGenDepth(),
+                                pCastlePiece);
                 }
             }
 
@@ -986,13 +1045,49 @@ public class NetherFortressPieces {
             if (direction != null) {
                 switch (direction) {
                     case NORTH:
-                        return this.generateAndAddPiece(pStartPiece, pPieces, pRandom, WorldBounds.subtractBlockOffset(this.boundingBox.minX(), 1L), this.boundingBox.minY() + pOffsetY, WorldBounds.addBlockOffset(this.boundingBox.minZ(), pOffsetX), Direction.WEST, this.getGenDepth(), pCastlePiece);
+                        return this.generateAndAddPiece(
+                                pStartPiece,
+                                pPieces,
+                                pRandom,
+                                WorldBounds.subtractBlockOffset(this.boundingBox.minX(), 1L),
+                                this.boundingBox.minY() + pOffsetY,
+                                WorldBounds.addBlockOffset(this.boundingBox.minZ(), pOffsetX),
+                                Direction.WEST,
+                                this.getGenDepth(),
+                                pCastlePiece);
                     case SOUTH:
-                        return this.generateAndAddPiece(pStartPiece, pPieces, pRandom, WorldBounds.subtractBlockOffset(this.boundingBox.minX(), 1L), this.boundingBox.minY() + pOffsetY, WorldBounds.addBlockOffset(this.boundingBox.minZ(), pOffsetX), Direction.WEST, this.getGenDepth(), pCastlePiece);
+                        return this.generateAndAddPiece(
+                                pStartPiece,
+                                pPieces,
+                                pRandom,
+                                WorldBounds.subtractBlockOffset(this.boundingBox.minX(), 1L),
+                                this.boundingBox.minY() + pOffsetY,
+                                WorldBounds.addBlockOffset(this.boundingBox.minZ(), pOffsetX),
+                                Direction.WEST,
+                                this.getGenDepth(),
+                                pCastlePiece);
                     case WEST:
-                        return this.generateAndAddPiece(pStartPiece, pPieces, pRandom, WorldBounds.addBlockOffset(this.boundingBox.minX(), pOffsetX), this.boundingBox.minY() + pOffsetY, WorldBounds.subtractBlockOffset(this.boundingBox.minZ(), 1L), Direction.NORTH, this.getGenDepth(), pCastlePiece);
+                        return this.generateAndAddPiece(
+                                pStartPiece,
+                                pPieces,
+                                pRandom,
+                                WorldBounds.addBlockOffset(this.boundingBox.minX(), pOffsetX),
+                                this.boundingBox.minY() + pOffsetY,
+                                WorldBounds.subtractBlockOffset(this.boundingBox.minZ(), 1L),
+                                Direction.NORTH,
+                                this.getGenDepth(),
+                                pCastlePiece);
                     case EAST:
-                        return this.generateAndAddPiece(pStartPiece, pPieces, pRandom, WorldBounds.addBlockOffset(this.boundingBox.minX(), pOffsetX), this.boundingBox.minY() + pOffsetY, WorldBounds.subtractBlockOffset(this.boundingBox.minZ(), 1L), Direction.NORTH, this.getGenDepth(), pCastlePiece);
+                        return this.generateAndAddPiece(
+                                pStartPiece,
+                                pPieces,
+                                pRandom,
+                                WorldBounds.addBlockOffset(this.boundingBox.minX(), pOffsetX),
+                                this.boundingBox.minY() + pOffsetY,
+                                WorldBounds.subtractBlockOffset(this.boundingBox.minZ(), 1L),
+                                Direction.NORTH,
+                                this.getGenDepth(),
+                                pCastlePiece);
                 }
             }
 
@@ -1005,13 +1100,49 @@ public class NetherFortressPieces {
             if (direction != null) {
                 switch (direction) {
                     case NORTH:
-                        return this.generateAndAddPiece(pStartPiece, pPieces, pRandom, WorldBounds.addBlockOffset(this.boundingBox.maxX(), 1L), this.boundingBox.minY() + pOffsetY, WorldBounds.addBlockOffset(this.boundingBox.minZ(), pOffsetX), Direction.EAST, this.getGenDepth(), pCastlePiece);
+                        return this.generateAndAddPiece(
+                                pStartPiece,
+                                pPieces,
+                                pRandom,
+                                WorldBounds.addBlockOffset(this.boundingBox.maxX(), 1L),
+                                this.boundingBox.minY() + pOffsetY,
+                                WorldBounds.addBlockOffset(this.boundingBox.minZ(), pOffsetX),
+                                Direction.EAST,
+                                this.getGenDepth(),
+                                pCastlePiece);
                     case SOUTH:
-                        return this.generateAndAddPiece(pStartPiece, pPieces, pRandom, WorldBounds.addBlockOffset(this.boundingBox.maxX(), 1L), this.boundingBox.minY() + pOffsetY, WorldBounds.addBlockOffset(this.boundingBox.minZ(), pOffsetX), Direction.EAST, this.getGenDepth(), pCastlePiece);
+                        return this.generateAndAddPiece(
+                                pStartPiece,
+                                pPieces,
+                                pRandom,
+                                WorldBounds.addBlockOffset(this.boundingBox.maxX(), 1L),
+                                this.boundingBox.minY() + pOffsetY,
+                                WorldBounds.addBlockOffset(this.boundingBox.minZ(), pOffsetX),
+                                Direction.EAST,
+                                this.getGenDepth(),
+                                pCastlePiece);
                     case WEST:
-                        return this.generateAndAddPiece(pStartPiece, pPieces, pRandom, WorldBounds.addBlockOffset(this.boundingBox.minX(), pOffsetX), this.boundingBox.minY() + pOffsetY, WorldBounds.addBlockOffset(this.boundingBox.maxZ(), 1L), Direction.SOUTH, this.getGenDepth(), pCastlePiece);
+                        return this.generateAndAddPiece(
+                                pStartPiece,
+                                pPieces,
+                                pRandom,
+                                WorldBounds.addBlockOffset(this.boundingBox.minX(), pOffsetX),
+                                this.boundingBox.minY() + pOffsetY,
+                                WorldBounds.addBlockOffset(this.boundingBox.maxZ(), 1L),
+                                Direction.SOUTH,
+                                this.getGenDepth(),
+                                pCastlePiece);
                     case EAST:
-                        return this.generateAndAddPiece(pStartPiece, pPieces, pRandom, WorldBounds.addBlockOffset(this.boundingBox.minX(), pOffsetX), this.boundingBox.minY() + pOffsetY, WorldBounds.addBlockOffset(this.boundingBox.maxZ(), 1L), Direction.SOUTH, this.getGenDepth(), pCastlePiece);
+                        return this.generateAndAddPiece(
+                                pStartPiece,
+                                pPieces,
+                                pRandom,
+                                WorldBounds.addBlockOffset(this.boundingBox.minX(), pOffsetX),
+                                this.boundingBox.minY() + pOffsetY,
+                                WorldBounds.addBlockOffset(this.boundingBox.maxZ(), 1L),
+                                Direction.SOUTH,
+                                this.getGenDepth(),
+                                pCastlePiece);
                 }
             }
 

@@ -2,7 +2,6 @@ package net.minecraft.world.level.levelgen;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.lang.reflect.Method;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.data.BuiltinRegistries;
@@ -12,11 +11,15 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.synth.*;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Method;
+
 class AquiferOverflowTest {
     private static volatile net.minecraft.world.level.block.state.BlockState sink;
+
     @BeforeAll
     static void bootstrap() {
         SharedConstants.tryDetectVersion();
@@ -39,13 +42,9 @@ class AquiferOverflowTest {
                 var random = RandomState.create(settings, BuiltinRegistries.NOISE, 0L);
                 for (String coordinate : new String[] {"0", "2000000000000", "-225214492026149979000000"}) {
                     Int1088 x = Int1088.parseDecimal(coordinate).shiftRight(4).shiftLeftSaturated(4);
-                    Aquifer.FluidPicker picker = (px, y, pz) -> y <= -54
-                            ? new Aquifer.FluidStatus(-54, Blocks.LAVA.defaultBlockState())
-                            : new Aquifer.FluidStatus(63, Blocks.WATER.defaultBlockState());
-                    var chunk = new NoiseChunk(4, random, x, Int1088.ZERO, settings.noiseSettings(),
-                            DensityFunctions.BeardifierMarker.INSTANCE, settings, picker, Blender.empty());
-                    var aquifer = new Aquifer.NoiseBasedAquifer(chunk, new ChunkPos(x.shiftRight(4), Int1088.ZERO),
-                            random.router(), random.aquiferRandom(), -64, 384, picker);
+                    Aquifer.FluidPicker picker = (px, y, pz) -> y <= -54 ? new Aquifer.FluidStatus(-54, Blocks.LAVA.defaultBlockState()) : new Aquifer.FluidStatus(63, Blocks.WATER.defaultBlockState());
+                    var chunk = new NoiseChunk(4, random, x, Int1088.ZERO, settings.noiseSettings(), DensityFunctions.BeardifierMarker.INSTANCE, settings, picker, Blender.empty());
+                    var aquifer = new Aquifer.NoiseBasedAquifer(chunk, new ChunkPos(x.shiftRight(4), Int1088.ZERO), random.router(), random.aquiferRandom(), -64, 384, picker);
                     for (int y = -60; y <= 100; y += 8) {
                         long px = 0;
                         var context = new DensityFunction.SinglePointContext(x, y, Int1088.ZERO);
@@ -83,36 +82,41 @@ class AquiferOverflowTest {
         var random = RandomState.create(settings, BuiltinRegistries.NOISE, 0L);
         var sharedWater = new Aquifer.FluidStatus(63, Blocks.WATER.defaultBlockState());
         Aquifer.FluidPicker picker = (x, y, z) -> sharedWater;
-        var chunk = new NoiseChunk(4, random, 0L, 0L, settings.noiseSettings(),
-                DensityFunctions.BeardifierMarker.INSTANCE, settings, picker, Blender.empty()) {
-            @Override
-            public int preliminarySurfaceLevel(Int1088 x, Int1088 z) {
-                return 48;
-            }
-        };
+        var chunk =
+                new NoiseChunk(4, random, 0L, 0L, settings.noiseSettings(), DensityFunctions.BeardifierMarker.INSTANCE, settings, picker, Blender.empty()) {
+                    @Override
+                    public int preliminarySurfaceLevel(Int1088 x, Int1088 z) {
+                        return 48;
+                    }
+                };
         int[] samples = {0};
         var noise = new ImprovedNoise(new XoroshiroRandomSource(0));
-        DensityFunction floodedness = new DensityFunction.SimpleFunction() {
-            public double compute(DensityFunction.FunctionContext context) {
-                samples[0]++;
-                // Alternate broken and healthy evaluations to catch accidental re-sampling.
-                noise.noise(samples[0] % 2 == 1 ? 1.0E30 : 0.0, 0, 0);
-                return 1.0;
-            }
-            public double minValue() { return -1; }
-            public double maxValue() { return 1; }
-            public net.minecraft.util.KeyDispatchDataCodec<? extends DensityFunction> codec() {
-                throw new UnsupportedOperationException();
-            }
-        };
+        DensityFunction floodedness =
+                new DensityFunction.SimpleFunction() {
+                    public double compute(DensityFunction.FunctionContext context) {
+                        samples[0]++;
+                        // Alternate broken and healthy evaluations to catch accidental re-sampling.
+                        noise.noise(samples[0] % 2 == 1 ? 1.0E30 : 0.0, 0, 0);
+                        return 1.0;
+                    }
+
+                    public double minValue() {
+                        return -1;
+                    }
+
+                    public double maxValue() {
+                        return 1;
+                    }
+
+                    public net.minecraft.util.KeyDispatchDataCodec<? extends DensityFunction> codec() {
+                        throw new UnsupportedOperationException();
+                    }
+                };
         DensityFunction zero = DensityFunctions.constant(0);
-        var router = new NoiseRouter(zero, floodedness, zero, zero, zero, zero, zero,
-                zero, zero, zero, zero, zero, zero, zero, zero);
-        var aquifer = new Aquifer.NoiseBasedAquifer(chunk, new ChunkPos(0, 0), router,
-                random.aquiferRandom(), -64, 384, picker);
+        var router = new NoiseRouter(zero, floodedness, zero, zero, zero, zero, zero, zero, zero, zero, zero, zero, zero, zero, zero);
+        var aquifer = new Aquifer.NoiseBasedAquifer(chunk, new ChunkPos(0, 0), router, random.aquiferRandom(), -64, 384, picker);
         Method compute = Aquifer.NoiseBasedAquifer.class.getDeclaredMethod("computeFluid", long.class, int.class, long.class);
-        Method output = Aquifer.NoiseBasedAquifer.class.getDeclaredMethod("filterWaterOutput", Aquifer.FluidStatus.class,
-                net.minecraft.world.level.block.state.BlockState.class);
+        Method output = Aquifer.NoiseBasedAquifer.class.getDeclaredMethod("filterWaterOutput", Aquifer.FluidStatus.class, net.minecraft.world.level.block.state.BlockState.class);
         compute.setAccessible(true);
         output.setAccessible(true);
 
@@ -141,13 +145,10 @@ class AquiferOverflowTest {
         var random = RandomState.create(settings, BuiltinRegistries.NOISE, 0);
         var lava = new Aquifer.FluidStatus(63, Blocks.LAVA.defaultBlockState());
         Aquifer.FluidPicker picker = (x, y, z) -> lava;
-        for (Int1088 address : new Int1088[] {Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(127),
-                Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX}) {
+        for (Int1088 address : new Int1088[] {Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(127), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX}) {
             Int1088 origin = address.shiftRight(4).shiftLeftSaturated(4);
-            var chunk = new NoiseChunk(4, random, origin, origin, settings.noiseSettings(),
-                    DensityFunctions.BeardifierMarker.INSTANCE, settings, picker, Blender.empty());
-            var aquifer = new Aquifer.NoiseBasedAquifer(chunk, new ChunkPos(origin.shiftRight(4), origin.shiftRight(4)),
-                    random.router(), random.aquiferRandom(), -64, 384, picker);
+            var chunk = new NoiseChunk(4, random, origin, origin, settings.noiseSettings(), DensityFunctions.BeardifierMarker.INSTANCE, settings, picker, Blender.empty());
+            var aquifer = new Aquifer.NoiseBasedAquifer(chunk, new ChunkPos(origin.shiftRight(4), origin.shiftRight(4)), random.router(), random.aquiferRandom(), -64, 384, picker);
             chunk.initializeForFirstCellX();
             chunk.advanceCellX(0);
             chunk.selectCellYZ(0, 0);
@@ -176,10 +177,8 @@ class AquiferOverflowTest {
         Method local = Aquifer.NoiseBasedAquifer.class.getDeclaredMethod("localCoordinate", Int1088.class, boolean.class);
         local.setAccessible(true);
         Int1088 origin = Int1088.ONE.shiftLeftSaturated(1024);
-        var chunk = new NoiseChunk(4, random, origin, origin, settings.noiseSettings(),
-                DensityFunctions.BeardifierMarker.INSTANCE, settings, picker, Blender.empty());
-        var aquifer = new Aquifer.NoiseBasedAquifer(chunk, new ChunkPos(origin.shiftRight(4), origin.shiftRight(4)),
-                random.router(), random.aquiferRandom(), -64, 384, picker);
+        var chunk = new NoiseChunk(4, random, origin, origin, settings.noiseSettings(), DensityFunctions.BeardifierMarker.INSTANCE, settings, picker, Blender.empty());
+        var aquifer = new Aquifer.NoiseBasedAquifer(chunk, new ChunkPos(origin.shiftRight(4), origin.shiftRight(4)), random.router(), random.aquiferRandom(), -64, 384, picker);
         for (boolean x : new boolean[] {true, false}) {
             for (int offset = 0; offset < 16; ++offset) {
                 Int1088 actual = origin.addSaturated(offset);

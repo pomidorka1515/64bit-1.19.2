@@ -1,10 +1,11 @@
 package net.minecraft.server.level.progress;
 
-import javax.annotation.Nullable;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ChunkPosMap;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.chunk.ChunkStatus;
+
+import javax.annotation.Nullable;
 
 public class StoringChunkProgressListener implements ChunkProgressListener {
     private final LoggerChunkProgressListener delegate;
@@ -77,8 +78,7 @@ public class StoringChunkProgressListener implements ChunkProgressListener {
         }
         long dx = (long) pX - this.radius;
         long dz = (long) pZ - this.radius;
-        ChunkStatus status = this.statuses.get(WorldBounds.addChunkOffset(this.spawnPos.x(), dx),
-                WorldBounds.addChunkOffset(this.spawnPos.z(), dz));
+        ChunkStatus status = this.statuses.get(WorldBounds.addChunkOffset(this.spawnPos.x(), dx), WorldBounds.addChunkOffset(this.spawnPos.z(), dz));
         this.cachedX = pX;
         this.cachedZ = pZ;
         this.cachedStatus = status;

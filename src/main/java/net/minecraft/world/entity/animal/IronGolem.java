@@ -1,11 +1,7 @@
 package net.minecraft.world.entity.animal;
 
 import com.google.common.collect.ImmutableList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.UUID;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -16,7 +12,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.util.TimeUtil;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.InteractionHand;
@@ -52,6 +47,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Comparator;
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
+
 public class IronGolem extends AbstractGolem implements NeutralMob {
     protected static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(IronGolem.class, EntityDataSerializers.BYTE);
     private static final int IRON_INGOT_HEAL_AMOUNT = 25;
@@ -59,8 +61,7 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
     private int offerFlowerTick;
     private static final UniformInt PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39);
     private int remainingPersistentAngerTime;
-    @Nullable
-    private UUID persistentAngerTarget;
+    @Nullable private UUID persistentAngerTarget;
 
     public IronGolem(EntityType<? extends IronGolem> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
@@ -78,9 +79,17 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
         this.targetSelector.addGoal(1, new DefendVillageTargetGoal(this));
         this.targetSelector.addGoal(2, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, this::isAngryAt));
-        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 5, false, false, (p_28879_) -> {
-            return p_28879_ instanceof Enemy && !(p_28879_ instanceof Creeper);
-        }));
+        this.targetSelector.addGoal(
+                3,
+                new NearestAttackableTargetGoal<>(
+                        this,
+                        Mob.class,
+                        5,
+                        false,
+                        false,
+                        p_28879_ -> {
+                            return p_28879_ instanceof Enemy && !(p_28879_ instanceof Creeper);
+                        }));
         this.targetSelector.addGoal(4, new ResetUniversalAngerTargetGoal<>(this, false));
     }
 
@@ -118,8 +127,11 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
         if (this.getDeltaMovement().horizontalDistanceSqr() > (double) 2.5000003E-7F && this.random.nextInt(5) == 0) {
             BlockState blockstate = this.level.getBlockState(this.sectorPosition().add(0.0D, -(double) 0.2F, 0.0D).blockPosition());
             if (!blockstate.isAir()) {
-                this.level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, blockstate), this.particlePosition(((double) this.random.nextFloat() - 0.5D) * (double) this.getBbWidth(), 0.1D, ((double) this.random.nextFloat() - 0.5D) * (double) this.getBbWidth()),
-                        4.0D * ((double) this.random.nextFloat() - 0.5D), 0.5D,
+                this.level.addParticle(
+                        new BlockParticleOption(ParticleTypes.BLOCK, blockstate),
+                        this.particlePosition(((double) this.random.nextFloat() - 0.5D) * (double) this.getBbWidth(), 0.1D, ((double) this.random.nextFloat() - 0.5D) * (double) this.getBbWidth()),
+                        4.0D * ((double) this.random.nextFloat() - 0.5D),
+                        0.5D,
                         ((double) this.random.nextFloat() - 0.5D) * 4.0D);
             }
         }
@@ -323,10 +335,13 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
         MEDIUM(0.5F),
         HIGH(0.25F);
 
-        private static final List<IronGolem.Crackiness> BY_DAMAGE = Stream.of(values()).sorted(Comparator.comparingDouble((p_28904_) -> {
-                                                                                           return (double) p_28904_.fraction;
-                                                                                       }))
-                                                                            .collect(ImmutableList.toImmutableList());
+        private static final List<IronGolem.Crackiness> BY_DAMAGE =
+                Stream.of(values())
+                        .sorted(
+                                Comparator.comparingDouble(p_28904_ -> {
+                                    return (double) p_28904_.fraction;
+                                }))
+                        .collect(ImmutableList.toImmutableList());
         private final float fraction;
 
         private Crackiness(float p_28900_) {

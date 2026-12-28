@@ -1,8 +1,9 @@
 package net.minecraft.world.entity.ai.goal;
 
-import java.util.EnumSet;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
+
+import java.util.EnumSet;
 
 public class TradeWithPlayerGoal extends Goal {
     private final AbstractVillager mob;

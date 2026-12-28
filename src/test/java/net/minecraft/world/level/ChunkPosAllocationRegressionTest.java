@@ -1,20 +1,21 @@
 package net.minecraft.world.level;
 
-import java.util.List;
-import java.util.ArrayList;
-import net.minecraft.core.Int1088;
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import net.minecraft.core.Int1088;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+
 class ChunkPosAllocationRegressionTest {
     @Test
     void blockAndRegionCoordinatesRetainAllLimbs() {
-        for (Int1088 coordinate : List.of(WorldBounds.MIN_CHUNK, WorldBounds.MAX_CHUNK,
-                Int1088.of(-1L, 123L), Int1088.of(0L, -124L), Int1088.fromLong(-1L))) {
+        for (Int1088 coordinate : List.of(WorldBounds.MIN_CHUNK, WorldBounds.MAX_CHUNK, Int1088.of(-1L, 123L), Int1088.of(0L, -124L), Int1088.fromLong(-1L))) {
             ChunkPos pos = new ChunkPos(coordinate, coordinate);
             assertEquals(WorldBounds.chunkToBlock(coordinate), pos.getMinBlockX());
             assertEquals(WorldBounds.chunkToBlock(coordinate), pos.getMinBlockZ());
@@ -29,10 +30,8 @@ class ChunkPosAllocationRegressionTest {
     void rangesCrossUnsignedLowLimbBoundariesInBothDirections() {
         ChunkPos start = new ChunkPos(Int1088.of(-1L, 7L), Int1088.of(-1L, -8L));
         ChunkPos end = new ChunkPos(Int1088.of(0L, 8L), Int1088.of(0L, -7L));
-        List<ChunkPos> forward = List.of(start,
-                new ChunkPos(end.x(), start.z()), new ChunkPos(start.x(), end.z()), end);
-        List<ChunkPos> backward = List.of(end,
-                new ChunkPos(start.x(), end.z()), new ChunkPos(end.x(), start.z()), start);
+        List<ChunkPos> forward = List.of(start, new ChunkPos(end.x(), start.z()), new ChunkPos(start.x(), end.z()), end);
+        List<ChunkPos> backward = List.of(end, new ChunkPos(start.x(), end.z()), new ChunkPos(end.x(), start.z()), start);
         assertEquals(forward, ChunkPos.rangeClosed(start, end).toList());
         assertEquals(backward, ChunkPos.rangeClosed(end, start).toList());
         assertEquals(1L, start.getChessboardDistance(end));
@@ -53,14 +52,21 @@ class ChunkPosAllocationRegressionTest {
     @Test
     void cursorRegionLimbsMatchShiftsAcrossRegionAndLimbBoundaries() {
         ChunkPos.RangeCursor cursor = new ChunkPos.RangeCursor();
-        for (Int1088 boundary : List.of(Int1088.ZERO, Int1088.fromLong(32L), Int1088.fromLong(-32L),
-                Int1088.of(0L, 7L), Int1088.of(0L, -8L), Int1088.of(0L, 32L), Int1088.of(0L, -32L),
-                WorldBounds.MIN_CHUNK.add(Int1088.fromLong(33L)),
-                WorldBounds.MAX_CHUNK.subtract(Int1088.fromLong(33L)))) {
+        for (Int1088 boundary :
+                List.of(
+                        Int1088.ZERO,
+                        Int1088.fromLong(32L),
+                        Int1088.fromLong(-32L),
+                        Int1088.of(0L, 7L),
+                        Int1088.of(0L, -8L),
+                        Int1088.of(0L, 32L),
+                        Int1088.of(0L, -32L),
+                        WorldBounds.MIN_CHUNK.add(Int1088.fromLong(33L)),
+                        WorldBounds.MAX_CHUNK.subtract(Int1088.fromLong(33L)))) {
             Int1088 low = boundary.subtract(Int1088.fromLong(33L));
             Int1088 high = boundary.add(Int1088.fromLong(33L));
-            for (boolean reverseX : new boolean[]{false, true}) {
-                for (boolean reverseZ : new boolean[]{false, true}) {
+            for (boolean reverseX : new boolean[] {false, true}) {
+                for (boolean reverseZ : new boolean[] {false, true}) {
                     ChunkPos start = new ChunkPos(reverseX ? high : low, reverseZ ? high : low);
                     ChunkPos end = new ChunkPos(reverseX ? low : high, reverseZ ? low : high);
                     cursor.reset(start, end);
@@ -83,10 +89,9 @@ class ChunkPosAllocationRegressionTest {
     void cursorMatchesStreamInEveryDirectionAndCanBeReused() {
         ChunkPos.RangeCursor cursor = new ChunkPos.RangeCursor();
         assertFalse(cursor.advance());
-        for (Int1088 low : List.of(Int1088.of(-1L, 7L), Int1088.fromLong(-1L), WorldBounds.MIN_CHUNK,
-                WorldBounds.MAX_CHUNK.subtract(Int1088.ONE))) {
-            for (int dx : new int[]{0, 1}) {
-                for (int dz : new int[]{0, 1}) {
+        for (Int1088 low : List.of(Int1088.of(-1L, 7L), Int1088.fromLong(-1L), WorldBounds.MIN_CHUNK, WorldBounds.MAX_CHUNK.subtract(Int1088.ONE))) {
+            for (int dx : new int[] {0, 1}) {
+                for (int dz : new int[] {0, 1}) {
                     ChunkPos start = new ChunkPos(low.add(Int1088.fromLong(dx)), low.add(Int1088.fromLong(dz)));
                     ChunkPos end = new ChunkPos(low.add(Int1088.fromLong(1 - dx)), low.add(Int1088.fromLong(1 - dz)));
                     assertSame(cursor, cursor.reset(start, end));

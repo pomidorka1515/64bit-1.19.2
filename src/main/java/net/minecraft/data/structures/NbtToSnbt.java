@@ -3,19 +3,23 @@ package net.minecraft.data.structures;
 import com.google.common.hash.Hashing;
 import com.google.common.hash.HashingOutputStream;
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.data.CachedOutput;
+import net.minecraft.data.DataGenerator;
+import net.minecraft.data.DataProvider;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtUtils;
+
+import org.slf4j.Logger;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+
 import javax.annotation.Nullable;
-import net.minecraft.data.CachedOutput;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.DataProvider;
-import net.minecraft.nbt.NbtIo;
-import net.minecraft.nbt.NbtUtils;
-import org.slf4j.Logger;
 
 public class NbtToSnbt implements DataProvider {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -29,10 +33,11 @@ public class NbtToSnbt implements DataProvider {
         Path path = this.generator.getOutputFolder();
 
         for (Path path1 : this.generator.getInputFolders()) {
-            Files.walk(path1).filter((p_126430_) -> {
-                                 return p_126430_.toString().endsWith(".nbt");
-                             })
-                    .forEach((p_236390_) -> {
+            Files.walk(path1)
+                    .filter(p_126430_ -> {
+                        return p_126430_.toString().endsWith(".nbt");
+                    })
+                    .forEach(p_236390_ -> {
                         convertStructure(pOutput, p_236390_, this.getName(path1, p_236390_), path);
                     });
         }

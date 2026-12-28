@@ -2,7 +2,7 @@ package net.minecraft.world.level.block;
 
 import it.unimi.dsi.fastutil.objects.Object2FloatMap;
 import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,12 +31,14 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
-import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import javax.annotation.Nullable;
 
 public class ComposterBlock extends Block implements WorldlyContainerHolder {
     public static final int READY = 8;
@@ -46,13 +48,16 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
     public static final Object2FloatMap<ItemLike> COMPOSTABLES = new Object2FloatOpenHashMap<>();
     private static final int AABB_SIDE_THICKNESS = 2;
     private static final VoxelShape OUTER_SHAPE = Shapes.block();
-    private static final VoxelShape[] SHAPES = Util.make(new VoxelShape[9], (p_51967_) -> {
-        for (int i = 0; i < 8; ++i) {
-            p_51967_[i] = Shapes.join(OUTER_SHAPE, Block.box(2.0D, (double) Math.max(2, 1 + i * 2), 2.0D, 14.0D, 16.0D, 14.0D), BooleanOp.ONLY_FIRST);
-        }
+    private static final VoxelShape[] SHAPES =
+            Util.make(
+                    new VoxelShape[9],
+                    p_51967_ -> {
+                        for (int i = 0; i < 8; ++i) {
+                            p_51967_[i] = Shapes.join(OUTER_SHAPE, Block.box(2.0D, (double) Math.max(2, 1 + i * 2), 2.0D, 14.0D, 16.0D, 14.0D), BooleanOp.ONLY_FIRST);
+                        }
 
-        p_51967_[8] = p_51967_[7];
-    });
+                        p_51967_[8] = p_51967_[7];
+                    });
 
     public static void bootStrap() {
         COMPOSTABLES.defaultReturnValue(-1.0F);
@@ -178,8 +183,17 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
             double d3 = randomsource.nextGaussian() * 0.02D;
             double d4 = randomsource.nextGaussian() * 0.02D;
             double d5 = randomsource.nextGaussian() * 0.02D;
-            pLevel.addParticle(ParticleTypes.COMPOSTER, SectorVec3.fromBlockAndFraction(pPos.getX(), (double) 0.13125F + (double) 0.7375F * (double) randomsource.nextFloat(), (double) pPos.getY() + d0 + (double) randomsource.nextFloat() * (1.0D - d0), pPos.getZ(), (double) 0.13125F + (double) 0.7375F * (double) randomsource.nextFloat()),
-                    d3, d4, d5);
+            pLevel.addParticle(
+                    ParticleTypes.COMPOSTER,
+                    SectorVec3.fromBlockAndFraction(
+                            pPos.getX(),
+                            (double) 0.13125F + (double) 0.7375F * (double) randomsource.nextFloat(),
+                            (double) pPos.getY() + d0 + (double) randomsource.nextFloat() * (1.0D - d0),
+                            pPos.getZ(),
+                            (double) 0.13125F + (double) 0.7375F * (double) randomsource.nextFloat()),
+                    d3,
+                    d4,
+                    d5);
         }
     }
 

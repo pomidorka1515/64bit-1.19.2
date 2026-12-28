@@ -1,8 +1,9 @@
 package net.minecraft.world.entity.ai.goal;
 
-import java.util.EnumSet;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
+
+import java.util.EnumSet;
 
 public class SitWhenOrderedToGoal extends Goal {
     private final TamableAnimal mob;

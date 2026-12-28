@@ -2,7 +2,7 @@ package net.minecraft.world.item;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
-import java.util.Map;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -18,8 +18,19 @@ import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 
+import java.util.Map;
+
 public class ShovelItem extends DiggerItem {
-    protected static final Map<Block, BlockState> FLATTENABLES = Maps.newHashMap((new ImmutableMap.Builder()).put(Blocks.GRASS_BLOCK, Blocks.DIRT_PATH.defaultBlockState()).put(Blocks.DIRT, Blocks.DIRT_PATH.defaultBlockState()).put(Blocks.PODZOL, Blocks.DIRT_PATH.defaultBlockState()).put(Blocks.COARSE_DIRT, Blocks.DIRT_PATH.defaultBlockState()).put(Blocks.MYCELIUM, Blocks.DIRT_PATH.defaultBlockState()).put(Blocks.ROOTED_DIRT, Blocks.DIRT_PATH.defaultBlockState()).build());
+    protected static final Map<Block, BlockState> FLATTENABLES =
+            Maps.newHashMap(
+                    (new ImmutableMap.Builder())
+                            .put(Blocks.GRASS_BLOCK, Blocks.DIRT_PATH.defaultBlockState())
+                            .put(Blocks.DIRT, Blocks.DIRT_PATH.defaultBlockState())
+                            .put(Blocks.PODZOL, Blocks.DIRT_PATH.defaultBlockState())
+                            .put(Blocks.COARSE_DIRT, Blocks.DIRT_PATH.defaultBlockState())
+                            .put(Blocks.MYCELIUM, Blocks.DIRT_PATH.defaultBlockState())
+                            .put(Blocks.ROOTED_DIRT, Blocks.DIRT_PATH.defaultBlockState())
+                            .build());
 
     public ShovelItem(Tier pTier, float pAttackDamageModifier, float pAttackSpeedModifier, Item.Properties pProperties) {
         super(pAttackDamageModifier, pAttackSpeedModifier, pTier, BlockTags.MINEABLE_WITH_SHOVEL, pProperties);
@@ -52,9 +63,13 @@ public class ShovelItem extends DiggerItem {
                     level.setBlock(blockpos, blockstate2, 11);
                     level.gameEvent(GameEvent.BLOCK_CHANGE, blockpos, GameEvent.Context.of(player, blockstate2));
                     if (player != null) {
-                        pContext.getItemInHand().hurtAndBreak(1, player, (p_43122_) -> {
-                            p_43122_.broadcastBreakEvent(pContext.getHand());
-                        });
+                        pContext.getItemInHand()
+                                .hurtAndBreak(
+                                        1,
+                                        player,
+                                        p_43122_ -> {
+                                            p_43122_.broadcastBreakEvent(pContext.getHand());
+                                        });
                     }
                 }
 

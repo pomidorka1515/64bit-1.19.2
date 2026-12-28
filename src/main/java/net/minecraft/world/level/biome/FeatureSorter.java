@@ -2,9 +2,19 @@ package net.minecraft.world.level.biome;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
+
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenCustomHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+
+import net.minecraft.Util;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.util.Graph;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+
+import org.apache.commons.lang3.mutable.MutableInt;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -17,20 +27,13 @@ import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
-import net.minecraft.Util;
-import net.minecraft.core.Holder;
-import net.minecraft.core.HolderSet;
-import net.minecraft.util.Graph;
-import net.minecraft.world.level.levelgen.placement.PlacedFeature;
-import org.apache.commons.lang3.mutable.MutableInt;
 
 public class FeatureSorter {
     public static <T> List<FeatureSorter.StepFeatureData> buildFeaturesPerStep(List<T> p_220604_, Function<T, List<HolderSet<PlacedFeature>>> p_220605_, boolean p_220606_) {
         Object2IntMap<PlacedFeature> object2intmap = new Object2IntOpenHashMap<>();
         MutableInt mutableint = new MutableInt(0);
 
-        record FeatureData(int featureIndex, int step, PlacedFeature feature) {
-        }
+        record FeatureData(int featureIndex, int step, PlacedFeature feature) {}
 
         Comparator<FeatureData> comparator = Comparator.comparingInt(FeatureData::step).thenComparingInt(FeatureData::featureIndex);
         Map<FeatureData, Set<FeatureData>> map = new TreeMap<>(comparator);
@@ -44,16 +47,25 @@ public class FeatureSorter {
             for (int j = 0; j < list1.size(); ++j) {
                 for (Holder<PlacedFeature> holder : list1.get(j)) {
                     PlacedFeature placedfeature = holder.value();
-                    list.add(new FeatureData(object2intmap.computeIfAbsent(placedfeature, (p_220609_) -> {
-                        return mutableint.getAndIncrement();
-                    }), j, placedfeature));
+                    list.add(
+                            new FeatureData(
+                                    object2intmap.computeIfAbsent(
+                                            placedfeature,
+                                            p_220609_ -> {
+                                                return mutableint.getAndIncrement();
+                                            }),
+                                    j,
+                                    placedfeature));
                 }
             }
 
             for (int k = 0; k < list.size(); ++k) {
-                Set<FeatureData> set2 = map.computeIfAbsent(list.get(k), (p_220602_) -> {
-                    return new TreeSet<>(comparator);
-                });
+                Set<FeatureData> set2 =
+                        map.computeIfAbsent(
+                                list.get(k),
+                                p_220602_ -> {
+                                    return new TreeSet<>(comparator);
+                                });
                 if (k < list.size() - 1) {
                     set2.add(list.get(k + 1));
                 }
@@ -104,11 +116,13 @@ public class FeatureSorter {
 
         for (int l = 0; l < i; ++l) {
             int i1 = l;
-            List<PlacedFeature> list4 = list2.stream().filter((p_220599_) -> {
-                                                          return p_220599_.step() == i1;
-                                                      })
-                                                .map(FeatureData::feature)
-                                                .collect(Collectors.toList());
+            List<PlacedFeature> list4 =
+                    list2.stream()
+                            .filter(p_220599_ -> {
+                                return p_220599_.step() == i1;
+                            })
+                            .map(FeatureData::feature)
+                            .collect(Collectors.toList());
             builder.add(new FeatureSorter.StepFeatureData(list4));
         }
 
@@ -117,9 +131,13 @@ public class FeatureSorter {
 
     public static record StepFeatureData(List<PlacedFeature> features, ToIntFunction<PlacedFeature> indexMapping) {
         StepFeatureData(List<PlacedFeature> pFeatures) {
-            this(pFeatures, Util.createIndexLookup(pFeatures, (p_220633_) -> {
-                return new Object2IntOpenCustomHashMap<>(p_220633_, Util.identityStrategy());
-            }));
+            this(
+                    pFeatures,
+                    Util.createIndexLookup(
+                            pFeatures,
+                            p_220633_ -> {
+                                return new Object2IntOpenCustomHashMap<>(p_220633_, Util.identityStrategy());
+                            }));
         }
     }
 }

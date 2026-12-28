@@ -44,7 +44,7 @@ public interface WeightedEntry {
         }
 
         public static <E> Codec<WeightedEntry.Wrapper<E>> codec(Codec<E> pElementCodec) {
-            return RecordCodecBuilder.create((p_146309_) -> {
+            return RecordCodecBuilder.create(p_146309_ -> {
                 return p_146309_.group(pElementCodec.fieldOf("data").forGetter(WeightedEntry.Wrapper::getData), Weight.CODEC.fieldOf("weight").forGetter(WeightedEntry.Wrapper::getWeight)).apply(p_146309_, WeightedEntry.Wrapper::new);
             });
         }

@@ -7,11 +7,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import java.util.Objects;
-import java.util.function.BiFunction;
-import java.util.function.Consumer;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -29,6 +25,13 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Objects;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class EditBox extends AbstractWidget implements Widget, GuiEventListener {
@@ -54,14 +57,13 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
     private int highlightPos;
     private int textColor = 14737632;
     private int textColorUneditable = 7368816;
-    @Nullable
-    private String suggestion;
-    @Nullable
-    private Consumer<String> responder;
+    @Nullable private String suggestion;
+    @Nullable private Consumer<String> responder;
     private Predicate<String> filter = Objects::nonNull;
-    private BiFunction<String, Integer, FormattedCharSequence> formatter = (p_94147_, p_94148_) -> {
-        return FormattedCharSequence.forward(p_94147_, Style.EMPTY);
-    };
+    private BiFunction<String, Integer, FormattedCharSequence> formatter =
+            (p_94147_, p_94148_) -> {
+                return FormattedCharSequence.forward(p_94147_, Style.EMPTY);
+            };
 
     public EditBox(Font pFont, int pX, int pY, int pWidth, int pHeight, Component pMessage) {
         this(pFont, pX, pY, pWidth, pHeight, (EditBox) null, pMessage);

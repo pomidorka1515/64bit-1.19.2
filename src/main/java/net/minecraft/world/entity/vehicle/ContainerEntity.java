@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.vehicle;
 
-import java.util.function.BiConsumer;
-import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -28,7 +26,10 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraft.world.phys.Vec3;
+
+import java.util.function.BiConsumer;
+
+import javax.annotation.Nullable;
 
 public interface ContainerEntity extends Container, MenuProvider {
     net.minecraft.world.phys.SectorVec3 sectorPosition();
@@ -107,7 +108,10 @@ public interface ContainerEntity extends Container, MenuProvider {
             }
 
             this.setLootTable((ResourceLocation) null);
-            LootContext.Builder lootcontext$builder = (new LootContext.Builder((ServerLevel) this.getLevel())).withParameter(LootContextParams.ORIGIN, new net.minecraft.world.phys.ExactVec3(((net.minecraft.world.entity.Entity) this).sectorPosition())).withOptionalRandomSeed(this.getLootTableSeed());
+            LootContext.Builder lootcontext$builder =
+                    (new LootContext.Builder((ServerLevel) this.getLevel()))
+                            .withParameter(LootContextParams.ORIGIN, new net.minecraft.world.phys.ExactVec3(((net.minecraft.world.entity.Entity) this).sectorPosition()))
+                            .withOptionalRandomSeed(this.getLootTableSeed());
             if (pPlayer != null) {
                 lootcontext$builder.withLuck(pPlayer.getLuck()).withParameter(LootContextParams.THIS_ENTITY, pPlayer);
             }
@@ -161,16 +165,18 @@ public interface ContainerEntity extends Container, MenuProvider {
     }
 
     default SlotAccess getChestVehicleSlot(final int pIndex) {
-        return pIndex >= 0 && pIndex < this.getContainerSize() ? new SlotAccess() {
-            public ItemStack get() {
-                return ContainerEntity.this.getChestVehicleItem(pIndex);
-            }
+        return pIndex >= 0 && pIndex < this.getContainerSize()
+                ? new SlotAccess() {
+                    public ItemStack get() {
+                        return ContainerEntity.this.getChestVehicleItem(pIndex);
+                    }
 
-            public boolean set(ItemStack p_219964_) {
-                ContainerEntity.this.setChestVehicleItem(pIndex, p_219964_);
-                return true;
-            }
-        } : SlotAccess.NULL;
+                    public boolean set(ItemStack p_219964_) {
+                        ContainerEntity.this.setChestVehicleItem(pIndex, p_219964_);
+                        return true;
+                    }
+                }
+                : SlotAccess.NULL;
     }
 
     default boolean isChestVehicleStillValid(Player pPlayer) {

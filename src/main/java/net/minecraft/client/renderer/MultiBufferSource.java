@@ -3,13 +3,16 @@ package net.minecraft.client.renderer;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 public interface MultiBufferSource {
@@ -72,7 +75,7 @@ public interface MultiBufferSource {
         }
 
         public void endBatch() {
-            this.lastState.ifPresent((p_109917_) -> {
+            this.lastState.ifPresent(p_109917_ -> {
                 VertexConsumer vertexconsumer = this.getBuffer(p_109917_);
                 if (vertexconsumer == this.builder) {
                     this.endBatch(p_109917_);

@@ -6,9 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import java.util.Arrays;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.commands.CommandFunction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -22,6 +20,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+
+import java.util.Arrays;
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 public class AdvancementRewards {
     public static final AdvancementRewards EMPTY = new AdvancementRewards(0, new ResourceLocation[0], new ResourceLocation[0], CommandFunction.CacheableFunction.NONE);
@@ -43,7 +46,12 @@ public class AdvancementRewards {
 
     public void grant(ServerPlayer pPlayer) {
         pPlayer.giveExperiencePoints(this.experience);
-        LootContext lootcontext = (new LootContext.Builder(pPlayer.getLevel())).withParameter(LootContextParams.THIS_ENTITY, pPlayer).withParameter(LootContextParams.ORIGIN, pPlayer.exactPositionVector()).withRandom(pPlayer.getRandom()).create(LootContextParamSets.ADVANCEMENT_REWARD);
+        LootContext lootcontext =
+                (new LootContext.Builder(pPlayer.getLevel()))
+                        .withParameter(LootContextParams.THIS_ENTITY, pPlayer)
+                        .withParameter(LootContextParams.ORIGIN, pPlayer.exactPositionVector())
+                        .withRandom(pPlayer.getRandom())
+                        .create(LootContextParamSets.ADVANCEMENT_REWARD);
         boolean flag = false;
 
         for (ResourceLocation resourcelocation : this.loot) {
@@ -70,9 +78,11 @@ public class AdvancementRewards {
         }
 
         MinecraftServer minecraftserver = pPlayer.server;
-        this.function.get(minecraftserver.getFunctions()).ifPresent((p_9996_) -> {
-            minecraftserver.getFunctions().execute(p_9996_, pPlayer.createCommandSourceStack().withSuppressedOutput().withPermission(2));
-        });
+        this.function
+                .get(minecraftserver.getFunctions())
+                .ifPresent(p_9996_ -> {
+                    minecraftserver.getFunctions().execute(p_9996_, pPlayer.createCommandSourceStack().withSuppressedOutput().withPermission(2));
+                });
     }
 
     public String toString() {
@@ -146,8 +156,7 @@ public class AdvancementRewards {
         private int experience;
         private final List<ResourceLocation> loot = Lists.newArrayList();
         private final List<ResourceLocation> recipes = Lists.newArrayList();
-        @Nullable
-        private ResourceLocation function;
+        @Nullable private ResourceLocation function;
 
         public static AdvancementRewards.Builder experience(int pExperience) {
             return (new AdvancementRewards.Builder()).addExperience(pExperience);
@@ -186,7 +195,11 @@ public class AdvancementRewards {
         }
 
         public AdvancementRewards build() {
-            return new AdvancementRewards(this.experience, this.loot.toArray(new ResourceLocation[0]), this.recipes.toArray(new ResourceLocation[0]), this.function == null ? CommandFunction.CacheableFunction.NONE : new CommandFunction.CacheableFunction(this.function));
+            return new AdvancementRewards(
+                    this.experience,
+                    this.loot.toArray(new ResourceLocation[0]),
+                    this.recipes.toArray(new ResourceLocation[0]),
+                    this.function == null ? CommandFunction.CacheableFunction.NONE : new CommandFunction.CacheableFunction(this.function));
         }
     }
 }

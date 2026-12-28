@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.animal.horse;
 
-import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.AgeableMob;
@@ -18,6 +16,10 @@ import net.minecraft.world.entity.npc.WanderingTrader;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+
+import java.util.EnumSet;
+
+import javax.annotation.Nullable;
 
 public class TraderLlama extends Llama {
     private int despawnDelay = 47999;

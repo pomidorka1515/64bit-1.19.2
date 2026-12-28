@@ -1,18 +1,17 @@
 package net.minecraft.world.phys;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
-import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 
 class CoordinateAllocationRegressionTest {
     @Test
     void scalarDistancesAndCachedOriginsPreserveWideAndEndpointArithmetic() {
-        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.fromLong(Long.MAX_VALUE),
-                Int1088.fromLong(Long.MIN_VALUE), Int1088.ONE.shiftLeftSaturated(160),
-                Int1088.ONE.shiftLeftSaturated(1024).negate(), Int1088.MIN, Int1088.MAX}) {
+        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.fromLong(Long.MAX_VALUE), Int1088.fromLong(Long.MIN_VALUE), Int1088.ONE.shiftLeftSaturated(160), Int1088.ONE.shiftLeftSaturated(1024).negate(), Int1088.MIN, Int1088.MAX}) {
             SectorVec3 position = SectorVec3.fromBlockAndFraction(base, 0.25, -64.5, base, 0.75);
             SectorPhysicsOrigin origin = SectorPhysicsOrigin.from(position);
             assertSame(origin, SectorPhysicsOrigin.from(position));
@@ -30,13 +29,10 @@ class CoordinateAllocationRegressionTest {
     @Test
     void localTraversalMatchesImmutableArithmeticAcrossCarriesAndWorldEdges() {
         BlockPos.MutableBlockPos scratch = new BlockPos.MutableBlockPos();
-        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.fromLong(Long.MAX_VALUE),
-                Int1088.fromLong(Long.MIN_VALUE), Int1088.ONE.shiftLeftSaturated(160),
-                Int1088.ONE.shiftLeftSaturated(1024).negate(), Int1088.MIN, Int1088.MAX}) {
+        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.fromLong(Long.MAX_VALUE), Int1088.fromLong(Long.MIN_VALUE), Int1088.ONE.shiftLeftSaturated(160), Int1088.ONE.shiftLeftSaturated(1024).negate(), Int1088.MIN, Int1088.MAX}) {
             SectorVec3 position = SectorVec3.fromBlockAndFraction(base, 0.25, 64.5, base, 0.75);
             for (double offset : new double[] {-1024.75, -1.5, -0.25, 0, 0.25, 1.5, 1024.75}) {
-                assertEquals(position.add(offset, -0.75, -offset).blockPosition(),
-                        position.blockPositionAfterOffset(offset, -0.75, -offset, scratch));
+                assertEquals(position.add(offset, -0.75, -offset).blockPosition(), position.blockPositionAfterOffset(offset, -0.75, -offset, scratch));
             }
         }
     }
@@ -44,8 +40,7 @@ class CoordinateAllocationRegressionTest {
     @Test
     void mutableSnapshotsAndSectionKeysNeverFollowTheirSource() {
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(160),
-                Int1088.ONE.shiftLeftSaturated(1024).negate()}) {
+        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(160), Int1088.ONE.shiftLeftSaturated(1024).negate()}) {
             cursor.set(base, 65, base);
             BlockPos snapshot = cursor.immutable();
             SectionPos section = SectionPos.of(cursor);
@@ -81,11 +76,9 @@ class CoordinateAllocationRegressionTest {
     @Test
     void endpointNormalizationPreservesSaturation() {
         for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.MIN, Int1088.MAX}) {
-            for (double fraction : new double[] {-4.75, -1, -0.0, 0.25, 1, 4.75,
-                    Double.NaN, Double.POSITIVE_INFINITY, 0x1.0p70}) {
+            for (double fraction : new double[] {-4.75, -1, -0.0, 0.25, 1, 4.75, Double.NaN, Double.POSITIVE_INFINITY, 0x1.0p70}) {
                 SectorVec3 expected = SectorVec3.fromBlockAndFraction(base, fraction, 0, base, fraction);
-                SectorAABB bounds = new SectorAABB(base, fraction, 0, base, fraction,
-                        base, fraction, 1, base, fraction);
+                SectorAABB bounds = new SectorAABB(base, fraction, 0, base, fraction, base, fraction, 1, base, fraction);
                 assertEquals(expected.blockX(), bounds.minBlockX());
                 assertEquals(expected.subX(), bounds.minSubX());
                 assertEquals(expected.blockZ(), bounds.maxBlockZ());

@@ -1,14 +1,7 @@
 package net.minecraft.client.renderer;
 
 import com.google.common.collect.ImmutableList;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
+
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.Registry;
@@ -23,6 +16,15 @@ import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @OnlyIn(Dist.CLIENT)
 public class Sheets {
@@ -43,19 +45,24 @@ public class Sheets {
     private static final RenderType TRANSLUCENT_ITEM_CULL_BLOCK_SHEET = RenderType.itemEntityTranslucentCull(TextureAtlas.LOCATION_BLOCKS);
     private static final RenderType TRANSLUCENT_CULL_BLOCK_SHEET = RenderType.entityTranslucentCull(TextureAtlas.LOCATION_BLOCKS);
     public static final Material DEFAULT_SHULKER_TEXTURE_LOCATION = new Material(SHULKER_SHEET, new ResourceLocation("entity/shulker/shulker"));
-    public static final List<Material> SHULKER_TEXTURE_LOCATION = Stream.of("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black").map((p_110784_) -> {
-                                                                                                                                                                                                                                       return new Material(SHULKER_SHEET, new ResourceLocation("entity/shulker/shulker_" + p_110784_));
-                                                                                                                                                                                                                                   })
-                                                                          .collect(ImmutableList.toImmutableList());
+    public static final List<Material> SHULKER_TEXTURE_LOCATION =
+            Stream.of("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black")
+                    .map(p_110784_ -> {
+                        return new Material(SHULKER_SHEET, new ResourceLocation("entity/shulker/shulker_" + p_110784_));
+                    })
+                    .collect(ImmutableList.toImmutableList());
     public static final Map<WoodType, Material> SIGN_MATERIALS = WoodType.values().collect(Collectors.toMap(Function.identity(), Sheets::createSignMaterial));
     public static final Map<ResourceKey<BannerPattern>, Material> BANNER_MATERIALS = Registry.BANNER_PATTERN.registryKeySet().stream().collect(Collectors.toMap(Function.identity(), Sheets::createBannerMaterial));
     public static final Map<ResourceKey<BannerPattern>, Material> SHIELD_MATERIALS = Registry.BANNER_PATTERN.registryKeySet().stream().collect(Collectors.toMap(Function.identity(), Sheets::createShieldMaterial));
-    public static final Material[] BED_TEXTURES = Arrays.stream(DyeColor.values()).sorted(Comparator.comparingInt(DyeColor::getId)).map((p_110766_) -> {
-                                                                                                                                       return new Material(BED_SHEET, new ResourceLocation("entity/bed/" + p_110766_.getName()));
-                                                                                                                                   })
-                                                          .toArray((p_110764_) -> {
-                                                              return new Material[p_110764_];
-                                                          });
+    public static final Material[] BED_TEXTURES =
+            Arrays.stream(DyeColor.values())
+                    .sorted(Comparator.comparingInt(DyeColor::getId))
+                    .map(p_110766_ -> {
+                        return new Material(BED_SHEET, new ResourceLocation("entity/bed/" + p_110766_.getName()));
+                    })
+                    .toArray(p_110764_ -> {
+                        return new Material[p_110764_];
+                    });
     public static final Material CHEST_TRAP_LOCATION = chestMaterial("trapped");
     public static final Material CHEST_TRAP_LOCATION_LEFT = chestMaterial("trapped_left");
     public static final Material CHEST_TRAP_LOCATION_RIGHT = chestMaterial("trapped_right");
@@ -164,7 +171,9 @@ public class Sheets {
         } else if (pHoliday) {
             return chooseMaterial(pChestType, CHEST_XMAS_LOCATION, CHEST_XMAS_LOCATION_LEFT, CHEST_XMAS_LOCATION_RIGHT);
         } else {
-            return pBlockEntity instanceof TrappedChestBlockEntity ? chooseMaterial(pChestType, CHEST_TRAP_LOCATION, CHEST_TRAP_LOCATION_LEFT, CHEST_TRAP_LOCATION_RIGHT) : chooseMaterial(pChestType, CHEST_LOCATION, CHEST_LOCATION_LEFT, CHEST_LOCATION_RIGHT);
+            return pBlockEntity instanceof TrappedChestBlockEntity
+                    ? chooseMaterial(pChestType, CHEST_TRAP_LOCATION, CHEST_TRAP_LOCATION_LEFT, CHEST_TRAP_LOCATION_RIGHT)
+                    : chooseMaterial(pChestType, CHEST_LOCATION, CHEST_LOCATION_LEFT, CHEST_LOCATION_RIGHT);
         }
     }
 

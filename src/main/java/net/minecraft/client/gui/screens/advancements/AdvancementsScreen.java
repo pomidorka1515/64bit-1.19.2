@@ -3,8 +3,7 @@ package net.minecraft.client.gui.screens.advancements;
 import com.google.common.collect.Maps;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.Map;
-import javax.annotation.Nullable;
+
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.client.GameNarrator;
@@ -17,6 +16,10 @@ import net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Map;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class AdvancementsScreen extends Screen implements ClientAdvancements.Listener {
@@ -39,8 +42,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
     private static final Component TITLE = Component.translatable("gui.advancements");
     private final ClientAdvancements advancements;
     private final Map<Advancement, AdvancementTab> tabs = Maps.newLinkedHashMap();
-    @Nullable
-    private AdvancementTab selectedTab;
+    @Nullable private AdvancementTab selectedTab;
     private boolean isScrolling;
 
     public AdvancementsScreen(ClientAdvancements pAdvancements) {
@@ -192,8 +194,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         }
     }
 
-    public void onRemoveAdvancementRoot(Advancement pAdvancement) {
-    }
+    public void onRemoveAdvancementRoot(Advancement pAdvancement) {}
 
     public void onAddAdvancementTask(Advancement pAdvancement) {
         AdvancementTab advancementtab = this.getTab(pAdvancement);
@@ -202,8 +203,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         }
     }
 
-    public void onRemoveAdvancementTask(Advancement pAdvancement) {
-    }
+    public void onRemoveAdvancementTask(Advancement pAdvancement) {}
 
     public void onUpdateAdvancementProgress(Advancement pAdvancement, AdvancementProgress pProgress) {
         AdvancementWidget advancementwidget = this.getAdvancementWidget(pAdvancement);

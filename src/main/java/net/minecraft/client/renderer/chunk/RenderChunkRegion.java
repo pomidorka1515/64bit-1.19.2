@@ -1,13 +1,12 @@
 package net.minecraft.client.renderer.chunk;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
-import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -16,6 +15,8 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class RenderChunkRegion implements BlockAndTintGetter {
@@ -95,8 +96,7 @@ public class RenderChunkRegion implements BlockAndTintGetter {
             if (!this.valid) return this.size <= 0 ? -1 : localBlockIndex(block, x, this.origin, this.size);
             // A small region crosses at most one low-word seam. The subtraction is
             // deliberately modulo 2^64; the upper comparison proves the full value.
-            return x ? block.xSectionIndex(this.first, this.last, this.sizeInBlocks)
-                    : block.zSectionIndex(this.first, this.last, this.sizeInBlocks);
+            return x ? block.xSectionIndex(this.first, this.last, this.sizeInBlocks) : block.zSectionIndex(this.first, this.last, this.sizeInBlocks);
         }
     }
 
@@ -113,13 +113,11 @@ public class RenderChunkRegion implements BlockAndTintGetter {
             if (((section ^ base) & (section ^ difference)) < 0) return -1;
             return difference >= 0 && difference < size ? (int) difference : -1;
         }
-        long first = ((x ? block.xLimb(0) : block.zLimb(0)) >>> 4)
-                | ((x ? block.xLimb(1) : block.zLimb(1)) << 60);
+        long first = ((x ? block.xLimb(0) : block.zLimb(0)) >>> 4) | ((x ? block.xLimb(1) : block.zLimb(1)) << 60);
         long low = first - origin.lowLimb();
         if (low < 0 || low >= size) return -1;
         long borrow = Long.compareUnsigned(first, origin.lowLimb()) < 0 ? 1 : 0;
-        int length = Math.min(Int1088.LIMBS,
-                Math.max(x ? block.xLimbCount() : block.zLimbCount(), origin.limbCount()) + 1);
+        int length = Math.min(Int1088.LIMBS, Math.max(x ? block.xLimbCount() : block.zLimbCount(), origin.limbCount()) + 1);
         for (int i = 1; i < length; ++i) {
             long word = x ? block.xLimb(i) : block.zLimb(i);
             long high = i + 1 < Int1088.LIMBS ? (x ? block.xLimb(i + 1) : block.zLimb(i + 1)) : word >> 63;
@@ -148,8 +146,7 @@ public class RenderChunkRegion implements BlockAndTintGetter {
         long borrow = Long.compareUnsigned(first, origin.limb(0)) < 0 ? 1 : 0;
         int length = Math.min(Int1088.LIMBS, Math.max(block.limbCount(), origin.limbCount()) + 1);
         for (int i = 1; i < length; ++i) {
-            long a = i == Int1088.LIMBS - 1 ? block.limb(i) >> 4
-                    : (block.limb(i) >>> 4) | (block.limb(i + 1) << 60);
+            long a = i == Int1088.LIMBS - 1 ? block.limb(i) >> 4 : (block.limb(i) >>> 4) | (block.limb(i + 1) << 60);
             long b = origin.limb(i);
             long difference = a - b;
             long result = difference - borrow;

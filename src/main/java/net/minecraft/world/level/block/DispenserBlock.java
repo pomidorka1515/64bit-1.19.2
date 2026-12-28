@@ -1,14 +1,13 @@
 package net.minecraft.world.level.block;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import java.util.Map;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockSource;
 import net.minecraft.core.BlockSourceImpl;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
-import net.minecraft.core.PositionImpl;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.server.level.ServerLevel;
@@ -38,12 +37,17 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 
+import java.util.Map;
+
 public class DispenserBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = DirectionalBlock.FACING;
     public static final BooleanProperty TRIGGERED = BlockStateProperties.TRIGGERED;
-    private static final Map<Item, DispenseItemBehavior> DISPENSER_REGISTRY = Util.make(new Object2ObjectOpenHashMap<>(), (p_52723_) -> {
-        p_52723_.defaultReturnValue(new DefaultDispenseItemBehavior());
-    });
+    private static final Map<Item, DispenseItemBehavior> DISPENSER_REGISTRY =
+            Util.make(
+                    new Object2ObjectOpenHashMap<>(),
+                    p_52723_ -> {
+                        p_52723_.defaultReturnValue(new DefaultDispenseItemBehavior());
+                    });
     private static final int TRIGGER_DURATION = 4;
 
     public static void registerBehavior(ItemLike pItem, DispenseItemBehavior pBehavior) {
@@ -139,8 +143,7 @@ public class DispenserBlock extends BaseEntityBlock {
 
     public static Position getDispensePosition(BlockSource pBlockSource) {
         Direction direction = pBlockSource.getBlockState().getValue(FACING);
-        return pBlockSource.exactPosition().add(0.7D * direction.getStepX(),
-                0.7D * direction.getStepY(), 0.7D * direction.getStepZ()).toExactVec3();
+        return pBlockSource.exactPosition().add(0.7D * direction.getStepX(), 0.7D * direction.getStepY(), 0.7D * direction.getStepZ()).toExactVec3();
     }
 
     public boolean hasAnalogOutputSignal(BlockState pState) {

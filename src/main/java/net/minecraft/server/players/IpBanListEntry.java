@@ -1,9 +1,12 @@
 package net.minecraft.server.players;
 
 import com.google.gson.JsonObject;
-import java.util.Date;
-import javax.annotation.Nullable;
+
 import net.minecraft.network.chat.Component;
+
+import java.util.Date;
+
+import javax.annotation.Nullable;
 
 public class IpBanListEntry extends BanListEntry<String> {
     public IpBanListEntry(String pIp) {

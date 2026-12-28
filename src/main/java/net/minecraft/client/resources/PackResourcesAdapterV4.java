@@ -4,16 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.datafixers.util.Pair;
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackResources;
@@ -23,29 +14,89 @@ import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class PackResourcesAdapterV4 implements PackResources {
-    private static final Map<String, Pair<ChestType, ResourceLocation>> CHESTS = Util.make(Maps.newHashMap(), (p_118784_) -> {
-        p_118784_.put("textures/entity/chest/normal_left.png", new Pair<>(ChestType.LEFT, new ResourceLocation("textures/entity/chest/normal_double.png")));
-        p_118784_.put("textures/entity/chest/normal_right.png", new Pair<>(ChestType.RIGHT, new ResourceLocation("textures/entity/chest/normal_double.png")));
-        p_118784_.put("textures/entity/chest/normal.png", new Pair<>(ChestType.SINGLE, new ResourceLocation("textures/entity/chest/normal.png")));
-        p_118784_.put("textures/entity/chest/trapped_left.png", new Pair<>(ChestType.LEFT, new ResourceLocation("textures/entity/chest/trapped_double.png")));
-        p_118784_.put("textures/entity/chest/trapped_right.png", new Pair<>(ChestType.RIGHT, new ResourceLocation("textures/entity/chest/trapped_double.png")));
-        p_118784_.put("textures/entity/chest/trapped.png", new Pair<>(ChestType.SINGLE, new ResourceLocation("textures/entity/chest/trapped.png")));
-        p_118784_.put("textures/entity/chest/christmas_left.png", new Pair<>(ChestType.LEFT, new ResourceLocation("textures/entity/chest/christmas_double.png")));
-        p_118784_.put("textures/entity/chest/christmas_right.png", new Pair<>(ChestType.RIGHT, new ResourceLocation("textures/entity/chest/christmas_double.png")));
-        p_118784_.put("textures/entity/chest/christmas.png", new Pair<>(ChestType.SINGLE, new ResourceLocation("textures/entity/chest/christmas.png")));
-        p_118784_.put("textures/entity/chest/ender.png", new Pair<>(ChestType.SINGLE, new ResourceLocation("textures/entity/chest/ender.png")));
-    });
-    private static final List<String> PATTERNS = Lists.newArrayList("base", "border", "bricks", "circle", "creeper", "cross", "curly_border", "diagonal_left", "diagonal_right", "diagonal_up_left", "diagonal_up_right", "flower", "globe", "gradient", "gradient_up", "half_horizontal", "half_horizontal_bottom", "half_vertical", "half_vertical_right", "mojang", "rhombus", "skull", "small_stripes", "square_bottom_left", "square_bottom_right", "square_top_left", "square_top_right", "straight_cross", "stripe_bottom", "stripe_center", "stripe_downleft", "stripe_downright", "stripe_left", "stripe_middle", "stripe_right", "stripe_top", "triangle_bottom", "triangle_top", "triangles_bottom", "triangles_top");
-    private static final Set<String> SHIELDS = PATTERNS.stream().map((p_118795_) -> {
-                                                                    return "textures/entity/shield/" + p_118795_ + ".png";
-                                                                })
-                                                       .collect(Collectors.toSet());
-    private static final Set<String> BANNERS = PATTERNS.stream().map((p_118782_) -> {
-                                                                    return "textures/entity/banner/" + p_118782_ + ".png";
-                                                                })
-                                                       .collect(Collectors.toSet());
+    private static final Map<String, Pair<ChestType, ResourceLocation>> CHESTS =
+            Util.make(
+                    Maps.newHashMap(),
+                    p_118784_ -> {
+                        p_118784_.put("textures/entity/chest/normal_left.png", new Pair<>(ChestType.LEFT, new ResourceLocation("textures/entity/chest/normal_double.png")));
+                        p_118784_.put("textures/entity/chest/normal_right.png", new Pair<>(ChestType.RIGHT, new ResourceLocation("textures/entity/chest/normal_double.png")));
+                        p_118784_.put("textures/entity/chest/normal.png", new Pair<>(ChestType.SINGLE, new ResourceLocation("textures/entity/chest/normal.png")));
+                        p_118784_.put("textures/entity/chest/trapped_left.png", new Pair<>(ChestType.LEFT, new ResourceLocation("textures/entity/chest/trapped_double.png")));
+                        p_118784_.put("textures/entity/chest/trapped_right.png", new Pair<>(ChestType.RIGHT, new ResourceLocation("textures/entity/chest/trapped_double.png")));
+                        p_118784_.put("textures/entity/chest/trapped.png", new Pair<>(ChestType.SINGLE, new ResourceLocation("textures/entity/chest/trapped.png")));
+                        p_118784_.put("textures/entity/chest/christmas_left.png", new Pair<>(ChestType.LEFT, new ResourceLocation("textures/entity/chest/christmas_double.png")));
+                        p_118784_.put("textures/entity/chest/christmas_right.png", new Pair<>(ChestType.RIGHT, new ResourceLocation("textures/entity/chest/christmas_double.png")));
+                        p_118784_.put("textures/entity/chest/christmas.png", new Pair<>(ChestType.SINGLE, new ResourceLocation("textures/entity/chest/christmas.png")));
+                        p_118784_.put("textures/entity/chest/ender.png", new Pair<>(ChestType.SINGLE, new ResourceLocation("textures/entity/chest/ender.png")));
+                    });
+    private static final List<String> PATTERNS =
+            Lists.newArrayList(
+                    "base",
+                    "border",
+                    "bricks",
+                    "circle",
+                    "creeper",
+                    "cross",
+                    "curly_border",
+                    "diagonal_left",
+                    "diagonal_right",
+                    "diagonal_up_left",
+                    "diagonal_up_right",
+                    "flower",
+                    "globe",
+                    "gradient",
+                    "gradient_up",
+                    "half_horizontal",
+                    "half_horizontal_bottom",
+                    "half_vertical",
+                    "half_vertical_right",
+                    "mojang",
+                    "rhombus",
+                    "skull",
+                    "small_stripes",
+                    "square_bottom_left",
+                    "square_bottom_right",
+                    "square_top_left",
+                    "square_top_right",
+                    "straight_cross",
+                    "stripe_bottom",
+                    "stripe_center",
+                    "stripe_downleft",
+                    "stripe_downright",
+                    "stripe_left",
+                    "stripe_middle",
+                    "stripe_right",
+                    "stripe_top",
+                    "triangle_bottom",
+                    "triangle_top",
+                    "triangles_bottom",
+                    "triangles_top");
+    private static final Set<String> SHIELDS =
+            PATTERNS.stream()
+                    .map(p_118795_ -> {
+                        return "textures/entity/shield/" + p_118795_ + ".png";
+                    })
+                    .collect(Collectors.toSet());
+    private static final Set<String> BANNERS =
+            PATTERNS.stream()
+                    .map(p_118782_ -> {
+                        return "textures/entity/banner/" + p_118782_ + ".png";
+                    })
+                    .collect(Collectors.toSet());
     public static final ResourceLocation SHIELD_BASE = new ResourceLocation("textures/entity/shield_base.png");
     public static final ResourceLocation BANNER_BASE = new ResourceLocation("textures/entity/banner_base.png");
     public static final int DEFAULT_CHEST_SIZE = 64;
@@ -171,83 +222,85 @@ public class PackResourcesAdapterV4 implements PackResources {
         NativeImage nativeimage = NativeImage.read(p_118774_);
 
         ByteArrayInputStream bytearrayinputstream;
-    label105: {
-        try {
-            NativeImage nativeimage1;
-        label107: {
-            nativeimage1 = NativeImage.read(p_118775_);
-
+        label105:
+        {
             try {
-                int i = nativeimage.getWidth();
-                int j = nativeimage.getHeight();
-                if (i != nativeimage1.getWidth() || j != nativeimage1.getHeight()) {
-                    break label107;
-                }
+                NativeImage nativeimage1;
+                label107:
+                {
+                    nativeimage1 = NativeImage.read(p_118775_);
 
-                NativeImage nativeimage2 = new NativeImage(i, j, true);
-
-                try {
-                    int k = i / p_118776_;
-
-                    for (int l = p_118778_ * k; l < p_118780_ * k; ++l) {
-                        for (int i1 = p_118777_ * k; i1 < p_118779_ * k; ++i1) {
-                            int j1 = NativeImage.getR(nativeimage1.getPixelRGBA(i1, l));
-                            int k1 = nativeimage.getPixelRGBA(i1, l);
-                            nativeimage2.setPixelRGBA(i1, l, NativeImage.combine(j1, NativeImage.getB(k1), NativeImage.getG(k1), NativeImage.getR(k1)));
+                    try {
+                        int i = nativeimage.getWidth();
+                        int j = nativeimage.getHeight();
+                        if (i != nativeimage1.getWidth() || j != nativeimage1.getHeight()) {
+                            break label107;
                         }
-                    }
 
-                    bytearrayinputstream = new ByteArrayInputStream(nativeimage2.asByteArray());
-                } catch (Throwable throwable3) {
-                    try {
+                        NativeImage nativeimage2 = new NativeImage(i, j, true);
+
+                        try {
+                            int k = i / p_118776_;
+
+                            for (int l = p_118778_ * k; l < p_118780_ * k; ++l) {
+                                for (int i1 = p_118777_ * k; i1 < p_118779_ * k; ++i1) {
+                                    int j1 = NativeImage.getR(nativeimage1.getPixelRGBA(i1, l));
+                                    int k1 = nativeimage.getPixelRGBA(i1, l);
+                                    nativeimage2.setPixelRGBA(i1, l, NativeImage.combine(j1, NativeImage.getB(k1), NativeImage.getG(k1), NativeImage.getR(k1)));
+                                }
+                            }
+
+                            bytearrayinputstream = new ByteArrayInputStream(nativeimage2.asByteArray());
+                        } catch (Throwable throwable3) {
+                            try {
+                                nativeimage2.close();
+                            } catch (Throwable throwable2) {
+                                throwable3.addSuppressed(throwable2);
+                            }
+
+                            throw throwable3;
+                        }
+
                         nativeimage2.close();
-                    } catch (Throwable throwable2) {
-                        throwable3.addSuppressed(throwable2);
+                    } catch (Throwable throwable4) {
+                        if (nativeimage1 != null) {
+                            try {
+                                nativeimage1.close();
+                            } catch (Throwable throwable1) {
+                                throwable4.addSuppressed(throwable1);
+                            }
+                        }
+
+                        throw throwable4;
                     }
 
-                    throw throwable3;
-                }
-
-                nativeimage2.close();
-            } catch (Throwable throwable4) {
-                if (nativeimage1 != null) {
-                    try {
+                    if (nativeimage1 != null) {
                         nativeimage1.close();
-                    } catch (Throwable throwable1) {
-                        throwable4.addSuppressed(throwable1);
+                    }
+                    break label105;
+                }
+
+                if (nativeimage1 != null) {
+                    nativeimage1.close();
+                }
+            } catch (Throwable throwable5) {
+                if (nativeimage != null) {
+                    try {
+                        nativeimage.close();
+                    } catch (Throwable throwable) {
+                        throwable5.addSuppressed(throwable);
                     }
                 }
 
-                throw throwable4;
+                throw throwable5;
             }
 
-            if (nativeimage1 != null) {
-                nativeimage1.close();
-            }
-            break label105;
-        }
-
-            if (nativeimage1 != null) {
-                nativeimage1.close();
-            }
-        } catch (Throwable throwable5) {
             if (nativeimage != null) {
-                try {
-                    nativeimage.close();
-                } catch (Throwable throwable) {
-                    throwable5.addSuppressed(throwable);
-                }
+                nativeimage.close();
             }
 
-            throw throwable5;
+            return null;
         }
-
-        if (nativeimage != null) {
-            nativeimage.close();
-        }
-
-        return null;
-    }
 
         if (nativeimage != null) {
             nativeimage.close();

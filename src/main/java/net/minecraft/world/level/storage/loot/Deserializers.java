@@ -1,6 +1,7 @@
 package net.minecraft.world.level.storage.loot;
 
 import com.google.gson.GsonBuilder;
+
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntries;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
@@ -16,11 +17,19 @@ import net.minecraft.world.level.storage.loot.providers.score.ScoreboardNameProv
 
 public class Deserializers {
     public static GsonBuilder createConditionSerializer() {
-        return (new GsonBuilder()).registerTypeAdapter(IntRange.class, new IntRange.Serializer()).registerTypeHierarchyAdapter(NumberProvider.class, NumberProviders.createGsonAdapter()).registerTypeHierarchyAdapter(LootItemCondition.class, LootItemConditions.createGsonAdapter()).registerTypeHierarchyAdapter(ScoreboardNameProvider.class, ScoreboardNameProviders.createGsonAdapter()).registerTypeHierarchyAdapter(LootContext.EntityTarget.class, new LootContext.EntityTarget.Serializer());
+        return (new GsonBuilder())
+                .registerTypeAdapter(IntRange.class, new IntRange.Serializer())
+                .registerTypeHierarchyAdapter(NumberProvider.class, NumberProviders.createGsonAdapter())
+                .registerTypeHierarchyAdapter(LootItemCondition.class, LootItemConditions.createGsonAdapter())
+                .registerTypeHierarchyAdapter(ScoreboardNameProvider.class, ScoreboardNameProviders.createGsonAdapter())
+                .registerTypeHierarchyAdapter(LootContext.EntityTarget.class, new LootContext.EntityTarget.Serializer());
     }
 
     public static GsonBuilder createFunctionSerializer() {
-        return createConditionSerializer().registerTypeHierarchyAdapter(LootPoolEntryContainer.class, LootPoolEntries.createGsonAdapter()).registerTypeHierarchyAdapter(LootItemFunction.class, LootItemFunctions.createGsonAdapter()).registerTypeHierarchyAdapter(NbtProvider.class, NbtProviders.createGsonAdapter());
+        return createConditionSerializer()
+                .registerTypeHierarchyAdapter(LootPoolEntryContainer.class, LootPoolEntries.createGsonAdapter())
+                .registerTypeHierarchyAdapter(LootItemFunction.class, LootItemFunctions.createGsonAdapter())
+                .registerTypeHierarchyAdapter(NbtProvider.class, NbtProviders.createGsonAdapter());
     }
 
     public static GsonBuilder createLootTableSerializer() {

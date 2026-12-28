@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.monster.piglin;
 
 import com.google.common.collect.ImmutableMap;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;

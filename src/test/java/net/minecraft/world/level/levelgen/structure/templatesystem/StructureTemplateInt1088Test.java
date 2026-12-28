@@ -10,6 +10,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.LongTag;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+
 import org.junit.jupiter.api.Test;
 
 class StructureTemplateInt1088Test {
@@ -19,10 +20,8 @@ class StructureTemplateInt1088Test {
         Int1088 z = Int1088.of(Long.MIN_VALUE, -17L);
         BlockPos position = new BlockPos(x, 12, z);
         assertEquals(position, StructureTemplate.transform(position, Mirror.NONE, Rotation.NONE, BlockPos.ZERO));
-        assertEquals(new BlockPos(Int1088.ZERO.subtractSaturated(z), 12, x),
-                StructureTemplate.transform(position, Mirror.NONE, Rotation.CLOCKWISE_90, BlockPos.ZERO));
-        assertEquals(new BlockPos(x, 12, Int1088.ZERO.subtractSaturated(z)),
-                StructureTemplate.transform(position, Mirror.LEFT_RIGHT, Rotation.NONE, BlockPos.ZERO));
+        assertEquals(new BlockPos(Int1088.ZERO.subtractSaturated(z), 12, x), StructureTemplate.transform(position, Mirror.NONE, Rotation.CLOCKWISE_90, BlockPos.ZERO));
+        assertEquals(new BlockPos(x, 12, Int1088.ZERO.subtractSaturated(z)), StructureTemplate.transform(position, Mirror.LEFT_RIGHT, Rotation.NONE, BlockPos.ZERO));
     }
 
     @Test

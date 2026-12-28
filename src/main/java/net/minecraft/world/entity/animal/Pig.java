@@ -1,8 +1,5 @@
 package net.minecraft.world.entity.animal;
 
-import net.minecraft.world.phys.SectorVec3;
-
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -47,8 +44,10 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
+
+import javax.annotation.Nullable;
 
 public class Pig extends Animal implements ItemSteerable, Saddleable {
     private static final EntityDataAccessor<Boolean> DATA_SADDLE_ID = SynchedEntityData.defineId(Pig.class, EntityDataSerializers.BOOLEAN);
@@ -188,14 +187,10 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
 
             for (Pose pose : passenger.getDismountPoses()) {
                 for (int[] aint1 : aint) {
-                    blockpos$mutableblockpos.set(WorldBounds.addBlockOffset(blockpos.getX(), (long) aint1[0]),
-                            blockpos.getY(), WorldBounds.addBlockOffset(blockpos.getZ(), (long) aint1[1]));
+                    blockpos$mutableblockpos.set(WorldBounds.addBlockOffset(blockpos.getX(), (long) aint1[0]), blockpos.getY(), WorldBounds.addBlockOffset(blockpos.getZ(), (long) aint1[1]));
                     double d0 = this.level.getBlockFloorHeight(blockpos$mutableblockpos);
                     if (DismountHelper.isBlockFloorValid(d0)) {
-                        SectorVec3 candidate = SectorVec3.fromBlockAndFraction(
-                                blockpos$mutableblockpos.getX(), 0.5D,
-                                (double) blockpos$mutableblockpos.getY() + d0,
-                                blockpos$mutableblockpos.getZ(), 0.5D);
+                        SectorVec3 candidate = SectorVec3.fromBlockAndFraction(blockpos$mutableblockpos.getX(), 0.5D, (double) blockpos$mutableblockpos.getY() + d0, blockpos$mutableblockpos.getZ(), 0.5D);
                         if (DismountHelper.canExactDismountTo(this.level, passenger, candidate, pose)) {
                             passenger.setPose(pose);
                             return candidate;

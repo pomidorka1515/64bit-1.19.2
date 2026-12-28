@@ -13,18 +13,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
 import com.mojang.math.Matrix4f;
-import java.io.File;
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.nio.file.Path;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Locale;
-import java.util.Optional;
-import java.util.Set;
-import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -54,7 +43,22 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.io.File;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public abstract class Screen extends AbstractContainerEventHandler implements Widget {
@@ -65,16 +69,14 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
     protected final Component title;
     private final List<GuiEventListener> children = Lists.newArrayList();
     private final List<NarratableEntry> narratables = Lists.newArrayList();
-    @Nullable
-    protected Minecraft minecraft;
+    @Nullable protected Minecraft minecraft;
     protected ItemRenderer itemRenderer;
     public int width;
     public int height;
     private final List<Widget> renderables = Lists.newArrayList();
     public boolean passEvents;
     protected Font font;
-    @Nullable
-    private URI clickedLink;
+    @Nullable private URI clickedLink;
     private static final long NARRATE_SUPPRESS_AFTER_INIT_TIME = TimeUnit.SECONDS.toMillis(2L);
     private static final long NARRATE_DELAY_NARRATOR_ENABLED = NARRATE_SUPPRESS_AFTER_INIT_TIME;
     private static final long NARRATE_DELAY_MOUSE_MOVE = 750L;
@@ -83,8 +85,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
     private final ScreenNarrationCollector narrationState = new ScreenNarrationCollector();
     private long narrationSuppressTime = Long.MIN_VALUE;
     private long nextNarrationTime = Long.MAX_VALUE;
-    @Nullable
-    private NarratableEntry lastNarratable;
+    @Nullable private NarratableEntry lastNarratable;
 
     protected Screen(Component pTitle) {
         this.title = pTitle;
@@ -168,7 +169,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
 
     public void renderTooltip(PoseStack pPoseStack, List<Component> pTooltips, Optional<TooltipComponent> pVisualTooltipComponent, int pMouseX, int pMouseY) {
         List<ClientTooltipComponent> list = pTooltips.stream().map(Component::getVisualOrderText).map(ClientTooltipComponent::create).collect(Collectors.toList());
-        pVisualTooltipComponent.ifPresent((p_169399_) -> {
+        pVisualTooltipComponent.ifPresent(p_169399_ -> {
             list.add(1, ClientTooltipComponent.create(p_169399_));
         });
         this.renderTooltipInternal(pPoseStack, list, pMouseX, pMouseY);
@@ -288,8 +289,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         }
     }
 
-    protected void insertText(String pText, boolean pOverwrite) {
-    }
+    protected void insertText(String pText, boolean pOverwrite) {}
 
     public boolean handleComponentClicked(@Nullable Style pStyle) {
         if (pStyle == null) {
@@ -374,14 +374,11 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         return this.children;
     }
 
-    protected void init() {
-    }
+    protected void init() {}
 
-    public void tick() {
-    }
+    public void tick() {}
 
-    public void removed() {
-    }
+    public void removed() {}
 
     public void renderBackground(PoseStack pPoseStack) {
         this.renderBackground(pPoseStack, 0);
@@ -469,9 +466,11 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         } catch (Throwable throwable) {
             CrashReport crashreport = CrashReport.forThrowable(throwable, pErrorDesc);
             CrashReportCategory crashreportcategory = crashreport.addCategory("Affected screen");
-            crashreportcategory.setDetail("Screen name", () -> {
-                return pScreenName;
-            });
+            crashreportcategory.setDetail(
+                    "Screen name",
+                    () -> {
+                        return pScreenName;
+                    });
             throw new ReportedException(crashreport);
         }
     }
@@ -492,8 +491,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         return true;
     }
 
-    public void onFilesDrop(List<Path> pPacks) {
-    }
+    public void onFilesDrop(List<Path> pPacks) {}
 
     private void scheduleNarration(long pDelay, boolean pStopSuppression) {
         this.nextNarrationTime = Util.getMillis() + pDelay;

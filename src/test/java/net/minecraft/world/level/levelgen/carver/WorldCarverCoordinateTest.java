@@ -4,10 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.ChunkPos;
+
 import org.junit.jupiter.api.Test;
 
 class WorldCarverCoordinateTest {
-    @org.junit.jupiter.api.BeforeAll static void bootstrap() {
+    @org.junit.jupiter.api.BeforeAll
+    static void bootstrap() {
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
     }

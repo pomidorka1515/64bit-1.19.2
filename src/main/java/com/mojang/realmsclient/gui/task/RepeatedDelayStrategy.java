@@ -1,21 +1,24 @@
 package com.mojang.realmsclient.gui.task;
 
 import com.mojang.logging.LogUtils;
+
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
 
 @OnlyIn(Dist.CLIENT)
 public interface RepeatedDelayStrategy {
-    RepeatedDelayStrategy CONSTANT = new RepeatedDelayStrategy() {
-        public long delayCyclesAfterSuccess() {
-            return 1L;
-        }
+    RepeatedDelayStrategy CONSTANT =
+            new RepeatedDelayStrategy() {
+                public long delayCyclesAfterSuccess() {
+                    return 1L;
+                }
 
-        public long delayCyclesAfterFailure() {
-            return 1L;
-        }
-    };
+                public long delayCyclesAfterFailure() {
+                    return 1L;
+                }
+            };
 
     long delayCyclesAfterSuccess();
 

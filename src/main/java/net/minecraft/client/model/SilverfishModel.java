@@ -1,6 +1,5 @@
 package net.minecraft.client.model;
 
-import java.util.Arrays;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -11,6 +10,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Arrays;
 
 @OnlyIn(Dist.CLIENT)
 public class SilverfishModel<T extends Entity> extends HierarchicalModel<T> {
@@ -23,12 +24,16 @@ public class SilverfishModel<T extends Entity> extends HierarchicalModel<T> {
 
     public SilverfishModel(ModelPart pRoot) {
         this.root = pRoot;
-        Arrays.setAll(this.bodyParts, (p_170939_) -> {
-            return pRoot.getChild(getSegmentName(p_170939_));
-        });
-        Arrays.setAll(this.bodyLayers, (p_170933_) -> {
-            return pRoot.getChild(getLayerName(p_170933_));
-        });
+        Arrays.setAll(
+                this.bodyParts,
+                p_170939_ -> {
+                    return pRoot.getChild(getSegmentName(p_170939_));
+                });
+        Arrays.setAll(
+                this.bodyLayers,
+                p_170933_ -> {
+                    return pRoot.getChild(getLayerName(p_170933_));
+                });
     }
 
     private static String getLayerName(int pIndex) {
@@ -46,7 +51,12 @@ public class SilverfishModel<T extends Entity> extends HierarchicalModel<T> {
         float f = -3.5F;
 
         for (int i = 0; i < 7; ++i) {
-            partdefinition.addOrReplaceChild(getSegmentName(i), CubeListBuilder.create().texOffs(BODY_TEXS[i][0], BODY_TEXS[i][1]).addBox((float) BODY_SIZES[i][0] * -0.5F, 0.0F, (float) BODY_SIZES[i][2] * -0.5F, (float) BODY_SIZES[i][0], (float) BODY_SIZES[i][1], (float) BODY_SIZES[i][2]), PartPose.offset(0.0F, (float) (24 - BODY_SIZES[i][1]), f));
+            partdefinition.addOrReplaceChild(
+                    getSegmentName(i),
+                    CubeListBuilder.create()
+                            .texOffs(BODY_TEXS[i][0], BODY_TEXS[i][1])
+                            .addBox((float) BODY_SIZES[i][0] * -0.5F, 0.0F, (float) BODY_SIZES[i][2] * -0.5F, (float) BODY_SIZES[i][0], (float) BODY_SIZES[i][1], (float) BODY_SIZES[i][2]),
+                    PartPose.offset(0.0F, (float) (24 - BODY_SIZES[i][1]), f));
             afloat[i] = f;
             if (i < 6) {
                 f += (float) (BODY_SIZES[i][2] + BODY_SIZES[i + 1][2]) * 0.5F;

@@ -5,17 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import java.math.BigDecimal;
-import java.math.BigInteger;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.commands.arguments.coordinates.WorldCoordinate;
 import net.minecraft.core.BlockPos;
@@ -76,9 +66,22 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.ticks.LevelTicks;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 
 /** Real command dispatch and chunk serialization; server services are isolated test doubles. */
 class CommandCoordinateGateTest {
@@ -92,10 +95,18 @@ class CommandCoordinateGateTest {
 
     private static List<BigInteger> matrix() {
         BigInteger one = BigInteger.ONE;
-        return List.of(BigInteger.ZERO, one, one.negate(), one.shiftLeft(53).add(one),
-                one.shiftLeft(127), one.shiftLeft(127).negate(), one.shiftLeft(1024),
-                one.shiftLeft(1024).negate(), new BigDecimal(Double.MAX_VALUE).toBigIntegerExact(),
-                one.shiftLeft(1087).subtract(one), one.shiftLeft(1087).negate());
+        return List.of(
+                BigInteger.ZERO,
+                one,
+                one.negate(),
+                one.shiftLeft(53).add(one),
+                one.shiftLeft(127),
+                one.shiftLeft(127).negate(),
+                one.shiftLeft(1024),
+                one.shiftLeft(1024).negate(),
+                new BigDecimal(Double.MAX_VALUE).toBigIntegerExact(),
+                one.shiftLeft(1087).subtract(one),
+                one.shiftLeft(1087).negate());
     }
 
     @Test
@@ -115,8 +126,7 @@ class CommandCoordinateGateTest {
             assertEquals(expected.subtract(new BigDecimal(floor)).doubleValue(), fraction.getAbsoluteFraction());
             assertEquals(fraction, WorldCoordinate.parseDouble(new StringReader(fraction.toString()), false));
         }
-        for (BigInteger outside : List.of(BigInteger.ONE.shiftLeft(1087),
-                BigInteger.ONE.shiftLeft(1087).negate().subtract(BigInteger.ONE))) {
+        for (BigInteger outside : List.of(BigInteger.ONE.shiftLeft(1087), BigInteger.ONE.shiftLeft(1087).negate().subtract(BigInteger.ONE))) {
             assertThrows(CommandSyntaxException.class, () -> WorldCoordinate.parseInt(new StringReader(outside.toString())));
             assertThrows(CommandSyntaxException.class, () -> WorldCoordinate.parseDouble(new StringReader(outside.toString()), false));
         }
@@ -143,8 +153,7 @@ class CommandCoordinateGateTest {
             // Vertical ranges keep the horizontal edge address intact, including MAX/MIN.
             assertEquals(2, dispatcher.execute("fill " + pos + " " + position(block.above()) + " gold_block", source));
             assertEquals(2, dispatcher.execute("clone " + pos + " " + position(block.above()) + " " + position(block.above(3)), source));
-            for (int y : new int[] {100, 101, 103, 104})
-                assertEquals(Blocks.GOLD_BLOCK.defaultBlockState(), level.getBlockState(new BlockPos(axis, y, axis)));
+            for (int y : new int[] {100, 101, 103, 104}) assertEquals(Blocks.GOLD_BLOCK.defaultBlockState(), level.getBlockState(new BlockPos(axis, y, axis)));
             assertEquals(1, dispatcher.execute("setblock ~ ~6 ~ diamond_block", source));
             assertEquals(1, dispatcher.execute("setblock ^ ^7 ^ emerald_block", source));
             assertEquals(Blocks.DIAMOND_BLOCK.defaultBlockState(), level.getBlockState(block.above(6)));
@@ -165,8 +174,7 @@ class CommandCoordinateGateTest {
                 ProtoChunk loaded = ChunkSerializer.read(level, allocate(TestPoi.class), chunkPos, encoded);
                 assertEquals(chunkPos, loaded.getPos());
                 level.chunks.put(chunkPos, loaded);
-                for (int y : new int[] {100, 101, 103, 104})
-                    assertEquals(Blocks.GOLD_BLOCK.defaultBlockState(), loaded.getBlockState(new BlockPos(axis, y, axis)));
+                for (int y : new int[] {100, 101, 103, 104}) assertEquals(Blocks.GOLD_BLOCK.defaultBlockState(), loaded.getBlockState(new BlockPos(axis, y, axis)));
                 assertEquals(Blocks.DIAMOND_BLOCK.defaultBlockState(), loaded.getBlockState(block.above(6)));
                 assertEquals(Blocks.EMERALD_BLOCK.defaultBlockState(), loaded.getBlockState(block.above(7)));
                 assertEquals(written, ChunkSerializer.write(level, loaded));
@@ -208,8 +216,7 @@ class CommandCoordinateGateTest {
             target.moveTo(origin, 0, 0);
             level.flatFloor = true;
             try {
-                assertEquals(1, dispatcher.execute("spreadplayers " + axis + " " + axis + " 0 1 under 105 false @s",
-                        new Source(level, target, origin)));
+                assertEquals(1, dispatcher.execute("spreadplayers " + axis + " " + axis + " 0 1 under 105 false @s", new Source(level, target, origin)));
             } finally {
                 level.flatFloor = false;
             }
@@ -237,9 +244,8 @@ class CommandCoordinateGateTest {
             var field = Entity.class.getDeclaredField("sectorPosition");
             field.setAccessible(true);
             field.set(player, position);
-            for (var entry : java.util.Map.<String, Object>of(
-                    "positionBlockX", position.blockX(), "positionBlockZ", position.blockZ(),
-                    "positionSubX", position.subX(), "positionSubZ", position.subZ(), "positionY", position.y()).entrySet()) {
+            for (var entry :
+                    java.util.Map.<String, Object>of("positionBlockX", position.blockX(), "positionBlockZ", position.blockZ(), "positionSubX", position.subX(), "positionSubZ", position.subZ(), "positionY", position.y()).entrySet()) {
                 var coordinate = Entity.class.getDeclaredField(entry.getKey());
                 coordinate.setAccessible(true);
                 coordinate.set(player, entry.getValue());
@@ -261,12 +267,10 @@ class CommandCoordinateGateTest {
         TestLevel level = TestLevel.create();
         CommandDispatcher<CommandSourceStack> dispatcher = dispatcher(level);
         Source source = new Source(level, null, SectorVec3.fromBlockAndFraction(0, 0, 100, 0, 0));
-        for (BigInteger outside : List.of(BigInteger.ONE.shiftLeft(1087),
-                BigInteger.ONE.shiftLeft(1087).negate().subtract(BigInteger.ONE))) {
+        for (BigInteger outside : List.of(BigInteger.ONE.shiftLeft(1087), BigInteger.ONE.shiftLeft(1087).negate().subtract(BigInteger.ONE))) {
             String pos = outside + " 100 0";
-            for (String command : List.of("setblock " + pos + " stone", "fill " + pos + " 0 100 0 stone",
-                    "clone 0 100 0 0 100 0 " + pos, "summon minecraft:marker " + pos,
-                    "place template test:single " + pos, "forceload add " + outside + " 0")) {
+            for (String command :
+                    List.of("setblock " + pos + " stone", "fill " + pos + " 0 100 0 stone", "clone 0 100 0 0 100 0 " + pos, "summon minecraft:marker " + pos, "place template test:single " + pos, "forceload add " + outside + " 0")) {
                 assertThrows(CommandSyntaxException.class, () -> dispatcher.execute(command, source), command);
             }
         }
@@ -276,7 +280,9 @@ class CommandCoordinateGateTest {
         assertTrue(source.messages.isEmpty());
     }
 
-    private static String position(BlockPos pos) { return pos.getX() + " " + pos.getY() + " " + pos.getZ(); }
+    private static String position(BlockPos pos) {
+        return pos.getX() + " " + pos.getY() + " " + pos.getZ();
+    }
 
     private static CommandDispatcher<CommandSourceStack> dispatcher(TestLevel level) {
         CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
@@ -296,10 +302,15 @@ class CommandCoordinateGateTest {
 
     private static class Source extends CommandSourceStack {
         final List<Component> messages = new ArrayList<>();
+
         Source(TestLevel level, Entity entity, SectorVec3 position) {
             super(null, position.toExactVec3(), Vec2.ZERO, level, 2, "test", Component.literal("test"), level.getServer(), entity);
         }
-        @Override public void sendSuccess(Component message, boolean broadcast) { messages.add(message); }
+
+        @Override
+        public void sendSuccess(Component message, boolean broadcast) {
+            messages.add(message);
+        }
     }
 
     private static <T> T allocate(Class<T> type) throws Exception {
@@ -309,27 +320,54 @@ class CommandCoordinateGateTest {
     }
 
     private static class MovingEntity extends Entity {
-        MovingEntity(ServerLevel level) { super(EntityType.PIG, level); }
-        @Override public Component getDisplayName() { return Component.literal("test"); }
-        protected void defineSynchedData() { }
-        protected void readAdditionalSaveData(CompoundTag tag) { }
-        protected void addAdditionalSaveData(CompoundTag tag) { }
-        public Packet<?> getAddEntityPacket() { throw new UnsupportedOperationException(); }
+        MovingEntity(ServerLevel level) {
+            super(EntityType.PIG, level);
+        }
+
+        @Override
+        public Component getDisplayName() {
+            return Component.literal("test");
+        }
+
+        protected void defineSynchedData() {}
+
+        protected void readAdditionalSaveData(CompoundTag tag) {}
+
+        protected void addAdditionalSaveData(CompoundTag tag) {}
+
+        public Packet<?> getAddEntityPacket() {
+            throw new UnsupportedOperationException();
+        }
     }
 
     private static class TestPlayer extends ServerPlayer {
-        private TestPlayer() { super(null, null, null, null); }
-        @Override public Component getDisplayName() { return Component.literal("listener"); }
+        private TestPlayer() {
+            super(null, null, null, null);
+        }
+
+        @Override
+        public Component getDisplayName() {
+            return Component.literal("listener");
+        }
     }
 
     private static class CapturingConnection extends ServerGamePacketListenerImpl {
         Packet<?> packet;
-        private CapturingConnection() { super(null, null, null); }
-        @Override public void send(Packet<?> packet) { this.packet = packet; }
+
+        private CapturingConnection() {
+            super(null, null, null);
+        }
+
+        @Override
+        public void send(Packet<?> packet) {
+            this.packet = packet;
+        }
     }
 
     private static class TestStorage extends IOWorker {
-        TestStorage(Path root) { super(root, true, "command-gate"); }
+        TestStorage(Path root) {
+            super(root, true, "command-gate");
+        }
     }
 
     private static class TestLevel extends ServerLevel {
@@ -345,7 +383,10 @@ class CommandCoordinateGateTest {
         Entity spawned;
         SectorVec3 particle;
         boolean flatFloor;
-        private TestLevel() { super(null, null, null, null, null, null, null, false, 0, List.of(), false); }
+
+        private TestLevel() {
+            super(null, null, null, null, null, null, null, false, 0, List.of(), false);
+        }
 
         static TestLevel create() throws Exception {
             TestLevel level = allocate(TestLevel.class);
@@ -353,19 +394,33 @@ class CommandCoordinateGateTest {
             level.server = allocate(TestServer.class);
             level.server.registries = level.registries;
             level.source = allocate(TestChunkSource.class);
-            level.source.light = new ThreadedLevelLightEngine(new LightChunkGetter() {
-                public BlockGetter getChunkForLighting(Int1088 x, Int1088 z) { return null; }
-                public BlockGetter getLevel() { return level; }
-            }, null, false, null, null);
+            level.source.light =
+                    new ThreadedLevelLightEngine(
+                            new LightChunkGetter() {
+                                public BlockGetter getChunkForLighting(Int1088 x, Int1088 z) {
+                                    return null;
+                                }
+
+                                public BlockGetter getLevel() {
+                                    return level;
+                                }
+                            },
+                            null,
+                            false,
+                            null,
+                            null);
             level.chunks = new HashMap<>();
             level.forced = new HashSet<>();
             level.scoreboard = new net.minecraft.server.ServerScoreboard(null);
-            level.data = (net.minecraft.world.level.storage.LevelData) java.lang.reflect.Proxy.newProxyInstance(
-                    net.minecraft.world.level.storage.LevelData.class.getClassLoader(),
-                    new Class<?>[] {net.minecraft.world.level.storage.LevelData.class}, (proxy, method, args) -> {
-                        if (method.getName().equals("getGameTime")) return 0L;
-                        throw new AssertionError("Unexpected level-data call: " + method);
-                    });
+            level.data =
+                    (net.minecraft.world.level.storage.LevelData)
+                            java.lang.reflect.Proxy.newProxyInstance(
+                                    net.minecraft.world.level.storage.LevelData.class.getClassLoader(),
+                                    new Class<?>[] {net.minecraft.world.level.storage.LevelData.class},
+                                    (proxy, method, args) -> {
+                                        if (method.getName().equals("getGameTime")) return 0L;
+                                        throw new AssertionError("Unexpected level-data call: " + method);
+                                    });
             level.ticks = new LevelTicks<>(pos -> true, () -> InactiveProfiler.INSTANCE);
             level.templates = allocate(TestTemplates.class);
             CompoundTag tag = new CompoundTag();
@@ -391,54 +446,150 @@ class CommandCoordinateGateTest {
         }
 
         ProtoChunk chunk(BlockPos pos) {
-            return chunks.computeIfAbsent(new ChunkPos(pos), key -> new ProtoChunk(key, UpgradeData.EMPTY, this,
-                    registries.registryOrThrow(Registry.BIOME_REGISTRY), null));
+            return chunks.computeIfAbsent(new ChunkPos(pos), key -> new ProtoChunk(key, UpgradeData.EMPTY, this, registries.registryOrThrow(Registry.BIOME_REGISTRY), null));
         }
-        @Override public BlockState getBlockState(BlockPos pos) {
+
+        @Override
+        public BlockState getBlockState(BlockPos pos) {
             if (flatFloor) return (pos.getY() <= 100 ? Blocks.STONE : Blocks.AIR).defaultBlockState();
             return chunk(pos).getBlockState(pos);
         }
-        @Override public FluidState getFluidState(BlockPos pos) { return getBlockState(pos).getFluidState(); }
-        @Override public boolean setBlock(BlockPos pos, BlockState state, int flags) {
+
+        @Override
+        public FluidState getFluidState(BlockPos pos) {
+            return getBlockState(pos).getFluidState();
+        }
+
+        @Override
+        public boolean setBlock(BlockPos pos, BlockState state, int flags) {
             return chunk(pos).setBlockState(pos, state, false) != state;
         }
-        @Override public BlockEntity getBlockEntity(BlockPos pos) { return null; }
-        @Override public void blockUpdated(BlockPos pos, Block block) { }
-        @Override public boolean hasChunkAt(BlockPos pos) { return true; }
-        @Override public boolean hasChunksAt(BlockPos from, BlockPos to) { return true; }
-        @Override public boolean isLoaded(BlockPos pos) { return true; }
-        @Override public net.minecraft.world.level.chunk.LevelChunk getChunk(Int1088 x, Int1088 z) { return null; }
-        @Override public boolean setChunkForced(Int1088 x, Int1088 z, boolean add) {
+
+        @Override
+        public BlockEntity getBlockEntity(BlockPos pos) {
+            return null;
+        }
+
+        @Override
+        public void blockUpdated(BlockPos pos, Block block) {}
+
+        @Override
+        public boolean hasChunkAt(BlockPos pos) {
+            return true;
+        }
+
+        @Override
+        public boolean hasChunksAt(BlockPos from, BlockPos to) {
+            return true;
+        }
+
+        @Override
+        public boolean isLoaded(BlockPos pos) {
+            return true;
+        }
+
+        @Override
+        public net.minecraft.world.level.chunk.LevelChunk getChunk(Int1088 x, Int1088 z) {
+            return null;
+        }
+
+        @Override
+        public boolean setChunkForced(Int1088 x, Int1088 z, boolean add) {
             return add ? forced.add(new ChunkPos(x, z)) : forced.remove(new ChunkPos(x, z));
         }
-        @Override public boolean tryAddFreshEntityWithPassengers(Entity entity) { spawned = entity; return true; }
-        @Override public <T extends ParticleOptions> boolean sendParticles(ServerPlayer player, T particle, boolean force,
-                SectorVec3 position, int count, double x, double y, double z, double speed) {
+
+        @Override
+        public boolean tryAddFreshEntityWithPassengers(Entity entity) {
+            spawned = entity;
+            return true;
+        }
+
+        @Override
+        public <T extends ParticleOptions> boolean sendParticles(ServerPlayer player, T particle, boolean force, SectorVec3 position, int count, double x, double y, double z, double speed) {
             this.particle = position;
             return true;
         }
-        @Override public LevelTicks<Block> getBlockTicks() { return ticks; }
-        @Override public StructureTemplateManager getStructureManager() { return templates; }
-        @Override public RegistryAccess registryAccess() { return registries; }
-        @Override public DedicatedServer getServer() { return server; }
-        @Override public ServerChunkCache getChunkSource() { return source; }
-        @Override public int getMinBuildHeight() { return 0; }
-        @Override public int getHeight() { return 128; }
-        @Override public long getGameTime() { return 0; }
-        @Override public net.minecraft.world.level.storage.LevelData getLevelData() { return data; }
-        @Override public net.minecraft.server.ServerScoreboard getScoreboard() { return scoreboard; }
-        @Override public long getSeed() { return 0; }
-        @Override public RandomSource getRandom() { return RandomSource.create(1088); }
-        @Override public net.minecraft.resources.ResourceKey<Level> dimension() { return Level.OVERWORLD; }
-        @Override public DimensionType dimensionType() {
+
+        @Override
+        public LevelTicks<Block> getBlockTicks() {
+            return ticks;
+        }
+
+        @Override
+        public StructureTemplateManager getStructureManager() {
+            return templates;
+        }
+
+        @Override
+        public RegistryAccess registryAccess() {
+            return registries;
+        }
+
+        @Override
+        public DedicatedServer getServer() {
+            return server;
+        }
+
+        @Override
+        public ServerChunkCache getChunkSource() {
+            return source;
+        }
+
+        @Override
+        public int getMinBuildHeight() {
+            return 0;
+        }
+
+        @Override
+        public int getHeight() {
+            return 128;
+        }
+
+        @Override
+        public long getGameTime() {
+            return 0;
+        }
+
+        @Override
+        public net.minecraft.world.level.storage.LevelData getLevelData() {
+            return data;
+        }
+
+        @Override
+        public net.minecraft.server.ServerScoreboard getScoreboard() {
+            return scoreboard;
+        }
+
+        @Override
+        public long getSeed() {
+            return 0;
+        }
+
+        @Override
+        public RandomSource getRandom() {
+            return RandomSource.create(1088);
+        }
+
+        @Override
+        public net.minecraft.resources.ResourceKey<Level> dimension() {
+            return Level.OVERWORLD;
+        }
+
+        @Override
+        public DimensionType dimensionType() {
             return registries.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY).getOrThrow(BuiltinDimensionTypes.OVERWORLD);
         }
     }
 
     private static class TestTemplates extends StructureTemplateManager {
         StructureTemplate template;
-        private TestTemplates() { super(null, null); }
-        @Override public Optional<StructureTemplate> get(ResourceLocation id) {
+
+        private TestTemplates() {
+            super(null, null);
+        }
+
+        @Override
+        public Optional<StructureTemplate> get(ResourceLocation id) {
             assertEquals(new ResourceLocation("test:single"), id);
             return Optional.of(template);
         }
@@ -446,20 +597,44 @@ class CommandCoordinateGateTest {
 
     private static class TestServer extends DedicatedServer {
         RegistryAccess.Frozen registries;
-        private TestServer() { super(null, null, null, null, null, null, null); }
-        @Override public RegistryAccess.Frozen registryAccess() { return registries; }
-        @Override public net.minecraft.server.packs.resources.ResourceManager getResourceManager() { return null; }
+
+        private TestServer() {
+            super(null, null, null, null, null, null, null);
+        }
+
+        @Override
+        public RegistryAccess.Frozen registryAccess() {
+            return registries;
+        }
+
+        @Override
+        public net.minecraft.server.packs.resources.ResourceManager getResourceManager() {
+            return null;
+        }
     }
 
     private static class TestChunkSource extends ServerChunkCache {
         ThreadedLevelLightEngine light;
-        private TestChunkSource() { super(null, null, null, null, null, 0, 0, false, null, null); }
-        @Override public ThreadedLevelLightEngine getLightEngine() { return light; }
-        @Override public <T> void addRegionTicket(net.minecraft.server.level.TicketType<T> type, ChunkPos pos, int distance, T value) { }
+
+        private TestChunkSource() {
+            super(null, null, null, null, null, 0, 0, false, null, null);
+        }
+
+        @Override
+        public ThreadedLevelLightEngine getLightEngine() {
+            return light;
+        }
+
+        @Override
+        public <T> void addRegionTicket(net.minecraft.server.level.TicketType<T> type, ChunkPos pos, int distance, T value) {}
     }
 
     private static class TestPoi extends PoiManager {
-        private TestPoi() { super(null, false, null, null); }
-        @Override public void checkConsistencyWithBlocks(ChunkPos pos, LevelChunkSection section) { }
+        private TestPoi() {
+            super(null, false, null, null);
+        }
+
+        @Override
+        public void checkConsistencyWithBlocks(ChunkPos pos, LevelChunkSection section) {}
     }
 }

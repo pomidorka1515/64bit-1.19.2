@@ -2,9 +2,9 @@ package net.minecraft.world.level.levelgen.structure.structures;
 
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
+
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import java.util.List;
-import java.util.Set;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,9 +27,11 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 
+import java.util.List;
+import java.util.Set;
+
 public class OceanMonumentPieces {
-    private OceanMonumentPieces() {
-    }
+    private OceanMonumentPieces() {}
 
     static class FitDoubleXRoom implements OceanMonumentPieces.MonumentRoomFitter {
         public boolean fits(OceanMonumentPieces.RoomDefinition p_228592_) {
@@ -45,7 +47,10 @@ public class OceanMonumentPieces {
 
     static class FitDoubleXYRoom implements OceanMonumentPieces.MonumentRoomFitter {
         public boolean fits(OceanMonumentPieces.RoomDefinition p_228599_) {
-            if (p_228599_.hasOpening[Direction.EAST.get3DDataValue()] && !p_228599_.connections[Direction.EAST.get3DDataValue()].claimed && p_228599_.hasOpening[Direction.UP.get3DDataValue()] && !p_228599_.connections[Direction.UP.get3DDataValue()].claimed) {
+            if (p_228599_.hasOpening[Direction.EAST.get3DDataValue()]
+                    && !p_228599_.connections[Direction.EAST.get3DDataValue()].claimed
+                    && p_228599_.hasOpening[Direction.UP.get3DDataValue()]
+                    && !p_228599_.connections[Direction.UP.get3DDataValue()].claimed) {
                 OceanMonumentPieces.RoomDefinition oceanmonumentpieces$roomdefinition = p_228599_.connections[Direction.EAST.get3DDataValue()];
                 return oceanmonumentpieces$roomdefinition.hasOpening[Direction.UP.get3DDataValue()] && !oceanmonumentpieces$roomdefinition.connections[Direction.UP.get3DDataValue()].claimed;
             } else {
@@ -76,7 +81,10 @@ public class OceanMonumentPieces {
 
     static class FitDoubleYZRoom implements OceanMonumentPieces.MonumentRoomFitter {
         public boolean fits(OceanMonumentPieces.RoomDefinition p_228613_) {
-            if (p_228613_.hasOpening[Direction.NORTH.get3DDataValue()] && !p_228613_.connections[Direction.NORTH.get3DDataValue()].claimed && p_228613_.hasOpening[Direction.UP.get3DDataValue()] && !p_228613_.connections[Direction.UP.get3DDataValue()].claimed) {
+            if (p_228613_.hasOpening[Direction.NORTH.get3DDataValue()]
+                    && !p_228613_.connections[Direction.NORTH.get3DDataValue()].claimed
+                    && p_228613_.hasOpening[Direction.UP.get3DDataValue()]
+                    && !p_228613_.connections[Direction.UP.get3DDataValue()].claimed) {
                 OceanMonumentPieces.RoomDefinition oceanmonumentpieces$roomdefinition = p_228613_.connections[Direction.NORTH.get3DDataValue()];
                 return oceanmonumentpieces$roomdefinition.hasOpening[Direction.UP.get3DDataValue()] && !oceanmonumentpieces$roomdefinition.connections[Direction.UP.get3DDataValue()].claimed;
             } else {
@@ -123,7 +131,11 @@ public class OceanMonumentPieces {
 
     static class FitSimpleTopRoom implements OceanMonumentPieces.MonumentRoomFitter {
         public boolean fits(OceanMonumentPieces.RoomDefinition p_228634_) {
-            return !p_228634_.hasOpening[Direction.WEST.get3DDataValue()] && !p_228634_.hasOpening[Direction.EAST.get3DDataValue()] && !p_228634_.hasOpening[Direction.NORTH.get3DDataValue()] && !p_228634_.hasOpening[Direction.SOUTH.get3DDataValue()] && !p_228634_.hasOpening[Direction.UP.get3DDataValue()];
+            return !p_228634_.hasOpening[Direction.WEST.get3DDataValue()]
+                    && !p_228634_.hasOpening[Direction.EAST.get3DDataValue()]
+                    && !p_228634_.hasOpening[Direction.NORTH.get3DDataValue()]
+                    && !p_228634_.hasOpening[Direction.SOUTH.get3DDataValue()]
+                    && !p_228634_.hasOpening[Direction.UP.get3DDataValue()];
         }
 
         public OceanMonumentPieces.OceanMonumentPiece create(Direction p_228636_, OceanMonumentPieces.RoomDefinition p_228637_, RandomSource p_228638_) {
@@ -1365,8 +1377,7 @@ public class OceanMonumentPieces {
             super(pType, pTag);
         }
 
-        protected void addAdditionalSaveData(StructurePieceSerializationContext pContext, CompoundTag pTag) {
-        }
+        protected void addAdditionalSaveData(StructurePieceSerializationContext pContext, CompoundTag pTag) {}
 
         protected void generateWaterBox(WorldGenLevel pLevel, BoundingBox pBoundingBox, int pX1, int pY1, int pZ1, int pX2, int pY2, int pZ2) {
             for (int i = pY1; i <= pY2; ++i) {
@@ -1417,8 +1428,7 @@ public class OceanMonumentPieces {
             Int1088 j = this.getWorldZ(pMinX, pMinZ);
             Int1088 k = this.getWorldX(pMaxX, pMaxZ);
             Int1088 l = this.getWorldZ(pMaxX, pMaxZ);
-            return pBox.intersects(i.compareTo(k) <= 0 ? i : k, j.compareTo(l) <= 0 ? j : l,
-                i.compareTo(k) >= 0 ? i : k, j.compareTo(l) >= 0 ? j : l);
+            return pBox.intersects(i.compareTo(k) <= 0 ? i : k, j.compareTo(l) <= 0 ? j : l, i.compareTo(k) >= 0 ? i : k, j.compareTo(l) >= 0 ? j : l);
         }
 
         protected boolean spawnElder(WorldGenLevel pLevel, BoundingBox pBox, int pX, int pY, int pZ) {
@@ -1457,7 +1467,12 @@ public class OceanMonumentPieces {
                 this.generateBoxOnFillOnly(pLevel, pBox, 1, 4, 1, 6, 4, 6, BASE_GRAY);
             }
 
-            boolean flag = this.mainDesign != 0 && pRandom.nextBoolean() && !this.roomDefinition.hasOpening[Direction.DOWN.get3DDataValue()] && !this.roomDefinition.hasOpening[Direction.UP.get3DDataValue()] && this.roomDefinition.countOpenings() > 1;
+            boolean flag =
+                    this.mainDesign != 0
+                            && pRandom.nextBoolean()
+                            && !this.roomDefinition.hasOpening[Direction.DOWN.get3DDataValue()]
+                            && !this.roomDefinition.hasOpening[Direction.UP.get3DDataValue()]
+                            && this.roomDefinition.countOpenings() > 1;
             if (this.mainDesign == 0) {
                 this.generateBox(pLevel, pBox, 0, 1, 0, 2, 1, 2, BASE_LIGHT, BASE_LIGHT, false);
                 this.generateBox(pLevel, pBox, 0, 3, 0, 2, 3, 2, BASE_LIGHT, BASE_LIGHT, false);

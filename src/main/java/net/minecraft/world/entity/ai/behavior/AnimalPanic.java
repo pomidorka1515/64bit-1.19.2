@@ -1,8 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.Optional;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
@@ -15,6 +14,10 @@ import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.SectorVec3;
+
+import java.util.Optional;
+
+import javax.annotation.Nullable;
 
 public class AnimalPanic extends Behavior<PathfinderMob> {
     private static final int PANIC_MIN_DURATION = 100;
@@ -46,8 +49,7 @@ public class AnimalPanic extends Behavior<PathfinderMob> {
         if (pOwner.getNavigation().isDone()) {
             SectorVec3 target = this.getPanicPos(pOwner, pLevel);
             if (target != null) {
-                pOwner.getBrain().setMemory(MemoryModuleType.WALK_TARGET,
-                        new WalkTarget(target, this.speedMultiplier, 0));
+                pOwner.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(target, this.speedMultiplier, 0));
             }
         }
     }
@@ -58,8 +60,7 @@ public class AnimalPanic extends Behavior<PathfinderMob> {
             Optional<BlockPos> optional = this.lookForWater(pLevel, pPathfinder);
             if (optional.isPresent()) {
                 BlockPos position = optional.get();
-                return SectorVec3.fromBlockAndFraction(position.getX(), 0.5D, position.getY(),
-                        position.getZ(), 0.5D);
+                return SectorVec3.fromBlockAndFraction(position.getX(), 0.5D, position.getY(), position.getZ(), 0.5D);
             }
         }
 
@@ -68,8 +69,14 @@ public class AnimalPanic extends Behavior<PathfinderMob> {
 
     private Optional<BlockPos> lookForWater(BlockGetter pLevel, Entity pEntity) {
         BlockPos blockpos = pEntity.blockPosition();
-        return !pLevel.getBlockState(blockpos).getCollisionShape(pLevel, blockpos).isEmpty() ? Optional.empty() : BlockPos.findClosestMatch(blockpos, 5, 1, (p_196646_) -> {
-            return pLevel.getFluidState(p_196646_).is(FluidTags.WATER);
-        });
+        return !pLevel.getBlockState(blockpos).getCollisionShape(pLevel, blockpos).isEmpty()
+                ? Optional.empty()
+                : BlockPos.findClosestMatch(
+                        blockpos,
+                        5,
+                        1,
+                        p_196646_ -> {
+                            return pLevel.getFluidState(p_196646_).is(FluidTags.WATER);
+                        });
     }
 }

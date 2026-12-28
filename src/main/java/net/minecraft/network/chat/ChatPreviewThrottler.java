@@ -2,12 +2,12 @@ package net.minecraft.network.chat;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
+
 import javax.annotation.Nullable;
 
 public class ChatPreviewThrottler {
     private final AtomicReference<ChatPreviewThrottler.Request> scheduledRequest = new AtomicReference<>();
-    @Nullable
-    private CompletableFuture<?> runningRequest;
+    @Nullable private CompletableFuture<?> runningRequest;
 
     public void tick() {
         if (this.runningRequest != null && this.runningRequest.isDone()) {

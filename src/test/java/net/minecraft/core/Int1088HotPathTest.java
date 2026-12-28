@@ -1,10 +1,12 @@
 package net.minecraft.core;
 
 import static net.minecraft.core.Int1088Test.*;
+
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.math.BigInteger;
 import org.junit.jupiter.api.Test;
+
+import java.math.BigInteger;
 
 class Int1088HotPathTest {
     private static volatile Int1088 sink;
@@ -50,8 +52,7 @@ class Int1088HotPathTest {
 
     private static void checkIndex(BigInteger query, BigInteger base, Int1088 first, Int1088 last, long size) {
         BigInteger delta = query.subtract(base);
-        int expected = delta.signum() >= 0 && delta.compareTo(BigInteger.valueOf(size)) < 0
-                ? delta.intValueExact() >>> 4 : -1;
+        int expected = delta.signum() >= 0 && delta.compareTo(BigInteger.valueOf(size)) < 0 ? delta.intValueExact() >>> 4 : -1;
         Int1088 coordinate = value(query);
         assertEquals(expected, coordinate.boundedSectionIndex(first, last, size));
         long[] words = new long[Int1088.LIMBS];

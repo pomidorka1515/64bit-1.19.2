@@ -2,14 +2,17 @@ package net.minecraft.client.main;
 
 import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.blaze3d.platform.DisplayData;
-import java.io.File;
-import java.net.Proxy;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.User;
 import net.minecraft.client.resources.AssetIndex;
 import net.minecraft.client.resources.DirectAssetIndex;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.io.File;
+import java.net.Proxy;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class GameConfig {
@@ -32,8 +35,7 @@ public class GameConfig {
         public final File gameDirectory;
         public final File resourcePackDirectory;
         public final File assetDirectory;
-        @Nullable
-        public final String assetIndex;
+        @Nullable public final String assetIndex;
 
         public FolderData(File pGameDirectory, File pResourcePackDirectory, File pAssetDirectory, @Nullable String pAssetIndex) {
             this.gameDirectory = pGameDirectory;
@@ -66,8 +68,7 @@ public class GameConfig {
 
     @OnlyIn(Dist.CLIENT)
     public static class ServerData {
-        @Nullable
-        public final String hostname;
+        @Nullable public final String hostname;
         public final int port;
 
         public ServerData(@Nullable String pHostname, int pPort) {

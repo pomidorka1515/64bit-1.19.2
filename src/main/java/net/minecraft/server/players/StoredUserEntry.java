@@ -1,11 +1,11 @@
 package net.minecraft.server.players;
 
 import com.google.gson.JsonObject;
+
 import javax.annotation.Nullable;
 
 public abstract class StoredUserEntry<T> {
-    @Nullable
-    private final T user;
+    @Nullable private final T user;
 
     public StoredUserEntry(@Nullable T pUser) {
         this.user = pUser;

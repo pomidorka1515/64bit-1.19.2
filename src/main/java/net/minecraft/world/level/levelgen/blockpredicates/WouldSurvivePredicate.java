@@ -2,21 +2,28 @@ package net.minecraft.world.level.levelgen.blockpredicates;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class WouldSurvivePredicate implements BlockPredicate {
-    public static final Codec<WouldSurvivePredicate> CODEC = RecordCodecBuilder.create((p_190577_) -> {
-        return p_190577_.group(net.minecraft.world.level.levelgen.WorldgenPlacementCodecs.optionalField(Vec3i.offsetCodec(16), "offset", Vec3i.ZERO).forGetter((p_190581_) -> {
-                            return p_190581_.offset;
-                        }),
-                                BlockState.CODEC.fieldOf("state").forGetter((p_190579_) -> {
-                                    return p_190579_.state;
-                                }))
-                .apply(p_190577_, WouldSurvivePredicate::new);
-    });
+    public static final Codec<WouldSurvivePredicate> CODEC =
+            RecordCodecBuilder.create(p_190577_ -> {
+                return p_190577_
+                        .group(
+                                net.minecraft.world.level.levelgen.WorldgenPlacementCodecs.optionalField(Vec3i.offsetCodec(16), "offset", Vec3i.ZERO)
+                                        .forGetter(p_190581_ -> {
+                                            return p_190581_.offset;
+                                        }),
+                                BlockState.CODEC
+                                        .fieldOf("state")
+                                        .forGetter(p_190579_ -> {
+                                            return p_190579_.state;
+                                        }))
+                        .apply(p_190577_, WouldSurvivePredicate::new);
+            });
     private final Vec3i offset;
     private final BlockState state;
 

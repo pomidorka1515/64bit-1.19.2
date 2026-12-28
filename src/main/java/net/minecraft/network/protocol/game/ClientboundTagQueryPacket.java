@@ -1,14 +1,14 @@
 package net.minecraft.network.protocol.game;
 
-import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
+import javax.annotation.Nullable;
+
 public class ClientboundTagQueryPacket implements Packet<ClientGamePacketListener> {
     private final int transactionId;
-    @Nullable
-    private final CompoundTag tag;
+    @Nullable private final CompoundTag tag;
 
     public ClientboundTagQueryPacket(int pTransactionId, @Nullable CompoundTag pTag) {
         this.transactionId = pTransactionId;

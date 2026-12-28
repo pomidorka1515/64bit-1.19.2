@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.ai.behavior.warden;
 
 import com.google.common.collect.ImmutableMap;
+
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -25,7 +26,17 @@ public class SonicBoom extends Behavior<Warden> {
     private static final int DURATION = Mth.ceil(60.0F);
 
     public SonicBoom() {
-        super(ImmutableMap.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT, MemoryModuleType.SONIC_BOOM_COOLDOWN, MemoryStatus.VALUE_ABSENT, MemoryModuleType.SONIC_BOOM_SOUND_COOLDOWN, MemoryStatus.REGISTERED, MemoryModuleType.SONIC_BOOM_SOUND_DELAY, MemoryStatus.REGISTERED), DURATION);
+        super(
+                ImmutableMap.of(
+                        MemoryModuleType.ATTACK_TARGET,
+                        MemoryStatus.VALUE_PRESENT,
+                        MemoryModuleType.SONIC_BOOM_COOLDOWN,
+                        MemoryStatus.VALUE_ABSENT,
+                        MemoryModuleType.SONIC_BOOM_SOUND_COOLDOWN,
+                        MemoryStatus.REGISTERED,
+                        MemoryModuleType.SONIC_BOOM_SOUND_DELAY,
+                        MemoryStatus.REGISTERED),
+                DURATION);
     }
 
     protected boolean checkExtraStartConditions(ServerLevel pLevel, Warden pOwner) {
@@ -44,16 +55,20 @@ public class SonicBoom extends Behavior<Warden> {
     }
 
     protected void tick(ServerLevel pLevel, Warden pOwner, long pGameTime) {
-        pOwner.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).ifPresent((p_217718_) -> {
-            pOwner.getLookControl().setLookAtExact(p_217718_.exactEyePosition(),
-                    (float) pOwner.getHeadRotSpeed(), (float) pOwner.getMaxHeadXRot());
-        });
+        pOwner.getBrain()
+                .getMemory(MemoryModuleType.ATTACK_TARGET)
+                .ifPresent(p_217718_ -> {
+                    pOwner.getLookControl().setLookAtExact(p_217718_.exactEyePosition(), (float) pOwner.getHeadRotSpeed(), (float) pOwner.getMaxHeadXRot());
+                });
         if (!pOwner.getBrain().hasMemoryValue(MemoryModuleType.SONIC_BOOM_SOUND_DELAY) && !pOwner.getBrain().hasMemoryValue(MemoryModuleType.SONIC_BOOM_SOUND_COOLDOWN)) {
             pOwner.getBrain().setMemoryWithExpiry(MemoryModuleType.SONIC_BOOM_SOUND_COOLDOWN, Unit.INSTANCE, (long) (DURATION - TICKS_BEFORE_PLAYING_SOUND));
-            pOwner.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).filter(pOwner::canTargetEntity).filter((p_217707_) -> {
-                                                                                                                 return pOwner.closerThan(p_217707_, 15.0D, 20.0D);
-                                                                                                             })
-                    .ifPresent((p_217704_) -> {
+            pOwner.getBrain()
+                    .getMemory(MemoryModuleType.ATTACK_TARGET)
+                    .filter(pOwner::canTargetEntity)
+                    .filter(p_217707_ -> {
+                        return pOwner.closerThan(p_217707_, 15.0D, 20.0D);
+                    })
+                    .ifPresent(p_217704_ -> {
                         net.minecraft.world.phys.SectorVec3 origin = pOwner.sectorPosition().add(0.0D, (double) 1.6F, 0.0D);
                         Vec3 vec31 = p_217704_.exactEyePosition().relativeTo(origin);
                         Vec3 vec32 = vec31.normalize();

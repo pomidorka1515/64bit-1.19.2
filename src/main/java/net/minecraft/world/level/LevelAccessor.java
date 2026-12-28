@@ -1,6 +1,5 @@
 package net.minecraft.world.level;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
@@ -24,6 +23,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.ticks.LevelTickAccess;
 import net.minecraft.world.ticks.ScheduledTick;
 import net.minecraft.world.ticks.TickPriority;
+
+import javax.annotation.Nullable;
 
 public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess {
     default long dayTime() {
@@ -83,8 +84,7 @@ public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess {
 
     RandomSource getRandom();
 
-    default void blockUpdated(BlockPos pPos, Block pBlock) {
-    }
+    default void blockUpdated(BlockPos pPos, Block pBlock) {}
 
     default void neighborShapeChanged(Direction p_220411_, BlockState p_220412_, BlockPos p_220413_, BlockPos p_220414_, int p_220415_, int p_220416_) {
         NeighborUpdater.executeShapeUpdate(this, p_220411_, p_220412_, p_220413_, p_220414_, p_220415_, p_220416_ - 1);

@@ -22,7 +22,23 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
 public class NetherFossilPieces {
-    private static final ResourceLocation[] FOSSILS = new ResourceLocation[] {new ResourceLocation("nether_fossils/fossil_1"), new ResourceLocation("nether_fossils/fossil_2"), new ResourceLocation("nether_fossils/fossil_3"), new ResourceLocation("nether_fossils/fossil_4"), new ResourceLocation("nether_fossils/fossil_5"), new ResourceLocation("nether_fossils/fossil_6"), new ResourceLocation("nether_fossils/fossil_7"), new ResourceLocation("nether_fossils/fossil_8"), new ResourceLocation("nether_fossils/fossil_9"), new ResourceLocation("nether_fossils/fossil_10"), new ResourceLocation("nether_fossils/fossil_11"), new ResourceLocation("nether_fossils/fossil_12"), new ResourceLocation("nether_fossils/fossil_13"), new ResourceLocation("nether_fossils/fossil_14")};
+    private static final ResourceLocation[] FOSSILS =
+            new ResourceLocation[] {
+                new ResourceLocation("nether_fossils/fossil_1"),
+                new ResourceLocation("nether_fossils/fossil_2"),
+                new ResourceLocation("nether_fossils/fossil_3"),
+                new ResourceLocation("nether_fossils/fossil_4"),
+                new ResourceLocation("nether_fossils/fossil_5"),
+                new ResourceLocation("nether_fossils/fossil_6"),
+                new ResourceLocation("nether_fossils/fossil_7"),
+                new ResourceLocation("nether_fossils/fossil_8"),
+                new ResourceLocation("nether_fossils/fossil_9"),
+                new ResourceLocation("nether_fossils/fossil_10"),
+                new ResourceLocation("nether_fossils/fossil_11"),
+                new ResourceLocation("nether_fossils/fossil_12"),
+                new ResourceLocation("nether_fossils/fossil_13"),
+                new ResourceLocation("nether_fossils/fossil_14")
+            };
 
     public static void addPieces(StructureTemplateManager pStructureManager, StructurePieceAccessor pPieces, RandomSource pRandom, BlockPos pPos) {
         Rotation rotation = Rotation.getRandom(pRandom);
@@ -35,9 +51,13 @@ public class NetherFossilPieces {
         }
 
         public NetherFossilPiece(StructureTemplateManager pStructureManager, CompoundTag pTag) {
-            super(StructurePieceType.NETHER_FOSSIL, pTag, pStructureManager, (p_228568_) -> {
-                return makeSettings(Rotation.valueOf(pTag.getString("Rot")));
-            });
+            super(
+                    StructurePieceType.NETHER_FOSSIL,
+                    pTag,
+                    pStructureManager,
+                    p_228568_ -> {
+                        return makeSettings(Rotation.valueOf(pTag.getString("Rot")));
+                    });
         }
 
         private static StructurePlaceSettings makeSettings(Rotation pRotation) {
@@ -49,8 +69,7 @@ public class NetherFossilPieces {
             pTag.putString("Rot", this.placeSettings.getRotation().name());
         }
 
-        protected void handleDataMarker(String pName, BlockPos pPos, ServerLevelAccessor pLevel, RandomSource pRandom, BoundingBox pBox) {
-        }
+        protected void handleDataMarker(String pName, BlockPos pPos, ServerLevelAccessor pLevel, RandomSource pRandom, BoundingBox pBox) {}
 
         public void postProcess(WorldGenLevel pLevel, StructureManager pStructureManager, ChunkGenerator pGenerator, RandomSource pRandom, BoundingBox pBox, ChunkPos pChunkPos, BlockPos pPos) {
             pBox.encapsulate(this.template.getBoundingBox(this.placeSettings, this.templatePosition));

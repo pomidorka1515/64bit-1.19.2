@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.feature.foliageplacers;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.Registry;
 
 public class FoliagePlacerType<P extends FoliagePlacer> {

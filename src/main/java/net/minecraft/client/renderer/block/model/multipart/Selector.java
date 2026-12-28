@@ -7,12 +7,7 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import java.lang.reflect.Type;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
+
 import net.minecraft.client.renderer.block.model.MultiVariant;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.block.Block;
@@ -20,6 +15,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.lang.reflect.Type;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 @OnlyIn(Dist.CLIENT)
 public class Selector {
@@ -71,16 +73,20 @@ public class Selector {
                 throw new JsonParseException("No elements found in selector");
             } else if (set.size() == 1) {
                 if (pJson.has("OR")) {
-                    List<Condition> list1 = Streams.stream(GsonHelper.getAsJsonArray(pJson, "OR")).map((p_112038_) -> {
-                                                                                                          return getCondition(p_112038_.getAsJsonObject());
-                                                                                                      })
-                                                    .collect(Collectors.toList());
+                    List<Condition> list1 =
+                            Streams.stream(GsonHelper.getAsJsonArray(pJson, "OR"))
+                                    .map(p_112038_ -> {
+                                        return getCondition(p_112038_.getAsJsonObject());
+                                    })
+                                    .collect(Collectors.toList());
                     return new OrCondition(list1);
                 } else if (pJson.has("AND")) {
-                    List<Condition> list = Streams.stream(GsonHelper.getAsJsonArray(pJson, "AND")).map((p_112028_) -> {
-                                                                                                          return getCondition(p_112028_.getAsJsonObject());
-                                                                                                      })
-                                                   .collect(Collectors.toList());
+                    List<Condition> list =
+                            Streams.stream(GsonHelper.getAsJsonArray(pJson, "AND"))
+                                    .map(p_112028_ -> {
+                                        return getCondition(p_112028_.getAsJsonObject());
+                                    })
+                                    .collect(Collectors.toList());
                     return new AndCondition(list);
                 } else {
                     return getKeyValueCondition(set.iterator().next());

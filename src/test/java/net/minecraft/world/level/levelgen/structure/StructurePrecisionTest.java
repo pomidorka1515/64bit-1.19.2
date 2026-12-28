@@ -2,8 +2,6 @@ package net.minecraft.world.level.levelgen.structure;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.HashSet;
-import java.util.Set;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -24,13 +22,16 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.util.HashSet;
+import java.util.Set;
+
 class StructurePrecisionTest {
-    private static final long[] ORIGINS = {0L, 52999999999999981L, -52999999999999981L,
-            Long.MAX_VALUE - 512L, Long.MIN_VALUE + 512L};
+    private static final long[] ORIGINS = {0L, 52999999999999981L, -52999999999999981L, Long.MAX_VALUE - 512L, Long.MIN_VALUE + 512L};
 
     @BeforeAll
     static void bootstrap() {
@@ -107,7 +108,6 @@ class StructurePrecisionTest {
 
         protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {}
 
-        public void postProcess(WorldGenLevel level, StructureManager manager, ChunkGenerator generator,
-                RandomSource random, BoundingBox box, ChunkPos chunk, BlockPos pos) {}
+        public void postProcess(WorldGenLevel level, StructureManager manager, ChunkGenerator generator, RandomSource random, BoundingBox box, ChunkPos chunk, BlockPos pos) {}
     }
 }

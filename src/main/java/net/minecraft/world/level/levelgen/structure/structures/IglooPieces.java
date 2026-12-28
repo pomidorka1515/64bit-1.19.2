@@ -1,7 +1,7 @@
 package net.minecraft.world.level.levelgen.structure.structures;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.Map;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -28,6 +28,8 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+
+import java.util.Map;
 
 public class IglooPieces {
     public static final int GENERATION_HEIGHT = 90;
@@ -56,9 +58,13 @@ public class IglooPieces {
         }
 
         public IglooPiece(StructureTemplateManager pStructureTemplateManager, CompoundTag pTag) {
-            super(StructurePieceType.IGLOO, pTag, pStructureTemplateManager, (p_227589_) -> {
-                return makeSettings(Rotation.valueOf(pTag.getString("Rot")), p_227589_);
-            });
+            super(
+                    StructurePieceType.IGLOO,
+                    pTag,
+                    pStructureTemplateManager,
+                    p_227589_ -> {
+                        return makeSettings(Rotation.valueOf(pTag.getString("Rot")), p_227589_);
+                    });
         }
 
         private static StructurePlaceSettings makeSettings(Rotation pRotation, ResourceLocation pLocation) {
@@ -88,7 +94,10 @@ public class IglooPieces {
             ResourceLocation resourcelocation = new ResourceLocation(this.templateName);
             StructurePlaceSettings structureplacesettings = makeSettings(this.placeSettings.getRotation(), resourcelocation);
             BlockPos blockpos = IglooPieces.OFFSETS.get(resourcelocation);
-            BlockPos blockpos1 = this.templatePosition.offset(StructureTemplate.calculateRelativePosition(structureplacesettings, new BlockPos(net.minecraft.core.Int1088.fromLong(3).subtractSaturated(blockpos.getX()), 0, net.minecraft.core.Int1088.ZERO.subtractSaturated(blockpos.getZ()))));
+            BlockPos blockpos1 =
+                    this.templatePosition.offset(
+                            StructureTemplate.calculateRelativePosition(
+                                    structureplacesettings, new BlockPos(net.minecraft.core.Int1088.fromLong(3).subtractSaturated(blockpos.getX()), 0, net.minecraft.core.Int1088.ZERO.subtractSaturated(blockpos.getZ()))));
             int i = pLevel.getHeight(Heightmap.Types.WORLD_SURFACE_WG, blockpos1.getX(), blockpos1.getZ());
             BlockPos blockpos2 = this.templatePosition;
             this.templatePosition = this.templatePosition.offset(0, i - 90 - 1, 0);

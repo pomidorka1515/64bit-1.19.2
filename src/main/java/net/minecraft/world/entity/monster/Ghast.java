@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.monster;
 
-import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -32,6 +31,8 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.EnumSet;
+
 public class Ghast extends FlyingMob implements Enemy {
     private static final EntityDataAccessor<Boolean> DATA_IS_CHARGING = SynchedEntityData.defineId(Ghast.class, EntityDataSerializers.BOOLEAN);
     private int explosionPower = 1;
@@ -46,9 +47,17 @@ public class Ghast extends FlyingMob implements Enemy {
         this.goalSelector.addGoal(5, new Ghast.RandomFloatAroundGoal(this));
         this.goalSelector.addGoal(7, new Ghast.GhastLookGoal(this));
         this.goalSelector.addGoal(7, new Ghast.GhastShootFireballGoal(this));
-        this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, (p_32755_) -> {
-            return Math.abs(p_32755_.getY() - this.getY()) <= 4.0D;
-        }));
+        this.targetSelector.addGoal(
+                1,
+                new NearestAttackableTargetGoal<>(
+                        this,
+                        Player.class,
+                        10,
+                        true,
+                        false,
+                        p_32755_ -> {
+                            return Math.abs(p_32755_.getY() - this.getY()) <= 4.0D;
+                        }));
     }
 
     public boolean isCharging() {
@@ -249,8 +258,7 @@ public class Ghast extends FlyingMob implements Enemy {
                     if (this.chargeTime == 20) {
                         double d1 = 4.0D;
                         Vec3 vec3 = this.ghast.getViewVector(1.0F);
-                        Vec3 targetDelta = livingentity.sectorPosition().relativeTo(
-                                this.ghast.sectorPosition().add(vec3.x * 4.0D, 0.5D, vec3.z * 4.0D));
+                        Vec3 targetDelta = livingentity.sectorPosition().relativeTo(this.ghast.sectorPosition().add(vec3.x * 4.0D, 0.5D, vec3.z * 4.0D));
                         double d2 = targetDelta.x;
                         double d3 = livingentity.getY(0.5D) - (0.5D + this.ghast.getY(0.5D));
                         double d4 = targetDelta.z;
@@ -259,8 +267,7 @@ public class Ghast extends FlyingMob implements Enemy {
                         }
 
                         LargeFireball largefireball = new LargeFireball(level, this.ghast, d2, d3, d4, this.ghast.getExplosionPower());
-                        largefireball.applyExactPosition(this.ghast.sectorPosition().add(vec3.x * 4.0D,
-                                this.ghast.getY(0.5D) + 0.5D - this.ghast.getY(), vec3.z * 4.0D));
+                        largefireball.applyExactPosition(this.ghast.sectorPosition().add(vec3.x * 4.0D, this.ghast.getY(0.5D) + 0.5D - this.ghast.getY(), vec3.z * 4.0D));
                         level.addFreshEntity(largefireball);
                         this.chargeTime = -40;
                     }

@@ -1,8 +1,7 @@
 package net.minecraft.client.gui.screens;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -15,11 +14,14 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.List;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public abstract class SimpleOptionsSubScreen extends OptionsSubScreen {
     protected final OptionInstance<?>[] smallOptions;
-    @Nullable
-    private AbstractWidget narratorButton;
+    @Nullable private AbstractWidget narratorButton;
     private OptionsList list;
 
     public SimpleOptionsSubScreen(Screen pLastScreen, Options pOptions, Component pTitle, OptionInstance<?>[] pSmallOptions) {
@@ -39,9 +41,16 @@ public abstract class SimpleOptionsSubScreen extends OptionsSubScreen {
     }
 
     protected void createFooter() {
-        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height - 27, 200, 20, CommonComponents.GUI_DONE, (p_96680_) -> {
-            this.minecraft.setScreen(this.lastScreen);
-        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 100,
+                        this.height - 27,
+                        200,
+                        20,
+                        CommonComponents.GUI_DONE,
+                        p_96680_ -> {
+                            this.minecraft.setScreen(this.lastScreen);
+                        }));
     }
 
     public void render(PoseStack pPoseStack, int pMouseX, int pMouseY, float pPartialTick) {

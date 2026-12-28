@@ -1,21 +1,21 @@
 package net.minecraft.world.phys;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+
+import javax.annotation.Nullable;
 
 public class BlockHitResult extends HitResult {
     private final Direction direction;
     private final BlockPos blockPos;
     private final boolean miss;
     private final boolean inside;
+
     /** Exact split-coordinate hit point used by sector-aware picking and the wire codec. */
-    @Nullable
-    private final SectorVec3 exactLocation;
+    @Nullable private final SectorVec3 exactLocation;
 
     public static BlockHitResult miss(Vec3 pLocation, Direction pDirection, BlockPos pPos) {
-        return new BlockHitResult(true, pLocation, pDirection, pPos, false,
-                pLocation instanceof ExactVec3 ? ExactVec3.position(pLocation) : null);
+        return new BlockHitResult(true, pLocation, pDirection, pPos, false, pLocation instanceof ExactVec3 ? ExactVec3.position(pLocation) : null);
     }
 
     public static BlockHitResult missExact(SectorVec3 pLocation, Direction pDirection, BlockPos pPos) {
@@ -23,8 +23,7 @@ public class BlockHitResult extends HitResult {
     }
 
     public BlockHitResult(Vec3 pLocation, Direction pDirection, BlockPos pBlockPos, boolean pInside) {
-        this(false, pLocation, pDirection, pBlockPos, pInside,
-                pLocation instanceof ExactVec3 ? ExactVec3.position(pLocation) : null);
+        this(false, pLocation, pDirection, pBlockPos, pInside, pLocation instanceof ExactVec3 ? ExactVec3.position(pLocation) : null);
     }
 
     /** Creates a hit whose world X/Z are retained exactly. */

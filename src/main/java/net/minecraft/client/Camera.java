@@ -2,11 +2,10 @@ package net.minecraft.client;
 
 import com.mojang.math.Quaternion;
 import com.mojang.math.Vector3f;
-import java.util.Arrays;
-import javax.annotation.Nullable;
+
+import net.minecraft.client.renderer.culling.RenderOrigin;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.client.renderer.culling.RenderOrigin;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -23,13 +22,16 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Arrays;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class Camera {
     private boolean initialized;
     private BlockGetter level;
     private Entity entity;
-    @Nullable
-    private SectorVec3 exactPosition;
+    @Nullable private SectorVec3 exactPosition;
     private RenderOrigin frustumOrigin;
 
     /** Keep the section coordinate frame alive across the per-frame Frustum instances. */
@@ -39,6 +41,7 @@ public class Camera {
         }
         return this.frustumOrigin;
     }
+
     private final BlockPos.MutableBlockPos blockPosition = new BlockPos.MutableBlockPos();
     private final Vector3f forwards = new Vector3f(0.0F, 0.0F, 1.0F);
     private final Vector3f up = new Vector3f(0.0F, 1.0F, 0.0F);
@@ -61,8 +64,7 @@ public class Camera {
         this.setRotation(pEntity.getViewYRot(pPartialTick), pEntity.getViewXRot(pPartialTick));
         SectorVec3 interpolated = pEntity.interpolatedExactPosition(pPartialTick);
         // Preserve the tick-smoothed pose transition without projecting exact X/Z to doubles.
-        this.setPosition(interpolated.withY(interpolated.y()
-                + (double) Mth.lerp(pPartialTick, this.eyeHeightOld, this.eyeHeight)));
+        this.setPosition(interpolated.withY(interpolated.y() + (double) Mth.lerp(pPartialTick, this.eyeHeightOld, this.eyeHeight)));
         if (pDetached) {
             if (pThirdPersonReverse) {
                 this.setRotation(this.yRot + 180.0F, -this.xRot);
@@ -91,11 +93,13 @@ public class Camera {
             f *= 0.1F;
             f1 *= 0.1F;
             f2 *= 0.1F;
-            double distance = SectorClipper.clipCameraDistance(this.level, this.exactPosition,
-                    new Vec3(f, f1, f2),
-                    new Vec3(-this.forwards.x() * pStartingDistance + f + f2,
-                            -this.forwards.y() * pStartingDistance + f1,
-                            -this.forwards.z() * pStartingDistance + f2), this.entity);
+            double distance =
+                    SectorClipper.clipCameraDistance(
+                            this.level,
+                            this.exactPosition,
+                            new Vec3(f, f1, f2),
+                            new Vec3(-this.forwards.x() * pStartingDistance + f + f2, -this.forwards.y() * pStartingDistance + f1, -this.forwards.z() * pStartingDistance + f2),
+                            this.entity);
             pStartingDistance = Math.min(pStartingDistance, distance);
         }
 
@@ -111,9 +115,7 @@ public class Camera {
             // split-coordinate position in sync, otherwise renderers still use the
             // first-person eye position while the actual camera has moved behind
             // the player (making the player appear enormous/in the camera).
-            this.setPosition(this.playerThirdPerson
-                    ? this.exactPosition.offsetCamera(d0, d1, d2)
-                    : this.exactPosition.add(d0, d1, d2));
+            this.setPosition(this.playerThirdPerson ? this.exactPosition.offsetCamera(d0, d1, d2) : this.exactPosition.add(d0, d1, d2));
         }
     }
 
@@ -142,15 +144,13 @@ public class Camera {
     protected void setPosition(SectorVec3 pPos) {
         this.exactPosition = pPos;
         double blockY = Math.floor(pPos.y());
-        if (blockY < Integer.MIN_VALUE || blockY > (double) Integer.MAX_VALUE)
-            throw new IllegalStateException("Y coordinate is outside BlockPos's integer range: " + pPos.y());
+        if (blockY < Integer.MIN_VALUE || blockY > (double) Integer.MAX_VALUE) throw new IllegalStateException("Y coordinate is outside BlockPos's integer range: " + pPos.y());
         this.blockPosition.set(pPos.blockX(), (int) blockY, pPos.blockZ());
     }
 
     /** Local X/Z offsets from the exact horizontal block base; Y remains vertical world height. */
     public Vec3 getPosition() {
-        return this.exactPosition == null ? Vec3.ZERO
-                : new Vec3(this.exactPosition.subX(), this.exactPosition.y(), this.exactPosition.subZ());
+        return this.exactPosition == null ? Vec3.ZERO : new Vec3(this.exactPosition.subX(), this.exactPosition.y(), this.exactPosition.subZ());
     }
 
     public BlockPos getBlockPosition() {
@@ -272,33 +272,27 @@ public class Camera {
 
         public Vec3 getTopLeft() {
             if (!this.hasPlainVectors()) return this.forward.add(this.up).add(this.left);
-            return new Vec3((this.forward.x + this.up.x) + this.left.x,
-                    (this.forward.y + this.up.y) + this.left.y, (this.forward.z + this.up.z) + this.left.z);
+            return new Vec3((this.forward.x + this.up.x) + this.left.x, (this.forward.y + this.up.y) + this.left.y, (this.forward.z + this.up.z) + this.left.z);
         }
 
         public Vec3 getTopRight() {
             if (!this.hasPlainVectors()) return this.forward.add(this.up).subtract(this.left);
-            return new Vec3((this.forward.x + this.up.x) - this.left.x,
-                    (this.forward.y + this.up.y) - this.left.y, (this.forward.z + this.up.z) - this.left.z);
+            return new Vec3((this.forward.x + this.up.x) - this.left.x, (this.forward.y + this.up.y) - this.left.y, (this.forward.z + this.up.z) - this.left.z);
         }
 
         public Vec3 getBottomLeft() {
             if (!this.hasPlainVectors()) return this.forward.subtract(this.up).add(this.left);
-            return new Vec3((this.forward.x - this.up.x) + this.left.x,
-                    (this.forward.y - this.up.y) + this.left.y, (this.forward.z - this.up.z) + this.left.z);
+            return new Vec3((this.forward.x - this.up.x) + this.left.x, (this.forward.y - this.up.y) + this.left.y, (this.forward.z - this.up.z) + this.left.z);
         }
 
         public Vec3 getBottomRight() {
             if (!this.hasPlainVectors()) return this.forward.subtract(this.up).subtract(this.left);
-            return new Vec3((this.forward.x - this.up.x) - this.left.x,
-                    (this.forward.y - this.up.y) - this.left.y, (this.forward.z - this.up.z) - this.left.z);
+            return new Vec3((this.forward.x - this.up.x) - this.left.x, (this.forward.y - this.up.y) - this.left.y, (this.forward.z - this.up.z) - this.left.z);
         }
 
         public Vec3 getPointOnPlane(float pLeftScale, float pUpScale) {
             if (!this.hasPlainVectors()) return this.forward.add(this.up.scale((double) pUpScale)).subtract(this.left.scale((double) pLeftScale));
-            return new Vec3((this.forward.x + this.up.x * pUpScale) - this.left.x * pLeftScale,
-                    (this.forward.y + this.up.y * pUpScale) - this.left.y * pLeftScale,
-                    (this.forward.z + this.up.z * pUpScale) - this.left.z * pLeftScale);
+            return new Vec3((this.forward.x + this.up.x * pUpScale) - this.left.x * pLeftScale, (this.forward.y + this.up.y * pUpScale) - this.left.y * pLeftScale, (this.forward.z + this.up.z * pUpScale) - this.left.z * pLeftScale);
         }
 
         private boolean hasPlainVectors() {

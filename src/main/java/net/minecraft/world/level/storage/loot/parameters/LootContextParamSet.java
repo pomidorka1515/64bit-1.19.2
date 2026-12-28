@@ -3,9 +3,11 @@ package net.minecraft.world.level.storage.loot.parameters;
 import com.google.common.base.Joiner;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Sets;
-import java.util.Set;
+
 import net.minecraft.world.level.storage.loot.LootContextUser;
 import net.minecraft.world.level.storage.loot.ValidationContext;
+
+import java.util.Set;
 
 public class LootContextParamSet {
     private final Set<LootContextParam<?>> required;
@@ -29,10 +31,14 @@ public class LootContextParamSet {
     }
 
     public String toString() {
-        return "[" + Joiner.on(", ").join(this.all.stream().map((p_81400_) -> {
-                                                               return (this.required.contains(p_81400_) ? "!" : "") + p_81400_.getName();
-                                                           })
-                               .iterator())
+        return "["
+                + Joiner.on(", ")
+                        .join(
+                                this.all.stream()
+                                        .map(p_81400_ -> {
+                                            return (this.required.contains(p_81400_) ? "!" : "") + p_81400_.getName();
+                                        })
+                                        .iterator())
                 + "]";
     }
 

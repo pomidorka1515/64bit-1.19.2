@@ -1,9 +1,7 @@
 package net.minecraft.client.resources.model;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import java.util.Objects;
-import java.util.function.Function;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -13,12 +11,16 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Objects;
+import java.util.function.Function;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class Material {
     private final ResourceLocation atlasLocation;
     private final ResourceLocation texture;
-    @Nullable
-    private RenderType renderType;
+    @Nullable private RenderType renderType;
 
     public Material(ResourceLocation pAtlasLocation, ResourceLocation pTexture) {
         this.atlasLocation = pAtlasLocation;

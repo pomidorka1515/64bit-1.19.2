@@ -7,20 +7,12 @@ import com.mojang.blaze3d.platform.DisplayData;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.logging.LogUtils;
-import java.io.File;
-import java.net.Authenticator;
-import java.net.InetSocketAddress;
-import java.net.PasswordAuthentication;
-import java.net.Proxy;
-import java.net.Proxy.Type;
-import java.util.List;
-import java.util.Optional;
-import java.util.OptionalInt;
-import javax.annotation.Nullable;
+
 import joptsimple.ArgumentAcceptingOptionSpec;
 import joptsimple.OptionParser;
 import joptsimple.OptionSet;
 import joptsimple.OptionSpec;
+
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.DefaultUncaughtExceptionHandler;
@@ -40,7 +32,20 @@ import net.minecraft.util.profiling.jfr.Environment;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.io.File;
+import java.net.Authenticator;
+import java.net.InetSocketAddress;
+import java.net.PasswordAuthentication;
+import java.net.Proxy;
+import java.net.Proxy.Type;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalInt;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class Main {
@@ -104,11 +109,12 @@ public class Main {
         final String s1 = parseArgument(optionset, optionspec8);
         final String s2 = parseArgument(optionset, optionspec9);
         if (!proxy.equals(Proxy.NO_PROXY) && stringHasValue(s1) && stringHasValue(s2)) {
-            Authenticator.setDefault(new Authenticator() {
-                protected PasswordAuthentication getPasswordAuthentication() {
-                    return new PasswordAuthentication(s1, s2.toCharArray());
-                }
-            });
+            Authenticator.setDefault(
+                    new Authenticator() {
+                        protected PasswordAuthentication getPasswordAuthentication() {
+                            return new PasswordAuthentication(s1, s2.toCharArray());
+                        }
+                    });
         }
 
         int i = parseArgument(optionset, optionspec16);
@@ -148,18 +154,25 @@ public class Main {
         }
 
         User user = new User(optionspec10.value(optionset), s5, optionspec14.value(optionset), emptyStringToEmptyOptional(s7), emptyStringToEmptyOptional(s8), user$type);
-        GameConfig gameconfig = new GameConfig(new GameConfig.UserData(user, propertymap, propertymap1, proxy), new DisplayData(i, j, optionalint, optionalint1, flag), new GameConfig.FolderData(file1, file3, file2, s6), new GameConfig.GameData(flag1, s3, s4, flag2, flag3), new GameConfig.ServerData(s9, integer));
-        Thread thread = new Thread("Client Shutdown Thread") {
-            public void run() {
-                Minecraft minecraft1 = Minecraft.getInstance();
-                if (minecraft1 != null) {
-                    IntegratedServer integratedserver = minecraft1.getSingleplayerServer();
-                    if (integratedserver != null) {
-                        integratedserver.halt(true);
+        GameConfig gameconfig =
+                new GameConfig(
+                        new GameConfig.UserData(user, propertymap, propertymap1, proxy),
+                        new DisplayData(i, j, optionalint, optionalint1, flag),
+                        new GameConfig.FolderData(file1, file3, file2, s6),
+                        new GameConfig.GameData(flag1, s3, s4, flag2, flag3),
+                        new GameConfig.ServerData(s9, integer));
+        Thread thread =
+                new Thread("Client Shutdown Thread") {
+                    public void run() {
+                        Minecraft minecraft1 = Minecraft.getInstance();
+                        if (minecraft1 != null) {
+                            IntegratedServer integratedserver = minecraft1.getSingleplayerServer();
+                            if (integratedserver != null) {
+                                integratedserver.halt(true);
+                            }
+                        }
                     }
-                }
-            }
-        };
+                };
         thread.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER));
         Runtime.getRuntime().addShutdownHook(thread);
 
@@ -184,20 +197,20 @@ public class Main {
 
         Thread thread1;
         if (minecraft.renderOnThread()) {
-            thread1 = new Thread("Game thread") {
-                public void run() {
-                    try {
-                        RenderSystem.initGameThread(true);
-                        minecraft.run();
-                    } catch (Throwable throwable2) {
-                        Main.LOGGER.error("Exception in client thread", throwable2);
-                    }
-                }
-            };
+            thread1 =
+                    new Thread("Game thread") {
+                        public void run() {
+                            try {
+                                RenderSystem.initGameThread(true);
+                                minecraft.run();
+                            } catch (Throwable throwable2) {
+                                Main.LOGGER.error("Exception in client thread", throwable2);
+                            }
+                        }
+                    };
             thread1.start();
 
-            while (minecraft.isRunning()) {
-            }
+            while (minecraft.isRunning()) {}
         } else {
             thread1 = null;
 

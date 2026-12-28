@@ -1,15 +1,16 @@
 package net.minecraft.network.protocol.game;
 
-import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.ServerScoreboard;
 
+import java.util.Objects;
+
+import javax.annotation.Nullable;
+
 public class ClientboundSetScorePacket implements Packet<ClientGamePacketListener> {
     private final String owner;
-    @Nullable
-    private final String objectiveName;
+    @Nullable private final String objectiveName;
     private final int score;
     private final ServerScoreboard.Method method;
 

@@ -2,8 +2,7 @@ package net.minecraft.world.level.block;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
-import java.util.Map;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
@@ -22,10 +21,24 @@ import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.Map;
+
+import javax.annotation.Nullable;
+
 public class WallTorchBlock extends TorchBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     protected static final float AABB_OFFSET = 2.5F;
-    private static final Map<Direction, VoxelShape> AABBS = Maps.newEnumMap(ImmutableMap.of(Direction.NORTH, Block.box(5.5D, 3.0D, 11.0D, 10.5D, 13.0D, 16.0D), Direction.SOUTH, Block.box(5.5D, 3.0D, 0.0D, 10.5D, 13.0D, 5.0D), Direction.WEST, Block.box(11.0D, 3.0D, 5.5D, 16.0D, 13.0D, 10.5D), Direction.EAST, Block.box(0.0D, 3.0D, 5.5D, 5.0D, 13.0D, 10.5D)));
+    private static final Map<Direction, VoxelShape> AABBS =
+            Maps.newEnumMap(
+                    ImmutableMap.of(
+                            Direction.NORTH,
+                            Block.box(5.5D, 3.0D, 11.0D, 10.5D, 13.0D, 16.0D),
+                            Direction.SOUTH,
+                            Block.box(5.5D, 3.0D, 0.0D, 10.5D, 13.0D, 5.0D),
+                            Direction.WEST,
+                            Block.box(11.0D, 3.0D, 5.5D, 16.0D, 13.0D, 10.5D),
+                            Direction.EAST,
+                            Block.box(0.0D, 3.0D, 5.5D, 5.0D, 13.0D, 10.5D)));
 
     protected WallTorchBlock(BlockBehaviour.Properties pProperties, ParticleOptions pFlameParticle) {
         super(pProperties, pFlameParticle);
@@ -79,9 +92,7 @@ public class WallTorchBlock extends TorchBlock {
         Direction direction = pState.getValue(FACING);
         double d1 = (double) pPos.getY() + 0.92D;
         Direction direction1 = direction.getOpposite();
-        SectorVec3 particlePosition = SectorVec3.fromBlockAndFraction(pPos.getX(),
-                0.5D + 0.27D * (double) direction1.getStepX(), d1, pPos.getZ(),
-                0.5D + 0.27D * (double) direction1.getStepZ());
+        SectorVec3 particlePosition = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D + 0.27D * (double) direction1.getStepX(), d1, pPos.getZ(), 0.5D + 0.27D * (double) direction1.getStepZ());
         pLevel.addParticle(ParticleTypes.SMOKE, particlePosition, 0.0D, 0.0D, 0.0D);
         pLevel.addParticle(this.flameParticle, particlePosition, 0.0D, 0.0D, 0.0D);
     }

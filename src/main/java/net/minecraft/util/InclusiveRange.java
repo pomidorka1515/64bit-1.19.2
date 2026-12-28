@@ -2,6 +2,7 @@ package net.minecraft.util;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+
 import java.util.function.Function;
 
 public record InclusiveRange<T extends Comparable<T>>(T minInclusive, T maxInclusive) {
@@ -18,13 +19,16 @@ public record InclusiveRange<T extends Comparable<T>>(T minInclusive, T maxInclu
     }
 
     public static <T extends Comparable<T>> Codec<InclusiveRange<T>> codec(Codec<T> p_184575_, T p_184576_, T p_184577_) {
-        Function<InclusiveRange<T>, DataResult<InclusiveRange<T>>> function = (p_184586_) -> {
-            if (p_184586_.minInclusive().compareTo(p_184576_) < 0) {
-                return DataResult.error("Range limit too low, expected at least " + p_184576_ + " [" + p_184586_.minInclusive() + "-" + p_184586_.maxInclusive() + "]");
-            } else {
-                return p_184586_.maxInclusive().compareTo(p_184577_) > 0 ? DataResult.error("Range limit too high, expected at most " + p_184577_ + " [" + p_184586_.minInclusive() + "-" + p_184586_.maxInclusive() + "]") : DataResult.success(p_184586_);
-            }
-        };
+        Function<InclusiveRange<T>, DataResult<InclusiveRange<T>>> function =
+                p_184586_ -> {
+                    if (p_184586_.minInclusive().compareTo(p_184576_) < 0) {
+                        return DataResult.error("Range limit too low, expected at least " + p_184576_ + " [" + p_184586_.minInclusive() + "-" + p_184586_.maxInclusive() + "]");
+                    } else {
+                        return p_184586_.maxInclusive().compareTo(p_184577_) > 0
+                                ? DataResult.error("Range limit too high, expected at most " + p_184577_ + " [" + p_184586_.minInclusive() + "-" + p_184586_.maxInclusive() + "]")
+                                : DataResult.success(p_184586_);
+                    }
+                };
         return codec(p_184575_).flatXmap(function, function);
     }
 

@@ -3,23 +3,37 @@ package net.minecraft.util.valueproviders;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.function.Function;
+
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
+import java.util.function.Function;
+
 public class UniformFloat extends FloatProvider {
-    public static final Codec<UniformFloat> CODEC = RecordCodecBuilder.<UniformFloat>create((p_146601_) -> {
-                                                                          return p_146601_.group(Codec.FLOAT.fieldOf("min_inclusive").forGetter((p_146612_) -> {
-                                                                                              return p_146612_.minInclusive;
-                                                                                          }),
-                                                                                                  Codec.FLOAT.fieldOf("max_exclusive").forGetter((p_146609_) -> {
-                                                                                                      return p_146609_.maxExclusive;
-                                                                                                  }))
-                                                                                  .apply(p_146601_, UniformFloat::new);
-                                                                      })
-                                                            .comapFlatMap((p_146599_) -> {
-                                                                return p_146599_.maxExclusive <= p_146599_.minInclusive ? DataResult.error("Max must be larger than min, min_inclusive: " + p_146599_.minInclusive + ", max_exclusive: " + p_146599_.maxExclusive) : DataResult.success(p_146599_);
-                                                            }, Function.identity());
+    public static final Codec<UniformFloat> CODEC =
+            RecordCodecBuilder.<UniformFloat>create(
+                            p_146601_ -> {
+                                return p_146601_
+                                        .group(
+                                                Codec.FLOAT
+                                                        .fieldOf("min_inclusive")
+                                                        .forGetter(p_146612_ -> {
+                                                            return p_146612_.minInclusive;
+                                                        }),
+                                                Codec.FLOAT
+                                                        .fieldOf("max_exclusive")
+                                                        .forGetter(p_146609_ -> {
+                                                            return p_146609_.maxExclusive;
+                                                        }))
+                                        .apply(p_146601_, UniformFloat::new);
+                            })
+                    .comapFlatMap(
+                            p_146599_ -> {
+                                return p_146599_.maxExclusive <= p_146599_.minInclusive
+                                        ? DataResult.error("Max must be larger than min, min_inclusive: " + p_146599_.minInclusive + ", max_exclusive: " + p_146599_.maxExclusive)
+                                        : DataResult.success(p_146599_);
+                            },
+                            Function.identity());
     private final float minInclusive;
     private final float maxExclusive;
 

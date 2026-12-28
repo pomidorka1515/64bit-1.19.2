@@ -1,7 +1,5 @@
 package net.minecraft.world.level.block;
 
-import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -48,10 +46,14 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 public class BeehiveBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
@@ -112,9 +114,12 @@ public class BeehiveBlock extends BaseEntityBlock {
             if (itemstack.is(Items.SHEARS)) {
                 pLevel.playSound(pPlayer, pPlayer.sectorPosition(), SoundEvents.BEEHIVE_SHEAR, SoundSource.NEUTRAL, 1.0F, 1.0F);
                 dropHoneycomb(pLevel, pPos);
-                itemstack.hurtAndBreak(1, pPlayer, (p_49571_) -> {
-                    p_49571_.broadcastBreakEvent(pHand);
-                });
+                itemstack.hurtAndBreak(
+                        1,
+                        pPlayer,
+                        p_49571_ -> {
+                            p_49571_.broadcastBreakEvent(pHand);
+                        });
                 flag = true;
                 pLevel.gameEvent(pPlayer, GameEvent.SHEAR, pPos);
             } else if (itemstack.is(Items.GLASS_BOTTLE)) {
@@ -203,14 +208,16 @@ public class BeehiveBlock extends BaseEntityBlock {
     }
 
     private void spawnParticle(Level pLevel, BlockPos pPos, VoxelShape pShape, double pY) {
-        this.spawnFluidParticle(pLevel, pPos, pShape.min(Direction.Axis.X),
-                pShape.max(Direction.Axis.X), pShape.min(Direction.Axis.Z),
-                pShape.max(Direction.Axis.Z), pY);
+        this.spawnFluidParticle(pLevel, pPos, pShape.min(Direction.Axis.X), pShape.max(Direction.Axis.X), pShape.min(Direction.Axis.Z), pShape.max(Direction.Axis.Z), pY);
     }
 
-    private void spawnFluidParticle(Level pParticleData, BlockPos position, double minX, double maxX, double minZ,
-            double maxZ, double y) {
-        pParticleData.addParticle(ParticleTypes.DRIPPING_HONEY, SectorVec3.fromBlockAndFraction(position.getX(), Mth.lerp(pParticleData.random.nextDouble(), minX, maxX), y, position.getZ(), Mth.lerp(pParticleData.random.nextDouble(), minZ, maxZ)), 0.0D, 0.0D, 0.0D);
+    private void spawnFluidParticle(Level pParticleData, BlockPos position, double minX, double maxX, double minZ, double maxZ, double y) {
+        pParticleData.addParticle(
+                ParticleTypes.DRIPPING_HONEY,
+                SectorVec3.fromBlockAndFraction(position.getX(), Mth.lerp(pParticleData.random.nextDouble(), minX, maxX), y, position.getZ(), Mth.lerp(pParticleData.random.nextDouble(), minZ, maxZ)),
+                0.0D,
+                0.0D,
+                0.0D);
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext pContext) {

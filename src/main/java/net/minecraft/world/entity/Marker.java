@@ -14,11 +14,9 @@ public class Marker extends Entity {
         this.noPhysics = true;
     }
 
-    public void tick() {
-    }
+    public void tick() {}
 
-    protected void defineSynchedData() {
-    }
+    protected void defineSynchedData() {}
 
     protected void readAdditionalSaveData(CompoundTag p_147254_) {
         this.data = p_147254_.getCompound("data");

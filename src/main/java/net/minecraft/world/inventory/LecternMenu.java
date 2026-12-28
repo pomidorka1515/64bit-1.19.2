@@ -25,12 +25,13 @@ public class LecternMenu extends AbstractContainerMenu {
         checkContainerDataCount(pLecternData, 1);
         this.lectern = pLectern;
         this.lecternData = pLecternData;
-        this.addSlot(new Slot(pLectern, 0, 0, 0) {
-            public void setChanged() {
-                super.setChanged();
-                LecternMenu.this.slotsChanged(this.container);
-            }
-        });
+        this.addSlot(
+                new Slot(pLectern, 0, 0, 0) {
+                    public void setChanged() {
+                        super.setChanged();
+                        LecternMenu.this.slotsChanged(this.container);
+                    }
+                });
         this.addDataSlots(pLecternData);
     }
 

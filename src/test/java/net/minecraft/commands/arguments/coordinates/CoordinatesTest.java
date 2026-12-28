@@ -1,16 +1,20 @@
 package net.minecraft.commands.arguments.coordinates;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import java.math.BigInteger;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.Int1088;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
+
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+
+import java.math.BigInteger;
 
 class CoordinatesTest {
     @Test
@@ -52,8 +56,7 @@ class CoordinatesTest {
     void relativeCarryRejectsOutOfWorldDestinationsAndNeverAliasesTheOppositeEdge() throws Exception {
         for (Int1088 axis : axes()) {
             if (axis.equals(Int1088.MIN) || axis.equals(Int1088.MAX)) {
-                assertThrows(net.minecraft.commands.CommandRuntimeException.class,
-                        () -> WorldCoordinates.parseDouble(new StringReader("~1 ~ ~-1"), false).getExactPosition(source(axis)));
+                assertThrows(net.minecraft.commands.CommandRuntimeException.class, () -> WorldCoordinates.parseDouble(new StringReader("~1 ~ ~-1"), false).getExactPosition(source(axis)));
                 continue;
             }
             SectorVec3 plus = WorldCoordinates.parseDouble(new StringReader("~1 ~ ~-1"), false).getExactPosition(source(axis));
@@ -93,13 +96,12 @@ class CoordinatesTest {
     }
 
     private static Int1088[] axes() {
-        return new Int1088[] {Int1088.ZERO, Int1088.fromLong(-1), Int1088.parseDecimal("9007199254740993"),
-                Int1088.ONE.shiftLeftSaturated(127), Int1088.ONE.shiftLeftSaturated(1024),
-                Int1088.ONE.shiftLeftSaturated(1024).negate(), Int1088.MIN, Int1088.MAX};
+        return new Int1088[] {
+            Int1088.ZERO, Int1088.fromLong(-1), Int1088.parseDecimal("9007199254740993"), Int1088.ONE.shiftLeftSaturated(127), Int1088.ONE.shiftLeftSaturated(1024), Int1088.ONE.shiftLeftSaturated(1024).negate(), Int1088.MIN, Int1088.MAX
+        };
     }
 
     private static CommandSourceStack source(Int1088 axis) {
-        return new CommandSourceStack(null, Vec3.ZERO, Vec2.ZERO, null, 0, "test", Component.literal("test"), null, null)
-                .withExactPosition(SectorVec3.fromBlockAndFraction(axis, 0.25D, 64.5D, axis, 0.75D));
+        return new CommandSourceStack(null, Vec3.ZERO, Vec2.ZERO, null, 0, "test", Component.literal("test"), null, null).withExactPosition(SectorVec3.fromBlockAndFraction(axis, 0.25D, 64.5D, axis, 0.75D));
     }
 }

@@ -1,7 +1,5 @@
 package net.minecraft.world.item;
 
-import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -10,6 +8,10 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.level.Level;
+
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 public class LingeringPotionItem extends ThrowablePotionItem {
     public LingeringPotionItem(Item.Properties pProperties) {

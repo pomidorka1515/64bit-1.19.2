@@ -5,11 +5,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
-import java.io.IOException;
-import java.util.List;
-import java.util.Map;
-import java.util.SortedSet;
-import java.util.stream.Stream;
+
 import net.minecraft.client.resources.metadata.language.LanguageMetadataSection;
 import net.minecraft.locale.Language;
 import net.minecraft.server.packs.PackResources;
@@ -17,7 +13,14 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+import java.util.SortedSet;
+import java.util.stream.Stream;
 
 @OnlyIn(Dist.CLIENT)
 public class LanguageManager implements ResourceManagerReloadListener {
@@ -34,7 +37,7 @@ public class LanguageManager implements ResourceManagerReloadListener {
 
     private static Map<String, LanguageInfo> extractLanguages(Stream<PackResources> pPackResources) {
         Map<String, LanguageInfo> map = Maps.newHashMap();
-        pPackResources.forEach((p_118980_) -> {
+        pPackResources.forEach(p_118980_ -> {
             try {
                 LanguageMetadataSection languagemetadatasection = p_118980_.getMetadataSection(LanguageMetadataSection.SERIALIZER);
                 if (languagemetadatasection != null) {

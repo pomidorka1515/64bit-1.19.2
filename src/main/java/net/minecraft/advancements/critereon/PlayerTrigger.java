@@ -1,6 +1,7 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,9 +24,11 @@ public class PlayerTrigger extends SimpleCriterionTrigger<PlayerTrigger.TriggerI
     }
 
     public void trigger(ServerPlayer p_222619_) {
-        this.trigger(p_222619_, (p_222625_) -> {
-            return true;
-        });
+        this.trigger(
+                p_222619_,
+                p_222625_ -> {
+                    return true;
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
@@ -54,7 +57,11 @@ public class PlayerTrigger extends SimpleCriterionTrigger<PlayerTrigger.TriggerI
         }
 
         public static PlayerTrigger.TriggerInstance walkOnBlockWithEquipment(Block p_222638_, Item p_222639_) {
-            return located(EntityPredicate.Builder.entity().equipment(EntityEquipmentPredicate.Builder.equipment().feet(ItemPredicate.Builder.item().of(p_222639_).build()).build()).steppingOn(LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(p_222638_).build()).build()).build());
+            return located(
+                    EntityPredicate.Builder.entity()
+                            .equipment(EntityEquipmentPredicate.Builder.equipment().feet(ItemPredicate.Builder.item().of(p_222639_).build()).build())
+                            .steppingOn(LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(p_222638_).build()).build())
+                            .build());
         }
     }
 }

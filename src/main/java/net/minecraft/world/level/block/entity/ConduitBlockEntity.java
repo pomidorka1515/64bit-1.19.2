@@ -1,9 +1,7 @@
 package net.minecraft.world.level.block.entity;
 
 import com.google.common.collect.Lists;
-import java.util.List;
-import java.util.UUID;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -24,9 +22,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+import java.util.UUID;
+
+import javax.annotation.Nullable;
 
 public class ConduitBlockEntity extends BlockEntity {
     private static final int BLOCK_REFRESH_RATE = 2;
@@ -41,10 +44,8 @@ public class ConduitBlockEntity extends BlockEntity {
     private boolean isActive;
     private boolean isHunting;
     private final List<BlockPos> effectBlocks = Lists.newArrayList();
-    @Nullable
-    private LivingEntity destroyTarget;
-    @Nullable
-    private UUID destroyTargetUUID;
+    @Nullable private LivingEntity destroyTarget;
+    @Nullable private UUID destroyTargetUUID;
     private long nextAmbientSoundActivation;
 
     public ConduitBlockEntity(BlockPos pPos, BlockState pBlockState) {
@@ -186,9 +187,13 @@ public class ConduitBlockEntity extends BlockEntity {
             pBlockEntity.destroyTarget = findDestroyTarget(pLevel, pPos, pBlockEntity.destroyTargetUUID);
             pBlockEntity.destroyTargetUUID = null;
         } else if (pBlockEntity.destroyTarget == null) {
-            List<LivingEntity> list = pLevel.getEntitiesOfClass(LivingEntity.class, getDestroyRangeAABB(pPos), (p_59213_) -> {
-                return p_59213_ instanceof Enemy && p_59213_.isInWaterOrRain();
-            });
+            List<LivingEntity> list =
+                    pLevel.getEntitiesOfClass(
+                            LivingEntity.class,
+                            getDestroyRangeAABB(pPos),
+                            p_59213_ -> {
+                                return p_59213_ instanceof Enemy && p_59213_.isInWaterOrRain();
+                            });
             if (!list.isEmpty()) {
                 pBlockEntity.destroyTarget = list.get(pLevel.random.nextInt(list.size()));
             }
@@ -223,9 +228,13 @@ public class ConduitBlockEntity extends BlockEntity {
 
     @Nullable
     private static LivingEntity findDestroyTarget(Level pLevel, BlockPos pPos, UUID pTargetId) {
-        List<LivingEntity> list = pLevel.getEntitiesOfClass(LivingEntity.class, getDestroyRangeAABB(pPos), (p_155435_) -> {
-            return p_155435_.getUUID().equals(pTargetId);
-        });
+        List<LivingEntity> list =
+                pLevel.getEntitiesOfClass(
+                        LivingEntity.class,
+                        getDestroyRangeAABB(pPos),
+                        p_155435_ -> {
+                            return p_155435_.getUUID().equals(pTargetId);
+                        });
         return list.size() == 1 ? list.get(0) : null;
     }
 
@@ -233,8 +242,7 @@ public class ConduitBlockEntity extends BlockEntity {
         RandomSource randomsource = pLevel.random;
         double d0 = (double) (Mth.sin((float) (pTickCount + 35) * 0.1F) / 2.0F + 0.5F);
         d0 = (d0 * d0 + d0) * (double) 0.3F;
-        SectorVec3 particleOrigin = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D,
-                (double) pPos.getY() + 1.5D + d0, pPos.getZ(), 0.5D);
+        SectorVec3 particleOrigin = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 1.5D + d0, pPos.getZ(), 0.5D);
 
         for (BlockPos blockpos : pPositions) {
             if (randomsource.nextInt(50) == 0) {
@@ -247,8 +255,7 @@ public class ConduitBlockEntity extends BlockEntity {
         }
 
         if (pEntity != null) {
-            SectorVec3 entityParticleOrigin = pEntity.particlePosition(0.0D,
-                    (double) pEntity.getEyeHeight(), 0.0D);
+            SectorVec3 entityParticleOrigin = pEntity.particlePosition(0.0D, (double) pEntity.getEyeHeight(), 0.0D);
             float f3 = (-0.5F + randomsource.nextFloat()) * (3.0F + pEntity.getBbWidth());
             float f4 = -1.0F + randomsource.nextFloat() * pEntity.getBbHeight();
             float f5 = (-0.5F + randomsource.nextFloat()) * (3.0F + pEntity.getBbWidth());

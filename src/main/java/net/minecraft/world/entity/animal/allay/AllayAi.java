@@ -3,8 +3,7 @@ package net.minecraft.world.entity.animal.allay;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
-import java.util.Optional;
-import java.util.UUID;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
@@ -35,6 +34,9 @@ import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 
+import java.util.Optional;
+import java.util.UUID;
+
 public class AllayAi {
     private static final float SPEED_MULTIPLIER_WHEN_IDLING = 1.0F;
     private static final float SPEED_MULTIPLIER_WHEN_FOLLOWING_DEPOSIT_TARGET = 2.25F;
@@ -58,15 +60,44 @@ public class AllayAi {
     }
 
     private static void initCoreActivity(Brain<Allay> pBrain) {
-        pBrain.addActivity(Activity.CORE, 0, ImmutableList.of(new Swim(0.8F), new AnimalPanic(2.5F), new LookAtTargetSink(45, 90), new MoveToTargetSink(), new CountDownCooldownTicks(MemoryModuleType.LIKED_NOTEBLOCK_COOLDOWN_TICKS), new CountDownCooldownTicks(MemoryModuleType.ITEM_PICKUP_COOLDOWN_TICKS)));
+        pBrain.addActivity(
+                Activity.CORE,
+                0,
+                ImmutableList.of(
+                        new Swim(0.8F),
+                        new AnimalPanic(2.5F),
+                        new LookAtTargetSink(45, 90),
+                        new MoveToTargetSink(),
+                        new CountDownCooldownTicks(MemoryModuleType.LIKED_NOTEBLOCK_COOLDOWN_TICKS),
+                        new CountDownCooldownTicks(MemoryModuleType.ITEM_PICKUP_COOLDOWN_TICKS)));
     }
 
     private static void initIdleActivity(Brain<Allay> pBrain) {
-        pBrain.addActivityWithConditions(Activity.IDLE, ImmutableList.of(Pair.of(0, new GoToWantedItem<>((p_218428_) -> {
-            return true;
-        }, 1.75F, true, 32)), Pair.of(1, new GoAndGiveItemsToTarget<>(AllayAi::getItemDepositPosition, 2.25F)), Pair.of(2, new StayCloseToTarget<>(AllayAi::getItemDepositPosition, 4, 16, 2.25F)), Pair.of(3, new RunSometimes<>(new SetEntityLookTarget((p_218434_) -> {
-            return true;
-        }, 6.0F), UniformInt.of(30, 60))), Pair.of(4, new RunOne<>(ImmutableList.of(Pair.of(new FlyingRandomStroll(1.0F), 2), Pair.of(new SetWalkTargetFromLookTarget(1.0F, 3), 2), Pair.of(new DoNothing(30, 60), 1))))), ImmutableSet.of());
+        pBrain.addActivityWithConditions(
+                Activity.IDLE,
+                ImmutableList.of(
+                        Pair.of(
+                                0,
+                                new GoToWantedItem<>(
+                                        p_218428_ -> {
+                                            return true;
+                                        },
+                                        1.75F,
+                                        true,
+                                        32)),
+                        Pair.of(1, new GoAndGiveItemsToTarget<>(AllayAi::getItemDepositPosition, 2.25F)),
+                        Pair.of(2, new StayCloseToTarget<>(AllayAi::getItemDepositPosition, 4, 16, 2.25F)),
+                        Pair.of(
+                                3,
+                                new RunSometimes<>(
+                                        new SetEntityLookTarget(
+                                                p_218434_ -> {
+                                                    return true;
+                                                },
+                                                6.0F),
+                                        UniformInt.of(30, 60))),
+                        Pair.of(4, new RunOne<>(ImmutableList.of(Pair.of(new FlyingRandomStroll(1.0F), 2), Pair.of(new SetWalkTargetFromLookTarget(1.0F, 3), 2), Pair.of(new DoNothing(30, 60), 1))))),
+                ImmutableSet.of());
     }
 
     public static void updateActivity(Allay pAllay) {
@@ -107,9 +138,10 @@ public class AllayAi {
     }
 
     private static Optional<PositionTracker> getLikedPlayerPositionTracker(LivingEntity pEntity) {
-        return getLikedPlayer(pEntity).map((p_218409_) -> {
-            return new EntityTracker(p_218409_, true);
-        });
+        return getLikedPlayer(pEntity)
+                .map(p_218409_ -> {
+                    return new EntityTracker(p_218409_, true);
+                });
     }
 
     public static Optional<ServerPlayer> getLikedPlayer(LivingEntity pEntity) {

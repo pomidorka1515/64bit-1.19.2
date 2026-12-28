@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -24,7 +25,7 @@ public class MeleeAttack extends Behavior<Mob> {
     }
 
     private boolean isHoldingUsableProjectileWeapon(Mob pMob) {
-        return pMob.isHolding((p_147697_) -> {
+        return pMob.isHolding(p_147697_ -> {
             Item item = p_147697_.getItem();
             return item instanceof ProjectileWeaponItem && pMob.canFireProjectileWeapon((ProjectileWeaponItem) item);
         });

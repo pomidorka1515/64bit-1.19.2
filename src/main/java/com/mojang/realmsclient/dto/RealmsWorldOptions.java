@@ -2,11 +2,14 @@ package com.mojang.realmsclient.dto;
 
 import com.google.gson.JsonObject;
 import com.mojang.realmsclient.util.JsonUtils;
-import java.util.Objects;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.resources.language.I18n;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Objects;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class RealmsWorldOptions extends ValueObject {
@@ -19,11 +22,9 @@ public class RealmsWorldOptions extends ValueObject {
     public final boolean forceGameMode;
     public final int difficulty;
     public final int gameMode;
-    @Nullable
-    private final String slotName;
+    @Nullable private final String slotName;
     public long templateId;
-    @Nullable
-    public String templateImage;
+    @Nullable public String templateImage;
     public boolean empty;
     private static final boolean DEFAULT_FORCE_GAME_MODE = false;
     private static final boolean DEFAULT_PVP = true;
@@ -38,7 +39,8 @@ public class RealmsWorldOptions extends ValueObject {
     private static final long DEFAULT_TEMPLATE_ID = -1L;
     private static final String DEFAULT_TEMPLATE_IMAGE = null;
 
-    public RealmsWorldOptions(boolean pPvp, boolean pSpawnAnimals, boolean pSpawnMonsters, boolean pSpawnNPCs, int pSpawnProtection, boolean pCommandBlocks, int pDifficulty, int pGameMode, boolean pForceGameMode, @Nullable String pSlotName) {
+    public RealmsWorldOptions(
+            boolean pPvp, boolean pSpawnAnimals, boolean pSpawnMonsters, boolean pSpawnNPCs, int pSpawnProtection, boolean pCommandBlocks, int pDifficulty, int pGameMode, boolean pForceGameMode, @Nullable String pSlotName) {
         this.pvp = pPvp;
         this.spawnAnimals = pSpawnAnimals;
         this.spawnMonsters = pSpawnMonsters;
@@ -66,7 +68,18 @@ public class RealmsWorldOptions extends ValueObject {
     }
 
     public static RealmsWorldOptions parse(JsonObject pJson) {
-        RealmsWorldOptions realmsworldoptions = new RealmsWorldOptions(JsonUtils.getBooleanOr("pvp", pJson, true), JsonUtils.getBooleanOr("spawnAnimals", pJson, true), JsonUtils.getBooleanOr("spawnMonsters", pJson, true), JsonUtils.getBooleanOr("spawnNPCs", pJson, true), JsonUtils.getIntOr("spawnProtection", pJson, 0), JsonUtils.getBooleanOr("commandBlocks", pJson, false), JsonUtils.getIntOr("difficulty", pJson, 2), JsonUtils.getIntOr("gameMode", pJson, 0), JsonUtils.getBooleanOr("forceGameMode", pJson, false), JsonUtils.getStringOr("slotName", pJson, ""));
+        RealmsWorldOptions realmsworldoptions =
+                new RealmsWorldOptions(
+                        JsonUtils.getBooleanOr("pvp", pJson, true),
+                        JsonUtils.getBooleanOr("spawnAnimals", pJson, true),
+                        JsonUtils.getBooleanOr("spawnMonsters", pJson, true),
+                        JsonUtils.getBooleanOr("spawnNPCs", pJson, true),
+                        JsonUtils.getIntOr("spawnProtection", pJson, 0),
+                        JsonUtils.getBooleanOr("commandBlocks", pJson, false),
+                        JsonUtils.getIntOr("difficulty", pJson, 2),
+                        JsonUtils.getIntOr("gameMode", pJson, 0),
+                        JsonUtils.getBooleanOr("forceGameMode", pJson, false),
+                        JsonUtils.getStringOr("slotName", pJson, ""));
         realmsworldoptions.templateId = JsonUtils.getLongOr("worldTemplateId", pJson, -1L);
         realmsworldoptions.templateImage = JsonUtils.getStringOr("worldTemplateImage", pJson, DEFAULT_TEMPLATE_IMAGE);
         return realmsworldoptions;

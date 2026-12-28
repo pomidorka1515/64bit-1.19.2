@@ -1,8 +1,9 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
+
 import it.unimi.dsi.fastutil.ints.IntArrayList;
-import java.util.stream.IntStream;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,6 +16,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+
+import java.util.stream.IntStream;
 
 public class BonusChestFeature extends Feature<NoneFeatureConfiguration> {
     public BonusChestFeature(Codec<NoneFeatureConfiguration> p_65299_) {

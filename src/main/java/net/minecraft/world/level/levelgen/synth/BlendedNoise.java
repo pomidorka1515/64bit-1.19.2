@@ -1,40 +1,54 @@
 package net.minecraft.world.level.levelgen.synth;
 
-import net.minecraft.core.Int1088Scratch;
-import net.minecraft.world.level.levelgen.ContextCoordinates;
-
 import com.google.common.annotations.VisibleForTesting;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Locale;
-import java.util.stream.IntStream;
+
+import net.minecraft.core.Int1088Scratch;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.levelgen.ContextCoordinates;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 
+import java.util.Locale;
+import java.util.stream.IntStream;
+
 public class BlendedNoise implements DensityFunction.SimpleFunction {
     private static final Codec<Double> SCALE_RANGE = Codec.doubleRange(0.001D, 1000.0D);
-    private static final MapCodec<BlendedNoise> DATA_CODEC = RecordCodecBuilder.mapCodec((p_230486_) -> {
-        return p_230486_.group(SCALE_RANGE.fieldOf("xz_scale").forGetter((p_230497_) -> {
-                            return p_230497_.xzScale;
-                        }),
-                                SCALE_RANGE.fieldOf("y_scale").forGetter((p_230495_) -> {
-                                    return p_230495_.yScale;
-                                }),
-                                SCALE_RANGE.fieldOf("xz_factor").forGetter((p_230493_) -> {
-                                    return p_230493_.xzFactor;
-                                }),
-                                SCALE_RANGE.fieldOf("y_factor").forGetter((p_230490_) -> {
-                                    return p_230490_.yFactor;
-                                }),
-                                Codec.doubleRange(1.0D, 8.0D).fieldOf("smear_scale_multiplier").forGetter((p_230488_) -> {
-                                    return p_230488_.smearScaleMultiplier;
-                                }))
-                .apply(p_230486_, BlendedNoise::createUnseeded);
-    });
+    private static final MapCodec<BlendedNoise> DATA_CODEC =
+            RecordCodecBuilder.mapCodec(p_230486_ -> {
+                return p_230486_
+                        .group(
+                                SCALE_RANGE
+                                        .fieldOf("xz_scale")
+                                        .forGetter(p_230497_ -> {
+                                            return p_230497_.xzScale;
+                                        }),
+                                SCALE_RANGE
+                                        .fieldOf("y_scale")
+                                        .forGetter(p_230495_ -> {
+                                            return p_230495_.yScale;
+                                        }),
+                                SCALE_RANGE
+                                        .fieldOf("xz_factor")
+                                        .forGetter(p_230493_ -> {
+                                            return p_230493_.xzFactor;
+                                        }),
+                                SCALE_RANGE
+                                        .fieldOf("y_factor")
+                                        .forGetter(p_230490_ -> {
+                                            return p_230490_.yFactor;
+                                        }),
+                                Codec.doubleRange(1.0D, 8.0D)
+                                        .fieldOf("smear_scale_multiplier")
+                                        .forGetter(p_230488_ -> {
+                                            return p_230488_.smearScaleMultiplier;
+                                        }))
+                        .apply(p_230486_, BlendedNoise::createUnseeded);
+            });
     public static final KeyDispatchDataCodec<BlendedNoise> CODEC = KeyDispatchDataCodec.of(DATA_CODEC);
     private final PerlinNoise minLimitNoise;
     private final PerlinNoise maxLimitNoise;
@@ -75,7 +89,15 @@ public class BlendedNoise implements DensityFunction.SimpleFunction {
 
     @VisibleForTesting
     public BlendedNoise(RandomSource pRandom, double pXzScale, double pYScale, double pXzFactor, double pYFactor, double pSmearScaleMultiplier) {
-        this(PerlinNoise.createLegacyForBlendedNoise(pRandom, IntStream.rangeClosed(-15, 0)), PerlinNoise.createLegacyForBlendedNoise(pRandom, IntStream.rangeClosed(-15, 0)), PerlinNoise.createLegacyForBlendedNoise(pRandom, IntStream.rangeClosed(-7, 0)), pXzScale, pYScale, pXzFactor, pYFactor, pSmearScaleMultiplier);
+        this(
+                PerlinNoise.createLegacyForBlendedNoise(pRandom, IntStream.rangeClosed(-15, 0)),
+                PerlinNoise.createLegacyForBlendedNoise(pRandom, IntStream.rangeClosed(-15, 0)),
+                PerlinNoise.createLegacyForBlendedNoise(pRandom, IntStream.rangeClosed(-7, 0)),
+                pXzScale,
+                pYScale,
+                pXzFactor,
+                pYFactor,
+                pSmearScaleMultiplier);
     }
 
     public BlendedNoise withNewRandom(RandomSource pRandom) {
@@ -152,7 +174,9 @@ public class BlendedNoise implements DensityFunction.SimpleFunction {
     }
 
     private double computePrecise(DensityFunction.FunctionContext context) {
-        try (Int1088Scratch x = axis(context, true); Int1088Scratch z = axis(context, false); Int1088Scratch zero = Int1088Scratch.acquire()) {
+        try (Int1088Scratch x = axis(context, true);
+                Int1088Scratch z = axis(context, false);
+                Int1088Scratch zero = Int1088Scratch.acquire()) {
             zero.setLength(1);
             return computePrecise(context, x, z, zero);
         }
@@ -186,9 +210,10 @@ public class BlendedNoise implements DensityFunction.SimpleFunction {
             ImprovedNoise noise = this.mainNoise.getOctaveNoise(i);
             if (noise != null) {
                 double scaledY = d4 * octave;
-                selector += NoiseSampling.sample(noise, x.limbs(), 0, x.length(), this.xzMultiplier / this.xzFactor, 0.0D,
-                        zero.limbs(), 0, 1, 1.0D, d4, z.limbs(), 0, z.length(), this.xzMultiplier / this.xzFactor, 0.0D,
-                        -i, d7 * octave, scaledY) / octave;
+                selector +=
+                        NoiseSampling.sample(
+                                        noise, x.limbs(), 0, x.length(), this.xzMultiplier / this.xzFactor, 0.0D, zero.limbs(), 0, 1, 1.0D, d4, z.limbs(), 0, z.length(), this.xzMultiplier / this.xzFactor, 0.0D, -i, d7 * octave, scaledY)
+                                / octave;
             }
             octave /= 2.0D;
         }
@@ -203,17 +228,11 @@ public class BlendedNoise implements DensityFunction.SimpleFunction {
             double scaledY = y * octave;
             if (!high) {
                 ImprovedNoise noise = this.minLimitNoise.getOctaveNoise(j);
-                if (noise != null)
-                    min += NoiseSampling.sample(noise, x.limbs(), 0, x.length(), this.xzMultiplier, 0.0D,
-                            zero.limbs(), 0, 1, 1.0D, y, z.limbs(), 0, z.length(), this.xzMultiplier, 0.0D,
-                            -j, d6 * octave, scaledY) / octave;
+                if (noise != null) min += NoiseSampling.sample(noise, x.limbs(), 0, x.length(), this.xzMultiplier, 0.0D, zero.limbs(), 0, 1, 1.0D, y, z.limbs(), 0, z.length(), this.xzMultiplier, 0.0D, -j, d6 * octave, scaledY) / octave;
             }
             if (!low) {
                 ImprovedNoise noise = this.maxLimitNoise.getOctaveNoise(j);
-                if (noise != null)
-                    max += NoiseSampling.sample(noise, x.limbs(), 0, x.length(), this.xzMultiplier, 0.0D,
-                            zero.limbs(), 0, 1, 1.0D, y, z.limbs(), 0, z.length(), this.xzMultiplier, 0.0D,
-                            -j, d6 * octave, scaledY) / octave;
+                if (noise != null) max += NoiseSampling.sample(noise, x.limbs(), 0, x.length(), this.xzMultiplier, 0.0D, zero.limbs(), 0, 1, 1.0D, y, z.limbs(), 0, z.length(), this.xzMultiplier, 0.0D, -j, d6 * octave, scaledY) / octave;
             }
             octave /= 2.0D;
         }
@@ -221,14 +240,11 @@ public class BlendedNoise implements DensityFunction.SimpleFunction {
         double density = Mth.clampedLerp(min / 512.0D, max / 512.0D, selectorLerp) / 128.0D;
         if (Thread.currentThread() == debugCaptureThread) {
             PreciseNoiseCoordinate.Split scratch = PreciseNoiseCoordinate.threadScratch();
-            if (context.blockXFitsLong())
-                PreciseNoiseCoordinate.scale(context.blockXLow(), this.xzMultiplier, scratch);
-            else
-                WorldgenCoordinate.scale(x.limbs(), 0, x.length(), this.xzMultiplier, 0, scratch);
+            if (context.blockXFitsLong()) PreciseNoiseCoordinate.scale(context.blockXLow(), this.xzMultiplier, scratch);
+            else WorldgenCoordinate.scale(x.limbs(), 0, x.length(), this.xzMultiplier, 0, scratch);
             // Formatting must not recombine a precise lattice and fraction in double.
             debugScaledX = Double.isNaN(scratch.failureMagnitude) ? scratch.fraction : scratch.failureMagnitude;
-            debugScaledXSplit = Double.isNaN(scratch.failureMagnitude)
-                    ? formatSplitDebugValue(scratch.lattice, scratch.fraction, 0) : null;
+            debugScaledXSplit = Double.isNaN(scratch.failureMagnitude) ? formatSplitDebugValue(scratch.lattice, scratch.fraction, 0) : null;
             debugSelectorLerp = selectorLerp;
             debugMinLimit = min / 512.0D;
             debugMaxLimit = max / 512.0D;
@@ -253,8 +269,7 @@ public class BlendedNoise implements DensityFunction.SimpleFunction {
 
     public static String getDebugString() {
         if (Double.isNaN(debugScaledX)) return "Not evaluated at this position";
-        return "Scaled X: " + (debugScaledXSplit != null ? debugScaledXSplit : formatDebugCoordinate(debugScaledX, 0))
-                + " Selector lerp: " + formatDebugValue(debugSelectorLerp);
+        return "Scaled X: " + (debugScaledXSplit != null ? debugScaledXSplit : formatDebugCoordinate(debugScaledX, 0)) + " Selector lerp: " + formatDebugValue(debugSelectorLerp);
     }
 
     public static String getDebugString2() {
@@ -264,9 +279,7 @@ public class BlendedNoise implements DensityFunction.SimpleFunction {
     /** Display-only decimal addition; retain lattice precision for ordinary coordinates. */
     static String formatSplitDebugValue(long lattice, double fraction, int digits) {
         if (!Double.isFinite(fraction)) return formatDebugValue(fraction);
-        if (lattice > 1_000_000_000L || lattice < -1_000_000_001L
-                || lattice == 1_000_000_000L && fraction > 0.0D
-                || lattice == -1_000_000_001L && fraction < 1.0D) {
+        if (lattice > 1_000_000_000L || lattice < -1_000_000_001L || lattice == 1_000_000_000L && fraction > 0.0D || lattice == -1_000_000_001L && fraction < 1.0D) {
             return formatScientific((double) lattice + fraction);
         }
         return net.minecraft.world.phys.SectorVec3.formatCoordinate(lattice, fraction, digits);
@@ -274,8 +287,7 @@ public class BlendedNoise implements DensityFunction.SimpleFunction {
 
     static String formatDebugCoordinate(double value, int digits) {
         if (!Double.isFinite(value)) return formatDebugValue(value);
-        return Math.abs(value) > 1_000_000_000.0D ? formatScientific(value)
-                : String.format(Locale.ROOT, "%." + digits + "f", value);
+        return Math.abs(value) > 1_000_000_000.0D ? formatScientific(value) : String.format(Locale.ROOT, "%." + digits + "f", value);
     }
 
     public static String formatDebugValue(double value) {

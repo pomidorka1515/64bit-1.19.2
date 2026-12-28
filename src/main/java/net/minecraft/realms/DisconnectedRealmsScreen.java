@@ -1,6 +1,7 @@
 package net.minecraft.realms;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
@@ -29,9 +30,16 @@ public class DisconnectedRealmsScreen extends RealmsScreen {
         minecraft.getClientPackSource().clearServerPack();
         this.message = MultiLineLabel.create(this.font, this.reason, this.width - 50);
         this.textHeight = this.message.getLineCount() * 9;
-        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 2 + this.textHeight / 2 + 9, 200, 20, CommonComponents.GUI_BACK, (p_120663_) -> {
-            minecraft.setScreen(this.parent);
-        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 100,
+                        this.height / 2 + this.textHeight / 2 + 9,
+                        200,
+                        20,
+                        CommonComponents.GUI_BACK,
+                        p_120663_ -> {
+                            minecraft.setScreen(this.parent);
+                        }));
     }
 
     public Component getNarrationMessage() {

@@ -5,12 +5,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import com.mojang.logging.LogUtils;
-import java.io.IOException;
-import java.io.Reader;
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-import javax.annotation.Nullable;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Options;
@@ -34,7 +29,16 @@ import net.minecraft.util.valueproviders.ConstantFloat;
 import net.minecraft.util.valueproviders.MultipliedFloats;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.io.IOException;
+import java.io.Reader;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class SoundManager extends SimplePreparableReloadListener<SoundManager.Preparations> {
@@ -42,8 +46,7 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
     static final Logger LOGGER = LogUtils.getLogger();
     private static final String SOUNDS_PATH = "sounds.json";
     private static final Gson GSON = (new GsonBuilder()).registerTypeHierarchyAdapter(Component.class, new Component.Serializer()).registerTypeAdapter(SoundEventRegistration.class, new SoundEventRegistrationSerializer()).create();
-    private static final TypeToken<Map<String, SoundEventRegistration>> SOUND_EVENT_REGISTRATION_TYPE = new TypeToken<Map<String, SoundEventRegistration>>() {
-    };
+    private static final TypeToken<Map<String, SoundEventRegistration>> SOUND_EVENT_REGISTRATION_TYPE = new TypeToken<Map<String, SoundEventRegistration>>() {};
     private final Map<ResourceLocation, WeighedSoundEvents> registry = Maps.newHashMap();
     private final SoundEngine soundEngine;
 
@@ -251,29 +254,38 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
                         weighted = sound;
                         break;
                     case SOUND_EVENT:
-                        weighted = new Weighted<Sound>() {
-                            public int getWeight() {
-                                WeighedSoundEvents weighedsoundevents1 = Preparations.this.registry.get(resourcelocation);
-                                return weighedsoundevents1 == null ? 0 : weighedsoundevents1.getWeight();
-                            }
+                        weighted =
+                                new Weighted<Sound>() {
+                                    public int getWeight() {
+                                        WeighedSoundEvents weighedsoundevents1 = Preparations.this.registry.get(resourcelocation);
+                                        return weighedsoundevents1 == null ? 0 : weighedsoundevents1.getWeight();
+                                    }
 
-                            public Sound getSound(RandomSource p_235261_) {
-                                WeighedSoundEvents weighedsoundevents1 = Preparations.this.registry.get(resourcelocation);
-                                if (weighedsoundevents1 == null) {
-                                    return SoundManager.EMPTY_SOUND;
-                                } else {
-                                    Sound sound1 = weighedsoundevents1.getSound(p_235261_);
-                                    return new Sound(sound1.getLocation().toString(), new MultipliedFloats(sound1.getVolume(), sound.getVolume()), new MultipliedFloats(sound1.getPitch(), sound.getPitch()), sound.getWeight(), Sound.Type.FILE, sound1.shouldStream() || sound.shouldStream(), sound1.shouldPreload(), sound1.getAttenuationDistance());
-                                }
-                            }
+                                    public Sound getSound(RandomSource p_235261_) {
+                                        WeighedSoundEvents weighedsoundevents1 = Preparations.this.registry.get(resourcelocation);
+                                        if (weighedsoundevents1 == null) {
+                                            return SoundManager.EMPTY_SOUND;
+                                        } else {
+                                            Sound sound1 = weighedsoundevents1.getSound(p_235261_);
+                                            return new Sound(
+                                                    sound1.getLocation().toString(),
+                                                    new MultipliedFloats(sound1.getVolume(), sound.getVolume()),
+                                                    new MultipliedFloats(sound1.getPitch(), sound.getPitch()),
+                                                    sound.getWeight(),
+                                                    Sound.Type.FILE,
+                                                    sound1.shouldStream() || sound.shouldStream(),
+                                                    sound1.shouldPreload(),
+                                                    sound1.getAttenuationDistance());
+                                        }
+                                    }
 
-                            public void preloadIfRequired(SoundEngine p_120438_) {
-                                WeighedSoundEvents weighedsoundevents1 = Preparations.this.registry.get(resourcelocation);
-                                if (weighedsoundevents1 != null) {
-                                    weighedsoundevents1.preloadIfRequired(p_120438_);
-                                }
-                            }
-                        };
+                                    public void preloadIfRequired(SoundEngine p_120438_) {
+                                        WeighedSoundEvents weighedsoundevents1 = Preparations.this.registry.get(resourcelocation);
+                                        if (weighedsoundevents1 != null) {
+                                            weighedsoundevents1.preloadIfRequired(p_120438_);
+                                        }
+                                    }
+                                };
                         break;
                     default:
                         throw new IllegalStateException("Unknown SoundEventRegistration type: " + sound.getType());

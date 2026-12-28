@@ -3,7 +3,7 @@ package net.minecraft.client.particle;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Quaternion;
 import com.mojang.math.Vector3f;
-import java.util.function.Consumer;
+
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -11,6 +11,8 @@ import net.minecraft.core.particles.ShriekParticleOption;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.function.Consumer;
 
 @OnlyIn(Dist.CLIENT)
 public class ShriekParticle extends TextureSheetParticle {
@@ -37,14 +39,22 @@ public class ShriekParticle extends TextureSheetParticle {
     public void render(VertexConsumer pBuffer, Camera pRenderInfo, float pPartialTicks) {
         if (this.delay <= 0) {
             this.alpha = 1.0F - Mth.clamp(((float) this.age + pPartialTicks) / (float) this.lifetime, 0.0F, 1.0F);
-            this.renderRotatedParticle(pBuffer, pRenderInfo, pPartialTicks, (p_234005_) -> {
-                p_234005_.mul(Vector3f.YP.rotation(0.0F));
-                p_234005_.mul(Vector3f.XP.rotation(-1.0472F));
-            });
-            this.renderRotatedParticle(pBuffer, pRenderInfo, pPartialTicks, (p_234000_) -> {
-                p_234000_.mul(Vector3f.YP.rotation(-(float) Math.PI));
-                p_234000_.mul(Vector3f.XP.rotation(1.0472F));
-            });
+            this.renderRotatedParticle(
+                    pBuffer,
+                    pRenderInfo,
+                    pPartialTicks,
+                    p_234005_ -> {
+                        p_234005_.mul(Vector3f.YP.rotation(0.0F));
+                        p_234005_.mul(Vector3f.XP.rotation(-1.0472F));
+                    });
+            this.renderRotatedParticle(
+                    pBuffer,
+                    pRenderInfo,
+                    pPartialTicks,
+                    p_234000_ -> {
+                        p_234000_.mul(Vector3f.YP.rotation(-(float) Math.PI));
+                        p_234000_.mul(Vector3f.XP.rotation(1.0472F));
+                    });
         }
     }
 

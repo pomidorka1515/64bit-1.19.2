@@ -1,6 +1,15 @@
 package net.minecraft.server.chase;
 
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.Util;
+import net.minecraft.server.commands.ChaseCommand;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.PlayerList;
+
+import org.apache.commons.io.IOUtils;
+import org.slf4j.Logger;
+
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetAddress;
@@ -12,13 +21,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
+
 import javax.annotation.Nullable;
-import net.minecraft.Util;
-import net.minecraft.server.commands.ChaseCommand;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.players.PlayerList;
-import org.apache.commons.io.IOUtils;
-import org.slf4j.Logger;
 
 public class ChaseServer {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -27,8 +31,7 @@ public class ChaseServer {
     private final PlayerList playerList;
     private final int broadcastIntervalMs;
     private volatile boolean wantsToRun;
-    @Nullable
-    private ServerSocket serverSocket;
+    @Nullable private ServerSocket serverSocket;
     private final CopyOnWriteArrayList<Socket> clientSockets = new CopyOnWriteArrayList<>();
 
     public ChaseServer(String pServerBindAddress, int pServerPort, PlayerList pPlayerList, int pBroadcastIntervalMs) {
@@ -65,16 +68,17 @@ public class ChaseServer {
 
                     for (Socket socket : this.clientSockets) {
                         if (!socket.isClosed()) {
-                            Util.ioPool().submit(() -> {
-                                try {
-                                    OutputStream outputstream = socket.getOutputStream();
-                                    outputstream.write(abyte);
-                                    outputstream.flush();
-                                } catch (IOException ioexception) {
-                                    LOGGER.info("Remote control client socket got an IO exception and will be closed", (Throwable) ioexception);
-                                    IOUtils.closeQuietly(socket);
-                                }
-                            });
+                            Util.ioPool()
+                                    .submit(() -> {
+                                        try {
+                                            OutputStream outputstream = socket.getOutputStream();
+                                            outputstream.write(abyte);
+                                            outputstream.flush();
+                                        } catch (IOException ioexception) {
+                                            LOGGER.info("Remote control client socket got an IO exception and will be closed", (Throwable) ioexception);
+                                            IOUtils.closeQuietly(socket);
+                                        }
+                                    });
                         }
                     }
                 }

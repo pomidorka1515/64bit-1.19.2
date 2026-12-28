@@ -1,14 +1,17 @@
 package com.mojang.blaze3d.platform;
 
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
+import org.lwjgl.glfw.GLFWVidMode;
+
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
 import javax.annotation.Nullable;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import org.lwjgl.glfw.GLFWVidMode;
 
 @OnlyIn(Dist.CLIENT)
 public final class VideoMode {
@@ -76,7 +79,12 @@ public final class VideoMode {
             return true;
         } else if (pOther != null && this.getClass() == pOther.getClass()) {
             VideoMode videomode = (VideoMode) pOther;
-            return this.width == videomode.width && this.height == videomode.height && this.redBits == videomode.redBits && this.greenBits == videomode.greenBits && this.blueBits == videomode.blueBits && this.refreshRate == videomode.refreshRate;
+            return this.width == videomode.width
+                    && this.height == videomode.height
+                    && this.redBits == videomode.redBits
+                    && this.greenBits == videomode.greenBits
+                    && this.blueBits == videomode.blueBits
+                    && this.refreshRate == videomode.refreshRate;
         } else {
             return false;
         }

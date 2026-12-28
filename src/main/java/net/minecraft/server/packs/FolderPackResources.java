@@ -4,6 +4,14 @@ import com.google.common.base.CharMatcher;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.ResourceLocationException;
+import net.minecraft.Util;
+import net.minecraft.resources.ResourceLocation;
+
+import org.apache.commons.io.filefilter.DirectoryFileFilter;
+import org.slf4j.Logger;
+
 import java.io.File;
 import java.io.FileFilter;
 import java.io.FileInputStream;
@@ -14,12 +22,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.function.Predicate;
+
 import javax.annotation.Nullable;
-import net.minecraft.ResourceLocationException;
-import net.minecraft.Util;
-import net.minecraft.resources.ResourceLocation;
-import org.apache.commons.io.filefilter.DirectoryFileFilter;
-import org.slf4j.Logger;
 
 public class FolderPackResources extends AbstractPackResources {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -83,8 +87,7 @@ public class FolderPackResources extends AbstractPackResources {
         return set;
     }
 
-    public void close() {
-    }
+    public void close() {}
 
     public Collection<ResourceLocation> getResources(PackType pType, String pNamespace, String pPath, Predicate<ResourceLocation> pFilter) {
         File file1 = new File(this.file, pType.getDirectory());

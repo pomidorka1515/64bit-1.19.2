@@ -5,14 +5,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
-import java.io.IOException;
-import java.nio.file.Path;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.function.BiFunction;
-import java.util.function.Consumer;
-import javax.annotation.Nullable;
+
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.critereon.EnterBlockTrigger;
 import net.minecraft.advancements.critereon.EntityPredicate;
@@ -39,7 +32,18 @@ import net.minecraft.world.item.crafting.SimpleCookingSerializer;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+
 import org.slf4j.Logger;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
+
+import javax.annotation.Nullable;
 
 public class RecipeProvider implements DataProvider {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -53,33 +57,74 @@ public class RecipeProvider implements DataProvider {
     private static final ImmutableList<ItemLike> EMERALD_SMELTABLES = ImmutableList.of(Items.EMERALD_ORE, Items.DEEPSLATE_EMERALD_ORE);
     private final DataGenerator.PathProvider recipePathProvider;
     private final DataGenerator.PathProvider advancementPathProvider;
-    private static final Map<BlockFamily.Variant, BiFunction<ItemLike, ItemLike, RecipeBuilder>> shapeBuilders = ImmutableMap.<BlockFamily.Variant, BiFunction<ItemLike, ItemLike, RecipeBuilder>>builder().put(BlockFamily.Variant.BUTTON, (p_176733_, p_176734_) -> {
-                                                                                                                                                                                                               return buttonBuilder(p_176733_, Ingredient.of(p_176734_));
-                                                                                                                                                                                                           }).put(BlockFamily.Variant.CHISELED, (p_176730_, p_176731_) -> {
-                                                                                                                                                                                                                 return chiseledBuilder(p_176730_, Ingredient.of(p_176731_));
-                                                                                                                                                                                                             }).put(BlockFamily.Variant.CUT, (p_176724_, p_176725_) -> {
-                                                                                                                                                                                                                   return cutBuilder(p_176724_, Ingredient.of(p_176725_));
-                                                                                                                                                                                                               }).put(BlockFamily.Variant.DOOR, (p_176714_, p_176715_) -> {
-                                                                                                                                                                                                                     return doorBuilder(p_176714_, Ingredient.of(p_176715_));
-                                                                                                                                                                                                                 }).put(BlockFamily.Variant.FENCE, (p_176708_, p_176709_) -> {
-                                                                                                                                                                                                                       return fenceBuilder(p_176708_, Ingredient.of(p_176709_));
-                                                                                                                                                                                                                   }).put(BlockFamily.Variant.FENCE_GATE, (p_176698_, p_176699_) -> {
-                                                                                                                                                                                                                         return fenceGateBuilder(p_176698_, Ingredient.of(p_176699_));
-                                                                                                                                                                                                                     }).put(BlockFamily.Variant.SIGN, (p_176688_, p_176689_) -> {
-                                                                                                                                                                                                                           return signBuilder(p_176688_, Ingredient.of(p_176689_));
-                                                                                                                                                                                                                       }).put(BlockFamily.Variant.SLAB, (p_176682_, p_176683_) -> {
-                                                                                                                                                                                                                             return slabBuilder(p_176682_, Ingredient.of(p_176683_));
-                                                                                                                                                                                                                         }).put(BlockFamily.Variant.STAIRS, (p_176674_, p_176675_) -> {
-                                                                                                                                                                                                                               return stairBuilder(p_176674_, Ingredient.of(p_176675_));
-                                                                                                                                                                                                                           }).put(BlockFamily.Variant.PRESSURE_PLATE, (p_176662_, p_176663_) -> {
-                                                                                                                                                                                                                                 return pressurePlateBuilder(p_176662_, Ingredient.of(p_176663_));
-                                                                                                                                                                                                                             }).put(BlockFamily.Variant.POLISHED, (p_176650_, p_176651_) -> {
-                                                                                                                                                                                                                                   return polishedBuilder(p_176650_, Ingredient.of(p_176651_));
-                                                                                                                                                                                                                               }).put(BlockFamily.Variant.TRAPDOOR, (p_176638_, p_176639_) -> {
-                                                                                                                                                                                                                                     return trapdoorBuilder(p_176638_, Ingredient.of(p_176639_));
-                                                                                                                                                                                                                                 }).put(BlockFamily.Variant.WALL, (p_176608_, p_176609_) -> {
-                                                                                                                                                                                                                                       return wallBuilder(p_176608_, Ingredient.of(p_176609_));
-                                                                                                                                                                                                                                   }).build();
+    private static final Map<BlockFamily.Variant, BiFunction<ItemLike, ItemLike, RecipeBuilder>> shapeBuilders =
+            ImmutableMap.<BlockFamily.Variant, BiFunction<ItemLike, ItemLike, RecipeBuilder>>builder()
+                    .put(
+                            BlockFamily.Variant.BUTTON,
+                            (p_176733_, p_176734_) -> {
+                                return buttonBuilder(p_176733_, Ingredient.of(p_176734_));
+                            })
+                    .put(
+                            BlockFamily.Variant.CHISELED,
+                            (p_176730_, p_176731_) -> {
+                                return chiseledBuilder(p_176730_, Ingredient.of(p_176731_));
+                            })
+                    .put(
+                            BlockFamily.Variant.CUT,
+                            (p_176724_, p_176725_) -> {
+                                return cutBuilder(p_176724_, Ingredient.of(p_176725_));
+                            })
+                    .put(
+                            BlockFamily.Variant.DOOR,
+                            (p_176714_, p_176715_) -> {
+                                return doorBuilder(p_176714_, Ingredient.of(p_176715_));
+                            })
+                    .put(
+                            BlockFamily.Variant.FENCE,
+                            (p_176708_, p_176709_) -> {
+                                return fenceBuilder(p_176708_, Ingredient.of(p_176709_));
+                            })
+                    .put(
+                            BlockFamily.Variant.FENCE_GATE,
+                            (p_176698_, p_176699_) -> {
+                                return fenceGateBuilder(p_176698_, Ingredient.of(p_176699_));
+                            })
+                    .put(
+                            BlockFamily.Variant.SIGN,
+                            (p_176688_, p_176689_) -> {
+                                return signBuilder(p_176688_, Ingredient.of(p_176689_));
+                            })
+                    .put(
+                            BlockFamily.Variant.SLAB,
+                            (p_176682_, p_176683_) -> {
+                                return slabBuilder(p_176682_, Ingredient.of(p_176683_));
+                            })
+                    .put(
+                            BlockFamily.Variant.STAIRS,
+                            (p_176674_, p_176675_) -> {
+                                return stairBuilder(p_176674_, Ingredient.of(p_176675_));
+                            })
+                    .put(
+                            BlockFamily.Variant.PRESSURE_PLATE,
+                            (p_176662_, p_176663_) -> {
+                                return pressurePlateBuilder(p_176662_, Ingredient.of(p_176663_));
+                            })
+                    .put(
+                            BlockFamily.Variant.POLISHED,
+                            (p_176650_, p_176651_) -> {
+                                return polishedBuilder(p_176650_, Ingredient.of(p_176651_));
+                            })
+                    .put(
+                            BlockFamily.Variant.TRAPDOOR,
+                            (p_176638_, p_176639_) -> {
+                                return trapdoorBuilder(p_176638_, Ingredient.of(p_176639_));
+                            })
+                    .put(
+                            BlockFamily.Variant.WALL,
+                            (p_176608_, p_176609_) -> {
+                                return wallBuilder(p_176608_, Ingredient.of(p_176609_));
+                            })
+                    .build();
 
     public RecipeProvider(DataGenerator pGenerator) {
         this.recipePathProvider = pGenerator.createPathProvider(DataGenerator.Target.DATA_PACK, "recipes");
@@ -88,7 +133,7 @@ public class RecipeProvider implements DataProvider {
 
     public void run(CachedOutput pOutput) {
         Set<ResourceLocation> set = Sets.newHashSet();
-        buildCraftingRecipes((p_236366_) -> {
+        buildCraftingRecipes(p_236366_ -> {
             if (!set.add(p_236366_.getId())) {
                 throw new IllegalStateException("Duplicate recipe " + p_236366_.getId());
             } else {
@@ -119,9 +164,11 @@ public class RecipeProvider implements DataProvider {
     }
 
     private static void buildCraftingRecipes(Consumer<FinishedRecipe> pFinishedRecipeConsumer) {
-        BlockFamilies.getAllFamilies().filter(BlockFamily::shouldGenerateRecipe).forEach((p_176624_) -> {
-            generateRecipes(pFinishedRecipeConsumer, p_176624_);
-        });
+        BlockFamilies.getAllFamilies()
+                .filter(BlockFamily::shouldGenerateRecipe)
+                .forEach(p_176624_ -> {
+                    generateRecipes(pFinishedRecipeConsumer, p_176624_);
+                });
         planksFromLog(pFinishedRecipeConsumer, Blocks.ACACIA_PLANKS, ItemTags.ACACIA_LOGS);
         planksFromLogs(pFinishedRecipeConsumer, Blocks.BIRCH_PLANKS, ItemTags.BIRCH_LOGS);
         planksFromLogs(pFinishedRecipeConsumer, Blocks.CRIMSON_PLANKS, ItemTags.CRIMSON_STEMS);
@@ -330,7 +377,14 @@ public class RecipeProvider implements DataProvider {
         concretePowder(pFinishedRecipeConsumer, Blocks.RED_CONCRETE_POWDER, Items.RED_DYE);
         concretePowder(pFinishedRecipeConsumer, Blocks.WHITE_CONCRETE_POWDER, Items.WHITE_DYE);
         concretePowder(pFinishedRecipeConsumer, Blocks.YELLOW_CONCRETE_POWDER, Items.YELLOW_DYE);
-        ShapedRecipeBuilder.shaped(Items.CANDLE).define('S', Items.STRING).define('H', Items.HONEYCOMB).pattern("S").pattern("H").unlockedBy("has_string", has(Items.STRING)).unlockedBy("has_honeycomb", has(Items.HONEYCOMB)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Items.CANDLE)
+                .define('S', Items.STRING)
+                .define('H', Items.HONEYCOMB)
+                .pattern("S")
+                .pattern("H")
+                .unlockedBy("has_string", has(Items.STRING))
+                .unlockedBy("has_honeycomb", has(Items.HONEYCOMB))
+                .save(pFinishedRecipeConsumer);
         candle(pFinishedRecipeConsumer, Blocks.BLACK_CANDLE, Items.BLACK_DYE);
         candle(pFinishedRecipeConsumer, Blocks.BLUE_CANDLE, Items.BLUE_DYE);
         candle(pFinishedRecipeConsumer, Blocks.BROWN_CANDLE, Items.BROWN_DYE);
@@ -350,13 +404,53 @@ public class RecipeProvider implements DataProvider {
         ShapelessRecipeBuilder.shapeless(Blocks.PACKED_MUD, 1).requires(Blocks.MUD).requires(Items.WHEAT).unlockedBy("has_mud", has(Blocks.MUD)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.MUD_BRICKS, 4).define('#', Blocks.PACKED_MUD).pattern("##").pattern("##").unlockedBy("has_packed_mud", has(Blocks.PACKED_MUD)).save(pFinishedRecipeConsumer);
         ShapelessRecipeBuilder.shapeless(Blocks.MUDDY_MANGROVE_ROOTS, 1).requires(Blocks.MUD).requires(Items.MANGROVE_ROOTS).unlockedBy("has_mangrove_roots", has(Blocks.MANGROVE_ROOTS)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.ACTIVATOR_RAIL, 6).define('#', Blocks.REDSTONE_TORCH).define('S', Items.STICK).define('X', Items.IRON_INGOT).pattern("XSX").pattern("X#X").pattern("XSX").unlockedBy("has_rail", has(Blocks.RAIL)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.ACTIVATOR_RAIL, 6)
+                .define('#', Blocks.REDSTONE_TORCH)
+                .define('S', Items.STICK)
+                .define('X', Items.IRON_INGOT)
+                .pattern("XSX")
+                .pattern("X#X")
+                .pattern("XSX")
+                .unlockedBy("has_rail", has(Blocks.RAIL))
+                .save(pFinishedRecipeConsumer);
         ShapelessRecipeBuilder.shapeless(Blocks.ANDESITE, 2).requires(Blocks.DIORITE).requires(Blocks.COBBLESTONE).unlockedBy("has_stone", has(Blocks.DIORITE)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.ANVIL).define('I', Blocks.IRON_BLOCK).define('i', Items.IRON_INGOT).pattern("III").pattern(" i ").pattern("iii").unlockedBy("has_iron_block", has(Blocks.IRON_BLOCK)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Items.ARMOR_STAND).define('/', Items.STICK).define('_', Blocks.SMOOTH_STONE_SLAB).pattern("///").pattern(" / ").pattern("/_/").unlockedBy("has_stone_slab", has(Blocks.SMOOTH_STONE_SLAB)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Items.ARROW, 4).define('#', Items.STICK).define('X', Items.FLINT).define('Y', Items.FEATHER).pattern("X").pattern("#").pattern("Y").unlockedBy("has_feather", has(Items.FEATHER)).unlockedBy("has_flint", has(Items.FLINT)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.BARREL, 1).define('P', ItemTags.PLANKS).define('S', ItemTags.WOODEN_SLABS).pattern("PSP").pattern("P P").pattern("PSP").unlockedBy("has_planks", has(ItemTags.PLANKS)).unlockedBy("has_wood_slab", has(ItemTags.WOODEN_SLABS)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.BEACON).define('S', Items.NETHER_STAR).define('G', Blocks.GLASS).define('O', Blocks.OBSIDIAN).pattern("GGG").pattern("GSG").pattern("OOO").unlockedBy("has_nether_star", has(Items.NETHER_STAR)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Items.ARMOR_STAND)
+                .define('/', Items.STICK)
+                .define('_', Blocks.SMOOTH_STONE_SLAB)
+                .pattern("///")
+                .pattern(" / ")
+                .pattern("/_/")
+                .unlockedBy("has_stone_slab", has(Blocks.SMOOTH_STONE_SLAB))
+                .save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Items.ARROW, 4)
+                .define('#', Items.STICK)
+                .define('X', Items.FLINT)
+                .define('Y', Items.FEATHER)
+                .pattern("X")
+                .pattern("#")
+                .pattern("Y")
+                .unlockedBy("has_feather", has(Items.FEATHER))
+                .unlockedBy("has_flint", has(Items.FLINT))
+                .save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.BARREL, 1)
+                .define('P', ItemTags.PLANKS)
+                .define('S', ItemTags.WOODEN_SLABS)
+                .pattern("PSP")
+                .pattern("P P")
+                .pattern("PSP")
+                .unlockedBy("has_planks", has(ItemTags.PLANKS))
+                .unlockedBy("has_wood_slab", has(ItemTags.WOODEN_SLABS))
+                .save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.BEACON)
+                .define('S', Items.NETHER_STAR)
+                .define('G', Blocks.GLASS)
+                .define('O', Blocks.OBSIDIAN)
+                .pattern("GGG")
+                .pattern("GSG")
+                .pattern("OOO")
+                .unlockedBy("has_nether_star", has(Items.NETHER_STAR))
+                .save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.BEEHIVE).define('P', ItemTags.PLANKS).define('H', Items.HONEYCOMB).pattern("PPP").pattern("HHH").pattern("PPP").unlockedBy("has_honeycomb", has(Items.HONEYCOMB)).save(pFinishedRecipeConsumer);
         ShapelessRecipeBuilder.shapeless(Items.BEETROOT_SOUP).requires(Items.BOWL).requires(Items.BEETROOT, 6).unlockedBy("has_beetroot", has(Items.BEETROOT)).save(pFinishedRecipeConsumer);
         ShapelessRecipeBuilder.shapeless(Items.BLACK_DYE).requires(Items.INK_SAC).group("black_dye").unlockedBy("has_ink_sac", has(Items.INK_SAC)).save(pFinishedRecipeConsumer);
@@ -370,19 +464,62 @@ public class RecipeProvider implements DataProvider {
         ShapelessRecipeBuilder.shapeless(Items.BOOK).requires(Items.PAPER, 3).requires(Items.LEATHER).unlockedBy("has_paper", has(Items.PAPER)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.BOOKSHELF).define('#', ItemTags.PLANKS).define('X', Items.BOOK).pattern("###").pattern("XXX").pattern("###").unlockedBy("has_book", has(Items.BOOK)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.BOW).define('#', Items.STICK).define('X', Items.STRING).pattern(" #X").pattern("# X").pattern(" #X").unlockedBy("has_string", has(Items.STRING)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Items.BOWL, 4).define('#', ItemTags.PLANKS).pattern("# #").pattern(" # ").unlockedBy("has_brown_mushroom", has(Blocks.BROWN_MUSHROOM)).unlockedBy("has_red_mushroom", has(Blocks.RED_MUSHROOM)).unlockedBy("has_mushroom_stew", has(Items.MUSHROOM_STEW)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Items.BOWL, 4)
+                .define('#', ItemTags.PLANKS)
+                .pattern("# #")
+                .pattern(" # ")
+                .unlockedBy("has_brown_mushroom", has(Blocks.BROWN_MUSHROOM))
+                .unlockedBy("has_red_mushroom", has(Blocks.RED_MUSHROOM))
+                .unlockedBy("has_mushroom_stew", has(Items.MUSHROOM_STEW))
+                .save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.BREAD).define('#', Items.WHEAT).pattern("###").unlockedBy("has_wheat", has(Items.WHEAT)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.BREWING_STAND).define('B', Items.BLAZE_ROD).define('#', ItemTags.STONE_CRAFTING_MATERIALS).pattern(" B ").pattern("###").unlockedBy("has_blaze_rod", has(Items.BLAZE_ROD)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.BREWING_STAND)
+                .define('B', Items.BLAZE_ROD)
+                .define('#', ItemTags.STONE_CRAFTING_MATERIALS)
+                .pattern(" B ")
+                .pattern("###")
+                .unlockedBy("has_blaze_rod", has(Items.BLAZE_ROD))
+                .save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.BRICKS).define('#', Items.BRICK).pattern("##").pattern("##").unlockedBy("has_brick", has(Items.BRICK)).save(pFinishedRecipeConsumer);
         ShapelessRecipeBuilder.shapeless(Items.BROWN_DYE).requires(Items.COCOA_BEANS).group("brown_dye").unlockedBy("has_cocoa_beans", has(Items.COCOA_BEANS)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.BUCKET).define('#', Items.IRON_INGOT).pattern("# #").pattern(" # ").unlockedBy("has_iron_ingot", has(Items.IRON_INGOT)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.CAKE).define('A', Items.MILK_BUCKET).define('B', Items.SUGAR).define('C', Items.WHEAT).define('E', Items.EGG).pattern("AAA").pattern("BEB").pattern("CCC").unlockedBy("has_egg", has(Items.EGG)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.CAMPFIRE).define('L', ItemTags.LOGS).define('S', Items.STICK).define('C', ItemTags.COALS).pattern(" S ").pattern("SCS").pattern("LLL").unlockedBy("has_stick", has(Items.STICK)).unlockedBy("has_coal", has(ItemTags.COALS)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.CAKE)
+                .define('A', Items.MILK_BUCKET)
+                .define('B', Items.SUGAR)
+                .define('C', Items.WHEAT)
+                .define('E', Items.EGG)
+                .pattern("AAA")
+                .pattern("BEB")
+                .pattern("CCC")
+                .unlockedBy("has_egg", has(Items.EGG))
+                .save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.CAMPFIRE)
+                .define('L', ItemTags.LOGS)
+                .define('S', Items.STICK)
+                .define('C', ItemTags.COALS)
+                .pattern(" S ")
+                .pattern("SCS")
+                .pattern("LLL")
+                .unlockedBy("has_stick", has(Items.STICK))
+                .unlockedBy("has_coal", has(ItemTags.COALS))
+                .save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.CARROT_ON_A_STICK).define('#', Items.FISHING_ROD).define('X', Items.CARROT).pattern("# ").pattern(" X").unlockedBy("has_carrot", has(Items.CARROT)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Items.WARPED_FUNGUS_ON_A_STICK).define('#', Items.FISHING_ROD).define('X', Items.WARPED_FUNGUS).pattern("# ").pattern(" X").unlockedBy("has_warped_fungus", has(Items.WARPED_FUNGUS)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Items.WARPED_FUNGUS_ON_A_STICK)
+                .define('#', Items.FISHING_ROD)
+                .define('X', Items.WARPED_FUNGUS)
+                .pattern("# ")
+                .pattern(" X")
+                .unlockedBy("has_warped_fungus", has(Items.WARPED_FUNGUS))
+                .save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.CAULDRON).define('#', Items.IRON_INGOT).pattern("# #").pattern("# #").pattern("###").unlockedBy("has_water_bucket", has(Items.WATER_BUCKET)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.COMPOSTER).define('#', ItemTags.WOODEN_SLABS).pattern("# #").pattern("# #").pattern("###").unlockedBy("has_wood_slab", has(ItemTags.WOODEN_SLABS)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.CHEST).define('#', ItemTags.PLANKS).pattern("###").pattern("# #").pattern("###").unlockedBy("has_lots_of_items", new InventoryChangeTrigger.TriggerInstance(EntityPredicate.Composite.ANY, MinMaxBounds.Ints.atLeast(10), MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, new ItemPredicate[0])).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.CHEST)
+                .define('#', ItemTags.PLANKS)
+                .pattern("###")
+                .pattern("# #")
+                .pattern("###")
+                .unlockedBy("has_lots_of_items", new InventoryChangeTrigger.TriggerInstance(EntityPredicate.Composite.ANY, MinMaxBounds.Ints.atLeast(10), MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, new ItemPredicate[0]))
+                .save(pFinishedRecipeConsumer);
         ShapelessRecipeBuilder.shapeless(Items.CHEST_MINECART).requires(Blocks.CHEST).requires(Items.MINECART).unlockedBy("has_minecart", has(Items.MINECART)).save(pFinishedRecipeConsumer);
         chestBoat(pFinishedRecipeConsumer, Items.ACACIA_CHEST_BOAT, Items.ACACIA_BOAT);
         chestBoat(pFinishedRecipeConsumer, Items.BIRCH_CHEST_BOAT, Items.BIRCH_BOAT);
@@ -391,29 +528,84 @@ public class RecipeProvider implements DataProvider {
         chestBoat(pFinishedRecipeConsumer, Items.OAK_CHEST_BOAT, Items.OAK_BOAT);
         chestBoat(pFinishedRecipeConsumer, Items.SPRUCE_CHEST_BOAT, Items.SPRUCE_BOAT);
         chestBoat(pFinishedRecipeConsumer, Items.MANGROVE_CHEST_BOAT, Items.MANGROVE_BOAT);
-        chiseledBuilder(Blocks.CHISELED_QUARTZ_BLOCK, Ingredient.of(Blocks.QUARTZ_SLAB)).unlockedBy("has_chiseled_quartz_block", has(Blocks.CHISELED_QUARTZ_BLOCK)).unlockedBy("has_quartz_block", has(Blocks.QUARTZ_BLOCK)).unlockedBy("has_quartz_pillar", has(Blocks.QUARTZ_PILLAR)).save(pFinishedRecipeConsumer);
+        chiseledBuilder(Blocks.CHISELED_QUARTZ_BLOCK, Ingredient.of(Blocks.QUARTZ_SLAB))
+                .unlockedBy("has_chiseled_quartz_block", has(Blocks.CHISELED_QUARTZ_BLOCK))
+                .unlockedBy("has_quartz_block", has(Blocks.QUARTZ_BLOCK))
+                .unlockedBy("has_quartz_pillar", has(Blocks.QUARTZ_PILLAR))
+                .save(pFinishedRecipeConsumer);
         chiseledBuilder(Blocks.CHISELED_STONE_BRICKS, Ingredient.of(Blocks.STONE_BRICK_SLAB)).unlockedBy("has_tag", has(ItemTags.STONE_BRICKS)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.CLAY).define('#', Items.CLAY_BALL).pattern("##").pattern("##").unlockedBy("has_clay_ball", has(Items.CLAY_BALL)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.CLOCK).define('#', Items.GOLD_INGOT).define('X', Items.REDSTONE).pattern(" # ").pattern("#X#").pattern(" # ").unlockedBy("has_redstone", has(Items.REDSTONE)).save(pFinishedRecipeConsumer);
         nineBlockStorageRecipes(pFinishedRecipeConsumer, Items.COAL, Items.COAL_BLOCK);
         ShapedRecipeBuilder.shaped(Blocks.COARSE_DIRT, 4).define('D', Blocks.DIRT).define('G', Blocks.GRAVEL).pattern("DG").pattern("GD").unlockedBy("has_gravel", has(Blocks.GRAVEL)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.COMPARATOR).define('#', Blocks.REDSTONE_TORCH).define('X', Items.QUARTZ).define('I', Blocks.STONE).pattern(" # ").pattern("#X#").pattern("III").unlockedBy("has_quartz", has(Items.QUARTZ)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.COMPARATOR)
+                .define('#', Blocks.REDSTONE_TORCH)
+                .define('X', Items.QUARTZ)
+                .define('I', Blocks.STONE)
+                .pattern(" # ")
+                .pattern("#X#")
+                .pattern("III")
+                .unlockedBy("has_quartz", has(Items.QUARTZ))
+                .save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.COMPASS).define('#', Items.IRON_INGOT).define('X', Items.REDSTONE).pattern(" # ").pattern("#X#").pattern(" # ").unlockedBy("has_redstone", has(Items.REDSTONE)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.COOKIE, 8).define('#', Items.WHEAT).define('X', Items.COCOA_BEANS).pattern("#X#").unlockedBy("has_cocoa", has(Items.COCOA_BEANS)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.CRAFTING_TABLE).define('#', ItemTags.PLANKS).pattern("##").pattern("##").unlockedBy("has_planks", has(ItemTags.PLANKS)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Items.CROSSBOW).define('~', Items.STRING).define('#', Items.STICK).define('&', Items.IRON_INGOT).define('$', Blocks.TRIPWIRE_HOOK).pattern("#&#").pattern("~$~").pattern(" # ").unlockedBy("has_string", has(Items.STRING)).unlockedBy("has_stick", has(Items.STICK)).unlockedBy("has_iron_ingot", has(Items.IRON_INGOT)).unlockedBy("has_tripwire_hook", has(Blocks.TRIPWIRE_HOOK)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Items.CROSSBOW)
+                .define('~', Items.STRING)
+                .define('#', Items.STICK)
+                .define('&', Items.IRON_INGOT)
+                .define('$', Blocks.TRIPWIRE_HOOK)
+                .pattern("#&#")
+                .pattern("~$~")
+                .pattern(" # ")
+                .unlockedBy("has_string", has(Items.STRING))
+                .unlockedBy("has_stick", has(Items.STICK))
+                .unlockedBy("has_iron_ingot", has(Items.IRON_INGOT))
+                .unlockedBy("has_tripwire_hook", has(Blocks.TRIPWIRE_HOOK))
+                .save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.LOOM).define('#', ItemTags.PLANKS).define('@', Items.STRING).pattern("@@").pattern("##").unlockedBy("has_string", has(Items.STRING)).save(pFinishedRecipeConsumer);
-        chiseledBuilder(Blocks.CHISELED_RED_SANDSTONE, Ingredient.of(Blocks.RED_SANDSTONE_SLAB)).unlockedBy("has_red_sandstone", has(Blocks.RED_SANDSTONE)).unlockedBy("has_chiseled_red_sandstone", has(Blocks.CHISELED_RED_SANDSTONE)).unlockedBy("has_cut_red_sandstone", has(Blocks.CUT_RED_SANDSTONE)).save(pFinishedRecipeConsumer);
+        chiseledBuilder(Blocks.CHISELED_RED_SANDSTONE, Ingredient.of(Blocks.RED_SANDSTONE_SLAB))
+                .unlockedBy("has_red_sandstone", has(Blocks.RED_SANDSTONE))
+                .unlockedBy("has_chiseled_red_sandstone", has(Blocks.CHISELED_RED_SANDSTONE))
+                .unlockedBy("has_cut_red_sandstone", has(Blocks.CUT_RED_SANDSTONE))
+                .save(pFinishedRecipeConsumer);
         chiseled(pFinishedRecipeConsumer, Blocks.CHISELED_SANDSTONE, Blocks.SANDSTONE_SLAB);
         nineBlockStorageRecipesRecipesWithCustomUnpacking(pFinishedRecipeConsumer, Items.COPPER_INGOT, Items.COPPER_BLOCK, getSimpleRecipeName(Items.COPPER_INGOT), getItemName(Items.COPPER_INGOT));
-        ShapelessRecipeBuilder.shapeless(Items.COPPER_INGOT, 9).requires(Blocks.WAXED_COPPER_BLOCK).group(getItemName(Items.COPPER_INGOT)).unlockedBy(getHasName(Blocks.WAXED_COPPER_BLOCK), has(Blocks.WAXED_COPPER_BLOCK)).save(pFinishedRecipeConsumer, getConversionRecipeName(Items.COPPER_INGOT, Blocks.WAXED_COPPER_BLOCK));
+        ShapelessRecipeBuilder.shapeless(Items.COPPER_INGOT, 9)
+                .requires(Blocks.WAXED_COPPER_BLOCK)
+                .group(getItemName(Items.COPPER_INGOT))
+                .unlockedBy(getHasName(Blocks.WAXED_COPPER_BLOCK), has(Blocks.WAXED_COPPER_BLOCK))
+                .save(pFinishedRecipeConsumer, getConversionRecipeName(Items.COPPER_INGOT, Blocks.WAXED_COPPER_BLOCK));
         waxRecipes(pFinishedRecipeConsumer);
         ShapelessRecipeBuilder.shapeless(Items.CYAN_DYE, 2).requires(Items.BLUE_DYE).requires(Items.GREEN_DYE).unlockedBy("has_green_dye", has(Items.GREEN_DYE)).unlockedBy("has_blue_dye", has(Items.BLUE_DYE)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.DARK_PRISMARINE).define('S', Items.PRISMARINE_SHARD).define('I', Items.BLACK_DYE).pattern("SSS").pattern("SIS").pattern("SSS").unlockedBy("has_prismarine_shard", has(Items.PRISMARINE_SHARD)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.DAYLIGHT_DETECTOR).define('Q', Items.QUARTZ).define('G', Blocks.GLASS).define('W', Ingredient.of(ItemTags.WOODEN_SLABS)).pattern("GGG").pattern("QQQ").pattern("WWW").unlockedBy("has_quartz", has(Items.QUARTZ)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.DARK_PRISMARINE)
+                .define('S', Items.PRISMARINE_SHARD)
+                .define('I', Items.BLACK_DYE)
+                .pattern("SSS")
+                .pattern("SIS")
+                .pattern("SSS")
+                .unlockedBy("has_prismarine_shard", has(Items.PRISMARINE_SHARD))
+                .save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.DAYLIGHT_DETECTOR)
+                .define('Q', Items.QUARTZ)
+                .define('G', Blocks.GLASS)
+                .define('W', Ingredient.of(ItemTags.WOODEN_SLABS))
+                .pattern("GGG")
+                .pattern("QQQ")
+                .pattern("WWW")
+                .unlockedBy("has_quartz", has(Items.QUARTZ))
+                .save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.DEEPSLATE_BRICKS, 4).define('S', Blocks.POLISHED_DEEPSLATE).pattern("SS").pattern("SS").unlockedBy("has_polished_deepslate", has(Blocks.POLISHED_DEEPSLATE)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.DEEPSLATE_TILES, 4).define('S', Blocks.DEEPSLATE_BRICKS).pattern("SS").pattern("SS").unlockedBy("has_deepslate_bricks", has(Blocks.DEEPSLATE_BRICKS)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.DETECTOR_RAIL, 6).define('R', Items.REDSTONE).define('#', Blocks.STONE_PRESSURE_PLATE).define('X', Items.IRON_INGOT).pattern("X X").pattern("X#X").pattern("XRX").unlockedBy("has_rail", has(Blocks.RAIL)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.DETECTOR_RAIL, 6)
+                .define('R', Items.REDSTONE)
+                .define('#', Blocks.STONE_PRESSURE_PLATE)
+                .define('X', Items.IRON_INGOT)
+                .pattern("X X")
+                .pattern("X#X")
+                .pattern("XRX")
+                .unlockedBy("has_rail", has(Blocks.RAIL))
+                .save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.DIAMOND_AXE).define('#', Items.STICK).define('X', Items.DIAMOND).pattern("XX").pattern("X#").pattern(" #").unlockedBy("has_diamond", has(Items.DIAMOND)).save(pFinishedRecipeConsumer);
         nineBlockStorageRecipes(pFinishedRecipeConsumer, Items.DIAMOND, Items.DIAMOND_BLOCK);
         ShapedRecipeBuilder.shaped(Items.DIAMOND_BOOTS).define('X', Items.DIAMOND).pattern("X X").pattern("X X").unlockedBy("has_diamond", has(Items.DIAMOND)).save(pFinishedRecipeConsumer);
@@ -425,44 +617,116 @@ public class RecipeProvider implements DataProvider {
         ShapedRecipeBuilder.shaped(Items.DIAMOND_SHOVEL).define('#', Items.STICK).define('X', Items.DIAMOND).pattern("X").pattern("#").pattern("#").unlockedBy("has_diamond", has(Items.DIAMOND)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.DIAMOND_SWORD).define('#', Items.STICK).define('X', Items.DIAMOND).pattern("X").pattern("X").pattern("#").unlockedBy("has_diamond", has(Items.DIAMOND)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.DIORITE, 2).define('Q', Items.QUARTZ).define('C', Blocks.COBBLESTONE).pattern("CQ").pattern("QC").unlockedBy("has_quartz", has(Items.QUARTZ)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.DISPENSER).define('R', Items.REDSTONE).define('#', Blocks.COBBLESTONE).define('X', Items.BOW).pattern("###").pattern("#X#").pattern("#R#").unlockedBy("has_bow", has(Items.BOW)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.DRIPSTONE_BLOCK).define('#', Items.POINTED_DRIPSTONE).pattern("##").pattern("##").group("pointed_dripstone").unlockedBy("has_pointed_dripstone", has(Items.POINTED_DRIPSTONE)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.DISPENSER)
+                .define('R', Items.REDSTONE)
+                .define('#', Blocks.COBBLESTONE)
+                .define('X', Items.BOW)
+                .pattern("###")
+                .pattern("#X#")
+                .pattern("#R#")
+                .unlockedBy("has_bow", has(Items.BOW))
+                .save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.DRIPSTONE_BLOCK)
+                .define('#', Items.POINTED_DRIPSTONE)
+                .pattern("##")
+                .pattern("##")
+                .group("pointed_dripstone")
+                .unlockedBy("has_pointed_dripstone", has(Items.POINTED_DRIPSTONE))
+                .save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.DROPPER).define('R', Items.REDSTONE).define('#', Blocks.COBBLESTONE).pattern("###").pattern("# #").pattern("#R#").unlockedBy("has_redstone", has(Items.REDSTONE)).save(pFinishedRecipeConsumer);
         nineBlockStorageRecipes(pFinishedRecipeConsumer, Items.EMERALD, Items.EMERALD_BLOCK);
-        ShapedRecipeBuilder.shaped(Blocks.ENCHANTING_TABLE).define('B', Items.BOOK).define('#', Blocks.OBSIDIAN).define('D', Items.DIAMOND).pattern(" B ").pattern("D#D").pattern("###").unlockedBy("has_obsidian", has(Blocks.OBSIDIAN)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.ENCHANTING_TABLE)
+                .define('B', Items.BOOK)
+                .define('#', Blocks.OBSIDIAN)
+                .define('D', Items.DIAMOND)
+                .pattern(" B ")
+                .pattern("D#D")
+                .pattern("###")
+                .unlockedBy("has_obsidian", has(Blocks.OBSIDIAN))
+                .save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.ENDER_CHEST).define('#', Blocks.OBSIDIAN).define('E', Items.ENDER_EYE).pattern("###").pattern("#E#").pattern("###").unlockedBy("has_ender_eye", has(Items.ENDER_EYE)).save(pFinishedRecipeConsumer);
         ShapelessRecipeBuilder.shapeless(Items.ENDER_EYE).requires(Items.ENDER_PEARL).requires(Items.BLAZE_POWDER).unlockedBy("has_blaze_powder", has(Items.BLAZE_POWDER)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.END_STONE_BRICKS, 4).define('#', Blocks.END_STONE).pattern("##").pattern("##").unlockedBy("has_end_stone", has(Blocks.END_STONE)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Items.END_CRYSTAL).define('T', Items.GHAST_TEAR).define('E', Items.ENDER_EYE).define('G', Blocks.GLASS).pattern("GGG").pattern("GEG").pattern("GTG").unlockedBy("has_ender_eye", has(Items.ENDER_EYE)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.END_ROD, 4).define('#', Items.POPPED_CHORUS_FRUIT).define('/', Items.BLAZE_ROD).pattern("/").pattern("#").unlockedBy("has_chorus_fruit_popped", has(Items.POPPED_CHORUS_FRUIT)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Items.END_CRYSTAL)
+                .define('T', Items.GHAST_TEAR)
+                .define('E', Items.ENDER_EYE)
+                .define('G', Blocks.GLASS)
+                .pattern("GGG")
+                .pattern("GEG")
+                .pattern("GTG")
+                .unlockedBy("has_ender_eye", has(Items.ENDER_EYE))
+                .save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.END_ROD, 4)
+                .define('#', Items.POPPED_CHORUS_FRUIT)
+                .define('/', Items.BLAZE_ROD)
+                .pattern("/")
+                .pattern("#")
+                .unlockedBy("has_chorus_fruit_popped", has(Items.POPPED_CHORUS_FRUIT))
+                .save(pFinishedRecipeConsumer);
         ShapelessRecipeBuilder.shapeless(Items.FERMENTED_SPIDER_EYE).requires(Items.SPIDER_EYE).requires(Blocks.BROWN_MUSHROOM).requires(Items.SUGAR).unlockedBy("has_spider_eye", has(Items.SPIDER_EYE)).save(pFinishedRecipeConsumer);
-        ShapelessRecipeBuilder.shapeless(Items.FIRE_CHARGE, 3).requires(Items.GUNPOWDER).requires(Items.BLAZE_POWDER).requires(Ingredient.of(Items.COAL, Items.CHARCOAL)).unlockedBy("has_blaze_powder", has(Items.BLAZE_POWDER)).save(pFinishedRecipeConsumer);
+        ShapelessRecipeBuilder.shapeless(Items.FIRE_CHARGE, 3)
+                .requires(Items.GUNPOWDER)
+                .requires(Items.BLAZE_POWDER)
+                .requires(Ingredient.of(Items.COAL, Items.CHARCOAL))
+                .unlockedBy("has_blaze_powder", has(Items.BLAZE_POWDER))
+                .save(pFinishedRecipeConsumer);
         ShapelessRecipeBuilder.shapeless(Items.FIREWORK_ROCKET, 3).requires(Items.GUNPOWDER).requires(Items.PAPER).unlockedBy("has_gunpowder", has(Items.GUNPOWDER)).save(pFinishedRecipeConsumer, "firework_rocket_simple");
         ShapedRecipeBuilder.shaped(Items.FISHING_ROD).define('#', Items.STICK).define('X', Items.STRING).pattern("  #").pattern(" #X").pattern("# X").unlockedBy("has_string", has(Items.STRING)).save(pFinishedRecipeConsumer);
         ShapelessRecipeBuilder.shapeless(Items.FLINT_AND_STEEL).requires(Items.IRON_INGOT).requires(Items.FLINT).unlockedBy("has_flint", has(Items.FLINT)).unlockedBy("has_obsidian", has(Blocks.OBSIDIAN)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.FLOWER_POT).define('#', Items.BRICK).pattern("# #").pattern(" # ").unlockedBy("has_brick", has(Items.BRICK)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.FURNACE).define('#', ItemTags.STONE_CRAFTING_MATERIALS).pattern("###").pattern("# #").pattern("###").unlockedBy("has_cobblestone", has(ItemTags.STONE_CRAFTING_MATERIALS)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.FURNACE)
+                .define('#', ItemTags.STONE_CRAFTING_MATERIALS)
+                .pattern("###")
+                .pattern("# #")
+                .pattern("###")
+                .unlockedBy("has_cobblestone", has(ItemTags.STONE_CRAFTING_MATERIALS))
+                .save(pFinishedRecipeConsumer);
         ShapelessRecipeBuilder.shapeless(Items.FURNACE_MINECART).requires(Blocks.FURNACE).requires(Items.MINECART).unlockedBy("has_minecart", has(Items.MINECART)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.GLASS_BOTTLE, 3).define('#', Blocks.GLASS).pattern("# #").pattern(" # ").unlockedBy("has_glass", has(Blocks.GLASS)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.GLASS_PANE, 16).define('#', Blocks.GLASS).pattern("###").pattern("###").unlockedBy("has_glass", has(Blocks.GLASS)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.GLOWSTONE).define('#', Items.GLOWSTONE_DUST).pattern("##").pattern("##").unlockedBy("has_glowstone_dust", has(Items.GLOWSTONE_DUST)).save(pFinishedRecipeConsumer);
-        ShapelessRecipeBuilder.shapeless(Items.GLOW_ITEM_FRAME).requires(Items.ITEM_FRAME).requires(Items.GLOW_INK_SAC).unlockedBy("has_item_frame", has(Items.ITEM_FRAME)).unlockedBy("has_glow_ink_sac", has(Items.GLOW_INK_SAC)).save(pFinishedRecipeConsumer);
+        ShapelessRecipeBuilder.shapeless(Items.GLOW_ITEM_FRAME)
+                .requires(Items.ITEM_FRAME)
+                .requires(Items.GLOW_INK_SAC)
+                .unlockedBy("has_item_frame", has(Items.ITEM_FRAME))
+                .unlockedBy("has_glow_ink_sac", has(Items.GLOW_INK_SAC))
+                .save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.GOLDEN_APPLE).define('#', Items.GOLD_INGOT).define('X', Items.APPLE).pattern("###").pattern("#X#").pattern("###").unlockedBy("has_gold_ingot", has(Items.GOLD_INGOT)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.GOLDEN_AXE).define('#', Items.STICK).define('X', Items.GOLD_INGOT).pattern("XX").pattern("X#").pattern(" #").unlockedBy("has_gold_ingot", has(Items.GOLD_INGOT)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.GOLDEN_BOOTS).define('X', Items.GOLD_INGOT).pattern("X X").pattern("X X").unlockedBy("has_gold_ingot", has(Items.GOLD_INGOT)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Items.GOLDEN_CARROT).define('#', Items.GOLD_NUGGET).define('X', Items.CARROT).pattern("###").pattern("#X#").pattern("###").unlockedBy("has_gold_nugget", has(Items.GOLD_NUGGET)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Items.GOLDEN_CARROT)
+                .define('#', Items.GOLD_NUGGET)
+                .define('X', Items.CARROT)
+                .pattern("###")
+                .pattern("#X#")
+                .pattern("###")
+                .unlockedBy("has_gold_nugget", has(Items.GOLD_NUGGET))
+                .save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.GOLDEN_CHESTPLATE).define('X', Items.GOLD_INGOT).pattern("X X").pattern("XXX").pattern("XXX").unlockedBy("has_gold_ingot", has(Items.GOLD_INGOT)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.GOLDEN_HELMET).define('X', Items.GOLD_INGOT).pattern("XXX").pattern("X X").unlockedBy("has_gold_ingot", has(Items.GOLD_INGOT)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.GOLDEN_HOE).define('#', Items.STICK).define('X', Items.GOLD_INGOT).pattern("XX").pattern(" #").pattern(" #").unlockedBy("has_gold_ingot", has(Items.GOLD_INGOT)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.GOLDEN_LEGGINGS).define('X', Items.GOLD_INGOT).pattern("XXX").pattern("X X").pattern("X X").unlockedBy("has_gold_ingot", has(Items.GOLD_INGOT)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.GOLDEN_PICKAXE).define('#', Items.STICK).define('X', Items.GOLD_INGOT).pattern("XXX").pattern(" # ").pattern(" # ").unlockedBy("has_gold_ingot", has(Items.GOLD_INGOT)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.POWERED_RAIL, 6).define('R', Items.REDSTONE).define('#', Items.STICK).define('X', Items.GOLD_INGOT).pattern("X X").pattern("X#X").pattern("XRX").unlockedBy("has_rail", has(Blocks.RAIL)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.POWERED_RAIL, 6)
+                .define('R', Items.REDSTONE)
+                .define('#', Items.STICK)
+                .define('X', Items.GOLD_INGOT)
+                .pattern("X X")
+                .pattern("X#X")
+                .pattern("XRX")
+                .unlockedBy("has_rail", has(Blocks.RAIL))
+                .save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.GOLDEN_SHOVEL).define('#', Items.STICK).define('X', Items.GOLD_INGOT).pattern("X").pattern("#").pattern("#").unlockedBy("has_gold_ingot", has(Items.GOLD_INGOT)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.GOLDEN_SWORD).define('#', Items.STICK).define('X', Items.GOLD_INGOT).pattern("X").pattern("X").pattern("#").unlockedBy("has_gold_ingot", has(Items.GOLD_INGOT)).save(pFinishedRecipeConsumer);
         nineBlockStorageRecipesRecipesWithCustomUnpacking(pFinishedRecipeConsumer, Items.GOLD_INGOT, Items.GOLD_BLOCK, "gold_ingot_from_gold_block", "gold_ingot");
         nineBlockStorageRecipesWithCustomPacking(pFinishedRecipeConsumer, Items.GOLD_NUGGET, Items.GOLD_INGOT, "gold_ingot_from_nuggets", "gold_ingot");
         ShapelessRecipeBuilder.shapeless(Blocks.GRANITE).requires(Blocks.DIORITE).requires(Items.QUARTZ).unlockedBy("has_quartz", has(Items.QUARTZ)).save(pFinishedRecipeConsumer);
-        ShapelessRecipeBuilder.shapeless(Items.GRAY_DYE, 2).requires(Items.BLACK_DYE).requires(Items.WHITE_DYE).unlockedBy("has_white_dye", has(Items.WHITE_DYE)).unlockedBy("has_black_dye", has(Items.BLACK_DYE)).save(pFinishedRecipeConsumer);
+        ShapelessRecipeBuilder.shapeless(Items.GRAY_DYE, 2)
+                .requires(Items.BLACK_DYE)
+                .requires(Items.WHITE_DYE)
+                .unlockedBy("has_white_dye", has(Items.WHITE_DYE))
+                .unlockedBy("has_black_dye", has(Items.BLACK_DYE))
+                .save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.HAY_BLOCK).define('#', Items.WHEAT).pattern("###").pattern("###").pattern("###").unlockedBy("has_wheat", has(Items.WHEAT)).save(pFinishedRecipeConsumer);
         pressurePlate(pFinishedRecipeConsumer, Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE, Items.IRON_INGOT);
         ShapelessRecipeBuilder.shapeless(Items.HONEY_BOTTLE, 4).requires(Items.HONEY_BLOCK).requires(Items.GLASS_BOTTLE, 4).unlockedBy("has_honey_block", has(Blocks.HONEY_BLOCK)).save(pFinishedRecipeConsumer);
@@ -498,66 +762,219 @@ public class RecipeProvider implements DataProvider {
         ShapedRecipeBuilder.shaped(Blocks.LECTERN).define('S', ItemTags.WOODEN_SLABS).define('B', Blocks.BOOKSHELF).pattern("SSS").pattern(" B ").pattern(" S ").unlockedBy("has_book", has(Items.BOOK)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.LEVER).define('#', Blocks.COBBLESTONE).define('X', Items.STICK).pattern("X").pattern("#").unlockedBy("has_cobblestone", has(Blocks.COBBLESTONE)).save(pFinishedRecipeConsumer);
         oneToOneConversionRecipe(pFinishedRecipeConsumer, Items.LIGHT_BLUE_DYE, Blocks.BLUE_ORCHID, "light_blue_dye");
-        ShapelessRecipeBuilder.shapeless(Items.LIGHT_BLUE_DYE, 2).requires(Items.BLUE_DYE).requires(Items.WHITE_DYE).group("light_blue_dye").unlockedBy("has_blue_dye", has(Items.BLUE_DYE)).unlockedBy("has_white_dye", has(Items.WHITE_DYE)).save(pFinishedRecipeConsumer, "light_blue_dye_from_blue_white_dye");
+        ShapelessRecipeBuilder.shapeless(Items.LIGHT_BLUE_DYE, 2)
+                .requires(Items.BLUE_DYE)
+                .requires(Items.WHITE_DYE)
+                .group("light_blue_dye")
+                .unlockedBy("has_blue_dye", has(Items.BLUE_DYE))
+                .unlockedBy("has_white_dye", has(Items.WHITE_DYE))
+                .save(pFinishedRecipeConsumer, "light_blue_dye_from_blue_white_dye");
         oneToOneConversionRecipe(pFinishedRecipeConsumer, Items.LIGHT_GRAY_DYE, Blocks.AZURE_BLUET, "light_gray_dye");
-        ShapelessRecipeBuilder.shapeless(Items.LIGHT_GRAY_DYE, 2).requires(Items.GRAY_DYE).requires(Items.WHITE_DYE).group("light_gray_dye").unlockedBy("has_gray_dye", has(Items.GRAY_DYE)).unlockedBy("has_white_dye", has(Items.WHITE_DYE)).save(pFinishedRecipeConsumer, "light_gray_dye_from_gray_white_dye");
-        ShapelessRecipeBuilder.shapeless(Items.LIGHT_GRAY_DYE, 3).requires(Items.BLACK_DYE).requires(Items.WHITE_DYE, 2).group("light_gray_dye").unlockedBy("has_white_dye", has(Items.WHITE_DYE)).unlockedBy("has_black_dye", has(Items.BLACK_DYE)).save(pFinishedRecipeConsumer, "light_gray_dye_from_black_white_dye");
+        ShapelessRecipeBuilder.shapeless(Items.LIGHT_GRAY_DYE, 2)
+                .requires(Items.GRAY_DYE)
+                .requires(Items.WHITE_DYE)
+                .group("light_gray_dye")
+                .unlockedBy("has_gray_dye", has(Items.GRAY_DYE))
+                .unlockedBy("has_white_dye", has(Items.WHITE_DYE))
+                .save(pFinishedRecipeConsumer, "light_gray_dye_from_gray_white_dye");
+        ShapelessRecipeBuilder.shapeless(Items.LIGHT_GRAY_DYE, 3)
+                .requires(Items.BLACK_DYE)
+                .requires(Items.WHITE_DYE, 2)
+                .group("light_gray_dye")
+                .unlockedBy("has_white_dye", has(Items.WHITE_DYE))
+                .unlockedBy("has_black_dye", has(Items.BLACK_DYE))
+                .save(pFinishedRecipeConsumer, "light_gray_dye_from_black_white_dye");
         oneToOneConversionRecipe(pFinishedRecipeConsumer, Items.LIGHT_GRAY_DYE, Blocks.OXEYE_DAISY, "light_gray_dye");
         oneToOneConversionRecipe(pFinishedRecipeConsumer, Items.LIGHT_GRAY_DYE, Blocks.WHITE_TULIP, "light_gray_dye");
         pressurePlate(pFinishedRecipeConsumer, Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, Items.GOLD_INGOT);
         ShapedRecipeBuilder.shaped(Blocks.LIGHTNING_ROD).define('#', Items.COPPER_INGOT).pattern("#").pattern("#").pattern("#").unlockedBy("has_copper_ingot", has(Items.COPPER_INGOT)).save(pFinishedRecipeConsumer);
-        ShapelessRecipeBuilder.shapeless(Items.LIME_DYE, 2).requires(Items.GREEN_DYE).requires(Items.WHITE_DYE).unlockedBy("has_green_dye", has(Items.GREEN_DYE)).unlockedBy("has_white_dye", has(Items.WHITE_DYE)).save(pFinishedRecipeConsumer);
+        ShapelessRecipeBuilder.shapeless(Items.LIME_DYE, 2)
+                .requires(Items.GREEN_DYE)
+                .requires(Items.WHITE_DYE)
+                .unlockedBy("has_green_dye", has(Items.GREEN_DYE))
+                .unlockedBy("has_white_dye", has(Items.WHITE_DYE))
+                .save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.JACK_O_LANTERN).define('A', Blocks.CARVED_PUMPKIN).define('B', Blocks.TORCH).pattern("A").pattern("B").unlockedBy("has_carved_pumpkin", has(Blocks.CARVED_PUMPKIN)).save(pFinishedRecipeConsumer);
         oneToOneConversionRecipe(pFinishedRecipeConsumer, Items.MAGENTA_DYE, Blocks.ALLIUM, "magenta_dye");
-        ShapelessRecipeBuilder.shapeless(Items.MAGENTA_DYE, 4).requires(Items.BLUE_DYE).requires(Items.RED_DYE, 2).requires(Items.WHITE_DYE).group("magenta_dye").unlockedBy("has_blue_dye", has(Items.BLUE_DYE)).unlockedBy("has_rose_red", has(Items.RED_DYE)).unlockedBy("has_white_dye", has(Items.WHITE_DYE)).save(pFinishedRecipeConsumer, "magenta_dye_from_blue_red_white_dye");
-        ShapelessRecipeBuilder.shapeless(Items.MAGENTA_DYE, 3).requires(Items.BLUE_DYE).requires(Items.RED_DYE).requires(Items.PINK_DYE).group("magenta_dye").unlockedBy("has_pink_dye", has(Items.PINK_DYE)).unlockedBy("has_blue_dye", has(Items.BLUE_DYE)).unlockedBy("has_red_dye", has(Items.RED_DYE)).save(pFinishedRecipeConsumer, "magenta_dye_from_blue_red_pink");
+        ShapelessRecipeBuilder.shapeless(Items.MAGENTA_DYE, 4)
+                .requires(Items.BLUE_DYE)
+                .requires(Items.RED_DYE, 2)
+                .requires(Items.WHITE_DYE)
+                .group("magenta_dye")
+                .unlockedBy("has_blue_dye", has(Items.BLUE_DYE))
+                .unlockedBy("has_rose_red", has(Items.RED_DYE))
+                .unlockedBy("has_white_dye", has(Items.WHITE_DYE))
+                .save(pFinishedRecipeConsumer, "magenta_dye_from_blue_red_white_dye");
+        ShapelessRecipeBuilder.shapeless(Items.MAGENTA_DYE, 3)
+                .requires(Items.BLUE_DYE)
+                .requires(Items.RED_DYE)
+                .requires(Items.PINK_DYE)
+                .group("magenta_dye")
+                .unlockedBy("has_pink_dye", has(Items.PINK_DYE))
+                .unlockedBy("has_blue_dye", has(Items.BLUE_DYE))
+                .unlockedBy("has_red_dye", has(Items.RED_DYE))
+                .save(pFinishedRecipeConsumer, "magenta_dye_from_blue_red_pink");
         oneToOneConversionRecipe(pFinishedRecipeConsumer, Items.MAGENTA_DYE, Blocks.LILAC, "magenta_dye", 2);
-        ShapelessRecipeBuilder.shapeless(Items.MAGENTA_DYE, 2).requires(Items.PURPLE_DYE).requires(Items.PINK_DYE).group("magenta_dye").unlockedBy("has_pink_dye", has(Items.PINK_DYE)).unlockedBy("has_purple_dye", has(Items.PURPLE_DYE)).save(pFinishedRecipeConsumer, "magenta_dye_from_purple_and_pink");
+        ShapelessRecipeBuilder.shapeless(Items.MAGENTA_DYE, 2)
+                .requires(Items.PURPLE_DYE)
+                .requires(Items.PINK_DYE)
+                .group("magenta_dye")
+                .unlockedBy("has_pink_dye", has(Items.PINK_DYE))
+                .unlockedBy("has_purple_dye", has(Items.PURPLE_DYE))
+                .save(pFinishedRecipeConsumer, "magenta_dye_from_purple_and_pink");
         ShapedRecipeBuilder.shaped(Blocks.MAGMA_BLOCK).define('#', Items.MAGMA_CREAM).pattern("##").pattern("##").unlockedBy("has_magma_cream", has(Items.MAGMA_CREAM)).save(pFinishedRecipeConsumer);
         ShapelessRecipeBuilder.shapeless(Items.MAGMA_CREAM).requires(Items.BLAZE_POWDER).requires(Items.SLIME_BALL).unlockedBy("has_blaze_powder", has(Items.BLAZE_POWDER)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.MAP).define('#', Items.PAPER).define('X', Items.COMPASS).pattern("###").pattern("#X#").pattern("###").unlockedBy("has_compass", has(Items.COMPASS)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.MELON).define('M', Items.MELON_SLICE).pattern("MMM").pattern("MMM").pattern("MMM").unlockedBy("has_melon", has(Items.MELON_SLICE)).save(pFinishedRecipeConsumer);
         ShapelessRecipeBuilder.shapeless(Items.MELON_SEEDS).requires(Items.MELON_SLICE).unlockedBy("has_melon", has(Items.MELON_SLICE)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.MINECART).define('#', Items.IRON_INGOT).pattern("# #").pattern("###").unlockedBy("has_iron_ingot", has(Items.IRON_INGOT)).save(pFinishedRecipeConsumer);
-        ShapelessRecipeBuilder.shapeless(Blocks.MOSSY_COBBLESTONE).requires(Blocks.COBBLESTONE).requires(Blocks.VINE).group("mossy_cobblestone").unlockedBy("has_vine", has(Blocks.VINE)).save(pFinishedRecipeConsumer, getConversionRecipeName(Blocks.MOSSY_COBBLESTONE, Blocks.VINE));
-        ShapelessRecipeBuilder.shapeless(Blocks.MOSSY_STONE_BRICKS).requires(Blocks.STONE_BRICKS).requires(Blocks.VINE).group("mossy_stone_bricks").unlockedBy("has_vine", has(Blocks.VINE)).save(pFinishedRecipeConsumer, getConversionRecipeName(Blocks.MOSSY_STONE_BRICKS, Blocks.VINE));
-        ShapelessRecipeBuilder.shapeless(Blocks.MOSSY_COBBLESTONE).requires(Blocks.COBBLESTONE).requires(Blocks.MOSS_BLOCK).group("mossy_cobblestone").unlockedBy("has_moss_block", has(Blocks.MOSS_BLOCK)).save(pFinishedRecipeConsumer, getConversionRecipeName(Blocks.MOSSY_COBBLESTONE, Blocks.MOSS_BLOCK));
-        ShapelessRecipeBuilder.shapeless(Blocks.MOSSY_STONE_BRICKS).requires(Blocks.STONE_BRICKS).requires(Blocks.MOSS_BLOCK).group("mossy_stone_bricks").unlockedBy("has_moss_block", has(Blocks.MOSS_BLOCK)).save(pFinishedRecipeConsumer, getConversionRecipeName(Blocks.MOSSY_STONE_BRICKS, Blocks.MOSS_BLOCK));
-        ShapelessRecipeBuilder.shapeless(Items.MUSHROOM_STEW).requires(Blocks.BROWN_MUSHROOM).requires(Blocks.RED_MUSHROOM).requires(Items.BOWL).unlockedBy("has_mushroom_stew", has(Items.MUSHROOM_STEW)).unlockedBy("has_bowl", has(Items.BOWL)).unlockedBy("has_brown_mushroom", has(Blocks.BROWN_MUSHROOM)).unlockedBy("has_red_mushroom", has(Blocks.RED_MUSHROOM)).save(pFinishedRecipeConsumer);
+        ShapelessRecipeBuilder.shapeless(Blocks.MOSSY_COBBLESTONE)
+                .requires(Blocks.COBBLESTONE)
+                .requires(Blocks.VINE)
+                .group("mossy_cobblestone")
+                .unlockedBy("has_vine", has(Blocks.VINE))
+                .save(pFinishedRecipeConsumer, getConversionRecipeName(Blocks.MOSSY_COBBLESTONE, Blocks.VINE));
+        ShapelessRecipeBuilder.shapeless(Blocks.MOSSY_STONE_BRICKS)
+                .requires(Blocks.STONE_BRICKS)
+                .requires(Blocks.VINE)
+                .group("mossy_stone_bricks")
+                .unlockedBy("has_vine", has(Blocks.VINE))
+                .save(pFinishedRecipeConsumer, getConversionRecipeName(Blocks.MOSSY_STONE_BRICKS, Blocks.VINE));
+        ShapelessRecipeBuilder.shapeless(Blocks.MOSSY_COBBLESTONE)
+                .requires(Blocks.COBBLESTONE)
+                .requires(Blocks.MOSS_BLOCK)
+                .group("mossy_cobblestone")
+                .unlockedBy("has_moss_block", has(Blocks.MOSS_BLOCK))
+                .save(pFinishedRecipeConsumer, getConversionRecipeName(Blocks.MOSSY_COBBLESTONE, Blocks.MOSS_BLOCK));
+        ShapelessRecipeBuilder.shapeless(Blocks.MOSSY_STONE_BRICKS)
+                .requires(Blocks.STONE_BRICKS)
+                .requires(Blocks.MOSS_BLOCK)
+                .group("mossy_stone_bricks")
+                .unlockedBy("has_moss_block", has(Blocks.MOSS_BLOCK))
+                .save(pFinishedRecipeConsumer, getConversionRecipeName(Blocks.MOSSY_STONE_BRICKS, Blocks.MOSS_BLOCK));
+        ShapelessRecipeBuilder.shapeless(Items.MUSHROOM_STEW)
+                .requires(Blocks.BROWN_MUSHROOM)
+                .requires(Blocks.RED_MUSHROOM)
+                .requires(Items.BOWL)
+                .unlockedBy("has_mushroom_stew", has(Items.MUSHROOM_STEW))
+                .unlockedBy("has_bowl", has(Items.BOWL))
+                .unlockedBy("has_brown_mushroom", has(Blocks.BROWN_MUSHROOM))
+                .unlockedBy("has_red_mushroom", has(Blocks.RED_MUSHROOM))
+                .save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.NETHER_BRICKS).define('N', Items.NETHER_BRICK).pattern("NN").pattern("NN").unlockedBy("has_netherbrick", has(Items.NETHER_BRICK)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.NETHER_WART_BLOCK).define('#', Items.NETHER_WART).pattern("###").pattern("###").pattern("###").unlockedBy("has_nether_wart", has(Items.NETHER_WART)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.NOTE_BLOCK).define('#', ItemTags.PLANKS).define('X', Items.REDSTONE).pattern("###").pattern("#X#").pattern("###").unlockedBy("has_redstone", has(Items.REDSTONE)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.OBSERVER).define('Q', Items.QUARTZ).define('R', Items.REDSTONE).define('#', Blocks.COBBLESTONE).pattern("###").pattern("RRQ").pattern("###").unlockedBy("has_quartz", has(Items.QUARTZ)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.OBSERVER)
+                .define('Q', Items.QUARTZ)
+                .define('R', Items.REDSTONE)
+                .define('#', Blocks.COBBLESTONE)
+                .pattern("###")
+                .pattern("RRQ")
+                .pattern("###")
+                .unlockedBy("has_quartz", has(Items.QUARTZ))
+                .save(pFinishedRecipeConsumer);
         oneToOneConversionRecipe(pFinishedRecipeConsumer, Items.ORANGE_DYE, Blocks.ORANGE_TULIP, "orange_dye");
-        ShapelessRecipeBuilder.shapeless(Items.ORANGE_DYE, 2).requires(Items.RED_DYE).requires(Items.YELLOW_DYE).group("orange_dye").unlockedBy("has_red_dye", has(Items.RED_DYE)).unlockedBy("has_yellow_dye", has(Items.YELLOW_DYE)).save(pFinishedRecipeConsumer, "orange_dye_from_red_yellow");
+        ShapelessRecipeBuilder.shapeless(Items.ORANGE_DYE, 2)
+                .requires(Items.RED_DYE)
+                .requires(Items.YELLOW_DYE)
+                .group("orange_dye")
+                .unlockedBy("has_red_dye", has(Items.RED_DYE))
+                .unlockedBy("has_yellow_dye", has(Items.YELLOW_DYE))
+                .save(pFinishedRecipeConsumer, "orange_dye_from_red_yellow");
         ShapedRecipeBuilder.shaped(Items.PAINTING).define('#', Items.STICK).define('X', Ingredient.of(ItemTags.WOOL)).pattern("###").pattern("#X#").pattern("###").unlockedBy("has_wool", has(ItemTags.WOOL)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.PAPER, 3).define('#', Blocks.SUGAR_CANE).pattern("###").unlockedBy("has_reeds", has(Blocks.SUGAR_CANE)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.QUARTZ_PILLAR, 2).define('#', Blocks.QUARTZ_BLOCK).pattern("#").pattern("#").unlockedBy("has_chiseled_quartz_block", has(Blocks.CHISELED_QUARTZ_BLOCK)).unlockedBy("has_quartz_block", has(Blocks.QUARTZ_BLOCK)).unlockedBy("has_quartz_pillar", has(Blocks.QUARTZ_PILLAR)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.QUARTZ_PILLAR, 2)
+                .define('#', Blocks.QUARTZ_BLOCK)
+                .pattern("#")
+                .pattern("#")
+                .unlockedBy("has_chiseled_quartz_block", has(Blocks.CHISELED_QUARTZ_BLOCK))
+                .unlockedBy("has_quartz_block", has(Blocks.QUARTZ_BLOCK))
+                .unlockedBy("has_quartz_pillar", has(Blocks.QUARTZ_PILLAR))
+                .save(pFinishedRecipeConsumer);
         ShapelessRecipeBuilder.shapeless(Blocks.PACKED_ICE).requires(Blocks.ICE, 9).unlockedBy("has_ice", has(Blocks.ICE)).save(pFinishedRecipeConsumer);
         oneToOneConversionRecipe(pFinishedRecipeConsumer, Items.PINK_DYE, Blocks.PEONY, "pink_dye", 2);
         oneToOneConversionRecipe(pFinishedRecipeConsumer, Items.PINK_DYE, Blocks.PINK_TULIP, "pink_dye");
-        ShapelessRecipeBuilder.shapeless(Items.PINK_DYE, 2).requires(Items.RED_DYE).requires(Items.WHITE_DYE).group("pink_dye").unlockedBy("has_white_dye", has(Items.WHITE_DYE)).unlockedBy("has_red_dye", has(Items.RED_DYE)).save(pFinishedRecipeConsumer, "pink_dye_from_red_white_dye");
-        ShapedRecipeBuilder.shaped(Blocks.PISTON).define('R', Items.REDSTONE).define('#', Blocks.COBBLESTONE).define('T', ItemTags.PLANKS).define('X', Items.IRON_INGOT).pattern("TTT").pattern("#X#").pattern("#R#").unlockedBy("has_redstone", has(Items.REDSTONE)).save(pFinishedRecipeConsumer);
+        ShapelessRecipeBuilder.shapeless(Items.PINK_DYE, 2)
+                .requires(Items.RED_DYE)
+                .requires(Items.WHITE_DYE)
+                .group("pink_dye")
+                .unlockedBy("has_white_dye", has(Items.WHITE_DYE))
+                .unlockedBy("has_red_dye", has(Items.RED_DYE))
+                .save(pFinishedRecipeConsumer, "pink_dye_from_red_white_dye");
+        ShapedRecipeBuilder.shaped(Blocks.PISTON)
+                .define('R', Items.REDSTONE)
+                .define('#', Blocks.COBBLESTONE)
+                .define('T', ItemTags.PLANKS)
+                .define('X', Items.IRON_INGOT)
+                .pattern("TTT")
+                .pattern("#X#")
+                .pattern("#R#")
+                .unlockedBy("has_redstone", has(Items.REDSTONE))
+                .save(pFinishedRecipeConsumer);
         polished(pFinishedRecipeConsumer, Blocks.POLISHED_BASALT, Blocks.BASALT);
         ShapedRecipeBuilder.shaped(Blocks.PRISMARINE).define('S', Items.PRISMARINE_SHARD).pattern("SS").pattern("SS").unlockedBy("has_prismarine_shard", has(Items.PRISMARINE_SHARD)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.PRISMARINE_BRICKS).define('S', Items.PRISMARINE_SHARD).pattern("SSS").pattern("SSS").pattern("SSS").unlockedBy("has_prismarine_shard", has(Items.PRISMARINE_SHARD)).save(pFinishedRecipeConsumer);
-        ShapelessRecipeBuilder.shapeless(Items.PUMPKIN_PIE).requires(Blocks.PUMPKIN).requires(Items.SUGAR).requires(Items.EGG).unlockedBy("has_carved_pumpkin", has(Blocks.CARVED_PUMPKIN)).unlockedBy("has_pumpkin", has(Blocks.PUMPKIN)).save(pFinishedRecipeConsumer);
+        ShapelessRecipeBuilder.shapeless(Items.PUMPKIN_PIE)
+                .requires(Blocks.PUMPKIN)
+                .requires(Items.SUGAR)
+                .requires(Items.EGG)
+                .unlockedBy("has_carved_pumpkin", has(Blocks.CARVED_PUMPKIN))
+                .unlockedBy("has_pumpkin", has(Blocks.PUMPKIN))
+                .save(pFinishedRecipeConsumer);
         ShapelessRecipeBuilder.shapeless(Items.PUMPKIN_SEEDS, 4).requires(Blocks.PUMPKIN).unlockedBy("has_pumpkin", has(Blocks.PUMPKIN)).save(pFinishedRecipeConsumer);
         ShapelessRecipeBuilder.shapeless(Items.PURPLE_DYE, 2).requires(Items.BLUE_DYE).requires(Items.RED_DYE).unlockedBy("has_blue_dye", has(Items.BLUE_DYE)).unlockedBy("has_red_dye", has(Items.RED_DYE)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.SHULKER_BOX).define('#', Blocks.CHEST).define('-', Items.SHULKER_SHELL).pattern("-").pattern("#").pattern("-").unlockedBy("has_shulker_shell", has(Items.SHULKER_SHELL)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.SHULKER_BOX)
+                .define('#', Blocks.CHEST)
+                .define('-', Items.SHULKER_SHELL)
+                .pattern("-")
+                .pattern("#")
+                .pattern("-")
+                .unlockedBy("has_shulker_shell", has(Items.SHULKER_SHELL))
+                .save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.PURPUR_BLOCK, 4).define('F', Items.POPPED_CHORUS_FRUIT).pattern("FF").pattern("FF").unlockedBy("has_chorus_fruit_popped", has(Items.POPPED_CHORUS_FRUIT)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.PURPUR_PILLAR).define('#', Blocks.PURPUR_SLAB).pattern("#").pattern("#").unlockedBy("has_purpur_block", has(Blocks.PURPUR_BLOCK)).save(pFinishedRecipeConsumer);
         slabBuilder(Blocks.PURPUR_SLAB, Ingredient.of(Blocks.PURPUR_BLOCK, Blocks.PURPUR_PILLAR)).unlockedBy("has_purpur_block", has(Blocks.PURPUR_BLOCK)).save(pFinishedRecipeConsumer);
         stairBuilder(Blocks.PURPUR_STAIRS, Ingredient.of(Blocks.PURPUR_BLOCK, Blocks.PURPUR_PILLAR)).unlockedBy("has_purpur_block", has(Blocks.PURPUR_BLOCK)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.QUARTZ_BLOCK).define('#', Items.QUARTZ).pattern("##").pattern("##").unlockedBy("has_quartz", has(Items.QUARTZ)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.QUARTZ_BRICKS, 4).define('#', Blocks.QUARTZ_BLOCK).pattern("##").pattern("##").unlockedBy("has_quartz_block", has(Blocks.QUARTZ_BLOCK)).save(pFinishedRecipeConsumer);
-        slabBuilder(Blocks.QUARTZ_SLAB, Ingredient.of(Blocks.CHISELED_QUARTZ_BLOCK, Blocks.QUARTZ_BLOCK, Blocks.QUARTZ_PILLAR)).unlockedBy("has_chiseled_quartz_block", has(Blocks.CHISELED_QUARTZ_BLOCK)).unlockedBy("has_quartz_block", has(Blocks.QUARTZ_BLOCK)).unlockedBy("has_quartz_pillar", has(Blocks.QUARTZ_PILLAR)).save(pFinishedRecipeConsumer);
-        stairBuilder(Blocks.QUARTZ_STAIRS, Ingredient.of(Blocks.CHISELED_QUARTZ_BLOCK, Blocks.QUARTZ_BLOCK, Blocks.QUARTZ_PILLAR)).unlockedBy("has_chiseled_quartz_block", has(Blocks.CHISELED_QUARTZ_BLOCK)).unlockedBy("has_quartz_block", has(Blocks.QUARTZ_BLOCK)).unlockedBy("has_quartz_pillar", has(Blocks.QUARTZ_PILLAR)).save(pFinishedRecipeConsumer);
-        ShapelessRecipeBuilder.shapeless(Items.RABBIT_STEW).requires(Items.BAKED_POTATO).requires(Items.COOKED_RABBIT).requires(Items.BOWL).requires(Items.CARROT).requires(Blocks.BROWN_MUSHROOM).group("rabbit_stew").unlockedBy("has_cooked_rabbit", has(Items.COOKED_RABBIT)).save(pFinishedRecipeConsumer, getConversionRecipeName(Items.RABBIT_STEW, Items.BROWN_MUSHROOM));
-        ShapelessRecipeBuilder.shapeless(Items.RABBIT_STEW).requires(Items.BAKED_POTATO).requires(Items.COOKED_RABBIT).requires(Items.BOWL).requires(Items.CARROT).requires(Blocks.RED_MUSHROOM).group("rabbit_stew").unlockedBy("has_cooked_rabbit", has(Items.COOKED_RABBIT)).save(pFinishedRecipeConsumer, getConversionRecipeName(Items.RABBIT_STEW, Items.RED_MUSHROOM));
+        slabBuilder(Blocks.QUARTZ_SLAB, Ingredient.of(Blocks.CHISELED_QUARTZ_BLOCK, Blocks.QUARTZ_BLOCK, Blocks.QUARTZ_PILLAR))
+                .unlockedBy("has_chiseled_quartz_block", has(Blocks.CHISELED_QUARTZ_BLOCK))
+                .unlockedBy("has_quartz_block", has(Blocks.QUARTZ_BLOCK))
+                .unlockedBy("has_quartz_pillar", has(Blocks.QUARTZ_PILLAR))
+                .save(pFinishedRecipeConsumer);
+        stairBuilder(Blocks.QUARTZ_STAIRS, Ingredient.of(Blocks.CHISELED_QUARTZ_BLOCK, Blocks.QUARTZ_BLOCK, Blocks.QUARTZ_PILLAR))
+                .unlockedBy("has_chiseled_quartz_block", has(Blocks.CHISELED_QUARTZ_BLOCK))
+                .unlockedBy("has_quartz_block", has(Blocks.QUARTZ_BLOCK))
+                .unlockedBy("has_quartz_pillar", has(Blocks.QUARTZ_PILLAR))
+                .save(pFinishedRecipeConsumer);
+        ShapelessRecipeBuilder.shapeless(Items.RABBIT_STEW)
+                .requires(Items.BAKED_POTATO)
+                .requires(Items.COOKED_RABBIT)
+                .requires(Items.BOWL)
+                .requires(Items.CARROT)
+                .requires(Blocks.BROWN_MUSHROOM)
+                .group("rabbit_stew")
+                .unlockedBy("has_cooked_rabbit", has(Items.COOKED_RABBIT))
+                .save(pFinishedRecipeConsumer, getConversionRecipeName(Items.RABBIT_STEW, Items.BROWN_MUSHROOM));
+        ShapelessRecipeBuilder.shapeless(Items.RABBIT_STEW)
+                .requires(Items.BAKED_POTATO)
+                .requires(Items.COOKED_RABBIT)
+                .requires(Items.BOWL)
+                .requires(Items.CARROT)
+                .requires(Blocks.RED_MUSHROOM)
+                .group("rabbit_stew")
+                .unlockedBy("has_cooked_rabbit", has(Items.COOKED_RABBIT))
+                .save(pFinishedRecipeConsumer, getConversionRecipeName(Items.RABBIT_STEW, Items.RED_MUSHROOM));
         ShapedRecipeBuilder.shaped(Blocks.RAIL, 16).define('#', Items.STICK).define('X', Items.IRON_INGOT).pattern("X X").pattern("X#X").pattern("X X").unlockedBy("has_minecart", has(Items.MINECART)).save(pFinishedRecipeConsumer);
         nineBlockStorageRecipes(pFinishedRecipeConsumer, Items.REDSTONE, Items.REDSTONE_BLOCK);
-        ShapedRecipeBuilder.shaped(Blocks.REDSTONE_LAMP).define('R', Items.REDSTONE).define('G', Blocks.GLOWSTONE).pattern(" R ").pattern("RGR").pattern(" R ").unlockedBy("has_glowstone", has(Blocks.GLOWSTONE)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.REDSTONE_LAMP)
+                .define('R', Items.REDSTONE)
+                .define('G', Blocks.GLOWSTONE)
+                .pattern(" R ")
+                .pattern("RGR")
+                .pattern(" R ")
+                .unlockedBy("has_glowstone", has(Blocks.GLOWSTONE))
+                .save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.REDSTONE_TORCH).define('#', Items.STICK).define('X', Items.REDSTONE).pattern("X").pattern("#").unlockedBy("has_redstone", has(Items.REDSTONE)).save(pFinishedRecipeConsumer);
         oneToOneConversionRecipe(pFinishedRecipeConsumer, Items.RED_DYE, Items.BEETROOT, "red_dye");
         oneToOneConversionRecipe(pFinishedRecipeConsumer, Items.RED_DYE, Blocks.POPPY, "red_dye");
@@ -565,13 +982,41 @@ public class RecipeProvider implements DataProvider {
         ShapelessRecipeBuilder.shapeless(Items.RED_DYE).requires(Blocks.RED_TULIP).group("red_dye").unlockedBy("has_red_flower", has(Blocks.RED_TULIP)).save(pFinishedRecipeConsumer, "red_dye_from_tulip");
         ShapedRecipeBuilder.shaped(Blocks.RED_NETHER_BRICKS).define('W', Items.NETHER_WART).define('N', Items.NETHER_BRICK).pattern("NW").pattern("WN").unlockedBy("has_nether_wart", has(Items.NETHER_WART)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.RED_SANDSTONE).define('#', Blocks.RED_SAND).pattern("##").pattern("##").unlockedBy("has_sand", has(Blocks.RED_SAND)).save(pFinishedRecipeConsumer);
-        slabBuilder(Blocks.RED_SANDSTONE_SLAB, Ingredient.of(Blocks.RED_SANDSTONE, Blocks.CHISELED_RED_SANDSTONE)).unlockedBy("has_red_sandstone", has(Blocks.RED_SANDSTONE)).unlockedBy("has_chiseled_red_sandstone", has(Blocks.CHISELED_RED_SANDSTONE)).save(pFinishedRecipeConsumer);
-        stairBuilder(Blocks.RED_SANDSTONE_STAIRS, Ingredient.of(Blocks.RED_SANDSTONE, Blocks.CHISELED_RED_SANDSTONE, Blocks.CUT_RED_SANDSTONE)).unlockedBy("has_red_sandstone", has(Blocks.RED_SANDSTONE)).unlockedBy("has_chiseled_red_sandstone", has(Blocks.CHISELED_RED_SANDSTONE)).unlockedBy("has_cut_red_sandstone", has(Blocks.CUT_RED_SANDSTONE)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.REPEATER).define('#', Blocks.REDSTONE_TORCH).define('X', Items.REDSTONE).define('I', Blocks.STONE).pattern("#X#").pattern("III").unlockedBy("has_redstone_torch", has(Blocks.REDSTONE_TORCH)).save(pFinishedRecipeConsumer);
+        slabBuilder(Blocks.RED_SANDSTONE_SLAB, Ingredient.of(Blocks.RED_SANDSTONE, Blocks.CHISELED_RED_SANDSTONE))
+                .unlockedBy("has_red_sandstone", has(Blocks.RED_SANDSTONE))
+                .unlockedBy("has_chiseled_red_sandstone", has(Blocks.CHISELED_RED_SANDSTONE))
+                .save(pFinishedRecipeConsumer);
+        stairBuilder(Blocks.RED_SANDSTONE_STAIRS, Ingredient.of(Blocks.RED_SANDSTONE, Blocks.CHISELED_RED_SANDSTONE, Blocks.CUT_RED_SANDSTONE))
+                .unlockedBy("has_red_sandstone", has(Blocks.RED_SANDSTONE))
+                .unlockedBy("has_chiseled_red_sandstone", has(Blocks.CHISELED_RED_SANDSTONE))
+                .unlockedBy("has_cut_red_sandstone", has(Blocks.CUT_RED_SANDSTONE))
+                .save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.REPEATER)
+                .define('#', Blocks.REDSTONE_TORCH)
+                .define('X', Items.REDSTONE)
+                .define('I', Blocks.STONE)
+                .pattern("#X#")
+                .pattern("III")
+                .unlockedBy("has_redstone_torch", has(Blocks.REDSTONE_TORCH))
+                .save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.SANDSTONE).define('#', Blocks.SAND).pattern("##").pattern("##").unlockedBy("has_sand", has(Blocks.SAND)).save(pFinishedRecipeConsumer);
-        slabBuilder(Blocks.SANDSTONE_SLAB, Ingredient.of(Blocks.SANDSTONE, Blocks.CHISELED_SANDSTONE)).unlockedBy("has_sandstone", has(Blocks.SANDSTONE)).unlockedBy("has_chiseled_sandstone", has(Blocks.CHISELED_SANDSTONE)).save(pFinishedRecipeConsumer);
-        stairBuilder(Blocks.SANDSTONE_STAIRS, Ingredient.of(Blocks.SANDSTONE, Blocks.CHISELED_SANDSTONE, Blocks.CUT_SANDSTONE)).unlockedBy("has_sandstone", has(Blocks.SANDSTONE)).unlockedBy("has_chiseled_sandstone", has(Blocks.CHISELED_SANDSTONE)).unlockedBy("has_cut_sandstone", has(Blocks.CUT_SANDSTONE)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.SEA_LANTERN).define('S', Items.PRISMARINE_SHARD).define('C', Items.PRISMARINE_CRYSTALS).pattern("SCS").pattern("CCC").pattern("SCS").unlockedBy("has_prismarine_crystals", has(Items.PRISMARINE_CRYSTALS)).save(pFinishedRecipeConsumer);
+        slabBuilder(Blocks.SANDSTONE_SLAB, Ingredient.of(Blocks.SANDSTONE, Blocks.CHISELED_SANDSTONE))
+                .unlockedBy("has_sandstone", has(Blocks.SANDSTONE))
+                .unlockedBy("has_chiseled_sandstone", has(Blocks.CHISELED_SANDSTONE))
+                .save(pFinishedRecipeConsumer);
+        stairBuilder(Blocks.SANDSTONE_STAIRS, Ingredient.of(Blocks.SANDSTONE, Blocks.CHISELED_SANDSTONE, Blocks.CUT_SANDSTONE))
+                .unlockedBy("has_sandstone", has(Blocks.SANDSTONE))
+                .unlockedBy("has_chiseled_sandstone", has(Blocks.CHISELED_SANDSTONE))
+                .unlockedBy("has_cut_sandstone", has(Blocks.CUT_SANDSTONE))
+                .save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.SEA_LANTERN)
+                .define('S', Items.PRISMARINE_SHARD)
+                .define('C', Items.PRISMARINE_CRYSTALS)
+                .pattern("SCS")
+                .pattern("CCC")
+                .pattern("SCS")
+                .unlockedBy("has_prismarine_crystals", has(Items.PRISMARINE_CRYSTALS))
+                .save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.SHEARS).define('#', Items.IRON_INGOT).pattern(" #").pattern("# ").unlockedBy("has_iron_ingot", has(Items.IRON_INGOT)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.SHIELD).define('W', ItemTags.PLANKS).define('o', Items.IRON_INGOT).pattern("WoW").pattern("WWW").pattern(" W ").unlockedBy("has_iron_ingot", has(Items.IRON_INGOT)).save(pFinishedRecipeConsumer);
         nineBlockStorageRecipes(pFinishedRecipeConsumer, Items.SLIME_BALL, Items.SLIME_BLOCK);
@@ -579,34 +1024,155 @@ public class RecipeProvider implements DataProvider {
         cut(pFinishedRecipeConsumer, Blocks.CUT_SANDSTONE, Blocks.SANDSTONE);
         ShapedRecipeBuilder.shaped(Blocks.SNOW_BLOCK).define('#', Items.SNOWBALL).pattern("##").pattern("##").unlockedBy("has_snowball", has(Items.SNOWBALL)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.SNOW, 6).define('#', Blocks.SNOW_BLOCK).pattern("###").unlockedBy("has_snowball", has(Items.SNOWBALL)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.SOUL_CAMPFIRE).define('L', ItemTags.LOGS).define('S', Items.STICK).define('#', ItemTags.SOUL_FIRE_BASE_BLOCKS).pattern(" S ").pattern("S#S").pattern("LLL").unlockedBy("has_stick", has(Items.STICK)).unlockedBy("has_soul_sand", has(ItemTags.SOUL_FIRE_BASE_BLOCKS)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Items.GLISTERING_MELON_SLICE).define('#', Items.GOLD_NUGGET).define('X', Items.MELON_SLICE).pattern("###").pattern("#X#").pattern("###").unlockedBy("has_melon", has(Items.MELON_SLICE)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Items.SPECTRAL_ARROW, 2).define('#', Items.GLOWSTONE_DUST).define('X', Items.ARROW).pattern(" # ").pattern("#X#").pattern(" # ").unlockedBy("has_glowstone_dust", has(Items.GLOWSTONE_DUST)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Items.SPYGLASS).define('#', Items.AMETHYST_SHARD).define('X', Items.COPPER_INGOT).pattern(" # ").pattern(" X ").pattern(" X ").unlockedBy("has_amethyst_shard", has(Items.AMETHYST_SHARD)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.SOUL_CAMPFIRE)
+                .define('L', ItemTags.LOGS)
+                .define('S', Items.STICK)
+                .define('#', ItemTags.SOUL_FIRE_BASE_BLOCKS)
+                .pattern(" S ")
+                .pattern("S#S")
+                .pattern("LLL")
+                .unlockedBy("has_stick", has(Items.STICK))
+                .unlockedBy("has_soul_sand", has(ItemTags.SOUL_FIRE_BASE_BLOCKS))
+                .save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Items.GLISTERING_MELON_SLICE)
+                .define('#', Items.GOLD_NUGGET)
+                .define('X', Items.MELON_SLICE)
+                .pattern("###")
+                .pattern("#X#")
+                .pattern("###")
+                .unlockedBy("has_melon", has(Items.MELON_SLICE))
+                .save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Items.SPECTRAL_ARROW, 2)
+                .define('#', Items.GLOWSTONE_DUST)
+                .define('X', Items.ARROW)
+                .pattern(" # ")
+                .pattern("#X#")
+                .pattern(" # ")
+                .unlockedBy("has_glowstone_dust", has(Items.GLOWSTONE_DUST))
+                .save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Items.SPYGLASS)
+                .define('#', Items.AMETHYST_SHARD)
+                .define('X', Items.COPPER_INGOT)
+                .pattern(" # ")
+                .pattern(" X ")
+                .pattern(" X ")
+                .unlockedBy("has_amethyst_shard", has(Items.AMETHYST_SHARD))
+                .save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.STICK, 4).define('#', ItemTags.PLANKS).pattern("#").pattern("#").group("sticks").unlockedBy("has_planks", has(ItemTags.PLANKS)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.STICK, 1).define('#', Blocks.BAMBOO).pattern("#").pattern("#").group("sticks").unlockedBy("has_bamboo", has(Blocks.BAMBOO)).save(pFinishedRecipeConsumer, "stick_from_bamboo_item");
         ShapedRecipeBuilder.shaped(Blocks.STICKY_PISTON).define('P', Blocks.PISTON).define('S', Items.SLIME_BALL).pattern("S").pattern("P").unlockedBy("has_slime_ball", has(Items.SLIME_BALL)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.STONE_BRICKS, 4).define('#', Blocks.STONE).pattern("##").pattern("##").unlockedBy("has_stone", has(Blocks.STONE)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Items.STONE_AXE).define('#', Items.STICK).define('X', ItemTags.STONE_TOOL_MATERIALS).pattern("XX").pattern("X#").pattern(" #").unlockedBy("has_cobblestone", has(ItemTags.STONE_TOOL_MATERIALS)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Items.STONE_AXE)
+                .define('#', Items.STICK)
+                .define('X', ItemTags.STONE_TOOL_MATERIALS)
+                .pattern("XX")
+                .pattern("X#")
+                .pattern(" #")
+                .unlockedBy("has_cobblestone", has(ItemTags.STONE_TOOL_MATERIALS))
+                .save(pFinishedRecipeConsumer);
         slabBuilder(Blocks.STONE_BRICK_SLAB, Ingredient.of(Blocks.STONE_BRICKS)).unlockedBy("has_stone_bricks", has(ItemTags.STONE_BRICKS)).save(pFinishedRecipeConsumer);
         stairBuilder(Blocks.STONE_BRICK_STAIRS, Ingredient.of(Blocks.STONE_BRICKS)).unlockedBy("has_stone_bricks", has(ItemTags.STONE_BRICKS)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Items.STONE_HOE).define('#', Items.STICK).define('X', ItemTags.STONE_TOOL_MATERIALS).pattern("XX").pattern(" #").pattern(" #").unlockedBy("has_cobblestone", has(ItemTags.STONE_TOOL_MATERIALS)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Items.STONE_PICKAXE).define('#', Items.STICK).define('X', ItemTags.STONE_TOOL_MATERIALS).pattern("XXX").pattern(" # ").pattern(" # ").unlockedBy("has_cobblestone", has(ItemTags.STONE_TOOL_MATERIALS)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Items.STONE_SHOVEL).define('#', Items.STICK).define('X', ItemTags.STONE_TOOL_MATERIALS).pattern("X").pattern("#").pattern("#").unlockedBy("has_cobblestone", has(ItemTags.STONE_TOOL_MATERIALS)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Items.STONE_HOE)
+                .define('#', Items.STICK)
+                .define('X', ItemTags.STONE_TOOL_MATERIALS)
+                .pattern("XX")
+                .pattern(" #")
+                .pattern(" #")
+                .unlockedBy("has_cobblestone", has(ItemTags.STONE_TOOL_MATERIALS))
+                .save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Items.STONE_PICKAXE)
+                .define('#', Items.STICK)
+                .define('X', ItemTags.STONE_TOOL_MATERIALS)
+                .pattern("XXX")
+                .pattern(" # ")
+                .pattern(" # ")
+                .unlockedBy("has_cobblestone", has(ItemTags.STONE_TOOL_MATERIALS))
+                .save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Items.STONE_SHOVEL)
+                .define('#', Items.STICK)
+                .define('X', ItemTags.STONE_TOOL_MATERIALS)
+                .pattern("X")
+                .pattern("#")
+                .pattern("#")
+                .unlockedBy("has_cobblestone", has(ItemTags.STONE_TOOL_MATERIALS))
+                .save(pFinishedRecipeConsumer);
         slab(pFinishedRecipeConsumer, Blocks.SMOOTH_STONE_SLAB, Blocks.SMOOTH_STONE);
-        ShapedRecipeBuilder.shaped(Items.STONE_SWORD).define('#', Items.STICK).define('X', ItemTags.STONE_TOOL_MATERIALS).pattern("X").pattern("X").pattern("#").unlockedBy("has_cobblestone", has(ItemTags.STONE_TOOL_MATERIALS)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Items.STONE_SWORD)
+                .define('#', Items.STICK)
+                .define('X', ItemTags.STONE_TOOL_MATERIALS)
+                .pattern("X")
+                .pattern("X")
+                .pattern("#")
+                .unlockedBy("has_cobblestone", has(ItemTags.STONE_TOOL_MATERIALS))
+                .save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.WHITE_WOOL).define('#', Items.STRING).pattern("##").pattern("##").unlockedBy("has_string", has(Items.STRING)).save(pFinishedRecipeConsumer, getConversionRecipeName(Blocks.WHITE_WOOL, Items.STRING));
         oneToOneConversionRecipe(pFinishedRecipeConsumer, Items.SUGAR, Blocks.SUGAR_CANE, "sugar");
-        ShapelessRecipeBuilder.shapeless(Items.SUGAR, 3).requires(Items.HONEY_BOTTLE).group("sugar").unlockedBy("has_honey_bottle", has(Items.HONEY_BOTTLE)).save(pFinishedRecipeConsumer, getConversionRecipeName(Items.SUGAR, Items.HONEY_BOTTLE));
-        ShapedRecipeBuilder.shaped(Blocks.TARGET).define('H', Items.HAY_BLOCK).define('R', Items.REDSTONE).pattern(" R ").pattern("RHR").pattern(" R ").unlockedBy("has_redstone", has(Items.REDSTONE)).unlockedBy("has_hay_block", has(Blocks.HAY_BLOCK)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.TNT).define('#', Ingredient.of(Blocks.SAND, Blocks.RED_SAND)).define('X', Items.GUNPOWDER).pattern("X#X").pattern("#X#").pattern("X#X").unlockedBy("has_gunpowder", has(Items.GUNPOWDER)).save(pFinishedRecipeConsumer);
+        ShapelessRecipeBuilder.shapeless(Items.SUGAR, 3)
+                .requires(Items.HONEY_BOTTLE)
+                .group("sugar")
+                .unlockedBy("has_honey_bottle", has(Items.HONEY_BOTTLE))
+                .save(pFinishedRecipeConsumer, getConversionRecipeName(Items.SUGAR, Items.HONEY_BOTTLE));
+        ShapedRecipeBuilder.shaped(Blocks.TARGET)
+                .define('H', Items.HAY_BLOCK)
+                .define('R', Items.REDSTONE)
+                .pattern(" R ")
+                .pattern("RHR")
+                .pattern(" R ")
+                .unlockedBy("has_redstone", has(Items.REDSTONE))
+                .unlockedBy("has_hay_block", has(Blocks.HAY_BLOCK))
+                .save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.TNT)
+                .define('#', Ingredient.of(Blocks.SAND, Blocks.RED_SAND))
+                .define('X', Items.GUNPOWDER)
+                .pattern("X#X")
+                .pattern("#X#")
+                .pattern("X#X")
+                .unlockedBy("has_gunpowder", has(Items.GUNPOWDER))
+                .save(pFinishedRecipeConsumer);
         ShapelessRecipeBuilder.shapeless(Items.TNT_MINECART).requires(Blocks.TNT).requires(Items.MINECART).unlockedBy("has_minecart", has(Items.MINECART)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.TORCH, 4).define('#', Items.STICK).define('X', Ingredient.of(Items.COAL, Items.CHARCOAL)).pattern("X").pattern("#").unlockedBy("has_stone_pickaxe", has(Items.STONE_PICKAXE)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.SOUL_TORCH, 4).define('X', Ingredient.of(Items.COAL, Items.CHARCOAL)).define('#', Items.STICK).define('S', ItemTags.SOUL_FIRE_BASE_BLOCKS).pattern("X").pattern("#").pattern("S").unlockedBy("has_soul_sand", has(ItemTags.SOUL_FIRE_BASE_BLOCKS)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.LANTERN).define('#', Items.TORCH).define('X', Items.IRON_NUGGET).pattern("XXX").pattern("X#X").pattern("XXX").unlockedBy("has_iron_nugget", has(Items.IRON_NUGGET)).unlockedBy("has_iron_ingot", has(Items.IRON_INGOT)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.SOUL_LANTERN).define('#', Items.SOUL_TORCH).define('X', Items.IRON_NUGGET).pattern("XXX").pattern("X#X").pattern("XXX").unlockedBy("has_soul_torch", has(Items.SOUL_TORCH)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.TORCH, 4)
+                .define('#', Items.STICK)
+                .define('X', Ingredient.of(Items.COAL, Items.CHARCOAL))
+                .pattern("X")
+                .pattern("#")
+                .unlockedBy("has_stone_pickaxe", has(Items.STONE_PICKAXE))
+                .save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.SOUL_TORCH, 4)
+                .define('X', Ingredient.of(Items.COAL, Items.CHARCOAL))
+                .define('#', Items.STICK)
+                .define('S', ItemTags.SOUL_FIRE_BASE_BLOCKS)
+                .pattern("X")
+                .pattern("#")
+                .pattern("S")
+                .unlockedBy("has_soul_sand", has(ItemTags.SOUL_FIRE_BASE_BLOCKS))
+                .save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.LANTERN)
+                .define('#', Items.TORCH)
+                .define('X', Items.IRON_NUGGET)
+                .pattern("XXX")
+                .pattern("X#X")
+                .pattern("XXX")
+                .unlockedBy("has_iron_nugget", has(Items.IRON_NUGGET))
+                .unlockedBy("has_iron_ingot", has(Items.IRON_INGOT))
+                .save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.SOUL_LANTERN)
+                .define('#', Items.SOUL_TORCH)
+                .define('X', Items.IRON_NUGGET)
+                .pattern("XXX")
+                .pattern("X#X")
+                .pattern("XXX")
+                .unlockedBy("has_soul_torch", has(Items.SOUL_TORCH))
+                .save(pFinishedRecipeConsumer);
         ShapelessRecipeBuilder.shapeless(Blocks.TRAPPED_CHEST).requires(Blocks.CHEST).requires(Blocks.TRIPWIRE_HOOK).unlockedBy("has_tripwire_hook", has(Blocks.TRIPWIRE_HOOK)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.TRIPWIRE_HOOK, 2).define('#', ItemTags.PLANKS).define('S', Items.STICK).define('I', Items.IRON_INGOT).pattern("I").pattern("S").pattern("#").unlockedBy("has_string", has(Items.STRING)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.TRIPWIRE_HOOK, 2)
+                .define('#', ItemTags.PLANKS)
+                .define('S', Items.STICK)
+                .define('I', Items.IRON_INGOT)
+                .pattern("I")
+                .pattern("S")
+                .pattern("#")
+                .unlockedBy("has_string", has(Items.STRING))
+                .save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.TURTLE_HELMET).define('X', Items.SCUTE).pattern("XXX").pattern("X X").unlockedBy("has_scute", has(Items.SCUTE)).save(pFinishedRecipeConsumer);
         ShapelessRecipeBuilder.shapeless(Items.WHEAT, 9).requires(Blocks.HAY_BLOCK).unlockedBy("has_hay_block", has(Blocks.HAY_BLOCK)).save(pFinishedRecipeConsumer);
         ShapelessRecipeBuilder.shapeless(Items.WHITE_DYE).requires(Items.BONE_MEAL).group("white_dye").unlockedBy("has_bone_meal", has(Items.BONE_MEAL)).save(pFinishedRecipeConsumer);
@@ -620,7 +1186,15 @@ public class RecipeProvider implements DataProvider {
         oneToOneConversionRecipe(pFinishedRecipeConsumer, Items.YELLOW_DYE, Blocks.DANDELION, "yellow_dye");
         oneToOneConversionRecipe(pFinishedRecipeConsumer, Items.YELLOW_DYE, Blocks.SUNFLOWER, "yellow_dye", 2);
         nineBlockStorageRecipes(pFinishedRecipeConsumer, Items.DRIED_KELP, Items.DRIED_KELP_BLOCK);
-        ShapedRecipeBuilder.shaped(Blocks.CONDUIT).define('#', Items.NAUTILUS_SHELL).define('X', Items.HEART_OF_THE_SEA).pattern("###").pattern("#X#").pattern("###").unlockedBy("has_nautilus_core", has(Items.HEART_OF_THE_SEA)).unlockedBy("has_nautilus_shell", has(Items.NAUTILUS_SHELL)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.CONDUIT)
+                .define('#', Items.NAUTILUS_SHELL)
+                .define('X', Items.HEART_OF_THE_SEA)
+                .pattern("###")
+                .pattern("#X#")
+                .pattern("###")
+                .unlockedBy("has_nautilus_core", has(Items.HEART_OF_THE_SEA))
+                .unlockedBy("has_nautilus_shell", has(Items.NAUTILUS_SHELL))
+                .save(pFinishedRecipeConsumer);
         wall(pFinishedRecipeConsumer, Blocks.RED_SANDSTONE_WALL, Blocks.RED_SANDSTONE);
         wall(pFinishedRecipeConsumer, Blocks.STONE_BRICK_WALL, Blocks.STONE_BRICKS);
         wall(pFinishedRecipeConsumer, Blocks.SANDSTONE_WALL, Blocks.SANDSTONE);
@@ -629,21 +1203,84 @@ public class RecipeProvider implements DataProvider {
         ShapelessRecipeBuilder.shapeless(Items.FLOWER_BANNER_PATTERN).requires(Items.PAPER).requires(Blocks.OXEYE_DAISY).unlockedBy("has_oxeye_daisy", has(Blocks.OXEYE_DAISY)).save(pFinishedRecipeConsumer);
         ShapelessRecipeBuilder.shapeless(Items.MOJANG_BANNER_PATTERN).requires(Items.PAPER).requires(Items.ENCHANTED_GOLDEN_APPLE).unlockedBy("has_enchanted_golden_apple", has(Items.ENCHANTED_GOLDEN_APPLE)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.SCAFFOLDING, 6).define('~', Items.STRING).define('I', Blocks.BAMBOO).pattern("I~I").pattern("I I").pattern("I I").unlockedBy("has_bamboo", has(Blocks.BAMBOO)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.GRINDSTONE).define('I', Items.STICK).define('-', Blocks.STONE_SLAB).define('#', ItemTags.PLANKS).pattern("I-I").pattern("# #").unlockedBy("has_stone_slab", has(Blocks.STONE_SLAB)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.BLAST_FURNACE).define('#', Blocks.SMOOTH_STONE).define('X', Blocks.FURNACE).define('I', Items.IRON_INGOT).pattern("III").pattern("IXI").pattern("###").unlockedBy("has_smooth_stone", has(Blocks.SMOOTH_STONE)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.GRINDSTONE)
+                .define('I', Items.STICK)
+                .define('-', Blocks.STONE_SLAB)
+                .define('#', ItemTags.PLANKS)
+                .pattern("I-I")
+                .pattern("# #")
+                .unlockedBy("has_stone_slab", has(Blocks.STONE_SLAB))
+                .save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.BLAST_FURNACE)
+                .define('#', Blocks.SMOOTH_STONE)
+                .define('X', Blocks.FURNACE)
+                .define('I', Items.IRON_INGOT)
+                .pattern("III")
+                .pattern("IXI")
+                .pattern("###")
+                .unlockedBy("has_smooth_stone", has(Blocks.SMOOTH_STONE))
+                .save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.SMOKER).define('#', ItemTags.LOGS).define('X', Blocks.FURNACE).pattern(" # ").pattern("#X#").pattern(" # ").unlockedBy("has_furnace", has(Blocks.FURNACE)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.CARTOGRAPHY_TABLE).define('#', ItemTags.PLANKS).define('@', Items.PAPER).pattern("@@").pattern("##").pattern("##").unlockedBy("has_paper", has(Items.PAPER)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.SMITHING_TABLE).define('#', ItemTags.PLANKS).define('@', Items.IRON_INGOT).pattern("@@").pattern("##").pattern("##").unlockedBy("has_iron_ingot", has(Items.IRON_INGOT)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.SMITHING_TABLE)
+                .define('#', ItemTags.PLANKS)
+                .define('@', Items.IRON_INGOT)
+                .pattern("@@")
+                .pattern("##")
+                .pattern("##")
+                .unlockedBy("has_iron_ingot", has(Items.IRON_INGOT))
+                .save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.FLETCHING_TABLE).define('#', ItemTags.PLANKS).define('@', Items.FLINT).pattern("@@").pattern("##").pattern("##").unlockedBy("has_flint", has(Items.FLINT)).save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.STONECUTTER).define('I', Items.IRON_INGOT).define('#', Blocks.STONE).pattern(" I ").pattern("###").unlockedBy("has_stone", has(Blocks.STONE)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.LODESTONE).define('S', Items.CHISELED_STONE_BRICKS).define('#', Items.NETHERITE_INGOT).pattern("SSS").pattern("S#S").pattern("SSS").unlockedBy("has_netherite_ingot", has(Items.NETHERITE_INGOT)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.LODESTONE)
+                .define('S', Items.CHISELED_STONE_BRICKS)
+                .define('#', Items.NETHERITE_INGOT)
+                .pattern("SSS")
+                .pattern("S#S")
+                .pattern("SSS")
+                .unlockedBy("has_netherite_ingot", has(Items.NETHERITE_INGOT))
+                .save(pFinishedRecipeConsumer);
         nineBlockStorageRecipesRecipesWithCustomUnpacking(pFinishedRecipeConsumer, Items.NETHERITE_INGOT, Items.NETHERITE_BLOCK, "netherite_ingot_from_netherite_block", "netherite_ingot");
-        ShapelessRecipeBuilder.shapeless(Items.NETHERITE_INGOT).requires(Items.NETHERITE_SCRAP, 4).requires(Items.GOLD_INGOT, 4).group("netherite_ingot").unlockedBy("has_netherite_scrap", has(Items.NETHERITE_SCRAP)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.RESPAWN_ANCHOR).define('O', Blocks.CRYING_OBSIDIAN).define('G', Blocks.GLOWSTONE).pattern("OOO").pattern("GGG").pattern("OOO").unlockedBy("has_obsidian", has(Blocks.CRYING_OBSIDIAN)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.CHAIN).define('I', Items.IRON_INGOT).define('N', Items.IRON_NUGGET).pattern("N").pattern("I").pattern("N").unlockedBy("has_iron_nugget", has(Items.IRON_NUGGET)).unlockedBy("has_iron_ingot", has(Items.IRON_INGOT)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Blocks.TINTED_GLASS, 2).define('G', Blocks.GLASS).define('S', Items.AMETHYST_SHARD).pattern(" S ").pattern("SGS").pattern(" S ").unlockedBy("has_amethyst_shard", has(Items.AMETHYST_SHARD)).save(pFinishedRecipeConsumer);
+        ShapelessRecipeBuilder.shapeless(Items.NETHERITE_INGOT)
+                .requires(Items.NETHERITE_SCRAP, 4)
+                .requires(Items.GOLD_INGOT, 4)
+                .group("netherite_ingot")
+                .unlockedBy("has_netherite_scrap", has(Items.NETHERITE_SCRAP))
+                .save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.RESPAWN_ANCHOR)
+                .define('O', Blocks.CRYING_OBSIDIAN)
+                .define('G', Blocks.GLOWSTONE)
+                .pattern("OOO")
+                .pattern("GGG")
+                .pattern("OOO")
+                .unlockedBy("has_obsidian", has(Blocks.CRYING_OBSIDIAN))
+                .save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.CHAIN)
+                .define('I', Items.IRON_INGOT)
+                .define('N', Items.IRON_NUGGET)
+                .pattern("N")
+                .pattern("I")
+                .pattern("N")
+                .unlockedBy("has_iron_nugget", has(Items.IRON_NUGGET))
+                .unlockedBy("has_iron_ingot", has(Items.IRON_INGOT))
+                .save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.TINTED_GLASS, 2)
+                .define('G', Blocks.GLASS)
+                .define('S', Items.AMETHYST_SHARD)
+                .pattern(" S ")
+                .pattern("SGS")
+                .pattern(" S ")
+                .unlockedBy("has_amethyst_shard", has(Items.AMETHYST_SHARD))
+                .save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.AMETHYST_BLOCK).define('S', Items.AMETHYST_SHARD).pattern("SS").pattern("SS").unlockedBy("has_amethyst_shard", has(Items.AMETHYST_SHARD)).save(pFinishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Items.RECOVERY_COMPASS).define('C', Items.COMPASS).define('S', Items.ECHO_SHARD).pattern("SSS").pattern("SCS").pattern("SSS").unlockedBy("has_echo_shard", has(Items.ECHO_SHARD)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Items.RECOVERY_COMPASS)
+                .define('C', Items.COMPASS)
+                .define('S', Items.ECHO_SHARD)
+                .pattern("SSS")
+                .pattern("SCS")
+                .pattern("SSS")
+                .unlockedBy("has_echo_shard", has(Items.ECHO_SHARD))
+                .save(pFinishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.MUSIC_DISC_5).define('S', Items.DISC_FRAGMENT_5).pattern("SSS").pattern("SSS").pattern("SSS").unlockedBy("has_disc_fragment_5", has(Items.DISC_FRAGMENT_5)).save(pFinishedRecipeConsumer);
         SpecialRecipeBuilder.special(RecipeSerializer.ARMOR_DYE).save(pFinishedRecipeConsumer, "armor_dye");
         SpecialRecipeBuilder.special(RecipeSerializer.BANNER_DUPLICATE).save(pFinishedRecipeConsumer, "banner_duplicate");
@@ -684,8 +1321,66 @@ public class RecipeProvider implements DataProvider {
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(ItemTags.SAND), Blocks.GLASS.asItem(), 0.1F, 200).unlockedBy("has_sand", has(ItemTags.SAND)).save(pFinishedRecipeConsumer);
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.SEA_PICKLE), Items.LIME_DYE, 0.1F, 200).unlockedBy("has_sea_pickle", has(Blocks.SEA_PICKLE)).save(pFinishedRecipeConsumer, getSmeltingRecipeName(Items.LIME_DYE));
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.CACTUS.asItem()), Items.GREEN_DYE, 1.0F, 200).unlockedBy("has_cactus", has(Blocks.CACTUS)).save(pFinishedRecipeConsumer);
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.GOLDEN_PICKAXE, Items.GOLDEN_SHOVEL, Items.GOLDEN_AXE, Items.GOLDEN_HOE, Items.GOLDEN_SWORD, Items.GOLDEN_HELMET, Items.GOLDEN_CHESTPLATE, Items.GOLDEN_LEGGINGS, Items.GOLDEN_BOOTS, Items.GOLDEN_HORSE_ARMOR), Items.GOLD_NUGGET, 0.1F, 200).unlockedBy("has_golden_pickaxe", has(Items.GOLDEN_PICKAXE)).unlockedBy("has_golden_shovel", has(Items.GOLDEN_SHOVEL)).unlockedBy("has_golden_axe", has(Items.GOLDEN_AXE)).unlockedBy("has_golden_hoe", has(Items.GOLDEN_HOE)).unlockedBy("has_golden_sword", has(Items.GOLDEN_SWORD)).unlockedBy("has_golden_helmet", has(Items.GOLDEN_HELMET)).unlockedBy("has_golden_chestplate", has(Items.GOLDEN_CHESTPLATE)).unlockedBy("has_golden_leggings", has(Items.GOLDEN_LEGGINGS)).unlockedBy("has_golden_boots", has(Items.GOLDEN_BOOTS)).unlockedBy("has_golden_horse_armor", has(Items.GOLDEN_HORSE_ARMOR)).save(pFinishedRecipeConsumer, getSmeltingRecipeName(Items.GOLD_NUGGET));
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.IRON_PICKAXE, Items.IRON_SHOVEL, Items.IRON_AXE, Items.IRON_HOE, Items.IRON_SWORD, Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS, Items.IRON_HORSE_ARMOR, Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS), Items.IRON_NUGGET, 0.1F, 200).unlockedBy("has_iron_pickaxe", has(Items.IRON_PICKAXE)).unlockedBy("has_iron_shovel", has(Items.IRON_SHOVEL)).unlockedBy("has_iron_axe", has(Items.IRON_AXE)).unlockedBy("has_iron_hoe", has(Items.IRON_HOE)).unlockedBy("has_iron_sword", has(Items.IRON_SWORD)).unlockedBy("has_iron_helmet", has(Items.IRON_HELMET)).unlockedBy("has_iron_chestplate", has(Items.IRON_CHESTPLATE)).unlockedBy("has_iron_leggings", has(Items.IRON_LEGGINGS)).unlockedBy("has_iron_boots", has(Items.IRON_BOOTS)).unlockedBy("has_iron_horse_armor", has(Items.IRON_HORSE_ARMOR)).unlockedBy("has_chainmail_helmet", has(Items.CHAINMAIL_HELMET)).unlockedBy("has_chainmail_chestplate", has(Items.CHAINMAIL_CHESTPLATE)).unlockedBy("has_chainmail_leggings", has(Items.CHAINMAIL_LEGGINGS)).unlockedBy("has_chainmail_boots", has(Items.CHAINMAIL_BOOTS)).save(pFinishedRecipeConsumer, getSmeltingRecipeName(Items.IRON_NUGGET));
+        SimpleCookingRecipeBuilder.smelting(
+                        Ingredient.of(
+                                Items.GOLDEN_PICKAXE,
+                                Items.GOLDEN_SHOVEL,
+                                Items.GOLDEN_AXE,
+                                Items.GOLDEN_HOE,
+                                Items.GOLDEN_SWORD,
+                                Items.GOLDEN_HELMET,
+                                Items.GOLDEN_CHESTPLATE,
+                                Items.GOLDEN_LEGGINGS,
+                                Items.GOLDEN_BOOTS,
+                                Items.GOLDEN_HORSE_ARMOR),
+                        Items.GOLD_NUGGET,
+                        0.1F,
+                        200)
+                .unlockedBy("has_golden_pickaxe", has(Items.GOLDEN_PICKAXE))
+                .unlockedBy("has_golden_shovel", has(Items.GOLDEN_SHOVEL))
+                .unlockedBy("has_golden_axe", has(Items.GOLDEN_AXE))
+                .unlockedBy("has_golden_hoe", has(Items.GOLDEN_HOE))
+                .unlockedBy("has_golden_sword", has(Items.GOLDEN_SWORD))
+                .unlockedBy("has_golden_helmet", has(Items.GOLDEN_HELMET))
+                .unlockedBy("has_golden_chestplate", has(Items.GOLDEN_CHESTPLATE))
+                .unlockedBy("has_golden_leggings", has(Items.GOLDEN_LEGGINGS))
+                .unlockedBy("has_golden_boots", has(Items.GOLDEN_BOOTS))
+                .unlockedBy("has_golden_horse_armor", has(Items.GOLDEN_HORSE_ARMOR))
+                .save(pFinishedRecipeConsumer, getSmeltingRecipeName(Items.GOLD_NUGGET));
+        SimpleCookingRecipeBuilder.smelting(
+                        Ingredient.of(
+                                Items.IRON_PICKAXE,
+                                Items.IRON_SHOVEL,
+                                Items.IRON_AXE,
+                                Items.IRON_HOE,
+                                Items.IRON_SWORD,
+                                Items.IRON_HELMET,
+                                Items.IRON_CHESTPLATE,
+                                Items.IRON_LEGGINGS,
+                                Items.IRON_BOOTS,
+                                Items.IRON_HORSE_ARMOR,
+                                Items.CHAINMAIL_HELMET,
+                                Items.CHAINMAIL_CHESTPLATE,
+                                Items.CHAINMAIL_LEGGINGS,
+                                Items.CHAINMAIL_BOOTS),
+                        Items.IRON_NUGGET,
+                        0.1F,
+                        200)
+                .unlockedBy("has_iron_pickaxe", has(Items.IRON_PICKAXE))
+                .unlockedBy("has_iron_shovel", has(Items.IRON_SHOVEL))
+                .unlockedBy("has_iron_axe", has(Items.IRON_AXE))
+                .unlockedBy("has_iron_hoe", has(Items.IRON_HOE))
+                .unlockedBy("has_iron_sword", has(Items.IRON_SWORD))
+                .unlockedBy("has_iron_helmet", has(Items.IRON_HELMET))
+                .unlockedBy("has_iron_chestplate", has(Items.IRON_CHESTPLATE))
+                .unlockedBy("has_iron_leggings", has(Items.IRON_LEGGINGS))
+                .unlockedBy("has_iron_boots", has(Items.IRON_BOOTS))
+                .unlockedBy("has_iron_horse_armor", has(Items.IRON_HORSE_ARMOR))
+                .unlockedBy("has_chainmail_helmet", has(Items.CHAINMAIL_HELMET))
+                .unlockedBy("has_chainmail_chestplate", has(Items.CHAINMAIL_CHESTPLATE))
+                .unlockedBy("has_chainmail_leggings", has(Items.CHAINMAIL_LEGGINGS))
+                .unlockedBy("has_chainmail_boots", has(Items.CHAINMAIL_BOOTS))
+                .save(pFinishedRecipeConsumer, getSmeltingRecipeName(Items.IRON_NUGGET));
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.CLAY), Blocks.TERRACOTTA.asItem(), 0.35F, 200).unlockedBy("has_clay_block", has(Blocks.CLAY)).save(pFinishedRecipeConsumer);
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.NETHERRACK), Items.NETHER_BRICK, 0.1F, 200).unlockedBy("has_netherrack", has(Blocks.NETHERRACK)).save(pFinishedRecipeConsumer);
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.NETHER_QUARTZ_ORE), Items.QUARTZ, 0.2F, 200).unlockedBy("has_nether_quartz_ore", has(Blocks.NETHER_QUARTZ_ORE)).save(pFinishedRecipeConsumer);
@@ -702,8 +1397,12 @@ public class RecipeProvider implements DataProvider {
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.CYAN_TERRACOTTA), Blocks.CYAN_GLAZED_TERRACOTTA.asItem(), 0.1F, 200).unlockedBy("has_cyan_terracotta", has(Blocks.CYAN_TERRACOTTA)).save(pFinishedRecipeConsumer);
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.GRAY_TERRACOTTA), Blocks.GRAY_GLAZED_TERRACOTTA.asItem(), 0.1F, 200).unlockedBy("has_gray_terracotta", has(Blocks.GRAY_TERRACOTTA)).save(pFinishedRecipeConsumer);
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.GREEN_TERRACOTTA), Blocks.GREEN_GLAZED_TERRACOTTA.asItem(), 0.1F, 200).unlockedBy("has_green_terracotta", has(Blocks.GREEN_TERRACOTTA)).save(pFinishedRecipeConsumer);
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.LIGHT_BLUE_TERRACOTTA), Blocks.LIGHT_BLUE_GLAZED_TERRACOTTA.asItem(), 0.1F, 200).unlockedBy("has_light_blue_terracotta", has(Blocks.LIGHT_BLUE_TERRACOTTA)).save(pFinishedRecipeConsumer);
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.LIGHT_GRAY_TERRACOTTA), Blocks.LIGHT_GRAY_GLAZED_TERRACOTTA.asItem(), 0.1F, 200).unlockedBy("has_light_gray_terracotta", has(Blocks.LIGHT_GRAY_TERRACOTTA)).save(pFinishedRecipeConsumer);
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.LIGHT_BLUE_TERRACOTTA), Blocks.LIGHT_BLUE_GLAZED_TERRACOTTA.asItem(), 0.1F, 200)
+                .unlockedBy("has_light_blue_terracotta", has(Blocks.LIGHT_BLUE_TERRACOTTA))
+                .save(pFinishedRecipeConsumer);
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.LIGHT_GRAY_TERRACOTTA), Blocks.LIGHT_GRAY_GLAZED_TERRACOTTA.asItem(), 0.1F, 200)
+                .unlockedBy("has_light_gray_terracotta", has(Blocks.LIGHT_GRAY_TERRACOTTA))
+                .save(pFinishedRecipeConsumer);
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.LIME_TERRACOTTA), Blocks.LIME_GLAZED_TERRACOTTA.asItem(), 0.1F, 200).unlockedBy("has_lime_terracotta", has(Blocks.LIME_TERRACOTTA)).save(pFinishedRecipeConsumer);
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.MAGENTA_TERRACOTTA), Blocks.MAGENTA_GLAZED_TERRACOTTA.asItem(), 0.1F, 200).unlockedBy("has_magenta_terracotta", has(Blocks.MAGENTA_TERRACOTTA)).save(pFinishedRecipeConsumer);
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.ORANGE_TERRACOTTA), Blocks.ORANGE_GLAZED_TERRACOTTA.asItem(), 0.1F, 200).unlockedBy("has_orange_terracotta", has(Blocks.ORANGE_TERRACOTTA)).save(pFinishedRecipeConsumer);
@@ -723,10 +1422,72 @@ public class RecipeProvider implements DataProvider {
         oreBlasting(pFinishedRecipeConsumer, LAPIS_SMELTABLES, Items.LAPIS_LAZULI, 0.2F, 100, "lapis_lazuli");
         oreBlasting(pFinishedRecipeConsumer, REDSTONE_SMELTABLES, Items.REDSTONE, 0.7F, 100, "redstone");
         oreBlasting(pFinishedRecipeConsumer, EMERALD_SMELTABLES, Items.EMERALD, 1.0F, 100, "emerald");
-        SimpleCookingRecipeBuilder.blasting(Ingredient.of(Blocks.NETHER_QUARTZ_ORE), Items.QUARTZ, 0.2F, 100).unlockedBy("has_nether_quartz_ore", has(Blocks.NETHER_QUARTZ_ORE)).save(pFinishedRecipeConsumer, getBlastingRecipeName(Items.QUARTZ));
-        SimpleCookingRecipeBuilder.blasting(Ingredient.of(Items.GOLDEN_PICKAXE, Items.GOLDEN_SHOVEL, Items.GOLDEN_AXE, Items.GOLDEN_HOE, Items.GOLDEN_SWORD, Items.GOLDEN_HELMET, Items.GOLDEN_CHESTPLATE, Items.GOLDEN_LEGGINGS, Items.GOLDEN_BOOTS, Items.GOLDEN_HORSE_ARMOR), Items.GOLD_NUGGET, 0.1F, 100).unlockedBy("has_golden_pickaxe", has(Items.GOLDEN_PICKAXE)).unlockedBy("has_golden_shovel", has(Items.GOLDEN_SHOVEL)).unlockedBy("has_golden_axe", has(Items.GOLDEN_AXE)).unlockedBy("has_golden_hoe", has(Items.GOLDEN_HOE)).unlockedBy("has_golden_sword", has(Items.GOLDEN_SWORD)).unlockedBy("has_golden_helmet", has(Items.GOLDEN_HELMET)).unlockedBy("has_golden_chestplate", has(Items.GOLDEN_CHESTPLATE)).unlockedBy("has_golden_leggings", has(Items.GOLDEN_LEGGINGS)).unlockedBy("has_golden_boots", has(Items.GOLDEN_BOOTS)).unlockedBy("has_golden_horse_armor", has(Items.GOLDEN_HORSE_ARMOR)).save(pFinishedRecipeConsumer, getBlastingRecipeName(Items.GOLD_NUGGET));
-        SimpleCookingRecipeBuilder.blasting(Ingredient.of(Items.IRON_PICKAXE, Items.IRON_SHOVEL, Items.IRON_AXE, Items.IRON_HOE, Items.IRON_SWORD, Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS, Items.IRON_HORSE_ARMOR, Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS), Items.IRON_NUGGET, 0.1F, 100).unlockedBy("has_iron_pickaxe", has(Items.IRON_PICKAXE)).unlockedBy("has_iron_shovel", has(Items.IRON_SHOVEL)).unlockedBy("has_iron_axe", has(Items.IRON_AXE)).unlockedBy("has_iron_hoe", has(Items.IRON_HOE)).unlockedBy("has_iron_sword", has(Items.IRON_SWORD)).unlockedBy("has_iron_helmet", has(Items.IRON_HELMET)).unlockedBy("has_iron_chestplate", has(Items.IRON_CHESTPLATE)).unlockedBy("has_iron_leggings", has(Items.IRON_LEGGINGS)).unlockedBy("has_iron_boots", has(Items.IRON_BOOTS)).unlockedBy("has_iron_horse_armor", has(Items.IRON_HORSE_ARMOR)).unlockedBy("has_chainmail_helmet", has(Items.CHAINMAIL_HELMET)).unlockedBy("has_chainmail_chestplate", has(Items.CHAINMAIL_CHESTPLATE)).unlockedBy("has_chainmail_leggings", has(Items.CHAINMAIL_LEGGINGS)).unlockedBy("has_chainmail_boots", has(Items.CHAINMAIL_BOOTS)).save(pFinishedRecipeConsumer, getBlastingRecipeName(Items.IRON_NUGGET));
-        SimpleCookingRecipeBuilder.blasting(Ingredient.of(Blocks.ANCIENT_DEBRIS), Items.NETHERITE_SCRAP, 2.0F, 100).unlockedBy("has_ancient_debris", has(Blocks.ANCIENT_DEBRIS)).save(pFinishedRecipeConsumer, getBlastingRecipeName(Items.NETHERITE_SCRAP));
+        SimpleCookingRecipeBuilder.blasting(Ingredient.of(Blocks.NETHER_QUARTZ_ORE), Items.QUARTZ, 0.2F, 100)
+                .unlockedBy("has_nether_quartz_ore", has(Blocks.NETHER_QUARTZ_ORE))
+                .save(pFinishedRecipeConsumer, getBlastingRecipeName(Items.QUARTZ));
+        SimpleCookingRecipeBuilder.blasting(
+                        Ingredient.of(
+                                Items.GOLDEN_PICKAXE,
+                                Items.GOLDEN_SHOVEL,
+                                Items.GOLDEN_AXE,
+                                Items.GOLDEN_HOE,
+                                Items.GOLDEN_SWORD,
+                                Items.GOLDEN_HELMET,
+                                Items.GOLDEN_CHESTPLATE,
+                                Items.GOLDEN_LEGGINGS,
+                                Items.GOLDEN_BOOTS,
+                                Items.GOLDEN_HORSE_ARMOR),
+                        Items.GOLD_NUGGET,
+                        0.1F,
+                        100)
+                .unlockedBy("has_golden_pickaxe", has(Items.GOLDEN_PICKAXE))
+                .unlockedBy("has_golden_shovel", has(Items.GOLDEN_SHOVEL))
+                .unlockedBy("has_golden_axe", has(Items.GOLDEN_AXE))
+                .unlockedBy("has_golden_hoe", has(Items.GOLDEN_HOE))
+                .unlockedBy("has_golden_sword", has(Items.GOLDEN_SWORD))
+                .unlockedBy("has_golden_helmet", has(Items.GOLDEN_HELMET))
+                .unlockedBy("has_golden_chestplate", has(Items.GOLDEN_CHESTPLATE))
+                .unlockedBy("has_golden_leggings", has(Items.GOLDEN_LEGGINGS))
+                .unlockedBy("has_golden_boots", has(Items.GOLDEN_BOOTS))
+                .unlockedBy("has_golden_horse_armor", has(Items.GOLDEN_HORSE_ARMOR))
+                .save(pFinishedRecipeConsumer, getBlastingRecipeName(Items.GOLD_NUGGET));
+        SimpleCookingRecipeBuilder.blasting(
+                        Ingredient.of(
+                                Items.IRON_PICKAXE,
+                                Items.IRON_SHOVEL,
+                                Items.IRON_AXE,
+                                Items.IRON_HOE,
+                                Items.IRON_SWORD,
+                                Items.IRON_HELMET,
+                                Items.IRON_CHESTPLATE,
+                                Items.IRON_LEGGINGS,
+                                Items.IRON_BOOTS,
+                                Items.IRON_HORSE_ARMOR,
+                                Items.CHAINMAIL_HELMET,
+                                Items.CHAINMAIL_CHESTPLATE,
+                                Items.CHAINMAIL_LEGGINGS,
+                                Items.CHAINMAIL_BOOTS),
+                        Items.IRON_NUGGET,
+                        0.1F,
+                        100)
+                .unlockedBy("has_iron_pickaxe", has(Items.IRON_PICKAXE))
+                .unlockedBy("has_iron_shovel", has(Items.IRON_SHOVEL))
+                .unlockedBy("has_iron_axe", has(Items.IRON_AXE))
+                .unlockedBy("has_iron_hoe", has(Items.IRON_HOE))
+                .unlockedBy("has_iron_sword", has(Items.IRON_SWORD))
+                .unlockedBy("has_iron_helmet", has(Items.IRON_HELMET))
+                .unlockedBy("has_iron_chestplate", has(Items.IRON_CHESTPLATE))
+                .unlockedBy("has_iron_leggings", has(Items.IRON_LEGGINGS))
+                .unlockedBy("has_iron_boots", has(Items.IRON_BOOTS))
+                .unlockedBy("has_iron_horse_armor", has(Items.IRON_HORSE_ARMOR))
+                .unlockedBy("has_chainmail_helmet", has(Items.CHAINMAIL_HELMET))
+                .unlockedBy("has_chainmail_chestplate", has(Items.CHAINMAIL_CHESTPLATE))
+                .unlockedBy("has_chainmail_leggings", has(Items.CHAINMAIL_LEGGINGS))
+                .unlockedBy("has_chainmail_boots", has(Items.CHAINMAIL_BOOTS))
+                .save(pFinishedRecipeConsumer, getBlastingRecipeName(Items.IRON_NUGGET));
+        SimpleCookingRecipeBuilder.blasting(Ingredient.of(Blocks.ANCIENT_DEBRIS), Items.NETHERITE_SCRAP, 2.0F, 100)
+                .unlockedBy("has_ancient_debris", has(Blocks.ANCIENT_DEBRIS))
+                .save(pFinishedRecipeConsumer, getBlastingRecipeName(Items.NETHERITE_SCRAP));
         cookRecipes(pFinishedRecipeConsumer, "smoking", RecipeSerializer.SMOKING_RECIPE, 100);
         cookRecipes(pFinishedRecipeConsumer, "campfire_cooking", RecipeSerializer.CAMPFIRE_COOKING_RECIPE, 600);
         stonecutterResultFromBase(pFinishedRecipeConsumer, Blocks.STONE_SLAB, Blocks.STONE, 2);
@@ -760,7 +1521,9 @@ public class RecipeProvider implements DataProvider {
         stonecutterResultFromBase(pFinishedRecipeConsumer, Blocks.COBBLESTONE_WALL, Blocks.COBBLESTONE);
         stonecutterResultFromBase(pFinishedRecipeConsumer, Blocks.STONE_BRICK_SLAB, Blocks.STONE_BRICKS, 2);
         stonecutterResultFromBase(pFinishedRecipeConsumer, Blocks.STONE_BRICK_STAIRS, Blocks.STONE_BRICKS);
-        SingleItemRecipeBuilder.stonecutting(Ingredient.of(Blocks.STONE_BRICKS), Blocks.STONE_BRICK_WALL).unlockedBy("has_stone_bricks", has(Blocks.STONE_BRICKS)).save(pFinishedRecipeConsumer, "stone_brick_wall_from_stone_bricks_stonecutting");
+        SingleItemRecipeBuilder.stonecutting(Ingredient.of(Blocks.STONE_BRICKS), Blocks.STONE_BRICK_WALL)
+                .unlockedBy("has_stone_bricks", has(Blocks.STONE_BRICKS))
+                .save(pFinishedRecipeConsumer, "stone_brick_wall_from_stone_bricks_stonecutting");
         stonecutterResultFromBase(pFinishedRecipeConsumer, Blocks.CHISELED_STONE_BRICKS, Blocks.STONE_BRICKS);
         stonecutterResultFromBase(pFinishedRecipeConsumer, Blocks.BRICK_SLAB, Blocks.BRICKS, 2);
         stonecutterResultFromBase(pFinishedRecipeConsumer, Blocks.BRICK_STAIRS, Blocks.BRICKS);
@@ -781,8 +1544,12 @@ public class RecipeProvider implements DataProvider {
         stonecutterResultFromBase(pFinishedRecipeConsumer, Blocks.PRISMARINE_SLAB, Blocks.PRISMARINE, 2);
         stonecutterResultFromBase(pFinishedRecipeConsumer, Blocks.PRISMARINE_STAIRS, Blocks.PRISMARINE);
         stonecutterResultFromBase(pFinishedRecipeConsumer, Blocks.PRISMARINE_WALL, Blocks.PRISMARINE);
-        SingleItemRecipeBuilder.stonecutting(Ingredient.of(Blocks.PRISMARINE_BRICKS), Blocks.PRISMARINE_BRICK_SLAB, 2).unlockedBy("has_prismarine_brick", has(Blocks.PRISMARINE_BRICKS)).save(pFinishedRecipeConsumer, "prismarine_brick_slab_from_prismarine_stonecutting");
-        SingleItemRecipeBuilder.stonecutting(Ingredient.of(Blocks.PRISMARINE_BRICKS), Blocks.PRISMARINE_BRICK_STAIRS).unlockedBy("has_prismarine_brick", has(Blocks.PRISMARINE_BRICKS)).save(pFinishedRecipeConsumer, "prismarine_brick_stairs_from_prismarine_stonecutting");
+        SingleItemRecipeBuilder.stonecutting(Ingredient.of(Blocks.PRISMARINE_BRICKS), Blocks.PRISMARINE_BRICK_SLAB, 2)
+                .unlockedBy("has_prismarine_brick", has(Blocks.PRISMARINE_BRICKS))
+                .save(pFinishedRecipeConsumer, "prismarine_brick_slab_from_prismarine_stonecutting");
+        SingleItemRecipeBuilder.stonecutting(Ingredient.of(Blocks.PRISMARINE_BRICKS), Blocks.PRISMARINE_BRICK_STAIRS)
+                .unlockedBy("has_prismarine_brick", has(Blocks.PRISMARINE_BRICKS))
+                .save(pFinishedRecipeConsumer, "prismarine_brick_stairs_from_prismarine_stonecutting");
         stonecutterResultFromBase(pFinishedRecipeConsumer, Blocks.DARK_PRISMARINE_SLAB, Blocks.DARK_PRISMARINE, 2);
         stonecutterResultFromBase(pFinishedRecipeConsumer, Blocks.DARK_PRISMARINE_STAIRS, Blocks.DARK_PRISMARINE);
         stonecutterResultFromBase(pFinishedRecipeConsumer, Blocks.ANDESITE_SLAB, Blocks.ANDESITE, 2);
@@ -810,9 +1577,15 @@ public class RecipeProvider implements DataProvider {
         stonecutterResultFromBase(pFinishedRecipeConsumer, Blocks.POLISHED_DIORITE_STAIRS, Blocks.DIORITE);
         stonecutterResultFromBase(pFinishedRecipeConsumer, Blocks.POLISHED_DIORITE_SLAB, Blocks.POLISHED_DIORITE, 2);
         stonecutterResultFromBase(pFinishedRecipeConsumer, Blocks.POLISHED_DIORITE_STAIRS, Blocks.POLISHED_DIORITE);
-        SingleItemRecipeBuilder.stonecutting(Ingredient.of(Blocks.MOSSY_STONE_BRICKS), Blocks.MOSSY_STONE_BRICK_SLAB, 2).unlockedBy("has_mossy_stone_bricks", has(Blocks.MOSSY_STONE_BRICKS)).save(pFinishedRecipeConsumer, "mossy_stone_brick_slab_from_mossy_stone_brick_stonecutting");
-        SingleItemRecipeBuilder.stonecutting(Ingredient.of(Blocks.MOSSY_STONE_BRICKS), Blocks.MOSSY_STONE_BRICK_STAIRS).unlockedBy("has_mossy_stone_bricks", has(Blocks.MOSSY_STONE_BRICKS)).save(pFinishedRecipeConsumer, "mossy_stone_brick_stairs_from_mossy_stone_brick_stonecutting");
-        SingleItemRecipeBuilder.stonecutting(Ingredient.of(Blocks.MOSSY_STONE_BRICKS), Blocks.MOSSY_STONE_BRICK_WALL).unlockedBy("has_mossy_stone_bricks", has(Blocks.MOSSY_STONE_BRICKS)).save(pFinishedRecipeConsumer, "mossy_stone_brick_wall_from_mossy_stone_brick_stonecutting");
+        SingleItemRecipeBuilder.stonecutting(Ingredient.of(Blocks.MOSSY_STONE_BRICKS), Blocks.MOSSY_STONE_BRICK_SLAB, 2)
+                .unlockedBy("has_mossy_stone_bricks", has(Blocks.MOSSY_STONE_BRICKS))
+                .save(pFinishedRecipeConsumer, "mossy_stone_brick_slab_from_mossy_stone_brick_stonecutting");
+        SingleItemRecipeBuilder.stonecutting(Ingredient.of(Blocks.MOSSY_STONE_BRICKS), Blocks.MOSSY_STONE_BRICK_STAIRS)
+                .unlockedBy("has_mossy_stone_bricks", has(Blocks.MOSSY_STONE_BRICKS))
+                .save(pFinishedRecipeConsumer, "mossy_stone_brick_stairs_from_mossy_stone_brick_stonecutting");
+        SingleItemRecipeBuilder.stonecutting(Ingredient.of(Blocks.MOSSY_STONE_BRICKS), Blocks.MOSSY_STONE_BRICK_WALL)
+                .unlockedBy("has_mossy_stone_bricks", has(Blocks.MOSSY_STONE_BRICKS))
+                .save(pFinishedRecipeConsumer, "mossy_stone_brick_wall_from_mossy_stone_brick_stonecutting");
         stonecutterResultFromBase(pFinishedRecipeConsumer, Blocks.MOSSY_COBBLESTONE_SLAB, Blocks.MOSSY_COBBLESTONE, 2);
         stonecutterResultFromBase(pFinishedRecipeConsumer, Blocks.MOSSY_COBBLESTONE_STAIRS, Blocks.MOSSY_COBBLESTONE);
         stonecutterResultFromBase(pFinishedRecipeConsumer, Blocks.MOSSY_COBBLESTONE_WALL, Blocks.MOSSY_COBBLESTONE);
@@ -822,9 +1595,15 @@ public class RecipeProvider implements DataProvider {
         stonecutterResultFromBase(pFinishedRecipeConsumer, Blocks.SMOOTH_RED_SANDSTONE_STAIRS, Blocks.SMOOTH_RED_SANDSTONE);
         stonecutterResultFromBase(pFinishedRecipeConsumer, Blocks.SMOOTH_QUARTZ_SLAB, Blocks.SMOOTH_QUARTZ, 2);
         stonecutterResultFromBase(pFinishedRecipeConsumer, Blocks.SMOOTH_QUARTZ_STAIRS, Blocks.SMOOTH_QUARTZ);
-        SingleItemRecipeBuilder.stonecutting(Ingredient.of(Blocks.END_STONE_BRICKS), Blocks.END_STONE_BRICK_SLAB, 2).unlockedBy("has_end_stone_brick", has(Blocks.END_STONE_BRICKS)).save(pFinishedRecipeConsumer, "end_stone_brick_slab_from_end_stone_brick_stonecutting");
-        SingleItemRecipeBuilder.stonecutting(Ingredient.of(Blocks.END_STONE_BRICKS), Blocks.END_STONE_BRICK_STAIRS).unlockedBy("has_end_stone_brick", has(Blocks.END_STONE_BRICKS)).save(pFinishedRecipeConsumer, "end_stone_brick_stairs_from_end_stone_brick_stonecutting");
-        SingleItemRecipeBuilder.stonecutting(Ingredient.of(Blocks.END_STONE_BRICKS), Blocks.END_STONE_BRICK_WALL).unlockedBy("has_end_stone_brick", has(Blocks.END_STONE_BRICKS)).save(pFinishedRecipeConsumer, "end_stone_brick_wall_from_end_stone_brick_stonecutting");
+        SingleItemRecipeBuilder.stonecutting(Ingredient.of(Blocks.END_STONE_BRICKS), Blocks.END_STONE_BRICK_SLAB, 2)
+                .unlockedBy("has_end_stone_brick", has(Blocks.END_STONE_BRICKS))
+                .save(pFinishedRecipeConsumer, "end_stone_brick_slab_from_end_stone_brick_stonecutting");
+        SingleItemRecipeBuilder.stonecutting(Ingredient.of(Blocks.END_STONE_BRICKS), Blocks.END_STONE_BRICK_STAIRS)
+                .unlockedBy("has_end_stone_brick", has(Blocks.END_STONE_BRICKS))
+                .save(pFinishedRecipeConsumer, "end_stone_brick_stairs_from_end_stone_brick_stonecutting");
+        SingleItemRecipeBuilder.stonecutting(Ingredient.of(Blocks.END_STONE_BRICKS), Blocks.END_STONE_BRICK_WALL)
+                .unlockedBy("has_end_stone_brick", has(Blocks.END_STONE_BRICKS))
+                .save(pFinishedRecipeConsumer, "end_stone_brick_wall_from_end_stone_brick_stonecutting");
         stonecutterResultFromBase(pFinishedRecipeConsumer, Blocks.END_STONE_BRICKS, Blocks.END_STONE);
         stonecutterResultFromBase(pFinishedRecipeConsumer, Blocks.END_STONE_BRICK_SLAB, Blocks.END_STONE, 2);
         stonecutterResultFromBase(pFinishedRecipeConsumer, Blocks.END_STONE_BRICK_STAIRS, Blocks.END_STONE);
@@ -957,14 +1736,20 @@ public class RecipeProvider implements DataProvider {
         oreCooking(pFinishedRecipeConsumer, RecipeSerializer.BLASTING_RECIPE, pIngredients, pResult, pExperience, pCookingTime, pGroup, "_from_blasting");
     }
 
-    private static void oreCooking(Consumer<FinishedRecipe> pFinishedRecipeConsumer, SimpleCookingSerializer<?> pCookingSerializer, List<ItemLike> pIngredients, ItemLike pResult, float pExperience, int pCookingTime, String pGroup, String pRecipeName) {
+    private static void oreCooking(
+            Consumer<FinishedRecipe> pFinishedRecipeConsumer, SimpleCookingSerializer<?> pCookingSerializer, List<ItemLike> pIngredients, ItemLike pResult, float pExperience, int pCookingTime, String pGroup, String pRecipeName) {
         for (ItemLike itemlike : pIngredients) {
-            SimpleCookingRecipeBuilder.cooking(Ingredient.of(itemlike), pResult, pExperience, pCookingTime, pCookingSerializer).group(pGroup).unlockedBy(getHasName(itemlike), has(itemlike)).save(pFinishedRecipeConsumer, getItemName(pResult) + pRecipeName + "_" + getItemName(itemlike));
+            SimpleCookingRecipeBuilder.cooking(Ingredient.of(itemlike), pResult, pExperience, pCookingTime, pCookingSerializer)
+                    .group(pGroup)
+                    .unlockedBy(getHasName(itemlike), has(itemlike))
+                    .save(pFinishedRecipeConsumer, getItemName(pResult) + pRecipeName + "_" + getItemName(itemlike));
         }
     }
 
     private static void netheriteSmithing(Consumer<FinishedRecipe> pFinishedRecipeConsumer, Item pIngredientItem, Item pResultItem) {
-        UpgradeRecipeBuilder.smithing(Ingredient.of(pIngredientItem), Ingredient.of(Items.NETHERITE_INGOT), pResultItem).unlocks("has_netherite_ingot", has(Items.NETHERITE_INGOT)).save(pFinishedRecipeConsumer, getItemName(pResultItem) + "_smithing");
+        UpgradeRecipeBuilder.smithing(Ingredient.of(pIngredientItem), Ingredient.of(Items.NETHERITE_INGOT), pResultItem)
+                .unlocks("has_netherite_ingot", has(Items.NETHERITE_INGOT))
+                .save(pFinishedRecipeConsumer, getItemName(pResultItem) + "_smithing");
     }
 
     private static void planksFromLog(Consumer<FinishedRecipe> pFinishedRecipeConsumer, ItemLike pPlanks, TagKey<Item> pLogs) {
@@ -1042,7 +1827,16 @@ public class RecipeProvider implements DataProvider {
     }
 
     private static void coloredCarpetFromWhiteCarpetAndDye(Consumer<FinishedRecipe> pFinishedRecipeConsumer, ItemLike pDyedCarpet, ItemLike pDye) {
-        ShapedRecipeBuilder.shaped(pDyedCarpet, 8).define('#', Blocks.WHITE_CARPET).define('$', pDye).pattern("###").pattern("#$#").pattern("###").group("carpet").unlockedBy("has_white_carpet", has(Blocks.WHITE_CARPET)).unlockedBy(getHasName(pDye), has(pDye)).save(pFinishedRecipeConsumer, getConversionRecipeName(pDyedCarpet, Blocks.WHITE_CARPET));
+        ShapedRecipeBuilder.shaped(pDyedCarpet, 8)
+                .define('#', Blocks.WHITE_CARPET)
+                .define('$', pDye)
+                .pattern("###")
+                .pattern("#$#")
+                .pattern("###")
+                .group("carpet")
+                .unlockedBy("has_white_carpet", has(Blocks.WHITE_CARPET))
+                .unlockedBy(getHasName(pDye), has(pDye))
+                .save(pFinishedRecipeConsumer, getConversionRecipeName(pDyedCarpet, Blocks.WHITE_CARPET));
     }
 
     private static void bedFromPlanksAndWool(Consumer<FinishedRecipe> pFinishedRecipeConsumer, ItemLike pBed, ItemLike pWool) {
@@ -1066,15 +1860,39 @@ public class RecipeProvider implements DataProvider {
     }
 
     private static void stainedGlassPaneFromGlassPaneAndDye(Consumer<FinishedRecipe> pFinishedRecipeConsumer, ItemLike pStainedGlassPane, ItemLike pDye) {
-        ShapedRecipeBuilder.shaped(pStainedGlassPane, 8).define('#', Blocks.GLASS_PANE).define('$', pDye).pattern("###").pattern("#$#").pattern("###").group("stained_glass_pane").unlockedBy("has_glass_pane", has(Blocks.GLASS_PANE)).unlockedBy(getHasName(pDye), has(pDye)).save(pFinishedRecipeConsumer, getConversionRecipeName(pStainedGlassPane, Blocks.GLASS_PANE));
+        ShapedRecipeBuilder.shaped(pStainedGlassPane, 8)
+                .define('#', Blocks.GLASS_PANE)
+                .define('$', pDye)
+                .pattern("###")
+                .pattern("#$#")
+                .pattern("###")
+                .group("stained_glass_pane")
+                .unlockedBy("has_glass_pane", has(Blocks.GLASS_PANE))
+                .unlockedBy(getHasName(pDye), has(pDye))
+                .save(pFinishedRecipeConsumer, getConversionRecipeName(pStainedGlassPane, Blocks.GLASS_PANE));
     }
 
     private static void coloredTerracottaFromTerracottaAndDye(Consumer<FinishedRecipe> pFinishedRecipeConsumer, ItemLike pColoredTerracotta, ItemLike pDye) {
-        ShapedRecipeBuilder.shaped(pColoredTerracotta, 8).define('#', Blocks.TERRACOTTA).define('X', pDye).pattern("###").pattern("#X#").pattern("###").group("stained_terracotta").unlockedBy("has_terracotta", has(Blocks.TERRACOTTA)).save(pFinishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(pColoredTerracotta, 8)
+                .define('#', Blocks.TERRACOTTA)
+                .define('X', pDye)
+                .pattern("###")
+                .pattern("#X#")
+                .pattern("###")
+                .group("stained_terracotta")
+                .unlockedBy("has_terracotta", has(Blocks.TERRACOTTA))
+                .save(pFinishedRecipeConsumer);
     }
 
     private static void concretePowder(Consumer<FinishedRecipe> pFinishedRecipeConsumer, ItemLike pDyedConcretePowder, ItemLike pDye) {
-        ShapelessRecipeBuilder.shapeless(pDyedConcretePowder, 8).requires(pDye).requires(Blocks.SAND, 4).requires(Blocks.GRAVEL, 4).group("concrete_powder").unlockedBy("has_sand", has(Blocks.SAND)).unlockedBy("has_gravel", has(Blocks.GRAVEL)).save(pFinishedRecipeConsumer);
+        ShapelessRecipeBuilder.shapeless(pDyedConcretePowder, 8)
+                .requires(pDye)
+                .requires(Blocks.SAND, 4)
+                .requires(Blocks.GRAVEL, 4)
+                .group("concrete_powder")
+                .unlockedBy("has_sand", has(Blocks.SAND))
+                .unlockedBy("has_gravel", has(Blocks.GRAVEL))
+                .save(pFinishedRecipeConsumer);
     }
 
     public static void candle(Consumer<FinishedRecipe> pFinishedRecipeConsumer, ItemLike pCandle, ItemLike pDye) {
@@ -1137,9 +1955,17 @@ public class RecipeProvider implements DataProvider {
         nineBlockStorageRecipes(pFinishedRecipeConsumer, pUnpacked, pPacked, getSimpleRecipeName(pPacked), (String) null, pUnpackingRecipeName, pUnpackingRecipeGroup);
     }
 
-    private static void nineBlockStorageRecipes(Consumer<FinishedRecipe> pFinishedRecipeConsumer, ItemLike pUnpacked, ItemLike pPacked, String pPackingRecipeName, @Nullable String pPackingRecipeGroup, String pUnpackingRecipeName, @Nullable String pUnpackingRecipeGroup) {
+    private static void nineBlockStorageRecipes(
+            Consumer<FinishedRecipe> pFinishedRecipeConsumer, ItemLike pUnpacked, ItemLike pPacked, String pPackingRecipeName, @Nullable String pPackingRecipeGroup, String pUnpackingRecipeName, @Nullable String pUnpackingRecipeGroup) {
         ShapelessRecipeBuilder.shapeless(pUnpacked, 9).requires(pPacked).group(pUnpackingRecipeGroup).unlockedBy(getHasName(pPacked), has(pPacked)).save(pFinishedRecipeConsumer, new ResourceLocation(pUnpackingRecipeName));
-        ShapedRecipeBuilder.shaped(pPacked).define('#', pUnpacked).pattern("###").pattern("###").pattern("###").group(pPackingRecipeGroup).unlockedBy(getHasName(pUnpacked), has(pUnpacked)).save(pFinishedRecipeConsumer, new ResourceLocation(pPackingRecipeName));
+        ShapedRecipeBuilder.shaped(pPacked)
+                .define('#', pUnpacked)
+                .pattern("###")
+                .pattern("###")
+                .pattern("###")
+                .group(pPackingRecipeGroup)
+                .unlockedBy(getHasName(pUnpacked), has(pUnpacked))
+                .save(pFinishedRecipeConsumer, new ResourceLocation(pPackingRecipeName));
     }
 
     private static void cookRecipes(Consumer<FinishedRecipe> pFinishedRecipeConsumer, String pCookingMethod, SimpleCookingSerializer<?> pCookingSerializer, int pCookingTime) {
@@ -1154,36 +1980,50 @@ public class RecipeProvider implements DataProvider {
         simpleCookingRecipe(pFinishedRecipeConsumer, pCookingMethod, pCookingSerializer, pCookingTime, Items.RABBIT, Items.COOKED_RABBIT, 0.35F);
     }
 
-    private static void simpleCookingRecipe(Consumer<FinishedRecipe> pFinishedRecipeConsumer, String pCookingMethod, SimpleCookingSerializer<?> pCookingSerializer, int pCookingTime, ItemLike pIngredient, ItemLike pResult, float pExperience) {
-        SimpleCookingRecipeBuilder.cooking(Ingredient.of(pIngredient), pResult, pExperience, pCookingTime, pCookingSerializer).unlockedBy(getHasName(pIngredient), has(pIngredient)).save(pFinishedRecipeConsumer, getItemName(pResult) + "_from_" + pCookingMethod);
+    private static void simpleCookingRecipe(
+            Consumer<FinishedRecipe> pFinishedRecipeConsumer, String pCookingMethod, SimpleCookingSerializer<?> pCookingSerializer, int pCookingTime, ItemLike pIngredient, ItemLike pResult, float pExperience) {
+        SimpleCookingRecipeBuilder.cooking(Ingredient.of(pIngredient), pResult, pExperience, pCookingTime, pCookingSerializer)
+                .unlockedBy(getHasName(pIngredient), has(pIngredient))
+                .save(pFinishedRecipeConsumer, getItemName(pResult) + "_from_" + pCookingMethod);
     }
 
     private static void waxRecipes(Consumer<FinishedRecipe> pFinishedRecipeConsumer) {
-        HoneycombItem.WAXABLES.get().forEach((p_176578_, p_176579_) -> {
-            ShapelessRecipeBuilder.shapeless(p_176579_).requires(p_176578_).requires(Items.HONEYCOMB).group(getItemName(p_176579_)).unlockedBy(getHasName(p_176578_), has(p_176578_)).save(pFinishedRecipeConsumer, getConversionRecipeName(p_176579_, Items.HONEYCOMB));
-        });
+        HoneycombItem.WAXABLES
+                .get()
+                .forEach((p_176578_, p_176579_) -> {
+                    ShapelessRecipeBuilder.shapeless(p_176579_)
+                            .requires(p_176578_)
+                            .requires(Items.HONEYCOMB)
+                            .group(getItemName(p_176579_))
+                            .unlockedBy(getHasName(p_176578_), has(p_176578_))
+                            .save(pFinishedRecipeConsumer, getConversionRecipeName(p_176579_, Items.HONEYCOMB));
+                });
     }
 
     private static void generateRecipes(Consumer<FinishedRecipe> pFinishedRecipeConsumer, BlockFamily pFamily) {
-        pFamily.getVariants().forEach((p_176529_, p_176530_) -> {
-            BiFunction<ItemLike, ItemLike, RecipeBuilder> bifunction = shapeBuilders.get(p_176529_);
-            ItemLike itemlike = getBaseBlock(pFamily, p_176529_);
-            if (bifunction != null) {
-                RecipeBuilder recipebuilder = bifunction.apply(p_176530_, itemlike);
-                pFamily.getRecipeGroupPrefix().ifPresent((p_176601_) -> {
-                    recipebuilder.group(p_176601_ + (p_176529_ == BlockFamily.Variant.CUT ? "" : "_" + p_176529_.getName()));
-                });
-                recipebuilder.unlockedBy(pFamily.getRecipeUnlockedBy().orElseGet(() -> {
-                    return getHasName(itemlike);
-                }),
-                        has(itemlike));
-                recipebuilder.save(pFinishedRecipeConsumer);
-            }
+        pFamily.getVariants()
+                .forEach((p_176529_, p_176530_) -> {
+                    BiFunction<ItemLike, ItemLike, RecipeBuilder> bifunction = shapeBuilders.get(p_176529_);
+                    ItemLike itemlike = getBaseBlock(pFamily, p_176529_);
+                    if (bifunction != null) {
+                        RecipeBuilder recipebuilder = bifunction.apply(p_176530_, itemlike);
+                        pFamily.getRecipeGroupPrefix()
+                                .ifPresent(p_176601_ -> {
+                                    recipebuilder.group(p_176601_ + (p_176529_ == BlockFamily.Variant.CUT ? "" : "_" + p_176529_.getName()));
+                                });
+                        recipebuilder.unlockedBy(
+                                pFamily.getRecipeUnlockedBy()
+                                        .orElseGet(() -> {
+                                            return getHasName(itemlike);
+                                        }),
+                                has(itemlike));
+                        recipebuilder.save(pFinishedRecipeConsumer);
+                    }
 
-            if (p_176529_ == BlockFamily.Variant.CRACKED) {
-                smeltingResultFromBase(pFinishedRecipeConsumer, p_176530_, itemlike);
-            }
-        });
+                    if (p_176529_ == BlockFamily.Variant.CRACKED) {
+                        smeltingResultFromBase(pFinishedRecipeConsumer, p_176530_, itemlike);
+                    }
+                });
     }
 
     private static Block getBaseBlock(BlockFamily pFamily, BlockFamily.Variant pVariant) {

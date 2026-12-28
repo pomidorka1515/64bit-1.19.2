@@ -3,6 +3,7 @@ package net.minecraft.world.entity.animal.goat;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
+
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.UniformInt;
@@ -49,9 +50,11 @@ public class GoatAi {
     public static final float MAX_JUMP_VELOCITY = 1.5F;
     private static final UniformInt TIME_BETWEEN_RAMS = UniformInt.of(600, 6000);
     private static final UniformInt TIME_BETWEEN_RAMS_SCREAMER = UniformInt.of(100, 300);
-    private static final TargetingConditions RAM_TARGET_CONDITIONS = TargetingConditions.forCombat().selector((p_149452_) -> {
-        return !p_149452_.getType().equals(EntityType.GOAT) && p_149452_.level.getWorldBorder().isWithinBounds(p_149452_.exactBoundingBox());
-    });
+    private static final TargetingConditions RAM_TARGET_CONDITIONS =
+            TargetingConditions.forCombat()
+                    .selector(p_149452_ -> {
+                        return !p_149452_.getType().equals(EntityType.GOAT) && p_149452_.level.getWorldBorder().isWithinBounds(p_149452_.exactBoundingBox());
+                    });
     private static final float SPEED_MULTIPLIER_WHEN_RAMMING = 3.0F;
     public static final int RAM_MIN_DISTANCE = 4;
     public static final float ADULT_RAM_KNOCKBACK_FORCE = 2.5F;
@@ -74,25 +77,94 @@ public class GoatAi {
     }
 
     private static void initCoreActivity(Brain<Goat> pBrain) {
-        pBrain.addActivity(Activity.CORE, 0, ImmutableList.of(new Swim(0.8F), new AnimalPanic(2.0F), new LookAtTargetSink(45, 90), new MoveToTargetSink(), new CountDownCooldownTicks(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS), new CountDownCooldownTicks(MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS), new CountDownCooldownTicks(MemoryModuleType.RAM_COOLDOWN_TICKS)));
+        pBrain.addActivity(
+                Activity.CORE,
+                0,
+                ImmutableList.of(
+                        new Swim(0.8F),
+                        new AnimalPanic(2.0F),
+                        new LookAtTargetSink(45, 90),
+                        new MoveToTargetSink(),
+                        new CountDownCooldownTicks(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS),
+                        new CountDownCooldownTicks(MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS),
+                        new CountDownCooldownTicks(MemoryModuleType.RAM_COOLDOWN_TICKS)));
     }
 
     private static void initIdleActivity(Brain<Goat> pBrain) {
-        pBrain.addActivityWithConditions(Activity.IDLE, ImmutableList.of(Pair.of(0, new RunSometimes<>(new SetEntityLookTarget(EntityType.PLAYER, 6.0F), UniformInt.of(30, 60))), Pair.of(0, new AnimalMakeLove(EntityType.GOAT, 1.0F)), Pair.of(1, new FollowTemptation((p_149446_) -> {
-            return 1.25F;
-        })),
-                                                                   Pair.of(2, new BabyFollowAdult<>(ADULT_FOLLOW_RANGE, 1.25F)), Pair.of(3, new RunOne<>(ImmutableList.of(Pair.of(new RandomStroll(1.0F), 2), Pair.of(new SetWalkTargetFromLookTarget(1.0F, 3), 2), Pair.of(new DoNothing(30, 60), 1))))),
+        pBrain.addActivityWithConditions(
+                Activity.IDLE,
+                ImmutableList.of(
+                        Pair.of(0, new RunSometimes<>(new SetEntityLookTarget(EntityType.PLAYER, 6.0F), UniformInt.of(30, 60))),
+                        Pair.of(0, new AnimalMakeLove(EntityType.GOAT, 1.0F)),
+                        Pair.of(
+                                1,
+                                new FollowTemptation(p_149446_ -> {
+                                    return 1.25F;
+                                })),
+                        Pair.of(2, new BabyFollowAdult<>(ADULT_FOLLOW_RANGE, 1.25F)),
+                        Pair.of(3, new RunOne<>(ImmutableList.of(Pair.of(new RandomStroll(1.0F), 2), Pair.of(new SetWalkTargetFromLookTarget(1.0F, 3), 2), Pair.of(new DoNothing(30, 60), 1))))),
                 ImmutableSet.of(Pair.of(MemoryModuleType.RAM_TARGET, MemoryStatus.VALUE_ABSENT), Pair.of(MemoryModuleType.LONG_JUMP_MID_JUMP, MemoryStatus.VALUE_ABSENT)));
     }
 
     private static void initLongJumpActivity(Brain<Goat> pBrain) {
-        pBrain.addActivityWithConditions(Activity.LONG_JUMP, ImmutableList.of(Pair.of(0, new LongJumpMidJump(TIME_BETWEEN_LONG_JUMPS, SoundEvents.GOAT_STEP)), Pair.of(1, new LongJumpToRandomPos<>(TIME_BETWEEN_LONG_JUMPS, 5, 5, 1.5F, (p_149476_) -> {
-            return p_149476_.isScreamingGoat() ? SoundEvents.GOAT_SCREAMING_LONG_JUMP : SoundEvents.GOAT_LONG_JUMP;
-        }))), ImmutableSet.of(Pair.of(MemoryModuleType.TEMPTING_PLAYER, MemoryStatus.VALUE_ABSENT), Pair.of(MemoryModuleType.BREED_TARGET, MemoryStatus.VALUE_ABSENT), Pair.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT), Pair.of(MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS, MemoryStatus.VALUE_ABSENT)));
+        pBrain.addActivityWithConditions(
+                Activity.LONG_JUMP,
+                ImmutableList.of(
+                        Pair.of(0, new LongJumpMidJump(TIME_BETWEEN_LONG_JUMPS, SoundEvents.GOAT_STEP)),
+                        Pair.of(
+                                1,
+                                new LongJumpToRandomPos<>(
+                                        TIME_BETWEEN_LONG_JUMPS,
+                                        5,
+                                        5,
+                                        1.5F,
+                                        p_149476_ -> {
+                                            return p_149476_.isScreamingGoat() ? SoundEvents.GOAT_SCREAMING_LONG_JUMP : SoundEvents.GOAT_LONG_JUMP;
+                                        }))),
+                ImmutableSet.of(
+                        Pair.of(MemoryModuleType.TEMPTING_PLAYER, MemoryStatus.VALUE_ABSENT),
+                        Pair.of(MemoryModuleType.BREED_TARGET, MemoryStatus.VALUE_ABSENT),
+                        Pair.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT),
+                        Pair.of(MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS, MemoryStatus.VALUE_ABSENT)));
     }
 
     private static void initRamActivity(Brain<Goat> pBrain) {
-        pBrain.addActivityWithConditions(Activity.RAM, ImmutableList.of(Pair.of(0, new RamTarget((p_149474_) -> { return p_149474_.isScreamingGoat() ? TIME_BETWEEN_RAMS_SCREAMER : TIME_BETWEEN_RAMS; }, RAM_TARGET_CONDITIONS, 3.0F, (p_149470_) -> { return p_149470_.isBaby() ? 1.0D : 2.5D; }, (p_149468_) -> { return p_149468_.isScreamingGoat() ? SoundEvents.GOAT_SCREAMING_RAM_IMPACT : SoundEvents.GOAT_RAM_IMPACT; }, (p_218772_) -> { return p_218772_.isScreamingGoat() ? SoundEvents.GOAT_SCREAMING_HORN_BREAK : SoundEvents.GOAT_HORN_BREAK; })), Pair.of(1, new PrepareRamNearestTarget<>((p_218770_) -> { return p_218770_.isScreamingGoat() ? TIME_BETWEEN_RAMS_SCREAMER.getMinValue() : TIME_BETWEEN_RAMS.getMinValue(); }, 4, 7, 1.25F, RAM_TARGET_CONDITIONS, 20, (p_218768_) -> { return p_218768_.isScreamingGoat() ? SoundEvents.GOAT_SCREAMING_PREPARE_RAM : SoundEvents.GOAT_PREPARE_RAM; }))), ImmutableSet.of(Pair.of(MemoryModuleType.TEMPTING_PLAYER, MemoryStatus.VALUE_ABSENT), Pair.of(MemoryModuleType.BREED_TARGET, MemoryStatus.VALUE_ABSENT), Pair.of(MemoryModuleType.RAM_COOLDOWN_TICKS, MemoryStatus.VALUE_ABSENT)));
+        pBrain.addActivityWithConditions(
+                Activity.RAM,
+                ImmutableList.of(
+                        Pair.of(
+                                0,
+                                new RamTarget(
+                                        p_149474_ -> {
+                                            return p_149474_.isScreamingGoat() ? TIME_BETWEEN_RAMS_SCREAMER : TIME_BETWEEN_RAMS;
+                                        },
+                                        RAM_TARGET_CONDITIONS,
+                                        3.0F,
+                                        p_149470_ -> {
+                                            return p_149470_.isBaby() ? 1.0D : 2.5D;
+                                        },
+                                        p_149468_ -> {
+                                            return p_149468_.isScreamingGoat() ? SoundEvents.GOAT_SCREAMING_RAM_IMPACT : SoundEvents.GOAT_RAM_IMPACT;
+                                        },
+                                        p_218772_ -> {
+                                            return p_218772_.isScreamingGoat() ? SoundEvents.GOAT_SCREAMING_HORN_BREAK : SoundEvents.GOAT_HORN_BREAK;
+                                        })),
+                        Pair.of(
+                                1,
+                                new PrepareRamNearestTarget<>(
+                                        p_218770_ -> {
+                                            return p_218770_.isScreamingGoat() ? TIME_BETWEEN_RAMS_SCREAMER.getMinValue() : TIME_BETWEEN_RAMS.getMinValue();
+                                        },
+                                        4,
+                                        7,
+                                        1.25F,
+                                        RAM_TARGET_CONDITIONS,
+                                        20,
+                                        p_218768_ -> {
+                                            return p_218768_.isScreamingGoat() ? SoundEvents.GOAT_SCREAMING_PREPARE_RAM : SoundEvents.GOAT_PREPARE_RAM;
+                                        }))),
+                ImmutableSet.of(
+                        Pair.of(MemoryModuleType.TEMPTING_PLAYER, MemoryStatus.VALUE_ABSENT), Pair.of(MemoryModuleType.BREED_TARGET, MemoryStatus.VALUE_ABSENT), Pair.of(MemoryModuleType.RAM_COOLDOWN_TICKS, MemoryStatus.VALUE_ABSENT)));
     }
 
     public static void updateActivity(Goat pBrain) {

@@ -1,22 +1,24 @@
 package net.minecraft.util;
 
+import net.minecraft.core.Int1088;
+import net.minecraft.world.phys.SectorVec3;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.Locale;
-import net.minecraft.core.Int1088;
-import net.minecraft.world.phys.SectorVec3;
 
 /** Shared exact chat formatting and bounded debug-overlay formatting. */
 public final class CoordinateFormat {
     private static final Int1088 LIMIT = Int1088.ONE.shiftLeftSaturated(127);
     private static final Int1088 NEGATIVE_LIMIT = LIMIT.negate();
-    private static final ThreadLocal<DecimalFormat> SCIENTIFIC = ThreadLocal.withInitial(() -> {
-        DecimalFormat format = new DecimalFormat("0.0000000E0", DecimalFormatSymbols.getInstance(Locale.ROOT));
-        format.setRoundingMode(RoundingMode.HALF_UP);
-        return format;
-    });
+    private static final ThreadLocal<DecimalFormat> SCIENTIFIC =
+            ThreadLocal.withInitial(() -> {
+                DecimalFormat format = new DecimalFormat("0.0000000E0", DecimalFormatSymbols.getInstance(Locale.ROOT));
+                format.setRoundingMode(RoundingMode.HALF_UP);
+                return format;
+            });
 
     private CoordinateFormat() {}
 
@@ -53,12 +55,10 @@ public final class CoordinateFormat {
     }
 
     private static String fraction(double value) {
-        return (Double.doubleToRawLongBits(value) < 0 ? "" : "+")
-                + BigDecimal.valueOf(value).setScale(7, RoundingMode.HALF_UP).toPlainString();
+        return (Double.doubleToRawLongBits(value) < 0 ? "" : "+") + BigDecimal.valueOf(value).setScale(7, RoundingMode.HALF_UP).toPlainString();
     }
 
     public static String subPosition(SectorVec3 position) {
-        return "SubPos [X: " + fraction(position.subX()) + ", Y: " + fraction(position.subY())
-                + ", Z: " + fraction(position.subZ()) + "]";
+        return "SubPos [X: " + fraction(position.subX()) + ", Y: " + fraction(position.subY()) + ", Z: " + fraction(position.subZ()) + "]";
     }
 }

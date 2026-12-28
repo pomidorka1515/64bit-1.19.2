@@ -17,29 +17,30 @@ public class CommandBlockEntity extends BlockEntity {
     private boolean powered;
     private boolean auto;
     private boolean conditionMet;
-    private final BaseCommandBlock commandBlock = new BaseCommandBlock() {
-        public void setCommand(String p_59157_) {
-            super.setCommand(p_59157_);
-            CommandBlockEntity.this.setChanged();
-        }
+    private final BaseCommandBlock commandBlock =
+            new BaseCommandBlock() {
+                public void setCommand(String p_59157_) {
+                    super.setCommand(p_59157_);
+                    CommandBlockEntity.this.setChanged();
+                }
 
-        public ServerLevel getLevel() {
-            return (ServerLevel) CommandBlockEntity.this.level;
-        }
+                public ServerLevel getLevel() {
+                    return (ServerLevel) CommandBlockEntity.this.level;
+                }
 
-        public void onUpdated() {
-            BlockState blockstate = CommandBlockEntity.this.level.getBlockState(CommandBlockEntity.this.worldPosition);
-            this.getLevel().sendBlockUpdated(CommandBlockEntity.this.worldPosition, blockstate, blockstate, 3);
-        }
+                public void onUpdated() {
+                    BlockState blockstate = CommandBlockEntity.this.level.getBlockState(CommandBlockEntity.this.worldPosition);
+                    this.getLevel().sendBlockUpdated(CommandBlockEntity.this.worldPosition, blockstate, blockstate, 3);
+                }
 
-        public Vec3 getPosition() {
-            return Vec3.atCenterOf(CommandBlockEntity.this.worldPosition);
-        }
+                public Vec3 getPosition() {
+                    return Vec3.atCenterOf(CommandBlockEntity.this.worldPosition);
+                }
 
-        public CommandSourceStack createCommandSourceStack() {
-            return new CommandSourceStack(this, Vec3.atCenterOf(CommandBlockEntity.this.worldPosition), Vec2.ZERO, this.getLevel(), 2, this.getName().getString(), this.getName(), this.getLevel().getServer(), (Entity) null);
-        }
-    };
+                public CommandSourceStack createCommandSourceStack() {
+                    return new CommandSourceStack(this, Vec3.atCenterOf(CommandBlockEntity.this.worldPosition), Vec2.ZERO, this.getLevel(), 2, this.getName().getString(), this.getName(), this.getLevel().getServer(), (Entity) null);
+                }
+            };
 
     public CommandBlockEntity(BlockPos pPos, BlockState pBlockState) {
         super(BlockEntityType.COMMAND_BLOCK, pPos, pBlockState);

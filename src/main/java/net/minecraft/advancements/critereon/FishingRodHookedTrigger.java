@@ -1,7 +1,7 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
-import java.util.Collection;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -10,6 +10,8 @@ import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+
+import java.util.Collection;
 
 public class FishingRodHookedTrigger extends SimpleCriterionTrigger<FishingRodHookedTrigger.TriggerInstance> {
     static final ResourceLocation ID = new ResourceLocation("fishing_rod_hooked");
@@ -27,9 +29,11 @@ public class FishingRodHookedTrigger extends SimpleCriterionTrigger<FishingRodHo
 
     public void trigger(ServerPlayer pPlayer, ItemStack pRod, FishingHook pEntity, Collection<ItemStack> pStacks) {
         LootContext lootcontext = EntityPredicate.createContext(pPlayer, (Entity) (pEntity.getHookedIn() != null ? pEntity.getHookedIn() : pEntity));
-        this.trigger(pPlayer, (p_40425_) -> {
-            return p_40425_.matches(pRod, lootcontext, pStacks);
-        });
+        this.trigger(
+                pPlayer,
+                p_40425_ -> {
+                    return p_40425_.matches(pRod, lootcontext, pStacks);
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {

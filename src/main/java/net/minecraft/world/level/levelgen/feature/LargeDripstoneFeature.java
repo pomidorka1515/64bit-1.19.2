@@ -1,8 +1,7 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
-import java.util.Optional;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -16,6 +15,10 @@ import net.minecraft.world.level.levelgen.Column;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.configurations.LargeDripstoneConfiguration;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.Optional;
+
+import javax.annotation.Nullable;
 
 public class LargeDripstoneFeature extends Feature<LargeDripstoneConfiguration> {
     public LargeDripstoneFeature(Codec<LargeDripstoneConfiguration> pCodec) {
@@ -39,8 +42,10 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneConfiguration> 
                     int i = (int) ((float) column$range.height() * largedripstoneconfiguration.maxColumnRadiusToCaveHeightRatio);
                     int j = Mth.clamp(i, largedripstoneconfiguration.columnRadius.getMinValue(), largedripstoneconfiguration.columnRadius.getMaxValue());
                     int k = Mth.randomBetweenInclusive(randomsource, largedripstoneconfiguration.columnRadius.getMinValue(), j);
-                    LargeDripstoneFeature.LargeDripstone largedripstonefeature$largedripstone = makeDripstone(blockpos.atY(column$range.ceiling() - 1), false, randomsource, k, largedripstoneconfiguration.stalactiteBluntness, largedripstoneconfiguration.heightScale);
-                    LargeDripstoneFeature.LargeDripstone largedripstonefeature$largedripstone1 = makeDripstone(blockpos.atY(column$range.floor() + 1), true, randomsource, k, largedripstoneconfiguration.stalagmiteBluntness, largedripstoneconfiguration.heightScale);
+                    LargeDripstoneFeature.LargeDripstone largedripstonefeature$largedripstone =
+                            makeDripstone(blockpos.atY(column$range.ceiling() - 1), false, randomsource, k, largedripstoneconfiguration.stalactiteBluntness, largedripstoneconfiguration.heightScale);
+                    LargeDripstoneFeature.LargeDripstone largedripstonefeature$largedripstone1 =
+                            makeDripstone(blockpos.atY(column$range.floor() + 1), true, randomsource, k, largedripstoneconfiguration.stalagmiteBluntness, largedripstoneconfiguration.heightScale);
                     LargeDripstoneFeature.WindOffsetter largedripstonefeature$windoffsetter;
                     if (largedripstonefeature$largedripstone.isSuitableForWind(largedripstoneconfiguration) && largedripstonefeature$largedripstone1.isSuitableForWind(largedripstoneconfiguration)) {
                         largedripstonefeature$windoffsetter = new LargeDripstoneFeature.WindOffsetter(blockpos.getY(), randomsource, largedripstoneconfiguration.windSpeed);
@@ -177,8 +182,7 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneConfiguration> 
 
     static final class WindOffsetter {
         private final int originY;
-        @Nullable
-        private final Vec3 windSpeed;
+        @Nullable private final Vec3 windSpeed;
 
         WindOffsetter(int pOriginY, RandomSource pRandom, FloatProvider pMagnitude) {
             this.originY = pOriginY;

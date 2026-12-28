@@ -1,13 +1,17 @@
 package net.minecraft.world.item;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.level.material.MaterialColor;
+
+import org.jetbrains.annotations.Contract;
+
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.stream.Collectors;
+
 import javax.annotation.Nullable;
-import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.level.material.MaterialColor;
-import org.jetbrains.annotations.Contract;
 
 public enum DyeColor implements StringRepresentable {
     WHITE(0, "white", 16383998, MaterialColor.SNOW, 15790320, 16777215),
@@ -27,10 +31,23 @@ public enum DyeColor implements StringRepresentable {
     RED(14, "red", 11546150, MaterialColor.COLOR_RED, 11743532, 16711680),
     BLACK(15, "black", 1908001, MaterialColor.COLOR_BLACK, 1973019, 0);
 
-    private static final DyeColor[] BY_ID = Arrays.stream(values()).sorted(Comparator.comparingInt(DyeColor::getId)).toArray((p_41067_) -> {
-        return new DyeColor[p_41067_];
-    });
-    private static final Int2ObjectOpenHashMap<DyeColor> BY_FIREWORK_COLOR = new Int2ObjectOpenHashMap<>(Arrays.stream(values()).collect(Collectors.toMap((p_41064_) -> { return p_41064_.fireworkColor; }, (p_41056_) -> { return p_41056_; })));
+    private static final DyeColor[] BY_ID =
+            Arrays.stream(values())
+                    .sorted(Comparator.comparingInt(DyeColor::getId))
+                    .toArray(p_41067_ -> {
+                        return new DyeColor[p_41067_];
+                    });
+    private static final Int2ObjectOpenHashMap<DyeColor> BY_FIREWORK_COLOR =
+            new Int2ObjectOpenHashMap<>(
+                    Arrays.stream(values())
+                            .collect(
+                                    Collectors.toMap(
+                                            p_41064_ -> {
+                                                return p_41064_.fireworkColor;
+                                            },
+                                            p_41056_ -> {
+                                                return p_41056_;
+                                            })));
     private final int id;
     private final String name;
     private final MaterialColor color;

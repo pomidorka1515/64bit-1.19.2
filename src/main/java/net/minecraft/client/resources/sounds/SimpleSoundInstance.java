@@ -12,8 +12,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 @OnlyIn(Dist.CLIENT)
 public class SimpleSoundInstance extends AbstractSoundInstance {
     public SimpleSoundInstance(SoundEvent pSoundEvent, SoundSource pSource, float pVolume, float pPitch, RandomSource pRandom, BlockPos pEntity) {
-        this(pSoundEvent, pSource, pVolume, pPitch, pRandom,
-                SectorVec3.fromBlockAndFraction(pEntity.getX(), 0.5D, (double) pEntity.getY() + 0.5D, pEntity.getZ(), 0.5D));
+        this(pSoundEvent, pSource, pVolume, pPitch, pRandom, SectorVec3.fromBlockAndFraction(pEntity.getX(), 0.5D, (double) pEntity.getY() + 0.5D, pEntity.getZ(), 0.5D));
     }
 
     public static SimpleSoundInstance forUI(SoundEvent pSound, float pPitch) {
@@ -33,8 +32,7 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
     }
 
     public static SimpleSoundInstance forRecord(SoundEvent sound, SectorVec3 position) {
-        return new SimpleSoundInstance(sound, SoundSource.RECORDS, 4.0F, 1.0F, SoundInstance.createUnseededRandom(),
-                false, 0, SoundInstance.Attenuation.LINEAR, position);
+        return new SimpleSoundInstance(sound, SoundSource.RECORDS, 4.0F, 1.0F, SoundInstance.createUnseededRandom(), false, 0, SoundInstance.Attenuation.LINEAR, position);
     }
 
     public static SimpleSoundInstance forLocalAmbience(SoundEvent pSound, float pVolume, float pPitch) {
@@ -50,21 +48,18 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
     }
 
     public static SimpleSoundInstance forAmbientMood(SoundEvent sound, RandomSource random, SectorVec3 position) {
-        return new SimpleSoundInstance(sound, SoundSource.AMBIENT, 1.0F, 1.0F, random, false, 0,
-                SoundInstance.Attenuation.LINEAR, position);
+        return new SimpleSoundInstance(sound, SoundSource.AMBIENT, 1.0F, 1.0F, random, false, 0, SoundInstance.Attenuation.LINEAR, position);
     }
 
     public SimpleSoundInstance(SoundEvent pSoundEvent, SoundSource pSource, float pVolume, float pPitch, RandomSource pRandom, double pX, double pY, double pZ) {
         this(pSoundEvent, pSource, pVolume, pPitch, pRandom, false, 0, SoundInstance.Attenuation.LINEAR, pX, pY, pZ);
     }
 
-    public SimpleSoundInstance(SoundEvent sound, SoundSource source, float volume, float pitch, RandomSource random,
-            SectorVec3 position) {
+    public SimpleSoundInstance(SoundEvent sound, SoundSource source, float volume, float pitch, RandomSource random, SectorVec3 position) {
         this(sound, source, volume, pitch, random, false, 0, SoundInstance.Attenuation.LINEAR, position);
     }
 
-    private SimpleSoundInstance(SoundEvent sound, SoundSource source, float volume, float pitch, RandomSource random,
-            boolean looping, int delay, SoundInstance.Attenuation attenuation, SectorVec3 position) {
+    private SimpleSoundInstance(SoundEvent sound, SoundSource source, float volume, float pitch, RandomSource random, boolean looping, int delay, SoundInstance.Attenuation attenuation, SectorVec3 position) {
         this(sound.getLocation(), source, volume, pitch, random, looping, delay, attenuation, position, false);
     }
 
@@ -72,7 +67,8 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
         this(pSoundEvent.getLocation(), pSource, pVolume, pPitch, pRandom, pLooping, pDelay, pAttenuation, pX, pY, pZ, false);
     }
 
-    public SimpleSoundInstance(ResourceLocation pLocation, SoundSource pSource, float pVolume, float pPitch, RandomSource pRandom, boolean pLooping, int pDelay, SoundInstance.Attenuation pAttenuation, double pX, double pY, double pZ, boolean pRelative) {
+    public SimpleSoundInstance(
+            ResourceLocation pLocation, SoundSource pSource, float pVolume, float pPitch, RandomSource pRandom, boolean pLooping, int pDelay, SoundInstance.Attenuation pAttenuation, double pX, double pY, double pZ, boolean pRelative) {
         super(pLocation, pSource, pRandom);
         this.volume = pVolume;
         this.pitch = pPitch;
@@ -83,11 +79,8 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
         this.relative = pRelative;
     }
 
-    public SimpleSoundInstance(ResourceLocation location, SoundSource source, float volume, float pitch, RandomSource random,
-            boolean looping, int delay, SoundInstance.Attenuation attenuation, SectorVec3 position,
-            boolean relative) {
-        this(location, source, volume, pitch, random, looping, delay, attenuation,
-                0.0D, position.y(), 0.0D, relative);
+    public SimpleSoundInstance(ResourceLocation location, SoundSource source, float volume, float pitch, RandomSource random, boolean looping, int delay, SoundInstance.Attenuation attenuation, SectorVec3 position, boolean relative) {
+        this(location, source, volume, pitch, random, looping, delay, attenuation, 0.0D, position.y(), 0.0D, relative);
         this.setExactPosition(position);
     }
 }

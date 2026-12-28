@@ -7,17 +7,7 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import java.util.Collections;
-import java.util.List;
-import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
-import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.function.Predicate;
-import java.util.function.ToDoubleFunction;
-import javax.annotation.Nullable;
+
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.advancements.critereon.WrappedMinMaxBounds;
 import net.minecraft.commands.arguments.coordinates.CoordinateExpression;
@@ -30,6 +20,19 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.function.ToDoubleFunction;
+
+import javax.annotation.Nullable;
 
 public class EntitySelectorParser {
     public static final char SYNTAX_SELECTOR_START = '@';
@@ -45,32 +48,38 @@ public class EntitySelectorParser {
     private static final char SELECTOR_CURRENT_ENTITY = 's';
     private static final char SELECTOR_ALL_ENTITIES = 'e';
     public static final SimpleCommandExceptionType ERROR_INVALID_NAME_OR_UUID = new SimpleCommandExceptionType(Component.translatable("argument.entity.invalid"));
-    public static final DynamicCommandExceptionType ERROR_UNKNOWN_SELECTOR_TYPE = new DynamicCommandExceptionType((p_121301_) -> {
-        return Component.translatable("argument.entity.selector.unknown", p_121301_);
-    });
+    public static final DynamicCommandExceptionType ERROR_UNKNOWN_SELECTOR_TYPE =
+            new DynamicCommandExceptionType(p_121301_ -> {
+                return Component.translatable("argument.entity.selector.unknown", p_121301_);
+            });
     public static final SimpleCommandExceptionType ERROR_SELECTORS_NOT_ALLOWED = new SimpleCommandExceptionType(Component.translatable("argument.entity.selector.not_allowed"));
     public static final SimpleCommandExceptionType ERROR_MISSING_SELECTOR_TYPE = new SimpleCommandExceptionType(Component.translatable("argument.entity.selector.missing"));
     public static final SimpleCommandExceptionType ERROR_EXPECTED_END_OF_OPTIONS = new SimpleCommandExceptionType(Component.translatable("argument.entity.options.unterminated"));
-    public static final DynamicCommandExceptionType ERROR_EXPECTED_OPTION_VALUE = new DynamicCommandExceptionType((p_121267_) -> {
-        return Component.translatable("argument.entity.options.valueless", p_121267_);
-    });
+    public static final DynamicCommandExceptionType ERROR_EXPECTED_OPTION_VALUE =
+            new DynamicCommandExceptionType(p_121267_ -> {
+                return Component.translatable("argument.entity.options.valueless", p_121267_);
+            });
     public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_ARBITRARY = (p_121326_, p_121327_) -> {};
-    public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_NEAREST = (p_121313_, p_121314_) -> {
-        p_121314_.sort((p_175140_, p_175141_) -> {
-            return Doubles.compare(p_175140_.distanceToSqr(p_121313_), p_175141_.distanceToSqr(p_121313_));
-        });
-    };
-    public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_FURTHEST = (p_121298_, p_121299_) -> {
-        p_121299_.sort((p_175131_, p_175132_) -> {
-            return Doubles.compare(p_175132_.distanceToSqr(p_121298_), p_175131_.distanceToSqr(p_121298_));
-        });
-    };
-    public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_RANDOM = (p_121264_, p_121265_) -> {
-        Collections.shuffle(p_121265_);
-    };
-    public static final BiFunction<SuggestionsBuilder, Consumer<SuggestionsBuilder>, CompletableFuture<Suggestions>> SUGGEST_NOTHING = (p_121363_, p_121364_) -> {
-        return p_121363_.buildFuture();
-    };
+    public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_NEAREST =
+            (p_121313_, p_121314_) -> {
+                p_121314_.sort((p_175140_, p_175141_) -> {
+                    return Doubles.compare(p_175140_.distanceToSqr(p_121313_), p_175141_.distanceToSqr(p_121313_));
+                });
+            };
+    public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_FURTHEST =
+            (p_121298_, p_121299_) -> {
+                p_121299_.sort((p_175131_, p_175132_) -> {
+                    return Doubles.compare(p_175132_.distanceToSqr(p_121298_), p_175131_.distanceToSqr(p_121298_));
+                });
+            };
+    public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_RANDOM =
+            (p_121264_, p_121265_) -> {
+                Collections.shuffle(p_121265_);
+            };
+    public static final BiFunction<SuggestionsBuilder, Consumer<SuggestionsBuilder>, CompletableFuture<Suggestions>> SUGGEST_NOTHING =
+            (p_121363_, p_121364_) -> {
+                return p_121363_.buildFuture();
+            };
     private final StringReader reader;
     private final boolean allowSelectors;
     private int maxResults;
@@ -78,38 +87,27 @@ public class EntitySelectorParser {
     private boolean worldLimited;
     private MinMaxBounds.Doubles distance = MinMaxBounds.Doubles.ANY;
     private MinMaxBounds.Ints level = MinMaxBounds.Ints.ANY;
-    @Nullable
-    private Double x;
-    @Nullable
-    private WorldCoordinate exactX;
-    @Nullable
-    private Double y;
-    @Nullable
-    private Double z;
-    @Nullable
-    private WorldCoordinate exactZ;
-    @Nullable
-    private CoordinateExpression.Value exactDeltaX;
-    @Nullable
-    private CoordinateExpression.Value exactDeltaZ;
-    @Nullable
-    private Double deltaX;
-    @Nullable
-    private Double deltaY;
-    @Nullable
-    private Double deltaZ;
+    @Nullable private Double x;
+    @Nullable private WorldCoordinate exactX;
+    @Nullable private Double y;
+    @Nullable private Double z;
+    @Nullable private WorldCoordinate exactZ;
+    @Nullable private CoordinateExpression.Value exactDeltaX;
+    @Nullable private CoordinateExpression.Value exactDeltaZ;
+    @Nullable private Double deltaX;
+    @Nullable private Double deltaY;
+    @Nullable private Double deltaZ;
     private WrappedMinMaxBounds rotX = WrappedMinMaxBounds.ANY;
     private WrappedMinMaxBounds rotY = WrappedMinMaxBounds.ANY;
-    private Predicate<Entity> predicate = (p_121321_) -> {
-        return true;
-    };
+    private Predicate<Entity> predicate =
+            p_121321_ -> {
+                return true;
+            };
     private BiConsumer<Vec3, List<? extends Entity>> order = ORDER_ARBITRARY;
     private boolean currentEntity;
-    @Nullable
-    private String playerName;
+    @Nullable private String playerName;
     private int startPosition;
-    @Nullable
-    private UUID entityUUID;
+    @Nullable private UUID entityUUID;
     private BiFunction<SuggestionsBuilder, Consumer<SuggestionsBuilder>, CompletableFuture<Suggestions>> suggestions = SUGGEST_NOTHING;
     private boolean hasNameEquals;
     private boolean hasNameNotEquals;
@@ -119,8 +117,7 @@ public class EntitySelectorParser {
     private boolean hasGamemodeNotEquals;
     private boolean hasTeamEquals;
     private boolean hasTeamNotEquals;
-    @Nullable
-    private EntityType<?> type;
+    @Nullable private EntityType<?> type;
     private boolean typeInverse;
     private boolean hasScores;
     private boolean hasAdvancements;
@@ -150,17 +147,36 @@ public class EntitySelectorParser {
 
         Function<Vec3, Vec3> function;
         if (this.x == null && this.y == null && this.z == null) {
-            function = (p_121292_) -> {
-                return p_121292_;
-            };
+            function =
+                    p_121292_ -> {
+                        return p_121292_;
+                    };
         } else {
-            function = (p_121258_) -> {
-                return new Vec3(this.x == null ? p_121258_.x : this.x, this.y == null ? p_121258_.y : this.y, this.z == null ? p_121258_.z : this.z);
-            };
+            function =
+                    p_121258_ -> {
+                        return new Vec3(this.x == null ? p_121258_.x : this.x, this.y == null ? p_121258_.y : this.y, this.z == null ? p_121258_.z : this.z);
+                    };
         }
 
-        return new EntitySelector(this.maxResults, this.includesEntities, this.worldLimited, this.predicate, this.distance, function,
-                this.exactX, this.y, this.exactZ, this.exactDeltaX, this.exactDeltaZ, aabb, this.order, this.currentEntity, this.playerName, this.entityUUID, this.type, this.usesSelectors);
+        return new EntitySelector(
+                this.maxResults,
+                this.includesEntities,
+                this.worldLimited,
+                this.predicate,
+                this.distance,
+                function,
+                this.exactX,
+                this.y,
+                this.exactZ,
+                this.exactDeltaX,
+                this.exactDeltaZ,
+                aabb,
+                this.order,
+                this.currentEntity,
+                this.playerName,
+                this.entityUUID,
+                this.type,
+                this.usesSelectors);
     }
 
     private AABB createAabb(double pSizeX, double pSizeY, double pSizeZ) {
@@ -186,16 +202,17 @@ public class EntitySelectorParser {
         }
 
         if (!this.level.isAny()) {
-            this.predicate = this.predicate.and((p_175126_) -> {
-                return !(p_175126_ instanceof ServerPlayer) ? false : this.level.matches(((ServerPlayer) p_175126_).experienceLevel);
-            });
+            this.predicate =
+                    this.predicate.and(p_175126_ -> {
+                        return !(p_175126_ instanceof ServerPlayer) ? false : this.level.matches(((ServerPlayer) p_175126_).experienceLevel);
+                    });
         }
     }
 
     private Predicate<Entity> createRotationPredicate(WrappedMinMaxBounds pAngleBounds, ToDoubleFunction<Entity> pAngleFunction) {
         double d0 = (double) Mth.wrapDegrees(pAngleBounds.getMin() == null ? 0.0F : pAngleBounds.getMin());
         double d1 = (double) Mth.wrapDegrees(pAngleBounds.getMax() == null ? 359.0F : pAngleBounds.getMax());
-        return (p_175137_) -> {
+        return p_175137_ -> {
             double d2 = Mth.wrapDegrees(pAngleFunction.applyAsDouble(p_175137_));
             if (d0 > d1) {
                 return d2 >= d0 || d2 <= d1;

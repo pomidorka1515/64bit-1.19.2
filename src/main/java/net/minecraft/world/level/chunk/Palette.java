@@ -1,9 +1,10 @@
 package net.minecraft.world.level.chunk;
 
-import java.util.List;
-import java.util.function.Predicate;
 import net.minecraft.core.IdMap;
 import net.minecraft.network.FriendlyByteBuf;
+
+import java.util.List;
+import java.util.function.Predicate;
 
 public interface Palette<T> {
     int idFor(T pState);

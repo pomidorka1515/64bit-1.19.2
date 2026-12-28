@@ -1,12 +1,13 @@
 package net.minecraft.world.level.levelgen;
 
-import java.util.Optional;
-import java.util.OptionalInt;
-import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.function.Predicate;
 
 public abstract class Column {
     public static Column.Range around(int pFloor, int pCeiling) {
@@ -73,7 +74,8 @@ public abstract class Column {
         }
     }
 
-    private static OptionalInt scanDirection(LevelSimulatedReader pLevel, int pMaxDistance, Predicate<BlockState> pColumnPredicate, Predicate<BlockState> pTipPredicate, BlockPos.MutableBlockPos pMutablePos, int pStartY, Direction pDirection) {
+    private static OptionalInt scanDirection(
+            LevelSimulatedReader pLevel, int pMaxDistance, Predicate<BlockState> pColumnPredicate, Predicate<BlockState> pTipPredicate, BlockPos.MutableBlockPos pMutablePos, int pStartY, Direction pDirection) {
         pMutablePos.setY(pStartY);
 
         for (int i = 1; i < pMaxDistance && pLevel.isStateAtPosition(pMutablePos, pColumnPredicate); ++i) {
@@ -86,8 +88,7 @@ public abstract class Column {
     public static final class Line extends Column {
         static final Column.Line INSTANCE = new Column.Line();
 
-        private Line() {
-        }
+        private Line() {}
 
         public OptionalInt getCeiling() {
             return OptionalInt.empty();

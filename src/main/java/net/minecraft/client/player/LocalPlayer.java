@@ -1,20 +1,9 @@
 package net.minecraft.client.player;
 
-import net.minecraft.world.phys.SectorPhysicsOrigin;
-
-import net.minecraft.world.phys.SectorAABB;
-
-import net.minecraft.world.phys.SectorVec3;
-
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.logging.LogUtils;
-import java.time.Instant;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Objects;
-import java.util.stream.StreamSupport;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.ClientRecipeBook;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.DeathScreen;
@@ -67,7 +56,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.StatsCounter;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
-import net.minecraft.util.Signer;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
@@ -80,7 +68,6 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.player.ProfilePublicKey;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.inventory.ClickAction;
@@ -96,13 +83,25 @@ import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.StructureBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.SectorAABB;
+import net.minecraft.world.phys.SectorPhysicsOrigin;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.time.Instant;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.StreamSupport;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class LocalPlayer extends AbstractClientPlayer {
@@ -120,8 +119,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     private final List<AmbientSoundHandler> ambientSoundHandlers = Lists.newArrayList();
     private int permissionLevel = 0;
     private double yLast1;
-    @Nullable
-    private SectorVec3 sectorLastPosition;
+    @Nullable private SectorVec3 sectorLastPosition;
     private float yRotLast;
     private float xRotLast;
     private boolean lastOnGround;
@@ -130,8 +128,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     private boolean wasSprinting;
     private int positionReminder;
     private boolean flashOnSetHealth;
-    @Nullable
-    private String serverBrand;
+    @Nullable private String serverBrand;
     public Input input;
     protected final Minecraft minecraft;
     protected int sprintTriggerTime;
@@ -145,8 +142,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     public float portalTime;
     public float oPortalTime;
     private boolean startedUsingItem;
-    @Nullable
-    private InteractionHand usingItemHand;
+    @Nullable private InteractionHand usingItemHand;
     private boolean handsBusy;
     private boolean autoJumpEnabled = true;
     private int autoJumpTime;
@@ -171,8 +167,7 @@ public class LocalPlayer extends AbstractClientPlayer {
         return false;
     }
 
-    public void heal(float pHealAmount) {
-    }
+    public void heal(float pHealAmount) {}
 
     public boolean startRiding(Entity pEntity, boolean pForce) {
         if (!super.startRiding(pEntity, pForce)) {
@@ -250,8 +245,7 @@ public class LocalPlayer extends AbstractClientPlayer {
         }
 
         if (this.isControlledCamera()) {
-            Vec3 exactDelta = this.sectorPosition().relativeTo(this.sectorLastPosition != null
-                    ? this.sectorLastPosition : SectorVec3.fromApproximate(0.0D, this.yLast1, 0.0D));
+            Vec3 exactDelta = this.sectorPosition().relativeTo(this.sectorLastPosition != null ? this.sectorLastPosition : SectorVec3.fromApproximate(0.0D, this.yLast1, 0.0D));
             double d4 = exactDelta.x;
             double d0 = exactDelta.y;
             double d1 = exactDelta.z;
@@ -512,9 +506,7 @@ public class LocalPlayer extends AbstractClientPlayer {
 
     private boolean suffocatesAtSector(BlockPos blockPos) {
         SectorAABB playerBox = SectorAABB.around(this.sectorPosition(), this.getBbWidth(), this.getBbHeight());
-        SectorAABB column = new SectorAABB(blockPos.getX(), 0.0D, playerBox.minY(), blockPos.getZ(), 0.0D,
-                blockPos.getX(), 1.0D, playerBox.maxY(), blockPos.getZ(), 1.0D)
-                                    .inflate(-1.0E-7D, -1.0E-7D, -1.0E-7D);
+        SectorAABB column = new SectorAABB(blockPos.getX(), 0.0D, playerBox.minY(), blockPos.getZ(), 0.0D, blockPos.getX(), 1.0D, playerBox.maxY(), blockPos.getZ(), 1.0D).inflate(-1.0E-7D, -1.0E-7D, -1.0E-7D);
         return this.sectorCollidesWithSuffocatingBlock(column);
     }
 
@@ -681,9 +673,7 @@ public class LocalPlayer extends AbstractClientPlayer {
         if (this.level != null) {
             for (double d0 = this.getY(); d0 > (double) this.level.getMinBuildHeight() && d0 < (double) this.level.getMaxBuildHeight(); ++d0) {
                 this.applyExactPosition(this.sectorPosition().withY(d0));
-                if (this.hasSectorPosition() ? this.sectorNoCollision(this.getSectorBoundingBox(),
-                                                       this.getLocalBoundingBox(this.sectorPhysicsOrigin()), this.sectorPhysicsOrigin())
-                                             : this.level.noCollision(this)) {
+                if (this.hasSectorPosition() ? this.sectorNoCollision(this.getSectorBoundingBox(), this.getLocalBoundingBox(this.sectorPhysicsOrigin()), this.sectorPhysicsOrigin()) : this.level.noCollision(this)) {
                     break;
                 }
             }
@@ -739,7 +729,13 @@ public class LocalPlayer extends AbstractClientPlayer {
             }
         }
 
-        if (!this.isSprinting() && (!this.isInWater() || this.isUnderWater()) && this.hasEnoughImpulseToStartSprinting() && flag4 && !this.isUsingItem() && !this.hasEffect(MobEffects.BLINDNESS) && this.minecraft.options.keySprint.isDown()) {
+        if (!this.isSprinting()
+                && (!this.isInWater() || this.isUnderWater())
+                && this.hasEnoughImpulseToStartSprinting()
+                && flag4
+                && !this.isUsingItem()
+                && !this.hasEffect(MobEffects.BLINDNESS)
+                && this.minecraft.options.keySprint.isDown()) {
             this.setSprinting(true);
         }
 
@@ -936,8 +932,7 @@ public class LocalPlayer extends AbstractClientPlayer {
             // Auto-jump geometry is local physics geometry for sector players. The legacy
             // position() value is intentionally not used as a collision coordinate here.
             SectorPhysicsOrigin autoJumpOrigin = this.sectorPhysicsOrigin();
-            Vec3 vec3 = this.sectorPosition().toLocal(autoJumpOrigin.originBlockX(),
-                    autoJumpOrigin.originBlockY(), autoJumpOrigin.originBlockZ());
+            Vec3 vec3 = this.sectorPosition().toLocal(autoJumpOrigin.originBlockX(), autoJumpOrigin.originBlockY(), autoJumpOrigin.originBlockZ());
             Vec3 vec31 = vec3.add((double) pMovementX, 0.0D, (double) pMovementZ);
             Vec3 vec32 = new Vec3((double) pMovementX, 0.0D, (double) pMovementZ);
             float f = this.getSpeed();
@@ -989,19 +984,19 @@ public class LocalPlayer extends AbstractClientPlayer {
                         Iterable<VoxelShape> iterable;
                         if (autoJumpOrigin != null) {
                             SectorVec3 start = this.sectorPosition();
-                            SectorVec3 end = start.add((double) pMovementX, 0.0D, (double) pMovementZ)
-                                                     .add(vec312.x * (double) f8, 0.0D, vec312.z * (double) f8);
-                            SectorAABB exactSweep = new SectorAABB(start.blockX(), start.subX(), start.y(), start.blockZ(), start.subZ(),
-                                    end.blockX(), end.subX(), end.y() + (double) f10, end.blockZ(), end.subZ())
-                                                            .inflate((double) f9, 0.0D, (double) f9);
+                            SectorVec3 end = start.add((double) pMovementX, 0.0D, (double) pMovementZ).add(vec312.x * (double) f8, 0.0D, vec312.z * (double) f8);
+                            SectorAABB exactSweep =
+                                    new SectorAABB(start.blockX(), start.subX(), start.y(), start.blockZ(), start.subZ(), end.blockX(), end.subX(), end.y() + (double) f10, end.blockZ(), end.subZ()).inflate((double) f9, 0.0D, (double) f9);
                             iterable = this.getSectorBlockCollisions(exactSweep, autoJumpOrigin);
                         } else {
                             iterable = this.level.getCollisions(this, aabb);
                         }
-                        Iterator<AABB> iterator = StreamSupport.stream(iterable.spliterator(), false).flatMap((p_234124_) -> {
-                                                                                                         return p_234124_.toAabbs().stream();
-                                                                                                     })
-                                                          .iterator();
+                        Iterator<AABB> iterator =
+                                StreamSupport.stream(iterable.spliterator(), false)
+                                        .flatMap(p_234124_ -> {
+                                            return p_234124_.toAabbs().stream();
+                                        })
+                                        .iterator();
                         float f11 = Float.MIN_VALUE;
 
                         while (iterator.hasNext()) {
@@ -1123,8 +1118,7 @@ public class LocalPlayer extends AbstractClientPlayer {
             double d0 = this.getMainArm() == HumanoidArm.RIGHT ? -1.0D : 1.0D;
             Vec3 vec3 = new Vec3(0.39D * d0, -0.6D, 0.3D);
             Vec3 offset = vec3.xRot(-f1).yRot(-f);
-            return this.interpolatedExactPosition(pPartialTick).add(offset.x,
-                    this.getEyeHeight() + offset.y, offset.z).toExactVec3();
+            return this.interpolatedExactPosition(pPartialTick).add(offset.x, this.getEyeHeight() + offset.y, offset.z).toExactVec3();
         } else {
             return super.getRopeHoldPosition(pPartialTick);
         }

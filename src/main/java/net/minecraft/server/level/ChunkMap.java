@@ -10,6 +10,7 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
+
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ByteMap;
@@ -21,29 +22,6 @@ import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
 
-import java.io.IOException;
-import java.io.Writer;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.BitSet;
-import java.util.List;
-import java.util.Map.Entry;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Queue;
-import java.util.Set;
-import java.util.concurrent.CancellationException;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionException;
-import java.util.concurrent.Executor;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
-import java.util.function.IntFunction;
-import java.util.function.IntSupplier;
-import java.util.function.Supplier;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -93,9 +71,34 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.phys.SectorVec3;
+
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.slf4j.Logger;
+
+import java.io.IOException;
+import java.io.Writer;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.BitSet;
+import java.util.List;
+import java.util.Map.Entry;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Queue;
+import java.util.Set;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.IntFunction;
+import java.util.function.IntSupplier;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
 
 public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider {
     private static final byte CHUNK_TYPE_REPLACEABLE = -1;
@@ -137,7 +140,18 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     private final Queue<Runnable> unloadQueue = Queues.newConcurrentLinkedQueue();
     int viewDistance;
 
-    public ChunkMap(ServerLevel pLevel, LevelStorageSource.LevelStorageAccess pLevelStorageAccess, StructureTemplateManager pStructureManager, Executor pDispatcher, BlockableEventLoop<Runnable> pMainThreadExecutor, LightChunkGetter pLightChunk, ChunkGenerator pGenerator, ChunkProgressListener pProgressListener, ChunkStatusUpdateListener pChunkStatusListener, int pViewDistance, boolean pSync) {
+    public ChunkMap(
+            ServerLevel pLevel,
+            LevelStorageSource.LevelStorageAccess pLevelStorageAccess,
+            StructureTemplateManager pStructureManager,
+            Executor pDispatcher,
+            BlockableEventLoop<Runnable> pMainThreadExecutor,
+            LightChunkGetter pLightChunk,
+            ChunkGenerator pGenerator,
+            ChunkProgressListener pProgressListener,
+            ChunkStatusUpdateListener pChunkStatusListener,
+            int pViewDistance,
+            boolean pSync) {
         super(pLevelStorageAccess.getDimensionPath(pLevel.dimension()), pSync);
         this.structureTemplateManager = pStructureManager;
         Path path = pLevelStorageAccess.getDimensionPath(pLevel.dimension());
@@ -175,12 +189,15 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
 
     public void debugReloadGenerator() {
         DataResult<JsonElement> dataresult = ChunkGenerator.CODEC.encodeStart(JsonOps.INSTANCE, this.generator);
-        DataResult<ChunkGenerator> dataresult1 = dataresult.flatMap((p_183804_) -> {
-            return ChunkGenerator.CODEC.parse(JsonOps.INSTANCE, p_183804_);
-        });
-        dataresult1.result().ifPresent((p_183808_) -> {
-            this.generator = p_183808_;
-        });
+        DataResult<ChunkGenerator> dataresult1 =
+                dataresult.flatMap(p_183804_ -> {
+                    return ChunkGenerator.CODEC.parse(JsonOps.INSTANCE, p_183804_);
+                });
+        dataresult1
+                .result()
+                .ifPresent(p_183808_ -> {
+                    this.generator = p_183808_;
+                });
     }
 
     private static double euclideanDistanceSquared(ChunkPos pChunkPos, Entity pEntity) {
@@ -191,13 +208,11 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     }
 
     public static boolean isChunkInRange(long p_200879_, long p_200880_, long p_200881_, long p_200882_, long p_200883_) {
-        return isChunkInRange(Int1088.fromLong(p_200879_), Int1088.fromLong(p_200880_),
-                Int1088.fromLong(p_200881_), Int1088.fromLong(p_200882_), p_200883_);
+        return isChunkInRange(Int1088.fromLong(p_200879_), Int1088.fromLong(p_200880_), Int1088.fromLong(p_200881_), Int1088.fromLong(p_200882_), p_200883_);
     }
 
     public static boolean isChunkInRange(Int1088 x, Int1088 z, Int1088 centerX, Int1088 centerZ, long p_200883_) {
-        if (p_200883_ < 1L)
-            return false;
+        if (p_200883_ < 1L) return false;
         double dx = Math.max(0.0D, WorldBounds.distance(x, centerX) - 1.0D);
         double dz = Math.max(0.0D, WorldBounds.distance(z, centerZ) - 1.0D);
         double far = Math.max(0.0D, Math.max(dx, dz) - 1.0D);
@@ -218,15 +233,18 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         Int1088 plusZ = WorldBounds.tryAddChunkOffset(p_183830_, 1L);
         Int1088 minusX = WorldBounds.tryAddChunkOffset(p_183829_, -1L);
         Int1088 minusZ = WorldBounds.tryAddChunkOffset(p_183830_, -1L);
-        return plusX == null || !isChunkInRange(plusX, p_183830_, p_183831_, p_183832_, p_183833_)
-                || plusZ == null || !isChunkInRange(p_183829_, plusZ, p_183831_, p_183832_, p_183833_)
-                || minusX == null || !isChunkInRange(minusX, p_183830_, p_183831_, p_183832_, p_183833_)
-                || minusZ == null || !isChunkInRange(p_183829_, minusZ, p_183831_, p_183832_, p_183833_);
+        return plusX == null
+                || !isChunkInRange(plusX, p_183830_, p_183831_, p_183832_, p_183833_)
+                || plusZ == null
+                || !isChunkInRange(p_183829_, plusZ, p_183831_, p_183832_, p_183833_)
+                || minusX == null
+                || !isChunkInRange(minusX, p_183830_, p_183831_, p_183832_, p_183833_)
+                || minusZ == null
+                || !isChunkInRange(p_183829_, minusZ, p_183831_, p_183832_, p_183833_);
     }
 
     /** Visits a small, edge-clipped rectangular chunk range without overflowing. */
-    private static void forEachChunkBox(Int1088 centerX1, Int1088 centerZ1, Int1088 centerX2, Int1088 centerZ2,
-            long edgeRadius, Consumer<ChunkPos> action) {
+    private static void forEachChunkBox(Int1088 centerX1, Int1088 centerZ1, Int1088 centerX2, Int1088 centerZ2, long edgeRadius, Consumer<ChunkPos> action) {
         if (edgeRadius < 0L) {
             return;
         }
@@ -234,14 +252,12 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         Int1088 minZ = WorldBounds.addChunkOffset(centerZ1.compareTo(centerZ2) <= 0 ? centerZ1 : centerZ2, -edgeRadius);
         Int1088 maxX = WorldBounds.addChunkOffset(centerX1.compareTo(centerX2) >= 0 ? centerX1 : centerX2, edgeRadius);
         Int1088 maxZ = WorldBounds.addChunkOffset(centerZ1.compareTo(centerZ2) >= 0 ? centerZ1 : centerZ2, edgeRadius);
-        for (Int1088 x = minX;; x = WorldBounds.addChunkOffset(x, 1L)) {
-            for (Int1088 z = minZ;; z = WorldBounds.addChunkOffset(z, 1L)) {
+        for (Int1088 x = minX; ; x = WorldBounds.addChunkOffset(x, 1L)) {
+            for (Int1088 z = minZ; ; z = WorldBounds.addChunkOffset(z, 1L)) {
                 action.accept(new ChunkPos(x, z));
-                if (z.equals(maxZ))
-                    break;
+                if (z.equals(maxZ)) break;
             }
-            if (x.equals(maxX))
-                break;
+            if (x.equals(maxX)) break;
         }
     }
 
@@ -312,11 +328,13 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
                 final ChunkPos chunkpos = new ChunkPos(WorldBounds.addChunkOffset(i, l), WorldBounds.addChunkOffset(j, k));
                 ChunkHolder chunkholder = this.getUpdatingChunkIfPresent(chunkpos);
                 if (chunkholder == null) {
-                    return CompletableFuture.completedFuture(Either.right(new ChunkHolder.ChunkLoadingFailure() {
-                        public String toString() {
-                            return "Unloaded " + chunkpos;
-                        }
-                    }));
+                    return CompletableFuture.completedFuture(
+                            Either.right(
+                                    new ChunkHolder.ChunkLoadingFailure() {
+                                        public String toString() {
+                                            return "Unloaded " + chunkpos;
+                                        }
+                                    }));
                 }
 
                 ChunkStatus chunkstatus = p_140213_.apply(i1);
@@ -327,32 +345,34 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         }
 
         CompletableFuture<List<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>> completablefuture1 = Util.sequence(list);
-        CompletableFuture<Either<List<ChunkAccess>, ChunkHolder.ChunkLoadingFailure>> completablefuture2 = completablefuture1.thenApply((p_183730_) -> {
-            List<ChunkAccess> list2 = Lists.newArrayList();
-            int k1 = 0;
+        CompletableFuture<Either<List<ChunkAccess>, ChunkHolder.ChunkLoadingFailure>> completablefuture2 =
+                completablefuture1.thenApply(p_183730_ -> {
+                    List<ChunkAccess> list2 = Lists.newArrayList();
+                    int k1 = 0;
 
-            for (final Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure> either : p_183730_) {
-                if (either == null) {
-                    throw this.debugFuturesAndCreateReportedException(new IllegalStateException("At least one of the chunk futures were null"), "n/a");
-                }
-
-                Optional<ChunkAccess> optional = either.left();
-                if (!optional.isPresent()) {
-                    final int l1 = k1;
-                    return Either.right(new ChunkHolder.ChunkLoadingFailure() {
-                        public String toString() {
-                            long diameter = (long) p_140212_ * 2L + 1L;
-                            return "Unloaded " + new ChunkPos(WorldBounds.addChunkOffset(i, l1 % diameter - p_140212_), WorldBounds.addChunkOffset(j, l1 / diameter - p_140212_)) + " " + either.right().get();
+                    for (final Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure> either : p_183730_) {
+                        if (either == null) {
+                            throw this.debugFuturesAndCreateReportedException(new IllegalStateException("At least one of the chunk futures were null"), "n/a");
                         }
-                    });
-                }
 
-                list2.add(optional.get());
-                ++k1;
-            }
+                        Optional<ChunkAccess> optional = either.left();
+                        if (!optional.isPresent()) {
+                            final int l1 = k1;
+                            return Either.right(
+                                    new ChunkHolder.ChunkLoadingFailure() {
+                                        public String toString() {
+                                            long diameter = (long) p_140212_ * 2L + 1L;
+                                            return "Unloaded " + new ChunkPos(WorldBounds.addChunkOffset(i, l1 % diameter - p_140212_), WorldBounds.addChunkOffset(j, l1 / diameter - p_140212_)) + " " + either.right().get();
+                                        }
+                                    });
+                        }
 
-            return Either.left(list2);
-        });
+                        list2.add(optional.get());
+                        ++k1;
+                    }
+
+                    return Either.left(list2);
+                });
 
         java.util.function.Supplier<String> debugSource = () -> "getChunkRangeFuture " + p_140211_ + " " + p_140212_;
         for (ChunkHolder chunkholder1 : list1) {
@@ -364,15 +384,18 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
 
     public ReportedException debugFuturesAndCreateReportedException(IllegalStateException p_203752_, String p_203753_) {
         StringBuilder stringbuilder = new StringBuilder();
-        Consumer<ChunkHolder> consumer = (p_203756_) -> {
-            p_203756_.getAllFutures().forEach((p_203760_) -> {
-                ChunkStatus chunkstatus = p_203760_.getFirst();
-                CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completablefuture = p_203760_.getSecond();
-                if (completablefuture != null && completablefuture.isDone() && completablefuture.join() == null) {
-                    stringbuilder.append((Object) p_203756_.getPos()).append(" - status: ").append((Object) chunkstatus).append(" future: ").append((Object) completablefuture).append(System.lineSeparator());
-                }
-            });
-        };
+        Consumer<ChunkHolder> consumer =
+                p_203756_ -> {
+                    p_203756_
+                            .getAllFutures()
+                            .forEach(p_203760_ -> {
+                                ChunkStatus chunkstatus = p_203760_.getFirst();
+                                CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completablefuture = p_203760_.getSecond();
+                                if (completablefuture != null && completablefuture.isDone() && completablefuture.join() == null) {
+                                    stringbuilder.append((Object) p_203756_.getPos()).append(" - status: ").append((Object) chunkstatus).append(" future: ").append((Object) completablefuture).append(System.lineSeparator());
+                                }
+                            });
+                };
         stringbuilder.append("Updating:").append(System.lineSeparator());
         this.updatingChunkMap.values().forEach(consumer);
         stringbuilder.append("Visible:").append(System.lineSeparator());
@@ -385,13 +408,19 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     }
 
     public CompletableFuture<Either<LevelChunk, ChunkHolder.ChunkLoadingFailure>> prepareEntityTickingChunk(ChunkPos p_143118_) {
-        return this.getChunkRangeFuture(p_143118_, 2, (p_203078_) -> {
-                       return ChunkStatus.FULL;
-                   }).thenApplyAsync((p_203086_) -> {
-            return p_203086_.mapLeft((p_203092_) -> {
-                return (LevelChunk) p_203092_.get(p_203092_.size() / 2);
-            });
-        }, this.mainThreadExecutor);
+        return this.getChunkRangeFuture(
+                        p_143118_,
+                        2,
+                        p_203078_ -> {
+                            return ChunkStatus.FULL;
+                        })
+                .thenApplyAsync(
+                        p_203086_ -> {
+                            return p_203086_.mapLeft(p_203092_ -> {
+                                return (LevelChunk) p_203092_.get(p_203092_.size() / 2);
+                            });
+                        },
+                        this.mainThreadExecutor);
     }
 
     @Nullable
@@ -443,20 +472,21 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
 
             do {
                 mutableboolean.setFalse();
-                list.stream().map((p_203102_) -> {
-                                 CompletableFuture<ChunkAccess> completablefuture;
-                                 do {
-                                     completablefuture = p_203102_.getChunkToSave();
-                                     this.mainThreadExecutor.managedBlock(completablefuture::isDone);
-                                 } while (completablefuture != p_203102_.getChunkToSave());
+                list.stream()
+                        .map(p_203102_ -> {
+                            CompletableFuture<ChunkAccess> completablefuture;
+                            do {
+                                completablefuture = p_203102_.getChunkToSave();
+                                this.mainThreadExecutor.managedBlock(completablefuture::isDone);
+                            } while (completablefuture != p_203102_.getChunkToSave());
 
-                                 return completablefuture.join();
-                             })
-                        .filter((p_203088_) -> {
+                            return completablefuture.join();
+                        })
+                        .filter(p_203088_ -> {
                             return p_203088_ instanceof ImposterProtoChunk || p_203088_ instanceof LevelChunk;
                         })
                         .filter(this::save)
-                        .forEach((p_203051_) -> {
+                        .forEach(p_203051_ -> {
                             mutableboolean.setTrue();
                         });
             } while (mutableboolean.isTrue());
@@ -483,7 +513,13 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     }
 
     public boolean hasWork() {
-        return this.lightEngine.hasLightWork() || !this.pendingUnloads.isEmpty() /* || !this.updatingChunkMap.isEmpty() */ || this.poiManager.hasWork() || !this.toDrop.isEmpty() || !this.unloadQueue.isEmpty() || this.queueSorter.hasWork() || this.distanceManager.hasTickets();
+        return this.lightEngine.hasLightWork()
+                || !this.pendingUnloads.isEmpty() /* || !this.updatingChunkMap.isEmpty() */
+                || this.poiManager.hasWork()
+                || !this.toDrop.isEmpty()
+                || !this.unloadQueue.isEmpty()
+                || this.queueSorter.hasWork()
+                || this.distanceManager.hasTickets();
     }
 
     private void processUnloads(BooleanSupplier pHasMoreTime) {
@@ -520,33 +556,37 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
 
     private void scheduleUnload(ChunkPos pChunkPos, ChunkHolder pChunkHolder) {
         CompletableFuture<ChunkAccess> completablefuture = pChunkHolder.getChunkToSave();
-        completablefuture.thenAcceptAsync((p_203002_) -> {
-                             CompletableFuture<ChunkAccess> completablefuture1 = pChunkHolder.getChunkToSave();
-                             if (completablefuture1 != completablefuture) {
-                                 this.scheduleUnload(pChunkPos, pChunkHolder);
-                             } else {
-                                 if (this.pendingUnloads.remove(pChunkPos, pChunkHolder) && p_203002_ != null) {
-                                     if (p_203002_ instanceof LevelChunk) {
-                                         ((LevelChunk) p_203002_).setLoaded(false);
-                                     }
+        completablefuture
+                .thenAcceptAsync(
+                        p_203002_ -> {
+                            CompletableFuture<ChunkAccess> completablefuture1 = pChunkHolder.getChunkToSave();
+                            if (completablefuture1 != completablefuture) {
+                                this.scheduleUnload(pChunkPos, pChunkHolder);
+                            } else {
+                                if (this.pendingUnloads.remove(pChunkPos, pChunkHolder) && p_203002_ != null) {
+                                    if (p_203002_ instanceof LevelChunk) {
+                                        ((LevelChunk) p_203002_).setLoaded(false);
+                                    }
 
-                                     this.save(p_203002_);
-                                     if (this.entitiesInLevel.remove(pChunkPos) && p_203002_ instanceof LevelChunk) {
-                                         LevelChunk levelchunk = (LevelChunk) p_203002_;
-                                         this.level.unload(levelchunk);
-                                     }
+                                    this.save(p_203002_);
+                                    if (this.entitiesInLevel.remove(pChunkPos) && p_203002_ instanceof LevelChunk) {
+                                        LevelChunk levelchunk = (LevelChunk) p_203002_;
+                                        this.level.unload(levelchunk);
+                                    }
 
-                                     this.lightEngine.updateChunkStatus(p_203002_.getPos());
-                                     this.lightEngine.tryScheduleUpdate();
-                                     this.progressListener.onStatusChange(p_203002_.getPos(), (ChunkStatus) null);
-                                     this.chunkSaveCooldowns.removeLong(p_203002_.getPos());
-                                 }
-                             }
-                         }, this.unloadQueue::add).whenComplete((p_202996_, p_202997_) -> {
-            if (p_202997_ != null) {
-                LOGGER.error("Failed to save chunk {}", pChunkHolder.getPos(), p_202997_);
-            }
-        });
+                                    this.lightEngine.updateChunkStatus(p_203002_.getPos());
+                                    this.lightEngine.tryScheduleUpdate();
+                                    this.progressListener.onStatusChange(p_203002_.getPos(), (ChunkStatus) null);
+                                    this.chunkSaveCooldowns.removeLong(p_203002_.getPos());
+                                }
+                            }
+                        },
+                        this.unloadQueue::add)
+                .whenComplete((p_202996_, p_202997_) -> {
+                    if (p_202997_ != null) {
+                        LOGGER.error("Failed to save chunk {}", pChunkHolder.getPos(), p_202997_);
+                    }
+                });
     }
 
     protected boolean promoteChunkMap() {
@@ -570,9 +610,15 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
 
             Optional<ChunkAccess> optional = pHolder.getOrScheduleFuture(pStatus.getParent(), this).getNow(ChunkHolder.UNLOADED_CHUNK).left();
             if (optional.isPresent() && optional.get().getStatus().isOrAfter(pStatus)) {
-                CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completablefuture = pStatus.load(this.level, this.structureTemplateManager, this.lightEngine, (p_203081_) -> {
-                    return this.protoChunkToFullChunk(pHolder);
-                }, optional.get());
+                CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completablefuture =
+                        pStatus.load(
+                                this.level,
+                                this.structureTemplateManager,
+                                this.lightEngine,
+                                p_203081_ -> {
+                                    return this.protoChunkToFullChunk(pHolder);
+                                },
+                                optional.get());
                 this.progressListener.onStatusChange(chunkpos, pStatus);
                 return completablefuture;
             } else {
@@ -582,29 +628,34 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     }
 
     private CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> scheduleChunkLoad(ChunkPos pChunkPos) {
-        return this.readChunk(pChunkPos).thenApply((p_214925_) -> {
-                                            return p_214925_.filter((p_214928_) -> {
-                                                boolean flag = isChunkDataValid(p_214928_);
-                                                if (!flag) {
-                                                    LOGGER.error("Chunk file at {} is missing level data, skipping", (Object) pChunkPos);
-                                                }
+        return this.readChunk(pChunkPos)
+                .thenApply(p_214925_ -> {
+                    return p_214925_.filter(p_214928_ -> {
+                        boolean flag = isChunkDataValid(p_214928_);
+                        if (!flag) {
+                            LOGGER.error("Chunk file at {} is missing level data, skipping", (Object) pChunkPos);
+                        }
 
-                                                return flag;
-                                            });
-                                        })
-                .<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>thenApplyAsync((p_214891_) -> {
-                    this.level.getProfiler().incrementCounter("chunkLoad");
-                    if (p_214891_.isPresent()) {
-                        ChunkAccess chunkaccess = ChunkSerializer.read(this.level, this.poiManager, pChunkPos, p_214891_.get());
-                        this.markPosition(pChunkPos, chunkaccess.getStatus().getChunkType());
-                        return Either.left(chunkaccess);
-                    } else {
-                        return Either.left(this.createEmptyChunk(pChunkPos));
-                    }
-                }, this.mainThreadExecutor)
-                .exceptionallyAsync((p_214888_) -> {
-                    return this.handleChunkLoadFailure(p_214888_, pChunkPos);
-                }, this.mainThreadExecutor);
+                        return flag;
+                    });
+                })
+                .<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>thenApplyAsync(
+                        p_214891_ -> {
+                            this.level.getProfiler().incrementCounter("chunkLoad");
+                            if (p_214891_.isPresent()) {
+                                ChunkAccess chunkaccess = ChunkSerializer.read(this.level, this.poiManager, pChunkPos, p_214891_.get());
+                                this.markPosition(pChunkPos, chunkaccess.getStatus().getChunkType());
+                                return Either.left(chunkaccess);
+                            } else {
+                                return Either.left(this.createEmptyChunk(pChunkPos));
+                            }
+                        },
+                        this.mainThreadExecutor)
+                .exceptionallyAsync(
+                        p_214888_ -> {
+                            return this.handleChunkLoadFailure(p_214888_, pChunkPos);
+                        },
+                        this.mainThreadExecutor);
     }
 
     private static boolean isChunkDataValid(CompoundTag pTag) {
@@ -642,42 +693,71 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
 
     private CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> scheduleChunkGeneration(ChunkHolder pChunkHolder, ChunkStatus pChunkStatus) {
         ChunkPos chunkpos = pChunkHolder.getPos();
-        CompletableFuture<Either<List<ChunkAccess>, ChunkHolder.ChunkLoadingFailure>> completablefuture = this.getChunkRangeFuture(chunkpos, pChunkStatus.getRange(), (p_214935_) -> {
-            return this.getDependencyStatus(pChunkStatus, p_214935_);
-        });
-        this.level.getProfiler().incrementCounter(() -> {
-            return "chunkGenerate " + pChunkStatus.getName();
-        });
-        Executor executor = (p_214958_) -> {
-            this.worldgenMailbox.tell(ChunkTaskPriorityQueueSorter.message(pChunkHolder, p_214958_));
-        };
-        return completablefuture.thenComposeAsync((p_214873_) -> {
-            return p_214873_.map((p_214879_) -> {
-            try {
-               CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completablefuture1 = pChunkStatus.generate(executor, this.level, this.generator, this.structureTemplateManager, this.lightEngine, (p_214919_) -> {
-                  return this.protoChunkToFullChunk(pChunkHolder);
-               }, p_214879_, false);
-               this.progressListener.onStatusChange(chunkpos, pChunkStatus);
-               return completablefuture1;
-            } catch (Exception exception) {
-               exception.getStackTrace();
-               CrashReport crashreport = CrashReport.forThrowable(exception, "Exception generating new chunk");
-               CrashReportCategory crashreportcategory = crashreport.addCategory("Chunk to be generated");
-               crashreportcategory.setDetail("Location", chunkpos.x() + "," + chunkpos.z());
-               crashreportcategory.setDetail("Position hash", chunkpos.hashCode());
-               crashreportcategory.setDetail("Generator", this.generator);
-               this.mainThreadExecutor.execute(() -> {
-                  throw new ReportedException(crashreport);
-               });
-               throw new ReportedException(crashreport);
-            } }, (p_214867_) -> {
-            this.releaseLightTicket(chunkpos);
-            return CompletableFuture.completedFuture(Either.right(p_214867_)); });
-        }, executor);
+        CompletableFuture<Either<List<ChunkAccess>, ChunkHolder.ChunkLoadingFailure>> completablefuture =
+                this.getChunkRangeFuture(
+                        chunkpos,
+                        pChunkStatus.getRange(),
+                        p_214935_ -> {
+                            return this.getDependencyStatus(pChunkStatus, p_214935_);
+                        });
+        this.level
+                .getProfiler()
+                .incrementCounter(() -> {
+                    return "chunkGenerate " + pChunkStatus.getName();
+                });
+        Executor executor =
+                p_214958_ -> {
+                    this.worldgenMailbox.tell(ChunkTaskPriorityQueueSorter.message(pChunkHolder, p_214958_));
+                };
+        return completablefuture.thenComposeAsync(
+                p_214873_ -> {
+                    return p_214873_.map(
+                            p_214879_ -> {
+                                try {
+                                    CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completablefuture1 =
+                                            pChunkStatus.generate(
+                                                    executor,
+                                                    this.level,
+                                                    this.generator,
+                                                    this.structureTemplateManager,
+                                                    this.lightEngine,
+                                                    p_214919_ -> {
+                                                        return this.protoChunkToFullChunk(pChunkHolder);
+                                                    },
+                                                    p_214879_,
+                                                    false);
+                                    this.progressListener.onStatusChange(chunkpos, pChunkStatus);
+                                    return completablefuture1;
+                                } catch (Exception exception) {
+                                    exception.getStackTrace();
+                                    CrashReport crashreport = CrashReport.forThrowable(exception, "Exception generating new chunk");
+                                    CrashReportCategory crashreportcategory = crashreport.addCategory("Chunk to be generated");
+                                    crashreportcategory.setDetail("Location", chunkpos.x() + "," + chunkpos.z());
+                                    crashreportcategory.setDetail("Position hash", chunkpos.hashCode());
+                                    crashreportcategory.setDetail("Generator", this.generator);
+                                    this.mainThreadExecutor.execute(() -> {
+                                        throw new ReportedException(crashreport);
+                                    });
+                                    throw new ReportedException(crashreport);
+                                }
+                            },
+                            p_214867_ -> {
+                                this.releaseLightTicket(chunkpos);
+                                return CompletableFuture.completedFuture(Either.right(p_214867_));
+                            });
+                },
+                executor);
     }
 
     protected void releaseLightTicket(ChunkPos pChunkPos) {
-        this.mainThreadExecutor.tell(Util.name(() -> { this.distanceManager.removeTicket(TicketType.LIGHT, pChunkPos, 33 + ChunkStatus.getDistance(ChunkStatus.LIGHT), pChunkPos); }, () -> { return "release light ticket " + pChunkPos; }));
+        this.mainThreadExecutor.tell(
+                Util.name(
+                        () -> {
+                            this.distanceManager.removeTicket(TicketType.LIGHT, pChunkPos, 33 + ChunkStatus.getDistance(ChunkStatus.LIGHT), pChunkPos);
+                        },
+                        () -> {
+                            return "release light ticket " + pChunkPos;
+                        }));
     }
 
     private ChunkStatus getDependencyStatus(ChunkStatus p_140263_, int p_140264_) {
@@ -699,62 +779,102 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
 
     private CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> protoChunkToFullChunk(ChunkHolder p_140384_) {
         CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completablefuture = p_140384_.getFutureIfPresentUnchecked(ChunkStatus.FULL.getParent());
-        return completablefuture.thenApplyAsync((p_214853_) -> {
-         ChunkStatus chunkstatus = ChunkHolder.getStatus(p_140384_.getTicketLevel());
-         return !chunkstatus.isOrAfter(ChunkStatus.FULL) ? ChunkHolder.UNLOADED_CHUNK : p_214853_.mapLeft((p_214856_) -> {
-            ChunkPos chunkpos = p_140384_.getPos();
-            ProtoChunk protochunk = (ProtoChunk)p_214856_;
-            LevelChunk levelchunk;
-            if (protochunk instanceof ImposterProtoChunk) {
-               levelchunk = ((ImposterProtoChunk)protochunk).getWrapped();
-            } else {
-               levelchunk = new LevelChunk(this.level, protochunk, (p_214900_) -> {
-                  postLoadProtoChunk(this.level, protochunk.getEntities());
-               });
-               p_140384_.replaceProtoChunk(new ImposterProtoChunk(levelchunk, false));
-            }
+        return completablefuture.thenApplyAsync(
+                p_214853_ -> {
+                    ChunkStatus chunkstatus = ChunkHolder.getStatus(p_140384_.getTicketLevel());
+                    return !chunkstatus.isOrAfter(ChunkStatus.FULL)
+                            ? ChunkHolder.UNLOADED_CHUNK
+                            : p_214853_.mapLeft(p_214856_ -> {
+                                ChunkPos chunkpos = p_140384_.getPos();
+                                ProtoChunk protochunk = (ProtoChunk) p_214856_;
+                                LevelChunk levelchunk;
+                                if (protochunk instanceof ImposterProtoChunk) {
+                                    levelchunk = ((ImposterProtoChunk) protochunk).getWrapped();
+                                } else {
+                                    levelchunk =
+                                            new LevelChunk(
+                                                    this.level,
+                                                    protochunk,
+                                                    p_214900_ -> {
+                                                        postLoadProtoChunk(this.level, protochunk.getEntities());
+                                                    });
+                                    p_140384_.replaceProtoChunk(new ImposterProtoChunk(levelchunk, false));
+                                }
 
-            levelchunk.setFullStatus(() -> {
-               return ChunkHolder.getFullChunkStatus(p_140384_.getTicketLevel());
-            });
-            levelchunk.runPostLoad();
-            if (this.entitiesInLevel.add(chunkpos)) {
-               levelchunk.setLoaded(true);
-               levelchunk.registerAllBlockEntitiesAfterLevelLoad();
-               levelchunk.registerTickContainerInLevel(this.level);
-            }
+                                levelchunk.setFullStatus(() -> {
+                                    return ChunkHolder.getFullChunkStatus(p_140384_.getTicketLevel());
+                                });
+                                levelchunk.runPostLoad();
+                                if (this.entitiesInLevel.add(chunkpos)) {
+                                    levelchunk.setLoaded(true);
+                                    levelchunk.registerAllBlockEntitiesAfterLevelLoad();
+                                    levelchunk.registerTickContainerInLevel(this.level);
+                                }
 
-            return levelchunk;
-         }); }, (p_214951_) -> { this.mainThreadMailbox.tell(ChunkTaskPriorityQueueSorter.message(p_214951_, p_140384_.getPos(), p_140384_::getTicketLevel)); });
+                                return levelchunk;
+                            });
+                },
+                p_214951_ -> {
+                    this.mainThreadMailbox.tell(ChunkTaskPriorityQueueSorter.message(p_214951_, p_140384_.getPos(), p_140384_::getTicketLevel));
+                });
     }
 
     public CompletableFuture<Either<LevelChunk, ChunkHolder.ChunkLoadingFailure>> prepareTickingChunk(ChunkHolder pHolder) {
         ChunkPos chunkpos = pHolder.getPos();
-        CompletableFuture<Either<List<ChunkAccess>, ChunkHolder.ChunkLoadingFailure>> completablefuture = this.getChunkRangeFuture(chunkpos, 1, (p_214916_) -> {
-            return ChunkStatus.FULL;
-        });
-        CompletableFuture<Either<LevelChunk, ChunkHolder.ChunkLoadingFailure>> completablefuture1 = completablefuture.thenApplyAsync((p_212878_) -> { return p_212878_.mapLeft((p_214939_) -> {
-                                                                                                                                                          return (LevelChunk) p_214939_.get(p_214939_.size() / 2);
-                                                                                                                                                      }); }, (p_214944_) -> { this.mainThreadMailbox.tell(ChunkTaskPriorityQueueSorter.message(pHolder, p_214944_)); }).thenApplyAsync((p_214930_) -> {
-            return p_214930_.ifLeft((p_214960_) -> {
-                p_214960_.postProcessGeneration();
-                this.level.startTickingChunk(p_214960_);
-            });
-        }, this.mainThreadExecutor);
-        completablefuture1.thenAcceptAsync((p_214882_) -> { p_214882_.ifLeft((p_214885_) -> {
-                                                                this.tickingGenerated.getAndIncrement();
-                                                                MutableObject<ClientboundLevelChunkWithLightPacket> mutableobject = new MutableObject<>();
-                                                                this.getPlayers(chunkpos, false).forEach((p_214911_) -> {
-                                                                    this.playerLoadedChunk(p_214911_, mutableobject, p_214885_);
-                                                                });
-                                                            }); }, (p_214922_) -> { this.mainThreadMailbox.tell(ChunkTaskPriorityQueueSorter.message(pHolder, p_214922_)); });
+        CompletableFuture<Either<List<ChunkAccess>, ChunkHolder.ChunkLoadingFailure>> completablefuture =
+                this.getChunkRangeFuture(
+                        chunkpos,
+                        1,
+                        p_214916_ -> {
+                            return ChunkStatus.FULL;
+                        });
+        CompletableFuture<Either<LevelChunk, ChunkHolder.ChunkLoadingFailure>> completablefuture1 =
+                completablefuture
+                        .thenApplyAsync(
+                                p_212878_ -> {
+                                    return p_212878_.mapLeft(p_214939_ -> {
+                                        return (LevelChunk) p_214939_.get(p_214939_.size() / 2);
+                                    });
+                                },
+                                p_214944_ -> {
+                                    this.mainThreadMailbox.tell(ChunkTaskPriorityQueueSorter.message(pHolder, p_214944_));
+                                })
+                        .thenApplyAsync(
+                                p_214930_ -> {
+                                    return p_214930_.ifLeft(p_214960_ -> {
+                                        p_214960_.postProcessGeneration();
+                                        this.level.startTickingChunk(p_214960_);
+                                    });
+                                },
+                                this.mainThreadExecutor);
+        completablefuture1.thenAcceptAsync(
+                p_214882_ -> {
+                    p_214882_.ifLeft(p_214885_ -> {
+                        this.tickingGenerated.getAndIncrement();
+                        MutableObject<ClientboundLevelChunkWithLightPacket> mutableobject = new MutableObject<>();
+                        this.getPlayers(chunkpos, false)
+                                .forEach(p_214911_ -> {
+                                    this.playerLoadedChunk(p_214911_, mutableobject, p_214885_);
+                                });
+                    });
+                },
+                p_214922_ -> {
+                    this.mainThreadMailbox.tell(ChunkTaskPriorityQueueSorter.message(pHolder, p_214922_));
+                });
         return completablefuture1;
     }
 
     public CompletableFuture<Either<LevelChunk, ChunkHolder.ChunkLoadingFailure>> prepareAccessibleChunk(ChunkHolder pHolder) {
-        return this.getChunkRangeFuture(pHolder.getPos(), 1, ChunkStatus::getStatusAroundFullChunk).thenApplyAsync((p_214893_) -> { return p_214893_.mapLeft((p_214905_) -> {
-                                                                                                                                          return (LevelChunk) p_214905_.get(p_214905_.size() / 2);
-                                                                                                                                      }); }, (p_214859_) -> { this.mainThreadMailbox.tell(ChunkTaskPriorityQueueSorter.message(pHolder, p_214859_)); });
+        return this.getChunkRangeFuture(pHolder.getPos(), 1, ChunkStatus::getStatusAroundFullChunk)
+                .thenApplyAsync(
+                        p_214893_ -> {
+                            return p_214893_.mapLeft(p_214905_ -> {
+                                return (LevelChunk) p_214905_.get(p_214905_.size() / 2);
+                            });
+                        },
+                        p_214859_ -> {
+                            this.mainThreadMailbox.tell(ChunkTaskPriorityQueueSorter.message(pHolder, p_214859_));
+                        });
     }
 
     public int getTickingGenerated() {
@@ -852,12 +972,13 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
             for (ChunkHolder chunkholder : this.updatingChunkMap.values()) {
                 ChunkPos chunkpos = chunkholder.getPos();
                 MutableObject<ClientboundLevelChunkWithLightPacket> mutableobject = new MutableObject<>();
-                this.getPlayers(chunkpos, false).forEach((p_214864_) -> {
-                    SectionPos sectionpos = p_214864_.getLastSectionPos();
-                    boolean flag = isChunkInRange(chunkpos, sectionpos.x(), sectionpos.z(), j);
-                    boolean flag1 = isChunkInRange(chunkpos, sectionpos.x(), sectionpos.z(), this.viewDistance);
-                    this.updateChunkTracking(p_214864_, chunkpos, mutableobject, flag, flag1);
-                });
+                this.getPlayers(chunkpos, false)
+                        .forEach(p_214864_ -> {
+                            SectionPos sectionpos = p_214864_.getLastSectionPos();
+                            boolean flag = isChunkInRange(chunkpos, sectionpos.x(), sectionpos.z(), j);
+                            boolean flag1 = isChunkInRange(chunkpos, sectionpos.x(), sectionpos.z(), this.viewDistance);
+                            this.updateChunkTracking(p_214864_, chunkpos, mutableobject, flag, flag1);
+                        });
             }
         }
     }
@@ -895,27 +1016,63 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     }
 
     void dumpChunks(Writer p_140275_) throws IOException {
-        CsvOutput csvoutput = CsvOutput.builder().addColumn("x").addColumn("z").addColumn("level").addColumn("in_memory").addColumn("status").addColumn("full_status").addColumn("accessible_ready").addColumn("ticking_ready").addColumn("entity_ticking_ready").addColumn("ticket").addColumn("spawning").addColumn("block_entity_count").addColumn("ticking_ticket").addColumn("ticking_level").addColumn("block_ticks").addColumn("fluid_ticks").build(p_140275_);
+        CsvOutput csvoutput =
+                CsvOutput.builder()
+                        .addColumn("x")
+                        .addColumn("z")
+                        .addColumn("level")
+                        .addColumn("in_memory")
+                        .addColumn("status")
+                        .addColumn("full_status")
+                        .addColumn("accessible_ready")
+                        .addColumn("ticking_ready")
+                        .addColumn("entity_ticking_ready")
+                        .addColumn("ticket")
+                        .addColumn("spawning")
+                        .addColumn("block_entity_count")
+                        .addColumn("ticking_ticket")
+                        .addColumn("ticking_level")
+                        .addColumn("block_ticks")
+                        .addColumn("fluid_ticks")
+                        .build(p_140275_);
         TickingTracker tickingtracker = this.distanceManager.tickingTracker();
 
         for (Entry<ChunkPos, ChunkHolder> entry : this.visibleChunkMap.entrySet()) {
             ChunkPos chunkpos = entry.getKey();
             ChunkHolder chunkholder = entry.getValue();
             Optional<ChunkAccess> optional = Optional.ofNullable(chunkholder.getLastAvailable());
-            Optional<LevelChunk> optional1 = optional.flatMap((p_214932_) -> {
-                return p_214932_ instanceof LevelChunk ? Optional.of((LevelChunk) p_214932_) : Optional.empty();
-            });
-            csvoutput.writeRow(chunkpos.x(), chunkpos.z(), chunkholder.getTicketLevel(), optional.isPresent(), optional.map(ChunkAccess::getStatus).orElse((ChunkStatus) null), optional1.map(LevelChunk::getFullStatus).orElse((ChunkHolder.FullChunkStatus) null), printFuture(chunkholder.getFullChunkFuture()), printFuture(chunkholder.getTickingChunkFuture()), printFuture(chunkholder.getEntityTickingChunkFuture()), this.distanceManager.getTicketDebugString(chunkpos), this.anyPlayerCloseEnoughForSpawning(chunkpos), optional1.map((p_214953_) -> {
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            return p_214953_.getBlockEntities().size();
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        })
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       .orElse(0),
-                    tickingtracker.getTicketDebugString(chunkpos), tickingtracker.getLevel(chunkpos), optional1.map((p_214946_) -> {
-                                                                                                                   return p_214946_.getBlockTicks().count();
-                                                                                                               })
-                                                                                                              .orElse(0),
-                    optional1.map((p_214937_) -> {
-                                 return p_214937_.getFluidTicks().count();
-                             })
+            Optional<LevelChunk> optional1 =
+                    optional.flatMap(p_214932_ -> {
+                        return p_214932_ instanceof LevelChunk ? Optional.of((LevelChunk) p_214932_) : Optional.empty();
+                    });
+            csvoutput.writeRow(
+                    chunkpos.x(),
+                    chunkpos.z(),
+                    chunkholder.getTicketLevel(),
+                    optional.isPresent(),
+                    optional.map(ChunkAccess::getStatus).orElse((ChunkStatus) null),
+                    optional1.map(LevelChunk::getFullStatus).orElse((ChunkHolder.FullChunkStatus) null),
+                    printFuture(chunkholder.getFullChunkFuture()),
+                    printFuture(chunkholder.getTickingChunkFuture()),
+                    printFuture(chunkholder.getEntityTickingChunkFuture()),
+                    this.distanceManager.getTicketDebugString(chunkpos),
+                    this.anyPlayerCloseEnoughForSpawning(chunkpos),
+                    optional1
+                            .map(p_214953_ -> {
+                                return p_214953_.getBlockEntities().size();
+                            })
+                            .orElse(0),
+                    tickingtracker.getTicketDebugString(chunkpos),
+                    tickingtracker.getLevel(chunkpos),
+                    optional1
+                            .map(p_214946_ -> {
+                                return p_214946_.getBlockTicks().count();
+                            })
+                            .orElse(0),
+                    optional1
+                            .map(p_214937_ -> {
+                                return p_214937_.getFluidTicks().count();
+                            })
                             .orElse(0));
         }
     }
@@ -923,7 +1080,15 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     private static String printFuture(CompletableFuture<Either<LevelChunk, ChunkHolder.ChunkLoadingFailure>> p_140279_) {
         try {
             Either<LevelChunk, ChunkHolder.ChunkLoadingFailure> either = p_140279_.getNow((Either<LevelChunk, ChunkHolder.ChunkLoadingFailure>) null);
-            return either != null ? either.map((p_214897_) -> { return "done"; }, (p_214850_) -> { return "unloaded"; }) : "not completed";
+            return either != null
+                    ? either.map(
+                            p_214897_ -> {
+                                return "done";
+                            },
+                            p_214850_ -> {
+                                return "unloaded";
+                            })
+                    : "not completed";
         } catch (CompletionException completionexception) {
             return "failed " + completionexception.getCause().getMessage();
         } catch (CancellationException cancellationexception) {
@@ -997,11 +1162,17 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
             }
         }
 
-        forEachChunkBox(i, j, i, j, (long) this.viewDistance + 1L, (chunkpos) -> {
-            if (isChunkInRange(chunkpos, i, j, this.viewDistance)) {
-                this.updateChunkTracking(pPlayer, chunkpos, new MutableObject<>(), !pTrack, pTrack);
-            }
-        });
+        forEachChunkBox(
+                i,
+                j,
+                i,
+                j,
+                (long) this.viewDistance + 1L,
+                chunkpos -> {
+                    if (isChunkInRange(chunkpos, i, j, this.viewDistance)) {
+                        this.updateChunkTracking(pPlayer, chunkpos, new MutableObject<>(), !pTrack, pTrack);
+                    }
+                });
     }
 
     private SectionPos updatePlayerPos(ServerPlayer pPlayer) {
@@ -1054,25 +1225,42 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
 
         Int1088 k = sectionpos.x();
         Int1088 l = sectionpos.z();
-        if (WorldBounds.distance(k, i2) <= (long) this.viewDistance * 2L
-                && WorldBounds.distance(l, j2) <= (long) this.viewDistance * 2L) {
-            forEachChunkBox(k, l, i2, j2, (long) this.viewDistance + 1L, (chunkpos) -> {
-                boolean flag5 = isChunkInRange(chunkpos, k, l, this.viewDistance);
-                boolean flag6 = isChunkInRange(chunkpos, i2, j2, this.viewDistance);
-                this.updateChunkTracking(pPlayer, chunkpos, new MutableObject<>(), flag5, flag6);
-            });
+        if (WorldBounds.distance(k, i2) <= (long) this.viewDistance * 2L && WorldBounds.distance(l, j2) <= (long) this.viewDistance * 2L) {
+            forEachChunkBox(
+                    k,
+                    l,
+                    i2,
+                    j2,
+                    (long) this.viewDistance + 1L,
+                    chunkpos -> {
+                        boolean flag5 = isChunkInRange(chunkpos, k, l, this.viewDistance);
+                        boolean flag6 = isChunkInRange(chunkpos, i2, j2, this.viewDistance);
+                        this.updateChunkTracking(pPlayer, chunkpos, new MutableObject<>(), flag5, flag6);
+                    });
         } else {
-            forEachChunkBox(k, l, k, l, (long) this.viewDistance + 1L, (chunkpos) -> {
-                if (isChunkInRange(chunkpos, k, l, this.viewDistance)) {
-                    this.updateChunkTracking(pPlayer, chunkpos, new MutableObject<>(), true, false);
-                }
-            });
+            forEachChunkBox(
+                    k,
+                    l,
+                    k,
+                    l,
+                    (long) this.viewDistance + 1L,
+                    chunkpos -> {
+                        if (isChunkInRange(chunkpos, k, l, this.viewDistance)) {
+                            this.updateChunkTracking(pPlayer, chunkpos, new MutableObject<>(), true, false);
+                        }
+                    });
 
-            forEachChunkBox(i2, j2, i2, j2, (long) this.viewDistance + 1L, (chunkpos) -> {
-                if (isChunkInRange(chunkpos, i2, j2, this.viewDistance)) {
-                    this.updateChunkTracking(pPlayer, chunkpos, new MutableObject<>(), false, true);
-                }
-            });
+            forEachChunkBox(
+                    i2,
+                    j2,
+                    i2,
+                    j2,
+                    (long) this.viewDistance + 1L,
+                    chunkpos -> {
+                        if (isChunkInRange(chunkpos, i2, j2, this.viewDistance)) {
+                            this.updateChunkTracking(pPlayer, chunkpos, new MutableObject<>(), false, true);
+                        }
+                    });
         }
     }
 
@@ -1300,10 +1488,8 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
             if (pPlayer != this.entity) {
                 SectorVec3 playerPosition = pPlayer.sectorPosition();
                 SectorVec3 entityPosition = this.entity.sectorPosition();
-                double dx = WorldBounds.signedDifference(playerPosition.blockX(), entityPosition.blockX())
-                        + playerPosition.subX() - entityPosition.subX();
-                double dz = WorldBounds.signedDifference(playerPosition.blockZ(), entityPosition.blockZ())
-                        + playerPosition.subZ() - entityPosition.subZ();
+                double dx = WorldBounds.signedDifference(playerPosition.blockX(), entityPosition.blockX()) + playerPosition.subX() - entityPosition.subX();
+                double dz = WorldBounds.signedDifference(playerPosition.blockZ(), entityPosition.blockZ()) + playerPosition.subZ() - entityPosition.subZ();
                 double d0 = (double) Math.min(this.getEffectiveRange(), (ChunkMap.this.viewDistance - 1) * 16);
                 double d1 = dx * dx + dz * dz;
                 double d2 = d0 * d0;

@@ -1,33 +1,14 @@
 package net.minecraft.world.entity;
 
-import net.minecraft.world.phys.SectorPhysicsOrigin;
-
-import net.minecraft.world.phys.SectorAABB;
-
-import net.minecraft.world.phys.SectorVec3;
-import net.minecraft.core.Int1088;
-import net.minecraft.nbt.NbtUtils;
-
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
+
 import it.unimi.dsi.fastutil.objects.Object2DoubleArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.BiConsumer;
-import java.util.function.Predicate;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
+
 import net.minecraft.BlockUtil;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
@@ -39,13 +20,14 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.SectionPos;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.FloatTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.ChatSender;
 import net.minecraft.network.chat.ClickEvent;
@@ -91,7 +73,7 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.HoneyBlock;
@@ -101,7 +83,6 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.entity.EntityAccess;
@@ -117,6 +98,9 @@ import net.minecraft.world.level.portal.PortalShape;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.SectorAABB;
+import net.minecraft.world.phys.SectorPhysicsOrigin;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
@@ -125,7 +109,23 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Team;
+
 import org.slf4j.Logger;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiConsumer;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
 
 public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -151,21 +151,20 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     public boolean blocksBuilding;
     private ImmutableList<Entity> passengers = ImmutableList.of();
     protected int boardingCooldown;
-    @Nullable
-    private Entity vehicle;
+    @Nullable private Entity vehicle;
     public Level level;
     private Vec3 position;
+
     /** Authoritative split coordinates; immutable API carriers are cached lazily. */
     private Int1088 positionBlockX;
+
     private Int1088 positionBlockZ;
     private double positionSubX;
     private double positionSubZ;
     private double positionY;
     private SectorAABB sectorBoundingBox;
-    @Nullable
-    private SectorVec3 sectorPosition;
-    @Nullable
-    private SectorVec3 sectorPositionOld;
+    @Nullable private SectorVec3 sectorPosition;
+    @Nullable private SectorVec3 sectorPositionOld;
     private BlockPos blockPosition;
     private ChunkPos chunkPosition;
     private double deltaX;
@@ -185,8 +184,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     public boolean minorHorizontalCollision;
     public boolean hurtMarked;
     protected Vec3 stuckSpeedMultiplier = Vec3.ZERO;
-    @Nullable
-    private Entity.RemovalReason removalReason;
+    @Nullable private Entity.RemovalReason removalReason;
     public static final float DEFAULT_BB_WIDTH = 0.6F;
     public static final float DEFAULT_BB_HEIGHT = 1.8F;
     public float walkDistO;
@@ -245,8 +243,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     private float crystalSoundIntensity;
     private int lastCrystalSoundPlayTick;
     private boolean hasVisualFire;
-    @Nullable
-    private BlockState feetBlockState = null;
+    @Nullable private BlockState feetBlockState = null;
 
     public Entity(EntityType<?> pEntityType, Level pLevel) {
         this.type = pEntityType;
@@ -281,12 +278,10 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     private static SectorAABB exactBoundsOf(AABB box) {
-        if (box.getSectorBounds() != null)
-            return box.getSectorBounds();
+        if (box.getSectorBounds() != null) return box.getSectorBounds();
         SectorVec3 min = SectorVec3.fromApproximate(box.minX, box.minY, box.minZ);
         SectorVec3 max = SectorVec3.fromApproximate(box.maxX, box.maxY, box.maxZ);
-        return new SectorAABB(min.blockX(), min.subX(), min.y(), min.blockZ(), min.subZ(),
-                max.blockX(), max.subX(), max.y(), max.blockZ(), max.subZ());
+        return new SectorAABB(min.blockX(), min.subX(), min.y(), min.blockZ(), min.subZ(), max.blockX(), max.subX(), max.y(), max.blockZ(), max.subZ());
     }
 
     public int getTeamColor() {
@@ -378,8 +373,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         this.setRemoved(pReason);
     }
 
-    public void onClientRemoval() {
-    }
+    public void onClientRemoval() {}
 
     public void setPose(Pose pPose) {
         this.entityData.set(DATA_POSE, pPose);
@@ -399,8 +393,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     public boolean closerThan(Entity pEntity, double pHorizontalDistance, double pVerticalDistance) {
         Vec3 delta = pEntity.sectorPosition().relativeTo(this.sectorPosition());
-        return Mth.lengthSquared(delta.x, delta.z) < Mth.square(pHorizontalDistance)
-                && Mth.square(delta.y) < Mth.square(pVerticalDistance);
+        return Mth.lengthSquared(delta.x, delta.z) < Mth.square(pHorizontalDistance) && Mth.square(delta.y) < Mth.square(pVerticalDistance);
     }
 
     protected void setRot(float pYRot, float pXRot) {
@@ -409,8 +402,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     protected AABB makeBoundingBox() {
-        return !this.hasSectorPosition() ? this.dimensions.makeBoundingBox(this.position)
-                                           : AABB.fromSectorBounds(this.makeSectorBoundingBox());
+        return !this.hasSectorPosition() ? this.dimensions.makeBoundingBox(this.position) : AABB.fromSectorBounds(this.makeSectorBoundingBox());
     }
 
     protected SectorAABB makeSectorBoundingBox() {
@@ -430,15 +422,13 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
             throw new IllegalStateException("Sector position is not enabled for this entity");
         }
         if (this.sectorPosition == null) {
-            this.sectorPosition = SectorVec3.fromBlockAndFraction(this.positionBlockX, this.positionSubX,
-                    this.positionY, this.positionBlockZ, this.positionSubZ);
+            this.sectorPosition = SectorVec3.fromBlockAndFraction(this.positionBlockX, this.positionSubX, this.positionY, this.positionBlockZ, this.positionSubZ);
         }
         return this.sectorPosition;
     }
 
     protected final void enableSectorPosition(SectorVec3 initial) {
-        if (initial == null)
-            throw new NullPointerException("initial");
+        if (initial == null) throw new NullPointerException("initial");
         this.sectorPositionOld = initial;
         this.applySectorPosition(initial);
     }
@@ -452,8 +442,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     /** Updates authoritative exact state without materializing compatibility caches. */
     protected final void setSectorPositionRaw(SectorVec3 position) {
-        if (position == null)
-            throw new NullPointerException("position");
+        if (position == null) throw new NullPointerException("position");
         if (!this.usesSectorPhysics()) {
             throw new IllegalStateException("Sector physics is not enabled for this entity");
         }
@@ -485,15 +474,13 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     /** Squared eye-to-point distance in a split-coordinate frame, avoiding absolute X/Z doubles. */
     public final double exactDistanceToSqr(SectorVec3 point) {
-        if (point == null)
-            throw new NullPointerException("point");
+        if (point == null) throw new NullPointerException("point");
         return this.exactEyePosition().relativeTo(point).lengthSqr();
     }
 
     /** Squared feet-to-point distance in a split-coordinate frame. */
     public final double exactPositionDistanceToSqr(SectorVec3 point) {
-        if (point == null)
-            throw new NullPointerException("point");
+        if (point == null) throw new NullPointerException("point");
         return this.sectorPosition().relativeTo(point).lengthSqr();
     }
 
@@ -514,17 +501,19 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     private boolean matchesSectorPosition(SectorVec3 position) {
-        return this.hasSectorPosition() && this.positionBlockX.equals(position.blockX())
-                && this.positionBlockZ.equals(position.blockZ()) && this.positionSubX == position.subX()
-                && this.positionSubZ == position.subZ() && this.positionY == position.y();
+        return this.hasSectorPosition()
+                && this.positionBlockX.equals(position.blockX())
+                && this.positionBlockZ.equals(position.blockZ())
+                && this.positionSubX == position.subX()
+                && this.positionSubZ == position.subZ()
+                && this.positionY == position.y();
     }
 
     private void applySectorCoordinates(Int1088 x, double subX, double y, Int1088 z, double subZ) {
         if (Math.floor(y) < Integer.MIN_VALUE || Math.floor(y) > (double) Integer.MAX_VALUE) {
             throw new IllegalStateException("Y coordinate is outside BlockPos's integer range: " + y);
         }
-        if (this.blockPosition == null || !x.equals(this.blockPosition.getX())
-                || Mth.floor(y) != this.blockPosition.getY() || !z.equals(this.blockPosition.getZ())) {
+        if (this.blockPosition == null || !x.equals(this.blockPosition.getX()) || Mth.floor(y) != this.blockPosition.getY() || !z.equals(this.blockPosition.getZ())) {
             this.blockPosition = null;
             this.feetBlockState = null;
         }
@@ -548,8 +537,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         double x = this.positionSubX + dx, z = this.positionSubZ + dz, y = this.positionY + dy;
         if (x >= 0.0D && x < 1.0D && z >= 0.0D && z < 1.0D && Double.isFinite(y)) {
             if (x == this.positionSubX && z == this.positionSubZ && y == this.positionY) return;
-            this.applySectorCoordinates(this.positionBlockX, x == 0.0D ? 0.0D : x, y,
-                    this.positionBlockZ, z == 0.0D ? 0.0D : z);
+            this.applySectorCoordinates(this.positionBlockX, x == 0.0D ? 0.0D : x, y, this.positionBlockZ, z == 0.0D ? 0.0D : z);
             this.levelCallback.onMove();
         } else {
             // Reuse the canonical carry/saturation rules at block and world edges.
@@ -722,8 +710,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     /** Exact sector equivalent of LevelReader.containsAnyLiquid. */
     protected final boolean sectorContainsAnyLiquid(SectorAABB exactBox) {
-        if (!isSafeEntityScan(exactBox))
-            return true;
+        if (!isSafeEntityScan(exactBox)) return true;
         Int1088 minX = exactBox.minBlockXForRange(), minZ = exactBox.minBlockZForRange();
         Int1088 maxX = exactBox.maxBlockXForRangeInclusive(), maxZ = exactBox.maxBlockZForRangeInclusive();
         long spanX = maxX.lowLimb() - minX.lowLimb(), spanZ = maxZ.lowLimb() - minZ.lowLimb();
@@ -734,8 +721,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
                 for (int y = exactBox.minBlockYForRange(); y < maxY; ++y) {
                     for (long iz = 0; iz <= spanZ; ++iz) {
                         pos.set(minX, y, minZ).setWithOffset(pos, ix, 0, iz);
-                        if (!this.level.getFluidState(pos).isEmpty())
-                            return true;
+                        if (!this.level.getFluidState(pos).isEmpty()) return true;
                     }
                 }
             }
@@ -744,17 +730,14 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     private static boolean isSafeEntityScan(SectorAABB box) {
-        return isSafeEntityScan(box.minBlockXForRange(), box.minBlockYForRange(), box.minBlockZForRange(),
-                box.maxBlockXForRangeInclusive(), box.maxBlockYExclusive(), box.maxBlockZForRangeInclusive());
+        return isSafeEntityScan(box.minBlockXForRange(), box.minBlockYForRange(), box.minBlockZForRange(), box.maxBlockXForRangeInclusive(), box.maxBlockYExclusive(), box.maxBlockZForRangeInclusive());
     }
 
-    private static boolean isSafeEntityScan(Int1088 minX, int minY, Int1088 minZ,
-            Int1088 maxX, int maxY, Int1088 maxZ) {
+    private static boolean isSafeEntityScan(Int1088 minX, int minY, Int1088 minZ, Int1088 maxX, int maxY, Int1088 maxZ) {
         double width = WorldBounds.distance(maxX, minX) + 1.0D;
         double depth = WorldBounds.distance(maxZ, minZ) + 1.0D;
         double height = (double) maxY - minY;
-        return width <= 64.0D && depth <= 64.0D && height >= 0.0D
-                && width * height * depth <= Integer.MAX_VALUE;
+        return width <= 64.0D && depth <= 64.0D && height >= 0.0D && width * height * depth <= Integer.MAX_VALUE;
     }
 
     private boolean isFree(AABB pBox) {
@@ -780,13 +763,11 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     public final AABB exactUnitCubeAtPosition() {
         SectorVec3 position = this.sectorPosition();
         // Preserve the centered construction's saturation at the positive world edge.
-        if (position.blockX().equals(Int1088.MAX) && position.subX() >= 0.5D
-                || position.blockZ().equals(Int1088.MAX) && position.subZ() >= 0.5D) {
+        if (position.blockX().equals(Int1088.MAX) && position.subX() >= 0.5D || position.blockZ().equals(Int1088.MAX) && position.subZ() >= 0.5D) {
             return AABB.fromSectorBounds(SectorAABB.around(position.add(0.5D, 0.0D, 0.5D), 1.0D, 1.0D));
         }
-        return AABB.fromSectorBounds(new SectorAABB(position.blockX(), position.subX(), position.y(),
-                position.blockZ(), position.subZ(), position.blockX(), position.subX() + 1.0D,
-                position.y() + 1.0D, position.blockZ(), position.subZ() + 1.0D));
+        return AABB.fromSectorBounds(
+                new SectorAABB(position.blockX(), position.subX(), position.y(), position.blockZ(), position.subZ(), position.blockX(), position.subX() + 1.0D, position.y() + 1.0D, position.blockZ(), position.subZ() + 1.0D));
     }
 
     /** Local physics box. Values are small; the exact world position is never converted to a double here. */
@@ -805,8 +786,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     /** Exact/local replacement for level.noCollision; callers must not pass localBox to legacy APIs. */
     protected final boolean sectorNoCollision(SectorAABB exactBox, AABB localBox, SectorPhysicsOrigin origin) {
-        try (var collisions = net.minecraft.world.level.SectorBlockCollisions.acquire(
-                this.level, this, exactBox, localBox, origin, false)) {
+        try (var collisions = net.minecraft.world.level.SectorBlockCollisions.acquire(this.level, this, exactBox, localBox, origin, false)) {
             while (collisions.hasNext()) {
                 if (!collisions.next().isEmpty()) return false;
             }
@@ -827,8 +807,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     /** Exact collision check for integrated-server movement validation. */
     public final boolean hasExactNoCollision() {
-        if (!this.usesSectorPhysics())
-            return this.level.noCollision(this);
+        if (!this.usesSectorPhysics()) return this.level.noCollision(this);
         SectorPhysicsOrigin origin = this.sectorPhysicsOrigin();
         SectorAABB box = this.getSectorBoundingBox();
         return this.sectorNoCollision(box, box.toLocalAABB(origin), origin);
@@ -836,8 +815,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     /** Applies an exact network/teleport position without passing through legacy doubles. */
     public final void applyExactPosition(SectorVec3 position) {
-        if (!this.usesSectorPhysics())
-            throw new IllegalStateException("Entity does not use sector physics");
+        if (!this.usesSectorPhysics()) throw new IllegalStateException("Entity does not use sector physics");
         this.setSectorPositionRaw(position);
     }
 
@@ -848,8 +826,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     protected final boolean sectorCollidesWithSuffocatingBlock(SectorAABB box) {
         SectorPhysicsOrigin origin = this.sectorPhysicsOrigin();
-        try (var collisions = net.minecraft.world.level.SectorBlockCollisions.acquire(
-                this.level, this, box, box.toLocalAABB(origin), origin, true)) {
+        try (var collisions = net.minecraft.world.level.SectorBlockCollisions.acquire(this.level, this, box, box.toLocalAABB(origin), origin, true)) {
             return collisions.hasNext();
         }
     }
@@ -894,7 +871,9 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         }
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public BlockPos getOnPosLegacy() {
         return this.getOnPos(0.2F);
@@ -930,8 +909,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
             int y = pos.getY();
             pos.setWithOffset(pos, 0, -1, 0);
             BlockState belowState = this.level.getBlockState(pos);
-            if (belowState.is(BlockTags.FENCES) || belowState.is(BlockTags.WALLS)
-                    || belowState.getBlock() instanceof FenceGateBlock) {
+            if (belowState.is(BlockTags.FENCES) || belowState.is(BlockTags.WALLS) || belowState.getBlock() instanceof FenceGateBlock) {
                 return belowState;
             }
             pos.setY(y);
@@ -1017,8 +995,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     private void moveWithSectorPhysics(MoverType moverType, Vec3 movement) {
         if (!Double.isFinite(movement.x) || !Double.isFinite(movement.y) || !Double.isFinite(movement.z)) {
-            movement = new Vec3(finiteMovementComponent(movement.x), finiteMovementComponent(movement.y),
-                    finiteMovementComponent(movement.z));
+            movement = new Vec3(finiteMovementComponent(movement.x), finiteMovementComponent(movement.y), finiteMovementComponent(movement.z));
             this.setDeltaMovement(this.deltaX, this.deltaY, this.deltaZ);
         }
         if (this.noPhysics) {
@@ -1028,8 +1005,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         this.wasOnFire = this.isOnFire();
         if (moverType == MoverType.PISTON) {
             movement = this.limitPistonMovement(movement);
-            if (movement.equals(Vec3.ZERO))
-                return;
+            if (movement.equals(Vec3.ZERO)) return;
         }
         this.level.getProfiler().push("move");
         if (this.stuckSpeedMultiplier.lengthSqr() > 1.0E-7D) {
@@ -1063,10 +1039,8 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
             if (this.horizontalCollision) {
                 this.setDeltaMovement(horizontalX ? 0.0D : this.deltaX, this.deltaY, horizontalZ ? 0.0D : this.deltaZ);
             }
-            if (movement.y != resolved.y)
-                state.getBlock().updateEntityAfterFallOn(this.level, this);
-            if (this.onGround)
-                state.getBlock().stepOn(this.level, onPos, state, this);
+            if (movement.y != resolved.y) state.getBlock().updateEntityAfterFallOn(this.level, this);
+            if (this.onGround) state.getBlock().stepOn(this.level, onPos, state, this);
             this.tryCheckInsideBlocks();
             float speed = this.getBlockSpeedFactor();
             this.setDeltaMovement(this.deltaX * (double) speed, this.deltaY, this.deltaZ * (double) speed);
@@ -1084,38 +1058,30 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         boolean zBlocked = movement.z != resolved.z;
         boolean canStep = this.onGround || yBlocked && movement.y < 0.0D;
         if (this.maxUpStep > 0.0F && canStep && (xBlocked || zBlocked)) {
-            Vec3 raised = this.collideSectorBoundingBox(movement.x, (double) this.maxUpStep, movement.z,
-                    exactBox, localBox, origin);
+            Vec3 raised = this.collideSectorBoundingBox(movement.x, (double) this.maxUpStep, movement.z, exactBox, localBox, origin);
             SectorAABB horizontalBox = exactBox.expandTowards(movement.x, 0.0D, movement.z);
-            Vec3 step = this.collideSectorBoundingBox(0.0D, (double) this.maxUpStep, 0.0D,
-                    horizontalBox, horizontalBox.toLocalAABB(origin), origin);
+            Vec3 step = this.collideSectorBoundingBox(0.0D, (double) this.maxUpStep, 0.0D, horizontalBox, horizontalBox.toLocalAABB(origin), origin);
             if (step.y < (double) this.maxUpStep) {
                 // Vanilla tests the horizontal leg from the original box moved by the
                 // vertical step. Using horizontalBox here expands the player twice and
                 // changes wall/step contact behavior, especially against a two-block wall.
                 SectorAABB steppedBox = exactBox.move(step.x, step.y, step.z);
-                Vec3 across = this.collideSectorBoundingBox(movement.x, 0.0D, movement.z,
-                                          steppedBox, steppedBox.toLocalAABB(origin), origin)
-                                      .add(step);
-                if (across.horizontalDistanceSqr() > raised.horizontalDistanceSqr())
-                    raised = across;
+                Vec3 across = this.collideSectorBoundingBox(movement.x, 0.0D, movement.z, steppedBox, steppedBox.toLocalAABB(origin), origin).add(step);
+                if (across.horizontalDistanceSqr() > raised.horizontalDistanceSqr()) raised = across;
             }
             if (raised.horizontalDistanceSqr() > resolved.horizontalDistanceSqr()) {
                 SectorAABB raisedBox = exactBox.move(raised.x, raised.y, raised.z);
-                return raised.add(this.collideSectorBoundingBox(0.0D, -raised.y + movement.y, 0.0D,
-                        raisedBox, raisedBox.toLocalAABB(origin), origin));
+                return raised.add(this.collideSectorBoundingBox(0.0D, -raised.y + movement.y, 0.0D, raisedBox, raisedBox.toLocalAABB(origin), origin));
             }
         }
         return resolved;
     }
 
-    private Vec3 collideSectorBoundingBox(Vec3 movement, SectorAABB exactBox, AABB localBox,
-            SectorPhysicsOrigin origin) {
+    private Vec3 collideSectorBoundingBox(Vec3 movement, SectorAABB exactBox, AABB localBox, SectorPhysicsOrigin origin) {
         return this.collideSectorBoundingBox(movement.x, movement.y, movement.z, exactBox, localBox, origin);
     }
 
-    private Vec3 collideSectorBoundingBox(double x, double y, double z, SectorAABB exactBox, AABB localBox,
-            SectorPhysicsOrigin origin) {
+    private Vec3 collideSectorBoundingBox(double x, double y, double z, SectorAABB exactBox, AABB localBox, SectorPhysicsOrigin origin) {
         if (x == 0.0D && y == 0.0D && z == 0.0D) return Vec3.ZERO;
         SectorAABB sweptBox = exactBox.expandTowards(x, y, z);
         AABB sweptLocalBox = localBox.expandTowards(x, y, z);
@@ -1149,23 +1115,13 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return vec3;
     }
 
-    /**
-    * Resolves a small movement against blocks addressed by an exact sector box.
-    * The movement and returned Vec3 are local deltas; no horizontal world
-    * coordinate is represented as a double.
-    */
-    public static Vec3 collideSectorBoundingBox(@Nullable Entity entity, Vec3 movement, SectorAABB exactBox,
-            AABB localBox, Level level, List<VoxelShape> entityShapes,
-            SectorPhysicsOrigin origin) {
-        return collideSectorSweep(entity, movement.x, movement.y, movement.z, localBox, level, entityShapes, origin,
-                exactBox.expandTowards(movement.x, movement.y, movement.z), localBox.expandTowards(movement));
+    /** Resolves a small movement against blocks addressed by an exact sector box. The movement and returned Vec3 are local deltas; no horizontal world coordinate is represented as a double. */
+    public static Vec3 collideSectorBoundingBox(@Nullable Entity entity, Vec3 movement, SectorAABB exactBox, AABB localBox, Level level, List<VoxelShape> entityShapes, SectorPhysicsOrigin origin) {
+        return collideSectorSweep(entity, movement.x, movement.y, movement.z, localBox, level, entityShapes, origin, exactBox.expandTowards(movement.x, movement.y, movement.z), localBox.expandTowards(movement));
     }
 
-    private static Vec3 collideSectorSweep(@Nullable Entity entity, double x, double y, double z, AABB localBox,
-            Level level, List<VoxelShape> entityShapes, SectorPhysicsOrigin origin,
-            SectorAABB sweptBox, AABB sweptLocalBox) {
-        try (var collisions = net.minecraft.world.level.SectorBlockCollisions.acquire(level, entity,
-                sweptBox, sweptLocalBox, origin, false)) {
+    private static Vec3 collideSectorSweep(@Nullable Entity entity, double x, double y, double z, AABB localBox, Level level, List<VoxelShape> entityShapes, SectorPhysicsOrigin origin, SectorAABB sweptBox, AABB sweptLocalBox) {
+        try (var collisions = net.minecraft.world.level.SectorBlockCollisions.acquire(level, entity, sweptBox, sweptLocalBox, origin, false)) {
             collisions.collect(entityShapes);
             double minX = localBox.minX, minY = localBox.minY, minZ = localBox.minZ;
             double maxX = localBox.maxX, maxY = localBox.maxY, maxZ = localBox.maxZ;
@@ -1226,24 +1182,21 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
             boolean flag = Math.abs(d0) < Math.abs(d2);
             if (flag && d2 != 0.0D) {
-                d2 = exactSector ? safeCollisionDelta(d2, Shapes.collide(Direction.Axis.Z, pEntityBB, pShapes, d2))
-                                 : Shapes.collide(Direction.Axis.Z, pEntityBB, pShapes, d2);
+                d2 = exactSector ? safeCollisionDelta(d2, Shapes.collide(Direction.Axis.Z, pEntityBB, pShapes, d2)) : Shapes.collide(Direction.Axis.Z, pEntityBB, pShapes, d2);
                 if (d2 != 0.0D) {
                     pEntityBB = pEntityBB.move(0.0D, 0.0D, d2);
                 }
             }
 
             if (d0 != 0.0D) {
-                d0 = exactSector ? safeCollisionDelta(d0, Shapes.collide(Direction.Axis.X, pEntityBB, pShapes, d0))
-                                 : Shapes.collide(Direction.Axis.X, pEntityBB, pShapes, d0);
+                d0 = exactSector ? safeCollisionDelta(d0, Shapes.collide(Direction.Axis.X, pEntityBB, pShapes, d0)) : Shapes.collide(Direction.Axis.X, pEntityBB, pShapes, d0);
                 if (!flag && d0 != 0.0D) {
                     pEntityBB = pEntityBB.move(d0, 0.0D, 0.0D);
                 }
             }
 
             if (!flag && d2 != 0.0D) {
-                d2 = exactSector ? safeCollisionDelta(d2, Shapes.collide(Direction.Axis.Z, pEntityBB, pShapes, d2))
-                                 : Shapes.collide(Direction.Axis.Z, pEntityBB, pShapes, d2);
+                d2 = exactSector ? safeCollisionDelta(d2, Shapes.collide(Direction.Axis.Z, pEntityBB, pShapes, d2)) : Shapes.collide(Direction.Axis.Z, pEntityBB, pShapes, d2);
             }
 
             return new Vec3(d0, d1, d2);
@@ -1251,11 +1204,9 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     /**
-    * Vanilla's voxel resolver intentionally keeps a tiny residual at contact.
-    * In the sector path the local frame is precise enough to retain it, but
-    * clamp a shape result that has crossed the requested direction due to a
-    * boundary round-off. This prevents a full block face from being crossed.
-    */
+     * Vanilla's voxel resolver intentionally keeps a tiny residual at contact. In the sector path the local frame is precise enough to retain it, but clamp a shape result that has crossed the requested direction due to a boundary
+     * round-off. This prevents a full block face from being crossed.
+     */
     private static double safeCollisionDelta(double requested, double resolved) {
         // Shapes.collide normally returns a delta on the requested side of zero.
         // At very large coordinates a local shape can nevertheless leave a tiny
@@ -1293,14 +1244,13 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         AABB aabb = this.exactBoundingBox();
         BlockPos blockpos = new BlockPos(aabb.minX + 0.001D, aabb.minY + 0.001D, aabb.minZ + 0.001D);
         BlockPos blockpos1 = new BlockPos(aabb.maxX - 0.001D, aabb.maxY - 0.001D, aabb.maxZ - 0.001D);
-        if (!this.level.hasChunksAt(blockpos, blockpos1))
-            return;
+        if (!this.level.hasChunksAt(blockpos, blockpos1)) return;
         try (var scratch = net.minecraft.core.BlockPosScratch.acquire()) {
             BlockPos.MutableBlockPos blockpos$mutableblockpos = scratch.pos();
 
-            for (Int1088 i = blockpos.getX();; i = WorldBounds.addBlockOffset(i, 1L)) {
+            for (Int1088 i = blockpos.getX(); ; i = WorldBounds.addBlockOffset(i, 1L)) {
                 for (int j = blockpos.getY(); j <= blockpos1.getY(); ++j) {
-                    for (Int1088 k = blockpos.getZ();; k = WorldBounds.addBlockOffset(k, 1L)) {
+                    for (Int1088 k = blockpos.getZ(); ; k = WorldBounds.addBlockOffset(k, 1L)) {
                         blockpos$mutableblockpos.set(i, j, k);
                         BlockState blockstate = this.level.getBlockState(blockpos$mutableblockpos);
 
@@ -1313,12 +1263,10 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
                             CrashReportCategory.populateBlockDetails(crashreportcategory, this.level, blockpos$mutableblockpos, blockstate);
                             throw new ReportedException(crashreport);
                         }
-                        if (k.equals(blockpos1.getZ()))
-                            break;
+                        if (k.equals(blockpos1.getZ())) break;
                     }
                 }
-                if (i.equals(blockpos1.getX()))
-                    break;
+                if (i.equals(blockpos1.getX())) break;
             }
         }
     }
@@ -1330,10 +1278,8 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         Int1088 minX = exact.minBlockXForRange(0.001D), minZ = exact.minBlockZForRange(0.001D);
         Int1088 maxX = exact.maxBlockXForRangeInclusive(0.001D), maxZ = exact.maxBlockZForRangeInclusive(0.001D);
         int minY = exact.minBlockYForRange(0.001D), maxY = exact.maxBlockYExclusive(0.001D);
-        if (!isSafeEntityScan(minX, minY, minZ, maxX, maxY, maxZ))
-            return;
-        if (!this.level.hasChunksAt(minX, minY, minZ, maxX, maxY, maxZ))
-            return;
+        if (!isSafeEntityScan(minX, minY, minZ, maxX, maxY, maxZ)) return;
+        if (!this.level.hasChunksAt(minX, minY, minZ, maxX, maxY, maxZ)) return;
         // Safe scans span at most 64 blocks; low-limb subtraction also works across carries.
         long spanX = maxX.lowLimb() - minX.lowLimb(), spanZ = maxZ.lowLimb() - minZ.lowLimb();
         try (var scratch = net.minecraft.core.BlockPosScratch.acquire()) {
@@ -1358,8 +1304,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         }
     }
 
-    protected void onInsideBlock(BlockState pState) {
-    }
+    protected void onInsideBlock(BlockState pState) {}
 
     public void gameEvent(GameEvent pEvent, @Nullable Entity pEntity) {
         this.level.gameEvent(pEntity, pEvent, this.exactPositionVector());
@@ -1392,8 +1337,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         this.playSound(this.getSwimSound(), pVolume, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
     }
 
-    protected void onFlap() {
-    }
+    protected void onFlap() {}
 
     protected boolean isFlapping() {
         return false;
@@ -1401,8 +1345,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     public void playSound(SoundEvent pSound, float pVolume, float pPitch) {
         if (!this.isSilent()) {
-            this.level.playSeededSound((Player) null, this.sectorPosition(), pSound, this.getSoundSource(), pVolume,
-                    pPitch, this.level.getRandom().nextLong());
+            this.level.playSeededSound((Player) null, this.sectorPosition(), pSound, this.getSoundSource(), pVolume, pPitch, this.level.getRandom().nextLong());
         }
     }
 
@@ -1583,8 +1526,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         for (int i = 0; (float) i < 1.0F + this.dimensions.width * 20.0F; ++i) {
             double d0 = (this.random.nextDouble() * 2.0D - 1.0D) * (double) this.dimensions.width;
             double d1 = (this.random.nextDouble() * 2.0D - 1.0D) * (double) this.dimensions.width;
-            this.level.addParticle(ParticleTypes.BUBBLE, this.particlePosition(d0, (double) (f2 + 1.0F) - this.getY(), d1),
-                    vec3.x, vec3.y - this.random.nextDouble() * (double) 0.2F, vec3.z);
+            this.level.addParticle(ParticleTypes.BUBBLE, this.particlePosition(d0, (double) (f2 + 1.0F) - this.getY(), d1), vec3.x, vec3.y - this.random.nextDouble() * (double) 0.2F, vec3.z);
         }
 
         for (int j = 0; (float) j < 1.0F + this.dimensions.width * 20.0F; ++j) {
@@ -1596,7 +1538,9 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         this.gameEvent(GameEvent.SPLASH);
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     protected BlockState getBlockStateOnLegacy() {
         return this.getOnPosState(0.2F);
@@ -1616,7 +1560,12 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         BlockState blockstate = this.level.getBlockState(blockpos);
         if (blockstate.getRenderShape() != RenderShape.INVISIBLE) {
             Vec3 vec3 = this.getDeltaMovement();
-            this.level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, blockstate), this.particlePosition((this.random.nextDouble() - 0.5D) * (double) this.dimensions.width, 0.1D, (this.random.nextDouble() - 0.5D) * (double) this.dimensions.width), vec3.x * -4.0D, 1.5D, vec3.z * -4.0D);
+            this.level.addParticle(
+                    new BlockParticleOption(ParticleTypes.BLOCK, blockstate),
+                    this.particlePosition((this.random.nextDouble() - 0.5D) * (double) this.dimensions.width, 0.1D, (this.random.nextDouble() - 0.5D) * (double) this.dimensions.width),
+                    vec3.x * -4.0D,
+                    1.5D,
+                    vec3.z * -4.0D);
         }
     }
 
@@ -1649,7 +1598,9 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         this.setDeltaMovement(this.deltaX + x, this.deltaY + y, this.deltaZ + z);
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public float getLightLevelDependentMagicValue() {
         return this.level.hasChunkAt(this.getBlockX(), this.getBlockZ()) ? this.level.getLightLevelDependentMagicValue(this.sectorPosition().withY(this.getEyeY()).blockPosition()) : 0.0F;
@@ -1669,9 +1620,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     public void moveTo(BlockPos pPos, float pYRot, float pXRot) {
-        this.moveTo(SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY(),
-                            pPos.getZ(), 0.5D),
-                pYRot, pXRot);
+        this.moveTo(SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY(), pPos.getZ(), 0.5D), pYRot, pXRot);
     }
 
     /** Moves to an exact split-coordinate location and resets the interpolation baseline. */
@@ -1712,8 +1661,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return position.distanceToSqr(this.sectorPosition());
     }
 
-    public void playerTouch(Player pPlayer) {
-    }
+    public void playerTouch(Player pPlayer) {}
 
     public void push(Entity pEntity) {
         if (!this.isPassengerOfSameVehicle(pEntity)) {
@@ -1816,8 +1764,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         SectorVec3 from = this.exactEyePosition(partialTick);
         Vec3 view = this.getViewVector(partialTick);
         SectorVec3 to = from.add(view.x * range, view.y * range, view.z * range);
-        return net.minecraft.world.level.SectorClipper.clip(this.level, from, to, this,
-                ClipContext.Block.OUTLINE, fluidMode);
+        return net.minecraft.world.level.SectorClipper.clip(this.level, from, to, this, ClipContext.Block.OUTLINE, fluidMode);
     }
 
     public boolean isPickable() {
@@ -1970,21 +1917,15 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
             double d0 = listtag1.getDouble(0);
             double d1 = listtag1.getDouble(1);
             double d2 = listtag1.getDouble(2);
-            this.setDeltaMovement(!Double.isFinite(d0) || Math.abs(d0) > 10.0D ? 0.0D : d0,
-                    !Double.isFinite(d1) || Math.abs(d1) > 10.0D ? 0.0D : d1,
-                    !Double.isFinite(d2) || Math.abs(d2) > 10.0D ? 0.0D : d2);
-            if (!pCompound.contains("ExactPos", 10))
-                throw new IllegalArgumentException("Missing ExactPos entity coordinates");
+            this.setDeltaMovement(!Double.isFinite(d0) || Math.abs(d0) > 10.0D ? 0.0D : d0, !Double.isFinite(d1) || Math.abs(d1) > 10.0D ? 0.0D : d1, !Double.isFinite(d2) || Math.abs(d2) > 10.0D ? 0.0D : d2);
+            if (!pCompound.contains("ExactPos", 10)) throw new IllegalArgumentException("Missing ExactPos entity coordinates");
             CompoundTag exactTag = pCompound.getCompound("ExactPos");
-            if (!exactTag.contains("SubX", 6) || !exactTag.contains("Y", 6) || !exactTag.contains("SubZ", 6))
-                throw new IllegalArgumentException("Missing ExactPos entity fractions or height");
+            if (!exactTag.contains("SubX", 6) || !exactTag.contains("Y", 6) || !exactTag.contains("SubZ", 6)) throw new IllegalArgumentException("Missing ExactPos entity fractions or height");
             double subX = exactTag.getDouble("SubX");
             double subZ = exactTag.getDouble("SubZ");
             double y = exactTag.getDouble("Y");
-            if (!(subX >= 0.0D && subX < 1.0D) || !(subZ >= 0.0D && subZ < 1.0D) || !Double.isFinite(y))
-                throw new IllegalArgumentException("Invalid ExactPos entity fractions or height");
-            this.applyExactPosition(SectorVec3.fromBlockAndFraction(NbtUtils.readInt1088(exactTag, "BlockX"),
-                    subX, y, NbtUtils.readInt1088(exactTag, "BlockZ"), subZ));
+            if (!(subX >= 0.0D && subX < 1.0D) || !(subZ >= 0.0D && subZ < 1.0D) || !Double.isFinite(y)) throw new IllegalArgumentException("Invalid ExactPos entity fractions or height");
+            this.applyExactPosition(SectorVec3.fromBlockAndFraction(NbtUtils.readInt1088(exactTag, "BlockX"), subX, y, NbtUtils.readInt1088(exactTag, "BlockZ"), subZ));
             this.setYRot(listtag2.getFloat(0));
             this.setXRot(listtag2.getFloat(1));
             this.setOldPosAndRot();
@@ -2131,8 +2072,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
             SectorAABB exactEyeBox = SectorAABB.around(eye, (double) width, 1.0E-6D);
             SectorPhysicsOrigin origin = SectorPhysicsOrigin.from(eye);
             AABB localEyeBox = exactEyeBox.toLocalAABB(origin);
-            try (var collisions = net.minecraft.world.level.SectorBlockCollisions.acquire(
-                    this.level, this, exactEyeBox, localEyeBox, origin, true)) {
+            try (var collisions = net.minecraft.world.level.SectorBlockCollisions.acquire(this.level, this, exactEyeBox, localEyeBox, origin, true)) {
                 return collisions.hasNext();
             }
         }
@@ -2165,8 +2105,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         }
     }
 
-    public void onPassengerTurned(Entity pEntityToUpdate) {
-    }
+    public void onPassengerTurned(Entity pEntityToUpdate) {}
 
     public double getMyRidingOffset() {
         return 0.0D;
@@ -2202,10 +2141,11 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
                 this.setPose(Pose.STANDING);
                 this.vehicle = pVehicle;
                 this.vehicle.addPassenger(this);
-                pVehicle.getIndirectPassengersStream().filter((p_185984_) -> {
-                                                          return p_185984_ instanceof ServerPlayer;
-                                                      })
-                        .forEach((p_185982_) -> {
+                pVehicle.getIndirectPassengersStream()
+                        .filter(p_185984_ -> {
+                            return p_185984_ instanceof ServerPlayer;
+                        })
+                        .forEach(p_185982_ -> {
                             CriteriaTriggers.START_RIDING_TRIGGER.trigger((ServerPlayer) p_185982_);
                         });
                 return true;
@@ -2272,10 +2212,12 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
             if (this.passengers.size() == 1 && this.passengers.get(0) == pPassenger) {
                 this.passengers = ImmutableList.of();
             } else {
-                this.passengers = this.passengers.stream().filter((p_185980_) -> {
-                                                              return p_185980_ != pPassenger;
-                                                          })
-                                          .collect(ImmutableList.toImmutableList());
+                this.passengers =
+                        this.passengers.stream()
+                                .filter(p_185980_ -> {
+                                    return p_185980_ != pPassenger;
+                                })
+                                .collect(ImmutableList.toImmutableList());
             }
 
             pPassenger.boardingCooldown = 60;
@@ -2386,8 +2328,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         }
     }
 
-    public void animateHurt() {
-    }
+    public void animateHurt() {}
 
     public Iterable<ItemStack> getHandSlots() {
         return EMPTY_LIST;
@@ -2401,8 +2342,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return Iterables.concat(this.getHandSlots(), this.getArmorSlots());
     }
 
-    public void setItemSlot(EquipmentSlot pSlot, ItemStack pStack) {
-    }
+    public void setItemSlot(EquipmentSlot pSlot, ItemStack pStack) {}
 
     public boolean isOnFire() {
         boolean flag = this.level != null && this.level.isClientSide;
@@ -2499,8 +2439,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         }
     }
 
-    public void updateDynamicGameEventListener(BiConsumer<DynamicGameEventListener<?>, ServerLevel> pListenerConsumer) {
-    }
+    public void updateDynamicGameEventListener(BiConsumer<DynamicGameEventListener<?>, ServerLevel> pListenerConsumer) {}
 
     @Nullable
     public Team getTeam() {
@@ -2676,11 +2615,9 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return 0.0F;
     }
 
-    public void setYHeadRot(float pYHeadRot) {
-    }
+    public void setYHeadRot(float pYHeadRot) {}
 
-    public void setYBodyRot(float pYBodyRot) {
-    }
+    public void setYBodyRot(float pYBodyRot) {}
 
     public boolean isAttackable() {
         return true;
@@ -2692,9 +2629,16 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     public String toString() {
         String s = this.level == null ? "~NULL~" : this.level.toString();
-        return String.format(Locale.ROOT, "%s['%s'/%d, l='%s', x=%s, y=%.2f, z=%s%s]",
-                this.getClass().getSimpleName(), this.getName().getString(), this.id, s,
-                this.sectorPosition().formatX(2), this.getY(), this.sectorPosition().formatZ(2),
+        return String.format(
+                Locale.ROOT,
+                "%s['%s'/%d, l='%s', x=%s, y=%.2f, z=%s%s]",
+                this.getClass().getSimpleName(),
+                this.getName().getString(),
+                this.id,
+                s,
+                this.sectorPosition().formatX(2),
+                this.getY(),
+                this.sectorPosition().formatZ(2),
                 this.removalReason == null ? "" : ", removed=" + this.removalReason);
     }
 
@@ -2766,12 +2710,9 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     private static SectorVec3 scalePortalPosition(SectorVec3 origin, double scale) {
-        if (scale == 1.0D)
-            return origin;
+        if (scale == 1.0D) return origin;
         if (scale == 0.125D) {
-            return SectorVec3.fromBlockAndFraction(origin.blockX().shiftRight(3),
-                    ((origin.blockX().limb(0) & 7L) + origin.subX()) / 8.0D, origin.y(),
-                    origin.blockZ().shiftRight(3), ((origin.blockZ().limb(0) & 7L) + origin.subZ()) / 8.0D);
+            return SectorVec3.fromBlockAndFraction(origin.blockX().shiftRight(3), ((origin.blockX().limb(0) & 7L) + origin.subX()) / 8.0D, origin.y(), origin.blockZ().shiftRight(3), ((origin.blockZ().limb(0) & 7L) + origin.subZ()) / 8.0D);
         }
         if (scale == 8.0D) {
             Int1088 x = origin.blockX().shiftLeftSaturated(3);
@@ -2780,8 +2721,10 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
             double fractionZ = origin.subZ() * 8.0D;
             boolean overflowX = !x.shiftRight(3).equals(origin.blockX());
             boolean overflowZ = !z.shiftRight(3).equals(origin.blockZ());
-            return SectorVec3.fromBlockAndFraction(overflowX ? x : x.addSaturated(Int1088.fromLong((long) fractionX)),
-                    overflowX ? (x.signum() < 0 ? 0.0D : Math.nextDown(1.0D)) : fractionX - Math.floor(fractionX), origin.y(),
+            return SectorVec3.fromBlockAndFraction(
+                    overflowX ? x : x.addSaturated(Int1088.fromLong((long) fractionX)),
+                    overflowX ? (x.signum() < 0 ? 0.0D : Math.nextDown(1.0D)) : fractionX - Math.floor(fractionX),
+                    origin.y(),
                     overflowZ ? z : z.addSaturated(Int1088.fromLong((long) fractionZ)),
                     overflowZ ? (z.signum() < 0 ? 0.0D : Math.nextDown(1.0D)) : fractionZ - Math.floor(fractionZ));
         }
@@ -2802,23 +2745,31 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
                 SectorVec3 origin = this.sectorPosition();
                 SectorVec3 destination = scalePortalPosition(origin, d0);
                 BlockPos blockpos1 = destination.blockPosition();
-                return this.getExitPortal(pDestination, blockpos1, flag2, worldborder).map((p_185941_) -> {
-                                                                                      BlockState blockstate = this.level.getBlockState(this.portalEntrancePos);
-                                                                                      Direction.Axis direction$axis;
-                                                                                      Vec3 vec3;
-                                                                                      if (blockstate.hasProperty(BlockStateProperties.HORIZONTAL_AXIS)) {
-                                                                                          direction$axis = blockstate.getValue(BlockStateProperties.HORIZONTAL_AXIS);
-                                                                                          BlockUtil.FoundRectangle blockutil$foundrectangle = BlockUtil.getLargestRectangleAround(this.portalEntrancePos, direction$axis, 21, Direction.Axis.Y, 21, (p_185959_) -> {
-                                                                                              return this.level.getBlockState(p_185959_) == blockstate;
-                                                                                          });
-                                                                                          vec3 = this.getRelativePortalPosition(direction$axis, blockutil$foundrectangle);
-                                                                                      } else {
-                                                                                          direction$axis = Direction.Axis.X;
-                                                                                          vec3 = new Vec3(0.5D, 0.0D, 0.0D);
-                                                                                      }
+                return this.getExitPortal(pDestination, blockpos1, flag2, worldborder)
+                        .map(p_185941_ -> {
+                            BlockState blockstate = this.level.getBlockState(this.portalEntrancePos);
+                            Direction.Axis direction$axis;
+                            Vec3 vec3;
+                            if (blockstate.hasProperty(BlockStateProperties.HORIZONTAL_AXIS)) {
+                                direction$axis = blockstate.getValue(BlockStateProperties.HORIZONTAL_AXIS);
+                                BlockUtil.FoundRectangle blockutil$foundrectangle =
+                                        BlockUtil.getLargestRectangleAround(
+                                                this.portalEntrancePos,
+                                                direction$axis,
+                                                21,
+                                                Direction.Axis.Y,
+                                                21,
+                                                p_185959_ -> {
+                                                    return this.level.getBlockState(p_185959_) == blockstate;
+                                                });
+                                vec3 = this.getRelativePortalPosition(direction$axis, blockutil$foundrectangle);
+                            } else {
+                                direction$axis = Direction.Axis.X;
+                                vec3 = new Vec3(0.5D, 0.0D, 0.0D);
+                            }
 
-                                                                                      return PortalShape.createPortalInfo(pDestination, p_185941_, direction$axis, vec3, this.getDimensions(this.getPose()), this.getDeltaMovement(), this.getYRot(), this.getXRot());
-                                                                                  })
+                            return PortalShape.createPortalInfo(pDestination, p_185941_, direction$axis, vec3, this.getDimensions(this.getPose()), this.getDeltaMovement(), this.getYRot(), this.getXRot());
+                        })
                         .orElse((PortalInfo) null);
             }
         } else {
@@ -2862,23 +2813,31 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     public void fillCrashReportCategory(CrashReportCategory pCategory) {
-        pCategory.setDetail("Entity Type", () -> {
-            return EntityType.getKey(this.getType()) + " (" + this.getClass().getCanonicalName() + ")";
-        });
+        pCategory.setDetail(
+                "Entity Type",
+                () -> {
+                    return EntityType.getKey(this.getType()) + " (" + this.getClass().getCanonicalName() + ")";
+                });
         pCategory.setDetail("Entity ID", this.id);
-        pCategory.setDetail("Entity Name", () -> {
-            return this.getName().getString();
-        });
+        pCategory.setDetail(
+                "Entity Name",
+                () -> {
+                    return this.getName().getString();
+                });
         pCategory.setDetail("Entity's Exact location", this.sectorPosition().toString());
         pCategory.setDetail("Entity's Block location", this.blockPosition().toString());
         Vec3 vec3 = this.getDeltaMovement();
         pCategory.setDetail("Entity's Momentum", String.format(Locale.ROOT, "%.2f, %.2f, %.2f", vec3.x, vec3.y, vec3.z));
-        pCategory.setDetail("Entity's Passengers", () -> {
-            return this.getPassengers().toString();
-        });
-        pCategory.setDetail("Entity's Vehicle", () -> {
-            return String.valueOf((Object) this.getVehicle());
-        });
+        pCategory.setDetail(
+                "Entity's Passengers",
+                () -> {
+                    return this.getPassengers().toString();
+                });
+        pCategory.setDetail(
+                "Entity's Vehicle",
+                () -> {
+                    return String.valueOf((Object) this.getVehicle());
+                });
     }
 
     public boolean displayFireAnimation() {
@@ -2915,9 +2874,10 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     public Component getDisplayName() {
-        return PlayerTeam.formatNameForTeam(this.getTeam(), this.getName()).withStyle((p_185975_) -> {
-            return p_185975_.withHoverEvent(this.createHoverEvent()).withInsertion(this.getStringUUID());
-        });
+        return PlayerTeam.formatNameForTeam(this.getTeam(), this.getName())
+                .withStyle(p_185975_ -> {
+                    return p_185975_.withHoverEvent(this.createHoverEvent()).withInsertion(this.getStringUUID());
+                });
     }
 
     public void setCustomName(@Nullable Component pName) {
@@ -2960,11 +2920,12 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     public void teleportTo(SectorVec3 position) {
         if (this.level instanceof ServerLevel) {
             this.moveTo(position, this.getYRot(), this.getXRot());
-            this.getSelfAndPassengers().forEach((p_185977_) -> {
-                for (Entity entity : p_185977_.passengers) {
-                    p_185977_.positionRider(entity);
-                }
-            });
+            this.getSelfAndPassengers()
+                    .forEach(p_185977_ -> {
+                        for (Entity entity : p_185977_.passengers) {
+                            p_185977_.positionRider(entity);
+                        }
+                    });
         }
     }
 
@@ -2994,18 +2955,19 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
                 double width = (double) Math.max(0.0F, entitydimensions1.width - entitydimensions.width) + 1.0E-6D;
                 double height = (double) Math.max(0.0F, entitydimensions1.height - entitydimensions.height) + 1.0E-6D;
                 VoxelShape candidate = Shapes.create(AABB.ofSize(localCenter, width, height, width));
-                SectorAABB search = SectorAABB.around(center.add(0.0D, -height / 2.0D, 0.0D), width, height)
-                                            .inflate((double) entitydimensions1.width, (double) entitydimensions1.height, (double) entitydimensions1.width);
+                SectorAABB search = SectorAABB.around(center.add(0.0D, -height / 2.0D, 0.0D), width, height).inflate((double) entitydimensions1.width, (double) entitydimensions1.height, (double) entitydimensions1.width);
                 VoxelShape obstacles = Shapes.empty();
                 for (VoxelShape shape : this.level.getSectorBlockCollisions(this, search, search.toLocalAABB(origin), origin)) {
                     for (AABB box : shape.toAabbs()) {
                         obstacles = Shapes.or(obstacles, Shapes.create(box.inflate((double) entitydimensions1.width / 2.0D, (double) entitydimensions1.height / 2.0D, (double) entitydimensions1.width / 2.0D)));
                     }
                 }
-                Shapes.join(candidate, obstacles, BooleanOp.ONLY_FIRST).closestPointTo(localCenter).ifPresent(point -> {
-                    Vec3 delta = point.subtract(localCenter);
-                    this.setSectorPosition(center.add(delta.x, delta.y - (double) entitydimensions1.height / 2.0D, delta.z));
-                });
+                Shapes.join(candidate, obstacles, BooleanOp.ONLY_FIRST)
+                        .closestPointTo(localCenter)
+                        .ifPresent(point -> {
+                            Vec3 delta = point.subtract(localCenter);
+                            this.setSectorPosition(center.add(delta.x, delta.y - (double) entitydimensions1.height / 2.0D, delta.z));
+                        });
                 return;
             }
         }
@@ -3069,8 +3031,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return SlotAccess.NULL;
     }
 
-    public void sendSystemMessage(Component pComponent) {
-    }
+    public void sendSystemMessage(Component pComponent) {}
 
     public Level getCommandSenderWorld() {
         return this.level;
@@ -3097,11 +3058,9 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         EnchantmentHelper.doPostDamageEffects(pAttacker, pTarget);
     }
 
-    public void startSeenByPlayer(ServerPlayer pServerPlayer) {
-    }
+    public void startSeenByPlayer(ServerPlayer pServerPlayer) {}
 
-    public void stopSeenByPlayer(ServerPlayer pServerPlayer) {
-    }
+    public void stopSeenByPlayer(ServerPlayer pServerPlayer) {}
 
     public float rotate(Rotation pTransformRotation) {
         float f = Mth.wrapDegrees(this.getYRot());
@@ -3184,17 +3143,17 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     public boolean hasExactlyOnePlayerPassenger() {
-        return this.getIndirectPassengersStream().filter((p_185943_) -> {
-                                                     return p_185943_ instanceof Player;
-                                                 })
-                       .count()
+        return this.getIndirectPassengersStream()
+                        .filter(p_185943_ -> {
+                            return p_185943_ instanceof Player;
+                        })
+                        .count()
                 == 1L;
     }
 
     public Entity getRootVehicle() {
         Entity entity;
-        for (entity = this; entity.isPassenger(); entity = entity.getVehicle()) {
-        }
+        for (entity = this; entity.isPassenger(); entity = entity.getVehicle()) {}
 
         return entity;
     }
@@ -3204,9 +3163,10 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     public boolean hasIndirectPassenger(Entity pEntity) {
-        return this.getIndirectPassengersStream().anyMatch((p_185946_) -> {
-            return p_185946_ == pEntity;
-        });
+        return this.getIndirectPassengersStream()
+                .anyMatch(p_185946_ -> {
+                    return p_185946_ == pEntity;
+                });
     }
 
     public boolean isControlledByLocalInstance() {
@@ -3230,11 +3190,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return new net.minecraft.world.phys.ExactVec3(this.getExactDismountLocationForPassenger(pPassenger));
     }
 
-    /**
-    * Exact split-coordinate dismount target.  The default preserves the
-    * passenger's own sub-block X/Z instead of reconstructing a global double
-    * that would snap onto the coarse double grid near 2^63.
-    */
+    /** Exact split-coordinate dismount target. The default preserves the passenger's own sub-block X/Z instead of reconstructing a global double that would snap onto the coarse double grid near 2^63. */
     public SectorVec3 getExactDismountLocationForPassenger(LivingEntity p_20124_) {
         return p_20124_.sectorPosition().withY(this.exactBoundingBox().maxY);
     }
@@ -3257,7 +3213,16 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     public CommandSourceStack createCommandSourceStack() {
-        return new CommandSourceStack(this, this.exactPositionVector(), this.getRotationVector(), this.level instanceof ServerLevel ? (ServerLevel) this.level : null, this.getPermissionLevel(), this.getName().getString(), this.getDisplayName(), this.level.getServer(), this);
+        return new CommandSourceStack(
+                this,
+                this.exactPositionVector(),
+                this.getRotationVector(),
+                this.level instanceof ServerLevel ? (ServerLevel) this.level : null,
+                this.getPermissionLevel(),
+                this.getName().getString(),
+                this.getDisplayName(),
+                this.level.getServer(),
+                this);
     }
 
     protected int getPermissionLevel() {
@@ -3352,19 +3317,18 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     /** Fluid scan over exact world block addresses; flow vectors remain local deltas. */
     private SectorAABB fluidScanBoundsSource;
+
     private SectorAABB fluidScanBounds;
 
     private boolean updateSectorFluidHeightAndDoFluidPushing(TagKey<Fluid> tag, double flowScale) {
-        if (this.touchingUnloadedChunk())
-            return false;
+        if (this.touchingUnloadedChunk()) return false;
         SectorAABB source = this.getSectorBoundingBox();
         if (source != this.fluidScanBoundsSource) {
             this.fluidScanBounds = source.inflate(-0.001D, -0.001D, -0.001D);
             this.fluidScanBoundsSource = source;
         }
         SectorAABB box = this.fluidScanBounds;
-        if (!isSafeEntityScan(box))
-            return false;
+        if (!isSafeEntityScan(box)) return false;
         double maxDepth = 0.0D;
         boolean pushed = this.isPushedByFluid();
         boolean found = false;
@@ -3444,8 +3408,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     public boolean touchingUnloadedChunk() {
         if (this.usesSectorPhysics()) {
             SectorAABB box = this.getSectorBoundingBox().inflate(1.0D, 1.0D, 1.0D);
-            return !this.level.hasChunksAt(box.minBlockXForRange(), box.minBlockZForRange(),
-                    box.maxBlockXForRangeInclusive(), box.maxBlockZForRangeInclusive());
+            return !this.level.hasChunksAt(box.minBlockXForRange(), box.minBlockZForRange(), box.maxBlockXForRangeInclusive(), box.maxBlockZForRangeInclusive());
         }
         AABB aabb = this.exactBoundingBox().inflate(1.0D);
         int i = Mth.floor(aabb.minX);
@@ -3497,18 +3460,15 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     /** Exact interpolation without subtracting large doubles. */
     @Nullable
     public final SectorVec3 interpolatedExactPosition(float partialTick) {
-        if (!this.hasSectorPosition())
-            return null;
+        if (!this.hasSectorPosition()) return null;
         SectorVec3 old = this.sectorPositionOld;
         return old == null ? this.sectorPosition() : old.lerpTo(this.sectorPosition(), (double) partialTick);
     }
 
     /** Sets the exact previous position for custom entities whose tick is driven by another entity. */
     public final void setOldExactPosition(SectorVec3 position) {
-        if (!this.usesSectorPhysics())
-            throw new IllegalStateException("Entity does not use sector physics");
-        if (position == null)
-            throw new NullPointerException("position");
+        if (!this.usesSectorPhysics()) throw new IllegalStateException("Entity does not use sector physics");
+        if (position == null) throw new NullPointerException("position");
         this.sectorPositionOld = position;
     }
 
@@ -3518,15 +3478,12 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     /** Exact local-frame entity query for gameplay ranges. */
-    public final <T extends Entity> List<T> getEntitiesInExactRange(Class<T> type, SectorAABB query,
-            Predicate<? super T> predicate) {
+    public final <T extends Entity> List<T> getEntitiesInExactRange(Class<T> type, SectorAABB query, Predicate<? super T> predicate) {
         SectorPhysicsOrigin origin = SectorPhysicsOrigin.from(this.sectorPosition());
         List<T> result = new java.util.ArrayList<>();
-        for (Entity candidate : this.level.getSectorEntities(this, query, query.toLocalAABB(origin), origin,
-                     candidate -> candidate != this && type.isInstance(candidate))) {
+        for (Entity candidate : this.level.getSectorEntities(this, query, query.toLocalAABB(origin), origin, candidate -> candidate != this && type.isInstance(candidate))) {
             T cast = type.cast(candidate);
-            if (predicate.test(cast))
-                result.add(cast);
+            if (predicate.test(cast)) result.add(cast);
         }
         return result;
     }
@@ -3617,8 +3574,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return this.blockPosition != null ? this.blockPosition.getZ() : this.positionBlockZ;
     }
 
-    public void checkDespawn() {
-    }
+    public void checkDespawn() {}
 
     public Vec3 getRopeHoldPosition(float pPartialTicks) {
         return this.getPosition(pPartialTicks).add(0.0D, (double) this.eyeHeight * 0.7D, 0.0D);

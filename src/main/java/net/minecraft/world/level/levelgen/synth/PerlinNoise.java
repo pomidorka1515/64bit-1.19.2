@@ -3,21 +3,24 @@ package net.minecraft.world.level.levelgen.synth;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.util.Pair;
+
 import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
 import it.unimi.dsi.fastutil.doubles.DoubleList;
 import it.unimi.dsi.fastutil.ints.IntBidirectionalIterator;
 import it.unimi.dsi.fastutil.ints.IntRBTreeSet;
 import it.unimi.dsi.fastutil.ints.IntSortedSet;
+
+import net.minecraft.core.Int1088;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.levelgen.PositionalRandomFactory;
+
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.stream.IntStream;
+
 import javax.annotation.Nullable;
-import net.minecraft.util.Mth;
-import net.minecraft.core.Int1088;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.levelgen.PositionalRandomFactory;
 
 public class PerlinNoise {
     private static final int ROUND_OFF = 33554432;
@@ -28,13 +31,17 @@ public class PerlinNoise {
     private final double lowestFreqInputFactor;
     private final double maxValue;
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public static PerlinNoise createLegacyForBlendedNoise(RandomSource pRandom, IntStream pOctaves) {
         return new PerlinNoise(pRandom, makeAmplitudes(new IntRBTreeSet(pOctaves.boxed().collect(ImmutableList.toImmutableList()))), false);
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public static PerlinNoise createLegacyForLegacyNetherBiome(RandomSource pRandom, int pFirstOctave, DoubleList pAmplitudes) {
         return new PerlinNoise(pRandom, Pair.of(pFirstOctave, pAmplitudes), false);
@@ -118,9 +125,11 @@ public class PerlinNoise {
                 }
             }
 
-            if (Arrays.stream(this.noiseLevels).filter(Objects::nonNull).count() != this.amplitudes.stream().filter((p_192897_) -> {
-                                                                                                                return p_192897_ != 0.0D;
-                                                                                                            })
+            if (Arrays.stream(this.noiseLevels).filter(Objects::nonNull).count()
+                    != this.amplitudes.stream()
+                            .filter(p_192897_ -> {
+                                return p_192897_ != 0.0D;
+                            })
                             .count()) {
                 throw new IllegalStateException("Failed to create correct number of noise levels for given non-zero amplitudes");
             }
@@ -147,7 +156,9 @@ public class PerlinNoise {
         return this.getValue(pX, pY, pZ, 0.0D, 0.0D, false);
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public double getValue(double pX, double pY, double pZ, double pYScale, double pYMax, boolean pUseFixedY) {
         double d0 = 0.0D;
@@ -207,41 +218,32 @@ public class PerlinNoise {
         double factor = this.lowestFreqValueFactor;
         for (int i = 0; i < this.noiseLevels.length; ++i) {
             ImprovedNoise noise = this.noiseLevels[i];
-            if (noise != null) value += this.amplitudes.getDouble(i) * NoiseSampling.sample(noise,
-                    x, scale, shiftX, y, yScale, shiftY, z, scale, shiftZ, this.firstOctave + i, 0.0D, 0.0D) * factor;
+            if (noise != null) value += this.amplitudes.getDouble(i) * NoiseSampling.sample(noise, x, scale, shiftX, y, yScale, shiftY, z, scale, shiftZ, this.firstOctave + i, 0.0D, 0.0D) * factor;
             factor /= 2.0D;
         }
         return value;
     }
 
     public double getValueScaled(Int1088 x, double scale, double shiftX, Int1088 y, double yScale, double shiftY, Int1088 z, double shiftZ) {
-        if (x.fitsLong() && y.fitsLong() && z.fitsLong())
-            return getValueScaled(x.lowLimb(), scale, shiftX, y.lowLimb(), yScale, shiftY, z.lowLimb(), shiftZ);
+        if (x.fitsLong() && y.fitsLong() && z.fitsLong()) return getValueScaled(x.lowLimb(), scale, shiftX, y.lowLimb(), yScale, shiftY, z.lowLimb(), shiftZ);
         double value = 0, factor = this.lowestFreqValueFactor;
         for (int i = 0; i < this.noiseLevels.length; ++i) {
             ImprovedNoise noise = this.noiseLevels[i];
-            if (noise != null) value += this.amplitudes.getDouble(i) * NoiseSampling.sample(noise,
-                    x, scale, shiftX, y, yScale, shiftY, z, scale, shiftZ,
-                    this.firstOctave + i, 0, 0) * factor;
+            if (noise != null) value += this.amplitudes.getDouble(i) * NoiseSampling.sample(noise, x, scale, shiftX, y, yScale, shiftY, z, scale, shiftZ, this.firstOctave + i, 0, 0) * factor;
             factor /= 2;
         }
         return value;
     }
 
-    public double getValueScaled(long[] x, int xo, int xl, double scale, double shiftX,
-                                 long[] y, int yo, int yl, double yScale, double shiftY,
-                                 long[] z, int zo, int zl, double shiftZ) {
+    public double getValueScaled(long[] x, int xo, int xl, double scale, double shiftX, long[] y, int yo, int yl, double yScale, double shiftY, long[] z, int zo, int zl, double shiftZ) {
         double value = 0, factor = this.lowestFreqValueFactor;
         for (int i = 0; i < this.noiseLevels.length; ++i) {
             ImprovedNoise noise = this.noiseLevels[i];
-            if (noise != null) value += this.amplitudes.getDouble(i) * NoiseSampling.sample(noise,
-                    x, xo, xl, scale, shiftX, y, yo, yl, yScale, shiftY, z, zo, zl, scale, shiftZ,
-                    this.firstOctave + i, 0, 0) * factor;
+            if (noise != null) value += this.amplitudes.getDouble(i) * NoiseSampling.sample(noise, x, xo, xl, scale, shiftX, y, yo, yl, yScale, shiftY, z, zo, zl, scale, shiftZ, this.firstOctave + i, 0, 0) * factor;
             factor /= 2;
         }
         return value;
     }
-
 
     private double edgeValue(double p_210650_) {
         double d0 = 0.0D;
@@ -279,10 +281,12 @@ public class PerlinNoise {
     @VisibleForTesting
     public void parityConfigString(StringBuilder p_192891_) {
         p_192891_.append("PerlinNoise{");
-        List<String> list = this.amplitudes.stream().map((p_192889_) -> {
-                                                        return String.format(Locale.ROOT, "%.2f", p_192889_);
-                                                    })
-                                    .toList();
+        List<String> list =
+                this.amplitudes.stream()
+                        .map(p_192889_ -> {
+                            return String.format(Locale.ROOT, "%.2f", p_192889_);
+                        })
+                        .toList();
         p_192891_.append("first octave: ").append(this.firstOctave).append(", amplitudes: ").append((Object) list).append(", noise levels: [");
 
         for (int i = 0; i < this.noiseLevels.length; ++i) {

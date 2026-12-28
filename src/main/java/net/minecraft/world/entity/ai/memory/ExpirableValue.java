@@ -2,8 +2,10 @@ package net.minecraft.world.entity.ai.memory;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Optional;
+
 import net.minecraft.util.VisibleForDebug;
+
+import java.util.Optional;
 
 public class ExpirableValue<T> {
     private final T value;
@@ -50,16 +52,23 @@ public class ExpirableValue<T> {
     }
 
     public static <T> Codec<ExpirableValue<T>> codec(Codec<T> pValueCodec) {
-        return RecordCodecBuilder.create((p_26308_) -> {
-            return p_26308_.group(pValueCodec.fieldOf("value").forGetter((p_148193_) -> {
-                               return p_148193_.value;
-                           }),
-                                   Codec.LONG.optionalFieldOf("ttl").forGetter((p_148187_) -> {
-                                       return p_148187_.canExpire() ? Optional.of(p_148187_.timeToLive) : Optional.empty();
-                                   }))
-                    .apply(p_26308_, (p_148189_, p_148190_) -> {
-                        return new ExpirableValue<>(p_148189_, p_148190_.orElse(Long.MAX_VALUE));
-                    });
+        return RecordCodecBuilder.create(p_26308_ -> {
+            return p_26308_.group(
+                            pValueCodec
+                                    .fieldOf("value")
+                                    .forGetter(p_148193_ -> {
+                                        return p_148193_.value;
+                                    }),
+                            Codec.LONG
+                                    .optionalFieldOf("ttl")
+                                    .forGetter(p_148187_ -> {
+                                        return p_148187_.canExpire() ? Optional.of(p_148187_.timeToLive) : Optional.empty();
+                                    }))
+                    .apply(
+                            p_26308_,
+                            (p_148189_, p_148190_) -> {
+                                return new ExpirableValue<>(p_148189_, p_148190_.orElse(Long.MAX_VALUE));
+                            });
         });
     }
 }

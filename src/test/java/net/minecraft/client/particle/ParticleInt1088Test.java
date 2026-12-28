@@ -3,13 +3,16 @@ package net.minecraft.client.particle;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import java.util.ArrayList;
-import java.util.List;
+
 import net.minecraft.client.Camera;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
+
 import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
 
 class ParticleInt1088Test {
     private static volatile double allocationSink;
@@ -18,13 +21,17 @@ class ParticleInt1088Test {
     void renderPositionQueriesAllocateNothingAfterTickSnapshotsAreWarm() {
         var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
         bean.setThreadAllocatedMemoryEnabled(true);
-        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(160),
-                Int1088.ONE.shiftLeftSaturated(1024).negate()}) {
+        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(160), Int1088.ONE.shiftLeftSaturated(1024).negate()}) {
             SectorVec3 spawn = SectorVec3.fromBlockAndFraction(base, 0.75, 64.5, base, 0.25);
             Probe particle = Particle.createAt(spawn, Probe::new);
             particle.x = 0.5;
             particle.z = -0.5;
-            Camera camera = new Camera() {{ setPosition(spawn); }};
+            Camera camera =
+                    new Camera() {
+                        {
+                            setPosition(spawn);
+                        }
+                    };
             for (int i = 0; i < 100000; ++i) allocationSink = query(particle, camera, i);
             long before = bean.getThreadAllocatedBytes(Thread.currentThread().getId());
             for (int i = 0; i < 100000; ++i) allocationSink = query(particle, camera, i);
@@ -41,15 +48,19 @@ class ParticleInt1088Test {
 
     @Test
     void repeatedRenderQueriesReuseSnapshotsAndPreserveWorldEdgeInterpolation() {
-        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.MIN, Int1088.MAX,
-                Int1088.ONE.shiftLeftSaturated(1024)}) {
+        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.MIN, Int1088.MAX, Int1088.ONE.shiftLeftSaturated(1024)}) {
             SectorVec3 spawn = SectorVec3.fromBlockAndFraction(base, 0.75, 64.5, base, 0.25);
             Probe particle = Particle.createAt(spawn, Probe::new);
             particle.x = 2.5;
             particle.z = -2.5;
             SectorVec3 position = particle.exactPosition();
             assertSame(position, particle.exactPosition());
-            Camera camera = new Camera() {{ setPosition(spawn); }};
+            Camera camera =
+                    new Camera() {
+                        {
+                            setPosition(spawn);
+                        }
+                    };
             for (float tick : new float[] {0, 0.25F, 0.5F, 1}) {
                 Vec3 expected = particle.interpolatedExactPosition(tick).relativeTo(spawn);
                 Vec3 actual = particle.cameraRelativePosition(camera, tick);
@@ -76,13 +87,15 @@ class ParticleInt1088Test {
                     // Move the camera with the interpolated particle: the emitted quad
                     // must remain identical even when either crosses a block boundary.
                     SectorVec3 cameraPosition = origin.add(0.5D * tick - 2, 0.25D * tick - 1, -0.5D * tick + 3);
-                    Camera camera = new Camera() {
-                        { this.setPosition(cameraPosition); }
-                    };
+                    Camera camera =
+                            new Camera() {
+                                {
+                                    this.setPosition(cameraPosition);
+                                }
+                            };
                     CapturedVertices vertices = new CapturedVertices();
                     particle.render(vertices, camera, tick);
-                    assertEquals(List.of(new Vec3(1.5, 0.5, -3), new Vec3(1.5, 1.5, -3),
-                            new Vec3(2.5, 1.5, -3), new Vec3(2.5, 0.5, -3)), vertices.positions);
+                    assertEquals(List.of(new Vec3(1.5, 0.5, -3), new Vec3(1.5, 1.5, -3), new Vec3(2.5, 1.5, -3), new Vec3(2.5, 0.5, -3)), vertices.positions);
                     assertEquals(4, vertices.completed);
                 }
             }
@@ -91,9 +104,7 @@ class ParticleInt1088Test {
 
     @Test
     void localMotionInterpolationAndBlockQueriesRetainFullWidthAnchors() {
-        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.of(-1, 123),
-                Int1088.of(Long.MAX_VALUE, -123), Int1088.MIN.add(Int1088.fromLong(8)),
-                Int1088.MAX.subtract(Int1088.fromLong(8))}) {
+        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.of(-1, 123), Int1088.of(Long.MAX_VALUE, -123), Int1088.MIN.add(Int1088.fromLong(8)), Int1088.MAX.subtract(Int1088.fromLong(8))}) {
             SectorVec3 spawn = SectorVec3.fromBlockAndFraction(base, 0.75D, 64.5D, base, 0.25D);
             Probe particle = Particle.createAt(spawn, Probe::new);
             particle.move(0.5D, 0.25D, -0.5D);
@@ -114,14 +125,21 @@ class ParticleInt1088Test {
     void nestedProviderContextsRestoreOnSuccessAndFailure() {
         SectorVec3 outer = SectorVec3.fromBlockAndFraction(Int1088.of(-1, 8), 0.25D, 64, Int1088.ZERO, 0);
         SectorVec3 inner = outer.add(2, 1, -2);
-        Particle.createAt(outer, () -> {
-            assertEquals(inner.blockPosition(), Particle.createAt(inner, Probe::new).blockPosition());
-            assertThrows(IllegalStateException.class, () -> Particle.createAt(inner, () -> {
-                throw new IllegalStateException();
-            }));
-            assertEquals(outer.blockPosition(), new Probe().blockPosition());
-            return new Probe();
-        });
+        Particle.createAt(
+                outer,
+                () -> {
+                    assertEquals(inner.blockPosition(), Particle.createAt(inner, Probe::new).blockPosition());
+                    assertThrows(
+                            IllegalStateException.class,
+                            () ->
+                                    Particle.createAt(
+                                            inner,
+                                            () -> {
+                                                throw new IllegalStateException();
+                                            }));
+                    assertEquals(outer.blockPosition(), new Probe().blockPosition());
+                    return new Probe();
+                });
         assertEquals(Int1088.ZERO, new Probe().blockPosition().getX());
     }
 
@@ -131,8 +149,7 @@ class ParticleInt1088Test {
             this.hasPhysics = false;
         }
 
-        public void render(VertexConsumer buffer, Camera camera, float partialTick) {
-        }
+        public void render(VertexConsumer buffer, Camera camera, float partialTick) {}
 
         public ParticleRenderType getRenderType() {
             return ParticleRenderType.NO_RENDER;
@@ -146,12 +163,29 @@ class ParticleInt1088Test {
             this.quadSize = 0.5F;
         }
 
-        protected float getU0() { return 0; }
-        protected float getU1() { return 1; }
-        protected float getV0() { return 0; }
-        protected float getV1() { return 1; }
-        public int getLightColor(float partialTick) { return 0; }
-        public ParticleRenderType getRenderType() { return ParticleRenderType.NO_RENDER; }
+        protected float getU0() {
+            return 0;
+        }
+
+        protected float getU1() {
+            return 1;
+        }
+
+        protected float getV0() {
+            return 0;
+        }
+
+        protected float getV1() {
+            return 1;
+        }
+
+        public int getLightColor(float partialTick) {
+            return 0;
+        }
+
+        public ParticleRenderType getRenderType() {
+            return ParticleRenderType.NO_RENDER;
+        }
     }
 
     private static class CapturedVertices implements VertexConsumer {
@@ -164,13 +198,32 @@ class ParticleInt1088Test {
             return this;
         }
 
-        public VertexConsumer color(int r, int g, int b, int a) { return this; }
-        public VertexConsumer uv(float u, float v) { return this; }
-        public VertexConsumer overlayCoords(int u, int v) { return this; }
-        public VertexConsumer uv2(int u, int v) { return this; }
-        public VertexConsumer normal(float x, float y, float z) { return this; }
-        public void endVertex() { ++this.completed; }
+        public VertexConsumer color(int r, int g, int b, int a) {
+            return this;
+        }
+
+        public VertexConsumer uv(float u, float v) {
+            return this;
+        }
+
+        public VertexConsumer overlayCoords(int u, int v) {
+            return this;
+        }
+
+        public VertexConsumer uv2(int u, int v) {
+            return this;
+        }
+
+        public VertexConsumer normal(float x, float y, float z) {
+            return this;
+        }
+
+        public void endVertex() {
+            ++this.completed;
+        }
+
         public void defaultColor(int r, int g, int b, int a) {}
+
         public void unsetDefaultColor() {}
     }
 }

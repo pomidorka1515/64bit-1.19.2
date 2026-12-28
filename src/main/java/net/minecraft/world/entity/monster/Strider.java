@@ -1,10 +1,7 @@
 package net.minecraft.world.entity.monster;
 
-import net.minecraft.world.phys.SectorVec3;
-
 import com.google.common.collect.Sets;
-import java.util.Set;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -54,7 +51,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -67,8 +63,13 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+
+import java.util.Set;
+
+import javax.annotation.Nullable;
 
 public class Strider extends Animal implements ItemSteerable, Saddleable {
     private static final float SUFFOCATE_STEERING_MODIFIER = 0.23F;
@@ -80,10 +81,8 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
     private static final EntityDataAccessor<Boolean> DATA_SUFFOCATING = SynchedEntityData.defineId(Strider.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_SADDLE_ID = SynchedEntityData.defineId(Strider.class, EntityDataSerializers.BOOLEAN);
     private final ItemBasedSteering steering = new ItemBasedSteering(this.entityData, DATA_BOOST_TIME, DATA_SADDLE_ID);
-    @Nullable
-    private TemptGoal temptGoal;
-    @Nullable
-    private PanicGoal panicGoal;
+    @Nullable private TemptGoal temptGoal;
+    @Nullable private PanicGoal panicGoal;
 
     public Strider(EntityType<? extends Strider> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
@@ -195,7 +194,14 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
     }
 
     public Vec3 getDismountLocationForPassenger(LivingEntity pLivingEntity) {
-        Vec3[] avec3 = new Vec3[] {getCollisionHorizontalEscapeVector((double) this.getBbWidth(), (double) pLivingEntity.getBbWidth(), pLivingEntity.getYRot()), getCollisionHorizontalEscapeVector((double) this.getBbWidth(), (double) pLivingEntity.getBbWidth(), pLivingEntity.getYRot() - 22.5F), getCollisionHorizontalEscapeVector((double) this.getBbWidth(), (double) pLivingEntity.getBbWidth(), pLivingEntity.getYRot() + 22.5F), getCollisionHorizontalEscapeVector((double) this.getBbWidth(), (double) pLivingEntity.getBbWidth(), pLivingEntity.getYRot() - 45.0F), getCollisionHorizontalEscapeVector((double) this.getBbWidth(), (double) pLivingEntity.getBbWidth(), pLivingEntity.getYRot() + 45.0F)};
+        Vec3[] avec3 =
+                new Vec3[] {
+                    getCollisionHorizontalEscapeVector((double) this.getBbWidth(), (double) pLivingEntity.getBbWidth(), pLivingEntity.getYRot()),
+                    getCollisionHorizontalEscapeVector((double) this.getBbWidth(), (double) pLivingEntity.getBbWidth(), pLivingEntity.getYRot() - 22.5F),
+                    getCollisionHorizontalEscapeVector((double) this.getBbWidth(), (double) pLivingEntity.getBbWidth(), pLivingEntity.getYRot() + 22.5F),
+                    getCollisionHorizontalEscapeVector((double) this.getBbWidth(), (double) pLivingEntity.getBbWidth(), pLivingEntity.getYRot() - 45.0F),
+                    getCollisionHorizontalEscapeVector((double) this.getBbWidth(), (double) pLivingEntity.getBbWidth(), pLivingEntity.getYRot() + 45.0F)
+                };
         Set<BlockPos> set = Sets.newLinkedHashSet();
         double d0 = this.exactBoundingBox().maxY;
         double d1 = this.exactBoundingBox().minY - 0.5D;
@@ -233,7 +239,14 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
     /** Exact split-coordinate strider dismount target from long block offsets only. */
     @Override
     public SectorVec3 getExactDismountLocationForPassenger(LivingEntity passenger) {
-        Vec3[] avec3 = new Vec3[] {getCollisionHorizontalEscapeVector((double) this.getBbWidth(), (double) passenger.getBbWidth(), passenger.getYRot()), getCollisionHorizontalEscapeVector((double) this.getBbWidth(), (double) passenger.getBbWidth(), passenger.getYRot() - 22.5F), getCollisionHorizontalEscapeVector((double) this.getBbWidth(), (double) passenger.getBbWidth(), passenger.getYRot() + 22.5F), getCollisionHorizontalEscapeVector((double) this.getBbWidth(), (double) passenger.getBbWidth(), passenger.getYRot() - 45.0F), getCollisionHorizontalEscapeVector((double) this.getBbWidth(), (double) passenger.getBbWidth(), passenger.getYRot() + 45.0F)};
+        Vec3[] avec3 =
+                new Vec3[] {
+                    getCollisionHorizontalEscapeVector((double) this.getBbWidth(), (double) passenger.getBbWidth(), passenger.getYRot()),
+                    getCollisionHorizontalEscapeVector((double) this.getBbWidth(), (double) passenger.getBbWidth(), passenger.getYRot() - 22.5F),
+                    getCollisionHorizontalEscapeVector((double) this.getBbWidth(), (double) passenger.getBbWidth(), passenger.getYRot() + 22.5F),
+                    getCollisionHorizontalEscapeVector((double) this.getBbWidth(), (double) passenger.getBbWidth(), passenger.getYRot() - 45.0F),
+                    getCollisionHorizontalEscapeVector((double) this.getBbWidth(), (double) passenger.getBbWidth(), passenger.getYRot() + 45.0F)
+                };
         Set<BlockPos> set = Sets.newLinkedHashSet();
         double d0 = this.exactBoundingBox().maxY;
         double d1 = this.exactBoundingBox().minY - 0.5D;
@@ -252,8 +265,7 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
             if (!this.level.getFluidState(blockpos).is(FluidTags.LAVA)) {
                 double d3 = this.level.getBlockFloorHeight(blockpos);
                 if (DismountHelper.isBlockFloorValid(d3)) {
-                    SectorVec3 candidate = SectorVec3.fromBlockAndFraction(
-                            blockpos.getX(), 0.5D, (double) blockpos.getY() + d3, blockpos.getZ(), 0.5D);
+                    SectorVec3 candidate = SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.5D, (double) blockpos.getY() + d3, blockpos.getZ(), 0.5D);
                     for (Pose pose : passenger.getDismountPoses()) {
                         if (DismountHelper.canExactDismountTo(this.level, passenger, candidate, pose)) {
                             passenger.setPose(pose);

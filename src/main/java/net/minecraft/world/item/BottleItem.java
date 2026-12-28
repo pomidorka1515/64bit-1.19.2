@@ -1,6 +1,5 @@
 package net.minecraft.world.item;
 
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -19,15 +18,21 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
+import java.util.List;
+
 public class BottleItem extends Item {
     public BottleItem(Item.Properties pProperties) {
         super(pProperties);
     }
 
     public InteractionResultHolder<ItemStack> use(Level pLevel, Player pPlayer, InteractionHand pHand) {
-        List<AreaEffectCloud> list = pLevel.getEntitiesOfClass(AreaEffectCloud.class, pPlayer.exactBoundingBox().inflate(2.0D), (p_40650_) -> {
-            return p_40650_ != null && p_40650_.isAlive() && p_40650_.getOwner() instanceof EnderDragon;
-        });
+        List<AreaEffectCloud> list =
+                pLevel.getEntitiesOfClass(
+                        AreaEffectCloud.class,
+                        pPlayer.exactBoundingBox().inflate(2.0D),
+                        p_40650_ -> {
+                            return p_40650_ != null && p_40650_.isAlive() && p_40650_.getOwner() instanceof EnderDragon;
+                        });
         ItemStack itemstack = pPlayer.getItemInHand(pHand);
         if (!list.isEmpty()) {
             AreaEffectCloud areaeffectcloud = list.get(0);

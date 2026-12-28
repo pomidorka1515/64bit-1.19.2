@@ -1,9 +1,7 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
-import java.util.Optional;
-import java.util.function.Function;
-import java.util.function.Predicate;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
@@ -52,6 +50,10 @@ import net.minecraft.world.level.levelgen.feature.configurations.TreeConfigurati
 import net.minecraft.world.level.levelgen.feature.configurations.TwistingVinesConfig;
 import net.minecraft.world.level.levelgen.feature.configurations.UnderwaterMagmaConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.VegetationPatchConfiguration;
+
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
 public abstract class Feature<FC extends FeatureConfiguration> {
     public static final Feature<NoneFeatureConfiguration> NO_OP = register("no_op", new NoOpFeature(NoneFeatureConfiguration.CODEC));
@@ -122,9 +124,14 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     }
 
     public Feature(Codec<FC> pCodec) {
-        this.configuredCodec = pCodec.fieldOf("config").xmap((p_65806_) -> {
-                                                             return new ConfiguredFeature<>(this, p_65806_);
-                                                         }, ConfiguredFeature::config).codec();
+        this.configuredCodec =
+                pCodec.fieldOf("config")
+                        .xmap(
+                                p_65806_ -> {
+                                    return new ConfiguredFeature<>(this, p_65806_);
+                                },
+                                ConfiguredFeature::config)
+                        .codec();
     }
 
     public Codec<ConfiguredFeature<FC, Feature<FC>>> configuredCodec() {
@@ -136,7 +143,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     }
 
     public static Predicate<BlockState> isReplaceable(TagKey<Block> pBlockTag) {
-        return (p_204739_) -> {
+        return p_204739_ -> {
             return !p_204739_.is(pBlockTag);
         };
     }

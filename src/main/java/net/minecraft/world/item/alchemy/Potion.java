@@ -1,15 +1,17 @@
 package net.minecraft.world.item.alchemy;
 
 import com.google.common.collect.ImmutableList;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
 
+import java.util.List;
+
+import javax.annotation.Nullable;
+
 public class Potion {
-    @Nullable
-    private final String name;
+    @Nullable private final String name;
     private final ImmutableList<MobEffectInstance> effects;
 
     public static Potion byName(String pName) {

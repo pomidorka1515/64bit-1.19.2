@@ -6,6 +6,15 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.GsonHelper;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
+import org.apache.commons.io.IOUtils;
+import org.slf4j.Logger;
+
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -15,13 +24,8 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import org.apache.commons.io.IOUtils;
-import org.slf4j.Logger;
 
 @OnlyIn(Dist.CLIENT)
 public class AssetIndex {
@@ -29,8 +33,7 @@ public class AssetIndex {
     private final Map<String, File> rootFiles = Maps.newHashMap();
     private final Map<ResourceLocation, File> namespacedFiles = Maps.newHashMap();
 
-    protected AssetIndex() {
-    }
+    protected AssetIndex() {}
 
     public AssetIndex(File pAssetDirectory, String pIndex) {
         File file1 = new File(pAssetDirectory, "objects");
@@ -75,10 +78,11 @@ public class AssetIndex {
     }
 
     public Collection<ResourceLocation> getFiles(String pPath, String pNamespace, Predicate<ResourceLocation> pFilter) {
-        return this.namespacedFiles.keySet().stream().filter((p_118541_) -> {
-                                                         String s = p_118541_.getPath();
-                                                         return p_118541_.getNamespace().equals(pNamespace) && !s.endsWith(".mcmeta") && s.startsWith(pPath + "/") && pFilter.test(p_118541_);
-                                                     })
+        return this.namespacedFiles.keySet().stream()
+                .filter(p_118541_ -> {
+                    String s = p_118541_.getPath();
+                    return p_118541_.getNamespace().equals(pNamespace) && !s.endsWith(".mcmeta") && s.startsWith(pPath + "/") && pFilter.test(p_118541_);
+                })
                 .collect(Collectors.toList());
     }
 }

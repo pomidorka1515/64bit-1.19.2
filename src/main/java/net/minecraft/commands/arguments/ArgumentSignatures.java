@@ -2,11 +2,13 @@ package net.minecraft.commands.arguments;
 
 import com.mojang.brigadier.context.ParsedArgument;
 import com.mojang.datafixers.util.Pair;
-import java.util.ArrayList;
-import java.util.List;
+
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.PreviewableCommand;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public record ArgumentSignatures(List<ArgumentSignatures.Entry> entries) {
     public static final ArgumentSignatures EMPTY = new ArgumentSignatures(List.of());
@@ -28,23 +30,28 @@ public record ArgumentSignatures(List<ArgumentSignatures.Entry> entries) {
     }
 
     public void write(FriendlyByteBuf pBuffer) {
-        pBuffer.writeCollection(this.entries, (p_241214_, p_241215_) -> {
-            p_241215_.write(p_241214_);
-        });
+        pBuffer.writeCollection(
+                this.entries,
+                (p_241214_, p_241215_) -> {
+                    p_241215_.write(p_241214_);
+                });
     }
 
     public static boolean hasSignableArguments(PreviewableCommand<?> pCommand) {
-        return pCommand.arguments().stream().anyMatch((p_242699_) -> {
-            return p_242699_.previewType() instanceof SignedArgument;
-        });
+        return pCommand.arguments().stream()
+                .anyMatch(p_242699_ -> {
+                    return p_242699_.previewType() instanceof SignedArgument;
+                });
     }
 
     public static ArgumentSignatures signCommand(PreviewableCommand<?> pCommand, ArgumentSignatures.Signer pSigner) {
-        List<ArgumentSignatures.Entry> list = collectPlainSignableArguments(pCommand).stream().map((p_242081_) -> {
-                                                                                                   MessageSignature messagesignature = pSigner.sign(p_242081_.getFirst(), p_242081_.getSecond());
-                                                                                                   return new ArgumentSignatures.Entry(p_242081_.getFirst(), messagesignature);
-                                                                                               })
-                                                      .toList();
+        List<ArgumentSignatures.Entry> list =
+                collectPlainSignableArguments(pCommand).stream()
+                        .map(p_242081_ -> {
+                            MessageSignature messagesignature = pSigner.sign(p_242081_.getFirst(), p_242081_.getSecond());
+                            return new ArgumentSignatures.Entry(p_242081_.getFirst(), messagesignature);
+                        })
+                        .toList();
         return new ArgumentSignatures(list);
     }
 

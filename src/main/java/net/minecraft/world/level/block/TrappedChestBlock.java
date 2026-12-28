@@ -16,9 +16,11 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class TrappedChestBlock extends ChestBlock {
     public TrappedChestBlock(BlockBehaviour.Properties p_57573_) {
-        super(p_57573_, () -> {
-            return BlockEntityType.TRAPPED_CHEST;
-        });
+        super(
+                p_57573_,
+                () -> {
+                    return BlockEntityType.TRAPPED_CHEST;
+                });
     }
 
     public BlockEntity newBlockEntity(BlockPos pPos, BlockState pState) {

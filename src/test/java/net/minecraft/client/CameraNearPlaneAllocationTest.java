@@ -1,16 +1,18 @@
 package net.minecraft.client;
 
-import java.util.Random;
-import net.minecraft.world.phys.Vec3;
-import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
+
+import net.minecraft.world.phys.Vec3;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.Random;
 
 class CameraNearPlaneAllocationTest {
     @Test
     void fusedPlaneCoordinatesMatchOriginalOperationsBitForBit() {
         Random random = new Random(9182);
-        double[] special = {0, -0.0, Double.MIN_VALUE, -Double.MIN_VALUE,
-                Double.MAX_VALUE, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NaN};
+        double[] special = {0, -0.0, Double.MIN_VALUE, -Double.MIN_VALUE, Double.MAX_VALUE, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NaN};
         for (int i = 0; i < 2000; ++i) {
             Vec3 forward = vector(random, special, i);
             Vec3 left = vector(random, special, i);
@@ -27,9 +29,7 @@ class CameraNearPlaneAllocationTest {
     }
 
     private static Vec3 vector(Random random, double[] special, int run) {
-        return run % 2 == 0 ? new Vec3(special[random.nextInt(special.length)],
-                special[random.nextInt(special.length)], special[random.nextInt(special.length)])
-                : new Vec3(random.nextDouble(), random.nextDouble(), random.nextDouble());
+        return run % 2 == 0 ? new Vec3(special[random.nextInt(special.length)], special[random.nextInt(special.length)], special[random.nextInt(special.length)]) : new Vec3(random.nextDouble(), random.nextDouble(), random.nextDouble());
     }
 
     private static void bits(Vec3 expected, Vec3 actual) {

@@ -6,7 +6,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
 public class ModelLocationUtils {
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public static ResourceLocation decorateBlockModelLocation(String pBlockModelLocation) {
         return new ResourceLocation("minecraft", "block/" + pBlockModelLocation);

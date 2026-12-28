@@ -1,7 +1,5 @@
 package net.minecraft.world.level;
 
-import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
@@ -18,6 +16,10 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.List;
+
+import javax.annotation.Nullable;
+
 public class PathNavigationRegion implements BlockGetter, CollisionGetter {
     protected final Int1088 centerX;
     protected final Int1088 centerZ;
@@ -33,8 +35,7 @@ public class PathNavigationRegion implements BlockGetter, CollisionGetter {
         Int1088 j = SectionPos.blockToSectionCoord(pOffsetPos.getZ());
         int width = snapshotSize(this.centerX, i);
         int depth = snapshotSize(this.centerZ, j);
-        if ((long) width * depth > Integer.MAX_VALUE)
-            throw new IllegalArgumentException("Pathfinding snapshot exceeds local volume budget");
+        if ((long) width * depth > Integer.MAX_VALUE) throw new IllegalArgumentException("Pathfinding snapshot exceeds local volume budget");
         this.chunks = new ChunkAccess[width][depth];
         ChunkSource chunksource = pLevel.getChunkSource();
         this.allEmpty = true;
@@ -60,11 +61,9 @@ public class PathNavigationRegion implements BlockGetter, CollisionGetter {
 
     /** Bounds allocation by local span, independently of either coordinate's high word. */
     private static int snapshotSize(Int1088 first, Int1088 last) {
-        if (first.compareTo(last) > 0)
-            throw new IllegalArgumentException("Reversed pathfinding snapshot range");
+        if (first.compareTo(last) > 0) throw new IllegalArgumentException("Reversed pathfinding snapshot range");
         long span = WorldBounds.signedDifferenceAsLong(last, first);
-        if (span > (WorldBounds.MAX_SAFE_LOCAL_SPAN >> 4))
-            throw new IllegalArgumentException("Pathfinding snapshot exceeds safe local span");
+        if (span > (WorldBounds.MAX_SAFE_LOCAL_SPAN >> 4)) throw new IllegalArgumentException("Pathfinding snapshot exceeds safe local span");
         return Math.toIntExact(span + 1L);
     }
 
@@ -74,20 +73,14 @@ public class PathNavigationRegion implements BlockGetter, CollisionGetter {
     }
 
     /**
-    * The region is a snapshot of the chunks available when the search begins.
-    * Missing snapshot entries have the same void-air/empty-fluid result as
-    * the usual empty-chunk result, but constructing an EmptyLevelChunk for every
-    * path-node probe allocates a complete 24-section LevelChunk. A path search
-    * can inspect a missing edge chunk thousands of times, making those
-    * throwaway chunks a severe server-tick spike.
-    */
+     * The region is a snapshot of the chunks available when the search begins. Missing snapshot entries have the same void-air/empty-fluid result as the usual empty-chunk result, but constructing an EmptyLevelChunk for every path-node
+     * probe allocates a complete 24-section LevelChunk. A path search can inspect a missing edge chunk thousands of times, making those throwaway chunks a severe server-tick spike.
+     */
     @Nullable
     private ChunkAccess getChunk(Int1088 pX, Int1088 pZ) {
         long i = WorldBounds.signedDifferenceAsLong(pX, this.centerX);
         long j = WorldBounds.signedDifferenceAsLong(pZ, this.centerZ);
-        return i >= 0 && i < this.chunks.length && j >= 0 && j < this.chunks[(int) i].length
-                ? this.chunks[(int) i][(int) j]
-                : null;
+        return i >= 0 && i < this.chunks.length && j >= 0 && j < this.chunks[(int) i].length ? this.chunks[(int) i][(int) j] : null;
     }
 
     public WorldBorder getWorldBorder() {

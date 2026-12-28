@@ -41,10 +41,16 @@ public class SporeBlossomBlock extends Block {
         BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
 
         for (int l = 0; l < 14; ++l) {
-            blockpos$mutableblockpos.set(net.minecraft.world.level.WorldBounds.addBlockOffset(i, Mth.nextInt(p_222506_, -10, 10)), j - p_222506_.nextInt(10), net.minecraft.world.level.WorldBounds.addBlockOffset(k, Mth.nextInt(p_222506_, -10, 10)));
+            blockpos$mutableblockpos.set(
+                    net.minecraft.world.level.WorldBounds.addBlockOffset(i, Mth.nextInt(p_222506_, -10, 10)), j - p_222506_.nextInt(10), net.minecraft.world.level.WorldBounds.addBlockOffset(k, Mth.nextInt(p_222506_, -10, 10)));
             BlockState blockstate = p_222504_.getBlockState(blockpos$mutableblockpos);
             if (!blockstate.isCollisionShapeFullBlock(p_222504_, blockpos$mutableblockpos)) {
-                p_222504_.addParticle(ParticleTypes.SPORE_BLOSSOM_AIR, SectorVec3.fromBlockAndFraction(blockpos$mutableblockpos.getX(), p_222506_.nextDouble(), (double) blockpos$mutableblockpos.getY() + p_222506_.nextDouble(), blockpos$mutableblockpos.getZ(), p_222506_.nextDouble()), 0.0D, 0.0D, 0.0D);
+                p_222504_.addParticle(
+                        ParticleTypes.SPORE_BLOSSOM_AIR,
+                        SectorVec3.fromBlockAndFraction(blockpos$mutableblockpos.getX(), p_222506_.nextDouble(), (double) blockpos$mutableblockpos.getY() + p_222506_.nextDouble(), blockpos$mutableblockpos.getZ(), p_222506_.nextDouble()),
+                        0.0D,
+                        0.0D,
+                        0.0D);
             }
         }
     }

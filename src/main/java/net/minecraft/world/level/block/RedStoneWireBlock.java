@@ -4,9 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.math.Vector3f;
-import java.util.Map;
-import java.util.Set;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,12 +26,17 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.RedstoneSide;
-import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.Map;
+import java.util.Set;
+
+import javax.annotation.Nullable;
 
 public class RedStoneWireBlock extends Block {
     public static final EnumProperty<RedstoneSide> NORTH = BlockStateProperties.NORTH_REDSTONE;
@@ -48,18 +51,41 @@ public class RedStoneWireBlock extends Block {
     protected static final int N = 3;
     protected static final int S = 13;
     private static final VoxelShape SHAPE_DOT = Block.box(3.0D, 0.0D, 3.0D, 13.0D, 1.0D, 13.0D);
-    private static final Map<Direction, VoxelShape> SHAPES_FLOOR = Maps.newEnumMap(ImmutableMap.of(Direction.NORTH, Block.box(3.0D, 0.0D, 0.0D, 13.0D, 1.0D, 13.0D), Direction.SOUTH, Block.box(3.0D, 0.0D, 3.0D, 13.0D, 1.0D, 16.0D), Direction.EAST, Block.box(3.0D, 0.0D, 3.0D, 16.0D, 1.0D, 13.0D), Direction.WEST, Block.box(0.0D, 0.0D, 3.0D, 13.0D, 1.0D, 13.0D)));
-    private static final Map<Direction, VoxelShape> SHAPES_UP = Maps.newEnumMap(ImmutableMap.of(Direction.NORTH, Shapes.or(SHAPES_FLOOR.get(Direction.NORTH), Block.box(3.0D, 0.0D, 0.0D, 13.0D, 16.0D, 1.0D)), Direction.SOUTH, Shapes.or(SHAPES_FLOOR.get(Direction.SOUTH), Block.box(3.0D, 0.0D, 15.0D, 13.0D, 16.0D, 16.0D)), Direction.EAST, Shapes.or(SHAPES_FLOOR.get(Direction.EAST), Block.box(15.0D, 0.0D, 3.0D, 16.0D, 16.0D, 13.0D)), Direction.WEST, Shapes.or(SHAPES_FLOOR.get(Direction.WEST), Block.box(0.0D, 0.0D, 3.0D, 1.0D, 16.0D, 13.0D))));
+    private static final Map<Direction, VoxelShape> SHAPES_FLOOR =
+            Maps.newEnumMap(
+                    ImmutableMap.of(
+                            Direction.NORTH,
+                            Block.box(3.0D, 0.0D, 0.0D, 13.0D, 1.0D, 13.0D),
+                            Direction.SOUTH,
+                            Block.box(3.0D, 0.0D, 3.0D, 13.0D, 1.0D, 16.0D),
+                            Direction.EAST,
+                            Block.box(3.0D, 0.0D, 3.0D, 16.0D, 1.0D, 13.0D),
+                            Direction.WEST,
+                            Block.box(0.0D, 0.0D, 3.0D, 13.0D, 1.0D, 13.0D)));
+    private static final Map<Direction, VoxelShape> SHAPES_UP =
+            Maps.newEnumMap(
+                    ImmutableMap.of(
+                            Direction.NORTH,
+                            Shapes.or(SHAPES_FLOOR.get(Direction.NORTH), Block.box(3.0D, 0.0D, 0.0D, 13.0D, 16.0D, 1.0D)),
+                            Direction.SOUTH,
+                            Shapes.or(SHAPES_FLOOR.get(Direction.SOUTH), Block.box(3.0D, 0.0D, 15.0D, 13.0D, 16.0D, 16.0D)),
+                            Direction.EAST,
+                            Shapes.or(SHAPES_FLOOR.get(Direction.EAST), Block.box(15.0D, 0.0D, 3.0D, 16.0D, 16.0D, 13.0D)),
+                            Direction.WEST,
+                            Shapes.or(SHAPES_FLOOR.get(Direction.WEST), Block.box(0.0D, 0.0D, 3.0D, 1.0D, 16.0D, 13.0D))));
     private static final Map<BlockState, VoxelShape> SHAPES_CACHE = Maps.newHashMap();
-    private static final Vec3[] COLORS = Util.make(new Vec3[16], (p_154319_) -> {
-        for (int i = 0; i <= 15; ++i) {
-            float f = (float) i / 15.0F;
-            float f1 = f * 0.6F + (f > 0.0F ? 0.4F : 0.3F);
-            float f2 = Mth.clamp(f * f * 0.7F - 0.5F, 0.0F, 1.0F);
-            float f3 = Mth.clamp(f * f * 0.6F - 0.7F, 0.0F, 1.0F);
-            p_154319_[i] = new Vec3((double) f1, (double) f2, (double) f3);
-        }
-    });
+    private static final Vec3[] COLORS =
+            Util.make(
+                    new Vec3[16],
+                    p_154319_ -> {
+                        for (int i = 0; i <= 15; ++i) {
+                            float f = (float) i / 15.0F;
+                            float f1 = f * 0.6F + (f > 0.0F ? 0.4F : 0.3F);
+                            float f2 = Mth.clamp(f * f * 0.7F - 0.5F, 0.0F, 1.0F);
+                            float f3 = Mth.clamp(f * f * 0.6F - 0.7F, 0.0F, 1.0F);
+                            p_154319_[i] = new Vec3((double) f1, (double) f2, (double) f3);
+                        }
+                    });
     private static final float PARTICLE_DENSITY = 0.2F;
     private final BlockState crossState;
     private boolean shouldSignal = true;
@@ -151,7 +177,9 @@ public class RedStoneWireBlock extends Block {
             return this.getConnectionState(pLevel, pState, pCurrentPos);
         } else {
             RedstoneSide redstoneside = this.getConnectingSide(pLevel, pCurrentPos, pFacing);
-            return redstoneside.isConnected() == pState.getValue(PROPERTY_BY_DIRECTION.get(pFacing)).isConnected() && !isCross(pState) ? pState.setValue(PROPERTY_BY_DIRECTION.get(pFacing), redstoneside) : this.getConnectionState(pLevel, this.crossState.setValue(POWER, pState.getValue(POWER)).setValue(PROPERTY_BY_DIRECTION.get(pFacing), redstoneside), pCurrentPos);
+            return redstoneside.isConnected() == pState.getValue(PROPERTY_BY_DIRECTION.get(pFacing)).isConnected() && !isCross(pState)
+                    ? pState.setValue(PROPERTY_BY_DIRECTION.get(pFacing), redstoneside)
+                    : this.getConnectionState(pLevel, this.crossState.setValue(POWER, pState.getValue(POWER)).setValue(PROPERTY_BY_DIRECTION.get(pFacing), redstoneside), pCurrentPos);
         }
     }
 
@@ -376,10 +404,7 @@ public class RedStoneWireBlock extends Block {
             double d0 = 0.5D + (double) (0.4375F * (float) pXDirection.getStepX()) + (double) (f2 * (float) pZDirection.getStepX());
             double d1 = 0.5D + (double) (0.4375F * (float) pXDirection.getStepY()) + (double) (f2 * (float) pZDirection.getStepY());
             double d2 = 0.5D + (double) (0.4375F * (float) pXDirection.getStepZ()) + (double) (f2 * (float) pZDirection.getStepZ());
-            pLevel.addParticle(new DustParticleOptions(new Vector3f(pParticleVec), 1.0F),
-                    SectorVec3.fromBlockAndFraction(pPos.getX(), d0, (double) pPos.getY() + d1,
-                            pPos.getZ(), d2),
-                    0.0D, 0.0D, 0.0D);
+            pLevel.addParticle(new DustParticleOptions(new Vector3f(pParticleVec), 1.0F), SectorVec3.fromBlockAndFraction(pPos.getX(), d0, (double) pPos.getY() + d1, pPos.getZ(), d2), 0.0D, 0.0D, 0.0D);
         }
     }
 

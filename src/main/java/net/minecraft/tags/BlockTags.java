@@ -158,8 +158,7 @@ public final class BlockTags {
     public static final TagKey<Block> SNOW_LAYER_CANNOT_SURVIVE_ON = create("snow_layer_cannot_survive_on");
     public static final TagKey<Block> SNOW_LAYER_CAN_SURVIVE_ON = create("snow_layer_can_survive_on");
 
-    private BlockTags() {
-    }
+    private BlockTags() {}
 
     private static TagKey<Block> create(String pName) {
         return TagKey.create(Registry.BLOCK_REGISTRY, new ResourceLocation(pName));

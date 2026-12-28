@@ -1,21 +1,20 @@
 package net.minecraft.world.phys.shapes;
 
-import net.minecraft.core.Direction;
-import net.minecraft.world.phys.AABB;
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
+
+import org.junit.jupiter.api.Test;
 
 class TranslationPoolTest {
     @Test
     void reusedTranslationsMatchImmutableMovesAndInvalidateFaces() {
         VoxelShape.TranslationPool pool = new VoxelShape.TranslationPool();
         VoxelShape previous = null;
-        for (VoxelShape source : new VoxelShape[] {Shapes.block(),
-                Shapes.box(0.125, 0.25, 0.375, 0.875, 0.75, 1),
-                Shapes.or(Shapes.box(0, 0, 0, 1, 0.25, 1), Shapes.box(0, 0, 0, 0.25, 1, 1))}) {
+        for (VoxelShape source : new VoxelShape[] {Shapes.block(), Shapes.box(0.125, 0.25, 0.375, 0.875, 0.75, 1), Shapes.or(Shapes.box(0, 0, 0, 1, 0.25, 1), Shapes.box(0, 0, 0, 0.25, 1, 1))}) {
             VoxelShape actual = pool.move(source, 0, 0, 0);
             if (previous != null) assertSame(previous, actual);
             VoxelShape expected = source.move(0, 0, 0);

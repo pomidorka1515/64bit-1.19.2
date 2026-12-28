@@ -3,14 +3,7 @@ package net.minecraft.data.loot;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.stream.Stream;
+
 import net.minecraft.advancements.critereon.BlockPredicate;
 import net.minecraft.advancements.critereon.EnchantmentPredicate;
 import net.minecraft.advancements.critereon.ItemPredicate;
@@ -90,13 +83,51 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.stream.Stream;
+
 public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTable.Builder>> {
     private static final LootItemCondition.Builder HAS_SILK_TOUCH = MatchTool.toolMatches(ItemPredicate.Builder.item().hasEnchantment(new EnchantmentPredicate(Enchantments.SILK_TOUCH, MinMaxBounds.Longs.atLeast(1L))));
     private static final LootItemCondition.Builder HAS_NO_SILK_TOUCH = HAS_SILK_TOUCH.invert();
     private static final LootItemCondition.Builder HAS_SHEARS = MatchTool.toolMatches(ItemPredicate.Builder.item().of(Items.SHEARS));
     private static final LootItemCondition.Builder HAS_SHEARS_OR_SILK_TOUCH = HAS_SHEARS.or(HAS_SILK_TOUCH);
     private static final LootItemCondition.Builder HAS_NO_SHEARS_OR_SILK_TOUCH = HAS_SHEARS_OR_SILK_TOUCH.invert();
-    private static final Set<Item> EXPLOSION_RESISTANT = Stream.of(Blocks.DRAGON_EGG, Blocks.BEACON, Blocks.CONDUIT, Blocks.SKELETON_SKULL, Blocks.WITHER_SKELETON_SKULL, Blocks.PLAYER_HEAD, Blocks.ZOMBIE_HEAD, Blocks.CREEPER_HEAD, Blocks.DRAGON_HEAD, Blocks.SHULKER_BOX, Blocks.BLACK_SHULKER_BOX, Blocks.BLUE_SHULKER_BOX, Blocks.BROWN_SHULKER_BOX, Blocks.CYAN_SHULKER_BOX, Blocks.GRAY_SHULKER_BOX, Blocks.GREEN_SHULKER_BOX, Blocks.LIGHT_BLUE_SHULKER_BOX, Blocks.LIGHT_GRAY_SHULKER_BOX, Blocks.LIME_SHULKER_BOX, Blocks.MAGENTA_SHULKER_BOX, Blocks.ORANGE_SHULKER_BOX, Blocks.PINK_SHULKER_BOX, Blocks.PURPLE_SHULKER_BOX, Blocks.RED_SHULKER_BOX, Blocks.WHITE_SHULKER_BOX, Blocks.YELLOW_SHULKER_BOX).map(ItemLike::asItem).collect(ImmutableSet.toImmutableSet());
+    private static final Set<Item> EXPLOSION_RESISTANT =
+            Stream.of(
+                            Blocks.DRAGON_EGG,
+                            Blocks.BEACON,
+                            Blocks.CONDUIT,
+                            Blocks.SKELETON_SKULL,
+                            Blocks.WITHER_SKELETON_SKULL,
+                            Blocks.PLAYER_HEAD,
+                            Blocks.ZOMBIE_HEAD,
+                            Blocks.CREEPER_HEAD,
+                            Blocks.DRAGON_HEAD,
+                            Blocks.SHULKER_BOX,
+                            Blocks.BLACK_SHULKER_BOX,
+                            Blocks.BLUE_SHULKER_BOX,
+                            Blocks.BROWN_SHULKER_BOX,
+                            Blocks.CYAN_SHULKER_BOX,
+                            Blocks.GRAY_SHULKER_BOX,
+                            Blocks.GREEN_SHULKER_BOX,
+                            Blocks.LIGHT_BLUE_SHULKER_BOX,
+                            Blocks.LIGHT_GRAY_SHULKER_BOX,
+                            Blocks.LIME_SHULKER_BOX,
+                            Blocks.MAGENTA_SHULKER_BOX,
+                            Blocks.ORANGE_SHULKER_BOX,
+                            Blocks.PINK_SHULKER_BOX,
+                            Blocks.PURPLE_SHULKER_BOX,
+                            Blocks.RED_SHULKER_BOX,
+                            Blocks.WHITE_SHULKER_BOX,
+                            Blocks.YELLOW_SHULKER_BOX)
+                    .map(ItemLike::asItem)
+                    .collect(ImmutableSet.toImmutableSet());
     private static final float[] NORMAL_LEAVES_SAPLING_CHANCES = new float[] {0.05F, 0.0625F, 0.083333336F, 0.1F};
     private static final float[] JUNGLE_LEAVES_SAPLING_CHANGES = new float[] {0.025F, 0.027777778F, 0.03125F, 0.041666668F, 0.1F};
     private static final float[] NORMAL_LEAVES_STICK_CHANCES = new float[] {0.02F, 0.022222223F, 0.025F, 0.033333335F, 0.1F};
@@ -147,51 +178,124 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
     }
 
     private static LootTable.Builder createPotFlowerItemTable(ItemLike pFlowerPotContent) {
-        return LootTable.lootTable().withPool(applyExplosionCondition(Blocks.FLOWER_POT, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Blocks.FLOWER_POT)))).withPool(applyExplosionCondition(pFlowerPotContent, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(pFlowerPotContent))));
+        return LootTable.lootTable()
+                .withPool(applyExplosionCondition(Blocks.FLOWER_POT, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Blocks.FLOWER_POT))))
+                .withPool(applyExplosionCondition(pFlowerPotContent, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(pFlowerPotContent))));
     }
 
     private static LootTable.Builder createSlabItemTable(Block p_124291_) {
-        return LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(applyExplosionDecay(p_124291_, LootItem.lootTableItem(p_124291_).apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F)).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(p_124291_).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SlabBlock.TYPE, SlabType.DOUBLE)))))));
+        return LootTable.lootTable()
+                .withPool(
+                        LootPool.lootPool()
+                                .setRolls(ConstantValue.exactly(1.0F))
+                                .add(
+                                        applyExplosionDecay(
+                                                p_124291_,
+                                                LootItem.lootTableItem(p_124291_)
+                                                        .apply(
+                                                                SetItemCountFunction.setCount(ConstantValue.exactly(2.0F))
+                                                                        .when(
+                                                                                LootItemBlockStatePropertyCondition.hasBlockStateProperties(p_124291_)
+                                                                                        .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SlabBlock.TYPE, SlabType.DOUBLE)))))));
     }
 
     private static <T extends Comparable<T> & StringRepresentable> LootTable.Builder createSinglePropConditionTable(Block pBlock, Property<T> pProperty, T pValue) {
-        return LootTable.lootTable().withPool(applyExplosionCondition(pBlock, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(pBlock).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(pBlock).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(pProperty, pValue))))));
+        return LootTable.lootTable()
+                .withPool(
+                        applyExplosionCondition(
+                                pBlock,
+                                LootPool.lootPool()
+                                        .setRolls(ConstantValue.exactly(1.0F))
+                                        .add(
+                                                LootItem.lootTableItem(pBlock)
+                                                        .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(pBlock).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(pProperty, pValue))))));
     }
 
     private static LootTable.Builder createNameableBlockEntityTable(Block p_124293_) {
-        return LootTable.lootTable().withPool(applyExplosionCondition(p_124293_, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(p_124293_).apply(CopyNameFunction.copyName(CopyNameFunction.NameSource.BLOCK_ENTITY)))));
+        return LootTable.lootTable()
+                .withPool(applyExplosionCondition(p_124293_, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(p_124293_).apply(CopyNameFunction.copyName(CopyNameFunction.NameSource.BLOCK_ENTITY)))));
     }
 
     private static LootTable.Builder createShulkerBoxDrop(Block p_124295_) {
-        return LootTable.lootTable().withPool(applyExplosionCondition(p_124295_, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(p_124295_).apply(CopyNameFunction.copyName(CopyNameFunction.NameSource.BLOCK_ENTITY)).apply(CopyNbtFunction.copyData(ContextNbtProvider.BLOCK_ENTITY).copy("Lock", "BlockEntityTag.Lock").copy("LootTable", "BlockEntityTag.LootTable").copy("LootTableSeed", "BlockEntityTag.LootTableSeed")).apply(SetContainerContents.setContents(BlockEntityType.SHULKER_BOX).withEntry(DynamicLoot.dynamicEntry(ShulkerBoxBlock.CONTENTS))))));
+        return LootTable.lootTable()
+                .withPool(
+                        applyExplosionCondition(
+                                p_124295_,
+                                LootPool.lootPool()
+                                        .setRolls(ConstantValue.exactly(1.0F))
+                                        .add(
+                                                LootItem.lootTableItem(p_124295_)
+                                                        .apply(CopyNameFunction.copyName(CopyNameFunction.NameSource.BLOCK_ENTITY))
+                                                        .apply(
+                                                                CopyNbtFunction.copyData(ContextNbtProvider.BLOCK_ENTITY)
+                                                                        .copy("Lock", "BlockEntityTag.Lock")
+                                                                        .copy("LootTable", "BlockEntityTag.LootTable")
+                                                                        .copy("LootTableSeed", "BlockEntityTag.LootTableSeed"))
+                                                        .apply(SetContainerContents.setContents(BlockEntityType.SHULKER_BOX).withEntry(DynamicLoot.dynamicEntry(ShulkerBoxBlock.CONTENTS))))));
     }
 
     private static LootTable.Builder createCopperOreDrops(Block p_176047_) {
-        return createSilkTouchDispatchTable(p_176047_, applyExplosionDecay(p_176047_, LootItem.lootTableItem(Items.RAW_COPPER).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 5.0F))).apply(ApplyBonusCount.addOreBonusCount(Enchantments.BLOCK_FORTUNE))));
+        return createSilkTouchDispatchTable(
+                p_176047_,
+                applyExplosionDecay(p_176047_, LootItem.lootTableItem(Items.RAW_COPPER).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 5.0F))).apply(ApplyBonusCount.addOreBonusCount(Enchantments.BLOCK_FORTUNE))));
     }
 
     private static LootTable.Builder createLapisOreDrops(Block p_176049_) {
-        return createSilkTouchDispatchTable(p_176049_, applyExplosionDecay(p_176049_, LootItem.lootTableItem(Items.LAPIS_LAZULI).apply(SetItemCountFunction.setCount(UniformGenerator.between(4.0F, 9.0F))).apply(ApplyBonusCount.addOreBonusCount(Enchantments.BLOCK_FORTUNE))));
+        return createSilkTouchDispatchTable(
+                p_176049_,
+                applyExplosionDecay(p_176049_, LootItem.lootTableItem(Items.LAPIS_LAZULI).apply(SetItemCountFunction.setCount(UniformGenerator.between(4.0F, 9.0F))).apply(ApplyBonusCount.addOreBonusCount(Enchantments.BLOCK_FORTUNE))));
     }
 
     private static LootTable.Builder createRedstoneOreDrops(Block p_176051_) {
-        return createSilkTouchDispatchTable(p_176051_, applyExplosionDecay(p_176051_, LootItem.lootTableItem(Items.REDSTONE).apply(SetItemCountFunction.setCount(UniformGenerator.between(4.0F, 5.0F))).apply(ApplyBonusCount.addUniformBonusCount(Enchantments.BLOCK_FORTUNE))));
+        return createSilkTouchDispatchTable(
+                p_176051_,
+                applyExplosionDecay(p_176051_, LootItem.lootTableItem(Items.REDSTONE).apply(SetItemCountFunction.setCount(UniformGenerator.between(4.0F, 5.0F))).apply(ApplyBonusCount.addUniformBonusCount(Enchantments.BLOCK_FORTUNE))));
     }
 
     private static LootTable.Builder createBannerDrop(Block p_124297_) {
-        return LootTable.lootTable().withPool(applyExplosionCondition(p_124297_, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(p_124297_).apply(CopyNameFunction.copyName(CopyNameFunction.NameSource.BLOCK_ENTITY)).apply(CopyNbtFunction.copyData(ContextNbtProvider.BLOCK_ENTITY).copy("Patterns", "BlockEntityTag.Patterns")))));
+        return LootTable.lootTable()
+                .withPool(
+                        applyExplosionCondition(
+                                p_124297_,
+                                LootPool.lootPool()
+                                        .setRolls(ConstantValue.exactly(1.0F))
+                                        .add(
+                                                LootItem.lootTableItem(p_124297_)
+                                                        .apply(CopyNameFunction.copyName(CopyNameFunction.NameSource.BLOCK_ENTITY))
+                                                        .apply(CopyNbtFunction.copyData(ContextNbtProvider.BLOCK_ENTITY).copy("Patterns", "BlockEntityTag.Patterns")))));
     }
 
     private static LootTable.Builder createBeeNestDrop(Block p_124299_) {
-        return LootTable.lootTable().withPool(LootPool.lootPool().when(HAS_SILK_TOUCH).setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(p_124299_).apply(CopyNbtFunction.copyData(ContextNbtProvider.BLOCK_ENTITY).copy("Bees", "BlockEntityTag.Bees")).apply(CopyBlockState.copyState(p_124299_).copy(BeehiveBlock.HONEY_LEVEL))));
+        return LootTable.lootTable()
+                .withPool(
+                        LootPool.lootPool()
+                                .when(HAS_SILK_TOUCH)
+                                .setRolls(ConstantValue.exactly(1.0F))
+                                .add(
+                                        LootItem.lootTableItem(p_124299_)
+                                                .apply(CopyNbtFunction.copyData(ContextNbtProvider.BLOCK_ENTITY).copy("Bees", "BlockEntityTag.Bees"))
+                                                .apply(CopyBlockState.copyState(p_124299_).copy(BeehiveBlock.HONEY_LEVEL))));
     }
 
     private static LootTable.Builder createBeeHiveDrop(Block p_124301_) {
-        return LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(p_124301_).when(HAS_SILK_TOUCH).apply(CopyNbtFunction.copyData(ContextNbtProvider.BLOCK_ENTITY).copy("Bees", "BlockEntityTag.Bees")).apply(CopyBlockState.copyState(p_124301_).copy(BeehiveBlock.HONEY_LEVEL)).otherwise(LootItem.lootTableItem(p_124301_))));
+        return LootTable.lootTable()
+                .withPool(
+                        LootPool.lootPool()
+                                .setRolls(ConstantValue.exactly(1.0F))
+                                .add(
+                                        LootItem.lootTableItem(p_124301_)
+                                                .when(HAS_SILK_TOUCH)
+                                                .apply(CopyNbtFunction.copyData(ContextNbtProvider.BLOCK_ENTITY).copy("Bees", "BlockEntityTag.Bees"))
+                                                .apply(CopyBlockState.copyState(p_124301_).copy(BeehiveBlock.HONEY_LEVEL))
+                                                .otherwise(LootItem.lootTableItem(p_124301_))));
     }
 
     private static LootTable.Builder createCaveVinesDrop(Block p_176053_) {
-        return LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(Items.GLOW_BERRIES)).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(p_176053_).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(CaveVines.BERRIES, true))));
+        return LootTable.lootTable()
+                .withPool(
+                        LootPool.lootPool()
+                                .add(LootItem.lootTableItem(Items.GLOW_BERRIES))
+                                .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(p_176053_).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(CaveVines.BERRIES, true))));
     }
 
     private static LootTable.Builder createOreDrop(Block pBlock, Item pItem) {
@@ -199,21 +303,40 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
     }
 
     private static LootTable.Builder createMushroomBlockDrop(Block pBlock, ItemLike pItem) {
-        return createSilkTouchDispatchTable(pBlock, applyExplosionDecay(pBlock, LootItem.lootTableItem(pItem).apply(SetItemCountFunction.setCount(UniformGenerator.between(-6.0F, 2.0F))).apply(LimitCount.limitCount(IntRange.lowerBound(0)))));
+        return createSilkTouchDispatchTable(
+                pBlock, applyExplosionDecay(pBlock, LootItem.lootTableItem(pItem).apply(SetItemCountFunction.setCount(UniformGenerator.between(-6.0F, 2.0F))).apply(LimitCount.limitCount(IntRange.lowerBound(0)))));
     }
 
     private static LootTable.Builder createGrassDrops(Block p_124303_) {
-        return createShearsDispatchTable(p_124303_, applyExplosionDecay(p_124303_, LootItem.lootTableItem(Items.WHEAT_SEEDS).when(LootItemRandomChanceCondition.randomChance(0.125F)).apply(ApplyBonusCount.addUniformBonusCount(Enchantments.BLOCK_FORTUNE, 2))));
+        return createShearsDispatchTable(
+                p_124303_, applyExplosionDecay(p_124303_, LootItem.lootTableItem(Items.WHEAT_SEEDS).when(LootItemRandomChanceCondition.randomChance(0.125F)).apply(ApplyBonusCount.addUniformBonusCount(Enchantments.BLOCK_FORTUNE, 2))));
     }
 
     private static LootTable.Builder createStemDrops(Block pStemBlock, Item pSeedsItem) {
-        return LootTable.lootTable().withPool(applyExplosionDecay(pStemBlock, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(pSeedsItem).apply(StemBlock.AGE.getPossibleValues(), (p_236247_) -> {
-            return SetItemCountFunction.setCount(BinomialDistributionGenerator.binomial(3, (float) (p_236247_ + 1) / 15.0F)).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(pStemBlock).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(StemBlock.AGE, p_236247_)));
-        }))));
+        return LootTable.lootTable()
+                .withPool(
+                        applyExplosionDecay(
+                                pStemBlock,
+                                LootPool.lootPool()
+                                        .setRolls(ConstantValue.exactly(1.0F))
+                                        .add(
+                                                LootItem.lootTableItem(pSeedsItem)
+                                                        .apply(
+                                                                StemBlock.AGE.getPossibleValues(),
+                                                                p_236247_ -> {
+                                                                    return SetItemCountFunction.setCount(BinomialDistributionGenerator.binomial(3, (float) (p_236247_ + 1) / 15.0F))
+                                                                            .when(
+                                                                                    LootItemBlockStatePropertyCondition.hasBlockStateProperties(pStemBlock)
+                                                                                            .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(StemBlock.AGE, p_236247_)));
+                                                                }))));
     }
 
     private static LootTable.Builder createAttachedStemDrops(Block pAttachedStemBlock, Item pSeedsItem) {
-        return LootTable.lootTable().withPool(applyExplosionDecay(pAttachedStemBlock, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(pSeedsItem).apply(SetItemCountFunction.setCount(BinomialDistributionGenerator.binomial(3, 0.53333336F))))));
+        return LootTable.lootTable()
+                .withPool(
+                        applyExplosionDecay(
+                                pAttachedStemBlock,
+                                LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(pSeedsItem).apply(SetItemCountFunction.setCount(BinomialDistributionGenerator.binomial(3, 0.53333336F))))));
     }
 
     private static LootTable.Builder createShearsOnlyDrop(ItemLike p_124287_) {
@@ -221,25 +344,60 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
     }
 
     private static LootTable.Builder createMultifaceBlockDrops(Block pBlock, LootItemCondition.Builder pCondition) {
-        return LootTable.lootTable().withPool(LootPool.lootPool().add(applyExplosionDecay(pBlock, LootItem.lootTableItem(pBlock).when(pCondition).apply(Direction.values(), (p_236232_) -> {
-                                                                                                                                                          return SetItemCountFunction.setCount(ConstantValue.exactly(1.0F), true).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(pBlock).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(MultifaceBlock.getFaceProperty(p_236232_), true)));
-                                                                                                                                                      }).apply(SetItemCountFunction.setCount(ConstantValue.exactly(-1.0F), true)))));
+        return LootTable.lootTable()
+                .withPool(
+                        LootPool.lootPool()
+                                .add(
+                                        applyExplosionDecay(
+                                                pBlock,
+                                                LootItem.lootTableItem(pBlock)
+                                                        .when(pCondition)
+                                                        .apply(
+                                                                Direction.values(),
+                                                                p_236232_ -> {
+                                                                    return SetItemCountFunction.setCount(ConstantValue.exactly(1.0F), true)
+                                                                            .when(
+                                                                                    LootItemBlockStatePropertyCondition.hasBlockStateProperties(pBlock)
+                                                                                            .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(MultifaceBlock.getFaceProperty(p_236232_), true)));
+                                                                })
+                                                        .apply(SetItemCountFunction.setCount(ConstantValue.exactly(-1.0F), true)))));
     }
 
     private static LootTable.Builder createLeavesDrops(Block pLeavesBlock, Block pSaplingBlock, float... pChances) {
-        return createSilkTouchOrShearsDispatchTable(pLeavesBlock, applyExplosionCondition(pLeavesBlock, LootItem.lootTableItem(pSaplingBlock)).when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, pChances))).withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).when(HAS_NO_SHEARS_OR_SILK_TOUCH).add(applyExplosionDecay(pLeavesBlock, LootItem.lootTableItem(Items.STICK).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F)))).when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, NORMAL_LEAVES_STICK_CHANCES))));
+        return createSilkTouchOrShearsDispatchTable(pLeavesBlock, applyExplosionCondition(pLeavesBlock, LootItem.lootTableItem(pSaplingBlock)).when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, pChances)))
+                .withPool(
+                        LootPool.lootPool()
+                                .setRolls(ConstantValue.exactly(1.0F))
+                                .when(HAS_NO_SHEARS_OR_SILK_TOUCH)
+                                .add(
+                                        applyExplosionDecay(pLeavesBlock, LootItem.lootTableItem(Items.STICK).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))
+                                                .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, NORMAL_LEAVES_STICK_CHANCES))));
     }
 
     private static LootTable.Builder createOakLeavesDrops(Block pOakLeavesBlock, Block pSaplingBlock, float... pChances) {
-        return createLeavesDrops(pOakLeavesBlock, pSaplingBlock, pChances).withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).when(HAS_NO_SHEARS_OR_SILK_TOUCH).add(applyExplosionCondition(pOakLeavesBlock, LootItem.lootTableItem(Items.APPLE)).when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, 0.005F, 0.0055555557F, 0.00625F, 0.008333334F, 0.025F))));
+        return createLeavesDrops(pOakLeavesBlock, pSaplingBlock, pChances)
+                .withPool(
+                        LootPool.lootPool()
+                                .setRolls(ConstantValue.exactly(1.0F))
+                                .when(HAS_NO_SHEARS_OR_SILK_TOUCH)
+                                .add(
+                                        applyExplosionCondition(pOakLeavesBlock, LootItem.lootTableItem(Items.APPLE))
+                                                .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, 0.005F, 0.0055555557F, 0.00625F, 0.008333334F, 0.025F))));
     }
 
     private static LootTable.Builder createMangroveLeavesDrops(Block p_236249_) {
-        return createSilkTouchOrShearsDispatchTable(p_236249_, applyExplosionDecay(Blocks.MANGROVE_LEAVES, LootItem.lootTableItem(Items.STICK).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F)))).when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, NORMAL_LEAVES_STICK_CHANCES)));
+        return createSilkTouchOrShearsDispatchTable(
+                p_236249_,
+                applyExplosionDecay(Blocks.MANGROVE_LEAVES, LootItem.lootTableItem(Items.STICK).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))
+                        .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, NORMAL_LEAVES_STICK_CHANCES)));
     }
 
     private static LootTable.Builder createCropDrops(Block pCropBlock, Item pGrownCropItem, Item pSeedsItem, LootItemCondition.Builder pDropGrownCropCondition) {
-        return applyExplosionDecay(pCropBlock, LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(pGrownCropItem).when(pDropGrownCropCondition).otherwise(LootItem.lootTableItem(pSeedsItem)))).withPool(LootPool.lootPool().when(pDropGrownCropCondition).add(LootItem.lootTableItem(pSeedsItem).apply(ApplyBonusCount.addBonusBinomialDistributionCount(Enchantments.BLOCK_FORTUNE, 0.5714286F, 3)))));
+        return applyExplosionDecay(
+                pCropBlock,
+                LootTable.lootTable()
+                        .withPool(LootPool.lootPool().add(LootItem.lootTableItem(pGrownCropItem).when(pDropGrownCropCondition).otherwise(LootItem.lootTableItem(pSeedsItem))))
+                        .withPool(LootPool.lootPool().when(pDropGrownCropCondition).add(LootItem.lootTableItem(pSeedsItem).apply(ApplyBonusCount.addBonusBinomialDistributionCount(Enchantments.BLOCK_FORTUNE, 0.5714286F, 3)))));
     }
 
     private static LootTable.Builder createDoublePlantShearsDrop(Block pSheared) {
@@ -247,14 +405,57 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
     }
 
     private static LootTable.Builder createDoublePlantWithSeedDrops(Block pBlock, Block pSheared) {
-        LootPoolEntryContainer.Builder<?> builder = LootItem.lootTableItem(pSheared).apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F))).when(HAS_SHEARS).otherwise(applyExplosionCondition(pBlock, LootItem.lootTableItem(Items.WHEAT_SEEDS)).when(LootItemRandomChanceCondition.randomChance(0.125F)));
-        return LootTable.lootTable().withPool(LootPool.lootPool().add(builder).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(pBlock).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(DoublePlantBlock.HALF, DoubleBlockHalf.LOWER))).when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(pBlock).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(DoublePlantBlock.HALF, DoubleBlockHalf.UPPER).build()).build()), new BlockPos(0, 1, 0)))).withPool(LootPool.lootPool().add(builder).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(pBlock).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(DoublePlantBlock.HALF, DoubleBlockHalf.UPPER))).when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(pBlock).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(DoublePlantBlock.HALF, DoubleBlockHalf.LOWER).build()).build()), new BlockPos(0, -1, 0))));
+        LootPoolEntryContainer.Builder<?> builder =
+                LootItem.lootTableItem(pSheared)
+                        .apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F)))
+                        .when(HAS_SHEARS)
+                        .otherwise(applyExplosionCondition(pBlock, LootItem.lootTableItem(Items.WHEAT_SEEDS)).when(LootItemRandomChanceCondition.randomChance(0.125F)));
+        return LootTable.lootTable()
+                .withPool(
+                        LootPool.lootPool()
+                                .add(builder)
+                                .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(pBlock).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(DoublePlantBlock.HALF, DoubleBlockHalf.LOWER)))
+                                .when(
+                                        LocationCheck.checkLocation(
+                                                LocationPredicate.Builder.location()
+                                                        .setBlock(
+                                                                BlockPredicate.Builder.block()
+                                                                        .of(pBlock)
+                                                                        .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(DoublePlantBlock.HALF, DoubleBlockHalf.UPPER).build())
+                                                                        .build()),
+                                                new BlockPos(0, 1, 0))))
+                .withPool(
+                        LootPool.lootPool()
+                                .add(builder)
+                                .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(pBlock).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(DoublePlantBlock.HALF, DoubleBlockHalf.UPPER)))
+                                .when(
+                                        LocationCheck.checkLocation(
+                                                LocationPredicate.Builder.location()
+                                                        .setBlock(
+                                                                BlockPredicate.Builder.block()
+                                                                        .of(pBlock)
+                                                                        .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(DoublePlantBlock.HALF, DoubleBlockHalf.LOWER).build())
+                                                                        .build()),
+                                                new BlockPos(0, -1, 0))));
     }
 
     private static LootTable.Builder createCandleDrops(Block p_176057_) {
-        return LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(applyExplosionDecay(p_176057_, LootItem.lootTableItem(p_176057_).apply(List.of(2, 3, 4), (p_236244_) -> {
-            return SetItemCountFunction.setCount(ConstantValue.exactly((float) p_236244_.intValue())).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(p_176057_).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(CandleBlock.CANDLES, p_236244_)));
-        }))));
+        return LootTable.lootTable()
+                .withPool(
+                        LootPool.lootPool()
+                                .setRolls(ConstantValue.exactly(1.0F))
+                                .add(
+                                        applyExplosionDecay(
+                                                p_176057_,
+                                                LootItem.lootTableItem(p_176057_)
+                                                        .apply(
+                                                                List.of(2, 3, 4),
+                                                                p_236244_ -> {
+                                                                    return SetItemCountFunction.setCount(ConstantValue.exactly((float) p_236244_.intValue()))
+                                                                            .when(
+                                                                                    LootItemBlockStatePropertyCondition.hasBlockStateProperties(p_176057_)
+                                                                                            .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(CandleBlock.CANDLES, p_236244_)));
+                                                                }))));
     }
 
     private static LootTable.Builder createCandleCakeDrops(Block pCandleCakeBlock) {
@@ -689,9 +890,11 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.dropWhenSilkTouch(Blocks.SCULK_SENSOR);
         this.dropWhenSilkTouch(Blocks.SCULK);
         this.dropWhenSilkTouch(Blocks.SCULK_CATALYST);
-        this.add(Blocks.SCULK_VEIN, (p_124189_) -> {
-            return createMultifaceBlockDrops(p_124189_, HAS_SILK_TOUCH);
-        });
+        this.add(
+                Blocks.SCULK_VEIN,
+                p_124189_ -> {
+                    return createMultifaceBlockDrops(p_124189_, HAS_SILK_TOUCH);
+                });
         this.dropWhenSilkTouch(Blocks.SCULK_SHRIEKER);
         this.dropSelf(Blocks.COPPER_BLOCK);
         this.dropSelf(Blocks.EXPOSED_COPPER);
@@ -761,54 +964,86 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.dropOther(Blocks.LAVA_CAULDRON, Blocks.CAULDRON);
         this.dropOther(Blocks.POWDER_SNOW_CAULDRON, Blocks.CAULDRON);
         this.dropOther(Blocks.BIG_DRIPLEAF_STEM, Blocks.BIG_DRIPLEAF);
-        this.add(Blocks.STONE, (p_124187_) -> {
-            return createSingleItemTableWithSilkTouch(p_124187_, Blocks.COBBLESTONE);
-        });
-        this.add(Blocks.DEEPSLATE, (p_124185_) -> {
-            return createSingleItemTableWithSilkTouch(p_124185_, Blocks.COBBLED_DEEPSLATE);
-        });
-        this.add(Blocks.GRASS_BLOCK, (p_124183_) -> {
-            return createSingleItemTableWithSilkTouch(p_124183_, Blocks.DIRT);
-        });
-        this.add(Blocks.PODZOL, (p_124181_) -> {
-            return createSingleItemTableWithSilkTouch(p_124181_, Blocks.DIRT);
-        });
-        this.add(Blocks.MYCELIUM, (p_124249_) -> {
-            return createSingleItemTableWithSilkTouch(p_124249_, Blocks.DIRT);
-        });
-        this.add(Blocks.TUBE_CORAL_BLOCK, (p_124247_) -> {
-            return createSingleItemTableWithSilkTouch(p_124247_, Blocks.DEAD_TUBE_CORAL_BLOCK);
-        });
-        this.add(Blocks.BRAIN_CORAL_BLOCK, (p_124245_) -> {
-            return createSingleItemTableWithSilkTouch(p_124245_, Blocks.DEAD_BRAIN_CORAL_BLOCK);
-        });
-        this.add(Blocks.BUBBLE_CORAL_BLOCK, (p_124243_) -> {
-            return createSingleItemTableWithSilkTouch(p_124243_, Blocks.DEAD_BUBBLE_CORAL_BLOCK);
-        });
-        this.add(Blocks.FIRE_CORAL_BLOCK, (p_124241_) -> {
-            return createSingleItemTableWithSilkTouch(p_124241_, Blocks.DEAD_FIRE_CORAL_BLOCK);
-        });
-        this.add(Blocks.HORN_CORAL_BLOCK, (p_124239_) -> {
-            return createSingleItemTableWithSilkTouch(p_124239_, Blocks.DEAD_HORN_CORAL_BLOCK);
-        });
-        this.add(Blocks.CRIMSON_NYLIUM, (p_124237_) -> {
-            return createSingleItemTableWithSilkTouch(p_124237_, Blocks.NETHERRACK);
-        });
-        this.add(Blocks.WARPED_NYLIUM, (p_124235_) -> {
-            return createSingleItemTableWithSilkTouch(p_124235_, Blocks.NETHERRACK);
-        });
-        this.add(Blocks.BOOKSHELF, (p_124233_) -> {
-            return createSingleItemTableWithSilkTouch(p_124233_, Items.BOOK, ConstantValue.exactly(3.0F));
-        });
-        this.add(Blocks.CLAY, (p_124231_) -> {
-            return createSingleItemTableWithSilkTouch(p_124231_, Items.CLAY_BALL, ConstantValue.exactly(4.0F));
-        });
-        this.add(Blocks.ENDER_CHEST, (p_124229_) -> {
-            return createSingleItemTableWithSilkTouch(p_124229_, Blocks.OBSIDIAN, ConstantValue.exactly(8.0F));
-        });
-        this.add(Blocks.SNOW_BLOCK, (p_124227_) -> {
-            return createSingleItemTableWithSilkTouch(p_124227_, Items.SNOWBALL, ConstantValue.exactly(4.0F));
-        });
+        this.add(
+                Blocks.STONE,
+                p_124187_ -> {
+                    return createSingleItemTableWithSilkTouch(p_124187_, Blocks.COBBLESTONE);
+                });
+        this.add(
+                Blocks.DEEPSLATE,
+                p_124185_ -> {
+                    return createSingleItemTableWithSilkTouch(p_124185_, Blocks.COBBLED_DEEPSLATE);
+                });
+        this.add(
+                Blocks.GRASS_BLOCK,
+                p_124183_ -> {
+                    return createSingleItemTableWithSilkTouch(p_124183_, Blocks.DIRT);
+                });
+        this.add(
+                Blocks.PODZOL,
+                p_124181_ -> {
+                    return createSingleItemTableWithSilkTouch(p_124181_, Blocks.DIRT);
+                });
+        this.add(
+                Blocks.MYCELIUM,
+                p_124249_ -> {
+                    return createSingleItemTableWithSilkTouch(p_124249_, Blocks.DIRT);
+                });
+        this.add(
+                Blocks.TUBE_CORAL_BLOCK,
+                p_124247_ -> {
+                    return createSingleItemTableWithSilkTouch(p_124247_, Blocks.DEAD_TUBE_CORAL_BLOCK);
+                });
+        this.add(
+                Blocks.BRAIN_CORAL_BLOCK,
+                p_124245_ -> {
+                    return createSingleItemTableWithSilkTouch(p_124245_, Blocks.DEAD_BRAIN_CORAL_BLOCK);
+                });
+        this.add(
+                Blocks.BUBBLE_CORAL_BLOCK,
+                p_124243_ -> {
+                    return createSingleItemTableWithSilkTouch(p_124243_, Blocks.DEAD_BUBBLE_CORAL_BLOCK);
+                });
+        this.add(
+                Blocks.FIRE_CORAL_BLOCK,
+                p_124241_ -> {
+                    return createSingleItemTableWithSilkTouch(p_124241_, Blocks.DEAD_FIRE_CORAL_BLOCK);
+                });
+        this.add(
+                Blocks.HORN_CORAL_BLOCK,
+                p_124239_ -> {
+                    return createSingleItemTableWithSilkTouch(p_124239_, Blocks.DEAD_HORN_CORAL_BLOCK);
+                });
+        this.add(
+                Blocks.CRIMSON_NYLIUM,
+                p_124237_ -> {
+                    return createSingleItemTableWithSilkTouch(p_124237_, Blocks.NETHERRACK);
+                });
+        this.add(
+                Blocks.WARPED_NYLIUM,
+                p_124235_ -> {
+                    return createSingleItemTableWithSilkTouch(p_124235_, Blocks.NETHERRACK);
+                });
+        this.add(
+                Blocks.BOOKSHELF,
+                p_124233_ -> {
+                    return createSingleItemTableWithSilkTouch(p_124233_, Items.BOOK, ConstantValue.exactly(3.0F));
+                });
+        this.add(
+                Blocks.CLAY,
+                p_124231_ -> {
+                    return createSingleItemTableWithSilkTouch(p_124231_, Items.CLAY_BALL, ConstantValue.exactly(4.0F));
+                });
+        this.add(
+                Blocks.ENDER_CHEST,
+                p_124229_ -> {
+                    return createSingleItemTableWithSilkTouch(p_124229_, Blocks.OBSIDIAN, ConstantValue.exactly(8.0F));
+                });
+        this.add(
+                Blocks.SNOW_BLOCK,
+                p_124227_ -> {
+                    return createSingleItemTableWithSilkTouch(p_124227_, Items.SNOWBALL, ConstantValue.exactly(4.0F));
+                });
         this.add(Blocks.CHORUS_PLANT, createSingleItemTable(Items.CHORUS_FRUIT, UniformGenerator.between(0.0F, 1.0F)));
         this.dropPottedContents(Blocks.POTTED_OAK_SAPLING);
         this.dropPottedContents(Blocks.POTTED_SPRUCE_SAPLING);
@@ -906,78 +1141,166 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.add(Blocks.WARPED_DOOR, BlockLoot::createDoorTable);
         this.add(Blocks.CRIMSON_DOOR, BlockLoot::createDoorTable);
         this.add(Blocks.MANGROVE_DOOR, BlockLoot::createDoorTable);
-        this.add(Blocks.BLACK_BED, (p_124225_) -> {
-            return createSinglePropConditionTable(p_124225_, BedBlock.PART, BedPart.HEAD);
-        });
-        this.add(Blocks.BLUE_BED, (p_124223_) -> {
-            return createSinglePropConditionTable(p_124223_, BedBlock.PART, BedPart.HEAD);
-        });
-        this.add(Blocks.BROWN_BED, (p_124221_) -> {
-            return createSinglePropConditionTable(p_124221_, BedBlock.PART, BedPart.HEAD);
-        });
-        this.add(Blocks.CYAN_BED, (p_124219_) -> {
-            return createSinglePropConditionTable(p_124219_, BedBlock.PART, BedPart.HEAD);
-        });
-        this.add(Blocks.GRAY_BED, (p_124217_) -> {
-            return createSinglePropConditionTable(p_124217_, BedBlock.PART, BedPart.HEAD);
-        });
-        this.add(Blocks.GREEN_BED, (p_124215_) -> {
-            return createSinglePropConditionTable(p_124215_, BedBlock.PART, BedPart.HEAD);
-        });
-        this.add(Blocks.LIGHT_BLUE_BED, (p_124213_) -> {
-            return createSinglePropConditionTable(p_124213_, BedBlock.PART, BedPart.HEAD);
-        });
-        this.add(Blocks.LIGHT_GRAY_BED, (p_124211_) -> {
-            return createSinglePropConditionTable(p_124211_, BedBlock.PART, BedPart.HEAD);
-        });
-        this.add(Blocks.LIME_BED, (p_124209_) -> {
-            return createSinglePropConditionTable(p_124209_, BedBlock.PART, BedPart.HEAD);
-        });
-        this.add(Blocks.MAGENTA_BED, (p_124207_) -> {
-            return createSinglePropConditionTable(p_124207_, BedBlock.PART, BedPart.HEAD);
-        });
-        this.add(Blocks.PURPLE_BED, (p_124205_) -> {
-            return createSinglePropConditionTable(p_124205_, BedBlock.PART, BedPart.HEAD);
-        });
-        this.add(Blocks.ORANGE_BED, (p_124201_) -> {
-            return createSinglePropConditionTable(p_124201_, BedBlock.PART, BedPart.HEAD);
-        });
-        this.add(Blocks.PINK_BED, (p_124199_) -> {
-            return createSinglePropConditionTable(p_124199_, BedBlock.PART, BedPart.HEAD);
-        });
-        this.add(Blocks.RED_BED, (p_124197_) -> {
-            return createSinglePropConditionTable(p_124197_, BedBlock.PART, BedPart.HEAD);
-        });
-        this.add(Blocks.WHITE_BED, (p_124124_) -> {
-            return createSinglePropConditionTable(p_124124_, BedBlock.PART, BedPart.HEAD);
-        });
-        this.add(Blocks.YELLOW_BED, (p_124122_) -> {
-            return createSinglePropConditionTable(p_124122_, BedBlock.PART, BedPart.HEAD);
-        });
-        this.add(Blocks.LILAC, (p_124120_) -> {
-            return createSinglePropConditionTable(p_124120_, DoublePlantBlock.HALF, DoubleBlockHalf.LOWER);
-        });
-        this.add(Blocks.SUNFLOWER, (p_124118_) -> {
-            return createSinglePropConditionTable(p_124118_, DoublePlantBlock.HALF, DoubleBlockHalf.LOWER);
-        });
-        this.add(Blocks.PEONY, (p_124116_) -> {
-            return createSinglePropConditionTable(p_124116_, DoublePlantBlock.HALF, DoubleBlockHalf.LOWER);
-        });
-        this.add(Blocks.ROSE_BUSH, (p_124114_) -> {
-            return createSinglePropConditionTable(p_124114_, DoublePlantBlock.HALF, DoubleBlockHalf.LOWER);
-        });
-        this.add(Blocks.TNT, LootTable.lootTable().withPool(applyExplosionCondition(Blocks.TNT, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Blocks.TNT).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.TNT).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(TntBlock.UNSTABLE, false)))))));
-        this.add(Blocks.COCOA, (p_124112_) -> {
-            return LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(applyExplosionDecay(p_124112_, LootItem.lootTableItem(Items.COCOA_BEANS).apply(SetItemCountFunction.setCount(ConstantValue.exactly(3.0F)).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(p_124112_).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(CocoaBlock.AGE, 2)))))));
-        });
-        this.add(Blocks.SEA_PICKLE, (p_124108_) -> {
-            return LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(applyExplosionDecay(Blocks.SEA_PICKLE, LootItem.lootTableItem(p_124108_).apply(List.of(2, 3, 4), (p_236241_) -> {
-                return SetItemCountFunction.setCount(ConstantValue.exactly((float) p_236241_.intValue())).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(p_124108_).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SeaPickleBlock.PICKLES, p_236241_)));
-            }))));
-        });
-        this.add(Blocks.COMPOSTER, (p_124106_) -> {
-            return LootTable.lootTable().withPool(LootPool.lootPool().add(applyExplosionDecay(p_124106_, LootItem.lootTableItem(Items.COMPOSTER)))).withPool(LootPool.lootPool().add(LootItem.lootTableItem(Items.BONE_MEAL)).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(p_124106_).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(ComposterBlock.LEVEL, 8))));
-        });
+        this.add(
+                Blocks.BLACK_BED,
+                p_124225_ -> {
+                    return createSinglePropConditionTable(p_124225_, BedBlock.PART, BedPart.HEAD);
+                });
+        this.add(
+                Blocks.BLUE_BED,
+                p_124223_ -> {
+                    return createSinglePropConditionTable(p_124223_, BedBlock.PART, BedPart.HEAD);
+                });
+        this.add(
+                Blocks.BROWN_BED,
+                p_124221_ -> {
+                    return createSinglePropConditionTable(p_124221_, BedBlock.PART, BedPart.HEAD);
+                });
+        this.add(
+                Blocks.CYAN_BED,
+                p_124219_ -> {
+                    return createSinglePropConditionTable(p_124219_, BedBlock.PART, BedPart.HEAD);
+                });
+        this.add(
+                Blocks.GRAY_BED,
+                p_124217_ -> {
+                    return createSinglePropConditionTable(p_124217_, BedBlock.PART, BedPart.HEAD);
+                });
+        this.add(
+                Blocks.GREEN_BED,
+                p_124215_ -> {
+                    return createSinglePropConditionTable(p_124215_, BedBlock.PART, BedPart.HEAD);
+                });
+        this.add(
+                Blocks.LIGHT_BLUE_BED,
+                p_124213_ -> {
+                    return createSinglePropConditionTable(p_124213_, BedBlock.PART, BedPart.HEAD);
+                });
+        this.add(
+                Blocks.LIGHT_GRAY_BED,
+                p_124211_ -> {
+                    return createSinglePropConditionTable(p_124211_, BedBlock.PART, BedPart.HEAD);
+                });
+        this.add(
+                Blocks.LIME_BED,
+                p_124209_ -> {
+                    return createSinglePropConditionTable(p_124209_, BedBlock.PART, BedPart.HEAD);
+                });
+        this.add(
+                Blocks.MAGENTA_BED,
+                p_124207_ -> {
+                    return createSinglePropConditionTable(p_124207_, BedBlock.PART, BedPart.HEAD);
+                });
+        this.add(
+                Blocks.PURPLE_BED,
+                p_124205_ -> {
+                    return createSinglePropConditionTable(p_124205_, BedBlock.PART, BedPart.HEAD);
+                });
+        this.add(
+                Blocks.ORANGE_BED,
+                p_124201_ -> {
+                    return createSinglePropConditionTable(p_124201_, BedBlock.PART, BedPart.HEAD);
+                });
+        this.add(
+                Blocks.PINK_BED,
+                p_124199_ -> {
+                    return createSinglePropConditionTable(p_124199_, BedBlock.PART, BedPart.HEAD);
+                });
+        this.add(
+                Blocks.RED_BED,
+                p_124197_ -> {
+                    return createSinglePropConditionTable(p_124197_, BedBlock.PART, BedPart.HEAD);
+                });
+        this.add(
+                Blocks.WHITE_BED,
+                p_124124_ -> {
+                    return createSinglePropConditionTable(p_124124_, BedBlock.PART, BedPart.HEAD);
+                });
+        this.add(
+                Blocks.YELLOW_BED,
+                p_124122_ -> {
+                    return createSinglePropConditionTable(p_124122_, BedBlock.PART, BedPart.HEAD);
+                });
+        this.add(
+                Blocks.LILAC,
+                p_124120_ -> {
+                    return createSinglePropConditionTable(p_124120_, DoublePlantBlock.HALF, DoubleBlockHalf.LOWER);
+                });
+        this.add(
+                Blocks.SUNFLOWER,
+                p_124118_ -> {
+                    return createSinglePropConditionTable(p_124118_, DoublePlantBlock.HALF, DoubleBlockHalf.LOWER);
+                });
+        this.add(
+                Blocks.PEONY,
+                p_124116_ -> {
+                    return createSinglePropConditionTable(p_124116_, DoublePlantBlock.HALF, DoubleBlockHalf.LOWER);
+                });
+        this.add(
+                Blocks.ROSE_BUSH,
+                p_124114_ -> {
+                    return createSinglePropConditionTable(p_124114_, DoublePlantBlock.HALF, DoubleBlockHalf.LOWER);
+                });
+        this.add(
+                Blocks.TNT,
+                LootTable.lootTable()
+                        .withPool(
+                                applyExplosionCondition(
+                                        Blocks.TNT,
+                                        LootPool.lootPool()
+                                                .setRolls(ConstantValue.exactly(1.0F))
+                                                .add(
+                                                        LootItem.lootTableItem(Blocks.TNT)
+                                                                .when(
+                                                                        LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.TNT)
+                                                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(TntBlock.UNSTABLE, false)))))));
+        this.add(
+                Blocks.COCOA,
+                p_124112_ -> {
+                    return LootTable.lootTable()
+                            .withPool(
+                                    LootPool.lootPool()
+                                            .setRolls(ConstantValue.exactly(1.0F))
+                                            .add(
+                                                    applyExplosionDecay(
+                                                            p_124112_,
+                                                            LootItem.lootTableItem(Items.COCOA_BEANS)
+                                                                    .apply(
+                                                                            SetItemCountFunction.setCount(ConstantValue.exactly(3.0F))
+                                                                                    .when(
+                                                                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(p_124112_)
+                                                                                                    .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(CocoaBlock.AGE, 2)))))));
+                });
+        this.add(
+                Blocks.SEA_PICKLE,
+                p_124108_ -> {
+                    return LootTable.lootTable()
+                            .withPool(
+                                    LootPool.lootPool()
+                                            .setRolls(ConstantValue.exactly(1.0F))
+                                            .add(
+                                                    applyExplosionDecay(
+                                                            Blocks.SEA_PICKLE,
+                                                            LootItem.lootTableItem(p_124108_)
+                                                                    .apply(
+                                                                            List.of(2, 3, 4),
+                                                                            p_236241_ -> {
+                                                                                return SetItemCountFunction.setCount(ConstantValue.exactly((float) p_236241_.intValue()))
+                                                                                        .when(
+                                                                                                LootItemBlockStatePropertyCondition.hasBlockStateProperties(p_124108_)
+                                                                                                        .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SeaPickleBlock.PICKLES, p_236241_)));
+                                                                            }))));
+                });
+        this.add(
+                Blocks.COMPOSTER,
+                p_124106_ -> {
+                    return LootTable.lootTable()
+                            .withPool(LootPool.lootPool().add(applyExplosionDecay(p_124106_, LootItem.lootTableItem(Items.COMPOSTER))))
+                            .withPool(
+                                    LootPool.lootPool()
+                                            .add(LootItem.lootTableItem(Items.BONE_MEAL))
+                                            .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(p_124106_).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(ComposterBlock.LEVEL, 8))));
+                });
         this.add(Blocks.CAVE_VINES, BlockLoot::createCaveVinesDrop);
         this.add(Blocks.CAVE_VINES_PLANT, BlockLoot::createCaveVinesDrop);
         this.add(Blocks.CANDLE, BlockLoot::createCandleDrops);
@@ -1051,169 +1374,380 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.add(Blocks.RED_BANNER, BlockLoot::createBannerDrop);
         this.add(Blocks.WHITE_BANNER, BlockLoot::createBannerDrop);
         this.add(Blocks.YELLOW_BANNER, BlockLoot::createBannerDrop);
-        this.add(Blocks.PLAYER_HEAD, (p_124104_) -> {
-            return LootTable.lootTable().withPool(applyExplosionCondition(p_124104_, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(p_124104_).apply(CopyNbtFunction.copyData(ContextNbtProvider.BLOCK_ENTITY).copy("SkullOwner", "SkullOwner")))));
-        });
+        this.add(
+                Blocks.PLAYER_HEAD,
+                p_124104_ -> {
+                    return LootTable.lootTable()
+                            .withPool(
+                                    applyExplosionCondition(
+                                            p_124104_,
+                                            LootPool.lootPool()
+                                                    .setRolls(ConstantValue.exactly(1.0F))
+                                                    .add(LootItem.lootTableItem(p_124104_).apply(CopyNbtFunction.copyData(ContextNbtProvider.BLOCK_ENTITY).copy("SkullOwner", "SkullOwner")))));
+                });
         this.add(Blocks.BEE_NEST, BlockLoot::createBeeNestDrop);
         this.add(Blocks.BEEHIVE, BlockLoot::createBeeHiveDrop);
-        this.add(Blocks.BIRCH_LEAVES, (p_124102_) -> {
-            return createLeavesDrops(p_124102_, Blocks.BIRCH_SAPLING, NORMAL_LEAVES_SAPLING_CHANCES);
-        });
-        this.add(Blocks.ACACIA_LEAVES, (p_124100_) -> {
-            return createLeavesDrops(p_124100_, Blocks.ACACIA_SAPLING, NORMAL_LEAVES_SAPLING_CHANCES);
-        });
-        this.add(Blocks.JUNGLE_LEAVES, (p_124098_) -> {
-            return createLeavesDrops(p_124098_, Blocks.JUNGLE_SAPLING, JUNGLE_LEAVES_SAPLING_CHANGES);
-        });
-        this.add(Blocks.SPRUCE_LEAVES, (p_124096_) -> {
-            return createLeavesDrops(p_124096_, Blocks.SPRUCE_SAPLING, NORMAL_LEAVES_SAPLING_CHANCES);
-        });
-        this.add(Blocks.OAK_LEAVES, (p_124094_) -> {
-            return createOakLeavesDrops(p_124094_, Blocks.OAK_SAPLING, NORMAL_LEAVES_SAPLING_CHANCES);
-        });
-        this.add(Blocks.DARK_OAK_LEAVES, (p_124092_) -> {
-            return createOakLeavesDrops(p_124092_, Blocks.DARK_OAK_SAPLING, NORMAL_LEAVES_SAPLING_CHANCES);
-        });
-        this.add(Blocks.AZALEA_LEAVES, (p_124090_) -> {
-            return createLeavesDrops(p_124090_, Blocks.AZALEA, NORMAL_LEAVES_SAPLING_CHANCES);
-        });
-        this.add(Blocks.FLOWERING_AZALEA_LEAVES, (p_124088_) -> {
-            return createLeavesDrops(p_124088_, Blocks.FLOWERING_AZALEA, NORMAL_LEAVES_SAPLING_CHANCES);
-        });
+        this.add(
+                Blocks.BIRCH_LEAVES,
+                p_124102_ -> {
+                    return createLeavesDrops(p_124102_, Blocks.BIRCH_SAPLING, NORMAL_LEAVES_SAPLING_CHANCES);
+                });
+        this.add(
+                Blocks.ACACIA_LEAVES,
+                p_124100_ -> {
+                    return createLeavesDrops(p_124100_, Blocks.ACACIA_SAPLING, NORMAL_LEAVES_SAPLING_CHANCES);
+                });
+        this.add(
+                Blocks.JUNGLE_LEAVES,
+                p_124098_ -> {
+                    return createLeavesDrops(p_124098_, Blocks.JUNGLE_SAPLING, JUNGLE_LEAVES_SAPLING_CHANGES);
+                });
+        this.add(
+                Blocks.SPRUCE_LEAVES,
+                p_124096_ -> {
+                    return createLeavesDrops(p_124096_, Blocks.SPRUCE_SAPLING, NORMAL_LEAVES_SAPLING_CHANCES);
+                });
+        this.add(
+                Blocks.OAK_LEAVES,
+                p_124094_ -> {
+                    return createOakLeavesDrops(p_124094_, Blocks.OAK_SAPLING, NORMAL_LEAVES_SAPLING_CHANCES);
+                });
+        this.add(
+                Blocks.DARK_OAK_LEAVES,
+                p_124092_ -> {
+                    return createOakLeavesDrops(p_124092_, Blocks.DARK_OAK_SAPLING, NORMAL_LEAVES_SAPLING_CHANCES);
+                });
+        this.add(
+                Blocks.AZALEA_LEAVES,
+                p_124090_ -> {
+                    return createLeavesDrops(p_124090_, Blocks.AZALEA, NORMAL_LEAVES_SAPLING_CHANCES);
+                });
+        this.add(
+                Blocks.FLOWERING_AZALEA_LEAVES,
+                p_124088_ -> {
+                    return createLeavesDrops(p_124088_, Blocks.FLOWERING_AZALEA, NORMAL_LEAVES_SAPLING_CHANCES);
+                });
         LootItemCondition.Builder lootitemcondition$builder = LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.BEETROOTS).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(BeetrootBlock.AGE, 3));
         this.add(Blocks.BEETROOTS, createCropDrops(Blocks.BEETROOTS, Items.BEETROOT, Items.BEETROOT_SEEDS, lootitemcondition$builder));
         LootItemCondition.Builder lootitemcondition$builder1 = LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.WHEAT).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(CropBlock.AGE, 7));
         this.add(Blocks.WHEAT, createCropDrops(Blocks.WHEAT, Items.WHEAT, Items.WHEAT_SEEDS, lootitemcondition$builder1));
         LootItemCondition.Builder lootitemcondition$builder2 = LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.CARROTS).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(CarrotBlock.AGE, 7));
-        LootItemCondition.Builder lootitemcondition$builder3 = LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.MANGROVE_PROPAGULE).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(MangrovePropaguleBlock.AGE, 4));
+        LootItemCondition.Builder lootitemcondition$builder3 =
+                LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.MANGROVE_PROPAGULE).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(MangrovePropaguleBlock.AGE, 4));
         this.add(Blocks.MANGROVE_PROPAGULE, applyExplosionDecay(Blocks.MANGROVE_PROPAGULE, LootTable.lootTable().withPool(LootPool.lootPool().when(lootitemcondition$builder3).add(LootItem.lootTableItem(Items.MANGROVE_PROPAGULE)))));
-        this.add(Blocks.CARROTS, applyExplosionDecay(Blocks.CARROTS, LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(Items.CARROT))).withPool(LootPool.lootPool().when(lootitemcondition$builder2).add(LootItem.lootTableItem(Items.CARROT).apply(ApplyBonusCount.addBonusBinomialDistributionCount(Enchantments.BLOCK_FORTUNE, 0.5714286F, 3))))));
+        this.add(
+                Blocks.CARROTS,
+                applyExplosionDecay(
+                        Blocks.CARROTS,
+                        LootTable.lootTable()
+                                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(Items.CARROT)))
+                                .withPool(LootPool.lootPool().when(lootitemcondition$builder2).add(LootItem.lootTableItem(Items.CARROT).apply(ApplyBonusCount.addBonusBinomialDistributionCount(Enchantments.BLOCK_FORTUNE, 0.5714286F, 3))))));
         LootItemCondition.Builder lootitemcondition$builder4 = LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.POTATOES).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(PotatoBlock.AGE, 7));
-        this.add(Blocks.POTATOES, applyExplosionDecay(Blocks.POTATOES, LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(Items.POTATO))).withPool(LootPool.lootPool().when(lootitemcondition$builder4).add(LootItem.lootTableItem(Items.POTATO).apply(ApplyBonusCount.addBonusBinomialDistributionCount(Enchantments.BLOCK_FORTUNE, 0.5714286F, 3)))).withPool(LootPool.lootPool().when(lootitemcondition$builder4).add(LootItem.lootTableItem(Items.POISONOUS_POTATO).when(LootItemRandomChanceCondition.randomChance(0.02F))))));
-        this.add(Blocks.SWEET_BERRY_BUSH, (p_124086_) -> {
-            return applyExplosionDecay(p_124086_, LootTable.lootTable().withPool(LootPool.lootPool().when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.SWEET_BERRY_BUSH).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SweetBerryBushBlock.AGE, 3))).add(LootItem.lootTableItem(Items.SWEET_BERRIES)).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 3.0F))).apply(ApplyBonusCount.addUniformBonusCount(Enchantments.BLOCK_FORTUNE))).withPool(LootPool.lootPool().when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.SWEET_BERRY_BUSH).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SweetBerryBushBlock.AGE, 2))).add(LootItem.lootTableItem(Items.SWEET_BERRIES)).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))).apply(ApplyBonusCount.addUniformBonusCount(Enchantments.BLOCK_FORTUNE))));
-        });
-        this.add(Blocks.BROWN_MUSHROOM_BLOCK, (p_124084_) -> {
-            return createMushroomBlockDrop(p_124084_, Blocks.BROWN_MUSHROOM);
-        });
-        this.add(Blocks.RED_MUSHROOM_BLOCK, (p_124082_) -> {
-            return createMushroomBlockDrop(p_124082_, Blocks.RED_MUSHROOM);
-        });
-        this.add(Blocks.COAL_ORE, (p_124080_) -> {
-            return createOreDrop(p_124080_, Items.COAL);
-        });
-        this.add(Blocks.DEEPSLATE_COAL_ORE, (p_124078_) -> {
-            return createOreDrop(p_124078_, Items.COAL);
-        });
-        this.add(Blocks.EMERALD_ORE, (p_124076_) -> {
-            return createOreDrop(p_124076_, Items.EMERALD);
-        });
-        this.add(Blocks.DEEPSLATE_EMERALD_ORE, (p_124074_) -> {
-            return createOreDrop(p_124074_, Items.EMERALD);
-        });
-        this.add(Blocks.NETHER_QUARTZ_ORE, (p_124333_) -> {
-            return createOreDrop(p_124333_, Items.QUARTZ);
-        });
-        this.add(Blocks.DIAMOND_ORE, (p_124331_) -> {
-            return createOreDrop(p_124331_, Items.DIAMOND);
-        });
-        this.add(Blocks.DEEPSLATE_DIAMOND_ORE, (p_124329_) -> {
-            return createOreDrop(p_124329_, Items.DIAMOND);
-        });
+        this.add(
+                Blocks.POTATOES,
+                applyExplosionDecay(
+                        Blocks.POTATOES,
+                        LootTable.lootTable()
+                                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(Items.POTATO)))
+                                .withPool(LootPool.lootPool().when(lootitemcondition$builder4).add(LootItem.lootTableItem(Items.POTATO).apply(ApplyBonusCount.addBonusBinomialDistributionCount(Enchantments.BLOCK_FORTUNE, 0.5714286F, 3))))
+                                .withPool(LootPool.lootPool().when(lootitemcondition$builder4).add(LootItem.lootTableItem(Items.POISONOUS_POTATO).when(LootItemRandomChanceCondition.randomChance(0.02F))))));
+        this.add(
+                Blocks.SWEET_BERRY_BUSH,
+                p_124086_ -> {
+                    return applyExplosionDecay(
+                            p_124086_,
+                            LootTable.lootTable()
+                                    .withPool(
+                                            LootPool.lootPool()
+                                                    .when(
+                                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.SWEET_BERRY_BUSH)
+                                                                    .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SweetBerryBushBlock.AGE, 3)))
+                                                    .add(LootItem.lootTableItem(Items.SWEET_BERRIES))
+                                                    .apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 3.0F)))
+                                                    .apply(ApplyBonusCount.addUniformBonusCount(Enchantments.BLOCK_FORTUNE)))
+                                    .withPool(
+                                            LootPool.lootPool()
+                                                    .when(
+                                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.SWEET_BERRY_BUSH)
+                                                                    .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SweetBerryBushBlock.AGE, 2)))
+                                                    .add(LootItem.lootTableItem(Items.SWEET_BERRIES))
+                                                    .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F)))
+                                                    .apply(ApplyBonusCount.addUniformBonusCount(Enchantments.BLOCK_FORTUNE))));
+                });
+        this.add(
+                Blocks.BROWN_MUSHROOM_BLOCK,
+                p_124084_ -> {
+                    return createMushroomBlockDrop(p_124084_, Blocks.BROWN_MUSHROOM);
+                });
+        this.add(
+                Blocks.RED_MUSHROOM_BLOCK,
+                p_124082_ -> {
+                    return createMushroomBlockDrop(p_124082_, Blocks.RED_MUSHROOM);
+                });
+        this.add(
+                Blocks.COAL_ORE,
+                p_124080_ -> {
+                    return createOreDrop(p_124080_, Items.COAL);
+                });
+        this.add(
+                Blocks.DEEPSLATE_COAL_ORE,
+                p_124078_ -> {
+                    return createOreDrop(p_124078_, Items.COAL);
+                });
+        this.add(
+                Blocks.EMERALD_ORE,
+                p_124076_ -> {
+                    return createOreDrop(p_124076_, Items.EMERALD);
+                });
+        this.add(
+                Blocks.DEEPSLATE_EMERALD_ORE,
+                p_124074_ -> {
+                    return createOreDrop(p_124074_, Items.EMERALD);
+                });
+        this.add(
+                Blocks.NETHER_QUARTZ_ORE,
+                p_124333_ -> {
+                    return createOreDrop(p_124333_, Items.QUARTZ);
+                });
+        this.add(
+                Blocks.DIAMOND_ORE,
+                p_124331_ -> {
+                    return createOreDrop(p_124331_, Items.DIAMOND);
+                });
+        this.add(
+                Blocks.DEEPSLATE_DIAMOND_ORE,
+                p_124329_ -> {
+                    return createOreDrop(p_124329_, Items.DIAMOND);
+                });
         this.add(Blocks.COPPER_ORE, BlockLoot::createCopperOreDrops);
         this.add(Blocks.DEEPSLATE_COPPER_ORE, BlockLoot::createCopperOreDrops);
-        this.add(Blocks.IRON_ORE, (p_124327_) -> {
-            return createOreDrop(p_124327_, Items.RAW_IRON);
-        });
-        this.add(Blocks.DEEPSLATE_IRON_ORE, (p_124325_) -> {
-            return createOreDrop(p_124325_, Items.RAW_IRON);
-        });
-        this.add(Blocks.GOLD_ORE, (p_124323_) -> {
-            return createOreDrop(p_124323_, Items.RAW_GOLD);
-        });
-        this.add(Blocks.DEEPSLATE_GOLD_ORE, (p_124321_) -> {
-            return createOreDrop(p_124321_, Items.RAW_GOLD);
-        });
-        this.add(Blocks.NETHER_GOLD_ORE, (p_124319_) -> {
-            return createSilkTouchDispatchTable(p_124319_, applyExplosionDecay(p_124319_, LootItem.lootTableItem(Items.GOLD_NUGGET).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 6.0F))).apply(ApplyBonusCount.addOreBonusCount(Enchantments.BLOCK_FORTUNE))));
-        });
+        this.add(
+                Blocks.IRON_ORE,
+                p_124327_ -> {
+                    return createOreDrop(p_124327_, Items.RAW_IRON);
+                });
+        this.add(
+                Blocks.DEEPSLATE_IRON_ORE,
+                p_124325_ -> {
+                    return createOreDrop(p_124325_, Items.RAW_IRON);
+                });
+        this.add(
+                Blocks.GOLD_ORE,
+                p_124323_ -> {
+                    return createOreDrop(p_124323_, Items.RAW_GOLD);
+                });
+        this.add(
+                Blocks.DEEPSLATE_GOLD_ORE,
+                p_124321_ -> {
+                    return createOreDrop(p_124321_, Items.RAW_GOLD);
+                });
+        this.add(
+                Blocks.NETHER_GOLD_ORE,
+                p_124319_ -> {
+                    return createSilkTouchDispatchTable(
+                            p_124319_,
+                            applyExplosionDecay(
+                                    p_124319_, LootItem.lootTableItem(Items.GOLD_NUGGET).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 6.0F))).apply(ApplyBonusCount.addOreBonusCount(Enchantments.BLOCK_FORTUNE))));
+                });
         this.add(Blocks.LAPIS_ORE, BlockLoot::createLapisOreDrops);
         this.add(Blocks.DEEPSLATE_LAPIS_ORE, BlockLoot::createLapisOreDrops);
-        this.add(Blocks.COBWEB, (p_124317_) -> {
-            return createSilkTouchOrShearsDispatchTable(p_124317_, applyExplosionCondition(p_124317_, LootItem.lootTableItem(Items.STRING)));
-        });
-        this.add(Blocks.DEAD_BUSH, (p_124315_) -> {
-            return createShearsDispatchTable(p_124315_, applyExplosionDecay(p_124315_, LootItem.lootTableItem(Items.STICK).apply(SetItemCountFunction.setCount(UniformGenerator.between(0.0F, 2.0F)))));
-        });
+        this.add(
+                Blocks.COBWEB,
+                p_124317_ -> {
+                    return createSilkTouchOrShearsDispatchTable(p_124317_, applyExplosionCondition(p_124317_, LootItem.lootTableItem(Items.STRING)));
+                });
+        this.add(
+                Blocks.DEAD_BUSH,
+                p_124315_ -> {
+                    return createShearsDispatchTable(p_124315_, applyExplosionDecay(p_124315_, LootItem.lootTableItem(Items.STICK).apply(SetItemCountFunction.setCount(UniformGenerator.between(0.0F, 2.0F)))));
+                });
         this.add(Blocks.NETHER_SPROUTS, BlockLoot::createShearsOnlyDrop);
         this.add(Blocks.SEAGRASS, BlockLoot::createShearsOnlyDrop);
         this.add(Blocks.VINE, BlockLoot::createShearsOnlyDrop);
-        this.add(Blocks.GLOW_LICHEN, (p_124313_) -> {
-            return createMultifaceBlockDrops(p_124313_, HAS_SHEARS);
-        });
+        this.add(
+                Blocks.GLOW_LICHEN,
+                p_124313_ -> {
+                    return createMultifaceBlockDrops(p_124313_, HAS_SHEARS);
+                });
         this.add(Blocks.HANGING_ROOTS, BlockLoot::createShearsOnlyDrop);
         this.add(Blocks.SMALL_DRIPLEAF, BlockLoot::createShearsOnlyDrop);
         this.add(Blocks.MANGROVE_LEAVES, BlockLoot::createMangroveLeavesDrops);
         this.add(Blocks.TALL_SEAGRASS, createDoublePlantShearsDrop(Blocks.SEAGRASS));
-        this.add(Blocks.LARGE_FERN, (p_124311_) -> {
-            return createDoublePlantWithSeedDrops(p_124311_, Blocks.FERN);
-        });
-        this.add(Blocks.TALL_GRASS, (p_124309_) -> {
-            return createDoublePlantWithSeedDrops(p_124309_, Blocks.GRASS);
-        });
-        this.add(Blocks.MELON_STEM, (p_176038_) -> {
-            return createStemDrops(p_176038_, Items.MELON_SEEDS);
-        });
-        this.add(Blocks.ATTACHED_MELON_STEM, (p_176036_) -> {
-            return createAttachedStemDrops(p_176036_, Items.MELON_SEEDS);
-        });
-        this.add(Blocks.PUMPKIN_STEM, (p_176034_) -> {
-            return createStemDrops(p_176034_, Items.PUMPKIN_SEEDS);
-        });
-        this.add(Blocks.ATTACHED_PUMPKIN_STEM, (p_176073_) -> {
-            return createAttachedStemDrops(p_176073_, Items.PUMPKIN_SEEDS);
-        });
-        this.add(Blocks.CHORUS_FLOWER, (p_176071_) -> {
-            return LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(applyExplosionCondition(p_176071_, LootItem.lootTableItem(p_176071_)).when(LootItemEntityPropertyCondition.entityPresent(LootContext.EntityTarget.THIS))));
-        });
+        this.add(
+                Blocks.LARGE_FERN,
+                p_124311_ -> {
+                    return createDoublePlantWithSeedDrops(p_124311_, Blocks.FERN);
+                });
+        this.add(
+                Blocks.TALL_GRASS,
+                p_124309_ -> {
+                    return createDoublePlantWithSeedDrops(p_124309_, Blocks.GRASS);
+                });
+        this.add(
+                Blocks.MELON_STEM,
+                p_176038_ -> {
+                    return createStemDrops(p_176038_, Items.MELON_SEEDS);
+                });
+        this.add(
+                Blocks.ATTACHED_MELON_STEM,
+                p_176036_ -> {
+                    return createAttachedStemDrops(p_176036_, Items.MELON_SEEDS);
+                });
+        this.add(
+                Blocks.PUMPKIN_STEM,
+                p_176034_ -> {
+                    return createStemDrops(p_176034_, Items.PUMPKIN_SEEDS);
+                });
+        this.add(
+                Blocks.ATTACHED_PUMPKIN_STEM,
+                p_176073_ -> {
+                    return createAttachedStemDrops(p_176073_, Items.PUMPKIN_SEEDS);
+                });
+        this.add(
+                Blocks.CHORUS_FLOWER,
+                p_176071_ -> {
+                    return LootTable.lootTable()
+                            .withPool(
+                                    LootPool.lootPool()
+                                            .setRolls(ConstantValue.exactly(1.0F))
+                                            .add(applyExplosionCondition(p_176071_, LootItem.lootTableItem(p_176071_)).when(LootItemEntityPropertyCondition.entityPresent(LootContext.EntityTarget.THIS))));
+                });
         this.add(Blocks.FERN, BlockLoot::createGrassDrops);
         this.add(Blocks.GRASS, BlockLoot::createGrassDrops);
-        this.add(Blocks.GLOWSTONE, (p_176069_) -> {
-            return createSilkTouchDispatchTable(p_176069_, applyExplosionDecay(p_176069_, LootItem.lootTableItem(Items.GLOWSTONE_DUST).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 4.0F))).apply(ApplyBonusCount.addUniformBonusCount(Enchantments.BLOCK_FORTUNE)).apply(LimitCount.limitCount(IntRange.range(1, 4)))));
-        });
-        this.add(Blocks.MELON, (p_176067_) -> {
-            return createSilkTouchDispatchTable(p_176067_, applyExplosionDecay(p_176067_, LootItem.lootTableItem(Items.MELON_SLICE).apply(SetItemCountFunction.setCount(UniformGenerator.between(3.0F, 7.0F))).apply(ApplyBonusCount.addUniformBonusCount(Enchantments.BLOCK_FORTUNE)).apply(LimitCount.limitCount(IntRange.upperBound(9)))));
-        });
+        this.add(
+                Blocks.GLOWSTONE,
+                p_176069_ -> {
+                    return createSilkTouchDispatchTable(
+                            p_176069_,
+                            applyExplosionDecay(
+                                    p_176069_,
+                                    LootItem.lootTableItem(Items.GLOWSTONE_DUST)
+                                            .apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 4.0F)))
+                                            .apply(ApplyBonusCount.addUniformBonusCount(Enchantments.BLOCK_FORTUNE))
+                                            .apply(LimitCount.limitCount(IntRange.range(1, 4)))));
+                });
+        this.add(
+                Blocks.MELON,
+                p_176067_ -> {
+                    return createSilkTouchDispatchTable(
+                            p_176067_,
+                            applyExplosionDecay(
+                                    p_176067_,
+                                    LootItem.lootTableItem(Items.MELON_SLICE)
+                                            .apply(SetItemCountFunction.setCount(UniformGenerator.between(3.0F, 7.0F)))
+                                            .apply(ApplyBonusCount.addUniformBonusCount(Enchantments.BLOCK_FORTUNE))
+                                            .apply(LimitCount.limitCount(IntRange.upperBound(9)))));
+                });
         this.add(Blocks.REDSTONE_ORE, BlockLoot::createRedstoneOreDrops);
         this.add(Blocks.DEEPSLATE_REDSTONE_ORE, BlockLoot::createRedstoneOreDrops);
-        this.add(Blocks.SEA_LANTERN, (p_176065_) -> {
-            return createSilkTouchDispatchTable(p_176065_, applyExplosionDecay(p_176065_, LootItem.lootTableItem(Items.PRISMARINE_CRYSTALS).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 3.0F))).apply(ApplyBonusCount.addUniformBonusCount(Enchantments.BLOCK_FORTUNE)).apply(LimitCount.limitCount(IntRange.range(1, 5)))));
-        });
-        this.add(Blocks.NETHER_WART, (p_176063_) -> {
-            return LootTable.lootTable().withPool(applyExplosionDecay(p_176063_, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.NETHER_WART).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 4.0F)).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(p_176063_).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(NetherWartBlock.AGE, 3)))).apply(ApplyBonusCount.addUniformBonusCount(Enchantments.BLOCK_FORTUNE).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(p_176063_).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(NetherWartBlock.AGE, 3)))))));
-        });
-        this.add(Blocks.SNOW, (p_236263_) -> {
-            return LootTable.lootTable().withPool(LootPool.lootPool().when(LootItemEntityPropertyCondition.entityPresent(LootContext.EntityTarget.THIS)).add(AlternativesEntry.alternatives(AlternativesEntry.alternatives(SnowLayerBlock.LAYERS.getPossibleValues(), (p_236238_) -> {
-                                                                                                                                                                                                                 return LootItem.lootTableItem(Items.SNOWBALL).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(p_236263_).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SnowLayerBlock.LAYERS, p_236238_))).apply(SetItemCountFunction.setCount(ConstantValue.exactly((float) p_236238_.intValue())));
-                                                                                                                                                                                                             }).when(HAS_NO_SILK_TOUCH), AlternativesEntry.alternatives(SnowLayerBlock.LAYERS.getPossibleValues(), (p_236235_) -> {
-                return (LootPoolEntryContainer.Builder<?>) (p_236235_ == 8 ? LootItem.lootTableItem(Blocks.SNOW_BLOCK) : LootItem.lootTableItem(Blocks.SNOW).apply(SetItemCountFunction.setCount(ConstantValue.exactly((float) p_236235_.intValue()))).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(p_236263_).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SnowLayerBlock.LAYERS, p_236235_))));
-            }))));
-        });
-        this.add(Blocks.GRAVEL, (p_236261_) -> {
-            return createSilkTouchDispatchTable(p_236261_, applyExplosionCondition(p_236261_, LootItem.lootTableItem(Items.FLINT).when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, 0.1F, 0.14285715F, 0.25F, 1.0F)).otherwise(LootItem.lootTableItem(p_236261_))));
-        });
-        this.add(Blocks.CAMPFIRE, (p_236259_) -> {
-            return createSilkTouchDispatchTable(p_236259_, applyExplosionCondition(p_236259_, LootItem.lootTableItem(Items.CHARCOAL).apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F)))));
-        });
-        this.add(Blocks.GILDED_BLACKSTONE, (p_236257_) -> {
-            return createSilkTouchDispatchTable(p_236257_, applyExplosionCondition(p_236257_, LootItem.lootTableItem(Items.GOLD_NUGGET).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 5.0F))).when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, 0.1F, 0.14285715F, 0.25F, 1.0F)).otherwise(LootItem.lootTableItem(p_236257_))));
-        });
-        this.add(Blocks.SOUL_CAMPFIRE, (p_236255_) -> {
-            return createSilkTouchDispatchTable(p_236255_, applyExplosionCondition(p_236255_, LootItem.lootTableItem(Items.SOUL_SOIL).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))));
-        });
-        this.add(Blocks.AMETHYST_CLUSTER, (p_236253_) -> {
-            return createSilkTouchDispatchTable(p_236253_, LootItem.lootTableItem(Items.AMETHYST_SHARD).apply(SetItemCountFunction.setCount(ConstantValue.exactly(4.0F))).apply(ApplyBonusCount.addOreBonusCount(Enchantments.BLOCK_FORTUNE)).when(MatchTool.toolMatches(ItemPredicate.Builder.item().of(ItemTags.CLUSTER_MAX_HARVESTABLES))).otherwise(applyExplosionDecay(p_236253_, LootItem.lootTableItem(Items.AMETHYST_SHARD).apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F))))));
-        });
+        this.add(
+                Blocks.SEA_LANTERN,
+                p_176065_ -> {
+                    return createSilkTouchDispatchTable(
+                            p_176065_,
+                            applyExplosionDecay(
+                                    p_176065_,
+                                    LootItem.lootTableItem(Items.PRISMARINE_CRYSTALS)
+                                            .apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 3.0F)))
+                                            .apply(ApplyBonusCount.addUniformBonusCount(Enchantments.BLOCK_FORTUNE))
+                                            .apply(LimitCount.limitCount(IntRange.range(1, 5)))));
+                });
+        this.add(
+                Blocks.NETHER_WART,
+                p_176063_ -> {
+                    return LootTable.lootTable()
+                            .withPool(
+                                    applyExplosionDecay(
+                                            p_176063_,
+                                            LootPool.lootPool()
+                                                    .setRolls(ConstantValue.exactly(1.0F))
+                                                    .add(
+                                                            LootItem.lootTableItem(Items.NETHER_WART)
+                                                                    .apply(
+                                                                            SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 4.0F))
+                                                                                    .when(
+                                                                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(p_176063_)
+                                                                                                    .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(NetherWartBlock.AGE, 3))))
+                                                                    .apply(
+                                                                            ApplyBonusCount.addUniformBonusCount(Enchantments.BLOCK_FORTUNE)
+                                                                                    .when(
+                                                                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(p_176063_)
+                                                                                                    .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(NetherWartBlock.AGE, 3)))))));
+                });
+        this.add(
+                Blocks.SNOW,
+                p_236263_ -> {
+                    return LootTable.lootTable()
+                            .withPool(
+                                    LootPool.lootPool()
+                                            .when(LootItemEntityPropertyCondition.entityPresent(LootContext.EntityTarget.THIS))
+                                            .add(
+                                                    AlternativesEntry.alternatives(
+                                                            AlternativesEntry.alternatives(
+                                                                            SnowLayerBlock.LAYERS.getPossibleValues(),
+                                                                            p_236238_ -> {
+                                                                                return LootItem.lootTableItem(Items.SNOWBALL)
+                                                                                        .when(
+                                                                                                LootItemBlockStatePropertyCondition.hasBlockStateProperties(p_236263_)
+                                                                                                        .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SnowLayerBlock.LAYERS, p_236238_)))
+                                                                                        .apply(SetItemCountFunction.setCount(ConstantValue.exactly((float) p_236238_.intValue())));
+                                                                            })
+                                                                    .when(HAS_NO_SILK_TOUCH),
+                                                            AlternativesEntry.alternatives(
+                                                                    SnowLayerBlock.LAYERS.getPossibleValues(),
+                                                                    p_236235_ -> {
+                                                                        return (LootPoolEntryContainer.Builder<?>)
+                                                                                (p_236235_ == 8
+                                                                                        ? LootItem.lootTableItem(Blocks.SNOW_BLOCK)
+                                                                                        : LootItem.lootTableItem(Blocks.SNOW)
+                                                                                                .apply(SetItemCountFunction.setCount(ConstantValue.exactly((float) p_236235_.intValue())))
+                                                                                                .when(
+                                                                                                        LootItemBlockStatePropertyCondition.hasBlockStateProperties(p_236263_)
+                                                                                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SnowLayerBlock.LAYERS, p_236235_))));
+                                                                    }))));
+                });
+        this.add(
+                Blocks.GRAVEL,
+                p_236261_ -> {
+                    return createSilkTouchDispatchTable(
+                            p_236261_,
+                            applyExplosionCondition(
+                                    p_236261_,
+                                    LootItem.lootTableItem(Items.FLINT).when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, 0.1F, 0.14285715F, 0.25F, 1.0F)).otherwise(LootItem.lootTableItem(p_236261_))));
+                });
+        this.add(
+                Blocks.CAMPFIRE,
+                p_236259_ -> {
+                    return createSilkTouchDispatchTable(p_236259_, applyExplosionCondition(p_236259_, LootItem.lootTableItem(Items.CHARCOAL).apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F)))));
+                });
+        this.add(
+                Blocks.GILDED_BLACKSTONE,
+                p_236257_ -> {
+                    return createSilkTouchDispatchTable(
+                            p_236257_,
+                            applyExplosionCondition(
+                                    p_236257_,
+                                    LootItem.lootTableItem(Items.GOLD_NUGGET)
+                                            .apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 5.0F)))
+                                            .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, 0.1F, 0.14285715F, 0.25F, 1.0F))
+                                            .otherwise(LootItem.lootTableItem(p_236257_))));
+                });
+        this.add(
+                Blocks.SOUL_CAMPFIRE,
+                p_236255_ -> {
+                    return createSilkTouchDispatchTable(p_236255_, applyExplosionCondition(p_236255_, LootItem.lootTableItem(Items.SOUL_SOIL).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))));
+                });
+        this.add(
+                Blocks.AMETHYST_CLUSTER,
+                p_236253_ -> {
+                    return createSilkTouchDispatchTable(
+                            p_236253_,
+                            LootItem.lootTableItem(Items.AMETHYST_SHARD)
+                                    .apply(SetItemCountFunction.setCount(ConstantValue.exactly(4.0F)))
+                                    .apply(ApplyBonusCount.addOreBonusCount(Enchantments.BLOCK_FORTUNE))
+                                    .when(MatchTool.toolMatches(ItemPredicate.Builder.item().of(ItemTags.CLUSTER_MAX_HARVESTABLES)))
+                                    .otherwise(applyExplosionDecay(p_236253_, LootItem.lootTableItem(Items.AMETHYST_SHARD).apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F))))));
+                });
         this.dropWhenSilkTouch(Blocks.SMALL_AMETHYST_BUD);
         this.dropWhenSilkTouch(Blocks.MEDIUM_AMETHYST_BUD);
         this.dropWhenSilkTouch(Blocks.LARGE_AMETHYST_BUD);
@@ -1342,9 +1876,11 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
     }
 
     public void dropPottedContents(Block pFlowerPot) {
-        this.add(pFlowerPot, (p_236251_) -> {
-            return createPotFlowerItemTable(((FlowerPotBlock) p_236251_).getContent());
-        });
+        this.add(
+                pFlowerPot,
+                p_236251_ -> {
+                    return createPotFlowerItemTable(((FlowerPotBlock) p_236251_).getContent());
+                });
     }
 
     public void otherWhenSilkTouch(Block pBlock, Block pSilkTouchDrop) {

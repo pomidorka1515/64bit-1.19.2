@@ -5,18 +5,20 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
-import java.util.Map;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.enchantment.Enchantment;
 
+import java.util.Map;
+
+import javax.annotation.Nullable;
+
 public class EnchantmentPredicate {
     public static final EnchantmentPredicate ANY = new EnchantmentPredicate();
     public static final EnchantmentPredicate[] NONE = new EnchantmentPredicate[0];
-    @Nullable
-    private final Enchantment enchantment;
+    @Nullable private final Enchantment enchantment;
     private final MinMaxBounds.Longs level;
 
     public EnchantmentPredicate() {
@@ -72,9 +74,12 @@ public class EnchantmentPredicate {
             Enchantment enchantment = null;
             if (jsonobject.has("enchantment")) {
                 ResourceLocation resourcelocation = new ResourceLocation(GsonHelper.getAsString(jsonobject, "enchantment"));
-                enchantment = Registry.ENCHANTMENT.getOptional(resourcelocation).orElseThrow(() -> {
-                    return new JsonSyntaxException("Unknown enchantment '" + resourcelocation + "'");
-                });
+                enchantment =
+                        Registry.ENCHANTMENT
+                                .getOptional(resourcelocation)
+                                .orElseThrow(() -> {
+                                    return new JsonSyntaxException("Unknown enchantment '" + resourcelocation + "'");
+                                });
             }
 
             MinMaxBounds.Longs minmaxbounds$longs = MinMaxBounds.Longs.fromJson(jsonobject.get("levels"));

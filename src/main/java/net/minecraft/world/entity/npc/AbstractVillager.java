@@ -1,8 +1,7 @@
 package net.minecraft.world.entity.npc;
 
 import com.google.common.collect.Sets;
-import java.util.Set;
-import javax.annotation.Nullable;
+
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
@@ -35,14 +34,16 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Set;
+
+import javax.annotation.Nullable;
+
 public abstract class AbstractVillager extends AgeableMob implements InventoryCarrier, Npc, Merchant {
     private static final EntityDataAccessor<Integer> DATA_UNHAPPY_COUNTER = SynchedEntityData.defineId(AbstractVillager.class, EntityDataSerializers.INT);
     public static final int VILLAGER_SLOT_OFFSET = 300;
     private static final int VILLAGER_INVENTORY_SIZE = 8;
-    @Nullable
-    private Player tradingPlayer;
-    @Nullable
-    protected MerchantOffers offers;
+    @Nullable private Player tradingPlayer;
+    @Nullable protected MerchantOffers offers;
     private final SimpleContainer inventory = new SimpleContainer(8);
 
     public AbstractVillager(EntityType<? extends AbstractVillager> pEntityType, Level pLevel) {
@@ -102,11 +103,9 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
         return this.offers;
     }
 
-    public void overrideOffers(@Nullable MerchantOffers pOffers) {
-    }
+    public void overrideOffers(@Nullable MerchantOffers pOffers) {}
 
-    public void overrideXp(int pXp) {
-    }
+    public void overrideXp(int pXp) {}
 
     public void notifyTrade(MerchantOffer pOffer) {
         pOffer.increaseUses();
@@ -181,7 +180,13 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
             double d0 = this.random.nextGaussian() * 0.02D;
             double d1 = this.random.nextGaussian() * 0.02D;
             double d2 = this.random.nextGaussian() * 0.02D;
-            this.level.addParticle(pParticleOption, this.particlePosition((this.random.nextDouble() * 2.0D - 1.0D) * (double) this.getBbWidth(), this.random.nextDouble() * (double) this.getBbHeight() + 1.0D, (this.random.nextDouble() * 2.0D - 1.0D) * (double) this.getBbWidth()), d0, d1, d2);
+            this.level.addParticle(
+                    pParticleOption,
+                    this.particlePosition(
+                            (this.random.nextDouble() * 2.0D - 1.0D) * (double) this.getBbWidth(), this.random.nextDouble() * (double) this.getBbHeight() + 1.0D, (this.random.nextDouble() * 2.0D - 1.0D) * (double) this.getBbWidth()),
+                    d0,
+                    d1,
+                    d2);
         }
     }
 

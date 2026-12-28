@@ -61,9 +61,14 @@ public class ClickEvent {
         CHANGE_PAGE("change_page", true),
         COPY_TO_CLIPBOARD("copy_to_clipboard", true);
 
-        private static final Map<String, ClickEvent.Action> LOOKUP = Arrays.stream(values()).collect(Collectors.toMap(ClickEvent.Action::getName, (p_130648_) -> {
-            return p_130648_;
-        }));
+        private static final Map<String, ClickEvent.Action> LOOKUP =
+                Arrays.stream(values())
+                        .collect(
+                                Collectors.toMap(
+                                        ClickEvent.Action::getName,
+                                        p_130648_ -> {
+                                            return p_130648_;
+                                        }));
         private final boolean allowFromServer;
         private final String name;
 

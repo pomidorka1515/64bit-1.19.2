@@ -1,14 +1,16 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.Optional;
-import java.util.function.Function;
-import java.util.function.Predicate;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
+
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
 public class StartAttacking<E extends Mob> extends Behavior<E> {
     private final Predicate<E> canAttackPredicate;
@@ -25,9 +27,11 @@ public class StartAttacking<E extends Mob> extends Behavior<E> {
     }
 
     public StartAttacking(Function<E, Optional<? extends LivingEntity>> pTargetFinderFunction) {
-        this((p_24212_) -> {
-            return true;
-        }, pTargetFinderFunction);
+        this(
+                p_24212_ -> {
+                    return true;
+                },
+                pTargetFinderFunction);
     }
 
     protected boolean checkExtraStartConditions(ServerLevel pLevel, E pOwner) {
@@ -40,9 +44,11 @@ public class StartAttacking<E extends Mob> extends Behavior<E> {
     }
 
     protected void start(ServerLevel pLevel, E pEntity, long pGameTime) {
-        this.targetFinderFunction.apply(pEntity).ifPresent((p_24218_) -> {
-            setAttackTarget(pEntity, p_24218_);
-        });
+        this.targetFinderFunction
+                .apply(pEntity)
+                .ifPresent(p_24218_ -> {
+                    setAttackTarget(pEntity, p_24218_);
+                });
     }
 
     public static <E extends Mob> void setAttackTarget(E p_24214_, LivingEntity p_24215_) {

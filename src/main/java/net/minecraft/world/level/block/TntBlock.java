@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -24,6 +23,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
+
+import javax.annotation.Nullable;
 
 public class TntBlock extends Block {
     public static final BooleanProperty UNSTABLE = BlockStateProperties.UNSTABLE;
@@ -89,9 +90,12 @@ public class TntBlock extends Block {
             Item item = itemstack.getItem();
             if (!pPlayer.isCreative()) {
                 if (itemstack.is(Items.FLINT_AND_STEEL)) {
-                    itemstack.hurtAndBreak(1, pPlayer, (p_57425_) -> {
-                        p_57425_.broadcastBreakEvent(pHand);
-                    });
+                    itemstack.hurtAndBreak(
+                            1,
+                            pPlayer,
+                            p_57425_ -> {
+                                p_57425_.broadcastBreakEvent(pHand);
+                            });
                 } else {
                     itemstack.shrink(1);
                 }

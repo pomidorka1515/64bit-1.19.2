@@ -3,23 +3,20 @@ package net.minecraft.advancements.critereon;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
-import javax.annotation.Nullable;
+
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
+import javax.annotation.Nullable;
+
 public class EntityFlagsPredicate {
     public static final EntityFlagsPredicate ANY = (new EntityFlagsPredicate.Builder()).build();
-    @Nullable
-    private final Boolean isOnFire;
-    @Nullable
-    private final Boolean isCrouching;
-    @Nullable
-    private final Boolean isSprinting;
-    @Nullable
-    private final Boolean isSwimming;
-    @Nullable
-    private final Boolean isBaby;
+    @Nullable private final Boolean isOnFire;
+    @Nullable private final Boolean isCrouching;
+    @Nullable private final Boolean isSprinting;
+    @Nullable private final Boolean isSwimming;
+    @Nullable private final Boolean isBaby;
 
     public EntityFlagsPredicate(@Nullable Boolean pIsOnFire, @Nullable Boolean pIsCouching, @Nullable Boolean pIsSprinting, @Nullable Boolean pIsSwimming, @Nullable Boolean pIsBaby) {
         this.isOnFire = pIsOnFire;
@@ -83,16 +80,11 @@ public class EntityFlagsPredicate {
     }
 
     public static class Builder {
-        @Nullable
-        private Boolean isOnFire;
-        @Nullable
-        private Boolean isCrouching;
-        @Nullable
-        private Boolean isSprinting;
-        @Nullable
-        private Boolean isSwimming;
-        @Nullable
-        private Boolean isBaby;
+        @Nullable private Boolean isOnFire;
+        @Nullable private Boolean isCrouching;
+        @Nullable private Boolean isSprinting;
+        @Nullable private Boolean isSwimming;
+        @Nullable private Boolean isBaby;
 
         public static EntityFlagsPredicate.Builder flags() {
             return new EntityFlagsPredicate.Builder();

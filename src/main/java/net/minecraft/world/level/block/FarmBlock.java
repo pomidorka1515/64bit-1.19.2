@@ -79,7 +79,11 @@ public class FarmBlock extends Block {
     }
 
     public void fallOn(Level pLevel, BlockState pState, BlockPos pPos, Entity pEntity, float pFallDistance) {
-        if (!pLevel.isClientSide && pLevel.random.nextFloat() < pFallDistance - 0.5F && pEntity instanceof LivingEntity && (pEntity instanceof Player || pLevel.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) && pEntity.getBbWidth() * pEntity.getBbWidth() * pEntity.getBbHeight() > 0.512F) {
+        if (!pLevel.isClientSide
+                && pLevel.random.nextFloat() < pFallDistance - 0.5F
+                && pEntity instanceof LivingEntity
+                && (pEntity instanceof Player || pLevel.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING))
+                && pEntity.getBbWidth() * pEntity.getBbWidth() * pEntity.getBbHeight() > 0.512F) {
             turnToDirt(pState, pLevel, pPos);
         }
 

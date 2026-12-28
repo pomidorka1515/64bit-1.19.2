@@ -14,11 +14,7 @@ import com.mojang.realmsclient.gui.RealmsWorldSlotButton;
 import com.mojang.realmsclient.util.RealmsTextureManager;
 import com.mojang.realmsclient.util.task.OpenServerTask;
 import com.mojang.realmsclient.util.task.SwitchSlotTask;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -29,7 +25,15 @@ import net.minecraft.realms.RealmsScreen;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class RealmsBrokenWorldScreen extends RealmsScreen {
@@ -37,8 +41,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
     private static final int DEFAULT_BUTTON_WIDTH = 80;
     private final Screen lastScreen;
     private final RealmsMainScreen mainScreen;
-    @Nullable
-    private RealmsServer serverData;
+    @Nullable private RealmsServer serverData;
     private final long serverId;
     private final Component[] message = new Component[] {Component.translatable("mco.brokenworld.message.line1"), Component.translatable("mco.brokenworld.message.line2")};
     private int leftX;
@@ -56,9 +59,16 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
     public void init() {
         this.leftX = this.width / 2 - 150;
         this.rightX = this.width / 2 + 190;
-        this.addRenderableWidget(new Button(this.rightX - 80 + 8, row(13) - 5, 70, 20, CommonComponents.GUI_BACK, (p_88333_) -> {
-            this.backButtonClicked();
-        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.rightX - 80 + 8,
+                        row(13) - 5,
+                        70,
+                        20,
+                        CommonComponents.GUI_BACK,
+                        p_88333_ -> {
+                            this.backButtonClicked();
+                        }));
         if (this.serverData == null) {
             this.fetchServerData(this.serverId);
         } else {
@@ -78,31 +88,60 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
             boolean flag = i != this.serverData.activeSlot || this.serverData.worldType == RealmsServer.WorldType.MINIGAME;
             Button button;
             if (flag) {
-                button = new Button(this.getFramePositionX(i), row(8), 80, 20, Component.translatable("mco.brokenworld.play"), (p_88347_) -> {
-                    if ((this.serverData.slots.get(i)).empty) {
-                        RealmsResetWorldScreen realmsresetworldscreen = new RealmsResetWorldScreen(this, this.serverData, Component.translatable("mco.configure.world.switch.slot"), Component.translatable("mco.configure.world.switch.slot.subtitle"), 10526880, CommonComponents.GUI_CANCEL, this::doSwitchOrReset, () -> {
-                            this.minecraft.setScreen(this);
-                            this.doSwitchOrReset();
-                        });
-                        realmsresetworldscreen.setSlot(i);
-                        realmsresetworldscreen.setResetTitle(Component.translatable("mco.create.world.reset.title"));
-                        this.minecraft.setScreen(realmsresetworldscreen);
-                    } else {
-                        this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new SwitchSlotTask(this.serverData.id, i, this::doSwitchOrReset)));
-                    }
-                });
+                button =
+                        new Button(
+                                this.getFramePositionX(i),
+                                row(8),
+                                80,
+                                20,
+                                Component.translatable("mco.brokenworld.play"),
+                                p_88347_ -> {
+                                    if ((this.serverData.slots.get(i)).empty) {
+                                        RealmsResetWorldScreen realmsresetworldscreen =
+                                                new RealmsResetWorldScreen(
+                                                        this,
+                                                        this.serverData,
+                                                        Component.translatable("mco.configure.world.switch.slot"),
+                                                        Component.translatable("mco.configure.world.switch.slot.subtitle"),
+                                                        10526880,
+                                                        CommonComponents.GUI_CANCEL,
+                                                        this::doSwitchOrReset,
+                                                        () -> {
+                                                            this.minecraft.setScreen(this);
+                                                            this.doSwitchOrReset();
+                                                        });
+                                        realmsresetworldscreen.setSlot(i);
+                                        realmsresetworldscreen.setResetTitle(Component.translatable("mco.create.world.reset.title"));
+                                        this.minecraft.setScreen(realmsresetworldscreen);
+                                    } else {
+                                        this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new SwitchSlotTask(this.serverData.id, i, this::doSwitchOrReset)));
+                                    }
+                                });
             } else {
-                button = new Button(this.getFramePositionX(i), row(8), 80, 20, Component.translatable("mco.brokenworld.download"), (p_88339_) -> {
-                    Component component = Component.translatable("mco.configure.world.restore.download.question.line1");
-                    Component component1 = Component.translatable("mco.configure.world.restore.download.question.line2");
-                    this.minecraft.setScreen(new RealmsLongConfirmationScreen((p_167370_) -> {
-                        if (p_167370_) {
-                            this.downloadWorld(i);
-                        } else {
-                            this.minecraft.setScreen(this);
-                        }
-                    }, RealmsLongConfirmationScreen.Type.Info, component, component1, true));
-                });
+                button =
+                        new Button(
+                                this.getFramePositionX(i),
+                                row(8),
+                                80,
+                                20,
+                                Component.translatable("mco.brokenworld.download"),
+                                p_88339_ -> {
+                                    Component component = Component.translatable("mco.configure.world.restore.download.question.line1");
+                                    Component component1 = Component.translatable("mco.configure.world.restore.download.question.line2");
+                                    this.minecraft.setScreen(
+                                            new RealmsLongConfirmationScreen(
+                                                    p_167370_ -> {
+                                                        if (p_167370_) {
+                                                            this.downloadWorld(i);
+                                                        } else {
+                                                            this.minecraft.setScreen(this);
+                                                        }
+                                                    },
+                                                    RealmsLongConfirmationScreen.Type.Info,
+                                                    component,
+                                                    component1,
+                                                    true));
+                                });
             }
 
             if (this.slotsThatHasBeenDownloaded.contains(i)) {
@@ -111,17 +150,29 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
             }
 
             this.addRenderableWidget(button);
-            this.addRenderableWidget(new Button(this.getFramePositionX(i), row(10), 80, 20, Component.translatable("mco.brokenworld.reset"), (p_88309_) -> {
-                RealmsResetWorldScreen realmsresetworldscreen = new RealmsResetWorldScreen(this, this.serverData, this::doSwitchOrReset, () -> {
-                    this.minecraft.setScreen(this);
-                    this.doSwitchOrReset();
-                });
-                if (i != this.serverData.activeSlot || this.serverData.worldType == RealmsServer.WorldType.MINIGAME) {
-                    realmsresetworldscreen.setSlot(i);
-                }
+            this.addRenderableWidget(
+                    new Button(
+                            this.getFramePositionX(i),
+                            row(10),
+                            80,
+                            20,
+                            Component.translatable("mco.brokenworld.reset"),
+                            p_88309_ -> {
+                                RealmsResetWorldScreen realmsresetworldscreen =
+                                        new RealmsResetWorldScreen(
+                                                this,
+                                                this.serverData,
+                                                this::doSwitchOrReset,
+                                                () -> {
+                                                    this.minecraft.setScreen(this);
+                                                    this.doSwitchOrReset();
+                                                });
+                                if (i != this.serverData.activeSlot || this.serverData.worldType == RealmsServer.WorldType.MINIGAME) {
+                                    realmsresetworldscreen.setSlot(i);
+                                }
 
-                this.minecraft.setScreen(realmsresetworldscreen);
-            }));
+                                this.minecraft.setScreen(realmsresetworldscreen);
+                            }));
         }
     }
 
@@ -141,9 +192,31 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
         if (this.serverData != null) {
             for (Map.Entry<Integer, RealmsWorldOptions> entry : this.serverData.slots.entrySet()) {
                 if ((entry.getValue()).templateImage != null && (entry.getValue()).templateId != -1L) {
-                    this.drawSlotFrame(pPoseStack, this.getFramePositionX(entry.getKey()), row(1) + 5, pMouseX, pMouseY, this.serverData.activeSlot == entry.getKey() && !this.isMinigame(), entry.getValue().getSlotName(entry.getKey()), entry.getKey(), (entry.getValue()).templateId, (entry.getValue()).templateImage, (entry.getValue()).empty);
+                    this.drawSlotFrame(
+                            pPoseStack,
+                            this.getFramePositionX(entry.getKey()),
+                            row(1) + 5,
+                            pMouseX,
+                            pMouseY,
+                            this.serverData.activeSlot == entry.getKey() && !this.isMinigame(),
+                            entry.getValue().getSlotName(entry.getKey()),
+                            entry.getKey(),
+                            (entry.getValue()).templateId,
+                            (entry.getValue()).templateImage,
+                            (entry.getValue()).empty);
                 } else {
-                    this.drawSlotFrame(pPoseStack, this.getFramePositionX(entry.getKey()), row(1) + 5, pMouseX, pMouseY, this.serverData.activeSlot == entry.getKey() && !this.isMinigame(), entry.getValue().getSlotName(entry.getKey()), entry.getKey(), -1L, (String) null, (entry.getValue()).empty);
+                    this.drawSlotFrame(
+                            pPoseStack,
+                            this.getFramePositionX(entry.getKey()),
+                            row(1) + 5,
+                            pMouseX,
+                            pMouseY,
+                            this.serverData.activeSlot == entry.getKey() && !this.isMinigame(),
+                            entry.getValue().getSlotName(entry.getKey()),
+                            entry.getKey(),
+                            -1L,
+                            (String) null,
+                            (entry.getValue()).empty);
                 }
             }
         }
@@ -181,7 +254,8 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
                 LOGGER.error("Couldn't get own world");
                 this.minecraft.setScreen(new RealmsGenericErrorScreen(Component.nullToEmpty(realmsserviceexception.getMessage()), this.lastScreen));
             }
-        })).start();
+        }))
+                .start();
     }
 
     public void doSwitchOrReset() {
@@ -204,7 +278,8 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
                     });
                 }
             }
-        })).start();
+        }))
+                .start();
     }
 
     private void downloadWorld(int pSlotIndex) {
@@ -212,15 +287,20 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
 
         try {
             WorldDownload worlddownload = realmsclient.requestDownloadInfo(this.serverData.id, pSlotIndex);
-            RealmsDownloadLatestWorldScreen realmsdownloadlatestworldscreen = new RealmsDownloadLatestWorldScreen(this, worlddownload, this.serverData.getWorldName(pSlotIndex), (p_88312_) -> {
-                if (p_88312_) {
-                    this.slotsThatHasBeenDownloaded.add(pSlotIndex);
-                    this.clearWidgets();
-                    this.addButtons();
-                } else {
-                    this.minecraft.setScreen(this);
-                }
-            });
+            RealmsDownloadLatestWorldScreen realmsdownloadlatestworldscreen =
+                    new RealmsDownloadLatestWorldScreen(
+                            this,
+                            worlddownload,
+                            this.serverData.getWorldName(pSlotIndex),
+                            p_88312_ -> {
+                                if (p_88312_) {
+                                    this.slotsThatHasBeenDownloaded.add(pSlotIndex);
+                                    this.clearWidgets();
+                                    this.addButtons();
+                                } else {
+                                    this.minecraft.setScreen(this);
+                                }
+                            });
             this.minecraft.setScreen(realmsdownloadlatestworldscreen);
         } catch (RealmsServiceException realmsserviceexception) {
             LOGGER.error("Couldn't download world data");

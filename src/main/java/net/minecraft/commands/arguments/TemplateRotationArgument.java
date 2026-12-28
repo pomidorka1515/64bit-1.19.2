@@ -1,6 +1,7 @@
 package net.minecraft.commands.arguments;
 
 import com.mojang.brigadier.context.CommandContext;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.world.level.block.Rotation;
 

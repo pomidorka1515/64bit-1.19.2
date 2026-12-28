@@ -1,14 +1,16 @@
 package net.minecraft.core;
 
 import static net.minecraft.core.Int1088Test.*;
+
 import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.RoundingMode;
 import java.util.Arrays;
 import java.util.Random;
-import org.junit.jupiter.api.Test;
 
 class Int1088MathTest {
     @Test
@@ -16,7 +18,7 @@ class Int1088MathTest {
         long[] words = {0, -1, 1, -2, Long.MIN_VALUE, Long.MAX_VALUE};
         for (int offset = 0; offset <= 3; ++offset) {
             for (int length = 1; length <= Int1088Math.CAPACITY; ++length) {
-                for (long sign : new long[]{0, -1}) {
+                for (long sign : new long[] {0, -1}) {
                     long[] limbs = new long[offset + length];
                     Arrays.fill(limbs, sign);
                     assertEquals(1, Int1088Math.canonicalLength(limbs, offset, length));
@@ -24,8 +26,7 @@ class Int1088MathTest {
                         for (long word : words) {
                             limbs[offset + index] = word;
                             int expected = length;
-                            while (expected > 1 && limbs[offset + expected - 1]
-                                    == (limbs[offset + expected - 2] >> 63)) --expected;
+                            while (expected > 1 && limbs[offset + expected - 1] == (limbs[offset + expected - 2] >> 63)) --expected;
                             long[] original = limbs.clone();
                             assertEquals(expected, Int1088Math.canonicalLength(limbs, offset, length));
                             assertArrayEquals(original, limbs);
@@ -40,10 +41,10 @@ class Int1088MathTest {
     @Test
     void canonicalLengthPreservesViewValidation() {
         long[] limbs = new long[Int1088Math.CAPACITY + 1];
-        for (int length : new int[]{Integer.MIN_VALUE, -1, 0, Int1088Math.CAPACITY + 1, Integer.MAX_VALUE}) {
+        for (int length : new int[] {Integer.MIN_VALUE, -1, 0, Int1088Math.CAPACITY + 1, Integer.MAX_VALUE}) {
             assertThrows(IllegalArgumentException.class, () -> Int1088Math.canonicalLength(limbs, 0, length));
         }
-        for (int offset : new int[]{Integer.MIN_VALUE, -1, limbs.length, Integer.MAX_VALUE}) {
+        for (int offset : new int[] {Integer.MIN_VALUE, -1, limbs.length, Integer.MAX_VALUE}) {
             assertThrows(IndexOutOfBoundsException.class, () -> Int1088Math.canonicalLength(limbs, offset, 2));
         }
         assertThrows(IndexOutOfBoundsException.class, () -> Int1088Math.canonicalLength(new long[0], 0, 1));
@@ -61,8 +62,7 @@ class Int1088MathTest {
             for (int i = 0; i < significant; ++i) limbs[offset + i] = random.nextLong();
             Arrays.fill(limbs, offset + significant, offset + length, limbs[offset + significant - 1] >> 63);
             int expected = length;
-            while (expected > 1 && limbs[offset + expected - 1]
-                    == (limbs[offset + expected - 2] >> 63)) --expected;
+            while (expected > 1 && limbs[offset + expected - 1] == (limbs[offset + expected - 2] >> 63)) --expected;
             assertEquals(expected, Int1088Math.canonicalLength(limbs, offset, length));
         }
     }
@@ -73,9 +73,7 @@ class Int1088MathTest {
             for (int bits = precision + 1; bits <= 1087; ++bits) {
                 int discarded = bits - precision;
                 for (int parity = 0; parity < 2; ++parity) {
-                    BigInteger tie = BigInteger.ONE.shiftLeft(bits - 1)
-                            .add(BigInteger.valueOf(parity).shiftLeft(discarded))
-                            .add(BigInteger.ONE.shiftLeft(discarded - 1));
+                    BigInteger tie = BigInteger.ONE.shiftLeft(bits - 1).add(BigInteger.valueOf(parity).shiftLeft(discarded)).add(BigInteger.ONE.shiftLeft(discarded - 1));
                     for (int delta : new int[] {-1, 0, 1}) {
                         for (int sign : new int[] {-1, 1}) {
                             BigInteger n = tie.add(BigInteger.valueOf(delta)).multiply(BigInteger.valueOf(sign));
@@ -83,8 +81,7 @@ class Int1088MathTest {
                             for (boolean redundant : new boolean[] {false, true}) {
                                 long[] limbs = view(value, 2, redundant);
                                 int length = redundant ? 17 : value.limbCount();
-                                assertEquals(Double.doubleToRawLongBits(n.doubleValue()),
-                                        Double.doubleToRawLongBits(Int1088Math.toDoubleWithOverflow(limbs, 2, length)));
+                                assertEquals(Double.doubleToRawLongBits(n.doubleValue()), Double.doubleToRawLongBits(Int1088Math.toDoubleWithOverflow(limbs, 2, length)));
                                 assertEquals(finiteDouble(n), Int1088Math.toDoubleRounded(limbs, 2, length));
                                 float expected = n.floatValue();
                                 if (Float.isInfinite(expected)) expected = Math.copySign(Float.MAX_VALUE, expected);
@@ -175,15 +172,15 @@ class Int1088MathTest {
         long[] out = new long[24];
         for (BigInteger n : boundaries()) {
             Int1088 a = value(n);
-            for (boolean redundant : new boolean[]{false, true}) {
+            for (boolean redundant : new boolean[] {false, true}) {
                 int len = redundant ? 17 : a.limbCount();
                 long[] av = view(a, 2, redundant);
-                for (int bits : new int[]{0, 1, 63, 64, 65, 127, 1023, 1087, 1088, Integer.MAX_VALUE}) {
+                for (int bits : new int[] {0, 1, 63, 64, 65, 127, 1023, 1087, 1088, Integer.MAX_VALUE}) {
                     long[] inPlace = av.clone();
                     int resultLength = Int1088Math.shiftRight(inPlace, 2, len, bits, inPlace, 2);
                     exact(n.shiftRight(bits), Int1088.fromLimbs(inPlace, 2, resultLength));
                 }
-                for (long b : new long[]{-1, 1, Long.MIN_VALUE, Long.MAX_VALUE}) {
+                for (long b : new long[] {-1, 1, Long.MIN_VALUE, Long.MAX_VALUE}) {
                     long[] bv = {b};
                     Arrays.fill(out, SENTINEL);
                     output(clamp(n.add(BigInteger.valueOf(b))), out, 4, Int1088Math.addSaturated(av, 2, len, bv, 0, 1, out, 4));
@@ -201,8 +198,7 @@ class Int1088MathTest {
         long[] out = new long[24];
         for (int i = 0; i < 10000; ++i) {
             double d = Double.longBitsToDouble(random.nextLong());
-            BigInteger expected = Double.isNaN(d) ? BigInteger.ZERO : Double.isInfinite(d) ? d < 0 ? MIN : MAX
-                    : new BigDecimal(d).setScale(0, RoundingMode.FLOOR).toBigIntegerExact();
+            BigInteger expected = Double.isNaN(d) ? BigInteger.ZERO : Double.isInfinite(d) ? d < 0 ? MIN : MAX : new BigDecimal(d).setScale(0, RoundingMode.FLOOR).toBigIntegerExact();
             Arrays.fill(out, SENTINEL);
             output(expected, out, 4, Int1088Math.fromDoubleFloor(d, out, 4));
         }

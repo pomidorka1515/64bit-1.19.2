@@ -1,7 +1,7 @@
 package net.minecraft.world.level.block;
 
 import com.google.common.base.MoreObjects;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -26,6 +26,8 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import javax.annotation.Nullable;
 
 public class TripWireHookBlock extends Block {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
@@ -157,8 +159,7 @@ public class TripWireHookBlock extends Block {
                 BlockState blockstate2 = ablockstate[k];
                 if (blockstate2 != null) {
                     pLevel.setBlock(blockpos2, blockstate2.setValue(ATTACHED, Boolean.valueOf(flag2)), 3);
-                    if (!pLevel.getBlockState(blockpos2).isAir()) {
-                    }
+                    if (!pLevel.getBlockState(blockpos2).isAir()) {}
                 }
             }
         }

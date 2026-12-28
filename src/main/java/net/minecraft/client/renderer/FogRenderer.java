@@ -4,26 +4,26 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.shaders.FogShape;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Vector3f;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.BlockPos;
-import net.minecraft.util.CubicSampler;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class FogRenderer {
@@ -89,22 +89,23 @@ public class FogRenderer {
             // Brightness is constant throughout this sample window. Transform each
             // distinct immutable biome color once, rather than once per kernel tap.
             java.util.IdentityHashMap<Vec3, Vec3> fogColors = new java.util.IdentityHashMap<>();
-            Vec3 vec32 = ClientLevel.sampleBiomeColors(pActiveRenderInfo.exactPosition(), (p_109033_, p_109034_, p_109035_) -> {
-                Vec3 color = biomemanager.getNoiseBiomeAtQuart(p_109033_, p_109034_, p_109035_).value().getFogColorVector();
-                // Unknown dimension effects may be stateful; keep their callback semantics.
-                Class<?> effectsType = pLevel.effects().getClass();
-                if (effectsType != DimensionSpecialEffects.OverworldEffects.class
-                        && effectsType != DimensionSpecialEffects.NetherEffects.class
-                        && effectsType != DimensionSpecialEffects.EndEffects.class) {
-                    return pLevel.effects().getBrightnessDependentFogColor(color, f11);
-                }
-                Vec3 adjusted = fogColors.get(color);
-                if (adjusted == null) {
-                    adjusted = pLevel.effects().getBrightnessDependentFogColor(color, f11);
-                    fogColors.put(color, adjusted);
-                }
-                return adjusted;
-            });
+            Vec3 vec32 =
+                    ClientLevel.sampleBiomeColors(
+                            pActiveRenderInfo.exactPosition(),
+                            (p_109033_, p_109034_, p_109035_) -> {
+                                Vec3 color = biomemanager.getNoiseBiomeAtQuart(p_109033_, p_109034_, p_109035_).value().getFogColorVector();
+                                // Unknown dimension effects may be stateful; keep their callback semantics.
+                                Class<?> effectsType = pLevel.effects().getClass();
+                                if (effectsType != DimensionSpecialEffects.OverworldEffects.class && effectsType != DimensionSpecialEffects.NetherEffects.class && effectsType != DimensionSpecialEffects.EndEffects.class) {
+                                    return pLevel.effects().getBrightnessDependentFogColor(color, f11);
+                                }
+                                Vec3 adjusted = fogColors.get(color);
+                                if (adjusted == null) {
+                                    adjusted = pLevel.effects().getBrightnessDependentFogColor(color, f11);
+                                    fogColors.put(color, adjusted);
+                                }
+                                return adjusted;
+                            });
             fogRed = (float) vec32.x();
             fogGreen = (float) vec32.y();
             fogBlue = (float) vec32.z();
@@ -182,17 +183,18 @@ public class FogRenderer {
                 f7 = 1.0F;
             }
         } else {
-        label86: {
-            if (entity instanceof LivingEntity) {
-                LivingEntity livingentity1 = (LivingEntity) entity;
-                if (livingentity1.hasEffect(MobEffects.NIGHT_VISION) && !livingentity1.hasEffect(MobEffects.DARKNESS)) {
-                    f7 = GameRenderer.getNightVisionScale(livingentity1, pPartialTicks);
-                    break label86;
+            label86:
+            {
+                if (entity instanceof LivingEntity) {
+                    LivingEntity livingentity1 = (LivingEntity) entity;
+                    if (livingentity1.hasEffect(MobEffects.NIGHT_VISION) && !livingentity1.hasEffect(MobEffects.DARKNESS)) {
+                        f7 = GameRenderer.getNightVisionScale(livingentity1, pPartialTicks);
+                        break label86;
+                    }
                 }
-            }
 
-            f7 = 0.0F;
-        }
+                f7 = 0.0F;
+            }
         }
 
         if (fogRed != 0.0F && fogGreen != 0.0F && fogBlue != 0.0F) {
@@ -222,9 +224,10 @@ public class FogRenderer {
     @Nullable
     private static FogRenderer.MobEffectFogFunction getPriorityFogFunction(Entity p_234166_, float p_234167_) {
         if (p_234166_ instanceof LivingEntity livingentity) {
-            return MOB_EFFECT_FOG.stream().filter((p_234171_) -> {
-                                              return p_234171_.isEnabled(livingentity, p_234167_);
-                                          })
+            return MOB_EFFECT_FOG.stream()
+                    .filter(p_234171_ -> {
+                        return p_234171_.isEnabled(livingentity, p_234167_);
+                    })
                     .findFirst()
                     .orElse((FogRenderer.MobEffectFogFunction) null);
         } else {
@@ -232,11 +235,7 @@ public class FogRenderer {
         }
     }
 
-    /**
-    * Disables shader fog for all world rendering, including fog normally imposed by
-    * fluids, weather, biomes, and status effects. This leaves the loaded-chunk edge
-    * visible rather than blending it into the fog colour.
-    */
+    /** Disables shader fog for all world rendering, including fog normally imposed by fluids, weather, biomes, and status effects. This leaves the loaded-chunk edge visible rather than blending it into the fog colour. */
     public static void setupFog(Camera p_234173_, FogRenderer.FogMode p_234174_, float p_234175_, boolean p_234176_, float p_234177_) {
         setupNoFog();
     }

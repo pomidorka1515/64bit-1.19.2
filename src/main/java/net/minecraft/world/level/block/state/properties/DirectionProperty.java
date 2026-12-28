@@ -1,11 +1,13 @@
 package net.minecraft.world.level.block.state.properties;
 
 import com.google.common.collect.Lists;
+
+import net.minecraft.core.Direction;
+
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
-import net.minecraft.core.Direction;
 
 public class DirectionProperty extends EnumProperty<Direction> {
     protected DirectionProperty(String pName, Collection<Direction> pValues) {
@@ -13,9 +15,11 @@ public class DirectionProperty extends EnumProperty<Direction> {
     }
 
     public static DirectionProperty create(String pName) {
-        return create(pName, (p_187558_) -> {
-            return true;
-        });
+        return create(
+                pName,
+                p_187558_ -> {
+                    return true;
+                });
     }
 
     public static DirectionProperty create(String pName, Predicate<Direction> pFilter) {

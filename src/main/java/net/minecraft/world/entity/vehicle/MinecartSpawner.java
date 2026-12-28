@@ -12,11 +12,12 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class MinecartSpawner extends AbstractMinecart {
-    private final BaseSpawner spawner = new BaseSpawner() {
-        public void broadcastEvent(Level p_150342_, BlockPos p_150343_, int p_150344_) {
-            p_150342_.broadcastEntityEvent(MinecartSpawner.this, (byte) p_150344_);
-        }
-    };
+    private final BaseSpawner spawner =
+            new BaseSpawner() {
+                public void broadcastEvent(Level p_150342_, BlockPos p_150343_, int p_150344_) {
+                    p_150342_.broadcastEntityEvent(MinecartSpawner.this, (byte) p_150344_);
+                }
+            };
     private final Runnable ticker;
 
     public MinecartSpawner(EntityType<? extends MinecartSpawner> pEntityType, Level pLevel) {
@@ -34,11 +35,13 @@ public class MinecartSpawner extends AbstractMinecart {
     }
 
     private Runnable createTicker(Level pLevel) {
-        return pLevel instanceof ServerLevel ? () -> {
-            this.spawner.serverTick((ServerLevel) pLevel, this.blockPosition());
-        } : () -> {
-            this.spawner.clientTick(pLevel, this.blockPosition());
-        };
+        return pLevel instanceof ServerLevel
+                ? () -> {
+                    this.spawner.serverTick((ServerLevel) pLevel, this.blockPosition());
+                }
+                : () -> {
+                    this.spawner.clientTick(pLevel, this.blockPosition());
+                };
     }
 
     public AbstractMinecart.Type getMinecartType() {

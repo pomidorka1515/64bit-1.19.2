@@ -39,9 +39,12 @@ public class Objective {
     }
 
     private Component createFormattedDisplayName() {
-        return ComponentUtils.wrapInSquareBrackets(this.displayName.copy().withStyle((p_83319_) -> {
-            return p_83319_.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(this.name)));
-        }));
+        return ComponentUtils.wrapInSquareBrackets(
+                this.displayName
+                        .copy()
+                        .withStyle(p_83319_ -> {
+                            return p_83319_.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(this.name)));
+                        }));
     }
 
     public Component getFormattedDisplayName() {

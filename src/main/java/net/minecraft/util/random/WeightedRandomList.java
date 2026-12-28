@@ -2,9 +2,11 @@ package net.minecraft.util.random;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
+
+import net.minecraft.util.RandomSource;
+
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.util.RandomSource;
 
 public class WeightedRandomList<E extends WeightedEntry> {
     private final int totalWeight;

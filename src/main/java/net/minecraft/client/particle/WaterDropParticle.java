@@ -46,7 +46,8 @@ public class WaterDropParticle extends TextureSheetParticle {
 
             BlockPos blockpos = this.blockPosition();
             net.minecraft.world.phys.SectorVec3 position = this.exactPosition();
-            double d0 = Math.max(this.level.getBlockState(blockpos).getCollisionShape(this.level, blockpos).max(Direction.Axis.Y, position.subX(), position.subZ()), (double) this.level.getFluidState(blockpos).getHeight(this.level, blockpos));
+            double d0 =
+                    Math.max(this.level.getBlockState(blockpos).getCollisionShape(this.level, blockpos).max(Direction.Axis.Y, position.subX(), position.subZ()), (double) this.level.getFluidState(blockpos).getHeight(this.level, blockpos));
             if (d0 > 0.0D && this.y < (double) blockpos.getY() + d0) {
                 this.remove();
             }

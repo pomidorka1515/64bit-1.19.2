@@ -3,7 +3,7 @@ package net.minecraft.world.level.levelgen.structure.placement;
 import com.mojang.datafixers.Products;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Optional;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -18,6 +18,8 @@ import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 
+import java.util.Optional;
+
 public abstract class StructurePlacement {
     public static final Codec<StructurePlacement> CODEC = Registry.STRUCTURE_PLACEMENT_TYPE.byNameCodec().dispatch(StructurePlacement::type, StructurePlacementType::codec);
     private static final int HIGHLY_ARBITRARY_RANDOM_SALT = 10387320;
@@ -27,8 +29,14 @@ public abstract class StructurePlacement {
     private final int salt;
     private final Optional<StructurePlacement.ExclusionZone> exclusionZone;
 
-    protected static <S extends StructurePlacement> Products.P5<RecordCodecBuilder.Mu<S>, Vec3i, StructurePlacement.FrequencyReductionMethod, Float, Integer, Optional<StructurePlacement.ExclusionZone>> placementCodec(RecordCodecBuilder.Instance<S> p_227042_) {
-        return p_227042_.group(net.minecraft.world.level.levelgen.WorldgenPlacementCodecs.optionalField(Vec3i.offsetCodec(16), "locate_offset", Vec3i.ZERO).forGetter(StructurePlacement::locateOffset), StructurePlacement.FrequencyReductionMethod.CODEC.optionalFieldOf("frequency_reduction_method", StructurePlacement.FrequencyReductionMethod.DEFAULT).forGetter(StructurePlacement::frequencyReductionMethod), Codec.floatRange(0.0F, 1.0F).optionalFieldOf("frequency", 1.0F).forGetter(StructurePlacement::frequency), ExtraCodecs.NON_NEGATIVE_INT.fieldOf("salt").forGetter(StructurePlacement::salt), StructurePlacement.ExclusionZone.CODEC.optionalFieldOf("exclusion_zone").forGetter(StructurePlacement::exclusionZone));
+    protected static <S extends StructurePlacement> Products.P5<RecordCodecBuilder.Mu<S>, Vec3i, StructurePlacement.FrequencyReductionMethod, Float, Integer, Optional<StructurePlacement.ExclusionZone>> placementCodec(
+            RecordCodecBuilder.Instance<S> p_227042_) {
+        return p_227042_.group(
+                net.minecraft.world.level.levelgen.WorldgenPlacementCodecs.optionalField(Vec3i.offsetCodec(16), "locate_offset", Vec3i.ZERO).forGetter(StructurePlacement::locateOffset),
+                StructurePlacement.FrequencyReductionMethod.CODEC.optionalFieldOf("frequency_reduction_method", StructurePlacement.FrequencyReductionMethod.DEFAULT).forGetter(StructurePlacement::frequencyReductionMethod),
+                Codec.floatRange(0.0F, 1.0F).optionalFieldOf("frequency", 1.0F).forGetter(StructurePlacement::frequency),
+                ExtraCodecs.NON_NEGATIVE_INT.fieldOf("salt").forGetter(StructurePlacement::salt),
+                StructurePlacement.ExclusionZone.CODEC.optionalFieldOf("exclusion_zone").forGetter(StructurePlacement::exclusionZone));
     }
 
     protected StructurePlacement(Vec3i pLocateOffset, StructurePlacement.FrequencyReductionMethod pFrequencyReductionMethod, float pFrequency, int pSalt, Optional<StructurePlacement.ExclusionZone> pExclusionZone) {
@@ -75,16 +83,14 @@ public abstract class StructurePlacement {
             ExclusionZone zone = this.exclusionZone.get();
             for (int dx = -zone.chunkCount(); dx <= zone.chunkCount(); ++dx)
                 for (int dz = -zone.chunkCount(); dz <= zone.chunkCount(); ++dz)
-                    if (zone.otherSet().value().placement().isStructureChunk(generator, random, seed,
-                            net.minecraft.world.level.WorldBounds.addChunkOffset(x, dx), net.minecraft.world.level.WorldBounds.addChunkOffset(z, dz))) return false;
+                    if (zone.otherSet().value().placement().isStructureChunk(generator, random, seed, net.minecraft.world.level.WorldBounds.addChunkOffset(x, dx), net.minecraft.world.level.WorldBounds.addChunkOffset(z, dz))) return false;
         }
         return true;
     }
 
     protected boolean isPlacementChunk(ChunkGenerator generator, RandomState random, long seed, net.minecraft.core.Int1088 x, net.minecraft.core.Int1088 z) {
         // Concentric rings are finite and remain centered at the original origin.
-        return x.fitsLong() && z.fitsLong()
-                && isPlacementChunk(generator, random, seed, x.lowLimb(), z.lowLimb());
+        return x.fitsLong() && z.fitsLong() && isPlacementChunk(generator, random, seed, x.lowLimb(), z.lowLimb());
     }
 
     public BlockPos getLocatePos(ChunkPos pChunkPos) {
@@ -120,12 +126,19 @@ public abstract class StructurePlacement {
         return worldgenrandom.nextInt((int) (1.0F / p_227071_)) == 0;
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public static record ExclusionZone(Holder<StructureSet> otherSet, int chunkCount) {
-        public static final Codec<StructurePlacement.ExclusionZone> CODEC = RecordCodecBuilder.create((p_227086_) -> {
-            return p_227086_.group(RegistryFileCodec.create(Registry.STRUCTURE_SET_REGISTRY, StructureSet.DIRECT_CODEC, false).fieldOf("other_set").forGetter(StructurePlacement.ExclusionZone::otherSet), Codec.intRange(1, 16).fieldOf("chunk_count").forGetter(StructurePlacement.ExclusionZone::chunkCount)).apply(p_227086_, StructurePlacement.ExclusionZone::new);
-        });
+        public static final Codec<StructurePlacement.ExclusionZone> CODEC =
+                RecordCodecBuilder.create(p_227086_ -> {
+                    return p_227086_
+                            .group(
+                                    RegistryFileCodec.create(Registry.STRUCTURE_SET_REGISTRY, StructureSet.DIRECT_CODEC, false).fieldOf("other_set").forGetter(StructurePlacement.ExclusionZone::otherSet),
+                                    Codec.intRange(1, 16).fieldOf("chunk_count").forGetter(StructurePlacement.ExclusionZone::chunkCount))
+                            .apply(p_227086_, StructurePlacement.ExclusionZone::new);
+                });
 
         boolean isPlacementForbidden(ChunkGenerator pGenerator, RandomState pRandomState, long pSeed, long pX, long pZ) {
             return pGenerator.hasStructureChunkInRange(this.otherSet, pRandomState, pSeed, pX, pZ, this.chunkCount);

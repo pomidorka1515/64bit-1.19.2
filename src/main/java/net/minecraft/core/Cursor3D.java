@@ -22,8 +22,7 @@ public class Cursor3D {
     private boolean narrow;
 
     public Cursor3D(long pOriginX, int pOriginY, long pOriginZ, long pEndX, int pEndY, long pEndZ) {
-        this(Int1088.fromLong(pOriginX), pOriginY, Int1088.fromLong(pOriginZ),
-            Int1088.fromLong(pEndX), pEndY, Int1088.fromLong(pEndZ));
+        this(Int1088.fromLong(pOriginX), pOriginY, Int1088.fromLong(pOriginZ), Int1088.fromLong(pEndX), pEndY, Int1088.fromLong(pEndZ));
     }
 
     public Cursor3D(Int1088 pOriginX, int pOriginY, Int1088 pOriginZ, Int1088 pEndX, int pEndY, Int1088 pEndZ) {
@@ -99,13 +98,23 @@ public class Cursor3D {
         return true;
     }
 
-    public Int1088 nextX() { return this.narrow ? Int1088.fromLong(this.x[0]) : Int1088.fromFixedLimbs(this.x); }
+    public Int1088 nextX() {
+        return this.narrow ? Int1088.fromLong(this.x[0]) : Int1088.fromFixedLimbs(this.x);
+    }
+
     public long nextXLimb(int index) {
         java.util.Objects.checkIndex(index, Int1088.LIMBS);
         return this.narrow && index > 0 ? this.x[0] >> 63 : this.x[index];
     }
-    public int nextY() { return this.y; }
-    public Int1088 nextZ() { return this.narrow ? Int1088.fromLong(this.z[0]) : Int1088.fromFixedLimbs(this.z); }
+
+    public int nextY() {
+        return this.y;
+    }
+
+    public Int1088 nextZ() {
+        return this.narrow ? Int1088.fromLong(this.z[0]) : Int1088.fromFixedLimbs(this.z);
+    }
+
     public long nextZLimb(int index) {
         java.util.Objects.checkIndex(index, Int1088.LIMBS);
         return this.narrow && index > 0 ? this.z[0] >> 63 : this.z[index];
@@ -128,13 +137,17 @@ public class Cursor3D {
     // than a signed long. Bounded offsets never overflow, even at Long.MAX_VALUE.
     private long localSpan(long[] origin, Int1088 end) {
         end.copyFixed(this.spanScratch, 0);
-        int length = Int1088Math.subtractSaturated(this.spanScratch, 0, Int1088.LIMBS,
-                origin, 0, Int1088.LIMBS, this.spanScratch, 0);
+        int length = Int1088Math.subtractSaturated(this.spanScratch, 0, Int1088.LIMBS, origin, 0, Int1088.LIMBS, this.spanScratch, 0);
         return length == 1 && this.spanScratch[0] >= 0 ? this.spanScratch[0] : -1;
     }
 
-    private boolean atEndX() { return this.spanX >= 0 ? this.offsetX == this.spanX : equals(this.x, this.endX); }
-    private boolean atEndZ() { return this.spanZ >= 0 ? this.offsetZ == this.spanZ : equals(this.z, this.endZ); }
+    private boolean atEndX() {
+        return this.spanX >= 0 ? this.offsetX == this.spanX : equals(this.x, this.endX);
+    }
+
+    private boolean atEndZ() {
+        return this.spanZ >= 0 ? this.offsetZ == this.spanZ : equals(this.z, this.endZ);
+    }
 
     private static boolean equals(long[] words, Int1088 value) {
         for (int i = 0; i < Int1088.LIMBS; ++i) if (words[i] != value.limb(i)) return false;

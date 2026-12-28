@@ -1,14 +1,16 @@
 package net.minecraft.world.level;
 
 import com.google.common.collect.Maps;
+
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 
-import java.util.List;
-import java.util.Map;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.MobCategory;
+
+import java.util.List;
+import java.util.Map;
 
 public class LocalMobCapCalculator {
     private final ChunkPosMap<List<ServerPlayer>> playersNearChunk = new ChunkPosMap<>();
@@ -24,16 +26,22 @@ public class LocalMobCapCalculator {
         if (cached != null) {
             return cached;
         }
-        return this.playersNearChunk.computeIfAbsent(pPos, (p_186511_) -> {
-            return this.chunkMap.getPlayersCloseForSpawning(pPos);
-        });
+        return this.playersNearChunk.computeIfAbsent(
+                pPos,
+                p_186511_ -> {
+                    return this.chunkMap.getPlayersCloseForSpawning(pPos);
+                });
     }
 
     public void addMob(ChunkPos pPos, MobCategory pCategory) {
         for (ServerPlayer serverplayer : this.getPlayersNear(pPos)) {
-            this.playerMobCounts.computeIfAbsent(serverplayer, (p_186503_) -> {
-                                    return new LocalMobCapCalculator.MobCounts();
-                                }).add(pCategory);
+            this.playerMobCounts
+                    .computeIfAbsent(
+                            serverplayer,
+                            p_186503_ -> {
+                                return new LocalMobCapCalculator.MobCounts();
+                            })
+                    .add(pCategory);
         }
     }
 
@@ -52,9 +60,11 @@ public class LocalMobCapCalculator {
         private final Object2IntMap<MobCategory> counts = new Object2IntOpenHashMap<>(MobCategory.values().length);
 
         public void add(MobCategory pCategory) {
-            this.counts.computeInt(pCategory, (p_186520_, p_186521_) -> {
-                return p_186521_ == null ? 1 : p_186521_ + 1;
-            });
+            this.counts.computeInt(
+                    pCategory,
+                    (p_186520_, p_186521_) -> {
+                        return p_186521_ == null ? 1 : p_186521_ + 1;
+                    });
         }
 
         public boolean canSpawn(MobCategory pCategory) {

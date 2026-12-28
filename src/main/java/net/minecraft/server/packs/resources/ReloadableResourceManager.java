@@ -2,6 +2,14 @@ package net.minecraft.server.packs.resources;
 
 import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackResources;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.util.Unit;
+
+import org.slf4j.Logger;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -11,11 +19,6 @@ import java.util.concurrent.Executor;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.PackResources;
-import net.minecraft.server.packs.PackType;
-import net.minecraft.util.Unit;
-import org.slf4j.Logger;
 
 public class ReloadableResourceManager implements ResourceManager, AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -37,9 +40,11 @@ public class ReloadableResourceManager implements ResourceManager, AutoCloseable
     }
 
     public ReloadInstance createReload(Executor pBackgroundExecutor, Executor pGameExecutor, CompletableFuture<Unit> pWaitingFor, List<PackResources> pResourcePacks) {
-        LOGGER.info("Reloading ResourceManager: {}", LogUtils.defer(() -> {
-            return pResourcePacks.stream().map(PackResources::getName).collect(Collectors.joining(", "));
-        }));
+        LOGGER.info(
+                "Reloading ResourceManager: {}",
+                LogUtils.defer(() -> {
+                    return pResourcePacks.stream().map(PackResources::getName).collect(Collectors.joining(", "));
+                }));
         this.resources.close();
         this.resources = new MultiPackResourceManager(this.type, pResourcePacks);
         return SimpleReloadInstance.create(this.resources, this.listeners, pBackgroundExecutor, pGameExecutor, pWaitingFor, LOGGER.isDebugEnabled());

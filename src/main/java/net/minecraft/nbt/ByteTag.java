@@ -6,32 +6,33 @@ import java.io.IOException;
 
 public class ByteTag extends NumericTag {
     private static final int SELF_SIZE_IN_BITS = 72;
-    public static final TagType<ByteTag> TYPE = new TagType.StaticSize<ByteTag>() {
-        public ByteTag load(DataInput p_128292_, int p_128293_, NbtAccounter p_128294_) throws IOException {
-            p_128294_.accountBits(72L);
-            return ByteTag.valueOf(p_128292_.readByte());
-        }
+    public static final TagType<ByteTag> TYPE =
+            new TagType.StaticSize<ByteTag>() {
+                public ByteTag load(DataInput p_128292_, int p_128293_, NbtAccounter p_128294_) throws IOException {
+                    p_128294_.accountBits(72L);
+                    return ByteTag.valueOf(p_128292_.readByte());
+                }
 
-        public StreamTagVisitor.ValueResult parse(DataInput p_197438_, StreamTagVisitor p_197439_) throws IOException {
-            return p_197439_.visit(p_197438_.readByte());
-        }
+                public StreamTagVisitor.ValueResult parse(DataInput p_197438_, StreamTagVisitor p_197439_) throws IOException {
+                    return p_197439_.visit(p_197438_.readByte());
+                }
 
-        public int size() {
-            return 1;
-        }
+                public int size() {
+                    return 1;
+                }
 
-        public String getName() {
-            return "BYTE";
-        }
+                public String getName() {
+                    return "BYTE";
+                }
 
-        public String getPrettyName() {
-            return "TAG_Byte";
-        }
+                public String getPrettyName() {
+                    return "TAG_Byte";
+                }
 
-        public boolean isValue() {
-            return true;
-        }
-    };
+                public boolean isValue() {
+                    return true;
+                }
+            };
     public static final ByteTag ZERO = valueOf((byte) 0);
     public static final ByteTag ONE = valueOf((byte) 1);
     private final byte data;
@@ -115,8 +116,7 @@ public class ByteTag extends NumericTag {
     static class Cache {
         static final ByteTag[] cache = new ByteTag[256];
 
-        private Cache() {
-        }
+        private Cache() {}
 
         static {
             for (int i = 0; i < cache.length; ++i) {

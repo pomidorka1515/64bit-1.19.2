@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screens.packs;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
@@ -172,12 +173,16 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
                         this.pack.select();
                     } else {
                         Component component = packcompatibility.getConfirmation();
-                        this.minecraft.setScreen(new ConfirmScreen((p_100108_) -> {
-                            this.minecraft.setScreen(this.screen);
-                            if (p_100108_) {
-                                this.pack.select();
-                            }
-                        }, TransferableSelectionList.INCOMPATIBLE_CONFIRM_TITLE, component));
+                        this.minecraft.setScreen(
+                                new ConfirmScreen(
+                                        p_100108_ -> {
+                                            this.minecraft.setScreen(this.screen);
+                                            if (p_100108_) {
+                                                this.pack.select();
+                                            }
+                                        },
+                                        TransferableSelectionList.INCOMPATIBLE_CONFIRM_TITLE,
+                                        component));
                     }
 
                     return true;

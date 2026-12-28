@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelAccessor;
@@ -33,7 +34,12 @@ public class HugeBrownMushroomFeature extends AbstractHugeMushroomFeature {
                         boolean flag9 = flag3 || flag4 && k == i - 1;
                         BlockState blockstate = p_225048_.capProvider.getState(p_225044_, p_225045_);
                         if (blockstate.hasProperty(HugeMushroomBlock.WEST) && blockstate.hasProperty(HugeMushroomBlock.EAST) && blockstate.hasProperty(HugeMushroomBlock.NORTH) && blockstate.hasProperty(HugeMushroomBlock.SOUTH)) {
-                            blockstate = blockstate.setValue(HugeMushroomBlock.WEST, Boolean.valueOf(flag6)).setValue(HugeMushroomBlock.EAST, Boolean.valueOf(flag7)).setValue(HugeMushroomBlock.NORTH, Boolean.valueOf(flag8)).setValue(HugeMushroomBlock.SOUTH, Boolean.valueOf(flag9));
+                            blockstate =
+                                    blockstate
+                                            .setValue(HugeMushroomBlock.WEST, Boolean.valueOf(flag6))
+                                            .setValue(HugeMushroomBlock.EAST, Boolean.valueOf(flag7))
+                                            .setValue(HugeMushroomBlock.NORTH, Boolean.valueOf(flag8))
+                                            .setValue(HugeMushroomBlock.SOUTH, Boolean.valueOf(flag9));
                         }
 
                         this.setBlock(p_225043_, p_225047_, blockstate);

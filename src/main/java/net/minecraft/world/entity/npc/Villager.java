@@ -8,14 +8,9 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
+
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.function.BiPredicate;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
@@ -86,7 +81,17 @@ import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.AABB;
+
 import org.slf4j.Logger;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.BiPredicate;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
 
 public class Villager extends AbstractVillager implements ReputationEventHandler, VillagerDataHolder {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -102,12 +107,10 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     private static final int HOW_FAR_AWAY_TO_TALK_TO_OTHER_VILLAGERS_ABOUT_GOLEMS = 10;
     private static final int HOW_MANY_VILLAGERS_NEED_TO_AGREE_TO_SPAWN_A_GOLEM = 5;
     private static final long TIME_SINCE_SLEEPING_FOR_GOLEM_SPAWNING = 24000L;
-    @VisibleForTesting
-    public static final float SPEED_MODIFIER = 0.5F;
+    @VisibleForTesting public static final float SPEED_MODIFIER = 0.5F;
     private int updateMerchantTimer;
     private boolean increaseProfessionLevelOnUpdate;
-    @Nullable
-    private Player lastTradedPlayer;
+    @Nullable private Player lastTradedPlayer;
     private boolean chasing;
     private int foodLevel;
     private final GossipContainer gossips = new GossipContainer();
@@ -118,9 +121,66 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     private int numberOfRestocksToday;
     private long lastRestockCheckDayTime;
     private boolean assignProfessionWhenSpawned;
-    private static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(MemoryModuleType.HOME, MemoryModuleType.JOB_SITE, MemoryModuleType.POTENTIAL_JOB_SITE, MemoryModuleType.MEETING_POINT, MemoryModuleType.NEAREST_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryModuleType.VISIBLE_VILLAGER_BABIES, MemoryModuleType.NEAREST_PLAYERS, MemoryModuleType.NEAREST_VISIBLE_PLAYER, MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER, MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM, MemoryModuleType.WALK_TARGET, MemoryModuleType.LOOK_TARGET, MemoryModuleType.INTERACTION_TARGET, MemoryModuleType.BREED_TARGET, MemoryModuleType.PATH, MemoryModuleType.DOORS_TO_CLOSE, MemoryModuleType.NEAREST_BED, MemoryModuleType.HURT_BY, MemoryModuleType.HURT_BY_ENTITY, MemoryModuleType.NEAREST_HOSTILE, MemoryModuleType.SECONDARY_JOB_SITE, MemoryModuleType.HIDING_PLACE, MemoryModuleType.HEARD_BELL_TIME, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.LAST_SLEPT, MemoryModuleType.LAST_WOKEN, MemoryModuleType.LAST_WORKED_AT_POI, MemoryModuleType.GOLEM_DETECTED_RECENTLY);
-    private static final ImmutableList<SensorType<? extends Sensor<? super Villager>>> SENSOR_TYPES = ImmutableList.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.NEAREST_ITEMS, SensorType.NEAREST_BED, SensorType.HURT_BY, SensorType.VILLAGER_HOSTILES, SensorType.VILLAGER_BABIES, SensorType.SECONDARY_POIS, SensorType.GOLEM_DETECTED);
-    public static final Map<MemoryModuleType<GlobalPos>, BiPredicate<Villager, Holder<PoiType>>> POI_MEMORIES = ImmutableMap.of(MemoryModuleType.HOME, (p_219625_, p_219626_) -> { return p_219626_.is(PoiTypes.HOME); }, MemoryModuleType.JOB_SITE, (p_219622_, p_219623_) -> { return p_219622_.getVillagerData().getProfession().heldJobSite().test(p_219623_); }, MemoryModuleType.POTENTIAL_JOB_SITE, (p_219619_, p_219620_) -> { return VillagerProfession.ALL_ACQUIRABLE_JOBS.test(p_219620_); }, MemoryModuleType.MEETING_POINT, (p_219616_, p_219617_) -> { return p_219617_.is(PoiTypes.MEETING); });
+    private static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES =
+            ImmutableList.of(
+                    MemoryModuleType.HOME,
+                    MemoryModuleType.JOB_SITE,
+                    MemoryModuleType.POTENTIAL_JOB_SITE,
+                    MemoryModuleType.MEETING_POINT,
+                    MemoryModuleType.NEAREST_LIVING_ENTITIES,
+                    MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
+                    MemoryModuleType.VISIBLE_VILLAGER_BABIES,
+                    MemoryModuleType.NEAREST_PLAYERS,
+                    MemoryModuleType.NEAREST_VISIBLE_PLAYER,
+                    MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER,
+                    MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM,
+                    MemoryModuleType.WALK_TARGET,
+                    MemoryModuleType.LOOK_TARGET,
+                    MemoryModuleType.INTERACTION_TARGET,
+                    MemoryModuleType.BREED_TARGET,
+                    MemoryModuleType.PATH,
+                    MemoryModuleType.DOORS_TO_CLOSE,
+                    MemoryModuleType.NEAREST_BED,
+                    MemoryModuleType.HURT_BY,
+                    MemoryModuleType.HURT_BY_ENTITY,
+                    MemoryModuleType.NEAREST_HOSTILE,
+                    MemoryModuleType.SECONDARY_JOB_SITE,
+                    MemoryModuleType.HIDING_PLACE,
+                    MemoryModuleType.HEARD_BELL_TIME,
+                    MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
+                    MemoryModuleType.LAST_SLEPT,
+                    MemoryModuleType.LAST_WOKEN,
+                    MemoryModuleType.LAST_WORKED_AT_POI,
+                    MemoryModuleType.GOLEM_DETECTED_RECENTLY);
+    private static final ImmutableList<SensorType<? extends Sensor<? super Villager>>> SENSOR_TYPES =
+            ImmutableList.of(
+                    SensorType.NEAREST_LIVING_ENTITIES,
+                    SensorType.NEAREST_PLAYERS,
+                    SensorType.NEAREST_ITEMS,
+                    SensorType.NEAREST_BED,
+                    SensorType.HURT_BY,
+                    SensorType.VILLAGER_HOSTILES,
+                    SensorType.VILLAGER_BABIES,
+                    SensorType.SECONDARY_POIS,
+                    SensorType.GOLEM_DETECTED);
+    public static final Map<MemoryModuleType<GlobalPos>, BiPredicate<Villager, Holder<PoiType>>> POI_MEMORIES =
+            ImmutableMap.of(
+                    MemoryModuleType.HOME,
+                    (p_219625_, p_219626_) -> {
+                        return p_219626_.is(PoiTypes.HOME);
+                    },
+                    MemoryModuleType.JOB_SITE,
+                    (p_219622_, p_219623_) -> {
+                        return p_219622_.getVillagerData().getProfession().heldJobSite().test(p_219623_);
+                    },
+                    MemoryModuleType.POTENTIAL_JOB_SITE,
+                    (p_219619_, p_219620_) -> {
+                        return VillagerProfession.ALL_ACQUIRABLE_JOBS.test(p_219620_);
+                    },
+                    MemoryModuleType.MEETING_POINT,
+                    (p_219616_, p_219617_) -> {
+                        return p_219617_.is(PoiTypes.MEETING);
+                    });
 
     public Villager(EntityType<? extends Villager> pEntityType, Level pLevel) {
         this(pEntityType, pLevel, VillagerType.PLAINS);
@@ -405,9 +465,12 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
 
     public void addAdditionalSaveData(CompoundTag pCompound) {
         super.addAdditionalSaveData(pCompound);
-        VillagerData.CODEC.encodeStart(NbtOps.INSTANCE, this.getVillagerData()).resultOrPartial(LOGGER::error).ifPresent((p_35454_) -> {
-            pCompound.put("VillagerData", p_35454_);
-        });
+        VillagerData.CODEC
+                .encodeStart(NbtOps.INSTANCE, this.getVillagerData())
+                .resultOrPartial(LOGGER::error)
+                .ifPresent(p_35454_ -> {
+                    pCompound.put("VillagerData", p_35454_);
+                });
         pCompound.putByte("FoodLevel", (byte) this.foodLevel);
         pCompound.put("Gossips", this.gossips.store(NbtOps.INSTANCE).getValue());
         pCompound.putInt("Xp", this.villagerXp);
@@ -551,9 +614,11 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         if ($$3 instanceof ServerLevel serverlevel) {
             Optional<NearestVisibleLivingEntities> optional = this.brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
             if (!optional.isEmpty()) {
-                optional.get().findAll(ReputationEventHandler.class ::isInstance).forEach((p_186297_) -> {
-                    serverlevel.onReputationEvent(ReputationEventType.VILLAGER_KILLED, pMurderer, (ReputationEventHandler) p_186297_);
-                });
+                optional.get()
+                        .findAll(ReputationEventHandler.class::isInstance)
+                        .forEach(p_186297_ -> {
+                            serverlevel.onReputationEvent(ReputationEventType.VILLAGER_KILLED, pMurderer, (ReputationEventHandler) p_186297_);
+                        });
             }
         }
     }
@@ -561,18 +626,20 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     public void releasePoi(MemoryModuleType<GlobalPos> pModuleType) {
         if (this.level instanceof ServerLevel) {
             MinecraftServer minecraftserver = ((ServerLevel) this.level).getServer();
-            this.brain.getMemory(pModuleType).ifPresent((p_186306_) -> {
-                ServerLevel serverlevel = minecraftserver.getLevel(p_186306_.dimension());
-                if (serverlevel != null) {
-                    PoiManager poimanager = serverlevel.getPoiManager();
-                    Optional<Holder<PoiType>> optional = poimanager.getType(p_186306_.pos());
-                    BiPredicate<Villager, Holder<PoiType>> bipredicate = POI_MEMORIES.get(pModuleType);
-                    if (optional.isPresent() && bipredicate.test(this, optional.get())) {
-                        poimanager.release(p_186306_.pos());
-                        DebugPackets.sendPoiTicketCountPacket(serverlevel, p_186306_.pos());
-                    }
-                }
-            });
+            this.brain
+                    .getMemory(pModuleType)
+                    .ifPresent(p_186306_ -> {
+                        ServerLevel serverlevel = minecraftserver.getLevel(p_186306_.dimension());
+                        if (serverlevel != null) {
+                            PoiManager poimanager = serverlevel.getPoiManager();
+                            Optional<Holder<PoiType>> optional = poimanager.getType(p_186306_.pos());
+                            BiPredicate<Villager, Holder<PoiType>> bipredicate = POI_MEMORIES.get(pModuleType);
+                            if (optional.isPresent() && bipredicate.test(this, optional.get())) {
+                                poimanager.release(p_186306_.pos());
+                                DebugPackets.sendPoiTicketCountPacket(serverlevel, p_186306_.pos());
+                            }
+                        }
+                    });
         }
     }
 
@@ -607,9 +674,11 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     }
 
     public int getPlayerReputation(Player pPlayer) {
-        return this.gossips.getReputation(pPlayer.getUUID(), (p_186302_) -> {
-            return true;
-        });
+        return this.gossips.getReputation(
+                pPlayer.getUUID(),
+                p_186302_ -> {
+                    return true;
+                });
     }
 
     private void digestFood(int pQty) {
@@ -726,9 +795,10 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
 
     private int countFoodPointsInInventory() {
         SimpleContainer simplecontainer = this.getInventory();
-        return FOOD_POINTS.entrySet().stream().mapToInt((p_186300_) -> {
-                                                  return simplecontainer.countItem(p_186300_.getKey()) * p_186300_.getValue();
-                                              })
+        return FOOD_POINTS.entrySet().stream()
+                .mapToInt(p_186300_ -> {
+                    return simplecontainer.countItem(p_186300_.getKey()) * p_186300_.getValue();
+                })
                 .sum();
     }
 
@@ -771,11 +841,13 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         if (this.wantsToSpawnGolem(pGameTime)) {
             AABB aabb = this.exactBoundingBox().inflate(10.0D, 10.0D, 10.0D);
             List<Villager> list = pServerLevel.getEntitiesOfClass(Villager.class, aabb);
-            List<Villager> list1 = list.stream().filter((p_186293_) -> {
-                                                    return p_186293_.wantsToSpawnGolem(pGameTime);
-                                                })
-                                           .limit(5L)
-                                           .collect(Collectors.toList());
+            List<Villager> list1 =
+                    list.stream()
+                            .filter(p_186293_ -> {
+                                return p_186293_.wantsToSpawnGolem(pGameTime);
+                            })
+                            .limit(5L)
+                            .collect(Collectors.toList());
             if (list1.size() >= pMinVillagerAmount) {
                 if (SpawnUtil.trySpawnMob(EntityType.IRON_GOLEM, MobSpawnType.MOB_SUMMONED, pServerLevel, this.blockPosition(), 10, 8, 6, SpawnUtil.Strategy.LEGACY_IRON_GOLEM).isPresent()) {
                     list.forEach(GolemSensor::golemDetected);

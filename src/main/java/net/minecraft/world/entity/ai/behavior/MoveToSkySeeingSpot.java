@@ -1,8 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.Optional;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -12,6 +11,10 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.SectorVec3;
+
+import java.util.Optional;
+
+import javax.annotation.Nullable;
 
 public class MoveToSkySeeingSpot extends Behavior<LivingEntity> {
     private final float speedModifier;
@@ -24,9 +27,12 @@ public class MoveToSkySeeingSpot extends Behavior<LivingEntity> {
     protected void start(ServerLevel pLevel, LivingEntity pEntity, long pGameTime) {
         Optional<SectorVec3> optional = Optional.ofNullable(this.getOutdoorPosition(pLevel, pEntity));
         if (optional.isPresent()) {
-            pEntity.getBrain().setMemory(MemoryModuleType.WALK_TARGET, optional.map((p_23563_) -> {
-                return new WalkTarget(p_23563_, this.speedModifier, 0);
-            }));
+            pEntity.getBrain()
+                    .setMemory(
+                            MemoryModuleType.WALK_TARGET,
+                            optional.map(p_23563_ -> {
+                                return new WalkTarget(p_23563_, this.speedModifier, 0);
+                            }));
         }
     }
 

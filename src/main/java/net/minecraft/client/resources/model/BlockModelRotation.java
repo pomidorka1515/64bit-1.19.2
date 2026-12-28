@@ -4,12 +4,14 @@ import com.mojang.math.OctahedralGroup;
 import com.mojang.math.Quaternion;
 import com.mojang.math.Transformation;
 import com.mojang.math.Vector3f;
-import java.util.Arrays;
-import java.util.Map;
-import java.util.stream.Collectors;
+
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Arrays;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @OnlyIn(Dist.CLIENT)
 public enum BlockModelRotation implements ModelState {
@@ -31,7 +33,16 @@ public enum BlockModelRotation implements ModelState {
     X270_Y270(270, 270);
 
     private static final int DEGREES = 360;
-    private static final Map<Integer, BlockModelRotation> BY_INDEX = Arrays.stream(values()).collect(Collectors.toMap((p_119163_) -> { return p_119163_.index; }, (p_119157_) -> { return p_119157_; }));
+    private static final Map<Integer, BlockModelRotation> BY_INDEX =
+            Arrays.stream(values())
+                    .collect(
+                            Collectors.toMap(
+                                    p_119163_ -> {
+                                        return p_119163_.index;
+                                    },
+                                    p_119157_ -> {
+                                        return p_119157_;
+                                    }));
     private final Transformation transformation;
     private final OctahedralGroup actualRotation;
     private final int index;

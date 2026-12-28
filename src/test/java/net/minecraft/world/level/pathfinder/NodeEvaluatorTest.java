@@ -2,22 +2,26 @@ package net.minecraft.world.level.pathfinder;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.math.BigInteger;
-import java.util.HashSet;
-import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
 import net.minecraft.util.profiling.InactiveProfiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.PathNavigationRegion;
-import org.junit.jupiter.api.Test;
+
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import java.math.BigInteger;
+import java.util.HashSet;
+import java.util.Set;
 
 class NodeEvaluatorTest {
     @BeforeAll
-    static void bootstrap() { PathTest.bootstrap(); }
+    static void bootstrap() {
+        PathTest.bootstrap();
+    }
 
     @Test
     void everyLimbParticipatesInOpenClosedAndGoalIdentity() {
@@ -45,12 +49,16 @@ class NodeEvaluatorTest {
 
     @Test
     void allEvaluatorsExpandAcrossSignedSeamsAndSaturateWithoutWrapping() throws Exception {
-        NodeEvaluator[] evaluators = {new OpenWalkEvaluator(PathTest.mob()),
-                new OpenAmphibiousEvaluator(PathTest.mob()), new OpenSwimEvaluator(), new FlyNodeEvaluator() {
-            protected Node getNode(Int1088 x, int y, Int1088 z) {
-                return this.getNodeUnchecked(x, y, z);
+        NodeEvaluator[] evaluators = {
+            new OpenWalkEvaluator(PathTest.mob()),
+            new OpenAmphibiousEvaluator(PathTest.mob()),
+            new OpenSwimEvaluator(),
+            new FlyNodeEvaluator() {
+                protected Node getNode(Int1088 x, int y, Int1088 z) {
+                    return this.getNodeUnchecked(x, y, z);
+                }
             }
-        }};
+        };
         for (NodeEvaluator evaluator : evaluators) {
             for (Int1088 x : PathTest.coordinates()) {
                 Node center = evaluator.getNodeUnchecked(x, 64, x.not());
@@ -109,38 +117,59 @@ class NodeEvaluatorTest {
     private static Int1088 oracleAdd(Int1088 coordinate, int offset) {
         BigInteger min = BigInteger.ONE.shiftLeft(1087).negate();
         BigInteger max = BigInteger.ONE.shiftLeft(1087).subtract(BigInteger.ONE);
-        return Int1088.parseDecimal(new BigInteger(coordinate.toDecimalString())
-                .add(BigInteger.valueOf(offset)).max(min).min(max).toString());
+        return Int1088.parseDecimal(new BigInteger(coordinate.toDecimalString()).add(BigInteger.valueOf(offset)).max(min).min(max).toString());
     }
 
     private static class OpenSwimEvaluator extends SwimNodeEvaluator {
         private BlockPos start;
-        OpenSwimEvaluator() { super(false); }
-        protected Node getNode(Int1088 x, int y, Int1088 z) { return this.getNodeUnchecked(x, y, z); }
-        public Node getStart() { return this.getNodeUnchecked(start.getX(), start.getY(), start.getZ()); }
+
+        OpenSwimEvaluator() {
+            super(false);
+        }
+
+        protected Node getNode(Int1088 x, int y, Int1088 z) {
+            return this.getNodeUnchecked(x, y, z);
+        }
+
+        public Node getStart() {
+            return this.getNodeUnchecked(start.getX(), start.getY(), start.getZ());
+        }
     }
 
     // Isolate address expansion from world passability; the real getNeighbors implementations run.
     private static class OpenWalkEvaluator extends WalkNodeEvaluator {
-        OpenWalkEvaluator(Mob mob) { this.mob = mob; }
+        OpenWalkEvaluator(Mob mob) {
+            this.mob = mob;
+        }
+
         protected BlockPathTypes getCachedBlockType(Mob mob, Int1088 x, int y, Int1088 z) {
             return BlockPathTypes.WALKABLE;
         }
-        protected double getFloorLevel(BlockPos pos) { return pos.getY(); }
-        protected Node findAcceptedNode(Int1088 x, int y, Int1088 z, int step, double floor,
-                Direction direction, BlockPathTypes previous) {
+
+        protected double getFloorLevel(BlockPos pos) {
+            return pos.getY();
+        }
+
+        protected Node findAcceptedNode(Int1088 x, int y, Int1088 z, int step, double floor, Direction direction, BlockPathTypes previous) {
             return this.getNodeUnchecked(x, y, z);
         }
     }
 
     private static class OpenAmphibiousEvaluator extends AmphibiousNodeEvaluator {
-        OpenAmphibiousEvaluator(Mob mob) { super(false); this.mob = mob; }
+        OpenAmphibiousEvaluator(Mob mob) {
+            super(false);
+            this.mob = mob;
+        }
+
         protected BlockPathTypes getCachedBlockType(Mob mob, Int1088 x, int y, Int1088 z) {
             return BlockPathTypes.WATER;
         }
-        protected double getFloorLevel(BlockPos pos) { return pos.getY(); }
-        protected Node findAcceptedNode(Int1088 x, int y, Int1088 z, int step, double floor,
-                Direction direction, BlockPathTypes previous) {
+
+        protected double getFloorLevel(BlockPos pos) {
+            return pos.getY();
+        }
+
+        protected Node findAcceptedNode(Int1088 x, int y, Int1088 z, int step, double floor, Direction direction, BlockPathTypes previous) {
             Node node = this.getNodeUnchecked(x, y, z);
             node.type = BlockPathTypes.WATER;
             return node;
@@ -148,15 +177,19 @@ class NodeEvaluatorTest {
     }
 
     private static class ProfilerRegion extends PathNavigationRegion {
-        private ProfilerRegion() { super(null, BlockPos.ZERO, BlockPos.ZERO); }
-        public ProfilerFiller getProfiler() { return InactiveProfiler.INSTANCE; }
+        private ProfilerRegion() {
+            super(null, BlockPos.ZERO, BlockPos.ZERO);
+        }
+
+        public ProfilerFiller getProfiler() {
+            return InactiveProfiler.INSTANCE;
+        }
     }
 
     @Test
     void blockGoalDoesNotUsePassabilityFilteredNodeOverride() {
         NodeEvaluator evaluator = new SwimNodeEvaluator(false);
-        for (Int1088 coordinate : new Int1088[] {Int1088.fromLong(9_007_199_254_740_993L),
-                Int1088.of(-1L, 123L), Int1088.MIN, Int1088.MAX}) {
+        for (Int1088 coordinate : new Int1088[] {Int1088.fromLong(9_007_199_254_740_993L), Int1088.of(-1L, 123L), Int1088.MIN, Int1088.MAX}) {
             Target target = evaluator.getGoal(new BlockPos(coordinate, 64, coordinate));
             assertNotNull(target);
             assertEquals(coordinate, target.x);

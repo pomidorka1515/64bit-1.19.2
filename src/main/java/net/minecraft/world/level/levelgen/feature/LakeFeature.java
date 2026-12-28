@@ -2,6 +2,7 @@ package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
@@ -13,7 +14,9 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.level.material.Material;
 
-/** @deprecated */
+/**
+ * @deprecated
+ */
 @Deprecated
 public class LakeFeature extends Feature<LakeFeature.Configuration> {
     private static final BlockState AIR = Blocks.CAVE_AIR.defaultBlockState();
@@ -62,7 +65,14 @@ public class LakeFeature extends Feature<LakeFeature.Configuration> {
             for (int k1 = 0; k1 < 16; ++k1) {
                 for (int k = 0; k < 16; ++k) {
                     for (int l2 = 0; l2 < 8; ++l2) {
-                        boolean flag = !aboolean[(k1 * 16 + k) * 8 + l2] && (k1 < 15 && aboolean[((k1 + 1) * 16 + k) * 8 + l2] || k1 > 0 && aboolean[((k1 - 1) * 16 + k) * 8 + l2] || k < 15 && aboolean[(k1 * 16 + k + 1) * 8 + l2] || k > 0 && aboolean[(k1 * 16 + (k - 1)) * 8 + l2] || l2 < 7 && aboolean[(k1 * 16 + k) * 8 + l2 + 1] || l2 > 0 && aboolean[(k1 * 16 + k) * 8 + (l2 - 1)]);
+                        boolean flag =
+                                !aboolean[(k1 * 16 + k) * 8 + l2]
+                                        && (k1 < 15 && aboolean[((k1 + 1) * 16 + k) * 8 + l2]
+                                                || k1 > 0 && aboolean[((k1 - 1) * 16 + k) * 8 + l2]
+                                                || k < 15 && aboolean[(k1 * 16 + k + 1) * 8 + l2]
+                                                || k > 0 && aboolean[(k1 * 16 + (k - 1)) * 8 + l2]
+                                                || l2 < 7 && aboolean[(k1 * 16 + k) * 8 + l2 + 1]
+                                                || l2 > 0 && aboolean[(k1 * 16 + k) * 8 + (l2 - 1)]);
                         if (flag) {
                             Material material = worldgenlevel.getBlockState(blockpos.offset(k1, l2, k)).getMaterial();
                             if (l2 >= 4 && material.isLiquid()) {
@@ -100,7 +110,14 @@ public class LakeFeature extends Feature<LakeFeature.Configuration> {
                 for (int j2 = 0; j2 < 16; ++j2) {
                     for (int j3 = 0; j3 < 16; ++j3) {
                         for (int l3 = 0; l3 < 8; ++l3) {
-                            boolean flag2 = !aboolean[(j2 * 16 + j3) * 8 + l3] && (j2 < 15 && aboolean[((j2 + 1) * 16 + j3) * 8 + l3] || j2 > 0 && aboolean[((j2 - 1) * 16 + j3) * 8 + l3] || j3 < 15 && aboolean[(j2 * 16 + j3 + 1) * 8 + l3] || j3 > 0 && aboolean[(j2 * 16 + (j3 - 1)) * 8 + l3] || l3 < 7 && aboolean[(j2 * 16 + j3) * 8 + l3 + 1] || l3 > 0 && aboolean[(j2 * 16 + j3) * 8 + (l3 - 1)]);
+                            boolean flag2 =
+                                    !aboolean[(j2 * 16 + j3) * 8 + l3]
+                                            && (j2 < 15 && aboolean[((j2 + 1) * 16 + j3) * 8 + l3]
+                                                    || j2 > 0 && aboolean[((j2 - 1) * 16 + j3) * 8 + l3]
+                                                    || j3 < 15 && aboolean[(j2 * 16 + j3 + 1) * 8 + l3]
+                                                    || j3 > 0 && aboolean[(j2 * 16 + (j3 - 1)) * 8 + l3]
+                                                    || l3 < 7 && aboolean[(j2 * 16 + j3) * 8 + l3 + 1]
+                                                    || l3 > 0 && aboolean[(j2 * 16 + j3) * 8 + (l3 - 1)]);
                             if (flag2 && (l3 < 4 || randomsource.nextInt(2) != 0)) {
                                 BlockState blockstate = worldgenlevel.getBlockState(blockpos.offset(j2, l3, j3));
                                 if (blockstate.getMaterial().isSolid() && !blockstate.is(BlockTags.LAVA_POOL_STONE_CANNOT_REPLACE)) {
@@ -135,8 +152,11 @@ public class LakeFeature extends Feature<LakeFeature.Configuration> {
     }
 
     public static record Configuration(BlockStateProvider fluid, BlockStateProvider barrier) implements FeatureConfiguration {
-        public static final Codec<LakeFeature.Configuration> CODEC = RecordCodecBuilder.create((p_190962_) -> {
-            return p_190962_.group(BlockStateProvider.CODEC.fieldOf("fluid").forGetter(LakeFeature.Configuration::fluid), BlockStateProvider.CODEC.fieldOf("barrier").forGetter(LakeFeature.Configuration::barrier)).apply(p_190962_, LakeFeature.Configuration::new);
-        });
+        public static final Codec<LakeFeature.Configuration> CODEC =
+                RecordCodecBuilder.create(p_190962_ -> {
+                    return p_190962_
+                            .group(BlockStateProvider.CODEC.fieldOf("fluid").forGetter(LakeFeature.Configuration::fluid), BlockStateProvider.CODEC.fieldOf("barrier").forGetter(LakeFeature.Configuration::barrier))
+                            .apply(p_190962_, LakeFeature.Configuration::new);
+                });
     }
 }

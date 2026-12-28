@@ -1,8 +1,5 @@
 package net.minecraft.commands.arguments.blocks;
 
-import java.util.Set;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -13,11 +10,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.block.state.properties.Property;
 
+import java.util.Set;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
+
 public class BlockInput implements Predicate<BlockInWorld> {
     private final BlockState state;
     private final Set<Property<?>> properties;
-    @Nullable
-    private final CompoundTag tag;
+    @Nullable private final CompoundTag tag;
 
     public BlockInput(BlockState pState, Set<Property<?>> pProperties, @Nullable CompoundTag pTag) {
         this.state = pState;

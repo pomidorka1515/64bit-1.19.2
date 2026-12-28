@@ -1,14 +1,16 @@
 package net.minecraft.client.animation;
 
 import com.mojang.math.Vector3f;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @OnlyIn(Dist.CLIENT)
 public class KeyframeAnimations {
@@ -18,12 +20,19 @@ public class KeyframeAnimations {
         for (Map.Entry<String, List<AnimationChannel>> entry : pAnimationDefinition.boneAnimations().entrySet()) {
             Optional<ModelPart> optional = pModel.getAnyDescendantWithName(entry.getKey());
             List<AnimationChannel> list = entry.getValue();
-            optional.ifPresent((p_232330_) -> {
-                list.forEach((p_232311_) -> {
+            optional.ifPresent(p_232330_ -> {
+                list.forEach(p_232311_ -> {
                     Keyframe[] akeyframe = p_232311_.keyframes();
-                    int i = Math.max(0, Mth.binarySearch(0, akeyframe.length, (p_232315_) -> {
-                        return f <= akeyframe[p_232315_].timestamp();
-                    }) - 1);
+                    int i =
+                            Math.max(
+                                    0,
+                                    Mth.binarySearch(
+                                                    0,
+                                                    akeyframe.length,
+                                                    p_232315_ -> {
+                                                        return f <= akeyframe[p_232315_].timestamp();
+                                                    })
+                                            - 1);
                     int j = Math.min(akeyframe.length - 1, i + 1);
                     Keyframe keyframe = akeyframe[i];
                     Keyframe keyframe1 = akeyframe[j];

@@ -3,21 +3,44 @@ package net.minecraft.tags;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Collection;
-import java.util.function.Consumer;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 
+import java.util.Collection;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
+
 public class TagEntry {
-    private static final Codec<TagEntry> FULL_CODEC = RecordCodecBuilder.create((p_215937_) -> {
-        return p_215937_.group(ExtraCodecs.TAG_OR_ELEMENT_ID.fieldOf("id").forGetter(TagEntry::elementOrTag), Codec.BOOL.optionalFieldOf("required", Boolean.valueOf(true)).forGetter((p_215952_) -> {
-                            return p_215952_.required;
-                        }))
-                .apply(p_215937_, TagEntry::new);
-    });
-    public static final Codec<TagEntry> CODEC = Codec.either(ExtraCodecs.TAG_OR_ELEMENT_ID, FULL_CODEC).xmap((p_215935_) -> { return p_215935_.map((p_215933_) -> { return new TagEntry(p_215933_, true); }, (p_215946_) -> { return p_215946_; }); }, (p_215931_) -> { return p_215931_.required ? Either.left(p_215931_.elementOrTag()) : Either.right(p_215931_); });
+    private static final Codec<TagEntry> FULL_CODEC =
+            RecordCodecBuilder.create(p_215937_ -> {
+                return p_215937_
+                        .group(
+                                ExtraCodecs.TAG_OR_ELEMENT_ID.fieldOf("id").forGetter(TagEntry::elementOrTag),
+                                Codec.BOOL
+                                        .optionalFieldOf("required", Boolean.valueOf(true))
+                                        .forGetter(p_215952_ -> {
+                                            return p_215952_.required;
+                                        }))
+                        .apply(p_215937_, TagEntry::new);
+            });
+    public static final Codec<TagEntry> CODEC =
+            Codec.either(ExtraCodecs.TAG_OR_ELEMENT_ID, FULL_CODEC)
+                    .xmap(
+                            p_215935_ -> {
+                                return p_215935_.map(
+                                        p_215933_ -> {
+                                            return new TagEntry(p_215933_, true);
+                                        },
+                                        p_215946_ -> {
+                                            return p_215946_;
+                                        });
+                            },
+                            p_215931_ -> {
+                                return p_215931_.required ? Either.left(p_215931_.elementOrTag()) : Either.right(p_215931_);
+                            });
     private final ResourceLocation id;
     private final boolean tag;
     private final boolean required;

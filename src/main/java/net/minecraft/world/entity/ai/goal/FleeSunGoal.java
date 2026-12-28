@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.ai.goal;
 
-import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -9,10 +7,13 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.SectorVec3;
 
+import java.util.EnumSet;
+
+import javax.annotation.Nullable;
+
 public class FleeSunGoal extends Goal {
     protected final PathfinderMob mob;
-    @Nullable
-    private SectorVec3 wantedPosition;
+    @Nullable private SectorVec3 wantedPosition;
     private final double speedModifier;
     private final Level level;
 
@@ -60,8 +61,7 @@ public class FleeSunGoal extends Goal {
         for (int i = 0; i < 10; ++i) {
             BlockPos blockpos1 = blockpos.offset(randomsource.nextInt(20) - 10, randomsource.nextInt(6) - 3, randomsource.nextInt(20) - 10);
             if (!this.level.canSeeSky(blockpos1) && this.mob.getWalkTargetValue(blockpos1) < 0.0F) {
-                return SectorVec3.fromBlockAndFraction(blockpos1.getX(), 0.5D, blockpos1.getY(),
-                        blockpos1.getZ(), 0.5D);
+                return SectorVec3.fromBlockAndFraction(blockpos1.getX(), 0.5D, blockpos1.getY(), blockpos1.getZ(), 0.5D);
             }
         }
 

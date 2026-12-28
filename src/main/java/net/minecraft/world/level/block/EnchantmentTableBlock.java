@@ -1,7 +1,5 @@
 package net.minecraft.world.level.block;
 
-import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -25,18 +23,24 @@ import net.minecraft.world.level.block.entity.EnchantmentTableBlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
-import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.List;
+
+import javax.annotation.Nullable;
+
 public class EnchantmentTableBlock extends BaseEntityBlock {
     protected static final VoxelShape SHAPE = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 12.0D, 16.0D);
-    public static final List<BlockPos> BOOKSHELF_OFFSETS = BlockPos.betweenClosedStream(-2, 0, -2, 2, 1, 2).filter((p_207914_) -> {
-                                                                                                               return Math.abs(p_207914_.getX().lowLimb()) == 2 || Math.abs(p_207914_.getZ().lowLimb()) == 2;
-                                                                                                           })
-                                                                   .map(BlockPos::immutable)
-                                                                   .toList();
+    public static final List<BlockPos> BOOKSHELF_OFFSETS =
+            BlockPos.betweenClosedStream(-2, 0, -2, 2, 1, 2)
+                    .filter(p_207914_ -> {
+                        return Math.abs(p_207914_.getX().lowLimb()) == 2 || Math.abs(p_207914_.getZ().lowLimb()) == 2;
+                    })
+                    .map(BlockPos::immutable)
+                    .toList();
 
     protected EnchantmentTableBlock(BlockBehaviour.Properties pProperties) {
         super(pProperties);
@@ -59,7 +63,9 @@ public class EnchantmentTableBlock extends BaseEntityBlock {
 
         for (BlockPos blockpos : BOOKSHELF_OFFSETS) {
             if (pRandom.nextInt(16) == 0 && isValidBookShelf(pLevel, pPos, blockpos)) {
-                pLevel.addParticle(ParticleTypes.ENCHANT, SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 2.0D, pPos.getZ(), 0.5D),
+                pLevel.addParticle(
+                        ParticleTypes.ENCHANT,
+                        SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 2.0D, pPos.getZ(), 0.5D),
                         (double) ((float) blockpos.getX().lowLimb() + pRandom.nextFloat()) - 0.5D,
                         (double) ((float) blockpos.getY() - pRandom.nextFloat() - 1.0F),
                         (double) ((float) blockpos.getZ().lowLimb() + pRandom.nextFloat()) - 0.5D);
@@ -94,9 +100,11 @@ public class EnchantmentTableBlock extends BaseEntityBlock {
         BlockEntity blockentity = pLevel.getBlockEntity(pPos);
         if (blockentity instanceof EnchantmentTableBlockEntity) {
             Component component = ((Nameable) blockentity).getDisplayName();
-            return new SimpleMenuProvider((p_207906_, p_207907_, p_207908_) -> {
-                return new EnchantmentMenu(p_207906_, p_207907_, ContainerLevelAccess.create(pLevel, pPos));
-            }, component);
+            return new SimpleMenuProvider(
+                    (p_207906_, p_207907_, p_207908_) -> {
+                        return new EnchantmentMenu(p_207906_, p_207907_, ContainerLevelAccess.create(pLevel, pPos));
+                    },
+                    component);
         } else {
             return null;
         }

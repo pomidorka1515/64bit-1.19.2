@@ -4,6 +4,11 @@ import com.google.common.collect.Maps;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
+
+import net.minecraft.CrashReport;
+import net.minecraft.CrashReportCategory;
+import net.minecraft.ReportedException;
+
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
@@ -13,105 +18,110 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+
 import javax.annotation.Nullable;
-import net.minecraft.CrashReport;
-import net.minecraft.CrashReportCategory;
-import net.minecraft.ReportedException;
 
 public class CompoundTag implements Tag {
-    public static final Codec<CompoundTag> CODEC = Codec.PASSTHROUGH.comapFlatMap((p_128336_) -> {
-      Tag tag = p_128336_.convert(NbtOps.INSTANCE).getValue();
-      return tag instanceof CompoundTag ? DataResult.success((CompoundTag)tag) : DataResult.error("Not a compound tag: " + tag); }, (p_128412_) -> { return new Dynamic<>(NbtOps.INSTANCE, p_128412_); });
+    public static final Codec<CompoundTag> CODEC =
+            Codec.PASSTHROUGH.comapFlatMap(
+                    p_128336_ -> {
+                        Tag tag = p_128336_.convert(NbtOps.INSTANCE).getValue();
+                        return tag instanceof CompoundTag ? DataResult.success((CompoundTag) tag) : DataResult.error("Not a compound tag: " + tag);
+                    },
+                    p_128412_ -> {
+                        return new Dynamic<>(NbtOps.INSTANCE, p_128412_);
+                    });
     private static final int SELF_SIZE_IN_BITS = 384;
     private static final int MAP_ENTRY_SIZE_IN_BITS = 256;
-    public static final TagType<CompoundTag> TYPE = new TagType.VariableSize<CompoundTag>() {
-        public CompoundTag load(DataInput p_128485_, int p_128486_, NbtAccounter p_128487_) throws IOException {
-            p_128487_.accountBits(384L);
-            if (p_128486_ > 512) {
-                throw new RuntimeException("Tried to read NBT tag with too high complexity, depth > 512");
-            } else {
-                Map<String, Tag> map = Maps.newHashMap();
+    public static final TagType<CompoundTag> TYPE =
+            new TagType.VariableSize<CompoundTag>() {
+                public CompoundTag load(DataInput p_128485_, int p_128486_, NbtAccounter p_128487_) throws IOException {
+                    p_128487_.accountBits(384L);
+                    if (p_128486_ > 512) {
+                        throw new RuntimeException("Tried to read NBT tag with too high complexity, depth > 512");
+                    } else {
+                        Map<String, Tag> map = Maps.newHashMap();
 
-                byte b0;
-                while ((b0 = CompoundTag.readNamedTagType(p_128485_, p_128487_)) != 0) {
-                    String s = CompoundTag.readNamedTagName(p_128485_, p_128487_);
-                    p_128487_.accountBits((long) (224 + 16 * s.length()));
-                    Tag tag = CompoundTag.readNamedTagData(TagTypes.getType(b0), s, p_128485_, p_128486_ + 1, p_128487_);
-                    if (map.put(s, tag) != null) {
-                        p_128487_.accountBits(288L);
+                        byte b0;
+                        while ((b0 = CompoundTag.readNamedTagType(p_128485_, p_128487_)) != 0) {
+                            String s = CompoundTag.readNamedTagName(p_128485_, p_128487_);
+                            p_128487_.accountBits((long) (224 + 16 * s.length()));
+                            Tag tag = CompoundTag.readNamedTagData(TagTypes.getType(b0), s, p_128485_, p_128486_ + 1, p_128487_);
+                            if (map.put(s, tag) != null) {
+                                p_128487_.accountBits(288L);
+                            }
+                        }
+
+                        return new CompoundTag(map);
                     }
                 }
 
-                return new CompoundTag(map);
-            }
-        }
-
-        public StreamTagVisitor.ValueResult parse(DataInput p_197446_, StreamTagVisitor p_197447_) throws IOException {
-            while (true) {
-                byte b0;
-                if ((b0 = p_197446_.readByte()) != 0) {
-                    TagType<?> tagtype = TagTypes.getType(b0);
-                    switch (p_197447_.visitEntry(tagtype)) {
-                        case HALT:
-                            return StreamTagVisitor.ValueResult.HALT;
-                        case BREAK:
-                            StringTag.skipString(p_197446_);
-                            tagtype.skip(p_197446_);
-                            break;
-                        case SKIP:
-                            StringTag.skipString(p_197446_);
-                            tagtype.skip(p_197446_);
-                            continue;
-                        default:
-                            String s = p_197446_.readUTF();
-                            switch (p_197447_.visitEntry(tagtype, s)) {
+                public StreamTagVisitor.ValueResult parse(DataInput p_197446_, StreamTagVisitor p_197447_) throws IOException {
+                    while (true) {
+                        byte b0;
+                        if ((b0 = p_197446_.readByte()) != 0) {
+                            TagType<?> tagtype = TagTypes.getType(b0);
+                            switch (p_197447_.visitEntry(tagtype)) {
                                 case HALT:
                                     return StreamTagVisitor.ValueResult.HALT;
                                 case BREAK:
+                                    StringTag.skipString(p_197446_);
                                     tagtype.skip(p_197446_);
                                     break;
                                 case SKIP:
+                                    StringTag.skipString(p_197446_);
                                     tagtype.skip(p_197446_);
                                     continue;
                                 default:
-                                    switch (tagtype.parse(p_197446_, p_197447_)) {
+                                    String s = p_197446_.readUTF();
+                                    switch (p_197447_.visitEntry(tagtype, s)) {
                                         case HALT:
                                             return StreamTagVisitor.ValueResult.HALT;
                                         case BREAK:
-                                        default:
+                                            tagtype.skip(p_197446_);
+                                            break;
+                                        case SKIP:
+                                            tagtype.skip(p_197446_);
                                             continue;
+                                        default:
+                                            switch (tagtype.parse(p_197446_, p_197447_)) {
+                                                case HALT:
+                                                    return StreamTagVisitor.ValueResult.HALT;
+                                                case BREAK:
+                                                default:
+                                                    continue;
+                                            }
                                     }
                             }
+                        }
+
+                        if (b0 != 0) {
+                            while ((b0 = p_197446_.readByte()) != 0) {
+                                StringTag.skipString(p_197446_);
+                                TagTypes.getType(b0).skip(p_197446_);
+                            }
+                        }
+
+                        return p_197447_.visitContainerEnd();
                     }
                 }
 
-                if (b0 != 0) {
-                    while ((b0 = p_197446_.readByte()) != 0) {
-                        StringTag.skipString(p_197446_);
-                        TagTypes.getType(b0).skip(p_197446_);
+                public void skip(DataInput p_197444_) throws IOException {
+                    byte b0;
+                    while ((b0 = p_197444_.readByte()) != 0) {
+                        StringTag.skipString(p_197444_);
+                        TagTypes.getType(b0).skip(p_197444_);
                     }
                 }
 
-                return p_197447_.visitContainerEnd();
-            }
-        }
+                public String getName() {
+                    return "COMPOUND";
+                }
 
-        public void skip(DataInput p_197444_) throws IOException {
-            byte b0;
-            while ((b0 = p_197444_.readByte()) != 0) {
-                StringTag.skipString(p_197444_);
-                TagTypes.getType(b0).skip(p_197444_);
-            }
-        }
-
-        public String getName() {
-            return "COMPOUND";
-        }
-
-        public String getPrettyName() {
-            return "TAG_Compound";
-        }
-    };
+                public String getPrettyName() {
+                    return "TAG_Compound";
+                }
+            };
     private final Map<String, Tag> tags;
 
     protected CompoundTag(Map<String, Tag> pTags) {
@@ -411,9 +421,11 @@ public class CompoundTag implements Tag {
     private CrashReport createReport(String pTagName, TagType<?> pType, ClassCastException pException) {
         CrashReport crashreport = CrashReport.forThrowable(pException, "Reading NBT data");
         CrashReportCategory crashreportcategory = crashreport.addCategory("Corrupt NBT tag", 1);
-        crashreportcategory.setDetail("Tag type found", () -> {
-            return this.tags.get(pTagName).getType().getName();
-        });
+        crashreportcategory.setDetail(
+                "Tag type found",
+                () -> {
+                    return this.tags.get(pTagName).getType().getName();
+                });
         crashreportcategory.setDetail("Tag type expected", pType::getName);
         crashreportcategory.setDetail("Tag name", pTagName);
         return crashreport;

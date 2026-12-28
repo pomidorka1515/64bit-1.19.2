@@ -6,32 +6,33 @@ import java.io.IOException;
 
 public class LongTag extends NumericTag {
     private static final int SELF_SIZE_IN_BITS = 128;
-    public static final TagType<LongTag> TYPE = new TagType.StaticSize<LongTag>() {
-        public LongTag load(DataInput p_128906_, int p_128907_, NbtAccounter p_128908_) throws IOException {
-            p_128908_.accountBits(128L);
-            return LongTag.valueOf(p_128906_.readLong());
-        }
+    public static final TagType<LongTag> TYPE =
+            new TagType.StaticSize<LongTag>() {
+                public LongTag load(DataInput p_128906_, int p_128907_, NbtAccounter p_128908_) throws IOException {
+                    p_128908_.accountBits(128L);
+                    return LongTag.valueOf(p_128906_.readLong());
+                }
 
-        public StreamTagVisitor.ValueResult parse(DataInput p_197506_, StreamTagVisitor p_197507_) throws IOException {
-            return p_197507_.visit(p_197506_.readLong());
-        }
+                public StreamTagVisitor.ValueResult parse(DataInput p_197506_, StreamTagVisitor p_197507_) throws IOException {
+                    return p_197507_.visit(p_197506_.readLong());
+                }
 
-        public int size() {
-            return 8;
-        }
+                public int size() {
+                    return 8;
+                }
 
-        public String getName() {
-            return "LONG";
-        }
+                public String getName() {
+                    return "LONG";
+                }
 
-        public String getPrettyName() {
-            return "TAG_Long";
-        }
+                public String getPrettyName() {
+                    return "TAG_Long";
+                }
 
-        public boolean isValue() {
-            return true;
-        }
-    };
+                public boolean isValue() {
+                    return true;
+                }
+            };
     private final long data;
 
     LongTag(long pData) {
@@ -111,8 +112,7 @@ public class LongTag extends NumericTag {
         private static final int LOW = -128;
         static final LongTag[] cache = new LongTag[1153];
 
-        private Cache() {
-        }
+        private Cache() {}
 
         static {
             for (int i = 0; i < cache.length; ++i) {

@@ -6,8 +6,7 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSyntaxException;
-import java.util.Arrays;
-import java.util.List;
+
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
@@ -22,6 +21,9 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+
+import java.util.Arrays;
+import java.util.List;
 
 public class SetContainerContents extends LootItemConditionalFunction {
     final List<LootPoolEntryContainer> entries;
@@ -42,10 +44,12 @@ public class SetContainerContents extends LootItemConditionalFunction {
             return pStack;
         } else {
             NonNullList<ItemStack> nonnulllist = NonNullList.create();
-            this.entries.forEach((p_80916_) -> {
-                p_80916_.expand(pContext, (p_165321_) -> {
-                    p_165321_.createItemStack(LootTable.createStackSplitter(nonnulllist::add), pContext);
-                });
+            this.entries.forEach(p_80916_ -> {
+                p_80916_.expand(
+                        pContext,
+                        p_165321_ -> {
+                            p_165321_.createItemStack(LootTable.createStackSplitter(nonnulllist::add), pContext);
+                        });
             });
             CompoundTag compoundtag = new CompoundTag();
             ContainerHelper.saveAllItems(compoundtag, nonnulllist);
@@ -105,9 +109,12 @@ public class SetContainerContents extends LootItemConditionalFunction {
         public SetContainerContents deserialize(JsonObject pObject, JsonDeserializationContext pDeserializationContext, LootItemCondition[] pConditions) {
             LootPoolEntryContainer[] alootpoolentrycontainer = GsonHelper.getAsObject(pObject, "entries", pDeserializationContext, LootPoolEntryContainer[].class);
             ResourceLocation resourcelocation = new ResourceLocation(GsonHelper.getAsString(pObject, "type"));
-            BlockEntityType<?> blockentitytype = Registry.BLOCK_ENTITY_TYPE.getOptional(resourcelocation).orElseThrow(() -> {
-                return new JsonSyntaxException("Unknown block entity type id '" + resourcelocation + "'");
-            });
+            BlockEntityType<?> blockentitytype =
+                    Registry.BLOCK_ENTITY_TYPE
+                            .getOptional(resourcelocation)
+                            .orElseThrow(() -> {
+                                return new JsonSyntaxException("Unknown block entity type id '" + resourcelocation + "'");
+                            });
             return new SetContainerContents(pConditions, blockentitytype, Arrays.asList(alootpoolentrycontainer));
         }
     }

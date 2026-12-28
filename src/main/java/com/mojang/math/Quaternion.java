@@ -86,7 +86,12 @@ public final class Quaternion {
         float f4 = f + f1 + f2 + f3;
         float f5 = 2.0F * this.r() * this.i() - 2.0F * this.j() * this.k();
         float f6 = (float) Math.asin((double) (f5 / f4));
-        return Math.abs(f5) > 0.999F * f4 ? new Vector3f(2.0F * (float) Math.atan2((double) this.i(), (double) this.r()), f6, 0.0F) : new Vector3f((float) Math.atan2((double) (2.0F * this.j() * this.k() + 2.0F * this.i() * this.r()), (double) (f - f1 - f2 + f3)), f6, (float) Math.atan2((double) (2.0F * this.i() * this.j() + 2.0F * this.r() * this.k()), (double) (f + f1 - f2 - f3)));
+        return Math.abs(f5) > 0.999F * f4
+                ? new Vector3f(2.0F * (float) Math.atan2((double) this.i(), (double) this.r()), f6, 0.0F)
+                : new Vector3f(
+                        (float) Math.atan2((double) (2.0F * this.j() * this.k() + 2.0F * this.i() * this.r()), (double) (f - f1 - f2 + f3)),
+                        f6,
+                        (float) Math.atan2((double) (2.0F * this.i() * this.j() + 2.0F * this.r() * this.k()), (double) (f + f1 - f2 - f3)));
     }
 
     public Vector3f toXYZDegrees() {
@@ -102,7 +107,12 @@ public final class Quaternion {
         float f4 = f + f1 + f2 + f3;
         float f5 = 2.0F * this.r() * this.i() - 2.0F * this.j() * this.k();
         float f6 = (float) Math.asin((double) (f5 / f4));
-        return Math.abs(f5) > 0.999F * f4 ? new Vector3f(f6, 2.0F * (float) Math.atan2((double) this.j(), (double) this.r()), 0.0F) : new Vector3f(f6, (float) Math.atan2((double) (2.0F * this.i() * this.k() + 2.0F * this.j() * this.r()), (double) (f - f1 - f2 + f3)), (float) Math.atan2((double) (2.0F * this.i() * this.j() + 2.0F * this.r() * this.k()), (double) (f - f1 + f2 - f3)));
+        return Math.abs(f5) > 0.999F * f4
+                ? new Vector3f(f6, 2.0F * (float) Math.atan2((double) this.j(), (double) this.r()), 0.0F)
+                : new Vector3f(
+                        f6,
+                        (float) Math.atan2((double) (2.0F * this.i() * this.k() + 2.0F * this.j() * this.r()), (double) (f - f1 - f2 + f3)),
+                        (float) Math.atan2((double) (2.0F * this.i() * this.j() + 2.0F * this.r() * this.k()), (double) (f - f1 + f2 - f3)));
     }
 
     public Vector3f toYXZDegrees() {

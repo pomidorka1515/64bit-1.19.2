@@ -5,19 +5,17 @@ import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 
-import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPosScratch;
-import net.minecraft.core.Int1088;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Int1088;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.PathNavigationRegion;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -35,15 +33,18 @@ import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.EnumSet;
+
+import javax.annotation.Nullable;
+
 public class WalkNodeEvaluator extends NodeEvaluator {
     public static final double SPACE_BETWEEN_WALL_POSTS = 0.5D;
     protected float oldWaterCost;
     private final Object2ObjectMap<BlockPos, BlockPathTypes> pathTypesByPosCache = new Object2ObjectOpenHashMap<>();
+
     /**
-    * Path expansion revisits the same clearance volumes through several neighboring
-    * nodes. Keep the exact split-coordinate box as the key so a search scans each
-    * volume once without collapsing distinct far-coordinate boxes into doubles.
-    */
+     * Path expansion revisits the same clearance volumes through several neighboring nodes. Keep the exact split-coordinate box as the key so a search scans each volume once without collapsing distinct far-coordinate boxes into doubles.
+     */
     private final Object2BooleanMap<SectorAABB> collisionCache = new Object2BooleanOpenHashMap<>();
 
     public void prepare(PathNavigationRegion pLevel, Mob pMob) {
@@ -83,8 +84,9 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                 i = Mth.floor(this.mob.getY() + 0.5D);
             } else {
                 BlockPos blockpos;
-                for (blockpos = this.mob.blockPosition(); (this.level.getBlockState(blockpos).isAir() || this.level.getBlockState(blockpos).isPathfindable(this.level, blockpos, PathComputationType.LAND)) && blockpos.getY() > this.mob.level.getMinBuildHeight(); blockpos = blockpos.below()) {
-                }
+                for (blockpos = this.mob.blockPosition();
+                        (this.level.getBlockState(blockpos).isAir() || this.level.getBlockState(blockpos).isPathfindable(this.level, blockpos, PathComputationType.LAND)) && blockpos.getY() > this.mob.level.getMinBuildHeight();
+                        blockpos = blockpos.below()) {}
 
                 i = blockpos.above().getY();
             }
@@ -219,10 +221,8 @@ public class WalkNodeEvaluator extends NodeEvaluator {
 
     private boolean canReachWithoutCollision(Node p_77625_) {
         SectorAABB box = this.mob.getSectorBoundingBox();
-        SectorVec3 destination = SectorVec3.fromBlockAndFraction(p_77625_.x, 0.5D,
-                (double) p_77625_.y, p_77625_.z, 0.5D);
-        if (destination.localSpanExceeds(this.mob.sectorPosition()))
-            return false;
+        SectorVec3 destination = SectorVec3.fromBlockAndFraction(p_77625_.x, 0.5D, (double) p_77625_.y, p_77625_.z, 0.5D);
+        if (destination.localSpanExceeds(this.mob.sectorPosition())) return false;
         Vec3 delta = destination.relativeTo(this.mob.sectorPosition());
         double boxSize = Math.max((double) this.mob.getBbWidth(), (double) this.mob.getBbHeight());
         int steps = Math.max(1, Mth.ceil(delta.length() / boxSize));
@@ -230,8 +230,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
 
         for (int index = 1; index <= steps; ++index) {
             box = box.move(step.x, step.y, step.z);
-            if (this.hasCollisions(box))
-                return false;
+            if (this.hasCollisions(box)) return false;
         }
 
         return true;
@@ -279,20 +278,20 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             }
 
             if (blockpathtypes != BlockPathTypes.WALKABLE && (!this.isAmphibious() || blockpathtypes != BlockPathTypes.WATER)) {
-                if ((node == null || node.costMalus < 0.0F) && p_164729_ > 0 && blockpathtypes != BlockPathTypes.FENCE && blockpathtypes != BlockPathTypes.UNPASSABLE_RAIL && blockpathtypes != BlockPathTypes.TRAPDOOR && blockpathtypes != BlockPathTypes.POWDER_SNOW) {
+                if ((node == null || node.costMalus < 0.0F)
+                        && p_164729_ > 0
+                        && blockpathtypes != BlockPathTypes.FENCE
+                        && blockpathtypes != BlockPathTypes.UNPASSABLE_RAIL
+                        && blockpathtypes != BlockPathTypes.TRAPDOOR
+                        && blockpathtypes != BlockPathTypes.POWDER_SNOW) {
                     node = this.findAcceptedNode(p_164726_, p_164727_ + 1, p_164728_, p_164729_ - 1, p_164730_, p_164731_, p_164732_);
                     if (node != null && (node.type == BlockPathTypes.OPEN || node.type == BlockPathTypes.WALKABLE) && this.mob.getBbWidth() < 1.0F) {
                         Int1088 previousX = WorldBounds.subtractBlockOffset(p_164726_, p_164731_.getStepX());
                         Int1088 previousZ = WorldBounds.subtractBlockOffset(p_164728_, p_164731_.getStepZ());
-                        double minY = getFloorLevel(this.level,
-                                              blockpos$mutableblockpos.set(previousX, p_164727_ + 1, previousZ))
-                                + 0.001D;
+                        double minY = getFloorLevel(this.level, blockpos$mutableblockpos.set(previousX, p_164727_ + 1, previousZ)) + 0.001D;
                         double maxY = (double) this.mob.getBbHeight() + getFloorLevel(this.level, blockpos$mutableblockpos.set(node.x, node.y, node.z)) - 0.002D;
-                        SectorAABB box = SectorAABB.around(SectorVec3.fromBlockAndFraction(previousX, 0.5D,
-                                                                   minY, previousZ, 0.5D),
-                                d1 * 2.0D, Math.max(0.0D, maxY - minY));
-                        if (this.hasCollisions(box))
-                            node = null;
+                        SectorAABB box = SectorAABB.around(SectorVec3.fromBlockAndFraction(previousX, 0.5D, minY, previousZ, 0.5D), d1 * 2.0D, Math.max(0.0D, maxY - minY));
+                        if (this.hasCollisions(box)) node = null;
                     }
                 }
 
@@ -387,12 +386,9 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         if (WorldBounds.localSpanExceeds(box.minBlockXForRange(), origin.originBlockX())
                 || WorldBounds.localSpanExceeds(box.maxBlockXForRangeInclusive(), origin.originBlockX())
                 || WorldBounds.localSpanExceeds(box.minBlockZForRange(), origin.originBlockZ())
-                || WorldBounds.localSpanExceeds(box.maxBlockZForRangeInclusive(), origin.originBlockZ()))
-            return true;
-        for (VoxelShape shape : this.level.getSectorBlockCollisions(this.mob, box,
-                     box.toLocalAABB(origin), origin)) {
-            if (!shape.isEmpty())
-                return true;
+                || WorldBounds.localSpanExceeds(box.maxBlockZForRangeInclusive(), origin.originBlockZ())) return true;
+        for (VoxelShape shape : this.level.getSectorBlockCollisions(this.mob, box, box.toLocalAABB(origin), origin)) {
+            if (!shape.isEmpty()) return true;
         }
         // PathNavigationRegion deliberately excludes entities, matching vanilla's
         // path-search world snapshot. Dynamic entity avoidance remains a runtime
@@ -426,7 +422,8 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         }
     }
 
-    public BlockPathTypes getBlockPathTypes(BlockGetter pLevel, Int1088 pX, int pY, Int1088 pZ, int pXSize, int pYSize, int pZSize, boolean pCanOpenDoors, boolean pCanEnterDoors, EnumSet<BlockPathTypes> pNodeTypeEnum, BlockPathTypes pNodeType, BlockPos pPos) {
+    public BlockPathTypes getBlockPathTypes(
+            BlockGetter pLevel, Int1088 pX, int pY, Int1088 pZ, int pXSize, int pYSize, int pZSize, boolean pCanOpenDoors, boolean pCanEnterDoors, EnumSet<BlockPathTypes> pNodeTypeEnum, BlockPathTypes pNodeType, BlockPos pPos) {
         for (int i = 0; i < pXSize; ++i) {
             for (int j = 0; j < pYSize; ++j) {
                 for (int k = 0; k < pZSize; ++k) {
@@ -493,7 +490,8 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         BlockPathTypes blockpathtypes = getBlockPathTypeRaw(pLevel, pPos);
         if (blockpathtypes == BlockPathTypes.OPEN && j >= pLevel.getMinBuildHeight() + 1) {
             BlockPathTypes blockpathtypes1 = getBlockPathTypeRaw(pLevel, pPos.setY(j - 1));
-            blockpathtypes = blockpathtypes1 != BlockPathTypes.WALKABLE && blockpathtypes1 != BlockPathTypes.OPEN && blockpathtypes1 != BlockPathTypes.WATER && blockpathtypes1 != BlockPathTypes.LAVA ? BlockPathTypes.WALKABLE : BlockPathTypes.OPEN;
+            blockpathtypes =
+                    blockpathtypes1 != BlockPathTypes.WALKABLE && blockpathtypes1 != BlockPathTypes.OPEN && blockpathtypes1 != BlockPathTypes.WATER && blockpathtypes1 != BlockPathTypes.LAVA ? BlockPathTypes.WALKABLE : BlockPathTypes.OPEN;
             if (blockpathtypes1 == BlockPathTypes.DAMAGE_FIRE) {
                 blockpathtypes = BlockPathTypes.DAMAGE_FIRE;
             }

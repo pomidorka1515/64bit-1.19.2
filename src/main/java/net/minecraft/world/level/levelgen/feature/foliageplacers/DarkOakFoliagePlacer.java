@@ -2,7 +2,7 @@ package net.minecraft.world.level.levelgen.feature.foliageplacers;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.function.BiConsumer;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
@@ -10,10 +10,13 @@ import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 
+import java.util.function.BiConsumer;
+
 public class DarkOakFoliagePlacer extends FoliagePlacer {
-    public static final Codec<DarkOakFoliagePlacer> CODEC = RecordCodecBuilder.create((p_68473_) -> {
-        return foliagePlacerParts(p_68473_).apply(p_68473_, DarkOakFoliagePlacer::new);
-    });
+    public static final Codec<DarkOakFoliagePlacer> CODEC =
+            RecordCodecBuilder.create(p_68473_ -> {
+                return foliagePlacerParts(p_68473_).apply(p_68473_, DarkOakFoliagePlacer::new);
+            });
 
     public DarkOakFoliagePlacer(IntProvider p_161384_, IntProvider p_161385_) {
         super(p_161384_, p_161385_);
@@ -23,7 +26,16 @@ public class DarkOakFoliagePlacer extends FoliagePlacer {
         return FoliagePlacerType.DARK_OAK_FOLIAGE_PLACER;
     }
 
-    protected void createFoliage(LevelSimulatedReader p_225558_, BiConsumer<BlockPos, BlockState> p_225559_, RandomSource p_225560_, TreeConfiguration p_225561_, int p_225562_, FoliagePlacer.FoliageAttachment p_225563_, int p_225564_, int p_225565_, int p_225566_) {
+    protected void createFoliage(
+            LevelSimulatedReader p_225558_,
+            BiConsumer<BlockPos, BlockState> p_225559_,
+            RandomSource p_225560_,
+            TreeConfiguration p_225561_,
+            int p_225562_,
+            FoliagePlacer.FoliageAttachment p_225563_,
+            int p_225564_,
+            int p_225565_,
+            int p_225566_) {
         BlockPos blockpos = p_225563_.pos().above(p_225566_);
         boolean flag = p_225563_.doubleTrunk();
         if (flag) {
@@ -44,7 +56,9 @@ public class DarkOakFoliagePlacer extends FoliagePlacer {
     }
 
     protected boolean shouldSkipLocationSigned(RandomSource p_225568_, int p_225569_, int p_225570_, int p_225571_, int p_225572_, boolean p_225573_) {
-        return p_225570_ != 0 || !p_225573_ || p_225569_ != -p_225572_ && p_225569_ < p_225572_ || p_225571_ != -p_225572_ && p_225571_ < p_225572_ ? super.shouldSkipLocationSigned(p_225568_, p_225569_, p_225570_, p_225571_, p_225572_, p_225573_) : true;
+        return p_225570_ != 0 || !p_225573_ || p_225569_ != -p_225572_ && p_225569_ < p_225572_ || p_225571_ != -p_225572_ && p_225571_ < p_225572_
+                ? super.shouldSkipLocationSigned(p_225568_, p_225569_, p_225570_, p_225571_, p_225572_, p_225573_)
+                : true;
     }
 
     protected boolean shouldSkipLocation(RandomSource p_225547_, int p_225548_, int p_225549_, int p_225550_, int p_225551_, boolean p_225552_) {

@@ -1,7 +1,7 @@
 package net.minecraft.world.level.block;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.Map;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -24,6 +24,8 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.Map;
 
 public class WallBlock extends Block implements SimpleWaterloggedBlock {
     public static final BooleanProperty UP = BlockStateProperties.UP;
@@ -48,7 +50,15 @@ public class WallBlock extends Block implements SimpleWaterloggedBlock {
 
     public WallBlock(BlockBehaviour.Properties pProperties) {
         super(pProperties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(UP, Boolean.valueOf(true)).setValue(NORTH_WALL, WallSide.NONE).setValue(EAST_WALL, WallSide.NONE).setValue(SOUTH_WALL, WallSide.NONE).setValue(WEST_WALL, WallSide.NONE).setValue(WATERLOGGED, Boolean.valueOf(false)));
+        this.registerDefaultState(
+                this.stateDefinition
+                        .any()
+                        .setValue(UP, Boolean.valueOf(true))
+                        .setValue(NORTH_WALL, WallSide.NONE)
+                        .setValue(EAST_WALL, WallSide.NONE)
+                        .setValue(SOUTH_WALL, WallSide.NONE)
+                        .setValue(WEST_WALL, WallSide.NONE)
+                        .setValue(WATERLOGGED, Boolean.valueOf(false)));
         this.shapeByIndex = this.makeShapes(4.0F, 3.0F, 16.0F, 0.0F, 14.0F, 16.0F);
         this.collisionShapeByIndex = this.makeShapes(4.0F, 3.0F, 24.0F, 0.0F, 24.0F, 24.0F);
     }
@@ -216,7 +226,10 @@ public class WallBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     private BlockState updateSides(BlockState pState, boolean pNorthConnection, boolean pEastConnection, boolean pSouthConnection, boolean pWestConnection, VoxelShape pWallShape) {
-        return pState.setValue(NORTH_WALL, this.makeWallState(pNorthConnection, pWallShape, NORTH_TEST)).setValue(EAST_WALL, this.makeWallState(pEastConnection, pWallShape, EAST_TEST)).setValue(SOUTH_WALL, this.makeWallState(pSouthConnection, pWallShape, SOUTH_TEST)).setValue(WEST_WALL, this.makeWallState(pWestConnection, pWallShape, WEST_TEST));
+        return pState.setValue(NORTH_WALL, this.makeWallState(pNorthConnection, pWallShape, NORTH_TEST))
+                .setValue(EAST_WALL, this.makeWallState(pEastConnection, pWallShape, EAST_TEST))
+                .setValue(SOUTH_WALL, this.makeWallState(pSouthConnection, pWallShape, SOUTH_TEST))
+                .setValue(WEST_WALL, this.makeWallState(pWestConnection, pWallShape, WEST_TEST));
     }
 
     private WallSide makeWallState(boolean pAllowConnection, VoxelShape pShape, VoxelShape pNeighbourShape) {

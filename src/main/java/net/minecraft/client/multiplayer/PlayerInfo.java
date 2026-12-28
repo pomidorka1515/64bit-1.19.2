@@ -6,8 +6,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
 import com.mojang.logging.LogUtils;
-import java.util.Map;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.network.chat.Component;
@@ -18,7 +17,12 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.util.Map;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class PlayerInfo {
@@ -28,10 +32,8 @@ public class PlayerInfo {
     private GameType gameMode;
     private int latency;
     private boolean pendingTextures;
-    @Nullable
-    private String skinModel;
-    @Nullable
-    private Component tabListDisplayName;
+    @Nullable private String skinModel;
+    @Nullable private Component tabListDisplayName;
     private int lastHealth;
     private int displayHealth;
     private long lastHealthTime;
@@ -109,15 +111,20 @@ public class PlayerInfo {
         synchronized (this) {
             if (!this.pendingTextures) {
                 this.pendingTextures = true;
-                Minecraft.getInstance().getSkinManager().registerSkins(this.profile, (p_105320_, p_105321_, p_105322_) -> {
-                    this.textureLocations.put(p_105320_, p_105321_);
-                    if (p_105320_ == Type.SKIN) {
-                        this.skinModel = p_105322_.getMetadata("model");
-                        if (this.skinModel == null) {
-                            this.skinModel = "default";
-                        }
-                    }
-                }, true);
+                Minecraft.getInstance()
+                        .getSkinManager()
+                        .registerSkins(
+                                this.profile,
+                                (p_105320_, p_105321_, p_105322_) -> {
+                                    this.textureLocations.put(p_105320_, p_105321_);
+                                    if (p_105320_ == Type.SKIN) {
+                                        this.skinModel = p_105322_.getMetadata("model");
+                                        if (this.skinModel == null) {
+                                            this.skinModel = "default";
+                                        }
+                                    }
+                                },
+                                true);
             }
         }
     }

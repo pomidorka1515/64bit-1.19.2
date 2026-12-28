@@ -1,21 +1,25 @@
 package net.minecraft.commands.arguments.coordinates;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import java.math.BigDecimal;
-import java.math.BigInteger;
-import java.time.Duration;
-import net.minecraft.commands.CommandRuntimeException;
+
 import net.minecraft.SharedConstants;
+import net.minecraft.commands.CommandRuntimeException;
 import net.minecraft.commands.arguments.selector.EntitySelectorParser;
 import net.minecraft.core.Int1088;
 import net.minecraft.server.Bootstrap;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.time.Duration;
 
 class CoordinateExpressionTest {
     @BeforeAll
@@ -76,10 +80,22 @@ class CoordinateExpressionTest {
 
     @Test
     void resourceLimitsRejectBeforeExpensiveEvaluation() {
-        assertTimeoutPreemptively(Duration.ofSeconds(3), () -> {
-            for (String text : new String[] {"2^^5", "2^999999999999999999999999999999", "2^^99999999999999999", "1e2147483647", "1e-2147483647", "(".repeat(1000) + "1" + ")".repeat(1000), "-".repeat(1000) + "1", "1+".repeat(1100) + "1", "1".repeat(4097)})
-                assertThrows(NumberFormatException.class, () -> CoordinateExpression.parse(text), text);
-        });
+        assertTimeoutPreemptively(
+                Duration.ofSeconds(3),
+                () -> {
+                    for (String text :
+                            new String[] {
+                                "2^^5",
+                                "2^999999999999999999999999999999",
+                                "2^^99999999999999999",
+                                "1e2147483647",
+                                "1e-2147483647",
+                                "(".repeat(1000) + "1" + ")".repeat(1000),
+                                "-".repeat(1000) + "1",
+                                "1+".repeat(1100) + "1",
+                                "1".repeat(4097)
+                            }) assertThrows(NumberFormatException.class, () -> CoordinateExpression.parse(text), text);
+                });
     }
 
     @Test
@@ -87,12 +103,10 @@ class CoordinateExpressionTest {
         assertEquals(Int1088.ONE, WorldCoordinate.parseDouble(new StringReader("(2^1099+1-2^1099)"), false).getAbsoluteBlock());
         assertEquals(Int1088.MIN, WorldCoordinate.parseInt(new StringReader("-2^1087")).getAbsoluteBlock());
         assertEquals(Int1088.MAX, WorldCoordinate.parseInt(new StringReader("2^1087-1")).getAbsoluteBlock());
-        for (String text : new String[] {"2^1088+1", "2^1087", "-2^1087-1", "-2^1087-1/3", "1e400"})
-            assertThrows(CommandSyntaxException.class, () -> WorldCoordinate.parseDouble(new StringReader(text), false));
+        for (String text : new String[] {"2^1088+1", "2^1087", "-2^1087-1", "-2^1087-1/3", "1e400"}) assertThrows(CommandSyntaxException.class, () -> WorldCoordinate.parseDouble(new StringReader(text), false));
 
         CommandDispatcher<Object> dispatcher = new CommandDispatcher<>();
-        dispatcher.register(LiteralArgumentBuilder.<Object>literal("tp").then(
-                RequiredArgumentBuilder.<Object, Coordinates>argument("pos", Vec3Argument.vec3()).executes(context -> 1)));
+        dispatcher.register(LiteralArgumentBuilder.<Object>literal("tp").then(RequiredArgumentBuilder.<Object, Coordinates>argument("pos", Vec3Argument.vec3()).executes(context -> 1)));
         var invalid = dispatcher.parse("tp 2^1088+1 0 0", new Object());
         assertFalse(invalid.getExceptions().isEmpty(), "The chat parser must see an error before execution");
         assertEquals(1, dispatcher.execute("tp (2^1099+1-2^1099) 0 2^^3", new Object()));

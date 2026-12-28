@@ -1,10 +1,11 @@
 package net.minecraft.world.level.block;
 
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.Optional;
 
 public interface ChangeOverTimeBlock<T extends Enum<T>> {
     int SCAN_DISTANCE = 4;
@@ -57,9 +58,10 @@ public interface ChangeOverTimeBlock<T extends Enum<T>> {
         float f = (float) (k + 1) / (float) (k + j + 1);
         float f1 = f * f * this.getChanceModifier();
         if (pRandom.nextFloat() < f1) {
-            this.getNext(pState).ifPresent((p_153039_) -> {
-                pLevel.setBlockAndUpdate(pPos, p_153039_);
-            });
+            this.getNext(pState)
+                    .ifPresent(p_153039_ -> {
+                        pLevel.setBlockAndUpdate(pPos, p_153039_);
+                    });
         }
     }
 }

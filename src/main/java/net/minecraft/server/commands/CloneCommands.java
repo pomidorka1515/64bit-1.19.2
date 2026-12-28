@@ -5,10 +5,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import java.util.Deque;
-import java.util.List;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
+
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -19,77 +16,197 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Clearable;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.WorldBounds;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
+import java.util.Deque;
+import java.util.List;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
+
 public class CloneCommands {
     private static final int MAX_CLONE_AREA = 32768;
     private static final SimpleCommandExceptionType ERROR_OVERLAP = new SimpleCommandExceptionType(Component.translatable("commands.clone.overlap"));
-    private static final Dynamic2CommandExceptionType ERROR_AREA_TOO_LARGE = new Dynamic2CommandExceptionType((p_136743_, p_136744_) -> {
-        return Component.translatable("commands.clone.toobig", p_136743_, p_136744_);
-    });
+    private static final Dynamic2CommandExceptionType ERROR_AREA_TOO_LARGE =
+            new Dynamic2CommandExceptionType((p_136743_, p_136744_) -> {
+                return Component.translatable("commands.clone.toobig", p_136743_, p_136744_);
+            });
     private static final SimpleCommandExceptionType ERROR_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.clone.failed"));
-    public static final Predicate<BlockInWorld> FILTER_AIR = (p_136762_) -> {
-        return !p_136762_.getState().isAir();
-    };
+    public static final Predicate<BlockInWorld> FILTER_AIR =
+            p_136762_ -> {
+                return !p_136762_.getState().isAir();
+            };
 
     public static void register(CommandDispatcher<CommandSourceStack> pDispatcher, CommandBuildContext pContext) {
-        pDispatcher.register(Commands.literal("clone").requires((p_136734_) -> {
-                                                        return p_136734_.hasPermission(2);
-                                                    })
-                        .then(Commands.argument("begin", BlockPosArgument.blockPos()).then(Commands.argument("end", BlockPosArgument.blockPos()).then(Commands.argument("destination", BlockPosArgument.blockPos()).executes((p_136778_) -> {
-                                                                                                                                                                                                                       return clone(p_136778_.getSource(), BlockPosArgument.getLoadedBlockPos(p_136778_, "begin"), BlockPosArgument.getLoadedBlockPos(p_136778_, "end"), BlockPosArgument.getLoadedBlockPos(p_136778_, "destination"), (p_180041_) -> {
-                                                                                                                                                                                                                           return true;
-                                                                                                                                                                                                                       }, CloneCommands.Mode.NORMAL);
-                                                                                                                                                                                                                   })
-                                        .then(Commands.literal("replace").executes((p_136776_) -> {
-                                                                             return clone(p_136776_.getSource(), BlockPosArgument.getLoadedBlockPos(p_136776_, "begin"), BlockPosArgument.getLoadedBlockPos(p_136776_, "end"), BlockPosArgument.getLoadedBlockPos(p_136776_, "destination"), (p_180039_) -> {
-                                                                                 return true;
-                                                                             }, CloneCommands.Mode.NORMAL);
-                                                                         })
-                                                        .then(Commands.literal("force").executes((p_136774_) -> {
-                                                            return clone(p_136774_.getSource(), BlockPosArgument.getLoadedBlockPos(p_136774_, "begin"), BlockPosArgument.getLoadedBlockPos(p_136774_, "end"), BlockPosArgument.getLoadedBlockPos(p_136774_, "destination"), (p_180037_) -> {
-                                                                return true;
-                                                            }, CloneCommands.Mode.FORCE);
-                                                        }))
-                                                        .then(Commands.literal("move").executes((p_136772_) -> {
-                                                            return clone(p_136772_.getSource(), BlockPosArgument.getLoadedBlockPos(p_136772_, "begin"), BlockPosArgument.getLoadedBlockPos(p_136772_, "end"), BlockPosArgument.getLoadedBlockPos(p_136772_, "destination"), (p_180035_) -> {
-                                                                return true;
-                                                            }, CloneCommands.Mode.MOVE);
-                                                        }))
-                                                        .then(Commands.literal("normal").executes((p_136770_) -> {
-                                                            return clone(p_136770_.getSource(), BlockPosArgument.getLoadedBlockPos(p_136770_, "begin"), BlockPosArgument.getLoadedBlockPos(p_136770_, "end"), BlockPosArgument.getLoadedBlockPos(p_136770_, "destination"), (p_180033_) -> {
-                                                                return true;
-                                                            }, CloneCommands.Mode.NORMAL);
-                                                        })))
-                                        .then(Commands.literal("masked").executes((p_136768_) -> {
-                                                                            return clone(p_136768_.getSource(), BlockPosArgument.getLoadedBlockPos(p_136768_, "begin"), BlockPosArgument.getLoadedBlockPos(p_136768_, "end"), BlockPosArgument.getLoadedBlockPos(p_136768_, "destination"), FILTER_AIR, CloneCommands.Mode.NORMAL);
+        pDispatcher.register(
+                Commands.literal("clone")
+                        .requires(p_136734_ -> {
+                            return p_136734_.hasPermission(2);
+                        })
+                        .then(
+                                Commands.argument("begin", BlockPosArgument.blockPos())
+                                        .then(
+                                                Commands.argument("end", BlockPosArgument.blockPos())
+                                                        .then(
+                                                                Commands.argument("destination", BlockPosArgument.blockPos())
+                                                                        .executes(p_136778_ -> {
+                                                                            return clone(
+                                                                                    p_136778_.getSource(),
+                                                                                    BlockPosArgument.getLoadedBlockPos(p_136778_, "begin"),
+                                                                                    BlockPosArgument.getLoadedBlockPos(p_136778_, "end"),
+                                                                                    BlockPosArgument.getLoadedBlockPos(p_136778_, "destination"),
+                                                                                    p_180041_ -> {
+                                                                                        return true;
+                                                                                    },
+                                                                                    CloneCommands.Mode.NORMAL);
                                                                         })
-                                                        .then(Commands.literal("force").executes((p_136766_) -> {
-                                                            return clone(p_136766_.getSource(), BlockPosArgument.getLoadedBlockPos(p_136766_, "begin"), BlockPosArgument.getLoadedBlockPos(p_136766_, "end"), BlockPosArgument.getLoadedBlockPos(p_136766_, "destination"), FILTER_AIR, CloneCommands.Mode.FORCE);
-                                                        }))
-                                                        .then(Commands.literal("move").executes((p_136764_) -> {
-                                                            return clone(p_136764_.getSource(), BlockPosArgument.getLoadedBlockPos(p_136764_, "begin"), BlockPosArgument.getLoadedBlockPos(p_136764_, "end"), BlockPosArgument.getLoadedBlockPos(p_136764_, "destination"), FILTER_AIR, CloneCommands.Mode.MOVE);
-                                                        }))
-                                                        .then(Commands.literal("normal").executes((p_136760_) -> {
-                                                            return clone(p_136760_.getSource(), BlockPosArgument.getLoadedBlockPos(p_136760_, "begin"), BlockPosArgument.getLoadedBlockPos(p_136760_, "end"), BlockPosArgument.getLoadedBlockPos(p_136760_, "destination"), FILTER_AIR, CloneCommands.Mode.NORMAL);
-                                                        })))
-                                        .then(Commands.literal("filtered").then(Commands.argument("filter", BlockPredicateArgument.blockPredicate(pContext)).executes((p_136756_) -> {
-                                                                                                                                                                 return clone(p_136756_.getSource(), BlockPosArgument.getLoadedBlockPos(p_136756_, "begin"), BlockPosArgument.getLoadedBlockPos(p_136756_, "end"), BlockPosArgument.getLoadedBlockPos(p_136756_, "destination"), BlockPredicateArgument.getBlockPredicate(p_136756_, "filter"), CloneCommands.Mode.NORMAL);
-                                                                                                                                                             })
-                                                        .then(Commands.literal("force").executes((p_136752_) -> {
-                                                            return clone(p_136752_.getSource(), BlockPosArgument.getLoadedBlockPos(p_136752_, "begin"), BlockPosArgument.getLoadedBlockPos(p_136752_, "end"), BlockPosArgument.getLoadedBlockPos(p_136752_, "destination"), BlockPredicateArgument.getBlockPredicate(p_136752_, "filter"), CloneCommands.Mode.FORCE);
-                                                        }))
-                                                        .then(Commands.literal("move").executes((p_136748_) -> {
-                                                            return clone(p_136748_.getSource(), BlockPosArgument.getLoadedBlockPos(p_136748_, "begin"), BlockPosArgument.getLoadedBlockPos(p_136748_, "end"), BlockPosArgument.getLoadedBlockPos(p_136748_, "destination"), BlockPredicateArgument.getBlockPredicate(p_136748_, "filter"), CloneCommands.Mode.MOVE);
-                                                        }))
-                                                        .then(Commands.literal("normal").executes((p_136732_) -> {
-                                                            return clone(p_136732_.getSource(), BlockPosArgument.getLoadedBlockPos(p_136732_, "begin"), BlockPosArgument.getLoadedBlockPos(p_136732_, "end"), BlockPosArgument.getLoadedBlockPos(p_136732_, "destination"), BlockPredicateArgument.getBlockPredicate(p_136732_, "filter"), CloneCommands.Mode.NORMAL);
-                                                        }))))))));
+                                                                        .then(
+                                                                                Commands.literal("replace")
+                                                                                        .executes(p_136776_ -> {
+                                                                                            return clone(
+                                                                                                    p_136776_.getSource(),
+                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136776_, "begin"),
+                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136776_, "end"),
+                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136776_, "destination"),
+                                                                                                    p_180039_ -> {
+                                                                                                        return true;
+                                                                                                    },
+                                                                                                    CloneCommands.Mode.NORMAL);
+                                                                                        })
+                                                                                        .then(
+                                                                                                Commands.literal("force")
+                                                                                                        .executes(p_136774_ -> {
+                                                                                                            return clone(
+                                                                                                                    p_136774_.getSource(),
+                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136774_, "begin"),
+                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136774_, "end"),
+                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136774_, "destination"),
+                                                                                                                    p_180037_ -> {
+                                                                                                                        return true;
+                                                                                                                    },
+                                                                                                                    CloneCommands.Mode.FORCE);
+                                                                                                        }))
+                                                                                        .then(
+                                                                                                Commands.literal("move")
+                                                                                                        .executes(p_136772_ -> {
+                                                                                                            return clone(
+                                                                                                                    p_136772_.getSource(),
+                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136772_, "begin"),
+                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136772_, "end"),
+                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136772_, "destination"),
+                                                                                                                    p_180035_ -> {
+                                                                                                                        return true;
+                                                                                                                    },
+                                                                                                                    CloneCommands.Mode.MOVE);
+                                                                                                        }))
+                                                                                        .then(
+                                                                                                Commands.literal("normal")
+                                                                                                        .executes(p_136770_ -> {
+                                                                                                            return clone(
+                                                                                                                    p_136770_.getSource(),
+                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136770_, "begin"),
+                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136770_, "end"),
+                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136770_, "destination"),
+                                                                                                                    p_180033_ -> {
+                                                                                                                        return true;
+                                                                                                                    },
+                                                                                                                    CloneCommands.Mode.NORMAL);
+                                                                                                        })))
+                                                                        .then(
+                                                                                Commands.literal("masked")
+                                                                                        .executes(p_136768_ -> {
+                                                                                            return clone(
+                                                                                                    p_136768_.getSource(),
+                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136768_, "begin"),
+                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136768_, "end"),
+                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136768_, "destination"),
+                                                                                                    FILTER_AIR,
+                                                                                                    CloneCommands.Mode.NORMAL);
+                                                                                        })
+                                                                                        .then(
+                                                                                                Commands.literal("force")
+                                                                                                        .executes(p_136766_ -> {
+                                                                                                            return clone(
+                                                                                                                    p_136766_.getSource(),
+                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136766_, "begin"),
+                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136766_, "end"),
+                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136766_, "destination"),
+                                                                                                                    FILTER_AIR,
+                                                                                                                    CloneCommands.Mode.FORCE);
+                                                                                                        }))
+                                                                                        .then(
+                                                                                                Commands.literal("move")
+                                                                                                        .executes(p_136764_ -> {
+                                                                                                            return clone(
+                                                                                                                    p_136764_.getSource(),
+                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136764_, "begin"),
+                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136764_, "end"),
+                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136764_, "destination"),
+                                                                                                                    FILTER_AIR,
+                                                                                                                    CloneCommands.Mode.MOVE);
+                                                                                                        }))
+                                                                                        .then(
+                                                                                                Commands.literal("normal")
+                                                                                                        .executes(p_136760_ -> {
+                                                                                                            return clone(
+                                                                                                                    p_136760_.getSource(),
+                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136760_, "begin"),
+                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136760_, "end"),
+                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136760_, "destination"),
+                                                                                                                    FILTER_AIR,
+                                                                                                                    CloneCommands.Mode.NORMAL);
+                                                                                                        })))
+                                                                        .then(
+                                                                                Commands.literal("filtered")
+                                                                                        .then(
+                                                                                                Commands.argument("filter", BlockPredicateArgument.blockPredicate(pContext))
+                                                                                                        .executes(p_136756_ -> {
+                                                                                                            return clone(
+                                                                                                                    p_136756_.getSource(),
+                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136756_, "begin"),
+                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136756_, "end"),
+                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136756_, "destination"),
+                                                                                                                    BlockPredicateArgument.getBlockPredicate(p_136756_, "filter"),
+                                                                                                                    CloneCommands.Mode.NORMAL);
+                                                                                                        })
+                                                                                                        .then(
+                                                                                                                Commands.literal("force")
+                                                                                                                        .executes(p_136752_ -> {
+                                                                                                                            return clone(
+                                                                                                                                    p_136752_.getSource(),
+                                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136752_, "begin"),
+                                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136752_, "end"),
+                                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136752_, "destination"),
+                                                                                                                                    BlockPredicateArgument.getBlockPredicate(p_136752_, "filter"),
+                                                                                                                                    CloneCommands.Mode.FORCE);
+                                                                                                                        }))
+                                                                                                        .then(
+                                                                                                                Commands.literal("move")
+                                                                                                                        .executes(p_136748_ -> {
+                                                                                                                            return clone(
+                                                                                                                                    p_136748_.getSource(),
+                                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136748_, "begin"),
+                                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136748_, "end"),
+                                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136748_, "destination"),
+                                                                                                                                    BlockPredicateArgument.getBlockPredicate(p_136748_, "filter"),
+                                                                                                                                    CloneCommands.Mode.MOVE);
+                                                                                                                        }))
+                                                                                                        .then(
+                                                                                                                Commands.literal("normal")
+                                                                                                                        .executes(p_136732_ -> {
+                                                                                                                            return clone(
+                                                                                                                                    p_136732_.getSource(),
+                                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136732_, "begin"),
+                                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136732_, "end"),
+                                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_136732_, "destination"),
+                                                                                                                                    BlockPredicateArgument.getBlockPredicate(p_136732_, "filter"),
+                                                                                                                                    CloneCommands.Mode.NORMAL);
+                                                                                                                        }))))))));
     }
 
     private static int clone(CommandSourceStack pSource, BlockPos pBeginPos, BlockPos pEndPos, BlockPos pDestPos, Predicate<BlockInWorld> pFilterPredicate, CloneCommands.Mode pCloneMode) throws CommandSyntaxException {
@@ -113,12 +230,15 @@ public class CloneCommands {
                     List<CloneCommands.CloneBlockInfo> list2 = Lists.newArrayList();
                     Deque<BlockPos> deque = Lists.newLinkedList();
 
-                    for (net.minecraft.core.Int1088 j = boundingbox.minZ();; j = WorldBounds.addBlockOffset(j, 1L)) {
+                    for (net.minecraft.core.Int1088 j = boundingbox.minZ(); ; j = WorldBounds.addBlockOffset(j, 1L)) {
                         for (int k = boundingbox.minY(); k <= boundingbox.maxY(); ++k) {
-                            for (net.minecraft.core.Int1088 l = boundingbox.minX();; l = WorldBounds.addBlockOffset(l, 1L)) {
+                            for (net.minecraft.core.Int1088 l = boundingbox.minX(); ; l = WorldBounds.addBlockOffset(l, 1L)) {
                                 BlockPos blockpos2 = new BlockPos(l, k, j);
-                                BlockPos blockpos3 = new BlockPos(WorldBounds.addBlockOffset(boundingbox1.minX(), WorldBounds.blockOffsetInRange(l, boundingbox.minX(), boundingbox.maxX())),
-                                        boundingbox1.minY() + (k - boundingbox.minY()), WorldBounds.addBlockOffset(boundingbox1.minZ(), WorldBounds.blockOffsetInRange(j, boundingbox.minZ(), boundingbox.maxZ())));
+                                BlockPos blockpos3 =
+                                        new BlockPos(
+                                                WorldBounds.addBlockOffset(boundingbox1.minX(), WorldBounds.blockOffsetInRange(l, boundingbox.minX(), boundingbox.maxX())),
+                                                boundingbox1.minY() + (k - boundingbox.minY()),
+                                                WorldBounds.addBlockOffset(boundingbox1.minZ(), WorldBounds.blockOffsetInRange(j, boundingbox.minZ(), boundingbox.maxZ())));
                                 BlockInWorld blockinworld = new BlockInWorld(serverlevel, blockpos2, false);
                                 BlockState blockstate = blockinworld.getState();
                                 if (pFilterPredicate.test(blockinworld)) {
@@ -135,12 +255,10 @@ public class CloneCommands {
                                         deque.addLast(blockpos2);
                                     }
                                 }
-                                if (l.equals(boundingbox.maxX()))
-                                    break;
+                                if (l.equals(boundingbox.maxX())) break;
                             }
                         }
-                        if (j.equals(boundingbox.maxZ()))
-                            break;
+                        if (j.equals(boundingbox.maxZ())) break;
                     }
 
                     if (pCloneMode == CloneCommands.Mode.MOVE) {
@@ -206,8 +324,7 @@ public class CloneCommands {
     static class CloneBlockInfo {
         public final BlockPos pos;
         public final BlockState state;
-        @Nullable
-        public final CompoundTag tag;
+        @Nullable public final CompoundTag tag;
 
         public CloneBlockInfo(BlockPos pPos, BlockState pState, @Nullable CompoundTag pTag) {
             this.pos = pPos;

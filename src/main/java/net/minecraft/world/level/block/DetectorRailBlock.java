@@ -1,7 +1,5 @@
 package net.minecraft.world.level.block;
 
-import java.util.List;
-import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -14,7 +12,6 @@ import net.minecraft.world.entity.vehicle.MinecartCommandBlock;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -24,6 +21,9 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.phys.AABB;
+
+import java.util.List;
+import java.util.function.Predicate;
 
 public class DetectorRailBlock extends BaseRailBlock {
     public static final EnumProperty<RailShape> SHAPE = BlockStateProperties.RAIL_SHAPE_STRAIGHT;
@@ -69,9 +69,14 @@ public class DetectorRailBlock extends BaseRailBlock {
         if (this.canSurvive(pState, pLevel, pPos)) {
             boolean flag = pState.getValue(POWERED);
             boolean flag1 = false;
-            List<AbstractMinecart> list = this.getInteractingMinecartOfType(pLevel, pPos, AbstractMinecart.class, (p_153125_) -> {
-                return true;
-            });
+            List<AbstractMinecart> list =
+                    this.getInteractingMinecartOfType(
+                            pLevel,
+                            pPos,
+                            AbstractMinecart.class,
+                            p_153125_ -> {
+                                return true;
+                            });
             if (!list.isEmpty()) {
                 flag1 = true;
             }
@@ -128,9 +133,14 @@ public class DetectorRailBlock extends BaseRailBlock {
 
     public int getAnalogOutputSignal(BlockState pBlockState, Level pLevel, BlockPos pPos) {
         if (pBlockState.getValue(POWERED)) {
-            List<MinecartCommandBlock> list = this.getInteractingMinecartOfType(pLevel, pPos, MinecartCommandBlock.class, (p_153123_) -> {
-                return true;
-            });
+            List<MinecartCommandBlock> list =
+                    this.getInteractingMinecartOfType(
+                            pLevel,
+                            pPos,
+                            MinecartCommandBlock.class,
+                            p_153123_ -> {
+                                return true;
+                            });
             if (!list.isEmpty()) {
                 return list.get(0).getCommandBlock().getSuccessCount();
             }

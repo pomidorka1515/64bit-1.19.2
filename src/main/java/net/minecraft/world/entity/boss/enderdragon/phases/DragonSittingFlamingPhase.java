@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.boss.enderdragon.phases;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
@@ -10,14 +9,15 @@ import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.phys.Vec3;
 
+import javax.annotation.Nullable;
+
 public class DragonSittingFlamingPhase extends AbstractDragonSittingPhase {
     private static final int FLAME_DURATION = 200;
     private static final int SITTING_FLAME_ATTACKS_COUNT = 4;
     private static final int WARMUP_TIME = 10;
     private int flameTicks;
     private int flameCount;
-    @Nullable
-    private AreaEffectCloud flame;
+    @Nullable private AreaEffectCloud flame;
 
     public DragonSittingFlamingPhase(EnderDragon pDragon) {
         super(pDragon);
@@ -32,15 +32,11 @@ public class DragonSittingFlamingPhase extends AbstractDragonSittingPhase {
 
             for (int i = 0; i < 8; ++i) {
                 double localX = headRelative.x + this.dragon.getRandom().nextGaussian() / 2.0D;
-                double localY = headRelative.y + (double) this.dragon.getBbHeight() * 0.5D
-                        + this.dragon.getRandom().nextGaussian() / 2.0D;
+                double localY = headRelative.y + (double) this.dragon.getBbHeight() * 0.5D + this.dragon.getRandom().nextGaussian() / 2.0D;
                 double localZ = headRelative.z + this.dragon.getRandom().nextGaussian() / 2.0D;
 
                 for (int j = 0; j < 6; ++j) {
-                    this.dragon.level.addParticle(ParticleTypes.DRAGON_BREATH,
-                            this.dragon.particlePosition(localX, localY, localZ),
-                            -vec3.x * (double) 0.08F * (double) j, -vec3.y * (double) 0.6F,
-                            -vec3.z * (double) 0.08F * (double) j);
+                    this.dragon.level.addParticle(ParticleTypes.DRAGON_BREATH, this.dragon.particlePosition(localX, localY, localZ), -vec3.x * (double) 0.08F * (double) j, -vec3.y * (double) 0.6F, -vec3.z * (double) 0.08F * (double) j);
                 }
 
                 vec3.yRot(0.19634955F);

@@ -83,8 +83,7 @@ public class WitherSkull extends AbstractHurtingProjectile {
         super.onHit(pResult);
         if (!this.level.isClientSide) {
             Explosion.BlockInteraction explosion$blockinteraction = this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) ? Explosion.BlockInteraction.DESTROY : Explosion.BlockInteraction.NONE;
-            this.level.explode(this, this.particlePosition(0.0D, 0.0D, 0.0D), 1.0F, false,
-                    explosion$blockinteraction);
+            this.level.explode(this, this.particlePosition(0.0D, 0.0D, 0.0D), 1.0F, false, explosion$blockinteraction);
             this.discard();
         }
     }

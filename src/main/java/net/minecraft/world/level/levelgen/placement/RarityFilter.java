@@ -1,14 +1,21 @@
 package net.minecraft.world.level.levelgen.placement;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
 
 public class RarityFilter extends PlacementFilter {
-    public static final Codec<RarityFilter> CODEC = ExtraCodecs.POSITIVE_INT.fieldOf("chance").xmap(RarityFilter::new, (p_191907_) -> {
-                                                                                                  return p_191907_.chance;
-                                                                                              }).codec();
+    public static final Codec<RarityFilter> CODEC =
+            ExtraCodecs.POSITIVE_INT
+                    .fieldOf("chance")
+                    .xmap(
+                            RarityFilter::new,
+                            p_191907_ -> {
+                                return p_191907_.chance;
+                            })
+                    .codec();
     private final int chance;
 
     private RarityFilter(int p_191899_) {

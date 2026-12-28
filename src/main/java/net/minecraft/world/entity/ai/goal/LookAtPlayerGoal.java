@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.ai.goal;
 
-import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
@@ -9,11 +7,14 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
 
+import java.util.EnumSet;
+
+import javax.annotation.Nullable;
+
 public class LookAtPlayerGoal extends Goal {
     public static final float DEFAULT_PROBABILITY = 0.02F;
     protected final Mob mob;
-    @Nullable
-    protected Entity lookAt;
+    @Nullable protected Entity lookAt;
     protected final float lookDistance;
     private int lookTime;
     protected final float probability;
@@ -37,9 +38,12 @@ public class LookAtPlayerGoal extends Goal {
         this.onlyHorizontal = pOnlyHorizontal;
         this.setFlags(EnumSet.of(Goal.Flag.LOOK));
         if (pLookAtType == Player.class) {
-            this.lookAtContext = TargetingConditions.forNonCombat().range((double) pLookDistance).selector((p_25531_) -> {
-                return EntitySelector.notRiding(pMob).test(p_25531_);
-            });
+            this.lookAtContext =
+                    TargetingConditions.forNonCombat()
+                            .range((double) pLookDistance)
+                            .selector(p_25531_ -> {
+                                return EntitySelector.notRiding(pMob).test(p_25531_);
+                            });
         } else {
             this.lookAtContext = TargetingConditions.forNonCombat().range((double) pLookDistance);
         }
@@ -56,9 +60,17 @@ public class LookAtPlayerGoal extends Goal {
             if (this.lookAtType == Player.class) {
                 this.lookAt = this.mob.level.getNearestPlayer(this.lookAtContext, this.mob, this.mob.exactEyePosition());
             } else {
-                this.lookAt = this.mob.level.getNearestEntity(this.mob.level.getEntitiesOfClass(this.lookAtType, this.mob.exactBoundingBox().inflate((double) this.lookDistance, 3.0D, (double) this.lookDistance), (p_148124_) -> {
-                    return true;
-                }), this.lookAtContext, this.mob, this.mob.exactEyePosition());
+                this.lookAt =
+                        this.mob.level.getNearestEntity(
+                                this.mob.level.getEntitiesOfClass(
+                                        this.lookAtType,
+                                        this.mob.exactBoundingBox().inflate((double) this.lookDistance, 3.0D, (double) this.lookDistance),
+                                        p_148124_ -> {
+                                            return true;
+                                        }),
+                                this.lookAtContext,
+                                this.mob,
+                                this.mob.exactEyePosition());
             }
 
             return this.lookAt != null;
@@ -86,8 +98,7 @@ public class LookAtPlayerGoal extends Goal {
     public void tick() {
         if (this.lookAt.isAlive()) {
             if (this.onlyHorizontal) {
-                this.mob.getLookControl().setLookAtExact(this.lookAt.sectorPosition().withY(this.mob.getEyeY()),
-                        (float) this.mob.getHeadRotSpeed(), (float) this.mob.getMaxHeadXRot());
+                this.mob.getLookControl().setLookAtExact(this.lookAt.sectorPosition().withY(this.mob.getEyeY()), (float) this.mob.getHeadRotSpeed(), (float) this.mob.getMaxHeadXRot());
             } else {
                 this.mob.getLookControl().setLookAt(this.lookAt);
             }

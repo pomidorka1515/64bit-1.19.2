@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.projectile;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,6 +15,8 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
+
+import javax.annotation.Nullable;
 
 public class ThrownEnderpearl extends ThrowableItemProjectile {
     public ThrownEnderpearl(EntityType<? extends ThrownEnderpearl> pEntityType, Level pLevel) {
@@ -39,8 +40,7 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
         super.onHit(pResult);
 
         for (int i = 0; i < 32; ++i) {
-            this.level.addParticle(ParticleTypes.PORTAL, this.particlePosition(0.0D, this.random.nextDouble() * 2.0D, 0.0D), this.random.nextGaussian(), 0.0D,
-                    this.random.nextGaussian());
+            this.level.addParticle(ParticleTypes.PORTAL, this.particlePosition(0.0D, this.random.nextDouble() * 2.0D, 0.0D), this.random.nextGaussian(), 0.0D, this.random.nextGaussian());
         }
 
         if (!this.level.isClientSide && !this.isRemoved()) {

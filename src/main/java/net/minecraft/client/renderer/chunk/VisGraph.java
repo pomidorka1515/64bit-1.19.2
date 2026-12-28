@@ -13,30 +13,35 @@ public class VisGraph {
     // Resolves are synchronous and do not call out to other graphs. Reuse scratch per
     // worker, not per graph/component: section rebuilds create a fresh graph each time.
     private static final ThreadLocal<int[]> QUEUE = ThreadLocal.withInitial(() -> new int[SIZE]);
-    private static final int[] FACE_MASKS = Util.make(new int[SIZE], masks -> {
-        for (int index = 0; index < SIZE; ++index) {
-            int x = index & MASK, y = index >>> 8, z = index >>> 4 & MASK;
-            if (x == 0) masks[index] |= 1 << Direction.WEST.ordinal();
-            if (x == MASK) masks[index] |= 1 << Direction.EAST.ordinal();
-            if (y == 0) masks[index] |= 1 << Direction.DOWN.ordinal();
-            if (y == MASK) masks[index] |= 1 << Direction.UP.ordinal();
-            if (z == 0) masks[index] |= 1 << Direction.NORTH.ordinal();
-            if (z == MASK) masks[index] |= 1 << Direction.SOUTH.ordinal();
-        }
-    });
-    private static final int[] INDEX_OF_EDGES = Util.make(new int[1352], edges -> {
-        int count = 0;
-        for (int index = 0; index < SIZE; ++index) {
-            if (FACE_MASKS[index] != 0) edges[count++] = index;
-        }
-    });
+    private static final int[] FACE_MASKS =
+            Util.make(
+                    new int[SIZE],
+                    masks -> {
+                        for (int index = 0; index < SIZE; ++index) {
+                            int x = index & MASK, y = index >>> 8, z = index >>> 4 & MASK;
+                            if (x == 0) masks[index] |= 1 << Direction.WEST.ordinal();
+                            if (x == MASK) masks[index] |= 1 << Direction.EAST.ordinal();
+                            if (y == 0) masks[index] |= 1 << Direction.DOWN.ordinal();
+                            if (y == MASK) masks[index] |= 1 << Direction.UP.ordinal();
+                            if (z == 0) masks[index] |= 1 << Direction.NORTH.ordinal();
+                            if (z == MASK) masks[index] |= 1 << Direction.SOUTH.ordinal();
+                        }
+                    });
+    private static final int[] INDEX_OF_EDGES =
+            Util.make(
+                    new int[1352],
+                    edges -> {
+                        int count = 0;
+                        for (int index = 0; index < SIZE; ++index) {
+                            if (FACE_MASKS[index] != 0) edges[count++] = index;
+                        }
+                    });
     // Opaque and visited cells share the same section-local bitset.
     private final long[] occupied = new long[SIZE / Long.SIZE];
     private int empty = SIZE;
 
     public void setOpaque(BlockPos pPos) {
-        int index = (int) (pPos.xLow() & MASK) | (pPos.getY() & MASK) << 8
-                | (int) (pPos.zLow() & MASK) << 4;
+        int index = (int) (pPos.xLow() & MASK) | (pPos.getY() & MASK) << 8 | (int) (pPos.zLow() & MASK) << 4;
         this.setOpaque(index);
     }
 

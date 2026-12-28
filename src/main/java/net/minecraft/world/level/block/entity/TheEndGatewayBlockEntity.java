@@ -1,8 +1,7 @@
 package net.minecraft.world.level.block.entity;
 
 import com.mojang.logging.LogUtils;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,7 +29,12 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.EndGatewayConfiguration;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+
 import org.slf4j.Logger;
+
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -41,8 +45,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
     private static final int GATEWAY_HEIGHT_ABOVE_SURFACE = 10;
     private long age;
     private int teleportCooldown;
-    @Nullable
-    private BlockPos exitPortal;
+    @Nullable private BlockPos exitPortal;
     private boolean exactTeleport;
 
     public TheEndGatewayBlockEntity(BlockPos pPos, BlockState pBlockState) {
@@ -229,8 +232,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
         Int1088 x = pos.getX(), z = pos.getZ();
         // A common scale preserves direction and leaves room for both squared axes.
         int shift = Math.max(0, Math.max(x.bitLength(), z.bitLength()) - 500);
-        return new Vec3(x.shiftRight(shift).toDoubleRounded(), 0.0D,
-                z.shiftRight(shift).toDoubleRounded()).normalize();
+        return new Vec3(x.shiftRight(shift).toDoubleRounded(), 0.0D, z.shiftRight(shift).toDoubleRounded()).normalize();
     }
 
     private static boolean isChunkEmpty(ServerLevel pLevel, net.minecraft.world.phys.SectorVec3 pPos) {

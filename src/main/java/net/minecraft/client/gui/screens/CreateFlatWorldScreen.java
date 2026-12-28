@@ -2,9 +2,7 @@ package net.minecraft.client.gui.screens;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.List;
-import java.util.function.Consumer;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
@@ -20,6 +18,11 @@ import net.minecraft.world.level.levelgen.flat.FlatLayerInfo;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
+import java.util.function.Consumer;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class CreateFlatWorldScreen extends Screen {
@@ -58,32 +61,61 @@ public class CreateFlatWorldScreen extends Screen {
         this.columnHeight = Component.translatable("createWorld.customize.flat.height");
         this.list = new CreateFlatWorldScreen.DetailsList();
         this.addWidget(this.list);
-        this.deleteLayerButton = this.addRenderableWidget(new Button(this.width / 2 - 155, this.height - 52, 150, 20, Component.translatable("createWorld.customize.flat.removeLayer"), (p_95845_) -> {
-            if (this.hasValidSelection()) {
-                List<FlatLayerInfo> list = this.generator.getLayersInfo();
-                int i = this.list.children().indexOf(this.list.getSelected());
-                int j = list.size() - i - 1;
-                list.remove(j);
-                this.list.setSelected(list.isEmpty() ? null : this.list.children().get(Math.min(i, list.size() - 1)));
-                this.generator.updateLayers();
-                this.list.resetRows();
-                this.updateButtonValidity();
-            }
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 + 5, this.height - 52, 150, 20, Component.translatable("createWorld.customize.presets"), (p_95843_) -> {
-            this.minecraft.setScreen(new PresetFlatWorldScreen(this));
-            this.generator.updateLayers();
-            this.updateButtonValidity();
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 155, this.height - 28, 150, 20, CommonComponents.GUI_DONE, (p_95839_) -> {
-            this.applySettings.accept(this.generator);
-            this.minecraft.setScreen(this.parent);
-            this.generator.updateLayers();
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 + 5, this.height - 28, 150, 20, CommonComponents.GUI_CANCEL, (p_95833_) -> {
-            this.minecraft.setScreen(this.parent);
-            this.generator.updateLayers();
-        }));
+        this.deleteLayerButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 - 155,
+                                this.height - 52,
+                                150,
+                                20,
+                                Component.translatable("createWorld.customize.flat.removeLayer"),
+                                p_95845_ -> {
+                                    if (this.hasValidSelection()) {
+                                        List<FlatLayerInfo> list = this.generator.getLayersInfo();
+                                        int i = this.list.children().indexOf(this.list.getSelected());
+                                        int j = list.size() - i - 1;
+                                        list.remove(j);
+                                        this.list.setSelected(list.isEmpty() ? null : this.list.children().get(Math.min(i, list.size() - 1)));
+                                        this.generator.updateLayers();
+                                        this.list.resetRows();
+                                        this.updateButtonValidity();
+                                    }
+                                }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 + 5,
+                        this.height - 52,
+                        150,
+                        20,
+                        Component.translatable("createWorld.customize.presets"),
+                        p_95843_ -> {
+                            this.minecraft.setScreen(new PresetFlatWorldScreen(this));
+                            this.generator.updateLayers();
+                            this.updateButtonValidity();
+                        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 155,
+                        this.height - 28,
+                        150,
+                        20,
+                        CommonComponents.GUI_DONE,
+                        p_95839_ -> {
+                            this.applySettings.accept(this.generator);
+                            this.minecraft.setScreen(this.parent);
+                            this.generator.updateLayers();
+                        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 + 5,
+                        this.height - 28,
+                        150,
+                        20,
+                        CommonComponents.GUI_CANCEL,
+                        p_95833_ -> {
+                            this.minecraft.setScreen(this.parent);
+                            this.generator.updateLayers();
+                        }));
         this.generator.updateLayers();
         this.updateButtonValidity();
     }

@@ -2,16 +2,19 @@ package net.minecraft.world.level.levelgen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.text.DecimalFormat;
-import java.text.DecimalFormatSymbols;
-import java.util.Locale;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.Locale;
+
 class NoiseRouterDebugFormattingTest {
-    @BeforeAll static void bootstrap() {
+    @BeforeAll
+    static void bootstrap() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
     }

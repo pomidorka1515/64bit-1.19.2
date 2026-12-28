@@ -1,9 +1,11 @@
 package net.minecraft.world.level.levelgen;
 
 import com.google.common.annotations.VisibleForTesting;
+
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
+
 import net.minecraft.Util;
 import net.minecraft.core.Int1088;
 import net.minecraft.util.Mth;
@@ -20,15 +22,18 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 public class Beardifier implements DensityFunctions.BeardifierOrMarker {
     public static final int BEARD_KERNEL_RADIUS = 12;
     private static final int BEARD_KERNEL_SIZE = 24;
-    private static final float[] BEARD_KERNEL = Util.make(new float[13824], (p_158082_) -> {
-        for (int i = 0; i < 24; ++i) {
-            for (int j = 0; j < 24; ++j) {
-                for (int k = 0; k < 24; ++k) {
-                    p_158082_[i * 24 * 24 + j * 24 + k] = (float) computeBeardContribution(j - 12, k - 12, i - 12);
-                }
-            }
-        }
-    });
+    private static final float[] BEARD_KERNEL =
+            Util.make(
+                    new float[13824],
+                    p_158082_ -> {
+                        for (int i = 0; i < 24; ++i) {
+                            for (int j = 0; j < 24; ++j) {
+                                for (int k = 0; k < 24; ++k) {
+                                    p_158082_[i * 24 * 24 + j * 24 + k] = (float) computeBeardContribution(j - 12, k - 12, i - 12);
+                                }
+                            }
+                        }
+                    });
     private final Rigid[] pieces;
     private final JigsawJunction[] junctions;
     // Chunk-owned horizontal working set. Density filling visits the same X/Z
@@ -42,33 +47,40 @@ public class Beardifier implements DensityFunctions.BeardifierOrMarker {
         Int1088 j = pChunkPos.getMinBlockZ();
         ObjectList<Beardifier.Rigid> objectlist = new ObjectArrayList<>(10);
         ObjectList<JigsawJunction> objectlist1 = new ObjectArrayList<>(32);
-        pStructureManager.startsForStructure(pChunkPos, (p_223941_) -> {
-                     return p_223941_.terrainAdaptation() != TerrainAdjustment.NONE;
-                 }).forEach((p_223936_) -> {
-            TerrainAdjustment terrainadjustment = p_223936_.getStructure().terrainAdaptation();
+        pStructureManager
+                .startsForStructure(
+                        pChunkPos,
+                        p_223941_ -> {
+                            return p_223941_.terrainAdaptation() != TerrainAdjustment.NONE;
+                        })
+                .forEach(p_223936_ -> {
+                    TerrainAdjustment terrainadjustment = p_223936_.getStructure().terrainAdaptation();
 
-            for (StructurePiece structurepiece : p_223936_.getPieces()) {
-                if (structurepiece.isCloseToChunk(pChunkPos, 12)) {
-                    if (structurepiece instanceof PoolElementStructurePiece) {
-                        PoolElementStructurePiece poolelementstructurepiece = (PoolElementStructurePiece) structurepiece;
-                        StructureTemplatePool.Projection structuretemplatepool$projection = poolelementstructurepiece.getElement().getProjection();
-                        if (structuretemplatepool$projection == StructureTemplatePool.Projection.RIGID) {
-                            objectlist.add(new Beardifier.Rigid(poolelementstructurepiece.getBoundingBox(), terrainadjustment, poolelementstructurepiece.getGroundLevelDelta()));
-                        }
+                    for (StructurePiece structurepiece : p_223936_.getPieces()) {
+                        if (structurepiece.isCloseToChunk(pChunkPos, 12)) {
+                            if (structurepiece instanceof PoolElementStructurePiece) {
+                                PoolElementStructurePiece poolelementstructurepiece = (PoolElementStructurePiece) structurepiece;
+                                StructureTemplatePool.Projection structuretemplatepool$projection = poolelementstructurepiece.getElement().getProjection();
+                                if (structuretemplatepool$projection == StructureTemplatePool.Projection.RIGID) {
+                                    objectlist.add(new Beardifier.Rigid(poolelementstructurepiece.getBoundingBox(), terrainadjustment, poolelementstructurepiece.getGroundLevelDelta()));
+                                }
 
-                        for (JigsawJunction jigsawjunction : poolelementstructurepiece.getJunctions()) {
-                            Int1088 k = jigsawjunction.getSourceX();
-                            Int1088 l = jigsawjunction.getSourceZ();
-                            if (k.compareTo(WorldBounds.subtractBlockOffset(i, 12L)) > 0 && l.compareTo(WorldBounds.subtractBlockOffset(j, 12L)) > 0 && k.compareTo(WorldBounds.addBlockOffset(i, 27L)) < 0 && l.compareTo(WorldBounds.addBlockOffset(j, 27L)) < 0) {
-                                objectlist1.add(jigsawjunction);
+                                for (JigsawJunction jigsawjunction : poolelementstructurepiece.getJunctions()) {
+                                    Int1088 k = jigsawjunction.getSourceX();
+                                    Int1088 l = jigsawjunction.getSourceZ();
+                                    if (k.compareTo(WorldBounds.subtractBlockOffset(i, 12L)) > 0
+                                            && l.compareTo(WorldBounds.subtractBlockOffset(j, 12L)) > 0
+                                            && k.compareTo(WorldBounds.addBlockOffset(i, 27L)) < 0
+                                            && l.compareTo(WorldBounds.addBlockOffset(j, 27L)) < 0) {
+                                        objectlist1.add(jigsawjunction);
+                                    }
+                                }
+                            } else {
+                                objectlist.add(new Beardifier.Rigid(structurepiece.getBoundingBox(), terrainadjustment, 0));
                             }
                         }
-                    } else {
-                        objectlist.add(new Beardifier.Rigid(structurepiece.getBoundingBox(), terrainadjustment, 0));
                     }
-                }
-            }
-        });
+                });
         return new Beardifier(objectlist.iterator(), objectlist1.iterator());
     }
 
@@ -164,8 +176,7 @@ public class Beardifier implements DensityFunctions.BeardifierOrMarker {
         double[] distances = x ? this.pieceX : this.pieceZ;
         for (int i = 0; i < this.pieces.length; ++i) {
             BoundingBox box = this.pieces[i].box();
-            distances[i] = Math.max(0.0D, Math.max(-difference(words, length, x ? box.minX() : box.minZ()),
-                    difference(words, length, x ? box.maxX() : box.maxZ())));
+            distances[i] = Math.max(0.0D, Math.max(-difference(words, length, x ? box.minX() : box.minZ()), difference(words, length, x ? box.maxX() : box.maxZ())));
         }
         distances = x ? this.junctionX : this.junctionZ;
         for (int i = 0; i < this.junctions.length; ++i) {
@@ -192,12 +203,13 @@ public class Beardifier implements DensityFunctions.BeardifierOrMarker {
             long first = a - b;
             long result = first - borrow;
             borrow = (Long.compareUnsigned(a, b) < 0 || borrow != 0 && first == 0L) ? 1L : 0L;
-            if (index == 0) { low = result; sign = result >> 63; }
-            else if (result != sign) fits = false;
+            if (index == 0) {
+                low = result;
+                sign = result >> 63;
+            } else if (result != sign) fits = false;
             top = result;
         }
-        if (((sourceTop ^ value.limb(Int1088.LIMBS - 1)) & (sourceTop ^ top)) < 0L)
-            return sourceTop < 0L ? -Double.MAX_VALUE : Double.MAX_VALUE;
+        if (((sourceTop ^ value.limb(Int1088.LIMBS - 1)) & (sourceTop ^ top)) < 0L) return sourceTop < 0L ? -Double.MAX_VALUE : Double.MAX_VALUE;
         return fits ? (double) low : top < 0L ? -Double.MAX_VALUE : Double.MAX_VALUE;
     }
 
@@ -242,6 +254,5 @@ public class Beardifier implements DensityFunctions.BeardifierOrMarker {
     }
 
     @VisibleForTesting
-    public static record Rigid(BoundingBox box, TerrainAdjustment terrainAdjustment, int groundLevelDelta) {
-    }
+    public static record Rigid(BoundingBox box, TerrainAdjustment terrainAdjustment, int groundLevelDelta) {}
 }

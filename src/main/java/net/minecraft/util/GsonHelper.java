@@ -12,6 +12,14 @@ import com.google.gson.JsonSyntaxException;
 import com.google.gson.reflect.TypeToken;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
+
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+
+import org.apache.commons.lang3.StringUtils;
+import org.jetbrains.annotations.Contract;
+
 import java.io.IOException;
 import java.io.Reader;
 import java.io.StringReader;
@@ -22,12 +30,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+
 import javax.annotation.Nullable;
-import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
-import org.apache.commons.lang3.StringUtils;
-import org.jetbrains.annotations.Contract;
 
 public class GsonHelper {
     private static final Gson GSON = (new GsonBuilder()).create();
@@ -101,9 +105,11 @@ public class GsonHelper {
     public static Item convertToItem(JsonElement pJson, String pMemberName) {
         if (pJson.isJsonPrimitive()) {
             String s = pJson.getAsString();
-            return Registry.ITEM.getOptional(new ResourceLocation(s)).orElseThrow(() -> {
-                return new JsonSyntaxException("Expected " + pMemberName + " to be an item, was unknown string '" + s + "'");
-            });
+            return Registry.ITEM
+                    .getOptional(new ResourceLocation(s))
+                    .orElseThrow(() -> {
+                        return new JsonSyntaxException("Expected " + pMemberName + " to be an item, was unknown string '" + s + "'");
+                    });
         } else {
             throw new JsonSyntaxException("Expected " + pMemberName + " to be an item, was " + getType(pJson));
         }

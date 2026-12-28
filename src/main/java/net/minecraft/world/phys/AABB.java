@@ -1,22 +1,21 @@
 package net.minecraft.world.phys;
 
-import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
+import java.util.Optional;
+
+import javax.annotation.Nullable;
+
 public class AABB {
     private static final double EPSILON = 1.0E-7D;
-    /**
-    * Optional exact world-space bounds. Entity-centered boxes retain this value
-    * through the ordinary inflate/expand/move operations so legacy gameplay
-    * queries can use the exact-coordinate entity index without losing X/Z bits.
-    */
-    @Nullable
-    private final SectorAABB sectorBounds;
+
+    /** Optional exact world-space bounds. Entity-centered boxes retain this value through the ordinary inflate/expand/move operations so legacy gameplay queries can use the exact-coordinate entity index without losing X/Z bits. */
+    @Nullable private final SectorAABB sectorBounds;
+
     public final double minX;
     public final double minY;
     public final double minZ;
@@ -28,8 +27,7 @@ public class AABB {
         this(pX1, pY1, pZ1, pX2, pY2, pZ2, null);
     }
 
-    private AABB(double minX, double minY, double minZ, double maxX, double maxY, double maxZ,
-            @Nullable SectorAABB sectorBounds) {
+    private AABB(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, @Nullable SectorAABB sectorBounds) {
         this.minX = Math.min(minX, maxX);
         this.minY = Math.min(minY, maxY);
         this.minZ = Math.min(minZ, maxZ);
@@ -45,10 +43,14 @@ public class AABB {
     }
 
     private AABB(SectorAABB bounds) {
-        this(approximateCoordinate(bounds.minBlockX(), bounds.minSubX()), bounds.minY(),
+        this(
+                approximateCoordinate(bounds.minBlockX(), bounds.minSubX()),
+                bounds.minY(),
                 approximateCoordinate(bounds.minBlockZ(), bounds.minSubZ()),
-                approximateCoordinate(bounds.maxBlockX(), bounds.maxSubX()), bounds.maxY(),
-                approximateCoordinate(bounds.maxBlockZ(), bounds.maxSubZ()), bounds);
+                approximateCoordinate(bounds.maxBlockX(), bounds.maxSubX()),
+                bounds.maxY(),
+                approximateCoordinate(bounds.maxBlockZ(), bounds.maxSubZ()),
+                bounds);
     }
 
     private static double approximateCoordinate(net.minecraft.core.Int1088 block, double fraction) {
@@ -64,13 +66,11 @@ public class AABB {
     }
 
     public AABB(BlockPos pPos) {
-        this(new SectorAABB(pPos.getX(), 0.0D, pPos.getY(), pPos.getZ(), 0.0D,
-                        pPos.getX(), 0.0D, pPos.getY() + 1.0D, pPos.getZ(), 0.0D).expandTowards(1.0D, 0.0D, 1.0D));
+        this(new SectorAABB(pPos.getX(), 0.0D, pPos.getY(), pPos.getZ(), 0.0D, pPos.getX(), 0.0D, pPos.getY() + 1.0D, pPos.getZ(), 0.0D).expandTowards(1.0D, 0.0D, 1.0D));
     }
 
     public AABB(BlockPos pStart, BlockPos pEnd) {
-        this(new SectorAABB(pStart.getX(), 0.0D, pStart.getY(), pStart.getZ(), 0.0D,
-                pEnd.getX(), 0.0D, pEnd.getY(), pEnd.getZ(), 0.0D));
+        this(new SectorAABB(pStart.getX(), 0.0D, pStart.getY(), pStart.getZ(), 0.0D, pEnd.getX(), 0.0D, pEnd.getY(), pEnd.getZ(), 0.0D));
     }
 
     public AABB(Vec3 pStart, Vec3 pEnd) {
@@ -78,16 +78,13 @@ public class AABB {
     }
 
     public static AABB of(BoundingBox pMutableBox) {
-        return fromSectorBounds(new SectorAABB(pMutableBox.minX(), 0.0D, pMutableBox.minY(), pMutableBox.minZ(), 0.0D,
-                pMutableBox.maxX(), 0.0D, pMutableBox.maxY() + 1.0D, pMutableBox.maxZ(), 0.0D)
-                .expandTowards(1.0D, 0.0D, 1.0D));
+        return fromSectorBounds(new SectorAABB(pMutableBox.minX(), 0.0D, pMutableBox.minY(), pMutableBox.minZ(), 0.0D, pMutableBox.maxX(), 0.0D, pMutableBox.maxY() + 1.0D, pMutableBox.maxZ(), 0.0D).expandTowards(1.0D, 0.0D, 1.0D));
     }
 
     public static AABB unitCubeFromLowerCorner(Vec3 pVector) {
         if (pVector instanceof ExactVec3) {
             SectorVec3 p = pVector.exactPosition();
-            return fromSectorBounds(new SectorAABB(p.blockX(), p.subX(), p.y(), p.blockZ(), p.subZ(),
-                    p.blockX(), p.subX(), p.y() + 1.0D, p.blockZ(), p.subZ()).expandTowards(1.0D, 0.0D, 1.0D));
+            return fromSectorBounds(new SectorAABB(p.blockX(), p.subX(), p.y(), p.blockZ(), p.subZ(), p.blockX(), p.subX(), p.y() + 1.0D, p.blockZ(), p.subZ()).expandTowards(1.0D, 0.0D, 1.0D));
         }
         return new AABB(pVector.x, pVector.y, pVector.z, pVector.x + 1.0D, pVector.y + 1.0D, pVector.z + 1.0D);
     }
@@ -124,26 +121,29 @@ public class AABB {
 
     private AABB withExactEndpoint(int endpoint, double value) {
         SectorAABB b = this.sectorBounds;
-        double previous = switch (endpoint) {
-            case 0 -> this.minX;
-            case 1 -> this.minY;
-            case 2 -> this.minZ;
-            case 3 -> this.maxX;
-            case 4 -> this.maxY;
-            default -> this.maxZ;
-        };
+        double previous =
+                switch (endpoint) {
+                    case 0 -> this.minX;
+                    case 1 -> this.minY;
+                    case 2 -> this.minZ;
+                    case 3 -> this.maxX;
+                    case 4 -> this.maxY;
+                    default -> this.maxZ;
+                };
         if (value == previous) return this;
-        SectorVec3 replacement = SectorVec3.fromApproximate(
-                endpoint == 0 || endpoint == 3 ? value : 0.0D,
-                endpoint == 1 || endpoint == 4 ? value : 0.0D,
-                endpoint == 2 || endpoint == 5 ? value : 0.0D);
-        return fromSectorBounds(new SectorAABB(
-                endpoint == 0 ? replacement.blockX() : b.minBlockX(), endpoint == 0 ? replacement.subX() : b.minSubX(),
-                endpoint == 1 ? value : b.minY(),
-                endpoint == 2 ? replacement.blockZ() : b.minBlockZ(), endpoint == 2 ? replacement.subZ() : b.minSubZ(),
-                endpoint == 3 ? replacement.blockX() : b.maxBlockX(), endpoint == 3 ? replacement.subX() : b.maxSubX(),
-                endpoint == 4 ? value : b.maxY(),
-                endpoint == 5 ? replacement.blockZ() : b.maxBlockZ(), endpoint == 5 ? replacement.subZ() : b.maxSubZ()));
+        SectorVec3 replacement = SectorVec3.fromApproximate(endpoint == 0 || endpoint == 3 ? value : 0.0D, endpoint == 1 || endpoint == 4 ? value : 0.0D, endpoint == 2 || endpoint == 5 ? value : 0.0D);
+        return fromSectorBounds(
+                new SectorAABB(
+                        endpoint == 0 ? replacement.blockX() : b.minBlockX(),
+                        endpoint == 0 ? replacement.subX() : b.minSubX(),
+                        endpoint == 1 ? value : b.minY(),
+                        endpoint == 2 ? replacement.blockZ() : b.minBlockZ(),
+                        endpoint == 2 ? replacement.subZ() : b.minSubZ(),
+                        endpoint == 3 ? replacement.blockX() : b.maxBlockX(),
+                        endpoint == 3 ? replacement.subX() : b.maxSubX(),
+                        endpoint == 4 ? value : b.maxY(),
+                        endpoint == 5 ? replacement.blockZ() : b.maxBlockZ(),
+                        endpoint == 5 ? replacement.subZ() : b.maxSubZ()));
     }
 
     public double min(Direction.Axis pAxis) {
@@ -250,8 +250,7 @@ public class AABB {
             d5 += pZ;
         }
 
-        SectorAABB exact = this.sectorBounds == null ? null
-                                                     : this.sectorBounds.expandTowards(pX, pY, pZ);
+        SectorAABB exact = this.sectorBounds == null ? null : this.sectorBounds.expandTowards(pX, pY, pZ);
         return new AABB(d0, d1, d2, d3, d4, d5, exact);
     }
 
@@ -262,8 +261,7 @@ public class AABB {
         double d3 = this.maxX + pX;
         double d4 = this.maxY + pY;
         double d5 = this.maxZ + pZ;
-        SectorAABB exact = this.sectorBounds == null ? null
-                                                     : this.sectorBounds.inflate(pX, pY, pZ);
+        SectorAABB exact = this.sectorBounds == null ? null : this.sectorBounds.inflate(pX, pY, pZ);
         return new AABB(d0, d1, d2, d3, d4, d5, exact);
     }
 
@@ -301,26 +299,28 @@ public class AABB {
         if (this.sectorBounds != null) return this.sectorBounds;
         SectorVec3 min = SectorVec3.fromApproximate(this.minX, this.minY, this.minZ);
         SectorVec3 max = SectorVec3.fromApproximate(this.maxX, this.maxY, this.maxZ);
-        return new SectorAABB(min.blockX(), min.subX(), min.y(), min.blockZ(), min.subZ(),
-                max.blockX(), max.subX(), max.y(), max.blockZ(), max.subZ());
+        return new SectorAABB(min.blockX(), min.subX(), min.y(), min.blockZ(), min.subZ(), max.blockX(), max.subX(), max.y(), max.blockZ(), max.subZ());
     }
 
     public AABB move(double pX, double pY, double pZ) {
-        SectorAABB exact = this.sectorBounds == null ? null
-                                                     : this.sectorBounds.move(pX, pY, pZ);
-        return new AABB(this.minX + pX, this.minY + pY, this.minZ + pZ,
-                this.maxX + pX, this.maxY + pY, this.maxZ + pZ, exact);
+        SectorAABB exact = this.sectorBounds == null ? null : this.sectorBounds.move(pX, pY, pZ);
+        return new AABB(this.minX + pX, this.minY + pY, this.minZ + pZ, this.maxX + pX, this.maxY + pY, this.maxZ + pZ, exact);
     }
 
     public AABB move(BlockPos pPos) {
         SectorAABB b = this.exactBounds();
-        return fromSectorBounds(new SectorAABB(
-                WorldBounds.addBlockOffset(b.minBlockX(), pPos.getX()), b.minSubX(),
-                b.minY() + pPos.getY(),
-                WorldBounds.addBlockOffset(b.minBlockZ(), pPos.getZ()), b.minSubZ(),
-                WorldBounds.addBlockOffset(b.maxBlockX(), pPos.getX()), b.maxSubX(),
-                b.maxY() + pPos.getY(),
-                WorldBounds.addBlockOffset(b.maxBlockZ(), pPos.getZ()), b.maxSubZ()));
+        return fromSectorBounds(
+                new SectorAABB(
+                        WorldBounds.addBlockOffset(b.minBlockX(), pPos.getX()),
+                        b.minSubX(),
+                        b.minY() + pPos.getY(),
+                        WorldBounds.addBlockOffset(b.minBlockZ(), pPos.getZ()),
+                        b.minSubZ(),
+                        WorldBounds.addBlockOffset(b.maxBlockX(), pPos.getX()),
+                        b.maxSubX(),
+                        b.maxY() + pPos.getY(),
+                        WorldBounds.addBlockOffset(b.maxBlockZ(), pPos.getZ()),
+                        b.maxSubZ()));
     }
 
     public AABB move(Vec3 pVec) {
@@ -335,7 +335,7 @@ public class AABB {
     }
 
     public boolean intersects(double pX1, double pY1, double pZ1, double pX2, double pY2, double pZ2) {
-        return this.minX<pX2&& this.maxX> pX1 && this.minY<pY2&& this.maxY> pY1 && this.minZ<pZ2&& this.maxZ> pZ1;
+        return this.minX < pX2 && this.maxX > pX1 && this.minY < pY2 && this.maxY > pY1 && this.minZ < pZ2 && this.maxZ > pZ1;
     }
 
     public boolean intersects(Vec3 pMin, Vec3 pMax) {
@@ -368,8 +368,7 @@ public class AABB {
 
     public double getXsize() {
         if (this.sectorBounds != null) {
-            return WorldBounds.signedDifference(this.sectorBounds.maxBlockX(), this.sectorBounds.minBlockX())
-                    + this.sectorBounds.maxSubX() - this.sectorBounds.minSubX();
+            return WorldBounds.signedDifference(this.sectorBounds.maxBlockX(), this.sectorBounds.minBlockX()) + this.sectorBounds.maxSubX() - this.sectorBounds.minSubX();
         }
         return this.maxX - this.minX;
     }
@@ -380,8 +379,7 @@ public class AABB {
 
     public double getZsize() {
         if (this.sectorBounds != null) {
-            return WorldBounds.signedDifference(this.sectorBounds.maxBlockZ(), this.sectorBounds.minBlockZ())
-                    + this.sectorBounds.maxSubZ() - this.sectorBounds.minSubZ();
+            return WorldBounds.signedDifference(this.sectorBounds.maxBlockZ(), this.sectorBounds.minBlockZ()) + this.sectorBounds.maxSubZ() - this.sectorBounds.minSubZ();
         }
         return this.maxZ - this.minZ;
     }
@@ -399,9 +397,7 @@ public class AABB {
             SectorVec3 from = pFrom.exactPosition();
             SectorPhysicsOrigin origin = SectorPhysicsOrigin.from(from);
             Vec3 localFrom = origin.toLocal(from);
-            return this.exactBounds().toLocalAABB(origin).clip(localFrom, origin.toLocal(pTo.exactPosition()))
-                    .map(hit -> from.add(hit.x - localFrom.x, hit.y - localFrom.y,
-                            hit.z - localFrom.z).toExactVec3());
+            return this.exactBounds().toLocalAABB(origin).clip(localFrom, origin.toLocal(pTo.exactPosition())).map(hit -> from.add(hit.x - localFrom.x, hit.y - localFrom.y, hit.z - localFrom.z).toExactVec3());
         }
         double[] adouble = new double[] {1.0D};
         double d0 = pTo.x - pFrom.x;
@@ -433,8 +429,7 @@ public class AABB {
         double d1 = end.y - start.y;
         double d2 = end.z - start.z;
         double limit = WorldBounds.MAX_SAFE_LOCAL_SPAN;
-        if (!Double.isFinite(d0) || !Double.isFinite(d1) || !Double.isFinite(d2)
-                || Math.abs(d0) > limit || Math.abs(d1) > limit || Math.abs(d2) > limit) {
+        if (!Double.isFinite(d0) || !Double.isFinite(d1) || !Double.isFinite(d2) || Math.abs(d0) > limit || Math.abs(d1) > limit || Math.abs(d2) > limit) {
             throw new IllegalArgumentException("Ray exceeds safe local physics span");
         }
 
@@ -446,8 +441,7 @@ public class AABB {
             return null;
         } else {
             double d3 = adouble[0];
-            SectorVec3 location = SectorVec3.fromBlockAndFraction(pPos.getX(), start.x + d3 * d0,
-                    (double) pPos.getY() + start.y + d3 * d1, pPos.getZ(), start.z + d3 * d2);
+            SectorVec3 location = SectorVec3.fromBlockAndFraction(pPos.getX(), start.x + d3 * d0, (double) pPos.getY() + start.y + d3 * d1, pPos.getZ(), start.z + d3 * d2);
             return new BlockHitResult(location, direction, pPos, false);
         }
     }
@@ -476,7 +470,21 @@ public class AABB {
     }
 
     @Nullable
-    private static Direction clipPoint(double[] pMinDistance, @Nullable Direction pPrevDirection, double pDistanceSide, double pDistanceOtherA, double pDistanceOtherB, double pMinSide, double pMinOtherA, double pMaxOtherA, double pMinOtherB, double pMaxOtherB, Direction pHitSide, double pStartSide, double pStartOtherA, double pStartOtherB) {
+    private static Direction clipPoint(
+            double[] pMinDistance,
+            @Nullable Direction pPrevDirection,
+            double pDistanceSide,
+            double pDistanceOtherA,
+            double pDistanceOtherB,
+            double pMinSide,
+            double pMinOtherA,
+            double pMaxOtherA,
+            double pMinOtherB,
+            double pMaxOtherB,
+            Direction pHitSide,
+            double pStartSide,
+            double pStartOtherA,
+            double pStartOtherB) {
         double d0 = (pMinSide - pStartSide) / pDistanceSide;
         double d1 = pStartOtherA + d0 * pDistanceOtherA;
         double d2 = pStartOtherB + d0 * pDistanceOtherB;

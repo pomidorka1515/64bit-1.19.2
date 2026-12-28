@@ -5,7 +5,6 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.SectorVec3;
-import net.minecraft.world.phys.Vec3;
 
 /** A custom positional sound with an exact split-coordinate origin. */
 public class ClientboundCustomSoundPacket implements Packet<ClientGamePacketListener> {
@@ -17,8 +16,7 @@ public class ClientboundCustomSoundPacket implements Packet<ClientGamePacketList
     private final float pitch;
     private final long seed;
 
-    public ClientboundCustomSoundPacket(ResourceLocation name, SoundSource source, SectorVec3 position,
-            float volume, float pitch, long seed) {
+    public ClientboundCustomSoundPacket(ResourceLocation name, SoundSource source, SectorVec3 position, float volume, float pitch, long seed) {
         this.name = name;
         this.source = source;
         this.position = position;
@@ -58,13 +56,11 @@ public class ClientboundCustomSoundPacket implements Packet<ClientGamePacketList
     }
 
     /** Lossy compatibility mirror; exact consumers must use {@link #getExactPosition()}. */
-
     public double getY() {
         return this.position.y();
     }
 
     /** Lossy compatibility mirror; exact consumers must use {@link #getExactPosition()}. */
-
     public float getVolume() {
         return this.volume;
     }

@@ -4,10 +4,9 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
+
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
-import java.io.IOException;
-import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
+
 import net.minecraft.CrashReport;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -41,7 +40,13 @@ import net.minecraft.world.level.storage.PrimaryLevelData;
 import net.minecraft.world.level.storage.WorldData;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.io.IOException;
+import java.util.concurrent.CompletableFuture;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class WorldOpenFlows {
@@ -66,9 +71,12 @@ public class WorldOpenFlows {
 
             try {
                 WorldLoader.PackConfig worldloader$packconfig = new WorldLoader.PackConfig(packrepository, datapackconfig, false);
-                WorldStem worldstem = this.loadWorldStem(worldloader$packconfig, (p_233103_, p_233104_) -> {
-                    return Pair.of(new PrimaryLevelData(pLevelSettings, pWorldGenSettings, Lifecycle.stable()), pRegistryAccess.freeze());
-                });
+                WorldStem worldstem =
+                        this.loadWorldStem(
+                                worldloader$packconfig,
+                                (p_233103_, p_233104_) -> {
+                                    return Pair.of(new PrimaryLevelData(pLevelSettings, pWorldGenSettings, Lifecycle.stable()), pRegistryAccess.freeze());
+                                });
                 this.minecraft.doWorldLoad(pLevelName, levelstoragesource$levelstorageaccess, packrepository, worldstem);
             } catch (Exception exception) {
                 LOGGER.warn("Failed to load datapacks, can't proceed with server load", (Throwable) exception);
@@ -105,16 +113,18 @@ public class WorldOpenFlows {
             throw new IllegalStateException("Failed to load data pack config");
         } else {
             WorldLoader.PackConfig worldloader$packconfig = new WorldLoader.PackConfig(pPackRepository, datapackconfig, pSafeMode);
-            return this.loadWorldStem(worldloader$packconfig, (p_233114_, p_233115_) -> {
-                RegistryAccess.Writable registryaccess$writable = RegistryAccess.builtinCopy();
-                DynamicOps<Tag> dynamicops = RegistryOps.createAndLoad(NbtOps.INSTANCE, registryaccess$writable, p_233114_);
-                WorldData worlddata = pLevelStorage.getDataTag(dynamicops, p_233115_, registryaccess$writable.allElementsLifecycle());
-                if (worlddata == null) {
-                    throw new IllegalStateException("Failed to load world");
-                } else {
-                    return Pair.of(worlddata, registryaccess$writable.freeze());
-                }
-            });
+            return this.loadWorldStem(
+                    worldloader$packconfig,
+                    (p_233114_, p_233115_) -> {
+                        RegistryAccess.Writable registryaccess$writable = RegistryAccess.builtinCopy();
+                        DynamicOps<Tag> dynamicops = RegistryOps.createAndLoad(NbtOps.INSTANCE, registryaccess$writable, p_233114_);
+                        WorldData worlddata = pLevelStorage.getDataTag(dynamicops, p_233115_, registryaccess$writable.allElementsLifecycle());
+                        if (worlddata == null) {
+                            throw new IllegalStateException("Failed to load world");
+                        } else {
+                            return Pair.of(worlddata, registryaccess$writable.freeze());
+                        }
+                    });
         }
     }
 
@@ -140,9 +150,10 @@ public class WorldOpenFlows {
                 worldstem = this.loadWorldStem(levelstoragesource$levelstorageaccess, pSafeMode, packrepository);
             } catch (Exception exception) {
                 LOGGER.warn("Failed to load datapacks, can't proceed with server load", (Throwable) exception);
-                this.minecraft.setScreen(new DatapackLoadFailureScreen(() -> {
-                    this.doLoadLevel(pLastScreen, pLevelName, true, pCheckAskForBackup);
-                }));
+                this.minecraft.setScreen(
+                        new DatapackLoadFailureScreen(() -> {
+                            this.doLoadLevel(pLastScreen, pLevelName, true, pCheckAskForBackup);
+                        }));
                 safeCloseAccess(levelstoragesource$levelstorageaccess, pLevelName);
                 return;
             }
@@ -151,32 +162,48 @@ public class WorldOpenFlows {
             boolean flag = worlddata.worldGenSettings().isOldCustomizedWorld();
             boolean flag1 = worlddata.worldGenSettingsLifecycle() != Lifecycle.stable();
             if (!pCheckAskForBackup || !flag && !flag1) {
-                this.minecraft.getClientPackSource().loadBundledResourcePack(levelstoragesource$levelstorageaccess).thenApply((p_233177_) -> {
-                                                                                                                       return true;
-                                                                                                                   })
-                        .exceptionallyComposeAsync((p_233183_) -> {
-                            LOGGER.warn("Failed to load pack: ", p_233183_);
-                            return this.promptBundledPackLoadFailure();
-                        }, this.minecraft)
-                        .thenAcceptAsync((p_233168_) -> {
-                            if (p_233168_) {
-                                this.minecraft.doWorldLoad(pLevelName, levelstoragesource$levelstorageaccess, packrepository, worldstem);
-                            } else {
-                                worldstem.close();
-                                safeCloseAccess(levelstoragesource$levelstorageaccess, pLevelName);
-                                this.minecraft.getClientPackSource().clearServerPack().thenRunAsync(() -> {
-                                    this.minecraft.setScreen(pLastScreen);
-                                }, this.minecraft);
-                            }
-                        }, this.minecraft)
-                        .exceptionally((p_233175_) -> {
+                this.minecraft
+                        .getClientPackSource()
+                        .loadBundledResourcePack(levelstoragesource$levelstorageaccess)
+                        .thenApply(p_233177_ -> {
+                            return true;
+                        })
+                        .exceptionallyComposeAsync(
+                                p_233183_ -> {
+                                    LOGGER.warn("Failed to load pack: ", p_233183_);
+                                    return this.promptBundledPackLoadFailure();
+                                },
+                                this.minecraft)
+                        .thenAcceptAsync(
+                                p_233168_ -> {
+                                    if (p_233168_) {
+                                        this.minecraft.doWorldLoad(pLevelName, levelstoragesource$levelstorageaccess, packrepository, worldstem);
+                                    } else {
+                                        worldstem.close();
+                                        safeCloseAccess(levelstoragesource$levelstorageaccess, pLevelName);
+                                        this.minecraft
+                                                .getClientPackSource()
+                                                .clearServerPack()
+                                                .thenRunAsync(
+                                                        () -> {
+                                                            this.minecraft.setScreen(pLastScreen);
+                                                        },
+                                                        this.minecraft);
+                                    }
+                                },
+                                this.minecraft)
+                        .exceptionally(p_233175_ -> {
                             this.minecraft.delayCrash(CrashReport.forThrowable(p_233175_, "Load world"));
                             return null;
                         });
             } else {
-                this.askForBackup(pLastScreen, pLevelName, flag, () -> {
-                    this.doLoadLevel(pLastScreen, pLevelName, pSafeMode, false);
-                });
+                this.askForBackup(
+                        pLastScreen,
+                        pLevelName,
+                        flag,
+                        () -> {
+                            this.doLoadLevel(pLastScreen, pLevelName, pSafeMode, false);
+                        });
                 worldstem.close();
                 safeCloseAccess(levelstoragesource$levelstorageaccess, pLevelName);
             }
@@ -185,7 +212,13 @@ public class WorldOpenFlows {
 
     private CompletableFuture<Boolean> promptBundledPackLoadFailure() {
         CompletableFuture<Boolean> completablefuture = new CompletableFuture<>();
-        this.minecraft.setScreen(new ConfirmScreen(completablefuture::complete, Component.translatable("multiplayer.texturePrompt.failure.line1"), Component.translatable("multiplayer.texturePrompt.failure.line2"), CommonComponents.GUI_PROCEED, CommonComponents.GUI_CANCEL));
+        this.minecraft.setScreen(
+                new ConfirmScreen(
+                        completablefuture::complete,
+                        Component.translatable("multiplayer.texturePrompt.failure.line1"),
+                        Component.translatable("multiplayer.texturePrompt.failure.line2"),
+                        CommonComponents.GUI_PROCEED,
+                        CommonComponents.GUI_CANCEL));
         return completablefuture;
     }
 
@@ -208,23 +241,30 @@ public class WorldOpenFlows {
             component1 = Component.translatable("selectWorld.backupWarning.experimental");
         }
 
-        this.minecraft.setScreen(new BackupConfirmScreen(p_233141_, (p_233172_, p_233173_) -> {
-            if (p_233172_) {
-                EditWorldScreen.makeBackupAndShowToast(this.levelSource, p_233142_);
-            }
+        this.minecraft.setScreen(
+                new BackupConfirmScreen(
+                        p_233141_,
+                        (p_233172_, p_233173_) -> {
+                            if (p_233172_) {
+                                EditWorldScreen.makeBackupAndShowToast(this.levelSource, p_233142_);
+                            }
 
-            p_233144_.run();
-        }, component, component1, false));
+                            p_233144_.run();
+                        },
+                        component,
+                        component1,
+                        false));
     }
 
     public static void confirmWorldCreation(Minecraft p_233127_, CreateWorldScreen p_233128_, Lifecycle p_233129_, Runnable p_233130_) {
-        BooleanConsumer booleanconsumer = (p_233154_) -> {
-            if (p_233154_) {
-                p_233130_.run();
-            } else {
-                p_233127_.setScreen(p_233128_);
-            }
-        };
+        BooleanConsumer booleanconsumer =
+                p_233154_ -> {
+                    if (p_233154_) {
+                        p_233130_.run();
+                    } else {
+                        p_233127_.setScreen(p_233128_);
+                    }
+                };
         if (p_233129_ == Lifecycle.stable()) {
             p_233130_.run();
         } else if (p_233129_ == Lifecycle.experimental()) {

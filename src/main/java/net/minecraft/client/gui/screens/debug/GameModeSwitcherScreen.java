@@ -4,8 +4,7 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.List;
-import java.util.Optional;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.Minecraft;
@@ -24,6 +23,9 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
+import java.util.Optional;
 
 @OnlyIn(Dist.CLIENT)
 public class GameModeSwitcherScreen extends Screen {
@@ -79,7 +81,7 @@ public class GameModeSwitcherScreen extends Screen {
             blit(pPoseStack, i, j, 0.0F, 0.0F, 125, 75, 128, 128);
             pPoseStack.popPose();
             super.render(pPoseStack, pMouseX, pMouseY, pPartialTick);
-            this.currentlyHovered.ifPresent((p_97563_) -> {
+            this.currentlyHovered.ifPresent(p_97563_ -> {
                 drawCenteredString(pPoseStack, this.font, p_97563_.getName(), this.width / 2, this.height / 2 - 31 - 20, -1);
             });
             drawCenteredString(pPoseStack, this.font, SELECT_KEY, this.width / 2, this.height / 2 + 5, 16777215);
@@ -93,7 +95,7 @@ public class GameModeSwitcherScreen extends Screen {
 
             for (GameModeSwitcherScreen.GameModeSlot gamemodeswitcherscreen$gamemodeslot : this.slots) {
                 gamemodeswitcherscreen$gamemodeslot.render(pPoseStack, pMouseX, pMouseY, pPartialTick);
-                this.currentlyHovered.ifPresent((p_97569_) -> {
+                this.currentlyHovered.ifPresent(p_97569_ -> {
                     gamemodeswitcherscreen$gamemodeslot.setSelected(p_97569_ == gamemodeswitcherscreen$gamemodeslot.icon);
                 });
                 if (!flag && gamemodeswitcherscreen$gamemodeslot.isHoveredOrFocused()) {

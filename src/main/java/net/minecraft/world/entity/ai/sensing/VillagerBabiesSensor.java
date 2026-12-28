@@ -2,13 +2,15 @@ package net.minecraft.world.entity.ai.sensing;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
-import java.util.List;
-import java.util.Set;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
+
+import java.util.List;
+import java.util.Set;
 
 public class VillagerBabiesSensor extends Sensor<LivingEntity> {
     public Set<MemoryModuleType<?>> requires() {

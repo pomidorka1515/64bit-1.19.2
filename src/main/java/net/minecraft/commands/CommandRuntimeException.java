@@ -1,6 +1,7 @@
 package net.minecraft.commands;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+
 import net.minecraft.network.chat.Component;
 
 public class CommandRuntimeException extends RuntimeException {

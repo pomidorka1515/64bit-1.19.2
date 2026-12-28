@@ -6,11 +6,7 @@ import net.minecraft.world.phys.SectorVec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
-/**
- * Immutable render-camera split used to rebase integral world coordinates before
- * they are narrowed to floating point. Instances are safe to capture in chunk
- * compilation tasks.
- */
+/** Immutable render-camera split used to rebase integral world coordinates before they are narrowed to floating point. Instances are safe to capture in chunk compilation tasks. */
 @OnlyIn(Dist.CLIENT)
 public final class CameraRelativePosition {
     private final Int1088 baseX;
@@ -20,8 +16,7 @@ public final class CameraRelativePosition {
     private final double fractionY;
     private final double fractionZ;
 
-    private CameraRelativePosition(Int1088 baseX, int baseY, Int1088 baseZ,
-            double fractionX, double fractionY, double fractionZ) {
+    private CameraRelativePosition(Int1088 baseX, int baseY, Int1088 baseZ, double fractionX, double fractionY, double fractionZ) {
         this.baseX = baseX;
         this.baseY = baseY;
         this.baseZ = baseZ;
@@ -31,13 +26,7 @@ public final class CameraRelativePosition {
     }
 
     public static CameraRelativePosition of(SectorVec3 exact) {
-        return new CameraRelativePosition(
-                exact.blockX(),
-                exact.blockPosition().getY(),
-                exact.blockZ(),
-                exact.subX(),
-                exact.y() - (double) exact.blockPosition().getY(),
-                exact.subZ());
+        return new CameraRelativePosition(exact.blockX(), exact.blockPosition().getY(), exact.blockZ(), exact.subX(), exact.y() - (double) exact.blockPosition().getY(), exact.subZ());
     }
 
     public Int1088 baseX() {

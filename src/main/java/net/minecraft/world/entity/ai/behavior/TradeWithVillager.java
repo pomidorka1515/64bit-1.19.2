@@ -2,8 +2,7 @@ package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
-import java.util.Set;
-import java.util.stream.Collectors;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EntityType;
@@ -15,6 +14,9 @@ import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public class TradeWithVillager extends Behavior<Villager> {
     private static final int INTERACT_DIST_SQR = 5;
@@ -65,9 +67,10 @@ public class TradeWithVillager extends Behavior<Villager> {
     private static Set<Item> figureOutWhatIAmWillingToTrade(Villager pVillager, Villager pOther) {
         ImmutableSet<Item> immutableset = pOther.getVillagerData().getProfession().requestedItems();
         ImmutableSet<Item> immutableset1 = pVillager.getVillagerData().getProfession().requestedItems();
-        return immutableset.stream().filter((p_24431_) -> {
-                                        return !immutableset1.contains(p_24431_);
-                                    })
+        return immutableset.stream()
+                .filter(p_24431_ -> {
+                    return !immutableset1.contains(p_24431_);
+                })
                 .collect(Collectors.toSet());
     }
 
@@ -80,26 +83,27 @@ public class TradeWithVillager extends Behavior<Villager> {
             ItemStack itemstack1;
             Item item;
             int j;
-        label28: {
-            itemstack1 = simplecontainer.getItem(i);
-            if (!itemstack1.isEmpty()) {
-                item = itemstack1.getItem();
-                if (pStack.contains(item)) {
-                    if (itemstack1.getCount() > itemstack1.getMaxStackSize() / 2) {
-                        j = itemstack1.getCount() / 2;
-                        break label28;
-                    }
+            label28:
+            {
+                itemstack1 = simplecontainer.getItem(i);
+                if (!itemstack1.isEmpty()) {
+                    item = itemstack1.getItem();
+                    if (pStack.contains(item)) {
+                        if (itemstack1.getCount() > itemstack1.getMaxStackSize() / 2) {
+                            j = itemstack1.getCount() / 2;
+                            break label28;
+                        }
 
-                    if (itemstack1.getCount() > 24) {
-                        j = itemstack1.getCount() - 24;
-                        break label28;
+                        if (itemstack1.getCount() > 24) {
+                            j = itemstack1.getCount() - 24;
+                            break label28;
+                        }
                     }
                 }
-            }
 
-            ++i;
-            continue;
-        }
+                ++i;
+                continue;
+            }
 
             itemstack1.shrink(j);
             itemstack = new ItemStack(item, j);

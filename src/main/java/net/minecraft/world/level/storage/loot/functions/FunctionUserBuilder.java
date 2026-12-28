@@ -6,7 +6,7 @@ import java.util.function.Function;
 public interface FunctionUserBuilder<T extends FunctionUserBuilder<T>> {
     T apply(LootItemFunction.Builder pFunctionBuilder);
 
-    default<E> T apply(Iterable<E> p_230985_, Function<E, LootItemFunction.Builder> p_230986_) {
+    default <E> T apply(Iterable<E> p_230985_, Function<E, LootItemFunction.Builder> p_230986_) {
         T t = this.unwrap();
 
         for (E e : p_230985_) {
@@ -16,7 +16,7 @@ public interface FunctionUserBuilder<T extends FunctionUserBuilder<T>> {
         return t;
     }
 
-    default<E> T apply(E[] p_230988_, Function<E, LootItemFunction.Builder> p_230989_) {
+    default <E> T apply(E[] p_230988_, Function<E, LootItemFunction.Builder> p_230989_) {
         return this.apply(Arrays.asList(p_230988_), p_230989_);
     }
 

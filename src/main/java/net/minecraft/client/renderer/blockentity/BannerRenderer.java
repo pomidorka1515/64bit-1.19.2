@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.math.Vector3f;
-import java.util.List;
+
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -28,6 +28,8 @@ import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
 public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
@@ -99,20 +101,24 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
         pPoseStack.popPose();
     }
 
-    public static void renderPatterns(PoseStack pPoseStack, MultiBufferSource pBufferSource, int pPackedLight, int pPackedOverlay, ModelPart pFlagPart, Material pFlagMaterial, boolean pBanner, List<Pair<Holder<BannerPattern>, DyeColor>> pPatterns) {
+    public static void renderPatterns(
+            PoseStack pPoseStack, MultiBufferSource pBufferSource, int pPackedLight, int pPackedOverlay, ModelPart pFlagPart, Material pFlagMaterial, boolean pBanner, List<Pair<Holder<BannerPattern>, DyeColor>> pPatterns) {
         renderPatterns(pPoseStack, pBufferSource, pPackedLight, pPackedOverlay, pFlagPart, pFlagMaterial, pBanner, pPatterns, false);
     }
 
-    public static void renderPatterns(PoseStack pPoseStack, MultiBufferSource pBufferSource, int pPackedLight, int pPackedOverlay, ModelPart pFlagPart, Material pFlagMaterial, boolean pBanner, List<Pair<Holder<BannerPattern>, DyeColor>> pPatterns, boolean pGlint) {
+    public static void renderPatterns(
+            PoseStack pPoseStack, MultiBufferSource pBufferSource, int pPackedLight, int pPackedOverlay, ModelPart pFlagPart, Material pFlagMaterial, boolean pBanner, List<Pair<Holder<BannerPattern>, DyeColor>> pPatterns, boolean pGlint) {
         pFlagPart.render(pPoseStack, pFlagMaterial.buffer(pBufferSource, RenderType::entitySolid, pGlint), pPackedLight, pPackedOverlay);
 
         for (int i = 0; i < 17 && i < pPatterns.size(); ++i) {
             Pair<Holder<BannerPattern>, DyeColor> pair = pPatterns.get(i);
             float[] afloat = pair.getSecond().getTextureDiffuseColors();
-            pair.getFirst().unwrapKey().map((p_234428_) -> {
-                                           return pBanner ? Sheets.getBannerMaterial(p_234428_) : Sheets.getShieldMaterial(p_234428_);
-                                       })
-                    .ifPresent((p_234425_) -> {
+            pair.getFirst()
+                    .unwrapKey()
+                    .map(p_234428_ -> {
+                        return pBanner ? Sheets.getBannerMaterial(p_234428_) : Sheets.getShieldMaterial(p_234428_);
+                    })
+                    .ifPresent(p_234425_ -> {
                         pFlagPart.render(pPoseStack, p_234425_.buffer(pBufferSource, RenderType::entityNoOutline), pPackedLight, pPackedOverlay, afloat[0], afloat[1], afloat[2], 1.0F);
                     });
         }

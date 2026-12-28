@@ -3,14 +3,11 @@ package net.minecraft.core;
 import java.util.ArrayDeque;
 
 /**
- * Scoped, thread-confined positions for synchronous queries. Neither the position
- * nor this lease may escape the try-with-resources scope. Use an immutable copy
- * for retained keys/results. Nested queries always borrow a different position.
+ * Scoped, thread-confined positions for synchronous queries. Neither the position nor this lease may escape the try-with-resources scope. Use an immutable copy for retained keys/results. Nested queries always borrow a different position.
  */
 public final class BlockPosScratch implements AutoCloseable {
     private static final int RETAINED_LIMIT = 16;
-    private static final ThreadLocal<ArrayDeque<BlockPosScratch>> POOL =
-            ThreadLocal.withInitial(() -> new ArrayDeque<>(RETAINED_LIMIT));
+    private static final ThreadLocal<ArrayDeque<BlockPosScratch>> POOL = ThreadLocal.withInitial(() -> new ArrayDeque<>(RETAINED_LIMIT));
 
     private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
     private final Thread owner = Thread.currentThread();

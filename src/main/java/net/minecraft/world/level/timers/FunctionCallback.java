@@ -14,9 +14,11 @@ public class FunctionCallback implements TimerCallback<MinecraftServer> {
 
     public void handle(MinecraftServer pObj, TimerQueue<MinecraftServer> pManager, long pGameTime) {
         ServerFunctionManager serverfunctionmanager = pObj.getFunctions();
-        serverfunctionmanager.get(this.functionId).ifPresent((p_82177_) -> {
-            serverfunctionmanager.execute(p_82177_, serverfunctionmanager.getGameLoopSender());
-        });
+        serverfunctionmanager
+                .get(this.functionId)
+                .ifPresent(p_82177_ -> {
+                    serverfunctionmanager.execute(p_82177_, serverfunctionmanager.getGameLoopSender());
+                });
     }
 
     public static class Serializer extends TimerCallback.Serializer<MinecraftServer, FunctionCallback> {

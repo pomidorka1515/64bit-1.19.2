@@ -16,11 +16,21 @@ public enum GeneratorMode {
         this.displayName = displayName;
     }
 
-    public String serializedName() { return this.name; }
-    public String generatorDescription() { return this.displayName; }
+    public String serializedName() {
+        return this.name;
+    }
 
-    public boolean uses32BitArithmetic() { return this == BIT_32 || this == BIT_32_STABLE_SHIFTS; }
-    public boolean usesStableShifts() { return this == BIT_32_STABLE_SHIFTS || this == BIT_64_STABLE_SHIFTS; }
+    public String generatorDescription() {
+        return this.displayName;
+    }
+
+    public boolean uses32BitArithmetic() {
+        return this == BIT_32 || this == BIT_32_STABLE_SHIFTS;
+    }
+
+    public boolean usesStableShifts() {
+        return this == BIT_32_STABLE_SHIFTS || this == BIT_64_STABLE_SHIFTS;
+    }
 
     public static GeneratorMode parse(String name) {
         for (GeneratorMode mode : values()) if (mode.name.equals(name)) return mode;

@@ -1,8 +1,5 @@
 package net.minecraft.world.entity.decoration;
 
-import java.util.List;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Rotations;
@@ -40,8 +37,13 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.SectorVec3;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
 
 public class ArmorStand extends LivingEntity {
     public static final int WOBBLE_TIME = 5;
@@ -71,9 +73,10 @@ public class ArmorStand extends LivingEntity {
     public static final EntityDataAccessor<Rotations> DATA_RIGHT_ARM_POSE = SynchedEntityData.defineId(ArmorStand.class, EntityDataSerializers.ROTATIONS);
     public static final EntityDataAccessor<Rotations> DATA_LEFT_LEG_POSE = SynchedEntityData.defineId(ArmorStand.class, EntityDataSerializers.ROTATIONS);
     public static final EntityDataAccessor<Rotations> DATA_RIGHT_LEG_POSE = SynchedEntityData.defineId(ArmorStand.class, EntityDataSerializers.ROTATIONS);
-    private static final Predicate<Entity> RIDABLE_MINECARTS = (p_31582_) -> {
-        return p_31582_ instanceof AbstractMinecart && ((AbstractMinecart) p_31582_).getMinecartType() == AbstractMinecart.Type.RIDEABLE;
-    };
+    private static final Predicate<Entity> RIDABLE_MINECARTS =
+            p_31582_ -> {
+                return p_31582_ instanceof AbstractMinecart && ((AbstractMinecart) p_31582_).getMinecartType() == AbstractMinecart.Type.RIDEABLE;
+            };
     private final NonNullList<ItemStack> handItems = NonNullList.withSize(2, ItemStack.EMPTY);
     private final NonNullList<ItemStack> armorItems = NonNullList.withSize(4, ItemStack.EMPTY);
     private boolean invisible;
@@ -272,8 +275,7 @@ public class ArmorStand extends LivingEntity {
         return false;
     }
 
-    protected void doPush(Entity pEntity) {
-    }
+    protected void doPush(Entity pEntity) {}
 
     protected void pushEntities() {
         List<Entity> list = this.level.getEntities(this, this.exactBoundingBox(), RIDABLE_MINECARTS);
@@ -454,7 +456,15 @@ public class ArmorStand extends LivingEntity {
 
     private void showBreakingParticles() {
         if (this.level instanceof ServerLevel) {
-            ((ServerLevel) this.level).sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.OAK_PLANKS.defaultBlockState()), this.sectorPosition().withY(this.getY(0.6666666666666666D)), 10, (double) (this.getBbWidth() / 4.0F), (double) (this.getBbHeight() / 4.0F), (double) (this.getBbWidth() / 4.0F), 0.05D);
+            ((ServerLevel) this.level)
+                    .sendParticles(
+                            new BlockParticleOption(ParticleTypes.BLOCK, Blocks.OAK_PLANKS.defaultBlockState()),
+                            this.sectorPosition().withY(this.getY(0.6666666666666666D)),
+                            10,
+                            (double) (this.getBbWidth() / 4.0F),
+                            (double) (this.getBbHeight() / 4.0F),
+                            (double) (this.getBbWidth() / 4.0F),
+                            0.05D);
         }
     }
 
@@ -711,8 +721,7 @@ public class ArmorStand extends LivingEntity {
         return SoundEvents.ARMOR_STAND_BREAK;
     }
 
-    public void thunderHit(ServerLevel pLevel, LightningBolt pLightning) {
-    }
+    public void thunderHit(ServerLevel pLevel, LightningBolt pLightning) {}
 
     public boolean isAffectedByPotions() {
         return false;

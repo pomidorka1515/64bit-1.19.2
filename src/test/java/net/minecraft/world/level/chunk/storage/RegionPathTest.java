@@ -2,17 +2,20 @@ package net.minecraft.world.level.chunk.storage;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.nio.file.Path;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldBounds;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
 
 class RegionPathTest {
     @TempDir Path root;
 
-    @Test void pathsRoundTripAndRemainIndependent() {
+    @Test
+    void pathsRoundTripAndRemainIndependent() {
         Int1088 min = WorldBounds.MIN_CHUNK.shiftRight(5);
         Int1088 max = WorldBounds.MAX_CHUNK.shiftRight(5);
         for (Int1088 x : new Int1088[] {Int1088.ZERO, Int1088.ONE, Int1088.fromLong(-1), min, max}) {
@@ -26,7 +29,8 @@ class RegionPathTest {
         assertEquals(chunk, RegionPaths.parseExternalChunkFile(root, RegionPaths.externalChunkFile(root, chunk)).orElseThrow());
     }
 
-    @Test void rejectsMalformedAndOutsidePaths() {
+    @Test
+    void rejectsMalformedAndOutsidePaths() {
         Path valid = RegionPaths.regionFile(root, new RegionPos(Int1088.ZERO, Int1088.ZERO));
         Path relative = root.relativize(valid);
         assertTrue(RegionPaths.parseRegionFile(root.resolve("other"), valid).isEmpty());
@@ -41,7 +45,8 @@ class RegionPathTest {
         assertEquals(highLimb, RegionPaths.parseRegionFile(root, RegionPaths.regionFile(root, highLimb)).orElseThrow());
     }
 
-    @Test void knownZeroAndNegativeOneComponents() {
+    @Test
+    void knownZeroAndNegativeOneComponents() {
         Path zero = root.resolve("region/x");
         Path negative = root.resolve("region/x");
         for (int i = 0; i < 9; ++i) {
@@ -58,7 +63,8 @@ class RegionPathTest {
         assertEquals(negative.resolve("r.mca"), RegionPaths.regionFile(root, new RegionPos(Int1088.fromLong(-1), Int1088.fromLong(-1))));
     }
 
-    @Test void rejectsRegionCoordinatesOutsideChunkDomain() {
+    @Test
+    void rejectsRegionCoordinatesOutsideChunkDomain() {
         Int1088 min = WorldBounds.MIN_CHUNK.shiftRight(5);
         Int1088 max = WorldBounds.MAX_CHUNK.shiftRight(5);
         for (Int1088 invalid : new Int1088[] {min.subtract(Int1088.ONE), max.add(Int1088.ONE), Int1088.MIN, Int1088.MAX}) {

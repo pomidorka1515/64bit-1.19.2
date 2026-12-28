@@ -1,13 +1,13 @@
 package net.minecraft.world.level.levelgen.feature;
 
-import net.minecraft.world.level.WorldBounds;
-
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -133,8 +133,25 @@ public class IcebergFeature extends Feature<BlockStateConfiguration> {
         }
     }
 
-    private void generateIcebergBlock(LevelAccessor pLevel, RandomSource pRandom, BlockPos pPos, int pHeight, int pLocalX, int pLocalY, int pLocalZ, int pRadius, int pMajorRadius, boolean pElliptical, int pMinorRadius, double pAngle, boolean pPlaceSnow, BlockState pState) {
-        double d0 = pElliptical ? this.signedDistanceEllipse(pLocalX, pLocalZ, BlockPos.ZERO, pMajorRadius, this.getEllipseC(pLocalY, pHeight, pMinorRadius), pAngle) : this.signedDistanceCircle(pLocalX, pLocalZ, BlockPos.ZERO, pRadius, pRandom);
+    private void generateIcebergBlock(
+            LevelAccessor pLevel,
+            RandomSource pRandom,
+            BlockPos pPos,
+            int pHeight,
+            int pLocalX,
+            int pLocalY,
+            int pLocalZ,
+            int pRadius,
+            int pMajorRadius,
+            boolean pElliptical,
+            int pMinorRadius,
+            double pAngle,
+            boolean pPlaceSnow,
+            BlockState pState) {
+        double d0 =
+                pElliptical
+                        ? this.signedDistanceEllipse(pLocalX, pLocalZ, BlockPos.ZERO, pMajorRadius, this.getEllipseC(pLocalY, pHeight, pMinorRadius), pAngle)
+                        : this.signedDistanceCircle(pLocalX, pLocalZ, BlockPos.ZERO, pRadius, pRandom);
         if (d0 < 0.0D) {
             BlockPos blockpos = pPos.offset(pLocalX, pLocalY, pLocalZ);
             double d1 = pElliptical ? -0.5D : (double) (-6 - pRandom.nextInt(3));
@@ -170,7 +187,10 @@ public class IcebergFeature extends Feature<BlockStateConfiguration> {
 
     private double signedDistanceCircle(int pX, int pZ, BlockPos pCenter, int pRadius, RandomSource pRandom) {
         float f = 10.0F * Mth.clamp(pRandom.nextFloat(), 0.2F, 0.8F) / (float) pRadius;
-        return (double) f + Math.pow(WorldBounds.signedDifference(net.minecraft.core.Int1088.fromLong(pX), pCenter.getX()), 2.0D) + Math.pow(WorldBounds.signedDifference(net.minecraft.core.Int1088.fromLong(pZ), pCenter.getZ()), 2.0D) - Math.pow((double) pRadius, 2.0D);
+        return (double) f
+                + Math.pow(WorldBounds.signedDifference(net.minecraft.core.Int1088.fromLong(pX), pCenter.getX()), 2.0D)
+                + Math.pow(WorldBounds.signedDifference(net.minecraft.core.Int1088.fromLong(pZ), pCenter.getZ()), 2.0D)
+                - Math.pow((double) pRadius, 2.0D);
     }
 
     private double signedDistanceEllipse(int pX, int pZ, BlockPos pCenter, int pMajorRadius, int pMinorRadius, double pAngle) {

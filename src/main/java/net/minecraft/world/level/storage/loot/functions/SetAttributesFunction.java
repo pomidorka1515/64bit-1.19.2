@@ -10,11 +10,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSyntaxException;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
@@ -29,6 +25,13 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+import javax.annotation.Nullable;
+
 public class SetAttributesFunction extends LootItemConditionalFunction {
     final List<SetAttributesFunction.Modifier> modifiers;
 
@@ -42,9 +45,10 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
     }
 
     public Set<LootContextParam<?>> getReferencedContextParams() {
-        return this.modifiers.stream().flatMap((p_165234_) -> {
-                                          return p_165234_.amount.getReferencedContextParams().stream();
-                                      })
+        return this.modifiers.stream()
+                .flatMap(p_165234_ -> {
+                    return p_165234_.amount.getReferencedContextParams().stream();
+                })
                 .collect(ImmutableSet.toImmutableSet());
     }
 
@@ -58,7 +62,10 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
             }
 
             EquipmentSlot equipmentslot = Util.getRandom(setattributesfunction$modifier.slots, randomsource);
-            pStack.addAttributeModifier(setattributesfunction$modifier.attribute, new AttributeModifier(uuid, setattributesfunction$modifier.name, (double) setattributesfunction$modifier.amount.getFloat(pContext), setattributesfunction$modifier.operation), equipmentslot);
+            pStack.addAttributeModifier(
+                    setattributesfunction$modifier.attribute,
+                    new AttributeModifier(uuid, setattributesfunction$modifier.name, (double) setattributesfunction$modifier.amount.getFloat(pContext), setattributesfunction$modifier.operation),
+                    equipmentslot);
         }
 
         return pStack;
@@ -94,8 +101,7 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
         final Attribute attribute;
         final AttributeModifier.Operation operation;
         final NumberProvider amount;
-        @Nullable
-        final UUID id;
+        @Nullable final UUID id;
         final EquipmentSlot[] slots;
 
         Modifier(String pName, Attribute pAttribute, AttributeModifier.Operation pOperation, NumberProvider pAmount, EquipmentSlot[] pSlots, @Nullable UUID pId) {
@@ -209,8 +215,7 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
         private final Attribute attribute;
         private final AttributeModifier.Operation operation;
         private final NumberProvider amount;
-        @Nullable
-        private UUID id;
+        @Nullable private UUID id;
         private final Set<EquipmentSlot> slots = EnumSet.noneOf(EquipmentSlot.class);
 
         public ModifierBuilder(String pName, Attribute pAttribute, AttributeModifier.Operation pOperation, NumberProvider pAmount) {

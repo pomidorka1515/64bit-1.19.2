@@ -1,7 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.function.Function;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -10,18 +10,29 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 
+import java.util.function.Function;
+
 public class SetWalkTargetFromAttackTargetIfTargetOutOfReach extends Behavior<Mob> {
     private static final int PROJECTILE_ATTACK_RANGE_BUFFER = 1;
     private final Function<LivingEntity, Float> speedModifier;
 
     public SetWalkTargetFromAttackTargetIfTargetOutOfReach(float pSpeedModifier) {
-        this((p_147908_) -> {
+        this(p_147908_ -> {
             return pSpeedModifier;
         });
     }
 
     public SetWalkTargetFromAttackTargetIfTargetOutOfReach(Function<LivingEntity, Float> pSpeedModifier) {
-        super(ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED, MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED, MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryStatus.REGISTERED));
+        super(
+                ImmutableMap.of(
+                        MemoryModuleType.WALK_TARGET,
+                        MemoryStatus.REGISTERED,
+                        MemoryModuleType.LOOK_TARGET,
+                        MemoryStatus.REGISTERED,
+                        MemoryModuleType.ATTACK_TARGET,
+                        MemoryStatus.VALUE_PRESENT,
+                        MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
+                        MemoryStatus.REGISTERED));
         this.speedModifier = pSpeedModifier;
     }
 

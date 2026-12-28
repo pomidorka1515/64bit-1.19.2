@@ -1,6 +1,7 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -22,9 +23,11 @@ public class TargetBlockTrigger extends SimpleCriterionTrigger<TargetBlockTrigge
 
     public void trigger(ServerPlayer pPlayer, Entity pProjectile, Vec3 pVector, int pSignalStrength) {
         LootContext lootcontext = EntityPredicate.createContext(pPlayer, pProjectile);
-        this.trigger(pPlayer, (p_70224_) -> {
-            return p_70224_.matches(lootcontext, pVector, pSignalStrength);
-        });
+        this.trigger(
+                pPlayer,
+                p_70224_ -> {
+                    return p_70224_.matches(lootcontext, pVector, pSignalStrength);
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {

@@ -6,32 +6,33 @@ import java.io.IOException;
 
 public class ShortTag extends NumericTag {
     private static final int SELF_SIZE_IN_BITS = 80;
-    public static final TagType<ShortTag> TYPE = new TagType.StaticSize<ShortTag>() {
-        public ShortTag load(DataInput p_129277_, int p_129278_, NbtAccounter p_129279_) throws IOException {
-            p_129279_.accountBits(80L);
-            return ShortTag.valueOf(p_129277_.readShort());
-        }
+    public static final TagType<ShortTag> TYPE =
+            new TagType.StaticSize<ShortTag>() {
+                public ShortTag load(DataInput p_129277_, int p_129278_, NbtAccounter p_129279_) throws IOException {
+                    p_129279_.accountBits(80L);
+                    return ShortTag.valueOf(p_129277_.readShort());
+                }
 
-        public StreamTagVisitor.ValueResult parse(DataInput p_197517_, StreamTagVisitor p_197518_) throws IOException {
-            return p_197518_.visit(p_197517_.readShort());
-        }
+                public StreamTagVisitor.ValueResult parse(DataInput p_197517_, StreamTagVisitor p_197518_) throws IOException {
+                    return p_197518_.visit(p_197517_.readShort());
+                }
 
-        public int size() {
-            return 2;
-        }
+                public int size() {
+                    return 2;
+                }
 
-        public String getName() {
-            return "SHORT";
-        }
+                public String getName() {
+                    return "SHORT";
+                }
 
-        public String getPrettyName() {
-            return "TAG_Short";
-        }
+                public String getPrettyName() {
+                    return "TAG_Short";
+                }
 
-        public boolean isValue() {
-            return true;
-        }
-    };
+                public boolean isValue() {
+                    return true;
+                }
+            };
     private final short data;
 
     ShortTag(short pData) {
@@ -111,8 +112,7 @@ public class ShortTag extends NumericTag {
         private static final int LOW = -128;
         static final ShortTag[] cache = new ShortTag[1153];
 
-        private Cache() {
-        }
+        private Cache() {}
 
         static {
             for (int i = 0; i < cache.length; ++i) {

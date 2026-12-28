@@ -3,6 +3,9 @@ package net.minecraft.core;
 import static org.junit.jupiter.api.Assertions.*;
 
 import it.unimi.dsi.fastutil.HashCommon;
+
+import org.junit.jupiter.api.Test;
+
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.RoundingMode;
@@ -11,7 +14,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
-import org.junit.jupiter.api.Test;
 
 class Int1088Test {
     static final BigInteger MIN = BigInteger.ONE.shiftLeft(1087).negate();
@@ -128,7 +130,7 @@ class Int1088Test {
         long[] factors = {0, 1, -1, 2, -2, Long.MIN_VALUE, Long.MAX_VALUE, (1L << 53) - 1};
         for (BigInteger a : boundaries()) {
             Int1088 v = value(a);
-            for (long b : new long[]{-1, 1, Long.MIN_VALUE, Long.MAX_VALUE}) {
+            for (long b : new long[] {-1, 1, Long.MIN_VALUE, Long.MAX_VALUE}) {
                 exact(clamp(a.add(BigInteger.valueOf(b))), v.addSaturated(Int1088.fromLong(b)));
                 exact(clamp(a.subtract(BigInteger.valueOf(b))), v.subtractSaturated(Int1088.fromLong(b)));
             }
@@ -166,10 +168,10 @@ class Int1088Test {
         }
         assertEquals(Int1088.ZERO, Int1088.parseDecimal("-0"));
         assertEquals(Int1088.ONE, Int1088.parseDecimal("+" + "0".repeat(2000) + "1"));
-        for (String invalid : new String[]{null, "", "+", "-", " 1", "1 ", "1.0", "1e2", "1_0", "1-2", "--1", "１２", MAX.add(BigInteger.ONE).toString(), MIN.subtract(BigInteger.ONE).toString(), "9".repeat(5000)}) {
+        for (String invalid : new String[] {null, "", "+", "-", " 1", "1 ", "1.0", "1e2", "1_0", "1-2", "--1", "１２", MAX.add(BigInteger.ONE).toString(), MIN.subtract(BigInteger.ONE).toString(), "9".repeat(5000)}) {
             assertThrows(NumberFormatException.class, () -> Int1088.parseDecimal(invalid));
         }
-        for (String invalid : new String[]{null, "", "0".repeat(271), "0".repeat(273), "g" + "0".repeat(271), "０".repeat(272)}) {
+        for (String invalid : new String[] {null, "", "0".repeat(271), "0".repeat(273), "g" + "0".repeat(271), "０".repeat(272)}) {
             assertThrows(NumberFormatException.class, () -> Int1088.parseHex(invalid));
         }
     }
@@ -234,7 +236,7 @@ class Int1088Test {
         List<Double> values = new ArrayList<>(List.of(0.0, -0.0, 0.5, -0.5, 1.5, -1.5, Double.MIN_VALUE, -Double.MIN_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE));
         for (int exponent = -1074; exponent <= 1023; ++exponent) {
             double d = Math.scalb(1.0, exponent);
-            for (double x : new double[]{Math.nextDown(d), d, Math.nextUp(d)}) {
+            for (double x : new double[] {Math.nextDown(d), d, Math.nextUp(d)}) {
                 values.add(x);
                 values.add(-x);
             }
@@ -256,7 +258,7 @@ class Int1088Test {
 
     @Test
     void roundingTiesAndStickyBitsMatchIndependentOracle() {
-        for (int precision : new int[]{24, 53}) {
+        for (int precision : new int[] {24, 53}) {
             for (int shift = 1; shift <= 1087 - precision; ++shift) {
                 for (int low = 0; low <= 1; ++low) {
                     BigInteger retained = BigInteger.ONE.shiftLeft(precision - 1).add(BigInteger.valueOf(low));

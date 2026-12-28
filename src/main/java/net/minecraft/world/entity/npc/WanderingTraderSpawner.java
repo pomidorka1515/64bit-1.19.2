@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.npc;
 
-import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -23,6 +21,10 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.ServerLevelData;
+
+import java.util.Optional;
+
+import javax.annotation.Nullable;
 
 public class WanderingTraderSpawner implements CustomSpawner {
     private static final int DEFAULT_TICK_DELAY = 1200;
@@ -93,7 +95,17 @@ public class WanderingTraderSpawner implements CustomSpawner {
             BlockPos blockpos = player.blockPosition();
             int i = 48;
             PoiManager poimanager = pServerLevel.getPoiManager();
-            Optional<BlockPos> optional = poimanager.find((p_219713_) -> { return p_219713_.is(PoiTypes.MEETING); }, (p_219711_) -> { return true; }, blockpos, 48, PoiManager.Occupancy.ANY);
+            Optional<BlockPos> optional =
+                    poimanager.find(
+                            p_219713_ -> {
+                                return p_219713_.is(PoiTypes.MEETING);
+                            },
+                            p_219711_ -> {
+                                return true;
+                            },
+                            blockpos,
+                            48,
+                            PoiManager.Occupancy.ANY);
             BlockPos blockpos1 = optional.orElse(blockpos);
             BlockPos blockpos2 = this.findSpawnPositionNear(pServerLevel, blockpos1, 48);
             if (blockpos2 != null && this.hasEnoughSpace(pServerLevel, blockpos2)) {

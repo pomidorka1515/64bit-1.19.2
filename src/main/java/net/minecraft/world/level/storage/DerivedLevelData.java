@@ -1,6 +1,5 @@
 package net.minecraft.world.level.storage;
 
-import java.util.UUID;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
@@ -11,6 +10,8 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.timers.TimerQueue;
+
+import java.util.UUID;
 
 public class DerivedLevelData implements ServerLevelData {
     private final WorldData worldData;
@@ -53,8 +54,7 @@ public class DerivedLevelData implements ServerLevelData {
         return this.wrapped.getClearWeatherTime();
     }
 
-    public void setClearWeatherTime(int pTime) {
-    }
+    public void setClearWeatherTime(int pTime) {}
 
     public boolean isThundering() {
         return this.wrapped.isThundering();
@@ -76,41 +76,29 @@ public class DerivedLevelData implements ServerLevelData {
         return this.worldData.getGameType();
     }
 
-    public void setXSpawn(Int1088 pX) {
-    }
+    public void setXSpawn(Int1088 pX) {}
 
-    public void setYSpawn(int pY) {
-    }
+    public void setYSpawn(int pY) {}
 
-    public void setZSpawn(Int1088 pZ) {
-    }
+    public void setZSpawn(Int1088 pZ) {}
 
-    public void setSpawnAngle(float pAngle) {
-    }
+    public void setSpawnAngle(float pAngle) {}
 
-    public void setGameTime(long pTime) {
-    }
+    public void setGameTime(long pTime) {}
 
-    public void setDayTime(long pTime) {
-    }
+    public void setDayTime(long pTime) {}
 
-    public void setSpawn(BlockPos pSpawnPoint, float pAngle) {
-    }
+    public void setSpawn(BlockPos pSpawnPoint, float pAngle) {}
 
-    public void setThundering(boolean pThundering) {
-    }
+    public void setThundering(boolean pThundering) {}
 
-    public void setThunderTime(int pTime) {
-    }
+    public void setThunderTime(int pTime) {}
 
-    public void setRaining(boolean pIsRaining) {
-    }
+    public void setRaining(boolean pIsRaining) {}
 
-    public void setRainTime(int pTime) {
-    }
+    public void setRainTime(int pTime) {}
 
-    public void setGameType(GameType pType) {
-    }
+    public void setGameType(GameType pType) {}
 
     public boolean isHardcore() {
         return this.worldData.isHardcore();
@@ -124,8 +112,7 @@ public class DerivedLevelData implements ServerLevelData {
         return this.wrapped.isInitialized();
     }
 
-    public void setInitialized(boolean pInitialized) {
-    }
+    public void setInitialized(boolean pInitialized) {}
 
     public GameRules getGameRules() {
         return this.worldData.getGameRules();
@@ -135,8 +122,7 @@ public class DerivedLevelData implements ServerLevelData {
         return this.wrapped.getWorldBorder();
     }
 
-    public void setWorldBorder(WorldBorder.Settings pSerializer) {
-    }
+    public void setWorldBorder(WorldBorder.Settings pSerializer) {}
 
     public Difficulty getDifficulty() {
         return this.worldData.getDifficulty();
@@ -154,22 +140,19 @@ public class DerivedLevelData implements ServerLevelData {
         return 0;
     }
 
-    public void setWanderingTraderSpawnDelay(int pDelay) {
-    }
+    public void setWanderingTraderSpawnDelay(int pDelay) {}
 
     public int getWanderingTraderSpawnChance() {
         return 0;
     }
 
-    public void setWanderingTraderSpawnChance(int pChance) {
-    }
+    public void setWanderingTraderSpawnChance(int pChance) {}
 
     public UUID getWanderingTraderId() {
         return null;
     }
 
-    public void setWanderingTraderId(UUID pId) {
-    }
+    public void setWanderingTraderId(UUID pId) {}
 
     public void fillCrashReportCategory(CrashReportCategory pCrashReportCategory, LevelHeightAccessor pLevel) {
         pCrashReportCategory.setDetail("Derived", true);

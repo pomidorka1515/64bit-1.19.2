@@ -2,24 +2,33 @@ package net.minecraft.world.level.levelgen.placement;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.stream.Stream;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.ConstantInt;
-import net.minecraft.world.level.WorldBounds;
 import net.minecraft.util.valueproviders.IntProvider;
+import net.minecraft.world.level.WorldBounds;
+
+import java.util.stream.Stream;
 
 public class RandomOffsetPlacement extends PlacementModifier {
-    public static final Codec<RandomOffsetPlacement> CODEC = RecordCodecBuilder.create((p_191883_) -> {
-        return p_191883_.group(IntProvider.codec(-16, 16).fieldOf("xz_spread").forGetter((p_191894_) -> {
-                            return p_191894_.xzSpread;
-                        }),
-                                IntProvider.codec(-16, 16).fieldOf("y_spread").forGetter((p_191885_) -> {
-                                    return p_191885_.ySpread;
-                                }))
-                .apply(p_191883_, RandomOffsetPlacement::new);
-    });
+    public static final Codec<RandomOffsetPlacement> CODEC =
+            RecordCodecBuilder.create(p_191883_ -> {
+                return p_191883_
+                        .group(
+                                IntProvider.codec(-16, 16)
+                                        .fieldOf("xz_spread")
+                                        .forGetter(p_191894_ -> {
+                                            return p_191894_.xzSpread;
+                                        }),
+                                IntProvider.codec(-16, 16)
+                                        .fieldOf("y_spread")
+                                        .forGetter(p_191885_ -> {
+                                            return p_191885_.ySpread;
+                                        }))
+                        .apply(p_191883_, RandomOffsetPlacement::new);
+            });
     private final IntProvider xzSpread;
     private final IntProvider ySpread;
 

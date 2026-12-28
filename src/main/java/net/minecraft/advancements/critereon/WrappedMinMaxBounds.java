@@ -7,18 +7,19 @@ import com.google.gson.JsonPrimitive;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import java.util.function.Function;
-import javax.annotation.Nullable;
+
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.GsonHelper;
+
+import java.util.function.Function;
+
+import javax.annotation.Nullable;
 
 public class WrappedMinMaxBounds {
     public static final WrappedMinMaxBounds ANY = new WrappedMinMaxBounds((Float) null, (Float) null);
     public static final SimpleCommandExceptionType ERROR_INTS_ONLY = new SimpleCommandExceptionType(Component.translatable("argument.range.ints"));
-    @Nullable
-    private final Float min;
-    @Nullable
-    private final Float max;
+    @Nullable private final Float min;
+    @Nullable private final Float max;
 
     public WrappedMinMaxBounds(@Nullable Float pMin, @Nullable Float pMax) {
         this.min = pMin;
@@ -107,9 +108,12 @@ public class WrappedMinMaxBounds {
     }
 
     public static WrappedMinMaxBounds fromReader(StringReader pReader, boolean pIsFloatingPoint) throws CommandSyntaxException {
-        return fromReader(pReader, pIsFloatingPoint, (p_164413_) -> {
-            return p_164413_;
-        });
+        return fromReader(
+                pReader,
+                pIsFloatingPoint,
+                p_164413_ -> {
+                    return p_164413_;
+                });
     }
 
     public static WrappedMinMaxBounds fromReader(StringReader pReader, boolean pIsFloatingPoint, Function<Float, Float> pValueFactory) throws CommandSyntaxException {

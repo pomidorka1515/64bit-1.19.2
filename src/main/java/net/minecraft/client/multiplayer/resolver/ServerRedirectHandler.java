@@ -1,23 +1,28 @@
 package net.minecraft.client.multiplayer.resolver;
 
 import com.mojang.logging.LogUtils;
+
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
+import org.slf4j.Logger;
+
 import java.util.Hashtable;
 import java.util.Optional;
+
 import javax.naming.directory.Attribute;
 import javax.naming.directory.Attributes;
 import javax.naming.directory.DirContext;
 import javax.naming.directory.InitialDirContext;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import org.slf4j.Logger;
 
 @FunctionalInterface
 @OnlyIn(Dist.CLIENT)
 public interface ServerRedirectHandler {
     Logger LOGGER = LogUtils.getLogger();
-    ServerRedirectHandler EMPTY = (p_171897_) -> {
-        return Optional.empty();
-    };
+    ServerRedirectHandler EMPTY =
+            p_171897_ -> {
+                return Optional.empty();
+            };
 
     Optional<ServerAddress> lookupRedirect(ServerAddress pServerAddress);
 
@@ -36,7 +41,7 @@ public interface ServerRedirectHandler {
             return EMPTY;
         }
 
-        return (p_171900_) -> {
+        return p_171900_ -> {
             if (p_171900_.getPort() == 25565) {
                 try {
                     Attributes attributes = dircontext.getAttributes("_minecraft._tcp." + p_171900_.getHost(), new String[] {"SRV"});

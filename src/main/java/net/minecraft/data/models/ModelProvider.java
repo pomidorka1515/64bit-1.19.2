@@ -4,14 +4,7 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonElement;
 import com.mojang.logging.LogUtils;
-import java.nio.file.Path;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.function.Supplier;
+
 import net.minecraft.core.Registry;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
@@ -22,7 +15,17 @@ import net.minecraft.data.models.model.ModelLocationUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+
 import org.slf4j.Logger;
+
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 public class ModelProvider implements DataProvider {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -36,32 +39,36 @@ public class ModelProvider implements DataProvider {
 
     public void run(CachedOutput pOutput) {
         Map<Block, BlockStateGenerator> map = Maps.newHashMap();
-        Consumer<BlockStateGenerator> consumer = (p_125120_) -> {
-            Block block = p_125120_.getBlock();
-            BlockStateGenerator blockstategenerator = map.put(block, p_125120_);
-            if (blockstategenerator != null) {
-                throw new IllegalStateException("Duplicate blockstate definition for " + block);
-            }
-        };
+        Consumer<BlockStateGenerator> consumer =
+                p_125120_ -> {
+                    Block block = p_125120_.getBlock();
+                    BlockStateGenerator blockstategenerator = map.put(block, p_125120_);
+                    if (blockstategenerator != null) {
+                        throw new IllegalStateException("Duplicate blockstate definition for " + block);
+                    }
+                };
         Map<ResourceLocation, Supplier<JsonElement>> map1 = Maps.newHashMap();
         Set<Item> set = Sets.newHashSet();
-        BiConsumer<ResourceLocation, Supplier<JsonElement>> biconsumer = (p_125123_, p_125124_) -> {
-            Supplier<JsonElement> supplier = map1.put(p_125123_, p_125124_);
-            if (supplier != null) {
-                throw new IllegalStateException("Duplicate model definition for " + p_125123_);
-            }
-        };
+        BiConsumer<ResourceLocation, Supplier<JsonElement>> biconsumer =
+                (p_125123_, p_125124_) -> {
+                    Supplier<JsonElement> supplier = map1.put(p_125123_, p_125124_);
+                    if (supplier != null) {
+                        throw new IllegalStateException("Duplicate model definition for " + p_125123_);
+                    }
+                };
         Consumer<Item> consumer1 = set::add;
         (new BlockModelGenerators(consumer, biconsumer, consumer1)).run();
         (new ItemModelGenerators(biconsumer)).run();
-        List<Block> list = Registry.BLOCK.stream().filter((p_125117_) -> {
-                                                      return !map.containsKey(p_125117_);
-                                                  })
-                                   .toList();
+        List<Block> list =
+                Registry.BLOCK.stream()
+                        .filter(p_125117_ -> {
+                            return !map.containsKey(p_125117_);
+                        })
+                        .toList();
         if (!list.isEmpty()) {
             throw new IllegalStateException("Missing blockstate definitions for: " + list);
         } else {
-            Registry.BLOCK.forEach((p_125128_) -> {
+            Registry.BLOCK.forEach(p_125128_ -> {
                 Item item = Item.BY_BLOCK.get(p_125128_);
                 if (item != null) {
                     if (set.contains(item)) {
@@ -74,9 +81,12 @@ public class ModelProvider implements DataProvider {
                     }
                 }
             });
-            this.saveCollection(pOutput, map, (p_236328_) -> {
-                return this.blockStatePathProvider.json(p_236328_.builtInRegistryHolder().key().location());
-            });
+            this.saveCollection(
+                    pOutput,
+                    map,
+                    p_236328_ -> {
+                        return this.blockStatePathProvider.json(p_236328_.builtInRegistryHolder().key().location());
+                    });
             this.saveCollection(pOutput, map1, this.modelPathProvider::json);
         }
     }

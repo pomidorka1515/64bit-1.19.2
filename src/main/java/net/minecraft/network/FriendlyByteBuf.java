@@ -9,6 +9,7 @@ import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufAllocator;
 import io.netty.buffer.ByteBufInputStream;
@@ -16,32 +17,10 @@ import io.netty.buffer.ByteBufOutputStream;
 import io.netty.handler.codec.DecoderException;
 import io.netty.handler.codec.EncoderException;
 import io.netty.util.ByteProcessor;
+
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
-import java.nio.channels.FileChannel;
-import java.nio.channels.GatheringByteChannel;
-import java.nio.channels.ScatteringByteChannel;
-import java.nio.charset.Charset;
-import java.nio.charset.StandardCharsets;
-import java.security.PublicKey;
-import java.time.Instant;
-import java.util.BitSet;
-import java.util.Collection;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.function.IntFunction;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -65,7 +44,32 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.SectorVec3;
-import net.minecraft.world.phys.Vec3;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.channels.FileChannel;
+import java.nio.channels.GatheringByteChannel;
+import java.nio.channels.ScatteringByteChannel;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+import java.security.PublicKey;
+import java.time.Instant;
+import java.util.BitSet;
+import java.util.Collection;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.IntFunction;
+
+import javax.annotation.Nullable;
 
 public class FriendlyByteBuf extends ByteBuf {
     private static final int MAX_VARINT_SIZE = 5;
@@ -102,22 +106,30 @@ public class FriendlyByteBuf extends ByteBuf {
         return 10;
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     public <T> T readWithCodec(Codec<T> pCodec) {
         CompoundTag compoundtag = this.readAnySizeNbt();
         DataResult<T> dataresult = pCodec.parse(NbtOps.INSTANCE, compoundtag);
-        dataresult.error().ifPresent((p_178380_) -> {
-            throw new EncoderException("Failed to decode: " + p_178380_.message() + " " + compoundtag);
-        });
+        dataresult
+                .error()
+                .ifPresent(p_178380_ -> {
+                    throw new EncoderException("Failed to decode: " + p_178380_.message() + " " + compoundtag);
+                });
         return dataresult.result().get();
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     public <T> void writeWithCodec(Codec<T> pCodec, T pData) {
         DataResult<Tag> dataresult = pCodec.encodeStart(NbtOps.INSTANCE, pData);
-        dataresult.error().ifPresent((p_178349_) -> {
-            throw new EncoderException("Failed to encode: " + p_178349_.message() + " " + pData);
-        });
+        dataresult
+                .error()
+                .ifPresent(p_178349_ -> {
+                    throw new EncoderException("Failed to encode: " + p_178349_.message() + " " + pData);
+                });
         this.writeNbt((CompoundTag) dataresult.result().get());
     }
 
@@ -137,7 +149,7 @@ public class FriendlyByteBuf extends ByteBuf {
     }
 
     public static <T> IntFunction<T> limitValue(IntFunction<T> p_182696_, int p_182697_) {
-        return (p_182686_) -> {
+        return p_182686_ -> {
             if (p_182686_ > p_182697_) {
                 throw new DecoderException("Value " + p_182686_ + " is larger than limit " + p_182697_);
             } else {
@@ -246,11 +258,12 @@ public class FriendlyByteBuf extends ByteBuf {
     }
 
     public <L, R> void writeEither(Either<L, R> p_236811_, FriendlyByteBuf.Writer<L> p_236812_, FriendlyByteBuf.Writer<R> p_236813_) {
-        p_236811_.ifLeft((p_236867_) -> {
-                     this.writeBoolean(true);
-                     p_236812_.accept(this, p_236867_);
-                 })
-                .ifRight((p_236852_) -> {
+        p_236811_
+                .ifLeft(p_236867_ -> {
+                    this.writeBoolean(true);
+                    p_236812_.accept(this, p_236867_);
+                })
+                .ifRight(p_236852_ -> {
                     this.writeBoolean(false);
                     p_236813_.accept(this, p_236852_);
                 });
@@ -435,8 +448,7 @@ public class FriendlyByteBuf extends ByteBuf {
         double y = this.readDouble();
         Int1088 z = this.readInt1088();
         double subZ = this.readDouble();
-        if (!Double.isFinite(subX) || !Double.isFinite(subZ) || !Double.isFinite(y)
-                || subX < 0.0D || subX >= 1.0D || subZ < 0.0D || subZ >= 1.0D) {
+        if (!Double.isFinite(subX) || !Double.isFinite(subZ) || !Double.isFinite(y) || subX < 0.0D || subX >= 1.0D || subZ < 0.0D || subZ >= 1.0D) {
             throw new DecoderException("Invalid sector position");
         }
         return SectorVec3.fromBlockAndFraction(x, subX, y, z, subZ);
@@ -723,9 +735,7 @@ public class FriendlyByteBuf extends ByteBuf {
         }
         // The packet stores the hit point relative to its full-width block address.
         // Reconstruct that split before creating the compatibility Vec3 mirror.
-        return new BlockHitResult(SectorVec3.fromBlockAndFraction(blockpos.getX(), (double) f,
-                                          (double) blockpos.getY() + (double) f1, blockpos.getZ(), (double) f2),
-                direction, blockpos, flag);
+        return new BlockHitResult(SectorVec3.fromBlockAndFraction(blockpos.getX(), (double) f, (double) blockpos.getY() + (double) f1, blockpos.getZ(), (double) f2), direction, blockpos, flag);
     }
 
     public void writeBlockHitResult(BlockHitResult pResult) {
@@ -756,7 +766,7 @@ public class FriendlyByteBuf extends ByteBuf {
         String s = this.readUtf(16);
         GameProfile gameprofile = new GameProfile(uuid, s);
         PropertyMap propertymap = gameprofile.getProperties();
-        this.readWithCount((p_236809_) -> {
+        this.readWithCount(p_236809_ -> {
             Property property = this.readProperty();
             propertymap.put(property.getName(), property);
         });
@@ -1526,7 +1536,7 @@ public class FriendlyByteBuf extends ByteBuf {
     @FunctionalInterface
     public interface Reader<T> extends Function<FriendlyByteBuf, T> {
         default FriendlyByteBuf.Reader<Optional<T>> asOptional() {
-            return (p_236878_) -> {
+            return p_236878_ -> {
                 return p_236878_.readOptional(this);
             };
         }

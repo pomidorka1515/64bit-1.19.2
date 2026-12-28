@@ -2,6 +2,10 @@ package net.minecraft.client;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.util.UUIDTypeAdapter;
+
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
@@ -9,9 +13,8 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+
 import javax.annotation.Nullable;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 public class User {
@@ -78,9 +81,14 @@ public class User {
         MOJANG("mojang"),
         MSA("msa");
 
-        private static final Map<String, User.Type> BY_NAME = Arrays.stream(values()).collect(Collectors.toMap((p_92560_) -> {
-            return p_92560_.name;
-        }, Function.identity()));
+        private static final Map<String, User.Type> BY_NAME =
+                Arrays.stream(values())
+                        .collect(
+                                Collectors.toMap(
+                                        p_92560_ -> {
+                                            return p_92560_.name;
+                                        },
+                                        Function.identity()));
         private final String name;
 
         private Type(String p_92558_) {

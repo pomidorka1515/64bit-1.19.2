@@ -1,9 +1,7 @@
 package net.minecraft.world.level.block.entity;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import java.util.UUID;
-import java.util.function.Function;
-import javax.annotation.Nullable;
+
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
@@ -23,6 +21,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.UUID;
+import java.util.function.Function;
+
+import javax.annotation.Nullable;
+
 public class SignBlockEntity extends BlockEntity {
     public static final int LINES = 4;
     private static final String[] RAW_TEXT_FIELD_NAMES = new String[] {"Text1", "Text2", "Text3", "Text4"};
@@ -30,10 +33,8 @@ public class SignBlockEntity extends BlockEntity {
     private final Component[] messages = new Component[] {CommonComponents.EMPTY, CommonComponents.EMPTY, CommonComponents.EMPTY, CommonComponents.EMPTY};
     private final Component[] filteredMessages = new Component[] {CommonComponents.EMPTY, CommonComponents.EMPTY, CommonComponents.EMPTY, CommonComponents.EMPTY};
     private boolean isEditable = true;
-    @Nullable
-    private UUID playerWhoMayEdit;
-    @Nullable
-    private FormattedCharSequence[] renderMessages;
+    @Nullable private UUID playerWhoMayEdit;
+    @Nullable private FormattedCharSequence[] renderMessages;
     private boolean renderMessagedFiltered;
     private DyeColor color = DyeColor.BLACK;
     private boolean hasGlowingText;

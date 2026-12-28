@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.network.chat.CommonComponents;
@@ -40,9 +41,16 @@ public class AlertScreen extends Screen {
         int i = this.message.getLineCount() * 9;
         int j = Mth.clamp(90 + i + 12, this.height / 6 + 96, this.height - 24);
         int k = 150;
-        this.addRenderableWidget(new Button((this.width - 150) / 2, j, 150, 20, this.okButton, (p_95533_) -> {
-            this.callback.run();
-        }));
+        this.addRenderableWidget(
+                new Button(
+                        (this.width - 150) / 2,
+                        j,
+                        150,
+                        20,
+                        this.okButton,
+                        p_95533_ -> {
+                            this.callback.run();
+                        }));
     }
 
     public void render(PoseStack pPoseStack, int pMouseX, int pMouseY, float pPartialTick) {

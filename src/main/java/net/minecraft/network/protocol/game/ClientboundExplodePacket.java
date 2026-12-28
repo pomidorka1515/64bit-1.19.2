@@ -1,16 +1,16 @@
 package net.minecraft.network.protocol.game;
 
 import com.google.common.collect.Lists;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.util.Mth;
-import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 public class ClientboundExplodePacket implements Packet<ClientGamePacketListener> {
     private final SectorVec3 position;
@@ -20,8 +20,7 @@ public class ClientboundExplodePacket implements Packet<ClientGamePacketListener
     private final float knockbackY;
     private final float knockbackZ;
 
-    public ClientboundExplodePacket(SectorVec3 position, float power, List<BlockPos> toBlow,
-            @Nullable Vec3 knockback) {
+    public ClientboundExplodePacket(SectorVec3 position, float power, List<BlockPos> toBlow, @Nullable Vec3 knockback) {
         this.position = position;
         this.power = power;
         this.toBlow = Lists.newArrayList(toBlow);
@@ -83,7 +82,6 @@ public class ClientboundExplodePacket implements Packet<ClientGamePacketListener
     }
 
     /** Lossy compatibility mirror; exact consumers must use {@link #getExactPosition()}. */
-
     public float getPower() {
         return this.power;
     }

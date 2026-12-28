@@ -3,9 +3,7 @@ package net.minecraft.world.level.levelgen.feature.rootplacers;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.BiConsumer;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -15,15 +13,24 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.function.BiConsumer;
+
 public class MangroveRootPlacer extends RootPlacer {
     public static final int ROOT_WIDTH_LIMIT = 8;
     public static final int ROOT_LENGTH_LIMIT = 15;
-    public static final Codec<MangroveRootPlacer> CODEC = RecordCodecBuilder.create((p_225856_) -> {
-        return rootPlacerParts(p_225856_).and(MangroveRootPlacement.CODEC.fieldOf("mangrove_root_placement").forGetter((p_225849_) -> {
-                                             return p_225849_.mangroveRootPlacement;
-                                         }))
-                .apply(p_225856_, MangroveRootPlacer::new);
-    });
+    public static final Codec<MangroveRootPlacer> CODEC =
+            RecordCodecBuilder.create(p_225856_ -> {
+                return rootPlacerParts(p_225856_)
+                        .and(
+                                MangroveRootPlacement.CODEC
+                                        .fieldOf("mangrove_root_placement")
+                                        .forGetter(p_225849_ -> {
+                                            return p_225849_.mangroveRootPlacement;
+                                        }))
+                        .apply(p_225856_, MangroveRootPlacer::new);
+            });
     private final MangroveRootPlacement mangroveRootPlacement;
 
     public MangroveRootPlacer(IntProvider p_225817_, BlockStateProvider p_225818_, Optional<AboveRootPlacement> p_225819_, MangroveRootPlacement p_225820_) {
@@ -99,15 +106,20 @@ public class MangroveRootPlacer extends RootPlacer {
     }
 
     protected boolean canPlaceRoot(LevelSimulatedReader pLevel, BlockPos pPos) {
-        return super.canPlaceRoot(pLevel, pPos) || pLevel.isStateAtPosition(pPos, (p_225858_) -> {
-            return p_225858_.is(this.mangroveRootPlacement.canGrowThrough());
-        });
+        return super.canPlaceRoot(pLevel, pPos)
+                || pLevel.isStateAtPosition(
+                        pPos,
+                        p_225858_ -> {
+                            return p_225858_.is(this.mangroveRootPlacement.canGrowThrough());
+                        });
     }
 
     protected void placeRoot(LevelSimulatedReader p_225834_, BiConsumer<BlockPos, BlockState> p_225835_, RandomSource p_225836_, BlockPos p_225837_, TreeConfiguration p_225838_) {
-        if (p_225834_.isStateAtPosition(p_225837_, (p_225847_) -> {
-                return p_225847_.is(this.mangroveRootPlacement.muddyRootsIn());
-            })) {
+        if (p_225834_.isStateAtPosition(
+                p_225837_,
+                p_225847_ -> {
+                    return p_225847_.is(this.mangroveRootPlacement.muddyRootsIn());
+                })) {
             BlockState blockstate = this.mangroveRootPlacement.muddyRootsProvider().getState(p_225836_, p_225837_);
             p_225835_.accept(p_225837_, this.getPotentiallyWaterloggedState(p_225834_, p_225837_, blockstate));
         } else {

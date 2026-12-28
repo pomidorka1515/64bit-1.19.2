@@ -1,10 +1,11 @@
 package net.minecraft.world.level.chunk;
 
-import java.util.Arrays;
-import java.util.Random;
+import static org.junit.jupiter.api.Assertions.*;
+
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.util.Arrays;
+import java.util.Random;
 
 class PalettedContainerUpgradeTest {
     @Test
@@ -26,8 +27,7 @@ class PalettedContainerUpgradeTest {
             for (int i = 0; i < 1000; ++i) {
                 int index = random.nextInt(oracle.length);
                 Object value = fixture.registry.byId(random.nextInt(512));
-                assertSame(oracle[index], container.getAndSet(index % fixture.side,
-                        index / (fixture.side * fixture.side), index / fixture.side % fixture.side, value));
+                assertSame(oracle[index], container.getAndSet(index % fixture.side, index / (fixture.side * fixture.side), index / fixture.side % fixture.side, value));
                 oracle[index] = value;
             }
             fixture.assertContents(oracle, container);
@@ -42,8 +42,7 @@ class PalettedContainerUpgradeTest {
     void copiesOwnTheirResizeHandlersAtEveryLocalBoundary() {
         for (PalettedContainer.Strategy strategy : PalettedContainerTest.strategies()) {
             PalettedContainerTest.Fixture fixture = new PalettedContainerTest.Fixture(strategy);
-            int[] boundaries = strategy == PalettedContainer.Strategy.SECTION_STATES
-                    ? new int[] {1, 16, 32, 64, 128, 256} : new int[] {1, 2, 4, 8};
+            int[] boundaries = strategy == PalettedContainer.Strategy.SECTION_STATES ? new int[] {1, 16, 32, 64, 128, 256} : new int[] {1, 2, 4, 8};
             for (int entries : boundaries) {
                 Object[] original = fixture.values(entries, 91);
                 PalettedContainer<Object> source = fixture.filled(original);

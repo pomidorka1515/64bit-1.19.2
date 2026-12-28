@@ -1,8 +1,5 @@
 package net.minecraft.world.entity.ai.behavior;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.function.Function;
 import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -21,6 +18,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
 
 public class GoAndGiveItemsToTarget<E extends LivingEntity & InventoryCarrier> extends Behavior<E> {
     private static final int CLOSE_ENOUGH_DISTANCE_TO_TARGET = 3;
@@ -43,9 +44,11 @@ public class GoAndGiveItemsToTarget<E extends LivingEntity & InventoryCarrier> e
     }
 
     protected void start(ServerLevel pLevel, E pEntity, long pGameTime) {
-        this.targetPositionGetter.apply(pEntity).ifPresent((p_217206_) -> {
-            BehaviorUtils.setWalkAndLookTargetMemories(pEntity, p_217206_, this.speedModifier, 3);
-        });
+        this.targetPositionGetter
+                .apply(pEntity)
+                .ifPresent(p_217206_ -> {
+                    BehaviorUtils.setWalkAndLookTargetMemories(pEntity, p_217206_, this.speedModifier, 3);
+                });
     }
 
     protected void tick(ServerLevel pLevel, E pOwner, long pGameTime) {
@@ -59,9 +62,10 @@ public class GoAndGiveItemsToTarget<E extends LivingEntity & InventoryCarrier> e
                     throwItem(pOwner, itemstack, getThrowPosition(positiontracker));
                     if (pOwner instanceof Allay) {
                         Allay allay = (Allay) pOwner;
-                        AllayAi.getLikedPlayer(allay).ifPresent((p_217224_) -> {
-                            this.triggerDropItemOnBlock(positiontracker, itemstack, p_217224_);
-                        });
+                        AllayAi.getLikedPlayer(allay)
+                                .ifPresent(p_217224_ -> {
+                                    this.triggerDropItemOnBlock(positiontracker, itemstack, p_217224_);
+                                });
                     }
 
                     pOwner.getBrain().setMemory(MemoryModuleType.ITEM_PICKUP_COOLDOWN_TICKS, 60);

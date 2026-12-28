@@ -2,14 +2,18 @@ package com.mojang.blaze3d.platform;
 
 import ca.weblite.objc.Client;
 import ca.weblite.objc.NSObject;
+
 import com.sun.jna.Pointer;
+
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
+import org.lwjgl.glfw.GLFWNativeCocoa;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Base64;
 import java.util.Optional;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import org.lwjgl.glfw.GLFWNativeCocoa;
 
 @OnlyIn(Dist.CLIENT)
 public class MacosUtil {

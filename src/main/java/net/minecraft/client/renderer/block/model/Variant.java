@@ -7,14 +7,16 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.mojang.math.Transformation;
-import java.lang.reflect.Type;
-import java.util.Objects;
+
 import net.minecraft.client.resources.model.BlockModelRotation;
 import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.lang.reflect.Type;
+import java.util.Objects;
 
 @OnlyIn(Dist.CLIENT)
 public class Variant implements ModelState {
@@ -70,14 +72,10 @@ public class Variant implements ModelState {
 
     @OnlyIn(Dist.CLIENT)
     public static class Deserializer implements JsonDeserializer<Variant> {
-        @VisibleForTesting
-        static final boolean DEFAULT_UVLOCK = false;
-        @VisibleForTesting
-        static final int DEFAULT_WEIGHT = 1;
-        @VisibleForTesting
-        static final int DEFAULT_X_ROTATION = 0;
-        @VisibleForTesting
-        static final int DEFAULT_Y_ROTATION = 0;
+        @VisibleForTesting static final boolean DEFAULT_UVLOCK = false;
+        @VisibleForTesting static final int DEFAULT_WEIGHT = 1;
+        @VisibleForTesting static final int DEFAULT_X_ROTATION = 0;
+        @VisibleForTesting static final int DEFAULT_Y_ROTATION = 0;
 
         public Variant deserialize(JsonElement pJson, Type pType, JsonDeserializationContext pContext) throws JsonParseException {
             JsonObject jsonobject = pJson.getAsJsonObject();

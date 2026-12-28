@@ -5,14 +5,18 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Optional;
-import javax.annotation.Nullable;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+
 import org.slf4j.Logger;
+
+import java.util.Optional;
+
+import javax.annotation.Nullable;
 
 public class MobEffectInstance implements Comparable<MobEffectInstance> {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -23,8 +27,7 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
     private boolean noCounter;
     private boolean visible;
     private boolean showIcon;
-    @Nullable
-    private MobEffectInstance hiddenEffect;
+    @Nullable private MobEffectInstance hiddenEffect;
     private Optional<MobEffectInstance.FactorData> factorData;
 
     public MobEffectInstance(MobEffect pEffect) {
@@ -120,7 +123,7 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
         }
 
         if (i != this.duration) {
-            this.factorData.ifPresent((p_216898_) -> {
+            this.factorData.ifPresent(p_216898_ -> {
                 p_216898_.effectChangedTimestamp += this.duration - i;
             });
             flag = true;
@@ -167,7 +170,7 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
             }
         }
 
-        this.factorData.ifPresent((p_216900_) -> {
+        this.factorData.ifPresent(p_216900_ -> {
             p_216900_.update(this);
         });
         return this.duration > 0;
@@ -246,10 +249,13 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
             pNbt.put("HiddenEffect", compoundtag);
         }
 
-        this.factorData.ifPresent((p_216903_) -> {
-            MobEffectInstance.FactorData.CODEC.encodeStart(NbtOps.INSTANCE, p_216903_).resultOrPartial(LOGGER::error).ifPresent((p_216906_) -> {
-                pNbt.put("FactorCalculationData", p_216906_);
-            });
+        this.factorData.ifPresent(p_216903_ -> {
+            MobEffectInstance.FactorData.CODEC
+                    .encodeStart(NbtOps.INSTANCE, p_216903_)
+                    .resultOrPartial(LOGGER::error)
+                    .ifPresent(p_216906_ -> {
+                        pNbt.put("FactorCalculationData", p_216906_);
+                    });
         });
     }
 
@@ -299,34 +305,59 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
 
     public int compareTo(MobEffectInstance pOther) {
         int i = 32147;
-        return (this.getDuration() <= 32147 || pOther.getDuration() <= 32147) && (!this.isAmbient() || !pOther.isAmbient()) ? ComparisonChain.start().compare(this.isAmbient(), pOther.isAmbient()).compare(this.getDuration(), pOther.getDuration()).compare(this.getEffect().getColor(), pOther.getEffect().getColor()).result() : ComparisonChain.start().compare(this.isAmbient(), pOther.isAmbient()).compare(this.getEffect().getColor(), pOther.getEffect().getColor()).result();
+        return (this.getDuration() <= 32147 || pOther.getDuration() <= 32147) && (!this.isAmbient() || !pOther.isAmbient())
+                ? ComparisonChain.start().compare(this.isAmbient(), pOther.isAmbient()).compare(this.getDuration(), pOther.getDuration()).compare(this.getEffect().getColor(), pOther.getEffect().getColor()).result()
+                : ComparisonChain.start().compare(this.isAmbient(), pOther.isAmbient()).compare(this.getEffect().getColor(), pOther.getEffect().getColor()).result();
     }
 
     public static class FactorData {
-        public static final Codec<MobEffectInstance.FactorData> CODEC = RecordCodecBuilder.create((p_216933_) -> {
-            return p_216933_.group(ExtraCodecs.NON_NEGATIVE_INT.fieldOf("padding_duration").forGetter((p_216945_) -> {
-                                return p_216945_.paddingDuration;
-                            }),
-                                    Codec.FLOAT.fieldOf("factor_start").orElse(0.0F).forGetter((p_216943_) -> {
-                                        return p_216943_.factorStart;
-                                    }),
-                                    Codec.FLOAT.fieldOf("factor_target").orElse(1.0F).forGetter((p_216941_) -> {
-                                        return p_216941_.factorTarget;
-                                    }),
-                                    Codec.FLOAT.fieldOf("factor_current").orElse(0.0F).forGetter((p_216939_) -> {
-                                        return p_216939_.factorCurrent;
-                                    }),
-                                    ExtraCodecs.NON_NEGATIVE_INT.fieldOf("effect_changed_timestamp").orElse(0).forGetter((p_216937_) -> {
-                                        return p_216937_.effectChangedTimestamp;
-                                    }),
-                                    Codec.FLOAT.fieldOf("factor_previous_frame").orElse(0.0F).forGetter((p_216935_) -> {
-                                        return p_216935_.factorPreviousFrame;
-                                    }),
-                                    Codec.BOOL.fieldOf("had_effect_last_tick").orElse(false).forGetter((p_216929_) -> {
-                                        return p_216929_.hadEffectLastTick;
-                                    }))
-                    .apply(p_216933_, MobEffectInstance.FactorData::new);
-        });
+        public static final Codec<MobEffectInstance.FactorData> CODEC =
+                RecordCodecBuilder.create(p_216933_ -> {
+                    return p_216933_
+                            .group(
+                                    ExtraCodecs.NON_NEGATIVE_INT
+                                            .fieldOf("padding_duration")
+                                            .forGetter(p_216945_ -> {
+                                                return p_216945_.paddingDuration;
+                                            }),
+                                    Codec.FLOAT
+                                            .fieldOf("factor_start")
+                                            .orElse(0.0F)
+                                            .forGetter(p_216943_ -> {
+                                                return p_216943_.factorStart;
+                                            }),
+                                    Codec.FLOAT
+                                            .fieldOf("factor_target")
+                                            .orElse(1.0F)
+                                            .forGetter(p_216941_ -> {
+                                                return p_216941_.factorTarget;
+                                            }),
+                                    Codec.FLOAT
+                                            .fieldOf("factor_current")
+                                            .orElse(0.0F)
+                                            .forGetter(p_216939_ -> {
+                                                return p_216939_.factorCurrent;
+                                            }),
+                                    ExtraCodecs.NON_NEGATIVE_INT
+                                            .fieldOf("effect_changed_timestamp")
+                                            .orElse(0)
+                                            .forGetter(p_216937_ -> {
+                                                return p_216937_.effectChangedTimestamp;
+                                            }),
+                                    Codec.FLOAT
+                                            .fieldOf("factor_previous_frame")
+                                            .orElse(0.0F)
+                                            .forGetter(p_216935_ -> {
+                                                return p_216935_.factorPreviousFrame;
+                                            }),
+                                    Codec.BOOL
+                                            .fieldOf("had_effect_last_tick")
+                                            .orElse(false)
+                                            .forGetter(p_216929_ -> {
+                                                return p_216929_.hadEffectLastTick;
+                                            }))
+                            .apply(p_216933_, MobEffectInstance.FactorData::new);
+                });
         private final int paddingDuration;
         private float factorStart;
         private float factorTarget;

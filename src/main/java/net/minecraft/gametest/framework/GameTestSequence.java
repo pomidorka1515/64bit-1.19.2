@@ -1,6 +1,7 @@
 package net.minecraft.gametest.framework;
 
 import com.google.common.collect.Lists;
+
 import java.util.Iterator;
 import java.util.List;
 import java.util.function.Supplier;
@@ -30,30 +31,33 @@ public class GameTestSequence {
     }
 
     public GameTestSequence thenExecute(Runnable pTask) {
-        this.events.add(GameTestEvent.create(() -> {
-            this.executeWithoutFail(pTask);
-        }));
+        this.events.add(
+                GameTestEvent.create(() -> {
+                    this.executeWithoutFail(pTask);
+                }));
         return this;
     }
 
     public GameTestSequence thenExecuteAfter(int pTick, Runnable pTask) {
-        this.events.add(GameTestEvent.create(() -> {
-            if (this.parent.getTick() < this.lastTick + (long) pTick) {
-                throw new GameTestAssertException("Waiting");
-            } else {
-                this.executeWithoutFail(pTask);
-            }
-        }));
+        this.events.add(
+                GameTestEvent.create(() -> {
+                    if (this.parent.getTick() < this.lastTick + (long) pTick) {
+                        throw new GameTestAssertException("Waiting");
+                    } else {
+                        this.executeWithoutFail(pTask);
+                    }
+                }));
         return this;
     }
 
     public GameTestSequence thenExecuteFor(int pTick, Runnable pTask) {
-        this.events.add(GameTestEvent.create(() -> {
-            if (this.parent.getTick() < this.lastTick + (long) pTick) {
-                this.executeWithoutFail(pTask);
-                throw new GameTestAssertException("Waiting");
-            }
-        }));
+        this.events.add(
+                GameTestEvent.create(() -> {
+                    if (this.parent.getTick() < this.lastTick + (long) pTick) {
+                        this.executeWithoutFail(pTask);
+                        throw new GameTestAssertException("Waiting");
+                    }
+                }));
         return this;
     }
 
@@ -62,16 +66,18 @@ public class GameTestSequence {
     }
 
     public void thenFail(Supplier<Exception> pException) {
-        this.events.add(GameTestEvent.create(() -> {
-            this.parent.fail(pException.get());
-        }));
+        this.events.add(
+                GameTestEvent.create(() -> {
+                    this.parent.fail(pException.get());
+                }));
     }
 
     public GameTestSequence.Condition thenTrigger() {
         GameTestSequence.Condition gametestsequence$condition = new GameTestSequence.Condition();
-        this.events.add(GameTestEvent.create(() -> {
-            gametestsequence$condition.trigger(this.parent.getTick());
-        }));
+        this.events.add(
+                GameTestEvent.create(() -> {
+                    gametestsequence$condition.trigger(this.parent.getTick());
+                }));
         return gametestsequence$condition;
     }
 

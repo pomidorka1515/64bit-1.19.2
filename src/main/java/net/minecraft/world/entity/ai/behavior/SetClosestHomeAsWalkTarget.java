@@ -2,13 +2,10 @@ package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.util.Pair;
+
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
 
-import java.util.Optional;
-import java.util.Set;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.protocol.game.DebugPackets;
@@ -22,6 +19,11 @@ import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.level.pathfinder.Path;
+
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 public class SetClosestHomeAsWalkTarget extends Behavior<LivingEntity> {
     private static final int CACHE_TIMEOUT = 40;
@@ -44,9 +46,14 @@ public class SetClosestHomeAsWalkTarget extends Behavior<LivingEntity> {
         } else {
             PathfinderMob pathfindermob = (PathfinderMob) pOwner;
             PoiManager poimanager = pLevel.getPoiManager();
-            Optional<BlockPos> optional = poimanager.findClosest((p_217376_) -> {
-                return p_217376_.is(PoiTypes.HOME);
-            }, pOwner.blockPosition(), 48, PoiManager.Occupancy.ANY);
+            Optional<BlockPos> optional =
+                    poimanager.findClosest(
+                            p_217376_ -> {
+                                return p_217376_.is(PoiTypes.HOME);
+                            },
+                            pOwner.blockPosition(),
+                            48,
+                            PoiManager.Occupancy.ANY);
             return optional.isPresent() && !(optional.get().distSqr(pathfindermob.blockPosition()) <= 4.0D);
         }
     }
@@ -56,19 +63,28 @@ public class SetClosestHomeAsWalkTarget extends Behavior<LivingEntity> {
         this.lastUpdate = pLevel.getGameTime() + (long) pLevel.getRandom().nextInt(20);
         PathfinderMob pathfindermob = (PathfinderMob) pEntity;
         PoiManager poimanager = pLevel.getPoiManager();
-        Predicate<BlockPos> predicate = (p_217370_) -> {
-            if (this.batchCache.containsKey(p_217370_)) {
-                return false;
-            } else if (++this.triedCount >= 5) {
-                return false;
-            } else {
-                this.batchCache.put(p_217370_, this.lastUpdate + 40L);
-                return true;
-            }
-        };
-        Set<Pair<Holder<PoiType>, BlockPos>> set = poimanager.findAllWithType((p_217372_) -> {
-                                                                 return p_217372_.is(PoiTypes.HOME);
-                                                             }, predicate, pEntity.blockPosition(), 48, PoiManager.Occupancy.ANY).collect(Collectors.toSet());
+        Predicate<BlockPos> predicate =
+                p_217370_ -> {
+                    if (this.batchCache.containsKey(p_217370_)) {
+                        return false;
+                    } else if (++this.triedCount >= 5) {
+                        return false;
+                    } else {
+                        this.batchCache.put(p_217370_, this.lastUpdate + 40L);
+                        return true;
+                    }
+                };
+        Set<Pair<Holder<PoiType>, BlockPos>> set =
+                poimanager
+                        .findAllWithType(
+                                p_217372_ -> {
+                                    return p_217372_.is(PoiTypes.HOME);
+                                },
+                                predicate,
+                                pEntity.blockPosition(),
+                                48,
+                                PoiManager.Occupancy.ANY)
+                        .collect(Collectors.toSet());
         Path path = AcquirePoi.findPathToPois(pathfindermob, set);
         if (path != null && path.canReach()) {
             BlockPos blockpos = path.getTarget();
@@ -78,9 +94,11 @@ public class SetClosestHomeAsWalkTarget extends Behavior<LivingEntity> {
                 DebugPackets.sendPoiTicketCountPacket(pLevel, blockpos);
             }
         } else if (this.triedCount < 5) {
-            this.batchCache.object2LongEntrySet().removeIf((p_217374_) -> {
-                return p_217374_.getLongValue() < this.lastUpdate;
-            });
+            this.batchCache
+                    .object2LongEntrySet()
+                    .removeIf(p_217374_ -> {
+                        return p_217374_.getLongValue() < this.lastUpdate;
+                    });
         }
     }
 }

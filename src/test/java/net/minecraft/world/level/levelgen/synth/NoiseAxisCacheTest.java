@@ -2,10 +2,12 @@ package net.minecraft.world.level.levelgen.synth;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.util.Random;
 import net.minecraft.core.Int1088;
 import net.minecraft.util.RandomSource;
+
 import org.junit.jupiter.api.Test;
+
+import java.util.Random;
 
 class NoiseAxisCacheTest {
     @Test
@@ -39,12 +41,9 @@ class NoiseAxisCacheTest {
                         x.copyFixed(xWords, 1);
                         z.copyFixed(zWords, 1);
                         for (int repeat = 0; repeat < 3; ++repeat) {
-                            double actual = NoiseSampling.sample(noise, x, scale, shift, Int1088.fromLong(17),
-                                    0.125, 0, z, scale, -shift, octave, 0.2, 0.1);
+                            double actual = NoiseSampling.sample(noise, x, scale, shift, Int1088.fromLong(17), 0.125, 0, z, scale, -shift, octave, 0.2, 0.1);
                             assertEquals(Double.doubleToRawLongBits(expected), Double.doubleToRawLongBits(actual));
-                            actual = NoiseSampling.sample(noise, xWords, 1, Int1088.LIMBS, scale, shift,
-                                    new long[] {17}, 0, 1, 0.125, 0,
-                                    zWords, 1, Int1088.LIMBS, scale, -shift, octave, 0.2, 0.1);
+                            actual = NoiseSampling.sample(noise, xWords, 1, Int1088.LIMBS, scale, shift, new long[] {17}, 0, 1, 0.125, 0, zWords, 1, Int1088.LIMBS, scale, -shift, octave, 0.2, 0.1);
                             assertEquals(Double.doubleToRawLongBits(expected), Double.doubleToRawLongBits(actual));
                         }
                     }
@@ -60,10 +59,8 @@ class NoiseAxisCacheTest {
         GeneratorMode mode = GenerationContext.current().mode();
         long cell = axis.lattice + carry;
         boolean overflow = ((axis.lattice ^ cell) & (carry ^ cell)) < 0L;
-        if (mode != GeneratorMode.PATCHED && (!Double.isNaN(axis.failureMagnitude) || overflow
-                || mode.uses32BitArithmetic() && (cell < Integer.MIN_VALUE || cell > Integer.MAX_VALUE))) {
-            double failure = !Double.isNaN(axis.failureMagnitude) ? axis.failureMagnitude + shift
-                    : (double) axis.lattice + local;
+        if (mode != GeneratorMode.PATCHED && (!Double.isNaN(axis.failureMagnitude) || overflow || mode.uses32BitArithmetic() && (cell < Integer.MIN_VALUE || cell > Integer.MAX_VALUE))) {
+            double failure = !Double.isNaN(axis.failureMagnitude) ? axis.failureMagnitude + shift : (double) axis.lattice + local;
             long floor = FarlandsMode.floor(failure, mode.uses32BitArithmetic());
             axis.lattice = floor;
             axis.fraction = failure - (double) floor;

@@ -1,10 +1,11 @@
 package net.minecraft.world.entity.ai.goal;
 
-import java.util.function.Predicate;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Block;
+
+import java.util.function.Predicate;
 
 public class BreakDoorGoal extends DoorInteractGoal {
     private static final int DEFAULT_DOOR_BREAK_TIME = 240;

@@ -4,9 +4,11 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultedVertexConsumer;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexMultiConsumer;
-import java.util.Optional;
+
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Optional;
 
 @OnlyIn(Dist.CLIENT)
 public class OutlineBufferSource implements MultiBufferSource {
@@ -63,11 +65,9 @@ public class OutlineBufferSource implements MultiBufferSource {
             super.defaultColor(pDefaultR, pDefaultG, pDefaultB, pDefaultA);
         }
 
-        public void defaultColor(int pDefaultR, int pDefaultG, int pDefaultB, int pDefaultA) {
-        }
+        public void defaultColor(int pDefaultR, int pDefaultG, int pDefaultB, int pDefaultA) {}
 
-        public void unsetDefaultColor() {
-        }
+        public void unsetDefaultColor() {}
 
         public VertexConsumer vertex(double pX, double pY, double pZ) {
             this.x = pX;

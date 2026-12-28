@@ -1,14 +1,18 @@
 package net.minecraft.commands.arguments.coordinates;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+
+import net.minecraft.core.Int1088;
+
+import org.junit.jupiter.api.Test;
+
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.RoundingMode;
 import java.util.Random;
-import net.minecraft.core.Int1088;
-import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
 
 class WorldCoordinateInt1088Test {
     @Test
@@ -16,8 +20,7 @@ class WorldCoordinateInt1088Test {
         for (Int1088 value : new Int1088[] {Int1088.MIN, Int1088.MAX, Int1088.parseDecimal("18446744073709551617"), Int1088.ONE.shiftLeftSaturated(1024)}) {
             assertEquals(value, WorldCoordinate.parseInt(new StringReader(value.toString())).getAbsoluteBlock());
         }
-        assertNotEquals(WorldCoordinate.absoluteDecimal("18446744073709551616", false),
-                WorldCoordinate.absoluteDecimal("18446744073709551617", false));
+        assertNotEquals(WorldCoordinate.absoluteDecimal("18446744073709551616", false), WorldCoordinate.absoluteDecimal("18446744073709551617", false));
     }
 
     @Test
@@ -26,8 +29,7 @@ class WorldCoordinateInt1088Test {
         assertEquals(Int1088.MAX, centered.getAbsoluteBlock());
         assertEquals(Int1088.MAX + ".5", centered.getLiteral());
         assertEquals(Int1088.fromLong(-2), WorldCoordinate.absoluteDecimal("-1.25", false).getAbsoluteBlock());
-        assertEquals(WorldCoordinate.absoluteDecimal("1.00", false).hashCode(),
-                WorldCoordinate.absoluteDecimal("1", false).hashCode());
+        assertEquals(WorldCoordinate.absoluteDecimal("1.00", false).hashCode(), WorldCoordinate.absoluteDecimal("1", false).hashCode());
         assertEquals(WorldCoordinate.absoluteDecimal("1.00", false), WorldCoordinate.absoluteDecimal("1", false));
         WorldCoordinate negativeCentered = WorldCoordinate.parseDouble(new StringReader("-2"), true);
         assertEquals("-1.5", negativeCentered.getLiteral());
@@ -49,8 +51,7 @@ class WorldCoordinateInt1088Test {
 
     @Test
     void invalidCoordinatesFailDuringParsing() throws CommandSyntaxException {
-        for (String value : new String[] {java.math.BigInteger.ONE.shiftLeft(1087).toString(),
-                java.math.BigInteger.ONE.shiftLeft(1087).negate().subtract(java.math.BigInteger.ONE).toString(), "~NaN", "~Infinity"}) {
+        for (String value : new String[] {java.math.BigInteger.ONE.shiftLeft(1087).toString(), java.math.BigInteger.ONE.shiftLeft(1087).negate().subtract(java.math.BigInteger.ONE).toString(), "~NaN", "~Infinity"}) {
             assertThrows(CommandSyntaxException.class, () -> WorldCoordinate.parseInt(new StringReader(value)));
             assertThrows(CommandSyntaxException.class, () -> WorldCoordinate.parseDouble(new StringReader(value), false));
         }
@@ -58,8 +59,7 @@ class WorldCoordinateInt1088Test {
         assertThrows(CommandSyntaxException.class, () -> WorldCoordinate.parseDouble(new StringReader(Int1088.MIN + "." + "0".repeat(400) + "1"), false));
         assertEquals(Int1088.MIN, WorldCoordinate.absoluteDecimal(Int1088.MIN + ".0", false).getAbsoluteBlock());
         assertEquals(Int1088.MAX, WorldCoordinate.absoluteDecimal(Int1088.MAX + ".99999999999999999", false).getAbsoluteBlock());
-        assertEquals(Int1088.parseDecimal("170141183460469231731687303715884105728"),
-                WorldCoordinate.parseInt(new StringReader("170141183460469231731687303715884105728")).getAbsoluteBlock());
+        assertEquals(Int1088.parseDecimal("170141183460469231731687303715884105728"), WorldCoordinate.parseInt(new StringReader("170141183460469231731687303715884105728")).getAbsoluteBlock());
     }
 
     @Test
@@ -78,8 +78,7 @@ class WorldCoordinateInt1088Test {
             assertSplit(BigInteger.ONE.shiftLeft(bit) + ".25", false);
             assertSplit("-" + BigInteger.ONE.shiftLeft(bit) + ".75", false);
         }
-        for (String text : new String[] {Int1088.MIN.toDecimalString(), Int1088.MAX.toDecimalString(),
-                new BigDecimal(Double.MAX_VALUE).toBigIntegerExact().toString()}) {
+        for (String text : new String[] {Int1088.MIN.toDecimalString(), Int1088.MAX.toDecimalString(), new BigDecimal(Double.MAX_VALUE).toBigIntegerExact().toString()}) {
             assertSplit(text, false);
             WorldCoordinate coordinate = WorldCoordinate.parseInt(new StringReader(text));
             assertEquals(text, coordinate.toString());
@@ -89,17 +88,14 @@ class WorldCoordinateInt1088Test {
     @Test
     void fractionsRoundIndependentlyWithTiesStickyDigitsAndSubnormals() throws Exception {
         String halfway = new BigDecimal(0.5D).add(new BigDecimal(Math.ulp(0.5D)).divide(BigDecimal.valueOf(2))).toPlainString();
-        for (String fraction : new String[] {".0", ".00000000000000001", ".99999999999999999",
-                halfway.substring(1), halfway.substring(1) + "00001",
-                "." + "0".repeat(323) + "5", "." + "0".repeat(400) + "1"}) {
+        for (String fraction : new String[] {".0", ".00000000000000001", ".99999999999999999", halfway.substring(1), halfway.substring(1) + "00001", "." + "0".repeat(323) + "5", "." + "0".repeat(400) + "1"}) {
             assertSplit("99" + fraction, false);
             assertSplit("-99" + fraction, false);
         }
         Random random = new Random(0x5811088L);
         for (int i = 0; i < 500; i++) {
             StringBuilder text = new StringBuilder(i % 2 == 0 ? "9007199254740993." : "-9007199254740993.");
-            for (int digit = 0, count = 1 + random.nextInt(400); digit < count; digit++)
-                text.append((char)('0' + random.nextInt(10)));
+            for (int digit = 0, count = 1 + random.nextInt(400); digit < count; digit++) text.append((char) ('0' + random.nextInt(10)));
             assertSplit(text.toString(), false);
         }
     }

@@ -1,9 +1,7 @@
 package net.minecraft.network.protocol.game;
 
 import com.google.common.collect.Sets;
-import java.util.Optional;
-import java.util.Set;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -14,11 +12,53 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
 
-public record ClientboundLoginPacket(int playerId, boolean hardcore, GameType gameType, @Nullable GameType previousGameType, Set<ResourceKey<Level>> levels, RegistryAccess.Frozen registryHolder, ResourceKey<DimensionType> dimensionType, ResourceKey<Level> dimension, long seed, int maxPlayers, int chunkRadius, int simulationDistance, boolean reducedDebugInfo, boolean showDeathScreen, boolean isDebug, boolean isFlat, Optional<GlobalPos> lastDeathLocation) implements Packet<ClientGamePacketListener> {
+import java.util.Optional;
+import java.util.Set;
+
+import javax.annotation.Nullable;
+
+public record ClientboundLoginPacket(
+        int playerId,
+        boolean hardcore,
+        GameType gameType,
+        @Nullable GameType previousGameType,
+        Set<ResourceKey<Level>> levels,
+        RegistryAccess.Frozen registryHolder,
+        ResourceKey<DimensionType> dimensionType,
+        ResourceKey<Level> dimension,
+        long seed,
+        int maxPlayers,
+        int chunkRadius,
+        int simulationDistance,
+        boolean reducedDebugInfo,
+        boolean showDeathScreen,
+        boolean isDebug,
+        boolean isFlat,
+        Optional<GlobalPos> lastDeathLocation)
+        implements Packet<ClientGamePacketListener> {
     public ClientboundLoginPacket(FriendlyByteBuf pBuffer) {
-        this(pBuffer.readInt(), pBuffer.readBoolean(), GameType.byId(pBuffer.readByte()), GameType.byNullableId(pBuffer.readByte()), pBuffer.readCollection(Sets::newHashSetWithExpectedSize, (p_178965_) -> {
-            return p_178965_.readResourceKey(Registry.DIMENSION_REGISTRY);
-        }), pBuffer.readWithCodec(RegistryAccess.NETWORK_CODEC).freeze(), pBuffer.readResourceKey(Registry.DIMENSION_TYPE_REGISTRY), pBuffer.readResourceKey(Registry.DIMENSION_REGISTRY), pBuffer.readLong(), pBuffer.readVarInt(), pBuffer.readVarInt(), pBuffer.readVarInt(), pBuffer.readBoolean(), pBuffer.readBoolean(), pBuffer.readBoolean(), pBuffer.readBoolean(), pBuffer.readOptional(FriendlyByteBuf::readGlobalPos));
+        this(
+                pBuffer.readInt(),
+                pBuffer.readBoolean(),
+                GameType.byId(pBuffer.readByte()),
+                GameType.byNullableId(pBuffer.readByte()),
+                pBuffer.readCollection(
+                        Sets::newHashSetWithExpectedSize,
+                        p_178965_ -> {
+                            return p_178965_.readResourceKey(Registry.DIMENSION_REGISTRY);
+                        }),
+                pBuffer.readWithCodec(RegistryAccess.NETWORK_CODEC).freeze(),
+                pBuffer.readResourceKey(Registry.DIMENSION_TYPE_REGISTRY),
+                pBuffer.readResourceKey(Registry.DIMENSION_REGISTRY),
+                pBuffer.readLong(),
+                pBuffer.readVarInt(),
+                pBuffer.readVarInt(),
+                pBuffer.readVarInt(),
+                pBuffer.readBoolean(),
+                pBuffer.readBoolean(),
+                pBuffer.readBoolean(),
+                pBuffer.readBoolean(),
+                pBuffer.readOptional(FriendlyByteBuf::readGlobalPos));
     }
 
     public void write(FriendlyByteBuf pBuffer) {

@@ -2,7 +2,7 @@ package net.minecraft.world.level.block;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
-import java.util.Map;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -25,6 +25,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.Map;
 
 public class CandleCakeBlock extends AbstractCandleBlock {
     public static final BooleanProperty LIT = AbstractCandleBlock.LIT;
@@ -105,8 +107,10 @@ public class CandleCakeBlock extends AbstractCandleBlock {
     }
 
     public static boolean canLight(BlockState pState) {
-        return pState.is(BlockTags.CANDLE_CAKES, (p_152896_) -> {
-            return p_152896_.hasProperty(LIT) && !pState.getValue(LIT);
-        });
+        return pState.is(
+                BlockTags.CANDLE_CAKES,
+                p_152896_ -> {
+                    return p_152896_.hasProperty(LIT) && !pState.getValue(LIT);
+                });
     }
 }

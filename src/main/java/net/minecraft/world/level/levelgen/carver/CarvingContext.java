@@ -1,7 +1,5 @@
 package net.minecraft.world.level.levelgen.carver;
 
-import java.util.Optional;
-import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
@@ -14,6 +12,9 @@ import net.minecraft.world.level.levelgen.NoiseChunk;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.SurfaceRules;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
+
+import java.util.Optional;
+import java.util.function.Function;
 
 public class CarvingContext extends WorldGenerationContext {
     private final RegistryAccess registryAccess;
@@ -29,13 +30,17 @@ public class CarvingContext extends WorldGenerationContext {
         this.surfaceRule = pSurfaceRule;
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public Optional<BlockState> topMaterial(Function<BlockPos, Holder<Biome>> pBiomeMapper, ChunkAccess pAccess, BlockPos pPos, boolean pHasFluid) {
         return this.randomState.surfaceSystem().topMaterial(this.surfaceRule, this, pBiomeMapper, pAccess, this.noiseChunk, pPos, pHasFluid);
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public RegistryAccess registryAccess() {
         return this.registryAccess;

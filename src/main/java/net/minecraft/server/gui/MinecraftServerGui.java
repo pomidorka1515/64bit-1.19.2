@@ -3,6 +3,12 @@ package net.minecraft.server.gui;
 import com.google.common.collect.Lists;
 import com.mojang.logging.LogQueues;
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.DefaultUncaughtExceptionHandler;
+import net.minecraft.server.dedicated.DedicatedServer;
+
+import org.slf4j.Logger;
+
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
@@ -13,6 +19,7 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.Collection;
 import java.util.concurrent.atomic.AtomicBoolean;
+
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JList;
@@ -28,9 +35,6 @@ import javax.swing.border.TitledBorder;
 import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Document;
-import net.minecraft.DefaultUncaughtExceptionHandler;
-import net.minecraft.server.dedicated.DedicatedServer;
-import org.slf4j.Logger;
 
 public class MinecraftServerGui extends JComponent {
     private static final Font MONOSPACED = new Font("Monospaced", 0, 12);
@@ -55,15 +59,16 @@ public class MinecraftServerGui extends JComponent {
         jframe.pack();
         jframe.setLocationRelativeTo((Component) null);
         jframe.setVisible(true);
-        jframe.addWindowListener(new WindowAdapter() {
-            public void windowClosing(WindowEvent p_139944_) {
-                if (!minecraftservergui.isClosing.getAndSet(true)) {
-                    jframe.setTitle("Minecraft server - shutting down!");
-                    pServer.halt(true);
-                    minecraftservergui.runFinalizers();
-                }
-            }
-        });
+        jframe.addWindowListener(
+                new WindowAdapter() {
+                    public void windowClosing(WindowEvent p_139944_) {
+                        if (!minecraftservergui.isClosing.getAndSet(true)) {
+                            jframe.setTitle("Minecraft server - shutting down!");
+                            pServer.halt(true);
+                            minecraftservergui.runFinalizers();
+                        }
+                    }
+                });
         minecraftservergui.addFinalizer(jframe::dispose);
         minecraftservergui.start();
         return minecraftservergui;
@@ -110,7 +115,7 @@ public class MinecraftServerGui extends JComponent {
         jtextarea.setEditable(false);
         jtextarea.setFont(MONOSPACED);
         JTextField jtextfield = new JTextField();
-        jtextfield.addActionListener((p_139920_) -> {
+        jtextfield.addActionListener(p_139920_ -> {
             String s = jtextfield.getText().trim();
             if (!s.isEmpty()) {
                 this.server.handleConsoleInput(s, this.server.createCommandSourceStack());
@@ -118,19 +123,20 @@ public class MinecraftServerGui extends JComponent {
 
             jtextfield.setText("");
         });
-        jtextarea.addFocusListener(new FocusAdapter() {
-            public void focusGained(FocusEvent p_139949_) {
-            }
-        });
+        jtextarea.addFocusListener(
+                new FocusAdapter() {
+                    public void focusGained(FocusEvent p_139949_) {}
+                });
         jpanel.add(jscrollpane, "Center");
         jpanel.add(jtextfield, "South");
         jpanel.setBorder(new TitledBorder(new EtchedBorder(), "Log and chat"));
-        this.logAppenderThread = new Thread(() -> {
-            String s;
-            while ((s = LogQueues.getNextLogEvent("ServerGuiConsole")) != null) {
-                this.print(jtextarea, jscrollpane, s);
-            }
-        });
+        this.logAppenderThread =
+                new Thread(() -> {
+                    String s;
+                    while ((s = LogQueues.getNextLogEvent("ServerGuiConsole")) != null) {
+                        this.print(jtextarea, jscrollpane, s);
+                    }
+                });
         this.logAppenderThread.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER));
         this.logAppenderThread.setDaemon(true);
         return jpanel;

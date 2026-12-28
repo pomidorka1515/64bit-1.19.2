@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.npc;
 
-import javax.annotation.Nullable;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Player;
@@ -8,6 +7,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.trading.Merchant;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
+
+import javax.annotation.Nullable;
 
 public class ClientSideMerchant implements Merchant {
     private final Player source;
@@ -22,8 +23,7 @@ public class ClientSideMerchant implements Merchant {
         return this.source;
     }
 
-    public void setTradingPlayer(@Nullable Player pPlayer) {
-    }
+    public void setTradingPlayer(@Nullable Player pPlayer) {}
 
     public MerchantOffers getOffers() {
         return this.offers;
@@ -37,8 +37,7 @@ public class ClientSideMerchant implements Merchant {
         pOffer.increaseUses();
     }
 
-    public void notifyTradeUpdated(ItemStack pStack) {
-    }
+    public void notifyTradeUpdated(ItemStack pStack) {}
 
     public boolean isClientSide() {
         return this.source.getLevel().isClientSide;

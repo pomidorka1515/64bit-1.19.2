@@ -6,14 +6,7 @@ import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.JsonOps;
-import java.nio.file.Path;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Properties;
-import java.util.concurrent.TimeUnit;
-import java.util.regex.Pattern;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -33,7 +26,18 @@ import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
+
 import org.slf4j.Logger;
+
+import java.nio.file.Path;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Properties;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
+
+import javax.annotation.Nullable;
 
 public class DedicatedServerProperties extends Settings<DedicatedServerProperties> {
     static final Logger LOGGER = LogUtils.getLogger();
@@ -52,8 +56,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final GameType gamemode = this.get("gamemode", dispatchNumberOrString(GameType::byId, GameType::byName), GameType::getName, GameType.SURVIVAL);
     public final String levelName = this.get("level-name", "world");
     public final int serverPort = this.get("server-port", 25565);
-    @Nullable
-    public final Boolean announcePlayerAchievements = this.getLegacyBoolean("announce-player-achievements");
+    @Nullable public final Boolean announcePlayerAchievements = this.getLegacyBoolean("announce-player-achievements");
     public final boolean enableQuery = this.get("enable-query", false);
     public final int queryPort = this.get("query.port", 25565);
     public final boolean enableRcon = this.get("enable-rcon", false);
@@ -76,32 +79,51 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final int networkCompressionThreshold = this.get("network-compression-threshold", 256);
     public final boolean broadcastRconToOps = this.get("broadcast-rcon-to-ops", true);
     public final boolean broadcastConsoleToOps = this.get("broadcast-console-to-ops", true);
-    public final int maxWorldSize = this.get("max-world-size", (p_139771_) -> {
-        return Mth.clamp(p_139771_, 1, 29999984);
-    }, 29999984);
+    public final int maxWorldSize =
+            this.get(
+                    "max-world-size",
+                    p_139771_ -> {
+                        return Mth.clamp(p_139771_, 1, 29999984);
+                    },
+                    29999984);
     public final boolean syncChunkWrites = this.get("sync-chunk-writes", true);
     public final boolean enableJmxMonitoring = this.get("enable-jmx-monitoring", false);
     public final boolean enableStatus = this.get("enable-status", true);
     public final boolean hideOnlinePlayers = this.get("hide-online-players", false);
-    public final int entityBroadcastRangePercentage = this.get("entity-broadcast-range-percentage", (p_139769_) -> {
-        return Mth.clamp(p_139769_, 10, 1000);
-    }, 100);
+    public final int entityBroadcastRangePercentage =
+            this.get(
+                    "entity-broadcast-range-percentage",
+                    p_139769_ -> {
+                        return Mth.clamp(p_139769_, 10, 1000);
+                    },
+                    100);
     public final String textFilteringConfig = this.get("text-filtering-config", "");
     public Optional<MinecraftServer.ServerResourcePackInfo> serverResourcePackInfo;
     public final boolean previewsChat = this.get("previews-chat", false);
     public final Settings<DedicatedServerProperties>.MutableValue<Integer> playerIdleTimeout = this.getMutable("player-idle-timeout", 0);
     public final Settings<DedicatedServerProperties>.MutableValue<Boolean> whiteList = this.getMutable("white-list", false);
-    private final DedicatedServerProperties.WorldGenProperties worldGenProperties = new DedicatedServerProperties.WorldGenProperties(this.get("level-seed", ""), this.get("generator-settings", (p_211543_) -> {
-        return GsonHelper.parse(!p_211543_.isEmpty() ? p_211543_ : "{}");
-    }, new JsonObject()), this.get("generate-structures", true), this.get("level-type", (p_211541_) -> {
-        return p_211541_.toLowerCase(Locale.ROOT);
-    }, WorldPresets.NORMAL.location().toString()));
-    @Nullable
-    private WorldGenSettings worldGenSettings;
+    private final DedicatedServerProperties.WorldGenProperties worldGenProperties =
+            new DedicatedServerProperties.WorldGenProperties(
+                    this.get("level-seed", ""),
+                    this.get(
+                            "generator-settings",
+                            p_211543_ -> {
+                                return GsonHelper.parse(!p_211543_.isEmpty() ? p_211543_ : "{}");
+                            },
+                            new JsonObject()),
+                    this.get("generate-structures", true),
+                    this.get(
+                            "level-type",
+                            p_211541_ -> {
+                                return p_211541_.toLowerCase(Locale.ROOT);
+                            },
+                            WorldPresets.NORMAL.location().toString()));
+    @Nullable private WorldGenSettings worldGenSettings;
 
     public DedicatedServerProperties(Properties pProperties) {
         super(pProperties);
-        this.serverResourcePackInfo = getServerPackInfo(this.get("resource-pack", ""), this.get("resource-pack-sha1", ""), this.getLegacyString("resource-pack-hash"), this.get("require-resource-pack", false), this.get("resource-pack-prompt", ""));
+        this.serverResourcePackInfo =
+                getServerPackInfo(this.get("resource-pack", ""), this.get("resource-pack-sha1", ""), this.getLegacyString("resource-pack-hash"), this.get("require-resource-pack", false), this.get("resource-pack-prompt", ""));
     }
 
     public static DedicatedServerProperties fromFile(Path pPath) {
@@ -169,26 +191,34 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         public WorldGenSettings create(RegistryAccess pRegistryAccess) {
             long i = WorldGenSettings.parseSeed(this.levelSeed()).orElse(RandomSource.create().nextLong());
             Registry<WorldPreset> registry = pRegistryAccess.registryOrThrow(Registry.WORLD_PRESET_REGISTRY);
-            Holder<WorldPreset> holder = registry.getHolder(WorldPresets.NORMAL).or(() -> {
-                                                                                    return registry.holders().findAny();
-                                                                                })
-                                                 .orElseThrow(() -> {
-                                                     return new IllegalStateException("Invalid datapack contents: can't find default preset");
-                                                 });
-            Holder<WorldPreset> holder1 = Optional.ofNullable(ResourceLocation.tryParse(this.levelType)).map((p_214821_) -> {
-                                                                                                            return ResourceKey.create(Registry.WORLD_PRESET_REGISTRY, p_214821_);
-                                                                                                        })
-                                                  .or(() -> {
-                                                      return Optional.ofNullable(LEGACY_PRESET_NAMES.get(this.levelType));
-                                                  })
-                                                  .flatMap(registry::getHolder)
-                                                  .orElseGet(() -> {
-                                                      DedicatedServerProperties.LOGGER.warn("Failed to parse level-type {}, defaulting to {}", this.levelType, holder.unwrapKey().map((p_214819_) -> {
-                                                                                                                                                                                     return p_214819_.location().toString();
-                                                                                                                                                                                 })
-                                                                                                                                                                       .orElse("[unnamed]"));
-                                                      return holder;
-                                                  });
+            Holder<WorldPreset> holder =
+                    registry.getHolder(WorldPresets.NORMAL)
+                            .or(() -> {
+                                return registry.holders().findAny();
+                            })
+                            .orElseThrow(() -> {
+                                return new IllegalStateException("Invalid datapack contents: can't find default preset");
+                            });
+            Holder<WorldPreset> holder1 =
+                    Optional.ofNullable(ResourceLocation.tryParse(this.levelType))
+                            .map(p_214821_ -> {
+                                return ResourceKey.create(Registry.WORLD_PRESET_REGISTRY, p_214821_);
+                            })
+                            .or(() -> {
+                                return Optional.ofNullable(LEGACY_PRESET_NAMES.get(this.levelType));
+                            })
+                            .flatMap(registry::getHolder)
+                            .orElseGet(() -> {
+                                DedicatedServerProperties.LOGGER.warn(
+                                        "Failed to parse level-type {}, defaulting to {}",
+                                        this.levelType,
+                                        holder.unwrapKey()
+                                                .map(p_214819_ -> {
+                                                    return p_214819_.location().toString();
+                                                })
+                                                .orElse("[unnamed]"));
+                                return holder;
+                            });
             WorldGenSettings worldgensettings = holder1.value().createWorldGenSettings(i, this.generateStructures, false);
             if (holder1.is(WorldPresets.FLAT)) {
                 RegistryOps<JsonElement> registryops = RegistryOps.create(JsonOps.INSTANCE, pRegistryAccess);

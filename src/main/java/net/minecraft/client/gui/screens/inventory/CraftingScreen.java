@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screens.inventory;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
@@ -31,11 +32,21 @@ public class CraftingScreen extends AbstractContainerScreen<CraftingMenu> implem
         this.widthTooNarrow = this.width < 379;
         this.recipeBookComponent.init(this.width, this.height, this.minecraft, this.widthTooNarrow, this.menu);
         this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
-        this.addRenderableWidget(new ImageButton(this.leftPos + 5, this.height / 2 - 49, 20, 18, 0, 0, 19, RECIPE_BUTTON_LOCATION, (p_98484_) -> {
-            this.recipeBookComponent.toggleVisibility();
-            this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
-            ((ImageButton) p_98484_).setPosition(this.leftPos + 5, this.height / 2 - 49);
-        }));
+        this.addRenderableWidget(
+                new ImageButton(
+                        this.leftPos + 5,
+                        this.height / 2 - 49,
+                        20,
+                        18,
+                        0,
+                        0,
+                        19,
+                        RECIPE_BUTTON_LOCATION,
+                        p_98484_ -> {
+                            this.recipeBookComponent.toggleVisibility();
+                            this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
+                            ((ImageButton) p_98484_).setPosition(this.leftPos + 5, this.height / 2 - 49);
+                        }));
         this.addWidget(this.recipeBookComponent);
         this.setInitialFocus(this.recipeBookComponent);
         this.titleLabelX = 29;

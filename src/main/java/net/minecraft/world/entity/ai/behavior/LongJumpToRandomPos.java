@@ -2,13 +2,7 @@ package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Function;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.server.level.ServerLevel;
@@ -32,6 +26,15 @@ import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
+
 public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
     protected static final int FIND_JUMP_TRIES = 20;
     private static final int PREPARE_JUMP_DURATION = 40;
@@ -44,17 +47,22 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
     protected final float maxJumpVelocity;
     protected List<LongJumpToRandomPos.PossibleJump> jumpCandidates = Lists.newArrayList();
     protected Optional<net.minecraft.world.phys.SectorVec3> initialPosition = Optional.empty();
-    @Nullable
-    protected Vec3 chosenJump;
+    @Nullable protected Vec3 chosenJump;
     protected int findJumpTries;
     protected long prepareJumpStart;
     private Function<E, SoundEvent> getJumpSound;
     private final Predicate<BlockState> acceptableLandingSpot;
 
     public LongJumpToRandomPos(UniformInt pTimeBetweenLongJumps, int pMaxLongJumpHeight, int pMaxLongJumpWidth, float pMaxJumpVelocity, Function<E, SoundEvent> pGetJumpSound) {
-        this(pTimeBetweenLongJumps, pMaxLongJumpHeight, pMaxLongJumpWidth, pMaxJumpVelocity, pGetJumpSound, (p_217311_) -> {
-            return false;
-        });
+        this(
+                pTimeBetweenLongJumps,
+                pMaxLongJumpHeight,
+                pMaxLongJumpWidth,
+                pMaxJumpVelocity,
+                pGetJumpSound,
+                p_217311_ -> {
+                    return false;
+                });
     }
 
     public LongJumpToRandomPos(UniformInt pTimeBetweenLongJumps, int pMaxLongJumpHeight, int pMaxLongJumpWidth, float pMaxJumpVelocity, Function<E, SoundEvent> pGetJumpSound, Predicate<BlockState> pAcceptableLandingSpot) {
@@ -94,13 +102,21 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
         Int1088 i = blockpos.getX();
         int j = blockpos.getY();
         Int1088 k = blockpos.getZ();
-        this.jumpCandidates = BlockPos.betweenClosedStream(net.minecraft.world.level.WorldBounds.subtractBlockOffset(i, this.maxLongJumpWidth), j - this.maxLongJumpHeight, net.minecraft.world.level.WorldBounds.subtractBlockOffset(k, this.maxLongJumpWidth), net.minecraft.world.level.WorldBounds.addBlockOffset(i, this.maxLongJumpWidth), j + this.maxLongJumpHeight, net.minecraft.world.level.WorldBounds.addBlockOffset(k, this.maxLongJumpWidth)).filter((p_217317_) -> {
-                                                                                                                                                                                                                                  return !p_217317_.equals(blockpos);
-                                                                                                                                                                                                                              })
-                                      .map((p_217314_) -> {
-                                          return new LongJumpToRandomPos.PossibleJump(p_217314_.immutable(), Mth.ceil(blockpos.distSqr(p_217314_)));
-                                      })
-                                      .collect(Collectors.toCollection(Lists::newArrayList));
+        this.jumpCandidates =
+                BlockPos.betweenClosedStream(
+                                net.minecraft.world.level.WorldBounds.subtractBlockOffset(i, this.maxLongJumpWidth),
+                                j - this.maxLongJumpHeight,
+                                net.minecraft.world.level.WorldBounds.subtractBlockOffset(k, this.maxLongJumpWidth),
+                                net.minecraft.world.level.WorldBounds.addBlockOffset(i, this.maxLongJumpWidth),
+                                j + this.maxLongJumpHeight,
+                                net.minecraft.world.level.WorldBounds.addBlockOffset(k, this.maxLongJumpWidth))
+                        .filter(p_217317_ -> {
+                            return !p_217317_.equals(blockpos);
+                        })
+                        .map(p_217314_ -> {
+                            return new LongJumpToRandomPos.PossibleJump(p_217314_.immutable(), Mth.ceil(blockpos.distSqr(p_217314_)));
+                        })
+                        .collect(Collectors.toCollection(Lists::newArrayList));
     }
 
     protected void tick(ServerLevel pLevel, E pOwner, long pGameTime) {
@@ -134,8 +150,7 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
                     continue;
                 }
 
-                net.minecraft.world.phys.SectorVec3 vec3 = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.5D,
-                        (double) blockpos.getY() + 0.5D, blockpos.getZ(), 0.5D);
+                net.minecraft.world.phys.SectorVec3 vec3 = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.5D, (double) blockpos.getY() + 0.5D, blockpos.getZ(), 0.5D);
                 Vec3 vec31 = this.calculateOptimalJumpVector(pEntity, vec3);
                 if (vec31 == null) {
                     continue;
@@ -255,8 +270,7 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
         for (int j = 0; j < i; ++j) {
             vec32 = j == i - 1 ? p_147666_ : vec32.add(vec31.scale(d0 * (double) 0.9F));
             net.minecraft.world.phys.SectorVec3 position = p_147664_.sectorPosition().add(vec32.x, vec32.y, vec32.z);
-            AABB aabb = AABB.fromSectorBounds(net.minecraft.world.phys.SectorAABB.around(position,
-                    (double) entitydimensions.width, (double) entitydimensions.height));
+            AABB aabb = AABB.fromSectorBounds(net.minecraft.world.phys.SectorAABB.around(position, (double) entitydimensions.width, (double) entitydimensions.height));
             if (!p_147664_.level.noCollision(p_147664_, aabb)) {
                 return false;
             }

@@ -3,9 +3,7 @@ package net.minecraft.client.gui.screens.inventory;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.List;
-import java.util.Optional;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -28,30 +26,33 @@ import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.List;
+import java.util.Optional;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
     static final ResourceLocation BEACON_LOCATION = new ResourceLocation("textures/gui/container/beacon.png");
     private static final Component PRIMARY_EFFECT_LABEL = Component.translatable("block.minecraft.beacon.primary");
     private static final Component SECONDARY_EFFECT_LABEL = Component.translatable("block.minecraft.beacon.secondary");
     private final List<BeaconScreen.BeaconButton> beaconButtons = Lists.newArrayList();
-    @Nullable
-    MobEffect primary;
-    @Nullable
-    MobEffect secondary;
+    @Nullable MobEffect primary;
+    @Nullable MobEffect secondary;
 
     public BeaconScreen(final BeaconMenu pMenu, Inventory pPlayerInventory, Component pTitle) {
         super(pMenu, pPlayerInventory, pTitle);
         this.imageWidth = 230;
         this.imageHeight = 219;
-        pMenu.addSlotListener(new ContainerListener() {
-            public void slotChanged(AbstractContainerMenu p_97973_, int p_97974_, ItemStack p_97975_) {
-            }
+        pMenu.addSlotListener(
+                new ContainerListener() {
+                    public void slotChanged(AbstractContainerMenu p_97973_, int p_97974_, ItemStack p_97975_) {}
 
-            public void dataChanged(AbstractContainerMenu p_169628_, int p_169629_, int p_169630_) {
-                BeaconScreen.this.primary = pMenu.getPrimaryEffect();
-                BeaconScreen.this.secondary = pMenu.getSecondaryEffect();
-            }
-        });
+                    public void dataChanged(AbstractContainerMenu p_169628_, int p_169629_, int p_169630_) {
+                        BeaconScreen.this.primary = pMenu.getPrimaryEffect();
+                        BeaconScreen.this.secondary = pMenu.getSecondaryEffect();
+                    }
+                });
     }
 
     private <T extends AbstractWidget & BeaconScreen.BeaconButton> void addBeaconButton(T pBeaconButton) {
@@ -100,7 +101,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
 
     void updateButtons() {
         int i = this.menu.getLevels();
-        this.beaconButtons.forEach((p_169615_) -> {
+        this.beaconButtons.forEach(p_169615_ -> {
             p_169615_.updateStatus(i);
         });
     }
@@ -158,8 +159,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
             BeaconScreen.this.minecraft.player.closeContainer();
         }
 
-        public void updateStatus(int pBeaconTier) {
-        }
+        public void updateStatus(int pBeaconTier) {}
     }
 
     @OnlyIn(Dist.CLIENT)

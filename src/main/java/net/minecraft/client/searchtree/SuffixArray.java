@@ -3,6 +3,7 @@ package net.minecraft.client.searchtree;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
+
 import it.unimi.dsi.fastutil.Arrays;
 import it.unimi.dsi.fastutil.Swapper;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
@@ -10,12 +11,15 @@ import it.unimi.dsi.fastutil.ints.IntComparator;
 import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
+
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
+import org.slf4j.Logger;
+
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import org.slf4j.Logger;
 
 @OnlyIn(Dist.CLIENT)
 public class SuffixArray<T> {
@@ -54,22 +58,24 @@ public class SuffixArray<T> {
         int[] aint1 = new int[i];
         int[] aint2 = new int[i];
         int[] aint3 = new int[i];
-        IntComparator intcomparator = (p_194458_, p_194459_) -> {
-            return aint1[p_194458_] == aint1[p_194459_] ? Integer.compare(aint2[p_194458_], aint2[p_194459_]) : Integer.compare(aint1[p_194458_], aint1[p_194459_]);
-        };
-        Swapper swapper = (p_194464_, p_194465_) -> {
-            if (p_194464_ != p_194465_) {
-                int i2 = aint1[p_194464_];
-                aint1[p_194464_] = aint1[p_194465_];
-                aint1[p_194465_] = i2;
-                i2 = aint2[p_194464_];
-                aint2[p_194464_] = aint2[p_194465_];
-                aint2[p_194465_] = i2;
-                i2 = aint3[p_194464_];
-                aint3[p_194464_] = aint3[p_194465_];
-                aint3[p_194465_] = i2;
-            }
-        };
+        IntComparator intcomparator =
+                (p_194458_, p_194459_) -> {
+                    return aint1[p_194458_] == aint1[p_194459_] ? Integer.compare(aint2[p_194458_], aint2[p_194459_]) : Integer.compare(aint1[p_194458_], aint1[p_194459_]);
+                };
+        Swapper swapper =
+                (p_194464_, p_194465_) -> {
+                    if (p_194464_ != p_194465_) {
+                        int i2 = aint1[p_194464_];
+                        aint1[p_194464_] = aint1[p_194465_];
+                        aint1[p_194465_] = i2;
+                        i2 = aint2[p_194464_];
+                        aint2[p_194464_] = aint2[p_194465_];
+                        aint2[p_194465_] = i2;
+                        i2 = aint3[p_194464_];
+                        aint3[p_194464_] = aint3[p_194465_];
+                        aint3[p_194465_] = i2;
+                    }
+                };
 
         for (int j = 0; j < i; ++j) {
             aint[j] = this.chars.getInt(j);

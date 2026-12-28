@@ -6,7 +6,7 @@ import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.gui.RealmsDataFetcher;
 import com.mojang.realmsclient.gui.task.DataFetcher;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.gui.GuiComponent;
@@ -16,13 +16,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class RealmsNotificationsScreen extends RealmsScreen {
     private static final ResourceLocation INVITE_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/invite_icon.png");
     private static final ResourceLocation TRIAL_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/trial_icon.png");
     private static final ResourceLocation NEWS_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/news_notification_mainscreen.png");
-    @Nullable
-    private DataFetcher.Subscription realmsDataSubscription;
+    @Nullable private DataFetcher.Subscription realmsDataSubscription;
     private volatile int numberOfPendingInvites;
     static boolean checkedMcoAvailability;
     private static boolean trialAvailable;
@@ -56,16 +57,22 @@ public class RealmsNotificationsScreen extends RealmsScreen {
 
     private DataFetcher.Subscription initDataFetcher(RealmsDataFetcher pDataFetcher) {
         DataFetcher.Subscription datafetcher$subscription = pDataFetcher.dataFetcher.createSubscription();
-        datafetcher$subscription.subscribe(pDataFetcher.pendingInvitesTask, (p_239521_) -> {
-            this.numberOfPendingInvites = p_239521_;
-        });
-        datafetcher$subscription.subscribe(pDataFetcher.trialAvailabilityTask, (p_239494_) -> {
-            trialAvailable = p_239494_;
-        });
-        datafetcher$subscription.subscribe(pDataFetcher.newsTask, (p_238946_) -> {
-            pDataFetcher.newsManager.updateUnreadNews(p_238946_);
-            hasUnreadNews = pDataFetcher.newsManager.hasUnreadNews();
-        });
+        datafetcher$subscription.subscribe(
+                pDataFetcher.pendingInvitesTask,
+                p_239521_ -> {
+                    this.numberOfPendingInvites = p_239521_;
+                });
+        datafetcher$subscription.subscribe(
+                pDataFetcher.trialAvailabilityTask,
+                p_239494_ -> {
+                    trialAvailable = p_239494_;
+                });
+        datafetcher$subscription.subscribe(
+                pDataFetcher.newsTask,
+                p_238946_ -> {
+                    pDataFetcher.newsManager.updateUnreadNews(p_238946_);
+                    hasUnreadNews = pDataFetcher.newsManager.hasUnreadNews();
+                });
         return datafetcher$subscription;
     }
 
@@ -81,25 +88,26 @@ public class RealmsNotificationsScreen extends RealmsScreen {
         if (!checkedMcoAvailability) {
             checkedMcoAvailability = true;
             (new Thread("Realms Notification Availability checker #1") {
-                public void run() {
-                    RealmsClient realmsclient = RealmsClient.create();
+                        public void run() {
+                            RealmsClient realmsclient = RealmsClient.create();
 
-                    try {
-                        RealmsClient.CompatibleVersionResponse realmsclient$compatibleversionresponse = realmsclient.clientCompatible();
-                        if (realmsclient$compatibleversionresponse != RealmsClient.CompatibleVersionResponse.COMPATIBLE) {
-                            return;
+                            try {
+                                RealmsClient.CompatibleVersionResponse realmsclient$compatibleversionresponse = realmsclient.clientCompatible();
+                                if (realmsclient$compatibleversionresponse != RealmsClient.CompatibleVersionResponse.COMPATIBLE) {
+                                    return;
+                                }
+                            } catch (RealmsServiceException realmsserviceexception) {
+                                if (realmsserviceexception.httpResultCode != 401) {
+                                    RealmsNotificationsScreen.checkedMcoAvailability = false;
+                                }
+
+                                return;
+                            }
+
+                            RealmsNotificationsScreen.validClient = true;
                         }
-                    } catch (RealmsServiceException realmsserviceexception) {
-                        if (realmsserviceexception.httpResultCode != 401) {
-                            RealmsNotificationsScreen.checkedMcoAvailability = false;
-                        }
-
-                        return;
-                    }
-
-                    RealmsNotificationsScreen.validClient = true;
-                }
-            }).start();
+                    })
+                    .start();
         }
     }
 

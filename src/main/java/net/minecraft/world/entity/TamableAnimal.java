@@ -1,8 +1,5 @@
 package net.minecraft.world.entity;
 
-import java.util.Optional;
-import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -18,6 +15,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.scores.Team;
+
+import java.util.Optional;
+import java.util.UUID;
+
+import javax.annotation.Nullable;
 
 public abstract class TamableAnimal extends Animal implements OwnableEntity {
     protected static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(TamableAnimal.class, EntityDataSerializers.BYTE);
@@ -81,7 +83,13 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
             double d0 = this.random.nextGaussian() * 0.02D;
             double d1 = this.random.nextGaussian() * 0.02D;
             double d2 = this.random.nextGaussian() * 0.02D;
-            this.level.addParticle(particleoptions, this.particlePosition((2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth(), this.random.nextDouble() * (double) this.getBbHeight() + 0.5D, (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth()), d0, d1, d2);
+            this.level.addParticle(
+                    particleoptions,
+                    this.particlePosition(
+                            (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth(), this.random.nextDouble() * (double) this.getBbHeight() + 0.5D, (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth()),
+                    d0,
+                    d1,
+                    d2);
         }
     }
 
@@ -110,8 +118,7 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
         this.reassessTameGoals();
     }
 
-    protected void reassessTameGoals() {
-    }
+    protected void reassessTameGoals() {}
 
     public boolean isInSittingPose() {
         return (this.entityData.get(DATA_FLAGS_ID) & 1) != 0;

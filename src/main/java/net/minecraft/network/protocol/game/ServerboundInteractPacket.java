@@ -1,7 +1,5 @@
 package net.minecraft.network.protocol.game;
 
-import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.level.ServerLevel;
@@ -9,22 +7,26 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.function.Function;
+
+import javax.annotation.Nullable;
+
 public class ServerboundInteractPacket implements Packet<ServerGamePacketListener> {
     private final int entityId;
     private final ServerboundInteractPacket.Action action;
     private final boolean usingSecondaryAction;
-    static final ServerboundInteractPacket.Action ATTACK_ACTION = new ServerboundInteractPacket.Action() {
-        public ServerboundInteractPacket.ActionType getType() {
-            return ServerboundInteractPacket.ActionType.ATTACK;
-        }
+    static final ServerboundInteractPacket.Action ATTACK_ACTION =
+            new ServerboundInteractPacket.Action() {
+                public ServerboundInteractPacket.ActionType getType() {
+                    return ServerboundInteractPacket.ActionType.ATTACK;
+                }
 
-        public void dispatch(ServerboundInteractPacket.Handler p_179624_) {
-            p_179624_.onAttack();
-        }
+                public void dispatch(ServerboundInteractPacket.Handler p_179624_) {
+                    p_179624_.onAttack();
+                }
 
-        public void write(FriendlyByteBuf p_179622_) {
-        }
-    };
+                public void write(FriendlyByteBuf p_179622_) {}
+            };
 
     private ServerboundInteractPacket(int pEntityId, boolean pUsingSecondaryAction, ServerboundInteractPacket.Action pAction) {
         this.entityId = pEntityId;
@@ -85,7 +87,7 @@ public class ServerboundInteractPacket implements Packet<ServerGamePacketListene
 
     static enum ActionType {
         INTERACT(ServerboundInteractPacket.InteractionAction::new),
-        ATTACK((p_179639_) -> {
+        ATTACK(p_179639_ -> {
             return ServerboundInteractPacket.ATTACK_ACTION;
         }),
         INTERACT_AT(ServerboundInteractPacket.InteractionAtLocationAction::new);

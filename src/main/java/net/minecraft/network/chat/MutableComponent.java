@@ -1,21 +1,23 @@
 package net.minecraft.network.chat;
 
 import com.google.common.collect.Lists;
-import java.util.List;
-import java.util.Objects;
-import java.util.function.UnaryOperator;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.locale.Language;
 import net.minecraft.util.FormattedCharSequence;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.function.UnaryOperator;
+
+import javax.annotation.Nullable;
 
 public class MutableComponent implements Component {
     private final ComponentContents contents;
     private final List<Component> siblings;
     private Style style;
     private FormattedCharSequence visualOrderText = FormattedCharSequence.EMPTY;
-    @Nullable
-    private Language decomposedWith;
+    @Nullable private Language decomposedWith;
 
     MutableComponent(ComponentContents pContents, List<Component> pSiblings, Style pStyle) {
         this.contents = pContents;

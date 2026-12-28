@@ -6,13 +6,15 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
-import java.util.IdentityHashMap;
-import java.util.Map;
-import java.util.Optional;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.WritableRegistry;
+
+import java.util.IdentityHashMap;
+import java.util.Map;
+import java.util.Optional;
 
 public class RegistryLoader {
     private final RegistryResourceAccess resources;
@@ -27,11 +29,13 @@ public class RegistryLoader {
         DataResult<WritableRegistry<E>> dataresult = DataResult.success(p_206763_, Lifecycle.stable());
 
         for (Map.Entry<ResourceKey<E>, RegistryResourceAccess.EntryThunk<E>> entry : map.entrySet()) {
-            dataresult = dataresult.flatMap((p_214227_) -> {
-                return this.overrideElementFromResources(p_214227_, p_206764_, p_206765_, entry.getKey(), Optional.of(entry.getValue()), p_206766_).map((p_206761_) -> {
-                    return p_214227_;
-                });
-            });
+            dataresult =
+                    dataresult.flatMap(p_214227_ -> {
+                        return this.overrideElementFromResources(p_214227_, p_206764_, p_206765_, entry.getKey(), Optional.of(entry.getValue()), p_206766_)
+                                .map(p_206761_ -> {
+                                    return p_214227_;
+                                });
+                    });
         }
 
         return dataresult.setPartial(p_206763_);
@@ -42,7 +46,8 @@ public class RegistryLoader {
         return this.overrideElementFromResources(p_206768_, p_206769_, p_206770_, p_206771_, optional, p_206772_);
     }
 
-    private <E> DataResult<Holder<E>> overrideElementFromResources(WritableRegistry<E> p_214229_, ResourceKey<? extends Registry<E>> p_214230_, Codec<E> p_214231_, ResourceKey<E> p_214232_, Optional<RegistryResourceAccess.EntryThunk<E>> p_214233_, DynamicOps<JsonElement> p_214234_) {
+    private <E> DataResult<Holder<E>> overrideElementFromResources(
+            WritableRegistry<E> p_214229_, ResourceKey<? extends Registry<E>> p_214230_, Codec<E> p_214231_, ResourceKey<E> p_214232_, Optional<RegistryResourceAccess.EntryThunk<E>> p_214233_, DynamicOps<JsonElement> p_214234_) {
         RegistryLoader.ReadCache<E> readcache = this.readCache(p_214230_);
         DataResult<Holder<E>> dataresult = readcache.values.get(p_214232_);
         if (dataresult != null) {
@@ -65,9 +70,10 @@ public class RegistryLoader {
                     p_214229_.registerOrOverride(parsedentry.fixedId(), p_214232_, parsedentry.value(), dataresult2.lifecycle());
                 }
 
-                dataresult1 = dataresult2.map((p_206756_) -> {
-                    return holder;
-                });
+                dataresult1 =
+                        dataresult2.map(p_206756_ -> {
+                            return holder;
+                        });
             }
 
             readcache.values.put(p_214232_, dataresult1);
@@ -76,9 +82,12 @@ public class RegistryLoader {
     }
 
     private <E> RegistryLoader.ReadCache<E> readCache(ResourceKey<? extends Registry<E>> p_206774_) {
-        return (RegistryLoader.ReadCache<E>) this.readCache.computeIfAbsent(p_206774_, (p_206782_) -> {
-            return new RegistryLoader.ReadCache();
-        });
+        return (RegistryLoader.ReadCache<E>)
+                this.readCache.computeIfAbsent(
+                        p_206774_,
+                        p_206782_ -> {
+                            return new RegistryLoader.ReadCache();
+                        });
     }
 
     public RegistryLoader.Bound bind(RegistryAccess.Writable p_206758_) {
@@ -86,15 +95,15 @@ public class RegistryLoader {
     }
 
     public static record Bound(RegistryAccess.Writable access, RegistryLoader loader) {
-      public <E> DataResult<? extends Registry<E>> overrideRegistryFromResources(ResourceKey<? extends Registry<E>> p_206790_, Codec<E> p_206791_, DynamicOps<JsonElement> p_206792_) {
-          WritableRegistry<E> writableregistry = this.access.ownedWritableRegistryOrThrow(p_206790_);
-          return this.loader.overrideRegistryFromResources(writableregistry, p_206790_, p_206791_, p_206792_);
-      }
+        public <E> DataResult<? extends Registry<E>> overrideRegistryFromResources(ResourceKey<? extends Registry<E>> p_206790_, Codec<E> p_206791_, DynamicOps<JsonElement> p_206792_) {
+            WritableRegistry<E> writableregistry = this.access.ownedWritableRegistryOrThrow(p_206790_);
+            return this.loader.overrideRegistryFromResources(writableregistry, p_206790_, p_206791_, p_206792_);
+        }
 
-      public <E> DataResult<Holder<E>> overrideElementFromResources(ResourceKey<? extends Registry<E>> p_206794_, Codec<E> p_206795_, ResourceKey<E> p_206796_, DynamicOps<JsonElement> p_206797_) {
-          WritableRegistry<E> writableregistry = this.access.ownedWritableRegistryOrThrow(p_206794_);
-          return this.loader.overrideElementFromResources(writableregistry, p_206794_, p_206795_, p_206796_, p_206797_);
-      }
+        public <E> DataResult<Holder<E>> overrideElementFromResources(ResourceKey<? extends Registry<E>> p_206794_, Codec<E> p_206795_, ResourceKey<E> p_206796_, DynamicOps<JsonElement> p_206797_) {
+            WritableRegistry<E> writableregistry = this.access.ownedWritableRegistryOrThrow(p_206794_);
+            return this.loader.overrideElementFromResources(writableregistry, p_206794_, p_206795_, p_206796_, p_206797_);
+        }
     }
 
     static final class ReadCache<E> {

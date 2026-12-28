@@ -1,8 +1,7 @@
 package net.minecraft.world.level.levelgen.structure.pools;
 
 import com.mojang.serialization.Codec;
-import java.util.Collections;
-import java.util.List;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.RandomSource;
@@ -14,10 +13,14 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
+import java.util.Collections;
+import java.util.List;
+
 public class EmptyPoolElement extends StructurePoolElement {
-    public static final Codec<EmptyPoolElement> CODEC = Codec.unit(() -> {
-        return EmptyPoolElement.INSTANCE;
-    });
+    public static final Codec<EmptyPoolElement> CODEC =
+            Codec.unit(() -> {
+                return EmptyPoolElement.INSTANCE;
+            });
     public static final EmptyPoolElement INSTANCE = new EmptyPoolElement();
 
     private EmptyPoolElement() {
@@ -36,7 +39,17 @@ public class EmptyPoolElement extends StructurePoolElement {
         throw new IllegalStateException("Invalid call to EmtyPoolElement.getBoundingBox, filter me!");
     }
 
-    public boolean place(StructureTemplateManager p_227158_, WorldGenLevel p_227159_, StructureManager p_227160_, ChunkGenerator p_227161_, BlockPos p_227162_, BlockPos p_227163_, Rotation p_227164_, BoundingBox p_227165_, RandomSource p_227166_, boolean p_227167_) {
+    public boolean place(
+            StructureTemplateManager p_227158_,
+            WorldGenLevel p_227159_,
+            StructureManager p_227160_,
+            ChunkGenerator p_227161_,
+            BlockPos p_227162_,
+            BlockPos p_227163_,
+            Rotation p_227164_,
+            BoundingBox p_227165_,
+            RandomSource p_227166_,
+            boolean p_227167_) {
         return true;
     }
 

@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.placement;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.Registry;
 
 public interface PlacementModifierType<P extends PlacementModifier> {
@@ -23,8 +24,11 @@ public interface PlacementModifierType<P extends PlacementModifier> {
     Codec<P> codec();
 
     private static <P extends PlacementModifier> PlacementModifierType<P> register(String pName, Codec<P> pCodec) {
-        return Registry.register(Registry.PLACEMENT_MODIFIERS, pName, () -> {
-            return pCodec;
-        });
+        return Registry.register(
+                Registry.PLACEMENT_MODIFIERS,
+                pName,
+                () -> {
+                    return pCodec;
+                });
     }
 }

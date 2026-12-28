@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.ai.goal;
 
-import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,6 +14,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.SectorVec3;
+
+import java.util.EnumSet;
 
 public class FollowOwnerGoal extends Goal {
     public static final int TELEPORT_WHEN_DISTANCE_IS = 12;
@@ -121,8 +122,7 @@ public class FollowOwnerGoal extends Goal {
         } else if (!this.canTeleportTo(new BlockPos(pX, pY, pZ))) {
             return false;
         } else {
-            this.tamable.moveTo(SectorVec3.fromBlockAndFraction(pX, 0.5D, (double) pY, pZ, 0.5D),
-                    this.tamable.getYRot(), this.tamable.getXRot());
+            this.tamable.moveTo(SectorVec3.fromBlockAndFraction(pX, 0.5D, (double) pY, pZ, 0.5D), this.tamable.getYRot(), this.tamable.getXRot());
             this.navigation.stop();
             return true;
         }

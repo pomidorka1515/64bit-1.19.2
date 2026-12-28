@@ -2,15 +2,11 @@ package net.minecraft.world.level.saveddata;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Consumer;
+import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
-import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.Lifecycle;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
@@ -21,36 +17,43 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.LongArrayTag;
 import net.minecraft.nbt.LongTag;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
-import net.minecraft.server.Bootstrap;
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiRecord;
 import net.minecraft.world.entity.ai.village.poi.PoiSection;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.DataPackConfig;
 import net.minecraft.world.level.ForcedChunksSavedData;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.LevelSettings;
-import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.DataPackConfig;
-import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.chunk.storage.SectionStorage;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
-import net.minecraft.world.level.storage.PrimaryLevelData;
-import net.minecraft.world.level.storage.LevelVersion;
 import net.minecraft.world.level.saveddata.maps.MapFrame;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+import net.minecraft.world.level.storage.LevelVersion;
+import net.minecraft.world.level.storage.PrimaryLevelData;
 import net.minecraft.world.ticks.SavedTick;
 import net.minecraft.world.ticks.TickPriority;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
 
 class SavedDataTest {
     @TempDir Path directory;
@@ -93,16 +96,19 @@ class SavedDataTest {
         CompoundTag position = new CompoundTag();
         NbtUtils.writeInt1088(position, "x", Int1088.ZERO);
         NbtUtils.writeInt1088(position, "z", Int1088.ZERO);
-        rejectAxes(position, "x", "z", malformed -> {
-            ListTag list = new ListTag();
-            list.add(malformed);
-            CompoundTag tag = new CompoundTag();
-            tag.put("Forced", list);
-            ForcedChunksSavedData.load(tag);
-        });
+        rejectAxes(
+                position,
+                "x",
+                "z",
+                malformed -> {
+                    ListTag list = new ListTag();
+                    list.add(malformed);
+                    CompoundTag tag = new CompoundTag();
+                    tag.put("Forced", list);
+                    ForcedChunksSavedData.load(tag);
+                });
         for (String axis : new String[] {"x", "z"}) {
-            for (Int1088 outside : new Int1088[] {ChunkPos.MIN_CHUNK_COORDINATE.subtractSaturated(Int1088.ONE),
-                    ChunkPos.MAX_CHUNK_COORDINATE.addSaturated(Int1088.ONE), Int1088.MIN, Int1088.MAX}) {
+            for (Int1088 outside : new Int1088[] {ChunkPos.MIN_CHUNK_COORDINATE.subtractSaturated(Int1088.ONE), ChunkPos.MAX_CHUNK_COORDINATE.addSaturated(Int1088.ONE), Int1088.MIN, Int1088.MAX}) {
                 CompoundTag malformed = position.copy();
                 NbtUtils.writeInt1088(malformed, axis, outside);
                 ListTag list = new ListTag();
@@ -173,8 +179,7 @@ class SavedDataTest {
         var sectionCodec = PoiSection.codec(() -> {});
         var readColumn = SectionStorage.class.getDeclaredMethod("readColumn", ChunkPos.class, DynamicOps.class, Object.class);
         readColumn.setAccessible(true);
-        try (SectionStorage<PoiSection> storage = new SectionStorage<>(directory.resolve("poi"),
-                PoiSection::codec, PoiSection::new, false, registries, LevelHeightAccessor.create(0, 16))) {
+        try (SectionStorage<PoiSection> storage = new SectionStorage<>(directory.resolve("poi"), PoiSection::codec, PoiSection::new, false, registries, LevelHeightAccessor.create(0, 16))) {
             for (Int1088 coordinate : coordinates()) {
                 BlockPos pos = new BlockPos(coordinate, 7, coordinate.not());
                 PoiRecord record = new PoiRecord(pos, type, () -> {});
@@ -202,8 +207,7 @@ class SavedDataTest {
                     malformed.getList("Records", Tag.TAG_COMPOUND).getCompound(0).getCompound("pos").putLongArray(axis, new long[16]);
                     assertTrue(sectionCodec.parse(ops, malformed).error().isPresent());
                     sections.put("0", malformed);
-                    var error = assertThrows(java.lang.reflect.InvocationTargetException.class,
-                            () -> readColumn.invoke(storage, new ChunkPos(pos), ops, column));
+                    var error = assertThrows(java.lang.reflect.InvocationTargetException.class, () -> readColumn.invoke(storage, new ChunkPos(pos), ops, column));
                     assertInstanceOf(RuntimeException.class, error.getCause());
                     assertTrue(error.getCause().getMessage().contains("LongArray[17]"));
                 }
@@ -236,8 +240,7 @@ class SavedDataTest {
     @Test
     void levelSpawnPersistsFullCoordinatesAndRejectsMissingOrApproximateAnchors() throws Exception {
         var registries = RegistryAccess.builtinCopy();
-        var settings = new LevelSettings("test", GameType.SURVIVAL, false, Difficulty.NORMAL, true,
-                new GameRules(), DataPackConfig.DEFAULT);
+        var settings = new LevelSettings("test", GameType.SURVIVAL, false, Difficulty.NORMAL, true, new GameRules(), DataPackConfig.DEFAULT);
         var worldgen = WorldPresets.createNormalWorldFromPreset(registries, 0, true, false);
         for (Int1088 coordinate : coordinates()) {
             PrimaryLevelData data = new PrimaryLevelData(settings, worldgen, Lifecycle.stable());
@@ -246,23 +249,23 @@ class SavedDataTest {
             CompoundTag tag = disk(data.createTag(registries, null));
             assertArrayShape(tag, "SpawnX", "SpawnZ");
             assertEquals(Tag.TAG_INT, tag.getTagType("SpawnY"));
-            Consumer<CompoundTag> read = encoded -> {
-                Dynamic<Tag> dynamic = new Dynamic<>(NbtOps.INSTANCE, encoded);
-                PrimaryLevelData loaded = PrimaryLevelData.parse(dynamic, null, settings, LevelVersion.parse(dynamic), worldgen, Lifecycle.stable());
-                CompoundTag saved = loaded.createTag(registries, null);
-                assertEquals(coordinate, NbtUtils.readInt1088(saved, "SpawnX"));
-                assertEquals(coordinate.not(), NbtUtils.readInt1088(saved, "SpawnZ"));
-                assertEquals(100, saved.getInt("SpawnY"));
-                assertEquals(45, saved.getFloat("SpawnAngle"));
-            };
+            Consumer<CompoundTag> read =
+                    encoded -> {
+                        Dynamic<Tag> dynamic = new Dynamic<>(NbtOps.INSTANCE, encoded);
+                        PrimaryLevelData loaded = PrimaryLevelData.parse(dynamic, null, settings, LevelVersion.parse(dynamic), worldgen, Lifecycle.stable());
+                        CompoundTag saved = loaded.createTag(registries, null);
+                        assertEquals(coordinate, NbtUtils.readInt1088(saved, "SpawnX"));
+                        assertEquals(coordinate.not(), NbtUtils.readInt1088(saved, "SpawnZ"));
+                        assertEquals(100, saved.getInt("SpawnY"));
+                        assertEquals(45, saved.getFloat("SpawnAngle"));
+                    };
             read.accept(tag);
             rejectAxes(tag, "SpawnX", "SpawnZ", read);
         }
     }
 
     private static List<Int1088> coordinates() {
-        List<Int1088> values = new ArrayList<>(List.of(Int1088.ZERO, Int1088.ONE, Int1088.fromLong(-1),
-                Int1088.MIN, Int1088.MAX, Int1088.ONE.shiftLeftSaturated(127)));
+        List<Int1088> values = new ArrayList<>(List.of(Int1088.ZERO, Int1088.ONE, Int1088.fromLong(-1), Int1088.MIN, Int1088.MAX, Int1088.ONE.shiftLeftSaturated(127)));
         for (int limb = 1; limb < Int1088.LIMBS; ++limb) {
             Int1088 value = Int1088.ONE.shiftLeftSaturated(limb * 64).addSaturated(Int1088.fromLong(7));
             values.add(value);
@@ -284,8 +287,7 @@ class SavedDataTest {
             missing.remove(axis);
             missing.putLong(axis + "Hi", 0);
             rejectUnchanged(missing, load);
-            for (Tag invalid : new Tag[] {LongTag.valueOf(0), new ListTag(),
-                    new LongArrayTag(new long[2]), new LongArrayTag(new long[16]), new LongArrayTag(new long[18])}) {
+            for (Tag invalid : new Tag[] {LongTag.valueOf(0), new ListTag(), new LongArrayTag(new long[2]), new LongArrayTag(new long[16]), new LongArrayTag(new long[18])}) {
                 CompoundTag malformed = tag.copy();
                 malformed.put(axis, invalid);
                 rejectUnchanged(malformed, load);

@@ -8,10 +8,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
+
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -27,20 +24,29 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+
 public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "012");
-    private static final DynamicCommandExceptionType ERROR_UNKNOWN_ATTRIBUTE = new DynamicCommandExceptionType((p_212392_) -> {
-        return Component.translatable("attribute.unknown", p_212392_);
-    });
-    private static final DynamicCommandExceptionType ERROR_INVALID_FEATURE = new DynamicCommandExceptionType((p_212385_) -> {
-        return Component.translatable("commands.place.feature.invalid", p_212385_);
-    });
-    private static final DynamicCommandExceptionType ERROR_INVALID_STRUCTURE = new DynamicCommandExceptionType((p_233264_) -> {
-        return Component.translatable("commands.place.structure.invalid", p_233264_);
-    });
-    private static final DynamicCommandExceptionType ERROR_INVALID_TEMPLATE_POOL = new DynamicCommandExceptionType((p_233252_) -> {
-        return Component.translatable("commands.place.jigsaw.invalid", p_233252_);
-    });
+    private static final DynamicCommandExceptionType ERROR_UNKNOWN_ATTRIBUTE =
+            new DynamicCommandExceptionType(p_212392_ -> {
+                return Component.translatable("attribute.unknown", p_212392_);
+            });
+    private static final DynamicCommandExceptionType ERROR_INVALID_FEATURE =
+            new DynamicCommandExceptionType(p_212385_ -> {
+                return Component.translatable("commands.place.feature.invalid", p_212385_);
+            });
+    private static final DynamicCommandExceptionType ERROR_INVALID_STRUCTURE =
+            new DynamicCommandExceptionType(p_233264_ -> {
+                return Component.translatable("commands.place.structure.invalid", p_233264_);
+            });
+    private static final DynamicCommandExceptionType ERROR_INVALID_TEMPLATE_POOL =
+            new DynamicCommandExceptionType(p_233252_ -> {
+                return Component.translatable("commands.place.jigsaw.invalid", p_233252_);
+            });
     final ResourceKey<? extends Registry<T>> registryKey;
 
     public ResourceKeyArgument(ResourceKey<? extends Registry<T>> pRegistryKey) {
@@ -65,16 +71,20 @@ public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
 
     private static <T> Holder<T> getRegistryKeyType(CommandContext<CommandSourceStack> p_233256_, String p_233257_, ResourceKey<Registry<T>> p_233258_, DynamicCommandExceptionType p_233259_) throws CommandSyntaxException {
         ResourceKey<T> resourcekey = getRegistryType(p_233256_, p_233257_, p_233258_, p_233259_);
-        return getRegistry(p_233256_, p_233258_).getHolder(resourcekey).orElseThrow(() -> {
-            return p_233259_.create(resourcekey.location());
-        });
+        return getRegistry(p_233256_, p_233258_)
+                .getHolder(resourcekey)
+                .orElseThrow(() -> {
+                    return p_233259_.create(resourcekey.location());
+                });
     }
 
     public static Attribute getAttribute(CommandContext<CommandSourceStack> pContext, String pName) throws CommandSyntaxException {
         ResourceKey<Attribute> resourcekey = getRegistryType(pContext, pName, Registry.ATTRIBUTE_REGISTRY, ERROR_UNKNOWN_ATTRIBUTE);
-        return getRegistry(pContext, Registry.ATTRIBUTE_REGISTRY).getOptional(resourcekey).orElseThrow(() -> {
-            return ERROR_UNKNOWN_ATTRIBUTE.create(resourcekey.location());
-        });
+        return getRegistry(pContext, Registry.ATTRIBUTE_REGISTRY)
+                .getOptional(resourcekey)
+                .orElseThrow(() -> {
+                    return ERROR_UNKNOWN_ATTRIBUTE.create(resourcekey.location());
+                });
     }
 
     public static Holder<ConfiguredFeature<?, ?>> getConfiguredFeature(CommandContext<CommandSourceStack> pContext, String pName) throws CommandSyntaxException {

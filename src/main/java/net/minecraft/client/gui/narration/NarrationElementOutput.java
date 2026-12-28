@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.narration;
 
 import com.google.common.collect.ImmutableList;
+
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;

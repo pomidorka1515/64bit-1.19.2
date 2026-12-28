@@ -26,7 +26,14 @@ public interface EntityRendererProvider<T extends Entity> {
         private final EntityModelSet modelSet;
         private final Font font;
 
-        public Context(EntityRenderDispatcher pEntityRenderDispatcher, ItemRenderer pItemRenderer, BlockRenderDispatcher pBlockRenderDispatcher, ItemInHandRenderer pItemInHandRenderer, ResourceManager pResourceManager, EntityModelSet pModelSet, Font pFont) {
+        public Context(
+                EntityRenderDispatcher pEntityRenderDispatcher,
+                ItemRenderer pItemRenderer,
+                BlockRenderDispatcher pBlockRenderDispatcher,
+                ItemInHandRenderer pItemInHandRenderer,
+                ResourceManager pResourceManager,
+                EntityModelSet pModelSet,
+                Font pFont) {
             this.entityRenderDispatcher = pEntityRenderDispatcher;
             this.itemRenderer = pItemRenderer;
             this.blockRenderDispatcher = pBlockRenderDispatcher;

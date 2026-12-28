@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.blockpredicates;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.Registry;
 
 public interface BlockPredicateType<P extends BlockPredicate> {
@@ -20,8 +21,11 @@ public interface BlockPredicateType<P extends BlockPredicate> {
     Codec<P> codec();
 
     private static <P extends BlockPredicate> BlockPredicateType<P> register(String pName, Codec<P> pCodec) {
-        return Registry.register(Registry.BLOCK_PREDICATE_TYPES, pName, () -> {
-            return pCodec;
-        });
+        return Registry.register(
+                Registry.BLOCK_PREDICATE_TYPES,
+                pName,
+                () -> {
+                    return pCodec;
+                });
     }
 }

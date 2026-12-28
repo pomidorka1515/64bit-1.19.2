@@ -8,11 +8,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
-import java.lang.reflect.Type;
-import java.util.List;
-import java.util.function.BiFunction;
-import java.util.function.Consumer;
-import java.util.function.Predicate;
+
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -27,8 +23,15 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditions;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
+
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.mutable.MutableInt;
+
+import java.lang.reflect.Type;
+import java.util.List;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 public class LootPool {
     final LootPoolEntryContainer[] entries;
@@ -55,13 +58,15 @@ public class LootPool {
         MutableInt mutableint = new MutableInt();
 
         for (LootPoolEntryContainer lootpoolentrycontainer : this.entries) {
-            lootpoolentrycontainer.expand(p_79060_, (p_79048_) -> {
-                int k = p_79048_.getWeight(p_79060_.getLuck());
-                if (k > 0) {
-                    list.add(p_79048_);
-                    mutableint.add(k);
-                }
-            });
+            lootpoolentrycontainer.expand(
+                    p_79060_,
+                    p_79048_ -> {
+                        int k = p_79048_.getWeight(p_79060_.getLuck());
+                        if (k > 0) {
+                            list.add(p_79048_);
+                            mutableint.add(k);
+                        }
+                    });
         }
 
         int i = list.size();

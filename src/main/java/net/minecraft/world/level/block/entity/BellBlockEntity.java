@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block.entity;
 
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -16,9 +15,12 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.SectorVec3;
+
 import org.apache.commons.lang3.mutable.MutableInt;
+
+import java.util.List;
 
 public class BellBlockEntity extends BlockEntity {
     private static final int DURATION = 50;
@@ -127,31 +129,33 @@ public class BellBlockEntity extends BlockEntity {
     }
 
     private static void makeRaidersGlow(Level p_155187_, BlockPos p_155188_, List<LivingEntity> p_155189_) {
-        p_155189_.stream().filter((p_155219_) -> {
-                              return isRaiderWithinRange(p_155188_, p_155219_);
-                          })
+        p_155189_.stream()
+                .filter(p_155219_ -> {
+                    return isRaiderWithinRange(p_155188_, p_155219_);
+                })
                 .forEach(BellBlockEntity::glow);
     }
 
     private static void showBellParticles(Level p_155208_, BlockPos p_155209_, List<LivingEntity> p_155210_) {
         MutableInt mutableint = new MutableInt(16700985);
-        int i = (int) p_155210_.stream().filter((p_155216_) -> {
-                                            return p_155209_.closerToCenterThan(p_155216_.sectorPosition(), 48.0D);
-                                        })
-                        .count();
-        p_155210_.stream().filter((p_155213_) -> {
-                              return isRaiderWithinRange(p_155209_, p_155213_);
-                          })
-                .forEach((p_155195_) -> {
-                    SectorVec3 bellPosition = SectorVec3.fromBlockAndFraction(p_155209_.getX(), 0.5D,
-                            (double) p_155209_.getY() + 0.5D, p_155209_.getZ(), 0.5D);
+        int i =
+                (int)
+                        p_155210_.stream()
+                                .filter(p_155216_ -> {
+                                    return p_155209_.closerToCenterThan(p_155216_.sectorPosition(), 48.0D);
+                                })
+                                .count();
+        p_155210_.stream()
+                .filter(p_155213_ -> {
+                    return isRaiderWithinRange(p_155209_, p_155213_);
+                })
+                .forEach(p_155195_ -> {
+                    SectorVec3 bellPosition = SectorVec3.fromBlockAndFraction(p_155209_.getX(), 0.5D, (double) p_155209_.getY() + 0.5D, p_155209_.getZ(), 0.5D);
                     SectorVec3 raiderPosition = p_155195_.exactPosition();
                     SectorVec3 particlePosition;
-                        net.minecraft.world.phys.Vec3 delta = raiderPosition.relativeTo(bellPosition);
-                        double length = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
-                        particlePosition = length > 0.0D
-                                ? bellPosition.add(delta.x / length, 0.0D, delta.z / length)
-                                : bellPosition;
+                    net.minecraft.world.phys.Vec3 delta = raiderPosition.relativeTo(bellPosition);
+                    double length = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
+                    particlePosition = length > 0.0D ? bellPosition.add(delta.x / length, 0.0D, delta.z / length) : bellPosition;
 
                     int j = Mth.clamp((i - 21) / -2, 3, 15);
                     for (int k = 0; k < j; ++k) {

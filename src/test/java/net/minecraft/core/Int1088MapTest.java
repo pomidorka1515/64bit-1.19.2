@@ -2,23 +2,24 @@ package net.minecraft.core;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import org.junit.jupiter.api.Test;
+
 import java.util.ConcurrentModificationException;
 import java.util.HashMap;
 import java.util.Random;
-import org.junit.jupiter.api.Test;
 
 class Int1088MapTest {
     @Test
     void fullWidthIdentityGrowthDeletionAndNarrowProbes() {
         Int1088Map<Integer> map = new Int1088Map<>(1);
-        for (int i = -200; i < 200; i++) map.put((long)i, i);
+        for (int i = -200; i < 200; i++) map.put((long) i, i);
         for (int i = 2; i < 17; i++) {
             long[] words = new long[17];
             words[i] = 1;
             map.put(Int1088.of(words), i);
         }
-        for (int i = -200; i < 200; i++) assertEquals(i, map.get((long)i));
-        for (int i = -200; i < 200; i += 2) assertEquals(i, map.remove((long)i));
+        for (int i = -200; i < 200; i++) assertEquals(i, map.get((long) i));
+        for (int i = -200; i < 200; i += 2) assertEquals(i, map.remove((long) i));
         for (int i = 2; i < 17; i++) {
             long[] words = new long[17];
             words[i] = 1;

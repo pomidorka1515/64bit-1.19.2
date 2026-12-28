@@ -4,22 +4,29 @@ import com.google.common.base.MoreObjects;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
+
+import net.minecraft.world.level.block.state.StateHolder;
+
 import java.util.Collection;
 import java.util.Optional;
 import java.util.stream.Stream;
+
 import javax.annotation.Nullable;
-import net.minecraft.world.level.block.state.StateHolder;
 
 public abstract class Property<T extends Comparable<T>> {
     private final Class<T> clazz;
     private final String name;
-    @Nullable
-    private Integer hashCode;
-    private final Codec<T> codec = Codec.STRING.comapFlatMap((p_61698_) -> {
-        return this.getValue(p_61698_).map(DataResult::success).orElseGet(() -> {
-            return DataResult.error("Unable to read property: " + this + " with value: " + p_61698_);
-        });
-    }, this::getName);
+    @Nullable private Integer hashCode;
+    private final Codec<T> codec =
+            Codec.STRING.comapFlatMap(
+                    p_61698_ -> {
+                        return this.getValue(p_61698_)
+                                .map(DataResult::success)
+                                .orElseGet(() -> {
+                                    return DataResult.error("Unable to read property: " + this + " with value: " + p_61698_);
+                                });
+                    },
+                    this::getName);
     private final Codec<Property.Value<T>> valueCodec = this.codec.xmap(this::value, Property.Value::value);
 
     protected Property(String pName, Class<T> pClazz) {
@@ -90,9 +97,10 @@ public abstract class Property<T extends Comparable<T>> {
 
     public <U, S extends StateHolder<?, S>> DataResult<S> parseValue(DynamicOps<U> pOps, S pProperty, U pValue) {
         DataResult<T> dataresult = this.codec.parse(pOps, pValue);
-        return dataresult.map((p_156030_) -> {
-                             return pProperty.setValue(this, p_156030_);
-                         })
+        return dataresult
+                .map(p_156030_ -> {
+                    return pProperty.setValue(this, p_156030_);
+                })
                 .setPartial(pProperty);
     }
 

@@ -25,9 +25,9 @@ public class LlamaSpit extends Projectile {
         this(EntityType.LLAMA_SPIT, pLevel);
         this.setOwner(pSpitter);
         double offset = (double) (pSpitter.getBbWidth() + 1.0F) * 0.5D;
-        this.applyExactPosition(pSpitter.sectorPosition().add(-offset * (double) Mth.sin(pSpitter.yBodyRot * ((float) Math.PI / 180F)),
-                pSpitter.getEyeY() - (double) 0.1F - pSpitter.getY(),
-                offset * (double) Mth.cos(pSpitter.yBodyRot * ((float) Math.PI / 180F))));
+        this.applyExactPosition(
+                pSpitter.sectorPosition()
+                        .add(-offset * (double) Mth.sin(pSpitter.yBodyRot * ((float) Math.PI / 180F)), pSpitter.getEyeY() - (double) 0.1F - pSpitter.getY(), offset * (double) Mth.cos(pSpitter.yBodyRot * ((float) Math.PI / 180F))));
     }
 
     public void tick() {
@@ -68,8 +68,7 @@ public class LlamaSpit extends Projectile {
         }
     }
 
-    protected void defineSynchedData() {
-    }
+    protected void defineSynchedData() {}
 
     public void recreateFromPacket(ClientboundAddEntityPacket pPacket) {
         super.recreateFromPacket(pPacket);
@@ -79,8 +78,7 @@ public class LlamaSpit extends Projectile {
 
         for (int i = 0; i < 7; ++i) {
             double d3 = 0.4D + 0.1D * (double) i;
-            this.level.addParticle(ParticleTypes.SPIT, this.particlePosition(0.0D, 0.0D, 0.0D),
-                    d0 * d3, d1, d2 * d3);
+            this.level.addParticle(ParticleTypes.SPIT, this.particlePosition(0.0D, 0.0D, 0.0D), d0 * d3, d1, d2 * d3);
         }
 
         this.setDeltaMovement(d0, d1, d2);

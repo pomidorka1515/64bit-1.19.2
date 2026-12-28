@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.Map;
+
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PiglinModel;
 import net.minecraft.client.model.geom.EntityModelSet;
@@ -14,9 +14,18 @@ import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Map;
+
 @OnlyIn(Dist.CLIENT)
 public class PiglinRenderer extends HumanoidMobRenderer<Mob, PiglinModel<Mob>> {
-    private static final Map<EntityType<?>, ResourceLocation> TEXTURES = ImmutableMap.of(EntityType.PIGLIN, new ResourceLocation("textures/entity/piglin/piglin.png"), EntityType.ZOMBIFIED_PIGLIN, new ResourceLocation("textures/entity/piglin/zombified_piglin.png"), EntityType.PIGLIN_BRUTE, new ResourceLocation("textures/entity/piglin/piglin_brute.png"));
+    private static final Map<EntityType<?>, ResourceLocation> TEXTURES =
+            ImmutableMap.of(
+                    EntityType.PIGLIN,
+                    new ResourceLocation("textures/entity/piglin/piglin.png"),
+                    EntityType.ZOMBIFIED_PIGLIN,
+                    new ResourceLocation("textures/entity/piglin/zombified_piglin.png"),
+                    EntityType.PIGLIN_BRUTE,
+                    new ResourceLocation("textures/entity/piglin/piglin_brute.png"));
     private static final float PIGLIN_CUSTOM_HEAD_SCALE = 1.0019531F;
 
     public PiglinRenderer(EntityRendererProvider.Context p_174344_, ModelLayerLocation p_174345_, ModelLayerLocation p_174346_, ModelLayerLocation p_174347_, boolean p_174348_) {

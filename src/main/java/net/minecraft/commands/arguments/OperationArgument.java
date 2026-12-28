@@ -7,14 +7,16 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.concurrent.CompletableFuture;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.scores.Score;
+
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.concurrent.CompletableFuture;
 
 public class OperationArgument implements ArgumentType<OperationArgument.Operation> {
     private static final Collection<String> EXAMPLES = Arrays.asList("=", ">", "<");
@@ -52,11 +54,13 @@ public class OperationArgument implements ArgumentType<OperationArgument.Operati
     }
 
     private static OperationArgument.Operation getOperation(String pName) throws CommandSyntaxException {
-        return (pName.equals("><") ? (p_103279_, p_103280_) -> {
-            int i = p_103279_.getScore();
-            p_103279_.setScore(p_103280_.getScore());
-            p_103280_.setScore(i);
-        } : getSimpleOperation(pName));
+        return (pName.equals("><")
+                ? (p_103279_, p_103280_) -> {
+                    int i = p_103279_.getScore();
+                    p_103279_.setScore(p_103280_.getScore());
+                    p_103280_.setScore(i);
+                }
+                : getSimpleOperation(pName));
     }
 
     private static OperationArgument.SimpleOperation getSimpleOperation(String pName) throws CommandSyntaxException {

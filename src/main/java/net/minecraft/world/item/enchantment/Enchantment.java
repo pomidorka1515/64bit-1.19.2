@@ -1,8 +1,7 @@
 package net.minecraft.world.item.enchantment;
 
 import com.google.common.collect.Maps;
-import java.util.Map;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
@@ -15,12 +14,15 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobType;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.Map;
+
+import javax.annotation.Nullable;
+
 public abstract class Enchantment {
     private final EquipmentSlot[] slots;
     private final Enchantment.Rarity rarity;
     public final EnchantmentCategory category;
-    @Nullable
-    protected String descriptionId;
+    @Nullable protected String descriptionId;
 
     @Nullable
     public static Enchantment byId(int pId) {
@@ -111,11 +113,9 @@ public abstract class Enchantment {
         return this.category.canEnchant(pStack.getItem());
     }
 
-    public void doPostAttack(LivingEntity pAttacker, Entity pTarget, long pLevel) {
-    }
+    public void doPostAttack(LivingEntity pAttacker, Entity pTarget, long pLevel) {}
 
-    public void doPostHurt(LivingEntity pTarget, Entity pAttacker, long pLevel) {
-    }
+    public void doPostHurt(LivingEntity pTarget, Entity pAttacker, long pLevel) {}
 
     public boolean isTreasureOnly() {
         return false;

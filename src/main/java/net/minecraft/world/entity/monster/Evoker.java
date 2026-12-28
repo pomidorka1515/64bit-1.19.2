@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.monster;
 
-import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -38,9 +36,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.List;
+
+import javax.annotation.Nullable;
+
 public class Evoker extends SpellcasterIllager {
-    @Nullable
-    private Sheep wololoTarget;
+    @Nullable private Sheep wololoTarget;
 
     public Evoker(EntityType<? extends Evoker> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
@@ -129,8 +130,7 @@ public class Evoker extends SpellcasterIllager {
         return SoundEvents.EVOKER_CAST_SPELL;
     }
 
-    public void applyRaidBuffs(int pWave, boolean pUnusedFalse) {
-    }
+    public void applyRaidBuffs(int pWave, boolean pUnusedFalse) {}
 
     class EvokerAttackSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
         protected int getCastingTime() {
@@ -261,9 +261,12 @@ public class Evoker extends SpellcasterIllager {
     }
 
     public class EvokerWololoSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
-        private final TargetingConditions wololoTargeting = TargetingConditions.forNonCombat().range(16.0D).selector((p_32710_) -> {
-            return ((Sheep) p_32710_).getColor() == DyeColor.BLUE;
-        });
+        private final TargetingConditions wololoTargeting =
+                TargetingConditions.forNonCombat()
+                        .range(16.0D)
+                        .selector(p_32710_ -> {
+                            return ((Sheep) p_32710_).getColor() == DyeColor.BLUE;
+                        });
 
         public boolean canUse() {
             if (Evoker.this.getTarget() != null) {

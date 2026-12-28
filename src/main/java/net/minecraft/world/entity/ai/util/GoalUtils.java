@@ -15,8 +15,7 @@ public class GoalUtils {
     }
 
     public static boolean mobRestricted(PathfinderMob mob, int horizontalRange) {
-        if (!mob.hasRestriction())
-            return false;
+        if (!mob.hasRestriction()) return false;
         BlockPos center = mob.getRestrictCenter();
         double maxDistance = (double) (mob.getRestrictRadius() + (float) horizontalRange) + 1.0D;
         double dx = WorldBounds.signedDifference(mob.getBlockX(), center.getX()) + mob.sectorPosition().subX() - 0.5D;

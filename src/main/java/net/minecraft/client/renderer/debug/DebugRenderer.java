@@ -8,12 +8,11 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Transformation;
-import java.util.Optional;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.CameraRelativePosition;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -22,11 +21,15 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.SectorVec3;
-import net.minecraft.client.renderer.CameraRelativePosition;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Optional;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class DebugRenderer {
@@ -112,9 +115,10 @@ public class DebugRenderer {
             Vec3 vec31 = pEntity.getViewVector(1.0F).scale((double) pDistance);
             SectorVec3 end = start.add(vec31.x, vec31.y, vec31.z);
             int i = pDistance * pDistance;
-            Predicate<Entity> predicate = (p_113447_) -> {
-                return !p_113447_.isSpectator() && p_113447_.isPickable();
-            };
+            Predicate<Entity> predicate =
+                    p_113447_ -> {
+                        return !p_113447_.isSpectator() && p_113447_.isPickable();
+                    };
             EntityHitResult entityhitresult = ProjectileUtil.getSectorEntityHitResult(pEntity, start, end, predicate, 1.0D, (double) i);
             if (entityhitresult == null) {
                 return Optional.empty();
@@ -166,8 +170,7 @@ public class DebugRenderer {
     }
 
     static Vec3 localPosition(CameraRelativePosition camera, BlockPos pos, double x, double y, double z) {
-        return new Vec3(camera.relativeX(pos.getX()) + x, camera.relativeY(pos.getY()) + y,
-                camera.relativeZ(pos.getZ()) + z);
+        return new Vec3(camera.relativeX(pos.getX()) + x, camera.relativeY(pos.getY()) + y, camera.relativeZ(pos.getZ()) + z);
     }
 
     /** Exact world boxes become local only after subtracting the full-width camera. */
@@ -179,14 +182,11 @@ public class DebugRenderer {
         return box.getSectorBounds().toLocalAABB(camera);
     }
 
-    public static void renderFloatingText(String text, BlockPos pos, double x, double y, double z,
-            int color, float scale, boolean center, float xOffset, boolean transparent) {
-        renderFloatingText(text, SectorVec3.fromBlockAndFraction(pos.getX(), x, pos.getY() + y, pos.getZ(), z),
-                color, scale, center, xOffset, transparent);
+    public static void renderFloatingText(String text, BlockPos pos, double x, double y, double z, int color, float scale, boolean center, float xOffset, boolean transparent) {
+        renderFloatingText(text, SectorVec3.fromBlockAndFraction(pos.getX(), x, pos.getY() + y, pos.getZ(), z), color, scale, center, xOffset, transparent);
     }
 
-    public static void renderFloatingText(String pText, SectorVec3 position, int pColor, float pScale,
-            boolean pCenter, float pXOffset, boolean pTransparent) {
+    public static void renderFloatingText(String pText, SectorVec3 position, int pColor, float pScale, boolean pCenter, float pXOffset, boolean pTransparent) {
         Minecraft minecraft = Minecraft.getInstance();
         Camera camera = minecraft.gameRenderer.getMainCamera();
         if (camera.isInitialized() && minecraft.getEntityRenderDispatcher().options != null) {
@@ -223,7 +223,6 @@ public class DebugRenderer {
     public interface SimpleDebugRenderer {
         void render(PoseStack pPoseStack, MultiBufferSource pBufferSource, double pCamX, double pCamY, double pCamZ);
 
-        default void clear() {
-        }
+        default void clear() {}
     }
 }

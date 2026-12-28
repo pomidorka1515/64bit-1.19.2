@@ -3,19 +3,9 @@ package net.minecraft.world.level.chunk.storage;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
+
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 
-import java.io.IOException;
-import java.nio.file.Path;
-import java.util.BitSet;
-import java.util.Iterator;
-import java.util.Map;
-import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.Function;
-import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Int1088Math;
@@ -30,7 +20,21 @@ import net.minecraft.util.thread.ProcessorMailbox;
 import net.minecraft.util.thread.StrictQueue;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldBounds;
+
 import org.slf4j.Logger;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.BitSet;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Function;
+import java.util.function.Supplier;
+
+import javax.annotation.Nullable;
 
 public class IOWorker implements ChunkScanAccess, AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -47,10 +51,8 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
     }
 
     public boolean isOldChunkAround(ChunkPos p_223472_, int p_223473_) {
-        ChunkPos chunkpos = new ChunkPos(WorldBounds.addChunkOffset(p_223472_.x(), -(long) p_223473_),
-                WorldBounds.addChunkOffset(p_223472_.z(), -(long) p_223473_));
-        ChunkPos chunkpos1 = new ChunkPos(WorldBounds.addChunkOffset(p_223472_.x(), (long) p_223473_),
-                WorldBounds.addChunkOffset(p_223472_.z(), (long) p_223473_));
+        ChunkPos chunkpos = new ChunkPos(WorldBounds.addChunkOffset(p_223472_.x(), -(long) p_223473_), WorldBounds.addChunkOffset(p_223472_.z(), -(long) p_223473_));
+        ChunkPos chunkpos1 = new ChunkPos(WorldBounds.addChunkOffset(p_223472_.x(), (long) p_223473_), WorldBounds.addChunkOffset(p_223472_.z(), (long) p_223473_));
 
         boolean moreX = chunkpos.getRegionX().compareTo(chunkpos1.getRegionX()) <= 0;
         for (Int1088 i = chunkpos.getRegionX(); moreX; moreX = i.compareTo(chunkpos1.getRegionX()) < 0, i = i.add(Int1088.ONE)) {
@@ -96,30 +98,33 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
     }
 
     private CompletableFuture<BitSet> createOldDataForRegion(Int1088 p_223490_, Int1088 p_223491_) {
-        return CompletableFuture.supplyAsync(() -> {
-            ChunkPos chunkpos = ChunkPos.minFromRegion(p_223490_, p_223491_);
-            ChunkPos chunkpos1 = ChunkPos.maxFromRegion(p_223490_, p_223491_);
-            BitSet bitset = new BitSet();
-            ChunkPos.rangeClosed(chunkpos, chunkpos1).forEach((p_223480_) -> {
-                CollectFields collectfields = new CollectFields(new FieldSelector(IntTag.TYPE, "DataVersion"), new FieldSelector(CompoundTag.TYPE, "blending_data"));
+        return CompletableFuture.supplyAsync(
+                () -> {
+                    ChunkPos chunkpos = ChunkPos.minFromRegion(p_223490_, p_223491_);
+                    ChunkPos chunkpos1 = ChunkPos.maxFromRegion(p_223490_, p_223491_);
+                    BitSet bitset = new BitSet();
+                    ChunkPos.rangeClosed(chunkpos, chunkpos1)
+                            .forEach(p_223480_ -> {
+                                CollectFields collectfields = new CollectFields(new FieldSelector(IntTag.TYPE, "DataVersion"), new FieldSelector(CompoundTag.TYPE, "blending_data"));
 
-                try {
-                    this.scanChunk(p_223480_, collectfields).join();
-                } catch (Exception exception) {
-                    LOGGER.warn("Failed to scan chunk {}", p_223480_, exception);
-                    return;
-                }
+                                try {
+                                    this.scanChunk(p_223480_, collectfields).join();
+                                } catch (Exception exception) {
+                                    LOGGER.warn("Failed to scan chunk {}", p_223480_, exception);
+                                    return;
+                                }
 
-                Tag tag = collectfields.getResult();
-                if (tag instanceof CompoundTag compoundtag) {
-                    if (this.isOldChunk(compoundtag)) {
-                        int i = (int) (p_223480_.getRegionLocalZ() * 32 + p_223480_.getRegionLocalX());
-                        bitset.set(i);
-                    }
-                }
-            });
-            return bitset;
-        }, Util.backgroundExecutor());
+                                Tag tag = collectfields.getResult();
+                                if (tag instanceof CompoundTag compoundtag) {
+                                    if (this.isOldChunk(compoundtag)) {
+                                        int i = (int) (p_223480_.getRegionLocalZ() * 32 + p_223480_.getRegionLocalX());
+                                        bitset.set(i);
+                                    }
+                                }
+                            });
+                    return bitset;
+                },
+                Util.backgroundExecutor());
     }
 
     private boolean isOldChunk(CompoundTag p_223485_) {
@@ -127,13 +132,17 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
     }
 
     public CompletableFuture<Void> store(ChunkPos pChunkPos, @Nullable CompoundTag pChunkData) {
-        return this.submitTask(() -> {
-                       IOWorker.PendingStore ioworker$pendingstore = this.pendingWrites.computeIfAbsent(pChunkPos, (p_223488_) -> {
-                           return new IOWorker.PendingStore(pChunkData);
-                       });
-                       ioworker$pendingstore.data = pChunkData;
-                       return Either.left(ioworker$pendingstore.result);
-                   })
+        return this.submitTask(
+                        () -> {
+                            IOWorker.PendingStore ioworker$pendingstore =
+                                    this.pendingWrites.computeIfAbsent(
+                                            pChunkPos,
+                                            p_223488_ -> {
+                                                return new IOWorker.PendingStore(pChunkData);
+                                            });
+                            ioworker$pendingstore.data = pChunkData;
+                            return Either.left(ioworker$pendingstore.result);
+                        })
                 .thenCompose(Function.identity());
     }
 
@@ -155,30 +164,37 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
     }
 
     public CompletableFuture<Void> synchronize(boolean pFlushStorage) {
-        CompletableFuture<Void> completablefuture = this.submitTask(() -> {
-                                                            return Either.left(CompletableFuture.allOf(this.pendingWrites.values().stream().map((p_223475_) -> {
-                                                                                                                                               return p_223475_.result;
-                                                                                                                                           })
-                                                                            .toArray((p_223462_) -> {
-                                                                                return new CompletableFuture[p_223462_];
-                                                                            })));
-                                                        }).thenCompose(Function.identity());
-        return pFlushStorage ? completablefuture.thenCompose((p_182494_) -> {
-            return this.submitTask(() -> {
-                try {
-                    this.storage.flush();
-                    return Either.left((Void) null);
-                } catch (Exception exception) {
-                    LOGGER.warn("Failed to synchronize chunks", (Throwable) exception);
-                    return Either.right(exception);
-                }
-            });
-        })
-                         : completablefuture.thenCompose((p_223477_) -> {
-                               return this.submitTask(() -> {
-                                   return Either.left((Void) null);
-                               });
-                           });
+        CompletableFuture<Void> completablefuture =
+                this.submitTask(
+                                () -> {
+                                    return Either.left(
+                                            CompletableFuture.allOf(
+                                                    this.pendingWrites.values().stream()
+                                                            .map(p_223475_ -> {
+                                                                return p_223475_.result;
+                                                            })
+                                                            .toArray(p_223462_ -> {
+                                                                return new CompletableFuture[p_223462_];
+                                                            })));
+                                })
+                        .thenCompose(Function.identity());
+        return pFlushStorage
+                ? completablefuture.thenCompose(p_182494_ -> {
+                    return this.submitTask(() -> {
+                        try {
+                            this.storage.flush();
+                            return Either.left((Void) null);
+                        } catch (Exception exception) {
+                            LOGGER.warn("Failed to synchronize chunks", (Throwable) exception);
+                            return Either.right(exception);
+                        }
+                    });
+                })
+                : completablefuture.thenCompose(p_223477_ -> {
+                    return this.submitTask(() -> {
+                        return Either.left((Void) null);
+                    });
+                });
     }
 
     public CompletableFuture<Void> scanChunk(ChunkPos pChunkPos, StreamTagVisitor pVisitor) {
@@ -202,14 +218,16 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
     }
 
     private <T> CompletableFuture<T> submitTask(Supplier<Either<T, Exception>> pTask) {
-        return this.mailbox.askEither((p_223483_) -> {
-            return new StrictQueue.IntRunnable(IOWorker.Priority.FOREGROUND.ordinal(), () -> {
-                if (!this.shutdownRequested.get()) {
-                    p_223483_.tell(pTask.get());
-                }
+        return this.mailbox.askEither(p_223483_ -> {
+            return new StrictQueue.IntRunnable(
+                    IOWorker.Priority.FOREGROUND.ordinal(),
+                    () -> {
+                        if (!this.shutdownRequested.get()) {
+                            p_223483_.tell(pTask.get());
+                        }
 
-                this.tellStorePending();
-            });
+                        this.tellStorePending();
+                    });
         });
     }
 
@@ -239,11 +257,14 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
 
     public void close() throws IOException {
         if (this.shutdownRequested.compareAndSet(false, true)) {
-            this.mailbox.ask((p_223467_) -> {
-                            return new StrictQueue.IntRunnable(IOWorker.Priority.SHUTDOWN.ordinal(), () -> {
-                                p_223467_.tell(Unit.INSTANCE);
-                            });
-                        })
+            this.mailbox
+                    .ask(p_223467_ -> {
+                        return new StrictQueue.IntRunnable(
+                                IOWorker.Priority.SHUTDOWN.ordinal(),
+                                () -> {
+                                    p_223467_.tell(Unit.INSTANCE);
+                                });
+                    })
                     .join();
             this.mailbox.close();
 
@@ -256,8 +277,7 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
     }
 
     static class PendingStore {
-        @Nullable
-        CompoundTag data;
+        @Nullable CompoundTag data;
         final CompletableFuture<Void> result = new CompletableFuture<>();
 
         public PendingStore(@Nullable CompoundTag pData) {

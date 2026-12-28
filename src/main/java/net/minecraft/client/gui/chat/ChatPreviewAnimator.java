@@ -1,15 +1,15 @@
 package net.minecraft.client.gui.chat;
 
-import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class ChatPreviewAnimator {
     private static final long FADE_DURATION = 200L;
-    @Nullable
-    private Component residualPreview;
+    @Nullable private Component residualPreview;
     private long fadeTime;
     private long lastTime;
 

@@ -6,10 +6,9 @@ import com.google.common.cache.LoadingCache;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import it.unimi.dsi.fastutil.ints.IntArrayList;
-import java.util.List;
-import java.util.concurrent.TimeUnit;
-import java.util.stream.IntStream;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -25,6 +24,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.feature.configurations.SpikeConfiguration;
 import net.minecraft.world.phys.AABB;
+
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.IntStream;
 
 public class SpikeFeature extends Feature<SpikeConfiguration> {
     public static final int NUMBER_OF_SPIKES = 10;
@@ -86,7 +89,13 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
                         if (flag || flag1 || flag2) {
                             boolean flag3 = k == -2 || k == 2 || flag2;
                             boolean flag4 = l == -2 || l == 2 || flag2;
-                            BlockState blockstate = Blocks.IRON_BARS.defaultBlockState().setValue(IronBarsBlock.NORTH, Boolean.valueOf(flag3 && l != -2)).setValue(IronBarsBlock.SOUTH, Boolean.valueOf(flag3 && l != 2)).setValue(IronBarsBlock.WEST, Boolean.valueOf(flag4 && k != -2)).setValue(IronBarsBlock.EAST, Boolean.valueOf(flag4 && k != 2));
+                            BlockState blockstate =
+                                    Blocks.IRON_BARS
+                                            .defaultBlockState()
+                                            .setValue(IronBarsBlock.NORTH, Boolean.valueOf(flag3 && l != -2))
+                                            .setValue(IronBarsBlock.SOUTH, Boolean.valueOf(flag3 && l != 2))
+                                            .setValue(IronBarsBlock.WEST, Boolean.valueOf(flag4 && k != -2))
+                                            .setValue(IronBarsBlock.EAST, Boolean.valueOf(flag4 && k != 2));
                             this.setBlock(pLevel, blockpos$mutableblockpos.set(pSpike.getCenterX() + k, pSpike.getHeight() + i1, pSpike.getCenterZ() + l), blockstate);
                         }
                     }
@@ -97,32 +106,50 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
         EndCrystal endcrystal = EntityType.END_CRYSTAL.create(pLevel.getLevel());
         endcrystal.setBeamTarget(pConfig.getCrystalBeamTarget());
         endcrystal.setInvulnerable(pConfig.isCrystalInvulnerable());
-        endcrystal.moveTo(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(
-                net.minecraft.core.Int1088.fromLong(pSpike.getCenterX()), 0.5D, (double) (pSpike.getHeight() + 1),
-                net.minecraft.core.Int1088.fromLong(pSpike.getCenterZ()), 0.5D), pRandom.nextFloat() * 360.0F, 0.0F);
+        endcrystal.moveTo(
+                net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(net.minecraft.core.Int1088.fromLong(pSpike.getCenterX()), 0.5D, (double) (pSpike.getHeight() + 1), net.minecraft.core.Int1088.fromLong(pSpike.getCenterZ()), 0.5D),
+                pRandom.nextFloat() * 360.0F,
+                0.0F);
         pLevel.addFreshEntity(endcrystal);
         this.setBlock(pLevel, new BlockPos(pSpike.getCenterX(), pSpike.getHeight(), pSpike.getCenterZ()), Blocks.BEDROCK.defaultBlockState());
     }
 
     public static class EndSpike {
-        public static final Codec<SpikeFeature.EndSpike> CODEC = RecordCodecBuilder.create((p_66890_) -> {
-            return p_66890_.group(Codec.INT.fieldOf("centerX").orElse(0).forGetter((p_160382_) -> {
-                               return p_160382_.centerX;
-                           }),
-                                   Codec.INT.fieldOf("centerZ").orElse(0).forGetter((p_160380_) -> {
-                                       return p_160380_.centerZ;
-                                   }),
-                                   Codec.INT.fieldOf("radius").orElse(0).forGetter((p_160378_) -> {
-                                       return p_160378_.radius;
-                                   }),
-                                   Codec.INT.fieldOf("height").orElse(0).forGetter((p_160376_) -> {
-                                       return p_160376_.height;
-                                   }),
-                                   Codec.BOOL.fieldOf("guarded").orElse(false).forGetter((p_160374_) -> {
-                                       return p_160374_.guarded;
-                                   }))
-                    .apply(p_66890_, SpikeFeature.EndSpike::new);
-        });
+        public static final Codec<SpikeFeature.EndSpike> CODEC =
+                RecordCodecBuilder.create(p_66890_ -> {
+                    return p_66890_.group(
+                                    Codec.INT
+                                            .fieldOf("centerX")
+                                            .orElse(0)
+                                            .forGetter(p_160382_ -> {
+                                                return p_160382_.centerX;
+                                            }),
+                                    Codec.INT
+                                            .fieldOf("centerZ")
+                                            .orElse(0)
+                                            .forGetter(p_160380_ -> {
+                                                return p_160380_.centerZ;
+                                            }),
+                                    Codec.INT
+                                            .fieldOf("radius")
+                                            .orElse(0)
+                                            .forGetter(p_160378_ -> {
+                                                return p_160378_.radius;
+                                            }),
+                                    Codec.INT
+                                            .fieldOf("height")
+                                            .orElse(0)
+                                            .forGetter(p_160376_ -> {
+                                                return p_160376_.height;
+                                            }),
+                                    Codec.BOOL
+                                            .fieldOf("guarded")
+                                            .orElse(false)
+                                            .forGetter(p_160374_ -> {
+                                                return p_160374_.guarded;
+                                            }))
+                            .apply(p_66890_, SpikeFeature.EndSpike::new);
+                });
         private final int centerX;
         private final int centerZ;
         private final int radius;
@@ -141,7 +168,7 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
 
         public boolean isCenterWithinChunk(BlockPos pPos) {
             return SectionPos.blockToSectionCoord(pPos.getX()).equals(net.minecraft.core.Int1088.fromLong(SectionPos.blockToSectionCoord(this.centerX)))
-                && SectionPos.blockToSectionCoord(pPos.getZ()).equals(net.minecraft.core.Int1088.fromLong(SectionPos.blockToSectionCoord(this.centerZ)));
+                    && SectionPos.blockToSectionCoord(pPos.getZ()).equals(net.minecraft.core.Int1088.fromLong(SectionPos.blockToSectionCoord(this.centerZ)));
         }
 
         public int getCenterX() {

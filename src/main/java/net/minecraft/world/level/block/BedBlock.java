@@ -1,10 +1,5 @@
 package net.minecraft.world.level.block;
 
-import net.minecraft.world.phys.SectorVec3;
-
-import java.util.List;
-import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -40,11 +35,18 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
 import org.apache.commons.lang3.ArrayUtils;
+
+import java.util.List;
+import java.util.Optional;
+
+import javax.annotation.Nullable;
 
 public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public static final EnumProperty<BedPart> PART = BlockStateProperties.BED_PART;
@@ -93,10 +95,14 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
                     pLevel.removeBlock(blockpos, false);
                 }
 
-                pLevel.explode((Entity) null, DamageSource.badRespawnPointExplosion(), (ExplosionDamageCalculator) null,
-                        SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 0.5D,
-                                pPos.getZ(), 0.5D),
-                        5.0F, true, Explosion.BlockInteraction.DESTROY);
+                pLevel.explode(
+                        (Entity) null,
+                        DamageSource.badRespawnPointExplosion(),
+                        (ExplosionDamageCalculator) null,
+                        SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 0.5D, pPos.getZ(), 0.5D),
+                        5.0F,
+                        true,
+                        Explosion.BlockInteraction.DESTROY);
                 return InteractionResult.SUCCESS;
             } else if (pState.getValue(OCCUPIED)) {
                 if (!this.kickVillagerOutOfBed(pLevel, pPos)) {
@@ -105,11 +111,12 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
 
                 return InteractionResult.SUCCESS;
             } else {
-                pPlayer.startSleepInBed(pPos).ifLeft((p_49477_) -> {
-                    if (p_49477_.getMessage() != null) {
-                        pPlayer.displayClientMessage(p_49477_.getMessage(), true);
-                    }
-                });
+                pPlayer.startSleepInBed(pPos)
+                        .ifLeft(p_49477_ -> {
+                            if (p_49477_.getMessage() != null) {
+                                pPlayer.displayClientMessage(p_49477_.getMessage(), true);
+                            }
+                        });
                 return InteractionResult.SUCCESS;
             }
         }
@@ -278,15 +285,12 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
             int[][] around = bedSurroundStandUpOffsets(direction, direction2);
             int[][] above = bedAboveStandUpOffsets(direction);
             Optional<SectorVec3> result = findExactStandUpPositionAtOffset(type, level, pos, around);
-            if (result.isPresent())
-                return result;
+            if (result.isPresent()) return result;
             BlockPos below = pos.below();
             result = findExactStandUpPositionAtOffset(type, level, below, around);
-            if (result.isPresent())
-                return result;
+            if (result.isPresent()) return result;
             result = findExactStandUpPositionAtOffset(type, level, pos, above);
-            if (result.isPresent())
-                return result;
+            if (result.isPresent()) return result;
             result = findExactStandUpPositionAtOffset(type, level, below, around);
             return result.isPresent() ? result : findExactStandUpPositionAtOffset(type, level, pos, above);
         } else {
@@ -298,8 +302,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
 
         for (int[] aint : offsets) {
-            blockpos$mutableblockpos.set(net.minecraft.world.level.WorldBounds.addBlockOffset(pos.getX(), (long) aint[0]),
-                    pos.getY(), net.minecraft.world.level.WorldBounds.addBlockOffset(pos.getZ(), (long) aint[1]));
+            blockpos$mutableblockpos.set(net.minecraft.world.level.WorldBounds.addBlockOffset(pos.getX(), (long) aint[0]), pos.getY(), net.minecraft.world.level.WorldBounds.addBlockOffset(pos.getZ(), (long) aint[1]));
             SectorVec3 candidate = DismountHelper.findExactSafeDismountLocation(type, level, blockpos$mutableblockpos);
             if (candidate != null) {
                 return Optional.of(candidate);
@@ -353,7 +356,18 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     }
 
     private static int[][] bedSurroundStandUpOffsets(Direction pFirstDir, Direction pSecondDir) {
-        return new int[][] {{(int) pSecondDir.getStepX(), (int) pSecondDir.getStepZ()}, {(int) (pSecondDir.getStepX() - pFirstDir.getStepX()), (int) (pSecondDir.getStepZ() - pFirstDir.getStepZ())}, {(int) (pSecondDir.getStepX() - pFirstDir.getStepX() * 2), (int) (pSecondDir.getStepZ() - pFirstDir.getStepZ() * 2)}, {(int) (-pFirstDir.getStepX() * 2), (int) (-pFirstDir.getStepZ() * 2)}, {(int) (-pSecondDir.getStepX() - pFirstDir.getStepX() * 2), (int) (-pSecondDir.getStepZ() - pFirstDir.getStepZ() * 2)}, {(int) (-pSecondDir.getStepX() - pFirstDir.getStepX()), (int) (-pSecondDir.getStepZ() - pFirstDir.getStepZ())}, {(int) -pSecondDir.getStepX(), (int) -pSecondDir.getStepZ()}, {(int) (-pSecondDir.getStepX() + pFirstDir.getStepX()), (int) (-pSecondDir.getStepZ() + pFirstDir.getStepZ())}, {(int) pFirstDir.getStepX(), (int) pFirstDir.getStepZ()}, {(int) (pSecondDir.getStepX() + pFirstDir.getStepX()), (int) (pSecondDir.getStepZ() + pFirstDir.getStepZ())}};
+        return new int[][] {
+            {(int) pSecondDir.getStepX(), (int) pSecondDir.getStepZ()},
+            {(int) (pSecondDir.getStepX() - pFirstDir.getStepX()), (int) (pSecondDir.getStepZ() - pFirstDir.getStepZ())},
+            {(int) (pSecondDir.getStepX() - pFirstDir.getStepX() * 2), (int) (pSecondDir.getStepZ() - pFirstDir.getStepZ() * 2)},
+            {(int) (-pFirstDir.getStepX() * 2), (int) (-pFirstDir.getStepZ() * 2)},
+            {(int) (-pSecondDir.getStepX() - pFirstDir.getStepX() * 2), (int) (-pSecondDir.getStepZ() - pFirstDir.getStepZ() * 2)},
+            {(int) (-pSecondDir.getStepX() - pFirstDir.getStepX()), (int) (-pSecondDir.getStepZ() - pFirstDir.getStepZ())},
+            {(int) -pSecondDir.getStepX(), (int) -pSecondDir.getStepZ()},
+            {(int) (-pSecondDir.getStepX() + pFirstDir.getStepX()), (int) (-pSecondDir.getStepZ() + pFirstDir.getStepZ())},
+            {(int) pFirstDir.getStepX(), (int) pFirstDir.getStepZ()},
+            {(int) (pSecondDir.getStepX() + pFirstDir.getStepX()), (int) (pSecondDir.getStepZ() + pFirstDir.getStepZ())}
+        };
     }
 
     private static int[][] bedAboveStandUpOffsets(Direction pDir) {

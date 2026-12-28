@@ -1,8 +1,9 @@
 package com.mojang.blaze3d.platform;
 
-import java.util.OptionalInt;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.OptionalInt;
 
 @OnlyIn(Dist.CLIENT)
 public class DisplayData {

@@ -1,6 +1,5 @@
 package net.minecraft.world.item;
 
-import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,6 +29,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.SectorVec3;
 
+import javax.annotation.Nullable;
+
 public class BucketItem extends Item implements DispensibleContainerItem {
     private final Fluid content;
 
@@ -57,9 +58,11 @@ public class BucketItem extends Item implements DispensibleContainerItem {
                         ItemStack itemstack1 = bucketpickup.pickupBlock(pLevel, blockpos, blockstate1);
                         if (!itemstack1.isEmpty()) {
                             pPlayer.awardStat(Stats.ITEM_USED.get(this));
-                            bucketpickup.getPickupSound().ifPresent((p_150709_) -> {
-                                pPlayer.playSound(p_150709_, 1.0F, 1.0F);
-                            });
+                            bucketpickup
+                                    .getPickupSound()
+                                    .ifPresent(p_150709_ -> {
+                                        pPlayer.playSound(p_150709_, 1.0F, 1.0F);
+                                    });
                             pLevel.gameEvent(pPlayer, GameEvent.FLUID_PICKUP, blockpos);
                             ItemStack itemstack2 = ItemUtils.createFilledResult(itemstack, pPlayer, itemstack1);
                             if (!pLevel.isClientSide) {
@@ -96,8 +99,7 @@ public class BucketItem extends Item implements DispensibleContainerItem {
         return !pPlayer.getAbilities().instabuild ? new ItemStack(Items.BUCKET) : pBucketStack;
     }
 
-    public void checkExtraContent(@Nullable Player pPlayer, Level pLevel, ItemStack pContainerStack, BlockPos pPos) {
-    }
+    public void checkExtraContent(@Nullable Player pPlayer, Level pLevel, ItemStack pContainerStack, BlockPos pPos) {}
 
     public boolean emptyContents(@Nullable Player pPlayer, Level pLevel, BlockPos pPos, @Nullable BlockHitResult pResult) {
         if (!(this.content instanceof FlowingFluid)) {

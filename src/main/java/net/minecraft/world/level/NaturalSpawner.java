@@ -1,21 +1,17 @@
 package net.minecraft.world.level;
 
 import com.mojang.logging.LogUtils;
+
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMaps;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import java.util.Iterator;
-import java.util.Optional;
-import java.util.function.Consumer;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
-import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
@@ -47,7 +43,15 @@ import net.minecraft.world.level.levelgen.structure.structures.NetherFortressStr
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.SectorVec3;
+
 import org.slf4j.Logger;
+
+import java.util.Iterator;
+import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
 
 public final class NaturalSpawner {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -55,15 +59,16 @@ public final class NaturalSpawner {
     public static final int SPAWN_DISTANCE_CHUNK = 8;
     public static final int SPAWN_DISTANCE_BLOCK = 128;
     static final int MAGIC_NUMBER = (int) Math.pow(17.0D, 2.0D);
-    private static final MobCategory[] SPAWNING_CATEGORIES = Stream.of(MobCategory.values()).filter((p_47037_) -> {
-                                                                                                return p_47037_ != MobCategory.MISC;
-                                                                                            })
-                                                                     .toArray((p_46983_) -> {
-                                                                         return new MobCategory[p_46983_];
-                                                                     });
+    private static final MobCategory[] SPAWNING_CATEGORIES =
+            Stream.of(MobCategory.values())
+                    .filter(p_47037_ -> {
+                        return p_47037_ != MobCategory.MISC;
+                    })
+                    .toArray(p_46983_ -> {
+                        return new MobCategory[p_46983_];
+                    });
 
-    private NaturalSpawner() {
-    }
+    private NaturalSpawner() {}
 
     public static NaturalSpawner.SpawnState createState(int pSpawnableChunkCount, Iterable<Entity> pEntities, NaturalSpawner.ChunkGetter pChunkGetter, LocalMobCapCalculator pCalculator) {
         PotentialCalculator potentialcalculator = new PotentialCalculator();
@@ -90,18 +95,20 @@ public final class NaturalSpawner {
             if (mobcategory != MobCategory.MISC) {
                 Entity entity_f = entity;
                 BlockPos blockpos = entity.blockPosition();
-                pChunkGetter.query(new ChunkPos(blockpos), (p_186541_) -> {
-                    MobSpawnSettings.MobSpawnCost mobspawnsettings$mobspawncost = getRoughBiome(blockpos, p_186541_).getMobSettings().getMobSpawnCost(entity_f.getType());
-                    if (mobspawnsettings$mobspawncost != null) {
-                        potentialcalculator.addCharge(entity_f.blockPosition(), mobspawnsettings$mobspawncost.getCharge());
-                    }
+                pChunkGetter.query(
+                        new ChunkPos(blockpos),
+                        p_186541_ -> {
+                            MobSpawnSettings.MobSpawnCost mobspawnsettings$mobspawncost = getRoughBiome(blockpos, p_186541_).getMobSettings().getMobSpawnCost(entity_f.getType());
+                            if (mobspawnsettings$mobspawncost != null) {
+                                potentialcalculator.addCharge(entity_f.blockPosition(), mobspawnsettings$mobspawncost.getCharge());
+                            }
 
-                    if (entity_f instanceof Mob) {
-                        pCalculator.addMob(p_186541_.getPos(), mobcategory);
-                    }
+                            if (entity_f instanceof Mob) {
+                                pCalculator.addMob(p_186541_.getPos(), mobcategory);
+                            }
 
-                    object2intopenhashmap.addTo(mobcategory, 1);
-                });
+                            object2intopenhashmap.addTo(mobcategory, 1);
+                        });
             }
         }
     }
@@ -131,9 +138,15 @@ public final class NaturalSpawner {
 
     @VisibleForDebug
     public static void spawnCategoryForPosition(MobCategory pCategory, ServerLevel pLevel, BlockPos pPos) {
-        spawnCategoryForPosition(pCategory, pLevel, pLevel.getChunk(pPos), pPos, (p_151606_, p_151607_, p_151608_) -> {
-            return true;
-        }, (p_151610_, p_151611_) -> {});
+        spawnCategoryForPosition(
+                pCategory,
+                pLevel,
+                pLevel.getChunk(pPos),
+                pPos,
+                (p_151606_, p_151607_, p_151608_) -> {
+                    return true;
+                },
+                (p_151610_, p_151611_) -> {});
     }
 
     public static void spawnCategoryForPosition(MobCategory pCategory, ServerLevel pLevel, ChunkAccess pChunk, BlockPos pPos, NaturalSpawner.SpawnPredicate pFilter, NaturalSpawner.AfterSpawnCallback pCallback) {
@@ -173,7 +186,8 @@ public final class NaturalSpawner {
                                 k1 = mobspawnsettings$spawnerdata.minCount + pLevel.random.nextInt(1 + mobspawnsettings$spawnerdata.maxCount - mobspawnsettings$spawnerdata.minCount);
                             }
 
-                            if (isValidSpawnPostitionForType(pLevel, pCategory, structuremanager, chunkgenerator, mobspawnsettings$spawnerdata, blockpos$mutableblockpos, d2) && pFilter.test(mobspawnsettings$spawnerdata.type, blockpos$mutableblockpos, pChunk)) {
+                            if (isValidSpawnPostitionForType(pLevel, pCategory, structuremanager, chunkgenerator, mobspawnsettings$spawnerdata, blockpos$mutableblockpos, d2)
+                                    && pFilter.test(mobspawnsettings$spawnerdata.type, blockpos$mutableblockpos, pChunk)) {
                                 Mob mob = getMobForSpawn(pLevel, mobspawnsettings$spawnerdata.type);
                                 if (mob == null) {
                                     return;
@@ -212,7 +226,8 @@ public final class NaturalSpawner {
         }
     }
 
-    private static boolean isValidSpawnPostitionForType(ServerLevel pLevel, MobCategory pCategory, StructureManager pStructureManager, ChunkGenerator pGenerator, MobSpawnSettings.SpawnerData pData, BlockPos.MutableBlockPos pPos, double pDistance) {
+    private static boolean isValidSpawnPostitionForType(
+            ServerLevel pLevel, MobCategory pCategory, StructureManager pStructureManager, ChunkGenerator pGenerator, MobSpawnSettings.SpawnerData pData, BlockPos.MutableBlockPos pPos, double pDistance) {
         EntityType<?> entitytype = pData.type;
         if (entitytype.getCategory() == MobCategory.MISC) {
             return false;
@@ -257,7 +272,9 @@ public final class NaturalSpawner {
 
     private static Optional<MobSpawnSettings.SpawnerData> getRandomSpawnMobAt(ServerLevel pLevel, StructureManager pStructureManager, ChunkGenerator pGenerator, MobCategory pCategory, RandomSource pRandom, BlockPos pPos) {
         Holder<Biome> holder = pLevel.getBiome(pPos);
-        return pCategory == MobCategory.WATER_AMBIENT && holder.is(BiomeTags.REDUCED_WATER_AMBIENT_SPAWNS) && pRandom.nextFloat() < 0.98F ? Optional.empty() : mobsAt(pLevel, pStructureManager, pGenerator, pCategory, pPos, holder).getRandom(pRandom);
+        return pCategory == MobCategory.WATER_AMBIENT && holder.is(BiomeTags.REDUCED_WATER_AMBIENT_SPAWNS) && pRandom.nextFloat() < 0.98F
+                ? Optional.empty()
+                : mobsAt(pLevel, pStructureManager, pGenerator, pCategory, pPos, holder).getRandom(pRandom);
     }
 
     private static boolean canSpawnMobAt(ServerLevel pLevel, StructureManager pStructureManager, ChunkGenerator pGenerator, MobCategory pCategory, MobSpawnSettings.SpawnerData pData, BlockPos pPos) {
@@ -353,7 +370,8 @@ public final class NaturalSpawner {
                             if (mobspawnsettings$spawnerdata.type.canSummon() && isSpawnPositionOk(SpawnPlacements.getPlacementType(mobspawnsettings$spawnerdata.type), pLevelAccessor, blockpos, mobspawnsettings$spawnerdata.type)) {
                                 float f = mobspawnsettings$spawnerdata.type.getWidth();
                                 SectorVec3 spawnPosition = getGenerationSpawnPosition(l, blockpos.getY(), i1, i, j, f);
-                                if (!pLevelAccessor.noCollision(mobspawnsettings$spawnerdata.type.getAABB(spawnPosition)) || !SpawnPlacements.checkSpawnRules(mobspawnsettings$spawnerdata.type, pLevelAccessor, MobSpawnType.CHUNK_GENERATION, spawnPosition.blockPosition(), pLevelAccessor.getRandom())) {
+                                if (!pLevelAccessor.noCollision(mobspawnsettings$spawnerdata.type.getAABB(spawnPosition))
+                                        || !SpawnPlacements.checkSpawnRules(mobspawnsettings$spawnerdata.type, pLevelAccessor, MobSpawnType.CHUNK_GENERATION, spawnPosition.blockPosition(), pLevelAccessor.getRandom())) {
                                     continue;
                                 }
 
@@ -380,7 +398,7 @@ public final class NaturalSpawner {
                             i1 = WorldBounds.addBlockOffset(i1, pRandom.nextInt(5) - pRandom.nextInt(5));
                             if (!isInGenerationChunk(l, i1, i, j)) {
                                 // Vanilla's unbounded retry loop assumes that the chunk's
-                                 // upper edge can be expressed as min + 16. At Int1088.MAX
+                                // upper edge can be expressed as min + 16. At Int1088.MAX
                                 // that addition wraps, so every retry remains "outside" and
                                 // the worker spins forever. A single bounded re-roll keeps
                                 // the position in this chunk without coordinate overflow.
@@ -459,10 +477,8 @@ public final class NaturalSpawner {
         private final PotentialCalculator spawnPotential;
         private final Object2IntMap<MobCategory> unmodifiableMobCategoryCounts;
         private final LocalMobCapCalculator localMobCapCalculator;
-        @Nullable
-        private BlockPos lastCheckedPos;
-        @Nullable
-        private EntityType<?> lastCheckedType;
+        @Nullable private BlockPos lastCheckedPos;
+        @Nullable private EntityType<?> lastCheckedType;
         private double lastCharge;
 
         SpawnState(int pSpawnableChunkCount, Object2IntOpenHashMap<MobCategory> pMobCategoryCounts, PotentialCalculator pSpawnPotential, LocalMobCapCalculator pLocalMobCapCalculator) {

@@ -7,8 +7,7 @@ import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Quaternion;
 import com.mojang.math.Vector3f;
-import java.util.Map;
-import javax.annotation.Nullable;
+
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -56,6 +55,10 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Map;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class EntityRenderDispatcher implements ResourceManagerReloadListener {
@@ -182,11 +185,9 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
         AABB aabb;
         if (exactBounds != null) {
             Vec3 interpolationDelta = exactPosition.relativeTo(pEntity.sectorPosition());
-            aabb = exactBounds.move(interpolationDelta.x, interpolationDelta.y, interpolationDelta.z)
-                           .toLocalAABB(exactPosition);
+            aabb = exactBounds.move(interpolationDelta.x, interpolationDelta.y, interpolationDelta.z).toLocalAABB(exactPosition);
         } else {
-            aabb = SectorAABB.around(pEntity.sectorPosition(), pEntity.getBbWidth(), pEntity.getBbHeight())
-                    .toLocalAABB(pEntity.sectorPosition());
+            aabb = SectorAABB.around(pEntity.sectorPosition(), pEntity.getBbWidth(), pEntity.getBbHeight()).toLocalAABB(pEntity.sectorPosition());
         }
         LevelRenderer.renderLineBox(pMatrixStack, pBuffer, aabb, 1.0F, 1.0F, 1.0F, 1.0F);
         if (pEntity instanceof EnderDragon) {
@@ -194,8 +195,7 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
                 pMatrixStack.pushPose();
                 Vec3 delta = enderdragonpart.interpolatedExactPosition(pPartialTicks).relativeTo(exactPosition);
                 pMatrixStack.translate(delta.x, delta.y, delta.z);
-                LevelRenderer.renderLineBox(pMatrixStack, pBuffer, enderdragonpart.getSectorBoundingBoxForCulling()
-                        .toLocalAABB(enderdragonpart.sectorPosition()), 0.25F, 1.0F, 0.0F, 1.0F);
+                LevelRenderer.renderLineBox(pMatrixStack, pBuffer, enderdragonpart.getSectorBoundingBoxForCulling().toLocalAABB(enderdragonpart.sectorPosition()), 0.25F, 1.0F, 0.0F, 1.0F);
                 pMatrixStack.popPose();
             }
         }
@@ -209,7 +209,10 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
         Matrix4f matrix4f = pMatrixStack.last().pose();
         Matrix3f matrix3f = pMatrixStack.last().normal();
         pBuffer.vertex(matrix4f, 0.0F, pEntity.getEyeHeight(), 0.0F).color(0, 0, 255, 255).normal(matrix3f, (float) vec3.x, (float) vec3.y, (float) vec3.z).endVertex();
-        pBuffer.vertex(matrix4f, (float) (vec3.x * 2.0D), (float) ((double) pEntity.getEyeHeight() + vec3.y * 2.0D), (float) (vec3.z * 2.0D)).color(0, 0, 255, 255).normal(matrix3f, (float) vec3.x, (float) vec3.y, (float) vec3.z).endVertex();
+        pBuffer.vertex(matrix4f, (float) (vec3.x * 2.0D), (float) ((double) pEntity.getEyeHeight() + vec3.y * 2.0D), (float) (vec3.z * 2.0D))
+                .color(0, 0, 255, 255)
+                .normal(matrix3f, (float) vec3.x, (float) vec3.y, (float) vec3.z)
+                .endVertex();
     }
 
     private void renderFlame(PoseStack pMatrixStack, MultiBufferSource pBuffer, Entity pEntity) {
@@ -277,7 +280,8 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
         PoseStack.Pose posestack$pose = pMatrixStack.last();
         VertexConsumer vertexconsumer = pBuffer.getBuffer(SHADOW_RENDER_TYPE);
 
-        try (BlockPosScratch sample = BlockPosScratch.acquire(); BlockPosScratch below = BlockPosScratch.acquire()) {
+        try (BlockPosScratch sample = BlockPosScratch.acquire();
+                BlockPosScratch below = BlockPosScratch.acquire()) {
             for (int z = i1; z <= j1; ++z) {
                 Int1088 blockZ = position.blockZ().addSaturated(Int1088.fromLong(z));
                 if (WorldBounds.signedDifference(blockZ, position.blockZ()) != z) continue;

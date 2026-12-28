@@ -1,7 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.Optional;
+
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.PathfinderMob;
@@ -9,6 +9,8 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
+
+import java.util.Optional;
 
 public class StrollToPoi extends Behavior<PathfinderMob> {
     private final MemoryModuleType<GlobalPos> memoryType;
@@ -34,7 +36,7 @@ public class StrollToPoi extends Behavior<PathfinderMob> {
         if (pGameTime > this.nextOkStartTime) {
             Brain<?> brain = pEntity.getBrain();
             Optional<GlobalPos> optional = brain.getMemory(this.memoryType);
-            optional.ifPresent((p_24353_) -> {
+            optional.ifPresent(p_24353_ -> {
                 brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(p_24353_.pos(), this.speedModifier, this.closeEnoughDist));
             });
             this.nextOkStartTime = pGameTime + 80L;

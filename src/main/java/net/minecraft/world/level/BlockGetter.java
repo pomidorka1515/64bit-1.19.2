@@ -1,11 +1,5 @@
 package net.minecraft.world.level;
 
-import java.util.Optional;
-import java.util.function.BiFunction;
-import java.util.function.Function;
-import java.util.function.Supplier;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Direction;
@@ -19,13 +13,22 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.Optional;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
+
 public interface BlockGetter extends LevelHeightAccessor {
     /** Prevents an unbounded DDA from monopolizing the server tick thread. */
     int MAX_RAYCAST_STEPS = 4096;
+
     @Nullable
     BlockEntity getBlockEntity(BlockPos pPos);
 
-    default<T extends BlockEntity> Optional<T> getBlockEntity(BlockPos pPos, BlockEntityType<T> pBlockEntityType) {
+    default <T extends BlockEntity> Optional<T> getBlockEntity(BlockPos pPos, BlockEntityType<T> pBlockEntityType) {
         BlockEntity blockentity = this.getBlockEntity(pPos);
         return blockentity != null && blockentity.getType() == pBlockEntityType ? Optional.of((T) blockentity) : Optional.empty();
     }
@@ -47,8 +50,7 @@ public interface BlockGetter extends LevelHeightAccessor {
     }
 
     default BlockHitResult isBlockInLine(ClipBlockStateContext pContext) {
-        if (pContext.getFrom() instanceof net.minecraft.world.phys.ExactVec3
-                || pContext.getTo() instanceof net.minecraft.world.phys.ExactVec3) {
+        if (pContext.getFrom() instanceof net.minecraft.world.phys.ExactVec3 || pContext.getTo() instanceof net.minecraft.world.phys.ExactVec3) {
             var from = net.minecraft.world.phys.SectorVec3.fromApproximate(pContext.getFrom());
             var to = net.minecraft.world.phys.SectorVec3.fromApproximate(pContext.getTo());
             var origin = net.minecraft.world.phys.SectorPhysicsOrigin.from(from);
@@ -56,39 +58,58 @@ public interface BlockGetter extends LevelHeightAccessor {
             Vec3 localTo = origin.toLocal(to);
             if (!from.isLocalTo(to)) throw new IllegalArgumentException("Ray exceeds safe local physics span");
             Vec3 delta = localTo.subtract(localFrom);
-            Vec3 ddaTo = localFrom.add(Math.abs(delta.x) < 1.0E-9D ? Math.copySign(1.0E-9D, delta.x) : delta.x,
-                    Math.abs(delta.y) < 1.0E-9D ? Math.copySign(1.0E-9D, delta.y) : delta.y,
-                    Math.abs(delta.z) < 1.0E-9D ? Math.copySign(1.0E-9D, delta.z) : delta.z);
-            return traverseBlocks(localFrom, ddaTo, pContext, (context, local) -> {
-                BlockPos world = new BlockPos(origin.originBlockX().addSaturated(local.getX()),
-                        origin.originBlockY() + local.getY(), origin.originBlockZ().addSaturated(local.getZ()));
-                return context.isTargetBlock().test(this.getBlockState(world))
-                        ? new BlockHitResult(Vec3.atCenterOf(world), Direction.UP, world, false) : null;
-            }, context -> BlockHitResult.missExact(to, Direction.UP, to.blockPosition()));
+            Vec3 ddaTo =
+                    localFrom.add(
+                            Math.abs(delta.x) < 1.0E-9D ? Math.copySign(1.0E-9D, delta.x) : delta.x,
+                            Math.abs(delta.y) < 1.0E-9D ? Math.copySign(1.0E-9D, delta.y) : delta.y,
+                            Math.abs(delta.z) < 1.0E-9D ? Math.copySign(1.0E-9D, delta.z) : delta.z);
+            return traverseBlocks(
+                    localFrom,
+                    ddaTo,
+                    pContext,
+                    (context, local) -> {
+                        BlockPos world = new BlockPos(origin.originBlockX().addSaturated(local.getX()), origin.originBlockY() + local.getY(), origin.originBlockZ().addSaturated(local.getZ()));
+                        return context.isTargetBlock().test(this.getBlockState(world)) ? new BlockHitResult(Vec3.atCenterOf(world), Direction.UP, world, false) : null;
+                    },
+                    context -> BlockHitResult.missExact(to, Direction.UP, to.blockPosition()));
         }
-        return traverseBlocks(pContext.getFrom(), pContext.getTo(), pContext, (p_151356_, p_151357_) -> {
-         BlockState blockstate = this.getBlockState(p_151357_);
-         Vec3 vec3 = p_151356_.getFrom().subtract(p_151356_.getTo());
-         return p_151356_.isTargetBlock().test(blockstate) ? new BlockHitResult(p_151356_.getTo(), Direction.getNearest(vec3.x, vec3.y, vec3.z), new BlockPos(p_151356_.getTo()), false) : null; }, (p_151370_) -> {
-         Vec3 vec3 = p_151370_.getFrom().subtract(p_151370_.getTo());
-         return BlockHitResult.miss(p_151370_.getTo(), Direction.getNearest(vec3.x, vec3.y, vec3.z), new BlockPos(p_151370_.getTo())); });
+        return traverseBlocks(
+                pContext.getFrom(),
+                pContext.getTo(),
+                pContext,
+                (p_151356_, p_151357_) -> {
+                    BlockState blockstate = this.getBlockState(p_151357_);
+                    Vec3 vec3 = p_151356_.getFrom().subtract(p_151356_.getTo());
+                    return p_151356_.isTargetBlock().test(blockstate) ? new BlockHitResult(p_151356_.getTo(), Direction.getNearest(vec3.x, vec3.y, vec3.z), new BlockPos(p_151356_.getTo()), false) : null;
+                },
+                p_151370_ -> {
+                    Vec3 vec3 = p_151370_.getFrom().subtract(p_151370_.getTo());
+                    return BlockHitResult.miss(p_151370_.getTo(), Direction.getNearest(vec3.x, vec3.y, vec3.z), new BlockPos(p_151370_.getTo()));
+                });
     }
 
     default BlockHitResult clip(ClipContext pContext) {
-        return traverseBlocks(pContext.getFrom(), pContext.getTo(), pContext, (p_151359_, p_151360_) -> {
-         BlockState blockstate = this.getBlockState(p_151360_);
-         FluidState fluidstate = this.getFluidState(p_151360_);
-         Vec3 vec3 = p_151359_.getFrom();
-         Vec3 vec31 = p_151359_.getTo();
-         VoxelShape voxelshape = p_151359_.getBlockShape(blockstate, this, p_151360_);
-         BlockHitResult blockhitresult = this.clipWithInteractionOverride(vec3, vec31, p_151360_, voxelshape, blockstate);
-         VoxelShape voxelshape1 = p_151359_.getFluidShape(fluidstate, this, p_151360_);
-         BlockHitResult blockhitresult1 = voxelshape1.clip(vec3, vec31, p_151360_);
-         double d0 = blockhitresult == null ? Double.MAX_VALUE : p_151359_.getFrom().distanceToSqr(blockhitresult.getLocation());
-         double d1 = blockhitresult1 == null ? Double.MAX_VALUE : p_151359_.getFrom().distanceToSqr(blockhitresult1.getLocation());
-         return d0 <= d1 ? blockhitresult : blockhitresult1; }, (p_151372_) -> {
-         Vec3 vec3 = p_151372_.getFrom().subtract(p_151372_.getTo());
-         return BlockHitResult.miss(p_151372_.getTo(), Direction.getNearest(vec3.x, vec3.y, vec3.z), new BlockPos(p_151372_.getTo())); });
+        return traverseBlocks(
+                pContext.getFrom(),
+                pContext.getTo(),
+                pContext,
+                (p_151359_, p_151360_) -> {
+                    BlockState blockstate = this.getBlockState(p_151360_);
+                    FluidState fluidstate = this.getFluidState(p_151360_);
+                    Vec3 vec3 = p_151359_.getFrom();
+                    Vec3 vec31 = p_151359_.getTo();
+                    VoxelShape voxelshape = p_151359_.getBlockShape(blockstate, this, p_151360_);
+                    BlockHitResult blockhitresult = this.clipWithInteractionOverride(vec3, vec31, p_151360_, voxelshape, blockstate);
+                    VoxelShape voxelshape1 = p_151359_.getFluidShape(fluidstate, this, p_151360_);
+                    BlockHitResult blockhitresult1 = voxelshape1.clip(vec3, vec31, p_151360_);
+                    double d0 = blockhitresult == null ? Double.MAX_VALUE : p_151359_.getFrom().distanceToSqr(blockhitresult.getLocation());
+                    double d1 = blockhitresult1 == null ? Double.MAX_VALUE : p_151359_.getFrom().distanceToSqr(blockhitresult1.getLocation());
+                    return d0 <= d1 ? blockhitresult : blockhitresult1;
+                },
+                p_151372_ -> {
+                    Vec3 vec3 = p_151372_.getFrom().subtract(p_151372_.getTo());
+                    return BlockHitResult.miss(p_151372_.getTo(), Direction.getNearest(vec3.x, vec3.y, vec3.z), new BlockPos(p_151372_.getTo()));
+                });
     }
 
     @Nullable

@@ -3,16 +3,25 @@ package net.minecraft.world.level.levelgen;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.function.Function;
+
 import net.minecraft.core.QuartPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.dimension.DimensionType;
 
+import java.util.function.Function;
+
 public record NoiseSettings(int minY, int height, int noiseSizeHorizontal, int noiseSizeVertical) {
-    public static final Codec<NoiseSettings> CODEC = RecordCodecBuilder.<NoiseSettings>create((p_64536_) -> {
-                                                                           return p_64536_.group(Codec.intRange(DimensionType.MIN_Y, DimensionType.MAX_Y).fieldOf("min_y").forGetter(NoiseSettings::minY), Codec.intRange(0, DimensionType.Y_SIZE).fieldOf("height").forGetter(NoiseSettings::height), Codec.intRange(1, 4).fieldOf("size_horizontal").forGetter(NoiseSettings::noiseSizeHorizontal), Codec.intRange(1, 4).fieldOf("size_vertical").forGetter(NoiseSettings::noiseSizeVertical)).apply(p_64536_, NoiseSettings::new);
-                                                                       })
-                                                             .comapFlatMap(NoiseSettings::guardY, Function.identity());
+    public static final Codec<NoiseSettings> CODEC =
+            RecordCodecBuilder.<NoiseSettings>create(
+                            p_64536_ -> {
+                                return p_64536_.group(
+                                                Codec.intRange(DimensionType.MIN_Y, DimensionType.MAX_Y).fieldOf("min_y").forGetter(NoiseSettings::minY),
+                                                Codec.intRange(0, DimensionType.Y_SIZE).fieldOf("height").forGetter(NoiseSettings::height),
+                                                Codec.intRange(1, 4).fieldOf("size_horizontal").forGetter(NoiseSettings::noiseSizeHorizontal),
+                                                Codec.intRange(1, 4).fieldOf("size_vertical").forGetter(NoiseSettings::noiseSizeVertical))
+                                        .apply(p_64536_, NoiseSettings::new);
+                            })
+                    .comapFlatMap(NoiseSettings::guardY, Function.identity());
     protected static final NoiseSettings OVERWORLD_NOISE_SETTINGS = create(-64, 384, 1, 2);
     protected static final NoiseSettings NETHER_NOISE_SETTINGS = create(0, 128, 1, 2);
     protected static final NoiseSettings END_NOISE_SETTINGS = create(0, 128, 2, 1);
@@ -31,9 +40,11 @@ public record NoiseSettings(int minY, int height, int noiseSizeHorizontal, int n
 
     public static NoiseSettings create(int pMinY, int pHeight, int pNoiseSizeHorizontal, int pNoiseSizeVertical) {
         NoiseSettings noisesettings = new NoiseSettings(pMinY, pHeight, pNoiseSizeHorizontal, pNoiseSizeVertical);
-        guardY(noisesettings).error().ifPresent((p_158719_) -> {
-            throw new IllegalStateException(p_158719_.message());
-        });
+        guardY(noisesettings)
+                .error()
+                .ifPresent(p_158719_ -> {
+                    throw new IllegalStateException(p_158719_.message());
+                });
         return noisesettings;
     }
 

@@ -1,15 +1,7 @@
 package net.minecraft.client.resources;
 
 import com.google.common.collect.Lists;
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.util.Calendar;
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
-import java.util.Locale;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
 import net.minecraft.resources.ResourceLocation;
@@ -19,6 +11,17 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.util.Calendar;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class SplashManager extends SimplePreparableReloadListener<List<String>> {
@@ -37,10 +40,14 @@ public class SplashManager extends SimplePreparableReloadListener<List<String>> 
 
             List list;
             try {
-                list = bufferedreader.lines().map(String::trim).filter((p_118876_) -> {
-                                                                   return p_118876_.hashCode() != 125780783;
-                                                               })
-                               .collect(Collectors.toList());
+                list =
+                        bufferedreader
+                                .lines()
+                                .map(String::trim)
+                                .filter(p_118876_ -> {
+                                    return p_118876_.hashCode() != 125780783;
+                                })
+                                .collect(Collectors.toList());
             } catch (Throwable throwable1) {
                 if (bufferedreader != null) {
                     try {

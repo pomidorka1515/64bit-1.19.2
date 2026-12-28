@@ -41,8 +41,7 @@ public class SugarCaneBlock extends Block {
     public void randomTick(BlockState pState, ServerLevel pLevel, BlockPos pPos, RandomSource pRandom) {
         if (pLevel.isEmptyBlock(pPos.above())) {
             int i;
-            for (i = 1; pLevel.getBlockState(pPos.below(i)).is(this); ++i) {
-            }
+            for (i = 1; pLevel.getBlockState(pPos.below(i)).is(this); ++i) {}
 
             if (i < 3) {
                 int j = pState.getValue(AGE);

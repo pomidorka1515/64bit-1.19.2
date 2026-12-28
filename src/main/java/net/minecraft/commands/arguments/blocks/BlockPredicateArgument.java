@@ -6,13 +6,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.CompletableFuture;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
+
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.HolderLookup;
@@ -25,6 +19,15 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.block.state.properties.Property;
+
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
 
 public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgument.Result> {
     private static final Collection<String> EXAMPLES = Arrays.asList("stone", "minecraft:stone", "stone[foo=bar]", "#stone", "#stone[foo=bar]{baz=nbt}");
@@ -43,7 +46,14 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
     }
 
     public static BlockPredicateArgument.Result parse(HolderLookup<Block> pLookup, StringReader pReader) throws CommandSyntaxException {
-        return BlockStateParser.parseForTesting(pLookup, pReader, true).map((p_234630_) -> { return new BlockPredicateArgument.BlockPredicate(p_234630_.blockState(), p_234630_.properties().keySet(), p_234630_.nbt()); }, (p_234632_) -> { return new BlockPredicateArgument.TagPredicate(p_234632_.tag(), p_234632_.vagueProperties(), p_234632_.nbt()); });
+        return BlockStateParser.parseForTesting(pLookup, pReader, true)
+                .map(
+                        p_234630_ -> {
+                            return new BlockPredicateArgument.BlockPredicate(p_234630_.blockState(), p_234630_.properties().keySet(), p_234630_.nbt());
+                        },
+                        p_234632_ -> {
+                            return new BlockPredicateArgument.TagPredicate(p_234632_.tag(), p_234632_.vagueProperties(), p_234632_.nbt());
+                        });
     }
 
     public static Predicate<BlockInWorld> getBlockPredicate(CommandContext<CommandSourceStack> pContext, String pName) throws CommandSyntaxException {
@@ -61,8 +71,7 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
     static class BlockPredicate implements BlockPredicateArgument.Result {
         private final BlockState state;
         private final Set<Property<?>> properties;
-        @Nullable
-        private final CompoundTag nbt;
+        @Nullable private final CompoundTag nbt;
 
         public BlockPredicate(BlockState pState, Set<Property<?>> pProperties, @Nullable CompoundTag pNbt) {
             this.state = pState;
@@ -101,8 +110,7 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
 
     static class TagPredicate implements BlockPredicateArgument.Result {
         private final HolderSet<Block> tag;
-        @Nullable
-        private final CompoundTag nbt;
+        @Nullable private final CompoundTag nbt;
         private final Map<String, String> vagueProperties;
 
         TagPredicate(HolderSet<Block> pTag, Map<String, String> pVagueProperties, @Nullable CompoundTag pNbt) {

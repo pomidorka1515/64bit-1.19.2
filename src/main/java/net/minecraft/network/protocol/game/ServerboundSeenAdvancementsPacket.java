@@ -1,15 +1,15 @@
 package net.minecraft.network.protocol.game;
 
-import javax.annotation.Nullable;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceLocation;
 
+import javax.annotation.Nullable;
+
 public class ServerboundSeenAdvancementsPacket implements Packet<ServerGamePacketListener> {
     private final ServerboundSeenAdvancementsPacket.Action action;
-    @Nullable
-    private final ResourceLocation tab;
+    @Nullable private final ResourceLocation tab;
 
     public ServerboundSeenAdvancementsPacket(ServerboundSeenAdvancementsPacket.Action pAction, @Nullable ResourceLocation pTab) {
         this.action = pAction;

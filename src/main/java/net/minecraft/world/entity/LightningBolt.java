@@ -1,11 +1,7 @@
 package net.minecraft.world.entity;
 
 import com.google.common.collect.Sets;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
+
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -24,7 +20,13 @@ import net.minecraft.world.level.block.LightningRodBlock;
 import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
 
 public class LightningBolt extends Entity {
     private static final int START_LIFE = 2;
@@ -34,8 +36,7 @@ public class LightningBolt extends Entity {
     public long seed;
     private int flashes;
     private boolean visualOnly;
-    @Nullable
-    private ServerPlayer cause;
+    @Nullable private ServerPlayer cause;
     private final Set<Entity> hitEntities = Sets.newHashSet();
     private int blocksSetOnFire;
 
@@ -94,13 +95,14 @@ public class LightningBolt extends Entity {
         if (this.life < 0) {
             if (this.flashes == 0) {
                 if (this.level instanceof ServerLevel) {
-                    List<Entity> list = this.getEntitiesInExactRange(Entity.class,
-                            this.getSectorBoundingBox().inflate(15.0D, 15.0D, 15.0D).expandTowards(0.0D, 6.0D, 0.0D),
-                            p_147140_ -> p_147140_.isAlive() && !this.hitEntities.contains(p_147140_));
+                    List<Entity> list =
+                            this.getEntitiesInExactRange(Entity.class, this.getSectorBoundingBox().inflate(15.0D, 15.0D, 15.0D).expandTowards(0.0D, 6.0D, 0.0D), p_147140_ -> p_147140_.isAlive() && !this.hitEntities.contains(p_147140_));
 
-                    for (ServerPlayer serverplayer : ((ServerLevel) this.level).getPlayers((p_147157_) -> {
-                             return p_147157_.distanceTo(this) < 256.0F;
-                         })) {
+                    for (ServerPlayer serverplayer :
+                            ((ServerLevel) this.level)
+                                    .getPlayers(p_147157_ -> {
+                                        return p_147157_.distanceTo(this) < 256.0F;
+                                    })) {
                         CriteriaTriggers.LIGHTNING_STRIKE.trigger(serverplayer, this, list);
                     }
                 }
@@ -118,8 +120,7 @@ public class LightningBolt extends Entity {
             if (!(this.level instanceof ServerLevel)) {
                 this.level.setSkyFlashTime(2);
             } else if (!this.visualOnly) {
-                List<Entity> list1 = this.getEntitiesInExactRange(Entity.class,
-                        this.getSectorBoundingBox().inflate(3.0D, 3.0D, 3.0D).expandTowards(0.0D, 6.0D, 0.0D), Entity::isAlive);
+                List<Entity> list1 = this.getEntitiesInExactRange(Entity.class, this.getSectorBoundingBox().inflate(3.0D, 3.0D, 3.0D).expandTowards(0.0D, 6.0D, 0.0D), Entity::isAlive);
 
                 for (Entity entity : list1) {
                     entity.thunderHit((ServerLevel) this.level, this);
@@ -198,9 +199,10 @@ public class LightningBolt extends Entity {
         for (BlockPos blockpos : BlockPos.randomInCube(pLevel.random, 10, pPos, 1)) {
             BlockState blockstate = pLevel.getBlockState(blockpos);
             if (blockstate.getBlock() instanceof WeatheringCopper) {
-                WeatheringCopper.getPrevious(blockstate).ifPresent((p_147144_) -> {
-                    pLevel.setBlockAndUpdate(blockpos, p_147144_);
-                });
+                WeatheringCopper.getPrevious(blockstate)
+                        .ifPresent(p_147144_ -> {
+                            pLevel.setBlockAndUpdate(blockpos, p_147144_);
+                        });
                 pLevel.levelEvent(3002, blockpos, -1);
                 return Optional.of(blockpos);
             }
@@ -214,14 +216,11 @@ public class LightningBolt extends Entity {
         return pDistance < d0 * d0;
     }
 
-    protected void defineSynchedData() {
-    }
+    protected void defineSynchedData() {}
 
-    protected void readAdditionalSaveData(CompoundTag pCompound) {
-    }
+    protected void readAdditionalSaveData(CompoundTag pCompound) {}
 
-    protected void addAdditionalSaveData(CompoundTag pCompound) {
-    }
+    protected void addAdditionalSaveData(CompoundTag pCompound) {}
 
     public Packet<?> getAddEntityPacket() {
         return new ClientboundAddEntityPacket(this);

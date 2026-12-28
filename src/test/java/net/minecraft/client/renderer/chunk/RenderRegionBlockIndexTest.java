@@ -1,12 +1,14 @@
 package net.minecraft.client.renderer.chunk;
 
-import java.math.BigInteger;
-import java.util.Random;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
+
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import java.math.BigInteger;
+import java.util.Random;
 
 class RenderRegionBlockIndexTest {
     @Test
@@ -35,9 +37,7 @@ class RenderRegionBlockIndexTest {
                 }
             }
         }
-        for (Int1088 origin : new Int1088[] {Int1088.MIN, Int1088.MAX,
-                Int1088.MIN.shiftRight(4).subtractSaturated(Int1088.ONE),
-                Int1088.MIN.shiftRight(4), Int1088.MAX.shiftRight(4)}) {
+        for (Int1088 origin : new Int1088[] {Int1088.MIN, Int1088.MAX, Int1088.MIN.shiftRight(4).subtractSaturated(Int1088.ONE), Int1088.MIN.shiftRight(4), Int1088.MAX.shiftRight(4)}) {
             check(origin, 4, origin.shiftLeftSaturated(4));
         }
     }
@@ -56,10 +56,18 @@ class RenderRegionBlockIndexTest {
 
     private static void check(Int1088 origin, int size, Int1088 base) {
         RenderChunkRegion.BlockIndex index = new RenderChunkRegion.BlockIndex(origin, size);
-        BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos() {
-            @Override public Int1088 getX() { throw new AssertionError("materialized X"); }
-            @Override public Int1088 getZ() { throw new AssertionError("materialized Z"); }
-        };
+        BlockPos.MutableBlockPos mutable =
+                new BlockPos.MutableBlockPos() {
+                    @Override
+                    public Int1088 getX() {
+                        throw new AssertionError("materialized X");
+                    }
+
+                    @Override
+                    public Int1088 getZ() {
+                        throw new AssertionError("materialized Z");
+                    }
+                };
         for (int offset : new int[] {-129, -17, -1, 0, 1, 15, 16, 31, 63, 64, 127}) {
             Int1088 block = base.addSaturated(offset);
             for (Int1088 query : new Int1088[] {block, block.xor(Int1088.ONE.shiftLeftSaturated(1024))}) {

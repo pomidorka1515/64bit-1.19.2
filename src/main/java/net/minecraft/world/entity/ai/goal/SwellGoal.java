@@ -1,14 +1,15 @@
 package net.minecraft.world.entity.ai.goal;
 
-import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Creeper;
 
+import java.util.EnumSet;
+
+import javax.annotation.Nullable;
+
 public class SwellGoal extends Goal {
     private final Creeper creeper;
-    @Nullable
-    private LivingEntity target;
+    @Nullable private LivingEntity target;
 
     public SwellGoal(Creeper pCreeper) {
         this.creeper = pCreeper;

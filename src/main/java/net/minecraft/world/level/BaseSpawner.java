@@ -1,9 +1,7 @@
 package net.minecraft.world.level;
 
 import com.mojang.logging.LogUtils;
-import java.util.Optional;
-import java.util.function.Function;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
@@ -23,9 +21,15 @@ import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.SectorAABB;
+import net.minecraft.world.phys.SectorVec3;
+
 import org.slf4j.Logger;
+
+import java.util.Optional;
+import java.util.function.Function;
+
+import javax.annotation.Nullable;
 
 public abstract class BaseSpawner {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -38,8 +42,7 @@ public abstract class BaseSpawner {
     private int minSpawnDelay = 200;
     private int maxSpawnDelay = 800;
     private int spawnCount = 4;
-    @Nullable
-    private Entity displayEntity;
+    @Nullable private Entity displayEntity;
     private int maxNearbyEntities = 6;
     private int requiredPlayerRange = 16;
     private int spawnRange = 4;
@@ -57,8 +60,7 @@ public abstract class BaseSpawner {
             this.oSpin = this.spin;
         } else {
             RandomSource randomsource = pLevel.getRandom();
-            SectorVec3 position = SectorVec3.fromBlockAndFraction(pPos.getX(), randomsource.nextDouble(),
-                    (double) pPos.getY() + randomsource.nextDouble(), pPos.getZ(), randomsource.nextDouble());
+            SectorVec3 position = SectorVec3.fromBlockAndFraction(pPos.getX(), randomsource.nextDouble(), (double) pPos.getY() + randomsource.nextDouble(), pPos.getZ(), randomsource.nextDouble());
             pLevel.addParticle(ParticleTypes.SMOKE, position, 0.0D, 0.0D, 0.0D);
             pLevel.addParticle(ParticleTypes.FLAME, position, 0.0D, 0.0D, 0.0D);
             if (this.spawnDelay > 0) {
@@ -98,9 +100,7 @@ public abstract class BaseSpawner {
                     double d0 = j >= 1 ? 0.0D : (randomsource.nextDouble() - randomsource.nextDouble()) * (double) this.spawnRange + 0.5D;
                     double d1 = j >= 2 ? listtag.getDouble(1) : (double) (pPos.getY() + randomsource.nextInt(3) - 1);
                     double d2 = j >= 3 ? 0.0D : (randomsource.nextDouble() - randomsource.nextDouble()) * (double) this.spawnRange + 0.5D;
-                    SectorVec3 position = compoundtag.contains("ExactPos")
-                            ? getExactSpawnPosition(compoundtag.getCompound("ExactPos"))
-                            : getSpawnPosition(pPos, listtag, d0, d1, d2);
+                    SectorVec3 position = compoundtag.contains("ExactPos") ? getExactSpawnPosition(compoundtag.getCompound("ExactPos")) : getSpawnPosition(pPos, listtag, d0, d1, d2);
                     if (pServerLevel.noCollision(optional.get().getAABB(position))) {
                         BlockPos blockpos = position.blockPosition();
                         if (this.nextSpawnData.getCustomSpawnRules().isPresent()) {
@@ -109,23 +109,33 @@ public abstract class BaseSpawner {
                             }
 
                             SpawnData.CustomSpawnRules spawndata$customspawnrules = this.nextSpawnData.getCustomSpawnRules().get();
-                            if (!spawndata$customspawnrules.blockLightLimit().isValueInRange(pServerLevel.getBrightness(LightLayer.BLOCK, blockpos)) || !spawndata$customspawnrules.skyLightLimit().isValueInRange(pServerLevel.getBrightness(LightLayer.SKY, blockpos))) {
+                            if (!spawndata$customspawnrules.blockLightLimit().isValueInRange(pServerLevel.getBrightness(LightLayer.BLOCK, blockpos))
+                                    || !spawndata$customspawnrules.skyLightLimit().isValueInRange(pServerLevel.getBrightness(LightLayer.SKY, blockpos))) {
                                 continue;
                             }
                         } else if (!SpawnPlacements.checkSpawnRules(optional.get(), pServerLevel, MobSpawnType.SPAWNER, blockpos, pServerLevel.getRandom())) {
                             continue;
                         }
 
-                        Entity entity = EntityType.loadEntityRecursive(compoundtag, pServerLevel, position, (p_151310_) -> {
-                            p_151310_.moveTo(position, p_151310_.getYRot(), p_151310_.getXRot());
-                            return p_151310_;
-                        });
+                        Entity entity =
+                                EntityType.loadEntityRecursive(
+                                        compoundtag,
+                                        pServerLevel,
+                                        position,
+                                        p_151310_ -> {
+                                            p_151310_.moveTo(position, p_151310_.getYRot(), p_151310_.getXRot());
+                                            return p_151310_;
+                                        });
                         if (entity == null) {
                             this.delay(pServerLevel, pPos);
                             return;
                         }
 
-                        int k = pServerLevel.getEntitiesOfClass(entity.getClass(), AABB.fromSectorBounds(SectorAABB.around(SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, pPos.getY(), pPos.getZ(), 0.5D), 1.0D, 1.0D)).inflate((double) this.spawnRange)).size();
+                        int k =
+                                pServerLevel
+                                        .getEntitiesOfClass(
+                                                entity.getClass(), AABB.fromSectorBounds(SectorAABB.around(SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, pPos.getY(), pPos.getZ(), 0.5D), 1.0D, 1.0D)).inflate((double) this.spawnRange))
+                                        .size();
                         if (k >= this.maxNearbyEntities) {
                             this.delay(pServerLevel, pPos);
                             return;
@@ -166,14 +176,15 @@ public abstract class BaseSpawner {
     }
 
     static SectorVec3 getExactSpawnPosition(CompoundTag tag) {
-        if (!tag.contains("SubX", 6) || !tag.contains("Y", 6) || !tag.contains("SubZ", 6)
+        if (!tag.contains("SubX", 6)
+                || !tag.contains("Y", 6)
+                || !tag.contains("SubZ", 6)
                 || !(tag.getDouble("SubX") >= 0.0D && tag.getDouble("SubX") < 1.0D)
                 || !(tag.getDouble("SubZ") >= 0.0D && tag.getDouble("SubZ") < 1.0D)
                 || !Double.isFinite(tag.getDouble("Y"))) {
             throw new IllegalArgumentException("Invalid ExactPos spawner fractions or height");
         }
-        return SectorVec3.fromBlockAndFraction(NbtUtils.readInt1088(tag, "BlockX"), tag.getDouble("SubX"), tag.getDouble("Y"),
-                NbtUtils.readInt1088(tag, "BlockZ"), tag.getDouble("SubZ"));
+        return SectorVec3.fromBlockAndFraction(NbtUtils.readInt1088(tag, "BlockX"), tag.getDouble("SubX"), tag.getDouble("Y"), NbtUtils.readInt1088(tag, "BlockZ"), tag.getDouble("SubZ"));
     }
 
     static SectorVec3 getSpawnPosition(BlockPos origin, ListTag explicitPosition, double offsetX, double y, double offsetZ) {
@@ -191,9 +202,11 @@ public abstract class BaseSpawner {
             this.spawnDelay = this.minSpawnDelay + randomsource.nextInt(this.maxSpawnDelay - this.minSpawnDelay);
         }
 
-        this.spawnPotentials.getRandom(randomsource).ifPresent((p_186386_) -> {
-            this.setNextSpawnData(pLevel, pPos, p_186386_.getData());
-        });
+        this.spawnPotentials
+                .getRandom(randomsource)
+                .ifPresent(p_186386_ -> {
+                    this.setNextSpawnData(pLevel, pPos, p_186386_.getData());
+                });
         this.broadcastEvent(pLevel, pPos, 1);
     }
 
@@ -204,10 +217,13 @@ public abstract class BaseSpawner {
         if (!flag) {
             SpawnData spawndata;
             if (flag1) {
-                spawndata = SpawnData.CODEC.parse(NbtOps.INSTANCE, pTag.getCompound("SpawnData")).resultOrPartial((p_186391_) -> {
-                                                                                                          LOGGER.warn("Invalid SpawnData: {}", (Object) p_186391_);
-                                                                                                      })
-                                    .orElseGet(SpawnData::new);
+                spawndata =
+                        SpawnData.CODEC
+                                .parse(NbtOps.INSTANCE, pTag.getCompound("SpawnData"))
+                                .resultOrPartial(p_186391_ -> {
+                                    LOGGER.warn("Invalid SpawnData: {}", (Object) p_186391_);
+                                })
+                                .orElseGet(SpawnData::new);
             } else {
                 spawndata = new SpawnData();
             }
@@ -216,20 +232,28 @@ public abstract class BaseSpawner {
             this.setNextSpawnData(pLevel, pPos, spawndata);
         } else {
             ListTag listtag = pTag.getList("SpawnPotentials", 10);
-            this.spawnPotentials = SpawnData.LIST_CODEC.parse(NbtOps.INSTANCE, listtag).resultOrPartial((p_186388_) -> {
-                                                                                           LOGGER.warn("Invalid SpawnPotentials list: {}", (Object) p_186388_);
-                                                                                       })
-                                           .orElseGet(SimpleWeightedRandomList::empty);
+            this.spawnPotentials =
+                    SpawnData.LIST_CODEC
+                            .parse(NbtOps.INSTANCE, listtag)
+                            .resultOrPartial(p_186388_ -> {
+                                LOGGER.warn("Invalid SpawnPotentials list: {}", (Object) p_186388_);
+                            })
+                            .orElseGet(SimpleWeightedRandomList::empty);
             if (flag1) {
-                SpawnData spawndata1 = SpawnData.CODEC.parse(NbtOps.INSTANCE, pTag.getCompound("SpawnData")).resultOrPartial((p_186380_) -> {
-                                                                                                                     LOGGER.warn("Invalid SpawnData: {}", (Object) p_186380_);
-                                                                                                                 })
-                                               .orElseGet(SpawnData::new);
+                SpawnData spawndata1 =
+                        SpawnData.CODEC
+                                .parse(NbtOps.INSTANCE, pTag.getCompound("SpawnData"))
+                                .resultOrPartial(p_186380_ -> {
+                                    LOGGER.warn("Invalid SpawnData: {}", (Object) p_186380_);
+                                })
+                                .orElseGet(SpawnData::new);
                 this.setNextSpawnData(pLevel, pPos, spawndata1);
             } else {
-                this.spawnPotentials.getRandom(pLevel.getRandom()).ifPresent((p_186378_) -> {
-                    this.setNextSpawnData(pLevel, pPos, p_186378_.getData());
-                });
+                this.spawnPotentials
+                        .getRandom(pLevel.getRandom())
+                        .ifPresent(p_186378_ -> {
+                            this.setNextSpawnData(pLevel, pPos, p_186378_.getData());
+                        });
             }
         }
 
@@ -259,9 +283,14 @@ public abstract class BaseSpawner {
         pTag.putShort("MaxNearbyEntities", (short) this.maxNearbyEntities);
         pTag.putShort("RequiredPlayerRange", (short) this.requiredPlayerRange);
         pTag.putShort("SpawnRange", (short) this.spawnRange);
-        pTag.put("SpawnData", SpawnData.CODEC.encodeStart(NbtOps.INSTANCE, this.nextSpawnData).result().orElseThrow(() -> {
-            return new IllegalStateException("Invalid SpawnData");
-        }));
+        pTag.put(
+                "SpawnData",
+                SpawnData.CODEC
+                        .encodeStart(NbtOps.INSTANCE, this.nextSpawnData)
+                        .result()
+                        .orElseThrow(() -> {
+                            return new IllegalStateException("Invalid SpawnData");
+                        }));
         pTag.put("SpawnPotentials", SpawnData.LIST_CODEC.encodeStart(NbtOps.INSTANCE, this.spawnPotentials).result().orElseThrow());
         return pTag;
     }
@@ -273,12 +302,9 @@ public abstract class BaseSpawner {
             if (tag.contains("Pos") && !tag.contains("ExactPos")) {
                 throw new IllegalArgumentException("Explicit spawner coordinates require ExactPos LongArray[17] axes");
             }
-            SectorVec3 position = tag.contains("ExactPos")
-                    ? getExactSpawnPosition(tag.getCompound("ExactPos"))
-                    : getSpawnPosition(BlockPos.ZERO, tag.getList("Pos", 6), 0.0D, 0.0D, 0.0D);
+            SectorVec3 position = tag.contains("ExactPos") ? getExactSpawnPosition(tag.getCompound("ExactPos")) : getSpawnPosition(BlockPos.ZERO, tag.getList("Pos", 6), 0.0D, 0.0D, 0.0D);
             this.displayEntity = EntityType.loadEntityRecursive(tag, pLevel, position, Function.identity());
-            if (this.nextSpawnData.getEntityToSpawn().size() == 1 && this.nextSpawnData.getEntityToSpawn().contains("id", 8) && this.displayEntity instanceof Mob) {
-            }
+            if (this.nextSpawnData.getEntityToSpawn().size() == 1 && this.nextSpawnData.getEntityToSpawn().contains("id", 8) && this.displayEntity instanceof Mob) {}
         }
 
         return this.displayEntity;

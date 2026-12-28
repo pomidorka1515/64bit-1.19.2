@@ -1,6 +1,5 @@
 package net.minecraft.world.item;
 
-import java.util.function.Predicate;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -12,6 +11,8 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
+
+import java.util.function.Predicate;
 
 public class BowItem extends ProjectileWeaponItem implements Vanishable {
     public static final int MAX_DRAW_DURATION = 20;
@@ -56,9 +57,12 @@ public class BowItem extends ProjectileWeaponItem implements Vanishable {
                             abstractarrow.setSecondsOnFire(100);
                         }
 
-                        pStack.hurtAndBreak(1, player, (p_40665_) -> {
-                            p_40665_.broadcastBreakEvent(player.getUsedItemHand());
-                        });
+                        pStack.hurtAndBreak(
+                                1,
+                                player,
+                                p_40665_ -> {
+                                    p_40665_.broadcastBreakEvent(player.getUsedItemHand());
+                                });
                         if (flag1 || player.getAbilities().instabuild && (itemstack.is(Items.SPECTRAL_ARROW) || itemstack.is(Items.TIPPED_ARROW))) {
                             abstractarrow.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
                         }

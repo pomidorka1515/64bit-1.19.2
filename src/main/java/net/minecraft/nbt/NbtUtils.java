@@ -8,18 +8,10 @@ import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
+
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
@@ -34,27 +26,44 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.StateHolder;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.material.FluidState;
+
 import org.slf4j.Logger;
 
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
+
 public final class NbtUtils {
-    private static final Comparator<ListTag> YXZ_LISTTAG_INT_COMPARATOR = Comparator.<ListTag>comparingInt((p_178074_) -> {
-                                                                                        return p_178074_.getInt(1);
-                                                                                    })
-                                                                                  .thenComparingInt((p_178070_) -> {
-                                                                                      return p_178070_.getInt(0);
-                                                                                  })
-                                                                                  .thenComparingInt((p_178066_) -> {
-                                                                                      return p_178066_.getInt(2);
-                                                                                  });
-    private static final Comparator<ListTag> YXZ_LISTTAG_DOUBLE_COMPARATOR = Comparator.<ListTag>comparingDouble((p_178060_) -> {
-                                                                                           return p_178060_.getDouble(1);
-                                                                                       })
-                                                                                     .thenComparingDouble((p_178056_) -> {
-                                                                                         return p_178056_.getDouble(0);
-                                                                                     })
-                                                                                     .thenComparingDouble((p_178042_) -> {
-                                                                                         return p_178042_.getDouble(2);
-                                                                                     });
+    private static final Comparator<ListTag> YXZ_LISTTAG_INT_COMPARATOR =
+            Comparator.<ListTag>comparingInt(
+                            p_178074_ -> {
+                                return p_178074_.getInt(1);
+                            })
+                    .thenComparingInt(p_178070_ -> {
+                        return p_178070_.getInt(0);
+                    })
+                    .thenComparingInt(p_178066_ -> {
+                        return p_178066_.getInt(2);
+                    });
+    private static final Comparator<ListTag> YXZ_LISTTAG_DOUBLE_COMPARATOR =
+            Comparator.<ListTag>comparingDouble(
+                            p_178060_ -> {
+                                return p_178060_.getDouble(1);
+                            })
+                    .thenComparingDouble(p_178056_ -> {
+                        return p_178056_.getDouble(0);
+                    })
+                    .thenComparingDouble(p_178042_ -> {
+                        return p_178042_.getDouble(2);
+                    });
     public static final String SNBT_DATA_TAG = "data";
     private static final char PROPERTIES_START = '{';
     private static final char PROPERTIES_END = '}';
@@ -66,8 +75,7 @@ public final class NbtUtils {
     private static final int INDENT = 2;
     private static final int NOT_FOUND = -1;
 
-    private NbtUtils() {
-    }
+    private NbtUtils() {}
 
     @Nullable
     public static GameProfile readGameProfile(CompoundTag pTag) {
@@ -531,37 +539,53 @@ public final class NbtUtils {
             listtag = pTag.getList("palette", 10);
         }
 
-        ListTag listtag1 = listtag.stream().map(CompoundTag.class ::cast).map(NbtUtils::packBlockState).map(StringTag::valueOf).collect(Collectors.toCollection(ListTag::new));
+        ListTag listtag1 = listtag.stream().map(CompoundTag.class::cast).map(NbtUtils::packBlockState).map(StringTag::valueOf).collect(Collectors.toCollection(ListTag::new));
         pTag.put("palette", listtag1);
         if (flag) {
             ListTag listtag2 = new ListTag();
             ListTag listtag3 = pTag.getList("palettes", 9);
-            listtag3.stream().map(ListTag.class ::cast).forEach((p_178049_) -> {
-                CompoundTag compoundtag = new CompoundTag();
+            listtag3.stream()
+                    .map(ListTag.class::cast)
+                    .forEach(p_178049_ -> {
+                        CompoundTag compoundtag = new CompoundTag();
 
-                for (int i = 0; i < p_178049_.size(); ++i) {
-                    compoundtag.putString(listtag1.getString(i), packBlockState(p_178049_.getCompound(i)));
-                }
+                        for (int i = 0; i < p_178049_.size(); ++i) {
+                            compoundtag.putString(listtag1.getString(i), packBlockState(p_178049_.getCompound(i)));
+                        }
 
-                listtag2.add(compoundtag);
-            });
+                        listtag2.add(compoundtag);
+                    });
             pTag.put("palettes", listtag2);
         }
 
         if (pTag.contains("entities", 10)) {
             ListTag listtag4 = pTag.getList("entities", 10);
-            ListTag listtag6 = listtag4.stream().map(CompoundTag.class ::cast).sorted(Comparator.comparing((p_178080_) -> {
-                                                                                  return p_178080_.getList("pos", 6);
-                                                                              }, YXZ_LISTTAG_DOUBLE_COMPARATOR)).collect(Collectors.toCollection(ListTag::new));
+            ListTag listtag6 =
+                    listtag4.stream()
+                            .map(CompoundTag.class::cast)
+                            .sorted(
+                                    Comparator.comparing(
+                                            p_178080_ -> {
+                                                return p_178080_.getList("pos", 6);
+                                            },
+                                            YXZ_LISTTAG_DOUBLE_COMPARATOR))
+                            .collect(Collectors.toCollection(ListTag::new));
             pTag.put("entities", listtag6);
         }
 
-        ListTag listtag5 = pTag.getList("blocks", 10).stream().map(CompoundTag.class ::cast).sorted(Comparator.comparing((p_178078_) -> {
-                                                                                                     return p_178078_.getList("pos", 3);
-                                                                                                 }, YXZ_LISTTAG_INT_COMPARATOR)).peek((p_178045_) -> {
-                                                                                                                                    p_178045_.putString("state", listtag1.getString(p_178045_.getInt("state")));
-                                                                                                                                })
-                                   .collect(Collectors.toCollection(ListTag::new));
+        ListTag listtag5 =
+                pTag.getList("blocks", 10).stream()
+                        .map(CompoundTag.class::cast)
+                        .sorted(
+                                Comparator.comparing(
+                                        p_178078_ -> {
+                                            return p_178078_.getList("pos", 3);
+                                        },
+                                        YXZ_LISTTAG_INT_COMPARATOR))
+                        .peek(p_178045_ -> {
+                            p_178045_.putString("state", listtag1.getString(p_178045_.getInt("state")));
+                        })
+                        .collect(Collectors.toCollection(ListTag::new));
         pTag.put("data", listtag5);
         pTag.remove("blocks");
         return pTag;
@@ -570,12 +594,16 @@ public final class NbtUtils {
     @VisibleForTesting
     static CompoundTag unpackStructureTemplate(CompoundTag pTag) {
         ListTag listtag = pTag.getList("palette", 8);
-        Map<String, Tag> map = listtag.stream().map(StringTag.class ::cast).map(StringTag::getAsString).collect(ImmutableMap.toImmutableMap(Function.identity(), NbtUtils::unpackBlockState));
+        Map<String, Tag> map = listtag.stream().map(StringTag.class::cast).map(StringTag::getAsString).collect(ImmutableMap.toImmutableMap(Function.identity(), NbtUtils::unpackBlockState));
         if (pTag.contains("palettes", 9)) {
-            pTag.put("palettes", pTag.getList("palettes", 10).stream().map(CompoundTag.class ::cast).map((p_178033_) -> {
-                                                                                                                  return map.keySet().stream().map(p_178033_::getString).map(NbtUtils::unpackBlockState).collect(Collectors.toCollection(ListTag::new));
-                                                                                                              })
-                                              .collect(Collectors.toCollection(ListTag::new)));
+            pTag.put(
+                    "palettes",
+                    pTag.getList("palettes", 10).stream()
+                            .map(CompoundTag.class::cast)
+                            .map(p_178033_ -> {
+                                return map.keySet().stream().map(p_178033_::getString).map(NbtUtils::unpackBlockState).collect(Collectors.toCollection(ListTag::new));
+                            })
+                            .collect(Collectors.toCollection(ListTag::new)));
             pTag.remove("palette");
         } else {
             pTag.put("palette", map.values().stream().collect(Collectors.toCollection(ListTag::new)));
@@ -614,10 +642,13 @@ public final class NbtUtils {
         StringBuilder stringbuilder = new StringBuilder(p_178076_.getString("Name"));
         if (p_178076_.contains("Properties", 10)) {
             CompoundTag compoundtag = p_178076_.getCompound("Properties");
-            String s = compoundtag.getAllKeys().stream().sorted().map((p_178036_) -> {
-                                                                     return p_178036_ + ":" + compoundtag.get(p_178036_).getAsString();
-                                                                 })
-                               .collect(Collectors.joining(","));
+            String s =
+                    compoundtag.getAllKeys().stream()
+                            .sorted()
+                            .map(p_178036_ -> {
+                                return p_178036_ + ":" + compoundtag.get(p_178036_).getAsString();
+                            })
+                            .collect(Collectors.joining(","));
             stringbuilder.append('{').append(s).append('}');
         }
 
@@ -634,14 +665,16 @@ public final class NbtUtils {
             CompoundTag compoundtag1 = new CompoundTag();
             if (i + 2 <= p_178054_.length()) {
                 String s1 = p_178054_.substring(i + 1, p_178054_.indexOf(125, i));
-                COMMA_SPLITTER.split(s1).forEach((p_178040_) -> {
-                    List<String> list = COLON_SPLITTER.splitToList(p_178040_);
-                    if (list.size() == 2) {
-                        compoundtag1.putString(list.get(0), list.get(1));
-                    } else {
-                        LOGGER.error("Something went wrong parsing: '{}' -- incorrect gamedata!", (Object) p_178054_);
-                    }
-                });
+                COMMA_SPLITTER
+                        .split(s1)
+                        .forEach(p_178040_ -> {
+                            List<String> list = COLON_SPLITTER.splitToList(p_178040_);
+                            if (list.size() == 2) {
+                                compoundtag1.putString(list.get(0), list.get(1));
+                            } else {
+                                LOGGER.error("Something went wrong parsing: '{}' -- incorrect gamedata!", (Object) p_178054_);
+                            }
+                        });
                 compoundtag.put("Properties", compoundtag1);
             }
         } else {

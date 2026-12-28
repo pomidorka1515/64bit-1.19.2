@@ -1,7 +1,7 @@
 package net.minecraft.world.level.levelgen;
 
 import com.mojang.serialization.Codec;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
@@ -10,16 +10,21 @@ import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
+import javax.annotation.Nullable;
+
 public interface DensityFunction {
     Codec<DensityFunction> DIRECT_CODEC = DensityFunctions.DIRECT_CODEC;
     Codec<Holder<DensityFunction>> CODEC = RegistryFileCodec.create(Registry.DENSITY_FUNCTION_REGISTRY, DIRECT_CODEC);
-    Codec<DensityFunction> HOLDER_HELPER_CODEC = CODEC.xmap(DensityFunctions.HolderHolder::new, (p_208226_) -> {
-        if (p_208226_ instanceof DensityFunctions.HolderHolder densityfunctions$holderholder) {
-            return densityfunctions$holderholder.function();
-        } else {
-            return new Holder.Direct<>(p_208226_);
-        }
-    });
+    Codec<DensityFunction> HOLDER_HELPER_CODEC =
+            CODEC.xmap(
+                    DensityFunctions.HolderHolder::new,
+                    p_208226_ -> {
+                        if (p_208226_ instanceof DensityFunctions.HolderHolder densityfunctions$holderholder) {
+                            return densityfunctions$holderholder.function();
+                        } else {
+                            return new Holder.Direct<>(p_208226_);
+                        }
+                    });
 
     double compute(DensityFunction.FunctionContext pContext);
 
@@ -78,13 +83,21 @@ public interface DensityFunction {
 
         long blockZLimb(int index);
 
-        default long blockXLow() { return blockXLimb(0); }
+        default long blockXLow() {
+            return blockXLimb(0);
+        }
 
-        default long blockZLow() { return blockZLimb(0); }
+        default long blockZLow() {
+            return blockZLimb(0);
+        }
 
-        default boolean blockXFitsLong() { return blockXLimbCount() == 1; }
+        default boolean blockXFitsLong() {
+            return blockXLimbCount() == 1;
+        }
 
-        default boolean blockZFitsLong() { return blockZLimbCount() == 1; }
+        default boolean blockZFitsLong() {
+            return blockZLimbCount() == 1;
+        }
 
         default Blender getBlender() {
             return Blender.empty();
@@ -92,9 +105,12 @@ public interface DensityFunction {
     }
 
     public static record NoiseHolder(Holder<NormalNoise.NoiseParameters> noiseData, @Nullable NormalNoise noise) {
-        public static final Codec<DensityFunction.NoiseHolder> CODEC = NormalNoise.NoiseParameters.CODEC.xmap((p_224011_) -> {
-            return new DensityFunction.NoiseHolder(p_224011_, (NormalNoise) null);
-        }, DensityFunction.NoiseHolder::noiseData);
+        public static final Codec<DensityFunction.NoiseHolder> CODEC =
+                NormalNoise.NoiseParameters.CODEC.xmap(
+                        p_224011_ -> {
+                            return new DensityFunction.NoiseHolder(p_224011_, (NormalNoise) null);
+                        },
+                        DensityFunction.NoiseHolder::noiseData);
 
         public NoiseHolder(Holder<NormalNoise.NoiseParameters> p_224001_) {
             this(p_224001_, (NormalNoise) null);
@@ -156,10 +172,21 @@ public interface DensityFunction {
             this(Int1088.fromLong(x), y, Int1088.fromLong(z));
         }
 
-        public int blockXLimbCount() { return this.blockX.limbCount(); }
-        public long blockXLimb(int index) { return this.blockX.limb(index); }
-        public int blockZLimbCount() { return this.blockZ.limbCount(); }
-        public long blockZLimb(int index) { return this.blockZ.limb(index); }
+        public int blockXLimbCount() {
+            return this.blockX.limbCount();
+        }
+
+        public long blockXLimb(int index) {
+            return this.blockX.limb(index);
+        }
+
+        public int blockZLimbCount() {
+            return this.blockZ.limbCount();
+        }
+
+        public long blockZLimb(int index) {
+            return this.blockZ.limb(index);
+        }
     }
 
     public interface Visitor {

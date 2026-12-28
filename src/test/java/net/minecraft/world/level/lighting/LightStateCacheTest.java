@@ -1,6 +1,7 @@
 package net.minecraft.world.level.lighting;
 
-import java.lang.reflect.Field;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
@@ -12,8 +13,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LightChunkGetter;
 import net.minecraft.world.level.material.FluidState;
+
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+
+import java.lang.reflect.Field;
 
 class LightStateCacheTest {
     @Test
@@ -22,17 +25,39 @@ class LightStateCacheTest {
         Bootstrap.bootStrap();
         int[] reads = {0};
         BlockState[] current = {Blocks.STONE.defaultBlockState()};
-        BlockGetter blocks = new BlockGetter() {
-            public BlockEntity getBlockEntity(BlockPos pos) { return null; }
-            public BlockState getBlockState(BlockPos pos) { ++reads[0]; return current[0]; }
-            public FluidState getFluidState(BlockPos pos) { return current[0].getFluidState(); }
-            public int getMinBuildHeight() { return -64; }
-            public int getHeight() { return 384; }
-        };
-        LightChunkGetter source = new LightChunkGetter() {
-            public BlockGetter getChunkForLighting(Int1088 x, Int1088 z) { return blocks; }
-            public BlockGetter getLevel() { return blocks; }
-        };
+        BlockGetter blocks =
+                new BlockGetter() {
+                    public BlockEntity getBlockEntity(BlockPos pos) {
+                        return null;
+                    }
+
+                    public BlockState getBlockState(BlockPos pos) {
+                        ++reads[0];
+                        return current[0];
+                    }
+
+                    public FluidState getFluidState(BlockPos pos) {
+                        return current[0].getFluidState();
+                    }
+
+                    public int getMinBuildHeight() {
+                        return -64;
+                    }
+
+                    public int getHeight() {
+                        return 384;
+                    }
+                };
+        LightChunkGetter source =
+                new LightChunkGetter() {
+                    public BlockGetter getChunkForLighting(Int1088 x, Int1088 z) {
+                        return blocks;
+                    }
+
+                    public BlockGetter getLevel() {
+                        return blocks;
+                    }
+                };
         var engine = new Probe(source);
         // Exercise the synchronous-update scope without introducing any graph work.
         Field scope = LayerLightEngine.class.getDeclaredField("cacheChunks");
@@ -63,8 +88,16 @@ class LightStateCacheTest {
     }
 
     private static final class Probe extends LayerLightEngine<BlockLightSectionStorage.BlockDataLayerStorageMap, BlockLightSectionStorage> {
-        Probe(LightChunkGetter source) { super(source, LightLayer.BLOCK, new BlockLightSectionStorage(source)); }
-        protected int getComputedLevel(BlockPos pos, BlockPos excluded, int level) { return level; }
-        protected int computeLevelFromNeighbor(BlockPos from, BlockPos to, int level) { return level; }
+        Probe(LightChunkGetter source) {
+            super(source, LightLayer.BLOCK, new BlockLightSectionStorage(source));
+        }
+
+        protected int getComputedLevel(BlockPos pos, BlockPos excluded, int level) {
+            return level;
+        }
+
+        protected int computeLevelFromNeighbor(BlockPos from, BlockPos to, int level) {
+            return level;
+        }
     }
 }

@@ -1,6 +1,13 @@
 package net.minecraft.client.resources;
 
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
+import org.slf4j.Logger;
+
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -11,10 +18,6 @@ import java.util.Collections;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import org.slf4j.Logger;
 
 @OnlyIn(Dist.CLIENT)
 public class DirectAssetIndex extends AssetIndex {
@@ -41,16 +44,19 @@ public class DirectAssetIndex extends AssetIndex {
 
             Collection collection;
             try {
-                collection = stream.filter((p_118655_) -> {
-                                       return Files.isRegularFile(p_118655_);
-                                   }).filter((p_118648_) -> {
-                                         return !p_118648_.endsWith(".mcmeta");
-                                     })
-                                     .map((p_235022_) -> {
-                                         return new ResourceLocation(pNamespace, path.relativize(p_235022_).toString().replaceAll("\\\\", "/"));
-                                     })
-                                     .filter(pFilter)
-                                     .collect(Collectors.toList());
+                collection =
+                        stream.filter(
+                                        p_118655_ -> {
+                                            return Files.isRegularFile(p_118655_);
+                                        })
+                                .filter(p_118648_ -> {
+                                    return !p_118648_.endsWith(".mcmeta");
+                                })
+                                .map(p_235022_ -> {
+                                    return new ResourceLocation(pNamespace, path.relativize(p_235022_).toString().replaceAll("\\\\", "/"));
+                                })
+                                .filter(pFilter)
+                                .collect(Collectors.toList());
             } catch (Throwable throwable1) {
                 if (stream != null) {
                     try {

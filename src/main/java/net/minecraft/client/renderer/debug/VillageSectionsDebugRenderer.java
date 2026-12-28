@@ -3,20 +3,21 @@ package net.minecraft.client.renderer.debug;
 import com.google.common.collect.Sets;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.Set;
+
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Set;
+
 @OnlyIn(Dist.CLIENT)
 public class VillageSectionsDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private static final int MAX_RENDER_DIST_FOR_VILLAGE_SECTIONS = 60;
     private final Set<SectionPos> villageSections = Sets.newHashSet();
 
-    VillageSectionsDebugRenderer() {
-    }
+    VillageSectionsDebugRenderer() {}
 
     public void clear() {
         this.villageSections.clear();
@@ -41,7 +42,7 @@ public class VillageSectionsDebugRenderer implements DebugRenderer.SimpleDebugRe
 
     private void doRender(double pX, double pY, double pZ) {
         BlockPos blockpos = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getBlockPosition();
-        this.villageSections.forEach((p_113708_) -> {
+        this.villageSections.forEach(p_113708_ -> {
             if (blockpos.closerThan(p_113708_.center(), 60.0D)) {
                 highlightVillageSection(p_113708_);
             }

@@ -1,11 +1,12 @@
 package net.minecraft.network.protocol.game;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
+
+import javax.annotation.Nullable;
 
 public class ClientboundUpdateMobEffectPacket implements Packet<ClientGamePacketListener> {
     private static final short LONG_DURATION_THRESHOLD = Short.MAX_VALUE;
@@ -17,8 +18,7 @@ public class ClientboundUpdateMobEffectPacket implements Packet<ClientGamePacket
     private final byte effectAmplifier;
     private final int effectDurationTicks;
     private final byte flags;
-    @Nullable
-    private final MobEffectInstance.FactorData factorData;
+    @Nullable private final MobEffectInstance.FactorData factorData;
 
     public ClientboundUpdateMobEffectPacket(int pEntityId, MobEffectInstance pEffectInstance) {
         this.entityId = pEntityId;
@@ -48,9 +48,10 @@ public class ClientboundUpdateMobEffectPacket implements Packet<ClientGamePacket
         this.effectAmplifier = pBuffer.readByte();
         this.effectDurationTicks = pBuffer.readVarInt();
         this.flags = pBuffer.readByte();
-        this.factorData = pBuffer.readNullable((p_237877_) -> {
-            return p_237877_.readWithCodec(MobEffectInstance.FactorData.CODEC);
-        });
+        this.factorData =
+                pBuffer.readNullable(p_237877_ -> {
+                    return p_237877_.readWithCodec(MobEffectInstance.FactorData.CODEC);
+                });
     }
 
     public void write(FriendlyByteBuf pBuffer) {
@@ -59,9 +60,11 @@ public class ClientboundUpdateMobEffectPacket implements Packet<ClientGamePacket
         pBuffer.writeByte(this.effectAmplifier);
         pBuffer.writeVarInt(this.effectDurationTicks);
         pBuffer.writeByte(this.flags);
-        pBuffer.writeNullable(this.factorData, (p_237874_, p_237875_) -> {
-            p_237874_.writeWithCodec(MobEffectInstance.FactorData.CODEC, p_237875_);
-        });
+        pBuffer.writeNullable(
+                this.factorData,
+                (p_237874_, p_237875_) -> {
+                    p_237874_.writeWithCodec(MobEffectInstance.FactorData.CODEC, p_237875_);
+                });
     }
 
     public boolean isSuperLongDuration() {

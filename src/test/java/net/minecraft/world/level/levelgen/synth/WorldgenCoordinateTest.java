@@ -2,12 +2,14 @@ package net.minecraft.world.level.levelgen.synth;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import net.minecraft.core.Int1088;
+
+import org.junit.jupiter.api.Test;
+
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.RoundingMode;
 import java.util.Random;
-import net.minecraft.core.Int1088;
-import org.junit.jupiter.api.Test;
 
 class WorldgenCoordinateTest {
     @Test
@@ -46,11 +48,13 @@ class WorldgenCoordinateTest {
             double scale = scales[i % scales.length];
             int octave = -(i % 20);
             WorldgenCoordinate.scale(Int1088.of(lo, hi), scale, octave, out);
-            BigDecimal exact = new BigDecimal(integer(hi, lo)).multiply(new BigDecimal(scale))
-                    .divide(new BigDecimal(BigInteger.ONE.shiftLeft(-octave)));
+            BigDecimal exact = new BigDecimal(integer(hi, lo)).multiply(new BigDecimal(scale)).divide(new BigDecimal(BigInteger.ONE.shiftLeft(-octave)));
             BigInteger lattice = exact.setScale(0, RoundingMode.FLOOR).toBigIntegerExact();
             double fraction = exact.subtract(new BigDecimal(lattice)).doubleValue();
-            if (fraction == 1.0D) { lattice = lattice.add(BigInteger.ONE); fraction = 0.0D; }
+            if (fraction == 1.0D) {
+                lattice = lattice.add(BigInteger.ONE);
+                fraction = 0.0D;
+            }
             assertEquals(lattice.longValue(), out.lattice, "lattice at " + i);
             assertEquals(fraction, out.fraction, Math.ulp(fraction) * 2.0D, "fraction at " + i);
             assertTrue(out.fraction >= 0.0D && out.fraction < 1.0D);

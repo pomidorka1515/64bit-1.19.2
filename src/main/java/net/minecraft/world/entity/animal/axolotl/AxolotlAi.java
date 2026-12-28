@@ -4,7 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
-import java.util.Optional;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.valueproviders.UniformInt;
@@ -41,6 +41,8 @@ import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 
+import java.util.Optional;
+
 public class AxolotlAi {
     private static final UniformInt ADULT_FOLLOW_RANGE = UniformInt.of(5, 16);
     private static final float SPEED_MULTIPLIER_WHEN_MAKING_LOVE = 0.2F;
@@ -61,11 +63,23 @@ public class AxolotlAi {
     }
 
     private static void initPlayDeadActivity(Brain<Axolotl> pBrain) {
-        pBrain.addActivityAndRemoveMemoriesWhenStopped(Activity.PLAY_DEAD, ImmutableList.of(Pair.of(0, new PlayDead()), Pair.of(1, new EraseMemoryIf<>(BehaviorUtils::isBreeding, MemoryModuleType.PLAY_DEAD_TICKS))), ImmutableSet.of(Pair.of(MemoryModuleType.PLAY_DEAD_TICKS, MemoryStatus.VALUE_PRESENT)), ImmutableSet.of(MemoryModuleType.PLAY_DEAD_TICKS));
+        pBrain.addActivityAndRemoveMemoriesWhenStopped(
+                Activity.PLAY_DEAD,
+                ImmutableList.of(Pair.of(0, new PlayDead()), Pair.of(1, new EraseMemoryIf<>(BehaviorUtils::isBreeding, MemoryModuleType.PLAY_DEAD_TICKS))),
+                ImmutableSet.of(Pair.of(MemoryModuleType.PLAY_DEAD_TICKS, MemoryStatus.VALUE_PRESENT)),
+                ImmutableSet.of(MemoryModuleType.PLAY_DEAD_TICKS));
     }
 
     private static void initFightActivity(Brain<Axolotl> pBrain) {
-        pBrain.addActivityAndRemoveMemoryWhenStopped(Activity.FIGHT, 0, ImmutableList.of(new StopAttackingIfTargetInvalid<>(Axolotl::onStopAttacking), new SetWalkTargetFromAttackTargetIfTargetOutOfReach(AxolotlAi::getSpeedModifierChasing), new MeleeAttack(20), new EraseMemoryIf<Axolotl>(BehaviorUtils::isBreeding, MemoryModuleType.ATTACK_TARGET)), MemoryModuleType.ATTACK_TARGET);
+        pBrain.addActivityAndRemoveMemoryWhenStopped(
+                Activity.FIGHT,
+                0,
+                ImmutableList.of(
+                        new StopAttackingIfTargetInvalid<>(Axolotl::onStopAttacking),
+                        new SetWalkTargetFromAttackTargetIfTargetOutOfReach(AxolotlAi::getSpeedModifierChasing),
+                        new MeleeAttack(20),
+                        new EraseMemoryIf<Axolotl>(BehaviorUtils::isBreeding, MemoryModuleType.ATTACK_TARGET)),
+                MemoryModuleType.ATTACK_TARGET);
     }
 
     private static void initCoreActivity(Brain<Axolotl> pBrain) {
@@ -73,7 +87,27 @@ public class AxolotlAi {
     }
 
     private static void initIdleActivity(Brain<Axolotl> pBrain) {
-        pBrain.addActivity(Activity.IDLE, ImmutableList.of(Pair.of(0, new RunSometimes<>(new SetEntityLookTarget(EntityType.PLAYER, 6.0F), UniformInt.of(30, 60))), Pair.of(1, new AnimalMakeLove(EntityType.AXOLOTL, 0.2F)), Pair.of(2, new RunOne<>(ImmutableList.of(Pair.of(new FollowTemptation(AxolotlAi::getSpeedModifier), 1), Pair.of(new BabyFollowAdult<>(ADULT_FOLLOW_RANGE, AxolotlAi::getSpeedModifierFollowingAdult), 1)))), Pair.of(3, new StartAttacking<>(AxolotlAi::findNearestValidAttackTarget)), Pair.of(3, new TryFindWater(6, 0.15F)), Pair.of(4, new GateBehavior<>(ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT), ImmutableSet.of(), GateBehavior.OrderPolicy.ORDERED, GateBehavior.RunningPolicy.TRY_ALL, ImmutableList.of(Pair.of(new RandomSwim(0.5F), 2), Pair.of(new RandomStroll(0.15F, false), 2), Pair.of(new SetWalkTargetFromLookTarget(AxolotlAi::canSetWalkTargetFromLookTarget, AxolotlAi::getSpeedModifier, 3), 3), Pair.of(new RunIf<>(Entity::isInWaterOrBubble, new DoNothing(30, 60)), 5), Pair.of(new RunIf<>(Entity::isOnGround, new DoNothing(200, 400)), 5))))));
+        pBrain.addActivity(
+                Activity.IDLE,
+                ImmutableList.of(
+                        Pair.of(0, new RunSometimes<>(new SetEntityLookTarget(EntityType.PLAYER, 6.0F), UniformInt.of(30, 60))),
+                        Pair.of(1, new AnimalMakeLove(EntityType.AXOLOTL, 0.2F)),
+                        Pair.of(2, new RunOne<>(ImmutableList.of(Pair.of(new FollowTemptation(AxolotlAi::getSpeedModifier), 1), Pair.of(new BabyFollowAdult<>(ADULT_FOLLOW_RANGE, AxolotlAi::getSpeedModifierFollowingAdult), 1)))),
+                        Pair.of(3, new StartAttacking<>(AxolotlAi::findNearestValidAttackTarget)),
+                        Pair.of(3, new TryFindWater(6, 0.15F)),
+                        Pair.of(
+                                4,
+                                new GateBehavior<>(
+                                        ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT),
+                                        ImmutableSet.of(),
+                                        GateBehavior.OrderPolicy.ORDERED,
+                                        GateBehavior.RunningPolicy.TRY_ALL,
+                                        ImmutableList.of(
+                                                Pair.of(new RandomSwim(0.5F), 2),
+                                                Pair.of(new RandomStroll(0.15F, false), 2),
+                                                Pair.of(new SetWalkTargetFromLookTarget(AxolotlAi::canSetWalkTargetFromLookTarget, AxolotlAi::getSpeedModifier, 3), 3),
+                                                Pair.of(new RunIf<>(Entity::isInWaterOrBubble, new DoNothing(30, 60)), 5),
+                                                Pair.of(new RunIf<>(Entity::isOnGround, new DoNothing(200, 400)), 5))))));
     }
 
     private static boolean canSetWalkTargetFromLookTarget(LivingEntity p_182381_) {

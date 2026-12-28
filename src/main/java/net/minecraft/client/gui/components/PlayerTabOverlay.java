@@ -5,9 +5,7 @@ import com.google.common.collect.Ordering;
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.Comparator;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -30,6 +28,11 @@ import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Comparator;
+import java.util.List;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class PlayerTabOverlay extends GuiComponent {
     private static final Ordering<PlayerInfo> PLAYER_ORDERING = Ordering.from(new PlayerTabOverlay.PlayerInfoComparator());
@@ -44,10 +47,8 @@ public class PlayerTabOverlay extends GuiComponent {
     public static final int HEART_GHOST_HALF_FULL = 79;
     private final Minecraft minecraft;
     private final Gui gui;
-    @Nullable
-    private Component footer;
-    @Nullable
-    private Component header;
+    @Nullable private Component footer;
+    @Nullable private Component header;
     private long visibilityId;
     private boolean visible;
 
@@ -57,7 +58,9 @@ public class PlayerTabOverlay extends GuiComponent {
     }
 
     public Component getNameForDisplay(PlayerInfo pPlayerInfo) {
-        return pPlayerInfo.getTabListDisplayName() != null ? this.decorateName(pPlayerInfo, pPlayerInfo.getTabListDisplayName().copy()) : this.decorateName(pPlayerInfo, PlayerTeam.formatNameForTeam(pPlayerInfo.getTeam(), Component.literal(pPlayerInfo.getProfile().getName())));
+        return pPlayerInfo.getTabListDisplayName() != null
+                ? this.decorateName(pPlayerInfo, pPlayerInfo.getTabListDisplayName().copy())
+                : this.decorateName(pPlayerInfo, PlayerTeam.formatNameForTeam(pPlayerInfo.getTeam(), Component.literal(pPlayerInfo.getProfile().getName())));
     }
 
     private Component decorateName(PlayerInfo pPlayerInfo, MutableComponent pName) {
@@ -303,7 +306,11 @@ public class PlayerTabOverlay extends GuiComponent {
         public int compare(PlayerInfo p_94564_, PlayerInfo p_94565_) {
             PlayerTeam playerteam = p_94564_.getTeam();
             PlayerTeam playerteam1 = p_94565_.getTeam();
-            return ComparisonChain.start().compareTrueFirst(p_94564_.getGameMode() != GameType.SPECTATOR, p_94565_.getGameMode() != GameType.SPECTATOR).compare(playerteam != null ? playerteam.getName() : "", playerteam1 != null ? playerteam1.getName() : "").compare(p_94564_.getProfile().getName(), p_94565_.getProfile().getName(), String::compareToIgnoreCase).result();
+            return ComparisonChain.start()
+                    .compareTrueFirst(p_94564_.getGameMode() != GameType.SPECTATOR, p_94565_.getGameMode() != GameType.SPECTATOR)
+                    .compare(playerteam != null ? playerteam.getName() : "", playerteam1 != null ? playerteam1.getName() : "")
+                    .compare(p_94564_.getProfile().getName(), p_94565_.getProfile().getName(), String::compareToIgnoreCase)
+                    .result();
         }
     }
 }

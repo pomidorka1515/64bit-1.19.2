@@ -2,18 +2,20 @@ package net.minecraft.world.ticks;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.util.profiling.InactiveProfiler;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+
 import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 class LevelTicksTest {
     private static List<BlockPos> positions() {
@@ -51,12 +53,15 @@ class LevelTicksTest {
         assertEquals(positions.size(), ticks.count());
         for (int i = 0; i < positions.size(); i += 2) ready.add(new ChunkPos(positions.get(i)));
         List<BlockPos> ran = new ArrayList<>();
-        ticks.tick(10L, 3, (pos, value) -> {
-            assertSame(type, value);
-            ran.add(pos);
-            assertFalse(ticks.willTickThisTick(pos, type));
-            if (ran.size() == 1) assertTrue(ticks.willTickThisTick(positions.get(2), type));
-        });
+        ticks.tick(
+                10L,
+                3,
+                (pos, value) -> {
+                    assertSame(type, value);
+                    ran.add(pos);
+                    assertFalse(ticks.willTickThisTick(pos, type));
+                    if (ran.size() == 1) assertTrue(ticks.willTickThisTick(positions.get(2), type));
+                });
         assertEquals(List.of(positions.get(0), positions.get(2), positions.get(4)), ran);
         BlockPos removed = positions.get(6);
         ticks.removeContainer(new ChunkPos(removed));
@@ -131,9 +136,7 @@ class LevelTicksTest {
         BlockPos second = first.offset(1, 0, 0);
         BlockPos third = first.offset(2, 0, 0);
         Object type = new Object();
-        LevelChunkTicks<Object> ticks = new LevelChunkTicks<>(List.of(
-                new SavedTick<>(type, first, 5, TickPriority.NORMAL),
-                new SavedTick<>(type, second, 5, TickPriority.NORMAL)));
+        LevelChunkTicks<Object> ticks = new LevelChunkTicks<>(List.of(new SavedTick<>(type, first, 5, TickPriority.NORMAL), new SavedTick<>(type, second, 5, TickPriority.NORMAL)));
         ticks.unpack(10L);
         ticks.schedule(new ScheduledTick<>(type, third, 15L, 0L));
         assertEquals(List.of(first, second, third), List.of(ticks.poll().pos(), ticks.poll().pos(), ticks.poll().pos()));
@@ -142,8 +145,7 @@ class LevelTicksTest {
 
     @Test
     void copyDuringDrainPreservesAlreadyRunCollectedAndFutureTicksAtWideTargets() {
-        for (Int1088 origin : List.of(Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(127),
-                Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX.subtract(Int1088.fromLong(3)))) {
+        for (Int1088 origin : List.of(Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(127), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX.subtract(Int1088.fromLong(3)))) {
             BlockPos source = new BlockPos(origin, 64, origin);
             BlockPos destination = new BlockPos(origin, 80, origin);
             LevelTicks<Object> ticks = new LevelTicks<>(chunk -> true, () -> InactiveProfiler.INSTANCE);
@@ -154,20 +156,22 @@ class LevelTicksTest {
                 ticks.schedule(new ScheduledTick<>(type, source.offset(i, 0, 0), i == 2 ? 20L : 10L, TickPriority.HIGH, 5L + i));
             }
             List<BlockPos> ran = new ArrayList<>();
-            ticks.tick(10L, 2, (pos, value) -> {
-                ran.add(pos);
-                if (ran.size() == 1) {
-                    assertTrue(ticks.willTickThisTick(source.offset(1, 0, 0), type));
-                    ticks.copyAreaTo(BoundingBox.fromCorners(source, source.offset(2, 0, 0)), destination);
-                    assertTrue(ticks.willTickThisTick(source.offset(1, 0, 0), type));
-                    assertFalse(ticks.willTickThisTick(destination.offset(1, 0, 0), type));
-                }
-            });
+            ticks.tick(
+                    10L,
+                    2,
+                    (pos, value) -> {
+                        ran.add(pos);
+                        if (ran.size() == 1) {
+                            assertTrue(ticks.willTickThisTick(source.offset(1, 0, 0), type));
+                            ticks.copyAreaTo(BoundingBox.fromCorners(source, source.offset(2, 0, 0)), destination);
+                            assertTrue(ticks.willTickThisTick(source.offset(1, 0, 0), type));
+                            assertFalse(ticks.willTickThisTick(destination.offset(1, 0, 0), type));
+                        }
+                    });
             assertEquals(List.of(source, source.offset(1, 0, 0)), ran);
             List<ScheduledTick<Object>> pending = container.getAll().sorted(ScheduledTick.DRAIN_ORDER).toList();
             assertEquals(4, pending.size());
-            assertEquals(List.of(destination, destination.offset(1, 0, 0), source.offset(2, 0, 0), destination.offset(2, 0, 0)),
-                    pending.stream().map(ScheduledTick::pos).toList());
+            assertEquals(List.of(destination, destination.offset(1, 0, 0), source.offset(2, 0, 0), destination.offset(2, 0, 0)), pending.stream().map(ScheduledTick::pos).toList());
             assertEquals(List.of(8L, 9L, 7L, 10L), pending.stream().map(ScheduledTick::subTickOrder).toList());
             assertTrue(pending.stream().allMatch(tick -> tick.priority() == TickPriority.HIGH && tick.type() == type));
             ticks.tick(20L, 10, (pos, value) -> ran.add(pos));

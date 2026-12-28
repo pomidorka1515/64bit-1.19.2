@@ -1,9 +1,5 @@
 package net.minecraft.world.entity.monster;
 
-import java.util.Comparator;
-import java.util.EnumSet;
-import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -38,8 +34,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.SectorVec3;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.Comparator;
+import java.util.EnumSet;
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 public class Phantom extends FlyingMob implements Enemy {
     public static final float FLAP_DEGREES_PER_TICK = 7.448451F;
@@ -343,9 +345,9 @@ public class Phantom extends FlyingMob implements Enemy {
             }
 
             this.angle += this.clockwise * 15.0F * ((float) Math.PI / 180F);
-            Phantom.this.moveTargetPoint = SectorVec3.fromBlockAndFraction(Phantom.this.anchorPoint.getX(), 0.0D,
-                                                             (double) Phantom.this.anchorPoint.getY(), Phantom.this.anchorPoint.getZ(), 0.0D)
-                                                   .add((double) (this.distance * Mth.cos(this.angle)), (double) (-4.0F + this.height), (double) (this.distance * Mth.sin(this.angle)));
+            Phantom.this.moveTargetPoint =
+                    SectorVec3.fromBlockAndFraction(Phantom.this.anchorPoint.getX(), 0.0D, (double) Phantom.this.anchorPoint.getY(), Phantom.this.anchorPoint.getZ(), 0.0D)
+                            .add((double) (this.distance * Mth.cos(this.angle)), (double) (-4.0F + this.height), (double) (this.distance * Mth.sin(this.angle)));
         }
     }
 
@@ -354,8 +356,7 @@ public class Phantom extends FlyingMob implements Enemy {
             super(p_33235_);
         }
 
-        public void tick() {
-        }
+        public void tick() {}
     }
 
     class PhantomMoveControl extends MoveControl {
@@ -458,8 +459,7 @@ public class Phantom extends FlyingMob implements Enemy {
             }
         }
 
-        public void start() {
-        }
+        public void start() {}
 
         public void stop() {
             Phantom.this.setTarget((LivingEntity) null);

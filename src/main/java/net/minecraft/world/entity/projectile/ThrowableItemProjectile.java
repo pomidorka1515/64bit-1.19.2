@@ -28,9 +28,14 @@ public abstract class ThrowableItemProjectile extends ThrowableProjectile implem
 
     public void setItem(ItemStack pStack) {
         if (!pStack.is(this.getDefaultItem()) || pStack.hasTag()) {
-            this.getEntityData().set(DATA_ITEM_STACK, Util.make(pStack.copy(), (p_37451_) -> {
-                p_37451_.setCount(1);
-            }));
+            this.getEntityData()
+                    .set(
+                            DATA_ITEM_STACK,
+                            Util.make(
+                                    pStack.copy(),
+                                    p_37451_ -> {
+                                        p_37451_.setCount(1);
+                                    }));
         }
     }
 

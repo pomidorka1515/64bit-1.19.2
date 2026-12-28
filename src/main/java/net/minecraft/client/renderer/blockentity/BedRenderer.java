@@ -3,7 +3,9 @@ package net.minecraft.client.renderer.blockentity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Vector3f;
+
 import it.unimi.dsi.fastutil.ints.Int2IntFunction;
+
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -60,9 +62,18 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
         Level level = pBlockEntity.getLevel();
         if (level != null) {
             BlockState blockstate = pBlockEntity.getBlockState();
-            DoubleBlockCombiner.NeighborCombineResult<? extends BedBlockEntity> neighborcombineresult = DoubleBlockCombiner.combineWithNeigbour(BlockEntityType.BED, BedBlock::getBlockType, BedBlock::getConnectedDirection, ChestBlock.FACING, blockstate, level, pBlockEntity.getBlockPos(), (p_112202_, p_112203_) -> {
-                return false;
-            });
+            DoubleBlockCombiner.NeighborCombineResult<? extends BedBlockEntity> neighborcombineresult =
+                    DoubleBlockCombiner.combineWithNeigbour(
+                            BlockEntityType.BED,
+                            BedBlock::getBlockType,
+                            BedBlock::getConnectedDirection,
+                            ChestBlock.FACING,
+                            blockstate,
+                            level,
+                            pBlockEntity.getBlockPos(),
+                            (p_112202_, p_112203_) -> {
+                                return false;
+                            });
             int i = neighborcombineresult.<Int2IntFunction>apply(new BrightnessCombiner<>()).get(pPackedLight);
             this.renderPiece(pPoseStack, pBufferSource, blockstate.getValue(BedBlock.PART) == BedPart.HEAD ? this.headRoot : this.footRoot, blockstate.getValue(BedBlock.FACING), material, i, pPackedOverlay, false);
         } else {

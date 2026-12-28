@@ -5,7 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
@@ -16,12 +16,13 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
+import javax.annotation.Nullable;
+
 public class DisplayInfo {
     private final Component title;
     private final Component description;
     private final ItemStack icon;
-    @Nullable
-    private final ResourceLocation background;
+    @Nullable private final ResourceLocation background;
     private final FrameType frame;
     private final boolean showToast;
     private final boolean announceChat;

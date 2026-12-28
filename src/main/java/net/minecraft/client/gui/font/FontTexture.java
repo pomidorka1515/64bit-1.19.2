@@ -3,7 +3,7 @@ package net.minecraft.client.gui.font;
 import com.mojang.blaze3d.font.SheetGlyphInfo;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.TextureUtil;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.AbstractTexture;
@@ -11,6 +11,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class FontTexture extends AbstractTexture {
@@ -32,8 +34,7 @@ public class FontTexture extends AbstractTexture {
         this.polygonOffsetType = pColored ? RenderType.textPolygonOffset(pName) : RenderType.textIntensityPolygonOffset(pName);
     }
 
-    public void load(ResourceManager pManager) {
-    }
+    public void load(ResourceManager pManager) {}
 
     public void close() {
         this.releaseId();
@@ -51,7 +52,18 @@ public class FontTexture extends AbstractTexture {
                 float f = 256.0F;
                 float f1 = 256.0F;
                 float f2 = 0.01F;
-                return new BakedGlyph(this.normalType, this.seeThroughType, this.polygonOffsetType, ((float) fonttexture$node.x + 0.01F) / 256.0F, ((float) fonttexture$node.x - 0.01F + (float) pGlyphInfo.getPixelWidth()) / 256.0F, ((float) fonttexture$node.y + 0.01F) / 256.0F, ((float) fonttexture$node.y - 0.01F + (float) pGlyphInfo.getPixelHeight()) / 256.0F, pGlyphInfo.getLeft(), pGlyphInfo.getRight(), pGlyphInfo.getUp(), pGlyphInfo.getDown());
+                return new BakedGlyph(
+                        this.normalType,
+                        this.seeThroughType,
+                        this.polygonOffsetType,
+                        ((float) fonttexture$node.x + 0.01F) / 256.0F,
+                        ((float) fonttexture$node.x - 0.01F + (float) pGlyphInfo.getPixelWidth()) / 256.0F,
+                        ((float) fonttexture$node.y + 0.01F) / 256.0F,
+                        ((float) fonttexture$node.y - 0.01F + (float) pGlyphInfo.getPixelHeight()) / 256.0F,
+                        pGlyphInfo.getLeft(),
+                        pGlyphInfo.getRight(),
+                        pGlyphInfo.getUp(),
+                        pGlyphInfo.getDown());
             } else {
                 return null;
             }
@@ -68,10 +80,8 @@ public class FontTexture extends AbstractTexture {
         final int y;
         private final int width;
         private final int height;
-        @Nullable
-        private FontTexture.Node left;
-        @Nullable
-        private FontTexture.Node right;
+        @Nullable private FontTexture.Node left;
+        @Nullable private FontTexture.Node right;
         private boolean occupied;
 
         Node(int pX, int pY, int pWidth, int pHeight) {

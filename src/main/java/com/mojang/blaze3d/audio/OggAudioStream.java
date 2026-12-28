@@ -1,17 +1,12 @@
 package com.mojang.blaze3d.audio;
 
 import com.google.common.collect.Lists;
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.ByteBuffer;
-import java.nio.FloatBuffer;
-import java.nio.IntBuffer;
-import java.util.List;
-import javax.sound.sampled.AudioFormat;
+
 import net.minecraft.client.sounds.AudioStream;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.lwjgl.BufferUtils;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.stb.STBVorbis;
@@ -19,6 +14,15 @@ import org.lwjgl.stb.STBVorbisAlloc;
 import org.lwjgl.stb.STBVorbisInfo;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.ByteBuffer;
+import java.nio.FloatBuffer;
+import java.nio.IntBuffer;
+import java.util.List;
+
+import javax.sound.sampled.AudioFormat;
 
 @OnlyIn(Dist.CLIENT)
 public class OggAudioStream implements AudioStream {
@@ -118,74 +122,76 @@ public class OggAudioStream implements AudioStream {
             MemoryStack memorystack = MemoryStack.stackPush();
 
             boolean flag1;
-        label79: {
-            boolean flag;
-        label80: {
-            try {
-                PointerBuffer pointerbuffer = memorystack.mallocPointer(1);
-                IntBuffer intbuffer = memorystack.mallocInt(1);
-                IntBuffer intbuffer1 = memorystack.mallocInt(1);
-
-                while (true) {
-                    int l = STBVorbis.stb_vorbis_decode_frame_pushdata(this.handle, this.buffer, intbuffer, pointerbuffer, intbuffer1);
-                    this.buffer.position(this.buffer.position() + l);
-                    int i = STBVorbis.stb_vorbis_get_error(this.handle);
-                    if (i == 1) {
-                        this.forwardBuffer();
-                        if (!this.refillFromStream()) {
-                            flag1 = false;
-                            break label79;
-                        }
-                    } else {
-                        if (i != 0) {
-                            throw new IOException("Failed to read Ogg file " + i);
-                        }
-
-                        int j = intbuffer1.get(0);
-                        if (j != 0) {
-                            int k = intbuffer.get(0);
-                            PointerBuffer pointerbuffer1 = pointerbuffer.getPointerBuffer(k);
-                            if (k == 1) {
-                                this.convertMono(pointerbuffer1.getFloatBuffer(0, j), pOutput);
-                                flag = true;
-                                break label80;
-                            }
-
-                            if (k != 2) {
-                                throw new IllegalStateException("Invalid number of channels: " + k);
-                            }
-
-                            this.convertStereo(pointerbuffer1.getFloatBuffer(0, j), pointerbuffer1.getFloatBuffer(1, j), pOutput);
-                            flag = true;
-                            break;
-                        }
-                    }
-                }
-            } catch (Throwable throwable1) {
-                if (memorystack != null) {
+            label79:
+            {
+                boolean flag;
+                label80:
+                {
                     try {
-                        memorystack.close();
-                    } catch (Throwable throwable) {
-                        throwable1.addSuppressed(throwable);
+                        PointerBuffer pointerbuffer = memorystack.mallocPointer(1);
+                        IntBuffer intbuffer = memorystack.mallocInt(1);
+                        IntBuffer intbuffer1 = memorystack.mallocInt(1);
+
+                        while (true) {
+                            int l = STBVorbis.stb_vorbis_decode_frame_pushdata(this.handle, this.buffer, intbuffer, pointerbuffer, intbuffer1);
+                            this.buffer.position(this.buffer.position() + l);
+                            int i = STBVorbis.stb_vorbis_get_error(this.handle);
+                            if (i == 1) {
+                                this.forwardBuffer();
+                                if (!this.refillFromStream()) {
+                                    flag1 = false;
+                                    break label79;
+                                }
+                            } else {
+                                if (i != 0) {
+                                    throw new IOException("Failed to read Ogg file " + i);
+                                }
+
+                                int j = intbuffer1.get(0);
+                                if (j != 0) {
+                                    int k = intbuffer.get(0);
+                                    PointerBuffer pointerbuffer1 = pointerbuffer.getPointerBuffer(k);
+                                    if (k == 1) {
+                                        this.convertMono(pointerbuffer1.getFloatBuffer(0, j), pOutput);
+                                        flag = true;
+                                        break label80;
+                                    }
+
+                                    if (k != 2) {
+                                        throw new IllegalStateException("Invalid number of channels: " + k);
+                                    }
+
+                                    this.convertStereo(pointerbuffer1.getFloatBuffer(0, j), pointerbuffer1.getFloatBuffer(1, j), pOutput);
+                                    flag = true;
+                                    break;
+                                }
+                            }
+                        }
+                    } catch (Throwable throwable1) {
+                        if (memorystack != null) {
+                            try {
+                                memorystack.close();
+                            } catch (Throwable throwable) {
+                                throwable1.addSuppressed(throwable);
+                            }
+                        }
+
+                        throw throwable1;
                     }
+
+                    if (memorystack != null) {
+                        memorystack.close();
+                    }
+
+                    return flag;
                 }
 
-                throw throwable1;
+                if (memorystack != null) {
+                    memorystack.close();
+                }
+
+                return flag;
             }
-
-            if (memorystack != null) {
-                memorystack.close();
-            }
-
-            return flag;
-        }
-
-            if (memorystack != null) {
-                memorystack.close();
-            }
-
-            return flag;
-        }
 
             if (memorystack != null) {
                 memorystack.close();
@@ -225,8 +231,7 @@ public class OggAudioStream implements AudioStream {
     public ByteBuffer read(int pSize) throws IOException {
         OggAudioStream.OutputConcat oggaudiostream$outputconcat = new OggAudioStream.OutputConcat(pSize + 8192);
 
-        while (this.readFrame(oggaudiostream$outputconcat) && oggaudiostream$outputconcat.byteCount < pSize) {
-        }
+        while (this.readFrame(oggaudiostream$outputconcat) && oggaudiostream$outputconcat.byteCount < pSize) {}
 
         return oggaudiostream$outputconcat.get();
     }
@@ -234,8 +239,7 @@ public class OggAudioStream implements AudioStream {
     public ByteBuffer readAll() throws IOException {
         OggAudioStream.OutputConcat oggaudiostream$outputconcat = new OggAudioStream.OutputConcat(16384);
 
-        while (this.readFrame(oggaudiostream$outputconcat)) {
-        }
+        while (this.readFrame(oggaudiostream$outputconcat)) {}
 
         return oggaudiostream$outputconcat.get();
     }

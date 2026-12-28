@@ -18,16 +18,10 @@ import com.mojang.blaze3d.shaders.Uniform;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
+
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.Reader;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import javax.annotation.Nullable;
+
 import net.minecraft.FileUtil;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -37,8 +31,19 @@ import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.util.GsonHelper;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.Reader;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class ShaderInstance implements Shader, AutoCloseable {
@@ -64,36 +69,21 @@ public class ShaderInstance implements Shader, AutoCloseable {
     private final Program vertexProgram;
     private final Program fragmentProgram;
     private final VertexFormat vertexFormat;
-    @Nullable
-    public final Uniform MODEL_VIEW_MATRIX;
-    @Nullable
-    public final Uniform PROJECTION_MATRIX;
-    @Nullable
-    public final Uniform INVERSE_VIEW_ROTATION_MATRIX;
-    @Nullable
-    public final Uniform TEXTURE_MATRIX;
-    @Nullable
-    public final Uniform SCREEN_SIZE;
-    @Nullable
-    public final Uniform COLOR_MODULATOR;
-    @Nullable
-    public final Uniform LIGHT0_DIRECTION;
-    @Nullable
-    public final Uniform LIGHT1_DIRECTION;
-    @Nullable
-    public final Uniform FOG_START;
-    @Nullable
-    public final Uniform FOG_END;
-    @Nullable
-    public final Uniform FOG_COLOR;
-    @Nullable
-    public final Uniform FOG_SHAPE;
-    @Nullable
-    public final Uniform LINE_WIDTH;
-    @Nullable
-    public final Uniform GAME_TIME;
-    @Nullable
-    public final Uniform CHUNK_OFFSET;
+    @Nullable public final Uniform MODEL_VIEW_MATRIX;
+    @Nullable public final Uniform PROJECTION_MATRIX;
+    @Nullable public final Uniform INVERSE_VIEW_ROTATION_MATRIX;
+    @Nullable public final Uniform TEXTURE_MATRIX;
+    @Nullable public final Uniform SCREEN_SIZE;
+    @Nullable public final Uniform COLOR_MODULATOR;
+    @Nullable public final Uniform LIGHT0_DIRECTION;
+    @Nullable public final Uniform LIGHT1_DIRECTION;
+    @Nullable public final Uniform FOG_START;
+    @Nullable public final Uniform FOG_END;
+    @Nullable public final Uniform FOG_COLOR;
+    @Nullable public final Uniform FOG_SHAPE;
+    @Nullable public final Uniform LINE_WIDTH;
+    @Nullable public final Uniform GAME_TIME;
+    @Nullable public final Uniform CHUNK_OFFSET;
 
     public ShaderInstance(ResourceProvider pResourceProvider, String pName, VertexFormat pVertexFormat) throws IOException {
         this.name = pName;
@@ -228,46 +218,52 @@ public class ShaderInstance implements Shader, AutoCloseable {
 
             try {
                 final String s1 = FileUtil.getFullResourcePath(s);
-                program = Program.compileShader(pProgramType, pName, inputstream, resource.sourcePackId(), new GlslPreprocessor() {
-                    private final Set<String> importedPaths = Sets.newHashSet();
+                program =
+                        Program.compileShader(
+                                pProgramType,
+                                pName,
+                                inputstream,
+                                resource.sourcePackId(),
+                                new GlslPreprocessor() {
+                                    private final Set<String> importedPaths = Sets.newHashSet();
 
-                    public String applyImport(boolean p_173374_, String p_173375_) {
-                        p_173375_ = FileUtil.normalizeResourcePath((p_173374_ ? s1 : "shaders/include/") + p_173375_);
-                        if (!this.importedPaths.add(p_173375_)) {
-                            return null;
-                        } else {
-                            ResourceLocation resourcelocation = new ResourceLocation(p_173375_);
+                                    public String applyImport(boolean p_173374_, String p_173375_) {
+                                        p_173375_ = FileUtil.normalizeResourcePath((p_173374_ ? s1 : "shaders/include/") + p_173375_);
+                                        if (!this.importedPaths.add(p_173375_)) {
+                                            return null;
+                                        } else {
+                                            ResourceLocation resourcelocation = new ResourceLocation(p_173375_);
 
-                            try {
-                                Reader reader = pResourceProvider.openAsReader(resourcelocation);
+                                            try {
+                                                Reader reader = pResourceProvider.openAsReader(resourcelocation);
 
-                                String s2;
-                                try {
-                                    s2 = IOUtils.toString(reader);
-                                } catch (Throwable throwable3) {
-                                    if (reader != null) {
-                                        try {
-                                            reader.close();
-                                        } catch (Throwable throwable2) {
-                                            throwable3.addSuppressed(throwable2);
+                                                String s2;
+                                                try {
+                                                    s2 = IOUtils.toString(reader);
+                                                } catch (Throwable throwable3) {
+                                                    if (reader != null) {
+                                                        try {
+                                                            reader.close();
+                                                        } catch (Throwable throwable2) {
+                                                            throwable3.addSuppressed(throwable2);
+                                                        }
+                                                    }
+
+                                                    throw throwable3;
+                                                }
+
+                                                if (reader != null) {
+                                                    reader.close();
+                                                }
+
+                                                return s2;
+                                            } catch (IOException ioexception) {
+                                                ShaderInstance.LOGGER.error("Could not open GLSL import {}: {}", p_173375_, ioexception.getMessage());
+                                                return "#error " + ioexception.getMessage();
+                                            }
                                         }
                                     }
-
-                                    throw throwable3;
-                                }
-
-                                if (reader != null) {
-                                    reader.close();
-                                }
-
-                                return s2;
-                            } catch (IOException ioexception) {
-                                ShaderInstance.LOGGER.error("Could not open GLSL import {}: {}", p_173375_, ioexception.getMessage());
-                                return "#error " + ioexception.getMessage();
-                            }
-                        }
-                    }
-                });
+                                });
             } catch (Throwable throwable1) {
                 if (inputstream != null) {
                     try {

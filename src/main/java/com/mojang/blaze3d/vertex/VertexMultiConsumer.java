@@ -1,8 +1,9 @@
 package com.mojang.blaze3d.vertex;
 
-import java.util.function.Consumer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.function.Consumer;
 
 @OnlyIn(Dist.CLIENT)
 public class VertexMultiConsumer {
@@ -116,49 +117,49 @@ public class VertexMultiConsumer {
         }
 
         public VertexConsumer vertex(double pX, double pY, double pZ) {
-            this.forEach((p_167082_) -> {
+            this.forEach(p_167082_ -> {
                 p_167082_.vertex(pX, pY, pZ);
             });
             return this;
         }
 
         public VertexConsumer color(int pRed, int pGreen, int pBlue, int pAlpha) {
-            this.forEach((p_167163_) -> {
+            this.forEach(p_167163_ -> {
                 p_167163_.color(pRed, pGreen, pBlue, pAlpha);
             });
             return this;
         }
 
         public VertexConsumer uv(float pU, float pV) {
-            this.forEach((p_167125_) -> {
+            this.forEach(p_167125_ -> {
                 p_167125_.uv(pU, pV);
             });
             return this;
         }
 
         public VertexConsumer overlayCoords(int pU, int pV) {
-            this.forEach((p_167167_) -> {
+            this.forEach(p_167167_ -> {
                 p_167167_.overlayCoords(pU, pV);
             });
             return this;
         }
 
         public VertexConsumer uv2(int pU, int pV) {
-            this.forEach((p_167143_) -> {
+            this.forEach(p_167143_ -> {
                 p_167143_.uv2(pU, pV);
             });
             return this;
         }
 
         public VertexConsumer normal(float pX, float pY, float pZ) {
-            this.forEach((p_167121_) -> {
+            this.forEach(p_167121_ -> {
                 p_167121_.normal(pX, pY, pZ);
             });
             return this;
         }
 
         public void vertex(float pX, float pY, float pZ, float pRed, float pGreen, float pBlue, float pAlpha, float pTexU, float pTexV, int pOverlayUV, int pLightmapUV, float pNormalX, float pNormalY, float pNormalZ) {
-            this.forEach((p_167116_) -> {
+            this.forEach(p_167116_ -> {
                 p_167116_.vertex(pX, pY, pZ, pRed, pGreen, pBlue, pAlpha, pTexU, pTexV, pOverlayUV, pLightmapUV, pNormalX, pNormalY, pNormalZ);
             });
         }
@@ -168,7 +169,7 @@ public class VertexMultiConsumer {
         }
 
         public void defaultColor(int pDefaultR, int pDefaultG, int pDefaultB, int pDefaultA) {
-            this.forEach((p_167139_) -> {
+            this.forEach(p_167139_ -> {
                 p_167139_.defaultColor(pDefaultR, pDefaultG, pDefaultB, pDefaultA);
             });
         }

@@ -1,8 +1,10 @@
 package net.minecraft.network;
 
-import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.network.protocol.Packet;
+
+import java.util.function.Supplier;
+
+import javax.annotation.Nullable;
 
 public interface PacketSendListener {
     static PacketSendListener thenRun(final Runnable pOnSuccessOrFailure) {
@@ -28,8 +30,7 @@ public interface PacketSendListener {
         };
     }
 
-    default void onSuccess() {
-    }
+    default void onSuccess() {}
 
     @Nullable
     default Packet<?> onFailure() {

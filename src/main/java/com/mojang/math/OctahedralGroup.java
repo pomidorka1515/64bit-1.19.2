@@ -2,16 +2,20 @@ package com.mojang.math;
 
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Pair;
+
 import it.unimi.dsi.fastutil.booleans.BooleanArrayList;
 import it.unimi.dsi.fastutil.booleans.BooleanList;
-import java.util.Arrays;
-import java.util.Map;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.core.Direction;
 import net.minecraft.core.FrontAndTop;
 import net.minecraft.util.StringRepresentable;
+
+import java.util.Arrays;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
 
 public enum OctahedralGroup implements StringRepresentable {
     IDENTITY("identity", SymmetricGroup3.P123, false, false, false),
@@ -65,40 +69,54 @@ public enum OctahedralGroup implements StringRepresentable {
 
     private final Matrix3f transformation;
     private final String name;
-    @Nullable
-    private Map<Direction, Direction> rotatedDirections;
+    @Nullable private Map<Direction, Direction> rotatedDirections;
     private final boolean invertX;
     private final boolean invertY;
     private final boolean invertZ;
     private final SymmetricGroup3 permutation;
-    private static final OctahedralGroup[][] cayleyTable = Util.make(new OctahedralGroup[values().length][values().length], (p_56533_) -> {
-        Map<Pair<SymmetricGroup3, BooleanList>, OctahedralGroup> map = Arrays.stream(values()).collect(Collectors.toMap((p_174952_) -> { return Pair.of(p_174952_.permutation, p_174952_.packInversions()); }, (p_174950_) -> { return p_174950_; }));
+    private static final OctahedralGroup[][] cayleyTable =
+            Util.make(
+                    new OctahedralGroup[values().length][values().length],
+                    p_56533_ -> {
+                        Map<Pair<SymmetricGroup3, BooleanList>, OctahedralGroup> map =
+                                Arrays.stream(values())
+                                        .collect(
+                                                Collectors.toMap(
+                                                        p_174952_ -> {
+                                                            return Pair.of(p_174952_.permutation, p_174952_.packInversions());
+                                                        },
+                                                        p_174950_ -> {
+                                                            return p_174950_;
+                                                        }));
 
-        for (OctahedralGroup octahedralgroup : values()) {
-            for (OctahedralGroup octahedralgroup1 : values()) {
-                BooleanList booleanlist = octahedralgroup.packInversions();
-                BooleanList booleanlist1 = octahedralgroup1.packInversions();
-                SymmetricGroup3 symmetricgroup3 = octahedralgroup1.permutation.compose(octahedralgroup.permutation);
-                BooleanArrayList booleanarraylist = new BooleanArrayList(3);
+                        for (OctahedralGroup octahedralgroup : values()) {
+                            for (OctahedralGroup octahedralgroup1 : values()) {
+                                BooleanList booleanlist = octahedralgroup.packInversions();
+                                BooleanList booleanlist1 = octahedralgroup1.packInversions();
+                                SymmetricGroup3 symmetricgroup3 = octahedralgroup1.permutation.compose(octahedralgroup.permutation);
+                                BooleanArrayList booleanarraylist = new BooleanArrayList(3);
 
-                for (int i = 0; i < 3; ++i) {
-                    booleanarraylist.add(booleanlist.getBoolean(i) ^ booleanlist1.getBoolean(octahedralgroup.permutation.permutation(i)));
-                }
+                                for (int i = 0; i < 3; ++i) {
+                                    booleanarraylist.add(booleanlist.getBoolean(i) ^ booleanlist1.getBoolean(octahedralgroup.permutation.permutation(i)));
+                                }
 
-                p_56533_[octahedralgroup.ordinal()][octahedralgroup1.ordinal()] = map.get(Pair.of(symmetricgroup3, booleanarraylist));
-            }
-        }
-    });
-    private static final OctahedralGroup[] inverseTable = Arrays.stream(values()).map((p_56536_) -> {
-                                                                                     return Arrays.stream(values()).filter((p_174947_) -> {
-                                                                                                                       return p_56536_.compose(p_174947_) == IDENTITY;
-                                                                                                                   })
-                                                                                             .findAny()
-                                                                                             .get();
-                                                                                 })
-                                                                  .toArray((p_56520_) -> {
-                                                                      return new OctahedralGroup[p_56520_];
-                                                                  });
+                                p_56533_[octahedralgroup.ordinal()][octahedralgroup1.ordinal()] = map.get(Pair.of(symmetricgroup3, booleanarraylist));
+                            }
+                        }
+                    });
+    private static final OctahedralGroup[] inverseTable =
+            Arrays.stream(values())
+                    .map(p_56536_ -> {
+                        return Arrays.stream(values())
+                                .filter(p_174947_ -> {
+                                    return p_56536_.compose(p_174947_) == IDENTITY;
+                                })
+                                .findAny()
+                                .get();
+                    })
+                    .toArray(p_56520_ -> {
+                        return new OctahedralGroup[p_56520_];
+                    });
 
     private OctahedralGroup(String p_56513_, SymmetricGroup3 p_56514_, boolean p_56515_, boolean p_56516_, boolean p_56517_) {
         this.name = p_56513_;

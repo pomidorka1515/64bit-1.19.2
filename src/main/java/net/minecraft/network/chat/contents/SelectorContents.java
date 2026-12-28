@@ -3,8 +3,7 @@ package net.minecraft.network.chat.contents;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
-import java.util.Optional;
-import javax.annotation.Nullable;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.commands.arguments.selector.EntitySelectorParser;
@@ -15,13 +14,17 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.Entity;
+
 import org.slf4j.Logger;
+
+import java.util.Optional;
+
+import javax.annotation.Nullable;
 
 public class SelectorContents implements ComponentContents {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final String pattern;
-    @Nullable
-    private final EntitySelector selector;
+    @Nullable private final EntitySelector selector;
     protected final Optional<Component> separator;
 
     public SelectorContents(String pPattern, Optional<Component> pSeparator) {

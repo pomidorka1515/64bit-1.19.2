@@ -5,6 +5,22 @@ import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.dto.UploadInfo;
 import com.mojang.realmsclient.gui.screens.UploadResult;
+
+import net.minecraft.client.User;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
+import org.apache.http.HttpResponse;
+import org.apache.http.NameValuePair;
+import org.apache.http.client.config.RequestConfig;
+import org.apache.http.client.methods.HttpPost;
+import org.apache.http.entity.InputStreamEntity;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClientBuilder;
+import org.apache.http.util.Args;
+import org.apache.http.util.EntityUtils;
+import org.slf4j.Logger;
+
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -17,20 +33,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
+
 import javax.annotation.Nullable;
-import net.minecraft.client.User;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import org.apache.http.HttpResponse;
-import org.apache.http.NameValuePair;
-import org.apache.http.client.config.RequestConfig;
-import org.apache.http.client.methods.HttpPost;
-import org.apache.http.entity.InputStreamEntity;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClientBuilder;
-import org.apache.http.util.Args;
-import org.apache.http.util.EntityUtils;
-import org.slf4j.Logger;
 
 @OnlyIn(Dist.CLIENT)
 public class FileUpload {
@@ -46,8 +50,7 @@ public class FileUpload {
     private final String clientVersion;
     private final UploadStatus uploadStatus;
     private final AtomicBoolean cancelled = new AtomicBoolean(false);
-    @Nullable
-    private CompletableFuture<UploadResult> uploadTask;
+    @Nullable private CompletableFuture<UploadResult> uploadTask;
     private final RequestConfig requestConfig = RequestConfig.custom().setSocketTimeout((int) TimeUnit.MINUTES.toMillis(10L)).setConnectTimeout((int) TimeUnit.SECONDS.toMillis(15L)).build();
 
     public FileUpload(File pFile, long pWorldId, int pSlotId, UploadInfo pUploadInfo, User pUser, String pClientVersion, UploadStatus pUploadStatus) {
@@ -63,9 +66,10 @@ public class FileUpload {
 
     public void upload(Consumer<UploadResult> p_87085_) {
         if (this.uploadTask == null) {
-            this.uploadTask = CompletableFuture.supplyAsync(() -> {
-                return this.requestUpload(0);
-            });
+            this.uploadTask =
+                    CompletableFuture.supplyAsync(() -> {
+                        return this.requestUpload(0);
+                    });
             this.uploadTask.thenAccept(p_87085_);
         }
     }

@@ -9,10 +9,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
+
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -23,6 +20,11 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 public class EntityArgument implements ArgumentType<EntitySelector> {
     private static final Collection<String> EXAMPLES = Arrays.asList("Player", "0123", "@e", "@e[type=foo]", "dd12be42-52a9-4a91-a8a1-11c01849e498");
@@ -122,11 +124,13 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
             } catch (CommandSyntaxException commandsyntaxexception) {
             }
 
-            return entityselectorparser.fillSuggestions(pBuilder, (p_91457_) -> {
-                Collection<String> collection = sharedsuggestionprovider.getOnlinePlayerNames();
-                Iterable<String> iterable = (Iterable<String>) (this.playersOnly ? collection : Iterables.concat(collection, sharedsuggestionprovider.getSelectedEntities()));
-                SharedSuggestionProvider.suggest(iterable, p_91457_);
-            });
+            return entityselectorparser.fillSuggestions(
+                    pBuilder,
+                    p_91457_ -> {
+                        Collection<String> collection = sharedsuggestionprovider.getOnlinePlayerNames();
+                        Iterable<String> iterable = (Iterable<String>) (this.playersOnly ? collection : Iterables.concat(collection, sharedsuggestionprovider.getSelectedEntities()));
+                        SharedSuggestionProvider.suggest(iterable, p_91457_);
+                    });
         } else {
             return Suggestions.empty();
         }

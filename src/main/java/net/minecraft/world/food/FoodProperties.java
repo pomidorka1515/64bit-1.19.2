@@ -2,8 +2,10 @@ package net.minecraft.world.food;
 
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Pair;
-import java.util.List;
+
 import net.minecraft.world.effect.MobEffectInstance;
+
+import java.util.List;
 
 public class FoodProperties {
     private final int nutrition;

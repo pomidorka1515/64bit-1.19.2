@@ -3,26 +3,36 @@ package net.minecraft.world.level.gameevent;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.function.Function;
+
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.SectorVec3;
-import net.minecraft.world.phys.Vec3;
+
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Function;
 
 public class EntityPositionSource implements PositionSource {
-    public static final Codec<EntityPositionSource> CODEC = RecordCodecBuilder.create((p_223664_) -> {
-        return p_223664_.group(ExtraCodecs.UUID.fieldOf("source_entity").forGetter(EntityPositionSource::getUuid), Codec.FLOAT.fieldOf("y_offset").orElse(0.0F).forGetter((p_223666_) -> {
-                            return p_223666_.yOffset;
-                        }))
-                .apply(p_223664_, (p_223672_, p_223673_) -> {
-                    return new EntityPositionSource(Either.right(Either.left(p_223672_)), p_223673_);
-                });
-    });
+    public static final Codec<EntityPositionSource> CODEC =
+            RecordCodecBuilder.create(p_223664_ -> {
+                return p_223664_
+                        .group(
+                                ExtraCodecs.UUID.fieldOf("source_entity").forGetter(EntityPositionSource::getUuid),
+                                Codec.FLOAT
+                                        .fieldOf("y_offset")
+                                        .orElse(0.0F)
+                                        .forGetter(p_223666_ -> {
+                                            return p_223666_.yOffset;
+                                        }))
+                        .apply(
+                                p_223664_,
+                                (p_223672_, p_223673_) -> {
+                                    return new EntityPositionSource(Either.right(Either.left(p_223672_)), p_223673_);
+                                });
+            });
     private Either<Entity, Either<UUID, Integer>> entityOrUuidOrId;
     final float yOffset;
 
@@ -44,36 +54,51 @@ public class EntityPositionSource implements PositionSource {
     }
 
     private void resolveEntity(Level pLevel) {
-        this.entityOrUuidOrId.map(Optional::of, (p_223657_) -> {
-                                 return Optional.ofNullable(p_223657_.map((p_223660_) -> {
-                                     Entity entity;
-                                     if (pLevel instanceof ServerLevel serverlevel) {
-                                         entity = serverlevel.getEntity(p_223660_);
-                                     } else {
-                                         entity = null;
-                                     }
+        this.entityOrUuidOrId
+                .map(
+                        Optional::of,
+                        p_223657_ -> {
+                            return Optional.ofNullable(
+                                    p_223657_.map(
+                                            p_223660_ -> {
+                                                Entity entity;
+                                                if (pLevel instanceof ServerLevel serverlevel) {
+                                                    entity = serverlevel.getEntity(p_223660_);
+                                                } else {
+                                                    entity = null;
+                                                }
 
-                                     return entity;
-                                 }, pLevel::getEntity));
-                             }).ifPresent((p_223654_) -> {
-            this.entityOrUuidOrId = Either.left(p_223654_);
-        });
+                                                return entity;
+                                            },
+                                            pLevel::getEntity));
+                        })
+                .ifPresent(p_223654_ -> {
+                    this.entityOrUuidOrId = Either.left(p_223654_);
+                });
     }
 
     private UUID getUuid() {
-        return this.entityOrUuidOrId.map(Entity::getUUID, (p_223680_) -> {
-            return p_223680_.map(Function.identity(), (p_223668_) -> {
-                throw new RuntimeException("Unable to get entityId from uuid");
-            });
-        });
+        return this.entityOrUuidOrId.map(
+                Entity::getUUID,
+                p_223680_ -> {
+                    return p_223680_.map(
+                            Function.identity(),
+                            p_223668_ -> {
+                                throw new RuntimeException("Unable to get entityId from uuid");
+                            });
+                });
     }
 
     int getId() {
-        return this.entityOrUuidOrId.map(Entity::getId, (p_223662_) -> {
-            return p_223662_.map((p_223670_) -> {
-                throw new IllegalStateException("Unable to get entityId from uuid");
-            }, Function.identity());
-        });
+        return this.entityOrUuidOrId.map(
+                Entity::getId,
+                p_223662_ -> {
+                    return p_223662_.map(
+                            p_223670_ -> {
+                                throw new IllegalStateException("Unable to get entityId from uuid");
+                            },
+                            Function.identity());
+                });
     }
 
     public PositionSourceType<?> getType() {

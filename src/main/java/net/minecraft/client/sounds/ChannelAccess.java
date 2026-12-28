@@ -3,6 +3,10 @@ package net.minecraft.client.sounds;
 import com.google.common.collect.Sets;
 import com.mojang.blaze3d.audio.Channel;
 import com.mojang.blaze3d.audio.Library;
+
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
 import java.util.Iterator;
 import java.util.Objects;
 import java.util.Set;
@@ -10,9 +14,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
+
 import javax.annotation.Nullable;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 public class ChannelAccess {
@@ -42,9 +45,11 @@ public class ChannelAccess {
 
     public void executeOnChannels(Consumer<Stream<Channel>> pSourceStreamConsumer) {
         this.executor.execute(() -> {
-            pSourceStreamConsumer.accept(this.channels.stream().map((p_174978_) -> {
-                                                       return p_174978_.channel;
-                                                   })
+            pSourceStreamConsumer.accept(
+                    this.channels.stream()
+                            .map(p_174978_ -> {
+                                return p_174978_.channel;
+                            })
                             .filter(Objects::nonNull));
         });
     }
@@ -71,8 +76,7 @@ public class ChannelAccess {
 
     @OnlyIn(Dist.CLIENT)
     public class ChannelHandle {
-        @Nullable
-        Channel channel;
+        @Nullable Channel channel;
         private boolean stopped;
 
         public boolean isStopped() {

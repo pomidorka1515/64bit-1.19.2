@@ -2,7 +2,6 @@ package net.minecraft.world.level.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -12,8 +11,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.pathfinder.PathComputationType;
-import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -49,10 +48,8 @@ public class DragonEggBlock extends FallingBlock {
                         float f = (pLevel.random.nextFloat() - 0.5F) * 0.2F;
                         float f1 = (pLevel.random.nextFloat() - 0.5F) * 0.2F;
                         float f2 = (pLevel.random.nextFloat() - 0.5F) * 0.2F;
-                        SectorVec3 destination = SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.0D,
-                                (double) blockpos.getY(), blockpos.getZ(), 0.0D);
-                        SectorVec3 source = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.0D,
-                                (double) pPos.getY(), pPos.getZ(), 0.0D);
+                        SectorVec3 destination = SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.0D, (double) blockpos.getY(), blockpos.getZ(), 0.0D);
+                        SectorVec3 source = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.0D, (double) pPos.getY(), pPos.getZ(), 0.0D);
                         SectorVec3 particlePosition = destination.lerpTo(source, d0).add(pLevel.random.nextDouble(), pLevel.random.nextDouble() - 0.5D, pLevel.random.nextDouble());
                         pLevel.addParticle(ParticleTypes.PORTAL, particlePosition, (double) f, (double) f1, (double) f2);
                     }

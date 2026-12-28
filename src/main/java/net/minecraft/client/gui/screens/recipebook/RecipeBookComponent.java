@@ -3,12 +3,10 @@ package net.minecraft.client.gui.screens.recipebook;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Locale;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.ClientRecipeBook;
 import net.minecraft.client.Minecraft;
@@ -39,6 +37,12 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class RecipeBookComponent extends GuiComponent implements PlaceRecipe<Ingredient>, Widget, GuiEventListener, NarratableEntry, RecipeShownListener {
     protected static final ResourceLocation RECIPE_BOOK_LOCATION = new ResourceLocation("textures/gui/recipe_book.png");
@@ -53,13 +57,11 @@ public class RecipeBookComponent extends GuiComponent implements PlaceRecipe<Ing
     private int height;
     protected final GhostRecipe ghostRecipe = new GhostRecipe();
     private final List<RecipeBookTabButton> tabButtons = Lists.newArrayList();
-    @Nullable
-    private RecipeBookTabButton selectedTab;
+    @Nullable private RecipeBookTabButton selectedTab;
     protected StateSwitchingButton filterButton;
     protected RecipeBookMenu<?> menu;
     protected Minecraft minecraft;
-    @Nullable
-    private EditBox searchBox;
+    @Nullable private EditBox searchBox;
     private String lastSearch = "";
     private ClientRecipeBook book;
     private final RecipeBookPage recipeBookPage = new RecipeBookPage();
@@ -111,11 +113,13 @@ public class RecipeBookComponent extends GuiComponent implements PlaceRecipe<Ing
         }
 
         if (this.selectedTab != null) {
-            this.selectedTab = this.tabButtons.stream().filter((p_100329_) -> {
-                                                           return p_100329_.getCategory().equals(this.selectedTab.getCategory());
-                                                       })
-                                       .findFirst()
-                                       .orElse((RecipeBookTabButton) null);
+            this.selectedTab =
+                    this.tabButtons.stream()
+                            .filter(p_100329_ -> {
+                                return p_100329_.getCategory().equals(this.selectedTab.getCategory());
+                            })
+                            .findFirst()
+                            .orElse((RecipeBookTabButton) null);
         }
 
         if (this.selectedTab == null) {
@@ -187,26 +191,26 @@ public class RecipeBookComponent extends GuiComponent implements PlaceRecipe<Ing
 
     private void updateCollections(boolean p_100383_) {
         List<RecipeCollection> list = this.book.getCollection(this.selectedTab.getCategory());
-        list.forEach((p_100381_) -> {
+        list.forEach(p_100381_ -> {
             p_100381_.canCraft(this.stackedContents, this.menu.getGridWidth(), this.menu.getGridHeight(), this.book);
         });
         List<RecipeCollection> list1 = Lists.newArrayList(list);
-        list1.removeIf((p_100368_) -> {
+        list1.removeIf(p_100368_ -> {
             return !p_100368_.hasKnownRecipes();
         });
-        list1.removeIf((p_100360_) -> {
+        list1.removeIf(p_100360_ -> {
             return !p_100360_.hasFitting();
         });
         String s = this.searchBox.getValue();
         if (!s.isEmpty()) {
             ObjectSet<RecipeCollection> objectset = new ObjectLinkedOpenHashSet<>(this.minecraft.getSearchTree(SearchRegistry.RECIPE_COLLECTIONS).search(s.toLowerCase(Locale.ROOT)));
-            list1.removeIf((p_100334_) -> {
+            list1.removeIf(p_100334_ -> {
                 return !objectset.contains(p_100334_);
             });
         }
 
         if (this.book.isFiltering(this.menu)) {
-            list1.removeIf((p_100331_) -> {
+            list1.removeIf(p_100331_ -> {
                 return !p_100331_.hasCraftable();
             });
         }
@@ -511,7 +515,7 @@ public class RecipeBookComponent extends GuiComponent implements PlaceRecipe<Ing
 
     public void updateNarration(NarrationElementOutput pNarrationElementOutput) {
         List<NarratableEntry> list = Lists.newArrayList();
-        this.recipeBookPage.listButtons((p_170049_) -> {
+        this.recipeBookPage.listButtons(p_170049_ -> {
             if (p_170049_.isActive()) {
                 list.add(p_170049_);
             }

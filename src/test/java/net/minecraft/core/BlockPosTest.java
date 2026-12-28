@@ -1,30 +1,31 @@
 package net.minecraft.core;
 
-import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Spliterator;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Spliterator;
 
 class BlockPosTest {
     @Test
     void originOffsetTraversalAndStreamsAgreeWithIndependentCoordinates() {
-        for (Int1088 first : new Int1088[] {Int1088.MIN, Int1088.fromLong(-1),
-                Int1088.fromLong(Long.MAX_VALUE), Int1088.ONE.shiftLeftSaturated(1024).subtractSaturated(Int1088.ONE),
-                Int1088.MAX.subtractSaturated(Int1088.ONE)}) {
+        for (Int1088 first : new Int1088[] {Int1088.MIN, Int1088.fromLong(-1), Int1088.fromLong(Long.MAX_VALUE), Int1088.ONE.shiftLeftSaturated(1024).subtractSaturated(Int1088.ONE), Int1088.MAX.subtractSaturated(Int1088.ONE)}) {
             BigInteger origin = new BigInteger(first.toString());
             Int1088 last = Int1088.parseDecimal(origin.add(BigInteger.ONE).toString());
             List<BlockPos> expected = new ArrayList<>();
-            for (int z = 0; z < 2; ++z) for (int y = 0; y < 2; ++y) for (int x = 0; x < 2; ++x) {
-                expected.add(new BlockPos(Int1088.parseDecimal(origin.add(BigInteger.valueOf(x)).toString()), y - 1,
-                        Int1088.parseDecimal(origin.add(BigInteger.valueOf(z)).toString())));
-            }
+            for (int z = 0; z < 2; ++z)
+                for (int y = 0; y < 2; ++y)
+                    for (int x = 0; x < 2; ++x) {
+                        expected.add(new BlockPos(Int1088.parseDecimal(origin.add(BigInteger.valueOf(x)).toString()), y - 1, Int1088.parseDecimal(origin.add(BigInteger.valueOf(z)).toString())));
+                    }
             List<BlockPos> actual = new ArrayList<>();
             BlockPos.betweenClosed(first, -1, first, last, 0, last).forEach(pos -> actual.add(pos.immutable()));
             assertEquals(expected, actual);
@@ -39,12 +40,15 @@ class BlockPosTest {
 
     @Test
     void randomTraversalReusesCursorAndSamplesUnsignedWidthsWithoutAliasing() {
-        for (Int1088[] bounds : new Int1088[][] {{Int1088.MIN, Int1088.MAX}, {Int1088.MAX, Int1088.MAX},
-                {Int1088.MIN, Int1088.MIN.addSaturated(Int1088.fromLong(15))},
-                {Int1088.MAX.subtractSaturated(Int1088.fromLong(15)), Int1088.MAX},
-                {Int1088.ONE.shiftLeftSaturated(1024).subtractSaturated(Int1088.ONE), Int1088.ONE.shiftLeftSaturated(1024).addSaturated(Int1088.ONE)}}) {
-            var positions = BlockPos.randomBetweenClosed(RandomSource.create(0x108843), 1000,
-                    bounds[0], Integer.MIN_VALUE, bounds[0], bounds[1], Integer.MAX_VALUE, bounds[1]);
+        for (Int1088[] bounds :
+                new Int1088[][] {
+                    {Int1088.MIN, Int1088.MAX},
+                    {Int1088.MAX, Int1088.MAX},
+                    {Int1088.MIN, Int1088.MIN.addSaturated(Int1088.fromLong(15))},
+                    {Int1088.MAX.subtractSaturated(Int1088.fromLong(15)), Int1088.MAX},
+                    {Int1088.ONE.shiftLeftSaturated(1024).subtractSaturated(Int1088.ONE), Int1088.ONE.shiftLeftSaturated(1024).addSaturated(Int1088.ONE)}
+                }) {
+            var positions = BlockPos.randomBetweenClosed(RandomSource.create(0x108843), 1000, bounds[0], Integer.MIN_VALUE, bounds[0], bounds[1], Integer.MAX_VALUE, bounds[1]);
             BlockPos previous = null;
             RandomSource oracleRandom = RandomSource.create(0x108843);
             int count = 0;
@@ -53,8 +57,7 @@ class BlockPosTest {
                 if (previous != null) assertSame(previous, pos);
                 BigInteger x = new BigInteger(pos.getX().toString()), z = new BigInteger(pos.getZ().toString());
                 assertEquals(randomCoordinate(oracleRandom, min, max), x);
-                assertEquals(randomCoordinate(oracleRandom, BigInteger.valueOf(Integer.MIN_VALUE),
-                        BigInteger.valueOf(Integer.MAX_VALUE)).intValueExact(), pos.getY());
+                assertEquals(randomCoordinate(oracleRandom, BigInteger.valueOf(Integer.MIN_VALUE), BigInteger.valueOf(Integer.MAX_VALUE)).intValueExact(), pos.getY());
                 assertEquals(randomCoordinate(oracleRandom, min, max), z);
                 assertTrue(x.compareTo(min) >= 0 && x.compareTo(max) <= 0);
                 assertTrue(z.compareTo(min) >= 0 && z.compareTo(max) <= 0);
@@ -69,16 +72,13 @@ class BlockPosTest {
 
     @Test
     void streamSizeHintsSaturateWithoutClaimingExactSizes() {
-        var sections = SectionPos.betweenClosedStream(WorldBounds.MIN_CHUNK, Integer.MIN_VALUE, WorldBounds.MIN_CHUNK,
-                WorldBounds.MAX_CHUNK, Integer.MAX_VALUE, WorldBounds.MAX_CHUNK).spliterator();
+        var sections = SectionPos.betweenClosedStream(WorldBounds.MIN_CHUNK, Integer.MIN_VALUE, WorldBounds.MIN_CHUNK, WorldBounds.MAX_CHUNK, Integer.MAX_VALUE, WorldBounds.MAX_CHUNK).spliterator();
         assertEquals(Long.MAX_VALUE, sections.estimateSize());
         assertFalse(sections.hasCharacteristics(Spliterator.SIZED));
-        var chunks = ChunkPos.rangeClosed(new ChunkPos(WorldBounds.MAX_CHUNK, WorldBounds.MAX_CHUNK),
-                new ChunkPos(WorldBounds.MIN_CHUNK, WorldBounds.MIN_CHUNK)).spliterator();
+        var chunks = ChunkPos.rangeClosed(new ChunkPos(WorldBounds.MAX_CHUNK, WorldBounds.MAX_CHUNK), new ChunkPos(WorldBounds.MIN_CHUNK, WorldBounds.MIN_CHUNK)).spliterator();
         assertEquals(Long.MAX_VALUE, chunks.estimateSize());
         assertFalse(chunks.hasCharacteristics(Spliterator.SIZED));
-        List<SectionPos> prefix = SectionPos.betweenClosedStream(WorldBounds.MAX_CHUNK.subtractSaturated(Int1088.ONE), 0,
-                WorldBounds.MAX_CHUNK, WorldBounds.MAX_CHUNK, 1, WorldBounds.MAX_CHUNK).toList();
+        List<SectionPos> prefix = SectionPos.betweenClosedStream(WorldBounds.MAX_CHUNK.subtractSaturated(Int1088.ONE), 0, WorldBounds.MAX_CHUNK, WorldBounds.MAX_CHUNK, 1, WorldBounds.MAX_CHUNK).toList();
         assertEquals(4, prefix.size());
         assertEquals(WorldBounds.MAX_CHUNK, prefix.get(3).x());
         assertEquals(1, prefix.get(3).y());

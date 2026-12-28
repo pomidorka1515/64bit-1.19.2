@@ -7,9 +7,11 @@ import com.mojang.brigadier.context.ParsedArgument;
 import com.mojang.brigadier.context.ParsedCommandNode;
 import com.mojang.brigadier.tree.ArgumentCommandNode;
 import com.mojang.brigadier.tree.CommandNode;
+
+import net.minecraft.commands.arguments.PreviewedArgument;
+
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.commands.arguments.PreviewedArgument;
 
 public record PreviewableCommand<S>(List<PreviewableCommand.Argument<S>> arguments) {
     public static <S> PreviewableCommand<S> of(ParseResults<S> pParseResults) {

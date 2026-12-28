@@ -1,11 +1,5 @@
 package net.minecraft.world.entity.animal.horse;
 
-import net.minecraft.world.phys.SectorVec3;
-
-import java.util.Optional;
-import java.util.UUID;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -64,22 +58,29 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
 
 public abstract class AbstractHorse extends Animal implements ContainerListener, HasCustomInventoryScreen, PlayerRideableJumping, Saddleable {
     public static final int EQUIPMENT_SLOT_OFFSET = 400;
     public static final int CHEST_SLOT_OFFSET = 499;
     public static final int INVENTORY_SLOT_OFFSET = 500;
-    private static final Predicate<LivingEntity> PARENT_HORSE_SELECTOR = (p_30636_) -> {
-        return p_30636_ instanceof AbstractHorse && ((AbstractHorse) p_30636_).isBred();
-    };
+    private static final Predicate<LivingEntity> PARENT_HORSE_SELECTOR =
+            p_30636_ -> {
+                return p_30636_ instanceof AbstractHorse && ((AbstractHorse) p_30636_).isBred();
+            };
     private static final TargetingConditions MOMMY_TARGETING = TargetingConditions.forNonCombat().range(16.0D).ignoreLineOfSight().selector(PARENT_HORSE_SELECTOR);
     private static final Ingredient FOOD_ITEMS = Ingredient.of(Items.WHEAT, Items.SUGAR, Blocks.HAY_BLOCK.asItem(), Items.APPLE, Items.GOLDEN_CARROT, Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE);
     private static final EntityDataAccessor<Byte> DATA_ID_FLAGS = SynchedEntityData.defineId(AbstractHorse.class, EntityDataSerializers.BYTE);
@@ -453,8 +454,13 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         }
 
         if (this.isBaby() && i > 0) {
-            this.level.addParticle(ParticleTypes.HAPPY_VILLAGER, this.particlePosition((2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth(), this.random.nextDouble() * (double) this.getBbHeight() + 0.5D, (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth()),
-                    0.0D, 0.0D, 0.0D);
+            this.level.addParticle(
+                    ParticleTypes.HAPPY_VILLAGER,
+                    this.particlePosition(
+                            (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth(), this.random.nextDouble() * (double) this.getBbHeight() + 0.5D, (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth()),
+                    0.0D,
+                    0.0D,
+                    0.0D);
             if (!this.level.isClientSide) {
                 this.ageUp(i);
             }
@@ -831,8 +837,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         this.playJumpSound();
     }
 
-    public void handleStopJump() {
-    }
+    public void handleStopJump() {}
 
     protected void spawnTamingParticles(boolean pTamed) {
         ParticleOptions particleoptions = pTamed ? ParticleTypes.HEART : ParticleTypes.SMOKE;
@@ -841,7 +846,13 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
             double d0 = this.random.nextGaussian() * 0.02D;
             double d1 = this.random.nextGaussian() * 0.02D;
             double d2 = this.random.nextGaussian() * 0.02D;
-            this.level.addParticle(particleoptions, this.particlePosition((2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth(), this.random.nextDouble() * (double) this.getBbHeight() + 0.5D, (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth()), d0, d1, d2);
+            this.level.addParticle(
+                    particleoptions,
+                    this.particlePosition(
+                            (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth(), this.random.nextDouble() * (double) this.getBbHeight() + 0.5D, (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth()),
+                    d0,
+                    d1,
+                    d2);
         }
     }
 
@@ -866,8 +877,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
             float f = Mth.cos(this.yBodyRot * ((float) Math.PI / 180F));
             float f1 = 0.7F * this.standAnimO;
             float f2 = 0.15F * this.standAnimO;
-            pPassenger.applyExactPosition(this.sectorPosition().add((double) (f1 * f3),
-                    this.getPassengersRidingOffset() + pPassenger.getMyRidingOffset() + (double) f2, (double) (-f1 * f)));
+            pPassenger.applyExactPosition(this.sectorPosition().add((double) (f1 * f3), this.getPassengersRidingOffset() + pPassenger.getMyRidingOffset() + (double) f2, (double) (-f1 * f)));
             if (pPassenger instanceof LivingEntity) {
                 ((LivingEntity) pPassenger).yBodyRot = this.yBodyRot;
             }
@@ -928,9 +938,11 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         int i = pSlot - 400;
         if (i >= 0 && i < 2 && i < this.inventory.getContainerSize()) {
             if (i == 0) {
-                return this.createEquipmentSlotAccess(i, (p_149518_) -> {
-                    return p_149518_.isEmpty() || p_149518_.is(Items.SADDLE);
-                });
+                return this.createEquipmentSlotAccess(
+                        i,
+                        p_149518_ -> {
+                            return p_149518_.isEmpty() || p_149518_.is(Items.SADDLE);
+                        });
             }
 
             if (i == 1) {
@@ -938,9 +950,11 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
                     return SlotAccess.NULL;
                 }
 
-                return this.createEquipmentSlotAccess(i, (p_149516_) -> {
-                    return p_149516_.isEmpty() || this.isArmor(p_149516_);
-                });
+                return this.createEquipmentSlotAccess(
+                        i,
+                        p_149516_ -> {
+                            return p_149516_.isEmpty() || this.isArmor(p_149516_);
+                        });
             }
         }
 
@@ -976,8 +990,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
 
         for (Pose pose : passenger.getDismountPoses()) {
             blockpos$mutableblockpos.set(blockX, Mth.floor(minY), blockZ);
-            if (blockpos$mutableblockpos.getY() > maxY)
-                continue;
+            if (blockpos$mutableblockpos.getY() > maxY) continue;
 
             while (true) {
                 double d4 = this.level.getBlockFloorHeight(blockpos$mutableblockpos);
@@ -986,8 +999,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
                 }
 
                 if (DismountHelper.isBlockFloorValid(d4)) {
-                    SectorVec3 candidate = SectorVec3.fromBlockAndFraction(
-                            blockX, subX, (double) blockpos$mutableblockpos.getY() + d4, blockZ, subZ);
+                    SectorVec3 candidate = SectorVec3.fromBlockAndFraction(blockX, subX, (double) blockpos$mutableblockpos.getY() + d4, blockZ, subZ);
                     if (DismountHelper.canExactDismountTo(this.level, passenger, candidate, pose)) {
                         passenger.setPose(pose);
                         return candidate;
@@ -1022,8 +1034,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         }
     }
 
-    protected void randomizeAttributes(RandomSource p_218804_) {
-    }
+    protected void randomizeAttributes(RandomSource p_218804_) {}
 
     @Nullable
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor pLevel, DifficultyInstance pDifficulty, MobSpawnType pReason, @Nullable SpawnGroupData pSpawnData, @Nullable CompoundTag pDataTag) {

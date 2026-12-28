@@ -1,13 +1,16 @@
 package net.minecraft.client.gui.components;
 
+import static org.junit.jupiter.api.Assertions.*;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
+import net.minecraft.world.phys.SectorVec3;
+
+import org.junit.jupiter.api.Test;
+
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
-import java.math.BigInteger;
-import net.minecraft.core.Int1088;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.phys.SectorVec3;
-import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
 
 class DebugPositionDisplayTest {
     @Test
@@ -17,8 +20,7 @@ class DebugPositionDisplayTest {
         DebugScreenOverlay.addTargetPositionLines(lines, new BlockPos(limit, 64, limit.negate()));
         assertEquals(List.of("X: " + limit, "Y: 64", "Z: " + limit.negate()), lines);
         lines.clear();
-        DebugScreenOverlay.addTargetPositionLines(lines, new BlockPos(limit.addSaturated(Int1088.ONE), -12,
-                limit.negate().subtractSaturated(Int1088.ONE)));
+        DebugScreenOverlay.addTargetPositionLines(lines, new BlockPos(limit.addSaturated(Int1088.ONE), -12, limit.negate().subtractSaturated(Int1088.ONE)));
         assertEquals(List.of("X: 1.7014118e38", "Y: -12", "Z: -1.7014118e38"), lines);
         lines.clear();
         DebugScreenOverlay.addTargetPositionLines(lines, new BlockPos(-1, 70, 123));
@@ -30,10 +32,7 @@ class DebugPositionDisplayTest {
         SectorVec3 exact = SectorVec3.fromBlockAndFraction(Int1088.MAX, 0.125D, 5.5444D, Int1088.MIN, 0.25D);
         List<String> lines = new ArrayList<>();
         DebugScreenOverlay.addExactPositionLines(lines, exact);
-        assertEquals(List.of(
-                "X: " + BigInteger.ONE.shiftLeft(1087).subtract(BigInteger.ONE) + ".125",
-                "Y: 5.54440",
-                "Z: -" + BigInteger.ONE.shiftLeft(1087).subtract(BigInteger.ONE) + ".750"), lines);
+        assertEquals(List.of("X: " + BigInteger.ONE.shiftLeft(1087).subtract(BigInteger.ONE) + ".125", "Y: 5.54440", "Z: -" + BigInteger.ONE.shiftLeft(1087).subtract(BigInteger.ONE) + ".750"), lines);
     }
 
     @Test
@@ -47,8 +46,7 @@ class DebugPositionDisplayTest {
     @Test
     void subPositionShowsSevenDecimalPlaces() {
         SectorVec3 exact = SectorVec3.fromBlockAndFraction(123L, 0.12345678D, 5.5444D, 456L, 0.0000001D);
-        assertEquals("SubPos: [X: +0.1234568, Y: +0.5444000, Z: +0.0000001]",
-                DebugScreenOverlay.formatSubPosition(exact));
+        assertEquals("SubPos: [X: +0.1234568, Y: +0.5444000, Z: +0.0000001]", DebugScreenOverlay.formatSubPosition(exact));
     }
 
     @Test

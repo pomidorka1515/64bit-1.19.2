@@ -1,20 +1,20 @@
 package net.minecraft.world.level.block.state.pattern;
 
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
+
 public class BlockInWorld {
     private final LevelReader level;
     private final BlockPos pos;
     private final boolean loadChunks;
-    @Nullable
-    private BlockState state;
-    @Nullable
-    private BlockEntity entity;
+    @Nullable private BlockState state;
+    @Nullable private BlockEntity entity;
     private boolean cachedEntity;
 
     public BlockInWorld(LevelReader pLevel, BlockPos pPos, boolean pLoadChunks) {
@@ -50,7 +50,7 @@ public class BlockInWorld {
     }
 
     public static Predicate<BlockInWorld> hasState(Predicate<BlockState> pState) {
-        return (p_61173_) -> {
+        return p_61173_ -> {
             return p_61173_ != null && pState.test(p_61173_.getState());
         };
     }

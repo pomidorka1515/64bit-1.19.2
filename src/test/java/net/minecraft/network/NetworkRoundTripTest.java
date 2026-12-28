@@ -5,11 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.embedded.EmbeddedChannel;
-import java.util.ArrayList;
-import java.util.BitSet;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
@@ -38,8 +34,15 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.BitSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 /** Real packet registries, framing and codecs; no game loop, authentication or rendering. */
 class NetworkRoundTripTest {
@@ -101,8 +104,7 @@ class NetworkRoundTripTest {
                 ChunkPos chunk = new ChunkPos(origin.blockPosition());
                 server.writeOutbound(new ClientboundSetChunkCacheCenterPacket(chunk.x(), chunk.z()));
                 server.writeOutbound(chunkPacket(chunk));
-                server.writeOutbound(new ClientboundAddEntityPacket(7, new UUID(1, 2), origin,
-                        0, 0, EntityType.PIG, 0, Vec3.ZERO, 0));
+                server.writeOutbound(new ClientboundAddEntityPacket(7, new UUID(1, 2), origin, 0, 0, EntityType.PIG, 0, Vec3.ZERO, 0));
                 server.writeOutbound(new ClientboundPlayerPositionPacket(origin, 90, -15, Set.of(), ++teleportId, true));
                 transfer(server, client);
 
@@ -143,10 +145,8 @@ class NetworkRoundTripTest {
                 assertEquals(moved, receive(server, ServerboundMovePlayerPacket.Rot.class).getExactPosition(moved));
 
                 List<BlockPos> affected = List.of(moved.blockPosition());
-                server.writeOutbound(new ClientboundSoundPacket(SoundEvents.NOTE_BLOCK_HARP, SoundSource.BLOCKS,
-                        moved, 1.25F, 0.75F, 123L));
-                server.writeOutbound(new ClientboundLevelParticlesPacket(ParticleTypes.FLAME, true,
-                        moved, 1, 2, 3, 0.5F, 14));
+                server.writeOutbound(new ClientboundSoundPacket(SoundEvents.NOTE_BLOCK_HARP, SoundSource.BLOCKS, moved, 1.25F, 0.75F, 123L));
+                server.writeOutbound(new ClientboundLevelParticlesPacket(ParticleTypes.FLAME, true, moved, 1, 2, 3, 0.5F, 14));
                 server.writeOutbound(new ClientboundExplodePacket(moved, 5, affected, new Vec3(0.25, -0.5, 0.75)));
                 server.writeOutbound(new ClientboundForgetLevelChunkPacket(chunk.x(), chunk.z()));
                 transfer(server, client);
@@ -198,9 +198,7 @@ class NetworkRoundTripTest {
         EmbeddedChannel server = endpoint(PacketFlow.SERVERBOUND, ConnectionProtocol.PLAY, connection);
         FriendlyByteBuf frame = new FriendlyByteBuf(Unpooled.buffer());
         try {
-            int id = ConnectionProtocol.PLAY.getPacketId(PacketFlow.SERVERBOUND,
-                    new ServerboundMovePlayerPacket.Pos(SectorVec3.fromBlockAndFraction(
-                            Int1088.ZERO, 0, 100, Int1088.ZERO, 0), true));
+            int id = ConnectionProtocol.PLAY.getPacketId(PacketFlow.SERVERBOUND, new ServerboundMovePlayerPacket.Pos(SectorVec3.fromBlockAndFraction(Int1088.ZERO, 0, 100, Int1088.ZERO, 0), true));
             frame.writeVarInt(FriendlyByteBuf.getVarIntSize(id) + 1);
             frame.writeVarInt(id).writeVarInt(18); // no coordinate payload is needed
             server.writeInbound(frame.retain());
@@ -216,10 +214,18 @@ class NetworkRoundTripTest {
     }
 
     private static List<Int1088> anchors() {
-        List<Int1088> values = new ArrayList<>(List.of(Int1088.ZERO, Int1088.ONE, Int1088.ONE.negate(),
-                Int1088.ONE.shiftLeftSaturated(127), Int1088.ONE.shiftLeftSaturated(127).negate(),
-                Int1088.ONE.shiftLeftSaturated(1024), Int1088.ONE.shiftLeftSaturated(1024).negate(),
-                Int1088.MAX, Int1088.MIN));
+        List<Int1088> values =
+                new ArrayList<>(
+                        List.of(
+                                Int1088.ZERO,
+                                Int1088.ONE,
+                                Int1088.ONE.negate(),
+                                Int1088.ONE.shiftLeftSaturated(127),
+                                Int1088.ONE.shiftLeftSaturated(127).negate(),
+                                Int1088.ONE.shiftLeftSaturated(1024),
+                                Int1088.ONE.shiftLeftSaturated(1024).negate(),
+                                Int1088.MAX,
+                                Int1088.MIN));
         for (int limb = 1; limb < Int1088.LIMBS; ++limb) {
             Int1088 high = Int1088.ONE.shiftLeftSaturated(limb * 64);
             values.add(high.add(Int1088.fromLong(7)));
@@ -256,8 +262,7 @@ class NetworkRoundTripTest {
     }
 
     private static EmbeddedChannel endpoint(PacketFlow receiving, ConnectionProtocol protocol, Connection connection) {
-        EmbeddedChannel channel = new EmbeddedChannel(new Varint21FrameDecoder(), new PacketDecoder(receiving),
-                new Varint21LengthFieldPrepender(), new PacketEncoder(receiving.getOpposite()), connection);
+        EmbeddedChannel channel = new EmbeddedChannel(new Varint21FrameDecoder(), new PacketDecoder(receiving), new Varint21LengthFieldPrepender(), new PacketEncoder(receiving.getOpposite()), connection);
         channel.attr(Connection.ATTRIBUTE_PROTOCOL).set(protocol);
         return channel;
     }

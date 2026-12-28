@@ -22,16 +22,30 @@ public class SafetyScreen extends WarningScreen {
     }
 
     protected void initButtons(int pYOffset) {
-        this.addRenderableWidget(new Button(this.width / 2 - 155, 100 + pYOffset, 150, 20, CommonComponents.GUI_PROCEED, (p_210908_) -> {
-            if (this.stopShowing.selected()) {
-                this.minecraft.options.skipMultiplayerWarning = true;
-                this.minecraft.options.save();
-            }
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 155,
+                        100 + pYOffset,
+                        150,
+                        20,
+                        CommonComponents.GUI_PROCEED,
+                        p_210908_ -> {
+                            if (this.stopShowing.selected()) {
+                                this.minecraft.options.skipMultiplayerWarning = true;
+                                this.minecraft.options.save();
+                            }
 
-            this.minecraft.setScreen(new JoinMultiplayerScreen(this.previous));
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 155 + 160, 100 + pYOffset, 150, 20, CommonComponents.GUI_BACK, (p_210906_) -> {
-            this.minecraft.setScreen(this.previous);
-        }));
+                            this.minecraft.setScreen(new JoinMultiplayerScreen(this.previous));
+                        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 155 + 160,
+                        100 + pYOffset,
+                        150,
+                        20,
+                        CommonComponents.GUI_BACK,
+                        p_210906_ -> {
+                            this.minecraft.setScreen(this.previous);
+                        }));
     }
 }

@@ -1,9 +1,12 @@
 package net.minecraft.world.level.levelgen;
 
-import java.util.concurrent.atomic.AtomicLong;
 import net.minecraft.util.RandomSource;
 
-/** @deprecated */
+import java.util.concurrent.atomic.AtomicLong;
+
+/**
+ * @deprecated
+ */
 @Deprecated
 public class ThreadSafeLegacyRandomSource implements BitRandomSource {
     private static final int MODULUS_BITS = 48;

@@ -4,11 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
-import java.nio.file.Path;
-import java.nio.file.Files;
-import java.util.List;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
@@ -19,36 +15,43 @@ import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.LongArrayTag;
 import net.minecraft.nbt.LongTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ThreadedLevelLightEngine;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.chunk.LightChunkGetter;
 import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.chunk.LightChunkGetter;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.UpgradeData;
-import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.structures.MineshaftPieces;
 import net.minecraft.world.level.levelgen.structure.structures.MineshaftStructure;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.ticks.ScheduledTick;
 import net.minecraft.world.ticks.TickPriority;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 
 class ChunkSerializerTest {
     @TempDir Path directory;
@@ -74,8 +77,7 @@ class ChunkSerializerTest {
     void chunkPositionRejectsBothMalformedAxesAndOutOfDomainWithoutMutation() throws Exception {
         Method read = method("readChunkPos", CompoundTag.class, String.class, String.class);
         for (String axis : new String[] {"xPos", "zPos"}) {
-            for (Tag invalid : new Tag[] {IntTag.valueOf(1), LongTag.valueOf(1), new ListTag(),
-                    new LongArrayTag(new long[2]), new LongArrayTag(new long[16]), new LongArrayTag(new long[18])}) {
+            for (Tag invalid : new Tag[] {IntTag.valueOf(1), LongTag.valueOf(1), new ListTag(), new LongArrayTag(new long[2]), new LongArrayTag(new long[16]), new LongArrayTag(new long[18])}) {
                 CompoundTag tag = position(Int1088.ZERO, "xPos", "zPos");
                 tag.put(axis, invalid);
                 tag.putLong(axis + "Hi", 0);
@@ -85,8 +87,7 @@ class ChunkSerializerTest {
             missing.remove(axis);
             missing.putLong(axis + "Hi", 1);
             reject(read, missing, "xPos", "zPos");
-            for (Int1088 outside : new Int1088[] {ChunkPos.MIN_CHUNK_COORDINATE.subtractSaturated(Int1088.ONE),
-                    ChunkPos.MAX_CHUNK_COORDINATE.addSaturated(Int1088.ONE), Int1088.MIN, Int1088.MAX}) {
+            for (Int1088 outside : new Int1088[] {ChunkPos.MIN_CHUNK_COORDINATE.subtractSaturated(Int1088.ONE), ChunkPos.MAX_CHUNK_COORDINATE.addSaturated(Int1088.ONE), Int1088.MIN, Int1088.MAX}) {
                 CompoundTag tag = position(Int1088.ZERO, "xPos", "zPos");
                 NbtUtils.writeInt1088(tag, axis, outside);
                 reject(read, tag, "xPos", "zPos");
@@ -129,9 +130,8 @@ class ChunkSerializerTest {
             chunk.setBlockEntityNbt(blockEntity);
             chunk.getBlockTicks().schedule(new ScheduledTick<>(Blocks.STONE, block, 23, TickPriority.HIGH, 0));
             chunk.addReferenceForStructure(structure, pos);
-            chunk.setStartForStructure(structure, new StructureStart(structure, pos, 2,
-                    new PiecesContainer(List.of(new MineshaftPieces.MineShaftRoom(0, RandomSource.create(1088),
-                            pos.getMinBlockX(), pos.getMinBlockZ(), MineshaftStructure.Type.NORMAL)))));
+            chunk.setStartForStructure(
+                    structure, new StructureStart(structure, pos, 2, new PiecesContainer(List.of(new MineshaftPieces.MineShaftRoom(0, RandomSource.create(1088), pos.getMinBlockX(), pos.getMinBlockZ(), MineshaftStructure.Type.NORMAL)))));
             chunk.setInhabitedTime(1234);
 
             CompoundTag written = ChunkSerializer.write(level, chunk);
@@ -160,9 +160,9 @@ class ChunkSerializerTest {
     @Test
     void newWorldsReloadExactBlockAnchorsThroughNestedAnvilAndExternalChunks() throws Exception {
         var registries = RegistryAccess.builtinCopy();
-        var settings = new net.minecraft.world.level.LevelSettings("storage-reload",
-                net.minecraft.world.level.GameType.SURVIVAL, false, net.minecraft.world.Difficulty.NORMAL,
-                true, new net.minecraft.world.level.GameRules(), net.minecraft.world.level.DataPackConfig.DEFAULT);
+        var settings =
+                new net.minecraft.world.level.LevelSettings(
+                        "storage-reload", net.minecraft.world.level.GameType.SURVIVAL, false, net.minecraft.world.Difficulty.NORMAL, true, new net.minecraft.world.level.GameRules(), net.minecraft.world.level.DataPackConfig.DEFAULT);
         var worldgen = net.minecraft.world.level.levelgen.presets.WorldPresets.createNormalWorldFromPreset(registries, 1088, true, false);
         var source = new net.minecraft.world.level.storage.LevelStorageSource(directory, directory.resolve("backups"));
         Int1088 power127 = Int1088.ONE.shiftLeftSaturated(127);
@@ -183,8 +183,7 @@ class ChunkSerializerTest {
                 data.setSpawn(block, 0);
                 access.saveDataTag(registries, data);
                 root = access.getDimensionPath(net.minecraft.world.level.Level.OVERWORLD);
-                ProtoChunk chunk = new ProtoChunk(pos, UpgradeData.EMPTY, level,
-                        level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), null);
+                ProtoChunk chunk = new ProtoChunk(pos, UpgradeData.EMPTY, level, level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), null);
                 chunk.setBlockState(block, Blocks.STONE.defaultBlockState(), false);
                 CompoundTag entity = new CompoundTag();
                 entity.putString("id", "minecraft:chest");
@@ -210,8 +209,7 @@ class ChunkSerializerTest {
             var reopened = new net.minecraft.world.level.storage.LevelStorageSource(directory, directory.resolve("backups"));
             try (var access = reopened.createAccess(name);
                     RegionFileStorage storage = new RegionFileStorage(access.getDimensionPath(net.minecraft.world.level.Level.OVERWORLD), true)) {
-                var data = access.getDataTag(net.minecraft.resources.RegistryOps.create(net.minecraft.nbt.NbtOps.INSTANCE, registries),
-                        net.minecraft.world.level.DataPackConfig.DEFAULT, com.mojang.serialization.Lifecycle.stable());
+                var data = access.getDataTag(net.minecraft.resources.RegistryOps.create(net.minecraft.nbt.NbtOps.INSTANCE, registries), net.minecraft.world.level.DataPackConfig.DEFAULT, com.mojang.serialization.Lifecycle.stable());
                 assertNotNull(data);
                 assertEquals(block.getX(), data.overworldData().getXSpawn());
                 assertEquals(100, data.overworldData().getYSpawn());
@@ -232,8 +230,7 @@ class ChunkSerializerTest {
         // Representative pre-Anvil, vanilla Anvil, long-coordinate and two-long fork saves,
         // plus incomplete and incorrectly typed current markers. These are rejection-only metadata.
         int[] versions = {19132, 19133, 0x4C534301, 0x4C534302, 0x4C534303, 0x4C534303};
-        String[] series = {"main", "main", "mcp-long-coordinates", "mcp-int128-coordinates",
-                "mcp-int1088-coordinates", "mcp-int1088-coordinates"};
+        String[] series = {"main", "main", "mcp-long-coordinates", "mcp-int128-coordinates", "mcp-int1088-coordinates", "mcp-int1088-coordinates"};
         for (int i = 0; i < versions.length; ++i) {
             String name = "foreign-" + i;
             Path world = Files.createDirectories(directory.resolve(name));
@@ -267,8 +264,7 @@ class ChunkSerializerTest {
         var digest = java.security.MessageDigest.getInstance("SHA-256");
         try (var paths = Files.walk(root)) {
             for (Path path : paths.toList()) {
-                result.put(root.relativize(path).toString(), Files.isDirectory(path) ? "directory"
-                        : java.util.HexFormat.of().formatHex(digest.digest(Files.readAllBytes(path))));
+                result.put(root.relativize(path).toString(), Files.isDirectory(path) ? "directory" : java.util.HexFormat.of().formatHex(digest.digest(Files.readAllBytes(path))));
             }
         }
         return result;
@@ -279,19 +275,19 @@ class ChunkSerializerTest {
         TestLevel level = TestLevel.create();
         ChunkPos stored = new ChunkPos(Int1088.ONE.shiftLeftSaturated(1024), Int1088.ZERO);
         ChunkPos expected = new ChunkPos(Int1088.ONE.shiftLeftSaturated(127), Int1088.fromLong(-1));
-        ProtoChunk chunk = new ProtoChunk(stored, UpgradeData.EMPTY, level,
-                level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), null);
+        ProtoChunk chunk = new ProtoChunk(stored, UpgradeData.EMPTY, level, level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), null);
         CompoundTag tag = ChunkSerializer.write(level, chunk);
         CompoundTag before = tag.copy();
         List<String> messages = new java.util.ArrayList<>();
         var logger = (org.apache.logging.log4j.core.Logger) org.apache.logging.log4j.LogManager.getLogger(ChunkSerializer.class);
-        var appender = new org.apache.logging.log4j.core.appender.AbstractAppender("chunk-location-test", null,
-                org.apache.logging.log4j.core.layout.PatternLayout.createDefaultLayout(), false,
-                org.apache.logging.log4j.core.config.Property.EMPTY_ARRAY) {
-            @Override public void append(org.apache.logging.log4j.core.LogEvent event) {
-                messages.add(event.getMessage().getFormattedMessage());
-            }
-        };
+        var appender =
+                new org.apache.logging.log4j.core.appender.AbstractAppender(
+                        "chunk-location-test", null, org.apache.logging.log4j.core.layout.PatternLayout.createDefaultLayout(), false, org.apache.logging.log4j.core.config.Property.EMPTY_ARRAY) {
+                    @Override
+                    public void append(org.apache.logging.log4j.core.LogEvent event) {
+                        messages.add(event.getMessage().getFormattedMessage());
+                    }
+                };
         appender.start();
         logger.addAppender(appender);
         try {
@@ -301,8 +297,7 @@ class ChunkSerializerTest {
             appender.stop();
         }
         assertEquals(before, tag);
-        assertTrue(messages.stream().anyMatch(message -> message.contains("wrong location")
-                && message.contains(stored.toString()) && message.contains(expected.toString())));
+        assertTrue(messages.stream().anyMatch(message -> message.contains("wrong location") && message.contains(stored.toString()) && message.contains(expected.toString())));
     }
 
     // Constructor-free doubles isolate the serializer from server threads and disk
@@ -331,48 +326,121 @@ class ChunkSerializerTest {
             level.server = allocate(TestServer.class);
             level.server.registries = level.registries;
             level.source = allocate(TestChunkSource.class);
-            level.source.light = new ThreadedLevelLightEngine(new LightChunkGetter() {
-                public BlockGetter getChunkForLighting(Int1088 x, Int1088 z) { return null; }
-                public BlockGetter getLevel() { return level; }
-            }, null, false, null, null);
-            level.data = (LevelData) java.lang.reflect.Proxy.newProxyInstance(LevelData.class.getClassLoader(),
-                    new Class<?>[] {LevelData.class}, (proxy, method, args) -> {
-                        if (method.getName().equals("getGameTime")) return 0L;
-                        throw new AssertionError("Unexpected level-data call: " + method);
-                    });
+            level.source.light =
+                    new ThreadedLevelLightEngine(
+                            new LightChunkGetter() {
+                                public BlockGetter getChunkForLighting(Int1088 x, Int1088 z) {
+                                    return null;
+                                }
+
+                                public BlockGetter getLevel() {
+                                    return level;
+                                }
+                            },
+                            null,
+                            false,
+                            null,
+                            null);
+            level.data =
+                    (LevelData)
+                            java.lang.reflect.Proxy.newProxyInstance(
+                                    LevelData.class.getClassLoader(),
+                                    new Class<?>[] {LevelData.class},
+                                    (proxy, method, args) -> {
+                                        if (method.getName().equals("getGameTime")) return 0L;
+                                        throw new AssertionError("Unexpected level-data call: " + method);
+                                    });
             return level;
         }
 
-        @Override public RegistryAccess registryAccess() { return registries; }
-        @Override public DedicatedServer getServer() { return server; }
-        @Override public ServerChunkCache getChunkSource() { return source; }
-        @Override public int getMinBuildHeight() { return 0; }
-        @Override public int getHeight() { return height; }
-        @Override public long getGameTime() { return 0; }
-        @Override public long getSeed() { return 0; }
-        @Override public LevelData getLevelData() { return data; }
-        @Override public DimensionType dimensionType() {
+        @Override
+        public RegistryAccess registryAccess() {
+            return registries;
+        }
+
+        @Override
+        public DedicatedServer getServer() {
+            return server;
+        }
+
+        @Override
+        public ServerChunkCache getChunkSource() {
+            return source;
+        }
+
+        @Override
+        public int getMinBuildHeight() {
+            return 0;
+        }
+
+        @Override
+        public int getHeight() {
+            return height;
+        }
+
+        @Override
+        public long getGameTime() {
+            return 0;
+        }
+
+        @Override
+        public long getSeed() {
+            return 0;
+        }
+
+        @Override
+        public LevelData getLevelData() {
+            return data;
+        }
+
+        @Override
+        public DimensionType dimensionType() {
             return registries.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY).getOrThrow(BuiltinDimensionTypes.OVERWORLD);
         }
     }
 
     private static class TestServer extends DedicatedServer {
         private RegistryAccess.Frozen registries;
-        private TestServer() { super(null, null, null, null, null, null, null); }
-        @Override public RegistryAccess.Frozen registryAccess() { return registries; }
-        @Override public net.minecraft.server.packs.resources.ResourceManager getResourceManager() { return null; }
+
+        private TestServer() {
+            super(null, null, null, null, null, null, null);
+        }
+
+        @Override
+        public RegistryAccess.Frozen registryAccess() {
+            return registries;
+        }
+
+        @Override
+        public net.minecraft.server.packs.resources.ResourceManager getResourceManager() {
+            return null;
+        }
     }
 
     private static class TestChunkSource extends ServerChunkCache {
         private ThreadedLevelLightEngine light;
-        private TestChunkSource() { super(null, null, null, null, null, 0, 0, false, null, null); }
-        @Override public ThreadedLevelLightEngine getLightEngine() { return light; }
+
+        private TestChunkSource() {
+            super(null, null, null, null, null, 0, 0, false, null, null);
+        }
+
+        @Override
+        public ThreadedLevelLightEngine getLightEngine() {
+            return light;
+        }
     }
 
     private static class TestPoiManager extends PoiManager {
         private ChunkPos checked;
-        private TestPoiManager() { super(null, false, null, null); }
-        @Override public void checkConsistencyWithBlocks(ChunkPos pos, LevelChunkSection section) { checked = pos; }
+
+        private TestPoiManager() {
+            super(null, false, null, null);
+        }
+
+        @Override
+        public void checkConsistencyWithBlocks(ChunkPos pos, LevelChunkSection section) {
+            checked = pos;
+        }
     }
 
     private static Int1088[] coordinates() {

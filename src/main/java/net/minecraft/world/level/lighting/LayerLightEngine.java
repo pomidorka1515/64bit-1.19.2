@@ -1,6 +1,5 @@
 package net.minecraft.world.level.lighting;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
@@ -15,7 +14,10 @@ import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LightChunkGetter;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
 import org.apache.commons.lang3.mutable.MutableInt;
+
+import javax.annotation.Nullable;
 
 public abstract class LayerLightEngine<M extends DataLayerStorageMap<M>, S extends LayerLightSectionStorage<M>> extends DynamicGraphMinFixedPoint<BlockPos> implements LayerLightEventListener {
     private static final Direction[] DIRECTIONS = Direction.values();
@@ -42,8 +44,7 @@ public abstract class LayerLightEngine<M extends DataLayerStorageMap<M>, S exten
         long xFirst = (pos.xLimb(0) >>> 4) | (pos.xLimb(1) << 60);
         long zFirst = (pos.zLimb(0) >>> 4) | (pos.zLimb(1) << 60);
         int slot = (int) (xFirst + 3 * zFirst) & 3;
-        if (this.cacheChunks && this.chunks[slot] != null && matchesChunk(this.chunkX[slot], pos, true)
-                && matchesChunk(this.chunkZ[slot], pos, false)) {
+        if (this.cacheChunks && this.chunks[slot] != null && matchesChunk(this.chunkX[slot], pos, true) && matchesChunk(this.chunkZ[slot], pos, false)) {
             return this.chunks[slot];
         }
         Int1088 x = pos.getX().shiftRight(4);
@@ -152,8 +153,7 @@ public abstract class LayerLightEngine<M extends DataLayerStorageMap<M>, S exten
         }
     }
 
-    public void onBlockEmissionIncrease(BlockPos blockPos, int emission) {
-    }
+    public void onBlockEmissionIncrease(BlockPos blockPos, int emission) {}
 
     public boolean hasLightWork() {
         return this.hasWork() || this.storage.hasWork() || this.storage.hasInconsistencies();
@@ -231,8 +231,7 @@ public abstract class LayerLightEngine<M extends DataLayerStorageMap<M>, S exten
         return Integer.toString(this.storage.getLevel(sectionPos));
     }
 
-    protected void checkNeighborsAfterUpdate(BlockPos blockPos, int level, boolean decreasing) {
-    }
+    protected void checkNeighborsAfterUpdate(BlockPos blockPos, int level, boolean decreasing) {}
 
     protected boolean isSource(BlockPos blockPos) {
         return blockPos == null;

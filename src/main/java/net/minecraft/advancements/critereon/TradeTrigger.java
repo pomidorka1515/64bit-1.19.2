@@ -1,6 +1,7 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.npc.AbstractVillager;
@@ -22,9 +23,11 @@ public class TradeTrigger extends SimpleCriterionTrigger<TradeTrigger.TriggerIns
 
     public void trigger(ServerPlayer pPlayer, AbstractVillager pVillager, ItemStack pStack) {
         LootContext lootcontext = EntityPredicate.createContext(pPlayer, pVillager);
-        this.trigger(pPlayer, (p_70970_) -> {
-            return p_70970_.matches(lootcontext, pStack);
-        });
+        this.trigger(
+                pPlayer,
+                p_70970_ -> {
+                    return p_70970_.matches(lootcontext, pStack);
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {

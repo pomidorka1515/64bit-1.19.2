@@ -5,9 +5,7 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Function;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
@@ -28,30 +26,52 @@ import net.minecraft.world.level.levelgen.feature.configurations.LayerConfigurat
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructureSets;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
+
 import org.slf4j.Logger;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
 
 public class FlatLevelGeneratorSettings {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final Codec<FlatLevelGeneratorSettings> CODEC = RecordCodecBuilder.<FlatLevelGeneratorSettings>create((p_209800_) -> {
-                                                                                        return p_209800_.group(RegistryOps.retrieveRegistry(Registry.BIOME_REGISTRY).forGetter((p_161916_) -> {
-                                                                                                            return p_161916_.biomes;
-                                                                                                        }),
-                                                                                                                RegistryCodecs.homogeneousList(Registry.STRUCTURE_SET_REGISTRY).optionalFieldOf("structure_overrides").forGetter((p_209812_) -> {
-                                                                                                                    return p_209812_.structureOverrides;
-                                                                                                                }),
-                                                                                                                FlatLayerInfo.CODEC.listOf().fieldOf("layers").forGetter(FlatLevelGeneratorSettings::getLayersInfo), Codec.BOOL.fieldOf("lakes").orElse(false).forGetter((p_161912_) -> {
-                                                                                                                    return p_161912_.addLakes;
-                                                                                                                }),
-                                                                                                                Codec.BOOL.fieldOf("features").orElse(false).forGetter((p_209809_) -> {
-                                                                                                                    return p_209809_.decoration;
-                                                                                                                }),
-                                                                                                                Biome.CODEC.optionalFieldOf("biome").orElseGet(Optional::empty).forGetter((p_209807_) -> {
-                                                                                                                    return Optional.of(p_209807_.biome);
-                                                                                                                }))
-                                                                                                .apply(p_209800_, FlatLevelGeneratorSettings::new);
-                                                                                    })
-                                                                          .comapFlatMap(FlatLevelGeneratorSettings::validateHeight, Function.identity())
-                                                                          .stable();
+    public static final Codec<FlatLevelGeneratorSettings> CODEC =
+            RecordCodecBuilder.<FlatLevelGeneratorSettings>create(
+                            p_209800_ -> {
+                                return p_209800_
+                                        .group(
+                                                RegistryOps.retrieveRegistry(Registry.BIOME_REGISTRY)
+                                                        .forGetter(p_161916_ -> {
+                                                            return p_161916_.biomes;
+                                                        }),
+                                                RegistryCodecs.homogeneousList(Registry.STRUCTURE_SET_REGISTRY)
+                                                        .optionalFieldOf("structure_overrides")
+                                                        .forGetter(p_209812_ -> {
+                                                            return p_209812_.structureOverrides;
+                                                        }),
+                                                FlatLayerInfo.CODEC.listOf().fieldOf("layers").forGetter(FlatLevelGeneratorSettings::getLayersInfo),
+                                                Codec.BOOL
+                                                        .fieldOf("lakes")
+                                                        .orElse(false)
+                                                        .forGetter(p_161912_ -> {
+                                                            return p_161912_.addLakes;
+                                                        }),
+                                                Codec.BOOL
+                                                        .fieldOf("features")
+                                                        .orElse(false)
+                                                        .forGetter(p_209809_ -> {
+                                                            return p_209809_.decoration;
+                                                        }),
+                                                Biome.CODEC
+                                                        .optionalFieldOf("biome")
+                                                        .orElseGet(Optional::empty)
+                                                        .forGetter(p_209807_ -> {
+                                                            return Optional.of(p_209807_.biome);
+                                                        }))
+                                        .apply(p_209800_, FlatLevelGeneratorSettings::new);
+                            })
+                    .comapFlatMap(FlatLevelGeneratorSettings::validateHeight, Function.identity())
+                    .stable();
     private final Registry<Biome> biomes;
     private final Optional<HolderSet<StructureSet>> structureOverrides;
     private final List<FlatLayerInfo> layersInfo = Lists.newArrayList();
@@ -188,9 +208,11 @@ public class FlatLevelGeneratorSettings {
             }
         }
 
-        this.voidGen = this.layers.stream().allMatch((p_209802_) -> {
-            return p_209802_.is(Blocks.AIR);
-        });
+        this.voidGen =
+                this.layers.stream()
+                        .allMatch(p_209802_ -> {
+                            return p_209802_.is(Blocks.AIR);
+                        });
     }
 
     public static FlatLevelGeneratorSettings getDefault(Registry<Biome> pBiomes, Registry<StructureSet> pStructureSets) {

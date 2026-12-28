@@ -1,6 +1,7 @@
 package net.minecraft.world.level.gameevent;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -21,9 +22,11 @@ public interface PositionSourceType<T extends PositionSource> {
 
     static PositionSource fromNetwork(FriendlyByteBuf pByteBuf) {
         ResourceLocation resourcelocation = pByteBuf.readResourceLocation();
-        return Registry.POSITION_SOURCE_TYPE.getOptional(resourcelocation).orElseThrow(() -> {
-                                                                              return new IllegalArgumentException("Unknown position source type " + resourcelocation);
-                                                                          })
+        return Registry.POSITION_SOURCE_TYPE
+                .getOptional(resourcelocation)
+                .orElseThrow(() -> {
+                    return new IllegalArgumentException("Unknown position source type " + resourcelocation);
+                })
                 .read(pByteBuf);
     }
 

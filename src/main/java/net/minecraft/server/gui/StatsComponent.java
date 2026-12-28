@@ -1,20 +1,25 @@
 package net.minecraft.server.gui;
 
+import net.minecraft.Util;
+import net.minecraft.server.MinecraftServer;
+
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.Locale;
+
 import javax.swing.JComponent;
 import javax.swing.Timer;
-import net.minecraft.Util;
-import net.minecraft.server.MinecraftServer;
 
 public class StatsComponent extends JComponent {
-    private static final DecimalFormat DECIMAL_FORMAT = Util.make(new DecimalFormat("########0.000"), (p_139968_) -> {
-        p_139968_.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
-    });
+    private static final DecimalFormat DECIMAL_FORMAT =
+            Util.make(
+                    new DecimalFormat("########0.000"),
+                    p_139968_ -> {
+                        p_139968_.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
+                    });
     private final int[] values = new int[256];
     private int vp;
     private final String[] msgs = new String[11];
@@ -26,9 +31,12 @@ public class StatsComponent extends JComponent {
         this.setPreferredSize(new Dimension(456, 246));
         this.setMinimumSize(new Dimension(456, 246));
         this.setMaximumSize(new Dimension(456, 246));
-        this.timer = new Timer(500, (p_139966_) -> {
-            this.tick();
-        });
+        this.timer =
+                new Timer(
+                        500,
+                        p_139966_ -> {
+                            this.tick();
+                        });
         this.timer.start();
         this.setBackground(Color.BLACK);
     }

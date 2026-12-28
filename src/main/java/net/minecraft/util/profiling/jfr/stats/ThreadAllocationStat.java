@@ -1,14 +1,16 @@
 package net.minecraft.util.profiling.jfr.stats;
 
 import com.google.common.base.MoreObjects;
+
+import jdk.jfr.consumer.RecordedEvent;
+import jdk.jfr.consumer.RecordedThread;
+
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
-import jdk.jfr.consumer.RecordedEvent;
-import jdk.jfr.consumer.RecordedThread;
 
 public record ThreadAllocationStat(Instant timestamp, String threadName, long totalBytes) {
     private static final String UNKNOWN_THREAD = "unknown";
@@ -21,9 +23,12 @@ public record ThreadAllocationStat(Instant timestamp, String threadName, long to
 
     public static ThreadAllocationStat.Summary summary(List<ThreadAllocationStat> pStats) {
         Map<String, Double> map = new TreeMap<>();
-        Map<String, List<ThreadAllocationStat>> map1 = pStats.stream().collect(Collectors.groupingBy((p_185796_) -> {
-            return p_185796_.threadName;
-        }));
+        Map<String, List<ThreadAllocationStat>> map1 =
+                pStats.stream()
+                        .collect(
+                                Collectors.groupingBy(p_185796_ -> {
+                                    return p_185796_.threadName;
+                                }));
         map1.forEach((p_185801_, p_185802_) -> {
             if (p_185802_.size() >= 2) {
                 ThreadAllocationStat threadallocationstat = p_185802_.get(0);
@@ -36,6 +41,5 @@ public record ThreadAllocationStat(Instant timestamp, String threadName, long to
         return new ThreadAllocationStat.Summary(map);
     }
 
-    public static record Summary(Map<String, Double> allocationsPerSecondByThread) {
-    }
+    public static record Summary(Map<String, Double> allocationsPerSecondByThread) {}
 }

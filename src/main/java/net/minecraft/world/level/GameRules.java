@@ -9,12 +9,7 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DynamicLike;
-import java.util.Comparator;
-import java.util.Map;
-import java.util.function.BiConsumer;
-import java.util.function.Function;
-import java.util.function.Supplier;
-import javax.annotation.Nullable;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.nbt.CompoundTag;
@@ -22,14 +17,25 @@ import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+
 import org.slf4j.Logger;
+
+import java.util.Comparator;
+import java.util.Map;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
+import java.util.function.Supplier;
+
+import javax.annotation.Nullable;
 
 public class GameRules {
     public static final int DEFAULT_RANDOM_TICK_SPEED = 3;
     static final Logger LOGGER = LogUtils.getLogger();
-    private static final Map<GameRules.Key<?>, GameRules.Type<?>> GAME_RULE_TYPES = Maps.newTreeMap(Comparator.comparing((p_46218_) -> {
-        return p_46218_.id;
-    }));
+    private static final Map<GameRules.Key<?>, GameRules.Type<?>> GAME_RULE_TYPES =
+            Maps.newTreeMap(
+                    Comparator.comparing(p_46218_ -> {
+                        return p_46218_.id;
+                    }));
     public static final GameRules.Key<GameRules.BooleanValue> RULE_DOFIRETICK = register("doFireTick", GameRules.Category.UPDATES, GameRules.BooleanValue.create(true));
     public static final GameRules.Key<GameRules.BooleanValue> RULE_MOBGRIEFING = register("mobGriefing", GameRules.Category.MOBS, GameRules.BooleanValue.create(true));
     public static final GameRules.Key<GameRules.BooleanValue> RULE_KEEPINVENTORY = register("keepInventory", GameRules.Category.PLAYER, GameRules.BooleanValue.create(false));
@@ -44,13 +50,19 @@ public class GameRules {
     public static final GameRules.Key<GameRules.BooleanValue> RULE_SHOWDEATHMESSAGES = register("showDeathMessages", GameRules.Category.CHAT, GameRules.BooleanValue.create(true));
     public static final GameRules.Key<GameRules.IntegerValue> RULE_RANDOMTICKING = register("randomTickSpeed", GameRules.Category.UPDATES, GameRules.IntegerValue.create(3));
     public static final GameRules.Key<GameRules.BooleanValue> RULE_SENDCOMMANDFEEDBACK = register("sendCommandFeedback", GameRules.Category.CHAT, GameRules.BooleanValue.create(true));
-    public static final GameRules.Key<GameRules.BooleanValue> RULE_REDUCEDDEBUGINFO = register("reducedDebugInfo", GameRules.Category.MISC, GameRules.BooleanValue.create(false, (p_46212_, p_46213_) -> {
-        byte b0 = (byte) (p_46213_.get() ? 22 : 23);
+    public static final GameRules.Key<GameRules.BooleanValue> RULE_REDUCEDDEBUGINFO =
+            register(
+                    "reducedDebugInfo",
+                    GameRules.Category.MISC,
+                    GameRules.BooleanValue.create(
+                            false,
+                            (p_46212_, p_46213_) -> {
+                                byte b0 = (byte) (p_46213_.get() ? 22 : 23);
 
-        for (ServerPlayer serverplayer : p_46212_.getPlayerList().getPlayers()) {
-            serverplayer.connection.send(new ClientboundEntityEventPacket(serverplayer, b0));
-        }
-    }));
+                                for (ServerPlayer serverplayer : p_46212_.getPlayerList().getPlayers()) {
+                                    serverplayer.connection.send(new ClientboundEntityEventPacket(serverplayer, b0));
+                                }
+                            }));
     public static final GameRules.Key<GameRules.BooleanValue> RULE_SPECTATORSGENERATECHUNKS = register("spectatorsGenerateChunks", GameRules.Category.PLAYER, GameRules.BooleanValue.create(true));
     public static final GameRules.Key<GameRules.IntegerValue> RULE_SPAWN_RADIUS = register("spawnRadius", GameRules.Category.PLAYER, GameRules.IntegerValue.create(10));
     public static final GameRules.Key<GameRules.BooleanValue> RULE_DISABLE_ELYTRA_MOVEMENT_CHECK = register("disableElytraMovementCheck", GameRules.Category.PLAYER, GameRules.BooleanValue.create(false));
@@ -61,11 +73,17 @@ public class GameRules {
     public static final GameRules.Key<GameRules.BooleanValue> RULE_ANNOUNCE_ADVANCEMENTS = register("announceAdvancements", GameRules.Category.CHAT, GameRules.BooleanValue.create(true));
     public static final GameRules.Key<GameRules.BooleanValue> RULE_DISABLE_RAIDS = register("disableRaids", GameRules.Category.MOBS, GameRules.BooleanValue.create(false));
     public static final GameRules.Key<GameRules.BooleanValue> RULE_DOINSOMNIA = register("doInsomnia", GameRules.Category.SPAWNING, GameRules.BooleanValue.create(true));
-    public static final GameRules.Key<GameRules.BooleanValue> RULE_DO_IMMEDIATE_RESPAWN = register("doImmediateRespawn", GameRules.Category.PLAYER, GameRules.BooleanValue.create(false, (p_46200_, p_46201_) -> {
-        for (ServerPlayer serverplayer : p_46200_.getPlayerList().getPlayers()) {
-            serverplayer.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.IMMEDIATE_RESPAWN, p_46201_.get() ? 1.0F : 0.0F));
-        }
-    }));
+    public static final GameRules.Key<GameRules.BooleanValue> RULE_DO_IMMEDIATE_RESPAWN =
+            register(
+                    "doImmediateRespawn",
+                    GameRules.Category.PLAYER,
+                    GameRules.BooleanValue.create(
+                            false,
+                            (p_46200_, p_46201_) -> {
+                                for (ServerPlayer serverplayer : p_46200_.getPlayerList().getPlayers()) {
+                                    serverplayer.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.IMMEDIATE_RESPAWN, p_46201_.get() ? 1.0F : 0.0F));
+                                }
+                            }));
     public static final GameRules.Key<GameRules.BooleanValue> RULE_DROWNING_DAMAGE = register("drowningDamage", GameRules.Category.PLAYER, GameRules.BooleanValue.create(true));
     public static final GameRules.Key<GameRules.BooleanValue> RULE_FALL_DAMAGE = register("fallDamage", GameRules.Category.PLAYER, GameRules.BooleanValue.create(true));
     public static final GameRules.Key<GameRules.BooleanValue> RULE_FIRE_DAMAGE = register("fireDamage", GameRules.Category.PLAYER, GameRules.BooleanValue.create(true));
@@ -94,9 +112,14 @@ public class GameRules {
     }
 
     public GameRules() {
-        this.rules = GAME_RULE_TYPES.entrySet().stream().collect(ImmutableMap.toImmutableMap(Map.Entry::getKey, (p_46210_) -> {
-            return p_46210_.getValue().createRule();
-        }));
+        this.rules =
+                GAME_RULE_TYPES.entrySet().stream()
+                        .collect(
+                                ImmutableMap.toImmutableMap(
+                                        Map.Entry::getKey,
+                                        p_46210_ -> {
+                                            return p_46210_.getValue().createRule();
+                                        }));
     }
 
     private GameRules(Map<GameRules.Key<?>, GameRules.Value<?>> pRules) {
@@ -122,9 +145,14 @@ public class GameRules {
     }
 
     public GameRules copy() {
-        return new GameRules(this.rules.entrySet().stream().collect(ImmutableMap.toImmutableMap(Map.Entry::getKey, (p_46194_) -> {
-            return p_46194_.getValue().copy();
-        })));
+        return new GameRules(
+                this.rules.entrySet().stream()
+                        .collect(
+                                ImmutableMap.toImmutableMap(
+                                        Map.Entry::getKey,
+                                        p_46194_ -> {
+                                            return p_46194_.getValue().copy();
+                                        })));
     }
 
     public static void visitGameRuleTypes(GameRules.GameRuleTypeVisitor pVisitor) {
@@ -139,9 +167,11 @@ public class GameRules {
     }
 
     public void assignFrom(GameRules pRules, @Nullable MinecraftServer pServer) {
-        pRules.rules.keySet().forEach((p_46182_) -> {
-            this.assignCap(p_46182_, pRules, pServer);
-        });
+        pRules.rules
+                .keySet()
+                .forEach(p_46182_ -> {
+                    this.assignCap(p_46182_, pRules, pServer);
+                });
     }
 
     private <T extends GameRules.Value<T>> void assignCap(GameRules.Key<T> pKey, GameRules pRules, @Nullable MinecraftServer pServer) {
@@ -161,9 +191,13 @@ public class GameRules {
         private boolean value;
 
         static GameRules.Type<GameRules.BooleanValue> create(boolean pDefaultValue, BiConsumer<MinecraftServer, GameRules.BooleanValue> pChangeListener) {
-            return new GameRules.Type<>(BoolArgumentType::bool, (p_46242_) -> {
-                return new GameRules.BooleanValue(p_46242_, pDefaultValue);
-            }, pChangeListener, GameRules.GameRuleTypeVisitor::visitBoolean);
+            return new GameRules.Type<>(
+                    BoolArgumentType::bool,
+                    p_46242_ -> {
+                        return new GameRules.BooleanValue(p_46242_, pDefaultValue);
+                    },
+                    pChangeListener,
+                    GameRules.GameRuleTypeVisitor::visitBoolean);
         }
 
         static GameRules.Type<GameRules.BooleanValue> create(boolean pDefaultValue) {
@@ -235,23 +269,24 @@ public class GameRules {
     }
 
     public interface GameRuleTypeVisitor {
-        default<T extends GameRules.Value<T>> void visit(GameRules.Key<T> pKey, GameRules.Type<T> pType) {
-        }
+        default <T extends GameRules.Value<T>> void visit(GameRules.Key<T> pKey, GameRules.Type<T> pType) {}
 
-        default void visitBoolean(GameRules.Key<GameRules.BooleanValue> pKey, GameRules.Type<GameRules.BooleanValue> pType) {
-        }
+        default void visitBoolean(GameRules.Key<GameRules.BooleanValue> pKey, GameRules.Type<GameRules.BooleanValue> pType) {}
 
-        default void visitInteger(GameRules.Key<GameRules.IntegerValue> pKey, GameRules.Type<GameRules.IntegerValue> pType) {
-        }
+        default void visitInteger(GameRules.Key<GameRules.IntegerValue> pKey, GameRules.Type<GameRules.IntegerValue> pType) {}
     }
 
     public static class IntegerValue extends GameRules.Value<GameRules.IntegerValue> {
         private int value;
 
         private static GameRules.Type<GameRules.IntegerValue> create(int pDefaultValue, BiConsumer<MinecraftServer, GameRules.IntegerValue> pChangeListener) {
-            return new GameRules.Type<>(IntegerArgumentType::integer, (p_46293_) -> {
-                return new GameRules.IntegerValue(p_46293_, pDefaultValue);
-            }, pChangeListener, GameRules.GameRuleTypeVisitor::visitInteger);
+            return new GameRules.Type<>(
+                    IntegerArgumentType::integer,
+                    p_46293_ -> {
+                        return new GameRules.IntegerValue(p_46293_, pDefaultValue);
+                    },
+                    pChangeListener,
+                    GameRules.GameRuleTypeVisitor::visitInteger);
         }
 
         static GameRules.Type<GameRules.IntegerValue> create(int pDefaultValue) {

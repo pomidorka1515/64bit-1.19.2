@@ -1,7 +1,7 @@
 package net.minecraft.world.level.levelgen.carver;
 
 import com.mojang.serialization.Codec;
-import java.util.function.Function;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
@@ -12,6 +12,8 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.CarvingMask;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Aquifer;
+
+import java.util.function.Function;
 
 public class CaveWorldCarver extends WorldCarver<CaveCarverConfiguration> {
     public CaveWorldCarver(Codec<CaveCarverConfiguration> pCodec) {
@@ -33,9 +35,10 @@ public class CaveWorldCarver extends WorldCarver<CaveCarverConfiguration> {
             double d3 = (double) pConfig.horizontalRadiusMultiplier.sample(pRandom);
             double d4 = (double) pConfig.verticalRadiusMultiplier.sample(pRandom);
             double d5 = (double) pConfig.floorLevel.sample(pRandom);
-            WorldCarver.CarveSkipChecker worldcarver$carveskipchecker = (p_159202_, p_159203_, p_159204_, p_159205_, p_159206_) -> {
-                return shouldSkip(p_159203_, p_159204_, p_159205_, d5);
-            };
+            WorldCarver.CarveSkipChecker worldcarver$carveskipchecker =
+                    (p_159202_, p_159203_, p_159204_, p_159205_, p_159206_) -> {
+                        return shouldSkip(p_159203_, p_159204_, p_159205_, d5);
+                    };
             int l = 1;
             if (pRandom.nextInt(4) == 0) {
                 double d6 = (double) pConfig.yScale.sample(pRandom);
@@ -74,13 +77,44 @@ public class CaveWorldCarver extends WorldCarver<CaveCarverConfiguration> {
         return 1.0D;
     }
 
-    protected void createRoom(CarvingContext pContext, CaveCarverConfiguration pConfig, ChunkAccess pChunk, Function<BlockPos, Holder<Biome>> pBiomeAccessor, Aquifer pAquifer, double pX, double pY, double pZ, float pRadius, double pHorizontalVerticalRatio, CarvingMask pCarvingMask, WorldCarver.CarveSkipChecker pSkipChecker) {
+    protected void createRoom(
+            CarvingContext pContext,
+            CaveCarverConfiguration pConfig,
+            ChunkAccess pChunk,
+            Function<BlockPos, Holder<Biome>> pBiomeAccessor,
+            Aquifer pAquifer,
+            double pX,
+            double pY,
+            double pZ,
+            float pRadius,
+            double pHorizontalVerticalRatio,
+            CarvingMask pCarvingMask,
+            WorldCarver.CarveSkipChecker pSkipChecker) {
         double d0 = 1.5D + (double) (Mth.sin(((float) Math.PI / 2F)) * pRadius);
         double d1 = d0 * pHorizontalVerticalRatio;
         this.carveEllipsoid(pContext, pConfig, pChunk, pBiomeAccessor, pAquifer, pX + 1.0D, pY, pZ, d0, d1, pCarvingMask, pSkipChecker);
     }
 
-    protected void createTunnel(CarvingContext pContext, CaveCarverConfiguration pConfig, ChunkAccess pChunk, Function<BlockPos, Holder<Biome>> pBiomeAccessor, long pSeed, Aquifer pAquifer, double pX, double pY, double pZ, double pHorizontalRadiusMultiplier, double pVerticalRadiusMultiplier, float pThickness, float pYaw, float pPitch, int pBranchIndex, int pBranchCount, double pHorizontalVerticalRatio, CarvingMask pCarvingMask, WorldCarver.CarveSkipChecker pSkipChecker) {
+    protected void createTunnel(
+            CarvingContext pContext,
+            CaveCarverConfiguration pConfig,
+            ChunkAccess pChunk,
+            Function<BlockPos, Holder<Biome>> pBiomeAccessor,
+            long pSeed,
+            Aquifer pAquifer,
+            double pX,
+            double pY,
+            double pZ,
+            double pHorizontalRadiusMultiplier,
+            double pVerticalRadiusMultiplier,
+            float pThickness,
+            float pYaw,
+            float pPitch,
+            int pBranchIndex,
+            int pBranchCount,
+            double pHorizontalVerticalRatio,
+            CarvingMask pCarvingMask,
+            WorldCarver.CarveSkipChecker pSkipChecker) {
         RandomSource randomsource = RandomSource.create(pSeed);
         int i = randomsource.nextInt(pBranchCount / 2) + pBranchCount / 4;
         boolean flag = randomsource.nextInt(6) == 0;
@@ -102,8 +136,46 @@ public class CaveWorldCarver extends WorldCarver<CaveCarverConfiguration> {
             f1 += (randomsource.nextFloat() - randomsource.nextFloat()) * randomsource.nextFloat() * 2.0F;
             f += (randomsource.nextFloat() - randomsource.nextFloat()) * randomsource.nextFloat() * 4.0F;
             if (j == i && pThickness > 1.0F) {
-                this.createTunnel(pContext, pConfig, pChunk, pBiomeAccessor, randomsource.nextLong(), pAquifer, pX, pY, pZ, pHorizontalRadiusMultiplier, pVerticalRadiusMultiplier, randomsource.nextFloat() * 0.5F + 0.5F, pYaw - ((float) Math.PI / 2F), pPitch / 3.0F, j, pBranchCount, 1.0D, pCarvingMask, pSkipChecker);
-                this.createTunnel(pContext, pConfig, pChunk, pBiomeAccessor, randomsource.nextLong(), pAquifer, pX, pY, pZ, pHorizontalRadiusMultiplier, pVerticalRadiusMultiplier, randomsource.nextFloat() * 0.5F + 0.5F, pYaw + ((float) Math.PI / 2F), pPitch / 3.0F, j, pBranchCount, 1.0D, pCarvingMask, pSkipChecker);
+                this.createTunnel(
+                        pContext,
+                        pConfig,
+                        pChunk,
+                        pBiomeAccessor,
+                        randomsource.nextLong(),
+                        pAquifer,
+                        pX,
+                        pY,
+                        pZ,
+                        pHorizontalRadiusMultiplier,
+                        pVerticalRadiusMultiplier,
+                        randomsource.nextFloat() * 0.5F + 0.5F,
+                        pYaw - ((float) Math.PI / 2F),
+                        pPitch / 3.0F,
+                        j,
+                        pBranchCount,
+                        1.0D,
+                        pCarvingMask,
+                        pSkipChecker);
+                this.createTunnel(
+                        pContext,
+                        pConfig,
+                        pChunk,
+                        pBiomeAccessor,
+                        randomsource.nextLong(),
+                        pAquifer,
+                        pX,
+                        pY,
+                        pZ,
+                        pHorizontalRadiusMultiplier,
+                        pVerticalRadiusMultiplier,
+                        randomsource.nextFloat() * 0.5F + 0.5F,
+                        pYaw + ((float) Math.PI / 2F),
+                        pPitch / 3.0F,
+                        j,
+                        pBranchCount,
+                        1.0D,
+                        pCarvingMask,
+                        pSkipChecker);
                 return;
             }
 

@@ -1,10 +1,9 @@
 package net.minecraft.client.profiling;
 
 import com.mojang.blaze3d.systems.TimerQuery;
+
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
-import java.util.Set;
-import java.util.function.LongSupplier;
-import java.util.function.Supplier;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
@@ -16,6 +15,10 @@ import net.minecraft.util.profiling.metrics.profiling.ProfilerSamplerAdapter;
 import net.minecraft.util.profiling.metrics.profiling.ServerMetricsSamplersProvider;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Set;
+import java.util.function.LongSupplier;
+import java.util.function.Supplier;
 
 @OnlyIn(Dist.CLIENT)
 public class ClientMetricsSamplersProvider implements MetricsSamplerProvider {

@@ -25,19 +25,45 @@ public class BiomeTagsProvider extends TagsProvider<Biome> {
         this.tag(BiomeTags.IS_FOREST).add(Biomes.FOREST).add(Biomes.FLOWER_FOREST).add(Biomes.BIRCH_FOREST).add(Biomes.OLD_GROWTH_BIRCH_FOREST).add(Biomes.DARK_FOREST).add(Biomes.GROVE);
         this.tag(BiomeTags.IS_SAVANNA).add(Biomes.SAVANNA).add(Biomes.SAVANNA_PLATEAU).add(Biomes.WINDSWEPT_SAVANNA);
         TagsProvider.TagAppender<Biome> tagappender = this.tag(BiomeTags.IS_NETHER);
-        MultiNoiseBiomeSource.Preset.NETHER.possibleBiomes().forEach((p_236418_) -> {
-            tagappender.add(p_236418_);
-        });
+        MultiNoiseBiomeSource.Preset.NETHER
+                .possibleBiomes()
+                .forEach(p_236418_ -> {
+                    tagappender.add(p_236418_);
+                });
         TagsProvider.TagAppender<Biome> tagappender1 = this.tag(BiomeTags.IS_OVERWORLD);
-        MultiNoiseBiomeSource.Preset.OVERWORLD.possibleBiomes().forEach((p_236415_) -> {
-            tagappender1.add(p_236415_);
-        });
+        MultiNoiseBiomeSource.Preset.OVERWORLD
+                .possibleBiomes()
+                .forEach(p_236415_ -> {
+                    tagappender1.add(p_236415_);
+                });
         this.tag(BiomeTags.IS_END).add(Biomes.THE_END).add(Biomes.END_HIGHLANDS).add(Biomes.END_MIDLANDS).add(Biomes.SMALL_END_ISLANDS).add(Biomes.END_BARRENS);
         this.tag(BiomeTags.HAS_BURIED_TREASURE).addTag(BiomeTags.IS_BEACH);
         this.tag(BiomeTags.HAS_DESERT_PYRAMID).add(Biomes.DESERT);
         this.tag(BiomeTags.HAS_IGLOO).add(Biomes.SNOWY_TAIGA).add(Biomes.SNOWY_PLAINS).add(Biomes.SNOWY_SLOPES);
         this.tag(BiomeTags.HAS_JUNGLE_TEMPLE).add(Biomes.BAMBOO_JUNGLE).add(Biomes.JUNGLE);
-        this.tag(BiomeTags.HAS_MINESHAFT).addTag(BiomeTags.IS_OCEAN).addTag(BiomeTags.IS_RIVER).addTag(BiomeTags.IS_BEACH).addTag(BiomeTags.IS_MOUNTAIN).addTag(BiomeTags.IS_HILL).addTag(BiomeTags.IS_TAIGA).addTag(BiomeTags.IS_JUNGLE).addTag(BiomeTags.IS_FOREST).add(Biomes.STONY_SHORE).add(Biomes.MUSHROOM_FIELDS).add(Biomes.ICE_SPIKES).add(Biomes.WINDSWEPT_SAVANNA).add(Biomes.DESERT).add(Biomes.SAVANNA).add(Biomes.SNOWY_PLAINS).add(Biomes.PLAINS).add(Biomes.SUNFLOWER_PLAINS).add(Biomes.SWAMP).add(Biomes.MANGROVE_SWAMP).add(Biomes.SAVANNA_PLATEAU).add(Biomes.DRIPSTONE_CAVES).add(Biomes.LUSH_CAVES);
+        this.tag(BiomeTags.HAS_MINESHAFT)
+                .addTag(BiomeTags.IS_OCEAN)
+                .addTag(BiomeTags.IS_RIVER)
+                .addTag(BiomeTags.IS_BEACH)
+                .addTag(BiomeTags.IS_MOUNTAIN)
+                .addTag(BiomeTags.IS_HILL)
+                .addTag(BiomeTags.IS_TAIGA)
+                .addTag(BiomeTags.IS_JUNGLE)
+                .addTag(BiomeTags.IS_FOREST)
+                .add(Biomes.STONY_SHORE)
+                .add(Biomes.MUSHROOM_FIELDS)
+                .add(Biomes.ICE_SPIKES)
+                .add(Biomes.WINDSWEPT_SAVANNA)
+                .add(Biomes.DESERT)
+                .add(Biomes.SAVANNA)
+                .add(Biomes.SNOWY_PLAINS)
+                .add(Biomes.PLAINS)
+                .add(Biomes.SUNFLOWER_PLAINS)
+                .add(Biomes.SWAMP)
+                .add(Biomes.MANGROVE_SWAMP)
+                .add(Biomes.SAVANNA_PLATEAU)
+                .add(Biomes.DRIPSTONE_CAVES)
+                .add(Biomes.LUSH_CAVES);
         this.tag(BiomeTags.HAS_MINESHAFT_MESA).addTag(BiomeTags.IS_BADLANDS);
         this.tag(BiomeTags.MINESHAFT_BLOCKING).add(Biomes.DEEP_DARK);
         this.tag(BiomeTags.HAS_OCEAN_MONUMENT).addTag(BiomeTags.IS_DEEP_OCEAN);
@@ -50,7 +76,19 @@ public class BiomeTagsProvider extends TagsProvider<Biome> {
         this.tag(BiomeTags.HAS_RUINED_PORTAL_OCEAN).addTag(BiomeTags.IS_OCEAN);
         this.tag(BiomeTags.HAS_RUINED_PORTAL_SWAMP).add(Biomes.SWAMP).add(Biomes.MANGROVE_SWAMP);
         this.tag(BiomeTags.HAS_RUINED_PORTAL_MOUNTAIN).addTag(BiomeTags.IS_BADLANDS).addTag(BiomeTags.IS_HILL).add(Biomes.SAVANNA_PLATEAU).add(Biomes.WINDSWEPT_SAVANNA).add(Biomes.STONY_SHORE).addTag(BiomeTags.IS_MOUNTAIN);
-        this.tag(BiomeTags.HAS_RUINED_PORTAL_STANDARD).addTag(BiomeTags.IS_BEACH).addTag(BiomeTags.IS_RIVER).addTag(BiomeTags.IS_TAIGA).addTag(BiomeTags.IS_FOREST).add(Biomes.MUSHROOM_FIELDS).add(Biomes.ICE_SPIKES).add(Biomes.DRIPSTONE_CAVES).add(Biomes.LUSH_CAVES).add(Biomes.SAVANNA).add(Biomes.SNOWY_PLAINS).add(Biomes.PLAINS).add(Biomes.SUNFLOWER_PLAINS);
+        this.tag(BiomeTags.HAS_RUINED_PORTAL_STANDARD)
+                .addTag(BiomeTags.IS_BEACH)
+                .addTag(BiomeTags.IS_RIVER)
+                .addTag(BiomeTags.IS_TAIGA)
+                .addTag(BiomeTags.IS_FOREST)
+                .add(Biomes.MUSHROOM_FIELDS)
+                .add(Biomes.ICE_SPIKES)
+                .add(Biomes.DRIPSTONE_CAVES)
+                .add(Biomes.LUSH_CAVES)
+                .add(Biomes.SAVANNA)
+                .add(Biomes.SNOWY_PLAINS)
+                .add(Biomes.PLAINS)
+                .add(Biomes.SUNFLOWER_PLAINS);
         this.tag(BiomeTags.HAS_SHIPWRECK_BEACHED).addTag(BiomeTags.IS_BEACH);
         this.tag(BiomeTags.HAS_SHIPWRECK).addTag(BiomeTags.IS_OCEAN);
         this.tag(BiomeTags.HAS_SWAMP_HUT).add(Biomes.SWAMP);
@@ -60,7 +98,42 @@ public class BiomeTagsProvider extends TagsProvider<Biome> {
         this.tag(BiomeTags.HAS_VILLAGE_SNOWY).add(Biomes.SNOWY_PLAINS);
         this.tag(BiomeTags.HAS_VILLAGE_TAIGA).add(Biomes.TAIGA);
         this.tag(BiomeTags.HAS_WOODLAND_MANSION).add(Biomes.DARK_FOREST);
-        this.tag(BiomeTags.STRONGHOLD_BIASED_TO).add(Biomes.PLAINS).add(Biomes.SUNFLOWER_PLAINS).add(Biomes.SNOWY_PLAINS).add(Biomes.ICE_SPIKES).add(Biomes.DESERT).add(Biomes.FOREST).add(Biomes.FLOWER_FOREST).add(Biomes.BIRCH_FOREST).add(Biomes.DARK_FOREST).add(Biomes.OLD_GROWTH_BIRCH_FOREST).add(Biomes.OLD_GROWTH_PINE_TAIGA).add(Biomes.OLD_GROWTH_SPRUCE_TAIGA).add(Biomes.TAIGA).add(Biomes.SNOWY_TAIGA).add(Biomes.SAVANNA).add(Biomes.SAVANNA_PLATEAU).add(Biomes.WINDSWEPT_HILLS).add(Biomes.WINDSWEPT_GRAVELLY_HILLS).add(Biomes.WINDSWEPT_FOREST).add(Biomes.WINDSWEPT_SAVANNA).add(Biomes.JUNGLE).add(Biomes.SPARSE_JUNGLE).add(Biomes.BAMBOO_JUNGLE).add(Biomes.BADLANDS).add(Biomes.ERODED_BADLANDS).add(Biomes.WOODED_BADLANDS).add(Biomes.MEADOW).add(Biomes.GROVE).add(Biomes.SNOWY_SLOPES).add(Biomes.FROZEN_PEAKS).add(Biomes.JAGGED_PEAKS).add(Biomes.STONY_PEAKS).add(Biomes.MUSHROOM_FIELDS).add(Biomes.DRIPSTONE_CAVES).add(Biomes.LUSH_CAVES);
+        this.tag(BiomeTags.STRONGHOLD_BIASED_TO)
+                .add(Biomes.PLAINS)
+                .add(Biomes.SUNFLOWER_PLAINS)
+                .add(Biomes.SNOWY_PLAINS)
+                .add(Biomes.ICE_SPIKES)
+                .add(Biomes.DESERT)
+                .add(Biomes.FOREST)
+                .add(Biomes.FLOWER_FOREST)
+                .add(Biomes.BIRCH_FOREST)
+                .add(Biomes.DARK_FOREST)
+                .add(Biomes.OLD_GROWTH_BIRCH_FOREST)
+                .add(Biomes.OLD_GROWTH_PINE_TAIGA)
+                .add(Biomes.OLD_GROWTH_SPRUCE_TAIGA)
+                .add(Biomes.TAIGA)
+                .add(Biomes.SNOWY_TAIGA)
+                .add(Biomes.SAVANNA)
+                .add(Biomes.SAVANNA_PLATEAU)
+                .add(Biomes.WINDSWEPT_HILLS)
+                .add(Biomes.WINDSWEPT_GRAVELLY_HILLS)
+                .add(Biomes.WINDSWEPT_FOREST)
+                .add(Biomes.WINDSWEPT_SAVANNA)
+                .add(Biomes.JUNGLE)
+                .add(Biomes.SPARSE_JUNGLE)
+                .add(Biomes.BAMBOO_JUNGLE)
+                .add(Biomes.BADLANDS)
+                .add(Biomes.ERODED_BADLANDS)
+                .add(Biomes.WOODED_BADLANDS)
+                .add(Biomes.MEADOW)
+                .add(Biomes.GROVE)
+                .add(Biomes.SNOWY_SLOPES)
+                .add(Biomes.FROZEN_PEAKS)
+                .add(Biomes.JAGGED_PEAKS)
+                .add(Biomes.STONY_PEAKS)
+                .add(Biomes.MUSHROOM_FIELDS)
+                .add(Biomes.DRIPSTONE_CAVES)
+                .add(Biomes.LUSH_CAVES);
         this.tag(BiomeTags.HAS_STRONGHOLD).addTag(BiomeTags.IS_OVERWORLD);
         this.tag(BiomeTags.HAS_NETHER_FORTRESS).addTag(BiomeTags.IS_NETHER);
         this.tag(BiomeTags.HAS_NETHER_FOSSIL).add(Biomes.SOUL_SAND_VALLEY);
@@ -75,7 +148,20 @@ public class BiomeTagsProvider extends TagsProvider<Biome> {
         this.tag(BiomeTags.WITHOUT_ZOMBIE_SIEGES).add(Biomes.MUSHROOM_FIELDS);
         this.tag(BiomeTags.WITHOUT_PATROL_SPAWNS).add(Biomes.MUSHROOM_FIELDS);
         this.tag(BiomeTags.WITHOUT_WANDERING_TRADER_SPAWNS).add(Biomes.THE_VOID);
-        this.tag(BiomeTags.SPAWNS_COLD_VARIANT_FROGS).add(Biomes.SNOWY_PLAINS).add(Biomes.ICE_SPIKES).add(Biomes.FROZEN_PEAKS).add(Biomes.JAGGED_PEAKS).add(Biomes.SNOWY_SLOPES).add(Biomes.FROZEN_OCEAN).add(Biomes.DEEP_FROZEN_OCEAN).add(Biomes.GROVE).add(Biomes.DEEP_DARK).add(Biomes.FROZEN_RIVER).add(Biomes.SNOWY_TAIGA).add(Biomes.SNOWY_BEACH).addTag(BiomeTags.IS_END);
+        this.tag(BiomeTags.SPAWNS_COLD_VARIANT_FROGS)
+                .add(Biomes.SNOWY_PLAINS)
+                .add(Biomes.ICE_SPIKES)
+                .add(Biomes.FROZEN_PEAKS)
+                .add(Biomes.JAGGED_PEAKS)
+                .add(Biomes.SNOWY_SLOPES)
+                .add(Biomes.FROZEN_OCEAN)
+                .add(Biomes.DEEP_FROZEN_OCEAN)
+                .add(Biomes.GROVE)
+                .add(Biomes.DEEP_DARK)
+                .add(Biomes.FROZEN_RIVER)
+                .add(Biomes.SNOWY_TAIGA)
+                .add(Biomes.SNOWY_BEACH)
+                .addTag(BiomeTags.IS_END);
         this.tag(BiomeTags.SPAWNS_WARM_VARIANT_FROGS).add(Biomes.DESERT).add(Biomes.WARM_OCEAN).addTag(BiomeTags.IS_JUNGLE).addTag(BiomeTags.IS_SAVANNA).addTag(BiomeTags.IS_NETHER).addTag(BiomeTags.IS_BADLANDS).add(Biomes.MANGROVE_SWAMP);
         this.tag(BiomeTags.ONLY_ALLOWS_SNOW_AND_GOLD_RABBITS).add(Biomes.DESERT);
         this.tag(BiomeTags.REDUCED_WATER_AMBIENT_SPAWNS).addTag(BiomeTags.IS_RIVER);

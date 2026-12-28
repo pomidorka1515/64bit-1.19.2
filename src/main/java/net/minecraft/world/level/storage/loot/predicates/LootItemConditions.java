@@ -1,10 +1,11 @@
 package net.minecraft.world.level.storage.loot.predicates;
 
-import java.util.function.Predicate;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.loot.GsonAdapterFactory;
 import net.minecraft.world.level.storage.loot.Serializer;
+
+import java.util.function.Predicate;
 
 public class LootItemConditions {
     public static final LootItemConditionType INVERTED = register("inverted", new InvertedLootItemCondition.Serializer());
@@ -36,7 +37,7 @@ public class LootItemConditions {
     public static <T> Predicate<T> andConditions(Predicate<T>[] pConditions) {
         switch (pConditions.length) {
             case 0:
-                return (p_81840_) -> {
+                return p_81840_ -> {
                     return true;
                 };
             case 1:
@@ -44,7 +45,7 @@ public class LootItemConditions {
             case 2:
                 return pConditions[0].and(pConditions[1]);
             default:
-                return (p_81845_) -> {
+                return p_81845_ -> {
                     for (Predicate<T> predicate : pConditions) {
                         if (!predicate.test(p_81845_)) {
                             return false;
@@ -59,7 +60,7 @@ public class LootItemConditions {
     public static <T> Predicate<T> orConditions(Predicate<T>[] pConditions) {
         switch (pConditions.length) {
             case 0:
-                return (p_81830_) -> {
+                return p_81830_ -> {
                     return false;
                 };
             case 1:
@@ -67,7 +68,7 @@ public class LootItemConditions {
             case 2:
                 return pConditions[0].or(pConditions[1]);
             default:
-                return (p_81838_) -> {
+                return p_81838_ -> {
                     for (Predicate<T> predicate : pConditions) {
                         if (predicate.test(p_81838_)) {
                             return true;

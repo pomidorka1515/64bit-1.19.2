@@ -21,8 +21,7 @@ public final class Matrix4f {
     protected float m32;
     protected float m33;
 
-    public Matrix4f() {
-    }
+    public Matrix4f() {}
 
     public Matrix4f(Matrix4f pOther) {
         this.m00 = pOther.m00;
@@ -77,7 +76,15 @@ public final class Matrix4f {
         matrix4f.m33 = 0.0F;
         Matrix4f matrix4f1 = this.copy();
         matrix4f1.multiply(matrix4f);
-        return isInteger(matrix4f1.m00 / matrix4f1.m03) && isInteger(matrix4f1.m10 / matrix4f1.m13) && isInteger(matrix4f1.m20 / matrix4f1.m23) && isInteger(matrix4f1.m01 / matrix4f1.m03) && isInteger(matrix4f1.m11 / matrix4f1.m13) && isInteger(matrix4f1.m21 / matrix4f1.m23) && isInteger(matrix4f1.m02 / matrix4f1.m03) && isInteger(matrix4f1.m12 / matrix4f1.m13) && isInteger(matrix4f1.m22 / matrix4f1.m23);
+        return isInteger(matrix4f1.m00 / matrix4f1.m03)
+                && isInteger(matrix4f1.m10 / matrix4f1.m13)
+                && isInteger(matrix4f1.m20 / matrix4f1.m23)
+                && isInteger(matrix4f1.m01 / matrix4f1.m03)
+                && isInteger(matrix4f1.m11 / matrix4f1.m13)
+                && isInteger(matrix4f1.m21 / matrix4f1.m23)
+                && isInteger(matrix4f1.m02 / matrix4f1.m03)
+                && isInteger(matrix4f1.m12 / matrix4f1.m13)
+                && isInteger(matrix4f1.m22 / matrix4f1.m23);
     }
 
     private static boolean isInteger(float pValue) {
@@ -89,7 +96,22 @@ public final class Matrix4f {
             return true;
         } else if (pOther != null && this.getClass() == pOther.getClass()) {
             Matrix4f matrix4f = (Matrix4f) pOther;
-            return Float.compare(matrix4f.m00, this.m00) == 0 && Float.compare(matrix4f.m01, this.m01) == 0 && Float.compare(matrix4f.m02, this.m02) == 0 && Float.compare(matrix4f.m03, this.m03) == 0 && Float.compare(matrix4f.m10, this.m10) == 0 && Float.compare(matrix4f.m11, this.m11) == 0 && Float.compare(matrix4f.m12, this.m12) == 0 && Float.compare(matrix4f.m13, this.m13) == 0 && Float.compare(matrix4f.m20, this.m20) == 0 && Float.compare(matrix4f.m21, this.m21) == 0 && Float.compare(matrix4f.m22, this.m22) == 0 && Float.compare(matrix4f.m23, this.m23) == 0 && Float.compare(matrix4f.m30, this.m30) == 0 && Float.compare(matrix4f.m31, this.m31) == 0 && Float.compare(matrix4f.m32, this.m32) == 0 && Float.compare(matrix4f.m33, this.m33) == 0;
+            return Float.compare(matrix4f.m00, this.m00) == 0
+                    && Float.compare(matrix4f.m01, this.m01) == 0
+                    && Float.compare(matrix4f.m02, this.m02) == 0
+                    && Float.compare(matrix4f.m03, this.m03) == 0
+                    && Float.compare(matrix4f.m10, this.m10) == 0
+                    && Float.compare(matrix4f.m11, this.m11) == 0
+                    && Float.compare(matrix4f.m12, this.m12) == 0
+                    && Float.compare(matrix4f.m13, this.m13) == 0
+                    && Float.compare(matrix4f.m20, this.m20) == 0
+                    && Float.compare(matrix4f.m21, this.m21) == 0
+                    && Float.compare(matrix4f.m22, this.m22) == 0
+                    && Float.compare(matrix4f.m23, this.m23) == 0
+                    && Float.compare(matrix4f.m30, this.m30) == 0
+                    && Float.compare(matrix4f.m31, this.m31) == 0
+                    && Float.compare(matrix4f.m32, this.m32) == 0
+                    && Float.compare(matrix4f.m33, this.m33) == 0;
         } else {
             return false;
         }

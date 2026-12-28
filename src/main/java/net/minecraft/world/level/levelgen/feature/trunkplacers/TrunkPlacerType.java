@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.feature.trunkplacers;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.Registry;
 
 public class TrunkPlacerType<P extends TrunkPlacer> {

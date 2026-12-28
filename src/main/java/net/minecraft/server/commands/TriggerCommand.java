@@ -7,8 +7,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -21,23 +20,44 @@ import net.minecraft.world.scores.Score;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+
 public class TriggerCommand {
     private static final SimpleCommandExceptionType ERROR_NOT_PRIMED = new SimpleCommandExceptionType(Component.translatable("commands.trigger.failed.unprimed"));
     private static final SimpleCommandExceptionType ERROR_INVALID_OBJECTIVE = new SimpleCommandExceptionType(Component.translatable("commands.trigger.failed.invalid"));
 
     public static void register(CommandDispatcher<CommandSourceStack> pDispatcher) {
-        pDispatcher.register(Commands.literal("trigger").then(Commands.argument("objective", ObjectiveArgument.objective()).suggests((p_139146_, p_139147_) -> {
-                                                                                                                             return suggestObjectives(p_139146_.getSource(), p_139147_);
-                                                                                                                         })
-                        .executes((p_139165_) -> {
-                            return simpleTrigger(p_139165_.getSource(), getScore(p_139165_.getSource().getPlayerOrException(), ObjectiveArgument.getObjective(p_139165_, "objective")));
-                        })
-                        .then(Commands.literal("add").then(Commands.argument("value", IntegerArgumentType.integer()).executes((p_139159_) -> {
-                            return addValue(p_139159_.getSource(), getScore(p_139159_.getSource().getPlayerOrException(), ObjectiveArgument.getObjective(p_139159_, "objective")), IntegerArgumentType.getInteger(p_139159_, "value"));
-                        })))
-                        .then(Commands.literal("set").then(Commands.argument("value", IntegerArgumentType.integer()).executes((p_139144_) -> {
-                            return setValue(p_139144_.getSource(), getScore(p_139144_.getSource().getPlayerOrException(), ObjectiveArgument.getObjective(p_139144_, "objective")), IntegerArgumentType.getInteger(p_139144_, "value"));
-                        })))));
+        pDispatcher.register(
+                Commands.literal("trigger")
+                        .then(
+                                Commands.argument("objective", ObjectiveArgument.objective())
+                                        .suggests((p_139146_, p_139147_) -> {
+                                            return suggestObjectives(p_139146_.getSource(), p_139147_);
+                                        })
+                                        .executes(p_139165_ -> {
+                                            return simpleTrigger(p_139165_.getSource(), getScore(p_139165_.getSource().getPlayerOrException(), ObjectiveArgument.getObjective(p_139165_, "objective")));
+                                        })
+                                        .then(
+                                                Commands.literal("add")
+                                                        .then(
+                                                                Commands.argument("value", IntegerArgumentType.integer())
+                                                                        .executes(p_139159_ -> {
+                                                                            return addValue(
+                                                                                    p_139159_.getSource(),
+                                                                                    getScore(p_139159_.getSource().getPlayerOrException(), ObjectiveArgument.getObjective(p_139159_, "objective")),
+                                                                                    IntegerArgumentType.getInteger(p_139159_, "value"));
+                                                                        })))
+                                        .then(
+                                                Commands.literal("set")
+                                                        .then(
+                                                                Commands.argument("value", IntegerArgumentType.integer())
+                                                                        .executes(p_139144_ -> {
+                                                                            return setValue(
+                                                                                    p_139144_.getSource(),
+                                                                                    getScore(p_139144_.getSource().getPlayerOrException(), ObjectiveArgument.getObjective(p_139144_, "objective")),
+                                                                                    IntegerArgumentType.getInteger(p_139144_, "value"));
+                                                                        })))));
     }
 
     public static CompletableFuture<Suggestions> suggestObjectives(CommandSourceStack pSource, SuggestionsBuilder pBuilder) {

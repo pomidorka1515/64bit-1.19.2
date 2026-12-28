@@ -1,16 +1,17 @@
 package net.minecraft.world.level.lighting;
 
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LightChunkGetter;
+
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 
 public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSectionStorage.SkyDataLayerStorageMap> {
     private static final Direction[] HORIZONTALS = new Direction[] {Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST};
@@ -37,8 +38,7 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
             DataLayer layer = this.getDataLayer(data, sectionPos);
             while (layer == null) {
                 ++sectionY;
-                if (sectionY >= topSection)
-                    return 15;
+                if (sectionY >= topSection) return 15;
                 sectionPos = sectionPos.offset(Direction.UP);
                 layer = this.getDataLayer(data, sectionPos);
             }
@@ -84,8 +84,7 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
     protected void onNodeRemoved(SectionPos sectionPos) {
         SectionPos column = SectionPos.getZeroNode(sectionPos);
         boolean sourcesEnabled = this.columnsWithSkySources.contains(column);
-        if (sourcesEnabled)
-            this.queueRemoveSource(sectionPos);
+        if (sourcesEnabled) this.queueRemoveSource(sectionPos);
 
         int sectionY = sectionPos.y();
         if (this.updatingSectionData.topSections.getOrDefault(column, this.updatingSectionData.currentLowestY) == sectionY + 1) {
@@ -97,14 +96,12 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
 
             if (this.storingLightForSection(below)) {
                 this.updatingSectionData.topSections.put(column, sectionY + 1);
-                if (sourcesEnabled)
-                    this.queueAddSource(below);
+                if (sourcesEnabled) this.queueAddSource(below);
             } else {
                 this.updatingSectionData.topSections.remove(column);
             }
         }
-        if (sourcesEnabled)
-            this.recheckInconsistencyFlag();
+        if (sourcesEnabled) this.recheckInconsistencyFlag();
     }
 
     protected void enableLightSources(SectionPos column, boolean enabled) {
@@ -126,8 +123,7 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
 
     protected DataLayer createDataLayer(SectionPos sectionPos) {
         DataLayer queuedData = this.queuedSections.get(sectionPos);
-        if (queuedData != null)
-            return queuedData;
+        if (queuedData != null) return queuedData;
 
         SectionPos above = sectionPos.offset(Direction.UP);
         int topSection = this.updatingSectionData.topSections.getOrDefault(SectionPos.getZeroNode(sectionPos), this.updatingSectionData.currentLowestY);
@@ -142,8 +138,7 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
     }
 
     private static DataLayer repeatFirstLayer(DataLayer layer) {
-        if (layer.isEmpty())
-            return new DataLayer();
+        if (layer.isEmpty()) return new DataLayer();
         byte[] source = layer.getData();
         byte[] repeated = new byte[2048];
         for (int y = 0; y < 16; ++y) System.arraycopy(source, 0, repeated, y * 128, 128);
@@ -152,8 +147,7 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
 
     protected void markNewInconsistencies(LayerLightEngine<SkyDataLayerStorageMap, ?> engine, boolean updateSkyLight, boolean skipEdgeChecks) {
         super.markNewInconsistencies(engine, updateSkyLight, skipEdgeChecks);
-        if (!updateSkyLight)
-            return;
+        if (!updateSkyLight) return;
         if (this.sectionsToAddSourcesTo.isEmpty() && this.sectionsToRemoveSourcesFrom.isEmpty()) {
             this.hasSourceInconsistencies = false;
             return;
@@ -166,14 +160,15 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
             if (level != 2 && !this.sectionsToRemoveSourcesFrom.contains(sectionPos) && this.sectionsWithSources.add(sectionPos)) {
                 if (level == 1) {
                     this.clearQueuedSectionBlocks(engine, sectionPos);
-                    if (this.changedSections.add(sectionPos))
-                        this.updatingSectionData.copyDataLayer(sectionPos);
+                    if (this.changedSections.add(sectionPos)) this.updatingSectionData.copyDataLayer(sectionPos);
                     Arrays.fill(this.getDataLayer(sectionPos, true).getData(), (byte) -1);
 
                     BlockPos origin = sectionPos.origin();
                     for (Direction direction : HORIZONTALS) {
                         SectionPos neighbor = sectionPos.offset(direction);
-                        if (!neighbor.equals(sectionPos) && (this.sectionsToRemoveSourcesFrom.contains(neighbor) || (!this.sectionsWithSources.contains(neighbor) && !this.sectionsToAddSourcesTo.contains(neighbor))) && this.storingLightForSection(neighbor)) {
+                        if (!neighbor.equals(sectionPos)
+                                && (this.sectionsToRemoveSourcesFrom.contains(neighbor) || (!this.sectionsWithSources.contains(neighbor) && !this.sectionsToAddSourcesTo.contains(neighbor)))
+                                && this.storingLightForSection(neighbor)) {
                             for (int first = 0; first < 16; ++first) {
                                 for (int second = 0; second < 16; ++second) {
                                     switch (direction) {

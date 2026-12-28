@@ -10,7 +10,14 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 public class ParrotRenderer extends MobRenderer<Parrot, ParrotModel> {
-    public static final ResourceLocation[] PARROT_LOCATIONS = new ResourceLocation[] {new ResourceLocation("textures/entity/parrot/parrot_red_blue.png"), new ResourceLocation("textures/entity/parrot/parrot_blue.png"), new ResourceLocation("textures/entity/parrot/parrot_green.png"), new ResourceLocation("textures/entity/parrot/parrot_yellow_blue.png"), new ResourceLocation("textures/entity/parrot/parrot_grey.png")};
+    public static final ResourceLocation[] PARROT_LOCATIONS =
+            new ResourceLocation[] {
+                new ResourceLocation("textures/entity/parrot/parrot_red_blue.png"),
+                new ResourceLocation("textures/entity/parrot/parrot_blue.png"),
+                new ResourceLocation("textures/entity/parrot/parrot_green.png"),
+                new ResourceLocation("textures/entity/parrot/parrot_yellow_blue.png"),
+                new ResourceLocation("textures/entity/parrot/parrot_grey.png")
+            };
 
     public ParrotRenderer(EntityRendererProvider.Context p_174336_) {
         super(p_174336_, new ParrotModel(p_174336_.bakeLayer(ModelLayers.PARROT)), 0.3F);

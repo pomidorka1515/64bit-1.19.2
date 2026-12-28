@@ -2,15 +2,16 @@ package net.minecraft.core;
 
 import it.unimi.dsi.fastutil.HashCommon;
 
-/** Allocation-free little-endian limb arithmetic. Inputs are signed limb views (1..17 words).
- * Outputs need 17 words, except unsigned multiplication, which needs 18.
- * Only equal-offset, in-place right shift is supported; other outputs must not overlap inputs.
- * Unused output words are unspecified. Returned lengths are canonical signed lengths.
+/**
+ * Allocation-free little-endian limb arithmetic. Inputs are signed limb views (1..17 words). Outputs need 17 words, except unsigned multiplication, which needs 18. Only equal-offset, in-place right shift is supported; other outputs must
+ * not overlap inputs. Unused output words are unspecified. Returned lengths are canonical signed lengths.
  */
 public final class Int1088Math {
     public static final int CAPACITY = 20;
+
     /** Shared physics-local precision guard, independent of the world-coordinate domain. */
     public static final long MAX_SAFE_LOCAL_SPAN = 1L << 20;
+
     private static final int N = Int1088.LIMBS;
     private static final long[] POSITIVE_HASH_EXTENSION = hashExtension(0L);
     private static final long[] NEGATIVE_HASH_EXTENSION = hashExtension(-1L);
@@ -21,8 +22,7 @@ public final class Int1088Math {
         return mixed;
     }
 
-    private Int1088Math() {
-    }
+    private Int1088Math() {}
 
     private static long word(long[] a, int off, int len, int i) {
         return i < len ? a[off + i] : a[off + len - 1] >> 63;
@@ -114,8 +114,7 @@ public final class Int1088Math {
 
     private static long longDifference(long value, long origin) {
         long result = value - origin;
-        return ((value ^ origin) & (value ^ result)) < 0
-                ? value < 0 ? Long.MIN_VALUE : Long.MAX_VALUE : result;
+        return ((value ^ origin) & (value ^ result)) < 0 ? value < 0 ? Long.MIN_VALUE : Long.MAX_VALUE : result;
     }
 
     public static boolean signedDifferenceExact(Int1088 value, Int1088 origin) {
@@ -152,8 +151,7 @@ public final class Int1088Math {
         return N;
     }
 
-    private static int sum(long[] a, int ao, int alen, long[] b, int bo, int blen,
-                           long[] out, int oo, boolean subtract, boolean saturate) {
+    private static int sum(long[] a, int ao, int alen, long[] b, int bo, int blen, long[] out, int oo, boolean subtract, boolean saturate) {
         if (alen == 1 && blen == 1) {
             long x = a[ao], y = b[bo], r = subtract ? x - y : x + y;
             boolean overflow = subtract ? ((x ^ y) & (x ^ r)) < 0 : ((x ^ r) & (y ^ r)) < 0;

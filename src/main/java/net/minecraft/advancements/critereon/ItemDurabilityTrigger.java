@@ -1,6 +1,7 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -20,9 +21,11 @@ public class ItemDurabilityTrigger extends SimpleCriterionTrigger<ItemDurability
     }
 
     public void trigger(ServerPlayer pPlayer, ItemStack pItem, int pNewDurability) {
-        this.trigger(pPlayer, (p_43676_) -> {
-            return p_43676_.matches(pItem, pNewDurability);
-        });
+        this.trigger(
+                pPlayer,
+                p_43676_ -> {
+                    return p_43676_.matches(pItem, pNewDurability);
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {

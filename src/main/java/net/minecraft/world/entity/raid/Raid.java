@@ -2,18 +2,7 @@ package net.minecraft.world.entity.raid;
 
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import java.util.Collection;
-import java.util.Comparator;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
-import java.util.function.Predicate;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -57,6 +46,20 @@ import net.minecraft.world.level.block.entity.BannerPatterns;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.SectorVec3;
+
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
 
 public class Raid {
     private static final int SECTION_RADIUS_FOR_FINDING_NEW_VILLAGE_CENTER = 2;
@@ -192,7 +195,7 @@ public class Raid {
     }
 
     private Predicate<ServerPlayer> validPlayer() {
-        return (p_37723_) -> {
+        return p_37723_ -> {
             BlockPos blockpos = p_37723_.blockPosition();
             return p_37723_.isAlive() && this.level.getRaidAt(blockpos) == this;
         };
@@ -394,9 +397,12 @@ public class Raid {
 
     private void moveRaidCenterToNearbyVillageSection() {
         Stream<SectionPos> stream = SectionPos.cube(SectionPos.of(this.center), 2);
-        stream.filter(this.level::isVillage).map(SectionPos::center).min(Comparator.comparingDouble((p_37766_) -> {
-                                                                        return p_37766_.distSqr(this.center);
-                                                                    }))
+        stream.filter(this.level::isVillage)
+                .map(SectionPos::center)
+                .min(
+                        Comparator.comparingDouble(p_37766_ -> {
+                            return p_37766_.distSqr(this.center);
+                        }))
                 .ifPresent(this::setCenter);
     }
 
@@ -475,18 +481,15 @@ public class Raid {
         Collection<ServerPlayer> collection = this.raidEvent.getPlayers();
         long j = this.random.nextLong();
 
-        SectorVec3 hornPosition = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 0.5D,
-                pPos.getZ(), 0.5D);
+        SectorVec3 hornPosition = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 0.5D, pPos.getZ(), 0.5D);
         for (ServerPlayer serverplayer : this.level.players()) {
             SectorVec3 playerPosition = serverplayer.sectorPosition();
             double dx = hornPosition.relativeX(playerPosition);
             double dz = hornPosition.relativeZ(playerPosition);
             double horizontalDistance = Math.sqrt(dx * dx + dz * dz);
-            SectorVec3 packetPosition = horizontalDistance == 0.0D ? hornPosition
-                                                                   : playerPosition.add(dx / horizontalDistance * 13.0D, 0.0D, dz / horizontalDistance * 13.0D);
+            SectorVec3 packetPosition = horizontalDistance == 0.0D ? hornPosition : playerPosition.add(dx / horizontalDistance * 13.0D, 0.0D, dz / horizontalDistance * 13.0D);
             if (horizontalDistance <= 64.0D || collection.contains(serverplayer)) {
-                serverplayer.connection.send(new ClientboundSoundPacket(SoundEvents.RAID_HORN, SoundSource.NEUTRAL,
-                        packetPosition, 64.0F, 1.0F, j));
+                serverplayer.connection.send(new ClientboundSoundPacket(SoundEvents.RAID_HORN, SoundSource.NEUTRAL, packetPosition, 64.0F, 1.0F, j));
             }
         }
     }
@@ -603,7 +606,17 @@ public class Raid {
     public static ItemStack getLeaderBannerInstance() {
         ItemStack itemstack = new ItemStack(Items.WHITE_BANNER);
         CompoundTag compoundtag = new CompoundTag();
-        ListTag listtag = (new BannerPattern.Builder()).addPattern(BannerPatterns.RHOMBUS_MIDDLE, DyeColor.CYAN).addPattern(BannerPatterns.STRIPE_BOTTOM, DyeColor.LIGHT_GRAY).addPattern(BannerPatterns.STRIPE_CENTER, DyeColor.GRAY).addPattern(BannerPatterns.BORDER, DyeColor.LIGHT_GRAY).addPattern(BannerPatterns.STRIPE_MIDDLE, DyeColor.BLACK).addPattern(BannerPatterns.HALF_HORIZONTAL, DyeColor.LIGHT_GRAY).addPattern(BannerPatterns.CIRCLE_MIDDLE, DyeColor.LIGHT_GRAY).addPattern(BannerPatterns.BORDER, DyeColor.BLACK).toListTag();
+        ListTag listtag =
+                (new BannerPattern.Builder())
+                        .addPattern(BannerPatterns.RHOMBUS_MIDDLE, DyeColor.CYAN)
+                        .addPattern(BannerPatterns.STRIPE_BOTTOM, DyeColor.LIGHT_GRAY)
+                        .addPattern(BannerPatterns.STRIPE_CENTER, DyeColor.GRAY)
+                        .addPattern(BannerPatterns.BORDER, DyeColor.LIGHT_GRAY)
+                        .addPattern(BannerPatterns.STRIPE_MIDDLE, DyeColor.BLACK)
+                        .addPattern(BannerPatterns.HALF_HORIZONTAL, DyeColor.LIGHT_GRAY)
+                        .addPattern(BannerPatterns.CIRCLE_MIDDLE, DyeColor.LIGHT_GRAY)
+                        .addPattern(BannerPatterns.BORDER, DyeColor.BLACK)
+                        .toListTag();
         compoundtag.put("Patterns", listtag);
         BlockItem.setBlockEntityData(itemstack, BlockEntityType.BANNER, compoundtag);
         itemstack.hideTooltipPart(ItemStack.TooltipPart.ADDITIONAL);
@@ -629,7 +642,14 @@ public class Raid {
             blockpos$mutableblockpos.set(j, k, l);
             if (!this.level.isVillage(blockpos$mutableblockpos) || pOffsetMultiplier >= 2) {
                 int j1 = 10;
-                if (this.level.hasChunksAt(WorldBounds.subtractBlockOffset(blockpos$mutableblockpos.getX(), 10), WorldBounds.subtractBlockOffset(blockpos$mutableblockpos.getZ(), 10), WorldBounds.addBlockOffset(blockpos$mutableblockpos.getX(), 10), WorldBounds.addBlockOffset(blockpos$mutableblockpos.getZ(), 10)) && this.level.isPositionEntityTicking(blockpos$mutableblockpos) && (NaturalSpawner.isSpawnPositionOk(SpawnPlacements.Type.ON_GROUND, this.level, blockpos$mutableblockpos, EntityType.RAVAGER) || this.level.getBlockState(blockpos$mutableblockpos.below()).is(Blocks.SNOW) && this.level.getBlockState(blockpos$mutableblockpos).isAir())) {
+                if (this.level.hasChunksAt(
+                                WorldBounds.subtractBlockOffset(blockpos$mutableblockpos.getX(), 10),
+                                WorldBounds.subtractBlockOffset(blockpos$mutableblockpos.getZ(), 10),
+                                WorldBounds.addBlockOffset(blockpos$mutableblockpos.getX(), 10),
+                                WorldBounds.addBlockOffset(blockpos$mutableblockpos.getZ(), 10))
+                        && this.level.isPositionEntityTicking(blockpos$mutableblockpos)
+                        && (NaturalSpawner.isSpawnPositionOk(SpawnPlacements.Type.ON_GROUND, this.level, blockpos$mutableblockpos, EntityType.RAVAGER)
+                                || this.level.getBlockState(blockpos$mutableblockpos.below()).is(Blocks.SNOW) && this.level.getBlockState(blockpos$mutableblockpos).isAir())) {
                     return blockpos$mutableblockpos;
                 }
             }
@@ -643,9 +663,11 @@ public class Raid {
     }
 
     public boolean addWaveMob(int pWave, Raider pRaider, boolean pIsRecruited) {
-        this.groupRaiderMap.computeIfAbsent(pWave, (p_37746_) -> {
-            return Sets.newHashSet();
-        });
+        this.groupRaiderMap.computeIfAbsent(
+                pWave,
+                p_37746_ -> {
+                    return Sets.newHashSet();
+                });
         Set<Raider> set = this.groupRaiderMap.get(pWave);
         Raider raider = null;
 

@@ -2,8 +2,7 @@ package net.minecraft.network.chat;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Optional;
-import javax.annotation.Nullable;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -14,10 +13,15 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 
+import java.util.Optional;
+
+import javax.annotation.Nullable;
+
 public record ChatType(ChatTypeDecoration chat, ChatTypeDecoration narration) {
-    public static final Codec<ChatType> CODEC = RecordCodecBuilder.create((p_240514_) -> {
-        return p_240514_.group(ChatTypeDecoration.CODEC.fieldOf("chat").forGetter(ChatType::chat), ChatTypeDecoration.CODEC.fieldOf("narration").forGetter(ChatType::narration)).apply(p_240514_, ChatType::new);
-    });
+    public static final Codec<ChatType> CODEC =
+            RecordCodecBuilder.create(p_240514_ -> {
+                return p_240514_.group(ChatTypeDecoration.CODEC.fieldOf("chat").forGetter(ChatType::chat), ChatTypeDecoration.CODEC.fieldOf("narration").forGetter(ChatType::narration)).apply(p_240514_, ChatType::new);
+            });
     public static final ChatTypeDecoration DEFAULT_CHAT_DECORATION = ChatTypeDecoration.withSender("chat.type.text");
     public static final ResourceKey<ChatType> CHAT = create("chat");
     public static final ResourceKey<ChatType> SAY_COMMAND = create("say_command");
@@ -95,9 +99,10 @@ public record ChatType(ChatTypeDecoration chat, ChatTypeDecoration narration) {
         public Optional<ChatType.Bound> resolve(RegistryAccess pRegistryAccess) {
             Registry<ChatType> registry = pRegistryAccess.registryOrThrow(Registry.CHAT_TYPE_REGISTRY);
             ChatType chattype = registry.byId(this.chatType);
-            return Optional.ofNullable(chattype).map((p_242929_) -> {
-                return new ChatType.Bound(p_242929_, this.name, this.targetName);
-            });
+            return Optional.ofNullable(chattype)
+                    .map(p_242929_ -> {
+                        return new ChatType.Bound(p_242929_, this.name, this.targetName);
+                    });
         }
     }
 }

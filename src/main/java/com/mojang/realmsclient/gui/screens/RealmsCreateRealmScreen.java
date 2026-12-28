@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.realmsclient.RealmsMainScreen;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.util.task.WorldCreationTask;
+
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.CommonComponents;
@@ -40,12 +41,27 @@ public class RealmsCreateRealmScreen extends RealmsScreen {
 
     public void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.createButton = this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 120 + 17, 97, 20, Component.translatable("mco.create.world"), (p_88592_) -> {
-            this.createWorld();
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 + 5, this.height / 4 + 120 + 17, 95, 20, CommonComponents.GUI_CANCEL, (p_88589_) -> {
-            this.minecraft.setScreen(this.lastScreen);
-        }));
+        this.createButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 - 100,
+                                this.height / 4 + 120 + 17,
+                                97,
+                                20,
+                                Component.translatable("mco.create.world"),
+                                p_88592_ -> {
+                                    this.createWorld();
+                                }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 + 5,
+                        this.height / 4 + 120 + 17,
+                        95,
+                        20,
+                        CommonComponents.GUI_CANCEL,
+                        p_88589_ -> {
+                            this.minecraft.setScreen(this.lastScreen);
+                        }));
         this.createButton.active = false;
         this.nameBox = new EditBox(this.minecraft.font, this.width / 2 - 100, 65, 200, 20, (EditBox) null, Component.translatable("mco.configure.world.name"));
         this.addWidget(this.nameBox);
@@ -77,9 +93,22 @@ public class RealmsCreateRealmScreen extends RealmsScreen {
 
     private void createWorld() {
         if (this.valid()) {
-            RealmsResetWorldScreen realmsresetworldscreen = new RealmsResetWorldScreen(this.lastScreen, this.server, Component.translatable("mco.selectServer.create"), Component.translatable("mco.create.world.subtitle"), 10526880, Component.translatable("mco.create.world.skip"), () -> { this.minecraft.execute(() -> {
-                                                                                                                                                                                                                                                                                                    this.minecraft.setScreen(this.lastScreen.newScreen());
-                                                                                                                                                                                                                                                                                                }); }, () -> { this.minecraft.setScreen(this.lastScreen.newScreen()); });
+            RealmsResetWorldScreen realmsresetworldscreen =
+                    new RealmsResetWorldScreen(
+                            this.lastScreen,
+                            this.server,
+                            Component.translatable("mco.selectServer.create"),
+                            Component.translatable("mco.create.world.subtitle"),
+                            10526880,
+                            Component.translatable("mco.create.world.skip"),
+                            () -> {
+                                this.minecraft.execute(() -> {
+                                    this.minecraft.setScreen(this.lastScreen.newScreen());
+                                });
+                            },
+                            () -> {
+                                this.minecraft.setScreen(this.lastScreen.newScreen());
+                            });
             realmsresetworldscreen.setResetTitle(Component.translatable("mco.create.world.reset.title"));
             this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new WorldCreationTask(this.server.id, this.nameBox.getValue(), this.descriptionBox.getValue(), realmsresetworldscreen)));
         }

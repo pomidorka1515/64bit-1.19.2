@@ -6,14 +6,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Pair;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.HotbarManager;
 import net.minecraft.client.Minecraft;
@@ -48,6 +41,16 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<CreativeModeInventoryScreen.ItemPickerMenu> {
     private static final ResourceLocation CREATIVE_TABS_LOCATION = new ResourceLocation("textures/gui/container/creative_inventory/tabs.png");
@@ -66,10 +69,8 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
     private float scrollOffs;
     private boolean scrolling;
     private EditBox searchBox;
-    @Nullable
-    private List<Slot> originalSlots;
-    @Nullable
-    private Slot destroyItemSlot;
+    @Nullable private List<Slot> originalSlots;
+    @Nullable private Slot destroyItemSlot;
     private CreativeInventoryListener listener;
     private boolean ignoreTextInput;
     private boolean hasClickedOutside;
@@ -349,20 +350,24 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         int i = pSearch.indexOf(58);
         Predicate<ResourceLocation> predicate;
         if (i == -1) {
-            predicate = (p_98609_) -> {
-                return p_98609_.getPath().contains(pSearch);
-            };
+            predicate =
+                    p_98609_ -> {
+                        return p_98609_.getPath().contains(pSearch);
+                    };
         } else {
             String s = pSearch.substring(0, i).trim();
             String s1 = pSearch.substring(i + 1).trim();
-            predicate = (p_98606_) -> {
-                return p_98606_.getNamespace().contains(s) && p_98606_.getPath().contains(s1);
-            };
+            predicate =
+                    p_98606_ -> {
+                        return p_98606_.getNamespace().contains(s) && p_98606_.getPath().contains(s1);
+                    };
         }
 
-        Registry.ITEM.getTagNames().filter((p_205410_) -> {
-                                       return predicate.test(p_205410_.location());
-                                   })
+        Registry.ITEM
+                .getTagNames()
+                .filter(p_205410_ -> {
+                    return predicate.test(p_205410_.location());
+                })
                 .forEach(this.visibleTags::add);
     }
 
@@ -595,7 +600,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
                 }
             }
 
-            this.visibleTags.forEach((p_205407_) -> {
+            this.visibleTags.forEach(p_205407_ -> {
                 if (pItemStack.is(p_205407_)) {
                     list1.add(1, Component.literal("#" + p_205407_.location()).withStyle(ChatFormatting.DARK_PURPLE));
                 }

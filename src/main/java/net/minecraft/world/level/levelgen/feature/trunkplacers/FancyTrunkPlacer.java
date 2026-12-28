@@ -3,25 +3,28 @@ package net.minecraft.world.level.levelgen.feature.trunkplacers;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
-import java.util.Objects;
-import java.util.function.BiConsumer;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.WorldBounds;
-import net.minecraft.world.level.levelgen.synth.FarlandsMode;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
+import net.minecraft.world.level.levelgen.synth.FarlandsMode;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.function.BiConsumer;
 
 public class FancyTrunkPlacer extends TrunkPlacer {
-    public static final Codec<FancyTrunkPlacer> CODEC = RecordCodecBuilder.create((p_70136_) -> {
-        return trunkPlacerParts(p_70136_).apply(p_70136_, FancyTrunkPlacer::new);
-    });
+    public static final Codec<FancyTrunkPlacer> CODEC =
+            RecordCodecBuilder.create(p_70136_ -> {
+                return trunkPlacerParts(p_70136_).apply(p_70136_, FancyTrunkPlacer::new);
+            });
     private static final double TRUNK_HEIGHT_SCALE = 0.618D;
     private static final double CLUSTER_DENSITY_MAGIC = 1.382D;
     private static final double BRANCH_SLOPE = 0.381D;
@@ -107,9 +110,15 @@ public class FancyTrunkPlacer extends TrunkPlacer {
             for (long j = 0; ; ++j) {
                 BlockPos blockpos1 = offsetLocal(p_226111_, (double) (0.5F + (float) j * f), (double) (0.5F + (float) j * f1), (double) (0.5F + (float) j * f2));
                 if (p_226113_) {
-                    this.placeLog(p_226108_, p_226109_, p_226110_, blockpos1, p_226114_, (p_161826_) -> {
-                        return p_161826_.setValue(RotatedPillarBlock.AXIS, this.getLogAxis(p_226111_, blockpos1));
-                    });
+                    this.placeLog(
+                            p_226108_,
+                            p_226109_,
+                            p_226110_,
+                            blockpos1,
+                            p_226114_,
+                            p_161826_ -> {
+                                return p_161826_.setValue(RotatedPillarBlock.AXIS, this.getLogAxis(p_226111_, blockpos1));
+                            });
                 } else if (!this.isFree(p_226108_, blockpos1)) {
                     return false;
                 }
@@ -150,7 +159,8 @@ public class FancyTrunkPlacer extends TrunkPlacer {
         return (double) p_70100_ >= (double) p_70099_ * 0.2D;
     }
 
-    private void makeBranches(LevelSimulatedReader p_226100_, BiConsumer<BlockPos, BlockState> p_226101_, RandomSource p_226102_, int p_226103_, BlockPos p_226104_, List<FancyTrunkPlacer.FoliageCoords> p_226105_, TreeConfiguration p_226106_) {
+    private void makeBranches(
+            LevelSimulatedReader p_226100_, BiConsumer<BlockPos, BlockState> p_226101_, RandomSource p_226102_, int p_226103_, BlockPos p_226104_, List<FancyTrunkPlacer.FoliageCoords> p_226105_, TreeConfiguration p_226106_) {
         for (FancyTrunkPlacer.FoliageCoords fancytrunkplacer$foliagecoords : p_226105_) {
             int i = fancytrunkplacer$foliagecoords.getBranchBase();
             BlockPos blockpos = new BlockPos(p_226104_.getX(), i, p_226104_.getZ());

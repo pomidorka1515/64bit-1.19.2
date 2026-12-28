@@ -2,13 +2,7 @@ package net.minecraft.client;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
-import java.util.List;
-import java.util.ListIterator;
-import java.util.Optional;
-import java.util.function.BiConsumer;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
@@ -16,9 +10,19 @@ import net.minecraft.util.FormattedCharSink;
 import net.minecraft.util.StringDecomposer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.apache.commons.lang3.mutable.MutableFloat;
 import org.apache.commons.lang3.mutable.MutableInt;
 import org.apache.commons.lang3.mutable.MutableObject;
+
+import java.util.List;
+import java.util.ListIterator;
+import java.util.Optional;
+import java.util.function.BiConsumer;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class StringSplitter {
@@ -33,20 +37,26 @@ public class StringSplitter {
             return 0.0F;
         } else {
             MutableFloat mutablefloat = new MutableFloat();
-            StringDecomposer.iterateFormatted(pContent, Style.EMPTY, (p_92429_, p_92430_, p_92431_) -> {
-                mutablefloat.add(this.widthProvider.getWidth(p_92431_, p_92430_));
-                return true;
-            });
+            StringDecomposer.iterateFormatted(
+                    pContent,
+                    Style.EMPTY,
+                    (p_92429_, p_92430_, p_92431_) -> {
+                        mutablefloat.add(this.widthProvider.getWidth(p_92431_, p_92430_));
+                        return true;
+                    });
             return mutablefloat.floatValue();
         }
     }
 
     public float stringWidth(FormattedText pContent) {
         MutableFloat mutablefloat = new MutableFloat();
-        StringDecomposer.iterateFormatted(pContent, Style.EMPTY, (p_92420_, p_92421_, p_92422_) -> {
-            mutablefloat.add(this.widthProvider.getWidth(p_92422_, p_92421_));
-            return true;
-        });
+        StringDecomposer.iterateFormatted(
+                pContent,
+                Style.EMPTY,
+                (p_92420_, p_92421_, p_92422_) -> {
+                    mutablefloat.add(this.widthProvider.getWidth(p_92422_, p_92421_));
+                    return true;
+                });
         return mutablefloat.floatValue();
     }
 
@@ -72,15 +82,18 @@ public class StringSplitter {
     public String plainTailByWidth(String pContent, int pMaxWidth, Style pStyle) {
         MutableFloat mutablefloat = new MutableFloat();
         MutableInt mutableint = new MutableInt(pContent.length());
-        StringDecomposer.iterateBackwards(pContent, pStyle, (p_92407_, p_92408_, p_92409_) -> {
-            float f = mutablefloat.addAndGet(this.widthProvider.getWidth(p_92409_, p_92408_));
-            if (f > (float) pMaxWidth) {
-                return false;
-            } else {
-                mutableint.setValue(p_92407_);
-                return true;
-            }
-        });
+        StringDecomposer.iterateBackwards(
+                pContent,
+                pStyle,
+                (p_92407_, p_92408_, p_92409_) -> {
+                    float f = mutablefloat.addAndGet(this.widthProvider.getWidth(p_92409_, p_92408_));
+                    if (f > (float) pMaxWidth) {
+                        return false;
+                    } else {
+                        mutableint.setValue(p_92407_);
+                        return true;
+                    }
+                });
         return pContent.substring(mutableint.intValue());
     }
 
@@ -93,9 +106,12 @@ public class StringSplitter {
     @Nullable
     public Style componentStyleAtWidth(FormattedText pContent, int pMaxWidth) {
         StringSplitter.WidthLimitedCharSink stringsplitter$widthlimitedcharsink = new StringSplitter.WidthLimitedCharSink((float) pMaxWidth);
-        return pContent.visit((p_92343_, p_92344_) -> {
-                           return StringDecomposer.iterateFormatted(p_92344_, p_92343_, stringsplitter$widthlimitedcharsink) ? Optional.empty() : Optional.of(p_92343_);
-                       }, Style.EMPTY).orElse((Style) null);
+        return pContent.visit(
+                        (p_92343_, p_92344_) -> {
+                            return StringDecomposer.iterateFormatted(p_92344_, p_92343_, stringsplitter$widthlimitedcharsink) ? Optional.empty() : Optional.of(p_92343_);
+                        },
+                        Style.EMPTY)
+                .orElse((Style) null);
     }
 
     @Nullable
@@ -119,27 +135,30 @@ public class StringSplitter {
 
     public FormattedText headByWidth(FormattedText pContent, int pMaxWidth, Style pStyle) {
         final StringSplitter.WidthLimitedCharSink stringsplitter$widthlimitedcharsink = new StringSplitter.WidthLimitedCharSink((float) pMaxWidth);
-        return pContent.visit(new FormattedText.StyledContentConsumer<FormattedText>() {
-                           private final ComponentCollector collector = new ComponentCollector();
+        return pContent.visit(
+                        new FormattedText.StyledContentConsumer<FormattedText>() {
+                            private final ComponentCollector collector = new ComponentCollector();
 
-                           public Optional<FormattedText> accept(Style p_92443_, String p_92444_) {
-                               stringsplitter$widthlimitedcharsink.resetPosition();
-                               if (!StringDecomposer.iterateFormatted(p_92444_, p_92443_, stringsplitter$widthlimitedcharsink)) {
-                                   String s = p_92444_.substring(0, stringsplitter$widthlimitedcharsink.getPosition());
-                                   if (!s.isEmpty()) {
-                                       this.collector.append(FormattedText.of(s, p_92443_));
-                                   }
+                            public Optional<FormattedText> accept(Style p_92443_, String p_92444_) {
+                                stringsplitter$widthlimitedcharsink.resetPosition();
+                                if (!StringDecomposer.iterateFormatted(p_92444_, p_92443_, stringsplitter$widthlimitedcharsink)) {
+                                    String s = p_92444_.substring(0, stringsplitter$widthlimitedcharsink.getPosition());
+                                    if (!s.isEmpty()) {
+                                        this.collector.append(FormattedText.of(s, p_92443_));
+                                    }
 
-                                   return Optional.of(this.collector.getResultOrEmpty());
-                               } else {
-                                   if (!p_92444_.isEmpty()) {
-                                       this.collector.append(FormattedText.of(p_92444_, p_92443_));
-                                   }
+                                    return Optional.of(this.collector.getResultOrEmpty());
+                                } else {
+                                    if (!p_92444_.isEmpty()) {
+                                        this.collector.append(FormattedText.of(p_92444_, p_92443_));
+                                    }
 
-                                   return Optional.empty();
-                               }
-                           }
-                       }, pStyle).orElse(pContent);
+                                    return Optional.empty();
+                                }
+                            }
+                        },
+                        pStyle)
+                .orElse(pContent);
     }
 
     public List<StringSplitter.Span> findSpans(FormattedCharSequence pSequence, Predicate<Style> pPredicate) {
@@ -218,37 +237,52 @@ public class StringSplitter {
 
     public List<FormattedText> splitLines(String pContent, int pMaxWidth, Style pStyle) {
         List<FormattedText> list = Lists.newArrayList();
-        this.splitLines(pContent, pMaxWidth, pStyle, false, (p_92373_, p_92374_, p_92375_) -> {
-            list.add(FormattedText.of(pContent.substring(p_92374_, p_92375_), p_92373_));
-        });
+        this.splitLines(
+                pContent,
+                pMaxWidth,
+                pStyle,
+                false,
+                (p_92373_, p_92374_, p_92375_) -> {
+                    list.add(FormattedText.of(pContent.substring(p_92374_, p_92375_), p_92373_));
+                });
         return list;
     }
 
     public List<FormattedText> splitLines(FormattedText pContent, int pMaxWidth, Style pStyle) {
         List<FormattedText> list = Lists.newArrayList();
-        this.splitLines(pContent, pMaxWidth, pStyle, (p_92378_, p_92379_) -> {
-            list.add(p_92378_);
-        });
+        this.splitLines(
+                pContent,
+                pMaxWidth,
+                pStyle,
+                (p_92378_, p_92379_) -> {
+                    list.add(p_92378_);
+                });
         return list;
     }
 
     public List<FormattedText> splitLines(FormattedText pContent, int pMaxWidth, Style pStyle, FormattedText pPrefix) {
         List<FormattedText> list = Lists.newArrayList();
-        this.splitLines(pContent, pMaxWidth, pStyle, (p_168619_, p_168620_) -> {
-            list.add(p_168620_ ? FormattedText.composite(pPrefix, p_168619_) : p_168619_);
-        });
+        this.splitLines(
+                pContent,
+                pMaxWidth,
+                pStyle,
+                (p_168619_, p_168620_) -> {
+                    list.add(p_168620_ ? FormattedText.composite(pPrefix, p_168619_) : p_168619_);
+                });
         return list;
     }
 
     public void splitLines(FormattedText pContent, int pMaxWidth, Style pStyle, BiConsumer<FormattedText, Boolean> pSplitifier) {
         List<StringSplitter.LineComponent> list = Lists.newArrayList();
-        pContent.visit((p_92382_, p_92383_) -> {
-            if (!p_92383_.isEmpty()) {
-                list.add(new StringSplitter.LineComponent(p_92383_, p_92382_));
-            }
+        pContent.visit(
+                (p_92382_, p_92383_) -> {
+                    if (!p_92383_.isEmpty()) {
+                        list.add(new StringSplitter.LineComponent(p_92383_, p_92382_));
+                    }
 
-            return Optional.empty();
-        }, pStyle);
+                    return Optional.empty();
+                },
+                pStyle);
         StringSplitter.FlatComponents stringsplitter$flatcomponents = new StringSplitter.FlatComponents(list);
         boolean flag = true;
         boolean flag1 = false;
@@ -293,10 +327,12 @@ public class StringSplitter {
 
         public FlatComponents(List<StringSplitter.LineComponent> pParts) {
             this.parts = pParts;
-            this.flatParts = pParts.stream().map((p_92459_) -> {
-                                                  return p_92459_.contents;
-                                              })
-                                     .collect(Collectors.joining());
+            this.flatParts =
+                    pParts.stream()
+                            .map(p_92459_ -> {
+                                return p_92459_.contents;
+                            })
+                            .collect(Collectors.joining());
         }
 
         public char charAt(int pCodePoint) {
@@ -444,8 +480,7 @@ public class StringSplitter {
     }
 
     @OnlyIn(Dist.CLIENT)
-    public static record Span(float left, float right) {
-    }
+    public static record Span(float left, float right) {}
 
     @OnlyIn(Dist.CLIENT)
     class SpanBuilder implements FormattedCharSink {

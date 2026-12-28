@@ -1,8 +1,7 @@
 package net.minecraft.nbt;
 
 public abstract class NumericTag implements Tag {
-    protected NumericTag() {
-    }
+    protected NumericTag() {}
 
     public abstract long getAsLong();
 

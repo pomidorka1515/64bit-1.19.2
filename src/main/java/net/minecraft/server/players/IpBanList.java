@@ -1,8 +1,10 @@
 package net.minecraft.server.players;
 
 import com.google.gson.JsonObject;
+
 import java.io.File;
 import java.net.SocketAddress;
+
 import javax.annotation.Nullable;
 
 public class IpBanList extends StoredUserList<String, IpBanListEntry> {

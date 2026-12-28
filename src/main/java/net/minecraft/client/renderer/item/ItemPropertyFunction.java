@@ -1,13 +1,16 @@
 package net.minecraft.client.renderer.item;
 
-import javax.annotation.Nullable;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
-/** @deprecated */
+import javax.annotation.Nullable;
+
+/**
+ * @deprecated
+ */
 @Deprecated
 @OnlyIn(Dist.CLIENT)
 public interface ItemPropertyFunction {

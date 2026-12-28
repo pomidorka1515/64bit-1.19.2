@@ -7,13 +7,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import java.util.Collection;
-import java.util.Objects;
-import java.util.Set;
-import java.util.concurrent.CompletableFuture;
-import java.util.function.BinaryOperator;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.Registry;
@@ -37,6 +31,15 @@ import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Collection;
+import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.BinaryOperator;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
+
 public class CommandSourceStack implements SharedSuggestionProvider {
     public static final SimpleCommandExceptionType ERROR_NOT_PLAYER = new SimpleCommandExceptionType(Component.translatable("permissions.requires.player"));
     public static final SimpleCommandExceptionType ERROR_NOT_ENTITY = new SimpleCommandExceptionType(Component.translatable("permissions.requires.entity"));
@@ -49,31 +52,65 @@ public class CommandSourceStack implements SharedSuggestionProvider {
     private final Component displayName;
     private final MinecraftServer server;
     private final boolean silent;
-    @Nullable
-    private final Entity entity;
-    @Nullable
-    private final ResultConsumer<CommandSourceStack> consumer;
+    @Nullable private final Entity entity;
+    @Nullable private final ResultConsumer<CommandSourceStack> consumer;
     private final EntityAnchorArgument.Anchor anchor;
     private final Vec2 rotation;
     private final CommandSigningContext signingContext;
     private final TaskChainer chatMessageChainer;
 
     public CommandSourceStack(CommandSource pSource, Vec3 pWorldPosition, Vec2 pRotation, ServerLevel pLevel, int pPermissionLevel, String pTextName, Component pDisplayName, MinecraftServer pServer, @Nullable Entity pEntity) {
-        this(pSource, pWorldPosition, pRotation, pLevel, pPermissionLevel, pTextName, pDisplayName, pServer, pEntity, false, (p_81361_, p_81362_, p_81363_) -> {}, EntityAnchorArgument.Anchor.FEET, CommandSigningContext.ANONYMOUS, TaskChainer.IMMEDIATE);
+        this(
+                pSource,
+                pWorldPosition,
+                pRotation,
+                pLevel,
+                pPermissionLevel,
+                pTextName,
+                pDisplayName,
+                pServer,
+                pEntity,
+                false,
+                (p_81361_, p_81362_, p_81363_) -> {},
+                EntityAnchorArgument.Anchor.FEET,
+                CommandSigningContext.ANONYMOUS,
+                TaskChainer.IMMEDIATE);
     }
 
-    protected CommandSourceStack(CommandSource source, Vec3 position, Vec2 rotation, ServerLevel level, int permission,
-            String textName, Component displayName, MinecraftServer server, @Nullable Entity entity,
-            boolean silent, @Nullable ResultConsumer<CommandSourceStack> consumer,
-            EntityAnchorArgument.Anchor anchor, CommandSigningContext signingContext, TaskChainer chatMessageChainer) {
-        this(source, position, entity != null ? entity.exactPosition() : null, rotation, level, permission, textName, displayName,
-                server, entity, silent, consumer, anchor, signingContext, chatMessageChainer);
+    protected CommandSourceStack(
+            CommandSource source,
+            Vec3 position,
+            Vec2 rotation,
+            ServerLevel level,
+            int permission,
+            String textName,
+            Component displayName,
+            MinecraftServer server,
+            @Nullable Entity entity,
+            boolean silent,
+            @Nullable ResultConsumer<CommandSourceStack> consumer,
+            EntityAnchorArgument.Anchor anchor,
+            CommandSigningContext signingContext,
+            TaskChainer chatMessageChainer) {
+        this(source, position, entity != null ? entity.exactPosition() : null, rotation, level, permission, textName, displayName, server, entity, silent, consumer, anchor, signingContext, chatMessageChainer);
     }
 
-    private CommandSourceStack(CommandSource source, Vec3 position, @Nullable SectorVec3 exactPosition, Vec2 rotation,
-            ServerLevel level, int permission, String textName, Component displayName, MinecraftServer server,
-            @Nullable Entity entity, boolean silent, @Nullable ResultConsumer<CommandSourceStack> consumer,
-            EntityAnchorArgument.Anchor anchor, CommandSigningContext signingContext, TaskChainer chatMessageChainer) {
+    private CommandSourceStack(
+            CommandSource source,
+            Vec3 position,
+            @Nullable SectorVec3 exactPosition,
+            Vec2 rotation,
+            ServerLevel level,
+            int permission,
+            String textName,
+            Component displayName,
+            MinecraftServer server,
+            @Nullable Entity entity,
+            boolean silent,
+            @Nullable ResultConsumer<CommandSourceStack> consumer,
+            EntityAnchorArgument.Anchor anchor,
+            CommandSigningContext signingContext,
+            TaskChainer chatMessageChainer) {
         this.source = source;
         this.worldPosition = position;
         this.exactPosition = exactPosition != null ? exactPosition : SectorVec3.fromApproximate(position);
@@ -92,13 +129,47 @@ public class CommandSourceStack implements SharedSuggestionProvider {
     }
 
     public CommandSourceStack withSource(CommandSource pSource) {
-        return this.source == pSource ? this : new CommandSourceStack(pSource, this.worldPosition, this.exactPosition, this.rotation, this.level, this.permissionLevel, this.textName, this.displayName, this.server, this.entity, this.silent, this.consumer, this.anchor, this.signingContext, this.chatMessageChainer);
+        return this.source == pSource
+                ? this
+                : new CommandSourceStack(
+                        pSource,
+                        this.worldPosition,
+                        this.exactPosition,
+                        this.rotation,
+                        this.level,
+                        this.permissionLevel,
+                        this.textName,
+                        this.displayName,
+                        this.server,
+                        this.entity,
+                        this.silent,
+                        this.consumer,
+                        this.anchor,
+                        this.signingContext,
+                        this.chatMessageChainer);
     }
 
     public CommandSourceStack withEntity(Entity entity) {
         SectorVec3 exact = entity.exactPosition();
         Vec3 position = exact.toExactVec3();
-        return this.entity == entity ? this : new CommandSourceStack(this.source, position, exact, this.rotation, this.level, this.permissionLevel, entity.getName().getString(), entity.getDisplayName(), this.server, entity, this.silent, this.consumer, this.anchor, this.signingContext, this.chatMessageChainer);
+        return this.entity == entity
+                ? this
+                : new CommandSourceStack(
+                        this.source,
+                        position,
+                        exact,
+                        this.rotation,
+                        this.level,
+                        this.permissionLevel,
+                        entity.getName().getString(),
+                        entity.getDisplayName(),
+                        this.server,
+                        entity,
+                        this.silent,
+                        this.consumer,
+                        this.anchor,
+                        this.signingContext,
+                        this.chatMessageChainer);
     }
 
     public CommandSourceStack withPosition(Vec3 position) {
@@ -106,15 +177,66 @@ public class CommandSourceStack implements SharedSuggestionProvider {
     }
 
     public CommandSourceStack withExactPosition(SectorVec3 position) {
-        return this.exactPosition.equals(position) ? this : new CommandSourceStack(this.source, position.toExactVec3(), position, this.rotation, this.level, this.permissionLevel, this.textName, this.displayName, this.server, this.entity, this.silent, this.consumer, this.anchor, this.signingContext, this.chatMessageChainer);
+        return this.exactPosition.equals(position)
+                ? this
+                : new CommandSourceStack(
+                        this.source,
+                        position.toExactVec3(),
+                        position,
+                        this.rotation,
+                        this.level,
+                        this.permissionLevel,
+                        this.textName,
+                        this.displayName,
+                        this.server,
+                        this.entity,
+                        this.silent,
+                        this.consumer,
+                        this.anchor,
+                        this.signingContext,
+                        this.chatMessageChainer);
     }
 
     public CommandSourceStack withRotation(Vec2 pRotation) {
-        return this.rotation.equals(pRotation) ? this : new CommandSourceStack(this.source, this.worldPosition, this.exactPosition, pRotation, this.level, this.permissionLevel, this.textName, this.displayName, this.server, this.entity, this.silent, this.consumer, this.anchor, this.signingContext, this.chatMessageChainer);
+        return this.rotation.equals(pRotation)
+                ? this
+                : new CommandSourceStack(
+                        this.source,
+                        this.worldPosition,
+                        this.exactPosition,
+                        pRotation,
+                        this.level,
+                        this.permissionLevel,
+                        this.textName,
+                        this.displayName,
+                        this.server,
+                        this.entity,
+                        this.silent,
+                        this.consumer,
+                        this.anchor,
+                        this.signingContext,
+                        this.chatMessageChainer);
     }
 
     public CommandSourceStack withCallback(ResultConsumer<CommandSourceStack> pConsumer) {
-        return Objects.equals(this.consumer, pConsumer) ? this : new CommandSourceStack(this.source, this.worldPosition, this.exactPosition, this.rotation, this.level, this.permissionLevel, this.textName, this.displayName, this.server, this.entity, this.silent, pConsumer, this.anchor, this.signingContext, this.chatMessageChainer);
+        return Objects.equals(this.consumer, pConsumer)
+                ? this
+                : new CommandSourceStack(
+                        this.source,
+                        this.worldPosition,
+                        this.exactPosition,
+                        this.rotation,
+                        this.level,
+                        this.permissionLevel,
+                        this.textName,
+                        this.displayName,
+                        this.server,
+                        this.entity,
+                        this.silent,
+                        pConsumer,
+                        this.anchor,
+                        this.signingContext,
+                        this.chatMessageChainer);
     }
 
     public CommandSourceStack withCallback(ResultConsumer<CommandSourceStack> pResultConsumer, BinaryOperator<ResultConsumer<CommandSourceStack>> pResultConsumerSelector) {
@@ -123,31 +245,112 @@ public class CommandSourceStack implements SharedSuggestionProvider {
     }
 
     public CommandSourceStack withSuppressedOutput() {
-        return !this.silent && !this.source.alwaysAccepts() ? new CommandSourceStack(this.source, this.worldPosition, this.exactPosition, this.rotation, this.level, this.permissionLevel, this.textName, this.displayName, this.server, this.entity, true, this.consumer, this.anchor, this.signingContext, this.chatMessageChainer) : this;
+        return !this.silent && !this.source.alwaysAccepts()
+                ? new CommandSourceStack(
+                        this.source,
+                        this.worldPosition,
+                        this.exactPosition,
+                        this.rotation,
+                        this.level,
+                        this.permissionLevel,
+                        this.textName,
+                        this.displayName,
+                        this.server,
+                        this.entity,
+                        true,
+                        this.consumer,
+                        this.anchor,
+                        this.signingContext,
+                        this.chatMessageChainer)
+                : this;
     }
 
     public CommandSourceStack withPermission(int pPermissionLevel) {
-        return pPermissionLevel == this.permissionLevel ? this : new CommandSourceStack(this.source, this.worldPosition, this.exactPosition, this.rotation, this.level, pPermissionLevel, this.textName, this.displayName, this.server, this.entity, this.silent, this.consumer, this.anchor, this.signingContext, this.chatMessageChainer);
+        return pPermissionLevel == this.permissionLevel
+                ? this
+                : new CommandSourceStack(
+                        this.source,
+                        this.worldPosition,
+                        this.exactPosition,
+                        this.rotation,
+                        this.level,
+                        pPermissionLevel,
+                        this.textName,
+                        this.displayName,
+                        this.server,
+                        this.entity,
+                        this.silent,
+                        this.consumer,
+                        this.anchor,
+                        this.signingContext,
+                        this.chatMessageChainer);
     }
 
     public CommandSourceStack withMaximumPermission(int pPermissionLevel) {
-        return pPermissionLevel <= this.permissionLevel ? this : new CommandSourceStack(this.source, this.worldPosition, this.exactPosition, this.rotation, this.level, pPermissionLevel, this.textName, this.displayName, this.server, this.entity, this.silent, this.consumer, this.anchor, this.signingContext, this.chatMessageChainer);
+        return pPermissionLevel <= this.permissionLevel
+                ? this
+                : new CommandSourceStack(
+                        this.source,
+                        this.worldPosition,
+                        this.exactPosition,
+                        this.rotation,
+                        this.level,
+                        pPermissionLevel,
+                        this.textName,
+                        this.displayName,
+                        this.server,
+                        this.entity,
+                        this.silent,
+                        this.consumer,
+                        this.anchor,
+                        this.signingContext,
+                        this.chatMessageChainer);
     }
 
     public CommandSourceStack withAnchor(EntityAnchorArgument.Anchor pAnchor) {
-        return pAnchor == this.anchor ? this : new CommandSourceStack(this.source, this.worldPosition, this.exactPosition, this.rotation, this.level, this.permissionLevel, this.textName, this.displayName, this.server, this.entity, this.silent, this.consumer, pAnchor, this.signingContext, this.chatMessageChainer);
+        return pAnchor == this.anchor
+                ? this
+                : new CommandSourceStack(
+                        this.source,
+                        this.worldPosition,
+                        this.exactPosition,
+                        this.rotation,
+                        this.level,
+                        this.permissionLevel,
+                        this.textName,
+                        this.displayName,
+                        this.server,
+                        this.entity,
+                        this.silent,
+                        this.consumer,
+                        pAnchor,
+                        this.signingContext,
+                        this.chatMessageChainer);
     }
 
     public CommandSourceStack withLevel(ServerLevel level) {
-        if (level == this.level)
-            return this;
+        if (level == this.level) return this;
         SectorVec3 exact = this.exactPosition;
         if (this.level != null) {
             double scale = DimensionType.getTeleportationScale(this.level.dimensionType(), level.dimensionType());
             exact = scaleExact(this.exactPosition, scale);
         }
-        return new CommandSourceStack(this.source, exact.toExactVec3(), exact, this.rotation, level, this.permissionLevel, this.textName,
-                this.displayName, this.server, this.entity, this.silent, this.consumer, this.anchor, this.signingContext, this.chatMessageChainer);
+        return new CommandSourceStack(
+                this.source,
+                exact.toExactVec3(),
+                exact,
+                this.rotation,
+                level,
+                this.permissionLevel,
+                this.textName,
+                this.displayName,
+                this.server,
+                this.entity,
+                this.silent,
+                this.consumer,
+                this.anchor,
+                this.signingContext,
+                this.chatMessageChainer);
     }
 
     private static SectorVec3 scaleExact(SectorVec3 position, double scale) {
@@ -155,11 +358,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
     }
 
     public CommandSourceStack facing(Entity target, EntityAnchorArgument.Anchor targetAnchor) {
-        SectorVec3 targetPosition = targetAnchor == EntityAnchorArgument.Anchor.EYES && target.exactEyePosition() != null
-                ? target.exactEyePosition()
-                : target.exactPosition();
-        if (targetPosition != null)
-            return this.facingExact(targetPosition);
+        SectorVec3 targetPosition = targetAnchor == EntityAnchorArgument.Anchor.EYES && target.exactEyePosition() != null ? target.exactEyePosition() : target.exactPosition();
+        if (targetPosition != null) return this.facingExact(targetPosition);
         Vec3 approximateTarget = targetAnchor.apply(target);
         return this.facingExact(SectorVec3.fromApproximate(approximateTarget.x, approximateTarget.y, approximateTarget.z));
     }
@@ -176,11 +376,45 @@ public class CommandSourceStack implements SharedSuggestionProvider {
     }
 
     public CommandSourceStack withSigningContext(CommandSigningContext pSigningContext) {
-        return pSigningContext == this.signingContext ? this : new CommandSourceStack(this.source, this.worldPosition, this.exactPosition, this.rotation, this.level, this.permissionLevel, this.textName, this.displayName, this.server, this.entity, this.silent, this.consumer, this.anchor, pSigningContext, this.chatMessageChainer);
+        return pSigningContext == this.signingContext
+                ? this
+                : new CommandSourceStack(
+                        this.source,
+                        this.worldPosition,
+                        this.exactPosition,
+                        this.rotation,
+                        this.level,
+                        this.permissionLevel,
+                        this.textName,
+                        this.displayName,
+                        this.server,
+                        this.entity,
+                        this.silent,
+                        this.consumer,
+                        this.anchor,
+                        pSigningContext,
+                        this.chatMessageChainer);
     }
 
     public CommandSourceStack withChatMessageChainer(TaskChainer pChatMessageChainer) {
-        return pChatMessageChainer == this.chatMessageChainer ? this : new CommandSourceStack(this.source, this.worldPosition, this.exactPosition, this.rotation, this.level, this.permissionLevel, this.textName, this.displayName, this.server, this.entity, this.silent, this.consumer, this.anchor, this.signingContext, pChatMessageChainer);
+        return pChatMessageChainer == this.chatMessageChainer
+                ? this
+                : new CommandSourceStack(
+                        this.source,
+                        this.worldPosition,
+                        this.exactPosition,
+                        this.rotation,
+                        this.level,
+                        this.permissionLevel,
+                        this.textName,
+                        this.displayName,
+                        this.server,
+                        this.entity,
+                        this.silent,
+                        this.consumer,
+                        this.anchor,
+                        this.signingContext,
+                        pChatMessageChainer);
     }
 
     public Component getDisplayName() {
@@ -363,10 +597,12 @@ public class CommandSourceStack implements SharedSuggestionProvider {
     }
 
     public CompletableFuture<Suggestions> suggestRegistryElements(ResourceKey<? extends Registry<?>> pResourceKey, SharedSuggestionProvider.ElementSuggestionType pRegistryKey, SuggestionsBuilder pBuilder, CommandContext<?> pContext) {
-        return this.registryAccess().registry(pResourceKey).map((p_212328_) -> {
-                                                            this.suggestRegistryElements(p_212328_, pRegistryKey, pBuilder);
-                                                            return pBuilder.buildFuture();
-                                                        })
+        return this.registryAccess()
+                .registry(pResourceKey)
+                .map(p_212328_ -> {
+                    this.suggestRegistryElements(p_212328_, pRegistryKey, pBuilder);
+                    return pBuilder.buildFuture();
+                })
                 .orElseGet(Suggestions::empty);
     }
 

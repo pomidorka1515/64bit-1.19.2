@@ -1,12 +1,14 @@
 package net.minecraft.network.protocol.game;
 
 import com.google.common.collect.ImmutableList;
-import java.util.Collection;
-import java.util.List;
+
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.stats.RecipeBookSettings;
+
+import java.util.Collection;
+import java.util.List;
 
 public class ClientboundRecipePacket implements Packet<ClientGamePacketListener> {
     private final ClientboundRecipePacket.State state;

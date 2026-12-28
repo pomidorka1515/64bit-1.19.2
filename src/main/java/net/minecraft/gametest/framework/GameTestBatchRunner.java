@@ -4,15 +4,18 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.StructureBlockEntity;
 import net.minecraft.world.phys.AABB;
+
 import org.slf4j.Logger;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
 
 public class GameTestBatchRunner {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -30,18 +33,24 @@ public class GameTestBatchRunner {
         this.level = pServerLevel;
         this.testTicker = pTestTicker;
         this.testsPerRow = pTestsPerRow;
-        this.batches = pTestBatches.stream().map((p_177068_) -> {
-                                             Collection<GameTestInfo> collection = p_177068_.getTestFunctions().stream().map((p_177072_) -> {
-                                                                                                                            return new GameTestInfo(p_177072_, pRotation, pServerLevel);
-                                                                                                                        })
-                                                                                           .collect(ImmutableList.toImmutableList());
-                                             return Pair.of(p_177068_, collection);
-                                         })
-                               .collect(ImmutableList.toImmutableList());
-        this.allTestInfos = this.batches.stream().flatMap((p_177074_) -> {
-                                                     return p_177074_.getSecond().stream();
-                                                 })
-                                    .collect(ImmutableList.toImmutableList());
+        this.batches =
+                pTestBatches.stream()
+                        .map(p_177068_ -> {
+                            Collection<GameTestInfo> collection =
+                                    p_177068_.getTestFunctions().stream()
+                                            .map(p_177072_ -> {
+                                                return new GameTestInfo(p_177072_, pRotation, pServerLevel);
+                                            })
+                                            .collect(ImmutableList.toImmutableList());
+                            return Pair.of(p_177068_, collection);
+                        })
+                        .collect(ImmutableList.toImmutableList());
+        this.allTestInfos =
+                this.batches.stream()
+                        .flatMap(p_177074_ -> {
+                            return p_177074_.getSecond().stream();
+                        })
+                        .collect(ImmutableList.toImmutableList());
     }
 
     public List<GameTestInfo> getTestInfos() {
@@ -63,26 +72,26 @@ public class GameTestBatchRunner {
             gametestbatch.runBeforeBatchFunction(this.level);
             final MultipleTestTracker multipletesttracker = new MultipleTestTracker();
             collection.forEach(multipletesttracker::addTestToTrack);
-            multipletesttracker.addListener(new GameTestListener() {
-                private void testCompleted() {
-                    if (multipletesttracker.isDone()) {
-                        gametestbatch.runAfterBatchFunction(GameTestBatchRunner.this.level);
-                        GameTestBatchRunner.this.runBatch(pBatchId + 1);
-                    }
-                }
+            multipletesttracker.addListener(
+                    new GameTestListener() {
+                        private void testCompleted() {
+                            if (multipletesttracker.isDone()) {
+                                gametestbatch.runAfterBatchFunction(GameTestBatchRunner.this.level);
+                                GameTestBatchRunner.this.runBatch(pBatchId + 1);
+                            }
+                        }
 
-                public void testStructureLoaded(GameTestInfo p_127590_) {
-                }
+                        public void testStructureLoaded(GameTestInfo p_127590_) {}
 
-                public void testPassed(GameTestInfo p_177090_) {
-                    this.testCompleted();
-                }
+                        public void testPassed(GameTestInfo p_177090_) {
+                            this.testCompleted();
+                        }
 
-                public void testFailed(GameTestInfo p_127592_) {
-                    this.testCompleted();
-                }
-            });
-            collection.forEach((p_177079_) -> {
+                        public void testFailed(GameTestInfo p_127592_) {
+                            this.testCompleted();
+                        }
+                    });
+            collection.forEach(p_177079_ -> {
                 BlockPos blockpos = map.get(p_177079_);
                 GameTestRunner.runTest(p_177079_, blockpos, this.testTicker);
             });

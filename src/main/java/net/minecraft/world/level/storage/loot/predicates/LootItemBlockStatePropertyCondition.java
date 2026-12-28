@@ -5,7 +5,7 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSyntaxException;
-import java.util.Set;
+
 import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
@@ -15,6 +15,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+
+import java.util.Set;
 
 public class LootItemBlockStatePropertyCondition implements LootItemCondition {
     final Block block;
@@ -68,13 +70,18 @@ public class LootItemBlockStatePropertyCondition implements LootItemCondition {
 
         public LootItemBlockStatePropertyCondition deserialize(JsonObject p_81805_, JsonDeserializationContext p_81806_) {
             ResourceLocation resourcelocation = new ResourceLocation(GsonHelper.getAsString(p_81805_, "block"));
-            Block block = Registry.BLOCK.getOptional(resourcelocation).orElseThrow(() -> {
-                return new IllegalArgumentException("Can't find block " + resourcelocation);
-            });
+            Block block =
+                    Registry.BLOCK
+                            .getOptional(resourcelocation)
+                            .orElseThrow(() -> {
+                                return new IllegalArgumentException("Can't find block " + resourcelocation);
+                            });
             StatePropertiesPredicate statepropertiespredicate = StatePropertiesPredicate.fromJson(p_81805_.get("properties"));
-            statepropertiespredicate.checkState(block.getStateDefinition(), (p_81790_) -> {
-                throw new JsonSyntaxException("Block " + block + " has no property " + p_81790_);
-            });
+            statepropertiespredicate.checkState(
+                    block.getStateDefinition(),
+                    p_81790_ -> {
+                        throw new JsonSyntaxException("Block " + block + " has no property " + p_81790_);
+                    });
             return new LootItemBlockStatePropertyCondition(block, statepropertiespredicate);
         }
     }

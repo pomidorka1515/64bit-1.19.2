@@ -5,18 +5,11 @@ import com.google.common.collect.Streams;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
@@ -25,31 +18,42 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
+
 public class AngerManagement {
-    @VisibleForTesting
-    protected static final int CONVERSION_DELAY = 2;
-    @VisibleForTesting
-    protected static final int MAX_ANGER = 150;
+    @VisibleForTesting protected static final int CONVERSION_DELAY = 2;
+    @VisibleForTesting protected static final int MAX_ANGER = 150;
     private static final int DEFAULT_ANGER_DECREASE = 1;
     private int conversionDelay = Mth.randomBetweenInclusive(RandomSource.create(), 0, 2);
     int highestAnger;
-    private static final Codec<Pair<UUID, Integer>> SUSPECT_ANGER_PAIR = RecordCodecBuilder.create((p_219274_) -> {
-        return p_219274_.group(ExtraCodecs.UUID.fieldOf("uuid").forGetter(Pair::getFirst), ExtraCodecs.NON_NEGATIVE_INT.fieldOf("anger").forGetter(Pair::getSecond)).apply(p_219274_, Pair::of);
-    });
+    private static final Codec<Pair<UUID, Integer>> SUSPECT_ANGER_PAIR =
+            RecordCodecBuilder.create(p_219274_ -> {
+                return p_219274_.group(ExtraCodecs.UUID.fieldOf("uuid").forGetter(Pair::getFirst), ExtraCodecs.NON_NEGATIVE_INT.fieldOf("anger").forGetter(Pair::getSecond)).apply(p_219274_, Pair::of);
+            });
     private final Predicate<Entity> filter;
-    @VisibleForTesting
-    protected final ArrayList<Entity> suspects;
+    @VisibleForTesting protected final ArrayList<Entity> suspects;
     private final AngerManagement.Sorter suspectSorter;
-    @VisibleForTesting
-    protected final Object2IntMap<Entity> angerBySuspect;
-    @VisibleForTesting
-    protected final Object2IntMap<UUID> angerByUuid;
+    @VisibleForTesting protected final Object2IntMap<Entity> angerBySuspect;
+    @VisibleForTesting protected final Object2IntMap<UUID> angerByUuid;
 
     public static Codec<AngerManagement> codec(Predicate<Entity> p_219278_) {
-        return RecordCodecBuilder.create((p_219281_) -> {
-            return p_219281_.group(SUSPECT_ANGER_PAIR.listOf().fieldOf("suspects").orElse(Collections.emptyList()).forGetter(AngerManagement::createUuidAngerPairs)).apply(p_219281_, (p_219284_) -> {
-                return new AngerManagement(p_219278_, p_219284_);
-            });
+        return RecordCodecBuilder.create(p_219281_ -> {
+            return p_219281_
+                    .group(SUSPECT_ANGER_PAIR.listOf().fieldOf("suspects").orElse(Collections.emptyList()).forGetter(AngerManagement::createUuidAngerPairs))
+                    .apply(
+                            p_219281_,
+                            p_219284_ -> {
+                                return new AngerManagement(p_219278_, p_219284_);
+                            });
         });
     }
 
@@ -59,18 +63,21 @@ public class AngerManagement {
         this.suspectSorter = new AngerManagement.Sorter(this);
         this.angerBySuspect = new Object2IntOpenHashMap<>();
         this.angerByUuid = new Object2IntOpenHashMap<>(p_219255_.size());
-        p_219255_.forEach((p_219272_) -> {
+        p_219255_.forEach(p_219272_ -> {
             this.angerByUuid.put(p_219272_.getFirst(), p_219272_.getSecond());
         });
     }
 
     private List<Pair<UUID, Integer>> createUuidAngerPairs() {
-        return Streams.<Pair<UUID, Integer>>concat(this.suspects.stream().map((p_219295_) -> {
-                          return Pair.of(p_219295_.getUUID(), this.angerBySuspect.getInt(p_219295_));
-                      }),
-                              this.angerByUuid.object2IntEntrySet().stream().map((p_219276_) -> {
-                                  return Pair.of(p_219276_.getKey(), p_219276_.getIntValue());
-                              }))
+        return Streams.<Pair<UUID, Integer>>concat(
+                        this.suspects.stream()
+                                .map(p_219295_ -> {
+                                    return Pair.of(p_219295_.getUUID(), this.angerBySuspect.getInt(p_219295_));
+                                }),
+                        this.angerByUuid.object2IntEntrySet().stream()
+                                .map(p_219276_ -> {
+                                    return Pair.of(p_219276_.getKey(), p_219276_.getIntValue());
+                                }))
                 .collect(Collectors.toList());
     }
 
@@ -144,9 +151,12 @@ public class AngerManagement {
 
     public int increaseAnger(Entity pEntity, int pOffset) {
         boolean flag = !this.angerBySuspect.containsKey(pEntity);
-        int i = this.angerBySuspect.computeInt(pEntity, (p_219259_, p_219260_) -> {
-            return Math.min(150, (p_219260_ == null ? 0 : p_219260_) + pOffset);
-        });
+        int i =
+                this.angerBySuspect.computeInt(
+                        pEntity,
+                        (p_219259_, p_219260_) -> {
+                            return Math.min(150, (p_219260_ == null ? 0 : p_219260_) + pOffset);
+                        });
         if (flag) {
             int j = this.angerByUuid.removeInt(pEntity.getUUID());
             i += j;
@@ -174,10 +184,11 @@ public class AngerManagement {
     }
 
     public Optional<LivingEntity> getActiveEntity() {
-        return Optional.ofNullable(this.getTopSuspect()).filter((p_219293_) -> {
-                                                            return p_219293_ instanceof LivingEntity;
-                                                        })
-                .map((p_219290_) -> {
+        return Optional.ofNullable(this.getTopSuspect())
+                .filter(p_219293_ -> {
+                    return p_219293_ instanceof LivingEntity;
+                })
+                .map(p_219290_ -> {
                     return (LivingEntity) p_219290_;
                 });
     }

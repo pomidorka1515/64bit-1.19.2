@@ -1,7 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.function.Predicate;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -9,6 +9,8 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
+
+import java.util.function.Predicate;
 
 public class SetLookAndInteract extends Behavior<LivingEntity> {
     private final EntityType<?> type;
@@ -25,7 +27,15 @@ public class SetLookAndInteract extends Behavior<LivingEntity> {
     }
 
     public SetLookAndInteract(EntityType<?> pType, int pInteractionRange) {
-        this(pType, pInteractionRange, (p_23973_) -> { return true; }, (p_23971_) -> { return true; });
+        this(
+                pType,
+                pInteractionRange,
+                p_23973_ -> {
+                    return true;
+                },
+                p_23971_ -> {
+                    return true;
+                });
     }
 
     public boolean checkExtraStartConditions(ServerLevel pLevel, LivingEntity pOwner) {
@@ -35,12 +45,13 @@ public class SetLookAndInteract extends Behavior<LivingEntity> {
     public void start(ServerLevel pLevel, LivingEntity pEntity, long pGameTime) {
         super.start(pLevel, pEntity, pGameTime);
         Brain<?> brain = pEntity.getBrain();
-        brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).flatMap((p_186056_) -> {
-                                                                             return p_186056_.findClosest((p_147899_) -> {
-                                                                                 return p_147899_.distanceToSqr(pEntity) <= (double) this.interactionRangeSqr && this.isMatchingTarget(p_147899_);
-                                                                             });
-                                                                         })
-                .ifPresent((p_186059_) -> {
+        brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
+                .flatMap(p_186056_ -> {
+                    return p_186056_.findClosest(p_147899_ -> {
+                        return p_147899_.distanceToSqr(pEntity) <= (double) this.interactionRangeSqr && this.isMatchingTarget(p_147899_);
+                    });
+                })
+                .ifPresent(p_186059_ -> {
                     brain.setMemory(MemoryModuleType.INTERACTION_TARGET, p_186059_);
                     brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(p_186059_, true));
                 });

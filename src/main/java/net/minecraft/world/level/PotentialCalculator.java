@@ -1,8 +1,10 @@
 package net.minecraft.world.level;
 
 import com.google.common.collect.Lists;
-import java.util.List;
+
 import net.minecraft.core.BlockPos;
+
+import java.util.List;
 
 public class PotentialCalculator {
     private final List<PotentialCalculator.PointCharge> charges = Lists.newArrayList();

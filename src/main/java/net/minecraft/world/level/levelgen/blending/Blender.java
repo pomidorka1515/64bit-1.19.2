@@ -3,15 +3,11 @@ package net.minecraft.world.level.levelgen.blending;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction8;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.QuartPos;
 import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.server.level.WorldGenRegion;
@@ -34,26 +30,35 @@ import net.minecraft.world.level.levelgen.Noises;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import net.minecraft.world.level.material.FluidState;
+
 import org.apache.commons.lang3.mutable.MutableDouble;
 import org.apache.commons.lang3.mutable.MutableObject;
+
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
 
 public class Blender {
     private static Int1088 coordinate(DensityFunction.FunctionContext context, boolean x) {
         return net.minecraft.world.level.levelgen.ContextCoordinates.copy(context, x);
     }
-    private static final Blender EMPTY = new Blender(new ChunkPosMap<>(), new ChunkPosMap<>()) {
-        public Blender.BlendingOutput blendOffsetAndFactor(Int1088 p_209724_, Int1088 p_209725_) {
-            return new Blender.BlendingOutput(1.0D, 0.0D);
-        }
 
-        public double blendDensity(DensityFunction.FunctionContext p_209727_, double p_209728_) {
-            return p_209728_;
-        }
+    private static final Blender EMPTY =
+            new Blender(new ChunkPosMap<>(), new ChunkPosMap<>()) {
+                public Blender.BlendingOutput blendOffsetAndFactor(Int1088 p_209724_, Int1088 p_209725_) {
+                    return new Blender.BlendingOutput(1.0D, 0.0D);
+                }
 
-        public BiomeResolver getBiomeResolver(BiomeResolver p_190232_) {
-            return p_190232_;
-        }
-    };
+                public double blendDensity(DensityFunction.FunctionContext p_209727_, double p_209728_) {
+                    return p_209728_;
+                }
+
+                public BiomeResolver getBiomeResolver(BiomeResolver p_190232_) {
+                    return p_190232_;
+                }
+            };
     private static final NormalNoise SHIFT_NOISE = NormalNoise.create(new XoroshiroRandomSource(42L), BuiltinRegistries.NOISE.getOrThrow(Noises.SHIFT));
     private static final int HEIGHT_BLENDING_RANGE_CELLS = QuartPos.fromSection(7) - 1;
     private static final int HEIGHT_BLENDING_RANGE_CHUNKS = QuartPos.toSection(HEIGHT_BLENDING_RANGE_CELLS + 3);
@@ -123,18 +128,21 @@ public class Blender {
             this.heightAndBiomeBlendingData.forEach((p_202249_, p_202250_) -> {
                 Int1088 originX = p_202249_.getMinBlockX().shiftRight(2);
                 Int1088 originZ = p_202249_.getMinBlockZ().shiftRight(2);
-                p_202250_.iterateHeights(0L, 0L, (p_190199_, p_190200_, p_190201_) -> {
-                    double d3 = Mth.length(WorldBounds.signedDifference(i, WorldBounds.addBlockOffset(originX, p_190199_)), WorldBounds.signedDifference(j, WorldBounds.addBlockOffset(originZ, p_190200_)));
-                    if (!(d3 > (double) HEIGHT_BLENDING_RANGE_CELLS)) {
-                        if (d3 < mutabledouble2.doubleValue()) {
-                            mutabledouble2.setValue(d3);
-                        }
+                p_202250_.iterateHeights(
+                        0L,
+                        0L,
+                        (p_190199_, p_190200_, p_190201_) -> {
+                            double d3 = Mth.length(WorldBounds.signedDifference(i, WorldBounds.addBlockOffset(originX, p_190199_)), WorldBounds.signedDifference(j, WorldBounds.addBlockOffset(originZ, p_190200_)));
+                            if (!(d3 > (double) HEIGHT_BLENDING_RANGE_CELLS)) {
+                                if (d3 < mutabledouble2.doubleValue()) {
+                                    mutabledouble2.setValue(d3);
+                                }
 
-                        double d4 = 1.0D / (d3 * d3 * d3 * d3);
-                        mutabledouble1.add(p_190201_ * d4);
-                        mutabledouble.add(d4);
-                    }
-                });
+                                double d4 = 1.0D / (d3 * d3 * d3 * d3);
+                                mutabledouble1.add(p_190201_ * d4);
+                                mutabledouble.add(d4);
+                            }
+                        });
             });
             if (mutabledouble2.doubleValue() == Double.POSITIVE_INFINITY) {
                 return new Blender.BlendingOutput(1.0D, 0.0D);
@@ -168,18 +176,25 @@ public class Blender {
             this.densityBlendingData.forEach((p_202241_, p_202242_) -> {
                 Int1088 originX = p_202241_.getMinBlockX().shiftRight(2);
                 Int1088 originZ = p_202241_.getMinBlockZ().shiftRight(2);
-                p_202242_.iterateDensities(0L, 0L, j - 1, j + 1, (p_202230_, p_202231_, p_202232_, p_202233_) -> {
-                    double d3 = Mth.length(WorldBounds.signedDifference(i, WorldBounds.addBlockOffset(originX, p_202230_)), (double) ((j - p_202231_) * 2), WorldBounds.signedDifference(k, WorldBounds.addBlockOffset(originZ, p_202232_)));
-                    if (!(d3 > 2.0D)) {
-                        if (d3 < mutabledouble2.doubleValue()) {
-                            mutabledouble2.setValue(d3);
-                        }
+                p_202242_.iterateDensities(
+                        0L,
+                        0L,
+                        j - 1,
+                        j + 1,
+                        (p_202230_, p_202231_, p_202232_, p_202233_) -> {
+                            double d3 =
+                                    Mth.length(
+                                            WorldBounds.signedDifference(i, WorldBounds.addBlockOffset(originX, p_202230_)), (double) ((j - p_202231_) * 2), WorldBounds.signedDifference(k, WorldBounds.addBlockOffset(originZ, p_202232_)));
+                            if (!(d3 > 2.0D)) {
+                                if (d3 < mutabledouble2.doubleValue()) {
+                                    mutabledouble2.setValue(d3);
+                                }
 
-                        double d4 = 1.0D / (d3 * d3 * d3 * d3);
-                        mutabledouble1.add(p_202233_ * d4);
-                        mutabledouble.add(d4);
-                    }
-                });
+                                double d4 = 1.0D / (d3 * d3 * d3 * d3);
+                                mutabledouble1.add(p_202233_ * d4);
+                                mutabledouble.add(d4);
+                            }
+                        });
             });
             if (mutabledouble2.doubleValue() == Double.POSITIVE_INFINITY) {
                 return p_209722_;
@@ -235,15 +250,19 @@ public class Blender {
         this.heightAndBiomeBlendingData.forEach((p_224716_, p_224717_) -> {
             Int1088 originX = p_224716_.getMinBlockX().shiftRight(2);
             Int1088 originZ = p_224716_.getMinBlockZ().shiftRight(2);
-            p_224717_.iterateBiomes(0L, p_224708_, 0L, (p_224723_, p_224724_, p_224725_) -> {
-                double d2 = Mth.length(WorldBounds.signedDifference(p_224707_, WorldBounds.addBlockOffset(originX, p_224723_)), WorldBounds.signedDifference(p_224709_, WorldBounds.addBlockOffset(originZ, p_224724_)));
-                if (!(d2 > (double) HEIGHT_BLENDING_RANGE_CELLS)) {
-                    if (d2 < mutabledouble.doubleValue()) {
-                        mutableobject.setValue(p_224725_);
-                        mutabledouble.setValue(d2);
-                    }
-                }
-            });
+            p_224717_.iterateBiomes(
+                    0L,
+                    p_224708_,
+                    0L,
+                    (p_224723_, p_224724_, p_224725_) -> {
+                        double d2 = Mth.length(WorldBounds.signedDifference(p_224707_, WorldBounds.addBlockOffset(originX, p_224723_)), WorldBounds.signedDifference(p_224709_, WorldBounds.addBlockOffset(originZ, p_224724_)));
+                        if (!(d2 > (double) HEIGHT_BLENDING_RANGE_CELLS)) {
+                            if (d2 < mutabledouble.doubleValue()) {
+                                mutableobject.setValue(p_224725_);
+                                mutabledouble.setValue(d2);
+                            }
+                        }
+                    });
         });
         if (mutabledouble.doubleValue() == Double.POSITIVE_INFINITY) {
             return null;
@@ -323,15 +342,18 @@ public class Blender {
         ImmutableMap<Direction8, BlendingData> immutablemap = builder.build();
         if (p_197036_.isOldNoiseGeneration() || !immutablemap.isEmpty()) {
             Blender.DistanceGetter blender$distancegetter = makeOldChunkDistanceGetter(p_197036_.getBlendingData(), immutablemap);
-            CarvingMask.Mask carvingmask$mask = (p_202262_, p_202263_, p_202264_) -> {
-                double d0 = (double) p_202262_ + 0.5D + SHIFT_NOISE.getValue((double) p_202262_, (double) p_202263_, (double) p_202264_) * 4.0D;
-                double d1 = (double) p_202263_ + 0.5D + SHIFT_NOISE.getValue((double) p_202263_, (double) p_202264_, (double) p_202262_) * 4.0D;
-                double d2 = (double) p_202264_ + 0.5D + SHIFT_NOISE.getValue((double) p_202264_, (double) p_202262_, (double) p_202263_) * 4.0D;
-                return blender$distancegetter.getDistance(d0, d1, d2) < 4.0D;
-            };
-            Stream.of(GenerationStep.Carving.values()).map(p_197036_::getOrCreateCarvingMask).forEach((p_202259_) -> {
-                p_202259_.setAdditionalMask(carvingmask$mask);
-            });
+            CarvingMask.Mask carvingmask$mask =
+                    (p_202262_, p_202263_, p_202264_) -> {
+                        double d0 = (double) p_202262_ + 0.5D + SHIFT_NOISE.getValue((double) p_202262_, (double) p_202263_, (double) p_202264_) * 4.0D;
+                        double d1 = (double) p_202263_ + 0.5D + SHIFT_NOISE.getValue((double) p_202263_, (double) p_202264_, (double) p_202262_) * 4.0D;
+                        double d2 = (double) p_202264_ + 0.5D + SHIFT_NOISE.getValue((double) p_202264_, (double) p_202262_, (double) p_202263_) * 4.0D;
+                        return blender$distancegetter.getDistance(d0, d1, d2) < 4.0D;
+                    };
+            Stream.of(GenerationStep.Carving.values())
+                    .map(p_197036_::getOrCreateCarvingMask)
+                    .forEach(p_202259_ -> {
+                        p_202259_.setAdditionalMask(carvingmask$mask);
+                    });
         }
     }
 
@@ -384,8 +406,7 @@ public class Blender {
         return Mth.length(Math.max(0.0D, d0), Math.max(0.0D, d1), Math.max(0.0D, d2));
     }
 
-    public static record BlendingOutput(double alpha, double blendingOffset) {
-    }
+    public static record BlendingOutput(double alpha, double blendingOffset) {}
 
     interface CellValueGetter {
         double get(BlendingData p_190234_, int p_190235_, int p_190236_, int p_190237_);

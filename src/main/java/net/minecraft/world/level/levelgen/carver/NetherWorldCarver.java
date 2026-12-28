@@ -2,7 +2,7 @@ package net.minecraft.world.level.levelgen.carver;
 
 import com.google.common.collect.ImmutableSet;
 import com.mojang.serialization.Codec;
-import java.util.function.Function;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.util.RandomSource;
@@ -13,7 +13,10 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Aquifer;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.material.Fluids;
+
 import org.apache.commons.lang3.mutable.MutableBoolean;
+
+import java.util.function.Function;
 
 public class NetherWorldCarver extends CaveWorldCarver {
     public NetherWorldCarver(Codec<CaveCarverConfiguration> p_64873_) {
@@ -33,7 +36,17 @@ public class NetherWorldCarver extends CaveWorldCarver {
         return 5.0D;
     }
 
-    protected boolean carveBlock(CarvingContext p_190731_, CaveCarverConfiguration p_190732_, ChunkAccess p_190733_, Function<BlockPos, Holder<Biome>> p_190734_, CarvingMask p_190735_, BlockPos.MutableBlockPos p_190736_, BlockPos.MutableBlockPos p_190737_, Aquifer p_190738_, MutableBoolean p_190739_, DensityFunction.FunctionContext pAquiferContext) {
+    protected boolean carveBlock(
+            CarvingContext p_190731_,
+            CaveCarverConfiguration p_190732_,
+            ChunkAccess p_190733_,
+            Function<BlockPos, Holder<Biome>> p_190734_,
+            CarvingMask p_190735_,
+            BlockPos.MutableBlockPos p_190736_,
+            BlockPos.MutableBlockPos p_190737_,
+            Aquifer p_190738_,
+            MutableBoolean p_190739_,
+            DensityFunction.FunctionContext pAquiferContext) {
         if (this.canReplaceBlock(p_190732_, p_190733_.getBlockState(p_190736_))) {
             BlockState blockstate;
             if (p_190736_.getY() <= p_190731_.getMinGenY() + 31) {

@@ -4,7 +4,7 @@ import com.google.common.collect.ImmutableSet;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
-import java.util.Set;
+
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.item.ItemStack;
@@ -12,6 +12,8 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+
+import java.util.Set;
 
 public class CopyNameFunction extends LootItemConditionalFunction {
     final CopyNameFunction.NameSource source;
@@ -41,7 +43,7 @@ public class CopyNameFunction extends LootItemConditionalFunction {
     }
 
     public static LootItemConditionalFunction.Builder<?> copyName(CopyNameFunction.NameSource pSource) {
-        return simpleBuilder((p_80191_) -> {
+        return simpleBuilder(p_80191_ -> {
             return new CopyNameFunction(p_80191_, pSource);
         });
     }

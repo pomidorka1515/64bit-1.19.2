@@ -1,16 +1,20 @@
 package net.minecraft.client.gui.font;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.font.GlyphProvider;
 import com.mojang.blaze3d.font.SheetGlyphInfo;
-import java.lang.reflect.Field;
-import java.util.List;
-import java.util.function.Function;
+
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.client.gui.font.glyphs.SpecialGlyphs;
 import net.minecraft.resources.ResourceLocation;
+
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+
+import java.lang.reflect.Field;
+import java.util.List;
+import java.util.function.Function;
 
 class FontSetCacheTest {
     @Test

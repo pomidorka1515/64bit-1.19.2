@@ -1,11 +1,12 @@
 package net.minecraft.client;
 
-import java.util.Arrays;
-import java.util.Comparator;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Arrays;
+import java.util.Comparator;
 
 @OnlyIn(Dist.CLIENT)
 public enum NarratorStatus {
@@ -14,9 +15,12 @@ public enum NarratorStatus {
     CHAT(2, "options.narrator.chat"),
     SYSTEM(3, "options.narrator.system");
 
-    private static final NarratorStatus[] BY_ID = Arrays.stream(values()).sorted(Comparator.comparingInt(NarratorStatus::getId)).toArray((p_91623_) -> {
-        return new NarratorStatus[p_91623_];
-    });
+    private static final NarratorStatus[] BY_ID =
+            Arrays.stream(values())
+                    .sorted(Comparator.comparingInt(NarratorStatus::getId))
+                    .toArray(p_91623_ -> {
+                        return new NarratorStatus[p_91623_];
+                    });
     private final int id;
     private final Component name;
 

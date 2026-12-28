@@ -1,13 +1,15 @@
 package net.minecraft.realms;
 
 import com.google.common.collect.Lists;
-import java.util.List;
-import java.util.stream.Collectors;
+
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 @OnlyIn(Dist.CLIENT)
 public abstract class RealmsScreen extends Screen {

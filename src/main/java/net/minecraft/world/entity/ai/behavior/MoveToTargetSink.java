@@ -1,8 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.Optional;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Mob;
@@ -16,13 +15,15 @@ import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.SectorVec3;
 
+import java.util.Optional;
+
+import javax.annotation.Nullable;
+
 public class MoveToTargetSink extends Behavior<Mob> {
     private static final int MAX_COOLDOWN_BEFORE_RETRYING = 40;
     private int remainingCooldown;
-    @Nullable
-    private Path path;
-    @Nullable
-    private BlockPos lastTargetPos;
+    @Nullable private Path path;
+    @Nullable private BlockPos lastTargetPos;
     private float speedModifier;
 
     public MoveToTargetSink() {
@@ -117,8 +118,7 @@ public class MoveToTargetSink extends Behavior<Mob> {
                 return true;
             }
 
-            SectorVec3 target = DefaultRandomPos.getSectorPosTowards((PathfinderMob) pMob, 10, 7,
-                    pTarget.getTarget().currentExactPosition(), (double) ((float) Math.PI / 2F));
+            SectorVec3 target = DefaultRandomPos.getSectorPosTowards((PathfinderMob) pMob, 10, 7, pTarget.getTarget().currentExactPosition(), (double) ((float) Math.PI / 2F));
             if (target != null) {
                 this.path = pMob.getNavigation().createPath(target.blockPosition(), 0);
                 return this.path != null;

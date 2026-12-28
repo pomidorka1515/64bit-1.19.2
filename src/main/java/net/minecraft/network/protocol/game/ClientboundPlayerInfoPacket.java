@@ -3,15 +3,18 @@ package net.minecraft.network.protocol.game;
 import com.google.common.base.MoreObjects;
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
-import java.util.Collection;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.ProfilePublicKey;
 import net.minecraft.world.level.GameType;
+
+import java.util.Collection;
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 public class ClientboundPlayerInfoPacket implements Packet<ClientGamePacketListener> {
     private final ClientboundPlayerInfoPacket.Action action;
@@ -83,9 +86,11 @@ public class ClientboundPlayerInfoPacket implements Packet<ClientGamePacketListe
                 p_179106_.writeVarInt(p_179107_.getGameMode().getId());
                 p_179106_.writeVarInt(p_179107_.getLatency());
                 p_179106_.writeNullable(p_179107_.getDisplayName(), FriendlyByteBuf::writeComponent);
-                p_179106_.writeNullable(p_179107_.getProfilePublicKey(), (p_237775_, p_237776_) -> {
-                    p_237776_.write(p_237775_);
-                });
+                p_179106_.writeNullable(
+                        p_179107_.getProfilePublicKey(),
+                        (p_237775_, p_237776_) -> {
+                            p_237776_.write(p_237775_);
+                        });
             }
         },
         UPDATE_GAME_MODE {
@@ -144,10 +149,8 @@ public class ClientboundPlayerInfoPacket implements Packet<ClientGamePacketListe
         private final int latency;
         private final GameType gameMode;
         private final GameProfile profile;
-        @Nullable
-        private final Component displayName;
-        @Nullable
-        private final ProfilePublicKey.Data profilePublicKey;
+        @Nullable private final Component displayName;
+        @Nullable private final ProfilePublicKey.Data profilePublicKey;
 
         public PlayerUpdate(GameProfile pProfile, int pLatency, @Nullable GameType pGameMode, @Nullable Component pDisplayName, @Nullable ProfilePublicKey.Data pProfilePublicKey) {
             this.profile = pProfile;
@@ -180,7 +183,13 @@ public class ClientboundPlayerInfoPacket implements Packet<ClientGamePacketListe
         }
 
         public String toString() {
-            return MoreObjects.toStringHelper(this).add("latency", this.latency).add("gameMode", this.gameMode).add("profile", this.profile).add("displayName", this.displayName == null ? null : Component.Serializer.toJson(this.displayName)).add("profilePublicKey", this.profilePublicKey).toString();
+            return MoreObjects.toStringHelper(this)
+                    .add("latency", this.latency)
+                    .add("gameMode", this.gameMode)
+                    .add("profile", this.profile)
+                    .add("displayName", this.displayName == null ? null : Component.Serializer.toJson(this.displayName))
+                    .add("profilePublicKey", this.profilePublicKey)
+                    .toString();
         }
     }
 }

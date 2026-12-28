@@ -1,7 +1,5 @@
 package net.minecraft.world.inventory;
 
-import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -11,10 +9,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.List;
+
+import javax.annotation.Nullable;
+
 public class SmithingMenu extends ItemCombinerMenu {
     private final Level level;
-    @Nullable
-    private UpgradeRecipe selectedRecipe;
+    @Nullable private UpgradeRecipe selectedRecipe;
     private final List<UpgradeRecipe> recipes;
 
     public SmithingMenu(int pContainerId, Inventory pPlayerInventory) {
@@ -64,9 +65,10 @@ public class SmithingMenu extends ItemCombinerMenu {
     }
 
     protected boolean shouldQuickMoveToAdditionalSlot(ItemStack pStack) {
-        return this.recipes.stream().anyMatch((p_40261_) -> {
-            return p_40261_.isAdditionIngredient(pStack);
-        });
+        return this.recipes.stream()
+                .anyMatch(p_40261_ -> {
+                    return p_40261_.isAdditionIngredient(pStack);
+                });
     }
 
     public boolean canTakeItemForPickAll(ItemStack pStack, Slot pSlot) {

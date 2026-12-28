@@ -1,7 +1,8 @@
 package net.minecraft.util.valueproviders;
 
-import java.util.Arrays;
 import net.minecraft.util.RandomSource;
+
+import java.util.Arrays;
 
 public class MultipliedFloats implements SampledFloat {
     private final SampledFloat[] values;

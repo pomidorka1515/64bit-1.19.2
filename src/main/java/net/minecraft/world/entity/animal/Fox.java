@@ -1,18 +1,7 @@
 package net.minecraft.world.entity.animal;
 
-import net.minecraft.world.phys.SectorVec3;
-
 import com.google.common.collect.Lists;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -89,7 +78,20 @@ import net.minecraft.world.level.block.CaveVines;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
 
 public class Fox extends Animal {
     private static final EntityDataAccessor<Integer> DATA_TYPE_ID = SynchedEntityData.defineId(Fox.class, EntityDataSerializers.INT);
@@ -103,22 +105,26 @@ public class Fox extends Animal {
     private static final int FLAG_DEFENDING = 128;
     private static final EntityDataAccessor<Optional<UUID>> DATA_TRUSTED_ID_0 = SynchedEntityData.defineId(Fox.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Optional<UUID>> DATA_TRUSTED_ID_1 = SynchedEntityData.defineId(Fox.class, EntityDataSerializers.OPTIONAL_UUID);
-    static final Predicate<ItemEntity> ALLOWED_ITEMS = (p_28528_) -> {
-        return !p_28528_.hasPickUpDelay() && p_28528_.isAlive();
-    };
-    private static final Predicate<Entity> TRUSTED_TARGET_SELECTOR = (p_28521_) -> {
-        if (!(p_28521_ instanceof LivingEntity livingentity)) {
-            return false;
-        } else {
-            return livingentity.getLastHurtMob() != null && livingentity.getLastHurtMobTimestamp() < livingentity.tickCount + 600;
-        }
-    };
-    static final Predicate<Entity> STALKABLE_PREY = (p_28498_) -> {
-        return p_28498_ instanceof Chicken || p_28498_ instanceof Rabbit;
-    };
-    private static final Predicate<Entity> AVOID_PLAYERS = (p_28463_) -> {
-        return !p_28463_.isDiscrete() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(p_28463_);
-    };
+    static final Predicate<ItemEntity> ALLOWED_ITEMS =
+            p_28528_ -> {
+                return !p_28528_.hasPickUpDelay() && p_28528_.isAlive();
+            };
+    private static final Predicate<Entity> TRUSTED_TARGET_SELECTOR =
+            p_28521_ -> {
+                if (!(p_28521_ instanceof LivingEntity livingentity)) {
+                    return false;
+                } else {
+                    return livingentity.getLastHurtMob() != null && livingentity.getLastHurtMobTimestamp() < livingentity.tickCount + 600;
+                }
+            };
+    static final Predicate<Entity> STALKABLE_PREY =
+            p_28498_ -> {
+                return p_28498_ instanceof Chicken || p_28498_ instanceof Rabbit;
+            };
+    private static final Predicate<Entity> AVOID_PLAYERS =
+            p_28463_ -> {
+                return !p_28463_.isDiscrete() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(p_28463_);
+            };
     private static final int MIN_TICKS_BEFORE_EAT = 600;
     private Goal landTargetGoal;
     private Goal turtleEggTargetGoal;
@@ -147,27 +153,65 @@ public class Fox extends Animal {
     }
 
     protected void registerGoals() {
-        this.landTargetGoal = new NearestAttackableTargetGoal<>(this, Animal.class, 10, false, false, (p_28604_) -> {
-            return p_28604_ instanceof Chicken || p_28604_ instanceof Rabbit;
-        });
+        this.landTargetGoal =
+                new NearestAttackableTargetGoal<>(
+                        this,
+                        Animal.class,
+                        10,
+                        false,
+                        false,
+                        p_28604_ -> {
+                            return p_28604_ instanceof Chicken || p_28604_ instanceof Rabbit;
+                        });
         this.turtleEggTargetGoal = new NearestAttackableTargetGoal<>(this, Turtle.class, 10, false, false, Turtle.BABY_ON_LAND_SELECTOR);
-        this.fishTargetGoal = new NearestAttackableTargetGoal<>(this, AbstractFish.class, 20, false, false, (p_28600_) -> {
-            return p_28600_ instanceof AbstractSchoolingFish;
-        });
+        this.fishTargetGoal =
+                new NearestAttackableTargetGoal<>(
+                        this,
+                        AbstractFish.class,
+                        20,
+                        false,
+                        false,
+                        p_28600_ -> {
+                            return p_28600_ instanceof AbstractSchoolingFish;
+                        });
         this.goalSelector.addGoal(0, new Fox.FoxFloatGoal());
         this.goalSelector.addGoal(0, new ClimbOnTopOfPowderSnowGoal(this, this.level));
         this.goalSelector.addGoal(1, new Fox.FaceplantGoal());
         this.goalSelector.addGoal(2, new Fox.FoxPanicGoal(2.2D));
         this.goalSelector.addGoal(3, new Fox.FoxBreedGoal(1.0D));
-        this.goalSelector.addGoal(4, new AvoidEntityGoal<>(this, Player.class, 16.0F, 1.6D, 1.4D, (p_28596_) -> {
-            return AVOID_PLAYERS.test(p_28596_) && !this.trusts(p_28596_.getUUID()) && !this.isDefending();
-        }));
-        this.goalSelector.addGoal(4, new AvoidEntityGoal<>(this, Wolf.class, 8.0F, 1.6D, 1.4D, (p_28590_) -> {
-            return !((Wolf) p_28590_).isTame() && !this.isDefending();
-        }));
-        this.goalSelector.addGoal(4, new AvoidEntityGoal<>(this, PolarBear.class, 8.0F, 1.6D, 1.4D, (p_28585_) -> {
-            return !this.isDefending();
-        }));
+        this.goalSelector.addGoal(
+                4,
+                new AvoidEntityGoal<>(
+                        this,
+                        Player.class,
+                        16.0F,
+                        1.6D,
+                        1.4D,
+                        p_28596_ -> {
+                            return AVOID_PLAYERS.test(p_28596_) && !this.trusts(p_28596_.getUUID()) && !this.isDefending();
+                        }));
+        this.goalSelector.addGoal(
+                4,
+                new AvoidEntityGoal<>(
+                        this,
+                        Wolf.class,
+                        8.0F,
+                        1.6D,
+                        1.4D,
+                        p_28590_ -> {
+                            return !((Wolf) p_28590_).isTame() && !this.isDefending();
+                        }));
+        this.goalSelector.addGoal(
+                4,
+                new AvoidEntityGoal<>(
+                        this,
+                        PolarBear.class,
+                        8.0F,
+                        1.6D,
+                        1.4D,
+                        p_28585_ -> {
+                            return !this.isDefending();
+                        }));
         this.goalSelector.addGoal(5, new Fox.StalkPreyGoal());
         this.goalSelector.addGoal(6, new Fox.FoxPounceGoal());
         this.goalSelector.addGoal(6, new Fox.SeekShelterGoal(1.25D));
@@ -181,9 +225,15 @@ public class Fox extends Animal {
         this.goalSelector.addGoal(11, new Fox.FoxSearchForItemsGoal());
         this.goalSelector.addGoal(12, new Fox.FoxLookAtPlayerGoal(this, Player.class, 24.0F));
         this.goalSelector.addGoal(13, new Fox.PerchAndSearchGoal());
-        this.targetSelector.addGoal(3, new Fox.DefendTrustedTargetGoal(LivingEntity.class, false, false, (p_28580_) -> {
-            return TRUSTED_TARGET_SELECTOR.test(p_28580_) && !this.trusts(p_28580_.getUUID());
-        }));
+        this.targetSelector.addGoal(
+                3,
+                new Fox.DefendTrustedTargetGoal(
+                        LivingEntity.class,
+                        false,
+                        false,
+                        p_28580_ -> {
+                            return TRUSTED_TARGET_SELECTOR.test(p_28580_) && !this.trusts(p_28580_.getUUID());
+                        }));
     }
 
     public SoundEvent getEatingSound(ItemStack pItemStack) {
@@ -264,9 +314,7 @@ public class Fox extends Animal {
                 for (int i = 0; i < 8; ++i) {
                     Vec3 vec3 = (new Vec3(((double) this.random.nextFloat() - 0.5D) * 0.1D, Math.random() * 0.1D + 0.1D, 0.0D)).xRot(-this.getXRot() * ((float) Math.PI / 180F)).yRot(-this.getYRot() * ((float) Math.PI / 180F));
                     Vec3 look = this.getLookAngle();
-                    this.level.addParticle(new ItemParticleOption(ParticleTypes.ITEM, itemstack),
-                            this.particlePosition(look.x / 2.0D, 0.0D, look.z / 2.0D), vec3.x,
-                            vec3.y + 0.05D, vec3.z);
+                    this.level.addParticle(new ItemParticleOption(ParticleTypes.ITEM, itemstack), this.particlePosition(look.x / 2.0D, 0.0D, look.z / 2.0D), vec3.x, vec3.y + 0.05D, vec3.z);
                 }
             }
         } else {
@@ -680,10 +728,8 @@ public class Fox extends Animal {
     }
 
     class DefendTrustedTargetGoal extends NearestAttackableTargetGoal<LivingEntity> {
-        @Nullable
-        private LivingEntity trustedLastHurtBy;
-        @Nullable
-        private LivingEntity trustedLastHurt;
+        @Nullable private LivingEntity trustedLastHurtBy;
+        @Nullable private LivingEntity trustedLastHurt;
         private int timestamp;
 
         public DefendTrustedTargetGoal(Class<LivingEntity> p_28634_, boolean p_28635_, @Nullable boolean p_28636_, Predicate<LivingEntity> p_28637_) {
@@ -1197,7 +1243,14 @@ public class Fox extends Animal {
         }
 
         public boolean canUse() {
-            return Fox.this.getLastHurtByMob() == null && Fox.this.getRandom().nextFloat() < 0.02F && !Fox.this.isSleeping() && Fox.this.getTarget() == null && Fox.this.getNavigation().isDone() && !this.alertable() && !Fox.this.isPouncing() && !Fox.this.isCrouching();
+            return Fox.this.getLastHurtByMob() == null
+                    && Fox.this.getRandom().nextFloat() < 0.02F
+                    && !Fox.this.isSleeping()
+                    && Fox.this.getTarget() == null
+                    && Fox.this.getNavigation().isDone()
+                    && !this.alertable()
+                    && !Fox.this.isPouncing()
+                    && !Fox.this.isCrouching();
         }
 
         public boolean canContinueToUse() {
@@ -1359,12 +1412,20 @@ public class Fox extends Animal {
         RED(0, "red"),
         SNOW(1, "snow");
 
-        private static final Fox.Type[] BY_ID = Arrays.stream(values()).sorted(Comparator.comparingInt(Fox.Type::getId)).toArray((p_28822_) -> {
-            return new Fox.Type[p_28822_];
-        });
-        private static final Map<String, Fox.Type> BY_NAME = Arrays.stream(values()).collect(Collectors.toMap(Fox.Type::getName, (p_28815_) -> {
-            return p_28815_;
-        }));
+        private static final Fox.Type[] BY_ID =
+                Arrays.stream(values())
+                        .sorted(Comparator.comparingInt(Fox.Type::getId))
+                        .toArray(p_28822_ -> {
+                            return new Fox.Type[p_28822_];
+                        });
+        private static final Map<String, Fox.Type> BY_NAME =
+                Arrays.stream(values())
+                        .collect(
+                                Collectors.toMap(
+                                        Fox.Type::getName,
+                                        p_28815_ -> {
+                                            return p_28815_;
+                                        }));
         private final int id;
         private final String name;
 

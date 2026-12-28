@@ -2,20 +2,26 @@ package net.minecraft.world.level.gameevent;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Optional;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.SectorVec3;
-import net.minecraft.world.phys.Vec3;
+
+import java.util.Optional;
 
 public class BlockPositionSource implements PositionSource {
-    public static final Codec<BlockPositionSource> CODEC = RecordCodecBuilder.create((p_157710_) -> {
-        return p_157710_.group(BlockPos.CODEC.fieldOf("pos").forGetter((p_223611_) -> {
-                            return p_223611_.pos;
-                        }))
-                .apply(p_157710_, BlockPositionSource::new);
-    });
+    public static final Codec<BlockPositionSource> CODEC =
+            RecordCodecBuilder.create(p_157710_ -> {
+                return p_157710_
+                        .group(
+                                BlockPos.CODEC
+                                        .fieldOf("pos")
+                                        .forGetter(p_223611_ -> {
+                                            return p_223611_.pos;
+                                        }))
+                        .apply(p_157710_, BlockPositionSource::new);
+            });
     final BlockPos pos;
 
     public BlockPositionSource(BlockPos p_157703_) {
@@ -24,8 +30,7 @@ public class BlockPositionSource implements PositionSource {
 
     @Override
     public Optional<SectorVec3> exactPosition(Level level) {
-        return Optional.of(SectorVec3.fromBlockAndFraction(this.pos.getX(), 0.5D,
-                (double) this.pos.getY() + 0.5D, this.pos.getZ(), 0.5D));
+        return Optional.of(SectorVec3.fromBlockAndFraction(this.pos.getX(), 0.5D, (double) this.pos.getY() + 0.5D, this.pos.getZ(), 0.5D));
     }
 
     public PositionSourceType<?> getType() {

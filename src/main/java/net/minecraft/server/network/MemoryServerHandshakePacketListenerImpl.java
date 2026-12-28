@@ -20,8 +20,7 @@ public class MemoryServerHandshakePacketListenerImpl implements ServerHandshakeP
         this.connection.setListener(new ServerLoginPacketListenerImpl(this.server, this.connection));
     }
 
-    public void onDisconnect(Component pReason) {
-    }
+    public void onDisconnect(Component pReason) {}
 
     public Connection getConnection() {
         return this.connection;

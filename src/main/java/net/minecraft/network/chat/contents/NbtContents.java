@@ -4,10 +4,7 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.DataFixUtils;
 import com.mojang.logging.LogUtils;
-import java.util.Optional;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.NbtPathArgument;
 import net.minecraft.nbt.Tag;
@@ -16,7 +13,14 @@ import net.minecraft.network.chat.ComponentContents;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.Entity;
+
 import org.slf4j.Logger;
+
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
 
 public class NbtContents implements ComponentContents {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -24,8 +28,7 @@ public class NbtContents implements ComponentContents {
     private final Optional<Component> separator;
     private final String nbtPathPattern;
     private final DataSource dataSource;
-    @Nullable
-    protected final NbtPathArgument.NbtPath compiledNbtPath;
+    @Nullable protected final NbtPathArgument.NbtPath compiledNbtPath;
 
     public NbtContents(String pNbtPathPattern, boolean pInterpreting, Optional<Component> pSeparator, DataSource pDataSource) {
         this(pNbtPathPattern, compileNbtPath(pNbtPathPattern), pInterpreting, pSeparator, pDataSource);
@@ -92,36 +95,42 @@ public class NbtContents implements ComponentContents {
 
     public MutableComponent resolve(@Nullable CommandSourceStack pNbtPathPattern, @Nullable Entity pEntity, int pRecursionDepth) throws CommandSyntaxException {
         if (pNbtPathPattern != null && this.compiledNbtPath != null) {
-            Stream<String> stream = this.dataSource.getData(pNbtPathPattern).flatMap((p_237417_) -> {
-                                                                          try {
-                                                                              return this.compiledNbtPath.get(p_237417_).stream();
-                                                                          } catch (CommandSyntaxException commandsyntaxexception) {
-                                                                              return Stream.empty();
-                                                                          }
-                                                                      })
-                                            .map(Tag::getAsString);
+            Stream<String> stream =
+                    this.dataSource
+                            .getData(pNbtPathPattern)
+                            .flatMap(p_237417_ -> {
+                                try {
+                                    return this.compiledNbtPath.get(p_237417_).stream();
+                                } catch (CommandSyntaxException commandsyntaxexception) {
+                                    return Stream.empty();
+                                }
+                            })
+                            .map(Tag::getAsString);
             if (this.interpreting) {
                 Component component = DataFixUtils.orElse(ComponentUtils.updateForEntity(pNbtPathPattern, this.separator, pEntity, pRecursionDepth), ComponentUtils.DEFAULT_NO_STYLE_SEPARATOR);
-                return stream.flatMap((p_237408_) -> {
-                                 try {
-                                     MutableComponent mutablecomponent = Component.Serializer.fromJson(p_237408_);
-                                     return Stream.of(ComponentUtils.updateForEntity(pNbtPathPattern, mutablecomponent, pEntity, pRecursionDepth));
-                                 } catch (Exception exception) {
-                                     LOGGER.warn("Failed to parse component: {}", p_237408_, exception);
-                                     return Stream.of();
-                                 }
-                             })
+                return stream.flatMap(
+                                p_237408_ -> {
+                                    try {
+                                        MutableComponent mutablecomponent = Component.Serializer.fromJson(p_237408_);
+                                        return Stream.of(ComponentUtils.updateForEntity(pNbtPathPattern, mutablecomponent, pEntity, pRecursionDepth));
+                                    } catch (Exception exception) {
+                                        LOGGER.warn("Failed to parse component: {}", p_237408_, exception);
+                                        return Stream.of();
+                                    }
+                                })
                         .reduce((p_237420_, p_237421_) -> {
                             return p_237420_.append(component).append(p_237421_);
                         })
                         .orElseGet(Component::empty);
             } else {
-                return ComponentUtils.updateForEntity(pNbtPathPattern, this.separator, pEntity, pRecursionDepth).map((p_237415_) -> {
-                                                                                                          return stream.map(Component::literal).reduce((p_237424_, p_237425_) -> {
-                                                                                                                                                   return p_237424_.append(p_237415_).append(p_237425_);
-                                                                                                                                               })
-                                                                                                                  .orElseGet(Component::empty);
-                                                                                                      })
+                return ComponentUtils.updateForEntity(pNbtPathPattern, this.separator, pEntity, pRecursionDepth)
+                        .map(p_237415_ -> {
+                            return stream.map(Component::literal)
+                                    .reduce((p_237424_, p_237425_) -> {
+                                        return p_237424_.append(p_237415_).append(p_237425_);
+                                    })
+                                    .orElseGet(Component::empty);
+                        })
                         .orElseGet(() -> {
                             return Component.literal(stream.collect(Collectors.joining(", ")));
                         });

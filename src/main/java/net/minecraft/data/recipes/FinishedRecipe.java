@@ -1,10 +1,12 @@
 package net.minecraft.data.recipes;
 
 import com.google.gson.JsonObject;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+
+import javax.annotation.Nullable;
 
 public interface FinishedRecipe {
     void serializeRecipeData(JsonObject pJson);

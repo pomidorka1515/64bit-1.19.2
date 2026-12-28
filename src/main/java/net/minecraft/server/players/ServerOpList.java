@@ -2,6 +2,7 @@ package net.minecraft.server.players;
 
 import com.google.gson.JsonObject;
 import com.mojang.authlib.GameProfile;
+
 import java.io.File;
 import java.util.Objects;
 
@@ -15,9 +16,13 @@ public class ServerOpList extends StoredUserList<GameProfile, ServerOpListEntry>
     }
 
     public String[] getUserList() {
-        return this.getEntries().stream().map(StoredUserEntry::getUser).filter(Objects::nonNull).map(GameProfile::getName).toArray((p_143997_) -> {
-            return new String[p_143997_];
-        });
+        return this.getEntries().stream()
+                .map(StoredUserEntry::getUser)
+                .filter(Objects::nonNull)
+                .map(GameProfile::getName)
+                .toArray(p_143997_ -> {
+                    return new String[p_143997_];
+                });
     }
 
     public boolean canBypassPlayerLimit(GameProfile pProfile) {

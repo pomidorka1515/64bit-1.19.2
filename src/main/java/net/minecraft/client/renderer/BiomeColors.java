@@ -10,12 +10,14 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 @OnlyIn(Dist.CLIENT)
 public class BiomeColors {
     public static final ColorResolver GRASS_COLOR_RESOLVER = Biome::getGrassColor;
-    public static final ColorResolver FOLIAGE_COLOR_RESOLVER = (p_108808_, p_108809_, p_108810_) -> {
-        return p_108808_.getFoliageColor();
-    };
-    public static final ColorResolver WATER_COLOR_RESOLVER = (p_108801_, p_108802_, p_108803_) -> {
-        return p_108801_.getWaterColor();
-    };
+    public static final ColorResolver FOLIAGE_COLOR_RESOLVER =
+            (p_108808_, p_108809_, p_108810_) -> {
+                return p_108808_.getFoliageColor();
+            };
+    public static final ColorResolver WATER_COLOR_RESOLVER =
+            (p_108801_, p_108802_, p_108803_) -> {
+                return p_108801_.getWaterColor();
+            };
 
     private static int getAverageColor(BlockAndTintGetter pLevel, BlockPos pBlockPos, ColorResolver pColorResolver) {
         return pLevel.getBlockTint(pBlockPos, pColorResolver);

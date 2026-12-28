@@ -8,8 +8,7 @@ import java.util.function.LongSupplier;
 public class HotspotMeasurement {
     public static final int OPERATIONS = 100000;
     private static volatile long sink;
-    private static final com.sun.management.ThreadMXBean BEAN =
-            (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
+    private static final com.sun.management.ThreadMXBean BEAN = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
 
     public static long measure(String label, LongSupplier operation) {
         return measure(label, OPERATIONS, operation);
@@ -40,10 +39,9 @@ public class HotspotMeasurement {
         Arrays.sort(wall);
         Arrays.sort(cpu);
         Arrays.sort(bytes);
-        System.out.printf("%s: median %.2f ns/op, %.2f cpu-ns/op, %.2f B/op; checksum=%d%n",
-                label, wall[samples / 2] / (double) operations,
-                cpuTime ? cpu[samples / 2] / (double) operations : Double.NaN,
-                allocation ? bytes[samples / 2] / (double) operations : Double.NaN, sink);
+        System.out.printf(
+                "%s: median %.2f ns/op, %.2f cpu-ns/op, %.2f B/op; checksum=%d%n",
+                label, wall[samples / 2] / (double) operations, cpuTime ? cpu[samples / 2] / (double) operations : Double.NaN, allocation ? bytes[samples / 2] / (double) operations : Double.NaN, sink);
         return sink;
     }
 }

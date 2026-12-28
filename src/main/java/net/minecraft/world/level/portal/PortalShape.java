@@ -1,8 +1,5 @@
 package net.minecraft.world.level.portal;
 
-import java.util.Optional;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.BlockUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,27 +15,36 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Optional;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
+
 public class PortalShape {
     private static final int MIN_WIDTH = 2;
     public static final int MAX_WIDTH = 21;
     private static final int MIN_HEIGHT = 3;
     public static final int MAX_HEIGHT = 21;
-    private static final BlockBehaviour.StatePredicate FRAME = (p_77720_, p_77721_, p_77722_) -> {
-        return p_77720_.is(Blocks.OBSIDIAN);
-    };
+    private static final BlockBehaviour.StatePredicate FRAME =
+            (p_77720_, p_77721_, p_77722_) -> {
+                return p_77720_.is(Blocks.OBSIDIAN);
+            };
     private final LevelAccessor level;
     private final Direction.Axis axis;
     private final Direction rightDir;
     private int numPortalBlocks;
-    @Nullable
-    private BlockPos bottomLeft;
+    @Nullable private BlockPos bottomLeft;
     private int height;
     private final int width;
 
     public static Optional<PortalShape> findEmptyPortalShape(LevelAccessor pLevel, BlockPos pBottomLeft, Direction.Axis pAxis) {
-        return findPortalShape(pLevel, pBottomLeft, (p_77727_) -> {
-            return p_77727_.isValid() && p_77727_.numPortalBlocks == 0;
-        }, pAxis);
+        return findPortalShape(
+                pLevel,
+                pBottomLeft,
+                p_77727_ -> {
+                    return p_77727_.isValid() && p_77727_.numPortalBlocks == 0;
+                },
+                pAxis);
     }
 
     public static Optional<PortalShape> findPortalShape(LevelAccessor pLevel, BlockPos pBottomLeft, Predicate<PortalShape> pPredicate, Direction.Axis pAxis) {
@@ -70,8 +76,7 @@ public class PortalShape {
 
     @Nullable
     private BlockPos calculateBottomLeft(BlockPos p_77734_) {
-        for (int i = Math.max(this.level.getMinBuildHeight(), p_77734_.getY() - 21); p_77734_.getY() > i && isEmpty(this.level.getBlockState(p_77734_.below())); p_77734_ = p_77734_.below()) {
-        }
+        for (int i = Math.max(this.level.getMinBuildHeight(), p_77734_.getY() - 21); p_77734_.getY() > i && isEmpty(this.level.getBlockState(p_77734_.below())); p_77734_ = p_77734_.below()) {}
 
         Direction direction = this.rightDir.getOpposite();
         int j = this.getDistanceUntilEdgeAboveFrame(p_77734_, direction) - 1;
@@ -160,9 +165,10 @@ public class PortalShape {
 
     public void createPortalBlocks() {
         BlockState blockstate = Blocks.NETHER_PORTAL.defaultBlockState().setValue(NetherPortalBlock.AXIS, this.axis);
-        BlockPos.betweenClosed(this.bottomLeft, this.bottomLeft.relative(Direction.UP, this.height - 1).relative(this.rightDir, this.width - 1)).forEach((p_77725_) -> {
-            this.level.setBlock(p_77725_, blockstate, 18);
-        });
+        BlockPos.betweenClosed(this.bottomLeft, this.bottomLeft.relative(Direction.UP, this.height - 1).relative(this.rightDir, this.width - 1))
+                .forEach(p_77725_ -> {
+                    this.level.setBlock(p_77725_, blockstate, 18);
+                });
     }
 
     public boolean isComplete() {

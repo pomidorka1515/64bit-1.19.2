@@ -1,7 +1,5 @@
 package net.minecraft.world.level.block.entity;
 
-import java.util.Arrays;
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -16,6 +14,9 @@ import net.minecraft.world.level.block.JigsawBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
+
+import java.util.Arrays;
+import java.util.Optional;
 
 public class JigsawBlockEntity extends BlockEntity {
     public static final String TARGET = "target";
@@ -88,9 +89,11 @@ public class JigsawBlockEntity extends BlockEntity {
         this.target = new ResourceLocation(pTag.getString("target"));
         this.pool = ResourceKey.create(Registry.TEMPLATE_POOL_REGISTRY, new ResourceLocation(pTag.getString("pool")));
         this.finalState = pTag.getString("final_state");
-        this.joint = JigsawBlockEntity.JointType.byName(pTag.getString("joint")).orElseGet(() -> {
-            return JigsawBlock.getFrontFacing(this.getBlockState()).getAxis().isHorizontal() ? JigsawBlockEntity.JointType.ALIGNED : JigsawBlockEntity.JointType.ROLLABLE;
-        });
+        this.joint =
+                JigsawBlockEntity.JointType.byName(pTag.getString("joint"))
+                        .orElseGet(() -> {
+                            return JigsawBlock.getFrontFacing(this.getBlockState()).getAxis().isHorizontal() ? JigsawBlockEntity.JointType.ALIGNED : JigsawBlockEntity.JointType.ROLLABLE;
+                        });
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
@@ -123,9 +126,10 @@ public class JigsawBlockEntity extends BlockEntity {
         }
 
         public static Optional<JigsawBlockEntity.JointType> byName(String pName) {
-            return Arrays.stream(values()).filter((p_59461_) -> {
-                                              return p_59461_.getSerializedName().equals(pName);
-                                          })
+            return Arrays.stream(values())
+                    .filter(p_59461_ -> {
+                        return p_59461_.getSerializedName().equals(pName);
+                    })
                     .findFirst();
         }
 

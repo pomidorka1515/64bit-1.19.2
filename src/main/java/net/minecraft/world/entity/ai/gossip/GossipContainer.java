@@ -6,9 +6,15 @@ import com.google.common.collect.Sets;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
+
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
+
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.VisibleForDebug;
+
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
@@ -21,9 +27,6 @@ import java.util.function.DoublePredicate;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.minecraft.core.UUIDUtil;
-import net.minecraft.util.RandomSource;
-import net.minecraft.util.VisibleForDebug;
 
 public class GossipContainer {
     public static final int DISCARD_THRESHOLD = 2;
@@ -32,10 +35,12 @@ public class GossipContainer {
     @VisibleForDebug
     public Map<UUID, Object2IntMap<GossipType>> getGossipEntries() {
         Map<UUID, Object2IntMap<GossipType>> map = Maps.newHashMap();
-        this.gossips.keySet().forEach((p_148167_) -> {
-            GossipContainer.EntityGossips gossipcontainer$entitygossips = this.gossips.get(p_148167_);
-            map.put(p_148167_, gossipcontainer$entitygossips.entries);
-        });
+        this.gossips
+                .keySet()
+                .forEach(p_148167_ -> {
+                    GossipContainer.EntityGossips gossipcontainer$entitygossips = this.gossips.get(p_148167_);
+                    map.put(p_148167_, gossipcontainer$entitygossips.entries);
+                });
         return map;
     }
 
@@ -52,9 +57,10 @@ public class GossipContainer {
     }
 
     private Stream<GossipContainer.GossipEntry> unpack() {
-        return this.gossips.entrySet().stream().flatMap((p_26185_) -> {
-            return p_26185_.getValue().unpack(p_26185_.getKey());
-        });
+        return this.gossips.entrySet().stream()
+                .flatMap(p_26185_ -> {
+                    return p_26185_.getValue().unpack(p_26185_.getKey());
+                });
     }
 
     private Collection<GossipContainer.GossipEntry> selectGossipsForTransfer(RandomSource pRandom, int pAmount) {
@@ -84,14 +90,16 @@ public class GossipContainer {
     }
 
     private GossipContainer.EntityGossips getOrCreate(UUID pIdentifier) {
-        return this.gossips.computeIfAbsent(pIdentifier, (p_26202_) -> {
-            return new GossipContainer.EntityGossips();
-        });
+        return this.gossips.computeIfAbsent(
+                pIdentifier,
+                p_26202_ -> {
+                    return new GossipContainer.EntityGossips();
+                });
     }
 
     public void transferFrom(GossipContainer pContainer, RandomSource pRandomSource, int pAmount) {
         Collection<GossipContainer.GossipEntry> collection = pContainer.selectGossipsForTransfer(pRandomSource, pAmount);
-        collection.forEach((p_26200_) -> {
+        collection.forEach(p_26200_ -> {
             int i = p_26200_.value - p_26200_.type.decayPerTransfer;
             if (i >= 2) {
                 this.getOrCreate(p_26200_.target).entries.mergeInt(p_26200_.type, i, GossipContainer::mergeValuesForTransfer);
@@ -105,17 +113,21 @@ public class GossipContainer {
     }
 
     public long getCountForType(GossipType pGossipType, DoublePredicate pGossipPredicate) {
-        return this.gossips.values().stream().filter((p_148174_) -> {
-                                                 return pGossipPredicate.test((double) (p_148174_.entries.getOrDefault(pGossipType, 0) * pGossipType.weight));
-                                             })
+        return this.gossips.values().stream()
+                .filter(p_148174_ -> {
+                    return pGossipPredicate.test((double) (p_148174_.entries.getOrDefault(pGossipType, 0) * pGossipType.weight));
+                })
                 .count();
     }
 
     public void add(UUID pIdentifier, GossipType pGossipType, int pGossipValue) {
         GossipContainer.EntityGossips gossipcontainer$entitygossips = this.getOrCreate(pIdentifier);
-        gossipcontainer$entitygossips.entries.mergeInt(pGossipType, pGossipValue, (p_186096_, p_186097_) -> {
-            return this.mergeValuesForAddition(pGossipType, p_186096_, p_186097_);
-        });
+        gossipcontainer$entitygossips.entries.mergeInt(
+                pGossipType,
+                pGossipValue,
+                (p_186096_, p_186097_) -> {
+                    return this.mergeValuesForAddition(pGossipType, p_186096_, p_186097_);
+                });
         gossipcontainer$entitygossips.makeSureValueIsntTooLowOrTooHigh(pGossipType);
         if (gossipcontainer$entitygossips.isEmpty()) {
             this.gossips.remove(pIdentifier);
@@ -149,17 +161,23 @@ public class GossipContainer {
     }
 
     public <T> Dynamic<T> store(DynamicOps<T> pDynamic) {
-        return new Dynamic<>(pDynamic, pDynamic.createList(this.unpack().map((p_26183_) -> {
-                                                                            return p_26183_.store(pDynamic);
-                                                                        })
-                                                       .map(Dynamic::getValue)));
+        return new Dynamic<>(
+                pDynamic,
+                pDynamic.createList(
+                        this.unpack()
+                                .map(p_26183_ -> {
+                                    return p_26183_.store(pDynamic);
+                                })
+                                .map(Dynamic::getValue)));
     }
 
     public void update(Dynamic<?> pDynamic) {
-        pDynamic.asStream().map(GossipContainer.GossipEntry::load).flatMap((p_26176_) -> {
-                                                                      return p_26176_.result().stream();
-                                                                  })
-                .forEach((p_26162_) -> {
+        pDynamic.asStream()
+                .map(GossipContainer.GossipEntry::load)
+                .flatMap(p_26176_ -> {
+                    return p_26176_.result().stream();
+                })
+                .forEach(p_26162_ -> {
                     this.getOrCreate(p_26162_.target).entries.put(p_26162_.type, p_26162_.value);
                 });
     }
@@ -177,19 +195,21 @@ public class GossipContainer {
         final Object2IntMap<GossipType> entries = new Object2IntOpenHashMap<>();
 
         public int weightedValue(Predicate<GossipType> pGossipType) {
-            return this.entries.object2IntEntrySet().stream().filter((p_26224_) -> {
-                                                                 return pGossipType.test(p_26224_.getKey());
-                                                             })
-                    .mapToInt((p_26214_) -> {
+            return this.entries.object2IntEntrySet().stream()
+                    .filter(p_26224_ -> {
+                        return pGossipType.test(p_26224_.getKey());
+                    })
+                    .mapToInt(p_26214_ -> {
                         return p_26214_.getIntValue() * (p_26214_.getKey()).weight;
                     })
                     .sum();
         }
 
         public Stream<GossipContainer.GossipEntry> unpack(UUID pIdentifier) {
-            return this.entries.object2IntEntrySet().stream().map((p_26219_) -> {
-                return new GossipContainer.GossipEntry(pIdentifier, p_26219_.getKey(), p_26219_.getIntValue());
-            });
+            return this.entries.object2IntEntrySet().stream()
+                    .map(p_26219_ -> {
+                        return new GossipContainer.GossipEntry(pIdentifier, p_26219_.getKey(), p_26219_.getIntValue());
+                    });
         }
 
         public void decay() {
@@ -249,11 +269,23 @@ public class GossipContainer {
         }
 
         public <T> Dynamic<T> store(DynamicOps<T> pDynamic) {
-            return new Dynamic<>(pDynamic, pDynamic.createMap(ImmutableMap.of(pDynamic.createString("Target"), UUIDUtil.CODEC.encodeStart(pDynamic, this.target).result().orElseThrow(RuntimeException::new), pDynamic.createString("Type"), pDynamic.createString(this.type.id), pDynamic.createString("Value"), pDynamic.createInt(this.value))));
+            return new Dynamic<>(
+                    pDynamic,
+                    pDynamic.createMap(
+                            ImmutableMap.of(
+                                    pDynamic.createString("Target"),
+                                    UUIDUtil.CODEC.encodeStart(pDynamic, this.target).result().orElseThrow(RuntimeException::new),
+                                    pDynamic.createString("Type"),
+                                    pDynamic.createString(this.type.id),
+                                    pDynamic.createString("Value"),
+                                    pDynamic.createInt(this.value))));
         }
 
         public static DataResult<GossipContainer.GossipEntry> load(Dynamic<?> pDynamic) {
-            return DataResult.unbox(DataResult.instance().group(pDynamic.get("Target").read(UUIDUtil.CODEC), pDynamic.get("Type").asString().map(GossipType::byId), pDynamic.get("Value").asNumber().map(Number::intValue)).apply(DataResult.instance(), GossipContainer.GossipEntry::new));
+            return DataResult.unbox(
+                    DataResult.instance()
+                            .group(pDynamic.get("Target").read(UUIDUtil.CODEC), pDynamic.get("Type").asString().map(GossipType::byId), pDynamic.get("Value").asNumber().map(Number::intValue))
+                            .apply(DataResult.instance(), GossipContainer.GossipEntry::new));
         }
     }
 }

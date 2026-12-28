@@ -1,8 +1,5 @@
 package net.minecraft.world.entity.ai.goal.target;
 
-import java.util.EnumSet;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -11,12 +8,16 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 
+import java.util.EnumSet;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
+
 public class NearestAttackableTargetGoal<T extends LivingEntity> extends TargetGoal {
     private static final int DEFAULT_RANDOM_INTERVAL = 10;
     protected final Class<T> targetType;
     protected final int randomInterval;
-    @Nullable
-    protected LivingEntity target;
+    @Nullable protected LivingEntity target;
     protected TargetingConditions targetConditions;
 
     public NearestAttackableTargetGoal(Mob pMob, Class<T> pTargetType, boolean pMustSee) {
@@ -54,9 +55,17 @@ public class NearestAttackableTargetGoal<T extends LivingEntity> extends TargetG
 
     protected void findTarget() {
         if (this.targetType != Player.class && this.targetType != ServerPlayer.class) {
-            this.target = this.mob.level.getNearestEntity(this.mob.level.getEntitiesOfClass(this.targetType, this.getTargetSearchArea(this.getFollowDistance()), (p_148152_) -> {
-                return true;
-            }), this.targetConditions, this.mob, this.mob.exactEyePosition());
+            this.target =
+                    this.mob.level.getNearestEntity(
+                            this.mob.level.getEntitiesOfClass(
+                                    this.targetType,
+                                    this.getTargetSearchArea(this.getFollowDistance()),
+                                    p_148152_ -> {
+                                        return true;
+                                    }),
+                            this.targetConditions,
+                            this.mob,
+                            this.mob.exactEyePosition());
         } else {
             this.target = this.mob.level.getNearestPlayer(this.targetConditions, this.mob, this.mob.exactEyePosition());
         }

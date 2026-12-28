@@ -6,14 +6,16 @@ import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
 import com.mojang.math.Vector4f;
-import java.util.List;
-import java.util.Map;
-import java.util.NoSuchElementException;
-import java.util.stream.Stream;
+
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
+import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.stream.Stream;
 
 @OnlyIn(Dist.CLIENT)
 public final class ModelPart {
@@ -212,7 +214,21 @@ public final class ModelPart {
         public final float maxY;
         public final float maxZ;
 
-        public Cube(int pTexCoordU, int pTexCoordV, float pMinX, float pMinY, float pMinZ, float pDimensionX, float pDimensionY, float pDimensionZ, float pGrowX, float pGrowY, float pGrowZ, boolean pMirror, float pTexWidthScaled, float pTexHeightScaled) {
+        public Cube(
+                int pTexCoordU,
+                int pTexCoordV,
+                float pMinX,
+                float pMinY,
+                float pMinZ,
+                float pDimensionX,
+                float pDimensionY,
+                float pDimensionZ,
+                float pGrowX,
+                float pGrowY,
+                float pGrowZ,
+                boolean pMirror,
+                float pTexWidthScaled,
+                float pTexHeightScaled) {
             this.minX = pMinX;
             this.minY = pMinY;
             this.minZ = pMinZ;

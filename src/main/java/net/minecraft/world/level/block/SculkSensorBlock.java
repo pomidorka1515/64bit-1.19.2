@@ -3,7 +3,7 @@ package net.minecraft.world.level.block;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMaps;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -42,53 +42,59 @@ import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import javax.annotation.Nullable;
+
 public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
     public static final int ACTIVE_TICKS = 40;
     public static final int COOLDOWN_TICKS = 1;
-    public static final Object2IntMap<GameEvent> VIBRATION_FREQUENCY_FOR_EVENT = Object2IntMaps.unmodifiable(Util.make(new Object2IntOpenHashMap<>(), (p_238254_) -> {
-        p_238254_.put(GameEvent.STEP, 1);
-        p_238254_.put(GameEvent.FLAP, 2);
-        p_238254_.put(GameEvent.SWIM, 3);
-        p_238254_.put(GameEvent.ELYTRA_GLIDE, 4);
-        p_238254_.put(GameEvent.HIT_GROUND, 5);
-        p_238254_.put(GameEvent.TELEPORT, 5);
-        p_238254_.put(GameEvent.SPLASH, 6);
-        p_238254_.put(GameEvent.ENTITY_SHAKE, 6);
-        p_238254_.put(GameEvent.BLOCK_CHANGE, 6);
-        p_238254_.put(GameEvent.NOTE_BLOCK_PLAY, 6);
-        p_238254_.put(GameEvent.PROJECTILE_SHOOT, 7);
-        p_238254_.put(GameEvent.DRINK, 7);
-        p_238254_.put(GameEvent.PRIME_FUSE, 7);
-        p_238254_.put(GameEvent.PROJECTILE_LAND, 8);
-        p_238254_.put(GameEvent.EAT, 8);
-        p_238254_.put(GameEvent.ENTITY_INTERACT, 8);
-        p_238254_.put(GameEvent.ENTITY_DAMAGE, 8);
-        p_238254_.put(GameEvent.EQUIP, 9);
-        p_238254_.put(GameEvent.SHEAR, 9);
-        p_238254_.put(GameEvent.ENTITY_ROAR, 9);
-        p_238254_.put(GameEvent.BLOCK_CLOSE, 10);
-        p_238254_.put(GameEvent.BLOCK_DEACTIVATE, 10);
-        p_238254_.put(GameEvent.BLOCK_DETACH, 10);
-        p_238254_.put(GameEvent.DISPENSE_FAIL, 10);
-        p_238254_.put(GameEvent.BLOCK_OPEN, 11);
-        p_238254_.put(GameEvent.BLOCK_ACTIVATE, 11);
-        p_238254_.put(GameEvent.BLOCK_ATTACH, 11);
-        p_238254_.put(GameEvent.ENTITY_PLACE, 12);
-        p_238254_.put(GameEvent.BLOCK_PLACE, 12);
-        p_238254_.put(GameEvent.FLUID_PLACE, 12);
-        p_238254_.put(GameEvent.ENTITY_DIE, 13);
-        p_238254_.put(GameEvent.BLOCK_DESTROY, 13);
-        p_238254_.put(GameEvent.FLUID_PICKUP, 13);
-        p_238254_.put(GameEvent.ITEM_INTERACT_FINISH, 14);
-        p_238254_.put(GameEvent.CONTAINER_CLOSE, 14);
-        p_238254_.put(GameEvent.PISTON_CONTRACT, 14);
-        p_238254_.put(GameEvent.PISTON_EXTEND, 15);
-        p_238254_.put(GameEvent.CONTAINER_OPEN, 15);
-        p_238254_.put(GameEvent.ITEM_INTERACT_START, 15);
-        p_238254_.put(GameEvent.EXPLODE, 15);
-        p_238254_.put(GameEvent.LIGHTNING_STRIKE, 15);
-        p_238254_.put(GameEvent.INSTRUMENT_PLAY, 15);
-    }));
+    public static final Object2IntMap<GameEvent> VIBRATION_FREQUENCY_FOR_EVENT =
+            Object2IntMaps.unmodifiable(
+                    Util.make(
+                            new Object2IntOpenHashMap<>(),
+                            p_238254_ -> {
+                                p_238254_.put(GameEvent.STEP, 1);
+                                p_238254_.put(GameEvent.FLAP, 2);
+                                p_238254_.put(GameEvent.SWIM, 3);
+                                p_238254_.put(GameEvent.ELYTRA_GLIDE, 4);
+                                p_238254_.put(GameEvent.HIT_GROUND, 5);
+                                p_238254_.put(GameEvent.TELEPORT, 5);
+                                p_238254_.put(GameEvent.SPLASH, 6);
+                                p_238254_.put(GameEvent.ENTITY_SHAKE, 6);
+                                p_238254_.put(GameEvent.BLOCK_CHANGE, 6);
+                                p_238254_.put(GameEvent.NOTE_BLOCK_PLAY, 6);
+                                p_238254_.put(GameEvent.PROJECTILE_SHOOT, 7);
+                                p_238254_.put(GameEvent.DRINK, 7);
+                                p_238254_.put(GameEvent.PRIME_FUSE, 7);
+                                p_238254_.put(GameEvent.PROJECTILE_LAND, 8);
+                                p_238254_.put(GameEvent.EAT, 8);
+                                p_238254_.put(GameEvent.ENTITY_INTERACT, 8);
+                                p_238254_.put(GameEvent.ENTITY_DAMAGE, 8);
+                                p_238254_.put(GameEvent.EQUIP, 9);
+                                p_238254_.put(GameEvent.SHEAR, 9);
+                                p_238254_.put(GameEvent.ENTITY_ROAR, 9);
+                                p_238254_.put(GameEvent.BLOCK_CLOSE, 10);
+                                p_238254_.put(GameEvent.BLOCK_DEACTIVATE, 10);
+                                p_238254_.put(GameEvent.BLOCK_DETACH, 10);
+                                p_238254_.put(GameEvent.DISPENSE_FAIL, 10);
+                                p_238254_.put(GameEvent.BLOCK_OPEN, 11);
+                                p_238254_.put(GameEvent.BLOCK_ACTIVATE, 11);
+                                p_238254_.put(GameEvent.BLOCK_ATTACH, 11);
+                                p_238254_.put(GameEvent.ENTITY_PLACE, 12);
+                                p_238254_.put(GameEvent.BLOCK_PLACE, 12);
+                                p_238254_.put(GameEvent.FLUID_PLACE, 12);
+                                p_238254_.put(GameEvent.ENTITY_DIE, 13);
+                                p_238254_.put(GameEvent.BLOCK_DESTROY, 13);
+                                p_238254_.put(GameEvent.FLUID_PICKUP, 13);
+                                p_238254_.put(GameEvent.ITEM_INTERACT_FINISH, 14);
+                                p_238254_.put(GameEvent.CONTAINER_CLOSE, 14);
+                                p_238254_.put(GameEvent.PISTON_CONTRACT, 14);
+                                p_238254_.put(GameEvent.PISTON_EXTEND, 15);
+                                p_238254_.put(GameEvent.CONTAINER_OPEN, 15);
+                                p_238254_.put(GameEvent.ITEM_INTERACT_START, 15);
+                                p_238254_.put(GameEvent.EXPLODE, 15);
+                                p_238254_.put(GameEvent.LIGHTNING_STRIKE, 15);
+                                p_238254_.put(GameEvent.INSTRUMENT_PLAY, 15);
+                            }));
     public static final EnumProperty<SculkSensorPhase> PHASE = BlockStateProperties.SCULK_SENSOR_PHASE;
     public static final IntegerProperty POWER = BlockStateProperties.POWER;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
@@ -186,9 +192,14 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
 
     @Nullable
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level pLevel, BlockState pState, BlockEntityType<T> pBlockEntityType) {
-        return !pLevel.isClientSide ? createTickerHelper(pBlockEntityType, BlockEntityType.SCULK_SENSOR, (p_154417_, p_154418_, p_154419_, p_154420_) -> {
-            p_154420_.getListener().tick(p_154417_);
-        }) : null;
+        return !pLevel.isClientSide
+                ? createTickerHelper(
+                        pBlockEntityType,
+                        BlockEntityType.SCULK_SENSOR,
+                        (p_154417_, p_154418_, p_154419_, p_154420_) -> {
+                            p_154420_.getListener().tick(p_154417_);
+                        })
+                : null;
     }
 
     public RenderShape getRenderShape(BlockState pState) {
@@ -243,9 +254,7 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
                 double d1 = (double) pPos.getY() + 0.25D;
                 double d2 = 0.5D + (direction.getStepZ() == 0 ? 0.5D - pRandom.nextDouble() : (double) direction.getStepZ() * 0.6D);
                 double d3 = (double) pRandom.nextFloat() * 0.04D;
-                pLevel.addParticle(DustColorTransitionOptions.SCULK_TO_REDSTONE,
-                        SectorVec3.fromBlockAndFraction(pPos.getX(), d0, d1, pPos.getZ(), d2),
-                        0.0D, d3, 0.0D);
+                pLevel.addParticle(DustColorTransitionOptions.SCULK_TO_REDSTONE, SectorVec3.fromBlockAndFraction(pPos.getX(), d0, d1, pPos.getZ(), d2), 0.0D, d3, 0.0D);
             }
         }
     }

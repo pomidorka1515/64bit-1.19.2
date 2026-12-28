@@ -1,6 +1,7 @@
 package net.minecraft.world.phys.shapes;
 
 import com.google.common.math.IntMath;
+
 import it.unimi.dsi.fastutil.doubles.DoubleList;
 
 public final class DiscreteCubeMerger implements IndexMerger {

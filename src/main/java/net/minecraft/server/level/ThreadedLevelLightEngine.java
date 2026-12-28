@@ -1,13 +1,11 @@
 package net.minecraft.server.level;
 
 import com.mojang.datafixers.util.Pair;
+
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.IntSupplier;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
@@ -21,6 +19,12 @@ import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.LightChunkGetter;
 import net.minecraft.world.level.lighting.LevelLightEngine;
+
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.IntSupplier;
+
+import javax.annotation.Nullable;
 
 public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCloseable {
     private final ProcessorMailbox<Runnable> taskMailbox;
@@ -37,8 +41,7 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
         this.taskMailbox = pTaskMailbox;
     }
 
-    public void close() {
-    }
+    public void close() {}
 
     public int runUpdates(int pPos, boolean pIsQueueEmpty, boolean pUpdateBlockLight) {
         throw (UnsupportedOperationException) Util.pauseInIde(new UnsupportedOperationException("Ran automatically on a different thread!"));
@@ -50,40 +53,92 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
 
     public void checkBlock(BlockPos pPos) {
         BlockPos blockpos = pPos.immutable();
-        this.addTask(SectionPos.blockToSectionCoord(pPos.getX()), SectionPos.blockToSectionCoord(pPos.getZ()), ThreadedLevelLightEngine.TaskType.POST_UPDATE, Util.name(() -> { super.checkBlock(blockpos); }, () -> { return "checkBlock " + blockpos; }));
+        this.addTask(
+                SectionPos.blockToSectionCoord(pPos.getX()),
+                SectionPos.blockToSectionCoord(pPos.getZ()),
+                ThreadedLevelLightEngine.TaskType.POST_UPDATE,
+                Util.name(
+                        () -> {
+                            super.checkBlock(blockpos);
+                        },
+                        () -> {
+                            return "checkBlock " + blockpos;
+                        }));
     }
 
     protected void updateChunkStatus(ChunkPos p_9331_) {
-        this.addTask(p_9331_.x(), p_9331_.z(), () -> {
-            return 0;
-        }, ThreadedLevelLightEngine.TaskType.PRE_UPDATE, Util.name(() -> {
-         super.retainData(p_9331_, false);
-         super.enableLightSources(p_9331_, false);
+        this.addTask(
+                p_9331_.x(),
+                p_9331_.z(),
+                () -> {
+                    return 0;
+                },
+                ThreadedLevelLightEngine.TaskType.PRE_UPDATE,
+                Util.name(
+                        () -> {
+                            super.retainData(p_9331_, false);
+                            super.enableLightSources(p_9331_, false);
 
-         for(int i = this.getMinLightSection(); i < this.getMaxLightSection(); ++i) {
-            super.queueSectionData(LightLayer.BLOCK, SectionPos.of(p_9331_, i), (DataLayer)null, true);
-            super.queueSectionData(LightLayer.SKY, SectionPos.of(p_9331_, i), (DataLayer)null, true);
-         }
+                            for (int i = this.getMinLightSection(); i < this.getMaxLightSection(); ++i) {
+                                super.queueSectionData(LightLayer.BLOCK, SectionPos.of(p_9331_, i), (DataLayer) null, true);
+                                super.queueSectionData(LightLayer.SKY, SectionPos.of(p_9331_, i), (DataLayer) null, true);
+                            }
 
-         for(int j = this.levelHeightAccessor.getMinSection(); j < this.levelHeightAccessor.getMaxSection(); ++j) {
-            super.updateSectionStatus(SectionPos.of(p_9331_, j), true);
-         } }, () -> { return "updateChunkStatus " + p_9331_ + " true"; }));
+                            for (int j = this.levelHeightAccessor.getMinSection(); j < this.levelHeightAccessor.getMaxSection(); ++j) {
+                                super.updateSectionStatus(SectionPos.of(p_9331_, j), true);
+                            }
+                        },
+                        () -> {
+                            return "updateChunkStatus " + p_9331_ + " true";
+                        }));
     }
 
     public void updateSectionStatus(SectionPos pPos, boolean pIsEmpty) {
-        this.addTask(pPos.x(), pPos.z(), () -> {
-            return 0;
-        }, ThreadedLevelLightEngine.TaskType.PRE_UPDATE, Util.name(() -> { super.updateSectionStatus(pPos, pIsEmpty); }, () -> { return "updateSectionStatus " + pPos + " " + pIsEmpty; }));
+        this.addTask(
+                pPos.x(),
+                pPos.z(),
+                () -> {
+                    return 0;
+                },
+                ThreadedLevelLightEngine.TaskType.PRE_UPDATE,
+                Util.name(
+                        () -> {
+                            super.updateSectionStatus(pPos, pIsEmpty);
+                        },
+                        () -> {
+                            return "updateSectionStatus " + pPos + " " + pIsEmpty;
+                        }));
     }
 
     public void enableLightSources(ChunkPos pChunkPos, boolean pIsQueueEmpty) {
-        this.addTask(pChunkPos.x(), pChunkPos.z(), ThreadedLevelLightEngine.TaskType.PRE_UPDATE, Util.name(() -> { super.enableLightSources(pChunkPos, pIsQueueEmpty); }, () -> { return "enableLight " + pChunkPos + " " + pIsQueueEmpty; }));
+        this.addTask(
+                pChunkPos.x(),
+                pChunkPos.z(),
+                ThreadedLevelLightEngine.TaskType.PRE_UPDATE,
+                Util.name(
+                        () -> {
+                            super.enableLightSources(pChunkPos, pIsQueueEmpty);
+                        },
+                        () -> {
+                            return "enableLight " + pChunkPos + " " + pIsQueueEmpty;
+                        }));
     }
 
     public void queueSectionData(LightLayer p_9339_, SectionPos p_9340_, @Nullable DataLayer p_9341_, boolean p_9342_) {
-        this.addTask(p_9340_.x(), p_9340_.z(), () -> {
-            return 0;
-        }, ThreadedLevelLightEngine.TaskType.PRE_UPDATE, Util.name(() -> { super.queueSectionData(p_9339_, p_9340_, p_9341_, p_9342_); }, () -> { return "queueData " + p_9340_; }));
+        this.addTask(
+                p_9340_.x(),
+                p_9340_.z(),
+                () -> {
+                    return 0;
+                },
+                ThreadedLevelLightEngine.TaskType.PRE_UPDATE,
+                Util.name(
+                        () -> {
+                            super.queueSectionData(p_9339_, p_9340_, p_9341_, p_9342_);
+                        },
+                        () -> {
+                            return "queueData " + p_9340_;
+                        }));
     }
 
     private void addTask(Int1088 p_9313_, Int1088 p_9314_, ThreadedLevelLightEngine.TaskType p_9315_, Runnable p_9316_) {
@@ -91,54 +146,91 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
     }
 
     private void addTask(Int1088 p_9318_, Int1088 p_9319_, IntSupplier p_9320_, ThreadedLevelLightEngine.TaskType p_9321_, Runnable p_9322_) {
-        this.sorterMailbox.tell(ChunkTaskPriorityQueueSorter.message(() -> {
-            this.lightTasks.add(Pair.of(p_9321_, p_9322_));
-            if (this.lightTasks.size() >= this.taskPerBatch) {
-                this.runUpdate();
-            }
-        }, new ChunkPos(p_9318_, p_9319_), p_9320_));
+        this.sorterMailbox.tell(
+                ChunkTaskPriorityQueueSorter.message(
+                        () -> {
+                            this.lightTasks.add(Pair.of(p_9321_, p_9322_));
+                            if (this.lightTasks.size() >= this.taskPerBatch) {
+                                this.runUpdate();
+                            }
+                        },
+                        new ChunkPos(p_9318_, p_9319_),
+                        p_9320_));
     }
 
     public void retainData(ChunkPos pPos, boolean pRetain) {
-        this.addTask(pPos.x(), pPos.z(), () -> {
-            return 0;
-        }, ThreadedLevelLightEngine.TaskType.PRE_UPDATE, Util.name(() -> { super.retainData(pPos, pRetain); }, () -> { return "retainData " + pPos; }));
+        this.addTask(
+                pPos.x(),
+                pPos.z(),
+                () -> {
+                    return 0;
+                },
+                ThreadedLevelLightEngine.TaskType.PRE_UPDATE,
+                Util.name(
+                        () -> {
+                            super.retainData(pPos, pRetain);
+                        },
+                        () -> {
+                            return "retainData " + pPos;
+                        }));
     }
 
     public CompletableFuture<ChunkAccess> retainData(ChunkAccess p_215137_) {
         ChunkPos chunkpos = p_215137_.getPos();
-        return CompletableFuture.supplyAsync(Util.name(() -> {
-         super.retainData(chunkpos, true);
-         return p_215137_; }, () -> { return "retainData: " + chunkpos; }), (p_215152_) -> {
-            this.addTask(chunkpos.x(), chunkpos.z(), ThreadedLevelLightEngine.TaskType.PRE_UPDATE, p_215152_);
-        });
+        return CompletableFuture.supplyAsync(
+                Util.name(
+                        () -> {
+                            super.retainData(chunkpos, true);
+                            return p_215137_;
+                        },
+                        () -> {
+                            return "retainData: " + chunkpos;
+                        }),
+                p_215152_ -> {
+                    this.addTask(chunkpos.x(), chunkpos.z(), ThreadedLevelLightEngine.TaskType.PRE_UPDATE, p_215152_);
+                });
     }
 
     public CompletableFuture<ChunkAccess> lightChunk(ChunkAccess p_9354_, boolean p_9355_) {
         ChunkPos chunkpos = p_9354_.getPos();
         p_9354_.setLightCorrect(false);
-        this.addTask(chunkpos.x(), chunkpos.z(), ThreadedLevelLightEngine.TaskType.PRE_UPDATE, Util.name(() -> {
-         LevelChunkSection[] alevelchunksection = p_9354_.getSections();
+        this.addTask(
+                chunkpos.x(),
+                chunkpos.z(),
+                ThreadedLevelLightEngine.TaskType.PRE_UPDATE,
+                Util.name(
+                        () -> {
+                            LevelChunkSection[] alevelchunksection = p_9354_.getSections();
 
-         for(int i = 0; i < p_9354_.getSectionsCount(); ++i) {
-            LevelChunkSection levelchunksection = alevelchunksection[i];
-            if (!levelchunksection.hasOnlyAir()) {
-               int j = this.levelHeightAccessor.getSectionYFromSectionIndex(i);
-               super.updateSectionStatus(SectionPos.of(chunkpos, j), false);
-            }
-         }
+                            for (int i = 0; i < p_9354_.getSectionsCount(); ++i) {
+                                LevelChunkSection levelchunksection = alevelchunksection[i];
+                                if (!levelchunksection.hasOnlyAir()) {
+                                    int j = this.levelHeightAccessor.getSectionYFromSectionIndex(i);
+                                    super.updateSectionStatus(SectionPos.of(chunkpos, j), false);
+                                }
+                            }
 
-         super.enableLightSources(chunkpos, true);
-         if (!p_9355_) {
-            p_9354_.getLights().forEach((p_215147_) -> {
-               super.onBlockEmissionIncrease(p_215147_, p_9354_.getLightEmission(p_215147_));
-            });
-         } }, () -> { return "lightChunk " + chunkpos + " " + p_9355_; }));
-        return CompletableFuture.supplyAsync(() -> {
-         p_9354_.setLightCorrect(true);
-         super.retainData(chunkpos, false);
-         this.chunkMap.releaseLightTicket(chunkpos);
-         return p_9354_; }, (p_215135_) -> { this.addTask(chunkpos.x(), chunkpos.z(), ThreadedLevelLightEngine.TaskType.POST_UPDATE, p_215135_); });
+                            super.enableLightSources(chunkpos, true);
+                            if (!p_9355_) {
+                                p_9354_.getLights()
+                                        .forEach(p_215147_ -> {
+                                            super.onBlockEmissionIncrease(p_215147_, p_9354_.getLightEmission(p_215147_));
+                                        });
+                            }
+                        },
+                        () -> {
+                            return "lightChunk " + chunkpos + " " + p_9355_;
+                        }));
+        return CompletableFuture.supplyAsync(
+                () -> {
+                    p_9354_.setLightCorrect(true);
+                    super.retainData(chunkpos, false);
+                    this.chunkMap.releaseLightTicket(chunkpos);
+                    return p_9354_;
+                },
+                p_215135_ -> {
+                    this.addTask(chunkpos.x(), chunkpos.z(), ThreadedLevelLightEngine.TaskType.POST_UPDATE, p_215135_);
+                });
     }
 
     public void tryScheduleUpdate() {

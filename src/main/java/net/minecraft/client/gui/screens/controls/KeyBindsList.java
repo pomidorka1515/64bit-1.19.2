@@ -2,9 +2,7 @@ package net.minecraft.client.gui.screens.controls;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -18,7 +16,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.apache.commons.lang3.ArrayUtils;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
 public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entry> {
@@ -80,21 +83,21 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
         }
 
         public List<? extends NarratableEntry> narratables() {
-            return ImmutableList.of(new NarratableEntry() {
-                public NarratableEntry.NarrationPriority narrationPriority() {
-                    return NarratableEntry.NarrationPriority.HOVERED;
-                }
+            return ImmutableList.of(
+                    new NarratableEntry() {
+                        public NarratableEntry.NarrationPriority narrationPriority() {
+                            return NarratableEntry.NarrationPriority.HOVERED;
+                        }
 
-                public void updateNarration(NarrationElementOutput p_193906_) {
-                    p_193906_.add(NarratedElementType.TITLE, CategoryEntry.this.name);
-                }
-            });
+                        public void updateNarration(NarrationElementOutput p_193906_) {
+                            p_193906_.add(NarratedElementType.TITLE, CategoryEntry.this.name);
+                        }
+                    });
         }
     }
 
     @OnlyIn(Dist.CLIENT)
-    public abstract static class Entry extends ContainerObjectSelectionList.Entry<KeyBindsList.Entry> {
-    }
+    public abstract static class Entry extends ContainerObjectSelectionList.Entry<KeyBindsList.Entry> {}
 
     @OnlyIn(Dist.CLIENT)
     public class KeyEntry extends KeyBindsList.Entry {
@@ -106,21 +109,35 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
         KeyEntry(final KeyMapping p_193916_, final Component p_193917_) {
             this.key = p_193916_;
             this.name = p_193917_;
-            this.changeButton = new Button(0, 0, 75, 20, p_193917_, (p_193939_) -> {
-                KeyBindsList.this.keyBindsScreen.selectedKey = p_193916_;
-            }) {
-                protected MutableComponent createNarrationMessage() {
-                    return p_193916_.isUnbound() ? Component.translatable("narrator.controls.unbound", p_193917_) : Component.translatable("narrator.controls.bound", p_193917_, super.createNarrationMessage());
-                }
-            };
-            this.resetButton = new Button(0, 0, 50, 20, Component.translatable("controls.reset"), (p_193935_) -> {
-                KeyBindsList.this.minecraft.options.setKey(p_193916_, p_193916_.getDefaultKey());
-                KeyMapping.resetMapping();
-            }) {
-                protected MutableComponent createNarrationMessage() {
-                    return Component.translatable("narrator.controls.reset", p_193917_);
-                }
-            };
+            this.changeButton =
+                    new Button(
+                            0,
+                            0,
+                            75,
+                            20,
+                            p_193917_,
+                            p_193939_ -> {
+                                KeyBindsList.this.keyBindsScreen.selectedKey = p_193916_;
+                            }) {
+                        protected MutableComponent createNarrationMessage() {
+                            return p_193916_.isUnbound() ? Component.translatable("narrator.controls.unbound", p_193917_) : Component.translatable("narrator.controls.bound", p_193917_, super.createNarrationMessage());
+                        }
+                    };
+            this.resetButton =
+                    new Button(
+                            0,
+                            0,
+                            50,
+                            20,
+                            Component.translatable("controls.reset"),
+                            p_193935_ -> {
+                                KeyBindsList.this.minecraft.options.setKey(p_193916_, p_193916_.getDefaultKey());
+                                KeyMapping.resetMapping();
+                            }) {
+                        protected MutableComponent createNarrationMessage() {
+                            return Component.translatable("narrator.controls.reset", p_193917_);
+                        }
+                    };
         }
 
         public void render(PoseStack pPoseStack, int pIndex, int pTop, int pLeft, int pWidth, int pHeight, int pMouseX, int pMouseY, boolean pIsMouseOver, float pPartialTick) {

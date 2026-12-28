@@ -1,13 +1,14 @@
 package net.minecraft.world.level.pathfinder;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Int1088;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.PathNavigationRegion;
+
+import javax.annotation.Nullable;
 
 public class AmphibiousNodeEvaluator extends WalkNodeEvaluator {
     private final boolean prefersShallowSwimming;
@@ -36,8 +37,7 @@ public class AmphibiousNodeEvaluator extends WalkNodeEvaluator {
     @Nullable
     public Node getStart() {
         net.minecraft.world.phys.SectorAABB box = this.mob.getSectorBoundingBox();
-        return this.getStartNode(new BlockPos(box.minBlockXForRange(), Mth.floor(box.minY() + 0.5D),
-                box.minBlockZForRange()));
+        return this.getStartNode(new BlockPos(box.minBlockXForRange(), Mth.floor(box.minY() + 0.5D), box.minBlockZForRange()));
     }
 
     @Nullable

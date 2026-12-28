@@ -1,7 +1,7 @@
 package net.minecraft.world.level.levelgen.carver;
 
 import com.mojang.serialization.Codec;
-import java.util.function.Function;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.util.Mth;
@@ -12,6 +12,8 @@ import net.minecraft.world.level.chunk.CarvingMask;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Aquifer;
 
+import java.util.function.Function;
+
 public class CanyonWorldCarver extends WorldCarver<CanyonCarverConfiguration> {
     public CanyonWorldCarver(Codec<CanyonCarverConfiguration> pCodec) {
         super(pCodec);
@@ -21,7 +23,8 @@ public class CanyonWorldCarver extends WorldCarver<CanyonCarverConfiguration> {
         return pRandom.nextFloat() <= pConfig.probability;
     }
 
-    public boolean carve(CarvingContext pContext, CanyonCarverConfiguration pConfig, ChunkAccess pChunk, Function<BlockPos, Holder<Biome>> pBiomeAccessor, RandomSource pRandom, Aquifer pAquifer, ChunkPos pChunkPos, CarvingMask pCarvingMask) {
+    public boolean carve(
+            CarvingContext pContext, CanyonCarverConfiguration pConfig, ChunkAccess pChunk, Function<BlockPos, Holder<Biome>> pBiomeAccessor, RandomSource pRandom, Aquifer pAquifer, ChunkPos pChunkPos, CarvingMask pCarvingMask) {
         int i = (this.getRange() * 2 - 1) * 16;
         double d0 = startCoordinate(pChunkPos, pChunk.getPos(), pRandom.nextInt(16), true);
         int j = pConfig.y.sample(pRandom, pContext);
@@ -36,7 +39,23 @@ public class CanyonWorldCarver extends WorldCarver<CanyonCarverConfiguration> {
         return true;
     }
 
-    private void doCarve(CarvingContext pContext, CanyonCarverConfiguration pConfig, ChunkAccess pChunk, Function<BlockPos, Holder<Biome>> pBiomeAccessor, long pSeed, Aquifer pAquifer, double pX, double pY, double pZ, float pThickness, float pYaw, float pPitch, int pBranchIndex, int pBranchCount, double pHorizontalVerticalRatio, CarvingMask pCarvingMask) {
+    private void doCarve(
+            CarvingContext pContext,
+            CanyonCarverConfiguration pConfig,
+            ChunkAccess pChunk,
+            Function<BlockPos, Holder<Biome>> pBiomeAccessor,
+            long pSeed,
+            Aquifer pAquifer,
+            double pX,
+            double pY,
+            double pZ,
+            float pThickness,
+            float pYaw,
+            float pPitch,
+            int pBranchIndex,
+            int pBranchCount,
+            double pHorizontalVerticalRatio,
+            CarvingMask pCarvingMask) {
         RandomSource randomsource = RandomSource.create(pSeed);
         float[] afloat = this.initWidthFactors(pContext, pConfig, randomsource);
         float f = 0.0F;
@@ -64,9 +83,21 @@ public class CanyonWorldCarver extends WorldCarver<CanyonCarverConfiguration> {
                     return;
                 }
 
-                this.carveEllipsoid(pContext, pConfig, pChunk, pBiomeAccessor, pAquifer, pX, pY, pZ, d0, d1, pCarvingMask, (p_159082_, p_159083_, p_159084_, p_159085_, p_159086_) -> {
-                    return this.shouldSkip(p_159082_, afloat, p_159083_, p_159084_, p_159085_, p_159086_);
-                });
+                this.carveEllipsoid(
+                        pContext,
+                        pConfig,
+                        pChunk,
+                        pBiomeAccessor,
+                        pAquifer,
+                        pX,
+                        pY,
+                        pZ,
+                        d0,
+                        d1,
+                        pCarvingMask,
+                        (p_159082_, p_159083_, p_159084_, p_159085_, p_159086_) -> {
+                            return this.shouldSkip(p_159082_, afloat, p_159083_, p_159084_, p_159085_, p_159086_);
+                        });
             }
         }
     }

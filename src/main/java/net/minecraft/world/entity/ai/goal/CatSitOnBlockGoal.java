@@ -46,12 +46,17 @@ public class CatSitOnBlockGoal extends MoveToBlockGoal {
             if (blockstate.is(Blocks.CHEST)) {
                 return ChestBlockEntity.getOpenCount(pLevel, pPos) < 1;
             } else {
-                return blockstate.is(Blocks.FURNACE) && blockstate.getValue(FurnaceBlock.LIT) ? true : blockstate.is(BlockTags.BEDS, (p_25156_) -> {
-                    return p_25156_.<BedPart>getOptionalValue(BedBlock.PART).map((p_148084_) -> {
-                                                                                return p_148084_ != BedPart.HEAD;
-                                                                            })
-                            .orElse(true);
-                });
+                return blockstate.is(Blocks.FURNACE) && blockstate.getValue(FurnaceBlock.LIT)
+                        ? true
+                        : blockstate.is(
+                                BlockTags.BEDS,
+                                p_25156_ -> {
+                                    return p_25156_.<BedPart>getOptionalValue(BedBlock.PART)
+                                            .map(p_148084_ -> {
+                                                return p_148084_ != BedPart.HEAD;
+                                            })
+                                            .orElse(true);
+                                });
             }
         }
     }

@@ -21,9 +21,12 @@ public class FishingRodItem extends Item implements Vanishable {
         if (pPlayer.fishing != null) {
             if (!pLevel.isClientSide) {
                 int i = pPlayer.fishing.retrieve(itemstack);
-                itemstack.hurtAndBreak(i, pPlayer, (p_41288_) -> {
-                    p_41288_.broadcastBreakEvent(pHand);
-                });
+                itemstack.hurtAndBreak(
+                        i,
+                        pPlayer,
+                        p_41288_ -> {
+                            p_41288_.broadcastBreakEvent(pHand);
+                        });
             }
 
             pLevel.playSound((Player) null, pPlayer.sectorPosition(), SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.NEUTRAL, 1.0F, 0.4F / (pLevel.getRandom().nextFloat() * 0.4F + 0.8F));

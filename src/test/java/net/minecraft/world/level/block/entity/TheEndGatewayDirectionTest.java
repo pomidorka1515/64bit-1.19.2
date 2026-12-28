@@ -1,15 +1,17 @@
 package net.minecraft.world.level.block.entity;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
+import net.minecraft.world.phys.Vec3;
+
+import org.junit.jupiter.api.Test;
+
 import java.lang.reflect.Method;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.MathContext;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
-import net.minecraft.world.phys.Vec3;
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class TheEndGatewayDirectionTest {
     private static Vec3 direction(Int1088 x, Int1088 z) throws Exception {
@@ -22,9 +24,10 @@ class TheEndGatewayDirectionTest {
     void wideDirectionsRetainRatioAndUnitLength() throws Exception {
         for (int bit : new int[] {63, 127, 511, 512, 1024, 1086}) {
             BigInteger value = BigInteger.ONE.shiftLeft(bit);
-            for (int sx : new int[] {-1, 1}) for (int sz : new int[] {-1, 1}) {
-                check(value.multiply(BigInteger.valueOf(sx)), value.shiftRight(2).multiply(BigInteger.valueOf(sz)));
-            }
+            for (int sx : new int[] {-1, 1})
+                for (int sz : new int[] {-1, 1}) {
+                    check(value.multiply(BigInteger.valueOf(sx)), value.shiftRight(2).multiply(BigInteger.valueOf(sz)));
+                }
         }
         BigInteger min = BigInteger.ONE.shiftLeft(1087).negate();
         BigInteger max = min.negate().subtract(BigInteger.ONE);

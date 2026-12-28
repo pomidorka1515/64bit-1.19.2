@@ -1,7 +1,5 @@
 package net.minecraft.network.protocol.game;
 
-import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
@@ -11,19 +9,31 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
 
+import java.util.Optional;
+
+import javax.annotation.Nullable;
+
 public class ClientboundRespawnPacket implements Packet<ClientGamePacketListener> {
     private final ResourceKey<DimensionType> dimensionType;
     private final ResourceKey<Level> dimension;
     private final long seed;
     private final GameType playerGameType;
-    @Nullable
-    private final GameType previousPlayerGameType;
+    @Nullable private final GameType previousPlayerGameType;
     private final boolean isDebug;
     private final boolean isFlat;
     private final boolean keepAllPlayerData;
     private final Optional<GlobalPos> lastDeathLocation;
 
-    public ClientboundRespawnPacket(ResourceKey<DimensionType> pDimensionType, ResourceKey<Level> pDimension, long pSeed, GameType pPlayerGameType, @Nullable GameType pPreviousPlayerGameType, boolean pIsDebug, boolean pIsFlat, boolean pKeepAllPlayerData, Optional<GlobalPos> pLastDeathLocation) {
+    public ClientboundRespawnPacket(
+            ResourceKey<DimensionType> pDimensionType,
+            ResourceKey<Level> pDimension,
+            long pSeed,
+            GameType pPlayerGameType,
+            @Nullable GameType pPreviousPlayerGameType,
+            boolean pIsDebug,
+            boolean pIsFlat,
+            boolean pKeepAllPlayerData,
+            Optional<GlobalPos> pLastDeathLocation) {
         this.dimensionType = pDimensionType;
         this.dimension = pDimension;
         this.seed = pSeed;

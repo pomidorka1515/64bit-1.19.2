@@ -1,6 +1,7 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -17,9 +18,11 @@ public class ConstructBeaconTrigger extends SimpleCriterionTrigger<ConstructBeac
     }
 
     public void trigger(ServerPlayer pPlayer, int pLevel) {
-        this.trigger(pPlayer, (p_148028_) -> {
-            return p_148028_.matches(pLevel);
-        });
+        this.trigger(
+                pPlayer,
+                p_148028_ -> {
+                    return p_148028_.matches(pLevel);
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {

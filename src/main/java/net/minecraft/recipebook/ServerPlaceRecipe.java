@@ -2,11 +2,10 @@ package net.minecraft.recipebook;
 
 import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
+
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
-import java.util.Iterator;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.network.protocol.game.ClientboundPlaceGhostRecipePacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -16,7 +15,13 @@ import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
+
 import org.slf4j.Logger;
+
+import java.util.Iterator;
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 public class ServerPlaceRecipe<C extends Container> implements PlaceRecipe<Integer> {
     private static final Logger LOGGER = LogUtils.getLogger();

@@ -4,11 +4,13 @@ import com.google.common.collect.Lists;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
-import java.util.List;
-import java.util.function.Predicate;
+
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.ValidationContext;
+
+import java.util.List;
+import java.util.function.Predicate;
 
 public class AlternativeLootItemCondition implements LootItemCondition {
     final LootItemCondition[] terms;

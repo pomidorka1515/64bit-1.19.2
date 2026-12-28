@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.monster;
 
-import java.util.Collection;
-import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -41,6 +39,10 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
+
+import java.util.Collection;
+
+import javax.annotation.Nullable;
 
 public class Creeper extends Monster implements PowerableMob {
     private static final EntityDataAccessor<Integer> DATA_SWELL_DIR = SynchedEntityData.defineId(Creeper.class, EntityDataSerializers.INT);
@@ -204,9 +206,12 @@ public class Creeper extends Monster implements PowerableMob {
             this.level.playSound(pPlayer, this.sectorPosition(), SoundEvents.FLINTANDSTEEL_USE, this.getSoundSource(), 1.0F, this.random.nextFloat() * 0.4F + 0.8F);
             if (!this.level.isClientSide) {
                 this.ignite();
-                itemstack.hurtAndBreak(1, pPlayer, (p_32290_) -> {
-                    p_32290_.broadcastBreakEvent(pHand);
-                });
+                itemstack.hurtAndBreak(
+                        1,
+                        pPlayer,
+                        p_32290_ -> {
+                            p_32290_.broadcastBreakEvent(pHand);
+                        });
             }
 
             return InteractionResult.sidedSuccess(this.level.isClientSide);
@@ -220,8 +225,7 @@ public class Creeper extends Monster implements PowerableMob {
             Explosion.BlockInteraction explosion$blockinteraction = this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) ? Explosion.BlockInteraction.DESTROY : Explosion.BlockInteraction.NONE;
             float f = this.isPowered() ? 2.0F : 1.0F;
             this.dead = true;
-            this.level.explode(this, this.particlePosition(0.0D, 0.0D, 0.0D), (float) this.explosionRadius * f,
-                    explosion$blockinteraction);
+            this.level.explode(this, this.particlePosition(0.0D, 0.0D, 0.0D), (float) this.explosionRadius * f, explosion$blockinteraction);
             this.discard();
             this.spawnLingeringCloud();
         }

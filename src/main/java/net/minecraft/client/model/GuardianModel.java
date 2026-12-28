@@ -55,7 +55,21 @@ public class GuardianModel extends HierarchicalModel<Guardian> {
     public static LayerDefinition createBodyLayer() {
         MeshDefinition meshdefinition = new MeshDefinition();
         PartDefinition partdefinition = meshdefinition.getRoot();
-        PartDefinition partdefinition1 = partdefinition.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-6.0F, 10.0F, -8.0F, 12.0F, 12.0F, 16.0F).texOffs(0, 28).addBox(-8.0F, 10.0F, -6.0F, 2.0F, 12.0F, 12.0F).texOffs(0, 28).addBox(6.0F, 10.0F, -6.0F, 2.0F, 12.0F, 12.0F, true).texOffs(16, 40).addBox(-6.0F, 8.0F, -6.0F, 12.0F, 2.0F, 12.0F).texOffs(16, 40).addBox(-6.0F, 22.0F, -6.0F, 12.0F, 2.0F, 12.0F), PartPose.ZERO);
+        PartDefinition partdefinition1 =
+                partdefinition.addOrReplaceChild(
+                        "head",
+                        CubeListBuilder.create()
+                                .texOffs(0, 0)
+                                .addBox(-6.0F, 10.0F, -8.0F, 12.0F, 12.0F, 16.0F)
+                                .texOffs(0, 28)
+                                .addBox(-8.0F, 10.0F, -6.0F, 2.0F, 12.0F, 12.0F)
+                                .texOffs(0, 28)
+                                .addBox(6.0F, 10.0F, -6.0F, 2.0F, 12.0F, 12.0F, true)
+                                .texOffs(16, 40)
+                                .addBox(-6.0F, 8.0F, -6.0F, 12.0F, 2.0F, 12.0F)
+                                .texOffs(16, 40)
+                                .addBox(-6.0F, 22.0F, -6.0F, 12.0F, 2.0F, 12.0F),
+                        PartPose.ZERO);
         CubeListBuilder cubelistbuilder = CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, -4.5F, -1.0F, 2.0F, 9.0F, 2.0F);
 
         for (int i = 0; i < 12; ++i) {

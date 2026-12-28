@@ -1,6 +1,5 @@
 package net.minecraft.world.level.levelgen.structure.structures;
 
-import java.util.Map;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
@@ -27,10 +26,47 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
+import java.util.Map;
+
 public class ShipwreckPieces {
     static final BlockPos PIVOT = new BlockPos(4, 0, 15);
-    private static final ResourceLocation[] STRUCTURE_LOCATION_BEACHED = new ResourceLocation[] {new ResourceLocation("shipwreck/with_mast"), new ResourceLocation("shipwreck/sideways_full"), new ResourceLocation("shipwreck/sideways_fronthalf"), new ResourceLocation("shipwreck/sideways_backhalf"), new ResourceLocation("shipwreck/rightsideup_full"), new ResourceLocation("shipwreck/rightsideup_fronthalf"), new ResourceLocation("shipwreck/rightsideup_backhalf"), new ResourceLocation("shipwreck/with_mast_degraded"), new ResourceLocation("shipwreck/rightsideup_full_degraded"), new ResourceLocation("shipwreck/rightsideup_fronthalf_degraded"), new ResourceLocation("shipwreck/rightsideup_backhalf_degraded")};
-    private static final ResourceLocation[] STRUCTURE_LOCATION_OCEAN = new ResourceLocation[] {new ResourceLocation("shipwreck/with_mast"), new ResourceLocation("shipwreck/upsidedown_full"), new ResourceLocation("shipwreck/upsidedown_fronthalf"), new ResourceLocation("shipwreck/upsidedown_backhalf"), new ResourceLocation("shipwreck/sideways_full"), new ResourceLocation("shipwreck/sideways_fronthalf"), new ResourceLocation("shipwreck/sideways_backhalf"), new ResourceLocation("shipwreck/rightsideup_full"), new ResourceLocation("shipwreck/rightsideup_fronthalf"), new ResourceLocation("shipwreck/rightsideup_backhalf"), new ResourceLocation("shipwreck/with_mast_degraded"), new ResourceLocation("shipwreck/upsidedown_full_degraded"), new ResourceLocation("shipwreck/upsidedown_fronthalf_degraded"), new ResourceLocation("shipwreck/upsidedown_backhalf_degraded"), new ResourceLocation("shipwreck/sideways_full_degraded"), new ResourceLocation("shipwreck/sideways_fronthalf_degraded"), new ResourceLocation("shipwreck/sideways_backhalf_degraded"), new ResourceLocation("shipwreck/rightsideup_full_degraded"), new ResourceLocation("shipwreck/rightsideup_fronthalf_degraded"), new ResourceLocation("shipwreck/rightsideup_backhalf_degraded")};
+    private static final ResourceLocation[] STRUCTURE_LOCATION_BEACHED =
+            new ResourceLocation[] {
+                new ResourceLocation("shipwreck/with_mast"),
+                new ResourceLocation("shipwreck/sideways_full"),
+                new ResourceLocation("shipwreck/sideways_fronthalf"),
+                new ResourceLocation("shipwreck/sideways_backhalf"),
+                new ResourceLocation("shipwreck/rightsideup_full"),
+                new ResourceLocation("shipwreck/rightsideup_fronthalf"),
+                new ResourceLocation("shipwreck/rightsideup_backhalf"),
+                new ResourceLocation("shipwreck/with_mast_degraded"),
+                new ResourceLocation("shipwreck/rightsideup_full_degraded"),
+                new ResourceLocation("shipwreck/rightsideup_fronthalf_degraded"),
+                new ResourceLocation("shipwreck/rightsideup_backhalf_degraded")
+            };
+    private static final ResourceLocation[] STRUCTURE_LOCATION_OCEAN =
+            new ResourceLocation[] {
+                new ResourceLocation("shipwreck/with_mast"),
+                new ResourceLocation("shipwreck/upsidedown_full"),
+                new ResourceLocation("shipwreck/upsidedown_fronthalf"),
+                new ResourceLocation("shipwreck/upsidedown_backhalf"),
+                new ResourceLocation("shipwreck/sideways_full"),
+                new ResourceLocation("shipwreck/sideways_fronthalf"),
+                new ResourceLocation("shipwreck/sideways_backhalf"),
+                new ResourceLocation("shipwreck/rightsideup_full"),
+                new ResourceLocation("shipwreck/rightsideup_fronthalf"),
+                new ResourceLocation("shipwreck/rightsideup_backhalf"),
+                new ResourceLocation("shipwreck/with_mast_degraded"),
+                new ResourceLocation("shipwreck/upsidedown_full_degraded"),
+                new ResourceLocation("shipwreck/upsidedown_fronthalf_degraded"),
+                new ResourceLocation("shipwreck/upsidedown_backhalf_degraded"),
+                new ResourceLocation("shipwreck/sideways_full_degraded"),
+                new ResourceLocation("shipwreck/sideways_fronthalf_degraded"),
+                new ResourceLocation("shipwreck/sideways_backhalf_degraded"),
+                new ResourceLocation("shipwreck/rightsideup_full_degraded"),
+                new ResourceLocation("shipwreck/rightsideup_fronthalf_degraded"),
+                new ResourceLocation("shipwreck/rightsideup_backhalf_degraded")
+            };
     static final Map<String, ResourceLocation> MARKERS_TO_LOOT = Map.of("map_chest", BuiltInLootTables.SHIPWRECK_MAP, "treasure_chest", BuiltInLootTables.SHIPWRECK_TREASURE, "supply_chest", BuiltInLootTables.SHIPWRECK_SUPPLY);
 
     public static void addPieces(StructureTemplateManager pStructureTemplateManager, BlockPos pPos, Rotation pRotation, StructurePieceAccessor pPieces, RandomSource pRandom, boolean pIsBeached) {
@@ -47,9 +83,13 @@ public class ShipwreckPieces {
         }
 
         public ShipwreckPiece(StructureTemplateManager pStructureTemplateManager, CompoundTag pTag) {
-            super(StructurePieceType.SHIPWRECK_PIECE, pTag, pStructureTemplateManager, (p_229383_) -> {
-                return makeSettings(Rotation.valueOf(pTag.getString("Rot")));
-            });
+            super(
+                    StructurePieceType.SHIPWRECK_PIECE,
+                    pTag,
+                    pStructureTemplateManager,
+                    p_229383_ -> {
+                        return makeSettings(Rotation.valueOf(pTag.getString("Rot")));
+                    });
             this.isBeached = pTag.getBoolean("isBeached");
         }
 

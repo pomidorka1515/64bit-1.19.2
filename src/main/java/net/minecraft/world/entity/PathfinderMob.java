@@ -57,8 +57,7 @@ public abstract class PathfinderMob extends Mob {
             } else if (this.shouldStayCloseToLeashHolder()) {
                 this.goalSelector.enableControlFlag(Goal.Flag.MOVE);
                 Vec3 step = leashDelta.normalize().scale((double) Math.max(f - 2.0F, 0.0F));
-                this.getNavigation().moveTo(this.sectorPosition().add(step.x, step.y, step.z),
-                        this.followLeashSpeed());
+                this.getNavigation().moveTo(this.sectorPosition().add(step.x, step.y, step.z), this.followLeashSpeed());
             }
         }
     }
@@ -71,6 +70,5 @@ public abstract class PathfinderMob extends Mob {
         return 1.0D;
     }
 
-    protected void onLeashDistance(float pDistance) {
-    }
+    protected void onLeashDistance(float pDistance) {}
 }

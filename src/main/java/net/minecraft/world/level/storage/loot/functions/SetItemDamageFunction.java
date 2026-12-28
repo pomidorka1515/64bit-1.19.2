@@ -4,7 +4,7 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import com.mojang.logging.LogUtils;
-import java.util.Set;
+
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -12,7 +12,10 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
+
 import org.slf4j.Logger;
+
+import java.util.Set;
 
 public class SetItemDamageFunction extends LootItemConditionalFunction {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -47,13 +50,13 @@ public class SetItemDamageFunction extends LootItemConditionalFunction {
     }
 
     public static LootItemConditionalFunction.Builder<?> setDamage(NumberProvider pDamageValue) {
-        return simpleBuilder((p_165441_) -> {
+        return simpleBuilder(p_165441_ -> {
             return new SetItemDamageFunction(p_165441_, pDamageValue, false);
         });
     }
 
     public static LootItemConditionalFunction.Builder<?> setDamage(NumberProvider pDamageValue, boolean pAdd) {
-        return simpleBuilder((p_165438_) -> {
+        return simpleBuilder(p_165438_ -> {
             return new SetItemDamageFunction(p_165438_, pDamageValue, pAdd);
         });
     }

@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.ai.goal;
 
 import java.util.EnumSet;
+
 import javax.annotation.Nullable;
 
 public class WrappedGoal extends Goal {

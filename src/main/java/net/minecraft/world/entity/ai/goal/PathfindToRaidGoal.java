@@ -1,9 +1,7 @@
 package net.minecraft.world.entity.ai.goal;
 
 import com.google.common.collect.Sets;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Set;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
@@ -11,6 +9,10 @@ import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.entity.raid.Raids;
 import net.minecraft.world.phys.SectorVec3;
+
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
 
 public class PathfindToRaidGoal<T extends Raider> extends Goal {
     private static final int RECRUITMENT_SEARCH_TICK_DELAY = 20;
@@ -41,9 +43,7 @@ public class PathfindToRaidGoal<T extends Raider> extends Goal {
 
             if (!this.mob.isPathFinding()) {
                 BlockPos center = raid.getCenter();
-                SectorVec3 target = DefaultRandomPos.getSectorPosTowards(this.mob, 15, 4,
-                        SectorVec3.fromBlockAndFraction(center.getX(), 0.5D, center.getY(), center.getZ(), 0.5D),
-                        (double) ((float) Math.PI / 2F));
+                SectorVec3 target = DefaultRandomPos.getSectorPosTowards(this.mob, 15, 4, SectorVec3.fromBlockAndFraction(center.getX(), 0.5D, center.getY(), center.getZ(), 0.5D), (double) ((float) Math.PI / 2F));
                 if (target != null) {
                     this.mob.getNavigation().moveTo(target, 1.0D);
                 }
@@ -54,9 +54,13 @@ public class PathfindToRaidGoal<T extends Raider> extends Goal {
     private void recruitNearby(Raid pRaid) {
         if (pRaid.isActive()) {
             Set<Raider> set = Sets.newHashSet();
-            List<Raider> list = this.mob.level.getEntitiesOfClass(Raider.class, this.mob.exactBoundingBox().inflate(16.0D), (p_25712_) -> {
-                return !p_25712_.hasActiveRaid() && Raids.canJoinRaid(p_25712_, pRaid);
-            });
+            List<Raider> list =
+                    this.mob.level.getEntitiesOfClass(
+                            Raider.class,
+                            this.mob.exactBoundingBox().inflate(16.0D),
+                            p_25712_ -> {
+                                return !p_25712_.hasActiveRaid() && Raids.canJoinRaid(p_25712_, pRaid);
+                            });
             set.addAll(list);
 
             for (Raider raider : set) {

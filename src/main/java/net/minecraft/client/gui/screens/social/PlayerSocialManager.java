@@ -4,15 +4,17 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.UserApiService;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
+
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 @OnlyIn(Dist.CLIENT)
 public class PlayerSocialManager {
@@ -75,9 +77,7 @@ public class PlayerSocialManager {
         if (gameprofile.isComplete()) {
             this.discoveredNamesToUUID.put(gameprofile.getName(), gameprofile.getId());
         }
-
     }
 
-    public void removePlayer(UUID pId) {
-    }
+    public void removePlayer(UUID pId) {}
 }

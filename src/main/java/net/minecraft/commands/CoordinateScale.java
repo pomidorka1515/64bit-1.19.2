@@ -12,8 +12,7 @@ public final class CoordinateScale {
     private CoordinateScale() {}
 
     public static SectorVec3 scale(SectorVec3 position, double scale) {
-        if (!(scale > 0.0D) || !Double.isFinite(scale))
-            throw new IllegalArgumentException("Invalid dimension scale: " + scale);
+        if (!(scale > 0.0D) || !Double.isFinite(scale)) throw new IllegalArgumentException("Invalid dimension scale: " + scale);
         Axis x = scaleAxis(position.blockX(), position.subX(), scale);
         Axis z = scaleAxis(position.blockZ(), position.subZ(), scale);
         return SectorVec3.fromBlockAndFraction(x.block, x.fraction, position.y(), z.block, z.fraction);
@@ -36,7 +35,7 @@ public final class CoordinateScale {
         long[] fractional = new long[WORDS];
         if (fraction != 0.0D) {
             long bits = Double.doubleToRawLongBits(fraction);
-            int exponent = (int)((bits >>> 52) & 0x7ff);
+            int exponent = (int) ((bits >>> 52) & 0x7ff);
             long significand = bits & 0xfffffffffffffL;
             if (exponent != 0) significand |= 1L << 52;
             putBits(fractional, significand, exponent == 0 ? 0 : exponent - 1);
@@ -57,7 +56,7 @@ public final class CoordinateScale {
             }
         }
         long bits = Double.doubleToRawLongBits(scale);
-        int exponent = (int)((bits >>> 52) & 0x7ff);
+        int exponent = (int) ((bits >>> 52) & 0x7ff);
         long factor = bits & 0xfffffffffffffL;
         if (exponent != 0) factor |= 1L << 52;
         int shift = FRACTION_BITS - (exponent == 0 ? -1074 : exponent - 1075);
@@ -66,8 +65,7 @@ public final class CoordinateScale {
             long word = magnitude[i];
             long low = word * factor;
             long sum = low + carry;
-            carry = Math.multiplyHigh(word, factor) + (word < 0 ? factor : 0)
-                    + (Long.compareUnsigned(sum, low) < 0 ? 1 : 0);
+            carry = Math.multiplyHigh(word, factor) + (word < 0 ? factor : 0) + (Long.compareUnsigned(sum, low) < 0 ? 1 : 0);
             magnitude[i] = sum;
         }
         long[] whole = new long[Int1088.LIMBS];
@@ -138,7 +136,7 @@ public final class CoordinateScale {
         for (int i = 0; i < count; i++) significand = (significand << 1) | (bit(words, high - i) ? 1 : 0);
         int guard = high - count;
         if (bit(words, guard) && (anyBelow(words, guard) || (significand & 1) != 0)) significand++;
-        return Math.scalb((double)significand, high - count + 1 - shift);
+        return Math.scalb((double) significand, high - count + 1 - shift);
     }
 
     private static double complementedFraction(long[] words, int shift) {

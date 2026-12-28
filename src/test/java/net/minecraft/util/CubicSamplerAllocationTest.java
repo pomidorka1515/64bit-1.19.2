@@ -1,16 +1,18 @@
 package net.minecraft.util;
 
-import java.lang.management.ManagementFactory;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.minecraft.core.Int1088;
 import net.minecraft.world.phys.ExactVec3;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
+
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.lang.management.ManagementFactory;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
 
 class CubicSamplerAllocationTest {
     private static final double[] KERNEL = {0, 1, 4, 6, 4, 1, 0};
@@ -20,22 +22,27 @@ class CubicSamplerAllocationTest {
     void scalarAccumulationMatchesFrozenVectorFormulaAndEveryCallback() {
         Random random = new Random(481623);
         for (int run = 0; run < 300; ++run) {
-            Vec3 position = new Vec3(random.nextDouble() * 200 - 100,
-                    random.nextDouble() * 400 - 200, random.nextDouble() * 200 - 100);
+            Vec3 position = new Vec3(random.nextDouble() * 200 - 100, random.nextDouble() * 400 - 200, random.nextDouble() * 200 - 100);
             Vec3[] samples = new Vec3[216];
             for (int i = 0; i < samples.length; ++i) {
                 samples[i] = new Vec3(component(random, run), component(random, run), component(random, run));
             }
             List<String> expectedCalls = new ArrayList<>();
             List<String> actualCalls = new ArrayList<>();
-            Vec3 expected = reference(position, (x, y, z) -> {
-                expectedCalls.add(x + ":" + y + ":" + z);
-                return samples[expectedCalls.size() - 1];
-            });
-            Vec3 actual = CubicSampler.gaussianSampleVec3(position, (x, y, z) -> {
-                actualCalls.add(x + ":" + y + ":" + z);
-                return samples[actualCalls.size() - 1];
-            });
+            Vec3 expected =
+                    reference(
+                            position,
+                            (x, y, z) -> {
+                                expectedCalls.add(x + ":" + y + ":" + z);
+                                return samples[expectedCalls.size() - 1];
+                            });
+            Vec3 actual =
+                    CubicSampler.gaussianSampleVec3(
+                            position,
+                            (x, y, z) -> {
+                                actualCalls.add(x + ":" + y + ":" + z);
+                                return samples[actualCalls.size() - 1];
+                            });
             assertEquals(216, actualCalls.size());
             assertEquals(expectedCalls, actualCalls);
             assertBits(expected, actual);
@@ -57,15 +64,16 @@ class CubicSamplerAllocationTest {
 
     @Test
     void specializedWeightedResultPreservesExactAccumulator() {
-        SectorVec3 exact = SectorVec3.fromBlockAndFraction(Int1088.ONE.shiftLeftSaturated(160),
-                .25, 70, Int1088.fromLong(-19), .5);
+        SectorVec3 exact = SectorVec3.fromBlockAndFraction(Int1088.ONE.shiftLeftSaturated(160), .25, 70, Int1088.fromLong(-19), .5);
         Vec3 position = new Vec3(.25, -.75, .5);
-        CubicSampler.Vec3Fetcher fetcher = (x, y, z) -> new Vec3(x, y, z) {
-            @Override
-            public Vec3 scale(double factor) {
-                return new ExactVec3(exact);
-            }
-        };
+        CubicSampler.Vec3Fetcher fetcher =
+                (x, y, z) ->
+                        new Vec3(x, y, z) {
+                            @Override
+                            public Vec3 scale(double factor) {
+                                return new ExactVec3(exact);
+                            }
+                        };
         Vec3 expected = reference(position, fetcher);
         Vec3 actual = CubicSampler.gaussianSampleVec3(position, fetcher);
         assertBits(expected, actual);
@@ -76,42 +84,47 @@ class CubicSamplerAllocationTest {
     @Test
     void nestedSamplingAndExceptionsKeepCallbackSemantics() {
         Vec3 position = new Vec3(-.25, .5, 1.75);
-        CubicSampler.Vec3Fetcher nested = (x, y, z) ->
-                CubicSampler.gaussianSampleVec3(Vec3.ZERO, (a, b, c) -> new Vec3(x, y, z));
+        CubicSampler.Vec3Fetcher nested = (x, y, z) -> CubicSampler.gaussianSampleVec3(Vec3.ZERO, (a, b, c) -> new Vec3(x, y, z));
         assertBits(reference(position, nested), CubicSampler.gaussianSampleVec3(position, nested));
         RuntimeException failure = new RuntimeException("sample");
         int[] calls = {0};
-        assertSame(failure, assertThrows(RuntimeException.class, () ->
-                CubicSampler.gaussianSampleVec3(position, (x, y, z) -> {
-                    if (++calls[0] == 17) throw failure;
-                    return Vec3.ZERO;
-                })));
+        assertSame(
+                failure,
+                assertThrows(
+                        RuntimeException.class,
+                        () ->
+                                CubicSampler.gaussianSampleVec3(
+                                        position,
+                                        (x, y, z) -> {
+                                            if (++calls[0] == 17) throw failure;
+                                            return Vec3.ZERO;
+                                        })));
         assertEquals(17, calls[0]);
     }
 
     private static double component(Random random, int run) {
         if (run % 10 == 0) {
-            double[] special = {0.0, -0.0, Double.MIN_VALUE, -Double.MIN_VALUE,
-                    Double.MAX_VALUE, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NaN};
+            double[] special = {0.0, -0.0, Double.MIN_VALUE, -Double.MIN_VALUE, Double.MAX_VALUE, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NaN};
             return special[random.nextInt(special.length)];
         }
         return Math.scalb(random.nextDouble() * 2 - 1, random.nextInt(100) - 50);
     }
 
     private static CubicSampler.Vec3Fetcher specializedFetcher(int[] calls) {
-        return (x, y, z) -> new Vec3(x, y, z) {
-            @Override
-            public Vec3 scale(double factor) {
-                ++calls[0];
-                return new Vec3(x * factor, y * factor, z * factor) {
+        return (x, y, z) ->
+                new Vec3(x, y, z) {
                     @Override
-                    public Vec3 add(double a, double b, double c) {
+                    public Vec3 scale(double factor) {
                         ++calls[0];
-                        return super.add(a, b, c);
+                        return new Vec3(x * factor, y * factor, z * factor) {
+                            @Override
+                            public Vec3 add(double a, double b, double c) {
+                                ++calls[0];
+                                return super.add(a, b, c);
+                            }
+                        };
                     }
                 };
-            }
-        };
     }
 
     private static void assertBits(Vec3 expected, Vec3 actual) {

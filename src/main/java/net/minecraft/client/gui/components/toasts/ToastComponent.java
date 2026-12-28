@@ -3,17 +3,20 @@ package net.minecraft.client.gui.components.toasts;
 import com.google.common.collect.Queues;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.ArrayList;
-import java.util.BitSet;
-import java.util.Deque;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.ArrayList;
+import java.util.BitSet;
+import java.util.Deque;
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class ToastComponent extends GuiComponent {
@@ -31,7 +34,7 @@ public class ToastComponent extends GuiComponent {
     public void render(PoseStack pPoseStack) {
         if (!this.minecraft.options.hideGui) {
             int i = this.minecraft.getWindow().getGuiScaledWidth();
-            this.visible.removeIf((p_243286_) -> {
+            this.visible.removeIf(p_243286_ -> {
                 if (p_243286_ != null && p_243286_.render(i, pPoseStack)) {
                     this.occupiedSlots.clear(p_243286_.index, p_243286_.index + p_243286_.slotCount);
                     return true;
@@ -40,7 +43,7 @@ public class ToastComponent extends GuiComponent {
                 }
             });
             if (!this.queued.isEmpty() && this.freeSlots() > 0) {
-                this.queued.removeIf((p_243239_) -> {
+                this.queued.removeIf(p_243239_ -> {
                     int j = p_243239_.slotCount();
                     int k = this.findFreeIndex(j);
                     if (k != -1) {

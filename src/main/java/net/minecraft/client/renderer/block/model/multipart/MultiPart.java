@@ -8,14 +8,7 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import com.mojang.datafixers.util.Pair;
-import java.lang.reflect.Type;
-import java.util.Collection;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.renderer.block.model.BlockModelDefinition;
 import net.minecraft.client.renderer.block.model.MultiVariant;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -31,6 +24,16 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.lang.reflect.Type;
+import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class MultiPart implements UnbakedModel {
@@ -72,16 +75,18 @@ public class MultiPart implements UnbakedModel {
     }
 
     public Collection<ResourceLocation> getDependencies() {
-        return this.getSelectors().stream().flatMap((p_111969_) -> {
-                                               return p_111969_.getVariant().getDependencies().stream();
-                                           })
+        return this.getSelectors().stream()
+                .flatMap(p_111969_ -> {
+                    return p_111969_.getVariant().getDependencies().stream();
+                })
                 .collect(Collectors.toSet());
     }
 
     public Collection<Material> getMaterials(Function<ResourceLocation, UnbakedModel> pModelGetter, Set<Pair<String, String>> pMissingTextureErrors) {
-        return this.getSelectors().stream().flatMap((p_111981_) -> {
-                                               return p_111981_.getVariant().getMaterials(pModelGetter, pMissingTextureErrors).stream();
-                                           })
+        return this.getSelectors().stream()
+                .flatMap(p_111981_ -> {
+                    return p_111981_.getVariant().getMaterials(pModelGetter, pMissingTextureErrors).stream();
+                })
                 .collect(Collectors.toSet());
     }
 

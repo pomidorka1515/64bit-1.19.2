@@ -1,16 +1,20 @@
 package net.minecraft.world.level.levelgen.synth;
 
 import static org.junit.jupiter.api.Assertions.*;
-import java.nio.file.Path;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
 
 class GeneratorConfigTest {
     @TempDir Path directory;
 
-    @Test void allCombinationsPersistToCompressedNbt() throws Exception {
+    @Test
+    void allCombinationsPersistToCompressedNbt() throws Exception {
         for (GeneratorMode mode : GeneratorMode.values()) {
             for (CoordinatePrecision precision : CoordinatePrecision.values()) {
                 GeneratorConfig expected = new GeneratorConfig(mode, precision);
@@ -29,7 +33,8 @@ class GeneratorConfigTest {
         }
     }
 
-    @Test void migrateAllLegacyRepresentations() {
+    @Test
+    void migrateAllLegacyRepresentations() {
         String[] values = {"32bit", "64bit", "off", "64bit-precise", "32bit-hybrid", "true", "false"};
         GeneratorMode[] modes = {GeneratorMode.BIT_32, GeneratorMode.BIT_64, GeneratorMode.PATCHED, GeneratorMode.PATCHED, GeneratorMode.BIT_32, GeneratorMode.BIT_32, GeneratorMode.BIT_64};
         for (int i = 0; i < values.length; i++) {
@@ -44,7 +49,8 @@ class GeneratorConfigTest {
         }
     }
 
-    @Test void independentFieldsTakePrecedenceAndInvalidFieldsUseDefaults() {
+    @Test
+    void independentFieldsTakePrecedenceAndInvalidFieldsUseDefaults() {
         CompoundTag tag = new CompoundTag();
         tag.putString("FarlandsMode", "64bit-precise");
         tag.putString("GeneratorMode", "64bit");
@@ -55,7 +61,8 @@ class GeneratorConfigTest {
         assertEquals(GeneratorConfig.DEFAULT, GeneratorConfig.read(new CompoundTag()));
     }
 
-    @Test void scopesAndAsyncTasksKeepIndependentSnapshots() {
+    @Test
+    void scopesAndAsyncTasksKeepIndependentSnapshots() {
         GeneratorConfig first = new GeneratorConfig(GeneratorMode.BIT_32, CoordinatePrecision.PRECISE);
         GeneratorConfig second = new GeneratorConfig(GeneratorMode.BIT_64, CoordinatePrecision.LOSSY);
         java.util.function.Supplier<GeneratorConfig> task;

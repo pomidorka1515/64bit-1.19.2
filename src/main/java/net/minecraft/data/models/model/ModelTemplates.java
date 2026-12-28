@@ -1,8 +1,9 @@
 package net.minecraft.data.models.model;
 
+import net.minecraft.resources.ResourceLocation;
+
 import java.util.Optional;
 import java.util.stream.IntStream;
-import net.minecraft.resources.ResourceLocation;
 
 public class ModelTemplates {
     public static final ModelTemplate CUBE = create("cube", TextureSlot.PARTICLE, TextureSlot.NORTH, TextureSlot.SOUTH, TextureSlot.EAST, TextureSlot.WEST, TextureSlot.UP, TextureSlot.DOWN);
@@ -77,12 +78,14 @@ public class ModelTemplates {
     public static final ModelTemplate STAINED_GLASS_PANE_SIDE_ALT = create("template_glass_pane_side_alt", "_side_alt", TextureSlot.PANE, TextureSlot.EDGE);
     public static final ModelTemplate COMMAND_BLOCK = create("template_command_block", TextureSlot.FRONT, TextureSlot.BACK, TextureSlot.SIDE);
     public static final ModelTemplate ANVIL = create("template_anvil", TextureSlot.TOP);
-    public static final ModelTemplate[] STEMS = IntStream.range(0, 8).mapToObj((p_125729_) -> {
-                                                                         return create("stem_growth" + p_125729_, "_stage" + p_125729_, TextureSlot.STEM);
-                                                                     })
-                                                        .toArray((p_125718_) -> {
-                                                            return new ModelTemplate[p_125718_];
-                                                        });
+    public static final ModelTemplate[] STEMS =
+            IntStream.range(0, 8)
+                    .mapToObj(p_125729_ -> {
+                        return create("stem_growth" + p_125729_, "_stage" + p_125729_, TextureSlot.STEM);
+                    })
+                    .toArray(p_125718_ -> {
+                        return new ModelTemplate[p_125718_];
+                    });
     public static final ModelTemplate ATTACHED_STEM = create("stem_fruit", TextureSlot.STEM, TextureSlot.UPPER_STEM);
     public static final ModelTemplate CROP = create("crop", TextureSlot.CROP);
     public static final ModelTemplate FARMLAND = create("template_farmland", TextureSlot.DIRT, TextureSlot.TOP);

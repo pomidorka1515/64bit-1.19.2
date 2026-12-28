@@ -42,9 +42,7 @@ public class BoatDispenseItemBehavior extends DefaultDispenseItemBehavior {
             d3 = 0.0D;
         }
 
-        SectorVec3 position = SectorVec3.fromBlockAndFraction(sourcePos.getX(),
-                0.5D + (double) ((float) direction.getStepX() * 1.125F), d1 + d3,
-                sourcePos.getZ(), 0.5D + (double) ((float) direction.getStepZ() * 1.125F));
+        SectorVec3 position = SectorVec3.fromBlockAndFraction(sourcePos.getX(), 0.5D + (double) ((float) direction.getStepX() * 1.125F), d1 + d3, sourcePos.getZ(), 0.5D + (double) ((float) direction.getStepZ() * 1.125F));
         Boat boat = this.isChestBoat ? new ChestBoat(level, position) : new Boat(level, position);
         boat.setType(this.type);
         boat.setYRot(direction.toYRot());

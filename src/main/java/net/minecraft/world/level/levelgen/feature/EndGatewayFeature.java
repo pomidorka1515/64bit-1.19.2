@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -26,13 +27,15 @@ public class EndGatewayFeature extends Feature<EndGatewayConfiguration> {
             if (flag && flag1 && flag2) {
                 BlockPos blockpos2 = blockpos1.immutable();
                 this.setBlock(worldgenlevel, blockpos2, Blocks.END_GATEWAY.defaultBlockState());
-                endgatewayconfiguration.getExit().ifPresent((p_65699_) -> {
-                    BlockEntity blockentity = worldgenlevel.getBlockEntity(blockpos2);
-                    if (blockentity instanceof TheEndGatewayBlockEntity theendgatewayblockentity) {
-                        theendgatewayblockentity.setExitPosition(p_65699_, endgatewayconfiguration.isExitExact());
-                        blockentity.setChanged();
-                    }
-                });
+                endgatewayconfiguration
+                        .getExit()
+                        .ifPresent(p_65699_ -> {
+                            BlockEntity blockentity = worldgenlevel.getBlockEntity(blockpos2);
+                            if (blockentity instanceof TheEndGatewayBlockEntity theendgatewayblockentity) {
+                                theendgatewayblockentity.setExitPosition(p_65699_, endgatewayconfiguration.isExitExact());
+                                blockentity.setChanged();
+                            }
+                        });
             } else if (flag1) {
                 this.setBlock(worldgenlevel, blockpos1, Blocks.AIR.defaultBlockState());
             } else if (flag3 && flag && flag2) {

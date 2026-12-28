@@ -1,9 +1,11 @@
 package net.minecraft.sounds;
 
 import com.google.common.collect.ImmutableList;
-import java.util.stream.IntStream;
+
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
+
+import java.util.stream.IntStream;
 
 public class SoundEvents {
     public static final SoundEvent ALLAY_AMBIENT_WITH_ITEM = register("entity.allay.ambient_with_item");
@@ -1331,9 +1333,10 @@ public class SoundEvents {
     }
 
     private static ImmutableList<SoundEvent> registerGoatHornSoundVariants() {
-        return IntStream.range(0, 8).mapToObj((p_215784_) -> {
-                                        return register("item.goat_horn.sound." + p_215784_);
-                                    })
+        return IntStream.range(0, 8)
+                .mapToObj(p_215784_ -> {
+                    return register("item.goat_horn.sound." + p_215784_);
+                })
                 .collect(ImmutableList.toImmutableList());
     }
 }

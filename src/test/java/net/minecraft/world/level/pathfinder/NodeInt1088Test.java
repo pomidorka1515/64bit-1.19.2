@@ -4,10 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import io.netty.buffer.Unpooled;
-import java.util.HashSet;
+
 import net.minecraft.core.Int1088;
 import net.minecraft.network.FriendlyByteBuf;
+
 import org.junit.jupiter.api.Test;
+
+import java.util.HashSet;
 
 class NodeInt1088Test {
     @Test

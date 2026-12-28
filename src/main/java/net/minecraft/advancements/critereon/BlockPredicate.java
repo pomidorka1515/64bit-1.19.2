@@ -6,8 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
-import java.util.Set;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
@@ -19,12 +18,14 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.Set;
+
+import javax.annotation.Nullable;
+
 public class BlockPredicate {
     public static final BlockPredicate ANY = new BlockPredicate((TagKey<Block>) null, (Set<Block>) null, StatePropertiesPredicate.ANY, NbtPredicate.ANY);
-    @Nullable
-    private final TagKey<Block> tag;
-    @Nullable
-    private final Set<Block> blocks;
+    @Nullable private final TagKey<Block> tag;
+    @Nullable private final Set<Block> blocks;
     private final StatePropertiesPredicate properties;
     private final NbtPredicate nbt;
 
@@ -72,9 +73,12 @@ public class BlockPredicate {
 
                 for (JsonElement jsonelement : jsonarray) {
                     ResourceLocation resourcelocation = new ResourceLocation(GsonHelper.convertToString(jsonelement, "block"));
-                    builder.add(Registry.BLOCK.getOptional(resourcelocation).orElseThrow(() -> {
-                        return new JsonSyntaxException("Unknown block id '" + resourcelocation + "'");
-                    }));
+                    builder.add(
+                            Registry.BLOCK
+                                    .getOptional(resourcelocation)
+                                    .orElseThrow(() -> {
+                                        return new JsonSyntaxException("Unknown block id '" + resourcelocation + "'");
+                                    }));
                 }
 
                 set = builder.build();
@@ -119,15 +123,12 @@ public class BlockPredicate {
     }
 
     public static class Builder {
-        @Nullable
-        private Set<Block> blocks;
-        @Nullable
-        private TagKey<Block> tag;
+        @Nullable private Set<Block> blocks;
+        @Nullable private TagKey<Block> tag;
         private StatePropertiesPredicate properties = StatePropertiesPredicate.ANY;
         private NbtPredicate nbt = NbtPredicate.ANY;
 
-        private Builder() {
-        }
+        private Builder() {}
 
         public static BlockPredicate.Builder block() {
             return new BlockPredicate.Builder();

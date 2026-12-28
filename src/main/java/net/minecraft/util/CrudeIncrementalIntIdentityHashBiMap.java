@@ -2,10 +2,13 @@ package net.minecraft.util;
 
 import com.google.common.base.Predicates;
 import com.google.common.collect.Iterators;
+
+import net.minecraft.core.IdMap;
+
 import java.util.Arrays;
 import java.util.Iterator;
+
 import javax.annotation.Nullable;
-import net.minecraft.core.IdMap;
 
 public class CrudeIncrementalIntIdentityHashBiMap<K> implements IdMap<K> {
     private static final int NOT_FOUND = -1;
@@ -92,8 +95,7 @@ public class CrudeIncrementalIntIdentityHashBiMap<K> implements IdMap<K> {
         int i = Math.max(pIntKey, this.size + 1);
         if ((float) i >= (float) this.keys.length * 0.8F) {
             int j;
-            for (j = this.keys.length << 1; j < pIntKey; j <<= 1) {
-            }
+            for (j = this.keys.length << 1; j < pIntKey; j <<= 1) {}
 
             this.grow(j);
         }

@@ -1,7 +1,9 @@
 package com.mojang.realmsclient.gui.screens;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
+
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.CommonComponents;
@@ -29,16 +31,37 @@ public class RealmsLongConfirmationScreen extends RealmsScreen {
 
     public void init() {
         if (this.yesNoQuestion) {
-            this.addRenderableWidget(new Button(this.width / 2 - 105, row(8), 100, 20, CommonComponents.GUI_YES, (p_88751_) -> {
-                this.callback.accept(true);
-            }));
-            this.addRenderableWidget(new Button(this.width / 2 + 5, row(8), 100, 20, CommonComponents.GUI_NO, (p_88749_) -> {
-                this.callback.accept(false);
-            }));
+            this.addRenderableWidget(
+                    new Button(
+                            this.width / 2 - 105,
+                            row(8),
+                            100,
+                            20,
+                            CommonComponents.GUI_YES,
+                            p_88751_ -> {
+                                this.callback.accept(true);
+                            }));
+            this.addRenderableWidget(
+                    new Button(
+                            this.width / 2 + 5,
+                            row(8),
+                            100,
+                            20,
+                            CommonComponents.GUI_NO,
+                            p_88749_ -> {
+                                this.callback.accept(false);
+                            }));
         } else {
-            this.addRenderableWidget(new Button(this.width / 2 - 50, row(8), 100, 20, Component.translatable("mco.gui.ok"), (p_88746_) -> {
-                this.callback.accept(true);
-            }));
+            this.addRenderableWidget(
+                    new Button(
+                            this.width / 2 - 50,
+                            row(8),
+                            100,
+                            20,
+                            Component.translatable("mco.gui.ok"),
+                            p_88746_ -> {
+                                this.callback.accept(true);
+                            }));
         }
     }
 

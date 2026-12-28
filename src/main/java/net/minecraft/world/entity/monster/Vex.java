@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.monster;
 
-import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -39,15 +37,17 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.EnumSet;
+
+import javax.annotation.Nullable;
+
 public class Vex extends Monster {
     public static final float FLAP_DEGREES_PER_TICK = 45.836624F;
     public static final int TICKS_PER_FLAP = Mth.ceil(3.9269907F);
     protected static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(Vex.class, EntityDataSerializers.BYTE);
     private static final int FLAG_IS_CHARGING = 1;
-    @Nullable
-    Mob owner;
-    @Nullable
-    private BlockPos boundOrigin;
+    @Nullable Mob owner;
+    @Nullable private BlockPos boundOrigin;
     private boolean hasLimitedLife;
     private int limitedLifeTicks;
 
@@ -319,8 +319,7 @@ public class Vex extends Monster {
             for (int i = 0; i < 3; ++i) {
                 BlockPos blockpos1 = blockpos.offset(Vex.this.random.nextInt(15) - 7, Vex.this.random.nextInt(11) - 5, Vex.this.random.nextInt(15) - 7);
                 if (Vex.this.level.isEmptyBlock(blockpos1)) {
-                    net.minecraft.world.phys.SectorVec3 target = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos1.getX(), 0.5D,
-                            (double) blockpos1.getY() + 0.5D, blockpos1.getZ(), 0.5D);
+                    net.minecraft.world.phys.SectorVec3 target = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos1.getX(), 0.5D, (double) blockpos1.getY() + 0.5D, blockpos1.getZ(), 0.5D);
                     Vex.this.moveControl.setWantedPosition(target, 0.25D);
                     if (Vex.this.getTarget() == null) {
                         Vex.this.getLookControl().setLookAtExact(target, 180.0F, 20.0F);

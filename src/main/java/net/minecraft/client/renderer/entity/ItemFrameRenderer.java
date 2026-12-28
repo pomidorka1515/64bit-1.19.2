@@ -2,7 +2,7 @@ package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Vector3f;
-import java.util.OptionalInt;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
@@ -26,6 +26,8 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.OptionalInt;
 
 @OnlyIn(Dist.CLIENT)
 public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T> {
@@ -65,7 +67,9 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T> {
             ModelResourceLocation modelresourcelocation = this.getFrameModelResourceLoc(pEntity, itemstack);
             pMatrixStack.pushPose();
             pMatrixStack.translate(-0.5D, -0.5D, -0.5D);
-            this.blockRenderer.getModelRenderer().renderModel(pMatrixStack.last(), pBuffer.getBuffer(Sheets.solidBlockSheet()), (BlockState) null, modelmanager.getModel(modelresourcelocation), 1.0F, 1.0F, 1.0F, pPackedLight, OverlayTexture.NO_OVERLAY);
+            this.blockRenderer
+                    .getModelRenderer()
+                    .renderModel(pMatrixStack.last(), pBuffer.getBuffer(Sheets.solidBlockSheet()), (BlockState) null, modelmanager.getModel(modelresourcelocation), 1.0F, 1.0F, 1.0F, pPackedLight, OverlayTexture.NO_OVERLAY);
             pMatrixStack.popPose();
         }
 

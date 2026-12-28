@@ -2,12 +2,7 @@ package net.minecraft.world.level.levelgen;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
-import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
-import java.util.stream.Collectors;
-import java.util.stream.StreamSupport;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
@@ -30,18 +25,31 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
+
 public class DebugLevelSource extends ChunkGenerator {
-    public static final Codec<DebugLevelSource> CODEC = RecordCodecBuilder.create((p_208215_) -> {
-        return commonCodec(p_208215_).and(RegistryOps.retrieveRegistry(Registry.BIOME_REGISTRY).forGetter((p_208210_) -> {
-                                         return p_208210_.biomes;
-                                     }))
-                .apply(p_208215_, p_208215_.stable(DebugLevelSource::new));
-    });
+    public static final Codec<DebugLevelSource> CODEC =
+            RecordCodecBuilder.create(p_208215_ -> {
+                return commonCodec(p_208215_)
+                        .and(
+                                RegistryOps.retrieveRegistry(Registry.BIOME_REGISTRY)
+                                        .forGetter(p_208210_ -> {
+                                            return p_208210_.biomes;
+                                        }))
+                        .apply(p_208215_, p_208215_.stable(DebugLevelSource::new));
+            });
     private static final int BLOCK_MARGIN = 2;
-    private static final List<BlockState> ALL_BLOCKS = StreamSupport.stream(Registry.BLOCK.spliterator(), false).flatMap((p_208208_) -> {
-                                                                                                                    return p_208208_.getStateDefinition().getPossibleStates().stream();
-                                                                                                                })
-                                                               .collect(Collectors.toList());
+    private static final List<BlockState> ALL_BLOCKS =
+            StreamSupport.stream(Registry.BLOCK.spliterator(), false)
+                    .flatMap(p_208208_ -> {
+                        return p_208208_.getStateDefinition().getPossibleStates().stream();
+                    })
+                    .collect(Collectors.toList());
     private static final int GRID_WIDTH = Mth.ceil(Mth.sqrt((float) ALL_BLOCKS.size()));
     private static final int GRID_HEIGHT = Mth.ceil((float) ALL_BLOCKS.size() / (float) GRID_WIDTH);
     protected static final BlockState AIR = Blocks.AIR.defaultBlockState();
@@ -63,8 +71,7 @@ public class DebugLevelSource extends ChunkGenerator {
         return CODEC;
     }
 
-    public void buildSurface(WorldGenRegion pLevel, StructureManager pStructureManager, RandomState pRandom, ChunkAccess pChunk) {
-    }
+    public void buildSurface(WorldGenRegion pLevel, StructureManager pStructureManager, RandomState pRandom, ChunkAccess pChunk) {}
 
     public void applyBiomeDecoration(WorldGenLevel pLevel, ChunkAccess pChunk, StructureManager pStructureManager) {
         BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
@@ -96,8 +103,7 @@ public class DebugLevelSource extends ChunkGenerator {
         return new NoiseColumn(0, new BlockState[0]);
     }
 
-    public void addDebugScreenInfo(List<String> pInfo, RandomState pRandom, BlockPos pPos) {
-    }
+    public void addDebugScreenInfo(List<String> pInfo, RandomState pRandom, BlockPos pPos) {}
 
     public static BlockState getBlockStateFor(long pChunkX, long pChunkZ) {
         BlockState blockstate = AIR;
@@ -115,11 +121,9 @@ public class DebugLevelSource extends ChunkGenerator {
         return blockstate;
     }
 
-    public void applyCarvers(WorldGenRegion pLevel, long pSeed, RandomState pRandom, BiomeManager pBiomeManager, StructureManager pStructureManager, ChunkAccess pChunk, GenerationStep.Carving pStep) {
-    }
+    public void applyCarvers(WorldGenRegion pLevel, long pSeed, RandomState pRandom, BiomeManager pBiomeManager, StructureManager pStructureManager, ChunkAccess pChunk, GenerationStep.Carving pStep) {}
 
-    public void spawnOriginalMobs(WorldGenRegion pLevel) {
-    }
+    public void spawnOriginalMobs(WorldGenRegion pLevel) {}
 
     public int getMinY() {
         return 0;

@@ -4,15 +4,9 @@ import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Pair;
+
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import java.util.Comparator;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,7 +19,6 @@ import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.NumericTag;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.entity.Entity;
@@ -51,10 +44,20 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.SectorVec3;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BitSetDiscreteVoxelShape;
 import net.minecraft.world.phys.shapes.DiscreteVoxelShape;
+
+import java.util.Comparator;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
 
 public class StructureTemplate {
     public static final String PALETTE_TAG = "palette";
@@ -123,7 +126,11 @@ public class StructureTemplate {
         }
     }
 
-    private static void addToLists(StructureTemplate.StructureBlockInfo pBlockInfo, List<StructureTemplate.StructureBlockInfo> pNormalBlocks, List<StructureTemplate.StructureBlockInfo> pBlocksWithNbt, List<StructureTemplate.StructureBlockInfo> pBlocksWithSpecialShape) {
+    private static void addToLists(
+            StructureTemplate.StructureBlockInfo pBlockInfo,
+            List<StructureTemplate.StructureBlockInfo> pNormalBlocks,
+            List<StructureTemplate.StructureBlockInfo> pBlocksWithNbt,
+            List<StructureTemplate.StructureBlockInfo> pBlocksWithSpecialShape) {
         if (pBlockInfo.nbt != null) {
             pBlocksWithNbt.add(pBlockInfo);
         } else if (!pBlockInfo.state.getBlock().hasDynamicShape() && pBlockInfo.state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)) {
@@ -133,16 +140,19 @@ public class StructureTemplate {
         }
     }
 
-    private static List<StructureTemplate.StructureBlockInfo> buildInfoList(List<StructureTemplate.StructureBlockInfo> pNormalBlocks, List<StructureTemplate.StructureBlockInfo> pBlocksWithNbt, List<StructureTemplate.StructureBlockInfo> pBlocksWithSpecialShape) {
-        Comparator<StructureTemplate.StructureBlockInfo> comparator = Comparator.<StructureTemplate.StructureBlockInfo>comparingInt((p_74641_) -> {
-                                                                                    return p_74641_.pos.getY();
-                                                                                })
-                                                                              .thenComparing((p_74637_) -> {
-                                                                                  return p_74637_.pos.getX();
-                                                                              })
-                                                                              .thenComparing((p_74572_) -> {
-                                                                                  return p_74572_.pos.getZ();
-                                                                              });
+    private static List<StructureTemplate.StructureBlockInfo> buildInfoList(
+            List<StructureTemplate.StructureBlockInfo> pNormalBlocks, List<StructureTemplate.StructureBlockInfo> pBlocksWithNbt, List<StructureTemplate.StructureBlockInfo> pBlocksWithSpecialShape) {
+        Comparator<StructureTemplate.StructureBlockInfo> comparator =
+                Comparator.<StructureTemplate.StructureBlockInfo>comparingInt(
+                                p_74641_ -> {
+                                    return p_74641_.pos.getY();
+                                })
+                        .thenComparing(p_74637_ -> {
+                            return p_74637_.pos.getX();
+                        })
+                        .thenComparing(p_74572_ -> {
+                            return p_74572_.pos.getZ();
+                        });
         pNormalBlocks.sort(comparator);
         pBlocksWithSpecialShape.sort(comparator);
         pBlocksWithNbt.sort(comparator);
@@ -154,9 +164,13 @@ public class StructureTemplate {
     }
 
     private void fillEntityList(Level pLevel, BlockPos pStartPos, BlockPos pEndPos) {
-        List<Entity> list = pLevel.getEntitiesOfClass(Entity.class, new AABB(pStartPos, pEndPos), (p_74499_) -> {
-            return !(p_74499_ instanceof Player);
-        });
+        List<Entity> list =
+                pLevel.getEntitiesOfClass(
+                        Entity.class,
+                        new AABB(pStartPos, pEndPos),
+                        p_74499_ -> {
+                            return !(p_74499_ instanceof Player);
+                        });
         this.entityInfoList.clear();
 
         for (Entity entity : list) {
@@ -375,10 +389,12 @@ public class StructureTemplate {
 
         for (StructureTemplate.StructureBlockInfo structuretemplate$structureblockinfo : p_74522_) {
             BlockPos blockpos = calculateRelativePosition(p_74521_, structuretemplate$structureblockinfo.pos).offset(p_74519_);
-            StructureTemplate.StructureBlockInfo structuretemplate$structureblockinfo1 = new StructureTemplate.StructureBlockInfo(blockpos, structuretemplate$structureblockinfo.state, structuretemplate$structureblockinfo.nbt != null ? structuretemplate$structureblockinfo.nbt.copy() : null);
+            StructureTemplate.StructureBlockInfo structuretemplate$structureblockinfo1 =
+                    new StructureTemplate.StructureBlockInfo(blockpos, structuretemplate$structureblockinfo.state, structuretemplate$structureblockinfo.nbt != null ? structuretemplate$structureblockinfo.nbt.copy() : null);
 
-            for (Iterator<StructureProcessor> iterator = p_74521_.getProcessors().iterator(); structuretemplate$structureblockinfo1 != null && iterator.hasNext(); structuretemplate$structureblockinfo1 = iterator.next().processBlock(p_74518_, p_74519_, p_74520_, structuretemplate$structureblockinfo, structuretemplate$structureblockinfo1, p_74521_)) {
-            }
+            for (Iterator<StructureProcessor> iterator = p_74521_.getProcessors().iterator();
+                    structuretemplate$structureblockinfo1 != null && iterator.hasNext();
+                    structuretemplate$structureblockinfo1 = iterator.next().processBlock(p_74518_, p_74519_, p_74520_, structuretemplate$structureblockinfo, structuretemplate$structureblockinfo1, p_74521_)) {}
 
             if (structuretemplate$structureblockinfo1 != null) {
                 list.add(structuretemplate$structureblockinfo1);
@@ -394,23 +410,22 @@ public class StructureTemplate {
             if (p_74529_ == null || p_74529_.isInside(blockpos)) {
                 CompoundTag compoundtag = structuretemplate$structureentityinfo.nbt.copy();
                 Vec3 vec3 = transform(structuretemplate$structureentityinfo.pos, p_74526_, p_74527_, p_74528_);
-                SectorVec3 entityPosition = SectorVec3.fromBlockAndFraction(p_74525_.getX(), vec3.x,
-                        (double) p_74525_.getY() + vec3.y, p_74525_.getZ(), vec3.z);
+                SectorVec3 entityPosition = SectorVec3.fromBlockAndFraction(p_74525_.getX(), vec3.x, (double) p_74525_.getY() + vec3.y, p_74525_.getZ(), vec3.z);
                 compoundtag.remove("Pos");
                 setEntityPosition(compoundtag, entityPosition);
                 compoundtag.remove("UUID");
-                createEntityIgnoreException(p_74524_, compoundtag).ifPresent((p_205061_) -> {
-                    float f = p_205061_.rotate(p_74527_);
-                    f += p_205061_.mirror(p_74526_) - p_205061_.getYRot();
-                    p_205061_.moveTo(entityPosition, f, p_205061_.getXRot());
-                    p_205061_.getSelfAndPassengers().filter((entity) -> entity != p_205061_)
-                            .forEach((entity) -> entity.setExactBlockPosition(entityPosition.blockPosition()));
-                    if (p_74530_ && p_205061_ instanceof Mob) {
-                        ((Mob) p_205061_).finalizeSpawn(p_74524_, p_74524_.getCurrentDifficultyAt(entityPosition.blockPosition()), MobSpawnType.STRUCTURE, (SpawnGroupData) null, compoundtag);
-                    }
+                createEntityIgnoreException(p_74524_, compoundtag)
+                        .ifPresent(p_205061_ -> {
+                            float f = p_205061_.rotate(p_74527_);
+                            f += p_205061_.mirror(p_74526_) - p_205061_.getYRot();
+                            p_205061_.moveTo(entityPosition, f, p_205061_.getXRot());
+                            p_205061_.getSelfAndPassengers().filter(entity -> entity != p_205061_).forEach(entity -> entity.setExactBlockPosition(entityPosition.blockPosition()));
+                            if (p_74530_ && p_205061_ instanceof Mob) {
+                                ((Mob) p_205061_).finalizeSpawn(p_74524_, p_74524_.getCurrentDifficultyAt(entityPosition.blockPosition()), MobSpawnType.STRUCTURE, (SpawnGroupData) null, compoundtag);
+                            }
 
-                    p_74524_.addFreshEntityWithPassengers(p_205061_);
-                });
+                            p_74524_.addFreshEntityWithPassengers(p_205061_);
+                        });
             }
         }
     }
@@ -614,7 +629,8 @@ public class StructureTemplate {
         for (StructureTemplate.StructureEntityInfo structuretemplate$structureentityinfo : this.entityInfoList) {
             CompoundTag compoundtag1 = new CompoundTag();
             compoundtag1.put("pos", this.newDoubleList(structuretemplate$structureentityinfo.pos.x, structuretemplate$structureentityinfo.pos.y, structuretemplate$structureentityinfo.pos.z));
-            compoundtag1.put("blockPos", this.newIntegerList(localInt(structuretemplate$structureentityinfo.blockPos.getX()), structuretemplate$structureentityinfo.blockPos.getY(), localInt(structuretemplate$structureentityinfo.blockPos.getZ())));
+            compoundtag1.put(
+                    "blockPos", this.newIntegerList(localInt(structuretemplate$structureentityinfo.blockPos.getX()), structuretemplate$structureentityinfo.blockPos.getY(), localInt(structuretemplate$structureentityinfo.blockPos.getZ())));
             if (structuretemplate$structureentityinfo.nbt != null) {
                 compoundtag1.put("nbt", structuretemplate$structureentityinfo.nbt);
             }
@@ -754,12 +770,15 @@ public class StructureTemplate {
         }
 
         public List<StructureTemplate.StructureBlockInfo> blocks(Block pBlock) {
-            return this.cache.computeIfAbsent(pBlock, (p_74659_) -> {
-                return this.blocks.stream().filter((p_163818_) -> {
-                                               return p_163818_.state.is(p_74659_);
-                                           })
-                        .collect(Collectors.toList());
-            });
+            return this.cache.computeIfAbsent(
+                    pBlock,
+                    p_74659_ -> {
+                        return this.blocks.stream()
+                                .filter(p_163818_ -> {
+                                    return p_163818_.state.is(p_74659_);
+                                })
+                                .collect(Collectors.toList());
+                    });
         }
     }
 

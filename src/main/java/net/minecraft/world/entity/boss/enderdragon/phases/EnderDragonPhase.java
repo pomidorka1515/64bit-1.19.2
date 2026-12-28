@@ -1,8 +1,9 @@
 package net.minecraft.world.entity.boss.enderdragon.phases;
 
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+
 import java.lang.reflect.Constructor;
 import java.util.Arrays;
-import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 
 public class EnderDragonPhase<T extends DragonPhaseInstance> {
     private static EnderDragonPhase<?>[] phases = new EnderDragonPhase[0];

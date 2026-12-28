@@ -2,13 +2,7 @@ package net.minecraft.commands.arguments.selector;
 
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import java.util.Collections;
-import java.util.List;
-import java.util.UUID;
-import java.util.function.BiConsumer;
-import java.util.function.Function;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
+
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -21,54 +15,73 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.SectorAABB;
-import net.minecraft.world.level.WorldBounds;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
 
 public class EntitySelector {
     public static final int INFINITE = Integer.MAX_VALUE;
-    private static final EntityTypeTest<Entity, ?> ANY_TYPE = new EntityTypeTest<Entity, Entity>() {
-        public Entity tryCast(Entity p_175109_) {
-            return p_175109_;
-        }
+    private static final EntityTypeTest<Entity, ?> ANY_TYPE =
+            new EntityTypeTest<Entity, Entity>() {
+                public Entity tryCast(Entity p_175109_) {
+                    return p_175109_;
+                }
 
-        public Class<? extends Entity> getBaseClass() {
-            return Entity.class;
-        }
-    };
+                public Class<? extends Entity> getBaseClass() {
+                    return Entity.class;
+                }
+            };
     private final int maxResults;
     private final boolean includesEntities;
     private final boolean worldLimited;
     private final Predicate<Entity> predicate;
     private final MinMaxBounds.Doubles range;
     private final Function<Vec3, Vec3> position;
-    @Nullable
-    private final WorldCoordinate exactX;
-    @Nullable
-    private final Double exactY;
-    @Nullable
-    private final WorldCoordinate exactZ;
-    @Nullable
-    private final CoordinateExpression.Value exactDeltaX;
-    @Nullable
-    private final CoordinateExpression.Value exactDeltaZ;
-    @Nullable
-    private final AABB aabb;
+    @Nullable private final WorldCoordinate exactX;
+    @Nullable private final Double exactY;
+    @Nullable private final WorldCoordinate exactZ;
+    @Nullable private final CoordinateExpression.Value exactDeltaX;
+    @Nullable private final CoordinateExpression.Value exactDeltaZ;
+    @Nullable private final AABB aabb;
     private final BiConsumer<Vec3, List<? extends Entity>> order;
-    @Nullable
-    private SectorVec3 exactOriginForSorting;
+    @Nullable private SectorVec3 exactOriginForSorting;
     private final boolean currentEntity;
-    @Nullable
-    private final String playerName;
-    @Nullable
-    private final UUID entityUUID;
+    @Nullable private final String playerName;
+    @Nullable private final UUID entityUUID;
     private EntityTypeTest<Entity, ?> type;
     private final boolean usesSelector;
 
-    public EntitySelector(int pMaxResults, boolean pIncludeEntities, boolean pWorldLimited, Predicate<Entity> pPredicate, MinMaxBounds.Doubles pRange, Function<Vec3, Vec3> pPositions, @Nullable WorldCoordinate exactX, @Nullable Double exactY, @Nullable WorldCoordinate exactZ, @Nullable CoordinateExpression.Value exactDeltaX, @Nullable CoordinateExpression.Value exactDeltaZ, @Nullable AABB pAabb, BiConsumer<Vec3, List<? extends Entity>> pOrder, boolean pCurrentEntity, @Nullable String pPlayerName, @Nullable UUID pEntityUUID, @Nullable EntityType<?> pType, boolean pUsesSelector) {
+    public EntitySelector(
+            int pMaxResults,
+            boolean pIncludeEntities,
+            boolean pWorldLimited,
+            Predicate<Entity> pPredicate,
+            MinMaxBounds.Doubles pRange,
+            Function<Vec3, Vec3> pPositions,
+            @Nullable WorldCoordinate exactX,
+            @Nullable Double exactY,
+            @Nullable WorldCoordinate exactZ,
+            @Nullable CoordinateExpression.Value exactDeltaX,
+            @Nullable CoordinateExpression.Value exactDeltaZ,
+            @Nullable AABB pAabb,
+            BiConsumer<Vec3, List<? extends Entity>> pOrder,
+            boolean pCurrentEntity,
+            @Nullable String pPlayerName,
+            @Nullable UUID pEntityUUID,
+            @Nullable EntityType<?> pType,
+            boolean pUsesSelector) {
         this.maxResults = pMaxResults;
         this.includesEntities = pIncludeEntities;
         this.worldLimited = pWorldLimited;
@@ -133,7 +146,7 @@ public class EntitySelector {
             return this.findPlayers(pSource);
         } else if (this.playerName != null) {
             ServerPlayer serverplayer = pSource.getServer().getPlayerList().getPlayerByName(this.playerName);
-         return (List<? extends Entity>)(serverplayer == null ? Collections.emptyList() : Lists.newArrayList(serverplayer));
+            return (List<? extends Entity>) (serverplayer == null ? Collections.emptyList() : Lists.newArrayList(serverplayer));
         } else if (this.entityUUID != null) {
             for (ServerLevel serverlevel1 : pSource.getServer().getAllLevels()) {
                 Entity entity = serverlevel1.getEntity(this.entityUUID);
@@ -149,7 +162,7 @@ public class EntitySelector {
             this.exactOriginForSorting = exactOrigin;
             Predicate<Entity> predicate = this.getPredicate(vec3, exactOrigin);
             if (this.currentEntity) {
-            return (List<? extends Entity>)(pSource.getEntity() != null && predicate.test(pSource.getEntity()) ? Lists.newArrayList(pSource.getEntity()) : Collections.emptyList());
+                return (List<? extends Entity>) (pSource.getEntity() != null && predicate.test(pSource.getEntity()) ? Lists.newArrayList(pSource.getEntity()) : Collections.emptyList());
             } else {
                 List<Entity> list = Lists.newArrayList();
                 if (this.isWorldLimited()) {
@@ -241,24 +254,26 @@ public class EntitySelector {
         Predicate<Entity> predicate = this.predicate;
         if (this.aabb != null) {
             SectorAABB aabb = this.exactBox(exactOrigin);
-            predicate = predicate.and((entity) -> {
-                return entity.getSectorBoundingBox().intersects(aabb);
-            });
+            predicate =
+                    predicate.and(entity -> {
+                        return entity.getSectorBoundingBox().intersects(aabb);
+                    });
         }
 
         if (!this.range.isAny()) {
-            predicate = predicate.and((entity) -> {
-                SectorVec3 position = entity.sectorPosition();
-                double squared = distanceSquared(position, exactOrigin);
-                // Preserve ordinary squared comparisons, but do not compare infinities
-                // produced by squaring otherwise finite wide distances/range bounds.
-                if (Double.isFinite(squared)
-                        && (this.range.getMin() == null || Double.isFinite(this.range.getMin() * this.range.getMin()))
-                        && (this.range.getMax() == null || Double.isFinite(this.range.getMax() * this.range.getMax()))) {
-                    return this.range.matchesSqr(squared);
-                }
-                return this.range.matches(distance(position, exactOrigin));
-            });
+            predicate =
+                    predicate.and(entity -> {
+                        SectorVec3 position = entity.sectorPosition();
+                        double squared = distanceSquared(position, exactOrigin);
+                        // Preserve ordinary squared comparisons, but do not compare infinities
+                        // produced by squaring otherwise finite wide distances/range bounds.
+                        if (Double.isFinite(squared)
+                                && (this.range.getMin() == null || Double.isFinite(this.range.getMin() * this.range.getMin()))
+                                && (this.range.getMax() == null || Double.isFinite(this.range.getMax() * this.range.getMax()))) {
+                            return this.range.matchesSqr(squared);
+                        }
+                        return this.range.matches(distance(position, exactOrigin));
+                    });
         }
 
         return predicate;
@@ -276,8 +291,7 @@ public class EntitySelector {
                         secondDistance = distance(second.sectorPosition(), this.exactOriginForSorting);
                         comparison = Double.compare(firstDistance, secondDistance);
                         if (Double.isInfinite(firstDistance) && Double.isInfinite(secondDistance)) {
-                            comparison = Double.compare(scaledDistance(first.sectorPosition(), this.exactOriginForSorting),
-                                    scaledDistance(second.sectorPosition(), this.exactOriginForSorting));
+                            comparison = Double.compare(scaledDistance(first.sectorPosition(), this.exactOriginForSorting), scaledDistance(second.sectorPosition(), this.exactOriginForSorting));
                         }
                     }
                     return EntitySelectorParser.ORDER_FURTHEST.equals(this.order) ? -comparison : comparison;
@@ -291,8 +305,7 @@ public class EntitySelector {
 
     private double exactDistance(Entity entity) {
         SectorVec3 origin = this.exactOriginForSorting;
-        if (origin == null)
-            return Double.POSITIVE_INFINITY;
+        if (origin == null) return Double.POSITIVE_INFINITY;
         return distanceSquared(entity.sectorPosition(), origin);
     }
 
@@ -304,17 +317,14 @@ public class EntitySelector {
             var maxX = boxEndpoint(x, this.exactDeltaX, true);
             var minZ = boxEndpoint(z, this.exactDeltaZ, false);
             var maxZ = boxEndpoint(z, this.exactDeltaZ, true);
-            return new SectorAABB(minX.block(), minX.fraction(), origin.y() + this.aabb.minY, minZ.block(), minZ.fraction(),
-                    maxX.block(), maxX.fraction(), origin.y() + this.aabb.maxY, maxZ.block(), maxZ.fraction());
+            return new SectorAABB(minX.block(), minX.fraction(), origin.y() + this.aabb.minY, minZ.block(), minZ.fraction(), maxX.block(), maxX.fraction(), origin.y() + this.aabb.maxY, maxZ.block(), maxZ.fraction());
         }
         SectorVec3 min = origin.add(this.aabb.minX, this.aabb.minY, this.aabb.minZ);
         SectorVec3 max = origin.add(this.aabb.maxX, this.aabb.maxY, this.aabb.maxZ);
-        return new SectorAABB(min.blockX(), min.subX(), min.y(), min.blockZ(), min.subZ(),
-                max.blockX(), max.subX(), max.y(), max.blockZ(), max.subZ());
+        return new SectorAABB(min.blockX(), min.subX(), min.y(), min.blockZ(), min.subZ(), max.blockX(), max.subX(), max.y(), max.blockZ(), max.subZ());
     }
 
-    private static CoordinateExpression.Split boxEndpoint(
-            CoordinateExpression.Value exactAxis, @Nullable CoordinateExpression.Value delta, boolean max) {
+    private static CoordinateExpression.Split boxEndpoint(CoordinateExpression.Value exactAxis, @Nullable CoordinateExpression.Value delta, boolean max) {
         var zero = CoordinateExpression.ZERO;
         if (delta == null) delta = zero;
         var offset = (delta.numerator().signum() < 0) != max ? delta : zero;
@@ -342,9 +352,7 @@ public class EntitySelector {
         }
         // This span helper subtracts wide integers before projecting and retains
         // magnitude even when the difference exceeds the signed coordinate domain.
-        return value.compareTo(origin) >= 0
-                ? WorldBounds.inclusiveBlockSpanDouble(origin, value) - 1.0D
-                : -(WorldBounds.inclusiveBlockSpanDouble(value, origin) - 1.0D);
+        return value.compareTo(origin) >= 0 ? WorldBounds.inclusiveBlockSpanDouble(origin, value) - 1.0D : -(WorldBounds.inclusiveBlockSpanDouble(value, origin) - 1.0D);
     }
 
     private static double scaledDistance(SectorVec3 position, SectorVec3 origin) {

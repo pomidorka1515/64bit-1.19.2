@@ -1,8 +1,5 @@
 package net.minecraft.world.item;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -25,6 +22,10 @@ import net.minecraft.world.inventory.tooltip.BundleTooltip;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.level.Level;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
+
 public class BundleItem extends Item {
     private static final String TAG_ITEMS = "Items";
     public static final int MAX_WEIGHT = 64;
@@ -46,9 +47,10 @@ public class BundleItem extends Item {
             ItemStack itemstack = pSlot.getItem();
             if (itemstack.isEmpty()) {
                 this.playRemoveOneSound(pPlayer);
-                removeOne(pStack).ifPresent((p_150740_) -> {
-                    add(pStack, pSlot.safeInsert(p_150740_));
-                });
+                removeOne(pStack)
+                        .ifPresent(p_150740_ -> {
+                            add(pStack, pSlot.safeInsert(p_150740_));
+                        });
             } else if (itemstack.getItem().canFitInsideContainerItems()) {
                 int i = (64 - getContentWeight(pStack)) / getWeight(itemstack);
                 int j = add(pStack, pSlot.safeTake(itemstack.getCount(), i, pPlayer));
@@ -64,10 +66,11 @@ public class BundleItem extends Item {
     public boolean overrideOtherStackedOnMe(ItemStack pStack, ItemStack pOther, Slot pSlot, ClickAction pAction, Player pPlayer, SlotAccess pAccess) {
         if (pAction == ClickAction.SECONDARY && pSlot.allowModification(pPlayer)) {
             if (pOther.isEmpty()) {
-                removeOne(pStack).ifPresent((p_186347_) -> {
-                    this.playRemoveOneSound(pPlayer);
-                    pAccess.set(p_186347_);
-                });
+                removeOne(pStack)
+                        .ifPresent(p_186347_ -> {
+                            this.playRemoveOneSound(pPlayer);
+                            pAccess.set(p_186347_);
+                        });
             } else {
                 int i = add(pStack, pOther);
                 if (i > 0) {
@@ -143,10 +146,15 @@ public class BundleItem extends Item {
     }
 
     private static Optional<CompoundTag> getMatchingItem(ItemStack pStack, ListTag pList) {
-        return pStack.is(Items.BUNDLE) ? Optional.empty() : pList.stream().filter(CompoundTag.class ::isInstance).map(CompoundTag.class ::cast).filter((p_186350_) -> {
-                                                                                                                                                          return ItemStack.isSameItemSameTags(ItemStack.of(p_186350_), pStack);
-                                                                                                                                                      })
-                                                                       .findFirst();
+        return pStack.is(Items.BUNDLE)
+                ? Optional.empty()
+                : pList.stream()
+                        .filter(CompoundTag.class::isInstance)
+                        .map(CompoundTag.class::cast)
+                        .filter(p_186350_ -> {
+                            return ItemStack.isSameItemSameTags(ItemStack.of(p_186350_), pStack);
+                        })
+                        .findFirst();
     }
 
     private static int getWeight(ItemStack pStack) {
@@ -165,9 +173,10 @@ public class BundleItem extends Item {
     }
 
     private static int getContentWeight(ItemStack pStack) {
-        return getContents(pStack).mapToInt((p_186356_) -> {
-                                         return getWeight(p_186356_) * p_186356_.getCount();
-                                     })
+        return getContents(pStack)
+                .mapToInt(p_186356_ -> {
+                    return getWeight(p_186356_) * p_186356_.getCount();
+                })
                 .sum();
     }
 
@@ -219,7 +228,7 @@ public class BundleItem extends Item {
             return Stream.empty();
         } else {
             ListTag listtag = compoundtag.getList("Items", 10);
-            return listtag.stream().map(CompoundTag.class ::cast).map(ItemStack::of);
+            return listtag.stream().map(CompoundTag.class::cast).map(ItemStack::of);
         }
     }
 

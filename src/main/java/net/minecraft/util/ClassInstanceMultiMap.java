@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+
 import java.util.AbstractCollection;
 import java.util.Collection;
 import java.util.Collections;
@@ -55,9 +56,12 @@ public class ClassInstanceMultiMap<T> extends AbstractCollection<T> {
         if (!this.baseClass.isAssignableFrom(p_13534_)) {
             throw new IllegalArgumentException("Don't know how to search for " + p_13534_);
         } else {
-            List<? extends T> list = this.byClass.computeIfAbsent(p_13534_, (p_13538_) -> {
-                return this.allInstances.stream().filter(p_13538_::isInstance).collect(Collectors.toList());
-            });
+            List<? extends T> list =
+                    this.byClass.computeIfAbsent(
+                            p_13534_,
+                            p_13538_ -> {
+                                return this.allInstances.stream().filter(p_13538_::isInstance).collect(Collectors.toList());
+                            });
             return (Collection<S>) Collections.unmodifiableCollection(list);
         }
     }

@@ -4,21 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.hash.Hashing;
 import com.mojang.logging.LogUtils;
-import java.io.File;
-import java.io.IOException;
-import java.net.URL;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.locks.ReentrantLock;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
-import java.util.regex.Pattern;
-import javax.annotation.Nullable;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -45,11 +31,29 @@ import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.comparator.LastModifiedFileComparator;
 import org.apache.commons.io.filefilter.IOFileFilter;
 import org.apache.commons.io.filefilter.TrueFileFilter;
 import org.slf4j.Logger;
+
+import java.io.File;
+import java.io.IOException;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+import java.util.regex.Pattern;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class ClientPackSource implements RepositorySource {
@@ -67,10 +71,8 @@ public class ClientPackSource implements RepositorySource {
     private final File serverPackDir;
     private final ReentrantLock downloadLock = new ReentrantLock();
     private final AssetIndex assetIndex;
-    @Nullable
-    private CompletableFuture<?> currentDownload;
-    @Nullable
-    private Pack serverPack;
+    @Nullable private CompletableFuture<?> currentDownload;
+    @Nullable private Pack serverPack;
 
     public ClientPackSource(File pServerPackDir, AssetIndex pAssetIndex) {
         this.serverPackDir = pServerPackDir;
@@ -79,9 +81,16 @@ public class ClientPackSource implements RepositorySource {
     }
 
     public void loadPacks(Consumer<Pack> pInfoConsumer, Pack.PackConstructor pInfoFactory) {
-        Pack pack = Pack.create("vanilla", true, () -> {
-            return this.vanillaPack;
-        }, pInfoFactory, Pack.Position.BOTTOM, PackSource.BUILT_IN);
+        Pack pack =
+                Pack.create(
+                        "vanilla",
+                        true,
+                        () -> {
+                            return this.vanillaPack;
+                        },
+                        pInfoFactory,
+                        Pack.Position.BOTTOM,
+                        PackSource.BUILT_IN);
         if (pack != null) {
             pInfoConsumer.accept(pack);
         }
@@ -132,38 +141,54 @@ public class ClientPackSource implements RepositorySource {
                 completablefuture = HttpUtil.downloadTo(file1, pUrl, map, 262144000, progressscreen, minecraft.getProxy());
             }
 
-            this.currentDownload = completablefuture.thenCompose((p_174812_) -> {
-                                                        if (!this.checkHash(s1, file1)) {
-                                                            return Util.failedFuture(new RuntimeException("Hash check failure for file " + file1 + ", see log"));
-                                                        } else {
-                                                            minecraft.execute(() -> {
-                                                                if (!pClearScreenAfterStop) {
-                                                                    minecraft.setScreen(new GenericDirtMessageScreen(APPLYING_PACK_TEXT));
-                                                                }
-                                                            });
-                                                            return this.setServerPack(file1, PackSource.SERVER);
-                                                        }
-                                                    })
-                                           .exceptionallyCompose((p_238902_) -> {
-                                               return this.clearServerPack().thenAcceptAsync((p_238895_) -> {
-                                                                                LOGGER.warn("Pack application failed: {}, deleting file {}", p_238902_.getMessage(), file1);
-                                                                                deleteQuietly(file1);
-                                                                            }, Util.ioPool()).thenAcceptAsync((p_238899_) -> {
-                                                   minecraft.setScreen(new ConfirmScreen((p_238897_) -> {
-                                                       if (p_238897_) {
-                                                           minecraft.setScreen((Screen) null);
-                                                       } else {
-                                                           ClientPacketListener clientpacketlistener = minecraft.getConnection();
-                                                           if (clientpacketlistener != null) {
-                                                               clientpacketlistener.getConnection().disconnect(Component.translatable("connect.aborted"));
-                                                           }
-                                                       }
-                                                   }, Component.translatable("multiplayer.texturePrompt.failure.line1"), Component.translatable("multiplayer.texturePrompt.failure.line2"), CommonComponents.GUI_PROCEED, Component.translatable("menu.disconnect")));
-                                               }, minecraft);
-                                           })
-                                           .thenAcceptAsync((p_238903_) -> {
-                                               this.clearOldDownloads();
-                                           }, Util.ioPool());
+            this.currentDownload =
+                    completablefuture
+                            .thenCompose(p_174812_ -> {
+                                if (!this.checkHash(s1, file1)) {
+                                    return Util.failedFuture(new RuntimeException("Hash check failure for file " + file1 + ", see log"));
+                                } else {
+                                    minecraft.execute(() -> {
+                                        if (!pClearScreenAfterStop) {
+                                            minecraft.setScreen(new GenericDirtMessageScreen(APPLYING_PACK_TEXT));
+                                        }
+                                    });
+                                    return this.setServerPack(file1, PackSource.SERVER);
+                                }
+                            })
+                            .exceptionallyCompose(p_238902_ -> {
+                                return this.clearServerPack()
+                                        .thenAcceptAsync(
+                                                p_238895_ -> {
+                                                    LOGGER.warn("Pack application failed: {}, deleting file {}", p_238902_.getMessage(), file1);
+                                                    deleteQuietly(file1);
+                                                },
+                                                Util.ioPool())
+                                        .thenAcceptAsync(
+                                                p_238899_ -> {
+                                                    minecraft.setScreen(
+                                                            new ConfirmScreen(
+                                                                    p_238897_ -> {
+                                                                        if (p_238897_) {
+                                                                            minecraft.setScreen((Screen) null);
+                                                                        } else {
+                                                                            ClientPacketListener clientpacketlistener = minecraft.getConnection();
+                                                                            if (clientpacketlistener != null) {
+                                                                                clientpacketlistener.getConnection().disconnect(Component.translatable("connect.aborted"));
+                                                                            }
+                                                                        }
+                                                                    },
+                                                                    Component.translatable("multiplayer.texturePrompt.failure.line1"),
+                                                                    Component.translatable("multiplayer.texturePrompt.failure.line2"),
+                                                                    CommonComponents.GUI_PROCEED,
+                                                                    Component.translatable("menu.disconnect")));
+                                                },
+                                                minecraft);
+                            })
+                            .thenAcceptAsync(
+                                    p_238903_ -> {
+                                        this.clearOldDownloads();
+                                    },
+                                    Util.ioPool());
             completablefuture1 = this.currentDownload;
         } finally {
             this.downloadLock.unlock();
@@ -271,9 +296,19 @@ public class ClientPackSource implements RepositorySource {
         }
 
         LOGGER.info("Applying server pack {}", (Object) pFile);
-        this.serverPack = new Pack("server", true, () -> {
-            return new FilePackResources(pFile);
-        }, Component.translatable("resourcePack.server.name"), packmetadatasection.getDescription(), PackCompatibility.forMetadata(packmetadatasection, PackType.CLIENT_RESOURCES), Pack.Position.TOP, true, pPackSource);
+        this.serverPack =
+                new Pack(
+                        "server",
+                        true,
+                        () -> {
+                            return new FilePackResources(pFile);
+                        },
+                        Component.translatable("resourcePack.server.name"),
+                        packmetadatasection.getDescription(),
+                        PackCompatibility.forMetadata(packmetadatasection, PackType.CLIENT_RESOURCES),
+                        Pack.Position.TOP,
+                        true,
+                        pPackSource);
         return Minecraft.getInstance().delayTextureReload();
     }
 
@@ -282,17 +317,23 @@ public class ClientPackSource implements RepositorySource {
         Pack pack = null;
         File file1 = this.assetIndex.getFile(new ResourceLocation("resourcepacks/programmer_art.zip"));
         if (file1 != null && file1.isFile()) {
-            pack = createProgrammerArtPack(pPackConstructor, () -> {
-                return createProgrammerArtZipPack(file1);
-            });
+            pack =
+                    createProgrammerArtPack(
+                            pPackConstructor,
+                            () -> {
+                                return createProgrammerArtZipPack(file1);
+                            });
         }
 
         if (pack == null && SharedConstants.IS_RUNNING_IN_IDE) {
             File file2 = this.assetIndex.getRootFile("../resourcepacks/programmer_art");
             if (file2 != null && file2.isDirectory()) {
-                pack = createProgrammerArtPack(pPackConstructor, () -> {
-                    return createProgrammerArtDirPack(file2);
-                });
+                pack =
+                        createProgrammerArtPack(
+                                pPackConstructor,
+                                () -> {
+                                    return createProgrammerArtDirPack(file2);
+                                });
             }
         }
 

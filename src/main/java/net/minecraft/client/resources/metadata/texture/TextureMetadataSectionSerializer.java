@@ -1,6 +1,7 @@
 package net.minecraft.client.resources.metadata.texture;
 
 import com.google.gson.JsonObject;
+
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.util.GsonHelper;
 import net.minecraftforge.api.distmarker.Dist;

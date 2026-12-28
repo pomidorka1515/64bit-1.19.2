@@ -2,32 +2,48 @@ package net.minecraft.world.level.levelgen.feature.stateproviders;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
+import java.util.List;
+
 public class NoiseThresholdProvider extends NoiseBasedStateProvider {
-    public static final Codec<NoiseThresholdProvider> CODEC = RecordCodecBuilder.create((p_191486_) -> {
-        return noiseCodec(p_191486_).and(p_191486_.group(Codec.floatRange(-1.0F, 1.0F).fieldOf("threshold").forGetter((p_191494_) -> {
-                                        return p_191494_.threshold;
-                                    }),
-                                                 Codec.floatRange(0.0F, 1.0F).fieldOf("high_chance").forGetter((p_191492_) -> {
-                                                     return p_191492_.highChance;
-                                                 }),
-                                                 BlockState.CODEC.fieldOf("default_state").forGetter((p_191490_) -> {
-                                                     return p_191490_.defaultState;
-                                                 }),
-                                                 Codec.list(BlockState.CODEC).fieldOf("low_states").forGetter((p_191488_) -> {
-                                                     return p_191488_.lowStates;
-                                                 }),
-                                                 Codec.list(BlockState.CODEC).fieldOf("high_states").forGetter((p_191481_) -> {
-                                                     return p_191481_.highStates;
-                                                 })))
-                .apply(p_191486_, NoiseThresholdProvider::new);
-    });
+    public static final Codec<NoiseThresholdProvider> CODEC =
+            RecordCodecBuilder.create(p_191486_ -> {
+                return noiseCodec(p_191486_)
+                        .and(
+                                p_191486_.group(
+                                        Codec.floatRange(-1.0F, 1.0F)
+                                                .fieldOf("threshold")
+                                                .forGetter(p_191494_ -> {
+                                                    return p_191494_.threshold;
+                                                }),
+                                        Codec.floatRange(0.0F, 1.0F)
+                                                .fieldOf("high_chance")
+                                                .forGetter(p_191492_ -> {
+                                                    return p_191492_.highChance;
+                                                }),
+                                        BlockState.CODEC
+                                                .fieldOf("default_state")
+                                                .forGetter(p_191490_ -> {
+                                                    return p_191490_.defaultState;
+                                                }),
+                                        Codec.list(BlockState.CODEC)
+                                                .fieldOf("low_states")
+                                                .forGetter(p_191488_ -> {
+                                                    return p_191488_.lowStates;
+                                                }),
+                                        Codec.list(BlockState.CODEC)
+                                                .fieldOf("high_states")
+                                                .forGetter(p_191481_ -> {
+                                                    return p_191481_.highStates;
+                                                })))
+                        .apply(p_191486_, NoiseThresholdProvider::new);
+            });
     private final float threshold;
     private final float highChance;
     private final BlockState defaultState;

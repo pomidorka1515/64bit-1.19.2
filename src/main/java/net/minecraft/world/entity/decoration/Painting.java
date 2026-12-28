@@ -1,9 +1,5 @@
 package net.minecraft.world.entity.decoration;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,7 +22,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import javax.annotation.Nullable;
 
 public class Painting extends HangingEntity {
     private static final EntityDataAccessor<Holder<PaintingVariant>> DATA_PAINTING_VARIANT_ID = SynchedEntityData.defineId(Painting.class, EntityDataSerializers.PAINTING_VARIANT);
@@ -66,7 +67,7 @@ public class Painting extends HangingEntity {
             return Optional.empty();
         } else {
             painting.setDirection(pDirection);
-            list.removeIf((p_218886_) -> {
+            list.removeIf(p_218886_ -> {
                 painting.setVariant(p_218886_);
                 return !painting.survives();
             });
@@ -74,7 +75,7 @@ public class Painting extends HangingEntity {
                 return Optional.empty();
             } else {
                 int i = list.stream().mapToInt(Painting::variantArea).max().orElse(0);
-                list.removeIf((p_218883_) -> {
+                list.removeIf(p_218883_ -> {
                     return variantArea(p_218883_) < i;
                 });
                 Optional<Holder<PaintingVariant>> optional = Util.getRandomSafe(list, painting.random);

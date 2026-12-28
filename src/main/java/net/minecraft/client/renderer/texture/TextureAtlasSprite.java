@@ -6,13 +6,10 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.logging.LogUtils;
+
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
-import java.util.Arrays;
-import java.util.Iterator;
-import java.util.List;
-import java.util.stream.IntStream;
-import javax.annotation.Nullable;
+
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -21,7 +18,15 @@ import net.minecraft.client.resources.metadata.animation.AnimationMetadataSectio
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.util.Arrays;
+import java.util.Iterator;
+import java.util.List;
+import java.util.stream.IntStream;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class TextureAtlasSprite implements AutoCloseable {
@@ -31,8 +36,7 @@ public class TextureAtlasSprite implements AutoCloseable {
     final int width;
     final int height;
     protected final NativeImage[] mainImage;
-    @Nullable
-    private final TextureAtlasSprite.AnimatedTexture animatedTexture;
+    @Nullable private final TextureAtlasSprite.AnimatedTexture animatedTexture;
     private final int x;
     private final int y;
     private final float u0;
@@ -59,27 +63,33 @@ public class TextureAtlasSprite implements AutoCloseable {
             } catch (Throwable throwable) {
                 CrashReport crashreport1 = CrashReport.forThrowable(throwable, "Generating mipmaps for frame");
                 CrashReportCategory crashreportcategory1 = crashreport1.addCategory("Frame being iterated");
-                crashreportcategory1.setDetail("First frame", () -> {
-                    StringBuilder stringbuilder = new StringBuilder();
-                    if (stringbuilder.length() > 0) {
-                        stringbuilder.append(", ");
-                    }
+                crashreportcategory1.setDetail(
+                        "First frame",
+                        () -> {
+                            StringBuilder stringbuilder = new StringBuilder();
+                            if (stringbuilder.length() > 0) {
+                                stringbuilder.append(", ");
+                            }
 
-                    stringbuilder.append(pImage.getWidth()).append("x").append(pImage.getHeight());
-                    return stringbuilder.toString();
-                });
+                            stringbuilder.append(pImage.getWidth()).append("x").append(pImage.getHeight());
+                            return stringbuilder.toString();
+                        });
                 throw new ReportedException(crashreport1);
             }
         } catch (Throwable throwable1) {
             CrashReport crashreport = CrashReport.forThrowable(throwable1, "Applying mipmap");
             CrashReportCategory crashreportcategory = crashreport.addCategory("Sprite being mipmapped");
             crashreportcategory.setDetail("Sprite name", this.name::toString);
-            crashreportcategory.setDetail("Sprite size", () -> {
-                return this.width + " x " + this.height;
-            });
-            crashreportcategory.setDetail("Sprite frames", () -> {
-                return this.getFrameCount() + " frames";
-            });
+            crashreportcategory.setDetail(
+                    "Sprite size",
+                    () -> {
+                        return this.width + " x " + this.height;
+                    });
+            crashreportcategory.setDetail(
+                    "Sprite frames",
+                    () -> {
+                        return this.getFrameCount() + " frames";
+                    });
             crashreportcategory.setDetail("Mipmap levels", pMipLevel);
             throw new ReportedException(crashreport);
         }
@@ -127,10 +137,12 @@ public class TextureAtlasSprite implements AutoCloseable {
                 }
             }
 
-            int[] aint = IntStream.range(0, k).filter((p_174736_) -> {
-                                                  return !intset.contains(p_174736_);
-                                              })
-                                 .toArray();
+            int[] aint =
+                    IntStream.range(0, k)
+                            .filter(p_174736_ -> {
+                                return !intset.contains(p_174736_);
+                            })
+                            .toArray();
             if (aint.length > 0) {
                 LOGGER.warn("Unused frames in sprite {}: {}", this.name, Arrays.toString(aint));
             }
@@ -227,7 +239,27 @@ public class TextureAtlasSprite implements AutoCloseable {
     }
 
     public String toString() {
-        return "TextureAtlasSprite{name='" + this.name + "', frameCount=" + this.getFrameCount() + ", x=" + this.x + ", y=" + this.y + ", height=" + this.height + ", width=" + this.width + ", u0=" + this.u0 + ", u1=" + this.u1 + ", v0=" + this.v0 + ", v1=" + this.v1 + "}";
+        return "TextureAtlasSprite{name='"
+                + this.name
+                + "', frameCount="
+                + this.getFrameCount()
+                + ", x="
+                + this.x
+                + ", y="
+                + this.y
+                + ", height="
+                + this.height
+                + ", width="
+                + this.width
+                + ", u0="
+                + this.u0
+                + ", u1="
+                + this.u1
+                + ", v0="
+                + this.v0
+                + ", v1="
+                + this.v1
+                + "}";
     }
 
     public boolean isTransparent(int pFrameIndex, int pPixelX, int pPixelY) {
@@ -274,8 +306,7 @@ public class TextureAtlasSprite implements AutoCloseable {
         int subFrame;
         final List<TextureAtlasSprite.FrameInfo> frames;
         private final int frameRowSize;
-        @Nullable
-        private final TextureAtlasSprite.InterpolationData interpolationData;
+        @Nullable private final TextureAtlasSprite.InterpolationData interpolationData;
 
         AnimatedTexture(List<TextureAtlasSprite.FrameInfo> p_174755_, @Nullable int p_174756_, TextureAtlasSprite.InterpolationData p_174757_) {
             this.frames = p_174755_;
@@ -330,9 +361,10 @@ public class TextureAtlasSprite implements AutoCloseable {
         }
 
         public IntStream getUniqueFrames() {
-            return this.frames.stream().mapToInt((p_174762_) -> {
-                                           return p_174762_.index;
-                                       })
+            return this.frames.stream()
+                    .mapToInt(p_174762_ -> {
+                        return p_174762_.index;
+                    })
                     .distinct();
         }
     }
@@ -418,7 +450,8 @@ public class TextureAtlasSprite implements AutoCloseable {
         }
 
         private int getPixel(TextureAtlasSprite.AnimatedTexture pTexture, int pFrameIndex, int pMipLevel, int pX, int pY) {
-            return TextureAtlasSprite.this.mainImage[pMipLevel].getPixelRGBA(pX + (pTexture.getFrameX(pFrameIndex) * TextureAtlasSprite.this.width >> pMipLevel), pY + (pTexture.getFrameY(pFrameIndex) * TextureAtlasSprite.this.height >> pMipLevel));
+            return TextureAtlasSprite.this.mainImage[pMipLevel].getPixelRGBA(
+                    pX + (pTexture.getFrameX(pFrameIndex) * TextureAtlasSprite.this.width >> pMipLevel), pY + (pTexture.getFrameY(pFrameIndex) * TextureAtlasSprite.this.height >> pMipLevel));
         }
 
         private int mix(double pRatio, int pFirst, int pSecond) {

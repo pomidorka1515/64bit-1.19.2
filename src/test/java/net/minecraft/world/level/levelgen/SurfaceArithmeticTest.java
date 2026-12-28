@@ -6,6 +6,7 @@ import net.minecraft.world.level.levelgen.synth.CoordinatePrecision;
 import net.minecraft.world.level.levelgen.synth.GenerationContext;
 import net.minecraft.world.level.levelgen.synth.GeneratorConfig;
 import net.minecraft.world.level.levelgen.synth.GeneratorMode;
+
 import org.junit.jupiter.api.Test;
 
 class SurfaceArithmeticTest {
@@ -24,8 +25,7 @@ class SurfaceArithmeticTest {
                     assertEquals(-2, SurfaceArithmetic.multiply(Integer.MAX_VALUE, 2));
                     // A huge positive depth puts the minimum surface level above the
                     // whole column, suppressing its normal grass/dirt surface rules.
-                    assertEquals(Integer.MAX_VALUE - 72,
-                            SurfaceArithmetic.add(SurfaceArithmetic.add(-64, Integer.MAX_VALUE), -8));
+                    assertEquals(Integer.MAX_VALUE - 72, SurfaceArithmetic.add(SurfaceArithmetic.add(-64, Integer.MAX_VALUE), -8));
                 }
             }
         }

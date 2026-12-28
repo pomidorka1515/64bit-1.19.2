@@ -3,9 +3,11 @@ package net.minecraft.network.protocol.game;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.netty.buffer.Unpooled;
+
 import net.minecraft.core.Int1088;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.phys.SectorVec3;
+
 import org.junit.jupiter.api.Test;
 
 class ServerboundMovePlayerPacketTest {
@@ -25,12 +27,12 @@ class ServerboundMovePlayerPacketTest {
             assertEquals(-15.0F, received.getXRot(0));
             assertTrue(received.isOnGround());
             assertFalse(buffer.isReadable());
-            assertThrows(IllegalArgumentException.class, () ->
-                    ServerboundMovePlayerPacket.PosRot.vehicleInput(Double.NaN, 0, 0, 0, false));
+            assertThrows(IllegalArgumentException.class, () -> ServerboundMovePlayerPacket.PosRot.vehicleInput(Double.NaN, 0, 0, 0, false));
         } finally {
             buffer.release();
         }
     }
+
     @Test
     void stationaryLookAndGroundUpdatesPreserveExactPosition() {
         for (Int1088 coordinate : new Int1088[] {Int1088.ZERO, Int1088.of(-1L, 42L), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX}) {
@@ -60,22 +62,18 @@ class ServerboundMovePlayerPacketTest {
         SectorVec3 target = current.add(0.125D, 0.5D, -0.125D);
         assertEquals(target, new ServerboundMovePlayerPacket.Pos(target, true).getExactPosition(current));
         assertEquals(target, new ServerboundMovePlayerPacket.PosRot(target, 90.0F, 0.0F, true).getExactPosition(current));
-        assertEquals(SectorVec3.fromApproximate(1.0D, 64.0D, 2.0D),
-                new ServerboundMovePlayerPacket.Pos(SectorVec3.fromBlockAndFraction(1L, 0.0D, 64.0D, 2L, 0.0D), true).getExactPosition(current));
+        assertEquals(SectorVec3.fromApproximate(1.0D, 64.0D, 2.0D), new ServerboundMovePlayerPacket.Pos(SectorVec3.fromBlockAndFraction(1L, 0.0D, 64.0D, 2L, 0.0D), true).getExactPosition(current));
     }
 
     @Test
     void positionVariantsUseCanonicalFullWidthCoordinates() {
-        for (Int1088 coordinate : new Int1088[] {Int1088.ZERO, Int1088.fromLong(Long.MIN_VALUE),
-                Int1088.fromLong(Long.MAX_VALUE), Int1088.of(-1L, 42L), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX}) {
+        for (Int1088 coordinate : new Int1088[] {Int1088.ZERO, Int1088.fromLong(Long.MIN_VALUE), Int1088.fromLong(Long.MAX_VALUE), Int1088.of(-1L, 42L), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX}) {
             SectorVec3 target = SectorVec3.fromBlockAndFraction(coordinate, 0.75D, 64.5D, coordinate, 0.25D);
             FriendlyByteBuf bytes = new FriendlyByteBuf(Unpooled.buffer());
             try {
                 for (boolean rotated : new boolean[] {false, true}) {
                     bytes.clear();
-                    ServerboundMovePlayerPacket sent = rotated
-                            ? new ServerboundMovePlayerPacket.PosRot(target, 90.0F, -15.0F, true)
-                            : new ServerboundMovePlayerPacket.Pos(target, true);
+                    ServerboundMovePlayerPacket sent = rotated ? new ServerboundMovePlayerPacket.PosRot(target, 90.0F, -15.0F, true) : new ServerboundMovePlayerPacket.Pos(target, true);
                     sent.write(bytes);
                     assertEquals(coordinate, bytes.readInt1088());
                     assertEquals(0.75D, bytes.readDouble());
@@ -83,8 +81,7 @@ class ServerboundMovePlayerPacketTest {
                     assertEquals(coordinate, bytes.readInt1088());
                     assertEquals(0.25D, bytes.readDouble());
                     bytes.readerIndex(0);
-                    ServerboundMovePlayerPacket received = rotated
-                            ? ServerboundMovePlayerPacket.PosRot.read(bytes) : ServerboundMovePlayerPacket.Pos.read(bytes);
+                    ServerboundMovePlayerPacket received = rotated ? ServerboundMovePlayerPacket.PosRot.read(bytes) : ServerboundMovePlayerPacket.Pos.read(bytes);
                     assertEquals(target, received.getExactPosition(SectorVec3.fromApproximate(0, 0, 0)));
                     assertEquals(rotated, received.hasRotation());
                     assertTrue(received.hasExactPosition());
@@ -118,10 +115,12 @@ class ServerboundMovePlayerPacketTest {
                         bytes.writeFloat(90.0F).writeFloat(15.0F);
                     }
                     bytes.writeBoolean(true);
-                    assertThrows(RuntimeException.class, () -> {
-                        if (rotated) ServerboundMovePlayerPacket.PosRot.read(bytes);
-                        else ServerboundMovePlayerPacket.Pos.read(bytes);
-                    });
+                    assertThrows(
+                            RuntimeException.class,
+                            () -> {
+                                if (rotated) ServerboundMovePlayerPacket.PosRot.read(bytes);
+                                else ServerboundMovePlayerPacket.Pos.read(bytes);
+                            });
                 }
             }
         } finally {

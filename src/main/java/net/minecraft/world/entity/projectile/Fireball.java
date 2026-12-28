@@ -28,9 +28,14 @@ public abstract class Fireball extends AbstractHurtingProjectile implements Item
 
     public void setItem(ItemStack pStack) {
         if (!pStack.is(Items.FIRE_CHARGE) || pStack.hasTag()) {
-            this.getEntityData().set(DATA_ITEM_STACK, Util.make(pStack.copy(), (p_37015_) -> {
-                p_37015_.setCount(1);
-            }));
+            this.getEntityData()
+                    .set(
+                            DATA_ITEM_STACK,
+                            Util.make(
+                                    pStack.copy(),
+                                    p_37015_ -> {
+                                        p_37015_.setCount(1);
+                                    }));
         }
     }
 

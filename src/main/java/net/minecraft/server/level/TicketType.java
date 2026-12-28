@@ -1,25 +1,30 @@
 package net.minecraft.server.level;
 
-import java.util.Comparator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.Unit;
 import net.minecraft.world.level.ChunkPos;
 
+import java.util.Comparator;
+
 public class TicketType<T> {
     private final String name;
     private final Comparator<T> comparator;
     private final long timeout;
-    public static final TicketType<Unit> START = create("start", (p_9471_, p_9472_) -> {
-        return 0;
-    });
-    public static final TicketType<Unit> DRAGON = create("dragon", (p_9460_, p_9461_) -> {
-        return 0;
-    });
+    public static final TicketType<Unit> START =
+            create(
+                    "start",
+                    (p_9471_, p_9472_) -> {
+                        return 0;
+                    });
+    public static final TicketType<Unit> DRAGON =
+            create(
+                    "dragon",
+                    (p_9460_, p_9461_) -> {
+                        return 0;
+                    });
     /* Compare both full-width axes; hashCode() is only a lossy int hash. */
-    private static final Comparator<ChunkPos> CHUNK_POS_COMPARATOR = Comparator
-                                                                             .comparing(ChunkPos::x)
-                                                                             .thenComparing(ChunkPos::z);
+    private static final Comparator<ChunkPos> CHUNK_POS_COMPARATOR = Comparator.comparing(ChunkPos::x).thenComparing(ChunkPos::z);
     public static final TicketType<ChunkPos> PLAYER = create("player", CHUNK_POS_COMPARATOR);
     public static final TicketType<ChunkPos> FORCED = create("forced", CHUNK_POS_COMPARATOR);
     public static final TicketType<ChunkPos> LIGHT = create("light", CHUNK_POS_COMPARATOR);

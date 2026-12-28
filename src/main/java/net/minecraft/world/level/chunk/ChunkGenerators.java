@@ -1,6 +1,7 @@
 package net.minecraft.world.level.chunk;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.Registry;
 import net.minecraft.world.level.levelgen.DebugLevelSource;
 import net.minecraft.world.level.levelgen.FlatLevelSource;

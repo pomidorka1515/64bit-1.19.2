@@ -3,12 +3,7 @@ package net.minecraft.world.scores;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Consumer;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -16,7 +11,16 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
+
 import org.slf4j.Logger;
+
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+
+import javax.annotation.Nullable;
 
 public class Scoreboard {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -32,8 +36,7 @@ public class Scoreboard {
     private final Objective[] displayObjectives = new Objective[19];
     private final Map<String, PlayerTeam> teamsByName = Maps.newHashMap();
     private final Map<String, PlayerTeam> teamsByPlayer = Maps.newHashMap();
-    @Nullable
-    private static String[] displaySlotNames;
+    @Nullable private static String[] displaySlotNames;
 
     public boolean hasObjective(String pObjective) {
         return this.objectivesByName.containsKey(pObjective);
@@ -53,9 +56,13 @@ public class Scoreboard {
             throw new IllegalArgumentException("An objective with the name '" + pName + "' already exists!");
         } else {
             Objective objective = new Objective(this, pName, pCriteria, pDisplayName, pRenderType);
-            this.objectivesByCriteria.computeIfAbsent(pCriteria, (p_83426_) -> {
-                                         return Lists.newArrayList();
-                                     }).add(objective);
+            this.objectivesByCriteria
+                    .computeIfAbsent(
+                            pCriteria,
+                            p_83426_ -> {
+                                return Lists.newArrayList();
+                            })
+                    .add(objective);
             this.objectivesByName.put(pName, objective);
             this.onObjectiveAdded(objective);
             return objective;
@@ -63,9 +70,11 @@ public class Scoreboard {
     }
 
     public final void forAllObjectives(ObjectiveCriteria pCriteria, String pScoreboardName, Consumer<Score> pPoints) {
-        this.objectivesByCriteria.getOrDefault(pCriteria, Collections.emptyList()).forEach((p_83444_) -> {
-            pPoints.accept(this.getOrCreatePlayerScore(pScoreboardName, p_83444_));
-        });
+        this.objectivesByCriteria
+                .getOrDefault(pCriteria, Collections.emptyList())
+                .forEach(p_83444_ -> {
+                    pPoints.accept(this.getOrCreatePlayerScore(pScoreboardName, p_83444_));
+                });
     }
 
     public boolean hasPlayerScore(String pName, Objective pObjective) {
@@ -79,14 +88,19 @@ public class Scoreboard {
     }
 
     public Score getOrCreatePlayerScore(String pUsername, Objective pObjective) {
-        Map<Objective, Score> map = this.playerScores.computeIfAbsent(pUsername, (p_83507_) -> {
-            return Maps.newHashMap();
-        });
-        return map.computeIfAbsent(pObjective, (p_83487_) -> {
-            Score score = new Score(this, p_83487_, pUsername);
-            score.setScore(0);
-            return score;
-        });
+        Map<Objective, Score> map =
+                this.playerScores.computeIfAbsent(
+                        pUsername,
+                        p_83507_ -> {
+                            return Maps.newHashMap();
+                        });
+        return map.computeIfAbsent(
+                pObjective,
+                p_83487_ -> {
+                    Score score = new Score(this, p_83487_, pUsername);
+                    score.setScore(0);
+                    return score;
+                });
     }
 
     public Collection<Score> getPlayerScores(Objective pObjective) {
@@ -245,32 +259,23 @@ public class Scoreboard {
         return this.teamsByPlayer.get(pUsername);
     }
 
-    public void onObjectiveAdded(Objective pObjective) {
-    }
+    public void onObjectiveAdded(Objective pObjective) {}
 
-    public void onObjectiveChanged(Objective pObjective) {
-    }
+    public void onObjectiveChanged(Objective pObjective) {}
 
-    public void onObjectiveRemoved(Objective pObjective) {
-    }
+    public void onObjectiveRemoved(Objective pObjective) {}
 
-    public void onScoreChanged(Score pScore) {
-    }
+    public void onScoreChanged(Score pScore) {}
 
-    public void onPlayerRemoved(String pScoreName) {
-    }
+    public void onPlayerRemoved(String pScoreName) {}
 
-    public void onPlayerScoreRemoved(String pScoreName, Objective pObjective) {
-    }
+    public void onPlayerScoreRemoved(String pScoreName, Objective pObjective) {}
 
-    public void onTeamAdded(PlayerTeam pPlayerTeam) {
-    }
+    public void onTeamAdded(PlayerTeam pPlayerTeam) {}
 
-    public void onTeamChanged(PlayerTeam pPlayerTeam) {
-    }
+    public void onTeamChanged(PlayerTeam pPlayerTeam) {}
 
-    public void onTeamRemoved(PlayerTeam pPlayerTeam) {
-    }
+    public void onTeamRemoved(PlayerTeam pPlayerTeam) {}
 
     public static String getDisplaySlotName(int pId) {
         switch (pId) {
@@ -334,19 +339,22 @@ public class Scoreboard {
 
     protected ListTag savePlayerScores() {
         ListTag listtag = new ListTag();
-        this.playerScores.values().stream().map(Map::values).forEach((p_83452_) -> {
-            p_83452_.stream().filter((p_166098_) -> {
-                                 return p_166098_.getObjective() != null;
-                             })
-                    .forEach((p_166096_) -> {
-                        CompoundTag compoundtag = new CompoundTag();
-                        compoundtag.putString("Name", p_166096_.getOwner());
-                        compoundtag.putString("Objective", p_166096_.getObjective().getName());
-                        compoundtag.putInt("Score", p_166096_.getScore());
-                        compoundtag.putBoolean("Locked", p_166096_.isLocked());
-                        listtag.add(compoundtag);
-                    });
-        });
+        this.playerScores.values().stream()
+                .map(Map::values)
+                .forEach(p_83452_ -> {
+                    p_83452_.stream()
+                            .filter(p_166098_ -> {
+                                return p_166098_.getObjective() != null;
+                            })
+                            .forEach(p_166096_ -> {
+                                CompoundTag compoundtag = new CompoundTag();
+                                compoundtag.putString("Name", p_166096_.getOwner());
+                                compoundtag.putString("Objective", p_166096_.getObjective().getName());
+                                compoundtag.putInt("Score", p_166096_.getScore());
+                                compoundtag.putBoolean("Locked", p_166096_.isLocked());
+                                listtag.add(compoundtag);
+                            });
+                });
         return listtag;
     }
 

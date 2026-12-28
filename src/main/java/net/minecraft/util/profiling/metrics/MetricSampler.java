@@ -2,12 +2,15 @@ package net.minecraft.util.profiling.metrics;
 
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufAllocator;
+
 import it.unimi.dsi.fastutil.ints.Int2DoubleMap;
 import it.unimi.dsi.fastutil.ints.Int2DoubleOpenHashMap;
+
 import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.DoubleSupplier;
 import java.util.function.ToDoubleFunction;
+
 import javax.annotation.Nullable;
 
 public class MetricSampler {
@@ -17,10 +20,8 @@ public class MetricSampler {
     private final ByteBuf ticks;
     private final ByteBuf values;
     private volatile boolean isRunning;
-    @Nullable
-    private final Runnable beforeTick;
-    @Nullable
-    final MetricSampler.ThresholdTest thresholdTest;
+    @Nullable private final Runnable beforeTick;
+    @Nullable final MetricSampler.ThresholdTest thresholdTest;
     private double currentValue;
 
     protected MetricSampler(String pName, MetricCategory pCategory, DoubleSupplier pSampler, @Nullable Runnable pBeforeTick, @Nullable MetricSampler.ThresholdTest pThresholdTest) {
@@ -130,24 +131,24 @@ public class MetricSampler {
         private final MetricCategory category;
         private final DoubleSupplier sampler;
         private final T context;
-        @Nullable
-        private Runnable beforeTick;
-        @Nullable
-        private MetricSampler.ThresholdTest thresholdTest;
+        @Nullable private Runnable beforeTick;
+        @Nullable private MetricSampler.ThresholdTest thresholdTest;
 
         public MetricSamplerBuilder(String p_146035_, MetricCategory p_146036_, ToDoubleFunction<T> p_146037_, T p_146038_) {
             this.name = p_146035_;
             this.category = p_146036_;
-            this.sampler = () -> {
-                return p_146037_.applyAsDouble(p_146038_);
-            };
+            this.sampler =
+                    () -> {
+                        return p_146037_.applyAsDouble(p_146038_);
+                    };
             this.context = p_146038_;
         }
 
         public MetricSampler.MetricSamplerBuilder<T> withBeforeTick(Consumer<T> p_146043_) {
-            this.beforeTick = () -> {
-                p_146043_.accept(this.context);
-            };
+            this.beforeTick =
+                    () -> {
+                        p_146043_.accept(this.context);
+                    };
             return this;
         }
 

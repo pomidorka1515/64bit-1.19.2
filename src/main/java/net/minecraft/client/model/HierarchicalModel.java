@@ -3,8 +3,7 @@ package net.minecraft.client.model;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Vector3f;
-import java.util.Optional;
-import java.util.function.Function;
+
 import net.minecraft.client.animation.AnimationDefinition;
 import net.minecraft.client.animation.KeyframeAnimations;
 import net.minecraft.client.model.geom.ModelPart;
@@ -14,6 +13,9 @@ import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Optional;
+import java.util.function.Function;
 
 @OnlyIn(Dist.CLIENT)
 public abstract class HierarchicalModel<E extends Entity> extends EntityModel<E> {
@@ -34,11 +36,13 @@ public abstract class HierarchicalModel<E extends Entity> extends EntityModel<E>
     public abstract ModelPart root();
 
     public Optional<ModelPart> getAnyDescendantWithName(String p_233394_) {
-        return this.root().getAllParts().filter((p_233400_) -> {
-                                            return p_233400_.hasChild(p_233394_);
-                                        })
+        return this.root()
+                .getAllParts()
+                .filter(p_233400_ -> {
+                    return p_233400_.hasChild(p_233394_);
+                })
                 .findFirst()
-                .map((p_233397_) -> {
+                .map(p_233397_ -> {
                     return p_233397_.getChild(p_233394_);
                 });
     }
@@ -49,7 +53,7 @@ public abstract class HierarchicalModel<E extends Entity> extends EntityModel<E>
 
     protected void animate(AnimationState p_233386_, AnimationDefinition p_233387_, float p_233388_, float p_233389_) {
         p_233386_.updateTime(p_233388_, p_233389_);
-        p_233386_.ifStarted((p_233392_) -> {
+        p_233386_.ifStarted(p_233392_ -> {
             KeyframeAnimations.animate(this, p_233387_, p_233392_.getAccumulatedTime(), 1.0F, ANIMATION_VECTOR_CACHE);
         });
     }

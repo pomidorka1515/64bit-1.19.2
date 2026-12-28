@@ -1,10 +1,7 @@
 package net.minecraft.world.entity.raid;
 
 import com.google.common.collect.Maps;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import javax.annotation.Nullable;
+
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -24,6 +21,12 @@ import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+
+import javax.annotation.Nullable;
 
 public class Raids extends SavedData {
     private static final String RAID_FILE_ID = "raids";
@@ -87,22 +90,38 @@ public class Raids extends SavedData {
                 return null;
             } else {
                 BlockPos blockpos = pServerPlayer.blockPosition();
-                List<PoiRecord> list = this.level.getPoiManager().getInRange((p_219845_) -> {
-                                                                     return p_219845_.is(PoiTypeTags.VILLAGE);
-                                                                 }, blockpos, 64, PoiManager.Occupancy.IS_OCCUPIED).toList();
+                List<PoiRecord> list =
+                        this.level
+                                .getPoiManager()
+                                .getInRange(
+                                        p_219845_ -> {
+                                            return p_219845_.is(PoiTypeTags.VILLAGE);
+                                        },
+                                        blockpos,
+                                        64,
+                                        PoiManager.Occupancy.IS_OCCUPIED)
+                                .toList();
                 int i = 0;
                 Vec3 vec3 = Vec3.ZERO;
 
                 for (PoiRecord poirecord : list) {
                     BlockPos blockpos2 = poirecord.getPos();
-                    vec3 = vec3.add(net.minecraft.world.level.WorldBounds.signedDifference(blockpos2.getX(), blockpos.getX()), (double) blockpos2.getY(), net.minecraft.world.level.WorldBounds.signedDifference(blockpos2.getZ(), blockpos.getZ()));
+                    vec3 =
+                            vec3.add(
+                                    net.minecraft.world.level.WorldBounds.signedDifference(blockpos2.getX(), blockpos.getX()),
+                                    (double) blockpos2.getY(),
+                                    net.minecraft.world.level.WorldBounds.signedDifference(blockpos2.getZ(), blockpos.getZ()));
                     ++i;
                 }
 
                 BlockPos blockpos1;
                 if (i > 0) {
                     vec3 = vec3.scale(1.0D / (double) i);
-                    blockpos1 = new BlockPos(net.minecraft.world.level.WorldBounds.addBlockOffset(blockpos.getX(), net.minecraft.util.Mth.floor(vec3.x)), net.minecraft.util.Mth.floor(vec3.y), net.minecraft.world.level.WorldBounds.addBlockOffset(blockpos.getZ(), net.minecraft.util.Mth.floor(vec3.z)));
+                    blockpos1 =
+                            new BlockPos(
+                                    net.minecraft.world.level.WorldBounds.addBlockOffset(blockpos.getX(), net.minecraft.util.Mth.floor(vec3.x)),
+                                    net.minecraft.util.Mth.floor(vec3.y),
+                                    net.minecraft.world.level.WorldBounds.addBlockOffset(blockpos.getZ(), net.minecraft.util.Mth.floor(vec3.z)));
                 } else {
                     blockpos1 = blockpos;
                 }

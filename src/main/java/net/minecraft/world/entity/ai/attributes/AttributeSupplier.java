@@ -2,11 +2,14 @@ package net.minecraft.world.entity.ai.attributes;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
+
+import net.minecraft.core.Registry;
+
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
+
 import javax.annotation.Nullable;
-import net.minecraft.core.Registry;
 
 public class AttributeSupplier {
     private final Map<Attribute, AttributeInstance> instances;
@@ -71,11 +74,14 @@ public class AttributeSupplier {
         private boolean instanceFrozen;
 
         private AttributeInstance create(Attribute pAttribute) {
-            AttributeInstance attributeinstance = new AttributeInstance(pAttribute, (p_22273_) -> {
-                if (this.instanceFrozen) {
-                    throw new UnsupportedOperationException("Tried to change value for default attribute instance: " + Registry.ATTRIBUTE.getKey(pAttribute));
-                }
-            });
+            AttributeInstance attributeinstance =
+                    new AttributeInstance(
+                            pAttribute,
+                            p_22273_ -> {
+                                if (this.instanceFrozen) {
+                                    throw new UnsupportedOperationException("Tried to change value for default attribute instance: " + Registry.ATTRIBUTE.getKey(pAttribute));
+                                }
+                            });
             this.builder.put(pAttribute, attributeinstance);
             return attributeinstance;
         }

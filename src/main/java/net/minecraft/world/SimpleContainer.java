@@ -1,9 +1,7 @@
 package net.minecraft.world;
 
 import com.google.common.collect.Lists;
-import java.util.List;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -13,11 +11,15 @@ import net.minecraft.world.inventory.StackedContentsCompatible;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
+
 public class SimpleContainer implements Container, StackedContentsCompatible {
     private final int size;
     private final NonNullList<ItemStack> items;
-    @Nullable
-    private List<ContainerListener> listeners;
+    @Nullable private List<ContainerListener> listeners;
 
     public SimpleContainer(int pSize) {
         this.size = pSize;
@@ -48,10 +50,12 @@ public class SimpleContainer implements Container, StackedContentsCompatible {
     }
 
     public List<ItemStack> removeAllItems() {
-        List<ItemStack> list = this.items.stream().filter((p_19197_) -> {
-                                                      return !p_19197_.isEmpty();
-                                                  })
-                                       .collect(Collectors.toList());
+        List<ItemStack> list =
+                this.items.stream()
+                        .filter(p_19197_ -> {
+                            return !p_19197_.isEmpty();
+                        })
+                        .collect(Collectors.toList());
         this.clearContent();
         return list;
     }
@@ -168,9 +172,10 @@ public class SimpleContainer implements Container, StackedContentsCompatible {
     }
 
     public String toString() {
-        return this.items.stream().filter((p_19194_) -> {
-                                      return !p_19194_.isEmpty();
-                                  })
+        return this.items.stream()
+                .filter(p_19194_ -> {
+                    return !p_19194_.isEmpty();
+                })
                 .collect(Collectors.toList())
                 .toString();
     }

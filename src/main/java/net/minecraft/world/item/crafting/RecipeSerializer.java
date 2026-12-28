@@ -1,6 +1,7 @@
 package net.minecraft.world.item.crafting;
 
 import com.google.gson.JsonObject;
+
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;

@@ -1,13 +1,15 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.Level;
+
+import javax.annotation.Nullable;
 
 public class ChangeDimensionTrigger extends SimpleCriterionTrigger<ChangeDimensionTrigger.TriggerInstance> {
     static final ResourceLocation ID = new ResourceLocation("changed_dimension");
@@ -23,16 +25,16 @@ public class ChangeDimensionTrigger extends SimpleCriterionTrigger<ChangeDimensi
     }
 
     public void trigger(ServerPlayer pPlayer, ResourceKey<Level> pFromLevel, ResourceKey<Level> pToLevel) {
-        this.trigger(pPlayer, (p_19768_) -> {
-            return p_19768_.matches(pFromLevel, pToLevel);
-        });
+        this.trigger(
+                pPlayer,
+                p_19768_ -> {
+                    return p_19768_.matches(pFromLevel, pToLevel);
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        @Nullable
-        private final ResourceKey<Level> from;
-        @Nullable
-        private final ResourceKey<Level> to;
+        @Nullable private final ResourceKey<Level> from;
+        @Nullable private final ResourceKey<Level> to;
 
         public TriggerInstance(EntityPredicate.Composite pPlayer, @Nullable ResourceKey<Level> pFrom, @Nullable ResourceKey<Level> pTo) {
             super(ChangeDimensionTrigger.ID, pPlayer);

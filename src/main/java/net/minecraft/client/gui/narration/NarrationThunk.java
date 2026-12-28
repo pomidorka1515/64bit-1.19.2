@@ -1,12 +1,13 @@
 package net.minecraft.client.gui.narration;
 
-import java.util.List;
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Unit;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 @OnlyIn(Dist.CLIENT)
 public class NarrationThunk<T> {
@@ -24,15 +25,19 @@ public class NarrationThunk<T> {
     }
 
     public static NarrationThunk<?> from(Component pComponent) {
-        return new NarrationThunk<>(pComponent, (p_169174_, p_169175_) -> {
-            p_169174_.accept(p_169175_.getString());
-        });
+        return new NarrationThunk<>(
+                pComponent,
+                (p_169174_, p_169175_) -> {
+                    p_169174_.accept(p_169175_.getString());
+                });
     }
 
     public static NarrationThunk<?> from(List<Component> pComponents) {
-        return new NarrationThunk<>(pComponents, (p_169166_, p_169167_) -> {
-            pComponents.stream().map(Component::getString).forEach(p_169166_);
-        });
+        return new NarrationThunk<>(
+                pComponents,
+                (p_169166_, p_169167_) -> {
+                    pComponents.stream().map(Component::getString).forEach(p_169166_);
+                });
     }
 
     public void getText(Consumer<String> pConsumer) {

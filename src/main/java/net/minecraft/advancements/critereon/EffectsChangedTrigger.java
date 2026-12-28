@@ -1,11 +1,13 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
-import javax.annotation.Nullable;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.storage.loot.LootContext;
+
+import javax.annotation.Nullable;
 
 public class EffectsChangedTrigger extends SimpleCriterionTrigger<EffectsChangedTrigger.TriggerInstance> {
     static final ResourceLocation ID = new ResourceLocation("effects_changed");
@@ -22,9 +24,11 @@ public class EffectsChangedTrigger extends SimpleCriterionTrigger<EffectsChanged
 
     public void trigger(ServerPlayer pPlayer, @Nullable Entity pSource) {
         LootContext lootcontext = pSource != null ? EntityPredicate.createContext(pPlayer, pSource) : null;
-        this.trigger(pPlayer, (p_149268_) -> {
-            return p_149268_.matches(pPlayer, lootcontext);
-        });
+        this.trigger(
+                pPlayer,
+                p_149268_ -> {
+                    return p_149268_.matches(pPlayer, lootcontext);
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {

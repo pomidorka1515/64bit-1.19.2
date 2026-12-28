@@ -1,10 +1,5 @@
 package net.minecraft.world.level.block.entity;
 
-import java.util.List;
-import java.util.function.BooleanSupplier;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -30,6 +25,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
+
+import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
+import javax.annotation.Nullable;
 
 public class HopperBlockEntity extends RandomizableContainerBlockEntity implements Hopper {
     public static final int MOVE_ITEM_SPEED = 8;
@@ -87,9 +89,14 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
         pBlockEntity.tickedGameTime = pLevel.getGameTime();
         if (!pBlockEntity.isOnCooldown()) {
             pBlockEntity.setCooldown(0);
-            tryMoveItems(pLevel, pPos, pState, pBlockEntity, () -> {
-                return suckInItems(pLevel, pBlockEntity);
-            });
+            tryMoveItems(
+                    pLevel,
+                    pPos,
+                    pState,
+                    pBlockEntity,
+                    () -> {
+                        return suckInItems(pLevel, pBlockEntity);
+                    });
         }
     }
 
@@ -160,25 +167,30 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     }
 
     private static boolean isFullContainer(Container pContainer, Direction pDirection) {
-        return getSlots(pContainer, pDirection).allMatch((p_59379_) -> {
-            ItemStack itemstack = pContainer.getItem(p_59379_);
-            return itemstack.getCount() >= itemstack.getMaxStackSize();
-        });
+        return getSlots(pContainer, pDirection)
+                .allMatch(p_59379_ -> {
+                    ItemStack itemstack = pContainer.getItem(p_59379_);
+                    return itemstack.getCount() >= itemstack.getMaxStackSize();
+                });
     }
 
     private static boolean isEmptyContainer(Container pContainer, Direction pDirection) {
-        return getSlots(pContainer, pDirection).allMatch((p_59319_) -> {
-            return pContainer.getItem(p_59319_).isEmpty();
-        });
+        return getSlots(pContainer, pDirection)
+                .allMatch(p_59319_ -> {
+                    return pContainer.getItem(p_59319_).isEmpty();
+                });
     }
 
     public static boolean suckInItems(Level pLevel, Hopper pHopper) {
         Container container = getSourceContainer(pLevel, pHopper);
         if (container != null) {
             Direction direction = Direction.DOWN;
-            return isEmptyContainer(container, direction) ? false : getSlots(container, direction).anyMatch((p_59363_) -> {
-                return tryTakeInItemFromSlot(pHopper, container, p_59363_, direction);
-            });
+            return isEmptyContainer(container, direction)
+                    ? false
+                    : getSlots(container, direction)
+                            .anyMatch(p_59363_ -> {
+                                return tryTakeInItemFromSlot(pHopper, container, p_59363_, direction);
+                            });
         } else {
             for (ItemEntity itementity : getItemsAtAndAbove(pLevel, pHopper)) {
                 if (addItem(pHopper, itementity)) {
@@ -302,12 +314,19 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     }
 
     public static List<ItemEntity> getItemsAtAndAbove(Level pLevel, Hopper pHopper) {
-        return pHopper.getSuckShape().toAabbs().stream().flatMap((p_155558_) -> {
-                                                              net.minecraft.world.phys.SectorVec3 origin = pHopper.getExactHopperPosition().add(-0.5D, -0.5D, -0.5D);
-                                                              net.minecraft.world.phys.SectorVec3 min = origin.add(p_155558_.minX, p_155558_.minY, p_155558_.minZ);
-                                                              net.minecraft.world.phys.SectorVec3 max = origin.add(p_155558_.maxX, p_155558_.maxY, p_155558_.maxZ);
-                                                              return pLevel.getEntitiesOfClass(ItemEntity.class, net.minecraft.world.phys.AABB.fromSectorBounds(new net.minecraft.world.phys.SectorAABB(min.blockX(), min.subX(), min.y(), min.blockZ(), min.subZ(), max.blockX(), max.subX(), max.y(), max.blockZ(), max.subZ())), EntitySelector.ENTITY_STILL_ALIVE).stream();
-                                                          })
+        return pHopper.getSuckShape().toAabbs().stream()
+                .flatMap(p_155558_ -> {
+                    net.minecraft.world.phys.SectorVec3 origin = pHopper.getExactHopperPosition().add(-0.5D, -0.5D, -0.5D);
+                    net.minecraft.world.phys.SectorVec3 min = origin.add(p_155558_.minX, p_155558_.minY, p_155558_.minZ);
+                    net.minecraft.world.phys.SectorVec3 max = origin.add(p_155558_.maxX, p_155558_.maxY, p_155558_.maxZ);
+                    return pLevel
+                            .getEntitiesOfClass(
+                                    ItemEntity.class,
+                                    net.minecraft.world.phys.AABB.fromSectorBounds(
+                                            new net.minecraft.world.phys.SectorAABB(min.blockX(), min.subX(), min.y(), min.blockZ(), min.subZ(), max.blockX(), max.subX(), max.y(), max.blockZ(), max.subZ())),
+                                    EntitySelector.ENTITY_STILL_ALIVE)
+                            .stream();
+                })
                 .collect(Collectors.toList());
     }
 
@@ -362,8 +381,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     }
 
     public net.minecraft.world.phys.SectorVec3 getExactHopperPosition() {
-        return net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(this.worldPosition.getX(), 0.5D,
-                this.getLevelY(), this.worldPosition.getZ(), 0.5D);
+        return net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(this.worldPosition.getX(), 0.5D, this.getLevelY(), this.worldPosition.getZ(), 0.5D);
     }
 
     public double getLevelY() {
@@ -391,11 +409,16 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     }
 
     public static void entityInside(Level pLevel, BlockPos pPos, BlockState pState, Entity pEntity, HopperBlockEntity pBlockEntity) {
-        if (pEntity instanceof ItemEntity && Shapes.joinIsNotEmpty(Shapes.create(pEntity.getSectorBoundingBox().toLocalAABB(
-                new net.minecraft.world.phys.SectorPhysicsOrigin(pPos.getX(), pPos.getY(), pPos.getZ()))), pBlockEntity.getSuckShape(), BooleanOp.AND)) {
-            tryMoveItems(pLevel, pPos, pState, pBlockEntity, () -> {
-                return addItem(pBlockEntity, (ItemEntity) pEntity);
-            });
+        if (pEntity instanceof ItemEntity
+                && Shapes.joinIsNotEmpty(Shapes.create(pEntity.getSectorBoundingBox().toLocalAABB(new net.minecraft.world.phys.SectorPhysicsOrigin(pPos.getX(), pPos.getY(), pPos.getZ()))), pBlockEntity.getSuckShape(), BooleanOp.AND)) {
+            tryMoveItems(
+                    pLevel,
+                    pPos,
+                    pState,
+                    pBlockEntity,
+                    () -> {
+                        return addItem(pBlockEntity, (ItemEntity) pEntity);
+                    });
         }
     }
 

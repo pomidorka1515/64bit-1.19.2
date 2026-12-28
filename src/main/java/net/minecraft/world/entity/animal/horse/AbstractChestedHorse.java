@@ -108,31 +108,33 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
     }
 
     public SlotAccess getSlot(int pSlot) {
-        return pSlot == 499 ? new SlotAccess() {
-            public ItemStack get() {
-                return AbstractChestedHorse.this.hasChest() ? new ItemStack(Items.CHEST) : ItemStack.EMPTY;
-            }
-
-            public boolean set(ItemStack p_149485_) {
-                if (p_149485_.isEmpty()) {
-                    if (AbstractChestedHorse.this.hasChest()) {
-                        AbstractChestedHorse.this.setChest(false);
-                        AbstractChestedHorse.this.createInventory();
+        return pSlot == 499
+                ? new SlotAccess() {
+                    public ItemStack get() {
+                        return AbstractChestedHorse.this.hasChest() ? new ItemStack(Items.CHEST) : ItemStack.EMPTY;
                     }
 
-                    return true;
-                } else if (p_149485_.is(Items.CHEST)) {
-                    if (!AbstractChestedHorse.this.hasChest()) {
-                        AbstractChestedHorse.this.setChest(true);
-                        AbstractChestedHorse.this.createInventory();
-                    }
+                    public boolean set(ItemStack p_149485_) {
+                        if (p_149485_.isEmpty()) {
+                            if (AbstractChestedHorse.this.hasChest()) {
+                                AbstractChestedHorse.this.setChest(false);
+                                AbstractChestedHorse.this.createInventory();
+                            }
 
-                    return true;
-                } else {
-                    return false;
+                            return true;
+                        } else if (p_149485_.is(Items.CHEST)) {
+                            if (!AbstractChestedHorse.this.hasChest()) {
+                                AbstractChestedHorse.this.setChest(true);
+                                AbstractChestedHorse.this.createInventory();
+                            }
+
+                            return true;
+                        } else {
+                            return false;
+                        }
+                    }
                 }
-            }
-        } : super.getSlot(pSlot);
+                : super.getSlot(pSlot);
     }
 
     public InteractionResult mobInteract(Player pPlayer, InteractionHand pHand) {

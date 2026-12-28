@@ -1,6 +1,5 @@
 package net.minecraft.world.inventory;
 
-import java.util.List;
 import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -23,13 +22,16 @@ import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EnchantmentTableBlock;
 
+import java.util.List;
+
 public class EnchantmentMenu extends AbstractContainerMenu {
-    private final Container enchantSlots = new SimpleContainer(2) {
-        public void setChanged() {
-            super.setChanged();
-            EnchantmentMenu.this.slotsChanged(this);
-        }
-    };
+    private final Container enchantSlots =
+            new SimpleContainer(2) {
+                public void setChanged() {
+                    super.setChanged();
+                    EnchantmentMenu.this.slotsChanged(this);
+                }
+            };
     private final ContainerLevelAccess access;
     private final RandomSource random = RandomSource.create();
     private final DataSlot enchantmentSeed = DataSlot.standalone();
@@ -44,20 +46,22 @@ public class EnchantmentMenu extends AbstractContainerMenu {
     public EnchantmentMenu(int pContainerId, Inventory pPlayerInventory, ContainerLevelAccess pAccess) {
         super(MenuType.ENCHANTMENT, pContainerId);
         this.access = pAccess;
-        this.addSlot(new Slot(this.enchantSlots, 0, 15, 47) {
-            public boolean mayPlace(ItemStack p_39508_) {
-                return true;
-            }
+        this.addSlot(
+                new Slot(this.enchantSlots, 0, 15, 47) {
+                    public boolean mayPlace(ItemStack p_39508_) {
+                        return true;
+                    }
 
-            public int getMaxStackSize() {
-                return 1;
-            }
-        });
-        this.addSlot(new Slot(this.enchantSlots, 1, 35, 47) {
-            public boolean mayPlace(ItemStack p_39517_) {
-                return p_39517_.is(Items.LAPIS_LAZULI);
-            }
-        });
+                    public int getMaxStackSize() {
+                        return 1;
+                    }
+                });
+        this.addSlot(
+                new Slot(this.enchantSlots, 1, 35, 47) {
+                    public boolean mayPlace(ItemStack p_39517_) {
+                        return p_39517_.is(Items.LAPIS_LAZULI);
+                    }
+                });
 
         for (int i = 0; i < 3; ++i) {
             for (int j = 0; j < 9; ++j) {

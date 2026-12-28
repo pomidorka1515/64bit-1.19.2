@@ -17,9 +17,12 @@ public class DragonSittingScanningPhase extends AbstractDragonSittingPhase {
 
     public DragonSittingScanningPhase(EnderDragon pDragon) {
         super(pDragon);
-        this.scanTargeting = TargetingConditions.forCombat().range(20.0D).selector((p_31345_) -> {
-            return Math.abs(p_31345_.getY() - pDragon.getY()) <= 10.0D;
-        });
+        this.scanTargeting =
+                TargetingConditions.forCombat()
+                        .range(20.0D)
+                        .selector(p_31345_ -> {
+                            return Math.abs(p_31345_.getY() - pDragon.getY()) <= 10.0D;
+                        });
     }
 
     public void doServerTick() {

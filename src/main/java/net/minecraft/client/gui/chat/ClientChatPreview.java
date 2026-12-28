@@ -1,23 +1,22 @@
 package net.minecraft.client.gui.chat;
 
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.apache.commons.lang3.StringUtils;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class ClientChatPreview {
     private static final long PREVIEW_VALID_AFTER_MS = 200L;
-    @Nullable
-    private String lastQuery;
-    @Nullable
-    private String scheduledRequest;
+    @Nullable private String lastQuery;
+    @Nullable private String scheduledRequest;
     private final ChatPreviewRequests requests;
-    @Nullable
-    private ClientChatPreview.Preview preview;
+    @Nullable private ClientChatPreview.Preview preview;
 
     public ClientChatPreview(Minecraft p_232411_) {
         this.requests = new ChatPreviewRequests(p_232411_);

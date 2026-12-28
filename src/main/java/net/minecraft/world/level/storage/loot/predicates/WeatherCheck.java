@@ -3,16 +3,16 @@ package net.minecraft.world.level.storage.loot.predicates;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
-import javax.annotation.Nullable;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.storage.loot.LootContext;
 
+import javax.annotation.Nullable;
+
 public class WeatherCheck implements LootItemCondition {
-    @Nullable
-    final Boolean isRaining;
-    @Nullable
-    final Boolean isThundering;
+    @Nullable final Boolean isRaining;
+    @Nullable final Boolean isThundering;
 
     WeatherCheck(@Nullable Boolean pIsRaining, @Nullable Boolean pIsThundering) {
         this.isRaining = pIsRaining;
@@ -37,10 +37,8 @@ public class WeatherCheck implements LootItemCondition {
     }
 
     public static class Builder implements LootItemCondition.Builder {
-        @Nullable
-        private Boolean isRaining;
-        @Nullable
-        private Boolean isThundering;
+        @Nullable private Boolean isRaining;
+        @Nullable private Boolean isThundering;
 
         public WeatherCheck.Builder setRaining(@Nullable Boolean pIsRaining) {
             this.isRaining = pIsRaining;

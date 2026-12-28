@@ -1,6 +1,7 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -18,9 +19,11 @@ public class EntityHurtPlayerTrigger extends SimpleCriterionTrigger<EntityHurtPl
     }
 
     public void trigger(ServerPlayer pPlayer, DamageSource pSource, float pDealtDamage, float pTakenDamage, boolean pBlocked) {
-        this.trigger(pPlayer, (p_35186_) -> {
-            return p_35186_.matches(pPlayer, pSource, pDealtDamage, pTakenDamage, pBlocked);
-        });
+        this.trigger(
+                pPlayer,
+                p_35186_ -> {
+                    return p_35186_.matches(pPlayer, pSource, pDealtDamage, pTakenDamage, pBlocked);
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {

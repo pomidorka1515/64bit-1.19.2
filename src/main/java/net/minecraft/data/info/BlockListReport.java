@@ -2,8 +2,7 @@ package net.minecraft.data.info;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import java.io.IOException;
-import java.nio.file.Path;
+
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.data.CachedOutput;
@@ -14,6 +13,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.Property;
+
+import java.io.IOException;
+import java.nio.file.Path;
 
 public class BlockListReport implements DataProvider {
     private final DataGenerator generator;

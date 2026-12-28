@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.ai.goal;
 
-import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.animal.Wolf;
@@ -10,10 +8,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
+import java.util.EnumSet;
+
+import javax.annotation.Nullable;
+
 public class BegGoal extends Goal {
     private final Wolf wolf;
-    @Nullable
-    private Player player;
+    @Nullable private Player player;
     private final Level level;
     private final float lookDistance;
     private int lookTime;

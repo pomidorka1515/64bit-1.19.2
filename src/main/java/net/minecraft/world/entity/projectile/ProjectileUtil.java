@@ -1,8 +1,5 @@
 package net.minecraft.world.entity.projectile;
 
-import java.util.Optional;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -21,38 +18,35 @@ import net.minecraft.world.phys.SectorPhysicsOrigin;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Optional;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
+
 public final class ProjectileUtil {
     public static HitResult getHitResult(Entity projectile, Predicate<Entity> predicate) {
         Vec3 movement = projectile.getDeltaMovement();
         SectorVec3 exactStart = projectile.sectorPosition();
         SectorVec3 exactEnd = exactStart.add(movement.x, movement.y, movement.z);
-        HitResult blockHit = net.minecraft.world.level.SectorClipper.clip(projectile.level, exactStart, exactEnd, projectile,
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE);
+        HitResult blockHit = net.minecraft.world.level.SectorClipper.clip(projectile.level, exactStart, exactEnd, projectile, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE);
         SectorVec3 exactBlockHit = blockHit.getExactLocation();
         SectorVec3 rayEnd = blockHit.getType() == HitResult.Type.MISS || exactBlockHit == null ? exactEnd : exactBlockHit;
         EntityHitResult entityHit = getSectorEntityHitResult(projectile, exactStart, rayEnd, predicate, 1.0D);
-        if (entityHit == null)
-            return blockHit;
+        if (entityHit == null) return blockHit;
         SectorVec3 exactEntityHit = entityHit.getExactLocation();
         double entityDistance = exactEntityHit == null ? Double.MAX_VALUE : exactEntityHit.relativeTo(exactStart).lengthSqr();
         double blockDistance = exactBlockHit == null ? Double.MAX_VALUE : exactBlockHit.relativeTo(exactStart).lengthSqr();
         return entityDistance < blockDistance ? entityHit : blockHit;
     }
 
-    /**
-    * Exact X/Z entity raycast for projectiles. Candidate boxes are translated
-    * into the projectile's local frame before clipping the short motion ray.
-    */
+    /** Exact X/Z entity raycast for projectiles. Candidate boxes are translated into the projectile's local frame before clipping the short motion ray. */
     @Nullable
-    public static EntityHitResult getSectorEntityHitResult(Entity projectile, SectorVec3 start, SectorVec3 end,
-            Predicate<Entity> predicate, double inflation) {
+    public static EntityHitResult getSectorEntityHitResult(Entity projectile, SectorVec3 start, SectorVec3 end, Predicate<Entity> predicate, double inflation) {
         return getSectorEntityHitResult(projectile, start, end, predicate, inflation, Double.MAX_VALUE);
     }
 
     @Nullable
-    public static EntityHitResult getSectorEntityHitResult(Entity projectile, SectorVec3 start, SectorVec3 end,
-            Predicate<Entity> predicate, double inflation,
-            double maximumDistanceSqr) {
+    public static EntityHitResult getSectorEntityHitResult(Entity projectile, SectorVec3 start, SectorVec3 end, Predicate<Entity> predicate, double inflation, double maximumDistanceSqr) {
         SectorPhysicsOrigin origin = SectorPhysicsOrigin.from(start);
         Vec3 localStart = origin.toLocal(start);
         Vec3 localEnd = origin.toLocal(end);
@@ -63,14 +57,11 @@ public final class ProjectileUtil {
         Vec3 closestHit = null;
 
         for (Entity candidate : projectile.level.getSectorEntities(projectile, query, localQuery, origin, predicate)) {
-            if (candidate == projectile)
-                continue;
+            if (candidate == projectile) continue;
             SectorAABB candidateBox = candidate.getSectorBoundingBoxForCulling();
-            if (candidateBox == null)
-                continue;
+            if (candidateBox == null) continue;
             AABB localCandidateBox = candidateBox.toLocalAABB(origin).inflate(candidate.getPickRadius());
-            if (!localCandidateBox.intersects(localQuery))
-                continue;
+            if (!localCandidateBox.intersects(localQuery)) continue;
             Optional<Vec3> hit = localCandidateBox.clip(localStart, localEnd);
             if (localCandidateBox.contains(localStart)) {
                 if (closest >= 0.0D) {
@@ -105,8 +96,7 @@ public final class ProjectileUtil {
             SectorVec3 exactStart = pShooter.exactEyePosition();
             Vec3 localDelta = pEndVec.subtract(pStartVec);
             SectorVec3 exactEnd = exactStart.add(localDelta.x, localDelta.y, localDelta.z);
-            EntityHitResult result = getSectorEntityHitResult(pShooter, exactStart, exactEnd, pFilter, 1.0D,
-                    pDistance);
+            EntityHitResult result = getSectorEntityHitResult(pShooter, exactStart, exactEnd, pFilter, 1.0D, pDistance);
             return result;
         }
         Level level = pShooter.level;

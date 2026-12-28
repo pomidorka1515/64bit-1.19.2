@@ -1,10 +1,5 @@
 package net.minecraft.world.level.levelgen;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -14,6 +9,12 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.levelgen.synth.BlendedNoise;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class RandomState {
     final PositionalRandomFactory random;
@@ -100,15 +101,19 @@ public final class RandomState {
     }
 
     public NormalNoise getOrCreateNoise(ResourceKey<NormalNoise.NoiseParameters> pResourceKey) {
-        return this.noiseIntances.computeIfAbsent(pResourceKey, (p_224564_) -> {
-            return Noises.instantiate(this.noises, this.random, pResourceKey);
-        });
+        return this.noiseIntances.computeIfAbsent(
+                pResourceKey,
+                p_224564_ -> {
+                    return Noises.instantiate(this.noises, this.random, pResourceKey);
+                });
     }
 
     public PositionalRandomFactory getOrCreateRandomFactory(ResourceLocation pLocation) {
-        return this.positionalRandoms.computeIfAbsent(pLocation, (p_224569_) -> {
-            return this.random.fromHashOf(pLocation).forkPositional();
-        });
+        return this.positionalRandoms.computeIfAbsent(
+                pLocation,
+                p_224569_ -> {
+                    return this.random.fromHashOf(pLocation).forkPositional();
+                });
     }
 
     public long legacyLevelSeed() {
@@ -116,16 +121,17 @@ public final class RandomState {
     }
 
     synchronized DensityFunction debugFunction(ResourceKey<DensityFunction> key) {
-        return this.debugFunctions.computeIfAbsent(key, k ->
-                net.minecraft.data.BuiltinRegistries.DENSITY_FUNCTION.getOrThrow(k).mapAll(this.debugWiring));
+        return this.debugFunctions.computeIfAbsent(key, k -> net.minecraft.data.BuiltinRegistries.DENSITY_FUNCTION.getOrThrow(k).mapAll(this.debugWiring));
     }
 
     synchronized Map<String, DensityFunction> debugCaves(ResourceKey<DensityFunction> slopedCheese) {
-        return this.debugCaveFunctions.computeIfAbsent(slopedCheese, k -> {
-            Map<String, DensityFunction> wired = new java.util.LinkedHashMap<>();
-            NoiseRouterData.debugCaves(k).forEach((name, function) -> wired.put(name, function.mapAll(this.debugWiring)));
-            return Map.copyOf(wired);
-        });
+        return this.debugCaveFunctions.computeIfAbsent(
+                slopedCheese,
+                k -> {
+                    Map<String, DensityFunction> wired = new java.util.LinkedHashMap<>();
+                    NoiseRouterData.debugCaves(k).forEach((name, function) -> wired.put(name, function.mapAll(this.debugWiring)));
+                    return Map.copyOf(wired);
+                });
     }
 
     public NoiseRouter router() {

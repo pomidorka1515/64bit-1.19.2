@@ -2,17 +2,23 @@ package net.minecraft.world.level.levelgen.heightproviders;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.SimpleWeightedRandomList;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
 
 public class WeightedListHeight extends HeightProvider {
-    public static final Codec<WeightedListHeight> CODEC = RecordCodecBuilder.create((p_191539_) -> {
-        return p_191539_.group(SimpleWeightedRandomList.wrappedCodec(HeightProvider.CODEC).fieldOf("distribution").forGetter((p_191541_) -> {
-                            return p_191541_.distribution;
-                        }))
-                .apply(p_191539_, WeightedListHeight::new);
-    });
+    public static final Codec<WeightedListHeight> CODEC =
+            RecordCodecBuilder.create(p_191539_ -> {
+                return p_191539_
+                        .group(
+                                SimpleWeightedRandomList.wrappedCodec(HeightProvider.CODEC)
+                                        .fieldOf("distribution")
+                                        .forGetter(p_191541_ -> {
+                                            return p_191541_.distribution;
+                                        }))
+                        .apply(p_191539_, WeightedListHeight::new);
+            });
     private final SimpleWeightedRandomList<HeightProvider> distribution;
 
     public WeightedListHeight(SimpleWeightedRandomList<HeightProvider> p_191536_) {

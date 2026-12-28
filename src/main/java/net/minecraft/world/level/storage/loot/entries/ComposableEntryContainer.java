@@ -1,17 +1,20 @@
 package net.minecraft.world.level.storage.loot.entries;
 
+import net.minecraft.world.level.storage.loot.LootContext;
+
 import java.util.Objects;
 import java.util.function.Consumer;
-import net.minecraft.world.level.storage.loot.LootContext;
 
 @FunctionalInterface
 interface ComposableEntryContainer {
-    ComposableEntryContainer ALWAYS_FALSE = (p_79418_, p_79419_) -> {
-        return false;
-    };
-    ComposableEntryContainer ALWAYS_TRUE = (p_79409_, p_79410_) -> {
-        return true;
-    };
+    ComposableEntryContainer ALWAYS_FALSE =
+            (p_79418_, p_79419_) -> {
+                return false;
+            };
+    ComposableEntryContainer ALWAYS_TRUE =
+            (p_79409_, p_79410_) -> {
+                return true;
+            };
 
     boolean expand(LootContext pLootContext, Consumer<LootPoolEntry> pEntryConsumer);
 

@@ -2,6 +2,9 @@ package com.mojang.blaze3d.vertex;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import org.junit.jupiter.api.Test;
+import org.objectweb.asm.*;
+
 import java.io.InputStream;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
@@ -10,8 +13,6 @@ import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import org.junit.jupiter.api.Test;
-import org.objectweb.asm.*;
 
 public class VertexBufferSamplerTest {
     private static final String OWNER = "com/mojang/blaze3d/vertex/VertexBuffer";
@@ -36,28 +37,31 @@ public class VertexBufferSamplerTest {
         }
         int[] lookups = {0};
         try (InputStream input = VertexBuffer.class.getResourceAsStream("VertexBuffer.class")) {
-            new ClassReader(input).accept(new ClassVisitor(Opcodes.ASM9) {
-                @Override
-                public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
-                    if (!name.equals("_drawWithShader")) {
-                        return null;
-                    }
-                    return new MethodVisitor(Opcodes.ASM9) {
-                        @Override
-                        public void visitInvokeDynamicInsn(String name, String desc, Handle bootstrap, Object... args) {
-                            fail("draw loop must not construct names dynamically");
-                        }
+            new ClassReader(input)
+                    .accept(
+                            new ClassVisitor(Opcodes.ASM9) {
+                                @Override
+                                public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
+                                    if (!name.equals("_drawWithShader")) {
+                                        return null;
+                                    }
+                                    return new MethodVisitor(Opcodes.ASM9) {
+                                        @Override
+                                        public void visitInvokeDynamicInsn(String name, String desc, Handle bootstrap, Object... args) {
+                                            fail("draw loop must not construct names dynamically");
+                                        }
 
-                        @Override
-                        public void visitFieldInsn(int opcode, String owner, String name, String desc) {
-                            if (owner.equals(OWNER) && name.equals("SAMPLER_NAMES")) {
-                                assertEquals(Opcodes.GETSTATIC, opcode);
-                                lookups[0]++;
-                            }
-                        }
-                    };
-                }
-            }, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+                                        @Override
+                                        public void visitFieldInsn(int opcode, String owner, String name, String desc) {
+                                            if (owner.equals(OWNER) && name.equals("SAMPLER_NAMES")) {
+                                                assertEquals(Opcodes.GETSTATIC, opcode);
+                                                lookups[0]++;
+                                            }
+                                        }
+                                    };
+                                }
+                            },
+                            ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
         }
         assertEquals(1, lookups[0]);
     }
@@ -138,53 +142,59 @@ public class VertexBufferSamplerTest {
             writer.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, generated, null, "java/lang/Object", null);
             String descriptor = "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;L" + RECORDER + ";)V";
             boolean[] found = {false};
-            new ClassReader(input).accept(new ClassVisitor(Opcodes.ASM9) {
-                @Override
-                public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
-                    if (!name.equals("_drawWithShader")) {
-                        return null;
-                    }
-                    return new MethodVisitor(Opcodes.ASM9,
-                            writer.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "run", descriptor, null, null)) {
-                        @Override
-                        public void visitFieldInsn(int opcode, String owner, String name, String desc) {
-                            if (owner.equals("net/minecraft/client/renderer/ShaderInstance") && name.equals("MODEL_VIEW_MATRIX")) {
-                                // The first uniform access follows the sampler loop; discard its receiver.
-                                super.visitInsn(Opcodes.POP);
-                                super.visitInsn(Opcodes.RETURN);
-                                super.visitMaxs(0, 0);
-                                super.visitEnd();
-                                found[0] = true;
-                                mv = null;
-                            } else if (owner.equals(OWNER) && name.equals("SAMPLER_NAMES")) {
-                                super.visitFieldInsn(Opcodes.GETSTATIC, TEST, "CACHED_NAMES", "[Ljava/lang/String;");
-                            } else {
-                                super.visitFieldInsn(opcode, owner, name, desc);
-                            }
-                        }
+            new ClassReader(input)
+                    .accept(
+                            new ClassVisitor(Opcodes.ASM9) {
+                                @Override
+                                public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
+                                    if (!name.equals("_drawWithShader")) {
+                                        return null;
+                                    }
+                                    return new MethodVisitor(Opcodes.ASM9, writer.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "run", descriptor, null, null)) {
+                                        @Override
+                                        public void visitFieldInsn(int opcode, String owner, String name, String desc) {
+                                            if (owner.equals("net/minecraft/client/renderer/ShaderInstance") && name.equals("MODEL_VIEW_MATRIX")) {
+                                                // The first uniform access follows the sampler loop; discard its receiver.
+                                                super.visitInsn(Opcodes.POP);
+                                                super.visitInsn(Opcodes.RETURN);
+                                                super.visitMaxs(0, 0);
+                                                super.visitEnd();
+                                                found[0] = true;
+                                                mv = null;
+                                            } else if (owner.equals(OWNER) && name.equals("SAMPLER_NAMES")) {
+                                                super.visitFieldInsn(Opcodes.GETSTATIC, TEST, "CACHED_NAMES", "[Ljava/lang/String;");
+                                            } else {
+                                                super.visitFieldInsn(opcode, owner, name, desc);
+                                            }
+                                        }
 
-                        @Override
-                        public void visitMethodInsn(int opcode, String owner, String name, String desc, boolean isInterface) {
-                            if (name.equals("getShaderTexture") && owner.equals("com/mojang/blaze3d/systems/RenderSystem")) {
-                                super.visitMethodInsn(Opcodes.INVOKESTATIC, TEST, "texture", desc, false);
-                            } else if (name.equals("setSampler") && owner.equals("net/minecraft/client/renderer/ShaderInstance")) {
-                                super.visitMethodInsn(opcode, RECORDER, name, desc, false);
-                            } else {
-                                super.visitMethodInsn(opcode, owner, name, desc, isInterface);
-                            }
-                        }
-                    };
-                }
-            }, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+                                        @Override
+                                        public void visitMethodInsn(int opcode, String owner, String name, String desc, boolean isInterface) {
+                                            if (name.equals("getShaderTexture") && owner.equals("com/mojang/blaze3d/systems/RenderSystem")) {
+                                                super.visitMethodInsn(Opcodes.INVOKESTATIC, TEST, "texture", desc, false);
+                                            } else if (name.equals("setSampler") && owner.equals("net/minecraft/client/renderer/ShaderInstance")) {
+                                                super.visitMethodInsn(opcode, RECORDER, name, desc, false);
+                                            } else {
+                                                super.visitMethodInsn(opcode, owner, name, desc, isInterface);
+                                            }
+                                        }
+                                    };
+                                }
+                            },
+                            ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
             assertTrue(found[0], "sampler loop terminator must be found");
             writer.visitEnd();
             class Loader extends ClassLoader {
-                Loader() { super(VertexBufferSamplerTest.class.getClassLoader()); }
-                Class<?> define(byte[] bytes) { return defineClass(null, bytes, 0, bytes.length); }
+                Loader() {
+                    super(VertexBufferSamplerTest.class.getClassLoader());
+                }
+
+                Class<?> define(byte[] bytes) {
+                    return defineClass(null, bytes, 0, bytes.length);
+                }
             }
             Class<?> harness = new Loader().define(writer.toByteArray());
-            return MethodHandles.publicLookup().findStatic(harness, "run",
-                    MethodType.methodType(void.class, Object.class, Object.class, Object.class, Recorder.class));
+            return MethodHandles.publicLookup().findStatic(harness, "run", MethodType.methodType(void.class, Object.class, Object.class, Object.class, Recorder.class));
         } catch (Exception e) {
             throw new AssertionError(e);
         }
@@ -260,8 +270,7 @@ public class VertexBufferSamplerTest {
                 sink = recorder.checksum;
                 nanos[path][trial] = elapsed / 100_000.0;
                 bytes[path][trial] = allocated / 100_000.0;
-                System.out.printf("trial=%d path=%s ns/loop=%.3f bytes/loop=%.3f checksum=%d%n",
-                        trial, path == 0 ? "reference" : "cached", nanos[path][trial], bytes[path][trial], sink);
+                System.out.printf("trial=%d path=%s ns/loop=%.3f bytes/loop=%.3f checksum=%d%n", trial, path == 0 ? "reference" : "cached", nanos[path][trial], bytes[path][trial], sink);
             }
             assertEquals(checksums[0], checksums[1]);
         }
@@ -269,8 +278,7 @@ public class VertexBufferSamplerTest {
             Arrays.sort(nanos[path]);
             Arrays.sort(bytes[path]);
         }
-        System.out.printf("median reference/cached ns=%.3f/%.3f bytes=%.3f/%.3f elapsed-change=%.2f%%%n",
-                nanos[0][3], nanos[1][3], bytes[0][3], bytes[1][3], (nanos[1][3] / nanos[0][3] - 1) * 100);
+        System.out.printf("median reference/cached ns=%.3f/%.3f bytes=%.3f/%.3f elapsed-change=%.2f%%%n", nanos[0][3], nanos[1][3], bytes[0][3], bytes[1][3], (nanos[1][3] / nanos[0][3] - 1) * 100);
         assertTrue(bytes[1][3] < bytes[0][3]);
         assertTrue(nanos[1][3] < nanos[0][3]);
     }

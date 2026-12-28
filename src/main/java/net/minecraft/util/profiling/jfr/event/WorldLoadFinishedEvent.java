@@ -6,6 +6,7 @@ import jdk.jfr.EventType;
 import jdk.jfr.Label;
 import jdk.jfr.Name;
 import jdk.jfr.StackTrace;
+
 import net.minecraft.obfuscate.DontObfuscate;
 
 @Name("minecraft.LoadWorld")

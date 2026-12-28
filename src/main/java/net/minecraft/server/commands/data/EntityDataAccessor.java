@@ -4,9 +4,7 @@ import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import java.util.Locale;
-import java.util.UUID;
-import java.util.function.Function;
+
 import net.minecraft.advancements.critereon.NbtPredicate;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -19,19 +17,24 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 
+import java.util.Locale;
+import java.util.UUID;
+import java.util.function.Function;
+
 public class EntityDataAccessor implements DataAccessor {
     private static final SimpleCommandExceptionType ERROR_NO_PLAYERS = new SimpleCommandExceptionType(Component.translatable("commands.data.entity.invalid"));
-    public static final Function<String, DataCommands.DataProvider> PROVIDER = (p_139517_) -> {
-        return new DataCommands.DataProvider() {
-            public DataAccessor access(CommandContext<CommandSourceStack> p_139530_) throws CommandSyntaxException {
-                return new EntityDataAccessor(EntityArgument.getEntity(p_139530_, p_139517_));
-            }
+    public static final Function<String, DataCommands.DataProvider> PROVIDER =
+            p_139517_ -> {
+                return new DataCommands.DataProvider() {
+                    public DataAccessor access(CommandContext<CommandSourceStack> p_139530_) throws CommandSyntaxException {
+                        return new EntityDataAccessor(EntityArgument.getEntity(p_139530_, p_139517_));
+                    }
 
-            public ArgumentBuilder<CommandSourceStack, ?> wrap(ArgumentBuilder<CommandSourceStack, ?> p_139527_, Function<ArgumentBuilder<CommandSourceStack, ?>, ArgumentBuilder<CommandSourceStack, ?>> p_139528_) {
-                return p_139527_.then(Commands.literal("entity").then(p_139528_.apply(Commands.argument(p_139517_, EntityArgument.entity()))));
-            }
-        };
-    };
+                    public ArgumentBuilder<CommandSourceStack, ?> wrap(ArgumentBuilder<CommandSourceStack, ?> p_139527_, Function<ArgumentBuilder<CommandSourceStack, ?>, ArgumentBuilder<CommandSourceStack, ?>> p_139528_) {
+                        return p_139527_.then(Commands.literal("entity").then(p_139528_.apply(Commands.argument(p_139517_, EntityArgument.entity()))));
+                    }
+                };
+            };
     private final Entity entity;
 
     public EntityDataAccessor(Entity pEntity) {

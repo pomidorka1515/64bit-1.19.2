@@ -2,10 +2,12 @@ package net.minecraft.util.random;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
-import java.util.List;
-import java.util.Optional;
+
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
+
+import java.util.List;
+import java.util.Optional;
 
 public class SimpleWeightedRandomList<E> extends WeightedRandomList<WeightedEntry.Wrapper<E>> {
     public static <E> Codec<SimpleWeightedRandomList<E>> wrappedCodecAllowingEmpty(Codec<E> pCodec) {

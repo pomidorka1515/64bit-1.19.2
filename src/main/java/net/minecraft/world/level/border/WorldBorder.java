@@ -2,7 +2,7 @@ package net.minecraft.world.level.border;
 
 import com.google.common.collect.Lists;
 import com.mojang.serialization.DynamicLike;
-import java.util.List;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -15,6 +15,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.List;
 
 public class WorldBorder {
     public static final double MAX_SIZE = 5.9999968E7D;
@@ -89,8 +91,7 @@ public class WorldBorder {
     }
 
     public void setCenter(SectorVec3 center) {
-        this.exactCenter = SectorVec3.fromBlockAndFraction(center.blockX(), center.subX(), 0.0D,
-                center.blockZ(), center.subZ());
+        this.exactCenter = SectorVec3.fromBlockAndFraction(center.blockX(), center.subX(), 0.0D, center.blockZ(), center.subZ());
         this.extent.onCenterChange();
 
         for (BorderChangeListener borderchangelistener : this.getListeners()) {
@@ -276,11 +277,9 @@ public class WorldBorder {
             return this.to < this.from ? BorderStatus.SHRINKING : BorderStatus.GROWING;
         }
 
-        public void onCenterChange() {
-        }
+        public void onCenterChange() {}
 
-        public void onAbsoluteMaxSizeChange() {
-        }
+        public void onAbsoluteMaxSizeChange() {}
 
         public WorldBorder.BorderExtent update() {
             return (WorldBorder.BorderExtent) (this.getLerpRemainingTime() <= 0L ? WorldBorder.this.new StaticBorderExtent(this.to) : this);
@@ -361,18 +360,22 @@ public class WorldBorder {
 
         public static WorldBorder.Settings read(DynamicLike<?> pDynamic, WorldBorder.Settings pDefaultValue) {
             CompoundTag centerTag = new CompoundTag();
-            for (String key : new String[]{"BorderCenterX", "BorderCenterZ", "BorderCenterXFraction", "BorderCenterZFraction"}) {
+            for (String key : new String[] {"BorderCenterX", "BorderCenterZ", "BorderCenterXFraction", "BorderCenterZFraction"}) {
                 centerTag.put(key, pDynamic.get(key).get().result().orElseThrow(() -> new IllegalArgumentException("Missing required border tag: " + key)).convert(NbtOps.INSTANCE).getValue());
             }
             double fractionX = centerTag.getDouble("BorderCenterXFraction");
             double fractionZ = centerTag.getDouble("BorderCenterZFraction");
-            if (!centerTag.contains("BorderCenterXFraction", 6) || !centerTag.contains("BorderCenterZFraction", 6)
-                    || !Double.isFinite(fractionX) || !Double.isFinite(fractionZ)
-                    || fractionX < 0.0D || fractionX >= 1.0D || fractionZ < 0.0D || fractionZ >= 1.0D) {
+            if (!centerTag.contains("BorderCenterXFraction", 6)
+                    || !centerTag.contains("BorderCenterZFraction", 6)
+                    || !Double.isFinite(fractionX)
+                    || !Double.isFinite(fractionZ)
+                    || fractionX < 0.0D
+                    || fractionX >= 1.0D
+                    || fractionZ < 0.0D
+                    || fractionZ >= 1.0D) {
                 throw new IllegalArgumentException("Invalid border center fractions");
             }
-            SectorVec3 center = SectorVec3.fromBlockAndFraction(NbtUtils.readInt1088(centerTag, "BorderCenterX"), fractionX,
-                    0.0D, NbtUtils.readInt1088(centerTag, "BorderCenterZ"), fractionZ);
+            SectorVec3 center = SectorVec3.fromBlockAndFraction(NbtUtils.readInt1088(centerTag, "BorderCenterX"), fractionX, 0.0D, NbtUtils.readInt1088(centerTag, "BorderCenterZ"), fractionZ);
             double d2 = pDynamic.get("BorderSize").asDouble(pDefaultValue.size);
             long i = pDynamic.get("BorderSizeLerpTime").asLong(pDefaultValue.sizeLerpTime);
             double d3 = pDynamic.get("BorderSizeLerpTarget").asDouble(pDefaultValue.sizeLerpTarget);
@@ -425,11 +428,9 @@ public class WorldBorder {
             return this.size;
         }
 
-        public void onAbsoluteMaxSizeChange() {
-        }
+        public void onAbsoluteMaxSizeChange() {}
 
-        public void onCenterChange() {
-        }
+        public void onCenterChange() {}
 
         public WorldBorder.BorderExtent update() {
             return this;

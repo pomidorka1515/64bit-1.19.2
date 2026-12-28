@@ -2,14 +2,16 @@ package net.minecraft.world.level.levelgen.structure.structures;
 
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
-import java.util.List;
-import java.util.Optional;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
+
+import java.util.List;
+import java.util.Optional;
 
 public class EndCityStructure extends Structure {
     public static final Codec<EndCityStructure> CODEC = simpleCodec(EndCityStructure::new);
@@ -21,7 +23,14 @@ public class EndCityStructure extends Structure {
     public Optional<Structure.GenerationStub> findGenerationPoint(Structure.GenerationContext p_227528_) {
         Rotation rotation = Rotation.getRandom(p_227528_.random());
         BlockPos blockpos = this.getLowestYIn5by5BoxOffset7Blocks(p_227528_, rotation);
-        return blockpos.getY() < 60 ? Optional.empty() : Optional.of(new Structure.GenerationStub(blockpos, (p_227538_) -> { this.generatePieces(p_227538_, blockpos, rotation, p_227528_); }));
+        return blockpos.getY() < 60
+                ? Optional.empty()
+                : Optional.of(
+                        new Structure.GenerationStub(
+                                blockpos,
+                                p_227538_ -> {
+                                    this.generatePieces(p_227538_, blockpos, rotation, p_227528_);
+                                }));
     }
 
     private void generatePieces(StructurePiecesBuilder p_227530_, BlockPos p_227531_, Rotation p_227532_, Structure.GenerationContext p_227533_) {

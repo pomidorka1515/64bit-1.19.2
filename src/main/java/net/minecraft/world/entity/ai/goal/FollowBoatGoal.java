@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.ai.goal;
 
-import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -12,11 +10,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
+
+import javax.annotation.Nullable;
+
 public class FollowBoatGoal extends Goal {
     private int timeToRecalcPath;
     private final PathfinderMob mob;
-    @Nullable
-    private Player following;
+    @Nullable private Player following;
     private BoatGoals currentGoal;
 
     public FollowBoatGoal(PathfinderMob pMob) {

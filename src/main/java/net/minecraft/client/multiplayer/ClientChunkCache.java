@@ -1,16 +1,10 @@
 package net.minecraft.client.multiplayer;
 
 import com.mojang.logging.LogUtils;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.concurrent.atomic.AtomicReferenceArray;
-import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.Registry;
 import net.minecraft.core.Int1088;
+import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -27,7 +21,17 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.atomic.AtomicReferenceArray;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class ClientChunkCache extends ChunkSource {
@@ -116,8 +120,7 @@ public class ClientChunkCache extends ChunkSource {
                 long dx = net.minecraft.core.Int1088Math.signedDifferenceAsLong(x, 0, xl, center.limbs(), 0, center.length());
                 center.copyFrom(current.viewCenterZ);
                 long dz = net.minecraft.core.Int1088Math.signedDifferenceAsLong(z, 0, zl, center.limbs(), 0, center.length());
-                if (dx >= -current.chunkRadius && dx <= current.chunkRadius
-                        && dz >= -current.chunkRadius && dz <= current.chunkRadius) return chunk;
+                if (dx >= -current.chunkRadius && dx <= current.chunkRadius && dz >= -current.chunkRadius && dz <= current.chunkRadius) return chunk;
             }
         }
         return load ? this.emptyChunk : null;
@@ -150,8 +153,7 @@ public class ClientChunkCache extends ChunkSource {
         }
     }
 
-    public void tick(BooleanSupplier pHasTimeLeft, boolean pTickChunks) {
-    }
+    public void tick(BooleanSupplier pHasTimeLeft, boolean pTickChunks) {}
 
     public void updateViewCenter(long pX, long pZ) {
         this.updateViewCenter(net.minecraft.core.Int1088.fromLong(pX), net.minecraft.core.Int1088.fromLong(pZ));
@@ -207,8 +209,7 @@ public class ClientChunkCache extends ChunkSource {
     }
 
     static boolean inTrackingRange(Int1088 x, Int1088 z, Int1088 centerX, Int1088 centerZ, int radius) {
-        return radius >= 0 && WorldBounds.distance(x, centerX) <= radius
-                && WorldBounds.distance(z, centerZ) <= radius;
+        return radius >= 0 && WorldBounds.distance(x, centerX) <= radius && WorldBounds.distance(z, centerZ) <= radius;
     }
 
     static int storageModulo(Int1088 value, int range) {
@@ -220,14 +221,13 @@ public class ClientChunkCache extends ChunkSource {
         // A few hardware divisions beat validating a local difference at small widths.
         if (value.limbCount() <= 3) return storageModulo(value, range);
         long delta = net.minecraft.core.Int1088Math.signedDifferenceAsLong(value, origin);
-        if (delta >= -net.minecraft.core.Int1088Math.MAX_SAFE_LOCAL_SPAN
-                && delta <= net.minecraft.core.Int1088Math.MAX_SAFE_LOCAL_SPAN) {
+        if (delta >= -net.minecraft.core.Int1088Math.MAX_SAFE_LOCAL_SPAN && delta <= net.minecraft.core.Int1088Math.MAX_SAFE_LOCAL_SPAN) {
             return (int) Math.floorMod(delta + originModulo, (long) range);
         }
         return storageModulo(value, range);
     }
 
-    private record IndexOrigin(Int1088 x, Int1088 z, int xModulo, int zModulo) { }
+    private record IndexOrigin(Int1088 x, Int1088 z, int xModulo, int zModulo) {}
 
     @OnlyIn(Dist.CLIENT)
     final class Storage {

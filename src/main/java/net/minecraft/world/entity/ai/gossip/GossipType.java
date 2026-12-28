@@ -1,9 +1,11 @@
 package net.minecraft.world.entity.ai.gossip;
 
 import com.google.common.collect.ImmutableMap;
+
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Stream;
+
 import javax.annotation.Nullable;
 
 public enum GossipType {
@@ -21,9 +23,14 @@ public enum GossipType {
     public final int max;
     public final int decayPerDay;
     public final int decayPerTransfer;
-    private static final Map<String, GossipType> BY_ID = Stream.of(values()).collect(ImmutableMap.toImmutableMap((p_26290_) -> {
-        return p_26290_.id;
-    }, Function.identity()));
+    private static final Map<String, GossipType> BY_ID =
+            Stream.of(values())
+                    .collect(
+                            ImmutableMap.toImmutableMap(
+                                    p_26290_ -> {
+                                        return p_26290_.id;
+                                    },
+                                    Function.identity()));
 
     private GossipType(String p_26284_, int p_26285_, int p_26286_, int p_26287_, int p_26288_) {
         this.id = p_26284_;

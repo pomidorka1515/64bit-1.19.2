@@ -1,11 +1,12 @@
 package net.minecraft.client.multiplayer.chat;
 
-import java.util.Arrays;
-import java.util.Comparator;
 import net.minecraft.util.Mth;
 import net.minecraft.util.OptionEnum;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Arrays;
+import java.util.Comparator;
 
 @OnlyIn(Dist.CLIENT)
 public enum ChatPreviewStatus implements OptionEnum {
@@ -13,9 +14,12 @@ public enum ChatPreviewStatus implements OptionEnum {
     LIVE(1, "options.chatPreview.live"),
     CONFIRM(2, "options.chatPreview.confirm");
 
-    private static final ChatPreviewStatus[] BY_ID = Arrays.stream(values()).sorted(Comparator.comparingInt(ChatPreviewStatus::getId)).toArray((p_242169_) -> {
-        return new ChatPreviewStatus[p_242169_];
-    });
+    private static final ChatPreviewStatus[] BY_ID =
+            Arrays.stream(values())
+                    .sorted(Comparator.comparingInt(ChatPreviewStatus::getId))
+                    .toArray(p_242169_ -> {
+                        return new ChatPreviewStatus[p_242169_];
+                    });
     private final int id;
     private final String key;
 

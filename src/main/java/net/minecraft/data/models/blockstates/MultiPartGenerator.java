@@ -5,11 +5,13 @@ import com.google.common.collect.Lists;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import java.util.List;
-import java.util.function.Supplier;
+
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+
+import java.util.List;
+import java.util.function.Supplier;
 
 public class MultiPartGenerator implements BlockStateGenerator {
     private final Block block;
@@ -51,7 +53,7 @@ public class MultiPartGenerator implements BlockStateGenerator {
 
     public JsonElement get() {
         StateDefinition<Block, BlockState> statedefinition = this.block.getStateDefinition();
-        this.parts.forEach((p_125208_) -> {
+        this.parts.forEach(p_125208_ -> {
             p_125208_.validate(statedefinition);
         });
         JsonArray jsonarray = new JsonArray();
@@ -85,11 +87,9 @@ public class MultiPartGenerator implements BlockStateGenerator {
             this.variants = pVariants;
         }
 
-        public void validate(StateDefinition<?, ?> pStateDefinition) {
-        }
+        public void validate(StateDefinition<?, ?> pStateDefinition) {}
 
-        public void decorate(JsonObject pJsonObject) {
-        }
+        public void decorate(JsonObject pJsonObject) {}
 
         public JsonElement get() {
             JsonObject jsonobject = new JsonObject();

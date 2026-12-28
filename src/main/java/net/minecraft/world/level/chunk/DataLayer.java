@@ -1,19 +1,18 @@
 package net.minecraft.world.level.chunk;
 
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.util.VisibleForDebug;
+
+import javax.annotation.Nullable;
 
 public final class DataLayer {
     public static final int LAYER_COUNT = 16;
     public static final int LAYER_SIZE = 128;
     public static final int SIZE = 2048;
     private static final int NIBBLE_SIZE = 4;
-    @Nullable
-    protected byte[] data;
+    @Nullable protected byte[] data;
 
-    public DataLayer() {
-    }
+    public DataLayer() {}
 
     public DataLayer(byte[] pData) {
         this.data = pData;

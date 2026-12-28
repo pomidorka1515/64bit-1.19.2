@@ -5,13 +5,16 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
-import java.util.Set;
-import javax.annotation.Nullable;
+
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.storage.loot.GsonAdapterFactory;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
+
+import java.util.Set;
+
+import javax.annotation.Nullable;
 
 public class ContextScoreboardNameProvider implements ScoreboardNameProvider {
     final LootContext.EntityTarget target;

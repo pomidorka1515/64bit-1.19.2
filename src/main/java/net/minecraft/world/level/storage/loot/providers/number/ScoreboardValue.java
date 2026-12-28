@@ -3,7 +3,7 @@ package net.minecraft.world.level.storage.loot.providers.number;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
-import java.util.Set;
+
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
@@ -11,6 +11,8 @@ import net.minecraft.world.level.storage.loot.providers.score.ContextScoreboardN
 import net.minecraft.world.level.storage.loot.providers.score.ScoreboardNameProvider;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.Scoreboard;
+
+import java.util.Set;
 
 public class ScoreboardValue implements NumberProvider {
     final ScoreboardNameProvider target;

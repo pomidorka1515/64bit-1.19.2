@@ -1,12 +1,13 @@
 package net.minecraft.world.entity.boss.enderdragon.phases;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+
+import javax.annotation.Nullable;
 
 public abstract class AbstractDragonPhaseInstance implements DragonPhaseInstance {
     protected final EnderDragon dragon;
@@ -19,20 +20,15 @@ public abstract class AbstractDragonPhaseInstance implements DragonPhaseInstance
         return false;
     }
 
-    public void doClientTick() {
-    }
+    public void doClientTick() {}
 
-    public void doServerTick() {
-    }
+    public void doServerTick() {}
 
-    public void onCrystalDestroyed(EndCrystal pCrystal, BlockPos pPos, DamageSource pDmgSrc, @Nullable Player pPlyr) {
-    }
+    public void onCrystalDestroyed(EndCrystal pCrystal, BlockPos pPos, DamageSource pDmgSrc, @Nullable Player pPlyr) {}
 
-    public void begin() {
-    }
+    public void begin() {}
 
-    public void end() {
-    }
+    public void end() {}
 
     public float getFlySpeed() {
         return 0.6F;

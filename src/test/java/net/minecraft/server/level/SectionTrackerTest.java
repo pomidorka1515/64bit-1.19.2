@@ -4,15 +4,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.HashSet;
-import java.util.Set;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.WorldBounds;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import java.util.HashSet;
+import java.util.Set;
 
 class SectionTrackerTest {
     @BeforeAll
@@ -40,9 +42,7 @@ class SectionTrackerTest {
     @Test
     void queuedSourcesKeepBothHighHalvesAndCrossLowWordSeams() {
         TestTracker tracker = new TestTracker();
-        Set<SectionPos> sources = Set.of(SectionPos.of(Int1088.of(-1L, 1L), 0, Int1088.of(-1L, 2L)),
-                SectionPos.of(Int1088.of(-1L, 3L), 0, Int1088.of(-1L, 2L)),
-                SectionPos.of(Int1088.of(-1L, 1L), 0, Int1088.of(-1L, 4L)));
+        Set<SectionPos> sources = Set.of(SectionPos.of(Int1088.of(-1L, 1L), 0, Int1088.of(-1L, 2L)), SectionPos.of(Int1088.of(-1L, 3L), 0, Int1088.of(-1L, 2L)), SectionPos.of(Int1088.of(-1L, 1L), 0, Int1088.of(-1L, 4L)));
         sources.forEach(source -> tracker.update(source, 0, true));
         tracker.runAll();
         assertEquals(sources, tracker.seen);
@@ -51,26 +51,22 @@ class SectionTrackerTest {
 
     @Test
     void trackingRangeIsTranslationInvariantAndRejectsLowWordAliases() {
-        for (Int1088 center : new Int1088[] {Int1088.ZERO, Int1088.of(-1L, 123L), Int1088.of(0L, -123L),
-                WorldBounds.MIN_CHUNK, WorldBounds.MAX_CHUNK}) {
+        for (Int1088 center : new Int1088[] {Int1088.ZERO, Int1088.of(-1L, 123L), Int1088.of(0L, -123L), WorldBounds.MIN_CHUNK, WorldBounds.MAX_CHUNK}) {
             for (int dx = -12; dx <= 12; ++dx) {
                 for (int dz = -12; dz <= 12; ++dz) {
                     Int1088 x = WorldBounds.tryAddChunkOffset(center, dx);
                     Int1088 z = WorldBounds.tryAddChunkOffset(center, dz);
                     if (x == null || z == null) continue;
                     for (int radius : new int[] {0, 1, 2, 8}) {
-                        assertEquals(ChunkMap.isChunkInRange(dx, dz, 0L, 0L, radius),
-                                ChunkMap.isChunkInRange(x, z, center, center, radius));
+                        assertEquals(ChunkMap.isChunkInRange(dx, dz, 0L, 0L, radius), ChunkMap.isChunkInRange(x, z, center, center, radius));
                     }
                 }
             }
-            Int1088 alias = center.equals(WorldBounds.MAX_CHUNK)
-                    ? center.subtract(Int1088.of(0L, 1L)) : center.add(Int1088.of(0L, 1L));
+            Int1088 alias = center.equals(WorldBounds.MAX_CHUNK) ? center.subtract(Int1088.of(0L, 1L)) : center.add(Int1088.of(0L, 1L));
             assertFalse(ChunkMap.isChunkInRange(alias, center, center, center, 8L));
             assertFalse(ChunkMap.isChunkInRange(center, alias, center, center, 8L));
         }
-        assertFalse(ChunkMap.isChunkInRange(WorldBounds.MIN_CHUNK, WorldBounds.MIN_CHUNK,
-                WorldBounds.MAX_CHUNK, WorldBounds.MAX_CHUNK, 8L));
+        assertFalse(ChunkMap.isChunkInRange(WorldBounds.MIN_CHUNK, WorldBounds.MIN_CHUNK, WorldBounds.MAX_CHUNK, WorldBounds.MAX_CHUNK, 8L));
     }
 
     private static final class TestTracker extends SectionTracker {

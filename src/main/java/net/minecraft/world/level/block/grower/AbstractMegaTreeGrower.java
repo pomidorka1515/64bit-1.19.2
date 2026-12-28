@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block.grower;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
@@ -11,6 +10,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+
+import javax.annotation.Nullable;
 
 public abstract class AbstractMegaTreeGrower extends AbstractTreeGrower {
     public boolean growTree(ServerLevel pLevel, ChunkGenerator pGenerator, BlockPos pPos, BlockState pState, RandomSource pRandom) {
@@ -53,6 +54,9 @@ public abstract class AbstractMegaTreeGrower extends AbstractTreeGrower {
 
     public static boolean isTwoByTwoSapling(BlockState pBlockUnder, BlockGetter pLevel, BlockPos pPos, int pXOffset, int pZOffset) {
         Block block = pBlockUnder.getBlock();
-        return pLevel.getBlockState(pPos.offset(pXOffset, 0, pZOffset)).is(block) && pLevel.getBlockState(pPos.offset(pXOffset + 1, 0, pZOffset)).is(block) && pLevel.getBlockState(pPos.offset(pXOffset, 0, pZOffset + 1)).is(block) && pLevel.getBlockState(pPos.offset(pXOffset + 1, 0, pZOffset + 1)).is(block);
+        return pLevel.getBlockState(pPos.offset(pXOffset, 0, pZOffset)).is(block)
+                && pLevel.getBlockState(pPos.offset(pXOffset + 1, 0, pZOffset)).is(block)
+                && pLevel.getBlockState(pPos.offset(pXOffset, 0, pZOffset + 1)).is(block)
+                && pLevel.getBlockState(pPos.offset(pXOffset + 1, 0, pZOffset + 1)).is(block);
     }
 }

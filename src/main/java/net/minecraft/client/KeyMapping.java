@@ -3,14 +3,16 @@ package net.minecraft.client;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.blaze3d.platform.InputConstants;
-import java.util.Map;
-import java.util.Set;
-import java.util.function.Supplier;
+
 import net.minecraft.Util;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Supplier;
 
 @OnlyIn(Dist.CLIENT)
 public class KeyMapping implements Comparable<KeyMapping> {
@@ -24,15 +26,18 @@ public class KeyMapping implements Comparable<KeyMapping> {
     public static final String CATEGORY_INVENTORY = "key.categories.inventory";
     public static final String CATEGORY_INTERFACE = "key.categories.ui";
     public static final String CATEGORY_CREATIVE = "key.categories.creative";
-    private static final Map<String, Integer> CATEGORY_SORT_ORDER = Util.make(Maps.newHashMap(), (p_90845_) -> {
-        p_90845_.put("key.categories.movement", 1);
-        p_90845_.put("key.categories.gameplay", 2);
-        p_90845_.put("key.categories.inventory", 3);
-        p_90845_.put("key.categories.creative", 4);
-        p_90845_.put("key.categories.multiplayer", 5);
-        p_90845_.put("key.categories.ui", 6);
-        p_90845_.put("key.categories.misc", 7);
-    });
+    private static final Map<String, Integer> CATEGORY_SORT_ORDER =
+            Util.make(
+                    Maps.newHashMap(),
+                    p_90845_ -> {
+                        p_90845_.put("key.categories.movement", 1);
+                        p_90845_.put("key.categories.gameplay", 2);
+                        p_90845_.put("key.categories.inventory", 3);
+                        p_90845_.put("key.categories.creative", 4);
+                        p_90845_.put("key.categories.multiplayer", 5);
+                        p_90845_.put("key.categories.ui", 6);
+                        p_90845_.put("key.categories.misc", 7);
+                    });
     private final String name;
     private final InputConstants.Key defaultKey;
     private final String category;
@@ -130,9 +135,11 @@ public class KeyMapping implements Comparable<KeyMapping> {
 
     public static Supplier<Component> createNameSupplier(String pKey) {
         KeyMapping keymapping = ALL.get(pKey);
-        return keymapping == null ? () -> {
-            return Component.translatable(pKey);
-        } : keymapping::getTranslatedKeyMessage;
+        return keymapping == null
+                ? () -> {
+                    return Component.translatable(pKey);
+                }
+                : keymapping::getTranslatedKeyMessage;
     }
 
     public boolean same(KeyMapping pBinding) {

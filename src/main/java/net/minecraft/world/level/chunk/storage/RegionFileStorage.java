@@ -2,17 +2,19 @@ package net.minecraft.world.level.chunk.storage;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.StreamTagVisitor;
 import net.minecraft.util.ExceptionCollector;
 import net.minecraft.world.level.ChunkPos;
+
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import javax.annotation.Nullable;
 
 public final class RegionFileStorage implements AutoCloseable {
     public static final String ANVIL_EXTENSION = ".mca";
@@ -53,32 +55,33 @@ public final class RegionFileStorage implements AutoCloseable {
         DataInputStream datainputstream = regionfile.getChunkDataInputStream(pChunkPos);
 
         CompoundTag compoundtag;
-    label43: {
-        try {
-            if (datainputstream == null) {
-                compoundtag = null;
-                break label43;
-            }
-
-            compoundtag = NbtIo.read(datainputstream);
-        } catch (Throwable throwable1) {
-            if (datainputstream != null) {
-                try {
-                    datainputstream.close();
-                } catch (Throwable throwable) {
-                    throwable1.addSuppressed(throwable);
+        label43:
+        {
+            try {
+                if (datainputstream == null) {
+                    compoundtag = null;
+                    break label43;
                 }
+
+                compoundtag = NbtIo.read(datainputstream);
+            } catch (Throwable throwable1) {
+                if (datainputstream != null) {
+                    try {
+                        datainputstream.close();
+                    } catch (Throwable throwable) {
+                        throwable1.addSuppressed(throwable);
+                    }
+                }
+
+                throw throwable1;
             }
 
-            throw throwable1;
-        }
+            if (datainputstream != null) {
+                datainputstream.close();
+            }
 
-        if (datainputstream != null) {
-            datainputstream.close();
+            return compoundtag;
         }
-
-        return compoundtag;
-    }
 
         if (datainputstream != null) {
             datainputstream.close();

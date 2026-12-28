@@ -1,9 +1,7 @@
 package net.minecraft.server.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -11,6 +9,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.levelgen.synth.CoordinatePrecision;
 import net.minecraft.world.level.levelgen.synth.GeneratorConfig;
 import net.minecraft.world.level.levelgen.synth.GeneratorMode;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class GeneratorCommand {
     private static final Map<Requester, Change> PENDING = new ConcurrentHashMap<>();
@@ -22,20 +24,35 @@ public final class GeneratorCommand {
         for (GeneratorMode value : GeneratorMode.values()) {
             mode.then(Commands.literal(value.serializedName()).executes(context -> request(context.getSource(), new Change(value, null))));
         }
-        mode.then(Commands.literal("help").executes(context -> {
-            context.getSource().sendSuccess(Component.literal("Generator modes:\n32bit: original 32-bit arithmetic with Far Lands; terrain stops at ~16.8 billion blocks.\n32bit-stable-shifts: 32-bit Far Lands with exact shift_x/z sampling in both stacks; other noise limits remain.\n64bit: 64-bit arithmetic with Far Lands; terrain stops at ~16.8 billion × 2^32 blocks.\n64bit-stable-shifts: 64-bit Far Lands with only shift_x/z overflow patched in both stacks; other noise limits remain.\n64bit-patched: patched arithmetic without Far Lands."), false);
-            return 1;
-        }));
+        mode.then(
+                Commands.literal("help")
+                        .executes(context -> {
+                            context.getSource()
+                                    .sendSuccess(
+                                            Component.literal(
+                                                    "Generator modes:\n"
+                                                        + "32bit: original 32-bit arithmetic with Far Lands; terrain stops at ~16.8 billion blocks.\n"
+                                                        + "32bit-stable-shifts: 32-bit Far Lands with exact shift_x/z sampling in both stacks; other noise limits remain.\n"
+                                                        + "64bit: 64-bit arithmetic with Far Lands; terrain stops at ~16.8 billion × 2^32 blocks.\n"
+                                                        + "64bit-stable-shifts: 64-bit Far Lands with only shift_x/z overflow patched in both stacks; other noise limits remain.\n"
+                                                        + "64bit-patched: patched arithmetic without Far Lands."),
+                                            false);
+                            return 1;
+                        }));
         var precision = Commands.literal("precision");
         for (CoordinatePrecision value : CoordinatePrecision.values()) {
             precision.then(Commands.literal(value.serializedName()).executes(context -> request(context.getSource(), new Change(null, value))));
         }
-        precision.then(Commands.literal("help").executes(context -> {
-            context.getSource().sendSuccess(Component.literal("Coordinate precision:\nprecise: no terrain quantization/insane stretching at large distances.\nlossy: absolute-double coordinates with their rounding and precision loss."), false);
-            return 1;
-        }));
-        dispatcher.register(Commands.literal("generator").requires(source -> source.hasPermission(3))
-                .then(mode).then(precision).then(Commands.literal("confirm").executes(context -> confirm(context.getSource()))));
+        precision.then(
+                Commands.literal("help")
+                        .executes(context -> {
+                            context.getSource()
+                                    .sendSuccess(
+                                            Component.literal("Coordinate precision:\nprecise: no terrain quantization/insane stretching at large distances.\nlossy: absolute-double coordinates with their rounding and precision loss."),
+                                            false);
+                            return 1;
+                        }));
+        dispatcher.register(Commands.literal("generator").requires(source -> source.hasPermission(3)).then(mode).then(precision).then(Commands.literal("confirm").executes(context -> confirm(context.getSource()))));
     }
 
     private static int request(CommandSourceStack source, Change change) {
@@ -65,12 +82,22 @@ public final class GeneratorCommand {
         return 1;
     }
 
-    public static void clear(MinecraftServer server) { PENDING.keySet().removeIf(key -> key.server == server); }
-    public static void clear(MinecraftServer server, UUID player) { PENDING.keySet().removeIf(key -> key.server == server && player.equals(key.player)); }
+    public static void clear(MinecraftServer server) {
+        PENDING.keySet().removeIf(key -> key.server == server);
+    }
+
+    public static void clear(MinecraftServer server, UUID player) {
+        PENDING.keySet().removeIf(key -> key.server == server && player.equals(key.player));
+    }
 
     private record Change(GeneratorMode mode, CoordinatePrecision precision) {
-        String label() { return this.mode != null ? "Generator mode" : "Coordinate precision"; }
-        String value() { return this.mode != null ? this.mode.serializedName() : this.precision.serializedName(); }
+        String label() {
+            return this.mode != null ? "Generator mode" : "Coordinate precision";
+        }
+
+        String value() {
+            return this.mode != null ? this.mode.serializedName() : this.precision.serializedName();
+        }
     }
 
     private record Requester(MinecraftServer server, UUID player, String name) {

@@ -1,7 +1,9 @@
 package net.minecraft.client.gui.screens;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -43,17 +45,32 @@ public class DirectJoinServerScreen extends Screen {
 
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.selectButton = this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 96 + 12, 200, 20, Component.translatable("selectServer.select"), (p_95981_) -> {
-            this.onSelect();
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 120 + 12, 200, 20, CommonComponents.GUI_CANCEL, (p_95977_) -> {
-            this.callback.accept(false);
-        }));
+        this.selectButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 - 100,
+                                this.height / 4 + 96 + 12,
+                                200,
+                                20,
+                                Component.translatable("selectServer.select"),
+                                p_95981_ -> {
+                                    this.onSelect();
+                                }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 100,
+                        this.height / 4 + 120 + 12,
+                        200,
+                        20,
+                        CommonComponents.GUI_CANCEL,
+                        p_95977_ -> {
+                            this.callback.accept(false);
+                        }));
         this.ipEdit = new EditBox(this.font, this.width / 2 - 100, 116, 200, 20, Component.translatable("addServer.enterIp"));
         this.ipEdit.setMaxLength(128);
         this.ipEdit.setFocus(true);
         this.ipEdit.setValue(this.minecraft.options.lastMpIp);
-        this.ipEdit.setResponder((p_95983_) -> {
+        this.ipEdit.setResponder(p_95983_ -> {
             this.updateSelectButtonStatus();
         });
         this.addWidget(this.ipEdit);

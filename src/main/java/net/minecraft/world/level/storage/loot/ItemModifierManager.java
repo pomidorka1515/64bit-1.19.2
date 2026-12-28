@@ -4,11 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.mojang.logging.LogUtils;
-import java.util.Collections;
-import java.util.Map;
-import java.util.Set;
-import java.util.function.BiFunction;
-import javax.annotation.Nullable;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -18,7 +14,15 @@ import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctions;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+
 import org.slf4j.Logger;
+
+import java.util.Collections;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.BiFunction;
+
+import javax.annotation.Nullable;
 
 public class ItemModifierManager extends SimpleJsonResourceReloadListener {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -62,9 +66,11 @@ public class ItemModifierManager extends SimpleJsonResourceReloadListener {
         map.forEach((p_165095_, p_165096_) -> {
             p_165096_.validate(validationcontext);
         });
-        validationcontext.getProblems().forEach((p_165102_, p_165103_) -> {
-            LOGGER.warn("Found item modifier validation problem in {}: {}", p_165102_, p_165103_);
-        });
+        validationcontext
+                .getProblems()
+                .forEach((p_165102_, p_165103_) -> {
+                    LOGGER.warn("Found item modifier validation problem in {}: {}", p_165102_, p_165103_);
+                });
         this.functions = map;
     }
 

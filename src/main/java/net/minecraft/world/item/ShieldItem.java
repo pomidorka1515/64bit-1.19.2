@@ -1,7 +1,5 @@
 package net.minecraft.world.item;
 
-import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.ItemTags;
@@ -10,6 +8,10 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DispenserBlock;
+
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 public class ShieldItem extends Item {
     public static final int EFFECTIVE_BLOCK_DELAY = 5;

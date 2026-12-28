@@ -1,10 +1,10 @@
 package net.minecraft.world.level.block;
 
 import com.google.common.collect.ImmutableMap;
+
 import it.unimi.dsi.fastutil.objects.Object2IntArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import java.util.Map;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -40,23 +40,41 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.Map;
+
+import javax.annotation.Nullable;
+
 public class BigDripleafBlock extends HorizontalDirectionalBlock implements BonemealableBlock, SimpleWaterloggedBlock {
     private static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     private static final EnumProperty<Tilt> TILT = BlockStateProperties.TILT;
     private static final int NO_TICK = -1;
-    private static final Object2IntMap<Tilt> DELAY_UNTIL_NEXT_TILT_STATE = Util.make(new Object2IntArrayMap<>(), (p_152305_) -> {
-        p_152305_.defaultReturnValue(-1);
-        p_152305_.put(Tilt.UNSTABLE, 10);
-        p_152305_.put(Tilt.PARTIAL, 10);
-        p_152305_.put(Tilt.FULL, 100);
-    });
+    private static final Object2IntMap<Tilt> DELAY_UNTIL_NEXT_TILT_STATE =
+            Util.make(
+                    new Object2IntArrayMap<>(),
+                    p_152305_ -> {
+                        p_152305_.defaultReturnValue(-1);
+                        p_152305_.put(Tilt.UNSTABLE, 10);
+                        p_152305_.put(Tilt.PARTIAL, 10);
+                        p_152305_.put(Tilt.FULL, 100);
+                    });
     private static final int MAX_GEN_HEIGHT = 5;
     private static final int STEM_WIDTH = 6;
     private static final int ENTITY_DETECTION_MIN_Y = 11;
     private static final int LOWEST_LEAF_TOP = 13;
-    private static final Map<Tilt, VoxelShape> LEAF_SHAPES = ImmutableMap.of(Tilt.NONE, Block.box(0.0D, 11.0D, 0.0D, 16.0D, 15.0D, 16.0D), Tilt.UNSTABLE, Block.box(0.0D, 11.0D, 0.0D, 16.0D, 15.0D, 16.0D), Tilt.PARTIAL, Block.box(0.0D, 11.0D, 0.0D, 16.0D, 13.0D, 16.0D), Tilt.FULL, Shapes.empty());
+    private static final Map<Tilt, VoxelShape> LEAF_SHAPES =
+            ImmutableMap.of(
+                    Tilt.NONE, Block.box(0.0D, 11.0D, 0.0D, 16.0D, 15.0D, 16.0D), Tilt.UNSTABLE, Block.box(0.0D, 11.0D, 0.0D, 16.0D, 15.0D, 16.0D), Tilt.PARTIAL, Block.box(0.0D, 11.0D, 0.0D, 16.0D, 13.0D, 16.0D), Tilt.FULL, Shapes.empty());
     private static final VoxelShape STEM_SLICER = Block.box(0.0D, 13.0D, 0.0D, 16.0D, 16.0D, 16.0D);
-    private static final Map<Direction, VoxelShape> STEM_SHAPES = ImmutableMap.of(Direction.NORTH, Shapes.joinUnoptimized(BigDripleafStemBlock.NORTH_SHAPE, STEM_SLICER, BooleanOp.ONLY_FIRST), Direction.SOUTH, Shapes.joinUnoptimized(BigDripleafStemBlock.SOUTH_SHAPE, STEM_SLICER, BooleanOp.ONLY_FIRST), Direction.EAST, Shapes.joinUnoptimized(BigDripleafStemBlock.EAST_SHAPE, STEM_SLICER, BooleanOp.ONLY_FIRST), Direction.WEST, Shapes.joinUnoptimized(BigDripleafStemBlock.WEST_SHAPE, STEM_SLICER, BooleanOp.ONLY_FIRST));
+    private static final Map<Direction, VoxelShape> STEM_SHAPES =
+            ImmutableMap.of(
+                    Direction.NORTH,
+                    Shapes.joinUnoptimized(BigDripleafStemBlock.NORTH_SHAPE, STEM_SLICER, BooleanOp.ONLY_FIRST),
+                    Direction.SOUTH,
+                    Shapes.joinUnoptimized(BigDripleafStemBlock.SOUTH_SHAPE, STEM_SLICER, BooleanOp.ONLY_FIRST),
+                    Direction.EAST,
+                    Shapes.joinUnoptimized(BigDripleafStemBlock.EAST_SHAPE, STEM_SLICER, BooleanOp.ONLY_FIRST),
+                    Direction.WEST,
+                    Shapes.joinUnoptimized(BigDripleafStemBlock.WEST_SHAPE, STEM_SLICER, BooleanOp.ONLY_FIRST));
     private final Map<BlockState, VoxelShape> shapesCache;
 
     protected BigDripleafBlock(BlockBehaviour.Properties pProperties) {

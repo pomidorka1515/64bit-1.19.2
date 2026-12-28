@@ -11,15 +11,11 @@ import com.google.common.hash.Hashing;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.InsecureTextureException;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
-import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
+import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.properties.Property;
 import com.mojang.blaze3d.systems.RenderSystem;
-import java.io.File;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.TimeUnit;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
@@ -30,6 +26,13 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.io.File;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class SkinManager {
@@ -43,18 +46,22 @@ public class SkinManager {
         this.textureManager = pTextureManager;
         this.skinsDirectory = pSkinsDirectory;
         this.sessionService = pSessionService;
-        this.insecureSkinCache = CacheBuilder.newBuilder().expireAfterAccess(15L, TimeUnit.SECONDS).build(new CacheLoader<String, Map<MinecraftProfileTexture.Type, MinecraftProfileTexture>>() {
-            public Map<MinecraftProfileTexture.Type, MinecraftProfileTexture> load(String p_118853_) {
-                GameProfile gameprofile = new GameProfile((UUID) null, "dummy_mcdummyface");
-                gameprofile.getProperties().put("textures", new Property("textures", p_118853_, ""));
+        this.insecureSkinCache =
+                CacheBuilder.newBuilder()
+                        .expireAfterAccess(15L, TimeUnit.SECONDS)
+                        .build(
+                                new CacheLoader<String, Map<MinecraftProfileTexture.Type, MinecraftProfileTexture>>() {
+                                    public Map<MinecraftProfileTexture.Type, MinecraftProfileTexture> load(String p_118853_) {
+                                        GameProfile gameprofile = new GameProfile((UUID) null, "dummy_mcdummyface");
+                                        gameprofile.getProperties().put("textures", new Property("textures", p_118853_, ""));
 
-                try {
-                    return pSessionService.getTextures(gameprofile, false);
-                } catch (Throwable throwable) {
-                    return ImmutableMap.of();
-                }
-            }
-        });
+                                        try {
+                                            return pSessionService.getTextures(gameprofile, false);
+                                        } catch (Throwable throwable) {
+                                            return ImmutableMap.of();
+                                        }
+                                    }
+                                });
     }
 
     public ResourceLocation registerTexture(MinecraftProfileTexture pProfileTexture, MinecraftProfileTexture.Type pTextureType) {
@@ -68,11 +75,17 @@ public class SkinManager {
         if (abstracttexture == MissingTextureAtlasSprite.getTexture()) {
             File file1 = new File(this.skinsDirectory, s.length() > 2 ? s.substring(0, 2) : "xx");
             File file2 = new File(file1, s);
-            HttpTexture httptexture = new HttpTexture(file2, pProfileTexture.getUrl(), DefaultPlayerSkin.getDefaultSkin(), pTextureType == Type.SKIN, () -> {
-                if (pSkinAvailableCallback != null) {
-                    pSkinAvailableCallback.onSkinTextureAvailable(pTextureType, resourcelocation, pProfileTexture);
-                }
-            });
+            HttpTexture httptexture =
+                    new HttpTexture(
+                            file2,
+                            pProfileTexture.getUrl(),
+                            DefaultPlayerSkin.getDefaultSkin(),
+                            pTextureType == Type.SKIN,
+                            () -> {
+                                if (pSkinAvailableCallback != null) {
+                                    pSkinAvailableCallback.onSkinTextureAvailable(pTextureType, resourcelocation, pProfileTexture);
+                                }
+                            });
             this.textureManager.register(resourcelocation, httptexture);
         } else if (pSkinAvailableCallback != null) {
             pSkinAvailableCallback.onSkinTextureAvailable(pTextureType, resourcelocation, pProfileTexture);
@@ -102,39 +115,42 @@ public class SkinManager {
     }
 
     public void registerSkins(GameProfile pProfile, SkinManager.SkinTextureCallback pSkinAvailableCallback, boolean pRequireSecure) {
-        Runnable runnable = () -> {
-            Map<MinecraftProfileTexture.Type, MinecraftProfileTexture> map = Maps.newHashMap();
-
-            try {
-                map.putAll(this.sessionService.getTextures(pProfile, pRequireSecure));
-            } catch (InsecureTextureException insecuretextureexception1) {
-            }
-
-            if (map.isEmpty()) {
-                pProfile.getProperties().clear();
-                if (pProfile.getId().equals(Minecraft.getInstance().getUser().getGameProfile().getId())) {
-                    pProfile.getProperties().putAll(Minecraft.getInstance().getProfileProperties());
-                    map.putAll(this.sessionService.getTextures(pProfile, false));
-                } else {
-                    this.sessionService.fillProfileProperties(pProfile, pRequireSecure);
+        Runnable runnable =
+                () -> {
+                    Map<MinecraftProfileTexture.Type, MinecraftProfileTexture> map = Maps.newHashMap();
 
                     try {
                         map.putAll(this.sessionService.getTextures(pProfile, pRequireSecure));
-                    } catch (InsecureTextureException insecuretextureexception) {
+                    } catch (InsecureTextureException insecuretextureexception1) {
                     }
-                }
-            }
 
-            Minecraft.getInstance().execute(() -> {
-                RenderSystem.recordRenderCall(() -> {
-                    ImmutableList.of(Type.SKIN, Type.CAPE).forEach((p_174848_) -> {
-                        if (map.containsKey(p_174848_)) {
-                            this.registerTexture(map.get(p_174848_), p_174848_, pSkinAvailableCallback);
+                    if (map.isEmpty()) {
+                        pProfile.getProperties().clear();
+                        if (pProfile.getId().equals(Minecraft.getInstance().getUser().getGameProfile().getId())) {
+                            pProfile.getProperties().putAll(Minecraft.getInstance().getProfileProperties());
+                            map.putAll(this.sessionService.getTextures(pProfile, false));
+                        } else {
+                            this.sessionService.fillProfileProperties(pProfile, pRequireSecure);
+
+                            try {
+                                map.putAll(this.sessionService.getTextures(pProfile, pRequireSecure));
+                            } catch (InsecureTextureException insecuretextureexception) {
+                            }
                         }
-                    });
-                });
-            });
-        };
+                    }
+
+                    Minecraft.getInstance()
+                            .execute(() -> {
+                                RenderSystem.recordRenderCall(() -> {
+                                    ImmutableList.of(Type.SKIN, Type.CAPE)
+                                            .forEach(p_174848_ -> {
+                                                if (map.containsKey(p_174848_)) {
+                                                    this.registerTexture(map.get(p_174848_), p_174848_, pSkinAvailableCallback);
+                                                }
+                                            });
+                                });
+                            });
+                };
         Util.backgroundExecutor().execute(runnable);
     }
 

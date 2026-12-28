@@ -2,22 +2,35 @@ package net.minecraft.world.phys;
 
 import com.mojang.math.Vector3f;
 import com.mojang.serialization.Codec;
-import java.util.EnumSet;
-import java.util.List;
+
 import net.minecraft.Util;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
 
+import java.util.EnumSet;
+import java.util.List;
+
 public class Vec3 implements Position {
     @Override
     public SectorVec3 exactPosition() {
         return SectorVec3.fromApproximate(this.x, this.y, this.z);
     }
-    public static final Codec<Vec3> CODEC = Codec.DOUBLE.listOf().comapFlatMap((p_231079_) -> { return Util.fixedSize(p_231079_, 3).map((p_231081_) -> {
-                                                                                                    return new Vec3(p_231081_.get(0), p_231081_.get(1), p_231081_.get(2));
-                                                                                                }); }, (p_231083_) -> { return List.of(p_231083_.x(), p_231083_.y(), p_231083_.z()); });
+
+    public static final Codec<Vec3> CODEC =
+            Codec.DOUBLE
+                    .listOf()
+                    .comapFlatMap(
+                            p_231079_ -> {
+                                return Util.fixedSize(p_231079_, 3)
+                                        .map(p_231081_ -> {
+                                            return new Vec3(p_231081_.get(0), p_231081_.get(1), p_231081_.get(2));
+                                        });
+                            },
+                            p_231083_ -> {
+                                return List.of(p_231083_.x(), p_231083_.y(), p_231083_.z());
+                            });
     public static final Vec3 ZERO = new Vec3(0.0D, 0.0D, 0.0D);
     public final double x;
     public final double y;
@@ -31,13 +44,11 @@ public class Vec3 implements Position {
     }
 
     public static Vec3 atCenterOf(Vec3i pToCopy) {
-        return SectorVec3.fromBlockAndFraction(pToCopy.getX(), 0.5D, (double) pToCopy.getY() + 0.5D,
-                pToCopy.getZ(), 0.5D).toExactVec3();
+        return SectorVec3.fromBlockAndFraction(pToCopy.getX(), 0.5D, (double) pToCopy.getY() + 0.5D, pToCopy.getZ(), 0.5D).toExactVec3();
     }
 
     public static Vec3 atLowerCornerOf(Vec3i pToCopy) {
-        return SectorVec3.fromBlockAndFraction(pToCopy.getX(), 0.0D, pToCopy.getY(),
-                pToCopy.getZ(), 0.0D).toExactVec3();
+        return SectorVec3.fromBlockAndFraction(pToCopy.getX(), 0.0D, pToCopy.getY(), pToCopy.getZ(), 0.0D).toExactVec3();
     }
 
     public static Vec3 atBottomCenterOf(Vec3i pToCopy) {
@@ -45,8 +56,7 @@ public class Vec3 implements Position {
     }
 
     public static Vec3 upFromBottomCenterOf(Vec3i pToCopy, double pVerticalOffset) {
-        return SectorVec3.fromBlockAndFraction(pToCopy.getX(), 0.5D, (double) pToCopy.getY() + pVerticalOffset,
-                pToCopy.getZ(), 0.5D).toExactVec3();
+        return SectorVec3.fromBlockAndFraction(pToCopy.getX(), 0.5D, (double) pToCopy.getY() + pVerticalOffset, pToCopy.getZ(), 0.5D).toExactVec3();
     }
 
     public Vec3(double pX, double pY, double pZ) {
@@ -64,8 +74,7 @@ public class Vec3 implements Position {
         long bx = Double.doubleToRawLongBits(x);
         long by = Double.doubleToRawLongBits(y);
         long bz = Double.doubleToRawLongBits(z);
-        if (this.getClass() == Vec3.class && bx == Double.doubleToRawLongBits(this.x)
-                && by == Double.doubleToRawLongBits(this.y) && bz == Double.doubleToRawLongBits(this.z)) {
+        if (this.getClass() == Vec3.class && bx == Double.doubleToRawLongBits(this.x) && by == Double.doubleToRawLongBits(this.y) && bz == Double.doubleToRawLongBits(this.z)) {
             return this;
         }
         return (bx | by | bz) == 0L ? ZERO : new Vec3(x, y, z);

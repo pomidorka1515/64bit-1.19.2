@@ -6,19 +6,7 @@ import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.dto.WorldDownload;
 import com.mojang.realmsclient.exception.RealmsDefaultUncaughtExceptionHandler;
 import com.mojang.realmsclient.gui.screens.RealmsDownloadLatestWorldScreen;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.io.BufferedInputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStream;
-import java.nio.file.Path;
-import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import javax.annotation.Nullable;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
@@ -27,6 +15,7 @@ import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
 import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream;
@@ -42,6 +31,21 @@ import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClientBuilder;
 import org.slf4j.Logger;
 
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.io.BufferedInputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.file.Path;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class FileDownload {
     static final Logger LOGGER = LogUtils.getLogger();
@@ -49,15 +53,13 @@ public class FileDownload {
     volatile boolean finished;
     volatile boolean error;
     volatile boolean extracting;
-    @Nullable
-    private volatile File tempFile;
+    @Nullable private volatile File tempFile;
     volatile File resourcePackPath;
-    @Nullable
-    private volatile HttpGet request;
-    @Nullable
-    private Thread currentThread;
+    @Nullable private volatile HttpGet request;
+    @Nullable private Thread currentThread;
     private final RequestConfig requestConfig = RequestConfig.custom().setSocketTimeout(120000).setConnectTimeout(120000).build();
-    private static final String[] INVALID_FILE_NAMES = new String[] {"CON", "COM", "PRN", "AUX", "CLOCK$", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"};
+    private static final String[] INVALID_FILE_NAMES =
+            new String[] {"CON", "COM", "PRN", "AUX", "CLOCK$", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"};
 
     public long contentLength(String pUri) {
         CloseableHttpClient closeablehttpclient = null;
@@ -91,77 +93,78 @@ public class FileDownload {
 
     public void download(WorldDownload pDownload, String pWorldName, RealmsDownloadLatestWorldScreen.DownloadStatus pStatus, LevelStorageSource pSource) {
         if (this.currentThread == null) {
-            this.currentThread = new Thread(() -> {
-                CloseableHttpClient closeablehttpclient = null;
+            this.currentThread =
+                    new Thread(() -> {
+                        CloseableHttpClient closeablehttpclient = null;
 
-                try {
-                    this.tempFile = File.createTempFile("backup", ".tar.gz");
-                    this.request = new HttpGet(pDownload.downloadLink);
-                    closeablehttpclient = HttpClientBuilder.create().setDefaultRequestConfig(this.requestConfig).build();
-                    HttpResponse httpresponse = closeablehttpclient.execute(this.request);
-                    pStatus.totalBytes = Long.parseLong(httpresponse.getFirstHeader("Content-Length").getValue());
-                    if (httpresponse.getStatusLine().getStatusCode() == 200) {
-                        OutputStream outputstream = new FileOutputStream(this.tempFile);
-                        FileDownload.ProgressListener filedownload$progresslistener = new FileDownload.ProgressListener(pWorldName.trim(), this.tempFile, pSource, pStatus);
-                        FileDownload.DownloadCountingOutputStream filedownload$downloadcountingoutputstream = new FileDownload.DownloadCountingOutputStream(outputstream);
-                        filedownload$downloadcountingoutputstream.setListener(filedownload$progresslistener);
-                        IOUtils.copy(httpresponse.getEntity().getContent(), filedownload$downloadcountingoutputstream);
-                        return;
-                    }
+                        try {
+                            this.tempFile = File.createTempFile("backup", ".tar.gz");
+                            this.request = new HttpGet(pDownload.downloadLink);
+                            closeablehttpclient = HttpClientBuilder.create().setDefaultRequestConfig(this.requestConfig).build();
+                            HttpResponse httpresponse = closeablehttpclient.execute(this.request);
+                            pStatus.totalBytes = Long.parseLong(httpresponse.getFirstHeader("Content-Length").getValue());
+                            if (httpresponse.getStatusLine().getStatusCode() == 200) {
+                                OutputStream outputstream = new FileOutputStream(this.tempFile);
+                                FileDownload.ProgressListener filedownload$progresslistener = new FileDownload.ProgressListener(pWorldName.trim(), this.tempFile, pSource, pStatus);
+                                FileDownload.DownloadCountingOutputStream filedownload$downloadcountingoutputstream = new FileDownload.DownloadCountingOutputStream(outputstream);
+                                filedownload$downloadcountingoutputstream.setListener(filedownload$progresslistener);
+                                IOUtils.copy(httpresponse.getEntity().getContent(), filedownload$downloadcountingoutputstream);
+                                return;
+                            }
 
-                    this.error = true;
-                    this.request.abort();
-                } catch (Exception exception1) {
-                    LOGGER.error("Caught exception while downloading: {}", (Object) exception1.getMessage());
-                    this.error = true;
-                    return;
-                } finally {
-                    this.request.releaseConnection();
-                    if (this.tempFile != null) {
-                        this.tempFile.delete();
-                    }
+                            this.error = true;
+                            this.request.abort();
+                        } catch (Exception exception1) {
+                            LOGGER.error("Caught exception while downloading: {}", (Object) exception1.getMessage());
+                            this.error = true;
+                            return;
+                        } finally {
+                            this.request.releaseConnection();
+                            if (this.tempFile != null) {
+                                this.tempFile.delete();
+                            }
 
-                    if (!this.error) {
-                        if (!pDownload.resourcePackUrl.isEmpty() && !pDownload.resourcePackHash.isEmpty()) {
-                            try {
-                                this.tempFile = File.createTempFile("resources", ".tar.gz");
-                                this.request = new HttpGet(pDownload.resourcePackUrl);
-                                HttpResponse httpresponse1 = closeablehttpclient.execute(this.request);
-                                pStatus.totalBytes = Long.parseLong(httpresponse1.getFirstHeader("Content-Length").getValue());
-                                if (httpresponse1.getStatusLine().getStatusCode() != 200) {
-                                    this.error = true;
-                                    this.request.abort();
-                                    return;
-                                }
+                            if (!this.error) {
+                                if (!pDownload.resourcePackUrl.isEmpty() && !pDownload.resourcePackHash.isEmpty()) {
+                                    try {
+                                        this.tempFile = File.createTempFile("resources", ".tar.gz");
+                                        this.request = new HttpGet(pDownload.resourcePackUrl);
+                                        HttpResponse httpresponse1 = closeablehttpclient.execute(this.request);
+                                        pStatus.totalBytes = Long.parseLong(httpresponse1.getFirstHeader("Content-Length").getValue());
+                                        if (httpresponse1.getStatusLine().getStatusCode() != 200) {
+                                            this.error = true;
+                                            this.request.abort();
+                                            return;
+                                        }
 
-                                OutputStream outputstream1 = new FileOutputStream(this.tempFile);
-                                FileDownload.ResourcePackProgressListener filedownload$resourcepackprogresslistener = new FileDownload.ResourcePackProgressListener(this.tempFile, pStatus, pDownload);
-                                FileDownload.DownloadCountingOutputStream filedownload$downloadcountingoutputstream1 = new FileDownload.DownloadCountingOutputStream(outputstream1);
-                                filedownload$downloadcountingoutputstream1.setListener(filedownload$resourcepackprogresslistener);
-                                IOUtils.copy(httpresponse1.getEntity().getContent(), filedownload$downloadcountingoutputstream1);
-                            } catch (Exception exception) {
-                                LOGGER.error("Caught exception while downloading: {}", (Object) exception.getMessage());
-                                this.error = true;
-                            } finally {
-                                this.request.releaseConnection();
-                                if (this.tempFile != null) {
-                                    this.tempFile.delete();
+                                        OutputStream outputstream1 = new FileOutputStream(this.tempFile);
+                                        FileDownload.ResourcePackProgressListener filedownload$resourcepackprogresslistener = new FileDownload.ResourcePackProgressListener(this.tempFile, pStatus, pDownload);
+                                        FileDownload.DownloadCountingOutputStream filedownload$downloadcountingoutputstream1 = new FileDownload.DownloadCountingOutputStream(outputstream1);
+                                        filedownload$downloadcountingoutputstream1.setListener(filedownload$resourcepackprogresslistener);
+                                        IOUtils.copy(httpresponse1.getEntity().getContent(), filedownload$downloadcountingoutputstream1);
+                                    } catch (Exception exception) {
+                                        LOGGER.error("Caught exception while downloading: {}", (Object) exception.getMessage());
+                                        this.error = true;
+                                    } finally {
+                                        this.request.releaseConnection();
+                                        if (this.tempFile != null) {
+                                            this.tempFile.delete();
+                                        }
+                                    }
+                                } else {
+                                    this.finished = true;
                                 }
                             }
-                        } else {
-                            this.finished = true;
-                        }
-                    }
 
-                    if (closeablehttpclient != null) {
-                        try {
-                            closeablehttpclient.close();
-                        } catch (IOException ioexception) {
-                            LOGGER.error("Failed to close Realms download client");
+                            if (closeablehttpclient != null) {
+                                try {
+                                    closeablehttpclient.close();
+                                } catch (IOException ioexception) {
+                                    LOGGER.error("Failed to close Realms download client");
+                                }
+                            }
                         }
-                    }
-                }
-            });
+                    });
             this.currentThread.setUncaughtExceptionHandler(new RealmsDefaultUncaughtExceptionHandler(LOGGER));
             this.currentThread.start();
         }
@@ -343,8 +346,7 @@ public class FileDownload {
 
     @OnlyIn(Dist.CLIENT)
     static class DownloadCountingOutputStream extends CountingOutputStream {
-        @Nullable
-        private ActionListener listener;
+        @Nullable private ActionListener listener;
 
         public DownloadCountingOutputStream(OutputStream pOut) {
             super(pOut);

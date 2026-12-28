@@ -1,10 +1,11 @@
 package net.minecraft.world.entity.ai.behavior;
 
-import java.util.Map;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
+
+import java.util.Map;
 
 public abstract class Behavior<E extends LivingEntity> {
     public static final int DEFAULT_DURATION = 60;
@@ -44,8 +45,7 @@ public abstract class Behavior<E extends LivingEntity> {
         }
     }
 
-    protected void start(ServerLevel pLevel, E pEntity, long pGameTime) {
-    }
+    protected void start(ServerLevel pLevel, E pEntity, long pGameTime) {}
 
     public final void tickOrStop(ServerLevel pLevel, E pEntity, long pGameTime) {
         if (!this.timedOut(pGameTime) && this.canStillUse(pLevel, pEntity, pGameTime)) {
@@ -55,16 +55,14 @@ public abstract class Behavior<E extends LivingEntity> {
         }
     }
 
-    protected void tick(ServerLevel pLevel, E pOwner, long pGameTime) {
-    }
+    protected void tick(ServerLevel pLevel, E pOwner, long pGameTime) {}
 
     public final void doStop(ServerLevel pLevel, E pEntity, long pGameTime) {
         this.status = Behavior.Status.STOPPED;
         this.stop(pLevel, pEntity, pGameTime);
     }
 
-    protected void stop(ServerLevel pLevel, E pEntity, long pGameTime) {
-    }
+    protected void stop(ServerLevel pLevel, E pEntity, long pGameTime) {}
 
     protected boolean canStillUse(ServerLevel pLevel, E pEntity, long pGameTime) {
         return false;

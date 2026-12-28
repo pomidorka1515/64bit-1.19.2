@@ -23,12 +23,22 @@ public class LlamaSpitModel<T extends Entity> extends HierarchicalModel<T> {
         MeshDefinition meshdefinition = new MeshDefinition();
         PartDefinition partdefinition = meshdefinition.getRoot();
         int i = 2;
-        partdefinition.addOrReplaceChild("main", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, 0.0F, 0.0F, 2.0F, 2.0F, 2.0F).addBox(0.0F, -4.0F, 0.0F, 2.0F, 2.0F, 2.0F).addBox(0.0F, 0.0F, -4.0F, 2.0F, 2.0F, 2.0F).addBox(0.0F, 0.0F, 0.0F, 2.0F, 2.0F, 2.0F).addBox(2.0F, 0.0F, 0.0F, 2.0F, 2.0F, 2.0F).addBox(0.0F, 2.0F, 0.0F, 2.0F, 2.0F, 2.0F).addBox(0.0F, 0.0F, 2.0F, 2.0F, 2.0F, 2.0F), PartPose.ZERO);
+        partdefinition.addOrReplaceChild(
+                "main",
+                CubeListBuilder.create()
+                        .texOffs(0, 0)
+                        .addBox(-4.0F, 0.0F, 0.0F, 2.0F, 2.0F, 2.0F)
+                        .addBox(0.0F, -4.0F, 0.0F, 2.0F, 2.0F, 2.0F)
+                        .addBox(0.0F, 0.0F, -4.0F, 2.0F, 2.0F, 2.0F)
+                        .addBox(0.0F, 0.0F, 0.0F, 2.0F, 2.0F, 2.0F)
+                        .addBox(2.0F, 0.0F, 0.0F, 2.0F, 2.0F, 2.0F)
+                        .addBox(0.0F, 2.0F, 0.0F, 2.0F, 2.0F, 2.0F)
+                        .addBox(0.0F, 0.0F, 2.0F, 2.0F, 2.0F, 2.0F),
+                PartPose.ZERO);
         return LayerDefinition.create(meshdefinition, 64, 32);
     }
 
-    public void setupAnim(T pEntity, float pLimbSwing, float pLimbSwingAmount, float pAgeInTicks, float pNetHeadYaw, float pHeadPitch) {
-    }
+    public void setupAnim(T pEntity, float pLimbSwing, float pLimbSwingAmount, float pAgeInTicks, float pNetHeadYaw, float pHeadPitch) {}
 
     public ModelPart root() {
         return this.root;

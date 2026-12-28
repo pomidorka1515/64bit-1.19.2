@@ -19,6 +19,5 @@ public class CreativeInventoryListener implements ContainerListener {
         this.minecraft.gameMode.handleCreativeModeItemAdd(pStack, pSlotInd);
     }
 
-    public void dataChanged(AbstractContainerMenu pContainerMenu, int pDataSlotIndex, int pValue) {
-    }
+    public void dataChanged(AbstractContainerMenu pContainerMenu, int pDataSlotIndex, int pValue) {}
 }

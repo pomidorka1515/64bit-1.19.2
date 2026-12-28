@@ -1,6 +1,7 @@
 package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import net.minecraft.client.model.ColorableHierarchicalModel;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.TropicalFishModelA;
@@ -27,6 +28,22 @@ public class TropicalFishPatternLayer extends RenderLayer<TropicalFish, Colorabl
     public void render(PoseStack pMatrixStack, MultiBufferSource pBuffer, int pPackedLight, TropicalFish pLivingEntity, float pLimbSwing, float pLimbSwingAmount, float pPartialTicks, float pAgeInTicks, float pNetHeadYaw, float pHeadPitch) {
         EntityModel<TropicalFish> entitymodel = (EntityModel<TropicalFish>) (pLivingEntity.getBaseVariant() == 0 ? this.modelA : this.modelB);
         float[] afloat = pLivingEntity.getPatternColor();
-        coloredCutoutModelCopyLayerRender(this.getParentModel(), entitymodel, pLivingEntity.getPatternTextureLocation(), pMatrixStack, pBuffer, pPackedLight, pLivingEntity, pLimbSwing, pLimbSwingAmount, pAgeInTicks, pNetHeadYaw, pHeadPitch, pPartialTicks, afloat[0], afloat[1], afloat[2]);
+        coloredCutoutModelCopyLayerRender(
+                this.getParentModel(),
+                entitymodel,
+                pLivingEntity.getPatternTextureLocation(),
+                pMatrixStack,
+                pBuffer,
+                pPackedLight,
+                pLivingEntity,
+                pLimbSwing,
+                pLimbSwingAmount,
+                pAgeInTicks,
+                pNetHeadYaw,
+                pHeadPitch,
+                pPartialTicks,
+                afloat[0],
+                afloat[1],
+                afloat[2]);
     }
 }

@@ -1,7 +1,5 @@
 package net.minecraft.world.level.portal;
 
-import java.util.Comparator;
-import java.util.Optional;
 import net.minecraft.BlockUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,6 +16,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.levelgen.Heightmap;
+
+import java.util.Comparator;
+import java.util.Optional;
 
 public class PortalForcer {
     private static final int TICKET_RADIUS = 3;
@@ -43,28 +44,43 @@ public class PortalForcer {
         PoiManager poimanager = this.level.getPoiManager();
         int i = pIsNether ? 16 : 128;
         poimanager.ensureLoadedAndValid(this.level, pPos, i);
-        Optional<PoiRecord> optional = poimanager.getInSquare((p_230634_) -> {
-                                                     return p_230634_.is(PoiTypes.NETHER_PORTAL);
-                                                 }, pPos, i, PoiManager.Occupancy.ANY).filter((p_192981_) -> {
-                                                                                               return pWorldBorder.isWithinBounds(p_192981_.getPos());
-                                                                                           })
-                                               .sorted(Comparator.<PoiRecord>comparingDouble((p_192984_) -> {
-                                                                     return p_192984_.getPos().distSqr(pPos);
-                                                                 })
-                                                               .thenComparingInt((p_192992_) -> {
-                                                                   return p_192992_.getPos().getY();
-                                                               }))
-                                               .filter((p_192990_) -> {
-                                                   return this.level.getBlockState(p_192990_.getPos()).hasProperty(BlockStateProperties.HORIZONTAL_AXIS);
-                                               })
-                                               .findFirst();
-        return optional.map((p_192975_) -> {
+        Optional<PoiRecord> optional =
+                poimanager
+                        .getInSquare(
+                                p_230634_ -> {
+                                    return p_230634_.is(PoiTypes.NETHER_PORTAL);
+                                },
+                                pPos,
+                                i,
+                                PoiManager.Occupancy.ANY)
+                        .filter(p_192981_ -> {
+                            return pWorldBorder.isWithinBounds(p_192981_.getPos());
+                        })
+                        .sorted(
+                                Comparator.<PoiRecord>comparingDouble(
+                                                p_192984_ -> {
+                                                    return p_192984_.getPos().distSqr(pPos);
+                                                })
+                                        .thenComparingInt(p_192992_ -> {
+                                            return p_192992_.getPos().getY();
+                                        }))
+                        .filter(p_192990_ -> {
+                            return this.level.getBlockState(p_192990_.getPos()).hasProperty(BlockStateProperties.HORIZONTAL_AXIS);
+                        })
+                        .findFirst();
+        return optional.map(p_192975_ -> {
             BlockPos blockpos = p_192975_.getPos();
             this.level.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(blockpos), 3, blockpos);
             BlockState blockstate = this.level.getBlockState(blockpos);
-            return BlockUtil.getLargestRectangleAround(blockpos, blockstate.getValue(BlockStateProperties.HORIZONTAL_AXIS), 21, Direction.Axis.Y, 21, (p_192978_) -> {
-                return this.level.getBlockState(p_192978_) == blockstate;
-            });
+            return BlockUtil.getLargestRectangleAround(
+                    blockpos,
+                    blockstate.getValue(BlockStateProperties.HORIZONTAL_AXIS),
+                    21,
+                    Direction.Axis.Y,
+                    21,
+                    p_192978_ -> {
+                        return this.level.getBlockState(p_192978_) == blockstate;
+                    });
         });
     }
 
@@ -88,8 +104,7 @@ public class PortalForcer {
                     blockpos$mutableblockpos1.setY(l);
                     if (this.level.isEmptyBlock(blockpos$mutableblockpos1)) {
                         int i1;
-                        for (i1 = l; l > this.level.getMinBuildHeight() && this.level.isEmptyBlock(blockpos$mutableblockpos1.move(Direction.DOWN)); --l) {
-                        }
+                        for (i1 = l; l > this.level.getMinBuildHeight() && this.level.isEmptyBlock(blockpos$mutableblockpos1.move(Direction.DOWN)); --l) {}
 
                         if (l + 4 <= i) {
                             int j1 = i1 - l;
@@ -97,7 +112,9 @@ public class PortalForcer {
                                 blockpos$mutableblockpos1.setY(l);
                                 if (this.canHostFrame(blockpos$mutableblockpos1, blockpos$mutableblockpos, direction, 0)) {
                                     double d2 = pPos.distSqr(blockpos$mutableblockpos1);
-                                    if (this.canHostFrame(blockpos$mutableblockpos1, blockpos$mutableblockpos, direction, -1) && this.canHostFrame(blockpos$mutableblockpos1, blockpos$mutableblockpos, direction, 1) && (d0 == -1.0D || d0 > d2)) {
+                                    if (this.canHostFrame(blockpos$mutableblockpos1, blockpos$mutableblockpos, direction, -1)
+                                            && this.canHostFrame(blockpos$mutableblockpos1, blockpos$mutableblockpos, direction, 1)
+                                            && (d0 == -1.0D || d0 > d2)) {
                                         d0 = d2;
                                         blockpos = blockpos$mutableblockpos1.immutable();
                                     }

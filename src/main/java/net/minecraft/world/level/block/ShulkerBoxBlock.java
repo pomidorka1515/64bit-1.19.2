@@ -1,7 +1,5 @@
 package net.minecraft.world.level.block;
 
-import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -46,11 +44,14 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.List;
+
+import javax.annotation.Nullable;
+
 public class ShulkerBoxBlock extends BaseEntityBlock {
     public static final EnumProperty<Direction> FACING = DirectionalBlock.FACING;
     public static final ResourceLocation CONTENTS = new ResourceLocation("contents");
-    @Nullable
-    private final DyeColor color;
+    @Nullable private final DyeColor color;
 
     public ShulkerBoxBlock(@Nullable DyeColor pColor, BlockBehaviour.Properties pProperties) {
         super(pProperties);
@@ -134,11 +135,14 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
     public List<ItemStack> getDrops(BlockState pState, LootContext.Builder pBuilder) {
         BlockEntity blockentity = pBuilder.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
         if (blockentity instanceof ShulkerBoxBlockEntity shulkerboxblockentity) {
-            pBuilder = pBuilder.withDynamicDrop(CONTENTS, (p_56218_, p_56219_) -> {
-                for (int i = 0; i < shulkerboxblockentity.getContainerSize(); ++i) {
-                    p_56219_.accept(shulkerboxblockentity.getItem(i));
-                }
-            });
+            pBuilder =
+                    pBuilder.withDynamicDrop(
+                            CONTENTS,
+                            (p_56218_, p_56219_) -> {
+                                for (int i = 0; i < shulkerboxblockentity.getContainerSize(); ++i) {
+                                    p_56219_.accept(shulkerboxblockentity.getItem(i));
+                                }
+                            });
         }
 
         return super.getDrops(pState, pBuilder);
@@ -216,9 +220,10 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
 
     public ItemStack getCloneItemStack(BlockGetter pLevel, BlockPos pPos, BlockState pState) {
         ItemStack itemstack = super.getCloneItemStack(pLevel, pPos, pState);
-        pLevel.getBlockEntity(pPos, BlockEntityType.SHULKER_BOX).ifPresent((p_187446_) -> {
-            p_187446_.saveToItem(itemstack);
-        });
+        pLevel.getBlockEntity(pPos, BlockEntityType.SHULKER_BOX)
+                .ifPresent(p_187446_ -> {
+                    p_187446_.saveToItem(itemstack);
+                });
         return itemstack;
     }
 

@@ -1,8 +1,5 @@
 package net.minecraft.world.item;
 
-import java.util.List;
-import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
@@ -30,12 +27,19 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
+import java.util.List;
+import java.util.Map;
+
+import javax.annotation.Nullable;
+
 public class BlockItem extends Item {
     private static final String BLOCK_ENTITY_TAG = "BlockEntityTag";
     public static final String BLOCK_STATE_TAG = "BlockStateTag";
-    /** @deprecated */
-    @Deprecated
-    private final Block block;
+
+    /**
+     * @deprecated
+     */
+    @Deprecated private final Block block;
 
     public BlockItem(Block pBlock, Item.Properties pProperties) {
         super(pProperties);
@@ -136,9 +140,11 @@ public class BlockItem extends Item {
     }
 
     private static <T extends Comparable<T>> BlockState updateState(BlockState pState, Property<T> pProperty, String pValueIdentifier) {
-        return pProperty.getValue(pValueIdentifier).map((p_40592_) -> {
-                                              return pState.setValue(pProperty, p_40592_);
-                                          })
+        return pProperty
+                .getValue(pValueIdentifier)
+                .map(p_40592_ -> {
+                    return pState.setValue(pProperty, p_40592_);
+                })
                 .orElse(pState);
     }
 
@@ -217,7 +223,7 @@ public class BlockItem extends Item {
             CompoundTag compoundtag = getBlockEntityData(itemstack);
             if (compoundtag != null && compoundtag.contains("Items", 9)) {
                 ListTag listtag = compoundtag.getList("Items", 10);
-                ItemUtils.onContainerDestroyed(pItemEntity, listtag.stream().map(CompoundTag.class ::cast).map(ItemStack::of));
+                ItemUtils.onContainerDestroyed(pItemEntity, listtag.stream().map(CompoundTag.class::cast).map(ItemStack::of));
             }
         }
     }

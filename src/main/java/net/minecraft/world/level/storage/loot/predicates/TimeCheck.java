@@ -3,17 +3,19 @@ package net.minecraft.world.level.storage.loot.predicates;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
-import java.util.Set;
-import javax.annotation.Nullable;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.storage.loot.IntRange;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 
+import java.util.Set;
+
+import javax.annotation.Nullable;
+
 public class TimeCheck implements LootItemCondition {
-    @Nullable
-    final Long period;
+    @Nullable final Long period;
     final IntRange value;
 
     TimeCheck(@Nullable Long pPeriod, IntRange pRange) {
@@ -44,8 +46,7 @@ public class TimeCheck implements LootItemCondition {
     }
 
     public static class Builder implements LootItemCondition.Builder {
-        @Nullable
-        private Long period;
+        @Nullable private Long period;
         private final IntRange value;
 
         public Builder(IntRange pTimeRange) {

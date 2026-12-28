@@ -2,10 +2,10 @@ package net.minecraft.world.level.block.entity;
 
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
+
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import java.util.OptionalInt;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -35,8 +35,12 @@ import net.minecraft.world.level.gameevent.BlockPositionSource;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.gameevent.vibrations.VibrationListener;
-import net.minecraft.world.phys.Vec3;
+
 import org.slf4j.Logger;
+
+import java.util.OptionalInt;
+
+import javax.annotation.Nullable;
 
 public class SculkShriekerBlockEntity extends BlockEntity implements VibrationListener.VibrationListenerConfig {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -46,12 +50,15 @@ public class SculkShriekerBlockEntity extends BlockEntity implements VibrationLi
     private static final int WARDEN_SPAWN_RANGE_XZ = 5;
     private static final int WARDEN_SPAWN_RANGE_Y = 6;
     private static final int DARKNESS_RADIUS = 40;
-    private static final Int2ObjectMap<SoundEvent> SOUND_BY_LEVEL = Util.make(new Int2ObjectOpenHashMap<>(), (p_222866_) -> {
-        p_222866_.put(1, SoundEvents.WARDEN_NEARBY_CLOSE);
-        p_222866_.put(2, SoundEvents.WARDEN_NEARBY_CLOSER);
-        p_222866_.put(3, SoundEvents.WARDEN_NEARBY_CLOSEST);
-        p_222866_.put(4, SoundEvents.WARDEN_LISTENING_ANGRY);
-    });
+    private static final Int2ObjectMap<SoundEvent> SOUND_BY_LEVEL =
+            Util.make(
+                    new Int2ObjectOpenHashMap<>(),
+                    p_222866_ -> {
+                        p_222866_.put(1, SoundEvents.WARDEN_NEARBY_CLOSE);
+                        p_222866_.put(2, SoundEvents.WARDEN_NEARBY_CLOSER);
+                        p_222866_.put(3, SoundEvents.WARDEN_NEARBY_CLOSEST);
+                        p_222866_.put(4, SoundEvents.WARDEN_LISTENING_ANGRY);
+                    });
     private static final int SHRIEKING_TICKS = 90;
     private int warningLevel;
     private VibrationListener listener = new VibrationListener(new BlockPositionSource(this.worldPosition), 8, this, (VibrationListener.ReceivingEvent) null, 0.0F, 0);
@@ -71,18 +78,24 @@ public class SculkShriekerBlockEntity extends BlockEntity implements VibrationLi
         }
 
         if (pTag.contains("listener", 10)) {
-            VibrationListener.codec(this).parse(new Dynamic<>(NbtOps.INSTANCE, pTag.getCompound("listener"))).resultOrPartial(LOGGER::error).ifPresent((p_222864_) -> {
-                this.listener = p_222864_;
-            });
+            VibrationListener.codec(this)
+                    .parse(new Dynamic<>(NbtOps.INSTANCE, pTag.getCompound("listener")))
+                    .resultOrPartial(LOGGER::error)
+                    .ifPresent(p_222864_ -> {
+                        this.listener = p_222864_;
+                    });
         }
     }
 
     protected void saveAdditional(CompoundTag pTag) {
         super.saveAdditional(pTag);
         pTag.putInt("warning_level", this.warningLevel);
-        VibrationListener.codec(this).encodeStart(NbtOps.INSTANCE, this.listener).resultOrPartial(LOGGER::error).ifPresent((p_222871_) -> {
-            pTag.put("listener", p_222871_);
-        });
+        VibrationListener.codec(this)
+                .encodeStart(NbtOps.INSTANCE, this.listener)
+                .resultOrPartial(LOGGER::error)
+                .ifPresent(p_222871_ -> {
+                    pTag.put("listener", p_222871_);
+                });
     }
 
     public TagKey<GameEvent> getListenableEvents() {
@@ -142,7 +155,7 @@ public class SculkShriekerBlockEntity extends BlockEntity implements VibrationLi
 
     private boolean tryToWarn(ServerLevel pLevel, ServerPlayer pPlayer) {
         OptionalInt optionalint = WardenSpawnTracker.tryWarn(pLevel, this.getBlockPos(), pPlayer);
-        optionalint.ifPresent((p_222838_) -> {
+        optionalint.ifPresent(p_222838_ -> {
             this.warningLevel = p_222838_;
         });
         return optionalint.isPresent();

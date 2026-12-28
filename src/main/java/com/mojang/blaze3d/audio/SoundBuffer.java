@@ -1,17 +1,19 @@
 package com.mojang.blaze3d.audio;
 
-import java.nio.ByteBuffer;
-import java.util.OptionalInt;
-import javax.annotation.Nullable;
-import javax.sound.sampled.AudioFormat;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.lwjgl.openal.AL10;
+
+import java.nio.ByteBuffer;
+import java.util.OptionalInt;
+
+import javax.annotation.Nullable;
+import javax.sound.sampled.AudioFormat;
 
 @OnlyIn(Dist.CLIENT)
 public class SoundBuffer {
-    @Nullable
-    private ByteBuffer data;
+    @Nullable private ByteBuffer data;
     private final AudioFormat format;
     private boolean hasAlBuffer;
     private int alBuffer;

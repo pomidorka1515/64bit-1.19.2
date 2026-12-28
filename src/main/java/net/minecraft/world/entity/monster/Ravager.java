@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.monster;
 
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -44,10 +42,15 @@ import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.SectorAABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
+
 public class Ravager extends Raider {
-    private static final Predicate<Entity> NO_RAVAGER_AND_ALIVE = (p_33346_) -> {
-        return p_33346_.isAlive() && !(p_33346_ instanceof Ravager);
-    };
+    private static final Predicate<Entity> NO_RAVAGER_AND_ALIVE =
+            p_33346_ -> {
+                return p_33346_.isAlive() && !(p_33346_ instanceof Ravager);
+            };
     private static final double BASE_MOVEMENT_SPEED = 0.3D;
     private static final double ATTACK_MOVEMENT_SPEED = 0.35D;
     private static final int STUNNED_COLOR = 8356754;
@@ -75,9 +78,15 @@ public class Ravager extends Raider {
         this.goalSelector.addGoal(10, new LookAtPlayerGoal(this, Mob.class, 8.0F));
         this.targetSelector.addGoal(2, (new HurtByTargetGoal(this, Raider.class)).setAlertOthers());
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, true));
-        this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true, (p_199899_) -> {
-            return !p_199899_.isBaby();
-        }));
+        this.targetSelector.addGoal(
+                4,
+                new NearestAttackableTargetGoal<>(
+                        this,
+                        AbstractVillager.class,
+                        true,
+                        p_199899_ -> {
+                            return !p_199899_.isBaby();
+                        }));
         this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
     }
 
@@ -91,7 +100,13 @@ public class Ravager extends Raider {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 100.0D).add(Attributes.MOVEMENT_SPEED, 0.3D).add(Attributes.KNOCKBACK_RESISTANCE, 0.75D).add(Attributes.ATTACK_DAMAGE, 12.0D).add(Attributes.ATTACK_KNOCKBACK, 1.5D).add(Attributes.FOLLOW_RANGE, 32.0D);
+        return Monster.createMonsterAttributes()
+                .add(Attributes.MAX_HEALTH, 100.0D)
+                .add(Attributes.MOVEMENT_SPEED, 0.3D)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 0.75D)
+                .add(Attributes.ATTACK_DAMAGE, 12.0D)
+                .add(Attributes.ATTACK_KNOCKBACK, 1.5D)
+                .add(Attributes.FOLLOW_RANGE, 32.0D);
     }
 
     public void addAdditionalSaveData(CompoundTag pCompound) {
@@ -186,8 +201,15 @@ public class Ravager extends Raider {
 
     private void stunEffect() {
         if (this.random.nextInt(6) == 0) {
-            this.level.addParticle(ParticleTypes.ENTITY_EFFECT, this.particlePosition(-(double) this.getBbWidth() * Math.sin((double) (this.yBodyRot * ((float) Math.PI / 180F))) + (this.random.nextDouble() * 0.6D - 0.3D), (double) this.getBbHeight() - 0.3D, (double) this.getBbWidth() * Math.cos((double) (this.yBodyRot * ((float) Math.PI / 180F))) + (this.random.nextDouble() * 0.6D - 0.3D)),
-                    0.4980392156862745D, 0.5137254901960784D, 0.5725490196078431D);
+            this.level.addParticle(
+                    ParticleTypes.ENTITY_EFFECT,
+                    this.particlePosition(
+                            -(double) this.getBbWidth() * Math.sin((double) (this.yBodyRot * ((float) Math.PI / 180F))) + (this.random.nextDouble() * 0.6D - 0.3D),
+                            (double) this.getBbHeight() - 0.3D,
+                            (double) this.getBbWidth() * Math.cos((double) (this.yBodyRot * ((float) Math.PI / 180F))) + (this.random.nextDouble() * 0.6D - 0.3D)),
+                    0.4980392156862745D,
+                    0.5137254901960784D,
+                    0.5725490196078431D);
         }
     }
 
@@ -292,8 +314,7 @@ public class Ravager extends Raider {
         return !pLevel.containsAnyLiquid(this.exactBoundingBox());
     }
 
-    public void applyRaidBuffs(int pWave, boolean pUnusedFalse) {
-    }
+    public void applyRaidBuffs(int pWave, boolean pUnusedFalse) {}
 
     public boolean canBeLeader() {
         return false;

@@ -1,6 +1,7 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -26,9 +27,11 @@ public class DistanceTrigger extends SimpleCriterionTrigger<DistanceTrigger.Trig
 
     public void trigger(ServerPlayer pPlayer, Vec3 pPosition) {
         Vec3 vec3 = pPlayer.exactPositionVector();
-        this.trigger(pPlayer, (p_186172_) -> {
-            return p_186172_.matches(pPlayer.getLevel(), pPosition, vec3);
-        });
+        this.trigger(
+                pPlayer,
+                p_186172_ -> {
+                    return p_186172_.matches(pPlayer.getLevel(), pPosition, vec3);
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {

@@ -2,10 +2,12 @@ package net.minecraft.client.resources.metadata.animation;
 
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Pair;
-import java.util.List;
-import java.util.Locale;
+
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
+import java.util.Locale;
 
 @OnlyIn(Dist.CLIENT)
 public class AnimationMetadataSection {
@@ -13,11 +15,12 @@ public class AnimationMetadataSection {
     public static final String SECTION_NAME = "animation";
     public static final int DEFAULT_FRAME_TIME = 1;
     public static final int UNKNOWN_SIZE = -1;
-    public static final AnimationMetadataSection EMPTY = new AnimationMetadataSection(Lists.newArrayList(), -1, -1, 1, false) {
-        public Pair<Integer, Integer> getFrameSize(int p_119054_, int p_119055_) {
-            return Pair.of(p_119054_, p_119055_);
-        }
-    };
+    public static final AnimationMetadataSection EMPTY =
+            new AnimationMetadataSection(Lists.newArrayList(), -1, -1, 1, false) {
+                public Pair<Integer, Integer> getFrameSize(int p_119054_, int p_119055_) {
+                    return Pair.of(p_119054_, p_119055_);
+                }
+            };
     private final List<AnimationFrame> frames;
     private final int frameWidth;
     private final int frameHeight;

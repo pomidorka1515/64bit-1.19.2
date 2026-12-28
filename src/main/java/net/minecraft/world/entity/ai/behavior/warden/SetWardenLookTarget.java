@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.ai.behavior.warden;
 
 import com.google.common.collect.ImmutableMap;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -20,10 +21,15 @@ public class SetWardenLookTarget extends Behavior<Warden> {
     }
 
     protected void start(ServerLevel p_217639_, Warden p_217640_, long p_217641_) {
-        BlockPos blockpos = p_217640_.getBrain().getMemory(MemoryModuleType.ROAR_TARGET).map(Entity::blockPosition).or(() -> {
-                                                                                                                       return p_217640_.getBrain().getMemory(MemoryModuleType.DISTURBANCE_LOCATION);
-                                                                                                                   })
-                                    .get();
+        BlockPos blockpos =
+                p_217640_
+                        .getBrain()
+                        .getMemory(MemoryModuleType.ROAR_TARGET)
+                        .map(Entity::blockPosition)
+                        .or(() -> {
+                            return p_217640_.getBrain().getMemory(MemoryModuleType.DISTURBANCE_LOCATION);
+                        })
+                        .get();
         p_217640_.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(blockpos));
     }
 }

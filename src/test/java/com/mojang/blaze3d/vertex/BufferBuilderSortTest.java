@@ -4,17 +4,20 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.common.primitives.Floats;
 import com.mojang.math.Vector3f;
+
 import it.unimi.dsi.fastutil.ints.IntArrays;
 import it.unimi.dsi.fastutil.ints.IntConsumer;
+
+import org.apache.commons.lang3.mutable.MutableInt;
+import org.junit.jupiter.api.Test;
+import org.lwjgl.system.MemoryUtil;
+
 import java.lang.management.ManagementFactory;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.Random;
-import org.junit.jupiter.api.Test;
-import org.apache.commons.lang3.mutable.MutableInt;
-import org.lwjgl.system.MemoryUtil;
 
 class BufferBuilderSortTest {
     private static final Field BUFFER = field("buffer");
@@ -36,8 +39,7 @@ class BufferBuilderSortTest {
 
     @Test
     void tiesNonfiniteAndExtremeRelativeOriginsMatch() {
-        float[] values = {0, -0.0F, 1, -1, Float.NaN, Float.intBitsToFloat(0x7fc12345),
-            Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY, Float.MAX_VALUE, Float.MIN_VALUE};
+        float[] values = {0, -0.0F, 1, -1, Float.NaN, Float.intBitsToFloat(0x7fc12345), Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY, Float.MAX_VALUE, Float.MIN_VALUE};
         try (Builder owner = new Builder()) {
             for (float origin : values) {
                 float[][] vertices = vertices(64, 2);
@@ -63,7 +65,8 @@ class BufferBuilderSortTest {
 
     @Test
     void retainedBatchesAndCrossBuilderRestoresKeepSnapshotOwnership() {
-        try (Builder first = new Builder(); Builder second = new Builder()) {
+        try (Builder first = new Builder();
+                Builder second = new Builder()) {
             float[][] vertices = vertices(255, 12);
             emit(first.builder, vertices);
             first.builder.setQuadSortOrigin(1, 2, 3);
@@ -110,7 +113,8 @@ class BufferBuilderSortTest {
 
     @Test
     void scratchIsBoundedAndNeverOwnedBySortState() throws Exception {
-        try (Builder owner = new Builder(); Builder other = new Builder()) {
+        try (Builder owner = new Builder();
+                Builder other = new Builder()) {
             check(owner.builder, vertices(16384, 1), new float[] {0, 0, 0});
             Object distances = field("sortingDistances").get(owner.builder);
             Object indices = field("sortingIndices").get(owner.builder);
@@ -200,11 +204,12 @@ class BufferBuilderSortTest {
 
     private static void referenceWrite(ByteBuffer output, int[] indices, VertexFormat.IndexType type) {
         MutableInt pointer = new MutableInt(0);
-        IntConsumer consumer = switch (type) {
-            case BYTE -> index -> output.put(pointer.getAndIncrement(), (byte) index);
-            case SHORT -> index -> output.putShort(pointer.getAndAdd(2), (short) index);
-            case INT -> index -> output.putInt(pointer.getAndAdd(4), index);
-        };
+        IntConsumer consumer =
+                switch (type) {
+                    case BYTE -> index -> output.put(pointer.getAndIncrement(), (byte) index);
+                    case SHORT -> index -> output.putShort(pointer.getAndAdd(2), (short) index);
+                    case INT -> index -> output.putInt(pointer.getAndAdd(4), index);
+                };
         for (int quad : indices) {
             consumer.accept(quad * 4 + 0);
             consumer.accept(quad * 4 + 1);
@@ -265,8 +270,7 @@ class BufferBuilderSortTest {
                         checksum = sum;
                     }
                     if (sums[0] != sums[1]) throw new AssertionError("probe checksum mismatch");
-                    System.out.printf("trial=%d reference_ns=%d optimized_ns=%d reference_bytes=%d optimized_bytes=%d checksum=%d%n",
-                        trial, nanos[0], nanos[1], allocated[0], allocated[1], checksum);
+                    System.out.printf("trial=%d reference_ns=%d optimized_ns=%d reference_bytes=%d optimized_bytes=%d checksum=%d%n", trial, nanos[0], nanos[1], allocated[0], allocated[1], checksum);
                 }
             }
         }
@@ -283,7 +287,9 @@ class BufferBuilderSortTest {
             Field field = BufferBuilder.class.getDeclaredField(name);
             field.setAccessible(true);
             return field;
-        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
     }
 
     private static Method method() {
@@ -291,7 +297,9 @@ class BufferBuilderSortTest {
             Method method = BufferBuilder.class.getDeclaredMethod("putSortedQuadIndices", VertexFormat.IndexType.class);
             method.setAccessible(true);
             return method;
-        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
     }
 
     private static class Builder implements AutoCloseable {
@@ -299,8 +307,11 @@ class BufferBuilderSortTest {
 
         @Override
         public void close() {
-            try { MemoryUtil.memFree((ByteBuffer) BUFFER.get(builder)); }
-            catch (IllegalAccessException e) { throw new AssertionError(e); }
+            try {
+                MemoryUtil.memFree((ByteBuffer) BUFFER.get(builder));
+            } catch (IllegalAccessException e) {
+                throw new AssertionError(e);
+            }
         }
     }
 }

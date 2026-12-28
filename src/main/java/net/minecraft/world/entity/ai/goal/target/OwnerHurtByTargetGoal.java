@@ -1,10 +1,11 @@
 package net.minecraft.world.entity.ai.goal.target;
 
-import java.util.EnumSet;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+
+import java.util.EnumSet;
 
 public class OwnerHurtByTargetGoal extends TargetGoal {
     private final TamableAnimal tameAnimal;

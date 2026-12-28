@@ -1,17 +1,17 @@
 package com.mojang.math;
 
-import java.nio.FloatBuffer;
-import java.util.Random;
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import org.junit.jupiter.api.Test;
+
+import java.nio.FloatBuffer;
+import java.util.Random;
+
 class MatrixQuaternionTest {
-    private static final float[] SPECIAL = {0.0F, -0.0F, 1.0F, -1.0F,
-            Float.MIN_VALUE, -Float.MIN_VALUE, Float.MIN_NORMAL, -Float.MIN_NORMAL,
-            Float.MAX_VALUE, -Float.MAX_VALUE, Float.POSITIVE_INFINITY,
-            Float.NEGATIVE_INFINITY, Float.NaN, Float.intBitsToFloat(0xffc12345)};
+    private static final float[] SPECIAL = {
+        0.0F, -0.0F, 1.0F, -1.0F, Float.MIN_VALUE, -Float.MIN_VALUE, Float.MIN_NORMAL, -Float.MIN_NORMAL, Float.MAX_VALUE, -Float.MAX_VALUE, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY, Float.NaN, Float.intBitsToFloat(0xffc12345)
+    };
 
     // Frozen constructor coefficients, followed by an independent row-major product.
     private static float[] rotation(Quaternion q, int order) {
@@ -96,8 +96,7 @@ class MatrixQuaternionTest {
                 float[] input = new float[order * order];
                 boolean raw = i % 2 == 0;
                 for (int j = 0; j < input.length; ++j) input[j] = sample(random, raw);
-                check(input, new Quaternion(sample(random, raw), sample(random, raw),
-                        sample(random, raw), sample(random, raw)), order);
+                check(input, new Quaternion(sample(random, raw), sample(random, raw), sample(random, raw), sample(random, raw)), order);
             }
         }
     }
@@ -126,10 +125,16 @@ class MatrixQuaternionTest {
     @Test
     void unitAndZeroQuaternionsDoNotAssumeAffineMatrices() {
         float halfRoot = (float) Math.sqrt(0.5D);
-        Quaternion[] rotations = {Quaternion.ONE, new Quaternion(0, 0, 0, 0),
-                new Quaternion(1, 0, 0, 0), new Quaternion(0, -1, 0, 0),
-                new Quaternion(0, 0, 1, 0), new Quaternion(halfRoot, 0, 0, halfRoot),
-                new Quaternion(0, halfRoot, 0, -halfRoot), new Quaternion(0.5F, -0.5F, 0.5F, -0.5F)};
+        Quaternion[] rotations = {
+            Quaternion.ONE,
+            new Quaternion(0, 0, 0, 0),
+            new Quaternion(1, 0, 0, 0),
+            new Quaternion(0, -1, 0, 0),
+            new Quaternion(0, 0, 1, 0),
+            new Quaternion(halfRoot, 0, 0, halfRoot),
+            new Quaternion(0, halfRoot, 0, -halfRoot),
+            new Quaternion(0.5F, -0.5F, 0.5F, -0.5F)
+        };
         for (int order : new int[] {3, 4}) {
             float[] input = new float[order * order];
             for (int i = 0; i < input.length; ++i) input[i] = (i - 7) * 0.375F;
@@ -146,8 +151,7 @@ class MatrixQuaternionTest {
         b.setIdentity();
         float[] expected3 = values(a), expected4 = values(b);
         for (int i = 0; i < 2000; ++i) {
-            Quaternion q = new Quaternion((random.nextFloat() - 0.5F) * 0.02F,
-                    (random.nextFloat() - 0.5F) * 0.02F, (random.nextFloat() - 0.5F) * 0.02F, 0.9999F);
+            Quaternion q = new Quaternion((random.nextFloat() - 0.5F) * 0.02F, (random.nextFloat() - 0.5F) * 0.02F, (random.nextFloat() - 0.5F) * 0.02F, 0.9999F);
             expected3 = product(expected3, rotation(q, 3), 3);
             expected4 = product(expected4, rotation(q, 4), 4);
             a.mul(q);

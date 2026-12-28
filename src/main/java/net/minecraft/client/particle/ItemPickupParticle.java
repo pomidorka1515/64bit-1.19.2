@@ -2,12 +2,12 @@ package net.minecraft.client.particle;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.SectorVec3;
@@ -24,8 +24,7 @@ public class ItemPickupParticle extends Particle {
     private int life;
     private final EntityRenderDispatcher entityRenderDispatcher;
 
-    public static ItemPickupParticle create(EntityRenderDispatcher dispatcher, RenderBuffers renderBuffers,
-            ClientLevel level, Entity item, Entity target) {
+    public static ItemPickupParticle create(EntityRenderDispatcher dispatcher, RenderBuffers renderBuffers, ClientLevel level, Entity item, Entity target) {
         SectorVec3 position = exactPosition(item);
         return Particle.createAt(position, () -> new ItemPickupParticle(dispatcher, renderBuffers, level, item, target, item.getDeltaMovement()));
     }
@@ -64,7 +63,16 @@ public class ItemPickupParticle extends Particle {
         SectorVec3 itemPosition = this.exactPosition().lerpTo(targetPosition, (double) f);
         Vec3 relative = itemPosition.relativeTo(pRenderInfo.exactPosition());
         MultiBufferSource.BufferSource multibuffersource$buffersource = this.renderBuffers.bufferSource();
-        this.entityRenderDispatcher.render(this.itemEntity, relative.x, relative.y, relative.z, this.itemEntity.getYRot(), pPartialTicks, new PoseStack(), multibuffersource$buffersource, this.entityRenderDispatcher.getPackedLightCoords(this.itemEntity, pPartialTicks));
+        this.entityRenderDispatcher.render(
+                this.itemEntity,
+                relative.x,
+                relative.y,
+                relative.z,
+                this.itemEntity.getYRot(),
+                pPartialTicks,
+                new PoseStack(),
+                multibuffersource$buffersource,
+                this.entityRenderDispatcher.getPackedLightCoords(this.itemEntity, pPartialTicks));
         multibuffersource$buffersource.endBatch();
     }
 

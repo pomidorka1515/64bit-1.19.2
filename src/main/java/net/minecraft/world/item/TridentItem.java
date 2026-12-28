@@ -2,6 +2,7 @@ package net.minecraft.world.item;
 
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -57,9 +58,12 @@ public class TridentItem extends Item implements Vanishable {
                 long j = EnchantmentHelper.getRiptide(pStack);
                 if (j <= 0 || player.isInWaterOrRain()) {
                     if (!pLevel.isClientSide) {
-                        pStack.hurtAndBreak(1, player, (p_43388_) -> {
-                            p_43388_.broadcastBreakEvent(pEntityLiving.getUsedItemHand());
-                        });
+                        pStack.hurtAndBreak(
+                                1,
+                                player,
+                                p_43388_ -> {
+                                    p_43388_.broadcastBreakEvent(pEntityLiving.getUsedItemHand());
+                                });
                         if (j == 0) {
                             ThrownTrident throwntrident = new ThrownTrident(pLevel, player, pStack);
                             throwntrident.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 2.5F + (float) j * 0.5F, 1.0F);
@@ -123,17 +127,23 @@ public class TridentItem extends Item implements Vanishable {
     }
 
     public boolean hurtEnemy(ItemStack pStack, LivingEntity pTarget, LivingEntity pAttacker) {
-        pStack.hurtAndBreak(1, pAttacker, (p_43414_) -> {
-            p_43414_.broadcastBreakEvent(EquipmentSlot.MAINHAND);
-        });
+        pStack.hurtAndBreak(
+                1,
+                pAttacker,
+                p_43414_ -> {
+                    p_43414_.broadcastBreakEvent(EquipmentSlot.MAINHAND);
+                });
         return true;
     }
 
     public boolean mineBlock(ItemStack pStack, Level pLevel, BlockState pState, BlockPos pPos, LivingEntity pEntityLiving) {
         if ((double) pState.getDestroySpeed(pLevel, pPos) != 0.0D) {
-            pStack.hurtAndBreak(2, pEntityLiving, (p_43385_) -> {
-                p_43385_.broadcastBreakEvent(EquipmentSlot.MAINHAND);
-            });
+            pStack.hurtAndBreak(
+                    2,
+                    pEntityLiving,
+                    p_43385_ -> {
+                        p_43385_.broadcastBreakEvent(EquipmentSlot.MAINHAND);
+                    });
         }
 
         return true;

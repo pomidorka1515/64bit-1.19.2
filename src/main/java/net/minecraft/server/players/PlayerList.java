@@ -1,26 +1,14 @@
 package net.minecraft.server.players;
 
-import net.minecraft.world.phys.SectorVec3;
-
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
+
 import io.netty.buffer.Unpooled;
-import java.io.File;
-import java.net.SocketAddress;
-import java.nio.file.Path;
-import java.text.SimpleDateFormat;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
-import java.util.function.Function;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.FileUtil;
 import net.minecraft.commands.CommandSourceStack;
@@ -93,11 +81,27 @@ import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.PlayerDataStorage;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Team;
+
 import org.slf4j.Logger;
+
+import java.io.File;
+import java.net.SocketAddress;
+import java.nio.file.Path;
+import java.text.SimpleDateFormat;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
 
 public abstract class PlayerList {
     public static final File USERBANLIST_FILE = new File("banned-players.json");
@@ -164,7 +168,25 @@ public abstract class PlayerList {
         GameRules gamerules = serverlevel1.getGameRules();
         boolean flag = gamerules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN);
         boolean flag1 = gamerules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO);
-        servergamepacketlistenerimpl.send(new ClientboundLoginPacket(pPlayer.getId(), leveldata.isHardcore(), pPlayer.gameMode.getGameModeForPlayer(), pPlayer.gameMode.getPreviousGameModeForPlayer(), this.server.levelKeys(), this.registryHolder, serverlevel1.dimensionTypeId(), serverlevel1.dimension(), BiomeManager.obfuscateSeed(serverlevel1.getSeed()), this.getMaxPlayers(), this.viewDistance, this.simulationDistance, flag1, !flag, serverlevel1.isDebug(), serverlevel1.isFlat(), pPlayer.getLastDeathLocation()));
+        servergamepacketlistenerimpl.send(
+                new ClientboundLoginPacket(
+                        pPlayer.getId(),
+                        leveldata.isHardcore(),
+                        pPlayer.gameMode.getGameModeForPlayer(),
+                        pPlayer.gameMode.getPreviousGameModeForPlayer(),
+                        this.server.levelKeys(),
+                        this.registryHolder,
+                        serverlevel1.dimensionTypeId(),
+                        serverlevel1.dimension(),
+                        BiomeManager.obfuscateSeed(serverlevel1.getSeed()),
+                        this.getMaxPlayers(),
+                        this.viewDistance,
+                        this.simulationDistance,
+                        flag1,
+                        !flag,
+                        serverlevel1.isDebug(),
+                        serverlevel1.isFlat(),
+                        pPlayer.getLastDeathLocation()));
         servergamepacketlistenerimpl.send(new ClientboundCustomPayloadPacket(ClientboundCustomPayloadPacket.BRAND, (new FriendlyByteBuf(Unpooled.buffer())).writeUtf(this.getServer().getServerModName())));
         servergamepacketlistenerimpl.send(new ClientboundChangeDifficultyPacket(leveldata.getDifficulty(), leveldata.isDifficultyLocked()));
         servergamepacketlistenerimpl.send(new ClientboundPlayerAbilitiesPacket(pPlayer.getAbilities()));
@@ -196,9 +218,11 @@ public abstract class PlayerList {
         serverlevel1.addNewPlayer(pPlayer);
         this.server.getCustomBossEvents().onPlayerConnect(pPlayer);
         this.sendLevelInfo(pPlayer, serverlevel1);
-        this.server.getServerResourcePack().ifPresent((p_215606_) -> {
-            pPlayer.sendTexturePack(p_215606_.url(), p_215606_.hash(), p_215606_.isRequired(), p_215606_.prompt());
-        });
+        this.server
+                .getServerResourcePack()
+                .ifPresent(p_215606_ -> {
+                    pPlayer.sendTexturePack(p_215606_.url(), p_215606_.hash(), p_215606_.isRequired(), p_215606_.prompt());
+                });
         pPlayer.sendServerStatus(this.server.getStatus());
 
         for (MobEffectInstance mobeffectinstance : pPlayer.getActiveEffects()) {
@@ -207,9 +231,13 @@ public abstract class PlayerList {
 
         if (compoundtag != null && compoundtag.contains("RootVehicle", 10)) {
             CompoundTag compoundtag1 = compoundtag.getCompound("RootVehicle");
-            Entity entity1 = EntityType.loadEntityRecursive(compoundtag1.getCompound("Entity"), serverlevel1, (p_215603_) -> {
-                return !serverlevel1.addWithUUID(p_215603_) ? null : p_215603_;
-            });
+            Entity entity1 =
+                    EntityType.loadEntityRecursive(
+                            compoundtag1.getCompound("Entity"),
+                            serverlevel1,
+                            p_215603_ -> {
+                                return !serverlevel1.addWithUUID(p_215603_) ? null : p_215603_;
+                            });
             if (entity1 != null) {
                 UUID uuid;
                 if (compoundtag1.hasUUID("Attach")) {
@@ -263,33 +291,33 @@ public abstract class PlayerList {
     }
 
     public void addWorldborderListener(ServerLevel pLevel) {
-        pLevel.getWorldBorder().addListener(new BorderChangeListener() {
-            public void onBorderSizeSet(WorldBorder p_11321_, double p_11322_) {
-                PlayerList.this.broadcastAll(new ClientboundSetBorderSizePacket(p_11321_));
-            }
+        pLevel.getWorldBorder()
+                .addListener(
+                        new BorderChangeListener() {
+                            public void onBorderSizeSet(WorldBorder p_11321_, double p_11322_) {
+                                PlayerList.this.broadcastAll(new ClientboundSetBorderSizePacket(p_11321_));
+                            }
 
-            public void onBorderSizeLerping(WorldBorder p_11328_, double p_11329_, double p_11330_, long p_11331_) {
-                PlayerList.this.broadcastAll(new ClientboundSetBorderLerpSizePacket(p_11328_));
-            }
+                            public void onBorderSizeLerping(WorldBorder p_11328_, double p_11329_, double p_11330_, long p_11331_) {
+                                PlayerList.this.broadcastAll(new ClientboundSetBorderLerpSizePacket(p_11328_));
+                            }
 
-            public void onBorderCenterSet(WorldBorder p_11324_, net.minecraft.world.phys.SectorVec3 center) {
-                PlayerList.this.broadcastAll(new ClientboundSetBorderCenterPacket(p_11324_));
-            }
+                            public void onBorderCenterSet(WorldBorder p_11324_, net.minecraft.world.phys.SectorVec3 center) {
+                                PlayerList.this.broadcastAll(new ClientboundSetBorderCenterPacket(p_11324_));
+                            }
 
-            public void onBorderSetWarningTime(WorldBorder p_11333_, int p_11334_) {
-                PlayerList.this.broadcastAll(new ClientboundSetBorderWarningDelayPacket(p_11333_));
-            }
+                            public void onBorderSetWarningTime(WorldBorder p_11333_, int p_11334_) {
+                                PlayerList.this.broadcastAll(new ClientboundSetBorderWarningDelayPacket(p_11333_));
+                            }
 
-            public void onBorderSetWarningBlocks(WorldBorder p_11339_, int p_11340_) {
-                PlayerList.this.broadcastAll(new ClientboundSetBorderWarningDistancePacket(p_11339_));
-            }
+                            public void onBorderSetWarningBlocks(WorldBorder p_11339_, int p_11340_) {
+                                PlayerList.this.broadcastAll(new ClientboundSetBorderWarningDistancePacket(p_11339_));
+                            }
 
-            public void onBorderSetDamagePerBlock(WorldBorder p_11336_, double p_11337_) {
-            }
+                            public void onBorderSetDamagePerBlock(WorldBorder p_11336_, double p_11337_) {}
 
-            public void onBorderSetDamageSafeZOne(WorldBorder p_11342_, double p_11343_) {
-            }
-        });
+                            public void onBorderSetDamageSafeZOne(WorldBorder p_11342_, double p_11343_) {}
+                        });
     }
 
     @Nullable
@@ -330,9 +358,10 @@ public abstract class PlayerList {
             if (entity.hasExactlyOnePlayerPassenger()) {
                 LOGGER.debug("Removing player mount");
                 pPlayer.stopRiding();
-                entity.getPassengersAndSelf().forEach((p_215620_) -> {
-                    p_215620_.setRemoved(Entity.RemovalReason.UNLOADED_WITH_PLAYER);
-                });
+                entity.getPassengersAndSelf()
+                        .forEach(p_215620_ -> {
+                            p_215620_.setRemoved(Entity.RemovalReason.UNLOADED_WITH_PLAYER);
+                        });
             }
         }
 
@@ -450,7 +479,17 @@ public abstract class PlayerList {
         }
 
         LevelData leveldata = serverplayer.level.getLevelData();
-        serverplayer.connection.send(new ClientboundRespawnPacket(serverplayer.level.dimensionTypeId(), serverplayer.level.dimension(), BiomeManager.obfuscateSeed(serverplayer.getLevel().getSeed()), serverplayer.gameMode.getGameModeForPlayer(), serverplayer.gameMode.getPreviousGameModeForPlayer(), serverplayer.getLevel().isDebug(), serverplayer.getLevel().isFlat(), pKeepEverything, serverplayer.getLastDeathLocation()));
+        serverplayer.connection.send(
+                new ClientboundRespawnPacket(
+                        serverplayer.level.dimensionTypeId(),
+                        serverplayer.level.dimension(),
+                        BiomeManager.obfuscateSeed(serverplayer.getLevel().getSeed()),
+                        serverplayer.gameMode.getGameModeForPlayer(),
+                        serverplayer.gameMode.getPreviousGameModeForPlayer(),
+                        serverplayer.getLevel().isDebug(),
+                        serverplayer.getLevel().isFlat(),
+                        pKeepEverything,
+                        serverplayer.getLastDeathLocation()));
         serverplayer.connection.teleportExact(serverplayer.sectorPosition(), serverplayer.getYRot(), serverplayer.getXRot());
         serverplayer.connection.send(new ClientboundSetDefaultSpawnPositionPacket(serverlevel1.getSharedSpawnPos(), serverlevel1.getSharedSpawnAngle()));
         serverplayer.connection.send(new ClientboundChangeDifficultyPacket(leveldata.getDifficulty(), leveldata.isDifficultyLocked()));
@@ -463,9 +502,9 @@ public abstract class PlayerList {
         serverplayer.initInventoryMenu();
         serverplayer.setHealth(serverplayer.getHealth());
         if (flag2) {
-            serverplayer.connection.send(new ClientboundSoundPacket(SoundEvents.RESPAWN_ANCHOR_DEPLETE, SoundSource.BLOCKS,
-                    SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.0D, (double) blockpos.getY(), blockpos.getZ(), 0.0D),
-                    1.0F, 1.0F, serverlevel1.getRandom().nextLong()));
+            serverplayer.connection.send(
+                    new ClientboundSoundPacket(
+                            SoundEvents.RESPAWN_ANCHOR_DEPLETE, SoundSource.BLOCKS, SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.0D, (double) blockpos.getY(), blockpos.getZ(), 0.0D), 1.0F, 1.0F, serverlevel1.getRandom().nextLong()));
         }
 
         return serverplayer;
@@ -599,8 +638,7 @@ public abstract class PlayerList {
     }
 
     /** Broadcasts by exact distance, avoiding a wrapped or lossy horizontal delta. */
-    public void broadcast(@Nullable Player excluded, SectorVec3 position, double radius, ResourceKey<Level> dimension,
-            Packet<?> packet) {
+    public void broadcast(@Nullable Player excluded, SectorVec3 position, double radius, ResourceKey<Level> dimension, Packet<?> packet) {
         double radiusSquared = radius * radius;
         for (int i = 0; i < this.players.size(); ++i) {
             ServerPlayer player = this.players.get(i);
@@ -639,8 +677,7 @@ public abstract class PlayerList {
         return this.ops.getUserList();
     }
 
-    public void reloadWhiteList() {
-    }
+    public void reloadWhiteList() {}
 
     public void sendLevelInfo(ServerPlayer pPlayer, ServerLevel pLevel) {
         WorldBorder worldborder = this.server.overworld().getWorldBorder();
@@ -716,9 +753,12 @@ public abstract class PlayerList {
     }
 
     public void broadcastSystemMessage(Component pMessage, boolean pBypassHiddenChat) {
-        this.broadcastSystemMessage(pMessage, (p_215639_) -> {
-            return pMessage;
-        }, pBypassHiddenChat);
+        this.broadcastSystemMessage(
+                pMessage,
+                p_215639_ -> {
+                    return pMessage;
+                },
+                pBypassHiddenChat);
     }
 
     public void broadcastSystemMessage(Component pServerMessage, Function<ServerPlayer, Component> pPlayerMessageFactory, boolean pBypassHiddenChat) {

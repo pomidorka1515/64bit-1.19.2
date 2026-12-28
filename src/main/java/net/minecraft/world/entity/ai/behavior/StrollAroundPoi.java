@@ -1,7 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.Optional;
+
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.PathfinderMob;
@@ -10,6 +10,8 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.phys.SectorVec3;
+
+import java.util.Optional;
 
 public class StrollAroundPoi extends Behavior<PathfinderMob> {
     private static final int MIN_TIME_BETWEEN_STROLLS = 180;
@@ -35,9 +37,12 @@ public class StrollAroundPoi extends Behavior<PathfinderMob> {
     protected void start(ServerLevel pLevel, PathfinderMob pEntity, long pGameTime) {
         if (pGameTime > this.nextOkStartTime) {
             Optional<SectorVec3> optional = Optional.ofNullable(LandRandomPos.getSectorPos(pEntity, 8, 6));
-            pEntity.getBrain().setMemory(MemoryModuleType.WALK_TARGET, optional.map((p_24326_) -> {
-                return new WalkTarget(p_24326_, this.speedModifier, 1);
-            }));
+            pEntity.getBrain()
+                    .setMemory(
+                            MemoryModuleType.WALK_TARGET,
+                            optional.map(p_24326_ -> {
+                                return new WalkTarget(p_24326_, this.speedModifier, 1);
+                            }));
             this.nextOkStartTime = pGameTime + 180L;
         }
     }

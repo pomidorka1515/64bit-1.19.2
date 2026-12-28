@@ -4,20 +4,24 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
-import java.io.DataOutputStream;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.nio.ByteBuffer;
-import java.util.function.Consumer;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.io.DataOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.util.function.Consumer;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class Screenshot {
@@ -54,20 +58,24 @@ public class Screenshot {
             file2 = new File(file1, pScreenshotName);
         }
 
-        Util.ioPool().execute(() -> {
-            try {
-                nativeimage.writeToFile(file2);
-                Component component = Component.literal(file2.getName()).withStyle(ChatFormatting.UNDERLINE).withStyle((p_168608_) -> {
-                    return p_168608_.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, file2.getAbsolutePath()));
+        Util.ioPool()
+                .execute(() -> {
+                    try {
+                        nativeimage.writeToFile(file2);
+                        Component component =
+                                Component.literal(file2.getName())
+                                        .withStyle(ChatFormatting.UNDERLINE)
+                                        .withStyle(p_168608_ -> {
+                                            return p_168608_.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, file2.getAbsolutePath()));
+                                        });
+                        pMessageConsumer.accept(Component.translatable("screenshot.success", component));
+                    } catch (Exception exception) {
+                        LOGGER.warn("Couldn't save screenshot", (Throwable) exception);
+                        pMessageConsumer.accept(Component.translatable("screenshot.failure", exception.getMessage()));
+                    } finally {
+                        nativeimage.close();
+                    }
                 });
-                pMessageConsumer.accept(Component.translatable("screenshot.success", component));
-            } catch (Exception exception) {
-                LOGGER.warn("Couldn't save screenshot", (Throwable) exception);
-                pMessageConsumer.accept(Component.translatable("screenshot.failure", exception.getMessage()));
-            } finally {
-                nativeimage.close();
-            }
-        });
     }
 
     public static NativeImage takeScreenshot(RenderTarget pFramebuffer) {
@@ -102,8 +110,7 @@ public class Screenshot {
         file1.mkdir();
         String s = "huge_" + Util.getFilenameFormattedDateTime();
 
-        for (int i = 1; (this.file = new File(file1, s + (i == 1 ? "" : "_" + i) + ".tga")).exists(); ++i) {
-        }
+        for (int i = 1; (this.file = new File(file1, s + (i == 1 ? "" : "_" + i) + ".tga")).exists(); ++i) {}
 
         byte[] abyte = new byte[18];
         abyte[2] = 2;

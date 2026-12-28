@@ -3,22 +3,25 @@ package net.minecraft.core;
 import com.google.common.collect.AbstractIterator;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
-import java.util.Optional;
-import java.util.function.Predicate;
-import java.util.stream.IntStream;
-import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
-import javax.annotation.concurrent.Immutable;
+
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
+
+import java.util.Optional;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
+
+import javax.annotation.concurrent.Immutable;
 
 @Immutable
 public class BlockPos extends Vec3i {
@@ -38,9 +41,7 @@ public class BlockPos extends Vec3i {
         int slot = (int) (hash ^ (hash >>> 32)) & (cache.length - 1);
         ChunkPos chunk = cache[slot];
         if (chunk == null || !chunk.contains(this)) {
-            cache[slot] = chunk = this.xFitsLong() && this.zFitsLong()
-                    ? new ChunkPos(this.xLow() >> 4, this.zLow() >> 4)
-                    : new ChunkPos(this.getX().shiftRight(4), this.getZ().shiftRight(4));
+            cache[slot] = chunk = this.xFitsLong() && this.zFitsLong() ? new ChunkPos(this.xLow() >> 4, this.zLow() >> 4) : new ChunkPos(this.getX().shiftRight(4), this.getZ().shiftRight(4));
         }
         return chunk;
     }
@@ -58,7 +59,8 @@ public class BlockPos extends Vec3i {
     }
 
     public BlockPos(Vec3 pVector) {
-        this(pVector instanceof net.minecraft.world.phys.ExactVec3 ? pVector.exactPosition().blockX() : finiteBlock(pVector.x),
+        this(
+                pVector instanceof net.minecraft.world.phys.ExactVec3 ? pVector.exactPosition().blockX() : finiteBlock(pVector.x),
                 checkedBlockY(pVector.y),
                 pVector instanceof net.minecraft.world.phys.ExactVec3 ? pVector.exactPosition().blockZ() : finiteBlock(pVector.z));
     }
@@ -75,8 +77,7 @@ public class BlockPos extends Vec3i {
     private static int checkedBlockY(double y) {
         if (!Double.isFinite(y)) throw new IllegalArgumentException("y must be finite: " + y);
         double floor = Math.floor(y);
-        if (floor < Integer.MIN_VALUE || floor > Integer.MAX_VALUE)
-            throw new IllegalStateException("Y coordinate is outside BlockPos's integer range: " + y);
+        if (floor < Integer.MIN_VALUE || floor > Integer.MAX_VALUE) throw new IllegalStateException("Y coordinate is outside BlockPos's integer range: " + y);
         return (int) floor;
     }
 
@@ -89,10 +90,9 @@ public class BlockPos extends Vec3i {
     }
 
     public BlockPos offset(double dx, double dy, double dz) {
-        return dx == 0 && dy == 0 && dz == 0 ? this : new BlockPos(
-                WorldBounds.addDoubleBlockOffset(getX(), dx), Double.isFinite(dy) ? Mth.floor(getY() + dy) : getY(),
-                WorldBounds.addDoubleBlockOffset(getZ(), dz));
+        return dx == 0 && dy == 0 && dz == 0 ? this : new BlockPos(WorldBounds.addDoubleBlockOffset(getX(), dx), Double.isFinite(dy) ? Mth.floor(getY() + dy) : getY(), WorldBounds.addDoubleBlockOffset(getZ(), dz));
     }
+
     public BlockPos offset(long dx, int dy, long dz) {
         if (dx == 0 && dy == 0 && dz == 0) return this;
         if (this.xFitsLong() && this.zFitsLong()) {
@@ -105,15 +105,17 @@ public class BlockPos extends Vec3i {
         }
         return new BlockPos(getX().addSaturated(dx), WorldBounds.addSaturated(getY(), dy), getZ().addSaturated(dz));
     }
-    public BlockPos offset(Vec3i other) { return offset(other.getX(), other.getY(), other.getZ()); }
-    public BlockPos offset(Int1088 dx, int dy, Int1088 dz) {
-        return dx.signum() == 0 && dy == 0 && dz.signum() == 0 ? this : new BlockPos(
-                getX().addSaturated(dx), WorldBounds.addSaturated(getY(), dy), getZ().addSaturated(dz));
+
+    public BlockPos offset(Vec3i other) {
+        return offset(other.getX(), other.getY(), other.getZ());
     }
+
+    public BlockPos offset(Int1088 dx, int dy, Int1088 dz) {
+        return dx.signum() == 0 && dy == 0 && dz.signum() == 0 ? this : new BlockPos(getX().addSaturated(dx), WorldBounds.addSaturated(getY(), dy), getZ().addSaturated(dz));
+    }
+
     public BlockPos subtract(Vec3i other) {
-        return new BlockPos(getX().subtractSaturated(other.getX()),
-                (int) Math.max(Integer.MIN_VALUE, Math.min(Integer.MAX_VALUE, (long) getY() - other.getY())),
-                getZ().subtractSaturated(other.getZ()));
+        return new BlockPos(getX().subtractSaturated(other.getX()), (int) Math.max(Integer.MIN_VALUE, Math.min(Integer.MAX_VALUE, (long) getY() - other.getY())), getZ().subtractSaturated(other.getZ()));
     }
 
     public BlockPos multiply(int pScalar) {
@@ -177,8 +179,7 @@ public class BlockPos extends Vec3i {
     }
 
     public BlockPos relative(Direction pDirection, int pDistance) {
-        return pDistance == 0 ? this : this.offset((long) pDirection.getStepX() * pDistance,
-                pDirection.getStepY() * pDistance, (long) pDirection.getStepZ() * pDistance);
+        return pDistance == 0 ? this : this.offset((long) pDirection.getStepX() * pDistance, pDirection.getStepY() * pDistance, (long) pDirection.getStepZ() * pDistance);
     }
 
     public BlockPos relative(Direction.Axis pAxis, int pAmount) {
@@ -223,7 +224,15 @@ public class BlockPos extends Vec3i {
     }
 
     public static Iterable<BlockPos> randomInCube(RandomSource pRandom, int pAmount, BlockPos pCenter, int pRadius) {
-        return randomBetweenClosed(pRandom, pAmount, WorldBounds.subtractBlockOffset(pCenter.getX(), pRadius), pCenter.getY() - pRadius, WorldBounds.subtractBlockOffset(pCenter.getZ(), pRadius), WorldBounds.addBlockOffset(pCenter.getX(), pRadius), pCenter.getY() + pRadius, WorldBounds.addBlockOffset(pCenter.getZ(), pRadius));
+        return randomBetweenClosed(
+                pRandom,
+                pAmount,
+                WorldBounds.subtractBlockOffset(pCenter.getX(), pRadius),
+                pCenter.getY() - pRadius,
+                WorldBounds.subtractBlockOffset(pCenter.getZ(), pRadius),
+                WorldBounds.addBlockOffset(pCenter.getX(), pRadius),
+                pCenter.getY() + pRadius,
+                WorldBounds.addBlockOffset(pCenter.getZ(), pRadius));
     }
 
     public static Iterable<BlockPos> randomBetweenClosed(RandomSource pRandom, int pAmount, long pMinX, int pMinY, long pMinZ, long pMaxX, int pMaxY, long o) {
@@ -279,7 +288,10 @@ public class BlockPos extends Vec3i {
                 greater = false;
                 for (int i = this.top; i >= 0; --i) {
                     int comparison = Long.compareUnsigned(this.sample[i], this.limit[i]);
-                    if (comparison != 0) { greater = comparison > 0; break; }
+                    if (comparison != 0) {
+                        greater = comparison > 0;
+                        break;
+                    }
                 }
             } while (greater);
             // Unsigned offset + origin is proven inside [min,max]; modular limb
@@ -368,7 +380,13 @@ public class BlockPos extends Vec3i {
     }
 
     public static Iterable<BlockPos> betweenClosed(BlockPos pFirstPos, BlockPos pSecondPos) {
-        return betweenClosed(min(pFirstPos.getX(), pSecondPos.getX()), Math.min(pFirstPos.getY(), pSecondPos.getY()), min(pFirstPos.getZ(), pSecondPos.getZ()), max(pFirstPos.getX(), pSecondPos.getX()), Math.max(pFirstPos.getY(), pSecondPos.getY()), max(pFirstPos.getZ(), pSecondPos.getZ()));
+        return betweenClosed(
+                min(pFirstPos.getX(), pSecondPos.getX()),
+                Math.min(pFirstPos.getY(), pSecondPos.getY()),
+                min(pFirstPos.getZ(), pSecondPos.getZ()),
+                max(pFirstPos.getX(), pSecondPos.getX()),
+                Math.max(pFirstPos.getY(), pSecondPos.getY()),
+                max(pFirstPos.getZ(), pSecondPos.getZ()));
     }
 
     public static Stream<BlockPos> betweenClosedStream(BlockPos pFirstPos, BlockPos pSecondPos) {
@@ -380,7 +398,13 @@ public class BlockPos extends Vec3i {
     }
 
     public static Stream<BlockPos> betweenClosedStream(AABB pAabb) {
-        return betweenClosedStream(Int1088.fromDoubleFloorSaturated(pAabb.minX), Mth.floor(pAabb.minY), Int1088.fromDoubleFloorSaturated(pAabb.minZ), Int1088.fromDoubleFloorSaturated(pAabb.maxX), Mth.floor(pAabb.maxY), Int1088.fromDoubleFloorSaturated(pAabb.maxZ));
+        return betweenClosedStream(
+                Int1088.fromDoubleFloorSaturated(pAabb.minX),
+                Mth.floor(pAabb.minY),
+                Int1088.fromDoubleFloorSaturated(pAabb.minZ),
+                Int1088.fromDoubleFloorSaturated(pAabb.maxX),
+                Mth.floor(pAabb.maxY),
+                Int1088.fromDoubleFloorSaturated(pAabb.maxZ));
     }
 
     public static Stream<BlockPos> betweenClosedStream(long pMinX, int pMinY, long pMinZ, long pMaxX, int pMaxY, long pMaxZ) {
@@ -395,13 +419,16 @@ public class BlockPos extends Vec3i {
         return StreamSupport.stream(betweenClosed(pX1, pY1, pZ1, pX2, pY2, pZ2).spliterator(), false);
     }
 
-    private static Int1088 min(Int1088 a, Int1088 b) { return a.compareTo(b) <= 0 ? a : b; }
-    private static Int1088 max(Int1088 a, Int1088 b) { return a.compareTo(b) >= 0 ? a : b; }
+    private static Int1088 min(Int1088 a, Int1088 b) {
+        return a.compareTo(b) <= 0 ? a : b;
+    }
+
+    private static Int1088 max(Int1088 a, Int1088 b) {
+        return a.compareTo(b) >= 0 ? a : b;
+    }
 
     private static boolean canOffset(Int1088 coordinate, long offset) {
-        return offset == 0 || (offset > 0
-                ? WorldBounds.canAdvanceBlock(coordinate, Int1088.MAX.subtract(Int1088.fromLong(offset - 1)))
-                : WorldBounds.canAdvanceBlock(Int1088.MIN.subtract(Int1088.fromLong(offset + 1)), coordinate));
+        return offset == 0 || (offset > 0 ? WorldBounds.canAdvanceBlock(coordinate, Int1088.MAX.subtract(Int1088.fromLong(offset - 1))) : WorldBounds.canAdvanceBlock(Int1088.MIN.subtract(Int1088.fromLong(offset + 1)), coordinate));
     }
 
     public static Iterable<BlockPos> betweenClosed(Int1088 pX1, int pY1, Int1088 pZ1, Int1088 pX2, int pY2, Int1088 pZ2) {
@@ -410,76 +437,76 @@ public class BlockPos extends Vec3i {
         }
 
         if (pX1.fitsLong() && pX2.fitsLong() && pZ1.fitsLong() && pZ2.fitsLong()) {
-            return () -> new java.util.Iterator<BlockPos>() {
-                private final MutableBlockPos cursor = new MutableBlockPos(pX1, pY1, pZ1);
-                private long x = pX1.lowLimb(), z = pZ1.lowLimb();
-                private int y = pY1;
-                private boolean available = true;
-                private boolean ready;
+            return () ->
+                    new java.util.Iterator<BlockPos>() {
+                        private final MutableBlockPos cursor = new MutableBlockPos(pX1, pY1, pZ1);
+                        private long x = pX1.lowLimb(), z = pZ1.lowLimb();
+                        private int y = pY1;
+                        private boolean available = true;
+                        private boolean ready;
 
-                public boolean hasNext() {
-                    if (this.available && !this.ready) this.prepare();
-                    return this.available;
-                }
+                        public boolean hasNext() {
+                            if (this.available && !this.ready) this.prepare();
+                            return this.available;
+                        }
 
-                private void prepare() {
-                    // Only a sign transition changes the implicit upper limbs.
-                    if (this.cursor.mutableXLength != 1 || this.cursor.mutableX[16] != this.x >> 63)
-                        java.util.Arrays.fill(this.cursor.mutableX, 1, Int1088.LIMBS, this.x >> 63);
-                    if (this.cursor.mutableZLength != 1 || this.cursor.mutableZ[16] != this.z >> 63)
-                        java.util.Arrays.fill(this.cursor.mutableZ, 1, Int1088.LIMBS, this.z >> 63);
-                    this.cursor.mutableX[0] = this.x;
-                    this.cursor.mutableZ[0] = this.z;
-                    this.cursor.mutableXLength = 1;
-                    this.cursor.mutableZLength = 1;
-                    this.cursor.xValue = null;
-                    this.cursor.zValue = null;
-                    this.cursor.xHashValid = false;
-                    this.cursor.zHashValid = false;
-                    this.cursor.setY(this.y);
-                    this.ready = true;
-                }
+                        private void prepare() {
+                            // Only a sign transition changes the implicit upper limbs.
+                            if (this.cursor.mutableXLength != 1 || this.cursor.mutableX[16] != this.x >> 63) java.util.Arrays.fill(this.cursor.mutableX, 1, Int1088.LIMBS, this.x >> 63);
+                            if (this.cursor.mutableZLength != 1 || this.cursor.mutableZ[16] != this.z >> 63) java.util.Arrays.fill(this.cursor.mutableZ, 1, Int1088.LIMBS, this.z >> 63);
+                            this.cursor.mutableX[0] = this.x;
+                            this.cursor.mutableZ[0] = this.z;
+                            this.cursor.mutableXLength = 1;
+                            this.cursor.mutableZLength = 1;
+                            this.cursor.xValue = null;
+                            this.cursor.zValue = null;
+                            this.cursor.xHashValid = false;
+                            this.cursor.zHashValid = false;
+                            this.cursor.setY(this.y);
+                            this.ready = true;
+                        }
 
-                public BlockPos next() {
-                    if (!this.hasNext()) throw new java.util.NoSuchElementException();
-                    this.ready = false;
-                    if (this.x != pX2.lowLimb()) {
-                        ++this.x;
-                    } else if (this.y != pY2) {
-                        this.x = pX1.lowLimb();
-                        ++this.y;
-                    } else if (this.z != pZ2.lowLimb()) {
-                        this.x = pX1.lowLimb();
-                        this.y = pY1;
-                        ++this.z;
-                    } else {
-                        this.available = false;
-                    }
-                    return this.cursor;
-                }
-            };
+                        public BlockPos next() {
+                            if (!this.hasNext()) throw new java.util.NoSuchElementException();
+                            this.ready = false;
+                            if (this.x != pX2.lowLimb()) {
+                                ++this.x;
+                            } else if (this.y != pY2) {
+                                this.x = pX1.lowLimb();
+                                ++this.y;
+                            } else if (this.z != pZ2.lowLimb()) {
+                                this.x = pX1.lowLimb();
+                                this.y = pY1;
+                                ++this.z;
+                            } else {
+                                this.available = false;
+                            }
+                            return this.cursor;
+                        }
+                    };
         }
 
-        return () -> new AbstractIterator<BlockPos>() {
-            private final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-            private final Cursor3D range = new Cursor3D(pX1, pY1, pZ1, pX2, pY2, pZ2);
+        return () ->
+                new AbstractIterator<BlockPos>() {
+                    private final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+                    private final Cursor3D range = new Cursor3D(pX1, pY1, pZ1, pX2, pY2, pZ2);
 
-            protected BlockPos computeNext() {
-                if (!this.range.advance()) {
-                    return this.endOfData();
-                }
+                    protected BlockPos computeNext() {
+                        if (!this.range.advance()) {
+                            return this.endOfData();
+                        }
 
-                this.range.copyPosition(this.cursor.mutableX, this.cursor.mutableZ);
-                this.cursor.mutableXLength = Int1088Math.canonicalLength(this.cursor.mutableX, 0, Int1088.LIMBS);
-                this.cursor.mutableZLength = Int1088Math.canonicalLength(this.cursor.mutableZ, 0, Int1088.LIMBS);
-                this.cursor.xValue = null;
-                this.cursor.zValue = null;
-                this.cursor.xHashValid = false;
-                this.cursor.zHashValid = false;
-                this.cursor.setY(this.range.nextY());
-                return this.cursor;
-            }
-        };
+                        this.range.copyPosition(this.cursor.mutableX, this.cursor.mutableZ);
+                        this.cursor.mutableXLength = Int1088Math.canonicalLength(this.cursor.mutableX, 0, Int1088.LIMBS);
+                        this.cursor.mutableZLength = Int1088Math.canonicalLength(this.cursor.mutableZ, 0, Int1088.LIMBS);
+                        this.cursor.xValue = null;
+                        this.cursor.zValue = null;
+                        this.cursor.xHashValid = false;
+                        this.cursor.zHashValid = false;
+                        this.cursor.setY(this.range.nextY());
+                        return this.cursor;
+                    }
+                };
     }
 
     private static long[] fixed(Int1088 value) {
@@ -577,36 +604,91 @@ public class BlockPos extends Vec3i {
             this.set(pX, pY, pZ);
         }
 
-        @Override public Int1088 getX() {
+        @Override
+        public Int1088 getX() {
             Int1088 value = this.xValue;
             if (value == null) this.xValue = value = Int1088.fromCanonicalLimbs(this.mutableX, 0, this.mutableXLength);
             return value;
         }
-        @Override public Int1088 getZ() {
+
+        @Override
+        public Int1088 getZ() {
             Int1088 value = this.zValue;
             if (value == null) this.zValue = value = Int1088.fromCanonicalLimbs(this.mutableZ, 0, this.mutableZLength);
             return value;
         }
-        @Override public long xLimb(int index) { return this.mutableX[java.util.Objects.checkIndex(index, Int1088.LIMBS)]; }
-        @Override public long zLimb(int index) { return this.mutableZ[java.util.Objects.checkIndex(index, Int1088.LIMBS)]; }
-        @Override public int xLimbCount() { return this.mutableXLength; }
-        @Override public int zLimbCount() { return this.mutableZLength; }
-        @Override public boolean xFitsLong() { return xLimbCount() == 1; }
-        @Override public boolean zFitsLong() { return zLimbCount() == 1; }
-        @Override public long xLow() { return this.mutableX[0]; }
-        @Override public long zLow() { return this.mutableZ[0]; }
-        @Override public void copyX(long[] target) { System.arraycopy(this.mutableX, 0, target, 0, Int1088.LIMBS); }
-        @Override public void copyZ(long[] target) { System.arraycopy(this.mutableZ, 0, target, 0, Int1088.LIMBS); }
-        @Override public int xSectionIndex(Int1088 first, Int1088 last, long size) { return Int1088.boundedSectionIndex(this.mutableX, this.mutableXLength, first, last, size); }
-        @Override public int zSectionIndex(Int1088 first, Int1088 last, long size) { return Int1088.boundedSectionIndex(this.mutableZ, this.mutableZLength, first, last, size); }
-        @Override protected int xHash() {
+
+        @Override
+        public long xLimb(int index) {
+            return this.mutableX[java.util.Objects.checkIndex(index, Int1088.LIMBS)];
+        }
+
+        @Override
+        public long zLimb(int index) {
+            return this.mutableZ[java.util.Objects.checkIndex(index, Int1088.LIMBS)];
+        }
+
+        @Override
+        public int xLimbCount() {
+            return this.mutableXLength;
+        }
+
+        @Override
+        public int zLimbCount() {
+            return this.mutableZLength;
+        }
+
+        @Override
+        public boolean xFitsLong() {
+            return xLimbCount() == 1;
+        }
+
+        @Override
+        public boolean zFitsLong() {
+            return zLimbCount() == 1;
+        }
+
+        @Override
+        public long xLow() {
+            return this.mutableX[0];
+        }
+
+        @Override
+        public long zLow() {
+            return this.mutableZ[0];
+        }
+
+        @Override
+        public void copyX(long[] target) {
+            System.arraycopy(this.mutableX, 0, target, 0, Int1088.LIMBS);
+        }
+
+        @Override
+        public void copyZ(long[] target) {
+            System.arraycopy(this.mutableZ, 0, target, 0, Int1088.LIMBS);
+        }
+
+        @Override
+        public int xSectionIndex(Int1088 first, Int1088 last, long size) {
+            return Int1088.boundedSectionIndex(this.mutableX, this.mutableXLength, first, last, size);
+        }
+
+        @Override
+        public int zSectionIndex(Int1088 first, Int1088 last, long size) {
+            return Int1088.boundedSectionIndex(this.mutableZ, this.mutableZLength, first, last, size);
+        }
+
+        @Override
+        protected int xHash() {
             if (!this.xHashValid) {
                 this.cachedXHash = Int1088Math.hashXZ(this.mutableX, 0, this.mutableXLength);
                 this.xHashValid = true;
             }
             return this.cachedXHash;
         }
-        @Override protected int zHash() {
+
+        @Override
+        protected int zHash() {
             if (!this.zHashValid) {
                 this.cachedZHash = Int1088Math.hashXZ(this.mutableZ, 0, this.mutableZLength);
                 this.zHashValid = true;
@@ -615,25 +697,29 @@ public class BlockPos extends Vec3i {
         }
 
         // Never materialize Int1088 values when either side of equality is mutable.
-        @Override protected boolean sameX(Vec3i other) {
+        @Override
+        protected boolean sameX(Vec3i other) {
             int count = Math.max(this.xLimbCount(), other.xLimbCount());
             for (int i = 0; i < count; ++i) if (this.mutableX[i] != other.xLimb(i)) return false;
             return true;
         }
 
-        @Override protected boolean sameZ(Vec3i other) {
+        @Override
+        protected boolean sameZ(Vec3i other) {
             int count = Math.max(this.zLimbCount(), other.zLimbCount());
             for (int i = 0; i < count; ++i) if (this.mutableZ[i] != other.zLimb(i)) return false;
             return true;
         }
 
-        @Override protected boolean hasX(Int1088 value) {
+        @Override
+        protected boolean hasX(Int1088 value) {
             int count = Math.max(this.xLimbCount(), value.limbCount());
             for (int i = 0; i < count; ++i) if (this.mutableX[i] != value.limb(i)) return false;
             return true;
         }
 
-        @Override protected boolean hasZ(Int1088 value) {
+        @Override
+        protected boolean hasZ(Int1088 value) {
             int count = Math.max(this.zLimbCount(), value.limbCount());
             for (int i = 0; i < count; ++i) if (this.mutableZ[i] != value.limb(i)) return false;
             return true;
@@ -779,6 +865,7 @@ public class BlockPos extends Vec3i {
             addLongSaturated(axis, offset, axis);
             return Int1088Math.canonicalLength(axis, 0, Math.min(Int1088.LIMBS, length + 1));
         }
+
         public BlockPos.MutableBlockPos setWithOffset(Vec3i pos, Vec3i offset) {
             if (offset.xFitsLong() && offset.zFitsLong()) {
                 return this.setWithOffset(pos, offset.xLow(), offset.getY(), offset.zLow());
@@ -806,8 +893,7 @@ public class BlockPos extends Vec3i {
             long previous = source[0];
             long result = previous + offset;
             out[0] = result;
-            boolean propagate = offset < 0 ? Long.compareUnsigned(result, previous) > 0
-                    : Long.compareUnsigned(result, previous) < 0;
+            boolean propagate = offset < 0 ? Long.compareUnsigned(result, previous) > 0 : Long.compareUnsigned(result, previous) < 0;
             long step = offset < 0 ? -1L : 1L;
             int i = 1;
             for (; propagate && i < Int1088.LIMBS; ++i) {
@@ -823,11 +909,18 @@ public class BlockPos extends Vec3i {
                 System.arraycopy(source, i, out, i, Int1088.LIMBS - i);
             }
         }
-        public BlockPos.MutableBlockPos move(Direction direction) { return move(direction, 1); }
+
+        public BlockPos.MutableBlockPos move(Direction direction) {
+            return move(direction, 1);
+        }
+
         public BlockPos.MutableBlockPos move(Direction direction, int distance) {
             return setWithOffset(this, (long) direction.getStepX() * distance, direction.getStepY() * distance, (long) direction.getStepZ() * distance);
         }
-        public BlockPos.MutableBlockPos move(int x, int y, int z) { return setWithOffset(this, x, y, z); }
+
+        public BlockPos.MutableBlockPos move(int x, int y, int z) {
+            return setWithOffset(this, x, y, z);
+        }
 
         public BlockPos.MutableBlockPos move(Vec3i pOffset) {
             return this.setWithOffset(this, pOffset);
@@ -889,8 +982,7 @@ public class BlockPos extends Vec3i {
 
         public BlockPos immutable() {
             BlockPos[] cache = SNAPSHOTS.get();
-            long hash = this.xLow() * 0x9e3779b97f4a7c15L + this.zLow() * 0xc2b2ae3d27d4eb4fL
-                    + this.getY() * 0x165667b19e3779f9L;
+            long hash = this.xLow() * 0x9e3779b97f4a7c15L + this.zLow() * 0xc2b2ae3d27d4eb4fL + this.getY() * 0x165667b19e3779f9L;
             int slot = ((int) (hash ^ (hash >>> 32)) & ((cache.length >> 1) - 1)) << 1;
             BlockPos snapshot = cache[slot];
             if (snapshot != null && this.equals(snapshot)) return snapshot;

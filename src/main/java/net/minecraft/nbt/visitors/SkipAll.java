@@ -4,8 +4,7 @@ import net.minecraft.nbt.StreamTagVisitor;
 import net.minecraft.nbt.TagType;
 
 public interface SkipAll extends StreamTagVisitor {
-    SkipAll INSTANCE = new SkipAll() {
-    };
+    SkipAll INSTANCE = new SkipAll() {};
 
     default StreamTagVisitor.ValueResult visitEnd() {
         return StreamTagVisitor.ValueResult.CONTINUE;

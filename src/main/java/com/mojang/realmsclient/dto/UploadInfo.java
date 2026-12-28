@@ -5,14 +5,18 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.util.JsonUtils;
+
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
+import org.slf4j.Logger;
+
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
 import javax.annotation.Nullable;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import org.slf4j.Logger;
 
 @OnlyIn(Dist.CLIENT)
 public class UploadInfo extends ValueObject {
@@ -21,8 +25,7 @@ public class UploadInfo extends ValueObject {
     private static final int DEFAULT_PORT = 8080;
     private static final Pattern URI_SCHEMA_PATTERN = Pattern.compile("^[a-zA-Z][-a-zA-Z0-9+.]+:");
     private final boolean worldClosed;
-    @Nullable
-    private final String token;
+    @Nullable private final String token;
     private final URI uploadEndpoint;
 
     private UploadInfo(boolean pWorldClosed, @Nullable String pToken, URI pUploadEndpoint) {

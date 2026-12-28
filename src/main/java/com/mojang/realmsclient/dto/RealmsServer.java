@@ -11,17 +11,20 @@ import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.util.JsonUtils;
 import com.mojang.realmsclient.util.RealmsUtil;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
+import org.apache.commons.lang3.builder.EqualsBuilder;
+import org.slf4j.Logger;
+
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ServerData;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import org.apache.commons.lang3.builder.EqualsBuilder;
-import org.slf4j.Logger;
 
 @OnlyIn(Dist.CLIENT)
 public class RealmsServer extends ValueObject {
@@ -230,7 +233,15 @@ public class RealmsServer extends ValueObject {
             return false;
         } else {
             RealmsServer realmsserver = (RealmsServer) pOther;
-            return (new EqualsBuilder()).append(this.id, realmsserver.id).append((Object) this.name, (Object) realmsserver.name).append((Object) this.motd, (Object) realmsserver.motd).append((Object) this.state, (Object) realmsserver.state).append((Object) this.owner, (Object) realmsserver.owner).append(this.expired, realmsserver.expired).append((Object) this.worldType, (Object) this.worldType).isEquals();
+            return (new EqualsBuilder())
+                    .append(this.id, realmsserver.id)
+                    .append((Object) this.name, (Object) realmsserver.name)
+                    .append((Object) this.motd, (Object) realmsserver.motd)
+                    .append((Object) this.state, (Object) realmsserver.state)
+                    .append((Object) this.owner, (Object) realmsserver.owner)
+                    .append(this.expired, realmsserver.expired)
+                    .append((Object) this.worldType, (Object) this.worldType)
+                    .isEquals();
         }
     }
 
@@ -286,7 +297,14 @@ public class RealmsServer extends ValueObject {
         }
 
         public int compare(RealmsServer p_87536_, RealmsServer p_87537_) {
-            return ComparisonChain.start().compareTrueFirst(p_87536_.state == RealmsServer.State.UNINITIALIZED, p_87537_.state == RealmsServer.State.UNINITIALIZED).compareTrueFirst(p_87536_.expiredTrial, p_87537_.expiredTrial).compareTrueFirst(p_87536_.owner.equals(this.refOwner), p_87537_.owner.equals(this.refOwner)).compareFalseFirst(p_87536_.expired, p_87537_.expired).compareTrueFirst(p_87536_.state == RealmsServer.State.OPEN, p_87537_.state == RealmsServer.State.OPEN).compare(p_87536_.id, p_87537_.id).result();
+            return ComparisonChain.start()
+                    .compareTrueFirst(p_87536_.state == RealmsServer.State.UNINITIALIZED, p_87537_.state == RealmsServer.State.UNINITIALIZED)
+                    .compareTrueFirst(p_87536_.expiredTrial, p_87537_.expiredTrial)
+                    .compareTrueFirst(p_87536_.owner.equals(this.refOwner), p_87537_.owner.equals(this.refOwner))
+                    .compareFalseFirst(p_87536_.expired, p_87537_.expired)
+                    .compareTrueFirst(p_87536_.state == RealmsServer.State.OPEN, p_87537_.state == RealmsServer.State.OPEN)
+                    .compare(p_87536_.id, p_87537_.id)
+                    .result();
         }
     }
 

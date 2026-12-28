@@ -1,16 +1,17 @@
 package net.minecraft.server.level;
 
 import com.mojang.datafixers.util.Pair;
+
 import it.unimi.dsi.fastutil.objects.Object2ByteMap;
 import it.unimi.dsi.fastutil.objects.Object2ByteOpenHashMap;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map.Entry;
 
 import net.minecraft.util.SortedArraySet;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ChunkPosMap;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map.Entry;
 
 public class TickingTracker extends ChunkTracker {
     private static final int INITIAL_TICKET_LIST_CAPACITY = 4;
@@ -27,9 +28,11 @@ public class TickingTracker extends ChunkTracker {
         if (cached != null) {
             return cached;
         }
-        return this.tickets.computeIfAbsent(pChunkPos, (p_184180_) -> {
-            return SortedArraySet.create(4);
-        });
+        return this.tickets.computeIfAbsent(
+                pChunkPos,
+                p_184180_ -> {
+                    return SortedArraySet.create(4);
+                });
     }
 
     private int getTicketLevelAt(SortedArraySet<Ticket<?>> p_184160_) {

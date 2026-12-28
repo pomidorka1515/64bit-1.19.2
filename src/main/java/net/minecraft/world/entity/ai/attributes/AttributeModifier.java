@@ -1,14 +1,18 @@
 package net.minecraft.world.entity.ai.attributes;
 
 import com.mojang.logging.LogUtils;
-import java.util.Objects;
-import java.util.UUID;
-import java.util.function.Supplier;
-import javax.annotation.Nullable;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+
 import org.slf4j.Logger;
+
+import java.util.Objects;
+import java.util.UUID;
+import java.util.function.Supplier;
+
+import javax.annotation.Nullable;
 
 public class AttributeModifier {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -18,15 +22,23 @@ public class AttributeModifier {
     private final UUID id;
 
     public AttributeModifier(String pName, double pAmount, AttributeModifier.Operation pOperation) {
-        this(Mth.createInsecureUUID(RandomSource.createNewThreadLocalInstance()), () -> {
-            return pName;
-        }, pAmount, pOperation);
+        this(
+                Mth.createInsecureUUID(RandomSource.createNewThreadLocalInstance()),
+                () -> {
+                    return pName;
+                },
+                pAmount,
+                pOperation);
     }
 
     public AttributeModifier(UUID pId, String pName, double pAmount, AttributeModifier.Operation pOperation) {
-        this(pId, () -> {
-            return pName;
-        }, pAmount, pOperation);
+        this(
+                pId,
+                () -> {
+                    return pName;
+                },
+                pAmount,
+                pOperation);
     }
 
     public AttributeModifier(UUID pId, Supplier<String> pNameGetter, double pAmount, AttributeModifier.Operation pOperation) {

@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block.entity;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -11,20 +10,23 @@ import net.minecraft.world.level.SpawnData;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class SpawnerBlockEntity extends BlockEntity {
-    private final BaseSpawner spawner = new BaseSpawner() {
-        public void broadcastEvent(Level p_155767_, BlockPos p_155768_, int p_155769_) {
-            p_155767_.blockEvent(p_155768_, Blocks.SPAWNER, p_155769_, 0);
-        }
+import javax.annotation.Nullable;
 
-        public void setNextSpawnData(@Nullable Level p_155771_, BlockPos p_155772_, SpawnData p_155773_) {
-            super.setNextSpawnData(p_155771_, p_155772_, p_155773_);
-            if (p_155771_ != null) {
-                BlockState blockstate = p_155771_.getBlockState(p_155772_);
-                p_155771_.sendBlockUpdated(p_155772_, blockstate, blockstate, 4);
-            }
-        }
-    };
+public class SpawnerBlockEntity extends BlockEntity {
+    private final BaseSpawner spawner =
+            new BaseSpawner() {
+                public void broadcastEvent(Level p_155767_, BlockPos p_155768_, int p_155769_) {
+                    p_155767_.blockEvent(p_155768_, Blocks.SPAWNER, p_155769_, 0);
+                }
+
+                public void setNextSpawnData(@Nullable Level p_155771_, BlockPos p_155772_, SpawnData p_155773_) {
+                    super.setNextSpawnData(p_155771_, p_155772_, p_155773_);
+                    if (p_155771_ != null) {
+                        BlockState blockstate = p_155771_.getBlockState(p_155772_);
+                        p_155771_.sendBlockUpdated(p_155772_, blockstate, blockstate, 4);
+                    }
+                }
+            };
 
     public SpawnerBlockEntity(BlockPos pPos, BlockState pBlockState) {
         super(BlockEntityType.MOB_SPAWNER, pPos, pBlockState);

@@ -65,7 +65,13 @@ public class NoiseData {
         return register(p_236476_, Noises.NETHER_STATE_SELECTOR, -4, 1.0D);
     }
 
-    private static void registerBiomeNoises(Registry<NormalNoise.NoiseParameters> p_236478_, int p_236479_, ResourceKey<NormalNoise.NoiseParameters> p_236480_, ResourceKey<NormalNoise.NoiseParameters> p_236481_, ResourceKey<NormalNoise.NoiseParameters> p_236482_, ResourceKey<NormalNoise.NoiseParameters> p_236483_) {
+    private static void registerBiomeNoises(
+            Registry<NormalNoise.NoiseParameters> p_236478_,
+            int p_236479_,
+            ResourceKey<NormalNoise.NoiseParameters> p_236480_,
+            ResourceKey<NormalNoise.NoiseParameters> p_236481_,
+            ResourceKey<NormalNoise.NoiseParameters> p_236482_,
+            ResourceKey<NormalNoise.NoiseParameters> p_236483_) {
         register(p_236478_, p_236480_, -10 + p_236479_, 1.5D, 0.0D, 1.0D, 0.0D, 0.0D, 0.0D);
         register(p_236478_, p_236481_, -8 + p_236479_, 1.0D, 1.0D, 0.0D, 0.0D, 0.0D, 0.0D);
         register(p_236478_, p_236482_, -9 + p_236479_, 1.0D, 1.0D, 2.0D, 2.0D, 2.0D, 1.0D, 1.0D, 1.0D, 1.0D);

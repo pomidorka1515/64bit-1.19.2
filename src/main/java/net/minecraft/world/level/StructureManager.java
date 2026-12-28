@@ -1,14 +1,9 @@
 package net.minecraft.world.level;
 
 import com.google.common.collect.ImmutableList;
+
 import it.unimi.dsi.fastutil.objects.ObjectSet;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Map.Entry;
-import java.util.function.Consumer;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
@@ -27,6 +22,14 @@ import net.minecraft.world.level.levelgen.structure.StructureCheck;
 import net.minecraft.world.level.levelgen.structure.StructureCheckResult;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
 
 public class StructureManager {
     private final LevelAccessor level;
@@ -104,12 +107,9 @@ public class StructureManager {
     }
 
     /**
-    * Reads structure metadata without ever synchronously loading a chunk during
-    * a normal server tick.  Location/advancement predicates run from the tick
-    * thread, so forcing STRUCTURE_REFERENCES here can wait for generation of a
-    * chunk which is outside the player's loaded area.  A world-generation
-    * region still has to use its bounded cache and may load from that cache.
-    */
+     * Reads structure metadata without ever synchronously loading a chunk during a normal server tick. Location/advancement predicates run from the tick thread, so forcing STRUCTURE_REFERENCES here can wait for generation of a chunk which
+     * is outside the player's loaded area. A world-generation region still has to use its bounded cache and may load from that cache.
+     */
     @Nullable
     private ChunkAccess getChunkForStructureQuery(Int1088 chunkX, Int1088 chunkZ, ChunkStatus status) {
         if (this.level instanceof ServerLevel serverLevel) {
@@ -146,12 +146,16 @@ public class StructureManager {
     public StructureStart getStructureWithPieceAt(BlockPos pPos, TagKey<Structure> pStructureTag) {
         Registry<Structure> registry = this.registryAccess().registryOrThrow(Registry.STRUCTURE_REGISTRY);
 
-        for (StructureStart structurestart : this.startsForStructure(new ChunkPos(pPos), (p_220503_) -> {
-                 return registry.getHolder(registry.getId(p_220503_)).map((p_220472_) -> {
-                                                                         return p_220472_.is(pStructureTag);
-                                                                     })
-                         .orElse(false);
-             })) {
+        for (StructureStart structurestart :
+                this.startsForStructure(
+                        new ChunkPos(pPos),
+                        p_220503_ -> {
+                            return registry.getHolder(registry.getId(p_220503_))
+                                    .map(p_220472_ -> {
+                                        return p_220472_.is(pStructureTag);
+                                    })
+                                    .orElse(false);
+                        })) {
             if (this.structureHasPieceAt(pPos, structurestart)) {
                 return structurestart;
             }

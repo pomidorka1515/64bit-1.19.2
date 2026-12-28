@@ -1,21 +1,26 @@
 package net.minecraft.client.gui.narration;
 
 import com.google.common.collect.Maps;
+
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
 import java.util.Comparator;
 import java.util.Map;
 import java.util.function.Consumer;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 public class ScreenNarrationCollector {
     int generation;
-    final Map<ScreenNarrationCollector.EntryKey, ScreenNarrationCollector.NarrationEntry> entries = Maps.newTreeMap(Comparator.<ScreenNarrationCollector.EntryKey, NarratedElementType>comparing((p_169196_) -> {
-                                                                                                                                  return p_169196_.type;
-                                                                                                                              })
-                    .thenComparing((p_169185_) -> {
-                        return p_169185_.depth;
-                    }));
+    final Map<ScreenNarrationCollector.EntryKey, ScreenNarrationCollector.NarrationEntry> entries =
+            Maps.newTreeMap(
+                    Comparator.<ScreenNarrationCollector.EntryKey, NarratedElementType>comparing(
+                                    p_169196_ -> {
+                                        return p_169196_.type;
+                                    })
+                            .thenComparing(p_169185_ -> {
+                                return p_169185_.depth;
+                            }));
 
     public void update(Consumer<NarrationElementOutput> pUpdater) {
         ++this.generation;
@@ -24,18 +29,19 @@ public class ScreenNarrationCollector {
 
     public String collectNarrationText(boolean p_169189_) {
         final StringBuilder stringbuilder = new StringBuilder();
-        Consumer<String> consumer = new Consumer<String>() {
-            private boolean firstEntry = true;
+        Consumer<String> consumer =
+                new Consumer<String>() {
+                    private boolean firstEntry = true;
 
-            public void accept(String p_169204_) {
-                if (!this.firstEntry) {
-                    stringbuilder.append(". ");
-                }
+                    public void accept(String p_169204_) {
+                        if (!this.firstEntry) {
+                            stringbuilder.append(". ");
+                        }
 
-                this.firstEntry = false;
-                stringbuilder.append(p_169204_);
-            }
-        };
+                        this.firstEntry = false;
+                        stringbuilder.append(p_169204_);
+                    }
+                };
         this.entries.forEach((p_169193_, p_169194_) -> {
             if (p_169194_.generation == this.generation && (p_169189_ || !p_169194_.alreadyNarrated)) {
                 p_169194_.contents.getText(consumer);
@@ -84,9 +90,14 @@ public class ScreenNarrationCollector {
         }
 
         public void add(NarratedElementType pType, NarrationThunk<?> pContents) {
-            ScreenNarrationCollector.this.entries.computeIfAbsent(new ScreenNarrationCollector.EntryKey(pType, this.depth), (p_169229_) -> {
-                                                     return new ScreenNarrationCollector.NarrationEntry();
-                                                 }).update(ScreenNarrationCollector.this.generation, pContents);
+            ScreenNarrationCollector.this
+                    .entries
+                    .computeIfAbsent(
+                            new ScreenNarrationCollector.EntryKey(pType, this.depth),
+                            p_169229_ -> {
+                                return new ScreenNarrationCollector.NarrationEntry();
+                            })
+                    .update(ScreenNarrationCollector.this.generation, pContents);
         }
 
         public NarrationElementOutput nest() {

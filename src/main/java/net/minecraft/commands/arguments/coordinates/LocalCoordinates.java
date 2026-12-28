@@ -2,12 +2,14 @@ package net.minecraft.commands.arguments.coordinates;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import java.util.Objects;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.Objects;
 
 public class LocalCoordinates implements Coordinates {
     public static final char PREFIX_LOCAL_COORDINATE = '^';
@@ -88,8 +90,7 @@ public class LocalCoordinates implements Coordinates {
             while (pReader.canRead() && pReader.peek() != ' ') pReader.skip();
             String token = pReader.getString().substring(start, pReader.getCursor());
             try {
-                if (!token.matches("[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)"))
-                    throw new NumberFormatException(token);
+                if (!token.matches("[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)")) throw new NumberFormatException(token);
                 double value = Double.parseDouble(token);
                 if (!Double.isFinite(value)) throw new NumberFormatException(token);
                 return value;

@@ -1,7 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.Optional;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
@@ -12,6 +12,8 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+
+import java.util.Optional;
 
 public class LocateHidingPlace extends Behavior<LivingEntity> {
     private final float speedModifier;
@@ -27,7 +29,18 @@ public class LocateHidingPlace extends Behavior<LivingEntity> {
     }
 
     protected boolean checkExtraStartConditions(ServerLevel pLevel, LivingEntity pOwner) {
-        Optional<BlockPos> optional = pLevel.getPoiManager().find((p_217258_) -> { return p_217258_.is(PoiTypes.HOME); }, (p_23425_) -> { return true; }, pOwner.blockPosition(), this.closeEnoughDist + 1, PoiManager.Occupancy.ANY);
+        Optional<BlockPos> optional =
+                pLevel.getPoiManager()
+                        .find(
+                                p_217258_ -> {
+                                    return p_217258_.is(PoiTypes.HOME);
+                                },
+                                p_23425_ -> {
+                                    return true;
+                                },
+                                pOwner.blockPosition(),
+                                this.closeEnoughDist + 1,
+                                PoiManager.Occupancy.ANY);
         if (optional.isPresent() && optional.get().closerToCenterThan(pOwner.sectorPosition(), (double) this.closeEnoughDist)) {
             this.currentPos = optional;
         } else {
@@ -41,7 +54,19 @@ public class LocateHidingPlace extends Behavior<LivingEntity> {
         Brain<?> brain = pEntity.getBrain();
         Optional<BlockPos> optional = this.currentPos;
         if (optional.isEmpty()) {
-            optional = pLevel.getPoiManager().getRandom((p_217256_) -> { return p_217256_.is(PoiTypes.HOME); }, (p_23421_) -> { return true; }, PoiManager.Occupancy.ANY, pEntity.blockPosition(), this.radius, pEntity.getRandom());
+            optional =
+                    pLevel.getPoiManager()
+                            .getRandom(
+                                    p_217256_ -> {
+                                        return p_217256_.is(PoiTypes.HOME);
+                                    },
+                                    p_23421_ -> {
+                                        return true;
+                                    },
+                                    PoiManager.Occupancy.ANY,
+                                    pEntity.blockPosition(),
+                                    this.radius,
+                                    pEntity.getRandom());
             if (optional.isEmpty()) {
                 Optional<GlobalPos> optional1 = brain.getMemory(MemoryModuleType.HOME);
                 if (optional1.isPresent()) {

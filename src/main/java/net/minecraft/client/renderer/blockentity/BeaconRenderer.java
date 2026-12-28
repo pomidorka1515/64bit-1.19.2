@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
-import java.util.List;
+
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -17,13 +17,14 @@ import net.minecraft.world.phys.SectorVec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.List;
+
 @OnlyIn(Dist.CLIENT)
 public class BeaconRenderer implements BlockEntityRenderer<BeaconBlockEntity> {
     public static final ResourceLocation BEAM_LOCATION = new ResourceLocation("textures/entity/beacon_beam.png");
     public static final int MAX_RENDER_Y = 1024;
 
-    public BeaconRenderer(BlockEntityRendererProvider.Context pContext) {
-    }
+    public BeaconRenderer(BlockEntityRendererProvider.Context pContext) {}
 
     public void render(BeaconBlockEntity pBlockEntity, float pPartialTick, PoseStack pPoseStack, MultiBufferSource pBufferSource, int pPackedLight, int pPackedOverlay) {
         long i = pBlockEntity.getLevel().getGameTime();
@@ -41,7 +42,8 @@ public class BeaconRenderer implements BlockEntityRenderer<BeaconBlockEntity> {
         renderBeaconBeam(pPoseStack, pBufferSource, BEAM_LOCATION, pPartialTick, 1.0F, pGameTime, pYOffset, pHeight, pColors, 0.2F, 0.25F);
     }
 
-    public static void renderBeaconBeam(PoseStack pPoseStack, MultiBufferSource pBufferSource, ResourceLocation pBeamLocation, float pPartialTick, float pTextureScale, long pGameTime, int pYOffset, int pHeight, float[] pColors, float pBeamRadius, float pGlowRadius) {
+    public static void renderBeaconBeam(
+            PoseStack pPoseStack, MultiBufferSource pBufferSource, ResourceLocation pBeamLocation, float pPartialTick, float pTextureScale, long pGameTime, int pYOffset, int pHeight, float[] pColors, float pBeamRadius, float pGlowRadius) {
         int i = pYOffset + pHeight;
         pPoseStack.pushPose();
         pPoseStack.translate(0.5D, 0.0D, 0.5D);
@@ -77,7 +79,27 @@ public class BeaconRenderer implements BlockEntityRenderer<BeaconBlockEntity> {
         pPoseStack.popPose();
     }
 
-    private static void renderPart(PoseStack pPoseStack, VertexConsumer pConsumer, float pRed, float pGreen, float pBlue, float pAlpha, int pMinY, int pMaxY, float pX0, float pZ0, float pX1, float pZ1, float pX2, float pZ2, float pX3, float pZ3, float pMinU, float pMaxU, float pMinV, float pMaxV) {
+    private static void renderPart(
+            PoseStack pPoseStack,
+            VertexConsumer pConsumer,
+            float pRed,
+            float pGreen,
+            float pBlue,
+            float pAlpha,
+            int pMinY,
+            int pMaxY,
+            float pX0,
+            float pZ0,
+            float pX1,
+            float pZ1,
+            float pX2,
+            float pZ2,
+            float pX3,
+            float pZ3,
+            float pMinU,
+            float pMaxU,
+            float pMinV,
+            float pMaxV) {
         PoseStack.Pose posestack$pose = pPoseStack.last();
         Matrix4f matrix4f = posestack$pose.pose();
         Matrix3f matrix3f = posestack$pose.normal();
@@ -87,7 +109,24 @@ public class BeaconRenderer implements BlockEntityRenderer<BeaconBlockEntity> {
         renderQuad(matrix4f, matrix3f, pConsumer, pRed, pGreen, pBlue, pAlpha, pMinY, pMaxY, pX2, pZ2, pX0, pZ0, pMinU, pMaxU, pMinV, pMaxV);
     }
 
-    private static void renderQuad(Matrix4f pPose, Matrix3f pNormal, VertexConsumer pConsumer, float pRed, float pGreen, float pBlue, float pAlpha, int pMinY, int pMaxY, float pMinX, float pMinZ, float pMaxX, float pMaxZ, float pMinU, float pMaxU, float pMinV, float pMaxV) {
+    private static void renderQuad(
+            Matrix4f pPose,
+            Matrix3f pNormal,
+            VertexConsumer pConsumer,
+            float pRed,
+            float pGreen,
+            float pBlue,
+            float pAlpha,
+            int pMinY,
+            int pMaxY,
+            float pMinX,
+            float pMinZ,
+            float pMaxX,
+            float pMaxZ,
+            float pMinU,
+            float pMaxU,
+            float pMinV,
+            float pMaxV) {
         addVertex(pPose, pNormal, pConsumer, pRed, pGreen, pBlue, pAlpha, pMaxY, pMinX, pMinZ, pMaxU, pMinV);
         addVertex(pPose, pNormal, pConsumer, pRed, pGreen, pBlue, pAlpha, pMinY, pMinX, pMinZ, pMaxU, pMaxV);
         addVertex(pPose, pNormal, pConsumer, pRed, pGreen, pBlue, pAlpha, pMinY, pMaxX, pMaxZ, pMinU, pMaxV);
@@ -108,10 +147,7 @@ public class BeaconRenderer implements BlockEntityRenderer<BeaconBlockEntity> {
 
     public boolean shouldRender(BeaconBlockEntity pBlockEntity, SectorVec3 pCameraPos) {
         BlockPos blockpos = pBlockEntity.getBlockPos();
-        double d0 = SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.5D, pCameraPos.y(),
-                                      blockpos.getZ(), 0.5D)
-                            .relativeTo(pCameraPos)
-                            .lengthSqr();
+        double d0 = SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.5D, pCameraPos.y(), blockpos.getZ(), 0.5D).relativeTo(pCameraPos).lengthSqr();
         return d0 < (double) this.getViewDistance() * (double) this.getViewDistance();
     }
 }

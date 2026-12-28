@@ -1,10 +1,11 @@
 package net.minecraft.network.protocol.login;
 
-import java.security.PublicKey;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.util.Crypt;
 import net.minecraft.util.CryptException;
+
+import java.security.PublicKey;
 
 public class ClientboundHelloPacket implements Packet<ClientLoginPacketListener> {
     private final String serverId;

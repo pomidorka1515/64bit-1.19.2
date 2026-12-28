@@ -3,39 +3,53 @@ package net.minecraft.world.level.levelgen.feature.trunkplacers;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
-import java.util.function.BiConsumer;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Int1088;
-import net.minecraft.world.level.WorldBounds;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryCodecs;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.level.LevelSimulatedReader;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
 
+import java.util.List;
+import java.util.function.BiConsumer;
+
 public class UpwardsBranchingTrunkPlacer extends TrunkPlacer {
-    public static final Codec<UpwardsBranchingTrunkPlacer> CODEC = RecordCodecBuilder.create((p_226236_) -> {
-        return trunkPlacerParts(p_226236_).and(p_226236_.group(IntProvider.POSITIVE_CODEC.fieldOf("extra_branch_steps").forGetter((p_226242_) -> {
-                                              return p_226242_.extraBranchSteps;
-                                          }),
-                                                       Codec.floatRange(0.0F, 1.0F).fieldOf("place_branch_per_log_probability").forGetter((p_226240_) -> {
-                                                           return p_226240_.placeBranchPerLogProbability;
-                                                       }),
-                                                       IntProvider.NON_NEGATIVE_CODEC.fieldOf("extra_branch_length").forGetter((p_226238_) -> {
-                                                           return p_226238_.extraBranchLength;
-                                                       }),
-                                                       RegistryCodecs.homogeneousList(Registry.BLOCK_REGISTRY).fieldOf("can_grow_through").forGetter((p_226234_) -> {
-                                                           return p_226234_.canGrowThrough;
-                                                       })))
-                .apply(p_226236_, UpwardsBranchingTrunkPlacer::new);
-    });
+    public static final Codec<UpwardsBranchingTrunkPlacer> CODEC =
+            RecordCodecBuilder.create(p_226236_ -> {
+                return trunkPlacerParts(p_226236_)
+                        .and(
+                                p_226236_.group(
+                                        IntProvider.POSITIVE_CODEC
+                                                .fieldOf("extra_branch_steps")
+                                                .forGetter(p_226242_ -> {
+                                                    return p_226242_.extraBranchSteps;
+                                                }),
+                                        Codec.floatRange(0.0F, 1.0F)
+                                                .fieldOf("place_branch_per_log_probability")
+                                                .forGetter(p_226240_ -> {
+                                                    return p_226240_.placeBranchPerLogProbability;
+                                                }),
+                                        IntProvider.NON_NEGATIVE_CODEC
+                                                .fieldOf("extra_branch_length")
+                                                .forGetter(p_226238_ -> {
+                                                    return p_226238_.extraBranchLength;
+                                                }),
+                                        RegistryCodecs.homogeneousList(Registry.BLOCK_REGISTRY)
+                                                .fieldOf("can_grow_through")
+                                                .forGetter(p_226234_ -> {
+                                                    return p_226234_.canGrowThrough;
+                                                })))
+                        .apply(p_226236_, UpwardsBranchingTrunkPlacer::new);
+            });
     private final IntProvider extraBranchSteps;
     private final float placeBranchPerLogProbability;
     private final IntProvider extraBranchLength;
@@ -75,7 +89,18 @@ public class UpwardsBranchingTrunkPlacer extends TrunkPlacer {
         return list;
     }
 
-    private void placeBranch(LevelSimulatedReader p_226213_, BiConsumer<BlockPos, BlockState> p_226214_, RandomSource p_226215_, int p_226216_, TreeConfiguration p_226217_, List<FoliagePlacer.FoliageAttachment> p_226218_, BlockPos.MutableBlockPos p_226219_, int p_226220_, Direction p_226221_, int p_226222_, int p_226223_) {
+    private void placeBranch(
+            LevelSimulatedReader p_226213_,
+            BiConsumer<BlockPos, BlockState> p_226214_,
+            RandomSource p_226215_,
+            int p_226216_,
+            TreeConfiguration p_226217_,
+            List<FoliagePlacer.FoliageAttachment> p_226218_,
+            BlockPos.MutableBlockPos p_226219_,
+            int p_226220_,
+            Direction p_226221_,
+            int p_226222_,
+            int p_226223_) {
         int i = p_226220_ + p_226222_;
         Int1088 j = p_226219_.getX();
         Int1088 k = p_226219_.getZ();
@@ -104,8 +129,11 @@ public class UpwardsBranchingTrunkPlacer extends TrunkPlacer {
     }
 
     protected boolean validTreePos(LevelSimulatedReader pLevel, BlockPos pPos) {
-        return super.validTreePos(pLevel, pPos) || pLevel.isStateAtPosition(pPos, (p_226232_) -> {
-            return p_226232_.is(this.canGrowThrough);
-        });
+        return super.validTreePos(pLevel, pPos)
+                || pLevel.isStateAtPosition(
+                        pPos,
+                        p_226232_ -> {
+                            return p_226232_.is(this.canGrowThrough);
+                        });
     }
 }

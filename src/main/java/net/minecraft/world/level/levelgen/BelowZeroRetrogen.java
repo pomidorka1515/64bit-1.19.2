@@ -3,13 +3,7 @@ package net.minecraft.world.level.levelgen;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.BitSet;
-import java.util.Optional;
-import java.util.Set;
-import java.util.function.Function;
-import java.util.function.Predicate;
-import java.util.stream.LongStream;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -24,28 +18,56 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.ProtoChunk;
 
+import java.util.BitSet;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.stream.LongStream;
+
+import javax.annotation.Nullable;
+
 public final class BelowZeroRetrogen {
     private static final BitSet EMPTY = new BitSet(0);
-    private static final Codec<BitSet> BITSET_CODEC = Codec.LONG_STREAM.xmap((p_188484_) -> { return BitSet.valueOf(p_188484_.toArray()); }, (p_188482_) -> { return LongStream.of(p_188482_.toLongArray()); });
-    private static final Codec<ChunkStatus> NON_EMPTY_CHUNK_STATUS = Registry.CHUNK_STATUS.byNameCodec().comapFlatMap((p_188473_) -> {
-        return p_188473_ == ChunkStatus.EMPTY ? DataResult.error("target_status cannot be empty") : DataResult.success(p_188473_);
-    }, Function.identity());
-    public static final Codec<BelowZeroRetrogen> CODEC = RecordCodecBuilder.create((p_188471_) -> {
-        return p_188471_.group(NON_EMPTY_CHUNK_STATUS.fieldOf("target_status").forGetter(BelowZeroRetrogen::targetStatus), BITSET_CODEC.optionalFieldOf("missing_bedrock").forGetter((p_188480_) -> {
-                            return p_188480_.missingBedrock.isEmpty() ? Optional.empty() : Optional.of(p_188480_.missingBedrock);
-                        }))
-                .apply(p_188471_, BelowZeroRetrogen::new);
-    });
+    private static final Codec<BitSet> BITSET_CODEC =
+            Codec.LONG_STREAM.xmap(
+                    p_188484_ -> {
+                        return BitSet.valueOf(p_188484_.toArray());
+                    },
+                    p_188482_ -> {
+                        return LongStream.of(p_188482_.toLongArray());
+                    });
+    private static final Codec<ChunkStatus> NON_EMPTY_CHUNK_STATUS =
+            Registry.CHUNK_STATUS
+                    .byNameCodec()
+                    .comapFlatMap(
+                            p_188473_ -> {
+                                return p_188473_ == ChunkStatus.EMPTY ? DataResult.error("target_status cannot be empty") : DataResult.success(p_188473_);
+                            },
+                            Function.identity());
+    public static final Codec<BelowZeroRetrogen> CODEC =
+            RecordCodecBuilder.create(p_188471_ -> {
+                return p_188471_
+                        .group(
+                                NON_EMPTY_CHUNK_STATUS.fieldOf("target_status").forGetter(BelowZeroRetrogen::targetStatus),
+                                BITSET_CODEC
+                                        .optionalFieldOf("missing_bedrock")
+                                        .forGetter(p_188480_ -> {
+                                            return p_188480_.missingBedrock.isEmpty() ? Optional.empty() : Optional.of(p_188480_.missingBedrock);
+                                        }))
+                        .apply(p_188471_, BelowZeroRetrogen::new);
+            });
     private static final Set<ResourceKey<Biome>> RETAINED_RETROGEN_BIOMES = Set.of(Biomes.LUSH_CAVES, Biomes.DRIPSTONE_CAVES);
-    public static final LevelHeightAccessor UPGRADE_HEIGHT_ACCESSOR = new LevelHeightAccessor() {
-        public int getHeight() {
-            return 64;
-        }
+    public static final LevelHeightAccessor UPGRADE_HEIGHT_ACCESSOR =
+            new LevelHeightAccessor() {
+                public int getHeight() {
+                    return 64;
+                }
 
-        public int getMinBuildHeight() {
-            return -64;
-        }
-    };
+                public int getMinBuildHeight() {
+                    return -64;
+                }
+            };
     private final ChunkStatus targetStatus;
     private final BitSet missingBedrock;
 
@@ -62,11 +84,12 @@ public final class BelowZeroRetrogen {
 
     public static void replaceOldBedrock(ProtoChunk pChunk) {
         int i = 4;
-        BlockPos.betweenClosed(0, 0, 0, 15, 4, 15).forEach((p_188492_) -> {
-            if (pChunk.getBlockState(p_188492_).is(Blocks.BEDROCK)) {
-                pChunk.setBlockState(p_188492_, Blocks.DEEPSLATE.defaultBlockState(), false);
-            }
-        });
+        BlockPos.betweenClosed(0, 0, 0, 15, 4, 15)
+                .forEach(p_188492_ -> {
+                    if (pChunk.getBlockState(p_188492_).is(Blocks.BEDROCK)) {
+                        pChunk.setBlockState(p_188492_, Blocks.DEEPSLATE.defaultBlockState(), false);
+                    }
+                });
     }
 
     public void applyBedrockMask(ProtoChunk pChunk) {
@@ -77,9 +100,10 @@ public final class BelowZeroRetrogen {
         for (int k = 0; k < 16; ++k) {
             for (int l = 0; l < 16; ++l) {
                 if (this.hasBedrockHole(k, l)) {
-                    BlockPos.betweenClosed(k, i, l, k, j, l).forEach((p_198219_) -> {
-                        pChunk.setBlockState(p_198219_, Blocks.AIR.defaultBlockState(), false);
-                    });
+                    BlockPos.betweenClosed(k, i, l, k, j, l)
+                            .forEach(p_198219_ -> {
+                                pChunk.setBlockState(p_198219_, Blocks.AIR.defaultBlockState(), false);
+                            });
                 }
             }
         }

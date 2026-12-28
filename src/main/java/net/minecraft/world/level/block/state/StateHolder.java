@@ -7,6 +7,9 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Table;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+
+import net.minecraft.world.level.block.state.properties.Property;
+
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
@@ -14,26 +17,27 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+
 import javax.annotation.Nullable;
-import net.minecraft.world.level.block.state.properties.Property;
 
 public abstract class StateHolder<O, S> {
     public static final String NAME_TAG = "Name";
     public static final String PROPERTIES_TAG = "Properties";
-    private static final Function<Map.Entry<Property<?>, Comparable<?>>, String> PROPERTY_ENTRY_TO_STRING_FUNCTION = new Function<Map.Entry<Property<?>, Comparable<?>>, String>() {
-        public String apply(@Nullable Map.Entry<Property<?>, Comparable<?>> p_61155_) {
-            if (p_61155_ == null) {
-                return "<NULL>";
-            } else {
-                Property<?> property = p_61155_.getKey();
-                return property.getName() + "=" + this.getName(property, p_61155_.getValue());
-            }
-        }
+    private static final Function<Map.Entry<Property<?>, Comparable<?>>, String> PROPERTY_ENTRY_TO_STRING_FUNCTION =
+            new Function<Map.Entry<Property<?>, Comparable<?>>, String>() {
+                public String apply(@Nullable Map.Entry<Property<?>, Comparable<?>> p_61155_) {
+                    if (p_61155_ == null) {
+                        return "<NULL>";
+                    } else {
+                        Property<?> property = p_61155_.getKey();
+                        return property.getName() + "=" + this.getName(property, p_61155_.getValue());
+                    }
+                }
 
-        private <T extends Comparable<T>> String getName(Property<T> p_61152_, Comparable<?> p_61153_) {
-            return p_61152_.getName((T) p_61153_);
-        }
-    };
+                private <T extends Comparable<T>> String getName(Property<T> p_61152_, Comparable<?> p_61153_) {
+                    return p_61152_.getName((T) p_61153_);
+                }
+            };
     protected final O owner;
     private final ImmutableMap<Property<?>, Comparable<?>> values;
     private Table<Property<?>, Comparable<?>, S> neighbours;
@@ -146,10 +150,24 @@ public abstract class StateHolder<O, S> {
     }
 
     protected static <O, S extends StateHolder<O, S>> Codec<S> codec(Codec<O> pPropertyMap, Function<O, S> pHolderFunction) {
-        return pPropertyMap.dispatch("Name", (p_61121_) -> { return p_61121_.owner; }, (p_187547_) -> {
-         S s = pHolderFunction.apply(p_187547_);
-         return s.getValues().isEmpty() ? Codec.unit(s) : s.propertiesCodec.codec().optionalFieldOf("Properties").xmap((p_187544_) -> {
-            return p_187544_.orElse(s);
-         }, Optional::of).codec(); });
+        return pPropertyMap.dispatch(
+                "Name",
+                p_61121_ -> {
+                    return p_61121_.owner;
+                },
+                p_187547_ -> {
+                    S s = pHolderFunction.apply(p_187547_);
+                    return s.getValues().isEmpty()
+                            ? Codec.unit(s)
+                            : s.propertiesCodec
+                                    .codec()
+                                    .optionalFieldOf("Properties")
+                                    .xmap(
+                                            p_187544_ -> {
+                                                return p_187544_.orElse(s);
+                                            },
+                                            Optional::of)
+                                    .codec();
+                });
     }
 }

@@ -5,12 +5,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.SectorVec3;
 
 public class EndRodBlock extends RodBlock {
     protected EndRodBlock(BlockBehaviour.Properties pProperties) {
@@ -31,8 +31,11 @@ public class EndRodBlock extends RodBlock {
         double d2 = 0.55D - (double) (pRandom.nextFloat() * 0.1F);
         double d3 = (double) (0.4F - (pRandom.nextFloat() + pRandom.nextFloat()) * 0.4F);
         if (pRandom.nextInt(5) == 0) {
-            pLevel.addParticle(ParticleTypes.END_ROD, SectorVec3.fromBlockAndFraction(pPos.getX(), d0 + (double) direction.getStepX() * d3, d1 + (double) direction.getStepY() * d3, pPos.getZ(), d2 + (double) direction.getStepZ() * d3),
-                    pRandom.nextGaussian() * 0.005D, pRandom.nextGaussian() * 0.005D,
+            pLevel.addParticle(
+                    ParticleTypes.END_ROD,
+                    SectorVec3.fromBlockAndFraction(pPos.getX(), d0 + (double) direction.getStepX() * d3, d1 + (double) direction.getStepY() * d3, pPos.getZ(), d2 + (double) direction.getStepZ() * d3),
+                    pRandom.nextGaussian() * 0.005D,
+                    pRandom.nextGaussian() * 0.005D,
                     pRandom.nextGaussian() * 0.005D);
         }
     }

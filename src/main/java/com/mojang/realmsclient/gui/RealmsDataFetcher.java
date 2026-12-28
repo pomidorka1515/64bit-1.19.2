@@ -7,12 +7,14 @@ import com.mojang.realmsclient.dto.RealmsServerPlayerLists;
 import com.mojang.realmsclient.gui.task.DataFetcher;
 import com.mojang.realmsclient.gui.task.RepeatedDelayStrategy;
 import com.mojang.realmsclient.util.RealmsPersistence;
-import java.time.Duration;
-import java.util.List;
-import java.util.concurrent.TimeUnit;
+
 import net.minecraft.Util;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.time.Duration;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 @OnlyIn(Dist.CLIENT)
 public class RealmsDataFetcher {
@@ -25,9 +27,14 @@ public class RealmsDataFetcher {
     public final RealmsNewsManager newsManager = new RealmsNewsManager(new RealmsPersistence());
 
     public RealmsDataFetcher(RealmsClient pRealmsClient) {
-        this.serverListUpdateTask = this.dataFetcher.createTask("server list", () -> {
-            return pRealmsClient.listWorlds().servers;
-        }, Duration.ofSeconds(60L), RepeatedDelayStrategy.CONSTANT);
+        this.serverListUpdateTask =
+                this.dataFetcher.createTask(
+                        "server list",
+                        () -> {
+                            return pRealmsClient.listWorlds().servers;
+                        },
+                        Duration.ofSeconds(60L),
+                        RepeatedDelayStrategy.CONSTANT);
         this.liveStatsTask = this.dataFetcher.createTask("live stats", pRealmsClient::getLiveStats, Duration.ofSeconds(10L), RepeatedDelayStrategy.CONSTANT);
         this.pendingInvitesTask = this.dataFetcher.createTask("pending invite count", pRealmsClient::pendingInvitesCount, Duration.ofSeconds(10L), RepeatedDelayStrategy.exponentialBackoff(360));
         this.trialAvailabilityTask = this.dataFetcher.createTask("trial availablity", pRealmsClient::trialAvailable, Duration.ofSeconds(60L), RepeatedDelayStrategy.exponentialBackoff(60));

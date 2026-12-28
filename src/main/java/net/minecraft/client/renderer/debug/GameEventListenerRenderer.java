@@ -9,8 +9,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Vector3f;
-import java.util.List;
-import java.util.Optional;
+
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -18,18 +17,20 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.SectorVec3;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
+import java.util.Optional;
 
 @OnlyIn(Dist.CLIENT)
 public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -51,7 +52,7 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
         } else {
             SectorVec3 vec3 = this.minecraft.gameRenderer.getMainCamera().getExactPosition();
             this.trackedGameEvents.removeIf(GameEventListenerRenderer.TrackedGameEvent::isExpired);
-            this.trackedListeners.removeIf((p_234512_) -> {
+            this.trackedListeners.removeIf(p_234512_ -> {
                 return p_234512_.isExpired(level, vec3);
             });
             RenderSystem.disableTexture();
@@ -61,17 +62,19 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
             VertexConsumer vertexconsumer = pBufferSource.getBuffer(RenderType.lines());
 
             for (GameEventListenerRenderer.TrackedListener gameeventlistenerrenderer$trackedlistener : this.trackedListeners) {
-                gameeventlistenerrenderer$trackedlistener.exactPosition(level).ifPresent((position) -> {
-                    Vec3 p_234531_ = position.relativeTo(vec3);
-                    double d7 = p_234531_.x() - (double) gameeventlistenerrenderer$trackedlistener.getListenerRadius();
-                    double d8 = p_234531_.y() - (double) gameeventlistenerrenderer$trackedlistener.getListenerRadius();
-                    double d9 = p_234531_.z() - (double) gameeventlistenerrenderer$trackedlistener.getListenerRadius();
-                    double d10 = p_234531_.x() + (double) gameeventlistenerrenderer$trackedlistener.getListenerRadius();
-                    double d11 = p_234531_.y() + (double) gameeventlistenerrenderer$trackedlistener.getListenerRadius();
-                    double d12 = p_234531_.z() + (double) gameeventlistenerrenderer$trackedlistener.getListenerRadius();
-                    Vector3f vector3f = new Vector3f(1.0F, 1.0F, 0.0F);
-                    LevelRenderer.renderVoxelShape(pPoseStack, vertexconsumer, Shapes.create(new AABB(d7, d8, d9, d10, d11, d12)), 0, 0, 0, vector3f.x(), vector3f.y(), vector3f.z(), 0.35F);
-                });
+                gameeventlistenerrenderer$trackedlistener
+                        .exactPosition(level)
+                        .ifPresent(position -> {
+                            Vec3 p_234531_ = position.relativeTo(vec3);
+                            double d7 = p_234531_.x() - (double) gameeventlistenerrenderer$trackedlistener.getListenerRadius();
+                            double d8 = p_234531_.y() - (double) gameeventlistenerrenderer$trackedlistener.getListenerRadius();
+                            double d9 = p_234531_.z() - (double) gameeventlistenerrenderer$trackedlistener.getListenerRadius();
+                            double d10 = p_234531_.x() + (double) gameeventlistenerrenderer$trackedlistener.getListenerRadius();
+                            double d11 = p_234531_.y() + (double) gameeventlistenerrenderer$trackedlistener.getListenerRadius();
+                            double d12 = p_234531_.z() + (double) gameeventlistenerrenderer$trackedlistener.getListenerRadius();
+                            Vector3f vector3f = new Vector3f(1.0F, 1.0F, 0.0F);
+                            LevelRenderer.renderVoxelShape(pPoseStack, vertexconsumer, Shapes.create(new AABB(d7, d8, d9, d10, d11, d12)), 0, 0, 0, vector3f.x(), vector3f.y(), vector3f.z(), 0.35F);
+                        });
             }
 
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
@@ -80,11 +83,14 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
             bufferbuilder.begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
 
             for (GameEventListenerRenderer.TrackedListener gameeventlistenerrenderer$trackedlistener1 : this.trackedListeners) {
-                gameeventlistenerrenderer$trackedlistener1.exactPosition(level).ifPresent((position) -> {
-                    Vec3 p_234523_ = position.relativeTo(vec3);
-                    Vector3f vector3f = new Vector3f(1.0F, 1.0F, 0.0F);
-                    LevelRenderer.addChainedFilledBoxVertices(bufferbuilder, p_234523_.x() - 0.25D, p_234523_.y(), p_234523_.z() - 0.25D, p_234523_.x() + 0.25D, p_234523_.y() + 1.0D, p_234523_.z() + 0.25D, vector3f.x(), vector3f.y(), vector3f.z(), 0.35F);
-                });
+                gameeventlistenerrenderer$trackedlistener1
+                        .exactPosition(level)
+                        .ifPresent(position -> {
+                            Vec3 p_234523_ = position.relativeTo(vec3);
+                            Vector3f vector3f = new Vector3f(1.0F, 1.0F, 0.0F);
+                            LevelRenderer.addChainedFilledBoxVertices(
+                                    bufferbuilder, p_234523_.x() - 0.25D, p_234523_.y(), p_234523_.z() - 0.25D, p_234523_.x() + 0.25D, p_234523_.y() + 1.0D, p_234523_.z() + 0.25D, vector3f.x(), vector3f.y(), vector3f.z(), 0.35F);
+                        });
             }
 
             tesselator.end();
@@ -94,10 +100,12 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
             RenderSystem.depthMask(false);
 
             for (GameEventListenerRenderer.TrackedListener gameeventlistenerrenderer$trackedlistener2 : this.trackedListeners) {
-                gameeventlistenerrenderer$trackedlistener2.exactPosition(level).ifPresent((position) -> {
-                    DebugRenderer.renderFloatingText("Listener Origin", position.add(0, 1.8D, 0), -1, 0.025F, true, 0, false);
-                    DebugRenderer.renderFloatingText(position.blockPosition().toString(), position.add(0, 1.5D, 0), -6959665, 0.025F, true, 0, false);
-                });
+                gameeventlistenerrenderer$trackedlistener2
+                        .exactPosition(level)
+                        .ifPresent(position -> {
+                            DebugRenderer.renderFloatingText("Listener Origin", position.add(0, 1.8D, 0), -1, 0.025F, true, 0, false);
+                            DebugRenderer.renderFloatingText(position.blockPosition().toString(), position.add(0, 1.5D, 0), -6959665, 0.025F, true, 0, false);
+                        });
             }
 
             for (GameEventListenerRenderer.TrackedGameEvent gameeventlistenerrenderer$trackedgameevent : this.trackedGameEvents) {

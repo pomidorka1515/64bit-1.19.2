@@ -1,13 +1,13 @@
 package net.minecraft.network.protocol.game;
 
-import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceLocation;
 
+import javax.annotation.Nullable;
+
 public class ClientboundSelectAdvancementsTabPacket implements Packet<ClientGamePacketListener> {
-    @Nullable
-    private final ResourceLocation tab;
+    @Nullable private final ResourceLocation tab;
 
     public ClientboundSelectAdvancementsTabPacket(@Nullable ResourceLocation pTab) {
         this.tab = pTab;

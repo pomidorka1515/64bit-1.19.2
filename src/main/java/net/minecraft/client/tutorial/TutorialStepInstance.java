@@ -11,27 +11,19 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 public interface TutorialStepInstance {
-    default void clear() {
-    }
+    default void clear() {}
 
-    default void tick() {
-    }
+    default void tick() {}
 
-    default void onInput(Input pInput) {
-    }
+    default void onInput(Input pInput) {}
 
-    default void onMouse(double pVelocityX, double pVelocityY) {
-    }
+    default void onMouse(double pVelocityX, double pVelocityY) {}
 
-    default void onLookAt(ClientLevel pLevel, HitResult pResult) {
-    }
+    default void onLookAt(ClientLevel pLevel, HitResult pResult) {}
 
-    default void onDestroyBlock(ClientLevel pLevel, BlockPos pPos, BlockState pState, float pDiggingStage) {
-    }
+    default void onDestroyBlock(ClientLevel pLevel, BlockPos pPos, BlockState pState, float pDiggingStage) {}
 
-    default void onOpenInventory() {
-    }
+    default void onOpenInventory() {}
 
-    default void onGetItem(ItemStack pStack) {
-    }
+    default void onGetItem(ItemStack pStack) {}
 }

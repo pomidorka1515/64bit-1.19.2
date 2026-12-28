@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.structure;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.Registry;
 import net.minecraft.world.level.levelgen.structure.structures.BuriedTreasureStructure;
 import net.minecraft.world.level.levelgen.structure.structures.DesertPyramidStructure;
@@ -40,8 +41,11 @@ public interface StructureType<S extends Structure> {
     Codec<S> codec();
 
     private static <S extends Structure> StructureType<S> register(String pName, Codec<S> pCodec) {
-        return Registry.register(Registry.STRUCTURE_TYPES, pName, () -> {
-            return pCodec;
-        });
+        return Registry.register(
+                Registry.STRUCTURE_TYPES,
+                pName,
+                () -> {
+                    return pCodec;
+                });
     }
 }

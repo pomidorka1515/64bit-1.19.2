@@ -2,6 +2,7 @@ package net.minecraft.world.level;
 
 import it.unimi.dsi.fastutil.HashCommon;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 
@@ -15,10 +16,7 @@ public class ChunkPosMap<V> extends Object2ObjectOpenHashMap<ChunkPos, V> {
         super(expected);
     }
 
-    /**
-     * Probes exact limbs (no clamping). Callers must supply chunk-domain coordinates,
-     * just as stored ChunkPos keys do. Missing keys return the map's default value.
-     */
+    /** Probes exact limbs (no clamping). Callers must supply chunk-domain coordinates, just as stored ChunkPos keys do. Missing keys return the map's default value. */
     public V get(Int1088 x, Int1088 z) {
         if (x.fitsLong() && z.fitsLong()) {
             return this.get(x.lowLimb(), z.lowLimb());

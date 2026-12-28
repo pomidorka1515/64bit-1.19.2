@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.animal;
 
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -60,6 +59,8 @@ import net.minecraft.world.level.block.CarrotBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
+
+import javax.annotation.Nullable;
 
 public class Rabbit extends Animal {
     public static final double STROLL_SPEED_MOD = 0.6D;
@@ -526,9 +527,9 @@ public class Rabbit extends Animal {
 
         public void tick() {
             super.tick();
-            this.rabbit.getLookControl().setLookAtExact(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(this.blockPos.getX(),
-                                                                0.5D, (double) (this.blockPos.getY() + 1), this.blockPos.getZ(), 0.5D),
-                    10.0F, (float) this.rabbit.getMaxHeadXRot());
+            this.rabbit
+                    .getLookControl()
+                    .setLookAtExact(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(this.blockPos.getX(), 0.5D, (double) (this.blockPos.getY() + 1), this.blockPos.getZ(), 0.5D), 10.0F, (float) this.rabbit.getMaxHeadXRot());
             if (this.isReachedTarget()) {
                 Level level = this.rabbit.level;
                 BlockPos blockpos = this.blockPos.above();

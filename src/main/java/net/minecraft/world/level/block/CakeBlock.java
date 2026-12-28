@@ -32,7 +32,16 @@ public class CakeBlock extends Block {
     public static final int FULL_CAKE_SIGNAL = getOutputSignal(0);
     protected static final float AABB_OFFSET = 1.0F;
     protected static final float AABB_SIZE_PER_BITE = 2.0F;
-    protected static final VoxelShape[] SHAPE_BY_BITE = new VoxelShape[] {Block.box(1.0D, 0.0D, 1.0D, 15.0D, 8.0D, 15.0D), Block.box(3.0D, 0.0D, 1.0D, 15.0D, 8.0D, 15.0D), Block.box(5.0D, 0.0D, 1.0D, 15.0D, 8.0D, 15.0D), Block.box(7.0D, 0.0D, 1.0D, 15.0D, 8.0D, 15.0D), Block.box(9.0D, 0.0D, 1.0D, 15.0D, 8.0D, 15.0D), Block.box(11.0D, 0.0D, 1.0D, 15.0D, 8.0D, 15.0D), Block.box(13.0D, 0.0D, 1.0D, 15.0D, 8.0D, 15.0D)};
+    protected static final VoxelShape[] SHAPE_BY_BITE =
+            new VoxelShape[] {
+                Block.box(1.0D, 0.0D, 1.0D, 15.0D, 8.0D, 15.0D),
+                Block.box(3.0D, 0.0D, 1.0D, 15.0D, 8.0D, 15.0D),
+                Block.box(5.0D, 0.0D, 1.0D, 15.0D, 8.0D, 15.0D),
+                Block.box(7.0D, 0.0D, 1.0D, 15.0D, 8.0D, 15.0D),
+                Block.box(9.0D, 0.0D, 1.0D, 15.0D, 8.0D, 15.0D),
+                Block.box(11.0D, 0.0D, 1.0D, 15.0D, 8.0D, 15.0D),
+                Block.box(13.0D, 0.0D, 1.0D, 15.0D, 8.0D, 15.0D)
+            };
 
     protected CakeBlock(BlockBehaviour.Properties pProperties) {
         super(pProperties);

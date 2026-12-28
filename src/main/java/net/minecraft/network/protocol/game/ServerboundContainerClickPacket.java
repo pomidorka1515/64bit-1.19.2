@@ -3,11 +3,13 @@ package net.minecraft.network.protocol.game;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import java.util.function.IntFunction;
+
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
+
+import java.util.function.IntFunction;
 
 public class ServerboundContainerClickPacket implements Packet<ServerGamePacketListener> {
     private static final int MAX_SLOT_COUNT = 128;
@@ -36,9 +38,14 @@ public class ServerboundContainerClickPacket implements Packet<ServerGamePacketL
         this.buttonNum = pBuffer.readByte();
         this.clickType = pBuffer.readEnum(ClickType.class);
         IntFunction<Int2ObjectOpenHashMap<ItemStack>> intfunction = FriendlyByteBuf.limitValue(Int2ObjectOpenHashMap::new, 128);
-        this.changedSlots = Int2ObjectMaps.unmodifiable(pBuffer.readMap(intfunction, (p_179580_) -> {
-            return Integer.valueOf(p_179580_.readShort());
-        }, FriendlyByteBuf::readItem));
+        this.changedSlots =
+                Int2ObjectMaps.unmodifiable(
+                        pBuffer.readMap(
+                                intfunction,
+                                p_179580_ -> {
+                                    return Integer.valueOf(p_179580_.readShort());
+                                },
+                                FriendlyByteBuf::readItem));
         this.carriedItem = pBuffer.readItem();
     }
 

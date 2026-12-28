@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.animal.horse;
 
-import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -20,6 +19,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
+import javax.annotation.Nullable;
+
 public class SkeletonHorse extends AbstractHorse {
     private final SkeletonTrapGoal skeletonTrapGoal = new SkeletonTrapGoal(this);
     private static final int TRAP_MAX_LIFE = 18000;
@@ -38,8 +39,7 @@ public class SkeletonHorse extends AbstractHorse {
         this.getAttribute(Attributes.JUMP_STRENGTH).setBaseValue(this.generateRandomJumpStrength(p_218821_));
     }
 
-    protected void addBehaviourGoals() {
-    }
+    protected void addBehaviourGoals() {}
 
     protected SoundEvent getAmbientSound() {
         super.getAmbientSound();

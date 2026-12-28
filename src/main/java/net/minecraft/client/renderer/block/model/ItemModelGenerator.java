@@ -4,15 +4,17 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Either;
 import com.mojang.math.Vector3f;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
+
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 
 @OnlyIn(Dist.CLIENT)
 public class ItemModelGenerator {
@@ -144,21 +146,23 @@ public class ItemModelGenerator {
         int i = pSprite.getWidth();
         int j = pSprite.getHeight();
         List<ItemModelGenerator.Span> list = Lists.newArrayList();
-        pSprite.getUniqueFrames().forEach((p_173444_) -> {
-            for (int k = 0; k < j; ++k) {
-                for (int l = 0; l < i; ++l) {
-                    boolean flag = !this.isTransparent(pSprite, p_173444_, l, k, i, j);
-                    this.checkTransition(ItemModelGenerator.SpanFacing.UP, list, pSprite, p_173444_, l, k, i, j, flag);
-                    this.checkTransition(ItemModelGenerator.SpanFacing.DOWN, list, pSprite, p_173444_, l, k, i, j, flag);
-                    this.checkTransition(ItemModelGenerator.SpanFacing.LEFT, list, pSprite, p_173444_, l, k, i, j, flag);
-                    this.checkTransition(ItemModelGenerator.SpanFacing.RIGHT, list, pSprite, p_173444_, l, k, i, j, flag);
-                }
-            }
-        });
+        pSprite.getUniqueFrames()
+                .forEach(p_173444_ -> {
+                    for (int k = 0; k < j; ++k) {
+                        for (int l = 0; l < i; ++l) {
+                            boolean flag = !this.isTransparent(pSprite, p_173444_, l, k, i, j);
+                            this.checkTransition(ItemModelGenerator.SpanFacing.UP, list, pSprite, p_173444_, l, k, i, j, flag);
+                            this.checkTransition(ItemModelGenerator.SpanFacing.DOWN, list, pSprite, p_173444_, l, k, i, j, flag);
+                            this.checkTransition(ItemModelGenerator.SpanFacing.LEFT, list, pSprite, p_173444_, l, k, i, j, flag);
+                            this.checkTransition(ItemModelGenerator.SpanFacing.RIGHT, list, pSprite, p_173444_, l, k, i, j, flag);
+                        }
+                    }
+                });
         return list;
     }
 
-    private void checkTransition(ItemModelGenerator.SpanFacing pSpanFacing, List<ItemModelGenerator.Span> pListSpans, TextureAtlasSprite pSprite, int pFrameIndex, int pPixelX, int pPixelY, int pSpiteWidth, int pSpriteHeight, boolean pTransparent) {
+    private void checkTransition(
+            ItemModelGenerator.SpanFacing pSpanFacing, List<ItemModelGenerator.Span> pListSpans, TextureAtlasSprite pSprite, int pFrameIndex, int pPixelX, int pPixelY, int pSpiteWidth, int pSpriteHeight, boolean pTransparent) {
         boolean flag = this.isTransparent(pSprite, pFrameIndex, pPixelX + pSpanFacing.getXOffset(), pPixelY + pSpanFacing.getYOffset(), pSpiteWidth, pSpriteHeight) && pTransparent;
         if (flag) {
             this.createOrExpandSpan(pListSpans, pSpanFacing, pPixelX, pPixelY);

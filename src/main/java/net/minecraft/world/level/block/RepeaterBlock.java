@@ -17,8 +17,8 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.SectorVec3;
 
 public class RepeaterBlock extends DiodeBlock {
     public static final BooleanProperty LOCKED = BlockStateProperties.LOCKED;
@@ -48,7 +48,9 @@ public class RepeaterBlock extends DiodeBlock {
     }
 
     public BlockState updateShape(BlockState pState, Direction pFacing, BlockState pFacingState, LevelAccessor pLevel, BlockPos pCurrentPos, BlockPos pFacingPos) {
-        return !pLevel.isClientSide() && pFacing.getAxis() != pState.getValue(FACING).getAxis() ? pState.setValue(LOCKED, Boolean.valueOf(this.isLocked(pLevel, pCurrentPos, pState))) : super.updateShape(pState, pFacing, pFacingState, pLevel, pCurrentPos, pFacingPos);
+        return !pLevel.isClientSide() && pFacing.getAxis() != pState.getValue(FACING).getAxis()
+                ? pState.setValue(LOCKED, Boolean.valueOf(this.isLocked(pLevel, pCurrentPos, pState)))
+                : super.updateShape(pState, pFacing, pFacingState, pLevel, pCurrentPos, pFacingPos);
     }
 
     public boolean isLocked(LevelReader pLevel, BlockPos pPos, BlockState pState) {

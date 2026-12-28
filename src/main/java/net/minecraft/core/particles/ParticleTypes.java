@@ -1,8 +1,10 @@
 package net.minecraft.core.particles;
 
 import com.mojang.serialization.Codec;
-import java.util.function.Function;
+
 import net.minecraft.core.Registry;
+
+import java.util.function.Function;
 
 public class ParticleTypes {
     public static final SimpleParticleType AMBIENT_ENTITY_EFFECT = register("ambient_entity_effect", false);
@@ -19,12 +21,22 @@ public class ParticleTypes {
     public static final SimpleParticleType LANDING_LAVA = register("landing_lava", false);
     public static final SimpleParticleType DRIPPING_WATER = register("dripping_water", false);
     public static final SimpleParticleType FALLING_WATER = register("falling_water", false);
-    public static final ParticleType<DustParticleOptions> DUST = register("dust", false, DustParticleOptions.DESERIALIZER, (p_123819_) -> {
-        return DustParticleOptions.CODEC;
-    });
-    public static final ParticleType<DustColorTransitionOptions> DUST_COLOR_TRANSITION = register("dust_color_transition", false, DustColorTransitionOptions.DESERIALIZER, (p_175841_) -> {
-        return DustColorTransitionOptions.CODEC;
-    });
+    public static final ParticleType<DustParticleOptions> DUST =
+            register(
+                    "dust",
+                    false,
+                    DustParticleOptions.DESERIALIZER,
+                    p_123819_ -> {
+                        return DustParticleOptions.CODEC;
+                    });
+    public static final ParticleType<DustColorTransitionOptions> DUST_COLOR_TRANSITION =
+            register(
+                    "dust_color_transition",
+                    false,
+                    DustColorTransitionOptions.DESERIALIZER,
+                    p_175841_ -> {
+                        return DustColorTransitionOptions.CODEC;
+                    });
     public static final SimpleParticleType EFFECT = register("effect", false);
     public static final SimpleParticleType ELDER_GUARDIAN = register("elder_guardian", true);
     public static final SimpleParticleType ENCHANTED_HIT = register("enchanted_hit", false);
@@ -39,9 +51,14 @@ public class ParticleTypes {
     public static final SimpleParticleType FISHING = register("fishing", false);
     public static final SimpleParticleType FLAME = register("flame", false);
     public static final SimpleParticleType SCULK_SOUL = register("sculk_soul", false);
-    public static final ParticleType<SculkChargeParticleOptions> SCULK_CHARGE = register("sculk_charge", true, SculkChargeParticleOptions.DESERIALIZER, (p_175839_) -> {
-        return SculkChargeParticleOptions.CODEC;
-    });
+    public static final ParticleType<SculkChargeParticleOptions> SCULK_CHARGE =
+            register(
+                    "sculk_charge",
+                    true,
+                    SculkChargeParticleOptions.DESERIALIZER,
+                    p_175839_ -> {
+                        return SculkChargeParticleOptions.CODEC;
+                    });
     public static final SimpleParticleType SCULK_CHARGE_POP = register("sculk_charge_pop", true);
     public static final SimpleParticleType SOUL_FIRE_FLAME = register("soul_fire_flame", false);
     public static final SimpleParticleType SOUL = register("soul", false);
@@ -51,9 +68,14 @@ public class ParticleTypes {
     public static final SimpleParticleType HEART = register("heart", false);
     public static final SimpleParticleType INSTANT_EFFECT = register("instant_effect", false);
     public static final ParticleType<ItemParticleOption> ITEM = register("item", false, ItemParticleOption.DESERIALIZER, ItemParticleOption::codec);
-    public static final ParticleType<VibrationParticleOption> VIBRATION = register("vibration", true, VibrationParticleOption.DESERIALIZER, (p_235911_) -> {
-        return VibrationParticleOption.CODEC;
-    });
+    public static final ParticleType<VibrationParticleOption> VIBRATION =
+            register(
+                    "vibration",
+                    true,
+                    VibrationParticleOption.DESERIALIZER,
+                    p_235911_ -> {
+                        return VibrationParticleOption.CODEC;
+                    });
     public static final SimpleParticleType ITEM_SLIME = register("item_slime", false);
     public static final SimpleParticleType ITEM_SNOWBALL = register("item_snowball", false);
     public static final SimpleParticleType LARGE_SMOKE = register("large_smoke", false);
@@ -105,9 +127,14 @@ public class ParticleTypes {
     public static final SimpleParticleType WAX_OFF = register("wax_off", true);
     public static final SimpleParticleType ELECTRIC_SPARK = register("electric_spark", true);
     public static final SimpleParticleType SCRAPE = register("scrape", true);
-    public static final ParticleType<ShriekParticleOption> SHRIEK = register("shriek", false, ShriekParticleOption.DESERIALIZER, (p_235904_) -> {
-        return ShriekParticleOption.CODEC;
-    });
+    public static final ParticleType<ShriekParticleOption> SHRIEK =
+            register(
+                    "shriek",
+                    false,
+                    ShriekParticleOption.DESERIALIZER,
+                    p_235904_ -> {
+                        return ShriekParticleOption.CODEC;
+                    });
     public static final Codec<ParticleOptions> CODEC = Registry.PARTICLE_TYPE.byNameCodec().dispatch("type", ParticleOptions::getType, ParticleType::codec);
 
     private static SimpleParticleType register(String pKey, boolean pOverrideLimiter) {
@@ -115,10 +142,13 @@ public class ParticleTypes {
     }
 
     private static <T extends ParticleOptions> ParticleType<T> register(String pKey, boolean pOverrideLimiter, ParticleOptions.Deserializer<T> pDeserializer, final Function<ParticleType<T>, Codec<T>> pCodecFactory) {
-        return Registry.register(Registry.PARTICLE_TYPE, pKey, new ParticleType<T>(pOverrideLimiter, pDeserializer) {
-            public Codec<T> codec() {
-                return pCodecFactory.apply(this);
-            }
-        });
+        return Registry.register(
+                Registry.PARTICLE_TYPE,
+                pKey,
+                new ParticleType<T>(pOverrideLimiter, pDeserializer) {
+                    public Codec<T> codec() {
+                        return pCodecFactory.apply(this);
+                    }
+                });
     }
 }

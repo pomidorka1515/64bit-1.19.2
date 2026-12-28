@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import net.minecraft.core.Int1088;
 import net.minecraft.world.phys.SectorVec3;
+
 import org.junit.jupiter.api.Test;
 
 class ClientLevelSoundDelayTest {

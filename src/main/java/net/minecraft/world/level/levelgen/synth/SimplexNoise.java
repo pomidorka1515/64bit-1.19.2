@@ -1,12 +1,13 @@
 package net.minecraft.world.level.levelgen.synth;
 
-import java.util.Locale;
 import net.minecraft.core.Int1088;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
+import java.util.Locale;
+
 public class SimplexNoise {
-    protected static final int[][] GRADIENT = new int[][] {{1, 1, 0}, {-1, 1, 0}, {1, -1, 0}, {-1, -1, 0}, {1, 0, 1}, {-1, 0, 1}, {1, 0, -1}, {-1, 0, -1}, {0, 1, 1}, {0, -1, 1}, {0, 1, -1}, {0, -1, -1}, {1, 1, 0}, {0, -1, 1}, {-1, 1, 0}, {0, -1, -1}};
+    protected static final int[][] GRADIENT =
+            new int[][] {{1, 1, 0}, {-1, 1, 0}, {1, -1, 0}, {-1, -1, 0}, {1, 0, 1}, {-1, 0, 1}, {1, 0, -1}, {-1, 0, -1}, {0, 1, 1}, {0, -1, 1}, {0, 1, -1}, {0, -1, -1}, {1, 1, 0}, {0, -1, 1}, {-1, 1, 0}, {0, -1, -1}};
     private static final double SQRT_3 = Math.sqrt(3.0D);
     private static final double F2 = 0.5D * (SQRT_3 - 1.0D);
     private static final double G2 = (3.0D - SQRT_3) / 6.0D;
@@ -25,8 +26,7 @@ public class SimplexNoise {
         this.yo = pRandom.nextDouble() * 256.0D;
         this.zo = pRandom.nextDouble() * 256.0D;
 
-        for (int i = 0; i < 256; this.p[i] = i++) {
-        }
+        for (int i = 0; i < 256; this.p[i] = i++) {}
 
         for (int l = 0; l < 256; ++l) {
             int j = pRandom.nextInt(256 - l);
@@ -123,7 +123,6 @@ public class SimplexNoise {
         return d13;
     }
 
-
     public double getValueAt(Int1088 x, Int1088 y) {
         if (x.fitsLong() && y.fitsLong()) return getValueAt(x.lowLimb(), y.lowLimb());
         PreciseNoiseCoordinate.Split split = PreciseNoiseCoordinate.threadScratch();
@@ -133,7 +132,7 @@ public class SimplexNoise {
         WorldgenCoordinate.scale(y, F2, 0, split);
         skew += split.lattice;
         fraction += split.fraction;
-        long carry = (long)Math.floor(fraction);
+        long carry = (long) Math.floor(fraction);
         fraction -= carry;
         double delta = fraction * (1.0D - 2.0D * G2);
         return getValue2D(x.lowLimb() + skew + carry, y.lowLimb() + skew + carry, delta, delta);
@@ -148,7 +147,7 @@ public class SimplexNoise {
         WorldgenCoordinate.scale(y, yo, yl, F2, 0, split);
         skew += split.lattice;
         fraction += split.fraction;
-        long carry = (long)Math.floor(fraction);
+        long carry = (long) Math.floor(fraction);
         fraction -= carry;
         double delta = fraction * (1.0D - 2.0D * G2);
         return getValue2D(x[xo] + skew + carry, y[yo] + skew + carry, delta, delta);
@@ -157,11 +156,14 @@ public class SimplexNoise {
     public double getValueScaled(long x, long z, double scale, int octave, double offsetX, double offsetZ) {
         PreciseNoiseCoordinate.Split split = PreciseNoiseCoordinate.threadScratch();
         WorldgenCoordinate.scale(x, scale, octave, split);
-        long lx = split.lattice; double fx = split.fraction + offsetX;
+        long lx = split.lattice;
+        double fx = split.fraction + offsetX;
         WorldgenCoordinate.scale(z, scale, octave, split);
-        long lz = split.lattice; double fz = split.fraction + offsetZ;
+        long lz = split.lattice;
+        double fz = split.fraction + offsetZ;
         WorldgenCoordinate.scale(x, scale * F2, octave, split);
-        long skew = split.lattice; double sf = split.fraction;
+        long skew = split.lattice;
+        double sf = split.fraction;
         WorldgenCoordinate.scale(z, scale * F2, octave, split);
         return scaledValue(lx, lz, fx, fz, skew + split.lattice, sf + split.fraction + (offsetX + offsetZ) * F2);
     }
@@ -170,11 +172,14 @@ public class SimplexNoise {
         if (x.fitsLong() && z.fitsLong()) return getValueScaled(x.lowLimb(), z.lowLimb(), scale, octave, offsetX, offsetZ);
         PreciseNoiseCoordinate.Split split = PreciseNoiseCoordinate.threadScratch();
         WorldgenCoordinate.scale(x, scale, octave, split);
-        long lx = split.lattice; double fx = split.fraction + offsetX;
+        long lx = split.lattice;
+        double fx = split.fraction + offsetX;
         WorldgenCoordinate.scale(z, scale, octave, split);
-        long lz = split.lattice; double fz = split.fraction + offsetZ;
+        long lz = split.lattice;
+        double fz = split.fraction + offsetZ;
         WorldgenCoordinate.scale(x, scale * F2, octave, split);
-        long skew = split.lattice; double sf = split.fraction;
+        long skew = split.lattice;
+        double sf = split.fraction;
         WorldgenCoordinate.scale(z, scale * F2, octave, split);
         return scaledValue(lx, lz, fx, fz, skew + split.lattice, sf + split.fraction + (offsetX + offsetZ) * F2);
     }
@@ -183,22 +188,24 @@ public class SimplexNoise {
         if (WorldgenCoordinate.fitsLong(x, xo, xl) && WorldgenCoordinate.fitsLong(z, zo, zl)) return getValueScaled(x[xo], z[zo], scale, octave, offsetX, offsetZ);
         PreciseNoiseCoordinate.Split split = PreciseNoiseCoordinate.threadScratch();
         WorldgenCoordinate.scale(x, xo, xl, scale, octave, split);
-        long lx = split.lattice; double fx = split.fraction + offsetX;
+        long lx = split.lattice;
+        double fx = split.fraction + offsetX;
         WorldgenCoordinate.scale(z, zo, zl, scale, octave, split);
-        long lz = split.lattice; double fz = split.fraction + offsetZ;
+        long lz = split.lattice;
+        double fz = split.fraction + offsetZ;
         WorldgenCoordinate.scale(x, xo, xl, scale * F2, octave, split);
-        long skew = split.lattice; double sf = split.fraction;
+        long skew = split.lattice;
+        double sf = split.fraction;
         WorldgenCoordinate.scale(z, zo, zl, scale * F2, octave, split);
         return scaledValue(lx, lz, fx, fz, skew + split.lattice, sf + split.fraction + (offsetX + offsetZ) * F2);
     }
 
     private double scaledValue(long x, long z, double fx, double fz, long skew, double sf) {
-        long ix = (long)Math.floor(fx + sf), iz = (long)Math.floor(fz + sf);
+        long ix = (long) Math.floor(fx + sf), iz = (long) Math.floor(fz + sf);
         double rx = fx + sf - ix, rz = fz + sf - iz;
         double unskew = (rx + rz) * G2;
         return getValue2D(x + skew + ix, z + skew + iz, rx - unskew, rz - unskew);
     }
-
 
     public static void beginDebugCapture() {
         DEBUG_CAPTURE.set(true);
@@ -209,8 +216,7 @@ public class SimplexNoise {
     }
 
     public static String getDebugString() {
-        return String.format(Locale.ROOT, "Simplex: delta: (%.2f, %.2f) output: %s skew grid: %d",
-                debugCornerDeltaX, debugCornerDeltaY, BlendedNoise.formatDebugValue(debugSimplexOutput), debugSkewGrid);
+        return String.format(Locale.ROOT, "Simplex: delta: (%.2f, %.2f) output: %s skew grid: %d", debugCornerDeltaX, debugCornerDeltaY, BlendedNoise.formatDebugValue(debugSimplexOutput), debugSkewGrid);
     }
 
     public static String getDebugString2() {

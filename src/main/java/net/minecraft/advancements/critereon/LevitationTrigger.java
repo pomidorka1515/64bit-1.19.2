@@ -1,6 +1,7 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
@@ -19,9 +20,11 @@ public class LevitationTrigger extends SimpleCriterionTrigger<LevitationTrigger.
     }
 
     public void trigger(ServerPlayer pPlayer, Vec3 pStartPos, int pDuration) {
-        this.trigger(pPlayer, (p_49124_) -> {
-            return p_49124_.matches(pPlayer, pStartPos, pDuration);
-        });
+        this.trigger(
+                pPlayer,
+                p_49124_ -> {
+                    return p_49124_.matches(pPlayer, pStartPos, pDuration);
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {

@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.animal;
 
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -59,6 +57,10 @@ import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
+
 public class Turtle extends Animal {
     private static final EntityDataAccessor<BlockPos> HOME_POS = SynchedEntityData.defineId(Turtle.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<Boolean> HAS_EGG = SynchedEntityData.defineId(Turtle.class, EntityDataSerializers.BOOLEAN);
@@ -68,9 +70,10 @@ public class Turtle extends Animal {
     private static final EntityDataAccessor<Boolean> TRAVELLING = SynchedEntityData.defineId(Turtle.class, EntityDataSerializers.BOOLEAN);
     public static final Ingredient FOOD_ITEMS = Ingredient.of(Blocks.SEAGRASS.asItem());
     int layEggCounter;
-    public static final Predicate<LivingEntity> BABY_ON_LAND_SELECTOR = (p_30226_) -> {
-        return p_30226_.isBaby() && !p_30226_.isInWater();
-    };
+    public static final Predicate<LivingEntity> BABY_ON_LAND_SELECTOR =
+            p_30226_ -> {
+                return p_30226_.isBaby() && !p_30226_.isInWater();
+            };
 
     public Turtle(EntityType<? extends Turtle> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
@@ -540,8 +543,7 @@ public class Turtle extends Animal {
             } else {
                 BlockPos blockpos = this.lookForWater(this.mob.level, this.mob, 7);
                 if (blockpos != null) {
-                    this.panicPosition = SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.5D,
-                            blockpos.getY(), blockpos.getZ(), 0.5D);
+                    this.panicPosition = SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.5D, blockpos.getY(), blockpos.getZ(), 0.5D);
                     return true;
                 } else {
                     return this.findRandomPosition();
@@ -624,7 +626,11 @@ public class Turtle extends Animal {
                     net.minecraft.core.Int1088 i = vec31.blockX();
                     net.minecraft.core.Int1088 j = vec31.blockZ();
                     int k = 34;
-                    if (!this.turtle.level.hasChunksAt(net.minecraft.world.level.WorldBounds.addBlockOffset(i, -34), net.minecraft.world.level.WorldBounds.addBlockOffset(j, -34), net.minecraft.world.level.WorldBounds.addBlockOffset(i, 34), net.minecraft.world.level.WorldBounds.addBlockOffset(j, 34))) {
+                    if (!this.turtle.level.hasChunksAt(
+                            net.minecraft.world.level.WorldBounds.addBlockOffset(i, -34),
+                            net.minecraft.world.level.WorldBounds.addBlockOffset(j, -34),
+                            net.minecraft.world.level.WorldBounds.addBlockOffset(i, 34),
+                            net.minecraft.world.level.WorldBounds.addBlockOffset(j, 34))) {
                         vec31 = null;
                     }
                 }

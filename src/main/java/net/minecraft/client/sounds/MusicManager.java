@@ -1,6 +1,5 @@
 package net.minecraft.client.sounds;
 
-import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -10,13 +9,14 @@ import net.minecraft.util.RandomSource;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class MusicManager {
     private static final int STARTING_DELAY = 100;
     private final RandomSource random = RandomSource.create();
     private final Minecraft minecraft;
-    @Nullable
-    private SoundInstance currentMusic;
+    @Nullable private SoundInstance currentMusic;
     private int nextSongDelay = 100;
 
     public MusicManager(Minecraft pMinecraft) {

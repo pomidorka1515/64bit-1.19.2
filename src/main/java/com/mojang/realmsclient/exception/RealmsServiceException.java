@@ -1,18 +1,20 @@
 package com.mojang.realmsclient.exception;
 
 import com.mojang.realmsclient.client.RealmsError;
-import java.util.Locale;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.resources.language.I18n;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Locale;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class RealmsServiceException extends Exception {
     public final int httpResultCode;
     public final String rawResponse;
-    @Nullable
-    public final RealmsError realmsError;
+    @Nullable public final RealmsError realmsError;
 
     public RealmsServiceException(int pHttpResultCode, String pHttpResponseContent, RealmsError pRealmsError) {
         super(pHttpResponseContent);

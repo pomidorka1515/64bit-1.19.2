@@ -3,9 +3,7 @@ package net.minecraft.world.entity.ai.sensing;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -26,9 +24,25 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
 public class PiglinSpecificSensor extends Sensor<LivingEntity> {
     public Set<MemoryModuleType<?>> requires() {
-        return ImmutableSet.of(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryModuleType.NEAREST_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_NEMESIS, MemoryModuleType.NEAREST_TARGETABLE_PLAYER_NOT_WEARING_GOLD, MemoryModuleType.NEAREST_PLAYER_HOLDING_WANTED_ITEM, MemoryModuleType.NEAREST_VISIBLE_HUNTABLE_HOGLIN, MemoryModuleType.NEAREST_VISIBLE_BABY_HOGLIN, MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLINS, MemoryModuleType.NEARBY_ADULT_PIGLINS, MemoryModuleType.VISIBLE_ADULT_PIGLIN_COUNT, MemoryModuleType.VISIBLE_ADULT_HOGLIN_COUNT, MemoryModuleType.NEAREST_REPELLENT);
+        return ImmutableSet.of(
+                MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
+                MemoryModuleType.NEAREST_LIVING_ENTITIES,
+                MemoryModuleType.NEAREST_VISIBLE_NEMESIS,
+                MemoryModuleType.NEAREST_TARGETABLE_PLAYER_NOT_WEARING_GOLD,
+                MemoryModuleType.NEAREST_PLAYER_HOLDING_WANTED_ITEM,
+                MemoryModuleType.NEAREST_VISIBLE_HUNTABLE_HOGLIN,
+                MemoryModuleType.NEAREST_VISIBLE_BABY_HOGLIN,
+                MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLINS,
+                MemoryModuleType.NEARBY_ADULT_PIGLINS,
+                MemoryModuleType.VISIBLE_ADULT_PIGLIN_COUNT,
+                MemoryModuleType.VISIBLE_ADULT_HOGLIN_COUNT,
+                MemoryModuleType.NEAREST_REPELLENT);
     }
 
     protected void doTick(ServerLevel pLevel, LivingEntity pEntity) {
@@ -46,9 +60,10 @@ public class PiglinSpecificSensor extends Sensor<LivingEntity> {
         List<AbstractPiglin> list1 = Lists.newArrayList();
         NearestVisibleLivingEntities nearestvisiblelivingentities = brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).orElse(NearestVisibleLivingEntities.empty());
 
-        for (LivingEntity livingentity : nearestvisiblelivingentities.findAll((p_186157_) -> {
-                 return true;
-             })) {
+        for (LivingEntity livingentity :
+                nearestvisiblelivingentities.findAll(p_186157_ -> {
+                    return true;
+                })) {
             if (livingentity instanceof Hoglin hoglin) {
                 if (hoglin.isBaby() && optional2.isEmpty()) {
                     optional2 = Optional.of(hoglin);
@@ -104,9 +119,13 @@ public class PiglinSpecificSensor extends Sensor<LivingEntity> {
     }
 
     private static Optional<BlockPos> findNearestRepellent(ServerLevel pLevel, LivingEntity pLivingEntity) {
-        return BlockPos.findClosestMatch(pLivingEntity.blockPosition(), 8, 4, (p_186160_) -> {
-            return isValidRepellent(pLevel, p_186160_);
-        });
+        return BlockPos.findClosestMatch(
+                pLivingEntity.blockPosition(),
+                8,
+                4,
+                p_186160_ -> {
+                    return isValidRepellent(pLevel, p_186160_);
+                });
     }
 
     private static boolean isValidRepellent(ServerLevel pLevel, BlockPos pPos) {

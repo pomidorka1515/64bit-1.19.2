@@ -2,6 +2,7 @@ package net.minecraft.server.packs.metadata.pack;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.util.GsonHelper;

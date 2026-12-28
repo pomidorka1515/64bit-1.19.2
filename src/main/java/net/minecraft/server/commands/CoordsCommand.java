@@ -1,10 +1,7 @@
 package net.minecraft.server.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.Int1088;
@@ -16,13 +13,16 @@ import net.minecraft.world.level.chunk.storage.RegionPaths;
 import net.minecraft.world.level.chunk.storage.RegionPos;
 import net.minecraft.world.phys.SectorVec3;
 
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
 public final class CoordsCommand {
     private CoordsCommand() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("coords")
-                .executes(context -> show(context.getSource(), false))
-                .then(Commands.literal("verbose").executes(context -> show(context.getSource(), true))));
+        dispatcher.register(Commands.literal("coords").executes(context -> show(context.getSource(), false)).then(Commands.literal("verbose").executes(context -> show(context.getSource(), true))));
     }
 
     private static int show(CommandSourceStack source, boolean verbose) {
@@ -59,9 +59,8 @@ public final class CoordsCommand {
     }
 
     private static Component field(String label, String value) {
-        return Component.literal(label + value).withStyle(style -> style
-                .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, value))
-                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("chat.copy.click"))));
+        return Component.literal(label + value)
+                .withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, value)).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("chat.copy.click"))));
     }
 
     // Show the actual used 64-bit limbs, without synthetic sign-extension limbs.

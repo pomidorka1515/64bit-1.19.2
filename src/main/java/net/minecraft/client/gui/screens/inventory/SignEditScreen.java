@@ -11,7 +11,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Matrix4f;
-import java.util.stream.IntStream;
+
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.font.TextFieldHelper;
 import net.minecraft.client.gui.screens.Screen;
@@ -32,6 +32,8 @@ import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.stream.IntStream;
+
 @OnlyIn(Dist.CLIENT)
 public class SignEditScreen extends Screen {
     private final SignBlockEntity sign;
@@ -44,25 +46,45 @@ public class SignEditScreen extends Screen {
 
     public SignEditScreen(SignBlockEntity pSign, boolean pIsTextFilteringEnabled) {
         super(Component.translatable("sign.edit"));
-        this.messages = IntStream.range(0, 4).mapToObj((p_169818_) -> {
-                                                 return pSign.getMessage(p_169818_, pIsTextFilteringEnabled);
-                                             })
-                                .map(Component::getString)
-                                .toArray((p_169814_) -> {
-                                    return new String[p_169814_];
-                                });
+        this.messages =
+                IntStream.range(0, 4)
+                        .mapToObj(p_169818_ -> {
+                            return pSign.getMessage(p_169818_, pIsTextFilteringEnabled);
+                        })
+                        .map(Component::getString)
+                        .toArray(p_169814_ -> {
+                            return new String[p_169814_];
+                        });
         this.sign = pSign;
     }
 
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 120, 200, 20, CommonComponents.GUI_DONE, (p_169820_) -> {
-            this.onDone();
-        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 100,
+                        this.height / 4 + 120,
+                        200,
+                        20,
+                        CommonComponents.GUI_DONE,
+                        p_169820_ -> {
+                            this.onDone();
+                        }));
         this.sign.setEditable(false);
-        this.signField = new TextFieldHelper(() -> { return this.messages[this.line]; }, (p_169824_) -> {
-         this.messages[this.line] = p_169824_;
-         this.sign.setMessage(this.line, Component.literal(p_169824_)); }, TextFieldHelper.createClipboardGetter(this.minecraft), TextFieldHelper.createClipboardSetter(this.minecraft), (p_169822_) -> { return this.minecraft.font.width(p_169822_) <= 90; });
+        this.signField =
+                new TextFieldHelper(
+                        () -> {
+                            return this.messages[this.line];
+                        },
+                        p_169824_ -> {
+                            this.messages[this.line] = p_169824_;
+                            this.sign.setMessage(this.line, Component.literal(p_169824_));
+                        },
+                        TextFieldHelper.createClipboardGetter(this.minecraft),
+                        TextFieldHelper.createClipboardSetter(this.minecraft),
+                        p_169822_ -> {
+                            return this.minecraft.font.width(p_169822_) <= 90;
+                        });
         BlockState blockstate = this.sign.getBlockState();
         this.woodType = SignRenderer.getWoodType(blockstate.getBlock());
         this.signModel = SignRenderer.createSignModel(this.minecraft.getEntityModels(), this.woodType);

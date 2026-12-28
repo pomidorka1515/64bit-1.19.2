@@ -1,7 +1,7 @@
 package net.minecraft.world.level.portal;
 
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.SectorVec3;
+import net.minecraft.world.phys.Vec3;
 
 public class PortalInfo {
     public final Vec3 pos;

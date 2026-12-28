@@ -1,9 +1,11 @@
 package net.minecraft.world.item.crafting;
 
 import com.google.gson.JsonObject;
-import java.util.function.Function;
+
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
+
+import java.util.function.Function;
 
 public class SimpleRecipeSerializer<T extends Recipe<?>> implements RecipeSerializer<T> {
     private final Function<ResourceLocation, T> constructor;
@@ -20,6 +22,5 @@ public class SimpleRecipeSerializer<T extends Recipe<?>> implements RecipeSerial
         return this.constructor.apply(pRecipeId);
     }
 
-    public void toNetwork(FriendlyByteBuf pBuffer, T pRecipe) {
-    }
+    public void toNetwork(FriendlyByteBuf pBuffer, T pRecipe) {}
 }

@@ -1,10 +1,11 @@
 package com.mojang.blaze3d.font;
 
-import java.util.function.Function;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.client.gui.font.glyphs.EmptyGlyph;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.function.Function;
 
 @OnlyIn(Dist.CLIENT)
 public interface GlyphInfo {

@@ -1,9 +1,7 @@
 package net.minecraft.world.damagesource;
 
 import com.google.common.collect.Lists;
-import java.util.List;
-import java.util.Optional;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
@@ -13,6 +11,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.List;
+import java.util.Optional;
+
+import javax.annotation.Nullable;
 
 public class CombatTracker {
     public static final int RESET_DAMAGE_STATUS_TIME = 100;
@@ -24,8 +27,7 @@ public class CombatTracker {
     private int combatEndTime;
     private boolean inCombat;
     private boolean takingDamage;
-    @Nullable
-    private String nextLocation;
+    @Nullable private String nextLocation;
 
     public CombatTracker(LivingEntity pMob) {
         this.mob = pMob;

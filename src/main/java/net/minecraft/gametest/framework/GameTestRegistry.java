@@ -3,6 +3,10 @@ package net.minecraft.gametest.framework;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Rotation;
+
 import java.lang.annotation.Annotation;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -14,9 +18,8 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+
 import javax.annotation.Nullable;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.Rotation;
 
 public class GameTestRegistry {
     private static final Collection<TestFunction> TEST_FUNCTIONS = Lists.newArrayList();
@@ -59,9 +62,10 @@ public class GameTestRegistry {
     }
 
     public static Collection<TestFunction> getTestFunctionsForClassName(String pClassName) {
-        return TEST_FUNCTIONS.stream().filter((p_127674_) -> {
-                                          return isTestFunctionPartOfClass(p_127674_, pClassName);
-                                      })
+        return TEST_FUNCTIONS.stream()
+                .filter(p_127674_ -> {
+                    return isTestFunctionPartOfClass(p_127674_, pClassName);
+                })
                 .collect(Collectors.toList());
     }
 
@@ -88,9 +92,10 @@ public class GameTestRegistry {
     }
 
     public static Optional<TestFunction> findTestFunction(String pTestName) {
-        return getAllTestFunctions().stream().filter((p_127663_) -> {
-                                                 return p_127663_.getTestName().equalsIgnoreCase(pTestName);
-                                             })
+        return getAllTestFunctions().stream()
+                .filter(p_127663_ -> {
+                    return p_127663_.getTestName().equalsIgnoreCase(pTestName);
+                })
                 .findFirst();
     }
 
@@ -120,11 +125,21 @@ public class GameTestRegistry {
         String s3 = gametest.template().isEmpty() ? s2 : s1 + "." + gametest.template();
         String s4 = gametest.batch();
         Rotation rotation = StructureUtils.getRotationForRotationSteps(gametest.rotationSteps());
-        return new TestFunction(s4, s2, s3, rotation, gametest.timeoutTicks(), gametest.setupTicks(), gametest.required(), gametest.requiredSuccesses(), gametest.attempts(), (Consumer<net.minecraft.gametest.framework.GameTestHelper>) turnMethodIntoConsumer(pTestMethod));
+        return new TestFunction(
+                s4,
+                s2,
+                s3,
+                rotation,
+                gametest.timeoutTicks(),
+                gametest.setupTicks(),
+                gametest.required(),
+                gametest.requiredSuccesses(),
+                gametest.attempts(),
+                (Consumer<net.minecraft.gametest.framework.GameTestHelper>) turnMethodIntoConsumer(pTestMethod));
     }
 
     private static Consumer<?> turnMethodIntoConsumer(Method pTestMethod) {
-        return (p_177512_) -> {
+        return p_177512_ -> {
             try {
                 Object object = pTestMethod.getDeclaringClass().newInstance();
                 pTestMethod.invoke(object, p_177512_);

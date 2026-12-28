@@ -1,10 +1,12 @@
 package net.minecraft.server.level.progress;
 
-import java.util.concurrent.Executor;
-import javax.annotation.Nullable;
 import net.minecraft.util.thread.ProcessorMailbox;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkStatus;
+
+import java.util.concurrent.Executor;
+
+import javax.annotation.Nullable;
 
 public class ProcessorChunkProgressListener implements ChunkProgressListener {
     private final ChunkProgressListener delegate;

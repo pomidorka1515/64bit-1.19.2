@@ -3,8 +3,7 @@ package net.minecraft.world.level;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.common.collect.Lists;
-import java.lang.reflect.Field;
-import java.util.List;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.Bootstrap;
@@ -18,8 +17,12 @@ import net.minecraft.world.level.entity.LevelEntityGetter;
 import net.minecraft.world.level.entity.LevelEntityGetterAdapter;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.SectorVec3;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import java.lang.reflect.Field;
+import java.util.List;
 
 class ExplosionTest {
     @BeforeAll
@@ -46,8 +49,7 @@ class ExplosionTest {
 
         // A non-null TNT source matches the crash: null iterator values must not
         // accidentally compare equal to a source-less explosion's null source.
-        Explosion explosion = new Explosion(level, new PrimedTnt(EntityType.TNT, level),
-                SectorVec3.fromApproximate(0.0D, 64.0D, 0.0D), 0.0F);
+        Explosion explosion = new Explosion(level, new PrimedTnt(EntityType.TNT, level), SectorVec3.fromApproximate(0.0D, 64.0D, 0.0D), 0.0F);
         assertDoesNotThrow(explosion::explode);
         assertEquals(1, first.visits);
         assertEquals(1, second.visits);

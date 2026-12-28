@@ -1,7 +1,7 @@
 package net.minecraft.world.level.levelgen.structure.structures;
 
 import com.mojang.serialization.Codec;
-import java.util.Optional;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Rotation;
@@ -11,6 +11,8 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 
+import java.util.Optional;
+
 public class IglooStructure extends Structure {
     public static final Codec<IglooStructure> CODEC = simpleCodec(IglooStructure::new);
 
@@ -19,9 +21,12 @@ public class IglooStructure extends Structure {
     }
 
     public Optional<Structure.GenerationStub> findGenerationPoint(Structure.GenerationContext p_227595_) {
-        return onTopOfChunkCenter(p_227595_, Heightmap.Types.WORLD_SURFACE_WG, (p_227598_) -> {
-            this.generatePieces(p_227598_, p_227595_);
-        });
+        return onTopOfChunkCenter(
+                p_227595_,
+                Heightmap.Types.WORLD_SURFACE_WG,
+                p_227598_ -> {
+                    this.generatePieces(p_227598_, p_227595_);
+                });
     }
 
     private void generatePieces(StructurePiecesBuilder p_227600_, Structure.GenerationContext p_227601_) {

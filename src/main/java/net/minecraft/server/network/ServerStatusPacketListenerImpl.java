@@ -20,8 +20,7 @@ public class ServerStatusPacketListenerImpl implements ServerStatusPacketListene
         this.connection = pConnection;
     }
 
-    public void onDisconnect(Component pReason) {
-    }
+    public void onDisconnect(Component pReason) {}
 
     public Connection getConnection() {
         return this.connection;

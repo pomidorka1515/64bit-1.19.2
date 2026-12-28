@@ -1,7 +1,7 @@
 package net.minecraft.network.protocol.game;
 
 import it.unimi.dsi.fastutil.shorts.ShortSet;
-import java.util.function.BiConsumer;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -9,6 +9,8 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunkSection;
+
+import java.util.function.BiConsumer;
 
 public class ClientboundSectionBlocksUpdatePacket implements Packet<ClientGamePacketListener> {
     private static final int POS_IN_SECTION_BITS = 12;

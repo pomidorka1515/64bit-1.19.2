@@ -2,11 +2,7 @@ package net.minecraft.client.gui.screens.packs;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
-import java.util.Collections;
-import java.util.List;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.stream.Stream;
+
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.repository.Pack;
@@ -15,6 +11,12 @@ import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.stream.Stream;
 
 @OnlyIn(Dist.CLIENT)
 public class PackSelectionModel {
@@ -37,15 +39,17 @@ public class PackSelectionModel {
     }
 
     public Stream<PackSelectionModel.Entry> getUnselected() {
-        return this.unselected.stream().map((p_99920_) -> {
-            return new PackSelectionModel.UnselectedPackEntry(p_99920_);
-        });
+        return this.unselected.stream()
+                .map(p_99920_ -> {
+                    return new PackSelectionModel.UnselectedPackEntry(p_99920_);
+                });
     }
 
     public Stream<PackSelectionModel.Entry> getSelected() {
-        return this.selected.stream().map((p_99915_) -> {
-            return new PackSelectionModel.SelectedPackEntry(p_99915_);
-        });
+        return this.selected.stream()
+                .map(p_99915_ -> {
+                    return new PackSelectionModel.SelectedPackEntry(p_99915_);
+                });
     }
 
     public void commit() {
@@ -197,8 +201,7 @@ public class PackSelectionModel {
             return true;
         }
 
-        public void select() {
-        }
+        public void select() {}
 
         public void unselect() {
             this.toggleSelection();
@@ -227,7 +230,6 @@ public class PackSelectionModel {
             this.toggleSelection();
         }
 
-        public void unselect() {
-        }
+        public void unselect() {}
     }
 }

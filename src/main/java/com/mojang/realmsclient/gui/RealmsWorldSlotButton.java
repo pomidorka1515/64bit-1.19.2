@@ -6,9 +6,7 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.dto.RealmsWorldOptions;
 import com.mojang.realmsclient.util.RealmsTextureManager;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.CommonComponents;
@@ -16,6 +14,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class RealmsWorldSlotButton extends Button {
@@ -31,8 +34,7 @@ public class RealmsWorldSlotButton extends Button {
     private final Supplier<RealmsServer> serverDataProvider;
     private final Consumer<Component> toolTipSetter;
     private final int slotIndex;
-    @Nullable
-    private RealmsWorldSlotButton.State state;
+    @Nullable private RealmsWorldSlotButton.State state;
 
     public RealmsWorldSlotButton(int pX, int pY, int pWidth, int pHeight, Supplier<RealmsServer> pServerDataProvider, Consumer<Component> pToolTipSetter, int pSlotIndex, Button.OnPress pOnPress) {
         super(pX, pY, pWidth, pHeight, CommonComponents.EMPTY, pOnPress);
@@ -124,11 +126,39 @@ public class RealmsWorldSlotButton extends Button {
 
     public void renderButton(PoseStack pPoseStack, int pMouseX, int pMouseY, float pPartialTick) {
         if (this.state != null) {
-            this.drawSlotFrame(pPoseStack, this.x, this.y, pMouseX, pMouseY, this.state.isCurrentlyActiveSlot, this.state.slotName, this.slotIndex, this.state.imageId, this.state.image, this.state.empty, this.state.minigame, this.state.action, this.state.actionPrompt);
+            this.drawSlotFrame(
+                    pPoseStack,
+                    this.x,
+                    this.y,
+                    pMouseX,
+                    pMouseY,
+                    this.state.isCurrentlyActiveSlot,
+                    this.state.slotName,
+                    this.slotIndex,
+                    this.state.imageId,
+                    this.state.image,
+                    this.state.empty,
+                    this.state.minigame,
+                    this.state.action,
+                    this.state.actionPrompt);
         }
     }
 
-    private void drawSlotFrame(PoseStack p_87939_, int p_87940_, int p_87941_, int p_87942_, int p_87943_, boolean p_87944_, String p_87945_, int p_87946_, long p_87947_, @Nullable String p_87948_, boolean p_87949_, boolean p_87950_, RealmsWorldSlotButton.Action p_87951_, @Nullable Component p_87952_) {
+    private void drawSlotFrame(
+            PoseStack p_87939_,
+            int p_87940_,
+            int p_87941_,
+            int p_87942_,
+            int p_87943_,
+            boolean p_87944_,
+            String p_87945_,
+            int p_87946_,
+            long p_87947_,
+            @Nullable String p_87948_,
+            boolean p_87949_,
+            boolean p_87950_,
+            RealmsWorldSlotButton.Action p_87951_,
+            @Nullable Component p_87952_) {
         boolean flag = this.isHoveredOrFocused();
         if (this.isMouseOver((double) p_87942_, (double) p_87943_) && p_87952_ != null) {
             this.toolTipSetter.accept(p_87952_);
@@ -195,13 +225,11 @@ public class RealmsWorldSlotButton extends Button {
         final boolean isCurrentlyActiveSlot;
         final String slotName;
         final long imageId;
-        @Nullable
-        final String image;
+        @Nullable final String image;
         public final boolean empty;
         public final boolean minigame;
         public final RealmsWorldSlotButton.Action action;
-        @Nullable
-        final Component actionPrompt;
+        @Nullable final Component actionPrompt;
 
         State(boolean pIsCurrentlyActiveSlot, String pSlotName, long pImageId, @Nullable String pImage, boolean pEmpty, boolean pMinigame, RealmsWorldSlotButton.Action pAction, @Nullable Component pActionPrompt) {
             this.isCurrentlyActiveSlot = pIsCurrentlyActiveSlot;

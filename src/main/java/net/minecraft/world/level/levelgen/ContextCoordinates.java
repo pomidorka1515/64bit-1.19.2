@@ -11,7 +11,9 @@ import net.minecraft.world.level.levelgen.synth.WorldgenCoordinate;
 public final class ContextCoordinates {
     private ContextCoordinates() {}
 
-    public static double toDouble(Int1088 value) { return WorldgenCoordinate.toDouble(value); }
+    public static double toDouble(Int1088 value) {
+        return WorldgenCoordinate.toDouble(value);
+    }
 
     public static double toDouble(long[] limbs, int offset, int length) {
         return WorldgenCoordinate.toDouble(limbs, offset, length);
@@ -72,6 +74,11 @@ public final class ContextCoordinates {
         return value + shift;
     }
 
-    public static Int1088 copy(Int1088 value) { return value.copy(); }
-    public static Int1088 copy(long[] limbs, int offset, int length) { return Int1088.fromLimbs(limbs, offset, length); }
+    public static Int1088 copy(Int1088 value) {
+        return value.copy();
+    }
+
+    public static Int1088 copy(long[] limbs, int offset, int length) {
+        return Int1088.fromLimbs(limbs, offset, length);
+    }
 }

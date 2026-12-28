@@ -1,10 +1,11 @@
 package net.minecraft.world.level.chunk.storage;
 
-import java.nio.file.Path;
-import java.util.Optional;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldBounds;
+
+import java.nio.file.Path;
+import java.util.Optional;
 
 /** Nested Anvil paths relative to an explicit, independent storage root. */
 public final class RegionPaths {
@@ -25,16 +26,13 @@ public final class RegionPaths {
     public static Optional<RegionPos> parseRegionFile(Path root, Path file) {
         Int1088 min = WorldBounds.MIN_CHUNK.shiftRight(5);
         Int1088 max = WorldBounds.MAX_CHUNK.shiftRight(5);
-        return RegionPathComponents.parse(root, file, "region", "r.mca")
-            .filter(v -> inRange(v[0], min, max) && inRange(v[1], min, max))
-            .map(v -> new RegionPos(v[0], v[1]));
+        return RegionPathComponents.parse(root, file, "region", "r.mca").filter(v -> inRange(v[0], min, max) && inRange(v[1], min, max)).map(v -> new RegionPos(v[0], v[1]));
     }
 
     public static Optional<ChunkPos> parseExternalChunkFile(Path root, Path file) {
         return RegionPathComponents.parse(root, file, "chunks", "c.mcc")
-            .filter(v -> inRange(v[0], WorldBounds.MIN_CHUNK, WorldBounds.MAX_CHUNK)
-                && inRange(v[1], WorldBounds.MIN_CHUNK, WorldBounds.MAX_CHUNK))
-            .map(v -> new ChunkPos(v[0], v[1]));
+                .filter(v -> inRange(v[0], WorldBounds.MIN_CHUNK, WorldBounds.MAX_CHUNK) && inRange(v[1], WorldBounds.MIN_CHUNK, WorldBounds.MAX_CHUNK))
+                .map(v -> new ChunkPos(v[0], v[1]));
     }
 
     public static String displayRegionPath(RegionPos pos) {

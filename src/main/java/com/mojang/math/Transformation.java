@@ -1,29 +1,30 @@
 package com.mojang.math;
 
 import com.mojang.datafixers.util.Pair;
-import java.util.Objects;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
+
 import org.apache.commons.lang3.tuple.Triple;
+
+import java.util.Objects;
+
+import javax.annotation.Nullable;
 
 public final class Transformation {
     private final Matrix4f matrix;
     private boolean decomposed;
-    @Nullable
-    private Vector3f translation;
-    @Nullable
-    private Quaternion leftRotation;
-    @Nullable
-    private Vector3f scale;
-    @Nullable
-    private Quaternion rightRotation;
-    private static final Transformation IDENTITY = Util.make(() -> {
-        Matrix4f matrix4f = new Matrix4f();
-        matrix4f.setIdentity();
-        Transformation transformation = new Transformation(matrix4f);
-        transformation.getLeftRotation();
-        return transformation;
-    });
+    @Nullable private Vector3f translation;
+    @Nullable private Quaternion leftRotation;
+    @Nullable private Vector3f scale;
+    @Nullable private Quaternion rightRotation;
+    private static final Transformation IDENTITY =
+            Util.make(() -> {
+                Matrix4f matrix4f = new Matrix4f();
+                matrix4f.setIdentity();
+                Transformation transformation = new Transformation(matrix4f);
+                transformation.getLeftRotation();
+                return transformation;
+            });
 
     public Transformation(@Nullable Matrix4f pMatrix) {
         if (pMatrix == null) {

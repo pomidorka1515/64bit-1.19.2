@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.boss.enderdragon.phases;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -8,9 +7,10 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.EndPodiumFeature;
 import net.minecraft.world.phys.Vec3;
 
+import javax.annotation.Nullable;
+
 public class DragonDeathPhase extends AbstractDragonPhaseInstance {
-    @Nullable
-    private net.minecraft.world.phys.SectorVec3 targetLocation;
+    @Nullable private net.minecraft.world.phys.SectorVec3 targetLocation;
     private int time;
 
     public DragonDeathPhase(EnderDragon pDragon) {
@@ -22,9 +22,7 @@ public class DragonDeathPhase extends AbstractDragonPhaseInstance {
             float f = (this.dragon.getRandom().nextFloat() - 0.5F) * 8.0F;
             float f1 = (this.dragon.getRandom().nextFloat() - 0.5F) * 4.0F;
             float f2 = (this.dragon.getRandom().nextFloat() - 0.5F) * 8.0F;
-            this.dragon.level.addParticle(ParticleTypes.EXPLOSION_EMITTER,
-                    this.dragon.particlePosition((double) f, 2.0D + (double) f1, (double) f2),
-                    0.0D, 0.0D, 0.0D);
+            this.dragon.level.addParticle(ParticleTypes.EXPLOSION_EMITTER, this.dragon.particlePosition((double) f, 2.0D + (double) f1, (double) f2), 0.0D, 0.0D, 0.0D);
         }
     }
 

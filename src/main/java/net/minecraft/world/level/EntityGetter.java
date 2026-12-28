@@ -2,17 +2,14 @@ package net.minecraft.world.level;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
-import java.util.List;
-import java.util.UUID;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.Int1088;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
-import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.entity.LevelEntityGetter;
@@ -24,12 +21,18 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.List;
+import java.util.UUID;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
+
 public interface EntityGetter {
     List<Entity> getEntities(@Nullable Entity pEntity, AABB pArea, Predicate<? super Entity> pPredicate);
 
     <T extends Entity> List<T> getEntities(EntityTypeTest<Entity, T> pEntityTypeTest, AABB pArea, Predicate<? super T> pPredicate);
 
-    default<T extends Entity> List<T> getEntitiesOfClass(Class<T> pClazz, AABB pArea, Predicate<? super T> pFilter) {
+    default <T extends Entity> List<T> getEntitiesOfClass(Class<T> pClazz, AABB pArea, Predicate<? super T> pFilter) {
         SectorAABB exactBox = pArea.getSectorBounds();
         if (exactBox != null) {
             return this.getSectorEntities(EntityTypeTest.forClass(pClazz), exactBox, pFilter);
@@ -39,11 +42,7 @@ public interface EntityGetter {
 
     List<? extends Player> players();
 
-    /**
-    * Exposes the complete entity index for exact local-frame queries. World
-    * implementations override this with their section-backed index; pure
-    * read-only implementations may return {@code null}.
-    */
+    /** Exposes the complete entity index for exact local-frame queries. World implementations override this with their section-backed index; pure read-only implementations may return {@code null}. */
     @Nullable
     default LevelEntityGetter<Entity> getEntityGetterForSectorQueries() {
         return null;
@@ -54,22 +53,17 @@ public interface EntityGetter {
     }
 
     /** Uses exact metadata when an entity-centered AABB carries it. */
-    default List<Entity> getEntitiesExactAware(@Nullable Entity entity, AABB box,
-            Predicate<? super Entity> predicate) {
+    default List<Entity> getEntitiesExactAware(@Nullable Entity entity, AABB box, Predicate<? super Entity> predicate) {
         SectorAABB exactBox = box.getSectorBounds();
-        if (exactBox == null)
-            return this.getEntities(entity, box, predicate);
+        if (exactBox == null) return this.getEntities(entity, box, predicate);
         return this.getSectorEntities(entity, exactBox, predicate);
     }
 
-    default<T extends Entity> List<T> getSectorEntities(EntityTypeTest<Entity, T> type, SectorAABB exactBox,
-            Predicate<? super T> predicate) {
+    default <T extends Entity> List<T> getSectorEntities(EntityTypeTest<Entity, T> type, SectorAABB exactBox, Predicate<? super T> predicate) {
         List<T> result = Lists.newArrayList();
-        for (Entity candidate : this.getSectorEntities((Entity) null, exactBox,
-                     entity -> true)) {
+        for (Entity candidate : this.getSectorEntities((Entity) null, exactBox, entity -> true)) {
             T cast = type.tryCast(candidate);
-            if (cast != null && predicate.test(cast))
-                result.add(cast);
+            if (cast != null && predicate.test(cast)) result.add(cast);
         }
         return result;
     }
@@ -88,7 +82,7 @@ public interface EntityGetter {
         }
     }
 
-    default<T extends Entity> List<T> getEntitiesOfClass(Class<T> pEntityClass, AABB pArea) {
+    default <T extends Entity> List<T> getEntitiesOfClass(Class<T> pEntityClass, AABB pArea) {
         return this.getEntitiesOfClass(pEntityClass, pArea, EntitySelector.NO_SPECTATORS);
     }
 
@@ -112,29 +106,19 @@ public interface EntityGetter {
         }
     }
 
-    /**
-    * Returns entities whose exact boxes intersect a sector-physics query. The
-    * section overlap is determined in full-width block coordinates; the final box
-    * intersection occurs in the caller's small local frame.
-    */
-    default List<Entity> getSectorEntities(@Nullable Entity entity, SectorAABB exactBox,
-            AABB localBox, SectorPhysicsOrigin origin,
-            Predicate<? super Entity> predicate) {
+    /** Returns entities whose exact boxes intersect a sector-physics query. The section overlap is determined in full-width block coordinates; the final box intersection occurs in the caller's small local frame. */
+    default List<Entity> getSectorEntities(@Nullable Entity entity, SectorAABB exactBox, AABB localBox, SectorPhysicsOrigin origin, Predicate<? super Entity> predicate) {
         return this.collectSectorEntities(entity, exactBox, localBox, origin, predicate, false);
     }
 
     /** World-space queries need neither an origin nor temporary local AABBs. */
-    default List<Entity> getSectorEntities(@Nullable Entity entity, SectorAABB exactBox,
-            Predicate<? super Entity> predicate) {
+    default List<Entity> getSectorEntities(@Nullable Entity entity, SectorAABB exactBox, Predicate<? super Entity> predicate) {
         return this.collectSectorEntities(entity, exactBox, null, null, predicate, true);
     }
 
-    private List<Entity> collectSectorEntities(@Nullable Entity entity, SectorAABB exactBox,
-            @Nullable AABB localBox, @Nullable SectorPhysicsOrigin origin,
-            Predicate<? super Entity> predicate, boolean worldSpace) {
+    private List<Entity> collectSectorEntities(@Nullable Entity entity, SectorAABB exactBox, @Nullable AABB localBox, @Nullable SectorPhysicsOrigin origin, Predicate<? super Entity> predicate, boolean worldSpace) {
         LevelEntityGetter<Entity> entityGetter = this.getEntityGetterForSectorQueries();
-        if (entityGetter == null)
-            return List.of();
+        if (entityGetter == null) return List.of();
         Int1088 minBlockX = WorldBounds.addBlockOffset(exactBox.minBlockXForRange(), -1L);
         Int1088 maxBlockX = WorldBounds.addBlockOffset(exactBox.maxBlockXForRangeInclusive(), 1L);
         Int1088 minBlockZ = WorldBounds.addBlockOffset(exactBox.minBlockZForRange(), -1L);
@@ -148,43 +132,50 @@ public interface EntityGetter {
         int minSectionY = Math.floorDiv(minBlockY, 16);
         int maxSectionY = Math.floorDiv(maxBlockY, 16);
         List<Entity> result = Lists.newArrayList();
-        entityGetter.getInSections(minChunkX, maxChunkX, minSectionY, maxSectionY, minChunkZ, maxChunkZ,
+        entityGetter.getInSections(
+                minChunkX,
+                maxChunkX,
+                minSectionY,
+                maxSectionY,
+                minChunkZ,
+                maxChunkZ,
                 candidate -> {
-                    addIfInSectorQuery(result, entity, candidate, exactBox, localBox, origin, worldSpace, predicate,
-                            minChunkX, maxChunkX, minSectionY, maxSectionY, minChunkZ, maxChunkZ);
+                    addIfInSectorQuery(result, entity, candidate, exactBox, localBox, origin, worldSpace, predicate, minChunkX, maxChunkX, minSectionY, maxSectionY, minChunkZ, maxChunkZ);
                     if (candidate instanceof EnderDragon dragon) {
                         for (EnderDragonPart part : dragon.getSubEntities()) {
-                            addIfInSectorQuery(result, entity, part, exactBox, localBox, origin, worldSpace, predicate,
-                                    minChunkX, maxChunkX, minSectionY, maxSectionY, minChunkZ, maxChunkZ);
+                            addIfInSectorQuery(result, entity, part, exactBox, localBox, origin, worldSpace, predicate, minChunkX, maxChunkX, minSectionY, maxSectionY, minChunkZ, maxChunkZ);
                         }
                     }
                 });
         return result;
     }
 
-    private static void addIfInSectorQuery(List<Entity> result, @Nullable Entity excluded, Entity candidate,
-            SectorAABB exactBox, @Nullable AABB localBox, @Nullable SectorPhysicsOrigin origin, boolean worldSpace,
+    private static void addIfInSectorQuery(
+            List<Entity> result,
+            @Nullable Entity excluded,
+            Entity candidate,
+            SectorAABB exactBox,
+            @Nullable AABB localBox,
+            @Nullable SectorPhysicsOrigin origin,
+            boolean worldSpace,
             Predicate<? super Entity> predicate,
-            Int1088 minChunkX, Int1088 maxChunkX, int minSectionY, int maxSectionY,
-            Int1088 minChunkZ, Int1088 maxChunkZ) {
-        if (candidate == excluded || !predicate.test(candidate)
-                || !isInSectorQueryRange(candidate, minChunkX, maxChunkX, minSectionY, maxSectionY,
-                        minChunkZ, maxChunkZ))
-            return;
+            Int1088 minChunkX,
+            Int1088 maxChunkX,
+            int minSectionY,
+            int maxSectionY,
+            Int1088 minChunkZ,
+            Int1088 maxChunkZ) {
+        if (candidate == excluded || !predicate.test(candidate) || !isInSectorQueryRange(candidate, minChunkX, maxChunkX, minSectionY, maxSectionY, minChunkZ, maxChunkZ)) return;
         SectorAABB candidateBox = candidate.getSectorBoundingBoxForCulling();
-        if (candidateBox != null && (worldSpace ? candidateBox.intersects(exactBox)
-                : candidateBox.toLocalAABB(origin).intersects(localBox)))
-            result.add(candidate);
+        if (candidateBox != null && (worldSpace ? candidateBox.intersects(exactBox) : candidateBox.toLocalAABB(origin).intersects(localBox))) result.add(candidate);
     }
 
-    default List<VoxelShape> getSectorEntityCollisions(@Nullable Entity entity, SectorAABB exactBox,
-            AABB localBox, SectorPhysicsOrigin origin) {
+    default List<VoxelShape> getSectorEntityCollisions(@Nullable Entity entity, SectorAABB exactBox, AABB localBox, SectorPhysicsOrigin origin) {
         if (localBox.getSize() < 1.0E-7D) {
             return List.of();
         }
 
-        Predicate<Entity> predicate = entity == null ? EntitySelector.CAN_BE_COLLIDED_WITH
-                                                     : EntitySelector.NO_SPECTATORS.and(entity::canCollideWith);
+        Predicate<Entity> predicate = entity == null ? EntitySelector.CAN_BE_COLLIDED_WITH : EntitySelector.NO_SPECTATORS.and(entity::canCollideWith);
         List<Entity> candidates = this.getSectorEntities(entity, exactBox, localBox, origin, predicate);
         if (candidates.isEmpty()) {
             return List.of();
@@ -204,9 +195,7 @@ public interface EntityGetter {
         return builder.build();
     }
 
-    private static boolean isInSectorQueryRange(Entity entity, Int1088 minChunkX, Int1088 maxChunkX,
-            int minSectionY, int maxSectionY,
-            Int1088 minChunkZ, Int1088 maxChunkZ) {
+    private static boolean isInSectorQueryRange(Entity entity, Int1088 minChunkX, Int1088 maxChunkX, int minSectionY, int maxSectionY, Int1088 minChunkZ, Int1088 maxChunkZ) {
         SectorAABB box = entity.getSectorBoundingBoxForCulling();
         if (box == null) {
             return false;
@@ -217,9 +206,12 @@ public interface EntityGetter {
         Int1088 maxEntityChunkZ = box.maxBlockZForRangeInclusive().shiftRight(4);
         int minEntitySectionY = Math.floorDiv(box.minBlockYForRange(), 16);
         int maxEntitySectionY = Math.floorDiv(box.maxBlockYExclusive(), 16);
-        return maxEntityChunkX.compareTo(minChunkX) >= 0 && minEntityChunkX.compareTo(maxChunkX) <= 0
-                && maxEntityChunkZ.compareTo(minChunkZ) >= 0 && minEntityChunkZ.compareTo(maxChunkZ) <= 0
-                && maxEntitySectionY >= minSectionY && minEntitySectionY <= maxSectionY;
+        return maxEntityChunkX.compareTo(minChunkX) >= 0
+                && minEntityChunkX.compareTo(maxChunkX) <= 0
+                && maxEntityChunkZ.compareTo(minChunkZ) >= 0
+                && minEntityChunkZ.compareTo(maxChunkZ) <= 0
+                && maxEntitySectionY >= minSectionY
+                && minEntitySectionY <= maxSectionY;
     }
 
     @Nullable
@@ -241,8 +233,7 @@ public interface EntityGetter {
 
     default boolean hasNearbyAlivePlayer(SectorVec3 position, double range) {
         for (Player player : this.players()) {
-            if (EntitySelector.NO_SPECTATORS.test(player) && EntitySelector.LIVING_ENTITY_STILL_ALIVE.test(player)
-                    && (range < 0.0D || player.sectorPosition().distanceToSqr(position) < range * range)) {
+            if (EntitySelector.NO_SPECTATORS.test(player) && EntitySelector.LIVING_ENTITY_STILL_ALIVE.test(player) && (range < 0.0D || player.sectorPosition().distanceToSqr(position) < range * range)) {
                 return true;
             }
         }
@@ -272,8 +263,7 @@ public interface EntityGetter {
         double closest = -1.0D;
         Player nearest = null;
         for (Player player : this.players()) {
-            if (!EntitySelector.NO_SPECTATORS.test(player))
-                continue;
+            if (!EntitySelector.NO_SPECTATORS.test(player)) continue;
             double distance = entity.distanceToSqr(player);
             if ((range < 0.0D || distance < range * range) && (closest < 0.0D || distance < closest)) {
                 closest = distance;
@@ -323,22 +313,28 @@ public interface EntityGetter {
     }
 
     @Nullable
-    default<T extends LivingEntity> T getNearestEntity(Class<? extends T> pEntityClazz, TargetingConditions pConditions, @Nullable LivingEntity pTarget, double pX, double pY, double pZ, AABB pBoundingBox) {
-        return this.getNearestEntity(this.getEntitiesOfClass(pEntityClazz, pBoundingBox, (p_186454_) -> {
-            return true;
-        }), pConditions, pTarget, pX, pY, pZ);
+    default <T extends LivingEntity> T getNearestEntity(Class<? extends T> pEntityClazz, TargetingConditions pConditions, @Nullable LivingEntity pTarget, double pX, double pY, double pZ, AABB pBoundingBox) {
+        return this.getNearestEntity(
+                this.getEntitiesOfClass(
+                        pEntityClazz,
+                        pBoundingBox,
+                        p_186454_ -> {
+                            return true;
+                        }),
+                pConditions,
+                pTarget,
+                pX,
+                pY,
+                pZ);
     }
 
     @Nullable
-    default<T extends LivingEntity> T getNearestEntity(Class<? extends T> type, TargetingConditions conditions,
-            @Nullable LivingEntity source, SectorVec3 position, AABB box) {
+    default <T extends LivingEntity> T getNearestEntity(Class<? extends T> type, TargetingConditions conditions, @Nullable LivingEntity source, SectorVec3 position, AABB box) {
         return this.getNearestEntity(this.getEntitiesOfClass(type, box, entity -> true), conditions, source, position);
     }
 
     @Nullable
-    default<T extends LivingEntity> T getNearestEntity(List<? extends T> entities,
-            TargetingConditions conditions,
-            @Nullable LivingEntity source) {
+    default <T extends LivingEntity> T getNearestEntity(List<? extends T> entities, TargetingConditions conditions, @Nullable LivingEntity source) {
         double closest = -1.0D;
         T nearest = null;
         for (T candidate : entities) {
@@ -354,8 +350,7 @@ public interface EntityGetter {
     }
 
     @Nullable
-    default<T extends LivingEntity> T getNearestEntity(List<? extends T> entities,
-            TargetingConditions conditions, @Nullable LivingEntity source, SectorVec3 position) {
+    default <T extends LivingEntity> T getNearestEntity(List<? extends T> entities, TargetingConditions conditions, @Nullable LivingEntity source, SectorVec3 position) {
         double closest = -1.0D;
         T nearest = null;
         for (T candidate : entities) {
@@ -371,9 +366,8 @@ public interface EntityGetter {
     }
 
     @Nullable
-    default<T extends LivingEntity> T getNearestEntity(List<? extends T> pEntities, TargetingConditions pPredicate, @Nullable LivingEntity pTarget, double pX, double pY, double pZ) {
-        if (pTarget != null)
-            return this.getNearestEntity(pEntities, pPredicate, pTarget);
+    default <T extends LivingEntity> T getNearestEntity(List<? extends T> pEntities, TargetingConditions pPredicate, @Nullable LivingEntity pTarget, double pX, double pY, double pZ) {
+        if (pTarget != null) return this.getNearestEntity(pEntities, pPredicate, pTarget);
         double d0 = -1.0D;
         T t = null;
 
@@ -395,8 +389,7 @@ public interface EntityGetter {
 
         for (Player player : this.players()) {
             SectorAABB exactBox = pArea.getSectorBounds();
-            boolean contains = exactBox == null ? pArea.contains(player.exactPositionVector())
-                    : exactBox.contains(player.sectorPosition());
+            boolean contains = exactBox == null ? pArea.contains(player.exactPositionVector()) : exactBox.contains(player.sectorPosition());
             if (contains && pPredicate.test(pTarget, player)) {
                 list.add(player);
             }
@@ -405,10 +398,14 @@ public interface EntityGetter {
         return list;
     }
 
-    default<T extends LivingEntity> List<T> getNearbyEntities(Class<T> pEntityClazz, TargetingConditions pEntityPredicate, LivingEntity pEntity, AABB pArea) {
-        List<T> list = this.getEntitiesOfClass(pEntityClazz, pArea, (p_186450_) -> {
-            return true;
-        });
+    default <T extends LivingEntity> List<T> getNearbyEntities(Class<T> pEntityClazz, TargetingConditions pEntityPredicate, LivingEntity pEntity, AABB pArea) {
+        List<T> list =
+                this.getEntitiesOfClass(
+                        pEntityClazz,
+                        pArea,
+                        p_186450_ -> {
+                            return true;
+                        });
         List<T> list1 = Lists.newArrayList();
 
         for (T t : list) {

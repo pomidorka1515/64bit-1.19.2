@@ -4,9 +4,17 @@ import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
+
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMaps;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackResources;
+import net.minecraft.server.packs.PackType;
+
+import org.slf4j.Logger;
+
 import java.io.ByteArrayOutputStream;
 import java.io.FilterInputStream;
 import java.io.IOException;
@@ -22,11 +30,8 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
+
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.PackResources;
-import net.minecraft.server.packs.PackType;
-import org.slf4j.Logger;
 
 public class FallbackResourceManager implements ResourceManager {
     static final Logger LOGGER = LogUtils.getLogger();
@@ -81,12 +86,14 @@ public class FallbackResourceManager implements ResourceManager {
     }
 
     Resource.IoSupplier<InputStream> createResourceGetter(ResourceLocation pLocation, PackResources pResources) {
-        return LOGGER.isDebugEnabled() ? () -> {
-            InputStream inputstream = pResources.getResource(this.type, pLocation);
-            return new FallbackResourceManager.LeakedResourceWarningInputStream(inputstream, pLocation, pResources.getName());
-        } : () -> {
-            return pResources.getResource(this.type, pLocation);
-        };
+        return LOGGER.isDebugEnabled()
+                ? () -> {
+                    InputStream inputstream = pResources.getResource(this.type, pLocation);
+                    return new FallbackResourceManager.LeakedResourceWarningInputStream(inputstream, pLocation, pResources.getName());
+                }
+                : () -> {
+                    return pResources.getResource(this.type, pLocation);
+                };
     }
 
     private boolean isValidLocation(ResourceLocation pLocation) {
@@ -213,9 +220,14 @@ public class FallbackResourceManager implements ResourceManager {
         if (packresources != null) {
             for (ResourceLocation resourcelocation : packresources.getResources(this.type, this.namespace, p_215389_, p_215390_)) {
                 ResourceLocation resourcelocation1 = getMetadataLocation(resourcelocation);
-                p_215391_.computeIfAbsent(resourcelocation, (p_215373_) -> {
-                             return new FallbackResourceManager.EntryStack(resourcelocation1, Lists.newArrayList());
-                         }).entries().add(new FallbackResourceManager.SinglePackResourceThunkSupplier(resourcelocation, resourcelocation1, packresources));
+                p_215391_
+                        .computeIfAbsent(
+                                resourcelocation,
+                                p_215373_ -> {
+                                    return new FallbackResourceManager.EntryStack(resourcelocation1, Lists.newArrayList());
+                                })
+                        .entries()
+                        .add(new FallbackResourceManager.SinglePackResourceThunkSupplier(resourcelocation, resourcelocation1, packresources));
             }
         }
     }
@@ -236,9 +248,10 @@ public class FallbackResourceManager implements ResourceManager {
     }
 
     public Stream<PackResources> listPacks() {
-        return this.fallbacks.stream().map((p_215386_) -> {
-                                          return p_215386_.resources;
-                                      })
+        return this.fallbacks.stream()
+                .map(p_215386_ -> {
+                    return p_215386_.resources;
+                })
                 .filter(Objects::nonNull);
     }
 
@@ -307,34 +320,39 @@ public class FallbackResourceManager implements ResourceManager {
 
         public Resource create() {
             String s = this.source.getName();
-            return this.shouldGetMeta ? new Resource(s, FallbackResourceManager.this.createResourceGetter(this.location, this.source), () -> {
-                if (this.source.hasResource(FallbackResourceManager.this.type, this.metadataLocation)) {
-                    InputStream inputstream = this.source.getResource(FallbackResourceManager.this.type, this.metadataLocation);
+            return this.shouldGetMeta
+                    ? new Resource(
+                            s,
+                            FallbackResourceManager.this.createResourceGetter(this.location, this.source),
+                            () -> {
+                                if (this.source.hasResource(FallbackResourceManager.this.type, this.metadataLocation)) {
+                                    InputStream inputstream = this.source.getResource(FallbackResourceManager.this.type, this.metadataLocation);
 
-                    ResourceMetadata resourcemetadata;
-                    try {
-                        resourcemetadata = ResourceMetadata.fromJsonStream(inputstream);
-                    } catch (Throwable throwable1) {
-                        if (inputstream != null) {
-                            try {
-                                inputstream.close();
-                            } catch (Throwable throwable) {
-                                throwable1.addSuppressed(throwable);
-                            }
-                        }
+                                    ResourceMetadata resourcemetadata;
+                                    try {
+                                        resourcemetadata = ResourceMetadata.fromJsonStream(inputstream);
+                                    } catch (Throwable throwable1) {
+                                        if (inputstream != null) {
+                                            try {
+                                                inputstream.close();
+                                            } catch (Throwable throwable) {
+                                                throwable1.addSuppressed(throwable);
+                                            }
+                                        }
 
-                        throw throwable1;
-                    }
+                                        throw throwable1;
+                                    }
 
-                    if (inputstream != null) {
-                        inputstream.close();
-                    }
+                                    if (inputstream != null) {
+                                        inputstream.close();
+                                    }
 
-                    return resourcemetadata;
-                } else {
-                    return ResourceMetadata.EMPTY;
-                }
-            }) : new Resource(s, FallbackResourceManager.this.createResourceGetter(this.location, this.source));
+                                    return resourcemetadata;
+                                } else {
+                                    return ResourceMetadata.EMPTY;
+                                }
+                            })
+                    : new Resource(s, FallbackResourceManager.this.createResourceGetter(this.location, this.source));
         }
     }
 }

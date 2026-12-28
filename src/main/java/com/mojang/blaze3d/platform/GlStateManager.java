@@ -6,15 +6,11 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
 import com.mojang.math.Vector4f;
-import java.nio.ByteBuffer;
-import java.nio.FloatBuffer;
-import java.nio.IntBuffer;
-import java.util.List;
-import java.util.stream.IntStream;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
@@ -26,6 +22,14 @@ import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.GL32C;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
+
+import java.nio.ByteBuffer;
+import java.nio.FloatBuffer;
+import java.nio.IntBuffer;
+import java.util.List;
+import java.util.stream.IntStream;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 @DontObfuscate
@@ -40,12 +44,14 @@ public class GlStateManager {
     private static final GlStateManager.StencilState STENCIL = new GlStateManager.StencilState();
     private static final GlStateManager.ScissorState SCISSOR = new GlStateManager.ScissorState();
     private static int activeTexture;
-    private static final GlStateManager.TextureState[] TEXTURES = IntStream.range(0, 12).mapToObj((p_157120_) -> {
-                                                                                            return new GlStateManager.TextureState();
-                                                                                        })
-                                                                          .toArray((p_157122_) -> {
-                                                                              return new GlStateManager.TextureState[p_157122_];
-                                                                          });
+    private static final GlStateManager.TextureState[] TEXTURES =
+            IntStream.range(0, 12)
+                    .mapToObj(p_157120_ -> {
+                        return new GlStateManager.TextureState();
+                    })
+                    .toArray(p_157122_ -> {
+                        return new GlStateManager.TextureState[p_157122_];
+                    });
     private static final GlStateManager.ColorMask COLOR_MASK = new GlStateManager.ColorMask();
 
     public static void _disableScissorTest() {

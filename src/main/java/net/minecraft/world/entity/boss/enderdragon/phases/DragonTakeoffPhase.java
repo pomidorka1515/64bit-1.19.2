@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.boss.enderdragon.phases;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -10,12 +9,12 @@ import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
+import javax.annotation.Nullable;
+
 public class DragonTakeoffPhase extends AbstractDragonPhaseInstance {
     private boolean firstTick;
-    @Nullable
-    private Path currentPath;
-    @Nullable
-    private net.minecraft.world.phys.SectorVec3 targetLocation;
+    @Nullable private Path currentPath;
+    @Nullable private net.minecraft.world.phys.SectorVec3 targetLocation;
 
     public DragonTakeoffPhase(EnderDragon pDragon) {
         super(pDragon);

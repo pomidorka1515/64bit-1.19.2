@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -64,8 +65,7 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook> {
             double d5;
             double d6;
             // All endpoints below are local to the interpolated hook, never world doubles.
-            Vec3 playerOffset = player.interpolatedExactPosition(pPartialTicks)
-                    .relativeTo(pEntity.interpolatedExactPosition(pPartialTicks));
+            Vec3 playerOffset = player.interpolatedExactPosition(pPartialTicks).relativeTo(pEntity.interpolatedExactPosition(pPartialTicks));
             float f3;
             if ((this.entityRenderDispatcher.options == null || this.entityRenderDispatcher.options.getCameraType().isFirstPerson()) && player == Minecraft.getInstance().player) {
                 double d7 = 960.0D / (double) this.entityRenderDispatcher.options.fov().get().intValue();
@@ -105,7 +105,14 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook> {
     }
 
     private static void vertex(VertexConsumer p_114712_, Matrix4f p_114713_, Matrix3f p_114714_, int p_114715_, float p_114716_, int p_114717_, int p_114718_, int p_114719_) {
-        p_114712_.vertex(p_114713_, p_114716_ - 0.5F, (float) p_114717_ - 0.5F, 0.0F).color(255, 255, 255, 255).uv((float) p_114718_, (float) p_114719_).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(p_114715_).normal(p_114714_, 0.0F, 1.0F, 0.0F).endVertex();
+        p_114712_
+                .vertex(p_114713_, p_114716_ - 0.5F, (float) p_114717_ - 0.5F, 0.0F)
+                .color(255, 255, 255, 255)
+                .uv((float) p_114718_, (float) p_114719_)
+                .overlayCoords(OverlayTexture.NO_OVERLAY)
+                .uv2(p_114715_)
+                .normal(p_114714_, 0.0F, 1.0F, 0.0F)
+                .endVertex();
     }
 
     private static void stringVertex(float p_174119_, float p_174120_, float p_174121_, VertexConsumer p_174122_, PoseStack.Pose p_174123_, float p_174124_, float p_174125_) {

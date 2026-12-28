@@ -2,20 +2,21 @@ package net.minecraft.client.multiplayer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.client.color.block.BlockTintCache;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.WorldBounds;
+
 import org.junit.jupiter.api.Test;
+
+import java.util.concurrent.atomic.AtomicInteger;
 
 class BlockTintCoordinatesTest {
     @Test
     void exactKeysAndInvalidationRefreshThreadLocalFastPath() {
         AtomicInteger calls = new AtomicInteger();
         BlockTintCache cache = new BlockTintCache(pos -> calls.incrementAndGet());
-        for (Int1088 chunk : new Int1088[] {Int1088.ZERO, Int1088.of(-1, 7), Int1088.of(-1, -7), Int1088.ONE.shiftLeftSaturated(1020),
-                WorldBounds.MIN_CHUNK, WorldBounds.MAX_CHUNK}) {
+        for (Int1088 chunk : new Int1088[] {Int1088.ZERO, Int1088.of(-1, 7), Int1088.of(-1, -7), Int1088.ONE.shiftLeftSaturated(1020), WorldBounds.MIN_CHUNK, WorldBounds.MAX_CHUNK}) {
             BlockPos pos = new BlockPos(chunk.shiftLeftSaturated(4), 64, chunk.shiftLeftSaturated(4));
             int first = cache.getColor(pos);
             assertEquals(first, cache.getColor(pos));

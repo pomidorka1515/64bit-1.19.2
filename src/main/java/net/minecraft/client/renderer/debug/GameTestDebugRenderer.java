@@ -4,12 +4,14 @@ import com.google.common.collect.Maps;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.Map;
+
 import net.minecraft.Util;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Map;
 
 @OnlyIn(Dist.CLIENT)
 public class GameTestDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -26,9 +28,11 @@ public class GameTestDebugRenderer implements DebugRenderer.SimpleDebugRenderer 
 
     public void render(PoseStack pPoseStack, MultiBufferSource pBufferSource, double pCamX, double pCamY, double pCamZ) {
         long i = Util.getMillis();
-        this.markers.entrySet().removeIf((p_113517_) -> {
-            return i > (p_113517_.getValue()).removeAtTime;
-        });
+        this.markers
+                .entrySet()
+                .removeIf(p_113517_ -> {
+                    return i > (p_113517_.getValue()).removeAtTime;
+                });
         this.markers.forEach(this::renderMarker);
     }
 

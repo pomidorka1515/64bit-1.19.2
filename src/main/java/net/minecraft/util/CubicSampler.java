@@ -7,8 +7,7 @@ public class CubicSampler {
     private static final int GAUSSIAN_SAMPLE_BREADTH = 6;
     private static final double[] GAUSSIAN_SAMPLE_KERNEL = new double[] {0.0D, 1.0D, 4.0D, 6.0D, 4.0D, 1.0D, 0.0D};
 
-    private CubicSampler() {
-    }
+    private CubicSampler() {}
 
     public static Vec3 gaussianSampleVec3(Vec3 p_130039_, CubicSampler.Vec3Fetcher p_130040_) {
         long i = Mth.lfloor(p_130039_.x());

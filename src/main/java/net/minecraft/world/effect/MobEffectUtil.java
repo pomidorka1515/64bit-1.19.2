@@ -1,7 +1,5 @@
 package net.minecraft.world.effect;
 
-import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -9,6 +7,10 @@ import net.minecraft.util.StringUtil;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 public final class MobEffectUtil {
     public static String formatDuration(MobEffectInstance pEffect, float pDurationFactor) {
@@ -48,10 +50,14 @@ public final class MobEffectUtil {
 
     public static List<ServerPlayer> addEffectToPlayersAround(ServerLevel pLevel, @Nullable Entity pSource, net.minecraft.world.phys.SectorVec3 pPos, double pRadius, MobEffectInstance pEffect, int pDuration) {
         MobEffect mobeffect = pEffect.getEffect();
-        List<ServerPlayer> list = pLevel.getPlayers((p_238228_) -> {
-            return p_238228_.gameMode.isSurvival() && (pSource == null || !pSource.isAlliedTo(p_238228_)) && pPos.relativeTo(p_238228_.sectorPosition()).lengthSqr() < pRadius * pRadius && (!p_238228_.hasEffect(mobeffect) || p_238228_.getEffect(mobeffect).getAmplifier() < pEffect.getAmplifier() || p_238228_.getEffect(mobeffect).getDuration() < pDuration);
-        });
-        list.forEach((p_238232_) -> {
+        List<ServerPlayer> list =
+                pLevel.getPlayers(p_238228_ -> {
+                    return p_238228_.gameMode.isSurvival()
+                            && (pSource == null || !pSource.isAlliedTo(p_238228_))
+                            && pPos.relativeTo(p_238228_.sectorPosition()).lengthSqr() < pRadius * pRadius
+                            && (!p_238228_.hasEffect(mobeffect) || p_238228_.getEffect(mobeffect).getAmplifier() < pEffect.getAmplifier() || p_238228_.getEffect(mobeffect).getDuration() < pDuration);
+                });
+        list.forEach(p_238232_ -> {
             p_238232_.addEffect(new MobEffectInstance(pEffect), pSource);
         });
         return list;

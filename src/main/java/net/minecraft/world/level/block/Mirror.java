@@ -2,6 +2,7 @@ package net.minecraft.world.level.block;
 
 import com.mojang.math.OctahedralGroup;
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;

@@ -3,6 +3,7 @@ package net.minecraft.client.model;
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -74,24 +75,27 @@ public class RabbitModel<T extends Rabbit> extends EntityModel<T> {
             pPoseStack.pushPose();
             pPoseStack.scale(0.56666666F, 0.56666666F, 0.56666666F);
             pPoseStack.translate(0.0D, 1.375D, 0.125D);
-            ImmutableList.of(this.head, this.leftEar, this.rightEar, this.nose).forEach((p_103597_) -> {
-                p_103597_.render(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, pRed, pGreen, pBlue, pAlpha);
-            });
+            ImmutableList.of(this.head, this.leftEar, this.rightEar, this.nose)
+                    .forEach(p_103597_ -> {
+                        p_103597_.render(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, pRed, pGreen, pBlue, pAlpha);
+                    });
             pPoseStack.popPose();
             pPoseStack.pushPose();
             pPoseStack.scale(0.4F, 0.4F, 0.4F);
             pPoseStack.translate(0.0D, 2.25D, 0.0D);
-            ImmutableList.of(this.leftRearFoot, this.rightRearFoot, this.leftHaunch, this.rightHaunch, this.body, this.leftFrontLeg, this.rightFrontLeg, this.tail).forEach((p_103587_) -> {
-                p_103587_.render(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, pRed, pGreen, pBlue, pAlpha);
-            });
+            ImmutableList.of(this.leftRearFoot, this.rightRearFoot, this.leftHaunch, this.rightHaunch, this.body, this.leftFrontLeg, this.rightFrontLeg, this.tail)
+                    .forEach(p_103587_ -> {
+                        p_103587_.render(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, pRed, pGreen, pBlue, pAlpha);
+                    });
             pPoseStack.popPose();
         } else {
             pPoseStack.pushPose();
             pPoseStack.scale(0.6F, 0.6F, 0.6F);
             pPoseStack.translate(0.0D, 1.0D, 0.0D);
-            ImmutableList.of(this.leftRearFoot, this.rightRearFoot, this.leftHaunch, this.rightHaunch, this.body, this.leftFrontLeg, this.rightFrontLeg, this.head, this.rightEar, this.leftEar, this.tail, this.nose).forEach((p_103572_) -> {
-                p_103572_.render(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, pRed, pGreen, pBlue, pAlpha);
-            });
+            ImmutableList.of(this.leftRearFoot, this.rightRearFoot, this.leftHaunch, this.rightHaunch, this.body, this.leftFrontLeg, this.rightFrontLeg, this.head, this.rightEar, this.leftEar, this.tail, this.nose)
+                    .forEach(p_103572_ -> {
+                        p_103572_.render(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, pRed, pGreen, pBlue, pAlpha);
+                    });
             pPoseStack.popPose();
         }
     }

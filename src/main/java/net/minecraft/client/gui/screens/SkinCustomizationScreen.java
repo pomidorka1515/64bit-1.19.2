@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -20,9 +21,17 @@ public class SkinCustomizationScreen extends OptionsSubScreen {
         int i = 0;
 
         for (PlayerModelPart playermodelpart : PlayerModelPart.values()) {
-            this.addRenderableWidget(CycleButton.onOffBuilder(this.options.isModelPartEnabled(playermodelpart)).create(this.width / 2 - 155 + i % 2 * 160, this.height / 6 + 24 * (i >> 1), 150, 20, playermodelpart.getName(), (p_169436_, p_169437_) -> {
-                this.options.toggleModelPart(playermodelpart, p_169437_);
-            }));
+            this.addRenderableWidget(
+                    CycleButton.onOffBuilder(this.options.isModelPartEnabled(playermodelpart))
+                            .create(
+                                    this.width / 2 - 155 + i % 2 * 160,
+                                    this.height / 6 + 24 * (i >> 1),
+                                    150,
+                                    20,
+                                    playermodelpart.getName(),
+                                    (p_169436_, p_169437_) -> {
+                                        this.options.toggleModelPart(playermodelpart, p_169437_);
+                                    }));
             ++i;
         }
 
@@ -32,9 +41,16 @@ public class SkinCustomizationScreen extends OptionsSubScreen {
             ++i;
         }
 
-        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 6 + 24 * (i >> 1), 200, 20, CommonComponents.GUI_DONE, (p_96700_) -> {
-            this.minecraft.setScreen(this.lastScreen);
-        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 100,
+                        this.height / 6 + 24 * (i >> 1),
+                        200,
+                        20,
+                        CommonComponents.GUI_DONE,
+                        p_96700_ -> {
+                            this.minecraft.setScreen(this.lastScreen);
+                        }));
     }
 
     public void render(PoseStack pPoseStack, int pMouseX, int pMouseY, float pPartialTick) {

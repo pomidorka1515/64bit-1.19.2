@@ -2,10 +2,12 @@ package net.minecraft.world.level.levelgen.structure.pools;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.mojang.serialization.Dynamic;
+
 import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import com.mojang.serialization.Dynamic;
+
 import org.junit.jupiter.api.Test;
 
 class JigsawJunctionInt1088Test {
@@ -19,14 +21,12 @@ class JigsawJunctionInt1088Test {
             assertEquals(x, decoded.getSourceX());
             assertNotEquals(junction, new JigsawJunction(x, 65, decoded.getSourceZ(), 3, StructureTemplatePool.Projection.RIGID));
         }
-        assertNotEquals(new JigsawJunction(Int1088.of(0, 1), 64, Int1088.ZERO, 0, StructureTemplatePool.Projection.RIGID),
-                new JigsawJunction(Int1088.ZERO, 64, Int1088.ZERO, 0, StructureTemplatePool.Projection.RIGID));
+        assertNotEquals(new JigsawJunction(Int1088.of(0, 1), 64, Int1088.ZERO, 0, StructureTemplatePool.Projection.RIGID), new JigsawJunction(Int1088.ZERO, 64, Int1088.ZERO, 0, StructureTemplatePool.Projection.RIGID));
     }
 
     @Test
     void lowOnlyAndCoercedCoordinateTagsAreRejected() {
-        CompoundTag tag = (CompoundTag) new JigsawJunction(12, 64, -5, 0, StructureTemplatePool.Projection.RIGID)
-                .serialize(NbtOps.INSTANCE).getValue();
+        CompoundTag tag = (CompoundTag) new JigsawJunction(12, 64, -5, 0, StructureTemplatePool.Projection.RIGID).serialize(NbtOps.INSTANCE).getValue();
         tag.remove("source_x");
         assertThrows(IllegalArgumentException.class, () -> JigsawJunction.deserialize(new Dynamic<>(NbtOps.INSTANCE, tag)));
         tag.putInt("source_x", 0);

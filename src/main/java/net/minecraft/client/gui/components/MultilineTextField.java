@@ -2,8 +2,7 @@ package net.minecraft.client.gui.components;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
-import java.util.List;
-import java.util.function.Consumer;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -13,6 +12,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.StringUtil;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
+import java.util.function.Consumer;
 
 @OnlyIn(Dist.CLIENT)
 public class MultilineTextField {
@@ -26,7 +28,7 @@ public class MultilineTextField {
     private boolean selecting;
     private int characterLimit = Integer.MAX_VALUE;
     private final int width;
-    private Consumer<String> valueListener = (p_239235_) -> {};
+    private Consumer<String> valueListener = p_239235_ -> {};
     private Runnable cursorListener = () -> {};
 
     public MultilineTextField(Font p_239611_, int p_239612_) {
@@ -286,8 +288,7 @@ public class MultilineTextField {
             return MultilineTextField.StringView.EMPTY;
         } else {
             int i;
-            for (i = Mth.clamp(this.cursor, 0, this.value.length() - 1); i > 0 && Character.isWhitespace(this.value.charAt(i - 1)); --i) {
-            }
+            for (i = Mth.clamp(this.cursor, 0, this.value.length() - 1); i > 0 && Character.isWhitespace(this.value.charAt(i - 1)); --i) {}
 
             while (i > 0 && !Character.isWhitespace(this.value.charAt(i - 1))) {
                 --i;
@@ -303,8 +304,7 @@ public class MultilineTextField {
             return MultilineTextField.StringView.EMPTY;
         } else {
             int i;
-            for (i = Mth.clamp(this.cursor, 0, this.value.length() - 1); i < this.value.length() && !Character.isWhitespace(this.value.charAt(i)); ++i) {
-            }
+            for (i = Mth.clamp(this.cursor, 0, this.value.length() - 1); i < this.value.length() && !Character.isWhitespace(this.value.charAt(i)); ++i) {}
 
             while (i < this.value.length() && Character.isWhitespace(this.value.charAt(i))) {
                 ++i;
@@ -316,8 +316,7 @@ public class MultilineTextField {
 
     private int getWordEndPosition(int p_240093_) {
         int i;
-        for (i = p_240093_; i < this.value.length() && !Character.isWhitespace(this.value.charAt(i)); ++i) {
-        }
+        for (i = p_240093_; i < this.value.length() && !Character.isWhitespace(this.value.charAt(i)); ++i) {}
 
         return i;
     }
@@ -333,9 +332,16 @@ public class MultilineTextField {
         if (this.value.isEmpty()) {
             this.displayLines.add(MultilineTextField.StringView.EMPTY);
         } else {
-            this.font.getSplitter().splitLines(this.value, this.width, Style.EMPTY, false, (p_239846_, p_239847_, p_239848_) -> {
-                this.displayLines.add(new MultilineTextField.StringView(p_239847_, p_239848_));
-            });
+            this.font
+                    .getSplitter()
+                    .splitLines(
+                            this.value,
+                            this.width,
+                            Style.EMPTY,
+                            false,
+                            (p_239846_, p_239847_, p_239848_) -> {
+                                this.displayLines.add(new MultilineTextField.StringView(p_239847_, p_239848_));
+                            });
             if (this.value.charAt(this.value.length() - 1) == '\n') {
                 this.displayLines.add(new MultilineTextField.StringView(this.value.length(), this.value.length()));
             }

@@ -54,8 +54,10 @@ public interface Recipe<C extends Container> {
 
     default boolean isIncomplete() {
         NonNullList<Ingredient> nonnulllist = this.getIngredients();
-        return nonnulllist.isEmpty() || nonnulllist.stream().anyMatch((p_151268_) -> {
-            return p_151268_.getItems().length == 0;
-        });
+        return nonnulllist.isEmpty()
+                || nonnulllist.stream()
+                        .anyMatch(p_151268_ -> {
+                            return p_151268_.getItems().length == 0;
+                        });
     }
 }

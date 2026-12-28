@@ -1,7 +1,5 @@
 package net.minecraft.world.level.levelgen.structure.pieces;
 
-import java.util.Optional;
-import java.util.function.Predicate;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.QuartPos;
@@ -16,24 +14,37 @@ import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
+import java.util.Optional;
+import java.util.function.Predicate;
+
 @FunctionalInterface
 public interface PieceGeneratorSupplier<C extends FeatureConfiguration> {
     Optional<PieceGenerator<C>> createGenerator(PieceGeneratorSupplier.Context<C> pContext);
 
     static <C extends FeatureConfiguration> PieceGeneratorSupplier<C> simple(Predicate<PieceGeneratorSupplier.Context<C>> p_197350_, PieceGenerator<C> p_197351_) {
         Optional<PieceGenerator<C>> optional = Optional.of(p_197351_);
-        return (p_197344_) -> {
+        return p_197344_ -> {
             return p_197350_.test(p_197344_) ? optional : Optional.empty();
         };
     }
 
     static <C extends FeatureConfiguration> Predicate<PieceGeneratorSupplier.Context<C>> checkForBiomeOnTop(Heightmap.Types p_197346_) {
-        return (p_197340_) -> {
+        return p_197340_ -> {
             return p_197340_.validBiomeOnTop(p_197346_);
         };
     }
 
-    public static record Context<C extends FeatureConfiguration>(ChunkGenerator chunkGenerator, BiomeSource biomeSource, RandomState randomState, long seed, ChunkPos chunkPos, C config, LevelHeightAccessor heightAccessor, Predicate<Holder<Biome>> validBiome, StructureTemplateManager structureTemplateManager, RegistryAccess registryAccess) {
+    public static record Context<C extends FeatureConfiguration>(
+            ChunkGenerator chunkGenerator,
+            BiomeSource biomeSource,
+            RandomState randomState,
+            long seed,
+            ChunkPos chunkPos,
+            C config,
+            LevelHeightAccessor heightAccessor,
+            Predicate<Holder<Biome>> validBiome,
+            StructureTemplateManager structureTemplateManager,
+            RegistryAccess registryAccess) {
         public boolean validBiomeOnTop(Heightmap.Types p_197381_) {
             Int1088 i = this.chunkPos.getMiddleBlockX();
             Int1088 j = this.chunkPos.getMiddleBlockZ();

@@ -1,13 +1,16 @@
 package net.minecraft.server.bossevents;
 
 import com.google.common.collect.Maps;
-import java.util.Collection;
-import java.util.Map;
-import javax.annotation.Nullable;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+
+import java.util.Collection;
+import java.util.Map;
+
+import javax.annotation.Nullable;
 
 public class CustomBossEvents {
     private final Map<ResourceLocation, CustomBossEvent> events = Maps.newHashMap();

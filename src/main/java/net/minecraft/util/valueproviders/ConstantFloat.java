@@ -3,18 +3,35 @@ package net.minecraft.util.valueproviders;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import net.minecraft.util.RandomSource;
 
 public class ConstantFloat extends FloatProvider {
     public static final ConstantFloat ZERO = new ConstantFloat(0.0F);
-    public static final Codec<ConstantFloat> CODEC = Codec.either(Codec.FLOAT, RecordCodecBuilder.<ConstantFloat>create((p_146465_) -> {
-                                                              return p_146465_.group(Codec.FLOAT.fieldOf("value").forGetter((p_146473_) -> {
-                                                                                  return p_146473_.value;
-                                                                              }))
-                                                                      .apply(p_146465_, ConstantFloat::new);
-                                                          })).xmap((p_146463_) -> { return p_146463_.map(ConstantFloat::of, (p_146470_) -> {
-                                                                                        return p_146470_;
-                                                                                    }); }, (p_146461_) -> { return Either.left(p_146461_.value); });
+    public static final Codec<ConstantFloat> CODEC =
+            Codec.either(
+                            Codec.FLOAT,
+                            RecordCodecBuilder.<ConstantFloat>create(p_146465_ -> {
+                                return p_146465_
+                                        .group(
+                                                Codec.FLOAT
+                                                        .fieldOf("value")
+                                                        .forGetter(p_146473_ -> {
+                                                            return p_146473_.value;
+                                                        }))
+                                        .apply(p_146465_, ConstantFloat::new);
+                            }))
+                    .xmap(
+                            p_146463_ -> {
+                                return p_146463_.map(
+                                        ConstantFloat::of,
+                                        p_146470_ -> {
+                                            return p_146470_;
+                                        });
+                            },
+                            p_146461_ -> {
+                                return Either.left(p_146461_.value);
+                            });
     private final float value;
 
     public static ConstantFloat of(float p_146459_) {

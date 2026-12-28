@@ -1,17 +1,18 @@
 package net.minecraft.world.level.saveddata.maps;
 
-import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+
+import java.util.Objects;
+
+import javax.annotation.Nullable;
 
 public class MapDecoration {
     private final MapDecoration.Type type;
     private final byte x;
     private final byte y;
     private final byte rot;
-    @Nullable
-    private final Component name;
+    @Nullable private final Component name;
 
     public MapDecoration(MapDecoration.Type pType, byte pX, byte pY, byte pRot, @Nullable Component pName) {
         this.type = pType;

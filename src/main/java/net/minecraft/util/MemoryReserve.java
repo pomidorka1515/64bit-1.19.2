@@ -3,8 +3,7 @@ package net.minecraft.util;
 import javax.annotation.Nullable;
 
 public class MemoryReserve {
-    @Nullable
-    private static byte[] reserve = null;
+    @Nullable private static byte[] reserve = null;
 
     public static void allocate() {
         reserve = new byte[10485760];

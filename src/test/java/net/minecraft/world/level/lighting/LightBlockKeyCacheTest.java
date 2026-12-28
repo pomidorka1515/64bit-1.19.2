@@ -1,13 +1,15 @@
 package net.minecraft.world.level.lighting;
 
+import static org.junit.jupiter.api.Assertions.*;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
+
+import org.junit.jupiter.api.Test;
+
 import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class LightBlockKeyCacheTest {
     private static volatile BlockPos sink;
@@ -36,8 +38,7 @@ class LightBlockKeyCacheTest {
     void highLimbsAndLocalAddressesNeverAlias() {
         LightBlockKeyCache cache = new LightBlockKeyCache();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.MIN, Int1088.MAX,
-                Int1088.ONE.shiftLeftSaturated(160), Int1088.ONE.shiftLeftSaturated(1024).negate()}) {
+        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.MIN, Int1088.MAX, Int1088.ONE.shiftLeftSaturated(160), Int1088.ONE.shiftLeftSaturated(1024).negate()}) {
             for (int local = 0; local < 4096; ++local) {
                 BlockPos expected = new BlockPos(base, 0, base).offset(local >> 8, local & 15, local >> 4 & 15);
                 BlockPos actual = cache.immutable(cursor.set(expected));

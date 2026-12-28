@@ -3,8 +3,7 @@ package net.minecraft.network.chat;
 import javax.annotation.Nullable;
 
 public class ChatPreviewCache {
-    @Nullable
-    private ChatPreviewCache.Result result;
+    @Nullable private ChatPreviewCache.Result result;
 
     public void set(String pQuery, Component pPreview) {
         this.result = new ChatPreviewCache.Result(pQuery, pPreview);

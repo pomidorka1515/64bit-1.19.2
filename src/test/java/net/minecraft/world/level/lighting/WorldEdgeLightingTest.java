@@ -1,5 +1,7 @@
 package net.minecraft.world.level.lighting;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
@@ -8,15 +10,20 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LightChunkGetter;
+
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 class WorldEdgeLightingTest {
-    private static final LightChunkGetter NO_CHUNKS = new LightChunkGetter() {
-        public BlockGetter getChunkForLighting(Int1088 x, Int1088 z) { return null; }
-        public BlockGetter getLevel() { return null; }
-    };
+    private static final LightChunkGetter NO_CHUNKS =
+            new LightChunkGetter() {
+                public BlockGetter getChunkForLighting(Int1088 x, Int1088 z) {
+                    return null;
+                }
+
+                public BlockGetter getLevel() {
+                    return null;
+                }
+            };
 
     @Test
     void sectionEdgeChecksNeverConnectOppositeWorldEdges() {

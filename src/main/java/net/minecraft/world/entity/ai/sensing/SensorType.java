@@ -1,12 +1,13 @@
 package net.minecraft.world.entity.ai.sensing;
 
-import java.util.function.Supplier;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.axolotl.AxolotlAi;
 import net.minecraft.world.entity.animal.frog.FrogAi;
 import net.minecraft.world.entity.animal.goat.GoatAi;
+
+import java.util.function.Supplier;
 
 public class SensorType<U extends Sensor<?>> {
     public static final SensorType<DummySensor> DUMMY = register("dummy", DummySensor::new);
@@ -24,15 +25,24 @@ public class SensorType<U extends Sensor<?>> {
     public static final SensorType<HoglinSpecificSensor> HOGLIN_SPECIFIC_SENSOR = register("hoglin_specific_sensor", HoglinSpecificSensor::new);
     public static final SensorType<AdultSensor> NEAREST_ADULT = register("nearest_adult", AdultSensor::new);
     public static final SensorType<AxolotlAttackablesSensor> AXOLOTL_ATTACKABLES = register("axolotl_attackables", AxolotlAttackablesSensor::new);
-    public static final SensorType<TemptingSensor> AXOLOTL_TEMPTATIONS = register("axolotl_temptations", () -> {
-        return new TemptingSensor(AxolotlAi.getTemptations());
-    });
-    public static final SensorType<TemptingSensor> GOAT_TEMPTATIONS = register("goat_temptations", () -> {
-        return new TemptingSensor(GoatAi.getTemptations());
-    });
-    public static final SensorType<TemptingSensor> FROG_TEMPTATIONS = register("frog_temptations", () -> {
-        return new TemptingSensor(FrogAi.getTemptations());
-    });
+    public static final SensorType<TemptingSensor> AXOLOTL_TEMPTATIONS =
+            register(
+                    "axolotl_temptations",
+                    () -> {
+                        return new TemptingSensor(AxolotlAi.getTemptations());
+                    });
+    public static final SensorType<TemptingSensor> GOAT_TEMPTATIONS =
+            register(
+                    "goat_temptations",
+                    () -> {
+                        return new TemptingSensor(GoatAi.getTemptations());
+                    });
+    public static final SensorType<TemptingSensor> FROG_TEMPTATIONS =
+            register(
+                    "frog_temptations",
+                    () -> {
+                        return new TemptingSensor(FrogAi.getTemptations());
+                    });
     public static final SensorType<FrogAttackablesSensor> FROG_ATTACKABLES = register("frog_attackables", FrogAttackablesSensor::new);
     public static final SensorType<IsInWaterSensor> IS_IN_WATER = register("is_in_water", IsInWaterSensor::new);
     public static final SensorType<WardenEntitySensor> WARDEN_ENTITY_SENSOR = register("warden_entity_sensor", WardenEntitySensor::new);

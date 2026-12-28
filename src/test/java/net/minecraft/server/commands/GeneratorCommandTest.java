@@ -1,14 +1,19 @@
 package net.minecraft.server.commands;
 
 import static org.junit.jupiter.api.Assertions.*;
+
 import com.mojang.brigadier.CommandDispatcher;
-import java.util.Set;
-import java.util.stream.Collectors;
+
 import net.minecraft.commands.CommandSourceStack;
+
 import org.junit.jupiter.api.Test;
 
+import java.util.Set;
+import java.util.stream.Collectors;
+
 class GeneratorCommandTest {
-    @Test void exposesOnlyIndependentApprovedArguments() {
+    @Test
+    void exposesOnlyIndependentApprovedArguments() {
         var dispatcher = new CommandDispatcher<CommandSourceStack>();
         GeneratorCommand.register(dispatcher);
         assertNull(dispatcher.getRoot().getChild("farlands"));

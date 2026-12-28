@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.structure.pools;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.Registry;
 
 public interface StructurePoolElementType<P extends StructurePoolElement> {
@@ -13,8 +14,11 @@ public interface StructurePoolElementType<P extends StructurePoolElement> {
     Codec<P> codec();
 
     static <P extends StructurePoolElement> StructurePoolElementType<P> register(String pName, Codec<P> pCodec) {
-        return Registry.register(Registry.STRUCTURE_POOL_ELEMENT, pName, () -> {
-            return pCodec;
-        });
+        return Registry.register(
+                Registry.STRUCTURE_POOL_ELEMENT,
+                pName,
+                () -> {
+                    return pCodec;
+                });
     }
 }

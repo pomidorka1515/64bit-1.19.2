@@ -1,7 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.Optional;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
@@ -13,6 +13,8 @@ import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.level.pathfinder.Path;
+
+import java.util.Optional;
 
 public class YieldJobSite extends Behavior<Villager> {
     private final float speedModifier;
@@ -34,11 +36,15 @@ public class YieldJobSite extends Behavior<Villager> {
         BlockPos blockpos = pEntity.getBrain().getMemory(MemoryModuleType.POTENTIAL_JOB_SITE).get().pos();
         Optional<Holder<PoiType>> optional = pLevel.getPoiManager().getType(blockpos);
         if (optional.isPresent()) {
-            BehaviorUtils.getNearbyVillagersWithCondition(pEntity, (p_24874_) -> {
-                             return this.nearbyWantsJobsite(optional.get(), p_24874_, blockpos);
-                         }).findFirst().ifPresent((p_24860_) -> {
-                this.yieldJobSite(pLevel, pEntity, p_24860_, blockpos, p_24860_.getBrain().getMemory(MemoryModuleType.JOB_SITE).isPresent());
-            });
+            BehaviorUtils.getNearbyVillagersWithCondition(
+                            pEntity,
+                            p_24874_ -> {
+                                return this.nearbyWantsJobsite(optional.get(), p_24874_, blockpos);
+                            })
+                    .findFirst()
+                    .ifPresent(p_24860_ -> {
+                        this.yieldJobSite(pLevel, pEntity, p_24860_, blockpos, p_24860_.getBrain().getMemory(MemoryModuleType.JOB_SITE).isPresent());
+                    });
         }
     }
 

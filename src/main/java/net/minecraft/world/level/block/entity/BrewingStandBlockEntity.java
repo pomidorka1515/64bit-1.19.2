@@ -1,7 +1,5 @@
 package net.minecraft.world.level.block.entity;
 
-import java.util.Arrays;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -23,6 +21,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BrewingStandBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.Arrays;
+
+import javax.annotation.Nullable;
+
 public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
     private static final int INGREDIENT_SLOT = 3;
     private static final int FUEL_SLOT = 4;
@@ -38,32 +40,33 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
     private boolean[] lastPotionCount;
     private Item ingredient;
     int fuel;
-    protected final ContainerData dataAccess = new ContainerData() {
-        public int get(int p_59038_) {
-            switch (p_59038_) {
-                case 0:
-                    return BrewingStandBlockEntity.this.brewTime;
-                case 1:
-                    return BrewingStandBlockEntity.this.fuel;
-                default:
-                    return 0;
-            }
-        }
+    protected final ContainerData dataAccess =
+            new ContainerData() {
+                public int get(int p_59038_) {
+                    switch (p_59038_) {
+                        case 0:
+                            return BrewingStandBlockEntity.this.brewTime;
+                        case 1:
+                            return BrewingStandBlockEntity.this.fuel;
+                        default:
+                            return 0;
+                    }
+                }
 
-        public void set(int p_59040_, int p_59041_) {
-            switch (p_59040_) {
-                case 0:
-                    BrewingStandBlockEntity.this.brewTime = p_59041_;
-                    break;
-                case 1:
-                    BrewingStandBlockEntity.this.fuel = p_59041_;
-            }
-        }
+                public void set(int p_59040_, int p_59041_) {
+                    switch (p_59040_) {
+                        case 0:
+                            BrewingStandBlockEntity.this.brewTime = p_59041_;
+                            break;
+                        case 1:
+                            BrewingStandBlockEntity.this.fuel = p_59041_;
+                    }
+                }
 
-        public int getCount() {
-            return 2;
-        }
-    };
+                public int getCount() {
+                    return 2;
+                }
+            };
 
     public BrewingStandBlockEntity(BlockPos pPos, BlockState pState) {
         super(BlockEntityType.BREWING_STAND, pPos, pState);

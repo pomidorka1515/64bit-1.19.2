@@ -3,25 +3,33 @@ package net.minecraft.client.gui.font.glyphs;
 import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.font.SheetGlyphInfo;
 import com.mojang.blaze3d.platform.NativeImage;
-import java.util.function.Function;
-import java.util.function.Supplier;
+
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 @OnlyIn(Dist.CLIENT)
 public enum SpecialGlyphs implements GlyphInfo {
     WHITE(() -> {
-        return generate(5, 8, (p_232613_, p_232614_) -> {
-            return -1;
-        });
+        return generate(
+                5,
+                8,
+                (p_232613_, p_232614_) -> {
+                    return -1;
+                });
     }),
     MISSING(() -> {
         int i = 5;
         int j = 8;
-        return generate(5, 8, (p_232606_, p_232607_) -> {
-            boolean flag = p_232606_ == 0 || p_232606_ + 1 == 5 || p_232607_ == 0 || p_232607_ + 1 == 8;
-            return flag ? -1 : 0;
-        });
+        return generate(
+                5,
+                8,
+                (p_232606_, p_232607_) -> {
+                    boolean flag = p_232606_ == 0 || p_232606_ + 1 == 5 || p_232607_ == 0 || p_232607_ + 1 == 8;
+                    return flag ? -1 : 0;
+                });
     });
 
     final NativeImage image;
@@ -48,27 +56,28 @@ public enum SpecialGlyphs implements GlyphInfo {
     }
 
     public BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> p_232616_) {
-        return p_232616_.apply(new SheetGlyphInfo() {
-            public int getPixelWidth() {
-                return SpecialGlyphs.this.image.getWidth();
-            }
+        return p_232616_.apply(
+                new SheetGlyphInfo() {
+                    public int getPixelWidth() {
+                        return SpecialGlyphs.this.image.getWidth();
+                    }
 
-            public int getPixelHeight() {
-                return SpecialGlyphs.this.image.getHeight();
-            }
+                    public int getPixelHeight() {
+                        return SpecialGlyphs.this.image.getHeight();
+                    }
 
-            public float getOversample() {
-                return 1.0F;
-            }
+                    public float getOversample() {
+                        return 1.0F;
+                    }
 
-            public void upload(int p_232629_, int p_232630_) {
-                SpecialGlyphs.this.image.upload(0, p_232629_, p_232630_, false);
-            }
+                    public void upload(int p_232629_, int p_232630_) {
+                        SpecialGlyphs.this.image.upload(0, p_232629_, p_232630_, false);
+                    }
 
-            public boolean isColored() {
-                return true;
-            }
-        });
+                    public boolean isColored() {
+                        return true;
+                    }
+                });
     }
 
     @FunctionalInterface

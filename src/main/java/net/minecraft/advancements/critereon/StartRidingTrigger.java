@@ -1,6 +1,7 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -16,9 +17,11 @@ public class StartRidingTrigger extends SimpleCriterionTrigger<StartRidingTrigge
     }
 
     public void trigger(ServerPlayer pPlayer) {
-        this.trigger(pPlayer, (p_160394_) -> {
-            return true;
-        });
+        this.trigger(
+                pPlayer,
+                p_160394_ -> {
+                    return true;
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {

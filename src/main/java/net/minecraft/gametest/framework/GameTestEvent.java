@@ -3,8 +3,7 @@ package net.minecraft.gametest.framework;
 import javax.annotation.Nullable;
 
 class GameTestEvent {
-    @Nullable
-    public final Long expectedDelay;
+    @Nullable public final Long expectedDelay;
     public final Runnable assertion;
 
     private GameTestEvent(@Nullable Long pExpectedDelay, Runnable pAssertion) {

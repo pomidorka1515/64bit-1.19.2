@@ -1,9 +1,5 @@
 package net.minecraft.client.gui.screens.recipebook;
 
-import java.util.Iterator;
-import java.util.List;
-import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
@@ -13,10 +9,15 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Iterator;
+import java.util.List;
+import java.util.Set;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public abstract class AbstractFurnaceRecipeBookComponent extends RecipeBookComponent {
-    @Nullable
-    private Ingredient fuels;
+    @Nullable private Ingredient fuels;
 
     protected void initFilterButtonTextures() {
         this.filterButton.initTextureValues(152, 182, 28, 18, RECIPE_BOOK_LOCATION);

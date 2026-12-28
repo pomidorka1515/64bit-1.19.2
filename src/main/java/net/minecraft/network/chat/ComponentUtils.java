@@ -5,16 +5,19 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.Message;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.DataFixUtils;
-import java.util.Collection;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Function;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.entity.Entity;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
+
+import javax.annotation.Nullable;
 
 public class ComponentUtils {
     public static final String DEFAULT_SEPARATOR_TEXT = ", ";
@@ -74,9 +77,11 @@ public class ComponentUtils {
     }
 
     public static Component formatList(Collection<String> pElements) {
-        return formatAndSortList(pElements, (p_130742_) -> {
-            return Component.literal(p_130742_).withStyle(ChatFormatting.GREEN);
-        });
+        return formatAndSortList(
+                pElements,
+                p_130742_ -> {
+                    return Component.literal(p_130742_).withStyle(ChatFormatting.GREEN);
+                });
     }
 
     public static <T extends Comparable<T>> Component formatAndSortList(Collection<T> pElements, Function<T, Component> pComponentExtractor) {

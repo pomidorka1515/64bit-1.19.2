@@ -7,18 +7,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.text.DecimalFormat;
-import java.text.DecimalFormatSymbols;
-import java.util.Collection;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
-import java.util.function.Consumer;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -68,26 +57,53 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
+
 import org.slf4j.Logger;
 
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.Collection;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
+
 public final class ItemStack {
-    public static final Codec<ItemStack> CODEC = RecordCodecBuilder.create((p_41697_) -> {
-        return p_41697_.group(Registry.ITEM.byNameCodec().fieldOf("id").forGetter((p_150946_) -> {
-                           return p_150946_.item;
-                       }),
-                               Codec.INT.fieldOf("Count").forGetter((p_150941_) -> {
-                                   return p_150941_.count;
-                               }),
-                               CompoundTag.CODEC.optionalFieldOf("tag").forGetter((p_150939_) -> {
-                                   return Optional.ofNullable(p_150939_.tag);
-                               }))
-                .apply(p_41697_, ItemStack::new);
-    });
+    public static final Codec<ItemStack> CODEC =
+            RecordCodecBuilder.create(p_41697_ -> {
+                return p_41697_.group(
+                                Registry.ITEM
+                                        .byNameCodec()
+                                        .fieldOf("id")
+                                        .forGetter(p_150946_ -> {
+                                            return p_150946_.item;
+                                        }),
+                                Codec.INT
+                                        .fieldOf("Count")
+                                        .forGetter(p_150941_ -> {
+                                            return p_150941_.count;
+                                        }),
+                                CompoundTag.CODEC
+                                        .optionalFieldOf("tag")
+                                        .forGetter(p_150939_ -> {
+                                            return Optional.ofNullable(p_150939_.tag);
+                                        }))
+                        .apply(p_41697_, ItemStack::new);
+            });
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final ItemStack EMPTY = new ItemStack((Item) null);
-    public static final DecimalFormat ATTRIBUTE_MODIFIER_FORMAT = Util.make(new DecimalFormat("#.##"), (p_41704_) -> {
-        p_41704_.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
-    });
+    public static final DecimalFormat ATTRIBUTE_MODIFIER_FORMAT =
+            Util.make(
+                    new DecimalFormat("#.##"),
+                    p_41704_ -> {
+                        p_41704_.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
+                    });
     public static final String TAG_ENCH = "Enchantments";
     public static final String TAG_DISPLAY = "display";
     public static final String TAG_DISPLAY_NAME = "Name";
@@ -103,18 +119,17 @@ public final class ItemStack {
     private static final Style LORE_STYLE = Style.EMPTY.withColor(ChatFormatting.DARK_PURPLE).withItalic(true);
     private int count;
     private int popTime;
-    /** @deprecated */
-    @Deprecated
-    private final Item item;
-    @Nullable
-    private CompoundTag tag;
+
+    /**
+     * @deprecated
+     */
+    @Deprecated private final Item item;
+
+    @Nullable private CompoundTag tag;
     private boolean emptyCacheFlag;
-    @Nullable
-    private Entity entityRepresentation;
-    @Nullable
-    private AdventureModeCheck adventureBreakCheck;
-    @Nullable
-    private AdventureModeCheck adventurePlaceCheck;
+    @Nullable private Entity entityRepresentation;
+    @Nullable private AdventureModeCheck adventureBreakCheck;
+    @Nullable private AdventureModeCheck adventurePlaceCheck;
 
     public Optional<TooltipComponent> getTooltipImage() {
         return this.getItem().getTooltipImage(this);
@@ -695,12 +710,21 @@ public final class ItemStack {
                         }
 
                         if (flag) {
-                            list.add(Component.literal(" ").append(Component.translatable("attribute.modifier.equals." + attributemodifier.getOperation().toValue(), ATTRIBUTE_MODIFIER_FORMAT.format(d1), Component.translatable(entry.getKey().getDescriptionId()))).withStyle(ChatFormatting.DARK_GREEN));
+                            list.add(
+                                    Component.literal(" ")
+                                            .append(
+                                                    Component.translatable(
+                                                            "attribute.modifier.equals." + attributemodifier.getOperation().toValue(), ATTRIBUTE_MODIFIER_FORMAT.format(d1), Component.translatable(entry.getKey().getDescriptionId())))
+                                            .withStyle(ChatFormatting.DARK_GREEN));
                         } else if (d0 > 0.0D) {
-                            list.add(Component.translatable("attribute.modifier.plus." + attributemodifier.getOperation().toValue(), ATTRIBUTE_MODIFIER_FORMAT.format(d1), Component.translatable(entry.getKey().getDescriptionId())).withStyle(ChatFormatting.BLUE));
+                            list.add(
+                                    Component.translatable("attribute.modifier.plus." + attributemodifier.getOperation().toValue(), ATTRIBUTE_MODIFIER_FORMAT.format(d1), Component.translatable(entry.getKey().getDescriptionId()))
+                                            .withStyle(ChatFormatting.BLUE));
                         } else if (d0 < 0.0D) {
                             d1 *= -1.0D;
-                            list.add(Component.translatable("attribute.modifier.take." + attributemodifier.getOperation().toValue(), ATTRIBUTE_MODIFIER_FORMAT.format(d1), Component.translatable(entry.getKey().getDescriptionId())).withStyle(ChatFormatting.RED));
+                            list.add(
+                                    Component.translatable("attribute.modifier.take." + attributemodifier.getOperation().toValue(), ATTRIBUTE_MODIFIER_FORMAT.format(d1), Component.translatable(entry.getKey().getDescriptionId()))
+                                            .withStyle(ChatFormatting.RED));
                         }
                     }
                 }
@@ -767,18 +791,28 @@ public final class ItemStack {
     public static void appendEnchantmentNames(List<Component> pTooltipComponents, ListTag pStoredEnchantments) {
         for (int i = 0; i < pStoredEnchantments.size(); ++i) {
             CompoundTag compoundtag = pStoredEnchantments.getCompound(i);
-            Registry.ENCHANTMENT.getOptional(EnchantmentHelper.getEnchantmentId(compoundtag)).ifPresent((p_41708_) -> {
-                pTooltipComponents.add(p_41708_.getFullname(EnchantmentHelper.getEnchantmentLevel(compoundtag)));
-            });
+            Registry.ENCHANTMENT
+                    .getOptional(EnchantmentHelper.getEnchantmentId(compoundtag))
+                    .ifPresent(p_41708_ -> {
+                        pTooltipComponents.add(p_41708_.getFullname(EnchantmentHelper.getEnchantmentLevel(compoundtag)));
+                    });
         }
     }
 
     private static Collection<Component> expandBlockState(String pStateString) {
         try {
-            return BlockStateParser.parseForTesting(Registry.BLOCK, pStateString, true).map((p_220162_) -> { return Lists.newArrayList(p_220162_.blockState().getBlock().getName().withStyle(ChatFormatting.DARK_GRAY)); }, (p_220164_) -> { return p_220164_.tag().stream().map((p_220172_) -> {
-                                                                                                                                                                                                                                                                            return p_220172_.value().getName().withStyle(ChatFormatting.DARK_GRAY);
-                                                                                                                                                                                                                                                                        })
-                                                                                                                                                                                                                                                 .collect(Collectors.toList()); });
+            return BlockStateParser.parseForTesting(Registry.BLOCK, pStateString, true)
+                    .map(
+                            p_220162_ -> {
+                                return Lists.newArrayList(p_220162_.blockState().getBlock().getName().withStyle(ChatFormatting.DARK_GRAY));
+                            },
+                            p_220164_ -> {
+                                return p_220164_.tag().stream()
+                                        .map(p_220172_ -> {
+                                            return p_220172_.value().getName().withStyle(ChatFormatting.DARK_GRAY);
+                                        })
+                                        .collect(Collectors.toList());
+                            });
         } catch (CommandSyntaxException commandsyntaxexception) {
             return Lists.newArrayList(Component.literal("missingno").withStyle(ChatFormatting.DARK_GRAY));
         }
@@ -897,9 +931,11 @@ public final class ItemStack {
 
         MutableComponent mutablecomponent1 = ComponentUtils.wrapInSquareBrackets(mutablecomponent);
         if (!this.emptyCacheFlag) {
-            mutablecomponent1.withStyle(this.getRarity().color).withStyle((p_220170_) -> {
-                return p_220170_.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_ITEM, new HoverEvent.ItemStackInfo(this)));
-            });
+            mutablecomponent1
+                    .withStyle(this.getRarity().color)
+                    .withStyle(p_220170_ -> {
+                        return p_220170_.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_ITEM, new HoverEvent.ItemStackInfo(this)));
+                    });
         }
 
         return mutablecomponent1;

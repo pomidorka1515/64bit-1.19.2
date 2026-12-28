@@ -3,23 +3,30 @@ package net.minecraft.world.level.levelgen.feature.stateproviders;
 import com.mojang.datafixers.Products;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
+import java.util.List;
+
 public class NoiseProvider extends NoiseBasedStateProvider {
-    public static final Codec<NoiseProvider> CODEC = RecordCodecBuilder.create((p_191462_) -> {
-        return noiseProviderCodec(p_191462_).apply(p_191462_, NoiseProvider::new);
-    });
+    public static final Codec<NoiseProvider> CODEC =
+            RecordCodecBuilder.create(p_191462_ -> {
+                return noiseProviderCodec(p_191462_).apply(p_191462_, NoiseProvider::new);
+            });
     protected final List<BlockState> states;
 
     protected static <P extends NoiseProvider> Products.P4<RecordCodecBuilder.Mu<P>, Long, NormalNoise.NoiseParameters, Float, List<BlockState>> noiseProviderCodec(RecordCodecBuilder.Instance<P> p_191460_) {
-        return noiseCodec(p_191460_).and(Codec.list(BlockState.CODEC).fieldOf("states").forGetter((p_191448_) -> {
-            return p_191448_.states;
-        }));
+        return noiseCodec(p_191460_)
+                .and(
+                        Codec.list(BlockState.CODEC)
+                                .fieldOf("states")
+                                .forGetter(p_191448_ -> {
+                                    return p_191448_.states;
+                                }));
     }
 
     public NoiseProvider(long p_191442_, NormalNoise.NoiseParameters p_191443_, float p_191444_, List<BlockState> p_191445_) {

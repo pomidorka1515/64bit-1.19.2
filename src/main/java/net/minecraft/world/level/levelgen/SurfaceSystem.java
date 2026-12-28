@@ -1,8 +1,5 @@
 package net.minecraft.world.level.levelgen;
 
-import java.util.Arrays;
-import java.util.Optional;
-import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Int1088;
@@ -26,6 +23,10 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import net.minecraft.world.level.levelgen.synth.PreciseNoiseCoordinate;
 import net.minecraft.world.level.levelgen.synth.WorldgenCoordinate;
 import net.minecraft.world.level.material.Material;
+
+import java.util.Arrays;
+import java.util.Optional;
+import java.util.function.Function;
 
 public class SurfaceSystem {
     private static final BlockState WHITE_TERRACOTTA = Blocks.WHITE_TERRACOTTA.defaultBlockState();
@@ -67,33 +68,34 @@ public class SurfaceSystem {
         this.icebergSurfaceNoise = pRandomState.getOrCreateNoise(Noises.ICEBERG_SURFACE);
     }
 
-    public void buildSurface(RandomState p_224649_, BiomeManager p_224650_, Registry<Biome> p_224651_, boolean p_224652_, WorldGenerationContext p_224653_, final ChunkAccess p_224654_, NoiseChunk p_224655_, SurfaceRules.RuleSource p_224656_) {
+    public void buildSurface(
+            RandomState p_224649_, BiomeManager p_224650_, Registry<Biome> p_224651_, boolean p_224652_, WorldGenerationContext p_224653_, final ChunkAccess p_224654_, NoiseChunk p_224655_, SurfaceRules.RuleSource p_224656_) {
         final BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
         final ChunkPos chunkpos = p_224654_.getPos();
         LevelHeightAccessor heightAccessor = p_224654_.getHeightAccessorForGeneration();
         int minBuildHeight = heightAccessor.getMinBuildHeight();
         int maxBuildHeight = heightAccessor.getMaxBuildHeight();
-        BlockColumn blockcolumn = new BlockColumn() {
-            public BlockState getBlock(int p_190006_) {
-                return p_224654_.getBlockState(blockpos$mutableblockpos.setY(p_190006_));
-            }
-
-            public void setBlock(int p_190008_, BlockState p_190009_) {
-                LevelHeightAccessor levelheightaccessor = p_224654_.getHeightAccessorForGeneration();
-                if (p_190008_ >= levelheightaccessor.getMinBuildHeight() && p_190008_ < levelheightaccessor.getMaxBuildHeight()) {
-                    p_224654_.setBlockState(blockpos$mutableblockpos.setY(p_190008_), p_190009_, false);
-                    if (!p_190009_.getFluidState().isEmpty()) {
-                        p_224654_.markPosForPostprocessing(blockpos$mutableblockpos);
+        BlockColumn blockcolumn =
+                new BlockColumn() {
+                    public BlockState getBlock(int p_190006_) {
+                        return p_224654_.getBlockState(blockpos$mutableblockpos.setY(p_190006_));
                     }
-                }
-            }
 
-            public String toString() {
-                return "ChunkBlockColumn " + chunkpos;
-            }
-        };
-        SurfaceRules.Context surfacerules$context = new SurfaceRules.Context(this, p_224649_, p_224654_, p_224655_,
-                p_224650_::getBiome, p_224651_, p_224653_);
+                    public void setBlock(int p_190008_, BlockState p_190009_) {
+                        LevelHeightAccessor levelheightaccessor = p_224654_.getHeightAccessorForGeneration();
+                        if (p_190008_ >= levelheightaccessor.getMinBuildHeight() && p_190008_ < levelheightaccessor.getMaxBuildHeight()) {
+                            p_224654_.setBlockState(blockpos$mutableblockpos.setY(p_190008_), p_190009_, false);
+                            if (!p_190009_.getFluidState().isEmpty()) {
+                                p_224654_.markPosForPostprocessing(blockpos$mutableblockpos);
+                            }
+                        }
+                    }
+
+                    public String toString() {
+                        return "ChunkBlockColumn " + chunkpos;
+                    }
+                };
+        SurfaceRules.Context surfacerules$context = new SurfaceRules.Context(this, p_224649_, p_224654_, p_224655_, p_224650_::getBiome, p_224651_, p_224653_);
         SurfaceRules.SurfaceRule surfacerules$surfacerule = p_224656_.apply(surfacerules$context);
         BlockPos.MutableBlockPos blockpos$mutableblockpos1 = new BlockPos.MutableBlockPos();
 
@@ -142,8 +144,7 @@ public class SurfaceSystem {
                                     k2 = WorldBounds.addSaturated(j3, 1);
                                     break;
                                 }
-                                if (j3 == l2)
-                                    break;
+                                if (j3 == l2) break;
                             }
                         }
 
@@ -157,8 +158,7 @@ public class SurfaceSystem {
                             }
                         }
                     }
-                    if (i3 == l2)
-                        break;
+                    if (i3 == l2) break;
                 }
 
                 if (holder.is(Biomes.FROZEN_OCEAN) || holder.is(Biomes.DEEP_FROZEN_OCEAN)) {
@@ -169,15 +169,12 @@ public class SurfaceSystem {
     }
 
     protected int getSurfaceDepth(long p_189928_, long p_189929_) {
-        return SurfaceArithmetic.depth(sampleNoise(this.surfaceNoise, p_189928_, 1.0D, p_189929_),
-                this.noiseRandom.at(p_189928_, 0, p_189929_).nextDouble());
+        return SurfaceArithmetic.depth(sampleNoise(this.surfaceNoise, p_189928_, 1.0D, p_189929_), this.noiseRandom.at(p_189928_, 0, p_189929_).nextDouble());
     }
 
     protected int getSurfaceDepth(Int1088 x, Int1088 z) {
-        if (x.fitsLong() && z.fitsLong())
-            return this.getSurfaceDepth(x.limb(0), z.limb(0));
-        return SurfaceArithmetic.depth(sampleNoise(this.surfaceNoise, x, 1.0D, z),
-                this.noiseRandom.at(x, 0, z).nextDouble());
+        if (x.fitsLong() && z.fitsLong()) return this.getSurfaceDepth(x.limb(0), z.limb(0));
+        return SurfaceArithmetic.depth(sampleNoise(this.surfaceNoise, x, 1.0D, z), this.noiseRandom.at(x, 0, z).nextDouble());
     }
 
     protected double getSurfaceSecondary(long p_202190_, long p_202191_) {
@@ -185,8 +182,7 @@ public class SurfaceSystem {
     }
 
     protected double getSurfaceSecondary(Int1088 x, Int1088 z) {
-        if (x.fitsLong() && z.fitsLong())
-            return this.getSurfaceSecondary(x.limb(0), z.limb(0));
+        if (x.fitsLong() && z.fitsLong()) return this.getSurfaceSecondary(x.limb(0), z.limb(0));
         return SurfaceArithmetic.noise(sampleNoise(this.surfaceSecondaryNoise, x, 1.0D, z));
     }
 
@@ -198,12 +194,12 @@ public class SurfaceSystem {
         return !pState.isAir() && pState.getFluidState().isEmpty();
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public Optional<BlockState> topMaterial(SurfaceRules.RuleSource p_189972_, CarvingContext p_189973_, Function<BlockPos, Holder<Biome>> p_189974_, ChunkAccess p_189975_, NoiseChunk p_189976_, BlockPos p_189977_, boolean p_189978_) {
-        SurfaceRules.Context surfacerules$context = new SurfaceRules.Context(this, p_189973_.randomState(), p_189975_, p_189976_,
-                p_189974_,
-                p_189973_.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), p_189973_);
+        SurfaceRules.Context surfacerules$context = new SurfaceRules.Context(this, p_189973_.randomState(), p_189975_, p_189976_, p_189974_, p_189973_.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), p_189973_);
         SurfaceRules.SurfaceRule surfacerules$surfacerule = p_189972_.apply(surfacerules$context);
         Int1088 i = p_189977_.getX();
         int j = p_189977_.getY();
@@ -217,8 +213,7 @@ public class SurfaceSystem {
     private void erodedBadlandsExtension(BlockColumn p_189955_, Int1088 p_189956_, Int1088 p_189957_, int p_189958_, LevelHeightAccessor p_189959_) {
         double d0 = 0.2D;
         double d1 = Math.min(Math.abs(WorldBounds.clampNoise(sampleNoise(this.badlandsSurfaceNoise, p_189956_, 1.0D, p_189957_)) * 8.25D), WorldBounds.clampNoise(sampleNoise(this.badlandsPillarNoise, p_189956_, 0.2D, p_189957_)) * 15.0D);
-        if (!Double.isFinite(d1))
-            return;
+        if (!Double.isFinite(d1)) return;
         if (!(d1 <= 0.0D)) {
             double d2 = 0.75D;
             double d3 = 1.5D;
@@ -235,16 +230,13 @@ public class SurfaceSystem {
                     if (blockstate.is(Blocks.WATER)) {
                         return;
                     }
-                    if (j == p_189959_.getMinBuildHeight())
-                        break;
+                    if (j == p_189959_.getMinBuildHeight()) break;
                 }
 
                 for (int k = i; k >= p_189959_.getMinBuildHeight(); --k) {
-                    if (!p_189955_.getBlock(k).isAir())
-                        break;
+                    if (!p_189955_.getBlock(k).isAir()) break;
                     p_189955_.setBlock(k, this.defaultBlock);
-                    if (k == p_189959_.getMinBuildHeight())
-                        break;
+                    if (k == p_189959_.getMinBuildHeight()) break;
                 }
             }
         }
@@ -253,15 +245,13 @@ public class SurfaceSystem {
     private void frozenOceanExtension(int p_189935_, Biome p_189936_, BlockColumn p_189937_, BlockPos.MutableBlockPos p_189938_, Int1088 p_189939_, Int1088 p_189940_, int p_189941_, LevelHeightAccessor heightAccessor) {
         double d0 = 1.28D;
         double d1 = Math.min(Math.abs(WorldBounds.clampNoise(sampleNoise(this.icebergSurfaceNoise, p_189939_, 1.0D, p_189940_)) * 8.25D), WorldBounds.clampNoise(sampleNoise(this.icebergPillarNoise, p_189939_, 1.28D, p_189940_)) * 15.0D);
-        if (!Double.isFinite(d1))
-            return;
+        if (!Double.isFinite(d1)) return;
         if (!(d1 <= 1.8D)) {
             double d3 = 1.17D;
             double d4 = 1.5D;
             double d5 = Math.abs(WorldBounds.clampNoise(sampleNoise(this.icebergPillarRoofNoise, p_189939_, 1.17D, p_189940_)) * 1.5D);
             double d6 = Math.min(d1 * d1 * 1.2D, Math.ceil(d5 * 40.0D) + 14.0D);
-            if (!Double.isFinite(d6))
-                d6 = 0.0D;
+            if (!Double.isFinite(d6)) d6 = 0.0D;
             if (p_189936_.shouldMeltFrozenOceanIcebergSlightly(p_189938_.set(p_189939_, 63, p_189940_))) {
                 d6 -= 2.0D;
             }
@@ -285,10 +275,10 @@ public class SurfaceSystem {
             int maxY = heightAccessor.getMaxBuildHeight();
             int start = WorldBounds.clampBuildHeight(Math.max(p_189941_, WorldBounds.addSaturated((int) d6, 1)), minY, maxY);
             int end = WorldBounds.clampBuildHeight(p_189935_, minY, maxY);
-            if (start < end)
-                return;
+            if (start < end) return;
             for (int l = start; l >= end; --l) {
-                if (p_189937_.getBlock(l).isAir() && l < (int) d7 && randomsource.nextDouble() > 0.01D || p_189937_.getBlock(l).getMaterial() == Material.WATER && l > (int) d2 && l < this.seaLevel && d2 != 0.0D && randomsource.nextDouble() > 0.15D) {
+                if (p_189937_.getBlock(l).isAir() && l < (int) d7 && randomsource.nextDouble() > 0.01D
+                        || p_189937_.getBlock(l).getMaterial() == Material.WATER && l > (int) d2 && l < this.seaLevel && d2 != 0.0D && randomsource.nextDouble() > 0.15D) {
                     if (k <= i && l > j) {
                         p_189937_.setBlock(l, SNOW_BLOCK);
                         ++k;
@@ -354,8 +344,7 @@ public class SurfaceSystem {
     }
 
     protected BlockState getBand(Int1088 x, int p_189932_, Int1088 z) {
-        if (x.fitsLong() && z.fitsLong())
-            return this.getBand(x.limb(0), p_189932_, z.limb(0));
+        if (x.fitsLong() && z.fitsLong()) return this.getBand(x.limb(0), p_189932_, z.limb(0));
         double offsetNoise = WorldBounds.clampNoise(sampleNoise(this.clayBandsOffsetNoise, x, 1.0D, z));
         int i = Double.isFinite(offsetNoise) ? (int) Math.round(offsetNoise * 4.0D) : 0;
         int index = Math.floorMod(WorldBounds.addSaturated(p_189932_, i), this.clayBands.length);
@@ -363,18 +352,14 @@ public class SurfaceSystem {
     }
 
     static double sampleNoise(NormalNoise noise, Int1088 xValue, double scale, Int1088 zValue) {
-        if (xValue.fitsLong() && zValue.fitsLong())
-            return sampleNoise(noise, xValue.limb(0), scale, zValue.limb(0));
-        if (FarlandsMode.usesPreciseCoordinates())
-            return noise.getValueScaled(xValue, scale, 0L, 0.0D, zValue);
+        if (xValue.fitsLong() && zValue.fitsLong()) return sampleNoise(noise, xValue.limb(0), scale, zValue.limb(0));
+        if (FarlandsMode.usesPreciseCoordinates()) return noise.getValueScaled(xValue, scale, 0L, 0.0D, zValue);
         double absoluteX = WorldgenCoordinate.toDouble(xValue);
         double absoluteZ = WorldgenCoordinate.toDouble(zValue);
         double x = absoluteX * scale;
         double z = absoluteZ * scale;
-        if (Double.isFinite(absoluteX))
-            x = Double.isNaN(x) ? 0.0D : Math.max(-0x1p63, Math.min(Math.nextDown(0x1p63), x));
-        if (Double.isFinite(absoluteZ))
-            z = Double.isNaN(z) ? 0.0D : Math.max(-0x1p63, Math.min(Math.nextDown(0x1p63), z));
+        if (Double.isFinite(absoluteX)) x = Double.isNaN(x) ? 0.0D : Math.max(-0x1p63, Math.min(Math.nextDown(0x1p63), x));
+        if (Double.isFinite(absoluteZ)) z = Double.isNaN(z) ? 0.0D : Math.max(-0x1p63, Math.min(Math.nextDown(0x1p63), z));
         return noise.getValue(x, 0.0D, z);
     }
 

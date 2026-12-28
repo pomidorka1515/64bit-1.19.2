@@ -1,6 +1,5 @@
 package net.minecraft.world.level;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
@@ -13,37 +12,39 @@ import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import javax.annotation.Nullable;
+
 /**
  * Exact X/Z block ray traversal for sector-aware entities.
  *
- * <p>The DDA walks local block offsets while all ray/shape arithmetic happens
- * in a small frame anchored at the ray origin.  In particular, no absolute
- * world X/Z double is ever created while selecting a block. Rays exceeding
- * {@link WorldBounds#MAX_SAFE_LOCAL_SPAN} are rejected before traversal.</p>
+ * <p>The DDA walks local block offsets while all ray/shape arithmetic happens in a small frame anchored at the ray origin. In particular, no absolute world X/Z double is ever created while selecting a block. Rays exceeding {@link
+ * WorldBounds#MAX_SAFE_LOCAL_SPAN} are rejected before traversal.
  */
 public final class SectorClipper {
     private SectorClipper() {}
 
     /** Player-camera ray in an unclamped local frame; space beyond world bounds is air. */
-    public static double clipCameraDistance(BlockGetter level, SectorVec3 anchor, Vec3 fromOffset,
-            Vec3 toOffset, Entity entity) {
+    public static double clipCameraDistance(BlockGetter level, SectorVec3 anchor, Vec3 fromOffset, Vec3 toOffset, Entity entity) {
         SectorPhysicsOrigin origin = SectorPhysicsOrigin.from(anchor);
         Vec3 eye = anchor.toLocal(origin.originBlockX(), origin.originBlockY(), origin.originBlockZ());
         Vec3 from = eye.add(fromOffset);
         Vec3 to = eye.add(toOffset);
         requireSafeRay(from, to);
         ClipContext context = new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, entity);
-        if (from.equals(to))
-            return Double.POSITIVE_INFINITY;
+        if (from.equals(to)) return Double.POSITIVE_INFINITY;
         ClipScratch scratch = new ClipScratch(context);
-        BlockHitResult hit = BlockGetter.traverseBlocks(from, safeDdaEnd(from, to), context,
-                (ignored, pos) -> {
-                    if (additionOverflows(origin.originBlockX(), pos.getX())
-                            || additionOverflows(origin.originBlockZ(), pos.getZ())) {
-                        return null;
-                    }
-                    return clipBlock(level, context, origin, pos, scratch);
-                }, ignored -> null);
+        BlockHitResult hit =
+                BlockGetter.traverseBlocks(
+                        from,
+                        safeDdaEnd(from, to),
+                        context,
+                        (ignored, pos) -> {
+                            if (additionOverflows(origin.originBlockX(), pos.getX()) || additionOverflows(origin.originBlockZ(), pos.getZ())) {
+                                return null;
+                            }
+                            return clipBlock(level, context, origin, pos, scratch);
+                        },
+                        ignored -> null);
         if (hit == null) return Double.POSITIVE_INFINITY;
         double x = fromOffset.x + scratch.hitX - from.x;
         double y = fromOffset.y + scratch.hitY - from.y;
@@ -51,8 +52,7 @@ public final class SectorClipper {
         return Math.sqrt(x * x + y * y + z * z);
     }
 
-    public static BlockHitResult clip(BlockGetter level, SectorVec3 from, SectorVec3 to, Entity entity,
-            ClipContext.Block blockMode, ClipContext.Fluid fluidMode) {
+    public static BlockHitResult clip(BlockGetter level, SectorVec3 from, SectorVec3 to, Entity entity, ClipContext.Block blockMode, ClipContext.Fluid fluidMode) {
         SectorPhysicsOrigin origin = SectorPhysicsOrigin.from(from);
         Vec3 localFrom = origin.toLocal(from);
         Vec3 localTo = origin.toLocal(to);
@@ -70,42 +70,39 @@ public final class SectorClipper {
         // on the real ray and do not acquire a visible wobble.
         Vec3 ddaTo = safeDdaEnd(localFrom, localTo);
         ClipScratch scratch = new ClipScratch(context);
-        return BlockGetter.traverseBlocks(localFrom, ddaTo, context,
-                (ignored, localPos) -> clipBlock(level, context, origin, localPos, scratch), ignored -> BlockHitResult.missExact(to, Direction.getNearest(localFrom.x - localTo.x, localFrom.y - localTo.y, localFrom.z - localTo.z), to.blockPosition()));
+        return BlockGetter.traverseBlocks(
+                localFrom,
+                ddaTo,
+                context,
+                (ignored, localPos) -> clipBlock(level, context, origin, localPos, scratch),
+                ignored -> BlockHitResult.missExact(to, Direction.getNearest(localFrom.x - localTo.x, localFrom.y - localTo.y, localFrom.z - localTo.z), to.blockPosition()));
     }
 
     private static Vec3 safeDdaEnd(Vec3 from, Vec3 to) {
-        return new Vec3(from.x + safeDirection(to.x - from.x),
-                from.y + safeDirection(to.y - from.y), from.z + safeDirection(to.z - from.z));
+        return new Vec3(from.x + safeDirection(to.x - from.x), from.y + safeDirection(to.y - from.y), from.z + safeDirection(to.z - from.z));
     }
 
     private static boolean additionOverflows(Int1088 base, Int1088 offset) {
         // Compare domain headroom without constructing a wrapping coordinate.
-        return offset.signum() > 0 ? base.compareTo(Int1088.MAX.subtractSaturated(offset)) > 0
-                : offset.signum() < 0 && base.compareTo(Int1088.MIN.subtractSaturated(offset)) < 0;
+        return offset.signum() > 0 ? base.compareTo(Int1088.MAX.subtractSaturated(offset)) > 0 : offset.signum() < 0 && base.compareTo(Int1088.MIN.subtractSaturated(offset)) < 0;
     }
 
     private static void requireSafeRay(Vec3 from, Vec3 to) {
         double limit = WorldBounds.MAX_SAFE_LOCAL_SPAN;
-        if (!safeComponent(from.x, to.x, limit) || !safeComponent(from.y, to.y, limit)
-                || !safeComponent(from.z, to.z, limit))
-            throw new IllegalArgumentException("Ray exceeds safe local physics span");
+        if (!safeComponent(from.x, to.x, limit) || !safeComponent(from.y, to.y, limit) || !safeComponent(from.z, to.z, limit)) throw new IllegalArgumentException("Ray exceeds safe local physics span");
     }
 
     private static boolean safeComponent(double from, double to, double limit) {
-        return Double.isFinite(from) && Double.isFinite(to)
-                && Math.abs(from) <= limit && Math.abs(to) <= limit && Math.abs(to - from) <= limit;
+        return Double.isFinite(from) && Double.isFinite(to) && Math.abs(from) <= limit && Math.abs(to) <= limit && Math.abs(to - from) <= limit;
     }
 
     private static double safeDirection(double direction) {
-        if (Math.abs(direction) >= 1.0E-9D)
-            return direction;
+        if (Math.abs(direction) >= 1.0E-9D) return direction;
         return direction < 0.0D ? -1.0E-9D : 1.0E-9D;
     }
 
     @Nullable
-    private static BlockHitResult clipBlock(BlockGetter level, ClipContext context,
-            SectorPhysicsOrigin origin, BlockPos localPos, ClipScratch scratch) {
+    private static BlockHitResult clipBlock(BlockGetter level, ClipContext context, SectorPhysicsOrigin origin, BlockPos localPos, ClipScratch scratch) {
         // The DDA can step just beyond the last representable block when a ray
         // points out of the world at a coordinate edge. Saturate the
         // horizontal address instead of allowing arithmetic overflow to crash
@@ -135,13 +132,11 @@ public final class SectorClipper {
             result = scratch.other;
             direction = result.direction;
         }
-        if (direction == null)
-            return null;
+        if (direction == null) return null;
         scratch.hitX = scratch.from.x + result.fraction * scratch.dx;
         scratch.hitY = scratch.from.y + result.fraction * scratch.dy;
         scratch.hitZ = scratch.from.z + result.fraction * scratch.dz;
-        SectorVec3 location = SectorVec3.fromBlockAndFraction(origin.originBlockX(), scratch.hitX,
-                (double) origin.originBlockY() + scratch.hitY, origin.originBlockZ(), scratch.hitZ);
+        SectorVec3 location = SectorVec3.fromBlockAndFraction(origin.originBlockX(), scratch.hitX, (double) origin.originBlockY() + scratch.hitY, origin.originBlockZ(), scratch.hitZ);
         return new BlockHitResult(location, direction, worldPos.immutable(), result.inside);
     }
 

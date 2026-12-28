@@ -1,14 +1,17 @@
 package net.minecraft.world.level.timers;
 
-import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
-import java.util.Map;
-import javax.annotation.Nullable;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+
 import org.slf4j.Logger;
+
+import java.util.Map;
+
+import javax.annotation.Nullable;
 
 public class TimerCallbacks<C> {
     private static final Logger LOGGER = LogUtils.getLogger();

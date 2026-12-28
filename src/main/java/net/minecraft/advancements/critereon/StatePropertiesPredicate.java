@@ -6,11 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.function.Consumer;
-import javax.annotation.Nullable;
+
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.state.BlockState;
@@ -18,6 +14,13 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.StateHolder;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.material.FluidState;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Consumer;
+
+import javax.annotation.Nullable;
 
 public class StatePropertiesPredicate {
     public static final StatePropertiesPredicate ANY = new StatePropertiesPredicate(ImmutableList.of());
@@ -63,7 +66,7 @@ public class StatePropertiesPredicate {
     }
 
     public void checkState(StateDefinition<?, ?> pProperties, Consumer<String> pPropertyConsumer) {
-        this.properties.forEach((p_67678_) -> {
+        this.properties.forEach(p_67678_ -> {
             p_67678_.checkState(pProperties, pPropertyConsumer);
         });
     }
@@ -89,7 +92,7 @@ public class StatePropertiesPredicate {
         } else {
             JsonObject jsonobject = new JsonObject();
             if (!this.properties.isEmpty()) {
-                this.properties.forEach((p_67683_) -> {
+                this.properties.forEach(p_67683_ -> {
                     jsonobject.add(p_67683_.getName(), p_67683_.toJson());
                 });
             }
@@ -101,8 +104,7 @@ public class StatePropertiesPredicate {
     public static class Builder {
         private final List<StatePropertiesPredicate.PropertyMatcher> matchers = Lists.newArrayList();
 
-        private Builder() {
-        }
+        private Builder() {}
 
         public static StatePropertiesPredicate.Builder properties() {
             return new StatePropertiesPredicate.Builder();
@@ -178,10 +180,8 @@ public class StatePropertiesPredicate {
     }
 
     static class RangedPropertyMatcher extends StatePropertiesPredicate.PropertyMatcher {
-        @Nullable
-        private final String minValue;
-        @Nullable
-        private final String maxValue;
+        @Nullable private final String minValue;
+        @Nullable private final String maxValue;
 
         public RangedPropertyMatcher(String pName, @Nullable String pMinValue, @Nullable String pMaxValue) {
             super(pName);

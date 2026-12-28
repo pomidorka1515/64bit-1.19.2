@@ -2,9 +2,11 @@ package com.mojang.realmsclient.util;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import java.util.Date;
+
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Date;
 
 @OnlyIn(Dist.CLIENT)
 public class JsonUtils {

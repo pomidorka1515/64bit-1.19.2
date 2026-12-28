@@ -1,10 +1,5 @@
 package net.minecraft.network.protocol.game;
 
-import java.util.AbstractList;
-import java.util.Arrays;
-import java.util.BitSet;
-import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -12,6 +7,13 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.lighting.LevelLightEngine;
+
+import java.util.AbstractList;
+import java.util.Arrays;
+import java.util.BitSet;
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 public class ClientboundLightUpdatePacketData {
     private static final DataLayer[] NO_LAYERS = new DataLayer[0];
@@ -25,10 +27,8 @@ public class ClientboundLightUpdatePacketData {
     private final DataLayer[] blockUpdates;
     // Received payloads retain the wire arrays (including the decoder's existing
     // <= 2048 byte length semantics). Outgoing packets never allocate these.
-    @Nullable
-    private final byte[][] decodedSkyUpdates;
-    @Nullable
-    private final byte[][] decodedBlockUpdates;
+    @Nullable private final byte[][] decodedSkyUpdates;
+    @Nullable private final byte[][] decodedBlockUpdates;
     private final boolean trustEdges;
 
     public ClientboundLightUpdatePacketData(ChunkPos pChunkPos, LevelLightEngine pLevelLightEngine, @Nullable BitSet pSkyLight, @Nullable BitSet pBlockLight, boolean pTrustEdges) {

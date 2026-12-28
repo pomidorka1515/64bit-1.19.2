@@ -1,8 +1,9 @@
 package net.minecraft.world.level;
 
-import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Abilities;
+
+import javax.annotation.Nullable;
 
 public enum GameType {
     SURVIVAL(0, "survival"),

@@ -2,9 +2,7 @@ package net.minecraft.client.player;
 
 import com.google.common.hash.Hashing;
 import com.mojang.authlib.GameProfile;
-import java.io.File;
-import java.util.Locale;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.PlayerInfo;
@@ -26,11 +24,15 @@ import net.minecraft.world.level.GameType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.io.File;
+import java.util.Locale;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public abstract class AbstractClientPlayer extends Player {
     private static final String SKIN_URL_TEMPLATE = "http://skins.minecraft.net/MinecraftSkins/%s.png";
-    @Nullable
-    private PlayerInfo playerInfo;
+    @Nullable private PlayerInfo playerInfo;
     public float elytraRotX;
     public float elytraRotY;
     public float elytraRotZ;
@@ -94,7 +96,13 @@ public abstract class AbstractClientPlayer extends Player {
         TextureManager texturemanager = Minecraft.getInstance().getTextureManager();
         AbstractTexture abstracttexture = texturemanager.getTexture(pTextureLocation, MissingTextureAtlasSprite.getTexture());
         if (abstracttexture == MissingTextureAtlasSprite.getTexture()) {
-            AbstractTexture httptexture = new HttpTexture((File) null, String.format(Locale.ROOT, "http://skins.minecraft.net/MinecraftSkins/%s.png", StringUtil.stripColor(pName)), DefaultPlayerSkin.getDefaultSkin(UUIDUtil.createOfflinePlayerUUID(pName)), true, (Runnable) null);
+            AbstractTexture httptexture =
+                    new HttpTexture(
+                            (File) null,
+                            String.format(Locale.ROOT, "http://skins.minecraft.net/MinecraftSkins/%s.png", StringUtil.stripColor(pName)),
+                            DefaultPlayerSkin.getDefaultSkin(UUIDUtil.createOfflinePlayerUUID(pName)),
+                            true,
+                            (Runnable) null);
             texturemanager.register(pTextureLocation, httptexture);
         }
     }

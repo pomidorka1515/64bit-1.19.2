@@ -2,7 +2,7 @@ package net.minecraft.world.level.block.entity;
 
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -15,7 +15,10 @@ import net.minecraft.world.level.gameevent.BlockPositionSource;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.gameevent.vibrations.VibrationListener;
+
 import org.slf4j.Logger;
+
+import javax.annotation.Nullable;
 
 public class SculkSensorBlockEntity extends BlockEntity implements VibrationListener.VibrationListenerConfig {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -31,18 +34,24 @@ public class SculkSensorBlockEntity extends BlockEntity implements VibrationList
         super.load(pTag);
         this.lastVibrationFrequency = pTag.getInt("last_vibration_frequency");
         if (pTag.contains("listener", 10)) {
-            VibrationListener.codec(this).parse(new Dynamic<>(NbtOps.INSTANCE, pTag.getCompound("listener"))).resultOrPartial(LOGGER::error).ifPresent((p_222817_) -> {
-                this.listener = p_222817_;
-            });
+            VibrationListener.codec(this)
+                    .parse(new Dynamic<>(NbtOps.INSTANCE, pTag.getCompound("listener")))
+                    .resultOrPartial(LOGGER::error)
+                    .ifPresent(p_222817_ -> {
+                        this.listener = p_222817_;
+                    });
         }
     }
 
     protected void saveAdditional(CompoundTag pTag) {
         super.saveAdditional(pTag);
         pTag.putInt("last_vibration_frequency", this.lastVibrationFrequency);
-        VibrationListener.codec(this).encodeStart(NbtOps.INSTANCE, this.listener).resultOrPartial(LOGGER::error).ifPresent((p_222820_) -> {
-            pTag.put("listener", p_222820_);
-        });
+        VibrationListener.codec(this)
+                .encodeStart(NbtOps.INSTANCE, this.listener)
+                .resultOrPartial(LOGGER::error)
+                .ifPresent(p_222820_ -> {
+                    pTag.put("listener", p_222820_);
+                });
     }
 
     public VibrationListener getListener() {

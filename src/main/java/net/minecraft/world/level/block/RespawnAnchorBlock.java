@@ -1,9 +1,7 @@
 package net.minecraft.world.level.block;
 
-import net.minecraft.world.phys.SectorVec3;
-
 import com.google.common.collect.ImmutableList;
-import java.util.Optional;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -36,14 +34,24 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.Optional;
 
 public class RespawnAnchorBlock extends Block {
     public static final int MIN_CHARGES = 0;
     public static final int MAX_CHARGES = 4;
     public static final IntegerProperty CHARGE = BlockStateProperties.RESPAWN_ANCHOR_CHARGES;
-    private static final ImmutableList<Vec3i> RESPAWN_HORIZONTAL_OFFSETS = ImmutableList.of(new Vec3i(0, 0, -1), new Vec3i(-1, 0, 0), new Vec3i(0, 0, 1), new Vec3i(1, 0, 0), new Vec3i(-1, 0, -1), new Vec3i(1, 0, -1), new Vec3i(-1, 0, 1), new Vec3i(1, 0, 1));
-    private static final ImmutableList<Vec3i> RESPAWN_OFFSETS = (new ImmutableList.Builder<Vec3i>()).addAll(RESPAWN_HORIZONTAL_OFFSETS).addAll(RESPAWN_HORIZONTAL_OFFSETS.stream().map(Vec3i::below).iterator()).addAll(RESPAWN_HORIZONTAL_OFFSETS.stream().map(Vec3i::above).iterator()).add(new Vec3i(0, 1, 0)).build();
+    private static final ImmutableList<Vec3i> RESPAWN_HORIZONTAL_OFFSETS =
+            ImmutableList.of(new Vec3i(0, 0, -1), new Vec3i(-1, 0, 0), new Vec3i(0, 0, 1), new Vec3i(1, 0, 0), new Vec3i(-1, 0, -1), new Vec3i(1, 0, -1), new Vec3i(-1, 0, 1), new Vec3i(1, 0, 1));
+    private static final ImmutableList<Vec3i> RESPAWN_OFFSETS =
+            (new ImmutableList.Builder<Vec3i>())
+                    .addAll(RESPAWN_HORIZONTAL_OFFSETS)
+                    .addAll(RESPAWN_HORIZONTAL_OFFSETS.stream().map(Vec3i::below).iterator())
+                    .addAll(RESPAWN_HORIZONTAL_OFFSETS.stream().map(Vec3i::above).iterator())
+                    .add(new Vec3i(0, 1, 0))
+                    .build();
 
     public RespawnAnchorBlock(BlockBehaviour.Properties pProperties) {
         super(pProperties);
@@ -110,19 +118,27 @@ public class RespawnAnchorBlock extends Block {
 
     private void explode(BlockState pState, Level pLevel, final BlockPos pPos2) {
         pLevel.removeBlock(pPos2, false);
-        boolean flag = Direction.Plane.HORIZONTAL.stream().map(pPos2::relative).anyMatch((p_55854_) -> {
-            return isWaterThatWouldFlow(p_55854_, pLevel);
-        });
+        boolean flag =
+                Direction.Plane.HORIZONTAL.stream()
+                        .map(pPos2::relative)
+                        .anyMatch(p_55854_ -> {
+                            return isWaterThatWouldFlow(p_55854_, pLevel);
+                        });
         final boolean flag1 = flag || pLevel.getFluidState(pPos2.above()).is(FluidTags.WATER);
-        ExplosionDamageCalculator explosiondamagecalculator = new ExplosionDamageCalculator() {
-            public Optional<Float> getBlockExplosionResistance(Explosion p_55904_, BlockGetter p_55905_, BlockPos p_55906_, BlockState p_55907_, FluidState p_55908_) {
-                return p_55906_.equals(pPos2) && flag1 ? Optional.of(Blocks.WATER.getExplosionResistance()) : super.getBlockExplosionResistance(p_55904_, p_55905_, p_55906_, p_55907_, p_55908_);
-            }
-        };
-        pLevel.explode((Entity) null, DamageSource.badRespawnPointExplosion(), explosiondamagecalculator,
-                SectorVec3.fromBlockAndFraction(pPos2.getX(), 0.5D, (double) pPos2.getY() + 0.5D,
-                        pPos2.getZ(), 0.5D),
-                5.0F, true, Explosion.BlockInteraction.DESTROY);
+        ExplosionDamageCalculator explosiondamagecalculator =
+                new ExplosionDamageCalculator() {
+                    public Optional<Float> getBlockExplosionResistance(Explosion p_55904_, BlockGetter p_55905_, BlockPos p_55906_, BlockState p_55907_, FluidState p_55908_) {
+                        return p_55906_.equals(pPos2) && flag1 ? Optional.of(Blocks.WATER.getExplosionResistance()) : super.getBlockExplosionResistance(p_55904_, p_55905_, p_55906_, p_55907_, p_55908_);
+                    }
+                };
+        pLevel.explode(
+                (Entity) null,
+                DamageSource.badRespawnPointExplosion(),
+                explosiondamagecalculator,
+                SectorVec3.fromBlockAndFraction(pPos2.getX(), 0.5D, (double) pPos2.getY() + 0.5D, pPos2.getZ(), 0.5D),
+                5.0F,
+                true,
+                Explosion.BlockInteraction.DESTROY);
     }
 
     public static boolean canSetSpawn(Level pLevel) {

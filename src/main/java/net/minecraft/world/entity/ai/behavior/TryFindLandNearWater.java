@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -37,7 +38,9 @@ public class TryFindLandNearWater extends Behavior<PathfinderMob> {
             BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
 
             for (BlockPos blockpos1 : BlockPos.withinManhattan(blockpos, this.range, this.range, this.range)) {
-                if ((blockpos1.getX() != blockpos.getX() || blockpos1.getZ() != blockpos.getZ()) && pLevel.getBlockState(blockpos1).getCollisionShape(pLevel, blockpos1, collisioncontext).isEmpty() && !pLevel.getBlockState(blockpos$mutableblockpos.setWithOffset(blockpos1, Direction.DOWN)).getCollisionShape(pLevel, blockpos1, collisioncontext).isEmpty()) {
+                if ((blockpos1.getX() != blockpos.getX() || blockpos1.getZ() != blockpos.getZ())
+                        && pLevel.getBlockState(blockpos1).getCollisionShape(pLevel, blockpos1, collisioncontext).isEmpty()
+                        && !pLevel.getBlockState(blockpos$mutableblockpos.setWithOffset(blockpos1, Direction.DOWN)).getCollisionShape(pLevel, blockpos1, collisioncontext).isEmpty()) {
                     for (Direction direction : Direction.Plane.HORIZONTAL) {
                         blockpos$mutableblockpos.setWithOffset(blockpos1, direction);
                         if (pLevel.getBlockState(blockpos$mutableblockpos).isAir() && pLevel.getBlockState(blockpos$mutableblockpos.move(Direction.DOWN)).is(Blocks.WATER)) {

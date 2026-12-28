@@ -1,10 +1,12 @@
 package net.minecraft.network.protocol;
 
 import com.mojang.logging.LogUtils;
+
 import net.minecraft.network.PacketListener;
 import net.minecraft.server.RunningOnDifferentThreadException;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.thread.BlockableEventLoop;
+
 import org.slf4j.Logger;
 
 public class PacketUtils {

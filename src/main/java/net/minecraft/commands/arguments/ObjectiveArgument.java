@@ -7,23 +7,27 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.concurrent.CompletableFuture;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.Scoreboard;
 
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.concurrent.CompletableFuture;
+
 public class ObjectiveArgument implements ArgumentType<String> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "*", "012");
-    private static final DynamicCommandExceptionType ERROR_OBJECTIVE_NOT_FOUND = new DynamicCommandExceptionType((p_101971_) -> {
-        return Component.translatable("arguments.objective.notFound", p_101971_);
-    });
-    private static final DynamicCommandExceptionType ERROR_OBJECTIVE_READ_ONLY = new DynamicCommandExceptionType((p_101969_) -> {
-        return Component.translatable("arguments.objective.readonly", p_101969_);
-    });
+    private static final DynamicCommandExceptionType ERROR_OBJECTIVE_NOT_FOUND =
+            new DynamicCommandExceptionType(p_101971_ -> {
+                return Component.translatable("arguments.objective.notFound", p_101971_);
+            });
+    private static final DynamicCommandExceptionType ERROR_OBJECTIVE_READ_ONLY =
+            new DynamicCommandExceptionType(p_101969_ -> {
+                return Component.translatable("arguments.objective.readonly", p_101969_);
+            });
 
     public static ObjectiveArgument objective() {
         return new ObjectiveArgument();

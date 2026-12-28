@@ -1,19 +1,22 @@
 package net.minecraft.world.level.levelgen;
 
-import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
+import static net.minecraft.world.level.levelgen.WorldgenCoordinateInt1088Test.*;
+
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import static net.minecraft.world.level.levelgen.WorldgenCoordinateInt1088Test.*;
-import static org.junit.jupiter.api.Assertions.*;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
 
 class WorldgenRandomTest {
     @BeforeAll
@@ -26,7 +29,7 @@ class WorldgenRandomTest {
     void wideSeedMethodsPreserveFormulasAndSubsequentStreams() {
         for (BigInteger x : coordinates()) {
             BigInteger z = x.negate().max(MIN).min(MAX).add(BigInteger.valueOf(19)).min(MAX);
-            for (long worldSeed : new long[]{0, -1, Long.MIN_VALUE, 123456789}) {
+            for (long worldSeed : new long[] {0, -1, Long.MIN_VALUE, 123456789}) {
                 long sx = fold(x), sz = fold(z);
                 Random oracle = new Random(worldSeed);
                 long decoration = sx * (oracle.nextLong() | 1L) + sz * (oracle.nextLong() | 1L) ^ worldSeed;
@@ -52,7 +55,7 @@ class WorldgenRandomTest {
             PositionalRandomFactory factory = algorithm.newInstance(12345).forkPositional();
             for (BigInteger x : coordinates()) {
                 BigInteger z = x.negate().max(MIN).min(MAX);
-                for (int y : new int[]{Integer.MIN_VALUE, -1, 0, Integer.MAX_VALUE}) {
+                for (int y : new int[] {Integer.MIN_VALUE, -1, 0, Integer.MAX_VALUE}) {
                     RandomSource expected = factory.at(fold(x), y, fold(z));
                     RandomSource wide = factory.at(value(x), y, value(z));
                     RandomSource block = factory.at(new BlockPos(value(x), y, value(z)));
@@ -68,7 +71,7 @@ class WorldgenRandomTest {
 
     @Test
     void randomSpreadUsesWideFloorRegionsAndSaturatedOrigins() {
-        for (int spacing : new int[]{3, 32, 34, 4096}) {
+        for (int spacing : new int[] {3, 32, 34, 4096}) {
             for (RandomSpreadType spread : RandomSpreadType.values()) {
                 int separation = spacing / 3;
                 RandomSpreadStructurePlacement placement = new RandomSpreadStructurePlacement(spacing, separation, spread, 1234);
@@ -91,8 +94,7 @@ class WorldgenRandomTest {
     }
 
     private static int offset(Random random, int bound, RandomSpreadType spread) {
-        return spread == RandomSpreadType.LINEAR ? random.nextInt(bound)
-                : (random.nextInt(bound) + random.nextInt(bound)) / 2;
+        return spread == RandomSpreadType.LINEAR ? random.nextInt(bound) : (random.nextInt(bound) + random.nextInt(bound)) / 2;
     }
 
     private static BigInteger floor(BigInteger n, int divisor) {
@@ -113,10 +115,9 @@ class WorldgenRandomTest {
     }
 
     private static List<BigInteger> coordinates() {
-        List<BigInteger> values = new ArrayList<>(List.of(MIN, MAX, MIN.shiftRight(4), MAX.shiftRight(4),
-                BigInteger.ZERO, BigInteger.ONE, BigInteger.ONE.negate()));
-        for (int bit : new int[]{53, 63, 64, 127, 128, 512, 1024, 1086}) {
-            for (int sign : new int[]{-1, 1}) {
+        List<BigInteger> values = new ArrayList<>(List.of(MIN, MAX, MIN.shiftRight(4), MAX.shiftRight(4), BigInteger.ZERO, BigInteger.ONE, BigInteger.ONE.negate()));
+        for (int bit : new int[] {53, 63, 64, 127, 128, 512, 1024, 1086}) {
+            for (int sign : new int[] {-1, 1}) {
                 for (int delta = -1; delta <= 1; delta++) {
                     values.add(BigInteger.ONE.shiftLeft(bit).multiply(BigInteger.valueOf(sign)).add(BigInteger.valueOf(delta)));
                 }

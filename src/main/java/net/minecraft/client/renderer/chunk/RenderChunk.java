@@ -1,8 +1,7 @@
 package net.minecraft.client.renderer.chunk;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.Map;
-import javax.annotation.Nullable;
+
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -18,11 +17,14 @@ import net.minecraft.world.level.levelgen.DebugLevelSource;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Map;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 class RenderChunk {
     private final Map<BlockPos, BlockEntity> blockEntities;
-    @Nullable
-    private final PalettedContainer<BlockState>[] sections;
+    @Nullable private final PalettedContainer<BlockState>[] sections;
     private final int minSection;
     private final boolean debug;
     private final LevelChunk wrapped;
@@ -68,8 +70,7 @@ class RenderChunk {
             }
 
             if (j == 70) {
-                blockstate = pPos.xFitsLong() && pPos.zFitsLong()
-                        ? DebugLevelSource.getBlockStateFor(i, k) : Blocks.AIR.defaultBlockState();
+                blockstate = pPos.xFitsLong() && pPos.zFitsLong() ? DebugLevelSource.getBlockStateFor(i, k) : Blocks.AIR.defaultBlockState();
             }
 
             return blockstate == null ? Blocks.AIR.defaultBlockState() : blockstate;
@@ -89,9 +90,11 @@ class RenderChunk {
             } catch (Throwable throwable) {
                 CrashReport crashreport = CrashReport.forThrowable(throwable, "Getting block state");
                 CrashReportCategory crashreportcategory = crashreport.addCategory("Block being got");
-                crashreportcategory.setDetail("Location", () -> {
-                    return CrashReportCategory.formatLocation(this.wrapped, pPos);
-                });
+                crashreportcategory.setDetail(
+                        "Location",
+                        () -> {
+                            return CrashReportCategory.formatLocation(this.wrapped, pPos);
+                        });
                 throw new ReportedException(crashreport);
             }
         }

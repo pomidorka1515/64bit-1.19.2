@@ -1,8 +1,10 @@
 package net.minecraft.world.level.storage.loot.entries;
 
 import com.google.common.collect.Lists;
-import java.util.List;
+
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+
+import java.util.List;
 
 public class SequentialEntry extends CompositeEntryBase {
     SequentialEntry(LootPoolEntryContainer[] pChildren, LootItemCondition[] pConditions) {

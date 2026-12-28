@@ -2,11 +2,7 @@ package net.minecraft.server.packs.repository;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.logging.LogUtils;
-import java.io.IOException;
-import java.util.List;
-import java.util.function.Function;
-import java.util.function.Supplier;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
@@ -14,7 +10,15 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
+
 import org.slf4j.Logger;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.function.Function;
+import java.util.function.Supplier;
+
+import javax.annotation.Nullable;
 
 public class Pack {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -34,33 +38,34 @@ public class Pack {
             PackResources packresources = pSupplier.get();
 
             Pack pack;
-        label54: {
-            try {
-                PackMetadataSection packmetadatasection = packresources.getMetadataSection(PackMetadataSection.SERIALIZER);
-                if (packmetadatasection != null) {
-                    pack = pFactory.create(pId, Component.literal(packresources.getName()), pRequired, pSupplier, packmetadatasection, pDefaultPosition, pPackSource);
-                    break label54;
-                }
-
-                LOGGER.warn("Couldn't find pack meta for pack {}", (Object) pId);
-            } catch (Throwable throwable1) {
-                if (packresources != null) {
-                    try {
-                        packresources.close();
-                    } catch (Throwable throwable) {
-                        throwable1.addSuppressed(throwable);
+            label54:
+            {
+                try {
+                    PackMetadataSection packmetadatasection = packresources.getMetadataSection(PackMetadataSection.SERIALIZER);
+                    if (packmetadatasection != null) {
+                        pack = pFactory.create(pId, Component.literal(packresources.getName()), pRequired, pSupplier, packmetadatasection, pDefaultPosition, pPackSource);
+                        break label54;
                     }
+
+                    LOGGER.warn("Couldn't find pack meta for pack {}", (Object) pId);
+                } catch (Throwable throwable1) {
+                    if (packresources != null) {
+                        try {
+                            packresources.close();
+                        } catch (Throwable throwable) {
+                            throwable1.addSuppressed(throwable);
+                        }
+                    }
+
+                    throw throwable1;
                 }
 
-                throw throwable1;
-            }
+                if (packresources != null) {
+                    packresources.close();
+                }
 
-            if (packresources != null) {
-                packresources.close();
+                return null;
             }
-
-            return null;
-        }
 
             if (packresources != null) {
                 packresources.close();
@@ -98,9 +103,12 @@ public class Pack {
     }
 
     public Component getChatLink(boolean pGreen) {
-        return ComponentUtils.wrapInSquareBrackets(this.packSource.decorate(Component.literal(this.id))).withStyle((p_10441_) -> {
-            return p_10441_.withColor(pGreen ? ChatFormatting.GREEN : ChatFormatting.RED).withInsertion(StringArgumentType.escapeIfRequired(this.id)).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.empty().append(this.title).append("\n").append(this.description)));
-        });
+        return ComponentUtils.wrapInSquareBrackets(this.packSource.decorate(Component.literal(this.id)))
+                .withStyle(p_10441_ -> {
+                    return p_10441_.withColor(pGreen ? ChatFormatting.GREEN : ChatFormatting.RED)
+                            .withInsertion(StringArgumentType.escapeIfRequired(this.id))
+                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.empty().append(this.title).append("\n").append(this.description)));
+                });
     }
 
     public PackCompatibility getCompatibility() {

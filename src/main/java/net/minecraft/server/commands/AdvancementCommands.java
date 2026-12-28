@@ -4,8 +4,7 @@ import com.google.common.collect.Lists;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
-import java.util.Collection;
-import java.util.List;
+
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.commands.CommandRuntimeException;
@@ -17,58 +16,172 @@ import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
+import java.util.Collection;
+import java.util.List;
+
 public class AdvancementCommands {
-    private static final SuggestionProvider<CommandSourceStack> SUGGEST_ADVANCEMENTS = (p_136344_, p_136345_) -> {
-        Collection<Advancement> collection = p_136344_.getSource().getServer().getAdvancements().getAllAdvancements();
-        return SharedSuggestionProvider.suggestResource(collection.stream().map(Advancement::getId), p_136345_);
-    };
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_ADVANCEMENTS =
+            (p_136344_, p_136345_) -> {
+                Collection<Advancement> collection = p_136344_.getSource().getServer().getAdvancements().getAllAdvancements();
+                return SharedSuggestionProvider.suggestResource(collection.stream().map(Advancement::getId), p_136345_);
+            };
 
     public static void register(CommandDispatcher<CommandSourceStack> pDispatcher) {
-        pDispatcher.register(Commands.literal("advancement").requires((p_136318_) -> {
-                                                              return p_136318_.hasPermission(2);
-                                                          })
-                        .then(Commands.literal("grant").then(Commands.argument("targets", EntityArgument.players()).then(Commands.literal("only").then(Commands.argument("advancement", ResourceLocationArgument.id()).suggests(SUGGEST_ADVANCEMENTS).executes((p_136363_) -> {
-                                                                                                                                                                                                                                                         return perform(p_136363_.getSource(), EntityArgument.getPlayers(p_136363_, "targets"), AdvancementCommands.Action.GRANT, getAdvancements(ResourceLocationArgument.getAdvancement(p_136363_, "advancement"), AdvancementCommands.Mode.ONLY));
-                                                                                                                                                                                                                                                     })
-                                                                                                                                         .then(Commands.argument("criterion", StringArgumentType.greedyString()).suggests((p_136339_, p_136340_) -> {
-                                                                                                                                                                                                                    return SharedSuggestionProvider.suggest(ResourceLocationArgument.getAdvancement(p_136339_, "advancement").getCriteria().keySet(), p_136340_);
-                                                                                                                                                                                                                })
-                                                                                                                                                         .executes((p_136361_) -> {
-                                                                                                                                                             return performCriterion(p_136361_.getSource(), EntityArgument.getPlayers(p_136361_, "targets"), AdvancementCommands.Action.GRANT, ResourceLocationArgument.getAdvancement(p_136361_, "advancement"), StringArgumentType.getString(p_136361_, "criterion"));
-                                                                                                                                                         }))))
-                                        .then(Commands.literal("from").then(Commands.argument("advancement", ResourceLocationArgument.id()).suggests(SUGGEST_ADVANCEMENTS).executes((p_136359_) -> {
-                                            return perform(p_136359_.getSource(), EntityArgument.getPlayers(p_136359_, "targets"), AdvancementCommands.Action.GRANT, getAdvancements(ResourceLocationArgument.getAdvancement(p_136359_, "advancement"), AdvancementCommands.Mode.FROM));
-                                        })))
-                                        .then(Commands.literal("until").then(Commands.argument("advancement", ResourceLocationArgument.id()).suggests(SUGGEST_ADVANCEMENTS).executes((p_136357_) -> {
-                                            return perform(p_136357_.getSource(), EntityArgument.getPlayers(p_136357_, "targets"), AdvancementCommands.Action.GRANT, getAdvancements(ResourceLocationArgument.getAdvancement(p_136357_, "advancement"), AdvancementCommands.Mode.UNTIL));
-                                        })))
-                                        .then(Commands.literal("through").then(Commands.argument("advancement", ResourceLocationArgument.id()).suggests(SUGGEST_ADVANCEMENTS).executes((p_136355_) -> {
-                                            return perform(p_136355_.getSource(), EntityArgument.getPlayers(p_136355_, "targets"), AdvancementCommands.Action.GRANT, getAdvancements(ResourceLocationArgument.getAdvancement(p_136355_, "advancement"), AdvancementCommands.Mode.THROUGH));
-                                        })))
-                                        .then(Commands.literal("everything").executes((p_136353_) -> {
-                                            return perform(p_136353_.getSource(), EntityArgument.getPlayers(p_136353_, "targets"), AdvancementCommands.Action.GRANT, p_136353_.getSource().getServer().getAdvancements().getAllAdvancements());
-                                        }))))
-                        .then(Commands.literal("revoke").then(Commands.argument("targets", EntityArgument.players()).then(Commands.literal("only").then(Commands.argument("advancement", ResourceLocationArgument.id()).suggests(SUGGEST_ADVANCEMENTS).executes((p_136351_) -> {
-                                                                                                                                                                                                                                                          return perform(p_136351_.getSource(), EntityArgument.getPlayers(p_136351_, "targets"), AdvancementCommands.Action.REVOKE, getAdvancements(ResourceLocationArgument.getAdvancement(p_136351_, "advancement"), AdvancementCommands.Mode.ONLY));
-                                                                                                                                                                                                                                                      })
-                                                                                                                                          .then(Commands.argument("criterion", StringArgumentType.greedyString()).suggests((p_136315_, p_136316_) -> {
-                                                                                                                                                                                                                     return SharedSuggestionProvider.suggest(ResourceLocationArgument.getAdvancement(p_136315_, "advancement").getCriteria().keySet(), p_136316_);
-                                                                                                                                                                                                                 })
-                                                                                                                                                          .executes((p_136349_) -> {
-                                                                                                                                                              return performCriterion(p_136349_.getSource(), EntityArgument.getPlayers(p_136349_, "targets"), AdvancementCommands.Action.REVOKE, ResourceLocationArgument.getAdvancement(p_136349_, "advancement"), StringArgumentType.getString(p_136349_, "criterion"));
-                                                                                                                                                          }))))
-                                        .then(Commands.literal("from").then(Commands.argument("advancement", ResourceLocationArgument.id()).suggests(SUGGEST_ADVANCEMENTS).executes((p_136347_) -> {
-                                            return perform(p_136347_.getSource(), EntityArgument.getPlayers(p_136347_, "targets"), AdvancementCommands.Action.REVOKE, getAdvancements(ResourceLocationArgument.getAdvancement(p_136347_, "advancement"), AdvancementCommands.Mode.FROM));
-                                        })))
-                                        .then(Commands.literal("until").then(Commands.argument("advancement", ResourceLocationArgument.id()).suggests(SUGGEST_ADVANCEMENTS).executes((p_136342_) -> {
-                                            return perform(p_136342_.getSource(), EntityArgument.getPlayers(p_136342_, "targets"), AdvancementCommands.Action.REVOKE, getAdvancements(ResourceLocationArgument.getAdvancement(p_136342_, "advancement"), AdvancementCommands.Mode.UNTIL));
-                                        })))
-                                        .then(Commands.literal("through").then(Commands.argument("advancement", ResourceLocationArgument.id()).suggests(SUGGEST_ADVANCEMENTS).executes((p_136337_) -> {
-                                            return perform(p_136337_.getSource(), EntityArgument.getPlayers(p_136337_, "targets"), AdvancementCommands.Action.REVOKE, getAdvancements(ResourceLocationArgument.getAdvancement(p_136337_, "advancement"), AdvancementCommands.Mode.THROUGH));
-                                        })))
-                                        .then(Commands.literal("everything").executes((p_136313_) -> {
-                                            return perform(p_136313_.getSource(), EntityArgument.getPlayers(p_136313_, "targets"), AdvancementCommands.Action.REVOKE, p_136313_.getSource().getServer().getAdvancements().getAllAdvancements());
-                                        })))));
+        pDispatcher.register(
+                Commands.literal("advancement")
+                        .requires(p_136318_ -> {
+                            return p_136318_.hasPermission(2);
+                        })
+                        .then(
+                                Commands.literal("grant")
+                                        .then(
+                                                Commands.argument("targets", EntityArgument.players())
+                                                        .then(
+                                                                Commands.literal("only")
+                                                                        .then(
+                                                                                Commands.argument("advancement", ResourceLocationArgument.id())
+                                                                                        .suggests(SUGGEST_ADVANCEMENTS)
+                                                                                        .executes(p_136363_ -> {
+                                                                                            return perform(
+                                                                                                    p_136363_.getSource(),
+                                                                                                    EntityArgument.getPlayers(p_136363_, "targets"),
+                                                                                                    AdvancementCommands.Action.GRANT,
+                                                                                                    getAdvancements(ResourceLocationArgument.getAdvancement(p_136363_, "advancement"), AdvancementCommands.Mode.ONLY));
+                                                                                        })
+                                                                                        .then(
+                                                                                                Commands.argument("criterion", StringArgumentType.greedyString())
+                                                                                                        .suggests((p_136339_, p_136340_) -> {
+                                                                                                            return SharedSuggestionProvider.suggest(
+                                                                                                                    ResourceLocationArgument.getAdvancement(p_136339_, "advancement").getCriteria().keySet(), p_136340_);
+                                                                                                        })
+                                                                                                        .executes(p_136361_ -> {
+                                                                                                            return performCriterion(
+                                                                                                                    p_136361_.getSource(),
+                                                                                                                    EntityArgument.getPlayers(p_136361_, "targets"),
+                                                                                                                    AdvancementCommands.Action.GRANT,
+                                                                                                                    ResourceLocationArgument.getAdvancement(p_136361_, "advancement"),
+                                                                                                                    StringArgumentType.getString(p_136361_, "criterion"));
+                                                                                                        }))))
+                                                        .then(
+                                                                Commands.literal("from")
+                                                                        .then(
+                                                                                Commands.argument("advancement", ResourceLocationArgument.id())
+                                                                                        .suggests(SUGGEST_ADVANCEMENTS)
+                                                                                        .executes(p_136359_ -> {
+                                                                                            return perform(
+                                                                                                    p_136359_.getSource(),
+                                                                                                    EntityArgument.getPlayers(p_136359_, "targets"),
+                                                                                                    AdvancementCommands.Action.GRANT,
+                                                                                                    getAdvancements(ResourceLocationArgument.getAdvancement(p_136359_, "advancement"), AdvancementCommands.Mode.FROM));
+                                                                                        })))
+                                                        .then(
+                                                                Commands.literal("until")
+                                                                        .then(
+                                                                                Commands.argument("advancement", ResourceLocationArgument.id())
+                                                                                        .suggests(SUGGEST_ADVANCEMENTS)
+                                                                                        .executes(p_136357_ -> {
+                                                                                            return perform(
+                                                                                                    p_136357_.getSource(),
+                                                                                                    EntityArgument.getPlayers(p_136357_, "targets"),
+                                                                                                    AdvancementCommands.Action.GRANT,
+                                                                                                    getAdvancements(ResourceLocationArgument.getAdvancement(p_136357_, "advancement"), AdvancementCommands.Mode.UNTIL));
+                                                                                        })))
+                                                        .then(
+                                                                Commands.literal("through")
+                                                                        .then(
+                                                                                Commands.argument("advancement", ResourceLocationArgument.id())
+                                                                                        .suggests(SUGGEST_ADVANCEMENTS)
+                                                                                        .executes(p_136355_ -> {
+                                                                                            return perform(
+                                                                                                    p_136355_.getSource(),
+                                                                                                    EntityArgument.getPlayers(p_136355_, "targets"),
+                                                                                                    AdvancementCommands.Action.GRANT,
+                                                                                                    getAdvancements(ResourceLocationArgument.getAdvancement(p_136355_, "advancement"), AdvancementCommands.Mode.THROUGH));
+                                                                                        })))
+                                                        .then(
+                                                                Commands.literal("everything")
+                                                                        .executes(p_136353_ -> {
+                                                                            return perform(
+                                                                                    p_136353_.getSource(),
+                                                                                    EntityArgument.getPlayers(p_136353_, "targets"),
+                                                                                    AdvancementCommands.Action.GRANT,
+                                                                                    p_136353_.getSource().getServer().getAdvancements().getAllAdvancements());
+                                                                        }))))
+                        .then(
+                                Commands.literal("revoke")
+                                        .then(
+                                                Commands.argument("targets", EntityArgument.players())
+                                                        .then(
+                                                                Commands.literal("only")
+                                                                        .then(
+                                                                                Commands.argument("advancement", ResourceLocationArgument.id())
+                                                                                        .suggests(SUGGEST_ADVANCEMENTS)
+                                                                                        .executes(p_136351_ -> {
+                                                                                            return perform(
+                                                                                                    p_136351_.getSource(),
+                                                                                                    EntityArgument.getPlayers(p_136351_, "targets"),
+                                                                                                    AdvancementCommands.Action.REVOKE,
+                                                                                                    getAdvancements(ResourceLocationArgument.getAdvancement(p_136351_, "advancement"), AdvancementCommands.Mode.ONLY));
+                                                                                        })
+                                                                                        .then(
+                                                                                                Commands.argument("criterion", StringArgumentType.greedyString())
+                                                                                                        .suggests((p_136315_, p_136316_) -> {
+                                                                                                            return SharedSuggestionProvider.suggest(
+                                                                                                                    ResourceLocationArgument.getAdvancement(p_136315_, "advancement").getCriteria().keySet(), p_136316_);
+                                                                                                        })
+                                                                                                        .executes(p_136349_ -> {
+                                                                                                            return performCriterion(
+                                                                                                                    p_136349_.getSource(),
+                                                                                                                    EntityArgument.getPlayers(p_136349_, "targets"),
+                                                                                                                    AdvancementCommands.Action.REVOKE,
+                                                                                                                    ResourceLocationArgument.getAdvancement(p_136349_, "advancement"),
+                                                                                                                    StringArgumentType.getString(p_136349_, "criterion"));
+                                                                                                        }))))
+                                                        .then(
+                                                                Commands.literal("from")
+                                                                        .then(
+                                                                                Commands.argument("advancement", ResourceLocationArgument.id())
+                                                                                        .suggests(SUGGEST_ADVANCEMENTS)
+                                                                                        .executes(p_136347_ -> {
+                                                                                            return perform(
+                                                                                                    p_136347_.getSource(),
+                                                                                                    EntityArgument.getPlayers(p_136347_, "targets"),
+                                                                                                    AdvancementCommands.Action.REVOKE,
+                                                                                                    getAdvancements(ResourceLocationArgument.getAdvancement(p_136347_, "advancement"), AdvancementCommands.Mode.FROM));
+                                                                                        })))
+                                                        .then(
+                                                                Commands.literal("until")
+                                                                        .then(
+                                                                                Commands.argument("advancement", ResourceLocationArgument.id())
+                                                                                        .suggests(SUGGEST_ADVANCEMENTS)
+                                                                                        .executes(p_136342_ -> {
+                                                                                            return perform(
+                                                                                                    p_136342_.getSource(),
+                                                                                                    EntityArgument.getPlayers(p_136342_, "targets"),
+                                                                                                    AdvancementCommands.Action.REVOKE,
+                                                                                                    getAdvancements(ResourceLocationArgument.getAdvancement(p_136342_, "advancement"), AdvancementCommands.Mode.UNTIL));
+                                                                                        })))
+                                                        .then(
+                                                                Commands.literal("through")
+                                                                        .then(
+                                                                                Commands.argument("advancement", ResourceLocationArgument.id())
+                                                                                        .suggests(SUGGEST_ADVANCEMENTS)
+                                                                                        .executes(p_136337_ -> {
+                                                                                            return perform(
+                                                                                                    p_136337_.getSource(),
+                                                                                                    EntityArgument.getPlayers(p_136337_, "targets"),
+                                                                                                    AdvancementCommands.Action.REVOKE,
+                                                                                                    getAdvancements(ResourceLocationArgument.getAdvancement(p_136337_, "advancement"), AdvancementCommands.Mode.THROUGH));
+                                                                                        })))
+                                                        .then(
+                                                                Commands.literal("everything")
+                                                                        .executes(p_136313_ -> {
+                                                                            return perform(
+                                                                                    p_136313_.getSource(),
+                                                                                    EntityArgument.getPlayers(p_136313_, "targets"),
+                                                                                    AdvancementCommands.Action.REVOKE,
+                                                                                    p_136313_.getSource().getServer().getAdvancements().getAllAdvancements());
+                                                                        })))));
     }
 
     private static int perform(CommandSourceStack pSource, Collection<ServerPlayer> pTargets, AdvancementCommands.Action pAction, Collection<Advancement> pAdvancements) {

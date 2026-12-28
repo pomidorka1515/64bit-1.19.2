@@ -1,10 +1,12 @@
 package com.mojang.blaze3d.pipeline;
 
 import com.google.common.collect.ImmutableList;
-import java.util.List;
-import java.util.concurrent.ConcurrentLinkedQueue;
+
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 @OnlyIn(Dist.CLIENT)
 public class RenderPipeline {

@@ -11,11 +11,7 @@ import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.shaders.Uniform;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Matrix4f;
-import java.io.IOException;
-import java.io.Reader;
-import java.util.List;
-import java.util.Map;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -26,6 +22,13 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.io.IOException;
+import java.io.Reader;
+import java.util.List;
+import java.util.Map;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class PostChain implements AutoCloseable {
@@ -173,9 +176,11 @@ public class PostChain implements AutoCloseable {
                             }
 
                             ResourceLocation resourcelocation = new ResourceLocation("textures/effect/" + s4 + ".png");
-                            this.resourceManager.getResource(resourcelocation).orElseThrow(() -> {
-                                return new ChainedJsonException("Render target or texture '" + s4 + "' does not exist");
-                            });
+                            this.resourceManager
+                                    .getResource(resourcelocation)
+                                    .orElseThrow(() -> {
+                                        return new ChainedJsonException("Render target or texture '" + s4 + "' does not exist");
+                                    });
                             RenderSystem.setShaderTexture(0, resourcelocation);
                             pTextureManager.bindForSetup(resourcelocation);
                             AbstractTexture abstracttexture = pTextureManager.getTexture(resourcelocation);
@@ -323,8 +328,7 @@ public class PostChain implements AutoCloseable {
             this.time += pPartialTicks - this.lastStamp;
         }
 
-        for (this.lastStamp = pPartialTicks; this.time > 20.0F; this.time -= 20.0F) {
-        }
+        for (this.lastStamp = pPartialTicks; this.time > 20.0F; this.time -= 20.0F) {}
 
         for (PostPass postpass : this.passes) {
             postpass.process(this.time / 20.0F);

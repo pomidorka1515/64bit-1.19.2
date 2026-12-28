@@ -7,14 +7,7 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Locale;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Int1088Math;
@@ -24,21 +17,38 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
+
 public class Climate {
     private static final boolean DEBUG_SLOW_BIOME_SEARCH = false;
     private static final float QUANTIZATION_FACTOR = 10000.0F;
-    @VisibleForTesting
-    protected static final int PARAMETER_COUNT = 7;
+    @VisibleForTesting protected static final int PARAMETER_COUNT = 7;
 
     public static Climate.TargetPoint target(float pTemperature, float pHumidity, float pContinentalness, float pErosion, float pDepth, float pWeirdness) {
         return new Climate.TargetPoint(quantizeCoord(pTemperature), quantizeCoord(pHumidity), quantizeCoord(pContinentalness), quantizeCoord(pErosion), quantizeCoord(pDepth), quantizeCoord(pWeirdness));
     }
 
     public static Climate.ParameterPoint parameters(float pTemperature, float pHumidity, float pContinentalness, float pErosion, float pDepth, float pWeirdness, float pOffset) {
-        return new Climate.ParameterPoint(Climate.Parameter.point(pTemperature), Climate.Parameter.point(pHumidity), Climate.Parameter.point(pContinentalness), Climate.Parameter.point(pErosion), Climate.Parameter.point(pDepth), Climate.Parameter.point(pWeirdness), quantizeCoord(pOffset));
+        return new Climate.ParameterPoint(
+                Climate.Parameter.point(pTemperature),
+                Climate.Parameter.point(pHumidity),
+                Climate.Parameter.point(pContinentalness),
+                Climate.Parameter.point(pErosion),
+                Climate.Parameter.point(pDepth),
+                Climate.Parameter.point(pWeirdness),
+                quantizeCoord(pOffset));
     }
 
-    public static Climate.ParameterPoint parameters(Climate.Parameter pTemperature, Climate.Parameter pHumidity, Climate.Parameter pContinentalness, Climate.Parameter pErosion, Climate.Parameter pDepth, Climate.Parameter pWeirdness, float pOffset) {
+    public static Climate.ParameterPoint parameters(
+            Climate.Parameter pTemperature, Climate.Parameter pHumidity, Climate.Parameter pContinentalness, Climate.Parameter pErosion, Climate.Parameter pDepth, Climate.Parameter pWeirdness, float pOffset) {
         return new Climate.ParameterPoint(pTemperature, pHumidity, pContinentalness, pErosion, pDepth, pWeirdness, quantizeCoord(pOffset));
     }
 
@@ -64,7 +74,22 @@ public class Climate {
     }
 
     public static record Parameter(long min, long max) {
-        public static final Codec<Climate.Parameter> CODEC = ExtraCodecs.intervalCodec(Codec.floatRange(-2.0F, 2.0F), "min", "max", (p_186833_, p_186834_) -> { return p_186833_.compareTo(p_186834_) > 0 ? DataResult.error("Cannon construct interval, min > max (" + p_186833_ + " > " + p_186834_ + ")") : DataResult.success(new Climate.Parameter(Climate.quantizeCoord(p_186833_), Climate.quantizeCoord(p_186834_))); }, (p_186841_) -> { return Climate.unquantizeCoord(p_186841_.min()); }, (p_186839_) -> { return Climate.unquantizeCoord(p_186839_.max()); });
+        public static final Codec<Climate.Parameter> CODEC =
+                ExtraCodecs.intervalCodec(
+                        Codec.floatRange(-2.0F, 2.0F),
+                        "min",
+                        "max",
+                        (p_186833_, p_186834_) -> {
+                            return p_186833_.compareTo(p_186834_) > 0
+                                    ? DataResult.error("Cannon construct interval, min > max (" + p_186833_ + " > " + p_186834_ + ")")
+                                    : DataResult.success(new Climate.Parameter(Climate.quantizeCoord(p_186833_), Climate.quantizeCoord(p_186834_)));
+                        },
+                        p_186841_ -> {
+                            return Climate.unquantizeCoord(p_186841_.min());
+                        },
+                        p_186839_ -> {
+                            return Climate.unquantizeCoord(p_186839_.max());
+                        });
 
         public static Climate.Parameter point(float p_186821_) {
             return span(p_186821_, p_186821_);
@@ -153,33 +178,57 @@ public class Climate {
     }
 
     public static record ParameterPoint(Climate.Parameter temperature, Climate.Parameter humidity, Climate.Parameter continentalness, Climate.Parameter erosion, Climate.Parameter depth, Climate.Parameter weirdness, long offset) {
-        public static final Codec<Climate.ParameterPoint> CODEC = RecordCodecBuilder.create((p_186885_) -> {
-            return p_186885_.group(Climate.Parameter.CODEC.fieldOf("temperature").forGetter((p_186905_) -> {
-                                return p_186905_.temperature;
-                            }),
-                                    Climate.Parameter.CODEC.fieldOf("humidity").forGetter((p_186902_) -> {
-                                        return p_186902_.humidity;
-                                    }),
-                                    Climate.Parameter.CODEC.fieldOf("continentalness").forGetter((p_186897_) -> {
-                                        return p_186897_.continentalness;
-                                    }),
-                                    Climate.Parameter.CODEC.fieldOf("erosion").forGetter((p_186894_) -> {
-                                        return p_186894_.erosion;
-                                    }),
-                                    Climate.Parameter.CODEC.fieldOf("depth").forGetter((p_186891_) -> {
-                                        return p_186891_.depth;
-                                    }),
-                                    Climate.Parameter.CODEC.fieldOf("weirdness").forGetter((p_186888_) -> {
-                                        return p_186888_.weirdness;
-                                    }),
-                                    Codec.floatRange(0.0F, 1.0F).fieldOf("offset").xmap(Climate::quantizeCoord, Climate::unquantizeCoord).forGetter((p_186881_) -> {
-                                        return p_186881_.offset;
-                                    }))
-                    .apply(p_186885_, Climate.ParameterPoint::new);
-        });
+        public static final Codec<Climate.ParameterPoint> CODEC =
+                RecordCodecBuilder.create(p_186885_ -> {
+                    return p_186885_
+                            .group(
+                                    Climate.Parameter.CODEC
+                                            .fieldOf("temperature")
+                                            .forGetter(p_186905_ -> {
+                                                return p_186905_.temperature;
+                                            }),
+                                    Climate.Parameter.CODEC
+                                            .fieldOf("humidity")
+                                            .forGetter(p_186902_ -> {
+                                                return p_186902_.humidity;
+                                            }),
+                                    Climate.Parameter.CODEC
+                                            .fieldOf("continentalness")
+                                            .forGetter(p_186897_ -> {
+                                                return p_186897_.continentalness;
+                                            }),
+                                    Climate.Parameter.CODEC
+                                            .fieldOf("erosion")
+                                            .forGetter(p_186894_ -> {
+                                                return p_186894_.erosion;
+                                            }),
+                                    Climate.Parameter.CODEC
+                                            .fieldOf("depth")
+                                            .forGetter(p_186891_ -> {
+                                                return p_186891_.depth;
+                                            }),
+                                    Climate.Parameter.CODEC
+                                            .fieldOf("weirdness")
+                                            .forGetter(p_186888_ -> {
+                                                return p_186888_.weirdness;
+                                            }),
+                                    Codec.floatRange(0.0F, 1.0F)
+                                            .fieldOf("offset")
+                                            .xmap(Climate::quantizeCoord, Climate::unquantizeCoord)
+                                            .forGetter(p_186881_ -> {
+                                                return p_186881_.offset;
+                                            }))
+                            .apply(p_186885_, Climate.ParameterPoint::new);
+                });
 
         long fitness(Climate.TargetPoint pPoint) {
-            return Mth.square(this.temperature.distance(pPoint.temperature)) + Mth.square(this.humidity.distance(pPoint.humidity)) + Mth.square(this.continentalness.distance(pPoint.continentalness)) + Mth.square(this.erosion.distance(pPoint.erosion)) + Mth.square(this.depth.distance(pPoint.depth)) + Mth.square(this.weirdness.distance(pPoint.weirdness)) + Mth.square(this.offset);
+            return Mth.square(this.temperature.distance(pPoint.temperature))
+                    + Mth.square(this.humidity.distance(pPoint.humidity))
+                    + Mth.square(this.continentalness.distance(pPoint.continentalness))
+                    + Mth.square(this.erosion.distance(pPoint.erosion))
+                    + Mth.square(this.depth.distance(pPoint.depth))
+                    + Mth.square(this.weirdness.distance(pPoint.weirdness))
+                    + Mth.square(this.offset);
         }
 
         protected List<Climate.Parameter> parameterSpace() {
@@ -205,10 +254,12 @@ public class Climate {
                 if (i != 7) {
                     throw new IllegalStateException("Expecting parameter space to be 7, got " + i);
                 } else {
-                    List<Climate.RTree.Leaf<T>> list = pNodes.stream().map((p_186934_) -> {
-                                                                             return new Climate.RTree.Leaf<T>(p_186934_.getFirst(), p_186934_.getSecond());
-                                                                         })
-                                                               .collect(Collectors.toCollection(ArrayList::new));
+                    List<Climate.RTree.Leaf<T>> list =
+                            pNodes.stream()
+                                    .map(p_186934_ -> {
+                                        return new Climate.RTree.Leaf<T>(p_186934_.getFirst(), p_186934_.getSecond());
+                                    })
+                                    .collect(Collectors.toCollection(ArrayList::new));
                     return new Climate.RTree<>(build(i, list));
                 }
             }
@@ -220,16 +271,17 @@ public class Climate {
             } else if (pChildren.size() == 1) {
                 return pChildren.get(0);
             } else if (pChildren.size() <= 10) {
-                pChildren.sort(Comparator.comparingLong((p_186916_) -> {
-                    long i1 = 0L;
+                pChildren.sort(
+                        Comparator.comparingLong(p_186916_ -> {
+                            long i1 = 0L;
 
-                    for (int j1 = 0; j1 < pParamSpaceSize; ++j1) {
-                        Climate.Parameter climate$parameter = p_186916_.parameterSpace[j1];
-                        i1 += Math.abs((climate$parameter.min() + climate$parameter.max()) / 2L);
-                    }
+                            for (int j1 = 0; j1 < pParamSpaceSize; ++j1) {
+                                Climate.Parameter climate$parameter = p_186916_.parameterSpace[j1];
+                                i1 += Math.abs((climate$parameter.min() + climate$parameter.max()) / 2L);
+                            }
 
-                    return i1;
-                }));
+                            return i1;
+                        }));
                 return new Climate.RTree.SubTree<>(pChildren);
             } else {
                 long i = Long.MAX_VALUE;
@@ -253,9 +305,11 @@ public class Climate {
                 }
 
                 sort(list, pParamSpaceSize, j, true);
-                return new Climate.RTree.SubTree<>(list.stream().map((p_186919_) -> {
-                                                                    return build(pParamSpaceSize, Arrays.asList(p_186919_.children));
-                                                                })
+                return new Climate.RTree.SubTree<>(
+                        list.stream()
+                                .map(p_186919_ -> {
+                                    return build(pParamSpaceSize, Arrays.asList(p_186919_.children));
+                                })
                                 .collect(Collectors.toList()));
             }
         }
@@ -271,7 +325,7 @@ public class Climate {
         }
 
         private static <T> Comparator<Climate.RTree.Node<T>> comparator(int pSize, boolean pAbsolute) {
-            return Comparator.comparingLong((p_186929_) -> {
+            return Comparator.comparingLong(p_186929_ -> {
                 Climate.Parameter climate$parameter = p_186929_.parameterSpace[pSize];
                 long i = (climate$parameter.min() + climate$parameter.max()) / 2L;
                 return pAbsolute ? Math.abs(i) : i;
@@ -519,11 +573,25 @@ public class Climate {
             return new Climate.TargetPoint(this.parameters[0], this.parameters[1], this.parameters[2], this.parameters[3], this.parameters[4], this.parameters[5]);
         }
 
-        public int blockXLimbCount() { return this.xLength; }
-        public long blockXLimb(int index) { return this.word(this.x, this.xLength, index); }
-        public int blockY() { return this.y; }
-        public int blockZLimbCount() { return this.zLength; }
-        public long blockZLimb(int index) { return this.word(this.z, this.zLength, index); }
+        public int blockXLimbCount() {
+            return this.xLength;
+        }
+
+        public long blockXLimb(int index) {
+            return this.word(this.x, this.xLength, index);
+        }
+
+        public int blockY() {
+            return this.y;
+        }
+
+        public int blockZLimbCount() {
+            return this.zLength;
+        }
+
+        public long blockZLimb(int index) {
+            return this.word(this.z, this.zLength, index);
+        }
 
         private long word(long[] words, int length, int index) {
             if (index < 0 || index >= Int1088.LIMBS) throw new IndexOutOfBoundsException(index);
@@ -567,7 +635,8 @@ public class Climate {
             double z = net.minecraft.world.level.WorldBounds.signedDifference(pZ, Int1088.ZERO);
             long j = (long) ((double) Mth.square(10000.0F) * Math.pow((Mth.square(x) + Mth.square(z)) / d0, 2.0D));
             Climate.TargetPoint climate$targetpoint = pSampler.sample(pX.shiftRight(2), 0, pZ.shiftRight(2));
-            Climate.TargetPoint climate$targetpoint1 = new Climate.TargetPoint(climate$targetpoint.temperature(), climate$targetpoint.humidity(), climate$targetpoint.continentalness(), climate$targetpoint.erosion(), 0L, climate$targetpoint.weirdness());
+            Climate.TargetPoint climate$targetpoint1 =
+                    new Climate.TargetPoint(climate$targetpoint.temperature(), climate$targetpoint.humidity(), climate$targetpoint.continentalness(), climate$targetpoint.erosion(), 0L, climate$targetpoint.weirdness());
             long k = Long.MAX_VALUE;
 
             for (Climate.ParameterPoint climate$parameterpoint : pPoints) {
@@ -577,8 +646,7 @@ public class Climate {
             return new Climate.SpawnFinder.Result(new BlockPos(pX, 0, pZ), j > Long.MAX_VALUE - k ? Long.MAX_VALUE : j + k);
         }
 
-        static record Result(BlockPos location, long fitness) {
-        }
+        static record Result(BlockPos location, long fitness) {}
     }
 
     public static record TargetPoint(long temperature, long humidity, long continentalness, long erosion, long depth, long weirdness) {

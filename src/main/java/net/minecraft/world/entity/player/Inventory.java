@@ -1,8 +1,7 @@
 package net.minecraft.world.entity.player;
 
 import com.google.common.collect.ImmutableList;
-import java.util.List;
-import java.util.function.Predicate;
+
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -22,6 +21,9 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.List;
+import java.util.function.Predicate;
 
 public class Inventory implements Container, Nameable {
     public static final int POP_TIME_DURATION = 5;
@@ -139,8 +141,7 @@ public class Inventory implements Container, Nameable {
     public void swapPaint(double pDirection) {
         int i = (int) Math.signum(pDirection);
 
-        for (this.selected -= i; this.selected < 0; this.selected += 9) {
-        }
+        for (this.selected -= i; this.selected < 0; this.selected += 9) {}
 
         while (this.selected >= 9) {
             this.selected -= 9;
@@ -276,9 +277,11 @@ public class Inventory implements Container, Nameable {
                 CrashReportCategory crashreportcategory = crashreport.addCategory("Item being added");
                 crashreportcategory.setDetail("Item ID", Item.getId(pStack.getItem()));
                 crashreportcategory.setDetail("Item data", pStack.getDamageValue());
-                crashreportcategory.setDetail("Item name", () -> {
-                    return pStack.getHoverName().getString();
-                });
+                crashreportcategory.setDetail(
+                        "Item name",
+                        () -> {
+                            return pStack.getHoverName().getString();
+                        });
                 throw new ReportedException(crashreport);
             }
         }
@@ -490,9 +493,12 @@ public class Inventory implements Container, Nameable {
             for (int i : p_150075_) {
                 ItemStack itemstack = this.armor.get(i);
                 if ((!p_150073_.isFire() || !itemstack.getItem().isFireResistant()) && itemstack.getItem() instanceof ArmorItem) {
-                    itemstack.hurtAndBreak((int) p_150074_, this.player, (p_35997_) -> {
-                        p_35997_.broadcastBreakEvent(EquipmentSlot.byTypeAndIndex(EquipmentSlot.Type.ARMOR, i));
-                    });
+                    itemstack.hurtAndBreak(
+                            (int) p_150074_,
+                            this.player,
+                            p_35997_ -> {
+                                p_35997_.broadcastBreakEvent(EquipmentSlot.byTypeAndIndex(EquipmentSlot.Type.ARMOR, i));
+                            });
                 }
             }
         }

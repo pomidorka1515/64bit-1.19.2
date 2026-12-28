@@ -3,6 +3,7 @@ package net.minecraft.stats;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMaps;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+
 import net.minecraft.world.entity.player.Player;
 
 public class StatsCounter {

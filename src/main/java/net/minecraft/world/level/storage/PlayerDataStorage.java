@@ -1,13 +1,17 @@
 package net.minecraft.world.level.storage;
 
 import com.mojang.logging.LogUtils;
-import java.io.File;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.world.entity.player.Player;
+
 import org.slf4j.Logger;
+
+import java.io.File;
+
+import javax.annotation.Nullable;
 
 public class PlayerDataStorage {
     private static final Logger LOGGER = LogUtils.getLogger();

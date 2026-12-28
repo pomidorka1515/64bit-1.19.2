@@ -10,6 +10,7 @@ import net.minecraft.core.Int1088;
 import net.minecraft.util.LinearCongruentialGenerator;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.levelgen.synth.WorldgenCoordinate;
+
 import org.junit.jupiter.api.Test;
 
 class BiomeManagerInt1088Test {
@@ -17,15 +18,18 @@ class BiomeManagerInt1088Test {
     void hoistedCornersPreserveOriginalBiomeSelection() {
         for (long seed : new long[] {0, 1234, Long.MIN_VALUE, Long.MAX_VALUE}) {
             BlockPos[] sampled = new BlockPos[1];
-            BiomeManager manager = new BiomeManager((x, y, z) -> {
-                sampled[0] = new BlockPos(x, y, z);
-                return null;
-            }, seed);
+            BiomeManager manager =
+                    new BiomeManager(
+                            (x, y, z) -> {
+                                sampled[0] = new BlockPos(x, y, z);
+                                return null;
+                            },
+                            seed);
             BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
-            for (Int1088 anchor : new Int1088[] {Int1088.ZERO, Int1088.of(-1, 7), Int1088.of(0, -7),
-                    Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX,
-                    Int1088.of(Long.MAX_VALUE, 7).shiftLeftSaturated(2),
-                    Int1088.of(-1L, 7).shiftLeftSaturated(2)}) {
+            for (Int1088 anchor :
+                    new Int1088[] {
+                        Int1088.ZERO, Int1088.of(-1, 7), Int1088.of(0, -7), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX, Int1088.of(Long.MAX_VALUE, 7).shiftLeftSaturated(2), Int1088.of(-1L, 7).shiftLeftSaturated(2)
+                    }) {
                 for (int offset = -8; offset <= 8; ++offset) {
                     BlockPos pos = new BlockPos(anchor.addSaturated(offset), offset - 64, anchor.addSaturated(-offset));
                     BlockPos expected = originalSelection(pos, seed);
@@ -85,39 +89,39 @@ class BiomeManagerInt1088Test {
         Int1088 x = Int1088.of(64L, 123L);
         Int1088 z = Int1088.of(128L, -98L);
         Int1088[] queried = new Int1088[2];
-        BiomeManager manager = new BiomeManager(new BiomeManager.NoiseBiomeSource() {
-            public Holder<Biome> getNoiseBiome(long x, int y, long z) {
-                throw new AssertionError("runtime lookup narrowed before provider dispatch");
-            }
+        BiomeManager manager =
+                new BiomeManager(
+                        new BiomeManager.NoiseBiomeSource() {
+                            public Holder<Biome> getNoiseBiome(long x, int y, long z) {
+                                throw new AssertionError("runtime lookup narrowed before provider dispatch");
+                            }
 
-            public Holder<Biome> getNoiseBiome(Int1088 x, int y, Int1088 z) {
-                queried[0] = x;
-                queried[1] = z;
-                return null;
-            }
-        }, 1234L);
+                            public Holder<Biome> getNoiseBiome(Int1088 x, int y, Int1088 z) {
+                                queried[0] = x;
+                                queried[1] = z;
+                                return null;
+                            }
+                        },
+                        1234L);
 
         manager.getNoiseBiomeAtPosition(new BlockPos(x, 70, z));
         assertEquals(x.shiftRight(2), queried[0]);
         assertEquals(z.shiftRight(2), queried[1]);
         manager.getBiome(new BlockPos(x, 70, z));
-        assertTrue(queried[0].equals(x.shiftRight(2))
-                || queried[0].equals(x.shiftRight(2).subtract(Int1088.ONE)));
-        assertTrue(queried[1].equals(z.shiftRight(2))
-                || queried[1].equals(z.shiftRight(2).subtract(Int1088.ONE)));
+        assertTrue(queried[0].equals(x.shiftRight(2)) || queried[0].equals(x.shiftRight(2).subtract(Int1088.ONE)));
+        assertTrue(queried[1].equals(z.shiftRight(2)) || queried[1].equals(z.shiftRight(2).subtract(Int1088.ONE)));
     }
 
     @Test
     void defaultSamplingProviderReceivesFullQuartCoordinates() {
-        BiomeManager.NoiseBiomeSource source = (x, y, z) -> {
-            assertEquals(Int1088.of(17L, 42L), x);
-            assertEquals(Int1088.of(-19L, -42L), z);
-            throw new Sampled();
-        };
-        assertThrows(Sampled.class, () -> source.getNoiseBiome(
-                Int1088.of(17L, 42L), 5, Int1088.of(-19L, -42L)));
+        BiomeManager.NoiseBiomeSource source =
+                (x, y, z) -> {
+                    assertEquals(Int1088.of(17L, 42L), x);
+                    assertEquals(Int1088.of(-19L, -42L), z);
+                    throw new Sampled();
+                };
+        assertThrows(Sampled.class, () -> source.getNoiseBiome(Int1088.of(17L, 42L), 5, Int1088.of(-19L, -42L)));
     }
 
-    private static class Sampled extends RuntimeException {
-    }
+    private static class Sampled extends RuntimeException {}
 }

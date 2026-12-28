@@ -3,25 +3,31 @@ package net.minecraft.world.phys.shapes;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.math.DoubleMath;
 import com.google.common.math.IntMath;
+
 import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
 import it.unimi.dsi.fastutil.doubles.DoubleList;
-import java.util.Arrays;
-import java.util.Objects;
+
 import net.minecraft.Util;
 import net.minecraft.core.AxisCycle;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
 
+import java.util.Arrays;
+import java.util.Objects;
+
 public final class Shapes {
     public static final double EPSILON = 1.0E-7D;
     public static final double BIG_EPSILON = 1.0E-6D;
-    private static final VoxelShape BLOCK = Util.make(() -> {
-        DiscreteVoxelShape discretevoxelshape = new BitSetDiscreteVoxelShape(1, 1, 1);
-        discretevoxelshape.fill(0, 0, 0);
-        return new CubeVoxelShape(discretevoxelshape);
-    });
+    private static final VoxelShape BLOCK =
+            Util.make(() -> {
+                DiscreteVoxelShape discretevoxelshape = new BitSetDiscreteVoxelShape(1, 1, 1);
+                discretevoxelshape.fill(0, 0, 0);
+                return new CubeVoxelShape(discretevoxelshape);
+            });
     public static final VoxelShape INFINITY = box(Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY);
-    private static final VoxelShape EMPTY = new ArrayVoxelShape(new BitSetDiscreteVoxelShape(0, 0, 0), (DoubleList) (new DoubleArrayList(new double[] {0.0D})), (DoubleList) (new DoubleArrayList(new double[] {0.0D})), (DoubleList) (new DoubleArrayList(new double[] {0.0D})));
+    private static final VoxelShape EMPTY =
+            new ArrayVoxelShape(
+                    new BitSetDiscreteVoxelShape(0, 0, 0), (DoubleList) (new DoubleArrayList(new double[] {0.0D})), (DoubleList) (new DoubleArrayList(new double[] {0.0D})), (DoubleList) (new DoubleArrayList(new double[] {0.0D})));
     // Bounded, thread-confined identity cache: no entry/key allocations or shared locks.
     private static final ThreadLocal<FaceOcclusionCache> FACE_OCCLUSION_CACHE = ThreadLocal.withInitial(FaceOcclusionCache::new);
     private static final DiscreteVoxelShape EMPTY_CUBE = new BitSetDiscreteVoxelShape(1, 1, 1);
@@ -54,11 +60,22 @@ public final class Shapes {
                     int l = 1 << i;
                     int i1 = 1 << j;
                     int j1 = 1 << k;
-                    BitSetDiscreteVoxelShape bitsetdiscretevoxelshape = BitSetDiscreteVoxelShape.withFilledBounds(l, i1, j1, (int) Math.round(pMinX * (double) l), (int) Math.round(pMinY * (double) i1), (int) Math.round(pMinZ * (double) j1), (int) Math.round(pMaxX * (double) l), (int) Math.round(pMaxY * (double) i1), (int) Math.round(pMaxZ * (double) j1));
+                    BitSetDiscreteVoxelShape bitsetdiscretevoxelshape =
+                            BitSetDiscreteVoxelShape.withFilledBounds(
+                                    l,
+                                    i1,
+                                    j1,
+                                    (int) Math.round(pMinX * (double) l),
+                                    (int) Math.round(pMinY * (double) i1),
+                                    (int) Math.round(pMinZ * (double) j1),
+                                    (int) Math.round(pMaxX * (double) l),
+                                    (int) Math.round(pMaxY * (double) i1),
+                                    (int) Math.round(pMaxZ * (double) j1));
                     return new CubeVoxelShape(bitsetdiscretevoxelshape);
                 }
             } else {
-                return new ArrayVoxelShape(BLOCK.shape, (DoubleList) DoubleArrayList.wrap(new double[] {pMinX, pMaxX}), (DoubleList) DoubleArrayList.wrap(new double[] {pMinY, pMaxY}), (DoubleList) DoubleArrayList.wrap(new double[] {pMinZ, pMaxZ}));
+                return new ArrayVoxelShape(
+                        BLOCK.shape, (DoubleList) DoubleArrayList.wrap(new double[] {pMinX, pMaxX}), (DoubleList) DoubleArrayList.wrap(new double[] {pMinY, pMaxY}), (DoubleList) DoubleArrayList.wrap(new double[] {pMinZ, pMaxZ}));
             }
         } else {
             return empty();
@@ -122,7 +139,10 @@ public final class Shapes {
                 IndexMerger indexmerger1 = createIndexMerger(indexmerger.size() - 1, pShape1.getCoords(Direction.Axis.Y), pShape2.getCoords(Direction.Axis.Y), flag, flag1);
                 IndexMerger indexmerger2 = createIndexMerger((indexmerger.size() - 1) * (indexmerger1.size() - 1), pShape1.getCoords(Direction.Axis.Z), pShape2.getCoords(Direction.Axis.Z), flag, flag1);
                 BitSetDiscreteVoxelShape bitsetdiscretevoxelshape = BitSetDiscreteVoxelShape.join(pShape1.shape, pShape2.shape, indexmerger, indexmerger1, indexmerger2, pFunction);
-                return (VoxelShape) (indexmerger instanceof DiscreteCubeMerger && indexmerger1 instanceof DiscreteCubeMerger && indexmerger2 instanceof DiscreteCubeMerger ? new CubeVoxelShape(bitsetdiscretevoxelshape) : new ArrayVoxelShape(bitsetdiscretevoxelshape, indexmerger.getList(), indexmerger1.getList(), indexmerger2.getList()));
+                return (VoxelShape)
+                        (indexmerger instanceof DiscreteCubeMerger && indexmerger1 instanceof DiscreteCubeMerger && indexmerger2 instanceof DiscreteCubeMerger
+                                ? new CubeVoxelShape(bitsetdiscretevoxelshape)
+                                : new ArrayVoxelShape(bitsetdiscretevoxelshape, indexmerger.getList(), indexmerger1.getList(), indexmerger2.getList()));
             }
         }
     }
@@ -153,9 +173,7 @@ public final class Shapes {
                     // Cube grids cover [0,1] on every axis. Walking their common
                     // integer grid avoids three mergers and nested capturing lambdas.
                     if (pShape1 instanceof CubeVoxelShape && pShape2 instanceof CubeVoxelShape) {
-                        if (pResultOperator == BooleanOp.AND
-                                && pShape1.shape instanceof BitSetDiscreteVoxelShape first && first.isFilledBox()
-                                && pShape2.shape instanceof BitSetDiscreteVoxelShape second && second.isFilledBox()) {
+                        if (pResultOperator == BooleanOp.AND && pShape1.shape instanceof BitSetDiscreteVoxelShape first && first.isFilledBox() && pShape2.shape instanceof BitSetDiscreteVoxelShape second && second.isFilledBox()) {
                             for (Direction.Axis axis : AxisCycle.AXIS_VALUES) {
                                 if (pShape1.max(axis) <= pShape2.min(axis) || pShape2.max(axis) <= pShape1.min(axis)) return false;
                             }
@@ -233,7 +251,9 @@ public final class Shapes {
             VoxelShape voxelshape = direction$axisdirection == Direction.AxisDirection.POSITIVE ? pShape : pAdjacentShape;
             VoxelShape voxelshape1 = direction$axisdirection == Direction.AxisDirection.POSITIVE ? pAdjacentShape : pShape;
             BooleanOp booleanop = direction$axisdirection == Direction.AxisDirection.POSITIVE ? BooleanOp.ONLY_FIRST : BooleanOp.ONLY_SECOND;
-            return DoubleMath.fuzzyEquals(voxelshape.max(direction$axis), 1.0D, 1.0E-7D) && DoubleMath.fuzzyEquals(voxelshape1.min(direction$axis), 0.0D, 1.0E-7D) && !joinIsNotEmpty(new SliceShape(voxelshape, direction$axis, voxelshape.shape.getSize(direction$axis) - 1), new SliceShape(voxelshape1, direction$axis, 0), booleanop);
+            return DoubleMath.fuzzyEquals(voxelshape.max(direction$axis), 1.0D, 1.0E-7D)
+                    && DoubleMath.fuzzyEquals(voxelshape1.min(direction$axis), 0.0D, 1.0E-7D)
+                    && !joinIsNotEmpty(new SliceShape(voxelshape, direction$axis, voxelshape.shape.getSize(direction$axis) - 1), new SliceShape(voxelshape1, direction$axis, 0), booleanop);
         }
     }
 

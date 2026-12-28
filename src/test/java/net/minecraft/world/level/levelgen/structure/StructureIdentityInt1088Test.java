@@ -2,10 +2,6 @@ package net.minecraft.world.level.levelgen.structure;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
@@ -20,8 +16,14 @@ import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.structures.MineshaftPieces;
 import net.minecraft.world.level.levelgen.structure.structures.MineshaftStructure;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 class StructureIdentityInt1088Test {
     @BeforeAll
@@ -33,8 +35,7 @@ class StructureIdentityInt1088Test {
     @Test
     void startsPiecesAndReferenceCacheKeepEveryChunkLimb() {
         var registries = RegistryAccess.builtinCopy();
-        Structure structure = registries.registryOrThrow(Registry.STRUCTURE_REGISTRY)
-                .get(new ResourceLocation("minecraft:mineshaft"));
+        Structure structure = registries.registryOrThrow(Registry.STRUCTURE_REGISTRY).get(new ResourceLocation("minecraft:mineshaft"));
         assertNotNull(structure);
         var context = new StructurePieceSerializationContext(ResourceManager.Empty.INSTANCE, registries, null);
         // Loaded-result paths require no generator or storage service. A cache miss fails the test.
@@ -53,8 +54,7 @@ class StructureIdentityInt1088Test {
 
         for (int i = 0; i < chunks.size(); i++) {
             ChunkPos chunk = chunks.get(i);
-            var room = new MineshaftPieces.MineShaftRoom(0, RandomSource.create(42),
-                    chunk.getMinBlockX(), chunk.getMinBlockZ(), MineshaftStructure.Type.NORMAL);
+            var room = new MineshaftPieces.MineShaftRoom(0, RandomSource.create(42), chunk.getMinBlockX(), chunk.getMinBlockZ(), MineshaftStructure.Type.NORMAL);
             var start = new StructureStart(structure, chunk, i, new PiecesContainer(List.of(room)));
             var encoded = start.createTag(context, chunk);
             assertEquals(17, encoded.getLongArray("ChunkX").length);
@@ -73,11 +73,9 @@ class StructureIdentityInt1088Test {
         for (int i = 0; i < chunks.size(); i++) {
             ChunkPos chunk = chunks.get(i);
             // Reconstruct values to exclude reference identity as a cache key.
-            ChunkPos probe = new ChunkPos(Int1088.parseDecimal(chunk.x().toDecimalString()),
-                    Int1088.parseDecimal(chunk.z().toDecimalString()));
+            ChunkPos probe = new ChunkPos(Int1088.parseDecimal(chunk.x().toDecimalString()), Int1088.parseDecimal(chunk.z().toDecimalString()));
             assertEquals(StructureCheckResult.START_PRESENT, check.checkStart(probe, structure, false));
-            assertEquals(i == 0 ? StructureCheckResult.START_PRESENT : StructureCheckResult.START_NOT_PRESENT,
-                    check.checkStart(probe, structure, true));
+            assertEquals(i == 0 ? StructureCheckResult.START_PRESENT : StructureCheckResult.START_NOT_PRESENT, check.checkStart(probe, structure, true));
         }
         check.incrementReference(chunks.get(1), structure);
         assertEquals(StructureCheckResult.START_PRESENT, check.checkStart(chunks.get(0), structure, true));

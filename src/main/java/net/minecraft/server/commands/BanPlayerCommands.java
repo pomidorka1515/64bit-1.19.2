@@ -4,9 +4,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import java.util.Collection;
-import java.util.Date;
-import javax.annotation.Nullable;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.GameProfileArgument;
@@ -17,19 +15,30 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.UserBanList;
 import net.minecraft.server.players.UserBanListEntry;
 
+import java.util.Collection;
+import java.util.Date;
+
+import javax.annotation.Nullable;
+
 public class BanPlayerCommands {
     private static final SimpleCommandExceptionType ERROR_ALREADY_BANNED = new SimpleCommandExceptionType(Component.translatable("commands.ban.failed"));
 
     public static void register(CommandDispatcher<CommandSourceStack> pDispatcher) {
-        pDispatcher.register(Commands.literal("ban").requires((p_136563_) -> {
-                                                      return p_136563_.hasPermission(3);
-                                                  })
-                        .then(Commands.argument("targets", GameProfileArgument.gameProfile()).executes((p_136569_) -> {
-                                                                                                 return banPlayers(p_136569_.getSource(), GameProfileArgument.getGameProfiles(p_136569_, "targets"), (Component) null);
-                                                                                             })
-                                        .then(Commands.argument("reason", MessageArgument.message()).executes((p_136561_) -> {
-                                            return banPlayers(p_136561_.getSource(), GameProfileArgument.getGameProfiles(p_136561_, "targets"), MessageArgument.getMessage(p_136561_, "reason"));
-                                        }))));
+        pDispatcher.register(
+                Commands.literal("ban")
+                        .requires(p_136563_ -> {
+                            return p_136563_.hasPermission(3);
+                        })
+                        .then(
+                                Commands.argument("targets", GameProfileArgument.gameProfile())
+                                        .executes(p_136569_ -> {
+                                            return banPlayers(p_136569_.getSource(), GameProfileArgument.getGameProfiles(p_136569_, "targets"), (Component) null);
+                                        })
+                                        .then(
+                                                Commands.argument("reason", MessageArgument.message())
+                                                        .executes(p_136561_ -> {
+                                                            return banPlayers(p_136561_.getSource(), GameProfileArgument.getGameProfiles(p_136561_, "targets"), MessageArgument.getMessage(p_136561_, "reason"));
+                                                        }))));
     }
 
     private static int banPlayers(CommandSourceStack pSource, Collection<GameProfile> pGameProfiles, @Nullable Component pReason) throws CommandSyntaxException {

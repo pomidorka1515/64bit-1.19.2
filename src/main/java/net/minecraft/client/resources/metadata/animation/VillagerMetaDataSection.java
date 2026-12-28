@@ -1,10 +1,11 @@
 package net.minecraft.client.resources.metadata.animation;
 
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
 import java.util.Arrays;
 import java.util.Map;
 import java.util.stream.Collectors;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 public class VillagerMetaDataSection {
@@ -26,9 +27,14 @@ public class VillagerMetaDataSection {
         PARTIAL("partial"),
         FULL("full");
 
-        private static final Map<String, VillagerMetaDataSection.Hat> BY_NAME = Arrays.stream(values()).collect(Collectors.toMap(VillagerMetaDataSection.Hat::getName, (p_119084_) -> {
-            return p_119084_;
-        }));
+        private static final Map<String, VillagerMetaDataSection.Hat> BY_NAME =
+                Arrays.stream(values())
+                        .collect(
+                                Collectors.toMap(
+                                        VillagerMetaDataSection.Hat::getName,
+                                        p_119084_ -> {
+                                            return p_119084_;
+                                        }));
         private final String name;
 
         private Hat(String p_119081_) {

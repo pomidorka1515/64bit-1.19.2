@@ -3,18 +3,7 @@ package net.minecraft.gametest.framework;
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.Reader;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
-import javax.annotation.Nullable;
+
 import net.minecraft.commands.arguments.blocks.BlockInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -44,8 +33,23 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+
 import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+
+import javax.annotation.Nullable;
 
 public class StructureUtils {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -85,10 +89,11 @@ public class StructureUtils {
 
     public static void main(String[] pArgs) throws IOException {
         Bootstrap.bootStrap();
-        Files.walk(Paths.get(testStructuresDir)).filter((p_177775_) -> {
-                                                    return p_177775_.toString().endsWith(".snbt");
-                                                })
-                .forEach((p_177773_) -> {
+        Files.walk(Paths.get(testStructuresDir))
+                .filter(p_177775_ -> {
+                    return p_177775_.toString().endsWith(".snbt");
+                })
+                .forEach(p_177773_ -> {
                     try {
                         String s = Files.readString(p_177773_);
                         CompoundTag compoundtag = NbtUtils.snbtToStructure(s);
@@ -174,16 +179,28 @@ public class StructureUtils {
     }
 
     public static void clearSpaceForStructure(BoundingBox p_127850_, int p_127851_, ServerLevel p_127852_) {
-        BoundingBox boundingbox = new BoundingBox(WorldBounds.addBlockOffset(p_127850_.minX(), -2), p_127850_.minY() - 3, WorldBounds.addBlockOffset(p_127850_.minZ(), -3), WorldBounds.addBlockOffset(p_127850_.maxX(), 3), p_127850_.maxY() + 20, WorldBounds.addBlockOffset(p_127850_.maxZ(), 3));
-        BlockPos.betweenClosedStream(boundingbox).forEach((p_177748_) -> {
-            clearBlock(p_127851_, p_177748_, p_127852_);
-        });
+        BoundingBox boundingbox =
+                new BoundingBox(
+                        WorldBounds.addBlockOffset(p_127850_.minX(), -2),
+                        p_127850_.minY() - 3,
+                        WorldBounds.addBlockOffset(p_127850_.minZ(), -3),
+                        WorldBounds.addBlockOffset(p_127850_.maxX(), 3),
+                        p_127850_.maxY() + 20,
+                        WorldBounds.addBlockOffset(p_127850_.maxZ(), 3));
+        BlockPos.betweenClosedStream(boundingbox)
+                .forEach(p_177748_ -> {
+                    clearBlock(p_127851_, p_177748_, p_127852_);
+                });
         p_127852_.getBlockTicks().clearArea(boundingbox);
         p_127852_.clearBlockEvents(boundingbox);
         AABB aabb = new AABB(new BlockPos(boundingbox.minX(), boundingbox.minY(), boundingbox.minZ()), new BlockPos(boundingbox.maxX(), boundingbox.maxY(), boundingbox.maxZ()));
-        List<Entity> list = p_127852_.getEntitiesOfClass(Entity.class, aabb, (p_177750_) -> {
-            return !(p_177750_ instanceof Player);
-        });
+        List<Entity> list =
+                p_127852_.getEntitiesOfClass(
+                        Entity.class,
+                        aabb,
+                        p_177750_ -> {
+                            return !(p_177750_ instanceof Player);
+                        });
         list.forEach(Entity::discard);
     }
 
@@ -197,17 +214,19 @@ public class StructureUtils {
     }
 
     public static Optional<BlockPos> findStructureBlockContainingPos(BlockPos p_127854_, int p_127855_, ServerLevel p_127856_) {
-        return findStructureBlocks(p_127854_, p_127855_, p_127856_).stream().filter((p_177756_) -> {
-                                                                                return doesStructureContain(p_177756_, p_127854_, p_127856_);
-                                                                            })
+        return findStructureBlocks(p_127854_, p_127855_, p_127856_).stream()
+                .filter(p_177756_ -> {
+                    return doesStructureContain(p_177756_, p_127854_, p_127856_);
+                })
                 .findFirst();
     }
 
     @Nullable
     public static BlockPos findNearestStructureBlock(BlockPos p_127907_, int p_127908_, ServerLevel p_127909_) {
-        Comparator<BlockPos> comparator = Comparator.comparingInt((p_177759_) -> {
-            return p_177759_.distManhattan(p_127907_);
-        });
+        Comparator<BlockPos> comparator =
+                Comparator.comparingInt(p_177759_ -> {
+                    return p_177759_.distManhattan(p_127907_);
+                });
         Collection<BlockPos> collection = findStructureBlocks(p_127907_, p_127908_, p_127909_);
         Optional<BlockPos> optional = collection.stream().min(comparator);
         return optional.orElse((BlockPos) null);
@@ -286,7 +305,8 @@ public class StructureUtils {
 
     private static void clearBlock(int p_127842_, BlockPos p_127843_, ServerLevel p_127844_) {
         BlockState blockstate = null;
-        FlatLevelGeneratorSettings flatlevelgeneratorsettings = FlatLevelGeneratorSettings.getDefault(p_127844_.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), p_127844_.registryAccess().registryOrThrow(Registry.STRUCTURE_SET_REGISTRY));
+        FlatLevelGeneratorSettings flatlevelgeneratorsettings =
+                FlatLevelGeneratorSettings.getDefault(p_127844_.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), p_127844_.registryAccess().registryOrThrow(Registry.STRUCTURE_SET_REGISTRY));
         List<BlockState> list = flatlevelgeneratorsettings.getLayers();
         int i = p_127843_.getY() - p_127844_.getMinBuildHeight();
         if (p_127843_.getY() < p_127842_ && i > 0 && i <= list.size()) {

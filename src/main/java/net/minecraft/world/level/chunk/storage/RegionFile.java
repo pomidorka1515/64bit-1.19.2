@@ -2,6 +2,12 @@ package net.minecraft.world.level.chunk.storage;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.Util;
+import net.minecraft.world.level.ChunkPos;
+
+import org.slf4j.Logger;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
@@ -15,16 +21,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
+
 import javax.annotation.Nullable;
-import net.minecraft.Util;
-import net.minecraft.world.level.ChunkPos;
-import org.slf4j.Logger;
 
 public class RegionFile implements AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int SECTOR_BYTES = 4096;
-    @VisibleForTesting
-    protected static final int SECTOR_INTS = 1024;
+    @VisibleForTesting protected static final int SECTOR_INTS = 1024;
     private static final int CHUNK_HEADER_SIZE = 5;
     private static final int HEADER_OFFSET = 0;
     private static final ByteBuffer PADDING_BUFFER = ByteBuffer.allocateDirect(1);
@@ -37,8 +40,7 @@ public class RegionFile implements AutoCloseable {
     private final ByteBuffer header = ByteBuffer.allocateDirect(8192);
     private final IntBuffer offsets;
     private final IntBuffer timestamps;
-    @VisibleForTesting
-    protected final RegionBitmap usedSectors = new RegionBitmap();
+    @VisibleForTesting protected final RegionBitmap usedSectors = new RegionBitmap();
 
     public RegionFile(Path pRegionFile, Path pStorageRoot, boolean pSync) throws IOException {
         this(pRegionFile, pStorageRoot, RegionFileVersion.VERSION_DEFLATE, pSync);

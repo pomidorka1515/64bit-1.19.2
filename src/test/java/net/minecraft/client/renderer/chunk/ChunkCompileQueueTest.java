@@ -1,10 +1,13 @@
 package net.minecraft.client.renderer.chunk;
 
+import static org.junit.jupiter.api.Assertions.*;
+
+import net.minecraft.client.renderer.ChunkBufferBuilderPack;
+
+import org.junit.jupiter.api.Test;
+
 import java.util.ArrayDeque;
 import java.util.concurrent.PriorityBlockingQueue;
-import net.minecraft.client.renderer.ChunkBufferBuilderPack;
-import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
 
 class ChunkCompileQueueTest {
     @Test
@@ -16,7 +19,7 @@ class ChunkCompileQueueTest {
         var chunk = (ChunkRenderDispatcher.RenderChunk) unsafe.allocateInstance(ChunkRenderDispatcher.RenderChunk.class);
         var high = new PriorityBlockingQueue<ChunkRenderDispatcher.RenderChunk.ChunkCompileTask>();
         var low = new ArrayDeque<ChunkRenderDispatcher.RenderChunk.ChunkCompileTask>();
-        for (String name : new String[]{"toBatchHighPriority", "toBatchLowPriority"}) {
+        for (String name : new String[] {"toBatchHighPriority", "toBatchLowPriority"}) {
             var field = ChunkRenderDispatcher.class.getDeclaredField(name);
             field.setAccessible(true);
             field.set(dispatcher, name.equals("toBatchHighPriority") ? high : low);
@@ -24,7 +27,8 @@ class ChunkCompileQueueTest {
         for (int i = 0; i < 1000; ++i) {
             var cancelled = task(chunk, i, i % 2 == 0);
             cancelled.cancel();
-            if (i % 2 == 0) high.add(cancelled); else low.add(cancelled);
+            if (i % 2 == 0) high.add(cancelled);
+            else low.add(cancelled);
         }
         var live = task(chunk, 2000, false);
         low.add(live);
@@ -41,8 +45,14 @@ class ChunkCompileQueueTest {
             public java.util.concurrent.CompletableFuture<ChunkRenderDispatcher.ChunkTaskResult> doTask(ChunkBufferBuilderPack buffers) {
                 throw new AssertionError("Polling must not execute a task");
             }
-            public void cancel() { this.isCancelled.set(true); }
-            protected String name() { return "queue-test"; }
+
+            public void cancel() {
+                this.isCancelled.set(true);
+            }
+
+            protected String name() {
+                return "queue-test";
+            }
         };
     }
 }

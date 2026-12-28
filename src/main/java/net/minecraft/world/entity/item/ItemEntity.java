@@ -1,10 +1,6 @@
 package net.minecraft.world.entity.item;
 
-import java.util.Objects;
-import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -17,7 +13,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -31,6 +26,11 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Objects;
+import java.util.UUID;
+
+import javax.annotation.Nullable;
+
 public class ItemEntity extends Entity {
     private static final EntityDataAccessor<ItemStack> DATA_ITEM = SynchedEntityData.defineId(ItemEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final int LIFETIME = 6000;
@@ -39,10 +39,8 @@ public class ItemEntity extends Entity {
     private int age;
     private int pickupDelay;
     private int health = 5;
-    @Nullable
-    private UUID thrower;
-    @Nullable
-    private UUID owner;
+    @Nullable private UUID thrower;
+    @Nullable private UUID owner;
     public final float bobOffs;
 
     public ItemEntity(EntityType<? extends ItemEntity> pEntityType, Level pLevel) {
@@ -62,10 +60,7 @@ public class ItemEntity extends Entity {
         this.setItem(pItemStack);
     }
 
-    /**
-    * Exact item spawn constructor for any source that already has split X/Z
-    * coordinates. The ordinary double constructors remain for legacy callers.
-    */
+    /** Exact item spawn constructor for any source that already has split X/Z coordinates. The ordinary double constructors remain for legacy callers. */
     public ItemEntity(Level level, SectorVec3 position, ItemStack stack) {
         this(EntityType.ITEM, level);
         this.applyExactPosition(position);
@@ -77,11 +72,7 @@ public class ItemEntity extends Entity {
         this.setDeltaMovement(velocityX, velocityY, velocityZ);
     }
 
-    /**
-    * Replaces the position of an item spawned through a legacy double-only
-    * factory. This preserves the factory's other initialization while
-    * recovering an exact source position before the entity is added to a level.
-    */
+    /** Replaces the position of an item spawned through a legacy double-only factory. This preserves the factory's other initialization while recovering an exact source position before the entity is added to a level. */
     public ItemEntity setExactSpawnPosition(SectorVec3 position) {
         this.applyExactPosition(position);
         return this;
@@ -192,9 +183,7 @@ public class ItemEntity extends Entity {
 
     private void mergeWithNeighbours() {
         if (this.isMergable()) {
-            for (ItemEntity itementity : this.getEntitiesInExactRange(ItemEntity.class,
-                         this.getSectorBoundingBox().inflate(0.5D, 0.0D, 0.5D),
-                         p_186268_ -> p_186268_ != this && p_186268_.isMergable())) {
+            for (ItemEntity itementity : this.getEntitiesInExactRange(ItemEntity.class, this.getSectorBoundingBox().inflate(0.5D, 0.0D, 0.5D), p_186268_ -> p_186268_ != this && p_186268_.isMergable())) {
                 if (itementity.isMergable()) {
                     this.tryToMerge(itementity);
                     if (this.isRemoved()) {

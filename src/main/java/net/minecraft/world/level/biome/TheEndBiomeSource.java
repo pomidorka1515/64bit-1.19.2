@@ -3,6 +3,7 @@ package net.minecraft.world.level.biome;
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
@@ -11,12 +12,16 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.level.levelgen.DensityFunction;
 
 public class TheEndBiomeSource extends BiomeSource {
-    public static final Codec<TheEndBiomeSource> CODEC = RecordCodecBuilder.create((p_220686_) -> {
-        return p_220686_.group(RegistryOps.retrieveRegistry(Registry.BIOME_REGISTRY).forGetter((p_151890_) -> {
-                            return null;
-                        }))
-                .apply(p_220686_, p_220686_.stable(TheEndBiomeSource::new));
-    });
+    public static final Codec<TheEndBiomeSource> CODEC =
+            RecordCodecBuilder.create(p_220686_ -> {
+                return p_220686_
+                        .group(
+                                RegistryOps.retrieveRegistry(Registry.BIOME_REGISTRY)
+                                        .forGetter(p_151890_ -> {
+                                            return null;
+                                        }))
+                        .apply(p_220686_, p_220686_.stable(TheEndBiomeSource::new));
+            });
     private final Holder<Biome> end;
     private final Holder<Biome> highlands;
     private final Holder<Biome> midlands;
@@ -24,7 +29,12 @@ public class TheEndBiomeSource extends BiomeSource {
     private final Holder<Biome> barrens;
 
     public TheEndBiomeSource(Registry<Biome> p_220684_) {
-        this(p_220684_.getOrCreateHolderOrThrow(Biomes.THE_END), p_220684_.getOrCreateHolderOrThrow(Biomes.END_HIGHLANDS), p_220684_.getOrCreateHolderOrThrow(Biomes.END_MIDLANDS), p_220684_.getOrCreateHolderOrThrow(Biomes.SMALL_END_ISLANDS), p_220684_.getOrCreateHolderOrThrow(Biomes.END_BARRENS));
+        this(
+                p_220684_.getOrCreateHolderOrThrow(Biomes.THE_END),
+                p_220684_.getOrCreateHolderOrThrow(Biomes.END_HIGHLANDS),
+                p_220684_.getOrCreateHolderOrThrow(Biomes.END_MIDLANDS),
+                p_220684_.getOrCreateHolderOrThrow(Biomes.SMALL_END_ISLANDS),
+                p_220684_.getOrCreateHolderOrThrow(Biomes.END_BARRENS));
     }
 
     private TheEndBiomeSource(Holder<Biome> pEnd, Holder<Biome> pHighlands, Holder<Biome> pMidlands, Holder<Biome> pIslands, Holder<Biome> pBarrens) {
@@ -41,9 +51,7 @@ public class TheEndBiomeSource extends BiomeSource {
     }
 
     public Holder<Biome> getNoiseBiome(net.minecraft.core.Int1088 x, int y, net.minecraft.core.Int1088 z, Climate.Sampler sampler) {
-        if (x.fitsLong() && z.fitsLong()
-                && x.lowLimb() >= Long.MIN_VALUE / 4 && x.lowLimb() <= Long.MAX_VALUE / 4
-                && z.lowLimb() >= Long.MIN_VALUE / 4 && z.lowLimb() <= Long.MAX_VALUE / 4)
+        if (x.fitsLong() && z.fitsLong() && x.lowLimb() >= Long.MIN_VALUE / 4 && x.lowLimb() <= Long.MAX_VALUE / 4 && z.lowLimb() >= Long.MIN_VALUE / 4 && z.lowLimb() <= Long.MAX_VALUE / 4)
             return getNoiseBiome(x.lowLimb(), y, z.lowLimb(), sampler);
         net.minecraft.core.Int1088 bx = x.shiftRight(2).shiftLeftSaturated(4).addSaturated(net.minecraft.core.Int1088.fromLong(8L));
         net.minecraft.core.Int1088 bz = z.shiftRight(2).shiftLeftSaturated(4).addSaturated(net.minecraft.core.Int1088.fromLong(8L));

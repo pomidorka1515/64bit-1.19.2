@@ -5,6 +5,15 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
 import com.mojang.math.Vector4f;
+
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
+
+import org.junit.jupiter.api.Test;
+import org.lwjgl.system.MemoryStack;
+import org.lwjgl.system.MemoryUtil;
+
 import java.lang.management.ManagementFactory;
 import java.lang.reflect.Field;
 import java.nio.ByteBuffer;
@@ -12,12 +21,6 @@ import java.nio.ByteOrder;
 import java.nio.IntBuffer;
 import java.util.Arrays;
 import java.util.Random;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
-import org.junit.jupiter.api.Test;
-import org.lwjgl.system.MemoryStack;
-import org.lwjgl.system.MemoryUtil;
 
 class BufferBuilderTest {
     private static final Field BUFFER = field("buffer");
@@ -58,9 +61,7 @@ class BufferBuilderTest {
     @Test
     void randomizedBulkWritesMatchFrozenReference() {
         Random random = new Random(0x2101088L);
-        VertexFormat[] formats = {DefaultVertexFormat.BLOCK, DefaultVertexFormat.NEW_ENTITY,
-            DefaultVertexFormat.POSITION_COLOR, DefaultVertexFormat.POSITION_COLOR_NORMAL,
-            DefaultVertexFormat.POSITION_TEX};
+        VertexFormat[] formats = {DefaultVertexFormat.BLOCK, DefaultVertexFormat.NEW_ENTITY, DefaultVertexFormat.POSITION_COLOR, DefaultVertexFormat.POSITION_COLOR_NORMAL, DefaultVertexFormat.POSITION_TEX};
         for (VertexFormat format : formats) {
             try (Pair pair = new Pair(4096)) {
                 pair.begin(VertexFormat.Mode.QUADS, format);
@@ -88,9 +89,7 @@ class BufferBuilderTest {
 
     @Test
     void nonfiniteValuesSignedZerosAndColorRoundingMatch() {
-        float[] values = {0.0F, -0.0F, Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY,
-            Float.MIN_VALUE, -Float.MIN_VALUE, Float.MAX_VALUE, -1.0F, 1.0F / 255.0F,
-            Math.nextDown(1.0F / 255.0F), Math.nextUp(1.0F / 255.0F)};
+        float[] values = {0.0F, -0.0F, Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY, Float.MIN_VALUE, -Float.MIN_VALUE, Float.MAX_VALUE, -1.0F, 1.0F / 255.0F, Math.nextDown(1.0F / 255.0F), Math.nextUp(1.0F / 255.0F)};
         for (VertexFormat format : new VertexFormat[] {DefaultVertexFormat.BLOCK, DefaultVertexFormat.NEW_ENTITY}) {
             try (Pair pair = new Pair(1024)) {
                 pair.begin(VertexFormat.Mode.QUADS, format);
@@ -137,8 +136,7 @@ class BufferBuilderTest {
 
     @Test
     void linesAndSortedQuadsRetainIdenticalVerticesAndIndices() {
-        for (VertexFormat.Mode mode : new VertexFormat.Mode[] {VertexFormat.Mode.LINES,
-            VertexFormat.Mode.LINE_STRIP, VertexFormat.Mode.QUADS}) {
+        for (VertexFormat.Mode mode : new VertexFormat.Mode[] {VertexFormat.Mode.LINES, VertexFormat.Mode.LINE_STRIP, VertexFormat.Mode.QUADS}) {
             try (Pair pair = new Pair(1024)) {
                 pair.begin(mode, DefaultVertexFormat.NEW_ENTITY);
                 for (int i = 0; i < 8; i++) {
@@ -195,25 +193,20 @@ class BufferBuilderTest {
                     BakedQuad quad = quad(new Random(1), length, Direction.SOUTH);
                     float[] brightness = new float[arrayLength];
                     int[] lights = new int[arrayLength];
-                    assertSameOutcome(pair,
-                        () -> pair.actual.putBulkData(pose(0).last(), quad, brightness, 1, 1, 1, lights, 0, true),
-                        () -> pair.reference.putBulkData(pose(0).last(), quad, brightness, 1, 1, 1, lights, 0, true));
+                    assertSameOutcome(pair, () -> pair.actual.putBulkData(pose(0).last(), quad, brightness, 1, 1, 1, lights, 0, true), () -> pair.reference.putBulkData(pose(0).last(), quad, brightness, 1, 1, 1, lights, 0, true));
                     pair.compareAndRelease(false);
                 }
             }
         }
         for (boolean defaultColor : new boolean[] {false, true}) {
-            for (BakedQuad quad : new BakedQuad[] {null, new BakedQuad(null, -1, Direction.UP, null, true),
-                quad(new Random(1), 32, Direction.UP), new BakedQuad(new int[32], -1, null, null, true)}) {
+            for (BakedQuad quad : new BakedQuad[] {null, new BakedQuad(null, -1, Direction.UP, null, true), quad(new Random(1), 32, Direction.UP), new BakedQuad(new int[32], -1, null, null, true)}) {
                 try (Pair pair = new Pair(1024)) {
                     pair.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.NEW_ENTITY);
                     if (defaultColor) {
                         pair.actual.defaultColor(10, 20, 30, 40);
                         pair.reference.defaultColor(10, 20, 30, 40);
                     }
-                    assertSameOutcome(pair,
-                        () -> pair.actual.putBulkData(pose(0).last(), quad, 1, 1, 1, 0, 0),
-                        () -> pair.reference.putBulkData(pose(0).last(), quad, 1, 1, 1, 0, 0));
+                    assertSameOutcome(pair, () -> pair.actual.putBulkData(pose(0).last(), quad, 1, 1, 1, 0, 0), () -> pair.reference.putBulkData(pose(0).last(), quad, 1, 1, 1, 0, 0));
                     pair.compareAndRelease(false);
                 }
             }
@@ -221,20 +214,15 @@ class BufferBuilderTest {
         try (Pair pair = new Pair(1024)) {
             pair.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
             BakedQuad quad = quad(new Random(1), 32, Direction.UP);
-            assertSameOutcome(pair,
-                () -> pair.actual.putBulkData(null, quad, new float[4], 1, 1, 1, null, 0, false),
-                () -> pair.reference.putBulkData(null, quad, new float[4], 1, 1, 1, null, 0, false));
+            assertSameOutcome(pair, () -> pair.actual.putBulkData(null, quad, new float[4], 1, 1, 1, null, 0, false), () -> pair.reference.putBulkData(null, quad, new float[4], 1, 1, 1, null, 0, false));
             pair.compareAndRelease(false);
         }
         for (VertexFormat format : new VertexFormat[] {DefaultVertexFormat.PARTICLE, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL}) {
             try (Pair pair = new Pair(1024)) {
                 pair.begin(VertexFormat.Mode.QUADS, format);
                 BakedQuad quad = quad(new Random(3), 32, Direction.UP);
-                assertSameOutcome(pair,
-                    () -> pair.actual.putBulkData(pose(0).last(), quad, 1, 1, 1, 0, 0),
-                    () -> pair.reference.putBulkData(pose(0).last(), quad, 1, 1, 1, 0, 0));
-                assertArrayEquals(Arrays.copyOf(bytes(buffer(pair.reference)), offset(pair.reference)),
-                    Arrays.copyOf(bytes(buffer(pair.actual)), offset(pair.actual)));
+                assertSameOutcome(pair, () -> pair.actual.putBulkData(pose(0).last(), quad, 1, 1, 1, 0, 0), () -> pair.reference.putBulkData(pose(0).last(), quad, 1, 1, 1, 0, 0));
+                assertArrayEquals(Arrays.copyOf(bytes(buffer(pair.reference)), offset(pair.reference)), Arrays.copyOf(bytes(buffer(pair.actual)), offset(pair.actual)));
             }
         }
     }
@@ -279,10 +267,13 @@ class BufferBuilderTest {
         int[] lights = {1, 2, 3, 4};
         class MutatingBuilder extends BufferBuilder {
             int calls;
-            MutatingBuilder() { super(1024); }
+
+            MutatingBuilder() {
+                super(1024);
+            }
+
             @Override
-            public void vertex(float x, float y, float z, float r, float g, float b, float a,
-                               float u, float v, int overlay, int light, float nx, float ny, float nz) {
+            public void vertex(float x, float y, float z, float r, float g, float b, float a, float u, float v, int overlay, int light, float nx, float ny, float nz) {
                 assertEquals(++calls, light);
                 assertEquals((5 - calls) * 0.25F, r);
                 Arrays.fill(brightness, -1);
@@ -301,8 +292,16 @@ class BufferBuilderTest {
         }
         class CountingQuad extends BakedQuad {
             int calls;
-            CountingQuad() { super(new int[32], -1, Direction.UP, null, true); }
-            @Override public int[] getVertices() { calls++; return super.getVertices(); }
+
+            CountingQuad() {
+                super(new int[32], -1, Direction.UP, null, true);
+            }
+
+            @Override
+            public int[] getVertices() {
+                calls++;
+                return super.getVertices();
+            }
         }
         try (Pair pair = new Pair(1024)) {
             pair.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
@@ -324,7 +323,12 @@ class BufferBuilderTest {
     }
 
     private static Throwable outcome(Runnable action) {
-        try { action.run(); return null; } catch (RuntimeException exception) { return exception; }
+        try {
+            action.run();
+            return null;
+        } catch (RuntimeException exception) {
+            return exception;
+        }
     }
 
     private static PoseStack pose(int index) {
@@ -340,8 +344,7 @@ class BufferBuilderTest {
     private static BakedQuad quad(Random random, int length, Direction direction) {
         int[] data = new int[length];
         for (int i = 0; i < length; i++) {
-            data[i] = i % 8 == 3 || i % 8 >= 6 ? random.nextInt()
-                : Float.floatToRawIntBits(random.nextFloat() * 32.0F - 16.0F);
+            data[i] = i % 8 == 3 || i % 8 >= 6 ? random.nextInt() : Float.floatToRawIntBits(random.nextFloat() * 32.0F - 16.0F);
         }
         return new BakedQuad(data, -1, direction, null, true);
     }
@@ -351,17 +354,25 @@ class BufferBuilderTest {
             Field field = BufferBuilder.class.getDeclaredField(name);
             field.setAccessible(true);
             return field;
-        } catch (ReflectiveOperationException exception) { throw new AssertionError(exception); }
+        } catch (ReflectiveOperationException exception) {
+            throw new AssertionError(exception);
+        }
     }
 
     private static ByteBuffer buffer(BufferBuilder builder) {
-        try { return (ByteBuffer) BUFFER.get(builder); }
-        catch (IllegalAccessException exception) { throw new AssertionError(exception); }
+        try {
+            return (ByteBuffer) BUFFER.get(builder);
+        } catch (IllegalAccessException exception) {
+            throw new AssertionError(exception);
+        }
     }
 
     private static int offset(BufferBuilder builder) {
-        try { return NEXT_BYTE.getInt(builder); }
-        catch (IllegalAccessException exception) { throw new AssertionError(exception); }
+        try {
+            return NEXT_BYTE.getInt(builder);
+        } catch (IllegalAccessException exception) {
+            throw new AssertionError(exception);
+        }
     }
 
     private static void initialize(BufferBuilder builder) {
@@ -380,8 +391,7 @@ class BufferBuilderTest {
         byte[] expected = bytes(reference.vertexBuffer());
         byte[] found = bytes(actual.vertexBuffer());
         VertexFormat format = actual.drawState().format();
-        if (format == DefaultVertexFormat.BLOCK || format == DefaultVertexFormat.NEW_ENTITY
-            || format == DefaultVertexFormat.POSITION_COLOR_NORMAL) {
+        if (format == DefaultVertexFormat.BLOCK || format == DefaultVertexFormat.NEW_ENTITY || format == DefaultVertexFormat.POSITION_COLOR_NORMAL) {
             int stride = format.getVertexSize();
             for (int i = stride - 1; i < found.length; i += stride) {
                 if (!grew) {
@@ -399,16 +409,19 @@ class BufferBuilderTest {
     private static final class Pair implements AutoCloseable {
         final BufferBuilder actual;
         final BufferBuilder reference;
+
         Pair(int capacity) {
             actual = new BufferBuilder(capacity);
             reference = new ReferenceBuilder(capacity);
             initialize(actual);
             initialize(reference);
         }
+
         void begin(VertexFormat.Mode mode, VertexFormat format) {
             actual.begin(mode, format);
             reference.begin(mode, format);
         }
+
         void compareAndRelease(boolean grew) {
             BufferBuilder.RenderedBuffer actualBuffer = actual.end();
             BufferBuilder.RenderedBuffer referenceBuffer = reference.end();
@@ -418,7 +431,9 @@ class BufferBuilderTest {
             assertEquals(0, offset(actual));
             assertEquals(0, offset(reference));
         }
-        @Override public void close() {
+
+        @Override
+        public void close() {
             MemoryUtil.memFree(buffer(actual));
             MemoryUtil.memFree(buffer(reference));
         }
@@ -427,23 +442,22 @@ class BufferBuilderTest {
     // Frozen from VertexConsumer.putBulkData at 49f21918, before the P2.1 edit.
     // Deliberately retain array snapshots, stack copies and per-vertex vectors.
     private static final class ReferenceBuilder extends BufferBuilder {
-        ReferenceBuilder(int capacity) { super(capacity); }
-
-        @Override
-        public void putBulkData(PoseStack.Pose pose, BakedQuad quad, float r, float g, float b, int light, int overlay) {
-            this.putBulkData(pose, quad, new float[] {1, 1, 1, 1}, r, g, b,
-                new int[] {light, light, light, light}, overlay, false);
+        ReferenceBuilder(int capacity) {
+            super(capacity);
         }
 
         @Override
-        public void putBulkData(PoseStack.Pose pose, BakedQuad quad, float[] brightness,
-                                float r, float g, float b, int[] lights, int overlay, boolean tint) {
+        public void putBulkData(PoseStack.Pose pose, BakedQuad quad, float r, float g, float b, int light, int overlay) {
+            this.putBulkData(pose, quad, new float[] {1, 1, 1, 1}, r, g, b, new int[] {light, light, light, light}, overlay, false);
+        }
+
+        @Override
+        public void putBulkData(PoseStack.Pose pose, BakedQuad quad, float[] brightness, float r, float g, float b, int[] lights, int overlay, boolean tint) {
             float[] factors = {brightness[0], brightness[1], brightness[2], brightness[3]};
             int[] lightCopy = {lights[0], lights[1], lights[2], lights[3]};
             int[] data = quad.getVertices();
             Vec3i face = quad.getDirection().getNormal();
-            Vector3f normal = new Vector3f((float) face.getX().toDoubleRounded(), (float) face.getY(),
-                (float) face.getZ().toDoubleRounded());
+            Vector3f normal = new Vector3f((float) face.getX().toDoubleRounded(), (float) face.getY(), (float) face.getZ().toDoubleRounded());
             Matrix4f matrix = pose.pose();
             normal.transform(pose.normal());
             int count = data.length / 8;
@@ -474,8 +488,7 @@ class BufferBuilderTest {
                     float v = bytes.getFloat(20);
                     Vector4f position = new Vector4f(x, y, z, 1.0F);
                     position.transform(matrix);
-                    this.vertex(position.x(), position.y(), position.z(), red, green, blue, 1.0F,
-                        u, v, overlay, light, normal.x(), normal.y(), normal.z());
+                    this.vertex(position.x(), position.y(), position.z(), red, green, blue, 1.0F, u, v, overlay, light, normal.x(), normal.y(), normal.z());
                 }
             }
         }
@@ -511,28 +524,37 @@ class BufferBuilderTest {
                             checksum = result;
                             if (turn == 0) previousResult = result;
                             else if (result != previousResult) throw new AssertionError("Probe checksums differ");
-                            if (optimized) { actualTimes[trial] = elapsed; actualBytes += allocated; }
-                            else { referenceTimes[trial] = elapsed; referenceBytes += allocated; }
-                            System.out.printf("format=%s simple=%s trial=%d path=%s ns=%d bytes=%d checksum=%d%n",
-                                format == DefaultVertexFormat.BLOCK ? "block" : "entity", simple, trial,
-                                optimized ? "optimized" : "reference", elapsed, allocated, result);
+                            if (optimized) {
+                                actualTimes[trial] = elapsed;
+                                actualBytes += allocated;
+                            } else {
+                                referenceTimes[trial] = elapsed;
+                                referenceBytes += allocated;
+                            }
+                            System.out.printf(
+                                    "format=%s simple=%s trial=%d path=%s ns=%d bytes=%d checksum=%d%n",
+                                    format == DefaultVertexFormat.BLOCK ? "block" : "entity", simple, trial, optimized ? "optimized" : "reference", elapsed, allocated, result);
                         }
                     }
                     long[] sortedActual = actualTimes.clone();
                     long[] sortedReference = referenceTimes.clone();
                     Arrays.sort(sortedActual);
                     Arrays.sort(sortedReference);
-                    System.out.printf("SUMMARY format=%s simple=%s optimized_ns=%d reference_ns=%d time_delta=%.2f%% optimized_bytes_per_quad=%.3f reference_bytes_per_quad=%.3f%n",
-                        format == DefaultVertexFormat.BLOCK ? "block" : "entity", simple,
-                        sortedActual[3], sortedReference[3], (double) sortedActual[3] / sortedReference[3] * 100 - 100,
-                        actualBytes / 700000.0, referenceBytes / 700000.0);
+                    System.out.printf(
+                            "SUMMARY format=%s simple=%s optimized_ns=%d reference_ns=%d time_delta=%.2f%% optimized_bytes_per_quad=%.3f reference_bytes_per_quad=%.3f%n",
+                            format == DefaultVertexFormat.BLOCK ? "block" : "entity",
+                            simple,
+                            sortedActual[3],
+                            sortedReference[3],
+                            (double) sortedActual[3] / sortedReference[3] * 100 - 100,
+                            actualBytes / 700000.0,
+                            referenceBytes / 700000.0);
                 }
             }
         }
     }
 
-    private static long probe(BufferBuilder builder, VertexFormat format, PoseStack.Pose pose, BakedQuad quad,
-                              float[] brightness, int[] lights, boolean simple, int count) {
+    private static long probe(BufferBuilder builder, VertexFormat format, PoseStack.Pose pose, BakedQuad quad, float[] brightness, int[] lights, boolean simple, int count) {
         long result = 0;
         for (int batch = 0; batch < count / 100; batch++) {
             builder.begin(VertexFormat.Mode.QUADS, format);

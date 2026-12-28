@@ -13,9 +13,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexMultiConsumer;
-import java.util.List;
-import java.util.Set;
-import javax.annotation.Nullable;
+
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -59,6 +57,11 @@ import net.minecraft.world.level.block.StainedGlassPaneBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
+import java.util.Set;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class ItemRenderer implements ResourceManagerReloadListener {
@@ -176,7 +179,9 @@ public class ItemRenderer implements ResourceManagerReloadListener {
 
     public static VertexConsumer getFoilBuffer(MultiBufferSource pBuffer, RenderType pRenderType, boolean pIsItem, boolean pGlint) {
         if (pGlint) {
-            return Minecraft.useShaderTransparency() && pRenderType == Sheets.translucentItemSheet() ? VertexMultiConsumer.create(pBuffer.getBuffer(RenderType.glintTranslucent()), pBuffer.getBuffer(pRenderType)) : VertexMultiConsumer.create(pBuffer.getBuffer(pIsItem ? RenderType.glint() : RenderType.entityGlint()), pBuffer.getBuffer(pRenderType));
+            return Minecraft.useShaderTransparency() && pRenderType == Sheets.translucentItemSheet()
+                    ? VertexMultiConsumer.create(pBuffer.getBuffer(RenderType.glintTranslucent()), pBuffer.getBuffer(pRenderType))
+                    : VertexMultiConsumer.create(pBuffer.getBuffer(pIsItem ? RenderType.glint() : RenderType.entityGlint()), pBuffer.getBuffer(pRenderType));
         } else {
             return pBuffer.getBuffer(pRenderType);
         }
@@ -222,7 +227,17 @@ public class ItemRenderer implements ResourceManagerReloadListener {
         this.renderStatic((LivingEntity) null, p_174270_, p_174271_, false, p_174274_, p_174275_, (Level) null, p_174272_, p_174273_, p_174276_);
     }
 
-    public void renderStatic(@Nullable LivingEntity p_174243_, ItemStack p_174244_, ItemTransforms.TransformType p_174245_, boolean p_174246_, PoseStack p_174247_, MultiBufferSource p_174248_, @Nullable Level p_174249_, int p_174250_, int p_174251_, int p_174252_) {
+    public void renderStatic(
+            @Nullable LivingEntity p_174243_,
+            ItemStack p_174244_,
+            ItemTransforms.TransformType p_174245_,
+            boolean p_174246_,
+            PoseStack p_174247_,
+            MultiBufferSource p_174248_,
+            @Nullable Level p_174249_,
+            int p_174250_,
+            int p_174251_,
+            int p_174252_) {
         if (!p_174244_.isEmpty()) {
             BakedModel bakedmodel = this.getModel(p_174244_, p_174249_, p_174243_, p_174252_);
             this.render(p_174244_, p_174245_, p_174246_, p_174247_, p_174248_, p_174250_, p_174251_, bakedmodel);
@@ -298,18 +313,26 @@ public class ItemRenderer implements ResourceManagerReloadListener {
             } catch (Throwable throwable) {
                 CrashReport crashreport = CrashReport.forThrowable(throwable, "Rendering item");
                 CrashReportCategory crashreportcategory = crashreport.addCategory("Item being rendered");
-                crashreportcategory.setDetail("Item Type", () -> {
-                    return String.valueOf((Object) p_174237_.getItem());
-                });
-                crashreportcategory.setDetail("Item Damage", () -> {
-                    return String.valueOf(p_174237_.getDamageValue());
-                });
-                crashreportcategory.setDetail("Item NBT", () -> {
-                    return String.valueOf((Object) p_174237_.getTag());
-                });
-                crashreportcategory.setDetail("Item Foil", () -> {
-                    return String.valueOf(p_174237_.hasFoil());
-                });
+                crashreportcategory.setDetail(
+                        "Item Type",
+                        () -> {
+                            return String.valueOf((Object) p_174237_.getItem());
+                        });
+                crashreportcategory.setDetail(
+                        "Item Damage",
+                        () -> {
+                            return String.valueOf(p_174237_.getDamageValue());
+                        });
+                crashreportcategory.setDetail(
+                        "Item NBT",
+                        () -> {
+                            return String.valueOf((Object) p_174237_.getTag());
+                        });
+                crashreportcategory.setDetail(
+                        "Item Foil",
+                        () -> {
+                            return String.valueOf(p_174237_.hasFoil());
+                        });
                 throw new ReportedException(crashreport);
             }
 

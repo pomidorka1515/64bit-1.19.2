@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -14,10 +15,11 @@ public class StopBeingAngryIfTargetDead<E extends Mob> extends Behavior<E> {
     }
 
     protected void start(ServerLevel pLevel, E pEntity, long pGameTime) {
-        BehaviorUtils.getLivingEntityFromUUIDMemory(pEntity, MemoryModuleType.ANGRY_AT).ifPresent((p_24269_) -> {
-            if (p_24269_.isDeadOrDying() && (p_24269_.getType() != EntityType.PLAYER || pLevel.getGameRules().getBoolean(GameRules.RULE_FORGIVE_DEAD_PLAYERS))) {
-                pEntity.getBrain().eraseMemory(MemoryModuleType.ANGRY_AT);
-            }
-        });
+        BehaviorUtils.getLivingEntityFromUUIDMemory(pEntity, MemoryModuleType.ANGRY_AT)
+                .ifPresent(p_24269_ -> {
+                    if (p_24269_.isDeadOrDying() && (p_24269_.getType() != EntityType.PLAYER || pLevel.getGameRules().getBoolean(GameRules.RULE_FORGIVE_DEAD_PLAYERS))) {
+                        pEntity.getBrain().eraseMemory(MemoryModuleType.ANGRY_AT);
+                    }
+                });
     }
 }

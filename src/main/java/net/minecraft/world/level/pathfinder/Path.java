@@ -2,9 +2,7 @@ package net.minecraft.world.level.pathfinder;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
-import java.util.List;
-import java.util.Set;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.VisibleForDebug;
@@ -12,12 +10,16 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
+import java.util.Set;
+
+import javax.annotation.Nullable;
+
 public class Path {
     private final List<Node> nodes;
     private Node[] openSet = new Node[0];
     private Node[] closedSet = new Node[0];
-    @Nullable
-    private Set<Target> targetNodes;
+    @Nullable private Set<Target> targetNodes;
     private int nextNodeIndex;
     private final BlockPos target;
     private final float distToTarget;
@@ -152,7 +154,7 @@ public class Path {
             pBuffer.writeBoolean(this.reached);
             pBuffer.writeInt(this.nextNodeIndex);
             pBuffer.writeInt(this.targetNodes.size());
-            this.targetNodes.forEach((p_164708_) -> {
+            this.targetNodes.forEach(p_164708_ -> {
                 p_164708_.writeToStream(pBuffer);
             });
             pBuffer.writeInt1088(this.target.getX());

@@ -9,12 +9,15 @@ import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.datafixers.util.Pair;
-import java.lang.reflect.Type;
-import java.util.function.Function;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
+
+import java.lang.reflect.Type;
+import java.util.function.Function;
+
+import javax.annotation.Nullable;
 
 public class GsonAdapterFactory {
     public static <E, T extends SerializerType<E>> GsonAdapterFactory.Builder<E, T> builder(Registry<T> pRegistry, String pId, String pName, Function<E, T> pTypeFunction) {
@@ -26,10 +29,8 @@ public class GsonAdapterFactory {
         private final String elementName;
         private final String typeKey;
         private final Function<E, T> typeGetter;
-        @Nullable
-        private Pair<T, GsonAdapterFactory.InlineSerializer<? extends E>> inlineType;
-        @Nullable
-        private T defaultType;
+        @Nullable private Pair<T, GsonAdapterFactory.InlineSerializer<? extends E>> inlineType;
+        @Nullable private T defaultType;
 
         Builder(Registry<T> pRegistry, String pElementName, String pTypeKey, Function<E, T> pTypeGetter) {
             this.registry = pRegistry;
@@ -64,10 +65,8 @@ public class GsonAdapterFactory {
         private final String elementName;
         private final String typeKey;
         private final Function<E, T> typeGetter;
-        @Nullable
-        private final T defaultType;
-        @Nullable
-        private final Pair<T, GsonAdapterFactory.InlineSerializer<? extends E>> inlineType;
+        @Nullable private final T defaultType;
+        @Nullable private final Pair<T, GsonAdapterFactory.InlineSerializer<? extends E>> inlineType;
 
         JsonAdapter(Registry<T> pRegistry, String pElementName, String pTypeKey, Function<E, T> pTypeGetter, @Nullable T pDefaultType, @Nullable Pair<T, GsonAdapterFactory.InlineSerializer<? extends E>> pInlineType) {
             this.registry = pRegistry;

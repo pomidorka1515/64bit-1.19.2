@@ -2,11 +2,13 @@ package net.minecraft.world.level.storage.loot.entries;
 
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
-import java.util.function.Consumer;
+
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+
+import java.util.function.Consumer;
 
 public class EmptyLootItem extends LootPoolSingletonContainer {
     EmptyLootItem(int p_79519_, int p_79520_, LootItemCondition[] p_79521_, LootItemFunction[] p_79522_) {
@@ -17,8 +19,7 @@ public class EmptyLootItem extends LootPoolSingletonContainer {
         return LootPoolEntries.EMPTY;
     }
 
-    public void createItemStack(Consumer<ItemStack> pStackConsumer, LootContext pLootContext) {
-    }
+    public void createItemStack(Consumer<ItemStack> pStackConsumer, LootContext pLootContext) {}
 
     public static LootPoolSingletonContainer.Builder<?> emptyItem() {
         return simpleBuilder(EmptyLootItem::new);

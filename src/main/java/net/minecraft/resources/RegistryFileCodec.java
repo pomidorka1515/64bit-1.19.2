@@ -5,9 +5,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
-import java.util.Optional;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+
+import java.util.Optional;
 
 public final class RegistryFileCodec<E> implements Codec<Holder<E>> {
     private final ResourceKey<? extends Registry<E>> registryKey;
@@ -36,7 +38,14 @@ public final class RegistryFileCodec<E> implements Codec<Holder<E>> {
                     return DataResult.error("Element " + pInput + " is not valid in current registry set");
                 }
 
-                return pInput.unwrap().map((p_206714_) -> { return ResourceLocation.CODEC.encode(p_206714_.location(), pOps, pPrefix); }, (p_206710_) -> { return this.elementCodec.encode(p_206710_, pOps, pPrefix); });
+                return pInput.unwrap()
+                        .map(
+                                p_206714_ -> {
+                                    return ResourceLocation.CODEC.encode(p_206714_.location(), pOps, pPrefix);
+                                },
+                                p_206710_ -> {
+                                    return this.elementCodec.encode(p_206710_, pOps, pPrefix);
+                                });
             }
         }
 
@@ -52,30 +61,40 @@ public final class RegistryFileCodec<E> implements Codec<Holder<E>> {
                 Registry<E> registry = optional.get();
                 DataResult<Pair<ResourceLocation, T>> dataresult = ResourceLocation.CODEC.decode(pOps, pInput);
                 if (dataresult.result().isEmpty()) {
-                    return !this.allowInline ? DataResult.error("Inline definitions not allowed here") : this.elementCodec.decode(pOps, pInput).map((p_206720_) -> {
-                        return p_206720_.mapFirst(Holder::direct);
-                    });
+                    return !this.allowInline
+                            ? DataResult.error("Inline definitions not allowed here")
+                            : this.elementCodec
+                                    .decode(pOps, pInput)
+                                    .map(p_206720_ -> {
+                                        return p_206720_.mapFirst(Holder::direct);
+                                    });
                 } else {
                     Pair<ResourceLocation, T> pair = dataresult.result().get();
                     ResourceKey<E> resourcekey = ResourceKey.create(this.registryKey, pair.getFirst());
                     Optional<RegistryLoader.Bound> optional1 = registryops.registryLoader();
                     if (optional1.isPresent()) {
-                        return optional1.get().overrideElementFromResources(this.registryKey, this.elementCodec, resourcekey, registryops.getAsJson()).map((p_206706_) -> {
-                            return Pair.of(p_206706_, pair.getSecond());
-                        });
+                        return optional1
+                                .get()
+                                .overrideElementFromResources(this.registryKey, this.elementCodec, resourcekey, registryops.getAsJson())
+                                .map(p_206706_ -> {
+                                    return Pair.of(p_206706_, pair.getSecond());
+                                });
                     } else {
                         DataResult<Holder<E>> dataresult1 = registry.getOrCreateHolder(resourcekey);
-                        return dataresult1.map((p_214215_) -> {
-                                              return Pair.of(p_214215_, pair.getSecond());
-                                          })
+                        return dataresult1
+                                .map(p_214215_ -> {
+                                    return Pair.of(p_214215_, pair.getSecond());
+                                })
                                 .setLifecycle(Lifecycle.stable());
                     }
                 }
             }
         } else {
-            return this.elementCodec.decode(pOps, pInput).map((p_214212_) -> {
-                return p_214212_.mapFirst(Holder::direct);
-            });
+            return this.elementCodec
+                    .decode(pOps, pInput)
+                    .map(p_214212_ -> {
+                        return p_214212_.mapFirst(Holder::direct);
+                    });
         }
     }
 

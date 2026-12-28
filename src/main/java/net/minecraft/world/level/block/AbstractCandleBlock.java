@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
@@ -16,9 +15,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
+
+import javax.annotation.Nullable;
 
 public abstract class AbstractCandleBlock extends Block {
     public static final int LIGHT_PER_CANDLE = 3;
@@ -46,9 +47,10 @@ public abstract class AbstractCandleBlock extends Block {
 
     public void animateTick(BlockState pState, Level pLevel, BlockPos pPos, RandomSource pRandom) {
         if (pState.getValue(LIT)) {
-            this.getParticleOffsets(pState).forEach((p_220695_) -> {
-                addParticlesAndSound(pLevel, SectorVec3.fromBlockAndFraction(pPos.getX(), p_220695_.x, (double) pPos.getY() + p_220695_.y, pPos.getZ(), p_220695_.z), pRandom);
-            });
+            this.getParticleOffsets(pState)
+                    .forEach(p_220695_ -> {
+                        addParticlesAndSound(pLevel, SectorVec3.fromBlockAndFraction(pPos.getX(), p_220695_.x, (double) pPos.getY() + p_220695_.y, pPos.getZ(), p_220695_.z), pRandom);
+                    });
         }
     }
 
@@ -57,9 +59,7 @@ public abstract class AbstractCandleBlock extends Block {
         if (f < 0.3F) {
             pLevel.addParticle(ParticleTypes.SMOKE, pOffset, 0.0D, 0.0D, 0.0D);
             if (f < 0.17F) {
-                pLevel.playLocalSound(pOffset.add(0.5D, 0.5D, 0.5D),
-                        SoundEvents.CANDLE_AMBIENT, SoundSource.BLOCKS, 1.0F + pRandom.nextFloat(),
-                        pRandom.nextFloat() * 0.7F + 0.3F, false);
+                pLevel.playLocalSound(pOffset.add(0.5D, 0.5D, 0.5D), SoundEvents.CANDLE_AMBIENT, SoundSource.BLOCKS, 1.0F + pRandom.nextFloat(), pRandom.nextFloat() * 0.7F + 0.3F, false);
             }
         }
 
@@ -69,9 +69,11 @@ public abstract class AbstractCandleBlock extends Block {
     public static void extinguish(@Nullable Player pPlayer, BlockState pState, LevelAccessor pLevel, BlockPos pPos) {
         setLit(pLevel, pState, pPos, false);
         if (pState.getBlock() instanceof AbstractCandleBlock) {
-            ((AbstractCandleBlock) pState.getBlock()).getParticleOffsets(pState).forEach((p_151926_) -> {
-                pLevel.addParticle(ParticleTypes.SMOKE, SectorVec3.fromBlockAndFraction(pPos.getX(), p_151926_.x(), (double) pPos.getY() + p_151926_.y, pPos.getZ(), p_151926_.z()), 0.0D, (double) 0.1F, 0.0D);
-            });
+            ((AbstractCandleBlock) pState.getBlock())
+                    .getParticleOffsets(pState)
+                    .forEach(p_151926_ -> {
+                        pLevel.addParticle(ParticleTypes.SMOKE, SectorVec3.fromBlockAndFraction(pPos.getX(), p_151926_.x(), (double) pPos.getY() + p_151926_.y, pPos.getZ(), p_151926_.z()), 0.0D, (double) 0.1F, 0.0D);
+                    });
         }
 
         pLevel.playSound((Player) null, pPos, SoundEvents.CANDLE_EXTINGUISH, SoundSource.BLOCKS, 1.0F, 1.0F);

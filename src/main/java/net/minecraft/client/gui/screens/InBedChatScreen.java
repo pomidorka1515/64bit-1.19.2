@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.Component;
@@ -18,9 +19,17 @@ public class InBedChatScreen extends ChatScreen {
 
     protected void init() {
         super.init();
-        this.leaveBedButton = this.addRenderableWidget(new Button(this.width / 2 - 100, this.height - 40, 200, 20, Component.translatable("multiplayer.stopSleeping"), (p_96074_) -> {
-            this.sendWakeUp();
-        }));
+        this.leaveBedButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 - 100,
+                                this.height - 40,
+                                200,
+                                20,
+                                Component.translatable("multiplayer.stopSleeping"),
+                                p_96074_ -> {
+                                    this.sendWakeUp();
+                                }));
     }
 
     public void render(PoseStack pPoseStack, int pMouseX, int pMouseY, float pPartialTick) {

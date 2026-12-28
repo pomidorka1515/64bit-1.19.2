@@ -10,7 +10,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Matrix4f;
-import java.util.function.BiConsumer;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -19,6 +19,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.function.BiConsumer;
 
 @OnlyIn(Dist.CLIENT)
 public abstract class GuiComponent {
@@ -187,7 +189,17 @@ public abstract class GuiComponent {
     }
 
     private static void innerBlit(PoseStack pPoseStack, int pX1, int pX2, int pY1, int pY2, int pBlitOffset, int pUWidth, int pVHeight, float pUOffset, float pVOffset, int pTextureWidth, int pTextureHeight) {
-        innerBlit(pPoseStack.last().pose(), pX1, pX2, pY1, pY2, pBlitOffset, (pUOffset + 0.0F) / (float) pTextureWidth, (pUOffset + (float) pUWidth) / (float) pTextureWidth, (pVOffset + 0.0F) / (float) pTextureHeight, (pVOffset + (float) pVHeight) / (float) pTextureHeight);
+        innerBlit(
+                pPoseStack.last().pose(),
+                pX1,
+                pX2,
+                pY1,
+                pY2,
+                pBlitOffset,
+                (pUOffset + 0.0F) / (float) pTextureWidth,
+                (pUOffset + (float) pUWidth) / (float) pTextureWidth,
+                (pVOffset + 0.0F) / (float) pTextureHeight,
+                (pVOffset + (float) pVHeight) / (float) pTextureHeight);
     }
 
     private static void innerBlit(Matrix4f pMatrix, int pX1, int pX2, int pY1, int pY2, int pBlitOffset, float pMinU, float pMaxU, float pMinV, float pMaxV) {

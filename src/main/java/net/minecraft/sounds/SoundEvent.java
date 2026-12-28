@@ -1,12 +1,16 @@
 package net.minecraft.sounds;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.resources.ResourceLocation;
 
 public class SoundEvent {
-    public static final Codec<SoundEvent> CODEC = ResourceLocation.CODEC.xmap(SoundEvent::new, (p_11662_) -> {
-        return p_11662_.location;
-    });
+    public static final Codec<SoundEvent> CODEC =
+            ResourceLocation.CODEC.xmap(
+                    SoundEvent::new,
+                    p_11662_ -> {
+                        return p_11662_.location;
+                    });
     private final ResourceLocation location;
     private final float range;
     private final boolean newSystem;

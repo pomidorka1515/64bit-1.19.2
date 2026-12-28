@@ -1,7 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.Optional;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
@@ -16,6 +16,8 @@ import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.pathfinder.Path;
+
+import java.util.Optional;
 
 public class VillagerMakeLove extends Behavior<Villager> {
     private static final int INTERACT_DIST_SQR = 5;
@@ -80,9 +82,11 @@ public class VillagerMakeLove extends Behavior<Villager> {
 
     private boolean isBreedingPossible(Villager pVillager) {
         Brain<Villager> brain = pVillager.getBrain();
-        Optional<AgeableMob> optional = brain.getMemory(MemoryModuleType.BREED_TARGET).filter((p_148045_) -> {
-            return p_148045_.getType() == EntityType.VILLAGER;
-        });
+        Optional<AgeableMob> optional =
+                brain.getMemory(MemoryModuleType.BREED_TARGET)
+                        .filter(p_148045_ -> {
+                            return p_148045_.getType() == EntityType.VILLAGER;
+                        });
         if (!optional.isPresent()) {
             return false;
         } else {
@@ -91,7 +95,16 @@ public class VillagerMakeLove extends Behavior<Villager> {
     }
 
     private Optional<BlockPos> takeVacantBed(ServerLevel pLevel, Villager pVillager) {
-        return pLevel.getPoiManager().take((p_217509_) -> { return p_217509_.is(PoiTypes.HOME); }, (p_217506_, p_217507_) -> { return this.canReach(pVillager, p_217507_, p_217506_); }, pVillager.blockPosition(), 48);
+        return pLevel.getPoiManager()
+                .take(
+                        p_217509_ -> {
+                            return p_217509_.is(PoiTypes.HOME);
+                        },
+                        (p_217506_, p_217507_) -> {
+                            return this.canReach(pVillager, p_217507_, p_217506_);
+                        },
+                        pVillager.blockPosition(),
+                        48);
     }
 
     private boolean canReach(Villager pVillager, BlockPos pPos, Holder<PoiType> pPoiType) {

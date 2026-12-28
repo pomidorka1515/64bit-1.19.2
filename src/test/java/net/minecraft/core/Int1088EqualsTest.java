@@ -1,9 +1,10 @@
 package net.minecraft.core;
 
-import java.util.Random;
+import static org.junit.jupiter.api.Assertions.*;
+
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.util.Random;
 
 class Int1088EqualsTest {
     @Test

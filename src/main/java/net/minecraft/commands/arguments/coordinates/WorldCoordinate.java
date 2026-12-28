@@ -3,6 +3,7 @@ package net.minecraft.commands.arguments.coordinates;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+
 import net.minecraft.commands.CommandRuntimeException;
 import net.minecraft.core.Int1088;
 import net.minecraft.network.chat.Component;
@@ -34,9 +35,7 @@ public class WorldCoordinate {
         int point = mantissa.indexOf('.');
         String digits = mantissa.replace(".", "");
         int index = point + exponent;
-        String plain = index <= 0 ? "0." + "0".repeat(-index) + digits
-                : index >= digits.length() ? digits + "0".repeat(index - digits.length())
-                : digits.substring(0, index) + "." + digits.substring(index);
+        String plain = index <= 0 ? "0." + "0".repeat(-index) + digits : index >= digits.length() ? digits + "0".repeat(index - digits.length()) : digits.substring(0, index) + "." + digits.substring(index);
         return negative ? "-" + plain : plain;
     }
 
@@ -84,6 +83,7 @@ public class WorldCoordinate {
     public double getValue() {
         return this.value;
     }
+
     public String getLiteral() {
         return this.literal;
     }
@@ -110,11 +110,9 @@ public class WorldCoordinate {
             } else {
                 try {
                     String literal = s;
-                    if (!isDecimal(literal))
-                        throw new NumberFormatException(literal);
+                    if (!isDecimal(literal)) throw new NumberFormatException(literal);
                     double d0 = Double.parseDouble(literal);
-                    if (flag && !Double.isFinite(d0))
-                        throw new NumberFormatException(literal);
+                    if (flag && !Double.isFinite(d0)) throw new NumberFormatException(literal);
                     if (!flag && !Double.isFinite(d0)) d0 = Math.copySign(Double.MAX_VALUE, d0);
                     if (!s.contains(".") && !flag && pCenterCorrect) {
                         d0 += 0.5D;
@@ -141,11 +139,9 @@ public class WorldCoordinate {
             String token = pReader.canRead() && pReader.peek() != ' ' ? readCoordinateToken(pReader) : "";
             try {
                 String literal = token.isEmpty() ? "0" : token;
-                if ((!flag && token.isEmpty()) || (flag && !isDecimal(literal)))
-                    throw new NumberFormatException(literal);
+                if ((!flag && token.isEmpty()) || (flag && !isDecimal(literal))) throw new NumberFormatException(literal);
                 double d0 = flag ? Double.parseDouble(literal) : Int1088.parseDecimal(literal).toDoubleSaturated();
-                if (!Double.isFinite(d0))
-                    throw new NumberFormatException(literal);
+                if (!Double.isFinite(d0)) throw new NumberFormatException(literal);
                 return new WorldCoordinate(flag, d0, literal);
             } catch (NumberFormatException exception) {
                 pReader.setCursor(valueStart);
@@ -207,8 +203,7 @@ public class WorldCoordinate {
     /** Resolve a horizontal offset before converting to the world's block/fraction storage. */
     public CoordinateExpression.Split resolve(Int1088 block, double fraction) {
         if (!this.relative) return new CoordinateExpression.Split(this.absoluteBlock, this.fraction);
-        CoordinateExpression.Value offset = this.exactValue != null ? this.exactValue
-                : CoordinateExpression.Value.fromSplit(Int1088.ZERO, this.value);
+        CoordinateExpression.Value offset = this.exactValue != null ? this.exactValue : CoordinateExpression.Value.fromSplit(Int1088.ZERO, this.value);
         try {
             return CoordinateExpression.Value.fromSplit(block, fraction).add(offset).split();
         } catch (NumberFormatException exception) {
@@ -225,7 +220,7 @@ public class WorldCoordinate {
         int carry = 1;
         for (int i = digits.length() - 1; i >= 0; i--) {
             int digit = 9 - (digits.charAt(i) - '0') + carry;
-            complement[i] = (char)('0' + digit % 10);
+            complement[i] = (char) ('0' + digit % 10);
             carry = digit / 10;
         }
         return Double.parseDouble("0." + new String(complement));
@@ -253,15 +248,13 @@ public class WorldCoordinate {
             if (this.relative != worldcoordinate.relative) {
                 return false;
             } else {
-                return this.relative ? this.relativeValue().equals(worldcoordinate.relativeValue())
-                        : this.absoluteBlock.equals(worldcoordinate.absoluteBlock) && Double.compare(this.fraction, worldcoordinate.fraction) == 0;
+                return this.relative ? this.relativeValue().equals(worldcoordinate.relativeValue()) : this.absoluteBlock.equals(worldcoordinate.absoluteBlock) && Double.compare(this.fraction, worldcoordinate.fraction) == 0;
             }
         }
     }
 
     public int hashCode() {
-        if (!this.relative)
-            return 31 * this.absoluteBlock.hashCode() + Double.hashCode(this.fraction);
+        if (!this.relative) return 31 * this.absoluteBlock.hashCode() + Double.hashCode(this.fraction);
         return 31 + this.relativeValue().hashCode();
     }
 

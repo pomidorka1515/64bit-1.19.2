@@ -2,7 +2,7 @@ package net.minecraft.world.level.levelgen.feature.foliageplacers;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.function.BiConsumer;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
@@ -10,13 +10,20 @@ import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 
+import java.util.function.BiConsumer;
+
 public class MegaJungleFoliagePlacer extends FoliagePlacer {
-    public static final Codec<MegaJungleFoliagePlacer> CODEC = RecordCodecBuilder.create((p_68630_) -> {
-        return foliagePlacerParts(p_68630_).and(Codec.intRange(0, 16).fieldOf("height").forGetter((p_161468_) -> {
-                                               return p_161468_.height;
-                                           }))
-                .apply(p_68630_, MegaJungleFoliagePlacer::new);
-    });
+    public static final Codec<MegaJungleFoliagePlacer> CODEC =
+            RecordCodecBuilder.create(p_68630_ -> {
+                return foliagePlacerParts(p_68630_)
+                        .and(
+                                Codec.intRange(0, 16)
+                                        .fieldOf("height")
+                                        .forGetter(p_161468_ -> {
+                                            return p_161468_.height;
+                                        }))
+                        .apply(p_68630_, MegaJungleFoliagePlacer::new);
+            });
     protected final int height;
 
     public MegaJungleFoliagePlacer(IntProvider p_161454_, IntProvider p_161455_, int p_161456_) {
@@ -28,7 +35,16 @@ public class MegaJungleFoliagePlacer extends FoliagePlacer {
         return FoliagePlacerType.MEGA_JUNGLE_FOLIAGE_PLACER;
     }
 
-    protected void createFoliage(LevelSimulatedReader pLevel, BiConsumer<BlockPos, BlockState> pBlockSetter, RandomSource pRandom, TreeConfiguration pConfig, int pMaxFreeTreeHeight, FoliagePlacer.FoliageAttachment pAttachment, int pFoliageHeight, int pFoliageRadius, int pOffset) {
+    protected void createFoliage(
+            LevelSimulatedReader pLevel,
+            BiConsumer<BlockPos, BlockState> pBlockSetter,
+            RandomSource pRandom,
+            TreeConfiguration pConfig,
+            int pMaxFreeTreeHeight,
+            FoliagePlacer.FoliageAttachment pAttachment,
+            int pFoliageHeight,
+            int pFoliageRadius,
+            int pOffset) {
         int i = pAttachment.doubleTrunk() ? pFoliageHeight : 1 + pRandom.nextInt(2);
 
         for (int j = pOffset; j >= pOffset - i; --j) {

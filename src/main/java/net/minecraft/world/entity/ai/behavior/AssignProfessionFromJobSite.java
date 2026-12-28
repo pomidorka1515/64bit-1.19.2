@@ -1,7 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.Optional;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
@@ -11,6 +11,8 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
+
+import java.util.Optional;
 
 public class AssignProfessionFromJobSite extends Behavior<Villager> {
     public AssignProfessionFromJobSite() {
@@ -29,16 +31,18 @@ public class AssignProfessionFromJobSite extends Behavior<Villager> {
         pLevel.broadcastEntityEvent(pEntity, (byte) 14);
         if (pEntity.getVillagerData().getProfession() == VillagerProfession.NONE) {
             MinecraftServer minecraftserver = pLevel.getServer();
-            Optional.ofNullable(minecraftserver.getLevel(globalpos.dimension())).flatMap((p_22467_) -> {
-                                                                                    return p_22467_.getPoiManager().getType(globalpos.pos());
-                                                                                })
-                    .flatMap((p_217122_) -> {
-                        return Registry.VILLAGER_PROFESSION.stream().filter((p_217125_) -> {
-                                                                        return p_217125_.heldJobSite().test(p_217122_);
-                                                                    })
+            Optional.ofNullable(minecraftserver.getLevel(globalpos.dimension()))
+                    .flatMap(p_22467_ -> {
+                        return p_22467_.getPoiManager().getType(globalpos.pos());
+                    })
+                    .flatMap(p_217122_ -> {
+                        return Registry.VILLAGER_PROFESSION.stream()
+                                .filter(p_217125_ -> {
+                                    return p_217125_.heldJobSite().test(p_217122_);
+                                })
                                 .findFirst();
                     })
-                    .ifPresent((p_22464_) -> {
+                    .ifPresent(p_22464_ -> {
                         pEntity.setVillagerData(pEntity.getVillagerData().setProfession(p_22464_));
                         pEntity.refreshBrain(pLevel);
                     });

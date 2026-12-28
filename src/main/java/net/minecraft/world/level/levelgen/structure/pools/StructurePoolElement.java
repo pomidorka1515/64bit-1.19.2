@@ -3,10 +3,7 @@ package net.minecraft.world.level.levelgen.structure.pools;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -25,10 +22,15 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProc
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
+import java.util.List;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
+
 public abstract class StructurePoolElement {
     public static final Codec<StructurePoolElement> CODEC = Registry.STRUCTURE_POOL_ELEMENT.byNameCodec().dispatch("element_type", StructurePoolElement::getType, StructurePoolElementType::codec);
-    @Nullable
-    private volatile StructureTemplatePool.Projection projection;
+    @Nullable private volatile StructureTemplatePool.Projection projection;
 
     protected static <E extends StructurePoolElement> RecordCodecBuilder<E, StructureTemplatePool.Projection> projectionCodec() {
         return StructureTemplatePool.Projection.CODEC.fieldOf("projection").forGetter(StructurePoolElement::getProjection);
@@ -44,12 +46,21 @@ public abstract class StructurePoolElement {
 
     public abstract BoundingBox getBoundingBox(StructureTemplateManager p_227348_, BlockPos p_227349_, Rotation p_227350_);
 
-    public abstract boolean place(StructureTemplateManager p_227336_, WorldGenLevel p_227337_, StructureManager p_227338_, ChunkGenerator p_227339_, BlockPos p_227340_, BlockPos p_227341_, Rotation p_227342_, BoundingBox p_227343_, RandomSource p_227344_, boolean p_227345_);
+    public abstract boolean place(
+            StructureTemplateManager p_227336_,
+            WorldGenLevel p_227337_,
+            StructureManager p_227338_,
+            ChunkGenerator p_227339_,
+            BlockPos p_227340_,
+            BlockPos p_227341_,
+            Rotation p_227342_,
+            BoundingBox p_227343_,
+            RandomSource p_227344_,
+            boolean p_227345_);
 
     public abstract StructurePoolElementType<?> getType();
 
-    public void handleDataMarker(LevelAccessor pLevel, StructureTemplate.StructureBlockInfo pBlockInfo, BlockPos pPos, Rotation pRotation, RandomSource pRandom, BoundingBox pBox) {
-    }
+    public void handleDataMarker(LevelAccessor pLevel, StructureTemplate.StructureBlockInfo pBlockInfo, BlockPos pPos, Rotation pRotation, RandomSource pRandom, BoundingBox pBox) {}
 
     public StructurePoolElement setProjection(StructureTemplatePool.Projection pProjection) {
         this.projection = pProjection;
@@ -70,47 +81,49 @@ public abstract class StructurePoolElement {
     }
 
     public static Function<StructureTemplatePool.Projection, EmptyPoolElement> empty() {
-        return (p_210525_) -> {
+        return p_210525_ -> {
             return EmptyPoolElement.INSTANCE;
         };
     }
 
     public static Function<StructureTemplatePool.Projection, LegacySinglePoolElement> legacy(String p_210508_) {
-        return (p_210530_) -> {
+        return p_210530_ -> {
             return new LegacySinglePoolElement(Either.left(new ResourceLocation(p_210508_)), ProcessorLists.EMPTY, p_210530_);
         };
     }
 
     public static Function<StructureTemplatePool.Projection, LegacySinglePoolElement> legacy(String p_210513_, Holder<StructureProcessorList> p_210514_) {
-        return (p_210537_) -> {
+        return p_210537_ -> {
             return new LegacySinglePoolElement(Either.left(new ResourceLocation(p_210513_)), p_210514_, p_210537_);
         };
     }
 
     public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(String p_210527_) {
-        return (p_210511_) -> {
+        return p_210511_ -> {
             return new SinglePoolElement(Either.left(new ResourceLocation(p_210527_)), ProcessorLists.EMPTY, p_210511_);
         };
     }
 
     public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(String p_210532_, Holder<StructureProcessorList> p_210533_) {
-        return (p_210518_) -> {
+        return p_210518_ -> {
             return new SinglePoolElement(Either.left(new ResourceLocation(p_210532_)), p_210533_, p_210518_);
         };
     }
 
     public static Function<StructureTemplatePool.Projection, FeaturePoolElement> feature(Holder<PlacedFeature> p_210503_) {
-        return (p_210506_) -> {
+        return p_210506_ -> {
             return new FeaturePoolElement(p_210503_, p_210506_);
         };
     }
 
     public static Function<StructureTemplatePool.Projection, ListPoolElement> list(List<Function<StructureTemplatePool.Projection, ? extends StructurePoolElement>> p_210520_) {
-        return (p_210523_) -> {
-            return new ListPoolElement(p_210520_.stream().map((p_210482_) -> {
-                                                             return p_210482_.apply(p_210523_);
-                                                         })
-                                               .collect(Collectors.toList()),
+        return p_210523_ -> {
+            return new ListPoolElement(
+                    p_210520_.stream()
+                            .map(p_210482_ -> {
+                                return p_210482_.apply(p_210523_);
+                            })
+                            .collect(Collectors.toList()),
                     p_210523_);
         };
     }

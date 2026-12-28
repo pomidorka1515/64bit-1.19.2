@@ -2,6 +2,11 @@ package net.minecraft.server.dedicated;
 
 import com.google.common.base.MoreObjects;
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.core.RegistryAccess;
+
+import org.slf4j.Logger;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -13,9 +18,8 @@ import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
+
 import javax.annotation.Nullable;
-import net.minecraft.core.RegistryAccess;
-import org.slf4j.Logger;
 
 public abstract class Settings<T extends Settings<T>> {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -82,7 +86,7 @@ public abstract class Settings<T extends Settings<T>> {
     }
 
     private static <V extends Number> Function<String, V> wrapNumberDeserializer(Function<String, V> pParseFunc) {
-        return (p_139845_) -> {
+        return p_139845_ -> {
             try {
                 return pParseFunc.apply(p_139845_);
             } catch (NumberFormatException numberformatexception) {
@@ -92,7 +96,7 @@ public abstract class Settings<T extends Settings<T>> {
     }
 
     protected static <V> Function<String, V> dispatchNumberOrString(IntFunction<V> pById, Function<String, V> pByName) {
-        return (p_139856_) -> {
+        return p_139856_ -> {
             try {
                 return pById.apply(Integer.parseInt(p_139856_));
             } catch (NumberFormatException numberformatexception) {
@@ -132,10 +136,14 @@ public abstract class Settings<T extends Settings<T>> {
     }
 
     protected <V> V get(String p_139827_, Function<String, V> p_139828_, UnaryOperator<V> p_139829_, Function<V, String> p_139830_, V p_139831_) {
-        return this.get(p_139827_, (p_139849_) -> {
-            V v = p_139828_.apply(p_139849_);
-            return (V) (v != null ? p_139829_.apply(v) : null);
-        }, p_139830_, p_139831_);
+        return this.get(
+                p_139827_,
+                p_139849_ -> {
+                    V v = p_139828_.apply(p_139849_);
+                    return (V) (v != null ? p_139829_.apply(v) : null);
+                },
+                p_139830_,
+                p_139831_);
     }
 
     protected <V> V get(String p_139818_, Function<String, V> p_139819_, V p_139820_) {

@@ -7,6 +7,15 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.Style;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.GsonHelper;
+import net.minecraft.util.StringDecomposer;
+
+import org.slf4j.Logger;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -16,12 +25,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.regex.Pattern;
-import net.minecraft.network.chat.FormattedText;
-import net.minecraft.network.chat.Style;
-import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.GsonHelper;
-import net.minecraft.util.StringDecomposer;
-import org.slf4j.Logger;
 
 public abstract class Language {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -74,10 +77,14 @@ public abstract class Language {
             }
 
             public FormattedCharSequence getVisualOrder(FormattedText p_128129_) {
-                return (p_128132_) -> {
-                    return p_128129_.visit((p_177835_, p_177836_) -> {
+                return p_128132_ -> {
+                    return p_128129_
+                            .visit(
+                                    (p_177835_, p_177836_) -> {
                                         return StringDecomposer.iterateFormatted(p_177836_, p_177835_, p_128132_) ? Optional.empty() : FormattedText.STOP_ITERATION;
-                                    }, Style.EMPTY).isPresent();
+                                    },
+                                    Style.EMPTY)
+                            .isPresent();
                 };
             }
         };

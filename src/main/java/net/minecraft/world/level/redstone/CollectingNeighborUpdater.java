@@ -1,16 +1,20 @@
 package net.minecraft.world.level.redstone;
 
 import com.mojang.logging.LogUtils;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+
 import org.slf4j.Logger;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 public class CollectingNeighborUpdater implements NeighborUpdater {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -94,8 +98,7 @@ public class CollectingNeighborUpdater implements NeighborUpdater {
     static final class MultiNeighborUpdate implements CollectingNeighborUpdater.NeighborUpdates {
         private final BlockPos sourcePos;
         private final Block sourceBlock;
-        @Nullable
-        private final Direction skipDirection;
+        @Nullable private final Direction skipDirection;
         private int idx = 0;
 
         MultiNeighborUpdate(BlockPos pSourcePos, Block pSourceBlock, @Nullable Direction pSkipDirection) {

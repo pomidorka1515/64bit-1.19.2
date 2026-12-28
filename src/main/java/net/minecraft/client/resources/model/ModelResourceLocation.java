@@ -1,15 +1,16 @@
 package net.minecraft.client.resources.model;
 
 import com.google.common.annotations.VisibleForTesting;
-import java.util.Locale;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Locale;
+
 @OnlyIn(Dist.CLIENT)
 public class ModelResourceLocation extends ResourceLocation {
-    @VisibleForTesting
-    static final char VARIANT_SEPARATOR = '#';
+    @VisibleForTesting static final char VARIANT_SEPARATOR = '#';
     private final String variant;
 
     protected ModelResourceLocation(String[] pDecomposedLocation) {

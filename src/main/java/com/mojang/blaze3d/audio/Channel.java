@@ -1,17 +1,21 @@
 package com.mojang.blaze3d.audio;
 
 import com.mojang.logging.LogUtils;
-import java.io.IOException;
-import java.nio.ByteBuffer;
-import java.util.concurrent.atomic.AtomicBoolean;
-import javax.annotation.Nullable;
-import javax.sound.sampled.AudioFormat;
+
 import net.minecraft.client.sounds.AudioStream;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.lwjgl.openal.AL10;
 import org.slf4j.Logger;
+
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+import javax.annotation.Nullable;
+import javax.sound.sampled.AudioFormat;
 
 @OnlyIn(Dist.CLIENT)
 public class Channel {
@@ -21,8 +25,7 @@ public class Channel {
     private final int source;
     private final AtomicBoolean initialized = new AtomicBoolean(true);
     private int streamingBufferSize = 16384;
-    @Nullable
-    private AudioStream stream;
+    @Nullable private AudioStream stream;
 
     @Nullable
     static Channel create() {
@@ -90,11 +93,7 @@ public class Channel {
         return this.getState() == 4116;
     }
 
-    /**
-    * Sets a source position already expressed in listener space.  OpenAL only
-    * accepts finite floats; saturating here also protects the native driver if
-    * a non-audible source was queued before its range check completed.
-    */
+    /** Sets a source position already expressed in listener space. OpenAL only accepts finite floats; saturating here also protects the native driver if a non-audible source was queued before its range check completed. */
     public void setSelfPosition(Vec3 pSource) {
         this.setSelfPosition(pSource.x, pSource.y, pSource.z);
     }
@@ -104,12 +103,9 @@ public class Channel {
     }
 
     private static float finiteFloat(double value) {
-        if (Double.isNaN(value))
-            return 0.0F;
-        if (value <= -Float.MAX_VALUE)
-            return -Float.MAX_VALUE;
-        if (value >= Float.MAX_VALUE)
-            return Float.MAX_VALUE;
+        if (Double.isNaN(value)) return 0.0F;
+        if (value <= -Float.MAX_VALUE) return -Float.MAX_VALUE;
+        if (value >= Float.MAX_VALUE) return Float.MAX_VALUE;
         return (float) value;
     }
 
@@ -141,9 +137,10 @@ public class Channel {
     }
 
     public void attachStaticBuffer(SoundBuffer pBuffer) {
-        pBuffer.getAlBuffer().ifPresent((p_83676_) -> {
-            AL10.alSourcei(this.source, 4105, p_83676_);
-        });
+        pBuffer.getAlBuffer()
+                .ifPresent(p_83676_ -> {
+                    AL10.alSourcei(this.source, 4105, p_83676_);
+                });
     }
 
     public void attachBufferStream(AudioStream pStream) {
@@ -163,9 +160,11 @@ public class Channel {
                 for (int i = 0; i < pReadCount; ++i) {
                     ByteBuffer bytebuffer = this.stream.read(this.streamingBufferSize);
                     if (bytebuffer != null) {
-                        (new SoundBuffer(bytebuffer, this.stream.getFormat())).releaseAlBuffer().ifPresent((p_83669_) -> {
-                            AL10.alSourceQueueBuffers(this.source, new int[] {p_83669_});
-                        });
+                        (new SoundBuffer(bytebuffer, this.stream.getFormat()))
+                                .releaseAlBuffer()
+                                .ifPresent(p_83669_ -> {
+                                    AL10.alSourceQueueBuffers(this.source, new int[] {p_83669_});
+                                });
                     }
                 }
             } catch (IOException ioexception) {

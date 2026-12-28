@@ -1,9 +1,7 @@
 package net.minecraft.server;
 
 import com.mojang.datafixers.util.Pair;
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
+
 import net.minecraft.commands.Commands;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.server.packs.PackResources;
@@ -14,6 +12,10 @@ import net.minecraft.server.packs.resources.MultiPackResourceManager;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.level.DataPackConfig;
 
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+
 public class WorldLoader {
     public static <D, R> CompletableFuture<R> load(WorldLoader.InitConfig p_214363_, WorldLoader.WorldDataSupplier<D> p_214364_, WorldLoader.ResultFactory<D, R> p_214365_, Executor p_214366_, Executor p_214367_) {
         try {
@@ -22,22 +24,24 @@ public class WorldLoader {
             Pair<D, RegistryAccess.Frozen> pair1 = p_214364_.get(closeableresourcemanager, pair.getFirst());
             D d = pair1.getFirst();
             RegistryAccess.Frozen registryaccess$frozen = pair1.getSecond();
-            return ReloadableServerResources.loadResources(closeableresourcemanager, registryaccess$frozen, p_214363_.commandSelection(), p_214363_.functionCompilationLevel(), p_214366_, p_214367_).whenComplete((p_214370_, p_214371_) -> {
-                                                                                                                                                                                                         if (p_214371_ != null) {
-                                                                                                                                                                                                             closeableresourcemanager.close();
-                                                                                                                                                                                                         }
-                                                                                                                                                                                                     })
-                    .thenApplyAsync((p_214377_) -> {
-                        p_214377_.updateRegistryTags(registryaccess$frozen);
-                        return p_214365_.create(closeableresourcemanager, p_214377_, registryaccess$frozen, d);
-                    }, p_214367_);
+            return ReloadableServerResources.loadResources(closeableresourcemanager, registryaccess$frozen, p_214363_.commandSelection(), p_214363_.functionCompilationLevel(), p_214366_, p_214367_)
+                    .whenComplete((p_214370_, p_214371_) -> {
+                        if (p_214371_ != null) {
+                            closeableresourcemanager.close();
+                        }
+                    })
+                    .thenApplyAsync(
+                            p_214377_ -> {
+                                p_214377_.updateRegistryTags(registryaccess$frozen);
+                                return p_214365_.create(closeableresourcemanager, p_214377_, registryaccess$frozen, d);
+                            },
+                            p_214367_);
         } catch (Exception exception) {
             return CompletableFuture.failedFuture(exception);
         }
     }
 
-    public static record InitConfig(WorldLoader.PackConfig packConfig, Commands.CommandSelection commandSelection, int functionCompilationLevel) {
-    }
+    public static record InitConfig(WorldLoader.PackConfig packConfig, Commands.CommandSelection commandSelection, int functionCompilationLevel) {}
 
     public static record PackConfig(PackRepository packRepository, DataPackConfig initialDataPacks, boolean safeMode) {
         public Pair<DataPackConfig, CloseableResourceManager> createResourceManager() {

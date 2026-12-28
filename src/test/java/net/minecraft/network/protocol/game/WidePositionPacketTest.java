@@ -4,20 +4,23 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.DecoderException;
-import java.util.Set;
-import java.util.BitSet;
-import java.util.UUID;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import java.util.BitSet;
+import java.util.Set;
+import java.util.UUID;
 
 class WidePositionPacketTest {
     @BeforeAll
@@ -28,10 +31,8 @@ class WidePositionPacketTest {
 
     @Test
     void entityTeleportPlayerAndVehicleRetainWidePositions() {
-        for (Int1088 x : new Int1088[] {Int1088.ONE.shiftLeftSaturated(127),
-                Int1088.ONE.shiftLeftSaturated(128), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MAX, Int1088.MIN}) {
-            SectorVec3 pos = SectorVec3.fromBlockAndFraction(x, 0.375D, 42.5D,
-                    x.equals(Int1088.MIN) ? Int1088.MAX : x.negate(), 0.625D);
+        for (Int1088 x : new Int1088[] {Int1088.ONE.shiftLeftSaturated(127), Int1088.ONE.shiftLeftSaturated(128), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MAX, Int1088.MIN}) {
+            SectorVec3 pos = SectorVec3.fromBlockAndFraction(x, 0.375D, 42.5D, x.equals(Int1088.MIN) ? Int1088.MAX : x.negate(), 0.625D);
             FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
             try {
                 new ClientboundAddEntityPacket(7, UUID.randomUUID(), pos, 0, 0, EntityType.PIG, 0, Vec3.ZERO, 0).write(buf);

@@ -1,13 +1,16 @@
 package net.minecraft.world.level.levelgen;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.google.common.collect.ImmutableList;
-import java.lang.management.ManagementFactory;
+
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.lang.management.ManagementFactory;
 
 class SurfaceRuleAllocationTest {
     private static volatile BlockState sink;
@@ -17,9 +20,10 @@ class SurfaceRuleAllocationTest {
         BlockState stone = Blocks.STONE.defaultBlockState();
         SurfaceRules.SurfaceRule miss = (x, y, z) -> null;
         SurfaceRules.SurfaceRule hit = (x, y, z) -> stone;
-        SurfaceRules.SurfaceRule unreachable = (x, y, z) -> {
-            throw new AssertionError("sequence did not short circuit");
-        };
+        SurfaceRules.SurfaceRule unreachable =
+                (x, y, z) -> {
+                    throw new AssertionError("sequence did not short circuit");
+                };
         var sequence = new SurfaceRules.SequenceRule(ImmutableList.of(miss, miss, hit, unreachable));
         assertSame(stone, sequence.tryApply(Int1088.MIN, 64, Int1088.MAX));
         assertNull(new SurfaceRules.SequenceRule(ImmutableList.of(miss)).tryApply(Int1088.ZERO, 0, Int1088.ZERO));

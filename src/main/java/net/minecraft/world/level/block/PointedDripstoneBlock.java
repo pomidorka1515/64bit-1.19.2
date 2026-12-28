@@ -1,10 +1,7 @@
 package net.minecraft.world.level.block;
 
 import com.google.common.annotations.VisibleForTesting;
-import java.util.Optional;
-import java.util.function.BiPredicate;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
@@ -37,13 +34,19 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathComputationType;
-import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.Optional;
+import java.util.function.BiPredicate;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
 
 public class PointedDripstoneBlock extends Block implements Fallable, SimpleWaterloggedBlock {
     public static final DirectionProperty TIP_DIRECTION = BlockStateProperties.VERTICAL_DIRECTION;
@@ -135,10 +138,11 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
         if (canDrip(pState)) {
             float f = pRandom.nextFloat();
             if (!(f > 0.12F)) {
-                getFluidAboveStalactite(pLevel, pPos, pState).filter((p_221848_) -> {
-                                                                            return f < 0.02F || canFillCauldron(p_221848_.fluid);
-                                                                        })
-                        .ifPresent((p_221881_) -> {
+                getFluidAboveStalactite(pLevel, pPos, pState)
+                        .filter(p_221848_ -> {
+                            return f < 0.02F || canFillCauldron(p_221848_.fluid);
+                        })
+                        .ifPresent(p_221881_ -> {
                             spawnDripParticle(pLevel, pPos, pState, p_221881_.fluid);
                         });
             }
@@ -219,7 +223,9 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
         } else {
             boolean flag = !pContext.isSecondaryUseActive();
             DripstoneThickness dripstonethickness = calculateDripstoneThickness(levelaccessor, blockpos, direction1, flag);
-            return dripstonethickness == null ? null : this.defaultBlockState().setValue(TIP_DIRECTION, direction1).setValue(THICKNESS, dripstonethickness).setValue(WATERLOGGED, Boolean.valueOf(levelaccessor.getFluidState(blockpos).getType() == Fluids.WATER));
+            return dripstonethickness == null
+                    ? null
+                    : this.defaultBlockState().setValue(TIP_DIRECTION, direction1).setValue(THICKNESS, dripstonethickness).setValue(WATERLOGGED, Boolean.valueOf(levelaccessor.getFluidState(blockpos).getType() == Fluids.WATER));
         }
     }
 
@@ -368,9 +374,10 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
     }
 
     public static void spawnDripParticle(Level pLevel, BlockPos pPos, BlockState pState) {
-        getFluidAboveStalactite(pLevel, pPos, pState).ifPresent((p_221856_) -> {
-            spawnDripParticle(pLevel, pPos, pState, p_221856_.fluid);
-        });
+        getFluidAboveStalactite(pLevel, pPos, pState)
+                .ifPresent(p_221856_ -> {
+                    spawnDripParticle(pLevel, pPos, pState, p_221856_.fluid);
+                });
     }
 
     private static void spawnDripParticle(Level pLevel, BlockPos pPos, BlockState pState, Fluid pFluid) {
@@ -388,12 +395,20 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
             return pPos;
         } else {
             Direction direction = pState.getValue(TIP_DIRECTION);
-            BiPredicate<BlockPos, BlockState> bipredicate = (p_202023_, p_202024_) -> {
-                return p_202024_.is(Blocks.POINTED_DRIPSTONE) && p_202024_.getValue(TIP_DIRECTION) == direction;
-            };
-            return findBlockVertical(pLevel, pPos, direction.getAxisDirection(), bipredicate, (p_154168_) -> {
-                return isTip(p_154168_, pIsTipMerge);
-            }, pMaxIterations).orElse((BlockPos) null);
+            BiPredicate<BlockPos, BlockState> bipredicate =
+                    (p_202023_, p_202024_) -> {
+                        return p_202024_.is(Blocks.POINTED_DRIPSTONE) && p_202024_.getValue(TIP_DIRECTION) == direction;
+                    };
+            return findBlockVertical(
+                            pLevel,
+                            pPos,
+                            direction.getAxisDirection(),
+                            bipredicate,
+                            p_154168_ -> {
+                                return isTip(p_154168_, pIsTipMerge);
+                            },
+                            pMaxIterations)
+                    .orElse((BlockPos) null);
         }
     }
 
@@ -448,12 +463,19 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
 
     private static Optional<BlockPos> findRootBlock(Level pLevel, BlockPos pPos, BlockState pState, int pMaxIterations) {
         Direction direction = pState.getValue(TIP_DIRECTION);
-        BiPredicate<BlockPos, BlockState> bipredicate = (p_202015_, p_202016_) -> {
-            return p_202016_.is(Blocks.POINTED_DRIPSTONE) && p_202016_.getValue(TIP_DIRECTION) == direction;
-        };
-        return findBlockVertical(pLevel, pPos, direction.getOpposite().getAxisDirection(), bipredicate, (p_154245_) -> {
-            return !p_154245_.is(Blocks.POINTED_DRIPSTONE);
-        }, pMaxIterations);
+        BiPredicate<BlockPos, BlockState> bipredicate =
+                (p_202015_, p_202016_) -> {
+                    return p_202016_.is(Blocks.POINTED_DRIPSTONE) && p_202016_.getValue(TIP_DIRECTION) == direction;
+                };
+        return findBlockVertical(
+                pLevel,
+                pPos,
+                direction.getOpposite().getAxisDirection(),
+                bipredicate,
+                p_154245_ -> {
+                    return !p_154245_.is(Blocks.POINTED_DRIPSTONE);
+                },
+                pMaxIterations);
     }
 
     private static boolean isValidPointedDripstonePlacement(LevelReader pLevel, BlockPos pPos, Direction pDir) {
@@ -497,44 +519,51 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
 
     @Nullable
     private static BlockPos findFillableCauldronBelowStalactiteTip(Level pLevel, BlockPos pPos, Fluid pFluid) {
-        Predicate<BlockState> predicate = (p_154162_) -> {
-            return p_154162_.getBlock() instanceof AbstractCauldronBlock && ((AbstractCauldronBlock) p_154162_.getBlock()).canReceiveStalactiteDrip(pFluid);
-        };
-        BiPredicate<BlockPos, BlockState> bipredicate = (p_202034_, p_202035_) -> {
-            return canDripThrough(pLevel, p_202034_, p_202035_);
-        };
+        Predicate<BlockState> predicate =
+                p_154162_ -> {
+                    return p_154162_.getBlock() instanceof AbstractCauldronBlock && ((AbstractCauldronBlock) p_154162_.getBlock()).canReceiveStalactiteDrip(pFluid);
+                };
+        BiPredicate<BlockPos, BlockState> bipredicate =
+                (p_202034_, p_202035_) -> {
+                    return canDripThrough(pLevel, p_202034_, p_202035_);
+                };
         return findBlockVertical(pLevel, pPos, Direction.DOWN.getAxisDirection(), bipredicate, predicate, 11).orElse((BlockPos) null);
     }
 
     @Nullable
     public static BlockPos findStalactiteTipAboveCauldron(Level pLevel, BlockPos pPos) {
-        BiPredicate<BlockPos, BlockState> bipredicate = (p_202030_, p_202031_) -> {
-            return canDripThrough(pLevel, p_202030_, p_202031_);
-        };
+        BiPredicate<BlockPos, BlockState> bipredicate =
+                (p_202030_, p_202031_) -> {
+                    return canDripThrough(pLevel, p_202030_, p_202031_);
+                };
         return findBlockVertical(pLevel, pPos, Direction.UP.getAxisDirection(), bipredicate, PointedDripstoneBlock::canDrip, 11).orElse((BlockPos) null);
     }
 
     public static Fluid getCauldronFillFluidType(ServerLevel pLevel, BlockPos pPos) {
-        return getFluidAboveStalactite(pLevel, pPos, pLevel.getBlockState(pPos)).map((p_221858_) -> {
-                                                                                                    return p_221858_.fluid;
-                                                                                                })
+        return getFluidAboveStalactite(pLevel, pPos, pLevel.getBlockState(pPos))
+                .map(p_221858_ -> {
+                    return p_221858_.fluid;
+                })
                 .filter(PointedDripstoneBlock::canFillCauldron)
                 .orElse(Fluids.EMPTY);
     }
 
     private static Optional<PointedDripstoneBlock.FluidInfo> getFluidAboveStalactite(Level pLevel, BlockPos pPos, BlockState pState) {
-        return !isStalactite(pState) ? Optional.empty() : findRootBlock(pLevel, pPos, pState, 11).map((p_221876_) -> {
-            BlockPos blockpos = p_221876_.above();
-            BlockState blockstate = pLevel.getBlockState(blockpos);
-            Fluid fluid;
-            if (blockstate.is(Blocks.MUD) && !pLevel.dimensionType().ultraWarm()) {
-                fluid = Fluids.WATER;
-            } else {
-                fluid = pLevel.getFluidState(blockpos).getType();
-            }
+        return !isStalactite(pState)
+                ? Optional.empty()
+                : findRootBlock(pLevel, pPos, pState, 11)
+                        .map(p_221876_ -> {
+                            BlockPos blockpos = p_221876_.above();
+                            BlockState blockstate = pLevel.getBlockState(blockpos);
+                            Fluid fluid;
+                            if (blockstate.is(Blocks.MUD) && !pLevel.dimensionType().ultraWarm()) {
+                                fluid = Fluids.WATER;
+                            } else {
+                                fluid = pLevel.getFluidState(blockpos).getType();
+                            }
 
-            return new PointedDripstoneBlock.FluidInfo(blockpos, fluid, blockstate);
-        });
+                            return new PointedDripstoneBlock.FluidInfo(blockpos, fluid, blockstate);
+                        });
     }
 
     private static boolean canFillCauldron(Fluid p_154159_) {
@@ -553,7 +582,8 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
         }
     }
 
-    private static Optional<BlockPos> findBlockVertical(LevelAccessor pLevel, BlockPos pPos, Direction.AxisDirection pAxis, BiPredicate<BlockPos, BlockState> pPositionalStatePredicate, Predicate<BlockState> pStatePredicate, int pMaxIterations) {
+    private static Optional<BlockPos> findBlockVertical(
+            LevelAccessor pLevel, BlockPos pPos, Direction.AxisDirection pAxis, BiPredicate<BlockPos, BlockState> pPositionalStatePredicate, Predicate<BlockState> pStatePredicate, int pMaxIterations) {
         Direction direction = Direction.get(pAxis, Direction.Axis.Y);
         BlockPos.MutableBlockPos blockpos$mutableblockpos = pPos.mutable();
 
@@ -585,6 +615,5 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
         }
     }
 
-    static record FluidInfo(BlockPos pos, Fluid fluid, BlockState sourceState) {
-    }
+    static record FluidInfo(BlockPos pos, Fluid fluid, BlockState sourceState) {}
 }

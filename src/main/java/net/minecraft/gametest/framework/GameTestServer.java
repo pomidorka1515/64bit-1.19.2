@@ -8,12 +8,7 @@ import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Lifecycle;
-import java.net.Proxy;
-import java.util.Collection;
-import java.util.List;
-import java.util.concurrent.TimeUnit;
-import java.util.function.BooleanSupplier;
-import javax.annotation.Nullable;
+
 import net.minecraft.CrashReport;
 import net.minecraft.SystemReport;
 import net.minecraft.Util;
@@ -43,7 +38,16 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.PrimaryLevelData;
 import net.minecraft.world.level.storage.WorldData;
+
 import org.slf4j.Logger;
+
+import java.net.Proxy;
+import java.util.Collection;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
+
+import javax.annotation.Nullable;
 
 public class GameTestServer extends MinecraftServer {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -51,13 +55,15 @@ public class GameTestServer extends MinecraftServer {
     private static final Services NO_SERVICES = new Services((MinecraftSessionService) null, SignatureValidator.NO_VALIDATION, (GameProfileRepository) null, (GameProfileCache) null);
     private final List<GameTestBatch> testBatches;
     private final BlockPos spawnPos;
-    private static final GameRules TEST_GAME_RULES = Util.make(new GameRules(), (p_177615_) -> {
-        p_177615_.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, (MinecraftServer) null);
-        p_177615_.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, (MinecraftServer) null);
-    });
+    private static final GameRules TEST_GAME_RULES =
+            Util.make(
+                    new GameRules(),
+                    p_177615_ -> {
+                        p_177615_.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, (MinecraftServer) null);
+                        p_177615_.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, (MinecraftServer) null);
+                    });
     private static final LevelSettings TEST_SETTINGS = new LevelSettings("Test Level", GameType.CREATIVE, false, Difficulty.NORMAL, true, TEST_GAME_RULES, DataPackConfig.DEFAULT);
-    @Nullable
-    private MultipleTestTracker testTracker;
+    @Nullable private MultipleTestTracker testTracker;
 
     public static GameTestServer create(Thread pServerThread, LevelStorageSource.LevelStorageAccess pStorageSource, PackRepository pPackRepository, Collection<GameTestBatch> pTestBatches, BlockPos pSpawnPos) {
         if (pTestBatches.isEmpty()) {
@@ -69,14 +75,22 @@ public class GameTestServer extends MinecraftServer {
             try {
                 LOGGER.debug("Starting resource loading");
                 Stopwatch stopwatch = Stopwatch.createStarted();
-                WorldStem worldstem = Util.blockUntilDone((p_236792_) -> {
-                                              return WorldStem.load(worldloader$initconfig, (p_236794_, p_236795_) -> {
-                                                  RegistryAccess.Frozen registryaccess$frozen = RegistryAccess.BUILTIN.get();
-                                                  WorldGenSettings worldgensettings = registryaccess$frozen.<WorldPreset>registryOrThrow(Registry.WORLD_PRESET_REGISTRY).getHolderOrThrow(WorldPresets.FLAT).value().createWorldGenSettings(0L, false, false);
-                                                  WorldData worlddata = new PrimaryLevelData(TEST_SETTINGS, worldgensettings, Lifecycle.stable());
-                                                  return Pair.of(worlddata, registryaccess$frozen);
-                                              }, Util.backgroundExecutor(), p_236792_);
-                                          }).get();
+                WorldStem worldstem =
+                        Util.blockUntilDone(
+                                        p_236792_ -> {
+                                            return WorldStem.load(
+                                                    worldloader$initconfig,
+                                                    (p_236794_, p_236795_) -> {
+                                                        RegistryAccess.Frozen registryaccess$frozen = RegistryAccess.BUILTIN.get();
+                                                        WorldGenSettings worldgensettings =
+                                                                registryaccess$frozen.<WorldPreset>registryOrThrow(Registry.WORLD_PRESET_REGISTRY).getHolderOrThrow(WorldPresets.FLAT).value().createWorldGenSettings(0L, false, false);
+                                                        WorldData worlddata = new PrimaryLevelData(TEST_SETTINGS, worldgensettings, Lifecycle.stable());
+                                                        return Pair.of(worlddata, registryaccess$frozen);
+                                                    },
+                                                    Util.backgroundExecutor(),
+                                                    p_236792_);
+                                        })
+                                .get();
                 stopwatch.stop();
                 LOGGER.debug("Finished resource loading after {} ms", (long) stopwatch.elapsed(TimeUnit.MILLISECONDS));
                 return new GameTestServer(pServerThread, pStorageSource, pPackRepository, worldstem, pTestBatches, pSpawnPos);
@@ -95,8 +109,7 @@ public class GameTestServer extends MinecraftServer {
     }
 
     public boolean initServer() {
-        this.setPlayerList(new PlayerList(this, this.registryAccess(), this.playerDataStorage, 1) {
-        });
+        this.setPlayerList(new PlayerList(this, this.registryAccess(), this.playerDataStorage, 1) {});
         this.loadLevel();
         ServerLevel serverlevel = this.overworld();
         serverlevel.setDefaultSpawnPos(this.spawnPos, 0.0F);
@@ -124,18 +137,22 @@ public class GameTestServer extends MinecraftServer {
             LOGGER.info("========= {} GAME TESTS COMPLETE ======================", (int) this.testTracker.getTotalCount());
             if (this.testTracker.hasFailedRequired()) {
                 LOGGER.info("{} required tests failed :(", (int) this.testTracker.getFailedRequiredCount());
-                this.testTracker.getFailedRequired().forEach((p_206615_) -> {
-                    LOGGER.info("   - {}", (Object) p_206615_.getTestName());
-                });
+                this.testTracker
+                        .getFailedRequired()
+                        .forEach(p_206615_ -> {
+                            LOGGER.info("   - {}", (Object) p_206615_.getTestName());
+                        });
             } else {
                 LOGGER.info("All {} required tests passed :)", (int) this.testTracker.getTotalCount());
             }
 
             if (this.testTracker.hasFailedOptional()) {
                 LOGGER.info("{} optional tests failed", (int) this.testTracker.getFailedOptionalCount());
-                this.testTracker.getFailedOptional().forEach((p_206613_) -> {
-                    LOGGER.info("   - {}", (Object) p_206613_.getTestName());
-                });
+                this.testTracker
+                        .getFailedOptional()
+                        .forEach(p_206613_ -> {
+                            LOGGER.info("   - {}", (Object) p_206613_.getTestName());
+                        });
             }
 
             LOGGER.info("====================================================");

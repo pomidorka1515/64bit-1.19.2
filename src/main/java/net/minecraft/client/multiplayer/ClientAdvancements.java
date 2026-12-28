@@ -2,8 +2,7 @@ package net.minecraft.client.multiplayer;
 
 import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
-import java.util.Map;
-import javax.annotation.Nullable;
+
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementList;
 import net.minecraft.advancements.AdvancementProgress;
@@ -14,7 +13,12 @@ import net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.util.Map;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class ClientAdvancements {
@@ -22,10 +26,8 @@ public class ClientAdvancements {
     private final Minecraft minecraft;
     private final AdvancementList advancements = new AdvancementList();
     private final Map<Advancement, AdvancementProgress> progress = Maps.newHashMap();
-    @Nullable
-    private ClientAdvancements.Listener listener;
-    @Nullable
-    private Advancement selectedTab;
+    @Nullable private ClientAdvancements.Listener listener;
+    @Nullable private Advancement selectedTab;
 
     public ClientAdvancements(Minecraft pMinecraft) {
         this.minecraft = pMinecraft;

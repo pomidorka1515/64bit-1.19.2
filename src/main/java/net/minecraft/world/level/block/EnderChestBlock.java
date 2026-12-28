@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -33,10 +32,12 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
-import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import javax.annotation.Nullable;
 
 public class EnderChestBlock extends AbstractChestBlock<EnderChestBlockEntity> implements SimpleWaterloggedBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
@@ -45,9 +46,11 @@ public class EnderChestBlock extends AbstractChestBlock<EnderChestBlockEntity> i
     private static final Component CONTAINER_TITLE = Component.translatable("container.enderchest");
 
     protected EnderChestBlock(BlockBehaviour.Properties p_53121_) {
-        super(p_53121_, () -> {
-            return BlockEntityType.ENDER_CHEST;
-        });
+        super(
+                p_53121_,
+                () -> {
+                    return BlockEntityType.ENDER_CHEST;
+                });
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(WATERLOGGED, Boolean.valueOf(false)));
     }
 
@@ -80,9 +83,12 @@ public class EnderChestBlock extends AbstractChestBlock<EnderChestBlockEntity> i
             } else {
                 EnderChestBlockEntity enderchestblockentity = (EnderChestBlockEntity) blockentity;
                 playerenderchestcontainer.setActiveChest(enderchestblockentity);
-                pPlayer.openMenu(new SimpleMenuProvider((p_53124_, p_53125_, p_53126_) -> {
-                    return ChestMenu.threeRows(p_53124_, p_53125_, playerenderchestcontainer);
-                }, CONTAINER_TITLE));
+                pPlayer.openMenu(
+                        new SimpleMenuProvider(
+                                (p_53124_, p_53125_, p_53126_) -> {
+                                    return ChestMenu.threeRows(p_53124_, p_53125_, playerenderchestcontainer);
+                                },
+                                CONTAINER_TITLE));
                 pPlayer.awardStat(Stats.OPEN_ENDERCHEST);
                 PiglinAi.angerNearbyPiglins(pPlayer, true);
                 return InteractionResult.CONSUME;

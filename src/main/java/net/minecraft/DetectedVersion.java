@@ -4,16 +4,19 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.mojang.bridge.game.PackType;
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.util.GsonHelper;
+import net.minecraft.world.level.storage.DataVersion;
+import net.minecraft.world.level.storage.ForkSaveFormat;
+
+import org.slf4j.Logger;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.time.ZonedDateTime;
 import java.util.Date;
 import java.util.UUID;
-import net.minecraft.util.GsonHelper;
-import net.minecraft.world.level.storage.DataVersion;
-import net.minecraft.world.level.storage.ForkSaveFormat;
-import org.slf4j.Logger;
 
 public class DetectedVersion implements WorldVersion {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -58,48 +61,49 @@ public class DetectedVersion implements WorldVersion {
             InputStream inputstream = DetectedVersion.class.getResourceAsStream("/version.json");
 
             WorldVersion worldversion;
-        label63: {
-            DetectedVersion detectedversion;
-            try {
-                if (inputstream == null) {
-                    LOGGER.warn("Missing version information!");
-                    worldversion = BUILT_IN;
-                    break label63;
-                }
-
-                InputStreamReader inputstreamreader = new InputStreamReader(inputstream);
-
+            label63:
+            {
+                DetectedVersion detectedversion;
                 try {
-                    detectedversion = new DetectedVersion(GsonHelper.parse(inputstreamreader));
-                } catch (Throwable throwable2) {
-                    try {
-                        inputstreamreader.close();
-                    } catch (Throwable throwable1) {
-                        throwable2.addSuppressed(throwable1);
+                    if (inputstream == null) {
+                        LOGGER.warn("Missing version information!");
+                        worldversion = BUILT_IN;
+                        break label63;
                     }
 
-                    throw throwable2;
+                    InputStreamReader inputstreamreader = new InputStreamReader(inputstream);
+
+                    try {
+                        detectedversion = new DetectedVersion(GsonHelper.parse(inputstreamreader));
+                    } catch (Throwable throwable2) {
+                        try {
+                            inputstreamreader.close();
+                        } catch (Throwable throwable1) {
+                            throwable2.addSuppressed(throwable1);
+                        }
+
+                        throw throwable2;
+                    }
+
+                    inputstreamreader.close();
+                } catch (Throwable throwable3) {
+                    if (inputstream != null) {
+                        try {
+                            inputstream.close();
+                        } catch (Throwable throwable) {
+                            throwable3.addSuppressed(throwable);
+                        }
+                    }
+
+                    throw throwable3;
                 }
 
-                inputstreamreader.close();
-            } catch (Throwable throwable3) {
                 if (inputstream != null) {
-                    try {
-                        inputstream.close();
-                    } catch (Throwable throwable) {
-                        throwable3.addSuppressed(throwable);
-                    }
+                    inputstream.close();
                 }
 
-                throw throwable3;
+                return detectedversion;
             }
-
-            if (inputstream != null) {
-                inputstream.close();
-            }
-
-            return detectedversion;
-        }
 
             if (inputstream != null) {
                 inputstream.close();

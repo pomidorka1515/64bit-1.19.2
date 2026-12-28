@@ -56,8 +56,7 @@ public class CraftingContainer implements Container, StackedContentsCompatible {
         this.menu.slotsChanged(this);
     }
 
-    public void setChanged() {
-    }
+    public void setChanged() {}
 
     public boolean stillValid(Player pPlayer) {
         return true;

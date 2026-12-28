@@ -2,17 +2,14 @@ package net.minecraft.world.level;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Collections;
-import java.util.List;
-import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
-import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Blocks;
@@ -25,8 +22,14 @@ import net.minecraft.world.phys.SectorAABB;
 import net.minecraft.world.phys.SectorPhysicsOrigin;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import java.util.Collections;
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 class SectorBlockCollisionsTest {
     @Test
@@ -74,17 +77,13 @@ class SectorBlockCollisionsTest {
             SectorAABB box = SectorAABB.around(position, 0.6, 1.8);
             // Reuse the same immutable range with different origins and source shapes.
             for (int offset : new int[] {0, 3, -3, 0}) {
-                SectorPhysicsOrigin origin = new SectorPhysicsOrigin(x.addSaturated(Int1088.fromLong(offset)),
-                        63, z.addSaturated(Int1088.fromLong(-offset)));
+                SectorPhysicsOrigin origin = new SectorPhysicsOrigin(x.addSaturated(Int1088.fromLong(offset)), 63, z.addSaturated(Int1088.fromLong(-offset)));
                 double localX = WorldBounds.signedDifference(x, origin.originBlockX());
                 double localZ = WorldBounds.signedDifference(z, origin.originBlockZ());
-                for (BlockState state : new BlockState[] {Blocks.STONE.defaultBlockState(),
-                        Blocks.OAK_SLAB.defaultBlockState(), Blocks.OAK_FENCE.defaultBlockState()}) {
+                for (BlockState state : new BlockState[] {Blocks.STONE.defaultBlockState(), Blocks.OAK_SLAB.defaultBlockState(), Blocks.OAK_FENCE.defaultBlockState()}) {
                     level.state = state;
-                    VoxelShape expected = state.getCollisionShape(level, level.solid)
-                            .move(localX, 1, localZ);
-                    try (var collisions = SectorBlockCollisions.acquire(level, null, box,
-                            box.toLocalAABB(origin), origin, false)) {
+                    VoxelShape expected = state.getCollisionShape(level, level.solid).move(localX, 1, localZ);
+                    try (var collisions = SectorBlockCollisions.acquire(level, null, box, box.toLocalAABB(origin), origin, false)) {
                         assertTrue(collisions.hasNext(), "Missing collision at " + x);
                         VoxelShape shape = collisions.next();
                         assertEquals(expected.toAabbs(), shape.toAabbs());
@@ -133,8 +132,7 @@ class SectorBlockCollisionsTest {
         SectorPhysicsOrigin origin = new SectorPhysicsOrigin(x.subtract(Int1088.ONE), 63, x);
         SectorAABB box = SectorAABB.around(SectorVec3.fromBlockAndFraction(x, 0.5, 64, x, 0.5), 0.6, 1.8);
         AABB local = box.toLocalAABB(origin);
-        for (BlockState state : new BlockState[] {Blocks.STONE.defaultBlockState(),
-                Blocks.OAK_SLAB.defaultBlockState(), Blocks.OAK_FENCE.defaultBlockState()}) {
+        for (BlockState state : new BlockState[] {Blocks.STONE.defaultBlockState(), Blocks.OAK_SLAB.defaultBlockState(), Blocks.OAK_FENCE.defaultBlockState()}) {
             level.state = state;
             VoxelShape ordinary = level.getSectorBlockCollisions(null, box, local, origin).iterator().next();
             var boxes = ordinary.toAabbs();
@@ -148,8 +146,7 @@ class SectorBlockCollisionsTest {
 
     @Test
     void emittedCubeSweepsDoNotAllocateAfterWarmup() {
-        org.junit.jupiter.api.Assumptions.assumeTrue(java.lang.management.ManagementFactory.getThreadMXBean()
-                instanceof com.sun.management.ThreadMXBean);
+        org.junit.jupiter.api.Assumptions.assumeTrue(java.lang.management.ManagementFactory.getThreadMXBean() instanceof com.sun.management.ThreadMXBean);
         var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
         org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
@@ -181,8 +178,7 @@ class SectorBlockCollisionsTest {
         SingleBlockCollisionGetter level = new SingleBlockCollisionGetter(new BlockPos(x, 64, x));
         level.unloaded = true; // Several conservative cubes, crossing a low-word carry.
         SectorPhysicsOrigin origin = new SectorPhysicsOrigin(x, 64, x);
-        SectorAABB box = new SectorAABB(x, 0.25, 64, x, 0.25,
-                x.add(Int1088.ONE), 0.75, 65.8, x, 0.75);
+        SectorAABB box = new SectorAABB(x, 0.25, 64, x, 0.25, x.add(Int1088.ONE), 0.75, 65.8, x, 0.75);
         AABB local = box.toLocalAABB(origin);
         VoxelShape first;
         VoxelShape second;
@@ -227,8 +223,7 @@ class SectorBlockCollisionsTest {
         Int1088 x = Int1088.of(0L, -11L);
         SingleBlockCollisionGetter level = new SingleBlockCollisionGetter(new BlockPos(x.add(Int1088.fromLong(47)), 64, x));
         SectorPhysicsOrigin origin = new SectorPhysicsOrigin(x, 64, x);
-        SectorAABB box = new SectorAABB(x, 0.25, 64, x, 0.25,
-                x.add(Int1088.fromLong(48)), 0.75, 65.8, x.add(Int1088.fromLong(16)), 0.75);
+        SectorAABB box = new SectorAABB(x, 0.25, 64, x, 0.25, x.add(Int1088.fromLong(48)), 0.75, 65.8, x.add(Int1088.fromLong(16)), 0.75);
         int shapes = 0;
         try (var collisions = SectorBlockCollisions.acquire(level, null, box, box.toLocalAABB(origin), origin, false)) {
             while (collisions.hasNext()) {
@@ -259,8 +254,7 @@ class SectorBlockCollisionsTest {
 
     @Test
     void spawnCollisionChecksUseExactBoundsRatherThanCollapsedDoubleBoxes() {
-        for (Int1088 coordinate : new Int1088[] {Int1088.of(-1L, 5L), Int1088.of(0L, -5L),
-                Int1088.MIN.add(Int1088.fromLong(8L)), Int1088.MAX.subtract(Int1088.fromLong(8L))}) {
+        for (Int1088 coordinate : new Int1088[] {Int1088.of(-1L, 5L), Int1088.of(0L, -5L), Int1088.MIN.add(Int1088.fromLong(8L)), Int1088.MAX.subtract(Int1088.fromLong(8L))}) {
             CollisionGetter level = new SingleBlockCollisionGetter(new BlockPos(coordinate, 64, coordinate));
             SectorVec3 position = SectorVec3.fromBlockAndFraction(coordinate, 0.5D, 64.0D, coordinate, 0.5D);
             assertFalse(level.noCollision(AABB.fromSectorBounds(SectorAABB.around(position, 0.6D, 1.8D))));
@@ -294,10 +288,10 @@ class SectorBlockCollisionsTest {
     @Test
     void findsSolidBlocksAtClippedWorldEdgesAndCorners() {
         Int1088[][] coordinates = {
-                {Int1088.MIN, Int1088.ZERO}, {Int1088.MAX, Int1088.ZERO},
-                {Int1088.ZERO, Int1088.MIN}, {Int1088.ZERO, Int1088.MAX},
-                {Int1088.MIN, Int1088.MIN}, {Int1088.MIN, Int1088.MAX},
-                {Int1088.MAX, Int1088.MIN}, {Int1088.MAX, Int1088.MAX}
+            {Int1088.MIN, Int1088.ZERO}, {Int1088.MAX, Int1088.ZERO},
+            {Int1088.ZERO, Int1088.MIN}, {Int1088.ZERO, Int1088.MAX},
+            {Int1088.MIN, Int1088.MIN}, {Int1088.MIN, Int1088.MAX},
+            {Int1088.MAX, Int1088.MIN}, {Int1088.MAX, Int1088.MAX}
         };
         for (Int1088[] coordinate : coordinates) {
             Int1088 x = coordinate[0];
@@ -318,8 +312,7 @@ class SectorBlockCollisionsTest {
 
     @Test
     void rejectsAWorldSpanningSweepWithoutIterating() {
-        SectorAABB box = new SectorAABB(Int1088.MIN, 0.25D, 64.0D, Int1088.ZERO, 0.25D,
-                Int1088.MAX, Math.nextDown(1.0D), 65.8D, Int1088.ZERO, 0.75D);
+        SectorAABB box = new SectorAABB(Int1088.MIN, 0.25D, 64.0D, Int1088.ZERO, 0.25D, Int1088.MAX, Math.nextDown(1.0D), 65.8D, Int1088.ZERO, 0.75D);
         SectorPhysicsOrigin origin = new SectorPhysicsOrigin(0L, 64, 0L);
         assertThrows(IllegalArgumentException.class, () -> box.toLocalAABB(origin));
         assertConservativeCollisionWithoutLookup(box, origin);
@@ -328,14 +321,10 @@ class SectorBlockCollisionsTest {
     @Test
     void hugeSweepsAndSmallDistantBoxesCannotTunnelOrLookupChunks() {
         SectorPhysicsOrigin origin = new SectorPhysicsOrigin(0L, 64, 0L);
-        for (Int1088 far : new Int1088[] {Int1088.ONE.shiftLeftSaturated(1024),
-                Int1088.fromLong(1L << 62), Int1088.of(Long.MIN_VALUE, 0L),
-                Int1088.fromLong(WorldBounds.MAX_SAFE_LOCAL_SPAN + 1L)}) {
-            SectorAABB sweep = new SectorAABB(Int1088.ZERO, 0.0D, 64.0D, Int1088.ZERO, 0.0D,
-                    far, 0.5D, 65.0D, Int1088.ZERO, 0.5D);
+        for (Int1088 far : new Int1088[] {Int1088.ONE.shiftLeftSaturated(1024), Int1088.fromLong(1L << 62), Int1088.of(Long.MIN_VALUE, 0L), Int1088.fromLong(WorldBounds.MAX_SAFE_LOCAL_SPAN + 1L)}) {
+            SectorAABB sweep = new SectorAABB(Int1088.ZERO, 0.0D, 64.0D, Int1088.ZERO, 0.0D, far, 0.5D, 65.0D, Int1088.ZERO, 0.5D);
             assertConservativeCollisionWithoutLookup(sweep, origin);
-            SectorAABB distant = SectorAABB.around(SectorVec3.fromBlockAndFraction(
-                    far, 0.5D, 64.0D, far, 0.5D), 0.5D, 1.0D);
+            SectorAABB distant = SectorAABB.around(SectorVec3.fromBlockAndFraction(far, 0.5D, 64.0D, far, 0.5D), 0.5D, 1.0D);
             assertConservativeCollisionWithoutLookup(distant, origin);
         }
     }

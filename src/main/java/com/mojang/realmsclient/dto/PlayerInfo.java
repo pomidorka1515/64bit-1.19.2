@@ -1,6 +1,7 @@
 package com.mojang.realmsclient.dto;
 
 import com.google.gson.annotations.SerializedName;
+
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -8,12 +9,16 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 public class PlayerInfo extends ValueObject implements ReflectionBasedSerialization {
     @SerializedName("name")
     private String name;
+
     @SerializedName("uuid")
     private String uuid;
+
     @SerializedName("operator")
     private boolean operator;
+
     @SerializedName("accepted")
     private boolean accepted;
+
     @SerializedName("online")
     private boolean online;
 

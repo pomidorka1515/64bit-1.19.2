@@ -1,18 +1,17 @@
 package net.minecraft.network.protocol.game;
 
-import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 
+import javax.annotation.Nullable;
+
 public class ClientboundStopSoundPacket implements Packet<ClientGamePacketListener> {
     private static final int HAS_SOURCE = 1;
     private static final int HAS_SOUND = 2;
-    @Nullable
-    private final ResourceLocation name;
-    @Nullable
-    private final SoundSource source;
+    @Nullable private final ResourceLocation name;
+    @Nullable private final SoundSource source;
 
     public ClientboundStopSoundPacket(@Nullable ResourceLocation pName, @Nullable SoundSource pSource) {
         this.name = pName;

@@ -1,9 +1,5 @@
 package net.minecraft.nbt.visitors;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
-import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.nbt.ByteArrayTag;
 import net.minecraft.nbt.ByteTag;
 import net.minecraft.nbt.CompoundTag;
@@ -21,10 +17,15 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagType;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.function.Consumer;
+
+import javax.annotation.Nullable;
+
 public class CollectToTag implements StreamTagVisitor {
     private String lastId = "";
-    @Nullable
-    private Tag rootTag;
+    @Nullable private Tag rootTag;
     private final Deque<Consumer<Tag>> consumerStack = new ArrayDeque<>();
 
     @Nullable
@@ -122,7 +123,7 @@ public class CollectToTag implements StreamTagVisitor {
         } else if (pType == CompoundTag.TYPE) {
             CompoundTag compoundtag = new CompoundTag();
             this.appendEntry(compoundtag);
-            this.consumerStack.addLast((p_197703_) -> {
+            this.consumerStack.addLast(p_197703_ -> {
                 compoundtag.put(this.lastId, p_197703_);
             });
         }
@@ -141,11 +142,11 @@ public class CollectToTag implements StreamTagVisitor {
         } else if (pType == CompoundTag.TYPE) {
             CompoundTag compoundtag = new CompoundTag();
             this.rootTag = compoundtag;
-            this.consumerStack.addLast((p_197681_) -> {
+            this.consumerStack.addLast(p_197681_ -> {
                 compoundtag.put(this.lastId, p_197681_);
             });
         } else {
-            this.consumerStack.addLast((p_197705_) -> {
+            this.consumerStack.addLast(p_197705_ -> {
                 this.rootTag = p_197705_;
             });
         }

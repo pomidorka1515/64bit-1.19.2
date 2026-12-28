@@ -69,8 +69,11 @@ public class SkeletonTrapGoal extends Goal {
             skeleton.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
         }
 
-        skeleton.setItemSlot(EquipmentSlot.MAINHAND, EnchantmentHelper.enchantItem(skeleton.getRandom(), this.disenchant(skeleton.getMainHandItem()), (int) (5.0F + pDifficulty.getSpecialMultiplier() * (float) skeleton.getRandom().nextInt(18)), false));
-        skeleton.setItemSlot(EquipmentSlot.HEAD, EnchantmentHelper.enchantItem(skeleton.getRandom(), this.disenchant(skeleton.getItemBySlot(EquipmentSlot.HEAD)), (int) (5.0F + pDifficulty.getSpecialMultiplier() * (float) skeleton.getRandom().nextInt(18)), false));
+        skeleton.setItemSlot(
+                EquipmentSlot.MAINHAND, EnchantmentHelper.enchantItem(skeleton.getRandom(), this.disenchant(skeleton.getMainHandItem()), (int) (5.0F + pDifficulty.getSpecialMultiplier() * (float) skeleton.getRandom().nextInt(18)), false));
+        skeleton.setItemSlot(
+                EquipmentSlot.HEAD,
+                EnchantmentHelper.enchantItem(skeleton.getRandom(), this.disenchant(skeleton.getItemBySlot(EquipmentSlot.HEAD)), (int) (5.0F + pDifficulty.getSpecialMultiplier() * (float) skeleton.getRandom().nextInt(18)), false));
         return skeleton;
     }
 

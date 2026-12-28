@@ -4,9 +4,7 @@ import com.google.common.base.MoreObjects;
 import com.mojang.blaze3d.Blaze3D;
 import com.mojang.blaze3d.platform.ClipboardManager;
 import com.mojang.blaze3d.platform.InputConstants;
-import java.text.MessageFormat;
-import java.util.Locale;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
@@ -40,6 +38,11 @@ import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.text.MessageFormat;
+import java.util.Locale;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class KeyboardHandler {
@@ -223,10 +226,16 @@ public class KeyboardHandler {
                     BlockState blockstate = this.minecraft.player.level.getBlockState(blockpos);
                     if (pPrivileged) {
                         if (pAskServer) {
-                            this.minecraft.player.connection.getDebugQueryHandler().queryBlockEntityTag(blockpos, (p_90947_) -> {
-                                this.copyCreateBlockCommand(blockstate, blockpos, p_90947_);
-                                this.debugFeedbackTranslated("debug.inspect.server.block");
-                            });
+                            this.minecraft
+                                    .player
+                                    .connection
+                                    .getDebugQueryHandler()
+                                    .queryBlockEntityTag(
+                                            blockpos,
+                                            p_90947_ -> {
+                                                this.copyCreateBlockCommand(blockstate, blockpos, p_90947_);
+                                                this.debugFeedbackTranslated("debug.inspect.server.block");
+                                            });
                         } else {
                             BlockEntity blockentity = this.minecraft.player.level.getBlockEntity(blockpos);
                             CompoundTag compoundtag1 = blockentity != null ? blockentity.saveWithoutMetadata() : null;
@@ -243,10 +252,16 @@ public class KeyboardHandler {
                     ResourceLocation resourcelocation = Registry.ENTITY_TYPE.getKey(entity.getType());
                     if (pPrivileged) {
                         if (pAskServer) {
-                            this.minecraft.player.connection.getDebugQueryHandler().queryEntityTag(entity.getId(), (p_90921_) -> {
-                                this.copyCreateEntityCommand(resourcelocation, entity.exactPositionVector(), p_90921_);
-                                this.debugFeedbackTranslated("debug.inspect.server.entity");
-                            });
+                            this.minecraft
+                                    .player
+                                    .connection
+                                    .getDebugQueryHandler()
+                                    .queryEntityTag(
+                                            entity.getId(),
+                                            p_90921_ -> {
+                                                this.copyCreateEntityCommand(resourcelocation, entity.exactPositionVector(), p_90921_);
+                                                this.debugFeedbackTranslated("debug.inspect.server.entity");
+                                            });
                         } else {
                             CompoundTag compoundtag = entity.saveWithoutId(new CompoundTag());
                             this.copyCreateEntityCommand(resourcelocation, entity.exactPositionVector(), compoundtag);
@@ -308,14 +323,16 @@ public class KeyboardHandler {
                 }
 
                 if (this.minecraft.options.keyScreenshot.matches(pKey, pScanCode)) {
-                    if (Screen.hasControlDown()) {
-                    }
+                    if (Screen.hasControlDown()) {}
 
-                    Screenshot.grab(this.minecraft.gameDirectory, this.minecraft.getMainRenderTarget(), (p_90917_) -> {
-                        this.minecraft.execute(() -> {
-                            this.minecraft.gui.getChat().addMessage(p_90917_);
-                        });
-                    });
+                    Screenshot.grab(
+                            this.minecraft.gameDirectory,
+                            this.minecraft.getMainRenderTarget(),
+                            p_90917_ -> {
+                                this.minecraft.execute(() -> {
+                                    this.minecraft.gui.getChat().addMessage(p_90917_);
+                                });
+                            });
                     return;
                 }
             }
@@ -337,16 +354,19 @@ public class KeyboardHandler {
 
             if (screen != null) {
                 boolean[] aboolean = new boolean[] {false};
-                Screen.wrapScreenError(() -> {
-                    if (pAction != 1 && (pAction != 2 || !this.sendRepeatsToGui)) {
-                        if (pAction == 0) {
-                            aboolean[0] = screen.keyReleased(pKey, pScanCode, pModifiers);
-                        }
-                    } else {
-                        screen.afterKeyboardAction();
-                        aboolean[0] = screen.keyPressed(pKey, pScanCode, pModifiers);
-                    }
-                }, "keyPressed event handler", screen.getClass().getCanonicalName());
+                Screen.wrapScreenError(
+                        () -> {
+                            if (pAction != 1 && (pAction != 2 || !this.sendRepeatsToGui)) {
+                                if (pAction == 0) {
+                                    aboolean[0] = screen.keyReleased(pKey, pScanCode, pModifiers);
+                                }
+                            } else {
+                                screen.afterKeyboardAction();
+                                aboolean[0] = screen.keyPressed(pKey, pScanCode, pModifiers);
+                            }
+                        },
+                        "keyPressed event handler",
+                        screen.getClass().getCanonicalName());
                 if (aboolean[0]) {
                     return;
                 }
@@ -404,14 +424,20 @@ public class KeyboardHandler {
             GuiEventListener guieventlistener = this.minecraft.screen;
             if (guieventlistener != null && this.minecraft.getOverlay() == null) {
                 if (Character.charCount(pCodePoint) == 1) {
-                    Screen.wrapScreenError(() -> {
-                        guieventlistener.charTyped((char) pCodePoint, pModifiers);
-                    }, "charTyped event handler", guieventlistener.getClass().getCanonicalName());
+                    Screen.wrapScreenError(
+                            () -> {
+                                guieventlistener.charTyped((char) pCodePoint, pModifiers);
+                            },
+                            "charTyped event handler",
+                            guieventlistener.getClass().getCanonicalName());
                 } else {
                     for (char c0 : Character.toChars(pCodePoint)) {
-                        Screen.wrapScreenError(() -> {
-                            guieventlistener.charTyped(c0, pModifiers);
-                        }, "charTyped event handler", guieventlistener.getClass().getCanonicalName());
+                        Screen.wrapScreenError(
+                                () -> {
+                                    guieventlistener.charTyped(c0, pModifiers);
+                                },
+                                "charTyped event handler",
+                                guieventlistener.getClass().getCanonicalName());
                     }
                 }
             }
@@ -423,24 +449,32 @@ public class KeyboardHandler {
     }
 
     public void setup(long pWindow) {
-        InputConstants.setupKeyboardCallbacks(pWindow, (p_90939_, p_90940_, p_90941_, p_90942_, p_90943_) -> { this.minecraft.execute(() -> {
-                                                                                                                    this.keyPress(p_90939_, p_90940_, p_90941_, p_90942_, p_90943_);
-                                                                                                                }); }, (p_90935_, p_90936_, p_90937_) -> { this.minecraft.execute(() -> {
-                                                                                                                                                                                                                                                               this.charTyped(p_90935_, p_90936_, p_90937_);
-                                                                                                                                                                                                                                                           }); });
+        InputConstants.setupKeyboardCallbacks(
+                pWindow,
+                (p_90939_, p_90940_, p_90941_, p_90942_, p_90943_) -> {
+                    this.minecraft.execute(() -> {
+                        this.keyPress(p_90939_, p_90940_, p_90941_, p_90942_, p_90943_);
+                    });
+                },
+                (p_90935_, p_90936_, p_90937_) -> {
+                    this.minecraft.execute(() -> {
+                        this.charTyped(p_90935_, p_90936_, p_90937_);
+                    });
+                });
     }
 
     static String formatDebugTeleportCommand(ResourceLocation dimension, SectorVec3 position, float yaw, float pitch) {
-        return String.format(Locale.ROOT, "/execute in %s run tp @s %s %.2f %s %.2f %.2f",
-                dimension, position.formatX(2), position.y(), position.formatZ(2), yaw, pitch);
+        return String.format(Locale.ROOT, "/execute in %s run tp @s %s %.2f %s %.2f %.2f", dimension, position.formatX(2), position.y(), position.formatZ(2), yaw, pitch);
     }
 
     public String getClipboard() {
-        return this.clipboardManager.getClipboard(this.minecraft.getWindow().getWindow(), (p_90878_, p_90879_) -> {
-            if (p_90878_ != 65545) {
-                this.minecraft.getWindow().defaultErrorCallback(p_90878_, p_90879_);
-            }
-        });
+        return this.clipboardManager.getClipboard(
+                this.minecraft.getWindow().getWindow(),
+                (p_90878_, p_90879_) -> {
+                    if (p_90878_ != 65545) {
+                        this.minecraft.getWindow().defaultErrorCallback(p_90878_, p_90879_);
+                    }
+                });
     }
 
     public void setClipboard(String pString) {

@@ -1,13 +1,14 @@
 package net.minecraft.server.packs.resources;
 
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackResources;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.PackResources;
 
 public interface ResourceManager extends ResourceProvider {
     Set<String> getNamespaces();

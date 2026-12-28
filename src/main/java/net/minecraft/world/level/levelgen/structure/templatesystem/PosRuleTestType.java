@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.structure.templatesystem;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.Registry;
 
 public interface PosRuleTestType<P extends PosRuleTest> {
@@ -11,8 +12,11 @@ public interface PosRuleTestType<P extends PosRuleTest> {
     Codec<P> codec();
 
     static <P extends PosRuleTest> PosRuleTestType<P> register(String pName, Codec<P> pCodec) {
-        return Registry.register(Registry.POS_RULE_TEST, pName, () -> {
-            return pCodec;
-        });
+        return Registry.register(
+                Registry.POS_RULE_TEST,
+                pName,
+                () -> {
+                    return pCodec;
+                });
     }
 }

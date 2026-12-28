@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen;
 
 import com.google.common.annotations.VisibleForTesting;
+
 import java.util.concurrent.atomic.AtomicLong;
 
 public final class RandomSupport {
@@ -22,11 +23,11 @@ public final class RandomSupport {
     }
 
     public static long generateUniqueSeed() {
-        return SEED_UNIQUIFIER.updateAndGet((p_224601_) -> {
+        return SEED_UNIQUIFIER.updateAndGet(p_224601_ -> {
             return p_224601_ * 1181783497276652981L;
-        }) ^ System.nanoTime();
+        })
+                ^ System.nanoTime();
     }
 
-    public static record Seed128bit(long seedLo, long seedHi) {
-    }
+    public static record Seed128bit(long seedLo, long seedHi) {}
 }

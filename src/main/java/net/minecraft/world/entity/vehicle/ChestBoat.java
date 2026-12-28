@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.vehicle;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -23,11 +22,12 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 
+import javax.annotation.Nullable;
+
 public class ChestBoat extends Boat implements HasCustomInventoryScreen, ContainerEntity {
     private static final int CONTAINER_SIZE = 27;
     private NonNullList<ItemStack> itemStacks = NonNullList.withSize(27, ItemStack.EMPTY);
-    @Nullable
-    private ResourceLocation lootTable;
+    @Nullable private ResourceLocation lootTable;
     private long lootTableSeed;
 
     public ChestBoat(EntityType<? extends Boat> pEntityType, Level pLevel) {
@@ -146,8 +146,7 @@ public class ChestBoat extends Boat implements HasCustomInventoryScreen, Contain
         return this.getChestVehicleSlot(pSlot);
     }
 
-    public void setChanged() {
-    }
+    public void setChanged() {}
 
     public boolean stillValid(Player pPlayer) {
         return this.isChestVehicleStillValid(pPlayer);

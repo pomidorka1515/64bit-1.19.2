@@ -1,18 +1,12 @@
 package net.minecraft.server.level;
 
 import com.mojang.logging.LogUtils;
-import java.util.Collections;
-import java.util.List;
-import java.util.Locale;
-import java.util.concurrent.atomic.AtomicLong;
-import java.util.function.Predicate;
-import java.util.function.Supplier;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
@@ -29,9 +23,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
@@ -52,14 +46,24 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.ticks.LevelTickAccess;
 import net.minecraft.world.ticks.WorldGenTickAccess;
+
 import org.slf4j.Logger;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+
+import javax.annotation.Nullable;
 
 public class WorldGenRegion implements WorldGenLevel {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -71,12 +75,14 @@ public class WorldGenRegion implements WorldGenLevel {
     private final LevelData levelData;
     private final RandomSource random;
     private final DimensionType dimensionType;
-    private final WorldGenTickAccess<Block> blockTicks = new WorldGenTickAccess<>((p_184191_) -> {
-        return this.getChunk(p_184191_).getBlockTicks();
-    });
-    private final WorldGenTickAccess<Fluid> fluidTicks = new WorldGenTickAccess<>((p_184189_) -> {
-        return this.getChunk(p_184189_).getFluidTicks();
-    });
+    private final WorldGenTickAccess<Block> blockTicks =
+            new WorldGenTickAccess<>(p_184191_ -> {
+                return this.getChunk(p_184191_).getBlockTicks();
+            });
+    private final WorldGenTickAccess<Fluid> fluidTicks =
+            new WorldGenTickAccess<>(p_184189_ -> {
+                return this.getChunk(p_184189_).getFluidTicks();
+            });
     private final BiomeManager biomeManager;
     private final ChunkPos firstPos;
     private final ChunkPos lastPos;
@@ -84,8 +90,7 @@ public class WorldGenRegion implements WorldGenLevel {
     private final StructureManager structureManager;
     private final ChunkStatus generatingStatus;
     private final int writeRadiusCutoff;
-    @Nullable
-    private Supplier<String> currentlyGenerating;
+    @Nullable private Supplier<String> currentlyGenerating;
     private final AtomicLong subTickCount = new AtomicLong();
     private static final ResourceLocation WORLDGEN_REGION_RANDOM = new ResourceLocation("worldgen_region_random");
 
@@ -183,8 +188,7 @@ public class WorldGenRegion implements WorldGenLevel {
     }
 
     public boolean hasChunk(Int1088 pChunkX, Int1088 pChunkZ) {
-        return pChunkX.compareTo(this.firstPos.x()) >= 0 && pChunkX.compareTo(this.lastPos.x()) <= 0
-                && pChunkZ.compareTo(this.firstPos.z()) >= 0 && pChunkZ.compareTo(this.lastPos.z()) <= 0;
+        return pChunkX.compareTo(this.firstPos.x()) >= 0 && pChunkX.compareTo(this.lastPos.x()) <= 0 && pChunkZ.compareTo(this.firstPos.z()) >= 0 && pChunkZ.compareTo(this.lastPos.z()) <= 0;
     }
 
     @Override
@@ -197,19 +201,17 @@ public class WorldGenRegion implements WorldGenLevel {
 
     public BlockState getBlockState(BlockPos pPos) {
         int index = this.blockLookup.index(pPos);
-        return index >= 0 ? this.cache.get(index).getBlockState(pPos)
-                : Blocks.VOID_AIR.defaultBlockState();
+        return index >= 0 ? this.cache.get(index).getBlockState(pPos) : Blocks.VOID_AIR.defaultBlockState();
     }
 
     public FluidState getFluidState(BlockPos pPos) {
         int index = this.blockLookup.index(pPos);
-        return index >= 0 ? this.cache.get(index).getFluidState(pPos)
-                : Fluids.EMPTY.defaultFluidState();
+        return index >= 0 ? this.cache.get(index).getFluidState(pPos) : Fluids.EMPTY.defaultFluidState();
     }
 
-    /** Precomputed once per region; block/feature probes never materialize shifted coordinates.
-     * Bounds remain full width. Edge duplicates select the slot nearest the center,
-     * just like getChunkIndex, rather than the first occurrence in the cache.
+    /**
+     * Precomputed once per region; block/feature probes never materialize shifted coordinates. Bounds remain full width. Edge duplicates select the slot nearest the center, just like getChunkIndex, rather than the first occurrence in the
+     * cache.
      */
     static final class BlockLookup {
         private final Int1088 minX, maxX, minZ, maxZ;
@@ -387,7 +389,9 @@ public class WorldGenRegion implements WorldGenLevel {
         return false;
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public ServerLevel getLevel() {
         return this.level;
@@ -452,17 +456,13 @@ public class WorldGenRegion implements WorldGenLevel {
         return this.getChunk(SectionPos.blockToSectionCoord(pX), SectionPos.blockToSectionCoord(pZ)).getHeight(pHeightmapType, pX.lowLimb() & 15L, pZ.lowLimb() & 15L) + 1;
     }
 
-    public void playSound(@Nullable Player pPlayer, BlockPos pPos, SoundEvent pSound, SoundSource pCategory, float pVolume, float pPitch) {
-    }
+    public void playSound(@Nullable Player pPlayer, BlockPos pPos, SoundEvent pSound, SoundSource pCategory, float pVolume, float pPitch) {}
 
-    public void addParticle(ParticleOptions pParticleData, net.minecraft.world.phys.SectorVec3 position, double pXSpeed, double pYSpeed, double pZSpeed) {
-    }
+    public void addParticle(ParticleOptions pParticleData, net.minecraft.world.phys.SectorVec3 position, double pXSpeed, double pYSpeed, double pZSpeed) {}
 
-    public void levelEvent(@Nullable Player pPlayer, int pType, BlockPos pPos, int pData) {
-    }
+    public void levelEvent(@Nullable Player pPlayer, int pType, BlockPos pPos, int pData) {}
 
-    public void gameEvent(GameEvent pEvent, Vec3 pPosition, GameEvent.Context pContext) {
-    }
+    public void gameEvent(GameEvent pEvent, Vec3 pPosition, GameEvent.Context pContext) {}
 
     public DimensionType dimensionType() {
         return this.dimensionType;

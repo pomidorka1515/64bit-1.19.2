@@ -22,13 +22,20 @@ public class Realms32bitWarningScreen extends WarningScreen {
     }
 
     protected void initButtons(int pYOffset) {
-        this.addRenderableWidget(new Button(this.width / 2 - 75, 100 + pYOffset, 150, 20, CommonComponents.GUI_DONE, (p_210902_) -> {
-            if (this.stopShowing.selected()) {
-                this.minecraft.options.skipRealms32bitWarning = true;
-                this.minecraft.options.save();
-            }
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 75,
+                        100 + pYOffset,
+                        150,
+                        20,
+                        CommonComponents.GUI_DONE,
+                        p_210902_ -> {
+                            if (this.stopShowing.selected()) {
+                                this.minecraft.options.skipRealms32bitWarning = true;
+                                this.minecraft.options.save();
+                            }
 
-            this.minecraft.setScreen(this.previous);
-        }));
+                            this.minecraft.setScreen(this.previous);
+                        }));
     }
 }

@@ -1,10 +1,12 @@
 package net.minecraft.world.item;
 
-import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 public class AirItem extends Item {
     private final Block block;

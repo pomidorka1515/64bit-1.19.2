@@ -12,7 +12,6 @@ import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
-import net.minecraft.world.phys.Vec3;
 
 public class GroundPathNavigation extends PathNavigation {
     private boolean avoidSun;
@@ -39,8 +38,7 @@ public class GroundPathNavigation extends PathNavigation {
     public Path createPath(BlockPos pPos, int pAccuracy) {
         if (this.level.getBlockState(pPos).isAir()) {
             BlockPos blockpos;
-            for (blockpos = pPos.below(); blockpos.getY() > this.level.getMinBuildHeight() && this.level.getBlockState(blockpos).isAir(); blockpos = blockpos.below()) {
-            }
+            for (blockpos = pPos.below(); blockpos.getY() > this.level.getMinBuildHeight() && this.level.getBlockState(blockpos).isAir(); blockpos = blockpos.below()) {}
 
             if (blockpos.getY() > this.level.getMinBuildHeight()) {
                 return super.createPath(blockpos.above(), pAccuracy);
@@ -57,8 +55,7 @@ public class GroundPathNavigation extends PathNavigation {
             return super.createPath(pPos, pAccuracy);
         } else {
             BlockPos blockpos1;
-            for (blockpos1 = pPos.above(); blockpos1.getY() < this.level.getMaxBuildHeight() && this.level.getBlockState(blockpos1).getMaterial().isSolid(); blockpos1 = blockpos1.above()) {
-            }
+            for (blockpos1 = pPos.above(); blockpos1.getY() < this.level.getMaxBuildHeight() && this.level.getBlockState(blockpos1).getMaterial().isSolid(); blockpos1 = blockpos1.above()) {}
 
             return super.createPath(blockpos1, pAccuracy);
         }
@@ -92,8 +89,7 @@ public class GroundPathNavigation extends PathNavigation {
     protected void trimPath() {
         super.trimPath();
         if (this.avoidSun) {
-            if (this.level.canSeeSky(new BlockPos(this.mob.getBlockX(), Mth.floor(this.mob.getY() + 0.5D),
-                        this.mob.getBlockZ()))) {
+            if (this.level.canSeeSky(new BlockPos(this.mob.getBlockX(), Mth.floor(this.mob.getY() + 0.5D), this.mob.getBlockZ()))) {
                 return;
             }
 

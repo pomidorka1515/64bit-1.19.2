@@ -1,7 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.Optional;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.SimpleContainer;
@@ -16,6 +16,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.Optional;
 
 public class UseBonemeal extends Behavior<Villager> {
     private static final int BONEMEALING_DURATION = 80;
@@ -81,7 +83,7 @@ public class UseBonemeal extends Behavior<Villager> {
     }
 
     private void setCurrentCropAsTarget(Villager pVillager) {
-        this.cropPos.ifPresent((p_24484_) -> {
+        this.cropPos.ifPresent(p_24484_ -> {
             BlockPosTracker blockpostracker = new BlockPosTracker(p_24484_);
             pVillager.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, blockpostracker);
             pVillager.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(blockpostracker, 0.5F, 1));

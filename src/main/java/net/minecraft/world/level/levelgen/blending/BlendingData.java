@@ -4,15 +4,9 @@ import com.google.common.primitives.Doubles;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import java.util.Arrays;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.function.Function;
-import java.util.stream.DoubleStream;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -32,6 +26,16 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
 
+import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.DoubleStream;
+
+import javax.annotation.Nullable;
+
 public class BlendingData {
     private static final double BLENDING_DENSITY_FACTOR = 0.1D;
     protected static final int CELL_WIDTH = 4;
@@ -47,39 +51,55 @@ public class BlendingData {
     private static final int CELL_COLUMN_OUTSIDE_COUNT = 2 * CELL_HORIZONTAL_MAX_INDEX_OUTSIDE + 1;
     private static final int CELL_COLUMN_COUNT = CELL_COLUMN_INSIDE_COUNT + CELL_COLUMN_OUTSIDE_COUNT;
     private final LevelHeightAccessor areaWithOldGeneration;
-    private static final List<Block> SURFACE_BLOCKS = List.of(Blocks.PODZOL, Blocks.GRAVEL, Blocks.GRASS_BLOCK, Blocks.STONE, Blocks.COARSE_DIRT, Blocks.SAND, Blocks.RED_SAND, Blocks.MYCELIUM, Blocks.SNOW_BLOCK, Blocks.TERRACOTTA, Blocks.DIRT);
+    private static final List<Block> SURFACE_BLOCKS =
+            List.of(Blocks.PODZOL, Blocks.GRAVEL, Blocks.GRASS_BLOCK, Blocks.STONE, Blocks.COARSE_DIRT, Blocks.SAND, Blocks.RED_SAND, Blocks.MYCELIUM, Blocks.SNOW_BLOCK, Blocks.TERRACOTTA, Blocks.DIRT);
     protected static final double NO_VALUE = Double.MAX_VALUE;
     private boolean hasCalculatedData;
     private final double[] heights;
     private final List<List<Holder<Biome>>> biomes;
     private final transient double[][] densities;
     private static final Codec<double[]> DOUBLE_ARRAY_CODEC = Codec.DOUBLE.listOf().xmap(Doubles::toArray, Doubles::asList);
-    public static final Codec<BlendingData> CODEC = RecordCodecBuilder.<BlendingData>create((p_224754_) -> {
-                                                                          return p_224754_.group(Codec.INT.fieldOf("min_section").forGetter((p_224767_) -> {
-                                                                                              return p_224767_.areaWithOldGeneration.getMinSection();
-                                                                                          }),
-                                                                                                  Codec.INT.fieldOf("max_section").forGetter((p_224765_) -> {
-                                                                                                      return p_224765_.areaWithOldGeneration.getMaxSection();
-                                                                                                  }),
-                                                                                                  DOUBLE_ARRAY_CODEC.optionalFieldOf("heights").forGetter((p_224762_) -> {
-                                                                                                      return DoubleStream.of(p_224762_.heights).anyMatch((p_224745_) -> {
-                                                                                                          return p_224745_ != Double.MAX_VALUE;
-                                                                                                      })
-                                                                                                              ? Optional.of(p_224762_.heights)
-                                                                                                              : Optional.empty();
-                                                                                                  }))
-                                                                                  .apply(p_224754_, BlendingData::new);
-                                                                      })
-                                                            .comapFlatMap(BlendingData::validateArraySize, Function.identity());
+    public static final Codec<BlendingData> CODEC =
+            RecordCodecBuilder.<BlendingData>create(
+                            p_224754_ -> {
+                                return p_224754_
+                                        .group(
+                                                Codec.INT
+                                                        .fieldOf("min_section")
+                                                        .forGetter(p_224767_ -> {
+                                                            return p_224767_.areaWithOldGeneration.getMinSection();
+                                                        }),
+                                                Codec.INT
+                                                        .fieldOf("max_section")
+                                                        .forGetter(p_224765_ -> {
+                                                            return p_224765_.areaWithOldGeneration.getMaxSection();
+                                                        }),
+                                                DOUBLE_ARRAY_CODEC
+                                                        .optionalFieldOf("heights")
+                                                        .forGetter(p_224762_ -> {
+                                                            return DoubleStream.of(p_224762_.heights)
+                                                                            .anyMatch(p_224745_ -> {
+                                                                                return p_224745_ != Double.MAX_VALUE;
+                                                                            })
+                                                                    ? Optional.of(p_224762_.heights)
+                                                                    : Optional.empty();
+                                                        }))
+                                        .apply(p_224754_, BlendingData::new);
+                            })
+                    .comapFlatMap(BlendingData::validateArraySize, Function.identity());
 
     private static DataResult<BlendingData> validateArraySize(BlendingData p_190321_) {
         return p_190321_.heights.length != CELL_COLUMN_COUNT ? DataResult.error("heights has to be of length " + CELL_COLUMN_COUNT) : DataResult.success(p_190321_);
     }
 
     private BlendingData(int p_224740_, int p_224741_, Optional<double[]> p_224742_) {
-        this.heights = p_224742_.orElse(Util.make(new double[CELL_COLUMN_COUNT], (p_224756_) -> {
-            Arrays.fill(p_224756_, Double.MAX_VALUE);
-        }));
+        this.heights =
+                p_224742_.orElse(
+                        Util.make(
+                                new double[CELL_COLUMN_COUNT],
+                                p_224756_ -> {
+                                    Arrays.fill(p_224756_, Double.MAX_VALUE);
+                                }));
         this.densities = new double[CELL_COLUMN_COUNT][];
         ObjectArrayList<List<Holder<Biome>>> objectarraylist = new ObjectArrayList<>(CELL_COLUMN_COUNT);
         objectarraylist.size(CELL_COLUMN_COUNT);

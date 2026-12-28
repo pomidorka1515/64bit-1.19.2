@@ -2,15 +2,18 @@ package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
-import java.util.Optional;
-import java.util.function.Function;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.Optional;
+import java.util.function.Function;
+
+import javax.annotation.Nullable;
 
 public class EntityVariantPredicate<V> {
     private static final String VARIANT_KEY = "variant";
@@ -25,15 +28,16 @@ public class EntityVariantPredicate<V> {
     private EntityVariantPredicate(Registry<V> p_219087_, Function<Entity, Optional<V>> p_219088_) {
         this.registry = p_219087_;
         this.getter = p_219088_;
-        this.type = (p_219092_) -> {
-            String s = GsonHelper.getAsString(p_219092_, "variant");
-            V v = p_219087_.get(ResourceLocation.tryParse(s));
-            if (v == null) {
-                throw new JsonSyntaxException("Unknown variant: " + s);
-            } else {
-                return this.createPredicate(v);
-            }
-        };
+        this.type =
+                p_219092_ -> {
+                    String s = GsonHelper.getAsString(p_219092_, "variant");
+                    V v = p_219087_.get(ResourceLocation.tryParse(s));
+                    if (v == null) {
+                        throw new JsonSyntaxException("Unknown variant: " + s);
+                    } else {
+                        return this.createPredicate(v);
+                    }
+                };
     }
 
     public EntitySubPredicate.Type type() {
@@ -43,9 +47,12 @@ public class EntityVariantPredicate<V> {
     public EntitySubPredicate createPredicate(final V p_219097_) {
         return new EntitySubPredicate() {
             public boolean matches(Entity p_219105_, ServerLevel p_219106_, @Nullable Vec3 p_219107_) {
-                return EntityVariantPredicate.this.getter.apply(p_219105_).filter((p_219110_) -> {
-                                                                              return p_219110_.equals(p_219097_);
-                                                                          })
+                return EntityVariantPredicate.this
+                        .getter
+                        .apply(p_219105_)
+                        .filter(p_219110_ -> {
+                            return p_219110_.equals(p_219097_);
+                        })
                         .isPresent();
             }
 

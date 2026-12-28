@@ -2,10 +2,12 @@ package net.minecraft.commands.synchronization;
 
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.arguments.ArgumentType;
-import java.util.function.Function;
-import java.util.function.Supplier;
+
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.network.FriendlyByteBuf;
+
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 public class SingletonArgumentInfo<A extends ArgumentType<?>> implements ArgumentTypeInfo<A, SingletonArgumentInfo<A>.Template> {
     private final SingletonArgumentInfo<A>.Template template;
@@ -15,7 +17,7 @@ public class SingletonArgumentInfo<A extends ArgumentType<?>> implements Argumen
     }
 
     public static <T extends ArgumentType<?>> SingletonArgumentInfo<T> contextFree(Supplier<T> pArgumentTypeSupplier) {
-        return new SingletonArgumentInfo<>((p_235455_) -> {
+        return new SingletonArgumentInfo<>(p_235455_ -> {
             return pArgumentTypeSupplier.get();
         });
     }
@@ -24,11 +26,9 @@ public class SingletonArgumentInfo<A extends ArgumentType<?>> implements Argumen
         return new SingletonArgumentInfo<>(pArgumentType);
     }
 
-    public void serializeToNetwork(SingletonArgumentInfo<A>.Template pTemplate, FriendlyByteBuf pBuffer) {
-    }
+    public void serializeToNetwork(SingletonArgumentInfo<A>.Template pTemplate, FriendlyByteBuf pBuffer) {}
 
-    public void serializeToJson(SingletonArgumentInfo<A>.Template pTemplate, JsonObject pJson) {
-    }
+    public void serializeToJson(SingletonArgumentInfo<A>.Template pTemplate, JsonObject pJson) {}
 
     public SingletonArgumentInfo<A>.Template deserializeFromNetwork(FriendlyByteBuf pBuffer) {
         return this.template;

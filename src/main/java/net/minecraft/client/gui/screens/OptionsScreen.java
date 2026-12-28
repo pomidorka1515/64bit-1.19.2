@@ -2,7 +2,7 @@ package net.minecraft.client.gui.screens;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.List;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
@@ -20,6 +20,8 @@ import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.world.Difficulty;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
 public class OptionsScreen extends Screen {
@@ -48,9 +50,18 @@ public class OptionsScreen extends Screen {
             this.difficultyButton = this.addRenderableWidget(createDifficultyButton(i, this.width, this.height, "options.difficulty", this.minecraft));
             if (!this.minecraft.level.getLevelData().isHardcore()) {
                 this.difficultyButton.setWidth(this.difficultyButton.getWidth() - 20);
-                this.lockButton = this.addRenderableWidget(new LockIconButton(this.difficultyButton.x + this.difficultyButton.getWidth(), this.difficultyButton.y, (p_193857_) -> {
-                    this.minecraft.setScreen(new ConfirmScreen(this::lockCallback, Component.translatable("difficulty.lock.title"), Component.translatable("difficulty.lock.question", this.minecraft.level.getLevelData().getDifficulty().getDisplayName())));
-                }));
+                this.lockButton =
+                        this.addRenderableWidget(
+                                new LockIconButton(
+                                        this.difficultyButton.x + this.difficultyButton.getWidth(),
+                                        this.difficultyButton.y,
+                                        p_193857_ -> {
+                                            this.minecraft.setScreen(
+                                                    new ConfirmScreen(
+                                                            this::lockCallback,
+                                                            Component.translatable("difficulty.lock.title"),
+                                                            Component.translatable("difficulty.lock.question", this.minecraft.level.getLevelData().getDifficulty().getDisplayName())));
+                                        }));
                 this.lockButton.setLocked(this.minecraft.level.getLevelData().isDifficultyLocked());
                 this.lockButton.active = !this.lockButton.isLocked();
                 this.difficultyButton.active = !this.lockButton.isLocked();
@@ -58,44 +69,123 @@ public class OptionsScreen extends Screen {
                 this.difficultyButton.active = false;
             }
         } else {
-            this.addRenderableWidget(new Button(this.width / 2 + 5, this.height / 6 - 12 + 24 * (i >> 1), 150, 20, Component.translatable("options.online"), (p_96278_) -> {
-                this.minecraft.setScreen(new OnlineOptionsScreen(this, this.options));
-            }));
+            this.addRenderableWidget(
+                    new Button(
+                            this.width / 2 + 5,
+                            this.height / 6 - 12 + 24 * (i >> 1),
+                            150,
+                            20,
+                            Component.translatable("options.online"),
+                            p_96278_ -> {
+                                this.minecraft.setScreen(new OnlineOptionsScreen(this, this.options));
+                            }));
         }
 
-        this.addRenderableWidget(new Button(this.width / 2 - 155, this.height / 6 + 48 - 6, 150, 20, Component.translatable("options.skinCustomisation"), (p_96276_) -> {
-            this.minecraft.setScreen(new SkinCustomizationScreen(this, this.options));
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 + 5, this.height / 6 + 48 - 6, 150, 20, Component.translatable("options.sounds"), (p_96274_) -> {
-            this.minecraft.setScreen(new SoundOptionsScreen(this, this.options));
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 155, this.height / 6 + 72 - 6, 150, 20, Component.translatable("options.video"), (p_96272_) -> {
-            this.minecraft.setScreen(new VideoSettingsScreen(this, this.options));
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 + 5, this.height / 6 + 72 - 6, 150, 20, Component.translatable("options.controls"), (p_96270_) -> {
-            this.minecraft.setScreen(new ControlsScreen(this, this.options));
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 155, this.height / 6 + 96 - 6, 150, 20, Component.translatable("options.language"), (p_96268_) -> {
-            this.minecraft.setScreen(new LanguageSelectScreen(this, this.options, this.minecraft.getLanguageManager()));
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 + 5, this.height / 6 + 96 - 6, 150, 20, Component.translatable("options.chat.title"), (p_96266_) -> {
-            this.minecraft.setScreen(new ChatOptionsScreen(this, this.options));
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 155, this.height / 6 + 120 - 6, 150, 20, Component.translatable("options.resourcepack"), (p_96263_) -> {
-            this.minecraft.setScreen(new PackSelectionScreen(this, this.minecraft.getResourcePackRepository(), this::updatePackList, this.minecraft.getResourcePackDirectory(), Component.translatable("resourcePack.title")));
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 + 5, this.height / 6 + 120 - 6, 150, 20, Component.translatable("options.accessibility.title"), (p_96259_) -> {
-            this.minecraft.setScreen(new AccessibilityOptionsScreen(this, this.options));
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 6 + 168, 200, 20, CommonComponents.GUI_DONE, (p_96257_) -> {
-            this.minecraft.setScreen(this.lastScreen);
-        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 155,
+                        this.height / 6 + 48 - 6,
+                        150,
+                        20,
+                        Component.translatable("options.skinCustomisation"),
+                        p_96276_ -> {
+                            this.minecraft.setScreen(new SkinCustomizationScreen(this, this.options));
+                        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 + 5,
+                        this.height / 6 + 48 - 6,
+                        150,
+                        20,
+                        Component.translatable("options.sounds"),
+                        p_96274_ -> {
+                            this.minecraft.setScreen(new SoundOptionsScreen(this, this.options));
+                        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 155,
+                        this.height / 6 + 72 - 6,
+                        150,
+                        20,
+                        Component.translatable("options.video"),
+                        p_96272_ -> {
+                            this.minecraft.setScreen(new VideoSettingsScreen(this, this.options));
+                        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 + 5,
+                        this.height / 6 + 72 - 6,
+                        150,
+                        20,
+                        Component.translatable("options.controls"),
+                        p_96270_ -> {
+                            this.minecraft.setScreen(new ControlsScreen(this, this.options));
+                        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 155,
+                        this.height / 6 + 96 - 6,
+                        150,
+                        20,
+                        Component.translatable("options.language"),
+                        p_96268_ -> {
+                            this.minecraft.setScreen(new LanguageSelectScreen(this, this.options, this.minecraft.getLanguageManager()));
+                        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 + 5,
+                        this.height / 6 + 96 - 6,
+                        150,
+                        20,
+                        Component.translatable("options.chat.title"),
+                        p_96266_ -> {
+                            this.minecraft.setScreen(new ChatOptionsScreen(this, this.options));
+                        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 155,
+                        this.height / 6 + 120 - 6,
+                        150,
+                        20,
+                        Component.translatable("options.resourcepack"),
+                        p_96263_ -> {
+                            this.minecraft.setScreen(new PackSelectionScreen(this, this.minecraft.getResourcePackRepository(), this::updatePackList, this.minecraft.getResourcePackDirectory(), Component.translatable("resourcePack.title")));
+                        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 + 5,
+                        this.height / 6 + 120 - 6,
+                        150,
+                        20,
+                        Component.translatable("options.accessibility.title"),
+                        p_96259_ -> {
+                            this.minecraft.setScreen(new AccessibilityOptionsScreen(this, this.options));
+                        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 100,
+                        this.height / 6 + 168,
+                        200,
+                        20,
+                        CommonComponents.GUI_DONE,
+                        p_96257_ -> {
+                            this.minecraft.setScreen(this.lastScreen);
+                        }));
     }
 
     public static CycleButton<Difficulty> createDifficultyButton(int pAmount, int pWidth, int pHeight, String pTranslatableKey, Minecraft pMinecraft) {
-        return CycleButton.builder(Difficulty::getDisplayName).withValues(Difficulty.values()).withInitialValue(pMinecraft.level.getDifficulty()).create(pWidth / 2 - 155 + pAmount % 2 * 160, pHeight / 6 - 12 + 24 * (pAmount >> 1), 150, 20, Component.translatable(pTranslatableKey), (p_193854_, p_193855_) -> {
-            pMinecraft.getConnection().send(new ServerboundChangeDifficultyPacket(p_193855_));
-        });
+        return CycleButton.builder(Difficulty::getDisplayName)
+                .withValues(Difficulty.values())
+                .withInitialValue(pMinecraft.level.getDifficulty())
+                .create(
+                        pWidth / 2 - 155 + pAmount % 2 * 160,
+                        pHeight / 6 - 12 + 24 * (pAmount >> 1),
+                        150,
+                        20,
+                        Component.translatable(pTranslatableKey),
+                        (p_193854_, p_193855_) -> {
+                            pMinecraft.getConnection().send(new ServerboundChangeDifficultyPacket(p_193855_));
+                        });
     }
 
     private void updatePackList(PackRepository p_96245_) {

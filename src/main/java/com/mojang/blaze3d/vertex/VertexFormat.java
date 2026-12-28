@@ -3,13 +3,17 @@ package com.mojang.blaze3d.vertex;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.blaze3d.systems.RenderSystem;
+
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
-import java.util.List;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class VertexFormat {
@@ -17,8 +21,7 @@ public class VertexFormat {
     private final ImmutableMap<String, VertexFormatElement> elementMapping;
     private final IntList offsets = new IntArrayList();
     private final int vertexSize;
-    @Nullable
-    private VertexBuffer immediateDrawVertexBuffer;
+    @Nullable private VertexBuffer immediateDrawVertexBuffer;
 
     public VertexFormat(ImmutableMap<String, VertexFormatElement> pElementMapping) {
         this.elementMapping = pElementMapping;

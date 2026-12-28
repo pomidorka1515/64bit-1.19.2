@@ -1,6 +1,5 @@
 package net.minecraft.client.particle;
 
-import java.util.Optional;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.ParticleGroup;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -8,6 +7,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Optional;
 
 @OnlyIn(Dist.CLIENT)
 public class SuspendedParticle extends TextureSheetParticle {
@@ -65,11 +66,12 @@ public class SuspendedParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(SimpleParticleType pType, ClientLevel pLevel, double pX, double pY, double pZ, double pXSpeed, double pYSpeed, double pZSpeed) {
-            SuspendedParticle suspendedparticle = new SuspendedParticle(pLevel, this.sprite, pX, pY, pZ, 0.0D, (double) -0.8F, 0.0D) {
-                public Optional<ParticleGroup> getParticleGroup() {
-                    return Optional.of(ParticleGroup.SPORE_BLOSSOM);
-                }
-            };
+            SuspendedParticle suspendedparticle =
+                    new SuspendedParticle(pLevel, this.sprite, pX, pY, pZ, 0.0D, (double) -0.8F, 0.0D) {
+                        public Optional<ParticleGroup> getParticleGroup() {
+                            return Optional.of(ParticleGroup.SPORE_BLOSSOM);
+                        }
+                    };
             suspendedparticle.lifetime = Mth.randomBetweenInclusive(pLevel.random, 500, 1000);
             suspendedparticle.gravity = 0.01F;
             suspendedparticle.setColor(0.32F, 0.5F, 0.22F);

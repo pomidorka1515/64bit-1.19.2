@@ -1,8 +1,9 @@
 package net.minecraft.network.protocol.game;
 
-import java.util.List;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
+
+import java.util.List;
 
 public record ClientboundCustomChatCompletionsPacket(ClientboundCustomChatCompletionsPacket.Action action, List<String> entries) implements Packet<ClientGamePacketListener> {
     public ClientboundCustomChatCompletionsPacket(FriendlyByteBuf pBuffer) {

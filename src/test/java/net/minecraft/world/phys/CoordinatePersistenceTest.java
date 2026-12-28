@@ -5,8 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
-import java.lang.reflect.Method;
-import java.util.Optional;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
@@ -17,12 +16,16 @@ import net.minecraft.world.level.ForcedChunksSavedData;
 import net.minecraft.world.level.chunk.storage.ChunkSerializer;
 import net.minecraft.world.ticks.SavedTick;
 import net.minecraft.world.ticks.TickPriority;
+
 import org.junit.jupiter.api.Test;
+
+import java.lang.reflect.Method;
+import java.util.Optional;
 
 class CoordinatePersistenceTest {
     @Test
     void blockPositionsAndTicksPreserveFullWidthCoordinates() {
-        for (Int1088 x : new Int1088[]{Int1088.MIN, Int1088.of(17, -123), Int1088.of(-17, 123), Int1088.MAX}) {
+        for (Int1088 x : new Int1088[] {Int1088.MIN, Int1088.of(17, -123), Int1088.of(-17, 123), Int1088.MAX}) {
             BlockPos pos = new BlockPos(x, 64, x.not());
             assertEquals(pos, NbtUtils.readBlockPos(NbtUtils.writeBlockPos(pos)));
             SavedTick<String> tick = new SavedTick<>("test", pos, 17, TickPriority.HIGH);
@@ -69,7 +72,6 @@ class CoordinatePersistenceTest {
         forced.getChunks().add(first);
         forced.getChunks().add(second);
         assertEquals(forced.getChunks(), ForcedChunksSavedData.load(forced.save(new CompoundTag())).getChunks());
-
     }
 
     @Test
@@ -82,7 +84,6 @@ class CoordinatePersistenceTest {
         Method serializer = ChunkSerializer.class.getDeclaredMethod("toTag", ObjectSet.class);
         serializer.setAccessible(true);
         assertReference((ListTag) serializer.invoke(null, chunks), pos);
-
     }
 
     private static void assertReference(ListTag references, ChunkPos pos) {

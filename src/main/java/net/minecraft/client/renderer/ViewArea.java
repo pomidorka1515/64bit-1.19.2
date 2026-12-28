@@ -1,6 +1,5 @@
 package net.minecraft.client.renderer;
 
-import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
 import net.minecraft.core.BlockPos;
@@ -12,6 +11,8 @@ import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class ViewArea {
@@ -55,8 +56,7 @@ public class ViewArea {
     }
 
     private int getChunkIndex(long pX, int pY, long pZ) {
-        return ((int) Math.floorMod(pZ, this.chunkGridSizeZ) * this.chunkGridSizeY + pY)
-                * this.chunkGridSizeX + (int) Math.floorMod(pX, this.chunkGridSizeX);
+        return ((int) Math.floorMod(pZ, this.chunkGridSizeZ) * this.chunkGridSizeY + pY) * this.chunkGridSizeX + (int) Math.floorMod(pX, this.chunkGridSizeX);
     }
 
     private int getChunkIndex(Int1088 pX, int pY, Int1088 pZ) {
@@ -94,8 +94,7 @@ public class ViewArea {
 
         int sectionSlot(Int1088 section) {
             long offset = section.lowLimb() - this.sections[0].lowLimb();
-            return offset >= 0 && offset < this.sections.length && this.sections[(int) offset].equals(section)
-                    ? this.slot((int) offset) : floorMod(section, this.sections.length);
+            return offset >= 0 && offset < this.sections.length && this.sections[(int) offset].equals(section) ? this.slot((int) offset) : floorMod(section, this.sections.length);
         }
 
         int blockOffset(BlockPos pos, boolean x) {
@@ -104,9 +103,7 @@ public class ViewArea {
             // Low-word subtraction is only a candidate: the full-width match
             // rejects distant aliases, even if every low bit happens to agree.
             long offset = ((low >>> 4) | (high << 60)) - this.sections[0].lowLimb();
-            return offset >= 0 && offset < this.sections.length
-                    && SectionPos.matchesBlockCoordinate(this.sections[(int) offset], pos, x)
-                    ? (int) offset : -1;
+            return offset >= 0 && offset < this.sections.length && SectionPos.matchesBlockCoordinate(this.sections[(int) offset], pos, x) ? (int) offset : -1;
         }
     }
 
@@ -131,12 +128,9 @@ public class ViewArea {
         Int1088 firstChunkX = firstChunkInView(exactCamera.blockX().shiftRight(4), this.chunkGridSizeX);
         Int1088 firstChunkZ = firstChunkInView(exactCamera.blockZ().shiftRight(4), this.chunkGridSizeZ);
         GridIndex previous = this.gridIndex;
-        if (previous != null && previous.x.sections[0].equals(firstChunkX)
-                && previous.z.sections[0].equals(firstChunkZ)) return;
-        AxisIndex xAxis = previous != null && previous.x.sections[0].equals(firstChunkX)
-                ? previous.x : new AxisIndex(firstChunkX, this.chunkGridSizeX);
-        AxisIndex zAxis = previous != null && previous.z.sections[0].equals(firstChunkZ)
-                ? previous.z : new AxisIndex(firstChunkZ, this.chunkGridSizeZ);
+        if (previous != null && previous.x.sections[0].equals(firstChunkX) && previous.z.sections[0].equals(firstChunkZ)) return;
+        AxisIndex xAxis = previous != null && previous.x.sections[0].equals(firstChunkX) ? previous.x : new AxisIndex(firstChunkX, this.chunkGridSizeX);
+        AxisIndex zAxis = previous != null && previous.z.sections[0].equals(firstChunkZ) ? previous.z : new AxisIndex(firstChunkZ, this.chunkGridSizeZ);
         int minBuildHeight = this.level.getMinBuildHeight();
 
         for (int xIndex = 0; xIndex < this.chunkGridSizeX; ++xIndex) {
@@ -167,45 +161,36 @@ public class ViewArea {
 
     public void setDirty(Int1088 pSectionX, int pSectionY, Int1088 pSectionZ, boolean pReRenderOnMainThread) {
         int j = pSectionY - this.level.getMinSection();
-        if (j < 0 || j >= this.chunkGridSizeY || !WorldBounds.isValidChunk(pSectionX, pSectionZ))
-            return;
+        if (j < 0 || j >= this.chunkGridSizeY || !WorldBounds.isValidChunk(pSectionX, pSectionZ)) return;
 
         ChunkRenderDispatcher.RenderChunk chunkrenderdispatcher$renderchunk = this.chunks[this.getChunkIndex(pSectionX, j, pSectionZ)];
         BlockPos origin = chunkrenderdispatcher$renderchunk.getOrigin();
-        if (origin.getX().equals(WorldBounds.chunkToBlock(pSectionX)) && origin.getY() == this.level.getMinBuildHeight() + j * 16
-                && origin.getZ().equals(WorldBounds.chunkToBlock(pSectionZ))) {
+        if (origin.getX().equals(WorldBounds.chunkToBlock(pSectionX)) && origin.getY() == this.level.getMinBuildHeight() + j * 16 && origin.getZ().equals(WorldBounds.chunkToBlock(pSectionZ))) {
             chunkrenderdispatcher$renderchunk.setDirty(pReRenderOnMainThread);
         }
     }
 
     /** Uses exact grid lookups only when they cost no more than scanning the view. */
-    boolean trySetDirtyRange(Int1088 minX, long minY, Int1088 minZ, Int1088 maxX, long maxY, Int1088 maxZ,
-            boolean reRenderOnMainThread) {
+    boolean trySetDirtyRange(Int1088 minX, long minY, Int1088 minZ, Int1088 maxX, long maxY, Int1088 maxZ, boolean reRenderOnMainThread) {
         minY = Math.max(minY, this.level.getMinSection());
         maxY = Math.min(maxY, (long) this.level.getMinSection() + this.chunkGridSizeY - 1L);
-        return forEachDirtySection(minX, minY, minZ, maxX, maxY, maxZ, this.chunks.length,
-                (x, y, z) -> this.setDirty(x, y, z, reRenderOnMainThread));
+        return forEachDirtySection(minX, minY, minZ, maxX, maxY, maxZ, this.chunks.length, (x, y, z) -> this.setDirty(x, y, z, reRenderOnMainThread));
     }
 
-    static boolean forEachDirtySection(Int1088 minX, long minY, Int1088 minZ, Int1088 maxX, long maxY, Int1088 maxZ,
-            int maxLookups, DirtySectionConsumer consumer) {
-        if (minY > maxY)
-            return true;
+    static boolean forEachDirtySection(Int1088 minX, long minY, Int1088 minZ, Int1088 maxX, long maxY, Int1088 maxZ, int maxLookups, DirtySectionConsumer consumer) {
+        if (minY > maxY) return true;
 
         long width = WorldBounds.signedDifferenceAsLong(maxX, minX);
         long depth = WorldBounds.signedDifferenceAsLong(maxZ, minZ);
         long budget = maxLookups / (maxY - minY + 1L);
         // Compare before adding or multiplying: a world-sized range must not wrap.
-        if (width < 0L || depth < 0L || width >= budget || depth >= budget
-                || width + 1L > budget / (depth + 1L))
-            return false;
+        if (width < 0L || depth < 0L || width >= budget || depth >= budget || width + 1L > budget / (depth + 1L)) return false;
 
         for (long xOffset = 0; xOffset <= width; ++xOffset) {
             Int1088 x = minX.addSaturated(Int1088.fromLong(xOffset));
             for (long zOffset = 0; zOffset <= depth; ++zOffset) {
                 Int1088 z = minZ.addSaturated(Int1088.fromLong(zOffset));
-                for (long y = minY; y <= maxY; ++y)
-                    consumer.accept(x, (int) y, z);
+                for (long y = minY; y <= maxY; ++y) consumer.accept(x, (int) y, z);
             }
         }
         return true;
@@ -225,12 +210,10 @@ public class ViewArea {
             int x = grid.x.blockOffset(pPos, true);
             int z = grid.z.blockOffset(pPos, false);
             if (x >= 0 && z >= 0) {
-                ChunkRenderDispatcher.RenderChunk chunk = this.chunks[
-                        (grid.z.slot(z) * this.chunkGridSizeY + y) * this.chunkGridSizeX + grid.x.slot(x)];
+                ChunkRenderDispatcher.RenderChunk chunk = this.chunks[(grid.z.slot(z) * this.chunkGridSizeY + y) * this.chunkGridSizeX + grid.x.slot(x)];
                 BlockPos origin = chunk.getOrigin();
                 // Origins can move while a worker holds an older immutable index.
-                return origin.getX().equals(grid.x.blocks[x]) && origin.getZ().equals(grid.z.blocks[z])
-                        && origin.getY() == this.level.getMinBuildHeight() + y * 16 ? chunk : null;
+                return origin.getX().equals(grid.x.blocks[x]) && origin.getZ().equals(grid.z.blocks[z]) && origin.getY() == this.level.getMinBuildHeight() + y * 16 ? chunk : null;
             }
             // During repositioning, newly moved chunks can already be available
             // outside this older published window. Preserve the exact fallback.
@@ -238,14 +221,10 @@ public class ViewArea {
         Int1088 i = pPos.getX().shiftRight(4);
         int j = Mth.intFloorDiv(pPos.getY() - this.level.getMinBuildHeight(), 16);
         Int1088 k = pPos.getZ().shiftRight(4);
-        if (j < 0 || j >= this.chunkGridSizeY || !WorldBounds.isValidChunk(i, k))
-            return null;
+        if (j < 0 || j >= this.chunkGridSizeY || !WorldBounds.isValidChunk(i, k)) return null;
 
         ChunkRenderDispatcher.RenderChunk chunkrenderdispatcher$renderchunk = this.chunks[this.getChunkIndex(i, j, k)];
         BlockPos origin = chunkrenderdispatcher$renderchunk.getOrigin();
-        return origin.getX().equals(WorldBounds.chunkToBlock(i)) && origin.getY() == this.level.getMinBuildHeight() + j * 16
-                        && origin.getZ().equals(WorldBounds.chunkToBlock(k))
-                ? chunkrenderdispatcher$renderchunk
-                : null;
+        return origin.getX().equals(WorldBounds.chunkToBlock(i)) && origin.getY() == this.level.getMinBuildHeight() + j * 16 && origin.getZ().equals(WorldBounds.chunkToBlock(k)) ? chunkrenderdispatcher$renderchunk : null;
     }
 }

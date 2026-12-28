@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.RealmsServer;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -14,7 +14,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class RealmsInviteScreen extends RealmsScreen {
@@ -25,8 +28,7 @@ public class RealmsInviteScreen extends RealmsScreen {
     private final RealmsServer serverData;
     private final RealmsConfigureWorldScreen configureScreen;
     private final Screen lastScreen;
-    @Nullable
-    private Component errorMsg;
+    @Nullable private Component errorMsg;
 
     public RealmsInviteScreen(RealmsConfigureWorldScreen pConfigureScreen, Screen pLastScreen, RealmsServer pServerData) {
         super(GameNarrator.NO_TITLE);
@@ -44,12 +46,26 @@ public class RealmsInviteScreen extends RealmsScreen {
         this.profileName = new EditBox(this.minecraft.font, this.width / 2 - 100, row(2), 200, 20, (EditBox) null, Component.translatable("mco.configure.world.invite.profile.name"));
         this.addWidget(this.profileName);
         this.setInitialFocus(this.profileName);
-        this.addRenderableWidget(new Button(this.width / 2 - 100, row(10), 200, 20, Component.translatable("mco.configure.world.buttons.invite"), (p_88721_) -> {
-            this.onInvite();
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 100, row(12), 200, 20, CommonComponents.GUI_CANCEL, (p_88716_) -> {
-            this.minecraft.setScreen(this.lastScreen);
-        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 100,
+                        row(10),
+                        200,
+                        20,
+                        Component.translatable("mco.configure.world.buttons.invite"),
+                        p_88721_ -> {
+                            this.onInvite();
+                        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 100,
+                        row(12),
+                        200,
+                        20,
+                        CommonComponents.GUI_CANCEL,
+                        p_88716_ -> {
+                            this.minecraft.setScreen(this.lastScreen);
+                        }));
     }
 
     public void removed() {

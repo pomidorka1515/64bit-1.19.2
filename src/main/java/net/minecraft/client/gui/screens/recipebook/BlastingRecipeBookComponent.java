@@ -1,11 +1,12 @@
 package net.minecraft.client.gui.screens.recipebook;
 
-import java.util.Set;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Set;
 
 @OnlyIn(Dist.CLIENT)
 public class BlastingRecipeBookComponent extends AbstractFurnaceRecipeBookComponent {

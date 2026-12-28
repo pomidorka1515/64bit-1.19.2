@@ -1,7 +1,5 @@
 package net.minecraft.util.profiling.jfr.event;
 
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicLong;
 import jdk.jfr.Category;
 import jdk.jfr.DataAmount;
 import jdk.jfr.Event;
@@ -10,7 +8,11 @@ import jdk.jfr.Label;
 import jdk.jfr.Name;
 import jdk.jfr.Period;
 import jdk.jfr.StackTrace;
+
 import net.minecraft.obfuscate.DontObfuscate;
+
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 
 @Name("minecraft.NetworkSummary")
 @Label("Network Summary")
@@ -21,20 +23,25 @@ import net.minecraft.obfuscate.DontObfuscate;
 public class NetworkSummaryEvent extends Event {
     public static final String EVENT_NAME = "minecraft.NetworkSummary";
     public static final EventType TYPE = EventType.getEventType(NetworkSummaryEvent.class);
+
     @Name("remoteAddress")
     @Label("Remote Address")
     public final String remoteAddress;
+
     @Name("sentBytes")
     @Label("Sent Bytes")
     @DataAmount
     public long sentBytes;
+
     @Name("sentPackets")
     @Label("Sent Packets")
     public int sentPackets;
+
     @Name("receivedBytes")
     @Label("Received Bytes")
     @DataAmount
     public long receivedBytes;
+
     @Name("receivedPackets")
     @Label("Received Packets")
     public int receivedPackets;
@@ -50,8 +57,7 @@ public class NetworkSummaryEvent extends Event {
         public static final String RECEIVED_BYTES = "receivedBytes";
         private static final String RECEIVED_PACKETS = "receivedPackets";
 
-        private Fields() {
-        }
+        private Fields() {}
     }
 
     public static final class SumAggregation {

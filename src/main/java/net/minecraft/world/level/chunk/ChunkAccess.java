@@ -3,20 +3,12 @@ package net.minecraft.world.level.chunk;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
-import it.unimi.dsi.fastutil.longs.LongSet;
+
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
 import it.unimi.dsi.fastutil.shorts.ShortArrayList;
 import it.unimi.dsi.fastutil.shorts.ShortList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.EnumSet;
-import java.util.Map;
-import java.util.Set;
-import java.util.function.Function;
-import java.util.function.Supplier;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
+
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -49,7 +41,18 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.ticks.SerializableTickContainer;
 import net.minecraft.world.ticks.TickContainerAccess;
+
 import org.slf4j.Logger;
+
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
 
 public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiomeSource, StructureAccess {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -59,16 +62,16 @@ public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiom
     private volatile boolean isLightCorrect;
     protected final ChunkPos chunkPos;
     private long inhabitedTime;
-    /** @deprecated */
-    @Nullable
-    @Deprecated
-    private BiomeGenerationSettings carverBiomeSettings;
-    @Nullable
-    protected NoiseChunk noiseChunk;
+
+    /**
+     * @deprecated
+     */
+    @Nullable @Deprecated private BiomeGenerationSettings carverBiomeSettings;
+
+    @Nullable protected NoiseChunk noiseChunk;
     private net.minecraft.world.level.levelgen.synth.GeneratorConfig noiseConfig;
     protected final UpgradeData upgradeData;
-    @Nullable
-    protected BlendingData blendingData;
+    @Nullable protected BlendingData blendingData;
     protected final Map<Heightmap.Types, Heightmap> heightmaps = Maps.newEnumMap(Heightmap.Types.class);
     private final Map<Structure, StructureStart> structureStarts = Maps.newHashMap();
     private final Map<Structure, ObjectSet<ChunkPos>> structuresRefences = Maps.newHashMap();
@@ -77,7 +80,8 @@ public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiom
     protected final LevelHeightAccessor levelHeightAccessor;
     protected final LevelChunkSection[] sections;
 
-    public ChunkAccess(ChunkPos pChunkPos, UpgradeData pUpgradeData, LevelHeightAccessor pLevelHeightAccessor, Registry<Biome> pBiomeRegistry, long pInhabitedTime, @Nullable LevelChunkSection[] pSections, @Nullable BlendingData pBlendingData) {
+    public ChunkAccess(
+            ChunkPos pChunkPos, UpgradeData pUpgradeData, LevelHeightAccessor pLevelHeightAccessor, Registry<Biome> pBiomeRegistry, long pInhabitedTime, @Nullable LevelChunkSection[] pSections, @Nullable BlendingData pBlendingData) {
         this.chunkPos = pChunkPos;
         this.upgradeData = pUpgradeData;
         this.levelHeightAccessor = pLevelHeightAccessor;
@@ -157,9 +161,11 @@ public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiom
     }
 
     public Heightmap getOrCreateHeightmapUnprimed(Heightmap.Types pType) {
-        return this.heightmaps.computeIfAbsent(pType, (p_187665_) -> {
-            return new Heightmap(this, p_187665_);
-        });
+        return this.heightmaps.computeIfAbsent(
+                pType,
+                p_187665_ -> {
+                    return new Heightmap(this, p_187665_);
+                });
     }
 
     public boolean hasPrimedHeightmap(Heightmap.Types pType) {
@@ -214,9 +220,13 @@ public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiom
     }
 
     public void addReferenceForStructure(Structure pStructure, ChunkPos pReference) {
-        this.structuresRefences.computeIfAbsent(pStructure, (p_223019_) -> {
-                                   return new ObjectOpenHashSet<>();
-                               }).add(pReference);
+        this.structuresRefences
+                .computeIfAbsent(
+                        pStructure,
+                        p_223019_ -> {
+                            return new ObjectOpenHashSet<>();
+                        })
+                .add(pReference);
         this.unsaved = true;
     }
 
@@ -356,7 +366,9 @@ public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiom
         return this.noiseChunk;
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public BiomeGenerationSettings carverBiome(Supplier<BiomeGenerationSettings> pCaverBiomeSettingsSupplier) {
         if (this.carverBiomeSettings == null) {
@@ -375,8 +387,7 @@ public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiom
             return this.sections[this.getSectionIndex(QuartPos.toBlock(y))].getNoiseBiome(pX & 3, y & 3, pZ & 3);
         } catch (Throwable throwable) {
             CrashReport report = CrashReport.forThrowable(throwable, "Getting biome");
-            report.addCategory("Biome being got").setDetail("Location", () ->
-                    CrashReportCategory.formatLocation(this, new BlockPos(pX, pY, pZ)));
+            report.addCategory("Biome being got").setDetail("Location", () -> CrashReportCategory.formatLocation(this, new BlockPos(pX, pY, pZ)));
             throw new ReportedException(report);
         }
     }
@@ -391,9 +402,11 @@ public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiom
         } catch (Throwable throwable) {
             CrashReport crashreport = CrashReport.forThrowable(throwable, "Getting biome");
             CrashReportCategory crashreportcategory = crashreport.addCategory("Biome being got");
-            crashreportcategory.setDetail("Location", () -> {
-                return CrashReportCategory.formatLocation(this, new BlockPos(pX, pY, pZ));
-            });
+            crashreportcategory.setDetail(
+                    "Location",
+                    () -> {
+                        return CrashReportCategory.formatLocation(this, new BlockPos(pX, pY, pZ));
+                    });
             throw new ReportedException(crashreport);
         }
     }
@@ -427,6 +440,5 @@ public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiom
         return this;
     }
 
-    public static record TicksToSave(SerializableTickContainer<Block> blocks, SerializableTickContainer<Fluid> fluids) {
-    }
+    public static record TicksToSave(SerializableTickContainer<Block> blocks, SerializableTickContainer<Fluid> fluids) {}
 }

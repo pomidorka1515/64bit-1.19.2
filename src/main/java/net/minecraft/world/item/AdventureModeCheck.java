@@ -2,8 +2,7 @@ package net.minecraft.world.item;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import java.util.Objects;
-import javax.annotation.Nullable;
+
 import net.minecraft.commands.arguments.blocks.BlockPredicateArgument;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
@@ -12,10 +11,13 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 
+import java.util.Objects;
+
+import javax.annotation.Nullable;
+
 public class AdventureModeCheck {
     private final String tagName;
-    @Nullable
-    private BlockInWorld lastCheckedBlock;
+    @Nullable private BlockInWorld lastCheckedBlock;
     private boolean lastResult;
     private boolean checksBlockEntity;
 

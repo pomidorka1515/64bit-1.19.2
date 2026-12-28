@@ -2,12 +2,10 @@ package net.minecraft.world.phys.shapes;
 
 import com.google.common.collect.Lists;
 import com.google.common.math.DoubleMath;
-import it.unimi.dsi.fastutil.doubles.DoubleList;
+
 import it.unimi.dsi.fastutil.doubles.AbstractDoubleList;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import javax.annotation.Nullable;
+import it.unimi.dsi.fastutil.doubles.DoubleList;
+
 import net.minecraft.Util;
 import net.minecraft.core.AxisCycle;
 import net.minecraft.core.BlockPos;
@@ -21,11 +19,16 @@ import net.minecraft.world.phys.SectorPhysicsOrigin;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import javax.annotation.Nullable;
+
 public abstract class VoxelShape {
     // Immutable for ordinary shapes; only lease-scoped TranslatedShape rebinds this field.
     protected DiscreteVoxelShape shape;
-    @Nullable
-    private VoxelShape[] faces;
+    @Nullable private VoxelShape[] faces;
 
     VoxelShape(DiscreteVoxelShape pShape) {
         this.shape = pShape;
@@ -60,7 +63,14 @@ public abstract class VoxelShape {
     }
 
     public VoxelShape move(double pXOffset, double pYOffset, double pZOffset) {
-        return (VoxelShape) (this.isEmpty() ? Shapes.empty() : new ArrayVoxelShape(this.shape, (DoubleList) (new OffsetDoubleList(this.getCoords(Direction.Axis.X), pXOffset)), (DoubleList) (new OffsetDoubleList(this.getCoords(Direction.Axis.Y), pYOffset)), (DoubleList) (new OffsetDoubleList(this.getCoords(Direction.Axis.Z), pZOffset))));
+        return (VoxelShape)
+                (this.isEmpty()
+                        ? Shapes.empty()
+                        : new ArrayVoxelShape(
+                                this.shape,
+                                (DoubleList) (new OffsetDoubleList(this.getCoords(Direction.Axis.X), pXOffset)),
+                                (DoubleList) (new OffsetDoubleList(this.getCoords(Direction.Axis.Y), pYOffset)),
+                                (DoubleList) (new OffsetDoubleList(this.getCoords(Direction.Axis.Z), pZOffset))));
     }
 
     /** Thread-confined translations, valid only until clear(). Never publish as immutable shapes. */
@@ -141,18 +151,28 @@ public abstract class VoxelShape {
     }
 
     public void forAllEdges(Shapes.DoubleLineConsumer pAction) {
-        this.shape.forAllEdges((p_83228_, p_83229_, p_83230_, p_83231_, p_83232_, p_83233_) -> {
-            pAction.consume(this.get(Direction.Axis.X, p_83228_), this.get(Direction.Axis.Y, p_83229_), this.get(Direction.Axis.Z, p_83230_), this.get(Direction.Axis.X, p_83231_), this.get(Direction.Axis.Y, p_83232_), this.get(Direction.Axis.Z, p_83233_));
-        }, true);
+        this.shape.forAllEdges(
+                (p_83228_, p_83229_, p_83230_, p_83231_, p_83232_, p_83233_) -> {
+                    pAction.consume(
+                            this.get(Direction.Axis.X, p_83228_),
+                            this.get(Direction.Axis.Y, p_83229_),
+                            this.get(Direction.Axis.Z, p_83230_),
+                            this.get(Direction.Axis.X, p_83231_),
+                            this.get(Direction.Axis.Y, p_83232_),
+                            this.get(Direction.Axis.Z, p_83233_));
+                },
+                true);
     }
 
     public void forAllBoxes(Shapes.DoubleLineConsumer pAction) {
         DoubleList doublelist = this.getCoords(Direction.Axis.X);
         DoubleList doublelist1 = this.getCoords(Direction.Axis.Y);
         DoubleList doublelist2 = this.getCoords(Direction.Axis.Z);
-        this.shape.forAllBoxes((p_83239_, p_83240_, p_83241_, p_83242_, p_83243_, p_83244_) -> {
-            pAction.consume(doublelist.getDouble(p_83239_), doublelist1.getDouble(p_83240_), doublelist2.getDouble(p_83241_), doublelist.getDouble(p_83242_), doublelist1.getDouble(p_83243_), doublelist2.getDouble(p_83244_));
-        }, true);
+        this.shape.forAllBoxes(
+                (p_83239_, p_83240_, p_83241_, p_83242_, p_83243_, p_83244_) -> {
+                    pAction.consume(doublelist.getDouble(p_83239_), doublelist1.getDouble(p_83240_), doublelist2.getDouble(p_83241_), doublelist.getDouble(p_83242_), doublelist1.getDouble(p_83243_), doublelist2.getDouble(p_83244_));
+                },
+                true);
     }
 
     public List<AABB> toAabbs() {
@@ -182,9 +202,13 @@ public abstract class VoxelShape {
     }
 
     protected int findIndex(Direction.Axis pAxis, double pPosition) {
-        return Mth.binarySearch(0, this.shape.getSize(pAxis) + 1, (p_166066_) -> {
-            return pPosition < this.get(pAxis, p_166066_);
-        }) - 1;
+        return Mth.binarySearch(
+                        0,
+                        this.shape.getSize(pAxis) + 1,
+                        p_166066_ -> {
+                            return pPosition < this.get(pAxis, p_166066_);
+                        })
+                - 1;
     }
 
     @Nullable
@@ -205,8 +229,7 @@ public abstract class VoxelShape {
             double dy = end.y - start.y;
             double dz = end.z - start.z;
             double limit = WorldBounds.MAX_SAFE_LOCAL_SPAN;
-            if (!Double.isFinite(dx) || !Double.isFinite(dy) || !Double.isFinite(dz)
-                    || Math.abs(dx) > limit || Math.abs(dy) > limit || Math.abs(dz) > limit) {
+            if (!Double.isFinite(dx) || !Double.isFinite(dy) || !Double.isFinite(dz) || Math.abs(dx) > limit || Math.abs(dy) > limit || Math.abs(dz) > limit) {
                 throw new IllegalArgumentException("Ray exceeds safe local physics span");
             }
             if (dx * dx + dy * dy + dz * dz < 1.0E-7D) {
@@ -216,8 +239,7 @@ public abstract class VoxelShape {
                 double probeY = start.y + dy * 0.001D;
                 double probeZ = start.z + dz * 0.001D;
                 if (this.shape.isFullWide(this.findIndex(Direction.Axis.X, probeX), this.findIndex(Direction.Axis.Y, probeY), this.findIndex(Direction.Axis.Z, probeZ))) {
-                    SectorVec3 location = SectorVec3.fromBlockAndFraction(pPos.getX(), probeX,
-                            (double) pPos.getY() + probeY, pPos.getZ(), probeZ);
+                    SectorVec3 location = SectorVec3.fromBlockAndFraction(pPos.getX(), probeX, (double) pPos.getY() + probeY, pPos.getZ(), probeZ);
                     return new BlockHitResult(location, Direction.getNearest(dx, dy, dz).getOpposite(), pPos, true);
                 }
                 return AABB.clip(this.toAabbs(), pStartVec, pEndVec, pPos);
@@ -225,22 +247,14 @@ public abstract class VoxelShape {
         }
     }
 
-    /**
-     * Clips the discrete cells in an already-local physics frame. The caller owns
-     * the reusable result; neither misses nor individual cells allocate objects.
-     * Offsets translate coordinates, not the shape or the ray.
-     */
-    public void clipLocal(double startX, double startY, double startZ,
-            double deltaX, double deltaY, double deltaZ,
-            double offsetX, double offsetY, double offsetZ, RayClip result) {
+    /** Clips the discrete cells in an already-local physics frame. The caller owns the reusable result; neither misses nor individual cells allocate objects. Offsets translate coordinates, not the shape or the ray. */
+    public void clipLocal(double startX, double startY, double startZ, double deltaX, double deltaY, double deltaZ, double offsetX, double offsetY, double offsetZ, RayClip result) {
         result.reset();
         if (this.isEmpty() || deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ < 1.0E-7D) return;
         double probeX = startX + deltaX * 0.001D;
         double probeY = startY + deltaY * 0.001D;
         double probeZ = startZ + deltaZ * 0.001D;
-        if (this.shape.isFullWide(this.findTranslatedIndex(Direction.Axis.X, probeX, offsetX),
-                this.findTranslatedIndex(Direction.Axis.Y, probeY, offsetY),
-                this.findTranslatedIndex(Direction.Axis.Z, probeZ, offsetZ))) {
+        if (this.shape.isFullWide(this.findTranslatedIndex(Direction.Axis.X, probeX, offsetX), this.findTranslatedIndex(Direction.Axis.Y, probeY, offsetY), this.findTranslatedIndex(Direction.Axis.Z, probeZ, offsetZ))) {
             result.fraction = 0.001D;
             result.direction = Direction.getNearest(deltaX, deltaY, deltaZ).getOpposite();
             result.inside = true;
@@ -258,18 +272,12 @@ public abstract class VoxelShape {
                 for (int z = 0; z < this.shape.zSize; ++z) {
                     if (!this.shape.isFull(x, y, z)) continue;
                     double minZ = zs.getDouble(z) + offsetZ, maxZ = zs.getDouble(z + 1) + offsetZ;
-                    if (deltaX > 1.0E-7D && !this.shape.isFullWide(x - 1, y, z))
-                        result.face(startX, startY, startZ, deltaX, deltaY, deltaZ, minX, minY, maxY, minZ, maxZ, Direction.WEST);
-                    else if (deltaX < -1.0E-7D && !this.shape.isFullWide(x + 1, y, z))
-                        result.face(startX, startY, startZ, deltaX, deltaY, deltaZ, maxX, minY, maxY, minZ, maxZ, Direction.EAST);
-                    if (deltaY > 1.0E-7D && !this.shape.isFullWide(x, y - 1, z))
-                        result.face(startY, startZ, startX, deltaY, deltaZ, deltaX, minY, minZ, maxZ, minX, maxX, Direction.DOWN);
-                    else if (deltaY < -1.0E-7D && !this.shape.isFullWide(x, y + 1, z))
-                        result.face(startY, startZ, startX, deltaY, deltaZ, deltaX, maxY, minZ, maxZ, minX, maxX, Direction.UP);
-                    if (deltaZ > 1.0E-7D && !this.shape.isFullWide(x, y, z - 1))
-                        result.face(startZ, startX, startY, deltaZ, deltaX, deltaY, minZ, minX, maxX, minY, maxY, Direction.NORTH);
-                    else if (deltaZ < -1.0E-7D && !this.shape.isFullWide(x, y, z + 1))
-                        result.face(startZ, startX, startY, deltaZ, deltaX, deltaY, maxZ, minX, maxX, minY, maxY, Direction.SOUTH);
+                    if (deltaX > 1.0E-7D && !this.shape.isFullWide(x - 1, y, z)) result.face(startX, startY, startZ, deltaX, deltaY, deltaZ, minX, minY, maxY, minZ, maxZ, Direction.WEST);
+                    else if (deltaX < -1.0E-7D && !this.shape.isFullWide(x + 1, y, z)) result.face(startX, startY, startZ, deltaX, deltaY, deltaZ, maxX, minY, maxY, minZ, maxZ, Direction.EAST);
+                    if (deltaY > 1.0E-7D && !this.shape.isFullWide(x, y - 1, z)) result.face(startY, startZ, startX, deltaY, deltaZ, deltaX, minY, minZ, maxZ, minX, maxX, Direction.DOWN);
+                    else if (deltaY < -1.0E-7D && !this.shape.isFullWide(x, y + 1, z)) result.face(startY, startZ, startX, deltaY, deltaZ, deltaX, maxY, minZ, maxZ, minX, maxX, Direction.UP);
+                    if (deltaZ > 1.0E-7D && !this.shape.isFullWide(x, y, z - 1)) result.face(startZ, startX, startY, deltaZ, deltaX, deltaY, minZ, minX, maxX, minY, maxY, Direction.NORTH);
+                    else if (deltaZ < -1.0E-7D && !this.shape.isFullWide(x, y, z + 1)) result.face(startZ, startX, startY, deltaZ, deltaX, deltaY, maxZ, minX, maxX, minY, maxY, Direction.SOUTH);
                 }
             }
         }
@@ -297,12 +305,10 @@ public abstract class VoxelShape {
             this.inside = false;
         }
 
-        private void face(double start, double startA, double startB, double delta, double deltaA,
-                double deltaB, double plane, double minA, double maxA, double minB, double maxB, Direction side) {
+        private void face(double start, double startA, double startB, double delta, double deltaA, double deltaB, double plane, double minA, double maxA, double minB, double maxB, Direction side) {
             double t = (plane - start) / delta;
             double a = startA + t * deltaA, b = startB + t * deltaB;
-            if (0.0D < t && t < this.fraction && minA - 1.0E-7D < a && a < maxA + 1.0E-7D
-                    && minB - 1.0E-7D < b && b < maxB + 1.0E-7D) {
+            if (0.0D < t && t < this.fraction && minA - 1.0E-7D < a && a < maxA + 1.0E-7D && minB - 1.0E-7D < b && b < maxB + 1.0E-7D) {
                 this.fraction = t;
                 this.direction = side;
             }
@@ -358,10 +364,8 @@ public abstract class VoxelShape {
     }
 
     /** Allocation-free equivalent of intersecting this shape with a voxelized query box. */
-    public boolean intersects(double minX, double minY, double minZ,
-            double maxX, double maxY, double maxZ) {
-        if (this.isEmpty() || maxX - minX < 1.0E-7D || maxY - minY < 1.0E-7D
-                || maxZ - minZ < 1.0E-7D) return false;
+    public boolean intersects(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
+        if (this.isEmpty() || maxX - minX < 1.0E-7D || maxY - minY < 1.0E-7D || maxZ - minZ < 1.0E-7D) return false;
         int bx = Shapes.findBits(minX, maxX), by = Shapes.findBits(minY, maxY), bz = Shapes.findBits(minZ, maxZ);
         boolean cube = bx >= 0 && by >= 0 && bz >= 0;
         if (cube) {
@@ -374,15 +378,11 @@ public abstract class VoxelShape {
         }
         double epsilon = cube && this instanceof CubeVoxelShape ? 0.0D : 1.0E-7D;
         for (int x = 0; x < this.shape.xSize; ++x) {
-            if (this.get(Direction.Axis.X, x + 1) <= minX + epsilon
-                    || this.get(Direction.Axis.X, x) >= maxX - epsilon) continue;
+            if (this.get(Direction.Axis.X, x + 1) <= minX + epsilon || this.get(Direction.Axis.X, x) >= maxX - epsilon) continue;
             for (int y = 0; y < this.shape.ySize; ++y) {
-                if (this.get(Direction.Axis.Y, y + 1) <= minY + epsilon
-                        || this.get(Direction.Axis.Y, y) >= maxY - epsilon) continue;
+                if (this.get(Direction.Axis.Y, y + 1) <= minY + epsilon || this.get(Direction.Axis.Y, y) >= maxY - epsilon) continue;
                 for (int z = 0; z < this.shape.zSize; ++z) {
-                    if (this.get(Direction.Axis.Z, z + 1) > minZ + epsilon
-                            && this.get(Direction.Axis.Z, z) < maxZ - epsilon
-                            && this.shape.isFull(x, y, z)) return true;
+                    if (this.get(Direction.Axis.Z, z + 1) > minZ + epsilon && this.get(Direction.Axis.Z, z) < maxZ - epsilon && this.shape.isFull(x, y, z)) return true;
                 }
             }
         }
@@ -394,19 +394,15 @@ public abstract class VoxelShape {
     }
 
     protected double collideX(AxisCycle pMovementAxis, AABB pCollisionBox, double pDesiredOffset) {
-        return this.collideX(pMovementAxis, pCollisionBox.minX, pCollisionBox.minY, pCollisionBox.minZ,
-                pCollisionBox.maxX, pCollisionBox.maxY, pCollisionBox.maxZ, pDesiredOffset);
+        return this.collideX(pMovementAxis, pCollisionBox.minX, pCollisionBox.minY, pCollisionBox.minZ, pCollisionBox.maxX, pCollisionBox.maxY, pCollisionBox.maxZ, pDesiredOffset);
     }
 
     /** Resolves against primitive local bounds without constructing a translated AABB. */
-    public double collide(Direction.Axis axis, double minX, double minY, double minZ,
-            double maxX, double maxY, double maxZ, double offset) {
-        return this.collideX(AxisCycle.between(axis, Direction.Axis.X),
-                minX, minY, minZ, maxX, maxY, maxZ, offset);
+    public double collide(Direction.Axis axis, double minX, double minY, double minZ, double maxX, double maxY, double maxZ, double offset) {
+        return this.collideX(AxisCycle.between(axis, Direction.Axis.X), minX, minY, minZ, maxX, maxY, maxZ, offset);
     }
 
-    private double collideX(AxisCycle pMovementAxis, double minX, double minY, double minZ,
-            double maxX, double maxY, double maxZ, double pDesiredOffset) {
+    private double collideX(AxisCycle pMovementAxis, double minX, double minY, double minZ, double maxX, double maxY, double maxZ, double pDesiredOffset) {
         if (this.isEmpty()) {
             return pDesiredOffset;
         } else if (Math.abs(pDesiredOffset) < 1.0E-7D) {

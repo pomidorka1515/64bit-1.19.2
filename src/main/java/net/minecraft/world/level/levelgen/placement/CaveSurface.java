@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.placement;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
 

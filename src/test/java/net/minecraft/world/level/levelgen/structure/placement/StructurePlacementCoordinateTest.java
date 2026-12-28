@@ -2,19 +2,22 @@ package net.minecraft.world.level.levelgen.structure.placement;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-import java.util.List;
-import java.util.Optional;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+import java.util.Optional;
+
 class StructurePlacementCoordinateTest {
-    @BeforeAll static void bootstrap() {
+    @BeforeAll
+    static void bootstrap() {
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
     }
@@ -35,7 +38,9 @@ class StructurePlacementCoordinateTest {
             return point.equals(x) && z.equals(Int1088.ZERO);
         }
 
-        public StructurePlacementType<?> type() { return StructurePlacementType.RANDOM_SPREAD; }
+        public StructurePlacementType<?> type() {
+            return StructurePlacementType.RANDOM_SPREAD;
+        }
     }
 
     @Test

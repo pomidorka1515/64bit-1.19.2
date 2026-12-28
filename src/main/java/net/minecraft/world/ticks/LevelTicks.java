@@ -6,19 +6,7 @@ import it.unimi.dsi.fastutil.objects.Object2LongMaps;
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import it.unimi.dsi.fastutil.objects.ObjectOpenCustomHashSet;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.LongSummaryStatistics;
-import java.util.PriorityQueue;
-import java.util.Queue;
-import java.util.Set;
-import java.util.function.BiConsumer;
-import java.util.function.LongPredicate;
-import java.util.function.Predicate;
-import java.util.function.Supplier;
-import java.util.function.UnaryOperator;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
@@ -30,25 +18,43 @@ import net.minecraft.world.level.ChunkPosMap;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.LongSummaryStatistics;
+import java.util.PriorityQueue;
+import java.util.Queue;
+import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
+
 public class LevelTicks<T> implements LevelTickAccess<T> {
-    private static final Comparator<LevelChunkTicks<?>> CONTAINER_DRAIN_ORDER = (p_193246_, p_193247_) -> {
-        return ScheduledTick.INTRA_TICK_DRAIN_ORDER.compare(p_193246_.peek(), p_193247_.peek());
-    };
+    private static final Comparator<LevelChunkTicks<?>> CONTAINER_DRAIN_ORDER =
+            (p_193246_, p_193247_) -> {
+                return ScheduledTick.INTRA_TICK_DRAIN_ORDER.compare(p_193246_.peek(), p_193247_.peek());
+            };
     private final Predicate<ChunkPos> tickCheck;
     private final Supplier<ProfilerFiller> profiler;
     private final ChunkPosMap<LevelChunkTicks<T>> allContainers = new ChunkPosMap<>();
-    private final Object2LongMap<ChunkPos> nextTickForContainer = Util.make(new Object2LongOpenHashMap<>(), (p_193262_) -> {
-        p_193262_.defaultReturnValue(Long.MAX_VALUE);
-    });
+    private final Object2LongMap<ChunkPos> nextTickForContainer =
+            Util.make(
+                    new Object2LongOpenHashMap<>(),
+                    p_193262_ -> {
+                        p_193262_.defaultReturnValue(Long.MAX_VALUE);
+                    });
     private final Queue<LevelChunkTicks<T>> containersToTick = new PriorityQueue<>(CONTAINER_DRAIN_ORDER);
     private final Queue<ScheduledTick<T>> toRunThisTick = new ArrayDeque<>();
     private final List<ScheduledTick<T>> alreadyRunThisTick = new ArrayList<>();
     private final Set<ScheduledTick<?>> toRunThisTickSet = new ObjectOpenCustomHashSet<>(ScheduledTick.UNIQUE_TICK_HASH);
-    private final BiConsumer<LevelChunkTicks<T>, ScheduledTick<T>> chunkScheduleUpdater = (p_193249_, p_193250_) -> {
-        if (p_193250_.equals(p_193249_.peek())) {
-            this.updateContainerScheduling(p_193250_);
-        }
-    };
+    private final BiConsumer<LevelChunkTicks<T>, ScheduledTick<T>> chunkScheduleUpdater =
+            (p_193249_, p_193250_) -> {
+                if (p_193250_.equals(p_193249_.peek())) {
+                    this.updateContainerScheduling(p_193250_);
+                }
+            };
 
     public LevelTicks(Predicate<ChunkPos> pTickCheck, Supplier<ProfilerFiller> pProfiler) {
         this.tickCheck = pTickCheck;
@@ -224,29 +230,31 @@ public class LevelTicks<T> implements LevelTickAccess<T> {
         // Visit loaded containers only: a full-width area must not trigger a world-sized scan.
         for (var entry : this.allContainers.object2ObjectEntrySet()) {
             ChunkPos pos = entry.getKey();
-            if (pos.x().compareTo(i) >= 0 && pos.x().compareTo(k) <= 0
-                    && pos.z().compareTo(j) >= 0 && pos.z().compareTo(l) <= 0) {
+            if (pos.x().compareTo(i) >= 0 && pos.x().compareTo(k) <= 0 && pos.z().compareTo(j) >= 0 && pos.z().compareTo(l) <= 0) {
                 p_193238_.accept(pos, entry.getValue());
             }
         }
     }
 
     public void clearArea(BoundingBox p_193235_) {
-        Predicate<ScheduledTick<T>> predicate = (p_193241_) -> {
-            return p_193235_.isInside(p_193241_.pos());
-        };
-        this.forContainersInArea(p_193235_, (p_193276_, p_193277_) -> {
-            ScheduledTick<T> scheduledtick = p_193277_.peek();
-            p_193277_.removeIf(predicate);
-            ScheduledTick<T> scheduledtick1 = p_193277_.peek();
-            if (scheduledtick1 != scheduledtick) {
-                if (scheduledtick1 != null) {
-                    this.updateContainerScheduling(scheduledtick1);
-                } else {
-                    this.nextTickForContainer.remove(p_193276_);
-                }
-            }
-        });
+        Predicate<ScheduledTick<T>> predicate =
+                p_193241_ -> {
+                    return p_193235_.isInside(p_193241_.pos());
+                };
+        this.forContainersInArea(
+                p_193235_,
+                (p_193276_, p_193277_) -> {
+                    ScheduledTick<T> scheduledtick = p_193277_.peek();
+                    p_193277_.removeIf(predicate);
+                    ScheduledTick<T> scheduledtick1 = p_193277_.peek();
+                    if (scheduledtick1 != scheduledtick) {
+                        if (scheduledtick1 != null) {
+                            this.updateContainerScheduling(scheduledtick1);
+                        } else {
+                            this.nextTickForContainer.remove(p_193276_);
+                        }
+                    }
+                });
         this.alreadyRunThisTick.removeIf(predicate);
         this.toRunThisTick.removeIf(predicate);
     }
@@ -256,26 +264,27 @@ public class LevelTicks<T> implements LevelTickAccess<T> {
     }
 
     public void copyAreaTo(BoundingBox source, BlockPos destination) {
-        this.copyArea(source, pos -> new BlockPos(
-                WorldBounds.addSubtract(destination.getX(), pos.getX(), source.minX()),
-                destination.getY() + (pos.getY() - source.minY()),
-                WorldBounds.addSubtract(destination.getZ(), pos.getZ(), source.minZ())));
+        this.copyArea(
+                source, pos -> new BlockPos(WorldBounds.addSubtract(destination.getX(), pos.getX(), source.minX()), destination.getY() + (pos.getY() - source.minY()), WorldBounds.addSubtract(destination.getZ(), pos.getZ(), source.minZ())));
     }
 
     private void copyArea(BoundingBox p_193243_, UnaryOperator<BlockPos> transform) {
         List<ScheduledTick<T>> list = new ArrayList<>();
-        Predicate<ScheduledTick<T>> predicate = (p_200922_) -> {
-            return p_193243_.isInside(p_200922_.pos());
-        };
+        Predicate<ScheduledTick<T>> predicate =
+                p_200922_ -> {
+                    return p_193243_.isInside(p_200922_.pos());
+                };
         this.alreadyRunThisTick.stream().filter(predicate).forEach(list::add);
         this.toRunThisTick.stream().filter(predicate).forEach(list::add);
-        this.forContainersInArea(p_193243_, (p_200931_, p_200932_) -> {
-            p_200932_.getAll().filter(predicate).forEach(list::add);
-        });
+        this.forContainersInArea(
+                p_193243_,
+                (p_200931_, p_200932_) -> {
+                    p_200932_.getAll().filter(predicate).forEach(list::add);
+                });
         LongSummaryStatistics longsummarystatistics = list.stream().mapToLong(ScheduledTick::subTickOrder).summaryStatistics();
         long i = longsummarystatistics.getMin();
         long j = longsummarystatistics.getMax();
-        list.forEach((p_193260_) -> {
+        list.forEach(p_193260_ -> {
             this.schedule(new ScheduledTick<>(p_193260_.type(), transform.apply(p_193260_.pos()), p_193260_.triggerTick(), p_193260_.priority(), p_193260_.subTickOrder() - i + j + 1L));
         });
     }

@@ -1,12 +1,5 @@
 package net.minecraft.world.level.lighting;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.Map;
-import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
@@ -16,6 +9,15 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LightChunkGetter;
+
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Set;
+
+import javax.annotation.Nullable;
 
 public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>> extends SectionTracker {
     protected static final int LIGHT_AND_DATA = 0;
@@ -111,13 +113,11 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
 
     @Override
     protected int getComputedLevel(SectionPos section, SectionPos excludedNeighbor, int level) {
-        if (!WorldBounds.isValidChunk(section.x(), section.z()))
-            return level;
+        if (!WorldBounds.isValidChunk(section.x(), section.z())) return level;
 
         // Only sources produce level 0. Check ours before allocating any neighbors.
         int computedLevel = excludedNeighbor == null ? level : Math.min(level, this.getLevelFromSource(section));
-        if (computedLevel <= LIGHT_ONLY)
-            return computedLevel;
+        if (computedLevel <= LIGHT_ONLY) return computedLevel;
 
         // In this three-level graph only a data section can improve EMPTY to
         // LIGHT_ONLY. Light-only neighbors cannot improve the result, so avoid
@@ -126,22 +126,17 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
         Int1088 positiveZ = WorldBounds.tryAddChunkOffset(section.z(), 1);
         for (int x = -1; x <= 1; ++x) {
             Int1088 neighborX = x == 0 ? section.x() : WorldBounds.tryAddChunkOffset(section.x(), x);
-            if (neighborX == null)
-                continue;
+            if (neighborX == null) continue;
             boolean excludedX = excludedNeighbor != null && neighborX.equals(excludedNeighbor.x());
             for (int z = -1; z <= 1; ++z) {
                 Int1088 neighborZ = z == 0 ? section.z() : z < 0 ? negativeZ : positiveZ;
-                if (neighborZ == null)
-                    continue;
+                if (neighborZ == null) continue;
                 boolean excludedColumn = excludedX && neighborZ.equals(excludedNeighbor.z());
                 for (int y = -1; y <= 1; ++y) {
-                    if (x == 0 && y == 0 && z == 0)
-                        continue;
+                    if (x == 0 && y == 0 && z == 0) continue;
                     int neighborY = section.y() + y;
-                    if (excludedColumn && neighborY == excludedNeighbor.y())
-                        continue;
-                    if (this.dataSectionSet.contains(this.sectionLookup.set(neighborX, neighborY, neighborZ)))
-                        return LIGHT_ONLY;
+                    if (excludedColumn && neighborY == excludedNeighbor.y()) continue;
+                    if (this.dataSectionSet.contains(this.sectionLookup.set(neighborX, neighborY, neighborZ))) return LIGHT_ONLY;
                 }
             }
         }
@@ -173,13 +168,11 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
 
                 for (int i1 = -1; i1 <= 1; ++i1) {
                     Int1088 affectedZ = WorldBounds.tryAddChunkOffset(l, i1);
-                    if (affectedZ == null)
-                        continue;
+                    if (affectedZ == null) continue;
 
                     for (int j1 = -1; j1 <= 1; ++j1) {
                         Int1088 affectedX = WorldBounds.tryAddChunkOffset(j, j1);
-                        if (affectedX == null)
-                            continue;
+                        if (affectedX == null) continue;
 
                         for (int k1 = -1; k1 <= 1; ++k1) {
                             this.sectionsAffectedByLightUpdates.add(SectionPos.of(affectedX, k + k1, affectedZ));
@@ -204,7 +197,7 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
     protected void clearQueuedSectionBlocks(LayerLightEngine<?, ?> pEngine, SectionPos pSectionPos) {
         if (pEngine.getQueueSize() != 0) {
             if (pEngine.getQueueSize() < 8192) {
-                pEngine.removeIf((p_75753_) -> {
+                pEngine.removeIf(p_75753_ -> {
                     return pSectionPos.contains(p_75753_);
                 });
             } else {
@@ -286,8 +279,7 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
     }
 
     private void checkEdgesForSection(LayerLightEngine<M, ?> engine, SectionPos sectionPos) {
-        if (!this.storingLightForSection(sectionPos))
-            return;
+        if (!this.storingLightForSection(sectionPos)) return;
 
         BlockPos origin = sectionPos.origin();
         BlockPos.MutableBlockPos from = new BlockPos.MutableBlockPos();
@@ -296,8 +288,7 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
             SectionPos neighborSection = sectionPos.offset(direction);
             // Section offsets saturate at the world edge. There is no adjacent
             // section there; do not reconnect the boundary face to itself.
-            if (neighborSection.equals(sectionPos) || this.queuedSections.containsKey(neighborSection) || !this.storingLightForSection(neighborSection))
-                continue;
+            if (neighborSection.equals(sectionPos) || this.queuedSections.containsKey(neighborSection) || !this.storingLightForSection(neighborSection)) continue;
 
             for (int first = 0; first < 16; ++first) {
                 for (int second = 0; second < 16; ++second) {
@@ -328,14 +319,11 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
         }
     }
 
-    protected void onNodeAdded(SectionPos pSectionPos) {
-    }
+    protected void onNodeAdded(SectionPos pSectionPos) {}
 
-    protected void onNodeRemoved(SectionPos pSectionPos) {
-    }
+    protected void onNodeRemoved(SectionPos pSectionPos) {}
 
-    protected void enableLightSources(SectionPos pSectionPos, boolean pIsQueueEmpty) {
-    }
+    protected void enableLightSources(SectionPos pSectionPos, boolean pIsQueueEmpty) {}
 
     public void retainData(SectionPos pSectionColumnPos, boolean pRetain) {
         if (pRetain) {

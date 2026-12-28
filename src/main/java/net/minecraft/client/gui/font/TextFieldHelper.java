@@ -1,8 +1,5 @@
 package net.minecraft.client.gui.font;
 
-import java.util.function.Consumer;
-import java.util.function.Predicate;
-import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
@@ -12,6 +9,10 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 @OnlyIn(Dist.CLIENT)
 public class TextFieldHelper {
@@ -43,7 +44,7 @@ public class TextFieldHelper {
     }
 
     public static Consumer<String> createClipboardSetter(Minecraft pMinecraft) {
-        return (p_95173_) -> {
+        return p_95173_ -> {
             setClipboardContents(pMinecraft, p_95173_);
         };
     }

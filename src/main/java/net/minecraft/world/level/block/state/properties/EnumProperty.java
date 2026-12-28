@@ -3,13 +3,15 @@ package net.minecraft.world.level.block.state.properties;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+
+import net.minecraft.util.StringRepresentable;
+
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
-import net.minecraft.util.StringRepresentable;
 
 public class EnumProperty<T extends Enum<T> & StringRepresentable> extends Property<T> {
     private final ImmutableSet<T> values;
@@ -59,9 +61,12 @@ public class EnumProperty<T extends Enum<T> & StringRepresentable> extends Prope
     }
 
     public static <T extends Enum<T> & StringRepresentable> EnumProperty<T> create(String pName, Class<T> pClazz) {
-        return create(pName, pClazz, (p_187560_) -> {
-            return true;
-        });
+        return create(
+                pName,
+                pClazz,
+                p_187560_ -> {
+                    return true;
+                });
     }
 
     public static <T extends Enum<T> & StringRepresentable> EnumProperty<T> create(String pName, Class<T> pClazz, Predicate<T> pFilter) {

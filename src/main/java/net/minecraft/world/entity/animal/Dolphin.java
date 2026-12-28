@@ -1,9 +1,5 @@
 package net.minecraft.world.entity.animal;
 
-import java.util.EnumSet;
-import java.util.List;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -61,6 +57,12 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.EnumSet;
+import java.util.List;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
+
 public class Dolphin extends WaterAnimal {
     private static final EntityDataAccessor<BlockPos> TREASURE_POS = SynchedEntityData.defineId(Dolphin.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<Boolean> GOT_FISH = SynchedEntityData.defineId(Dolphin.class, EntityDataSerializers.BOOLEAN);
@@ -68,9 +70,10 @@ public class Dolphin extends WaterAnimal {
     static final TargetingConditions SWIM_WITH_PLAYER_TARGETING = TargetingConditions.forNonCombat().range(10.0D).ignoreLineOfSight();
     public static final int TOTAL_AIR_SUPPLY = 4800;
     private static final int TOTAL_MOISTNESS_LEVEL = 2400;
-    public static final Predicate<ItemEntity> ALLOWED_ITEMS = (p_28369_) -> {
-        return !p_28369_.hasPickUpDelay() && p_28369_.isAlive() && p_28369_.isInWater();
-    };
+    public static final Predicate<ItemEntity> ALLOWED_ITEMS =
+            p_28369_ -> {
+                return !p_28369_.hasPickUpDelay() && p_28369_.isAlive() && p_28369_.isInWater();
+            };
 
     public Dolphin(EntityType<? extends Dolphin> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
@@ -90,8 +93,7 @@ public class Dolphin extends WaterAnimal {
         return false;
     }
 
-    protected void handleAirSupply(int pAirSupply) {
-    }
+    protected void handleAirSupply(int pAirSupply) {}
 
     public void setTreasurePos(BlockPos pPos) {
         this.entityData.set(TREASURE_POS, pPos);
@@ -271,7 +273,13 @@ public class Dolphin extends WaterAnimal {
             double d0 = this.random.nextGaussian() * 0.01D;
             double d1 = this.random.nextGaussian() * 0.01D;
             double d2 = this.random.nextGaussian() * 0.01D;
-            this.level.addParticle(pParticleOption, this.particlePosition((2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth(), this.random.nextDouble() * (double) this.getBbHeight() + 0.2D, (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth()), d0, d1, d2);
+            this.level.addParticle(
+                    pParticleOption,
+                    this.particlePosition(
+                            (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth(), this.random.nextDouble() * (double) this.getBbHeight() + 0.2D, (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth()),
+                    d0,
+                    d1,
+                    d2);
         }
     }
 
@@ -386,8 +394,7 @@ public class Dolphin extends WaterAnimal {
             Level level = this.dolphin.level;
             if (this.dolphin.closeToNextPos() || this.dolphin.getNavigation().isDone()) {
                 BlockPos treasure = this.dolphin.getTreasurePos();
-                net.minecraft.world.phys.SectorVec3 vec3 = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(treasure.getX(), 0.5D,
-                        (double) treasure.getY() + 0.5D, treasure.getZ(), 0.5D);
+                net.minecraft.world.phys.SectorVec3 vec3 = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(treasure.getX(), 0.5D, (double) treasure.getY() + 0.5D, treasure.getZ(), 0.5D);
                 net.minecraft.world.phys.SectorVec3 vec31 = DefaultRandomPos.getSectorPosTowards(this.dolphin, 16, 1, vec3, (double) ((float) Math.PI / 8F));
                 if (vec31 == null) {
                     vec31 = DefaultRandomPos.getSectorPosTowards(this.dolphin, 8, 4, vec3, (double) ((float) Math.PI / 2F));
@@ -417,8 +424,7 @@ public class Dolphin extends WaterAnimal {
     static class DolphinSwimWithPlayerGoal extends Goal {
         private final Dolphin dolphin;
         private final double speedModifier;
-        @Nullable
-        private Player player;
+        @Nullable private Player player;
 
         DolphinSwimWithPlayerGoal(Dolphin pDolphin, double pSpeedModifier) {
             this.dolphin = pDolphin;
@@ -513,7 +519,10 @@ public class Dolphin extends WaterAnimal {
                 float f = 0.3F;
                 float f1 = Dolphin.this.random.nextFloat() * ((float) Math.PI * 2F);
                 float f2 = 0.02F * Dolphin.this.random.nextFloat();
-                itementity.setDeltaMovement((double) (0.3F * -Mth.sin(Dolphin.this.getYRot() * ((float) Math.PI / 180F)) * Mth.cos(Dolphin.this.getXRot() * ((float) Math.PI / 180F)) + Mth.cos(f1) * f2), (double) (0.3F * Mth.sin(Dolphin.this.getXRot() * ((float) Math.PI / 180F)) * 1.5F), (double) (0.3F * Mth.cos(Dolphin.this.getYRot() * ((float) Math.PI / 180F)) * Mth.cos(Dolphin.this.getXRot() * ((float) Math.PI / 180F)) + Mth.sin(f1) * f2));
+                itementity.setDeltaMovement(
+                        (double) (0.3F * -Mth.sin(Dolphin.this.getYRot() * ((float) Math.PI / 180F)) * Mth.cos(Dolphin.this.getXRot() * ((float) Math.PI / 180F)) + Mth.cos(f1) * f2),
+                        (double) (0.3F * Mth.sin(Dolphin.this.getXRot() * ((float) Math.PI / 180F)) * 1.5F),
+                        (double) (0.3F * Mth.cos(Dolphin.this.getYRot() * ((float) Math.PI / 180F)) * Mth.cos(Dolphin.this.getXRot() * ((float) Math.PI / 180F)) + Mth.sin(f1) * f2));
                 Dolphin.this.level.addFreshEntity(itementity);
             }
         }

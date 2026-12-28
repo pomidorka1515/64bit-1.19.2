@@ -2,22 +2,25 @@ package net.minecraft.client;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.logging.LogUtils;
-import java.io.PrintWriter;
-import java.io.StringWriter;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.server.packs.PackResources;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class ResourceLoadStateTracker {
     private static final Logger LOGGER = LogUtils.getLogger();
-    @Nullable
-    private ResourceLoadStateTracker.ReloadState reloadState;
+    @Nullable private ResourceLoadStateTracker.ReloadState reloadState;
     private int reloadCount;
 
     public void startReload(ResourceLoadStateTracker.ReloadReason pReloadReason, List<PackResources> pPacks) {
@@ -64,11 +67,13 @@ public class ResourceLoadStateTracker {
 
         public void fillCrashInfo(CrashReportCategory pCrash) {
             pCrash.setDetail("Recovery", "Yes");
-            pCrash.setDetail("Recovery reason", () -> {
-                StringWriter stringwriter = new StringWriter();
-                this.error.printStackTrace(new PrintWriter(stringwriter));
-                return stringwriter.toString();
-            });
+            pCrash.setDetail(
+                    "Recovery reason",
+                    () -> {
+                        StringWriter stringwriter = new StringWriter();
+                        this.error.printStackTrace(new PrintWriter(stringwriter));
+                        return stringwriter.toString();
+                    });
         }
     }
 
@@ -89,8 +94,7 @@ public class ResourceLoadStateTracker {
     static class ReloadState {
         private final ResourceLoadStateTracker.ReloadReason reloadReason;
         private final List<String> packs;
-        @Nullable
-        ResourceLoadStateTracker.RecoveryInfo recoveryReloadInfo;
+        @Nullable ResourceLoadStateTracker.RecoveryInfo recoveryReloadInfo;
         boolean finished;
 
         ReloadState(ResourceLoadStateTracker.ReloadReason pReloadReason, List<String> pPacks) {
@@ -101,9 +105,11 @@ public class ResourceLoadStateTracker {
         public void fillCrashInfo(CrashReportCategory pCrash) {
             pCrash.setDetail("Reload reason", this.reloadReason.name);
             pCrash.setDetail("Finished", this.finished ? "Yes" : "No");
-            pCrash.setDetail("Packs", () -> {
-                return String.join(", ", this.packs);
-            });
+            pCrash.setDetail(
+                    "Packs",
+                    () -> {
+                        return String.join(", ", this.packs);
+                    });
             if (this.recoveryReloadInfo != null) {
                 this.recoveryReloadInfo.fillCrashInfo(pCrash);
             }

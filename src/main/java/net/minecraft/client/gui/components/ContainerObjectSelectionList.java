@@ -1,7 +1,5 @@
 package net.minecraft.client.gui.components;
 
-import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -12,6 +10,10 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public abstract class ContainerObjectSelectionList<E extends ContainerObjectSelectionList.Entry<E>> extends AbstractSelectionList<E> {
@@ -56,10 +58,8 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
 
     @OnlyIn(Dist.CLIENT)
     public abstract static class Entry<E extends ContainerObjectSelectionList.Entry<E>> extends AbstractSelectionList.Entry<E> implements ContainerEventHandler {
-        @Nullable
-        private GuiEventListener focused;
-        @Nullable
-        private NarratableEntry lastNarratable;
+        @Nullable private GuiEventListener focused;
+        @Nullable private NarratableEntry lastNarratable;
         private boolean dragging;
 
         public boolean isDragging() {

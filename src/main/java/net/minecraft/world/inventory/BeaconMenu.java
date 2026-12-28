@@ -1,7 +1,5 @@
 package net.minecraft.world.inventory;
 
-import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -11,6 +9,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 
+import java.util.Optional;
+
+import javax.annotation.Nullable;
+
 public class BeaconMenu extends AbstractContainerMenu {
     private static final int PAYMENT_SLOT = 0;
     private static final int SLOT_COUNT = 1;
@@ -19,15 +21,16 @@ public class BeaconMenu extends AbstractContainerMenu {
     private static final int INV_SLOT_END = 28;
     private static final int USE_ROW_SLOT_START = 28;
     private static final int USE_ROW_SLOT_END = 37;
-    private final Container beacon = new SimpleContainer(1) {
-        public boolean canPlaceItem(int p_39066_, ItemStack p_39067_) {
-            return p_39067_.is(ItemTags.BEACON_PAYMENT_ITEMS);
-        }
+    private final Container beacon =
+            new SimpleContainer(1) {
+                public boolean canPlaceItem(int p_39066_, ItemStack p_39067_) {
+                    return p_39067_.is(ItemTags.BEACON_PAYMENT_ITEMS);
+                }
 
-        public int getMaxStackSize() {
-            return 1;
-        }
-    };
+                public int getMaxStackSize() {
+                    return 1;
+                }
+            };
     private final BeaconMenu.PaymentSlot paymentSlot;
     private final ContainerLevelAccess access;
     private final ContainerData beaconData;

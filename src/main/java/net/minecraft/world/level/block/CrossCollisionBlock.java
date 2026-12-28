@@ -2,7 +2,7 @@ package net.minecraft.world.level.block;
 
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import java.util.Map;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,16 +18,20 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.Map;
+
 public class CrossCollisionBlock extends Block implements SimpleWaterloggedBlock {
     public static final BooleanProperty NORTH = PipeBlock.NORTH;
     public static final BooleanProperty EAST = PipeBlock.EAST;
     public static final BooleanProperty SOUTH = PipeBlock.SOUTH;
     public static final BooleanProperty WEST = PipeBlock.WEST;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-    protected static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION = PipeBlock.PROPERTY_BY_DIRECTION.entrySet().stream().filter((p_52346_) -> {
-                                                                                                                                          return p_52346_.getKey().getAxis().isHorizontal();
-                                                                                                                                      })
-                                                                                           .collect(Util.toMap());
+    protected static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION =
+            PipeBlock.PROPERTY_BY_DIRECTION.entrySet().stream()
+                    .filter(p_52346_ -> {
+                        return p_52346_.getKey().getAxis().isHorizontal();
+                    })
+                    .collect(Util.toMap());
     protected final VoxelShape[] collisionShapeByIndex;
     protected final VoxelShape[] shapeByIndex;
     private final Object2IntMap<BlockState> stateToIndex = new Object2IntOpenHashMap<>();
@@ -54,7 +58,25 @@ public class CrossCollisionBlock extends Block implements SimpleWaterloggedBlock
         VoxelShape voxelshape4 = Block.box((double) f2, (double) pExtensionBottom, (double) f2, 16.0D, (double) pExtensionHeight, (double) f3);
         VoxelShape voxelshape5 = Shapes.or(voxelshape1, voxelshape4);
         VoxelShape voxelshape6 = Shapes.or(voxelshape2, voxelshape3);
-        VoxelShape[] avoxelshape = new VoxelShape[] {Shapes.empty(), voxelshape2, voxelshape3, voxelshape6, voxelshape1, Shapes.or(voxelshape2, voxelshape1), Shapes.or(voxelshape3, voxelshape1), Shapes.or(voxelshape6, voxelshape1), voxelshape4, Shapes.or(voxelshape2, voxelshape4), Shapes.or(voxelshape3, voxelshape4), Shapes.or(voxelshape6, voxelshape4), voxelshape5, Shapes.or(voxelshape2, voxelshape5), Shapes.or(voxelshape3, voxelshape5), Shapes.or(voxelshape6, voxelshape5)};
+        VoxelShape[] avoxelshape =
+                new VoxelShape[] {
+                    Shapes.empty(),
+                    voxelshape2,
+                    voxelshape3,
+                    voxelshape6,
+                    voxelshape1,
+                    Shapes.or(voxelshape2, voxelshape1),
+                    Shapes.or(voxelshape3, voxelshape1),
+                    Shapes.or(voxelshape6, voxelshape1),
+                    voxelshape4,
+                    Shapes.or(voxelshape2, voxelshape4),
+                    Shapes.or(voxelshape3, voxelshape4),
+                    Shapes.or(voxelshape6, voxelshape4),
+                    voxelshape5,
+                    Shapes.or(voxelshape2, voxelshape5),
+                    Shapes.or(voxelshape3, voxelshape5),
+                    Shapes.or(voxelshape6, voxelshape5)
+                };
 
         for (int i = 0; i < 16; ++i) {
             avoxelshape[i] = Shapes.or(voxelshape, avoxelshape[i]);
@@ -80,26 +102,28 @@ public class CrossCollisionBlock extends Block implements SimpleWaterloggedBlock
     }
 
     protected int getAABBIndex(BlockState pState) {
-        return this.stateToIndex.computeIntIfAbsent(pState, (p_52366_) -> {
-            int i = 0;
-            if (p_52366_.getValue(NORTH)) {
-                i |= indexFor(Direction.NORTH);
-            }
+        return this.stateToIndex.computeIntIfAbsent(
+                pState,
+                p_52366_ -> {
+                    int i = 0;
+                    if (p_52366_.getValue(NORTH)) {
+                        i |= indexFor(Direction.NORTH);
+                    }
 
-            if (p_52366_.getValue(EAST)) {
-                i |= indexFor(Direction.EAST);
-            }
+                    if (p_52366_.getValue(EAST)) {
+                        i |= indexFor(Direction.EAST);
+                    }
 
-            if (p_52366_.getValue(SOUTH)) {
-                i |= indexFor(Direction.SOUTH);
-            }
+                    if (p_52366_.getValue(SOUTH)) {
+                        i |= indexFor(Direction.SOUTH);
+                    }
 
-            if (p_52366_.getValue(WEST)) {
-                i |= indexFor(Direction.WEST);
-            }
+                    if (p_52366_.getValue(WEST)) {
+                        i |= indexFor(Direction.WEST);
+                    }
 
-            return i;
-        });
+                    return i;
+                });
     }
 
     public FluidState getFluidState(BlockState pState) {

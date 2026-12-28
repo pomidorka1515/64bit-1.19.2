@@ -1,8 +1,10 @@
 package net.minecraft.server;
 
 import com.mojang.logging.LogUtils;
-import java.io.OutputStream;
+
 import org.slf4j.Logger;
+
+import java.io.OutputStream;
 
 public class DebugLoggedPrintStream extends LoggedPrintStream {
     private static final Logger LOGGER = LogUtils.getLogger();

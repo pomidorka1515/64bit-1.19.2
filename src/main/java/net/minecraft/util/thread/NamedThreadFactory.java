@@ -1,9 +1,11 @@
 package net.minecraft.util.thread;
 
 import com.mojang.logging.LogUtils;
+
+import org.slf4j.Logger;
+
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicInteger;
-import org.slf4j.Logger;
 
 public class NamedThreadFactory implements ThreadFactory {
     private static final Logger LOGGER = LogUtils.getLogger();

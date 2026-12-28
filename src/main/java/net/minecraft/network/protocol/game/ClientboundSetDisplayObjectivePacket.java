@@ -1,10 +1,12 @@
 package net.minecraft.network.protocol.game;
 
-import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.scores.Objective;
+
+import java.util.Objects;
+
+import javax.annotation.Nullable;
 
 public class ClientboundSetDisplayObjectivePacket implements Packet<ClientGamePacketListener> {
     private final int slot;

@@ -3,14 +3,9 @@ package net.minecraft.world.level.biome;
 import com.google.common.collect.Sets;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
+
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.function.Function;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -22,6 +17,15 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.WorldBounds;
+
+import java.util.List;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
 
 public abstract class BiomeSource implements BiomeResolver {
     public static final Codec<BiomeSource> CODEC = Registry.BIOME_SOURCE.byNameCodec().dispatchStable(BiomeSource::codec, Function.identity());
@@ -140,8 +144,7 @@ public abstract class BiomeSource implements BiomeResolver {
                     Int1088 k2 = WorldBounds.addBlockOffset(i, i2);
                     Int1088 j2 = WorldBounds.addBlockOffset(j, l1);
                     // Do not sample quart cells outside the representable block domain.
-                    if (k2.compareTo(Int1088.MIN.shiftRight(2)) < 0 || k2.compareTo(Int1088.MAX.shiftRight(2)) > 0
-                            || j2.compareTo(Int1088.MIN.shiftRight(2)) < 0 || j2.compareTo(Int1088.MAX.shiftRight(2)) > 0) {
+                    if (k2.compareTo(Int1088.MIN.shiftRight(2)) < 0 || k2.compareTo(Int1088.MAX.shiftRight(2)) > 0 || j2.compareTo(Int1088.MIN.shiftRight(2)) < 0 || j2.compareTo(Int1088.MAX.shiftRight(2)) > 0) {
                         continue;
                     }
                     Holder<Biome> holder = this.getNoiseBiome(k2, l, j2, pSampler);
@@ -168,6 +171,5 @@ public abstract class BiomeSource implements BiomeResolver {
 
     public abstract Holder<Biome> getNoiseBiome(Int1088 pX, int pY, Int1088 pZ, Climate.Sampler pSampler);
 
-    public void addDebugInfo(List<String> pInfo, BlockPos pPos, Climate.Sampler pSampler) {
-    }
+    public void addDebugInfo(List<String> pInfo, BlockPos pPos, Climate.Sampler pSampler) {}
 }

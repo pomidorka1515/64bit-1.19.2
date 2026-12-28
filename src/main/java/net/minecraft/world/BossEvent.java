@@ -1,8 +1,9 @@
 package net.minecraft.world;
 
-import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+
+import java.util.UUID;
 
 public abstract class BossEvent {
     private final UUID id;

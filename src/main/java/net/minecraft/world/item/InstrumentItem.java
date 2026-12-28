@@ -1,9 +1,5 @@
 package net.minecraft.world.item;
 
-import java.util.Iterator;
-import java.util.List;
-import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.core.Holder;
@@ -23,6 +19,12 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
+
+import java.util.Iterator;
+import java.util.List;
+import java.util.Optional;
+
+import javax.annotation.Nullable;
 
 public class InstrumentItem extends Item {
     private static final String TAG_INSTRUMENT = "instrument";
@@ -49,9 +51,12 @@ public class InstrumentItem extends Item {
     }
 
     public static void setRandom(ItemStack pStack, TagKey<Instrument> pInstrumentTag, RandomSource pRandom) {
-        Optional<Holder<Instrument>> optional = Registry.INSTRUMENT.getTag(pInstrumentTag).flatMap((p_220103_) -> {
-            return p_220103_.getRandomElement(pRandom);
-        });
+        Optional<Holder<Instrument>> optional =
+                Registry.INSTRUMENT
+                        .getTag(pInstrumentTag)
+                        .flatMap(p_220103_ -> {
+                            return p_220103_.getRandomElement(pRandom);
+                        });
         if (optional.isPresent()) {
             setSoundVariantId(pStack, optional.get());
         }
@@ -59,11 +64,15 @@ public class InstrumentItem extends Item {
 
     private static void setSoundVariantId(ItemStack pStack, Holder<Instrument> pSoundVariantId) {
         CompoundTag compoundtag = pStack.getOrCreateTag();
-        compoundtag.putString("instrument", pSoundVariantId.unwrapKey().orElseThrow(() -> {
-                                                                     return new IllegalStateException("Invalid instrument");
-                                                                 })
-                                                    .location()
-                                                    .toString());
+        compoundtag.putString(
+                "instrument",
+                pSoundVariantId
+                        .unwrapKey()
+                        .orElseThrow(() -> {
+                            return new IllegalStateException("Invalid instrument");
+                        })
+                        .location()
+                        .toString());
     }
 
     public void fillItemCategory(CreativeModeTab pCategory, NonNullList<ItemStack> pItems) {

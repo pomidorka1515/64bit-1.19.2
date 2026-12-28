@@ -2,10 +2,7 @@ package net.minecraft.world.level.levelgen.structure;
 
 import com.google.common.collect.ImmutableSet;
 import com.mojang.logging.LogUtils;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
@@ -36,19 +33,38 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.material.FluidState;
+
 import org.slf4j.Logger;
+
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
 
 public abstract class StructurePiece {
     private static final Logger LOGGER = LogUtils.getLogger();
     protected static final BlockState CAVE_AIR = Blocks.CAVE_AIR.defaultBlockState();
     protected BoundingBox boundingBox;
-    @Nullable
-    private Direction orientation;
+    @Nullable private Direction orientation;
     private Mirror mirror;
     private Rotation rotation;
     protected int genDepth;
     private final StructurePieceType type;
-    private static final Set<Block> SHAPE_CHECK_BLOCKS = ImmutableSet.<Block>builder().add(Blocks.NETHER_BRICK_FENCE).add(Blocks.TORCH).add(Blocks.WALL_TORCH).add(Blocks.OAK_FENCE).add(Blocks.SPRUCE_FENCE).add(Blocks.DARK_OAK_FENCE).add(Blocks.ACACIA_FENCE).add(Blocks.BIRCH_FENCE).add(Blocks.JUNGLE_FENCE).add(Blocks.LADDER).add(Blocks.IRON_BARS).build();
+    private static final Set<Block> SHAPE_CHECK_BLOCKS =
+            ImmutableSet.<Block>builder()
+                    .add(Blocks.NETHER_BRICK_FENCE)
+                    .add(Blocks.TORCH)
+                    .add(Blocks.WALL_TORCH)
+                    .add(Blocks.OAK_FENCE)
+                    .add(Blocks.SPRUCE_FENCE)
+                    .add(Blocks.DARK_OAK_FENCE)
+                    .add(Blocks.ACACIA_FENCE)
+                    .add(Blocks.BIRCH_FENCE)
+                    .add(Blocks.JUNGLE_FENCE)
+                    .add(Blocks.LADDER)
+                    .add(Blocks.IRON_BARS)
+                    .build();
 
     protected StructurePiece(StructurePieceType pType, int pGenDepth, BoundingBox pBox) {
         this.type = pType;
@@ -57,9 +73,15 @@ public abstract class StructurePiece {
     }
 
     public StructurePiece(StructurePieceType pType, CompoundTag pTag) {
-        this(pType, pTag.getInt("GD"), BoundingBox.CODEC.parse(NbtOps.INSTANCE, pTag.get("BB")).resultOrPartial(LOGGER::error).orElseThrow(() -> {
-            return new IllegalArgumentException("Invalid boundingbox");
-        }));
+        this(
+                pType,
+                pTag.getInt("GD"),
+                BoundingBox.CODEC
+                        .parse(NbtOps.INSTANCE, pTag.get("BB"))
+                        .resultOrPartial(LOGGER::error)
+                        .orElseThrow(() -> {
+                            return new IllegalArgumentException("Invalid boundingbox");
+                        }));
         int i = pTag.getInt("O");
         this.setOrientation(i == -1 ? null : Direction.from2DDataValue(i));
     }
@@ -69,7 +91,9 @@ public abstract class StructurePiece {
     }
 
     protected static BoundingBox makeBoundingBox(Int1088 pX, int pY, Int1088 pZ, Direction pDirection, int pOffsetX, int pOffsetY, int pOffsetZ) {
-        return pDirection.getAxis() == Direction.Axis.Z ? new BoundingBox(pX, pY, pZ, WorldBounds.addBlockOffset(pX, (long) pOffsetX - 1L), pY + pOffsetY - 1, WorldBounds.addBlockOffset(pZ, (long) pOffsetZ - 1L)) : new BoundingBox(pX, pY, pZ, WorldBounds.addBlockOffset(pX, (long) pOffsetZ - 1L), pY + pOffsetY - 1, WorldBounds.addBlockOffset(pZ, (long) pOffsetX - 1L));
+        return pDirection.getAxis() == Direction.Axis.Z
+                ? new BoundingBox(pX, pY, pZ, WorldBounds.addBlockOffset(pX, (long) pOffsetX - 1L), pY + pOffsetY - 1, WorldBounds.addBlockOffset(pZ, (long) pOffsetZ - 1L))
+                : new BoundingBox(pX, pY, pZ, WorldBounds.addBlockOffset(pX, (long) pOffsetZ - 1L), pY + pOffsetY - 1, WorldBounds.addBlockOffset(pZ, (long) pOffsetX - 1L));
     }
 
     protected static Direction getRandomHorizontalDirection(RandomSource pRandom) {
@@ -79,9 +103,12 @@ public abstract class StructurePiece {
     public final CompoundTag createTag(StructurePieceSerializationContext pContext) {
         CompoundTag compoundtag = new CompoundTag();
         compoundtag.putString("id", Registry.STRUCTURE_PIECE.getKey(this.getType()).toString());
-        BoundingBox.CODEC.encodeStart(NbtOps.INSTANCE, this.boundingBox).resultOrPartial(LOGGER::error).ifPresent((p_163579_) -> {
-            compoundtag.put("BB", p_163579_);
-        });
+        BoundingBox.CODEC
+                .encodeStart(NbtOps.INSTANCE, this.boundingBox)
+                .resultOrPartial(LOGGER::error)
+                .ifPresent(p_163579_ -> {
+                    compoundtag.put("BB", p_163579_);
+                });
         Direction direction = this.getOrientation();
         compoundtag.putInt("O", direction == null ? -1 : direction.get2DDataValue());
         compoundtag.putInt("GD", this.genDepth);
@@ -91,8 +118,7 @@ public abstract class StructurePiece {
 
     protected abstract void addAdditionalSaveData(StructurePieceSerializationContext pContext, CompoundTag pTag);
 
-    public void addChildren(StructurePiece pPiece, StructurePieceAccessor pPieces, RandomSource pRandom) {
-    }
+    public void addChildren(StructurePiece pPiece, StructurePieceAccessor pPieces, RandomSource pRandom) {}
 
     public abstract void postProcess(WorldGenLevel pLevel, StructureManager pStructureManager, ChunkGenerator pGenerator, RandomSource pRandom, BoundingBox pBox, ChunkPos pChunkPos, BlockPos pPos);
 
@@ -225,9 +251,9 @@ public abstract class StructurePiece {
             return;
         }
 
-        for (int i = pMinY;; i = WorldBounds.addSaturated(i, 1)) {
-            for (int j = pMinX;; j = WorldBounds.addSaturated(j, 1)) {
-                for (int k = pMinZ;; k = WorldBounds.addSaturated(k, 1)) {
+        for (int i = pMinY; ; i = WorldBounds.addSaturated(i, 1)) {
+            for (int j = pMinX; ; j = WorldBounds.addSaturated(j, 1)) {
+                for (int k = pMinZ; ; k = WorldBounds.addSaturated(k, 1)) {
                     this.placeBlock(pLevel, Blocks.AIR.defaultBlockState(), j, i, k, pBox);
                     if (!WorldBounds.canAdvanceInt(k, pMaxZ)) {
                         break;
@@ -250,9 +276,9 @@ public abstract class StructurePiece {
             return;
         }
 
-        for (int i = pYMin;; i = WorldBounds.addSaturated(i, 1)) {
-            for (long j = pXMin;; j = WorldBounds.addBlockOffset(j, 1L)) {
-                for (long k = pZMin;; k = WorldBounds.addBlockOffset(k, 1L)) {
+        for (int i = pYMin; ; i = WorldBounds.addSaturated(i, 1)) {
+            for (long j = pXMin; ; j = WorldBounds.addBlockOffset(j, 1L)) {
+                for (long k = pZMin; ; k = WorldBounds.addBlockOffset(k, 1L)) {
                     if (!pExistingOnly || !this.getBlock(pLevel, j, i, k, pBox).isAir()) {
                         if (i != pYMin && i != pYMax && j != pXMin && j != pXMax && k != pZMin && k != pZMax) {
                             this.placeBlock(pLevel, pInsideBlockState, j, i, k, pBox);
@@ -278,7 +304,8 @@ public abstract class StructurePiece {
     }
 
     protected void generateBox(WorldGenLevel pLevel, BoundingBox pBoundingBox, BoundingBox pBox, BlockState pBoundaryBlockState, BlockState pInsideBlockState, boolean pExistingOnly) {
-        this.generateBox(pLevel, pBoundingBox, localCoordinate(pBox.minX()), pBox.minY(), localCoordinate(pBox.minZ()), localCoordinate(pBox.maxX()), pBox.maxY(), localCoordinate(pBox.maxZ()), pBoundaryBlockState, pInsideBlockState, pExistingOnly);
+        this.generateBox(
+                pLevel, pBoundingBox, localCoordinate(pBox.minX()), pBox.minY(), localCoordinate(pBox.minZ()), localCoordinate(pBox.maxX()), pBox.maxY(), localCoordinate(pBox.maxZ()), pBoundaryBlockState, pInsideBlockState, pExistingOnly);
     }
 
     protected void generateBox(WorldGenLevel pLevel, BoundingBox pBox, long pMinX, int pMinY, long pMinZ, long pMaxX, int pMaxY, long pMaxZ, boolean pAlwaysReplace, RandomSource pRandom, StructurePiece.BlockSelector pBlockSelector) {
@@ -286,9 +313,9 @@ public abstract class StructurePiece {
             return;
         }
 
-        for (int i = pMinY;; i = WorldBounds.addSaturated(i, 1)) {
-            for (long j = pMinX;; j = WorldBounds.addBlockOffset(j, 1L)) {
-                for (long k = pMinZ;; k = WorldBounds.addBlockOffset(k, 1L)) {
+        for (int i = pMinY; ; i = WorldBounds.addSaturated(i, 1)) {
+            for (long j = pMinX; ; j = WorldBounds.addBlockOffset(j, 1L)) {
+                for (long k = pMinZ; ; k = WorldBounds.addBlockOffset(k, 1L)) {
                     if (!pAlwaysReplace || !this.getBlock(pLevel, j, i, k, pBox).isAir()) {
                         pBlockSelector.next(pRandom, j, i, k, i == pMinY || i == pMaxY || j == pMinX || j == pMaxX || k == pMinZ || k == pMaxZ);
                         this.placeBlock(pLevel, pBlockSelector.getNext(), j, i, k, pBox);
@@ -323,14 +350,15 @@ public abstract class StructurePiece {
         return local;
     }
 
-    protected void generateMaybeBox(WorldGenLevel pLevel, BoundingBox pBox, RandomSource pRandom, float pChance, int pX1, int pY1, int pZ1, int pX2, int pY2, int pZ2, BlockState pEdgeState, BlockState pState, boolean pRequireNonAir, boolean pRequireSkylight) {
+    protected void generateMaybeBox(
+            WorldGenLevel pLevel, BoundingBox pBox, RandomSource pRandom, float pChance, int pX1, int pY1, int pZ1, int pX2, int pY2, int pZ2, BlockState pEdgeState, BlockState pState, boolean pRequireNonAir, boolean pRequireSkylight) {
         if (!WorldBounds.isAscendingIntRange(pY1, pY2) || !WorldBounds.isAscendingIntRange(pX1, pX2) || !WorldBounds.isAscendingIntRange(pZ1, pZ2)) {
             return;
         }
 
-        for (int i = pY1;; i = WorldBounds.addSaturated(i, 1)) {
-            for (int j = pX1;; j = WorldBounds.addSaturated(j, 1)) {
-                for (int k = pZ1;; k = WorldBounds.addSaturated(k, 1)) {
+        for (int i = pY1; ; i = WorldBounds.addSaturated(i, 1)) {
+            for (int j = pX1; ; j = WorldBounds.addSaturated(j, 1)) {
+                for (int k = pZ1; ; k = WorldBounds.addSaturated(k, 1)) {
                     if (!(pRandom.nextFloat() > pChance) && (!pRequireNonAir || !this.getBlock(pLevel, j, i, k, pBox).isAir()) && (!pRequireSkylight || this.isInterior(pLevel, j, i, k, pBox))) {
                         if (i != pY1 && i != pY2 && j != pX1 && j != pX2 && k != pZ1 && k != pZ2) {
                             this.placeBlock(pLevel, pState, j, i, k, pBox);
@@ -372,13 +400,13 @@ public abstract class StructurePiece {
         float f3 = f / 2.0F;
         float f4 = f2 / 2.0F;
 
-        for (int i = pMinY;; i = WorldBounds.addSaturated(i, 1)) {
+        for (int i = pMinY; ; i = WorldBounds.addSaturated(i, 1)) {
             float f5 = (float) WorldBounds.signedDifference((long) i, (long) pMinY) / f1;
 
-            for (long j = pMinX;; j = WorldBounds.addBlockOffset(j, 1L)) {
+            for (long j = pMinX; ; j = WorldBounds.addBlockOffset(j, 1L)) {
                 float f6 = ((float) WorldBounds.signedDifference(j, pMinX) - f3) / (f * 0.5F);
 
-                for (long k = pMinZ;; k = WorldBounds.addBlockOffset(k, 1L)) {
+                for (long k = pMinZ; ; k = WorldBounds.addBlockOffset(k, 1L)) {
                     float f7 = ((float) WorldBounds.signedDifference(k, pMinZ) - f4) / (f2 * 0.5F);
                     if (!pExcludeAir || !this.getBlock(pLevel, j, i, k, pBox).isAir()) {
                         float f8 = f6 * f6 + f5 * f5 + f7 * f7;
@@ -507,9 +535,10 @@ public abstract class StructurePiece {
     }
 
     public static BoundingBox createBoundingBox(Stream<StructurePiece> p_192652_) {
-        return BoundingBox.encapsulatingBoxes(p_192652_.map(StructurePiece::getBoundingBox)::iterator).orElseThrow(() -> {
-            return new IllegalStateException("Unable to calculate boundingbox without pieces");
-        });
+        return BoundingBox.encapsulatingBoxes(p_192652_.map(StructurePiece::getBoundingBox)::iterator)
+                .orElseThrow(() -> {
+                    return new IllegalStateException("Unable to calculate boundingbox without pieces");
+                });
     }
 
     @Nullable

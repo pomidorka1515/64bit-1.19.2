@@ -10,7 +10,7 @@ public final class CoordinatePerfProbe {
     private static final int COUNT = 200000;
 
     public static void main(String[] args) {
-        for (int bit : new int[]{80, 512, 1080}) {
+        for (int bit : new int[] {80, 512, 1080}) {
             Int1088 origin = Int1088.ONE.shiftLeftSaturated(bit).addSaturated(Int1088.fromLong(12345));
             BlockPos source = new BlockPos(origin, 64, origin.negate());
             BlockPos.MutableBlockPos neighbor = new BlockPos.MutableBlockPos();
@@ -42,9 +42,9 @@ public final class CoordinatePerfProbe {
                 for (int i = 0; i < COUNT; ++i) sum += columns[i & 15].shiftLeftSaturated(4).lowLimb();
                 long shift = System.nanoTime() - start;
                 sink = sum;
-                System.out.printf("bit %d round %d: scale %.1f, difference+compare %.1f, neighbor %.1f, left-shift %.1f ns/op; checksum %d%n",
-                        bit, round, scale / (double)COUNT, difference / (double)COUNT,
-                        offsets / (double)COUNT, shift / (double)COUNT, sum);
+                System.out.printf(
+                        "bit %d round %d: scale %.1f, difference+compare %.1f, neighbor %.1f, left-shift %.1f ns/op; checksum %d%n",
+                        bit, round, scale / (double) COUNT, difference / (double) COUNT, offsets / (double) COUNT, shift / (double) COUNT, sum);
             }
         }
     }

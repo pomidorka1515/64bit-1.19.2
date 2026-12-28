@@ -13,10 +13,13 @@ public interface RecipeType<T extends Recipe<?>> {
     RecipeType<UpgradeRecipe> SMITHING = register("smithing");
 
     static <T extends Recipe<?>> RecipeType<T> register(final String pIdentifier) {
-        return Registry.register(Registry.RECIPE_TYPE, new ResourceLocation(pIdentifier), new RecipeType<T>() {
-            public String toString() {
-                return pIdentifier;
-            }
-        });
+        return Registry.register(
+                Registry.RECIPE_TYPE,
+                new ResourceLocation(pIdentifier),
+                new RecipeType<T>() {
+                    public String toString() {
+                        return pIdentifier;
+                    }
+                });
     }
 }

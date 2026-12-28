@@ -3,8 +3,7 @@ package net.minecraft.world.entity.monster.hoglin;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
-import java.util.List;
-import java.util.Optional;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -36,6 +35,9 @@ import net.minecraft.world.entity.ai.behavior.StopAttackingIfTargetInvalid;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.schedule.Activity;
+
+import java.util.List;
+import java.util.Optional;
 
 public class HoglinAi {
     public static final int REPELLENT_DETECTION_RANGE_HORIZONTAL = 8;
@@ -70,15 +72,45 @@ public class HoglinAi {
     }
 
     private static void initIdleActivity(Brain<Hoglin> pBrain) {
-        pBrain.addActivity(Activity.IDLE, 10, ImmutableList.<net.minecraft.world.entity.ai.behavior.Behavior<? super Hoglin>>of(new BecomePassiveIfMemoryPresent(MemoryModuleType.NEAREST_REPELLENT, 200), new AnimalMakeLove(EntityType.HOGLIN, 0.6F), SetWalkTargetAwayFrom.pos(MemoryModuleType.NEAREST_REPELLENT, 1.0F, 8, true), new StartAttacking<Hoglin>(HoglinAi::findNearestValidAttackTarget), new RunIf<Hoglin>(Hoglin::isAdult, SetWalkTargetAwayFrom.entity(MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLIN, 0.4F, 8, false)), new RunSometimes<LivingEntity>(new SetEntityLookTarget(8.0F), UniformInt.of(30, 60)), new BabyFollowAdult(ADULT_FOLLOW_RANGE, 0.6F), createIdleMovementBehaviors()));
+        pBrain.addActivity(
+                Activity.IDLE,
+                10,
+                ImmutableList.<net.minecraft.world.entity.ai.behavior.Behavior<? super Hoglin>>of(
+                        new BecomePassiveIfMemoryPresent(MemoryModuleType.NEAREST_REPELLENT, 200),
+                        new AnimalMakeLove(EntityType.HOGLIN, 0.6F),
+                        SetWalkTargetAwayFrom.pos(MemoryModuleType.NEAREST_REPELLENT, 1.0F, 8, true),
+                        new StartAttacking<Hoglin>(HoglinAi::findNearestValidAttackTarget),
+                        new RunIf<Hoglin>(Hoglin::isAdult, SetWalkTargetAwayFrom.entity(MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLIN, 0.4F, 8, false)),
+                        new RunSometimes<LivingEntity>(new SetEntityLookTarget(8.0F), UniformInt.of(30, 60)),
+                        new BabyFollowAdult(ADULT_FOLLOW_RANGE, 0.6F),
+                        createIdleMovementBehaviors()));
     }
 
     private static void initFightActivity(Brain<Hoglin> pBrain) {
-        pBrain.addActivityAndRemoveMemoryWhenStopped(Activity.FIGHT, 10, ImmutableList.<net.minecraft.world.entity.ai.behavior.Behavior<? super Hoglin>>of(new BecomePassiveIfMemoryPresent(MemoryModuleType.NEAREST_REPELLENT, 200), new AnimalMakeLove(EntityType.HOGLIN, 0.6F), new SetWalkTargetFromAttackTargetIfTargetOutOfReach(1.0F), new RunIf<>(Hoglin::isAdult, new MeleeAttack(40)), new RunIf<>(AgeableMob::isBaby, new MeleeAttack(15)), new StopAttackingIfTargetInvalid(), new EraseMemoryIf<Hoglin>(HoglinAi::isBreeding, MemoryModuleType.ATTACK_TARGET)), MemoryModuleType.ATTACK_TARGET);
+        pBrain.addActivityAndRemoveMemoryWhenStopped(
+                Activity.FIGHT,
+                10,
+                ImmutableList.<net.minecraft.world.entity.ai.behavior.Behavior<? super Hoglin>>of(
+                        new BecomePassiveIfMemoryPresent(MemoryModuleType.NEAREST_REPELLENT, 200),
+                        new AnimalMakeLove(EntityType.HOGLIN, 0.6F),
+                        new SetWalkTargetFromAttackTargetIfTargetOutOfReach(1.0F),
+                        new RunIf<>(Hoglin::isAdult, new MeleeAttack(40)),
+                        new RunIf<>(AgeableMob::isBaby, new MeleeAttack(15)),
+                        new StopAttackingIfTargetInvalid(),
+                        new EraseMemoryIf<Hoglin>(HoglinAi::isBreeding, MemoryModuleType.ATTACK_TARGET)),
+                MemoryModuleType.ATTACK_TARGET);
     }
 
     private static void initRetreatActivity(Brain<Hoglin> pBrain) {
-        pBrain.addActivityAndRemoveMemoryWhenStopped(Activity.AVOID, 10, ImmutableList.of(SetWalkTargetAwayFrom.entity(MemoryModuleType.AVOID_TARGET, 1.3F, 15, false), createIdleMovementBehaviors(), new RunSometimes<LivingEntity>(new SetEntityLookTarget(8.0F), UniformInt.of(30, 60)), new EraseMemoryIf<Hoglin>(HoglinAi::wantsToStopFleeing, MemoryModuleType.AVOID_TARGET)), MemoryModuleType.AVOID_TARGET);
+        pBrain.addActivityAndRemoveMemoryWhenStopped(
+                Activity.AVOID,
+                10,
+                ImmutableList.of(
+                        SetWalkTargetAwayFrom.entity(MemoryModuleType.AVOID_TARGET, 1.3F, 15, false),
+                        createIdleMovementBehaviors(),
+                        new RunSometimes<LivingEntity>(new SetEntityLookTarget(8.0F), UniformInt.of(30, 60)),
+                        new EraseMemoryIf<Hoglin>(HoglinAi::wantsToStopFleeing, MemoryModuleType.AVOID_TARGET)),
+                MemoryModuleType.AVOID_TARGET);
     }
 
     private static RunOne<Hoglin> createIdleMovementBehaviors() {
@@ -109,9 +141,10 @@ public class HoglinAi {
     }
 
     private static void broadcastRetreat(Hoglin pHoglin, LivingEntity pTarget) {
-        getVisibleAdultHoglins(pHoglin).forEach((p_34590_) -> {
-            retreatFromNearestTarget(p_34590_, pTarget);
-        });
+        getVisibleAdultHoglins(pHoglin)
+                .forEach(p_34590_ -> {
+                    retreatFromNearestTarget(p_34590_, pTarget);
+                });
     }
 
     private static void retreatFromNearestTarget(Hoglin pHoglin, LivingEntity pTarget) {
@@ -182,9 +215,10 @@ public class HoglinAi {
     }
 
     private static void broadcastAttackTarget(Hoglin pHoglin, LivingEntity pTarget) {
-        getVisibleAdultHoglins(pHoglin).forEach((p_34574_) -> {
-            setAttackTargetIfCloserThanCurrent(p_34574_, pTarget);
-        });
+        getVisibleAdultHoglins(pHoglin)
+                .forEach(p_34574_ -> {
+                    setAttackTargetIfCloserThanCurrent(p_34574_, pTarget);
+                });
     }
 
     private static void setAttackTargetIfCloserThanCurrent(Hoglin pHoglin, LivingEntity pTarget) {
@@ -196,9 +230,11 @@ public class HoglinAi {
     }
 
     public static Optional<SoundEvent> getSoundForCurrentActivity(Hoglin pHoglin) {
-        return pHoglin.getBrain().getActiveNonCoreActivity().map((p_34600_) -> {
-            return getSoundForActivity(pHoglin, p_34600_);
-        });
+        return pHoglin.getBrain()
+                .getActiveNonCoreActivity()
+                .map(p_34600_ -> {
+                    return getSoundForActivity(pHoglin, p_34600_);
+                });
     }
 
     private static SoundEvent getSoundForActivity(Hoglin pHoglin, Activity pActivity) {

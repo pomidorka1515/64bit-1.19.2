@@ -9,6 +9,18 @@ import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import com.mojang.util.UUIDTypeAdapter;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.DefaultPlayerSkin;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
+import org.apache.commons.codec.binary.Base64;
+import org.apache.commons.io.IOUtils;
+import org.lwjgl.BufferUtils;
+import org.slf4j.Logger;
+
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -20,17 +32,9 @@ import java.nio.IntBuffer;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
+
 import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.DefaultPlayerSkin;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import org.apache.commons.codec.binary.Base64;
-import org.apache.commons.io.IOUtils;
-import org.lwjgl.BufferUtils;
-import org.slf4j.Logger;
 
 @OnlyIn(Dist.CLIENT)
 public class RealmsTextureManager {
@@ -76,55 +80,56 @@ public class RealmsTextureManager {
         } else {
             SKIN_FETCH_STATUS.put(p_90186_, false);
             bindDefaultFace(uuid);
-            Thread thread = new Thread("Realms Texture Downloader") {
-                public void run() {
-                    Map<MinecraftProfileTexture.Type, MinecraftProfileTexture> map = RealmsUtil.getTextures(p_90186_);
-                    if (map.containsKey(Type.SKIN)) {
-                        MinecraftProfileTexture minecraftprofiletexture = map.get(Type.SKIN);
-                        String s = minecraftprofiletexture.getUrl();
-                        HttpURLConnection httpurlconnection = null;
-                        RealmsTextureManager.LOGGER.debug("Downloading http texture from {}", (Object) s);
+            Thread thread =
+                    new Thread("Realms Texture Downloader") {
+                        public void run() {
+                            Map<MinecraftProfileTexture.Type, MinecraftProfileTexture> map = RealmsUtil.getTextures(p_90186_);
+                            if (map.containsKey(Type.SKIN)) {
+                                MinecraftProfileTexture minecraftprofiletexture = map.get(Type.SKIN);
+                                String s = minecraftprofiletexture.getUrl();
+                                HttpURLConnection httpurlconnection = null;
+                                RealmsTextureManager.LOGGER.debug("Downloading http texture from {}", (Object) s);
 
-                        try {
-                            httpurlconnection = (HttpURLConnection) (new URL(s)).openConnection(Minecraft.getInstance().getProxy());
-                            httpurlconnection.setDoInput(true);
-                            httpurlconnection.setDoOutput(false);
-                            httpurlconnection.connect();
-                            if (httpurlconnection.getResponseCode() / 100 == 2) {
-                                BufferedImage bufferedimage;
                                 try {
-                                    bufferedimage = ImageIO.read(httpurlconnection.getInputStream());
-                                } catch (Exception exception) {
+                                    httpurlconnection = (HttpURLConnection) (new URL(s)).openConnection(Minecraft.getInstance().getProxy());
+                                    httpurlconnection.setDoInput(true);
+                                    httpurlconnection.setDoOutput(false);
+                                    httpurlconnection.connect();
+                                    if (httpurlconnection.getResponseCode() / 100 == 2) {
+                                        BufferedImage bufferedimage;
+                                        try {
+                                            bufferedimage = ImageIO.read(httpurlconnection.getInputStream());
+                                        } catch (Exception exception) {
+                                            RealmsTextureManager.SKIN_FETCH_STATUS.remove(p_90186_);
+                                            return;
+                                        } finally {
+                                            IOUtils.closeQuietly(httpurlconnection.getInputStream());
+                                        }
+
+                                        bufferedimage = (new SkinProcessor()).process(bufferedimage);
+                                        ByteArrayOutputStream bytearrayoutputstream = new ByteArrayOutputStream();
+                                        ImageIO.write(bufferedimage, "png", bytearrayoutputstream);
+                                        RealmsTextureManager.FETCHED_SKINS.put(p_90186_, (new Base64()).encodeToString(bytearrayoutputstream.toByteArray()));
+                                        RealmsTextureManager.SKIN_FETCH_STATUS.put(p_90186_, true);
+                                        return;
+                                    }
+
+                                    RealmsTextureManager.SKIN_FETCH_STATUS.remove(p_90186_);
+                                } catch (Exception exception1) {
+                                    RealmsTextureManager.LOGGER.error("Couldn't download http texture", (Throwable) exception1);
                                     RealmsTextureManager.SKIN_FETCH_STATUS.remove(p_90186_);
                                     return;
                                 } finally {
-                                    IOUtils.closeQuietly(httpurlconnection.getInputStream());
+                                    if (httpurlconnection != null) {
+                                        httpurlconnection.disconnect();
+                                    }
                                 }
 
-                                bufferedimage = (new SkinProcessor()).process(bufferedimage);
-                                ByteArrayOutputStream bytearrayoutputstream = new ByteArrayOutputStream();
-                                ImageIO.write(bufferedimage, "png", bytearrayoutputstream);
-                                RealmsTextureManager.FETCHED_SKINS.put(p_90186_, (new Base64()).encodeToString(bytearrayoutputstream.toByteArray()));
+                            } else {
                                 RealmsTextureManager.SKIN_FETCH_STATUS.put(p_90186_, true);
-                                return;
-                            }
-
-                            RealmsTextureManager.SKIN_FETCH_STATUS.remove(p_90186_);
-                        } catch (Exception exception1) {
-                            RealmsTextureManager.LOGGER.error("Couldn't download http texture", (Throwable) exception1);
-                            RealmsTextureManager.SKIN_FETCH_STATUS.remove(p_90186_);
-                            return;
-                        } finally {
-                            if (httpurlconnection != null) {
-                                httpurlconnection.disconnect();
                             }
                         }
-
-                    } else {
-                        RealmsTextureManager.SKIN_FETCH_STATUS.put(p_90186_, true);
-                    }
-                }
-            };
+                    };
             thread.setDaemon(true);
             thread.start();
         }
@@ -167,25 +172,26 @@ public class RealmsTextureManager {
         final int width;
         final int height;
         final IntBuffer data;
-        private static final Supplier<RealmsTextureManager.TextureData> MISSING = Suppliers.memoize(() -> {
-            int i = 16;
-            int j = 16;
-            IntBuffer intbuffer = BufferUtils.createIntBuffer(256);
-            int k = -16777216;
-            int l = -524040;
+        private static final Supplier<RealmsTextureManager.TextureData> MISSING =
+                Suppliers.memoize(() -> {
+                    int i = 16;
+                    int j = 16;
+                    IntBuffer intbuffer = BufferUtils.createIntBuffer(256);
+                    int k = -16777216;
+                    int l = -524040;
 
-            for (int i1 = 0; i1 < 16; ++i1) {
-                for (int j1 = 0; j1 < 16; ++j1) {
-                    if (i1 < 8 ^ j1 < 8) {
-                        intbuffer.put(j1 + i1 * 16, -524040);
-                    } else {
-                        intbuffer.put(j1 + i1 * 16, -16777216);
+                    for (int i1 = 0; i1 < 16; ++i1) {
+                        for (int j1 = 0; j1 < 16; ++j1) {
+                            if (i1 < 8 ^ j1 < 8) {
+                                intbuffer.put(j1 + i1 * 16, -524040);
+                            } else {
+                                intbuffer.put(j1 + i1 * 16, -16777216);
+                            }
+                        }
                     }
-                }
-            }
 
-            return new RealmsTextureManager.TextureData(16, 16, intbuffer);
-        });
+                    return new RealmsTextureManager.TextureData(16, 16, intbuffer);
+                });
 
         private TextureData(int pWidth, int pHeight, IntBuffer pData) {
             this.width = pWidth;

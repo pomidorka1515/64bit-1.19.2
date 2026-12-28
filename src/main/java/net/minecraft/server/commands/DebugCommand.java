@@ -4,15 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.logging.LogUtils;
-import java.io.IOException;
-import java.io.PrintWriter;
-import java.io.UncheckedIOException;
-import java.io.Writer;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.Collection;
-import java.util.Locale;
+
 import net.minecraft.Util;
 import net.minecraft.commands.CommandFunction;
 import net.minecraft.commands.CommandSource;
@@ -25,7 +17,18 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerFunctionManager;
 import net.minecraft.util.TimeUtil;
 import net.minecraft.util.profiling.ProfileResults;
+
 import org.slf4j.Logger;
+
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.UncheckedIOException;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Collection;
+import java.util.Locale;
 
 public class DebugCommand {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -33,21 +36,32 @@ public class DebugCommand {
     private static final SimpleCommandExceptionType ERROR_ALREADY_RUNNING = new SimpleCommandExceptionType(Component.translatable("commands.debug.alreadyRunning"));
 
     public static void register(CommandDispatcher<CommandSourceStack> pDispatcher) {
-        pDispatcher.register(Commands.literal("debug").requires((p_180073_) -> {
-                                                        return p_180073_.hasPermission(3);
-                                                    })
-                        .then(Commands.literal("start").executes((p_180069_) -> {
-                            return start(p_180069_.getSource());
-                        }))
-                        .then(Commands.literal("stop").executes((p_136918_) -> {
-                            return stop(p_136918_.getSource());
-                        }))
-                        .then(Commands.literal("function").requires((p_180071_) -> {
-                                                              return p_180071_.hasPermission(3);
-                                                          })
-                                        .then(Commands.argument("name", FunctionArgument.functions()).suggests(FunctionCommand.SUGGEST_FUNCTION).executes((p_136908_) -> {
-                                            return traceFunction(p_136908_.getSource(), FunctionArgument.getFunctions(p_136908_, "name"));
-                                        }))));
+        pDispatcher.register(
+                Commands.literal("debug")
+                        .requires(p_180073_ -> {
+                            return p_180073_.hasPermission(3);
+                        })
+                        .then(
+                                Commands.literal("start")
+                                        .executes(p_180069_ -> {
+                                            return start(p_180069_.getSource());
+                                        }))
+                        .then(
+                                Commands.literal("stop")
+                                        .executes(p_136918_ -> {
+                                            return stop(p_136918_.getSource());
+                                        }))
+                        .then(
+                                Commands.literal("function")
+                                        .requires(p_180071_ -> {
+                                            return p_180071_.hasPermission(3);
+                                        })
+                                        .then(
+                                                Commands.argument("name", FunctionArgument.functions())
+                                                        .suggests(FunctionCommand.SUGGEST_FUNCTION)
+                                                        .executes(p_136908_ -> {
+                                                            return traceFunction(p_136908_.getSource(), FunctionArgument.getFunctions(p_136908_, "name"));
+                                                        }))));
     }
 
     private static int start(CommandSourceStack pSource) throws CommandSyntaxException {

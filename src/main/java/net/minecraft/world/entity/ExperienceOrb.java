@@ -1,8 +1,5 @@
 package net.minecraft.world.entity;
 
-import java.util.List;
-import java.util.Map;
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundAddExperienceOrbPacket;
@@ -18,6 +15,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+import java.util.Map;
 
 public class ExperienceOrb extends Entity {
     private static final int LIFETIME = 6000;
@@ -51,8 +51,7 @@ public class ExperienceOrb extends Entity {
         return Entity.MovementEmission.NONE;
     }
 
-    protected void defineSynchedData() {
-    }
+    protected void defineSynchedData() {}
 
     public void tick() {
         super.tick();
@@ -80,9 +79,7 @@ public class ExperienceOrb extends Entity {
         }
 
         if (this.followingPlayer != null) {
-            Vec3 vec3 = this.followingPlayer.sectorPosition().withY(this.followingPlayer.getY()
-                                                                     + (double) this.followingPlayer.getEyeHeight() / 2.0D)
-                                .relativeTo(this.sectorPosition());
+            Vec3 vec3 = this.followingPlayer.sectorPosition().withY(this.followingPlayer.getY() + (double) this.followingPlayer.getEyeHeight() / 2.0D).relativeTo(this.sectorPosition());
             double d0 = vec3.lengthSqr();
             if (d0 < 64.0D) {
                 double d1 = 1.0D - Math.sqrt(d0) / 8.0D;
@@ -140,8 +137,7 @@ public class ExperienceOrb extends Entity {
         net.minecraft.world.phys.SectorPhysicsOrigin origin = net.minecraft.world.phys.SectorPhysicsOrigin.from(position);
         AABB localQuery = query.toLocalAABB(origin);
         int i = pLevel.getRandom().nextInt(40);
-        for (Entity candidate : pLevel.getSectorEntities(null, query, localQuery, origin,
-                     entity -> entity instanceof ExperienceOrb)) {
+        for (Entity candidate : pLevel.getSectorEntities(null, query, localQuery, origin, entity -> entity instanceof ExperienceOrb)) {
             ExperienceOrb experienceorb = (ExperienceOrb) candidate;
             if (canMerge(experienceorb, i, pAmount)) {
                 ++experienceorb.count;
@@ -155,9 +151,13 @@ public class ExperienceOrb extends Entity {
     private static boolean tryMergeToExisting(ServerLevel pLevel, Vec3 pPos, int pAmount) {
         AABB aabb = AABB.ofSize(pPos, 1.0D, 1.0D, 1.0D);
         int i = pLevel.getRandom().nextInt(40);
-        List<ExperienceOrb> list = pLevel.getEntities(EntityTypeTest.forClass(ExperienceOrb.class), aabb, (p_147081_) -> {
-            return canMerge(p_147081_, i, pAmount);
-        });
+        List<ExperienceOrb> list =
+                pLevel.getEntities(
+                        EntityTypeTest.forClass(ExperienceOrb.class),
+                        aabb,
+                        p_147081_ -> {
+                            return canMerge(p_147081_, i, pAmount);
+                        });
         if (!list.isEmpty()) {
             ExperienceOrb experienceorb = list.get(0);
             ++experienceorb.count;
@@ -187,8 +187,7 @@ public class ExperienceOrb extends Entity {
         this.setDeltaMovement(vec3.x * (double) 0.99F, Math.min(vec3.y + (double) 5.0E-4F, (double) 0.06F), vec3.z * (double) 0.99F);
     }
 
-    protected void doWaterSplashEffect() {
-    }
+    protected void doWaterSplashEffect() {}
 
     public boolean hurt(DamageSource pSource, float pAmount) {
         if (this.isInvulnerableTo(pSource)) {

@@ -5,14 +5,9 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Queues;
 import com.mojang.logging.LogUtils;
+
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
-import java.util.Deque;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.function.BooleanSupplier;
-import java.util.function.Supplier;
-import javax.annotation.Nullable;
+
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -29,11 +24,10 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.resources.sounds.EntityBoundSoundInstance;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
-import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.core.Cursor3D;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -71,6 +65,7 @@ import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.entity.EntityTickList;
@@ -90,7 +85,17 @@ import net.minecraft.world.ticks.BlackholeTickAccess;
 import net.minecraft.world.ticks.LevelTickAccess;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.util.Deque;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class ClientLevel extends Level {
@@ -110,17 +115,26 @@ public class ClientLevel extends Level {
     private final Map<String, MapItemSavedData> mapData = Maps.newHashMap();
     private static final long CLOUD_COLOR = 16777215L;
     private int skyFlashTime;
-    private final Object2ObjectArrayMap<ColorResolver, BlockTintCache> tintCaches = Util.make(new Object2ObjectArrayMap<>(3), (p_194170_) -> {
-        p_194170_.put(BiomeColors.GRASS_COLOR_RESOLVER, new BlockTintCache((p_194181_) -> {
-            return this.calculateBlockTint(p_194181_, BiomeColors.GRASS_COLOR_RESOLVER);
-        }));
-        p_194170_.put(BiomeColors.FOLIAGE_COLOR_RESOLVER, new BlockTintCache((p_194177_) -> {
-            return this.calculateBlockTint(p_194177_, BiomeColors.FOLIAGE_COLOR_RESOLVER);
-        }));
-        p_194170_.put(BiomeColors.WATER_COLOR_RESOLVER, new BlockTintCache((p_194168_) -> {
-            return this.calculateBlockTint(p_194168_, BiomeColors.WATER_COLOR_RESOLVER);
-        }));
-    });
+    private final Object2ObjectArrayMap<ColorResolver, BlockTintCache> tintCaches =
+            Util.make(
+                    new Object2ObjectArrayMap<>(3),
+                    p_194170_ -> {
+                        p_194170_.put(
+                                BiomeColors.GRASS_COLOR_RESOLVER,
+                                new BlockTintCache(p_194181_ -> {
+                                    return this.calculateBlockTint(p_194181_, BiomeColors.GRASS_COLOR_RESOLVER);
+                                }));
+                        p_194170_.put(
+                                BiomeColors.FOLIAGE_COLOR_RESOLVER,
+                                new BlockTintCache(p_194177_ -> {
+                                    return this.calculateBlockTint(p_194177_, BiomeColors.FOLIAGE_COLOR_RESOLVER);
+                                }));
+                        p_194170_.put(
+                                BiomeColors.WATER_COLOR_RESOLVER,
+                                new BlockTintCache(p_194168_ -> {
+                                    return this.calculateBlockTint(p_194168_, BiomeColors.WATER_COLOR_RESOLVER);
+                                }));
+                    });
     private final ClientChunkCache chunkSource;
     private final Deque<Runnable> lightUpdateQueue = Queues.newArrayDeque();
     private int serverSimulationDistance;
@@ -166,7 +180,17 @@ public class ClientLevel extends Level {
         }
     }
 
-    public ClientLevel(ClientPacketListener pConnection, ClientLevel.ClientLevelData pClientLevelData, ResourceKey<Level> pDimension, Holder<DimensionType> pDimensionType, int pViewDistance, int pServerSimulationDistance, Supplier<ProfilerFiller> pProfiler, LevelRenderer pLevelRenderer, boolean pIsDebug, long pBiomeZoomSeed) {
+    public ClientLevel(
+            ClientPacketListener pConnection,
+            ClientLevel.ClientLevelData pClientLevelData,
+            ResourceKey<Level> pDimension,
+            Holder<DimensionType> pDimensionType,
+            int pViewDistance,
+            int pServerSimulationDistance,
+            Supplier<ProfilerFiller> pProfiler,
+            LevelRenderer pLevelRenderer,
+            boolean pIsDebug,
+            long pBiomeZoomSeed) {
         super(pClientLevelData, pDimension, pDimensionType, pProfiler, true, pIsDebug, pBiomeZoomSeed, 1000000);
         this.connection = pConnection;
         this.chunkSource = new ClientChunkCache(this, pViewDistance);
@@ -242,7 +266,7 @@ public class ClientLevel extends Level {
     public void tickEntities() {
         ProfilerFiller profilerfiller = this.getProfiler();
         profilerfiller.push("entities");
-        this.tickingEntities.forEach((p_194183_) -> {
+        this.tickingEntities.forEach(p_194183_ -> {
             if (!p_194183_.isRemoved() && !p_194183_.isPassenger()) {
                 this.guardEntityTick(this::tickNonPassenger, p_194183_);
             }
@@ -258,9 +282,10 @@ public class ClientLevel extends Level {
     public void tickNonPassenger(Entity p_104640_) {
         p_104640_.setOldPosAndRot();
         ++p_104640_.tickCount;
-        this.getProfiler().push(() -> {
-            return Registry.ENTITY_TYPE.getKey(p_104640_.getType()).toString();
-        });
+        this.getProfiler()
+                .push(() -> {
+                    return Registry.ENTITY_TYPE.getKey(p_104640_.getType()).toString();
+                });
         p_104640_.tick();
         this.getProfiler().pop();
 
@@ -395,17 +420,23 @@ public class ClientLevel extends Level {
         }
 
         if (pBlock == blockstate.getBlock()) {
-            this.addParticle(new BlockParticleOption(ParticleTypes.BLOCK_MARKER, blockstate),
-                    SectorVec3.fromBlockAndFraction(i, 0.5D, (double) j + 0.5D, k, 0.5D),
-                    0.0D, 0.0D, 0.0D);
+            this.addParticle(new BlockParticleOption(ParticleTypes.BLOCK_MARKER, blockstate), SectorVec3.fromBlockAndFraction(i, 0.5D, (double) j + 0.5D, k, 0.5D), 0.0D, 0.0D, 0.0D);
         }
 
         if (!blockstate.isCollisionShapeFullBlock(this, pBlockPos)) {
-            this.getBiome(pBlockPos).value().getAmbientParticle().ifPresent((p_194166_) -> {
-                if (p_194166_.canSpawn(this.random)) {
-                    this.addParticle(p_194166_.getOptions(), SectorVec3.fromBlockAndFraction(pBlockPos.getX(), this.random.nextDouble(), (double) pBlockPos.getY() + this.random.nextDouble(), pBlockPos.getZ(), this.random.nextDouble()), 0.0D, 0.0D, 0.0D);
-                }
-            });
+            this.getBiome(pBlockPos)
+                    .value()
+                    .getAmbientParticle()
+                    .ifPresent(p_194166_ -> {
+                        if (p_194166_.canSpawn(this.random)) {
+                            this.addParticle(
+                                    p_194166_.getOptions(),
+                                    SectorVec3.fromBlockAndFraction(pBlockPos.getX(), this.random.nextDouble(), (double) pBlockPos.getY() + this.random.nextDouble(), pBlockPos.getZ(), this.random.nextDouble()),
+                                    0.0D,
+                                    0.0D,
+                                    0.0D);
+                        }
+                    });
         }
     }
 
@@ -415,8 +446,7 @@ public class ClientLevel extends Level {
             double d0 = voxelshape.max(Direction.Axis.Y);
             if (d0 < 1.0D) {
                 if (pShapeDownSolid) {
-                    this.spawnFluidParticle(pBlockPos, 0.0D, 1.0D, 0.0D, 1.0D,
-                            (double) (pBlockPos.getY() + 1) - 0.05D, pParticleData);
+                    this.spawnFluidParticle(pBlockPos, 0.0D, 1.0D, 0.0D, 1.0D, (double) (pBlockPos.getY() + 1) - 0.05D, pParticleData);
                 }
             } else if (!pBlockState.is(BlockTags.IMPERMEABLE)) {
                 double d1 = voxelshape.min(Direction.Axis.Y);
@@ -436,33 +466,34 @@ public class ClientLevel extends Level {
     }
 
     private void spawnParticle(BlockPos pPos, ParticleOptions pParticleData, VoxelShape pVoxelShape, double pY) {
-        this.spawnFluidParticle(pPos, pVoxelShape.min(Direction.Axis.X), pVoxelShape.max(Direction.Axis.X),
-                pVoxelShape.min(Direction.Axis.Z), pVoxelShape.max(Direction.Axis.Z), pY, pParticleData);
+        this.spawnFluidParticle(pPos, pVoxelShape.min(Direction.Axis.X), pVoxelShape.max(Direction.Axis.X), pVoxelShape.min(Direction.Axis.Z), pVoxelShape.max(Direction.Axis.Z), pY, pParticleData);
     }
 
     private void spawnFluidParticle(double pXStart, double pXEnd, double pZStart, double pZEnd, double pY, ParticleOptions pParticleData) {
         this.addParticle(pParticleData, SectorVec3.fromApproximate(Mth.lerp(this.random.nextDouble(), pXStart, pXEnd), pY, Mth.lerp(this.random.nextDouble(), pZStart, pZEnd)), 0.0D, 0.0D, 0.0D);
     }
 
-    private void spawnFluidParticle(BlockPos position, double minX, double maxX, double minZ, double maxZ,
-            double y, ParticleOptions options) {
+    private void spawnFluidParticle(BlockPos position, double minX, double maxX, double minZ, double maxZ, double y, ParticleOptions options) {
         this.addParticle(options, SectorVec3.fromBlockAndFraction(position.getX(), Mth.lerp(this.random.nextDouble(), minX, maxX), y, position.getZ(), Mth.lerp(this.random.nextDouble(), minZ, maxZ)), 0.0D, 0.0D, 0.0D);
     }
 
     public CrashReportCategory fillReportDetails(CrashReport pReport) {
         CrashReportCategory crashreportcategory = super.fillReportDetails(pReport);
-        crashreportcategory.setDetail("Server brand", () -> {
-            return this.minecraft.player.getServerBrand();
-        });
-        crashreportcategory.setDetail("Server type", () -> {
-            return this.minecraft.getSingleplayerServer() == null ? "Non-integrated multiplayer server" : "Integrated singleplayer server";
-        });
+        crashreportcategory.setDetail(
+                "Server brand",
+                () -> {
+                    return this.minecraft.player.getServerBrand();
+                });
+        crashreportcategory.setDetail(
+                "Server type",
+                () -> {
+                    return this.minecraft.getSingleplayerServer() == null ? "Non-integrated multiplayer server" : "Integrated singleplayer server";
+                });
         return crashreportcategory;
     }
 
     @Override
-    public void playSeededSound(@Nullable Player player, SectorVec3 position, SoundEvent sound, SoundSource source,
-            float volume, float pitch, long seed) {
+    public void playSeededSound(@Nullable Player player, SectorVec3 position, SoundEvent sound, SoundSource source, float volume, float pitch, long seed) {
         if (player == this.minecraft.player) {
             this.playSound(position, sound, source, volume, pitch, false, seed);
         }
@@ -475,19 +506,15 @@ public class ClientLevel extends Level {
     }
 
     public void playLocalSound(BlockPos pPos, SoundEvent pSound, SoundSource pCategory, float pVolume, float pPitch, boolean pDistanceDelay) {
-        this.playSound(SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 0.5D,
-                               pPos.getZ(), 0.5D),
-                pSound, pCategory, pVolume, pPitch, pDistanceDelay, this.random.nextLong());
+        this.playSound(SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 0.5D, pPos.getZ(), 0.5D), pSound, pCategory, pVolume, pPitch, pDistanceDelay, this.random.nextLong());
     }
 
     @Override
-    public void playLocalSound(SectorVec3 position, SoundEvent sound, SoundSource source, float volume, float pitch,
-            boolean distanceDelay) {
+    public void playLocalSound(SectorVec3 position, SoundEvent sound, SoundSource source, float volume, float pitch, boolean distanceDelay) {
         this.playSound(position, sound, source, volume, pitch, distanceDelay, this.random.nextLong());
     }
 
-    private void playSound(SectorVec3 position, SoundEvent sound, SoundSource source, float volume, float pitch,
-            boolean distanceDelay, long seed) {
+    private void playSound(SectorVec3 position, SoundEvent sound, SoundSource source, float volume, float pitch, boolean distanceDelay, long seed) {
         SimpleSoundInstance instance = new SimpleSoundInstance(sound, source, volume, pitch, RandomSource.create(seed), position);
         int delay = distanceDelay ? SoundDelay.ticks(position, this.minecraft.gameRenderer.getMainCamera().exactPosition()) : 0;
         if (delay > 0) {
@@ -656,9 +683,12 @@ public class ClientLevel extends Level {
     public Vec3 getSkyColor(SectorVec3 pPos, float pPartialTick) {
         float f = this.getTimeOfDay(pPartialTick);
         BiomeManager biomemanager = this.getBiomeManager();
-        Vec3 vec31 = sampleBiomeColors(pPos, (p_194161_, p_194162_, p_194163_) -> {
-            return biomemanager.getNoiseBiomeAtQuart(p_194161_, p_194162_, p_194163_).value().getSkyColorVector();
-        });
+        Vec3 vec31 =
+                sampleBiomeColors(
+                        pPos,
+                        (p_194161_, p_194162_, p_194163_) -> {
+                            return biomemanager.getNoiseBiomeAtQuart(p_194161_, p_194162_, p_194163_).value().getSkyColorVector();
+                        });
         float f1 = Mth.cos(f * ((float) Math.PI * 2F)) * 2.0F + 0.5F;
         f1 = Mth.clamp(f1, 0.0F, 1.0F);
         float f2 = (float) vec31.x * f1;
@@ -701,9 +731,7 @@ public class ClientLevel extends Level {
     public static Vec3 sampleBiomeColors(SectorVec3 position, BiomeColorFetcher fetcher) {
         Int1088 quartX = position.blockX().shiftRight(2);
         Int1088 quartZ = position.blockZ().shiftRight(2);
-        Vec3 local = new Vec3(((position.blockX().lowLimb() & 3L) + position.subX() - 2.0D) * 0.25D,
-                (position.y() - 2.0D) * 0.25D,
-                ((position.blockZ().lowLimb() & 3L) + position.subZ() - 2.0D) * 0.25D);
+        Vec3 local = new Vec3(((position.blockX().lowLimb() & 3L) + position.subX() - 2.0D) * 0.25D, (position.y() - 2.0D) * 0.25D, ((position.blockZ().lowLimb() & 3L) + position.subZ() - 2.0D) * 0.25D);
         // Each of the six coordinates is revisited 36 times by the cubic kernel.
         // Keep reuse within this call so sampling is reentrant and retains no world state.
         long firstX = Mth.lfloor(local.x()) - 2L;
@@ -714,8 +742,7 @@ public class ClientLevel extends Level {
             samplesX[i] = quartX.addSaturated(firstX + i);
             samplesZ[i] = quartZ.addSaturated(firstZ + i);
         }
-        return CubicSampler.gaussianSampleVec3(local, (x, y, z) -> fetcher.fetch(
-                samplesX[(int) (x - firstX)], y, samplesZ[(int) (z - firstZ)]));
+        return CubicSampler.gaussianSampleVec3(local, (x, y, z) -> fetcher.fetch(samplesX[(int) (x - firstX)], y, samplesZ[(int) (z - firstZ)]));
     }
 
     @FunctionalInterface
@@ -799,8 +826,7 @@ public class ClientLevel extends Level {
     public int calculateBlockTint(BlockPos pBlockPos, ColorResolver pColorResolver) {
         int i = Minecraft.getInstance().options.biomeBlendRadius().get();
         // Only the legacy biome color pattern is projected; biome lookup keeps exact identity.
-        return calculateBlockTint(pBlockPos, i, pos -> pColorResolver.getColor(this.getBiome(pos).value(),
-                WorldBounds.noiseCoordinate(pos.getX()), WorldBounds.noiseCoordinate(pos.getZ())));
+        return calculateBlockTint(pBlockPos, i, pos -> pColorResolver.getColor(this.getBiome(pos).value(), WorldBounds.noiseCoordinate(pos.getX()), WorldBounds.noiseCoordinate(pos.getZ())));
     }
 
     static int calculateBlockTint(BlockPos pBlockPos, int i, java.util.function.ToIntFunction<BlockPos> colorSource) {
@@ -811,7 +837,14 @@ public class ClientLevel extends Level {
             int k = 0;
             int l = 0;
             int i1 = 0;
-            Cursor3D cursor3d = new Cursor3D(WorldBounds.subtractBlockOffset(pBlockPos.getX(), i), pBlockPos.getY(), WorldBounds.subtractBlockOffset(pBlockPos.getZ(), i), WorldBounds.addBlockOffset(pBlockPos.getX(), i), pBlockPos.getY(), WorldBounds.addBlockOffset(pBlockPos.getZ(), i));
+            Cursor3D cursor3d =
+                    new Cursor3D(
+                            WorldBounds.subtractBlockOffset(pBlockPos.getX(), i),
+                            pBlockPos.getY(),
+                            WorldBounds.subtractBlockOffset(pBlockPos.getZ(), i),
+                            WorldBounds.addBlockOffset(pBlockPos.getX(), i),
+                            pBlockPos.getY(),
+                            WorldBounds.addBlockOffset(pBlockPos.getZ(), i));
 
             int j1;
             for (BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos(); cursor3d.advance(); i1 += j1 & 255) {
@@ -838,8 +871,7 @@ public class ClientLevel extends Level {
         return this.clientLevelData;
     }
 
-    public void gameEvent(GameEvent pEvent, Vec3 pPosition, GameEvent.Context pContext) {
-    }
+    public void gameEvent(GameEvent pEvent, Vec3 pPosition, GameEvent.Context pContext) {}
 
     protected Map<String, MapItemSavedData> getAllMapData() {
         return ImmutableMap.copyOf(this.mapData);
@@ -997,11 +1029,9 @@ public class ClientLevel extends Level {
 
     @OnlyIn(Dist.CLIENT)
     final class EntityCallbacks implements LevelCallback<Entity> {
-        public void onCreated(Entity p_171696_) {
-        }
+        public void onCreated(Entity p_171696_) {}
 
-        public void onDestroyed(Entity p_171700_) {
-        }
+        public void onDestroyed(Entity p_171700_) {}
 
         public void onTickingStart(Entity p_171704_) {
             ClientLevel.this.tickingEntities.add(p_171704_);
@@ -1022,7 +1052,6 @@ public class ClientLevel extends Level {
             ClientLevel.this.players.remove(p_171716_);
         }
 
-        public void onSectionChange(Entity p_233660_) {
-        }
+        public void onSectionChange(Entity p_233660_) {}
     }
 }

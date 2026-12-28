@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.animal.horse;
 
-import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -17,6 +16,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+
+import javax.annotation.Nullable;
 
 public class ZombieHorse extends AbstractHorse {
     public ZombieHorse(EntityType<? extends ZombieHorse> pEntityType, Level pLevel) {
@@ -84,6 +85,5 @@ public class ZombieHorse extends AbstractHorse {
         }
     }
 
-    protected void addBehaviourGoals() {
-    }
+    protected void addBehaviourGoals() {}
 }

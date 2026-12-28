@@ -1,12 +1,15 @@
 package net.minecraft.network.chat;
 
 import it.unimi.dsi.fastutil.bytes.ByteArrays;
+
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.util.SignatureValidator;
+
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.Base64;
+
 import javax.annotation.Nullable;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.util.SignatureValidator;
 
 public record MessageSignature(byte[] bytes) {
     public static final MessageSignature EMPTY = new MessageSignature(ByteArrays.EMPTY_ARRAY);
@@ -22,18 +25,24 @@ public record MessageSignature(byte[] bytes) {
     public boolean verify(SignatureValidator pValidator, SignedMessageHeader pHeader, SignedMessageBody pHashBytes) {
         if (!this.isEmpty()) {
             byte[] abyte = pHashBytes.hash().asBytes();
-            return pValidator.validate((p_241242_) -> {
-                pHeader.updateSignature(p_241242_, abyte);
-            }, this.bytes);
+            return pValidator.validate(
+                    p_241242_ -> {
+                        pHeader.updateSignature(p_241242_, abyte);
+                    },
+                    this.bytes);
         } else {
             return false;
         }
     }
 
     public boolean verify(SignatureValidator pValidator, SignedMessageHeader pHeader, byte[] pHashBytes) {
-        return !this.isEmpty() ? pValidator.validate((p_241245_) -> {
-            pHeader.updateSignature(p_241245_, pHashBytes);
-        }, this.bytes) : false;
+        return !this.isEmpty()
+                ? pValidator.validate(
+                        p_241245_ -> {
+                            pHeader.updateSignature(p_241245_, pHashBytes);
+                        },
+                        this.bytes)
+                : false;
     }
 
     public boolean isEmpty() {

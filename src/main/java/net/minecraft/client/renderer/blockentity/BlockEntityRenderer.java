@@ -1,6 +1,7 @@
 package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -20,17 +21,9 @@ public interface BlockEntityRenderer<T extends BlockEntity> {
         return 64;
     }
 
-    /**
-    * Tests the block entity's block-center distance in the camera's exact
-    * split-coordinate frame.  Block entities are addressed by {@link BlockPos},
-    * so constructing their center from that position preserves X/Z precision.
-    */
+    /** Tests the block entity's block-center distance in the camera's exact split-coordinate frame. Block entities are addressed by {@link BlockPos}, so constructing their center from that position preserves X/Z precision. */
     default boolean shouldRender(T pBlockEntity, SectorVec3 pCameraPos) {
         BlockPos blockpos = pBlockEntity.getBlockPos();
-        return SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.5D, (double) blockpos.getY() + 0.5D,
-                                 blockpos.getZ(), 0.5D)
-                       .relativeTo(pCameraPos)
-                       .lengthSqr()
-                < (double) this.getViewDistance() * (double) this.getViewDistance();
+        return SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.5D, (double) blockpos.getY() + 0.5D, blockpos.getZ(), 0.5D).relativeTo(pCameraPos).lengthSqr() < (double) this.getViewDistance() * (double) this.getViewDistance();
     }
 }

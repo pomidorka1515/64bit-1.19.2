@@ -3,10 +3,12 @@ package net.minecraft.util;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
-import java.util.Random;
-import net.minecraft.core.Int1088;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
+
 import org.junit.jupiter.api.Test;
+
+import java.util.Random;
 
 class MthSeedTest {
     @Test

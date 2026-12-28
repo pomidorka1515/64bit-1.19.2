@@ -1,8 +1,9 @@
 package net.minecraft.world.phys.shapes;
 
-import java.util.BitSet;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.WorldBounds;
+
+import java.util.BitSet;
 
 public final class BitSetDiscreteVoxelShape extends DiscreteVoxelShape {
     private final BitSet storage;

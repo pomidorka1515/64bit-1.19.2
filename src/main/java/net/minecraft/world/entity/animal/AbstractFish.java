@@ -143,8 +143,7 @@ public abstract class AbstractFish extends WaterAnimal implements Bucketable {
         return SoundEvents.FISH_SWIM;
     }
 
-    protected void playStepSound(BlockPos pPos, BlockState pBlock) {
-    }
+    protected void playStepSound(BlockPos pPos, BlockState pBlock) {}
 
     static class FishMoveControl extends MoveControl {
         private final AbstractFish fish;
@@ -169,8 +168,7 @@ public abstract class AbstractFish extends WaterAnimal implements Bucketable {
                 if (d1 != 0.0D) {
                     double d3 = Math.sqrt(d0 * d0 + d1 * d1 + d2 * d2);
                     if (d3 > 1.0E-7D && Double.isFinite(d3)) {
-                        this.fish.setDeltaMovement(this.fish.getDeltaMovement().add(0.0D,
-                                (double) this.fish.getSpeed() * (d1 / d3) * 0.1D, 0.0D));
+                        this.fish.setDeltaMovement(this.fish.getDeltaMovement().add(0.0D, (double) this.fish.getSpeed() * (d1 / d3) * 0.1D, 0.0D));
                     }
                 }
 

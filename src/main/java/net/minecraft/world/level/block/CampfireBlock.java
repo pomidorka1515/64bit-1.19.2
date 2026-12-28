@@ -1,7 +1,5 @@
 package net.minecraft.world.level.block;
 
-import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -40,12 +38,16 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
-import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.Optional;
+
+import javax.annotation.Nullable;
 
 public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
     protected static final VoxelShape SHAPE = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 7.0D, 16.0D);
@@ -107,7 +109,11 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
         LevelAccessor levelaccessor = pContext.getLevel();
         BlockPos blockpos = pContext.getClickedPos();
         boolean flag = levelaccessor.getFluidState(blockpos).getType() == Fluids.WATER;
-        return this.defaultBlockState().setValue(WATERLOGGED, Boolean.valueOf(flag)).setValue(SIGNAL_FIRE, Boolean.valueOf(this.isSmokeSource(levelaccessor.getBlockState(blockpos.below())))).setValue(LIT, Boolean.valueOf(!flag)).setValue(FACING, pContext.getHorizontalDirection());
+        return this.defaultBlockState()
+                .setValue(WATERLOGGED, Boolean.valueOf(flag))
+                .setValue(SIGNAL_FIRE, Boolean.valueOf(this.isSmokeSource(levelaccessor.getBlockState(blockpos.below()))))
+                .setValue(LIT, Boolean.valueOf(!flag))
+                .setValue(FACING, pContext.getHorizontalDirection());
     }
 
     public BlockState updateShape(BlockState pState, Direction pFacing, BlockState pFacingState, LevelAccessor pLevel, BlockPos pCurrentPos, BlockPos pFacingPos) {
@@ -133,14 +139,14 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
     public void animateTick(BlockState pState, Level pLevel, BlockPos pPos, RandomSource pRandom) {
         if (pState.getValue(LIT)) {
             if (pRandom.nextInt(10) == 0) {
-                pLevel.playLocalSound(SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, pPos.getY() + 0.5D, pPos.getZ(), 0.5D), SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 0.5F + pRandom.nextFloat(), pRandom.nextFloat() * 0.7F + 0.6F, false);
+                pLevel.playLocalSound(
+                        SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, pPos.getY() + 0.5D, pPos.getZ(), 0.5D), SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 0.5F + pRandom.nextFloat(), pRandom.nextFloat() * 0.7F + 0.6F, false);
             }
 
             if (this.spawnParticles && pRandom.nextInt(5) == 0) {
                 for (int i = 0; i < pRandom.nextInt(1) + 1; ++i) {
-                    pLevel.addParticle(ParticleTypes.LAVA, SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 0.5D, pPos.getZ(), 0.5D),
-                            (double) (pRandom.nextFloat() / 2.0F), 5.0E-5D,
-                            (double) (pRandom.nextFloat() / 2.0F));
+                    pLevel.addParticle(
+                            ParticleTypes.LAVA, SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 0.5D, pPos.getZ(), 0.5D), (double) (pRandom.nextFloat() / 2.0F), 5.0E-5D, (double) (pRandom.nextFloat() / 2.0F));
                 }
             }
         }
@@ -190,14 +196,30 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
     public static void makeParticles(Level pLevel, BlockPos pPos, boolean pIsSignalFire, boolean pSpawnExtraSmoke) {
         RandomSource randomsource = pLevel.getRandom();
         SimpleParticleType simpleparticletype = pIsSignalFire ? ParticleTypes.CAMPFIRE_SIGNAL_SMOKE : ParticleTypes.CAMPFIRE_COSY_SMOKE;
-        pLevel.addAlwaysVisibleParticle(simpleparticletype, true,
-                SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D + randomsource.nextDouble() / 3.0D * (double) (randomsource.nextBoolean() ? 1 : -1),
+        pLevel.addAlwaysVisibleParticle(
+                simpleparticletype,
+                true,
+                SectorVec3.fromBlockAndFraction(
+                        pPos.getX(),
+                        0.5D + randomsource.nextDouble() / 3.0D * (double) (randomsource.nextBoolean() ? 1 : -1),
                         (double) pPos.getY() + randomsource.nextDouble() + randomsource.nextDouble(),
-                        pPos.getZ(), 0.5D + randomsource.nextDouble() / 3.0D * (double) (randomsource.nextBoolean() ? 1 : -1)),
-                0.0D, 0.07D, 0.0D);
+                        pPos.getZ(),
+                        0.5D + randomsource.nextDouble() / 3.0D * (double) (randomsource.nextBoolean() ? 1 : -1)),
+                0.0D,
+                0.07D,
+                0.0D);
         if (pSpawnExtraSmoke) {
-            pLevel.addParticle(ParticleTypes.SMOKE, SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D + randomsource.nextDouble() / 4.0D * (double) (randomsource.nextBoolean() ? 1 : -1), (double) pPos.getY() + 0.4D, pPos.getZ(), 0.5D + randomsource.nextDouble() / 4.0D * (double) (randomsource.nextBoolean() ? 1 : -1)),
-                    0.0D, 0.005D, 0.0D);
+            pLevel.addParticle(
+                    ParticleTypes.SMOKE,
+                    SectorVec3.fromBlockAndFraction(
+                            pPos.getX(),
+                            0.5D + randomsource.nextDouble() / 4.0D * (double) (randomsource.nextBoolean() ? 1 : -1),
+                            (double) pPos.getY() + 0.4D,
+                            pPos.getZ(),
+                            0.5D + randomsource.nextDouble() / 4.0D * (double) (randomsource.nextBoolean() ? 1 : -1)),
+                    0.0D,
+                    0.005D,
+                    0.0D);
         }
     }
 
@@ -257,8 +279,12 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
     }
 
     public static boolean canLight(BlockState pState) {
-        return pState.is(BlockTags.CAMPFIRES, (p_51262_) -> {
-            return p_51262_.hasProperty(WATERLOGGED) && p_51262_.hasProperty(LIT);
-        }) && !pState.getValue(WATERLOGGED) && !pState.getValue(LIT);
+        return pState.is(
+                        BlockTags.CAMPFIRES,
+                        p_51262_ -> {
+                            return p_51262_.hasProperty(WATERLOGGED) && p_51262_.hasProperty(LIT);
+                        })
+                && !pState.getValue(WATERLOGGED)
+                && !pState.getValue(LIT);
     }
 }

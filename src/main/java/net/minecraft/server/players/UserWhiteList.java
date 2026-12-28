@@ -2,6 +2,7 @@ package net.minecraft.server.players;
 
 import com.google.gson.JsonObject;
 import com.mojang.authlib.GameProfile;
+
 import java.io.File;
 import java.util.Objects;
 
@@ -19,9 +20,13 @@ public class UserWhiteList extends StoredUserList<GameProfile, UserWhiteListEntr
     }
 
     public String[] getUserList() {
-        return this.getEntries().stream().map(StoredUserEntry::getUser).filter(Objects::nonNull).map(GameProfile::getName).toArray((p_144015_) -> {
-            return new String[p_144015_];
-        });
+        return this.getEntries().stream()
+                .map(StoredUserEntry::getUser)
+                .filter(Objects::nonNull)
+                .map(GameProfile::getName)
+                .toArray(p_144015_ -> {
+                    return new String[p_144015_];
+                });
     }
 
     protected String getKeyForUser(GameProfile pObj) {

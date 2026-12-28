@@ -1,7 +1,7 @@
 package net.minecraft.world.level.pathfinder;
 
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.core.Int1088;
+import net.minecraft.network.FriendlyByteBuf;
 
 public class Target extends Node {
     private float bestHeuristic = Float.MAX_VALUE;

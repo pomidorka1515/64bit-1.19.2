@@ -9,12 +9,9 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import com.mojang.logging.LogUtils;
+
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import java.lang.reflect.Type;
-import java.util.Iterator;
-import java.util.List;
-import java.util.function.BiFunction;
-import java.util.function.Consumer;
+
 import net.minecraft.Util;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -27,8 +24,15 @@ import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctions;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+
 import org.apache.commons.lang3.ArrayUtils;
 import org.slf4j.Logger;
+
+import java.lang.reflect.Type;
+import java.util.Iterator;
+import java.util.List;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
 
 public class LootTable {
     static final Logger LOGGER = LogUtils.getLogger();
@@ -47,7 +51,7 @@ public class LootTable {
     }
 
     public static Consumer<ItemStack> createStackSplitter(Consumer<ItemStack> pStackConsumer) {
-        return (p_79146_) -> {
+        return p_79146_ -> {
             if (p_79146_.getCount() < p_79146_.getMaxStackSize()) {
                 pStackConsumer.accept(p_79146_);
             } else {

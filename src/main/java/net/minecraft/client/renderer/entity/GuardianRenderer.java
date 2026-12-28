@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
+
 import net.minecraft.client.model.GuardianModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -45,8 +46,7 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianModel> {
                 if (livingentity != null) {
                     SectorVec3 target = this.getPosition(livingentity, (double) livingentity.getBbHeight() * 0.5D, 1.0F);
                     SectorVec3 source = this.getPosition(pLivingEntity, (double) pLivingEntity.getEyeHeight(), 1.0F);
-                    return pCamera.isVisible(new SectorAABB(source.blockX(), source.subX(), source.y(), source.blockZ(), source.subZ(),
-                            target.blockX(), target.subX(), target.y(), target.blockZ(), target.subZ()));
+                    return pCamera.isVisible(new SectorAABB(source.blockX(), source.subX(), source.y(), source.blockZ(), source.subZ(), target.blockX(), target.subX(), target.y(), target.blockZ(), target.subZ()));
                 }
             }
 
@@ -131,7 +131,14 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianModel> {
     }
 
     private static void vertex(VertexConsumer p_114842_, Matrix4f p_114843_, Matrix3f p_114844_, float p_114845_, float p_114846_, float p_114847_, int p_114848_, int p_114849_, int p_114850_, float p_114851_, float p_114852_) {
-        p_114842_.vertex(p_114843_, p_114845_, p_114846_, p_114847_).color(p_114848_, p_114849_, p_114850_, 255).uv(p_114851_, p_114852_).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(15728880).normal(p_114844_, 0.0F, 1.0F, 0.0F).endVertex();
+        p_114842_
+                .vertex(p_114843_, p_114845_, p_114846_, p_114847_)
+                .color(p_114848_, p_114849_, p_114850_, 255)
+                .uv(p_114851_, p_114852_)
+                .overlayCoords(OverlayTexture.NO_OVERLAY)
+                .uv2(15728880)
+                .normal(p_114844_, 0.0F, 1.0F, 0.0F)
+                .endVertex();
     }
 
     public ResourceLocation getTextureLocation(Guardian pEntity) {

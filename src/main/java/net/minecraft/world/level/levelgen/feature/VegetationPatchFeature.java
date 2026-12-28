@@ -1,9 +1,7 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
-import java.util.HashSet;
-import java.util.Set;
-import java.util.function.Predicate;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -12,6 +10,10 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.VegetationPatchConfiguration;
+
+import java.util.HashSet;
+import java.util.Set;
+import java.util.function.Predicate;
 
 public class VegetationPatchFeature extends Feature<VegetationPatchConfiguration> {
     public VegetationPatchFeature(Codec<VegetationPatchConfiguration> pCodec) {
@@ -23,9 +25,10 @@ public class VegetationPatchFeature extends Feature<VegetationPatchConfiguration
         VegetationPatchConfiguration vegetationpatchconfiguration = pContext.config();
         RandomSource randomsource = pContext.random();
         BlockPos blockpos = pContext.origin();
-        Predicate<BlockState> predicate = (p_204782_) -> {
-            return p_204782_.is(vegetationpatchconfiguration.replaceable);
-        };
+        Predicate<BlockState> predicate =
+                p_204782_ -> {
+                    return p_204782_.is(vegetationpatchconfiguration.replaceable);
+                };
         int i = vegetationpatchconfiguration.xzRadius.sample(randomsource) + 1;
         int j = vegetationpatchconfiguration.xzRadius.sample(randomsource) + 1;
         Set<BlockPos> set = this.placeGroundPatch(worldgenlevel, vegetationpatchconfiguration, randomsource, blockpos, predicate, i, j);
@@ -55,9 +58,14 @@ public class VegetationPatchFeature extends Feature<VegetationPatchConfiguration
                         blockpos$mutableblockpos.move(direction);
                     }
 
-                    for (int i1 = 0; pLevel.isStateAtPosition(blockpos$mutableblockpos, (p_204784_) -> {
-                             return !p_204784_.isAir();
-                         }) && i1 < pConfig.verticalRange; ++i1) {
+                    for (int i1 = 0;
+                            pLevel.isStateAtPosition(
+                                            blockpos$mutableblockpos,
+                                            p_204784_ -> {
+                                                return !p_204784_.isAir();
+                                            })
+                                    && i1 < pConfig.verticalRange;
+                            ++i1) {
                         blockpos$mutableblockpos.move(direction1);
                     }
 
@@ -78,7 +86,8 @@ public class VegetationPatchFeature extends Feature<VegetationPatchConfiguration
         return set;
     }
 
-    protected void distributeVegetation(FeaturePlaceContext<VegetationPatchConfiguration> pContext, WorldGenLevel pLevel, VegetationPatchConfiguration pConfig, RandomSource pRandom, Set<BlockPos> pPossiblePositions, int pXRadius, int pZRadius) {
+    protected void distributeVegetation(
+            FeaturePlaceContext<VegetationPatchConfiguration> pContext, WorldGenLevel pLevel, VegetationPatchConfiguration pConfig, RandomSource pRandom, Set<BlockPos> pPossiblePositions, int pXRadius, int pZRadius) {
         for (BlockPos blockpos : pPossiblePositions) {
             if (pConfig.vegetationChance > 0.0F && pRandom.nextFloat() < pConfig.vegetationChance) {
                 this.placeVegetation(pLevel, pConfig, pContext.chunkGenerator(), pRandom, blockpos);

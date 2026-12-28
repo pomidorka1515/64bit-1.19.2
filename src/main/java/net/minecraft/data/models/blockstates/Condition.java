@@ -4,14 +4,16 @@ import com.google.common.collect.Maps;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.Property;
+
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.Property;
 
 public interface Condition extends Supplier<JsonElement> {
     void validate(StateDefinition<?, ?> pStateDefinition);
@@ -38,7 +40,7 @@ public interface Condition extends Supplier<JsonElement> {
         }
 
         public void validate(StateDefinition<?, ?> pStateDefinition) {
-            this.subconditions.forEach((p_125152_) -> {
+            this.subconditions.forEach(p_125152_ -> {
                 p_125152_.validate(pStateDefinition);
             });
         }
@@ -112,10 +114,12 @@ public interface Condition extends Supplier<JsonElement> {
         }
 
         public void validate(StateDefinition<?, ?> pStateDefinition) {
-            List<Property<?>> list = this.terms.keySet().stream().filter((p_125175_) -> {
-                                                                     return pStateDefinition.getProperty(p_125175_.getName()) != p_125175_;
-                                                                 })
-                                             .collect(Collectors.toList());
+            List<Property<?>> list =
+                    this.terms.keySet().stream()
+                            .filter(p_125175_ -> {
+                                return pStateDefinition.getProperty(p_125175_.getName()) != p_125175_;
+                            })
+                            .collect(Collectors.toList());
             if (!list.isEmpty()) {
                 throw new IllegalStateException("Properties " + list + " are missing from " + pStateDefinition);
             }

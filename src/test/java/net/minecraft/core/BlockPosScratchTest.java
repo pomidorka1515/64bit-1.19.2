@@ -1,11 +1,12 @@
 package net.minecraft.core;
 
+import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.Test;
+
 import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
 import java.util.concurrent.atomic.AtomicReference;
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class BlockPosScratchTest {
     private static volatile long sink;
@@ -63,17 +64,24 @@ class BlockPosScratchTest {
     void exceptionReleasesLeaseAndWrongThreadCannotUseIt() throws InterruptedException {
         BlockPosScratch lease = BlockPosScratch.acquire();
         AtomicReference<Throwable> failure = new AtomicReference<>();
-        Thread other = new Thread(() -> {
-            try { lease.close(); } catch (Throwable error) { failure.set(error); }
-        });
+        Thread other =
+                new Thread(() -> {
+                    try {
+                        lease.close();
+                    } catch (Throwable error) {
+                        failure.set(error);
+                    }
+                });
         other.start();
         other.join();
         assertInstanceOf(IllegalStateException.class, failure.get());
-        assertThrows(IllegalArgumentException.class, () -> {
-            try (lease) {
-                throw new IllegalArgumentException("test");
-            }
-        });
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> {
+                    try (lease) {
+                        throw new IllegalArgumentException("test");
+                    }
+                });
         assertThrows(IllegalStateException.class, lease::pos);
         try (BlockPosScratch reused = BlockPosScratch.acquire()) {
             assertSame(lease, reused);
@@ -85,8 +93,7 @@ class BlockPosScratchTest {
         var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
         org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
-        for (BlockPos origin : new BlockPos[] {new BlockPos(123456, 64, -987654),
-                new BlockPos(Int1088.MAX, Integer.MIN_VALUE, Int1088.MIN)}) {
+        for (BlockPos origin : new BlockPos[] {new BlockPos(123456, 64, -987654), new BlockPos(Int1088.MAX, Integer.MIN_VALUE, Int1088.MIN)}) {
             for (int i = 0; i < 20; ++i) sink = exercise(origin);
             long before = bean.getThreadAllocatedBytes(Thread.currentThread().getId());
             sink = exercise(origin);

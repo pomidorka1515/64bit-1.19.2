@@ -1,7 +1,7 @@
 package net.minecraft.world.level.block;
 
 import com.google.common.collect.Maps;
-import java.util.Map;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.stats.Stats;
@@ -21,6 +21,8 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.Map;
 
 public class FlowerPotBlock extends Block {
     private static final Map<Block, Block> POTTED_BY_CONTENT = Maps.newHashMap();

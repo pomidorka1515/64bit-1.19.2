@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -25,6 +24,8 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import javax.annotation.Nullable;
 
 public class BambooBlock extends Block implements BonemealableBlock {
     protected static final float SMALL_LEAVES_AABB_OFFSET = 3.0F;
@@ -193,16 +194,14 @@ public class BambooBlock extends Block implements BonemealableBlock {
 
     protected int getHeightAboveUpToMax(BlockGetter pLevel, BlockPos pPos) {
         int i;
-        for (i = 0; i < 16 && pLevel.getBlockState(pPos.above(i + 1)).is(Blocks.BAMBOO); ++i) {
-        }
+        for (i = 0; i < 16 && pLevel.getBlockState(pPos.above(i + 1)).is(Blocks.BAMBOO); ++i) {}
 
         return i;
     }
 
     protected int getHeightBelowUpToMax(BlockGetter pLevel, BlockPos pPos) {
         int i;
-        for (i = 0; i < 16 && pLevel.getBlockState(pPos.below(i + 1)).is(Blocks.BAMBOO); ++i) {
-        }
+        for (i = 0; i < 16 && pLevel.getBlockState(pPos.below(i + 1)).is(Blocks.BAMBOO); ++i) {}
 
         return i;
     }

@@ -2,19 +2,26 @@ package net.minecraft.world.level.levelgen.placement;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.stream.Stream;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.Heightmap;
 
+import java.util.stream.Stream;
+
 public class HeightmapPlacement extends PlacementModifier {
-    public static final Codec<HeightmapPlacement> CODEC = RecordCodecBuilder.create((p_191701_) -> {
-        return p_191701_.group(Heightmap.Types.CODEC.fieldOf("heightmap").forGetter((p_191705_) -> {
-                            return p_191705_.heightmap;
-                        }))
-                .apply(p_191701_, HeightmapPlacement::new);
-    });
+    public static final Codec<HeightmapPlacement> CODEC =
+            RecordCodecBuilder.create(p_191701_ -> {
+                return p_191701_
+                        .group(
+                                Heightmap.Types.CODEC
+                                        .fieldOf("heightmap")
+                                        .forGetter(p_191705_ -> {
+                                            return p_191705_.heightmap;
+                                        }))
+                        .apply(p_191701_, HeightmapPlacement::new);
+            });
     private final Heightmap.Types heightmap;
 
     private HeightmapPlacement(Heightmap.Types p_191699_) {

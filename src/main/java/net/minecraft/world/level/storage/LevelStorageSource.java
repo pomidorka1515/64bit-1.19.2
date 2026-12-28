@@ -7,6 +7,29 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
+
+import net.minecraft.FileUtil;
+import net.minecraft.Util;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.visitors.FieldSelector;
+import net.minecraft.nbt.visitors.SkipFields;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.DirectoryLock;
+import net.minecraft.util.MemoryReserve;
+import net.minecraft.world.level.DataPackConfig;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.levelgen.WorldGenSettings;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+
+import org.slf4j.Logger;
+
 import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.IOException;
@@ -31,31 +54,25 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
+
 import javax.annotation.Nullable;
-import net.minecraft.FileUtil;
-import net.minecraft.Util;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtIo;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
-import net.minecraft.nbt.visitors.FieldSelector;
-import net.minecraft.nbt.visitors.SkipFields;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.DirectoryLock;
-import net.minecraft.util.MemoryReserve;
-import net.minecraft.world.level.DataPackConfig;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelSettings;
-import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.level.levelgen.WorldGenSettings;
-import net.minecraft.world.level.levelgen.presets.WorldPresets;
-import org.slf4j.Logger;
 
 public class LevelStorageSource {
     static final Logger LOGGER = LogUtils.getLogger();
-    static final DateTimeFormatter FORMATTER = (new DateTimeFormatterBuilder()).appendValue(ChronoField.YEAR, 4, 10, SignStyle.EXCEEDS_PAD).appendLiteral('-').appendValue(ChronoField.MONTH_OF_YEAR, 2).appendLiteral('-').appendValue(ChronoField.DAY_OF_MONTH, 2).appendLiteral('_').appendValue(ChronoField.HOUR_OF_DAY, 2).appendLiteral('-').appendValue(ChronoField.MINUTE_OF_HOUR, 2).appendLiteral('-').appendValue(ChronoField.SECOND_OF_MINUTE, 2).toFormatter();
+    static final DateTimeFormatter FORMATTER =
+            (new DateTimeFormatterBuilder())
+                    .appendValue(ChronoField.YEAR, 4, 10, SignStyle.EXCEEDS_PAD)
+                    .appendLiteral('-')
+                    .appendValue(ChronoField.MONTH_OF_YEAR, 2)
+                    .appendLiteral('-')
+                    .appendValue(ChronoField.DAY_OF_MONTH, 2)
+                    .appendLiteral('_')
+                    .appendValue(ChronoField.HOUR_OF_DAY, 2)
+                    .appendLiteral('-')
+                    .appendValue(ChronoField.MINUTE_OF_HOUR, 2)
+                    .appendLiteral('-')
+                    .appendValue(ChronoField.SECOND_OF_MINUTE, 2)
+                    .toFormatter();
     private static final String TAG_DATA = "Data";
     final Path baseDir;
     private final Path backupDir;
@@ -80,10 +97,13 @@ public class LevelStorageSource {
         Dynamic<T> dynamic = pNbt.get("WorldGenSettings").orElseEmptyMap();
 
         DataResult<WorldGenSettings> dataresult = WorldGenSettings.CODEC.parse(dynamic);
-        return Pair.of(dataresult.resultOrPartial(Util.prefix("WorldGenSettings: ", LOGGER::error)).orElseGet(() -> {
-            RegistryAccess registryaccess = RegistryAccess.readFromDisk(dynamic);
-            return WorldPresets.createNormalWorldFromPreset(registryaccess);
-        }),
+        return Pair.of(
+                dataresult
+                        .resultOrPartial(Util.prefix("WorldGenSettings: ", LOGGER::error))
+                        .orElseGet(() -> {
+                            RegistryAccess registryaccess = RegistryAccess.readFromDisk(dynamic);
+                            return WorldPresets.createNormalWorldFromPreset(registryaccess);
+                        }),
                 dataresult.lifecycle());
     }
 
@@ -100,14 +120,16 @@ public class LevelStorageSource {
             throw new LevelStorageException(Component.translatable("selectWorld.load_folder_access"));
         } else {
             try {
-                List<LevelStorageSource.LevelDirectory> list = Files.list(this.baseDir).filter((p_230839_) -> {
-                                                                                           return Files.isDirectory(p_230839_);
-                                                                                       })
-                                                                       .map(LevelStorageSource.LevelDirectory::new)
-                                                                       .filter((p_230835_) -> {
-                                                                           return Files.isRegularFile(p_230835_.dataFile()) || Files.isRegularFile(p_230835_.oldDataFile());
-                                                                       })
-                                                                       .toList();
+                List<LevelStorageSource.LevelDirectory> list =
+                        Files.list(this.baseDir)
+                                .filter(p_230839_ -> {
+                                    return Files.isDirectory(p_230839_);
+                                })
+                                .map(LevelStorageSource.LevelDirectory::new)
+                                .filter(p_230835_ -> {
+                                    return Files.isRegularFile(p_230835_.dataFile()) || Files.isRegularFile(p_230835_.oldDataFile());
+                                })
+                                .toList();
                 return new LevelStorageSource.LevelCandidates(list);
             } catch (IOException ioexception) {
                 throw new LevelStorageException(Component.translatable("selectWorld.load_folder_access"));
@@ -119,34 +141,41 @@ public class LevelStorageSource {
         List<CompletableFuture<LevelSummary>> list = new ArrayList<>(pCandidates.levels.size());
 
         for (LevelStorageSource.LevelDirectory levelstoragesource$leveldirectory : pCandidates.levels) {
-            list.add(CompletableFuture.supplyAsync(() -> {
-                boolean flag;
-                try {
-                    flag = DirectoryLock.isLocked(levelstoragesource$leveldirectory.path());
-                } catch (Exception exception) {
-                    LOGGER.warn("Failed to read {} lock", levelstoragesource$leveldirectory.path(), exception);
-                    return null;
-                }
+            list.add(
+                    CompletableFuture.supplyAsync(
+                            () -> {
+                                boolean flag;
+                                try {
+                                    flag = DirectoryLock.isLocked(levelstoragesource$leveldirectory.path());
+                                } catch (Exception exception) {
+                                    LOGGER.warn("Failed to read {} lock", levelstoragesource$leveldirectory.path(), exception);
+                                    return null;
+                                }
 
-                try {
-                    LevelSummary levelsummary = this.readLevelData(levelstoragesource$leveldirectory, this.levelSummaryReader(levelstoragesource$leveldirectory, flag));
-                    return levelsummary != null ? levelsummary : null;
-                } catch (OutOfMemoryError outofmemoryerror) {
-                    MemoryReserve.release();
-                    System.gc();
-                    LOGGER.error(LogUtils.FATAL_MARKER, "Ran out of memory trying to read summary of {}", (Object) levelstoragesource$leveldirectory.directoryName());
-                    throw outofmemoryerror;
-                } catch (StackOverflowError stackoverflowerror) {
-                    LOGGER.error(LogUtils.FATAL_MARKER, "Ran out of stack trying to read summary of {}. Assuming corruption; attempting to restore from from level.dat_old.", (Object) levelstoragesource$leveldirectory.directoryName());
-                    Util.safeReplaceOrMoveFile(levelstoragesource$leveldirectory.dataFile(), levelstoragesource$leveldirectory.oldDataFile(), levelstoragesource$leveldirectory.corruptedDataFile(LocalDateTime.now()), true);
-                    throw stackoverflowerror;
-                }
-            }, Util.backgroundExecutor()));
+                                try {
+                                    LevelSummary levelsummary = this.readLevelData(levelstoragesource$leveldirectory, this.levelSummaryReader(levelstoragesource$leveldirectory, flag));
+                                    return levelsummary != null ? levelsummary : null;
+                                } catch (OutOfMemoryError outofmemoryerror) {
+                                    MemoryReserve.release();
+                                    System.gc();
+                                    LOGGER.error(LogUtils.FATAL_MARKER, "Ran out of memory trying to read summary of {}", (Object) levelstoragesource$leveldirectory.directoryName());
+                                    throw outofmemoryerror;
+                                } catch (StackOverflowError stackoverflowerror) {
+                                    LOGGER.error(
+                                            LogUtils.FATAL_MARKER,
+                                            "Ran out of stack trying to read summary of {}. Assuming corruption; attempting to restore from from level.dat_old.",
+                                            (Object) levelstoragesource$leveldirectory.directoryName());
+                                    Util.safeReplaceOrMoveFile(levelstoragesource$leveldirectory.dataFile(), levelstoragesource$leveldirectory.oldDataFile(), levelstoragesource$leveldirectory.corruptedDataFile(LocalDateTime.now()), true);
+                                    throw stackoverflowerror;
+                                }
+                            },
+                            Util.backgroundExecutor()));
         }
 
-        return Util.sequenceFailFastAndCancel(list).thenApply((p_230832_) -> {
-            return p_230832_.stream().filter(Objects::nonNull).sorted().toList();
-        });
+        return Util.sequenceFailFastAndCancel(list)
+                .thenApply(p_230832_ -> {
+                    return p_230832_.stream().filter(Objects::nonNull).sorted().toList();
+                });
     }
 
     private int getStorageVersion() {
@@ -188,7 +217,7 @@ public class LevelStorageSource {
     }
 
     static Function<Path, PrimaryLevelData> getLevelData(DynamicOps<Tag> pOps, DataPackConfig pDatapackConfig, Lifecycle pLifecycle) {
-        return (p_230811_) -> {
+        return p_230811_ -> {
             try {
                 CompoundTag compoundtag = NbtIo.readCompressed(p_230811_.toFile());
                 CompoundTag compoundtag1 = compoundtag.getCompound("Data");
@@ -208,7 +237,7 @@ public class LevelStorageSource {
     }
 
     Function<Path, LevelSummary> levelSummaryReader(LevelStorageSource.LevelDirectory pLevelDirectory, boolean pLocked) {
-        return (p_230826_) -> {
+        return p_230826_ -> {
             try {
                 Tag tag = readLightweightData(p_230826_);
                 if (tag instanceof CompoundTag compoundtag) {
@@ -421,30 +450,32 @@ public class LevelStorageSource {
                 LevelStorageSource.LOGGER.info("Attempt {}...", (int) i);
 
                 try {
-                    Files.walkFileTree(this.levelDirectory.path(), new SimpleFileVisitor<Path>() {
-                        public FileVisitResult visitFile(Path p_78323_, BasicFileAttributes p_78324_) throws IOException {
-                            if (!p_78323_.equals(path)) {
-                                LevelStorageSource.LOGGER.debug("Deleting {}", (Object) p_78323_);
-                                Files.delete(p_78323_);
-                            }
+                    Files.walkFileTree(
+                            this.levelDirectory.path(),
+                            new SimpleFileVisitor<Path>() {
+                                public FileVisitResult visitFile(Path p_78323_, BasicFileAttributes p_78324_) throws IOException {
+                                    if (!p_78323_.equals(path)) {
+                                        LevelStorageSource.LOGGER.debug("Deleting {}", (Object) p_78323_);
+                                        Files.delete(p_78323_);
+                                    }
 
-                            return FileVisitResult.CONTINUE;
-                        }
-
-                        public FileVisitResult postVisitDirectory(Path p_78320_, IOException p_78321_) throws IOException {
-                            if (p_78321_ != null) {
-                                throw p_78321_;
-                            } else {
-                                if (p_78320_.equals(LevelStorageAccess.this.levelDirectory.path())) {
-                                    LevelStorageAccess.this.lock.close();
-                                    Files.deleteIfExists(path);
+                                    return FileVisitResult.CONTINUE;
                                 }
 
-                                Files.delete(p_78320_);
-                                return FileVisitResult.CONTINUE;
-                            }
-                        }
-                    });
+                                public FileVisitResult postVisitDirectory(Path p_78320_, IOException p_78321_) throws IOException {
+                                    if (p_78321_ != null) {
+                                        throw p_78321_;
+                                    } else {
+                                        if (p_78320_.equals(LevelStorageAccess.this.levelDirectory.path())) {
+                                            LevelStorageAccess.this.lock.close();
+                                            Files.deleteIfExists(path);
+                                        }
+
+                                        Files.delete(p_78320_);
+                                        return FileVisitResult.CONTINUE;
+                                    }
+                                }
+                            });
                     break;
                 } catch (IOException ioexception) {
                     if (i >= 5) {
@@ -488,20 +519,22 @@ public class LevelStorageSource {
 
             try {
                 final Path path2 = Paths.get(this.levelId);
-                Files.walkFileTree(this.levelDirectory.path(), new SimpleFileVisitor<Path>() {
-                    public FileVisitResult visitFile(Path p_78339_, BasicFileAttributes p_78340_) throws IOException {
-                        if (p_78339_.endsWith("session.lock")) {
-                            return FileVisitResult.CONTINUE;
-                        } else {
-                            String s1 = path2.resolve(LevelStorageAccess.this.levelDirectory.path().relativize(p_78339_)).toString().replace('\\', '/');
-                            ZipEntry zipentry = new ZipEntry(s1);
-                            zipoutputstream.putNextEntry(zipentry);
-                            com.google.common.io.Files.asByteSource(p_78339_.toFile()).copyTo(zipoutputstream);
-                            zipoutputstream.closeEntry();
-                            return FileVisitResult.CONTINUE;
-                        }
-                    }
-                });
+                Files.walkFileTree(
+                        this.levelDirectory.path(),
+                        new SimpleFileVisitor<Path>() {
+                            public FileVisitResult visitFile(Path p_78339_, BasicFileAttributes p_78340_) throws IOException {
+                                if (p_78339_.endsWith("session.lock")) {
+                                    return FileVisitResult.CONTINUE;
+                                } else {
+                                    String s1 = path2.resolve(LevelStorageAccess.this.levelDirectory.path().relativize(p_78339_)).toString().replace('\\', '/');
+                                    ZipEntry zipentry = new ZipEntry(s1);
+                                    zipoutputstream.putNextEntry(zipentry);
+                                    com.google.common.io.Files.asByteSource(p_78339_.toFile()).copyTo(zipoutputstream);
+                                    zipoutputstream.closeEntry();
+                                    return FileVisitResult.CONTINUE;
+                                }
+                            }
+                        });
             } catch (Throwable throwable1) {
                 try {
                     zipoutputstream.close();

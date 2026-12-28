@@ -1,13 +1,14 @@
 package net.minecraft.client.multiplayer;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
-import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class BoundaryBlockTintTest {
     @BeforeAll
@@ -29,9 +30,7 @@ class BoundaryBlockTintTest {
 
     @Test
     void averagesOnlyRepresentableSamples() {
-        assertEquals(0x202020, ClientLevel.calculateBlockTint(new BlockPos(Int1088.MAX, 64, Int1088.ZERO), 1,
-                pos -> pos.getX().equals(Int1088.MAX) ? 0x303030 : 0x101010));
-        assertEquals(0x202020, ClientLevel.calculateBlockTint(new BlockPos(Int1088.MIN, 64, Int1088.ZERO), 1,
-                pos -> pos.getX().equals(Int1088.MIN) ? 0x303030 : 0x101010));
+        assertEquals(0x202020, ClientLevel.calculateBlockTint(new BlockPos(Int1088.MAX, 64, Int1088.ZERO), 1, pos -> pos.getX().equals(Int1088.MAX) ? 0x303030 : 0x101010));
+        assertEquals(0x202020, ClientLevel.calculateBlockTint(new BlockPos(Int1088.MIN, 64, Int1088.ZERO), 1, pos -> pos.getX().equals(Int1088.MIN) ? 0x303030 : 0x101010));
     }
 }

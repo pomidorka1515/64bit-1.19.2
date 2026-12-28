@@ -3,10 +3,7 @@ package net.minecraft.client.gui.screens.recipebook;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.Collections;
-import java.util.Iterator;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -25,6 +22,12 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.List;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class OverlayRecipeComponent extends GuiComponent implements Widget, GuiEventListener {
     static final ResourceLocation RECIPE_BOOK_LOCATION = new ResourceLocation("textures/gui/recipe_book.png");
@@ -37,8 +40,7 @@ public class OverlayRecipeComponent extends GuiComponent implements Widget, GuiE
     private int y;
     Minecraft minecraft;
     private RecipeCollection collection;
-    @Nullable
-    private Recipe<?> lastRecipeClicked;
+    @Nullable private Recipe<?> lastRecipeClicked;
     float time;
     boolean isFurnaceMenu;
 
@@ -245,7 +247,10 @@ public class OverlayRecipeComponent extends GuiComponent implements Widget, GuiE
                 posestack.scale(0.375F, 0.375F, 1.0F);
                 posestack.translate(-8.0D, -8.0D, 0.0D);
                 RenderSystem.applyModelViewMatrix();
-                OverlayRecipeComponent.this.minecraft.getItemRenderer().renderAndDecorateItem(overlayrecipecomponent$overlayrecipebutton$pos.ingredients[Mth.floor(OverlayRecipeComponent.this.time / 30.0F) % overlayrecipecomponent$overlayrecipebutton$pos.ingredients.length], 0, 0);
+                OverlayRecipeComponent.this
+                        .minecraft
+                        .getItemRenderer()
+                        .renderAndDecorateItem(overlayrecipecomponent$overlayrecipebutton$pos.ingredients[Mth.floor(OverlayRecipeComponent.this.time / 30.0F) % overlayrecipecomponent$overlayrecipebutton$pos.ingredients.length], 0, 0);
                 posestack.popPose();
             }
 

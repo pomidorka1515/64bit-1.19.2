@@ -1,8 +1,7 @@
 package net.minecraft.world.item.alchemy;
 
 import com.google.common.collect.Lists;
-import java.util.List;
-import java.util.function.Predicate;
+
 import net.minecraft.core.Registry;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -10,20 +9,24 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.PotionItem;
 import net.minecraft.world.item.crafting.Ingredient;
 
+import java.util.List;
+import java.util.function.Predicate;
+
 public class PotionBrewing {
     public static final int BREWING_TIME_SECONDS = 20;
     private static final List<PotionBrewing.Mix<Potion>> POTION_MIXES = Lists.newArrayList();
     private static final List<PotionBrewing.Mix<Item>> CONTAINER_MIXES = Lists.newArrayList();
     private static final List<Ingredient> ALLOWED_CONTAINERS = Lists.newArrayList();
-    private static final Predicate<ItemStack> ALLOWED_CONTAINER = (p_43528_) -> {
-        for (Ingredient ingredient : ALLOWED_CONTAINERS) {
-            if (ingredient.test(p_43528_)) {
-                return true;
-            }
-        }
+    private static final Predicate<ItemStack> ALLOWED_CONTAINER =
+            p_43528_ -> {
+                for (Ingredient ingredient : ALLOWED_CONTAINERS) {
+                    if (ingredient.test(p_43528_)) {
+                        return true;
+                    }
+                }
 
-        return false;
-    };
+                return false;
+            };
 
     public static boolean isIngredient(ItemStack pInput) {
         return isContainerIngredient(pInput) || isPotionIngredient(pInput);

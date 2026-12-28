@@ -5,9 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
-import java.util.Collections;
-import java.util.Map;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -15,6 +13,11 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+
+import java.util.Collections;
+import java.util.Map;
+
+import javax.annotation.Nullable;
 
 public class MobEffectsPredicate {
     public static final MobEffectsPredicate ANY = new MobEffectsPredicate(Collections.emptyMap());
@@ -72,9 +75,12 @@ public class MobEffectsPredicate {
 
             for (Map.Entry<String, JsonElement> entry : jsonobject.entrySet()) {
                 ResourceLocation resourcelocation = new ResourceLocation(entry.getKey());
-                MobEffect mobeffect = Registry.MOB_EFFECT.getOptional(resourcelocation).orElseThrow(() -> {
-                    return new JsonSyntaxException("Unknown effect '" + resourcelocation + "'");
-                });
+                MobEffect mobeffect =
+                        Registry.MOB_EFFECT
+                                .getOptional(resourcelocation)
+                                .orElseThrow(() -> {
+                                    return new JsonSyntaxException("Unknown effect '" + resourcelocation + "'");
+                                });
                 MobEffectsPredicate.MobEffectInstancePredicate mobeffectspredicate$mobeffectinstancepredicate = MobEffectsPredicate.MobEffectInstancePredicate.fromJson(GsonHelper.convertToJsonObject(entry.getValue(), entry.getKey()));
                 map.put(mobeffect, mobeffectspredicate$mobeffectinstancepredicate);
             }
@@ -102,10 +108,8 @@ public class MobEffectsPredicate {
     public static class MobEffectInstancePredicate {
         private final MinMaxBounds.Ints amplifier;
         private final MinMaxBounds.Ints duration;
-        @Nullable
-        private final Boolean ambient;
-        @Nullable
-        private final Boolean visible;
+        @Nullable private final Boolean ambient;
+        @Nullable private final Boolean visible;
 
         public MobEffectInstancePredicate(MinMaxBounds.Ints pAmplifier, MinMaxBounds.Ints pDuration, @Nullable Boolean pAmbient, @Nullable Boolean pVisible) {
             this.amplifier = pAmplifier;

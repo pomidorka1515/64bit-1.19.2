@@ -9,9 +9,7 @@ import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.Dynamic3CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
+
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -36,76 +34,249 @@ import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+
 public class ItemCommands {
-    static final Dynamic3CommandExceptionType ERROR_TARGET_NOT_A_CONTAINER = new Dynamic3CommandExceptionType((p_180355_, p_180356_, p_180357_) -> {
-        return Component.translatable("commands.item.target.not_a_container", p_180355_, p_180356_, p_180357_);
-    });
-    private static final Dynamic3CommandExceptionType ERROR_SOURCE_NOT_A_CONTAINER = new Dynamic3CommandExceptionType((p_180347_, p_180348_, p_180349_) -> {
-        return Component.translatable("commands.item.source.not_a_container", p_180347_, p_180348_, p_180349_);
-    });
-    static final DynamicCommandExceptionType ERROR_TARGET_INAPPLICABLE_SLOT = new DynamicCommandExceptionType((p_180361_) -> {
-        return Component.translatable("commands.item.target.no_such_slot", p_180361_);
-    });
-    private static final DynamicCommandExceptionType ERROR_SOURCE_INAPPLICABLE_SLOT = new DynamicCommandExceptionType((p_180353_) -> {
-        return Component.translatable("commands.item.source.no_such_slot", p_180353_);
-    });
-    private static final DynamicCommandExceptionType ERROR_TARGET_NO_CHANGES = new DynamicCommandExceptionType((p_180342_) -> {
-        return Component.translatable("commands.item.target.no_changes", p_180342_);
-    });
-    private static final Dynamic2CommandExceptionType ERROR_TARGET_NO_CHANGES_KNOWN_ITEM = new Dynamic2CommandExceptionType((p_180344_, p_180345_) -> {
-        return Component.translatable("commands.item.target.no_changed.known_item", p_180344_, p_180345_);
-    });
-    private static final SuggestionProvider<CommandSourceStack> SUGGEST_MODIFIER = (p_180253_, p_180254_) -> {
-        ItemModifierManager itemmodifiermanager = p_180253_.getSource().getServer().getItemModifierManager();
-        return SharedSuggestionProvider.suggestResource(itemmodifiermanager.getKeys(), p_180254_);
-    };
+    static final Dynamic3CommandExceptionType ERROR_TARGET_NOT_A_CONTAINER =
+            new Dynamic3CommandExceptionType((p_180355_, p_180356_, p_180357_) -> {
+                return Component.translatable("commands.item.target.not_a_container", p_180355_, p_180356_, p_180357_);
+            });
+    private static final Dynamic3CommandExceptionType ERROR_SOURCE_NOT_A_CONTAINER =
+            new Dynamic3CommandExceptionType((p_180347_, p_180348_, p_180349_) -> {
+                return Component.translatable("commands.item.source.not_a_container", p_180347_, p_180348_, p_180349_);
+            });
+    static final DynamicCommandExceptionType ERROR_TARGET_INAPPLICABLE_SLOT =
+            new DynamicCommandExceptionType(p_180361_ -> {
+                return Component.translatable("commands.item.target.no_such_slot", p_180361_);
+            });
+    private static final DynamicCommandExceptionType ERROR_SOURCE_INAPPLICABLE_SLOT =
+            new DynamicCommandExceptionType(p_180353_ -> {
+                return Component.translatable("commands.item.source.no_such_slot", p_180353_);
+            });
+    private static final DynamicCommandExceptionType ERROR_TARGET_NO_CHANGES =
+            new DynamicCommandExceptionType(p_180342_ -> {
+                return Component.translatable("commands.item.target.no_changes", p_180342_);
+            });
+    private static final Dynamic2CommandExceptionType ERROR_TARGET_NO_CHANGES_KNOWN_ITEM =
+            new Dynamic2CommandExceptionType((p_180344_, p_180345_) -> {
+                return Component.translatable("commands.item.target.no_changed.known_item", p_180344_, p_180345_);
+            });
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_MODIFIER =
+            (p_180253_, p_180254_) -> {
+                ItemModifierManager itemmodifiermanager = p_180253_.getSource().getServer().getItemModifierManager();
+                return SharedSuggestionProvider.suggestResource(itemmodifiermanager.getKeys(), p_180254_);
+            };
 
     public static void register(CommandDispatcher<CommandSourceStack> pDispatcher, CommandBuildContext pContext) {
-        pDispatcher.register(Commands.literal("item").requires((p_180256_) -> {
-                                                       return p_180256_.hasPermission(2);
-                                                   })
-                        .then(Commands.literal("replace").then(Commands.literal("block").then(Commands.argument("pos", BlockPosArgument.blockPos()).then(Commands.argument("slot", SlotArgument.slot()).then(Commands.literal("with").then(Commands.argument("item", ItemArgument.item(pContext)).executes((p_180383_) -> {
-                                                                                                                                                                                                                                                                                                      return setBlockItem(p_180383_.getSource(), BlockPosArgument.getLoadedBlockPos(p_180383_, "pos"), SlotArgument.getSlot(p_180383_, "slot"), ItemArgument.getItem(p_180383_, "item").createItemStack(1, false));
-                                                                                                                                                                                                                                                                                                  })
-                                                                                                                                                                                                                             .then(Commands.argument("count", IntegerArgumentType.integer(1, 64)).executes((p_180381_) -> {
-                                                                                                                                                                                                                                 return setBlockItem(p_180381_.getSource(), BlockPosArgument.getLoadedBlockPos(p_180381_, "pos"), SlotArgument.getSlot(p_180381_, "slot"), ItemArgument.getItem(p_180381_, "item").createItemStack(IntegerArgumentType.getInteger(p_180381_, "count"), true));
-                                                                                                                                                                                                                             }))))
-                                                                               .then(Commands.literal("from").then(Commands.literal("block").then(Commands.argument("source", BlockPosArgument.blockPos()).then(Commands.argument("sourceSlot", SlotArgument.slot()).executes((p_180379_) -> {
-                                                                                                                                                                                                                                                                        return blockToBlock(p_180379_.getSource(), BlockPosArgument.getLoadedBlockPos(p_180379_, "source"), SlotArgument.getSlot(p_180379_, "sourceSlot"), BlockPosArgument.getLoadedBlockPos(p_180379_, "pos"), SlotArgument.getSlot(p_180379_, "slot"));
-                                                                                                                                                                                                                                                                    })
-                                                                                                                                   .then(Commands.argument("modifier", ResourceLocationArgument.id()).suggests(SUGGEST_MODIFIER).executes((p_180377_) -> {
-                                                                                                                                       return blockToBlock(p_180377_.getSource(), BlockPosArgument.getLoadedBlockPos(p_180377_, "source"), SlotArgument.getSlot(p_180377_, "sourceSlot"), BlockPosArgument.getLoadedBlockPos(p_180377_, "pos"), SlotArgument.getSlot(p_180377_, "slot"), ResourceLocationArgument.getItemModifier(p_180377_, "modifier"));
-                                                                                                                                   })))))
-                                                                                               .then(Commands.literal("entity").then(Commands.argument("source", EntityArgument.entity()).then(Commands.argument("sourceSlot", SlotArgument.slot()).executes((p_180375_) -> {
-                                                                                                                                                                                                                                                       return entityToBlock(p_180375_.getSource(), EntityArgument.getEntity(p_180375_, "source"), SlotArgument.getSlot(p_180375_, "sourceSlot"), BlockPosArgument.getLoadedBlockPos(p_180375_, "pos"), SlotArgument.getSlot(p_180375_, "slot"));
-                                                                                                                                                                                                                                                   })
-                                                                                                               .then(Commands.argument("modifier", ResourceLocationArgument.id()).suggests(SUGGEST_MODIFIER).executes((p_180373_) -> {
-                                                                                                                   return entityToBlock(p_180373_.getSource(), EntityArgument.getEntity(p_180373_, "source"), SlotArgument.getSlot(p_180373_, "sourceSlot"), BlockPosArgument.getLoadedBlockPos(p_180373_, "pos"), SlotArgument.getSlot(p_180373_, "slot"), ResourceLocationArgument.getItemModifier(p_180373_, "modifier"));
-                                                                                                               })))))))))
-                                        .then(Commands.literal("entity").then(Commands.argument("targets", EntityArgument.entities()).then(Commands.argument("slot", SlotArgument.slot()).then(Commands.literal("with").then(Commands.argument("item", ItemArgument.item(pContext)).executes((p_180371_) -> {
-                                                                                                                                                                                                                                                                                        return setEntityItem(p_180371_.getSource(), EntityArgument.getEntities(p_180371_, "targets"), SlotArgument.getSlot(p_180371_, "slot"), ItemArgument.getItem(p_180371_, "item").createItemStack(1, false));
-                                                                                                                                                                                                                                                                                    })
-                                                                                                                                                                                                               .then(Commands.argument("count", IntegerArgumentType.integer(1, 64)).executes((p_180369_) -> {
-                                                                                                                                                                                                                   return setEntityItem(p_180369_.getSource(), EntityArgument.getEntities(p_180369_, "targets"), SlotArgument.getSlot(p_180369_, "slot"), ItemArgument.getItem(p_180369_, "item").createItemStack(IntegerArgumentType.getInteger(p_180369_, "count"), true));
-                                                                                                                                                                                                               }))))
-                                                        .then(Commands.literal("from").then(Commands.literal("block").then(Commands.argument("source", BlockPosArgument.blockPos()).then(Commands.argument("sourceSlot", SlotArgument.slot()).executes((p_180367_) -> {
-                                                                                                                                                                                                                                                 return blockToEntities(p_180367_.getSource(), BlockPosArgument.getLoadedBlockPos(p_180367_, "source"), SlotArgument.getSlot(p_180367_, "sourceSlot"), EntityArgument.getEntities(p_180367_, "targets"), SlotArgument.getSlot(p_180367_, "slot"));
-                                                                                                                                                                                                                                             })
-                                                                                                            .then(Commands.argument("modifier", ResourceLocationArgument.id()).suggests(SUGGEST_MODIFIER).executes((p_180365_) -> {
-                                                                                                                return blockToEntities(p_180365_.getSource(), BlockPosArgument.getLoadedBlockPos(p_180365_, "source"), SlotArgument.getSlot(p_180365_, "sourceSlot"), EntityArgument.getEntities(p_180365_, "targets"), SlotArgument.getSlot(p_180365_, "slot"), ResourceLocationArgument.getItemModifier(p_180365_, "modifier"));
-                                                                                                            })))))
-                                                                        .then(Commands.literal("entity").then(Commands.argument("source", EntityArgument.entity()).then(Commands.argument("sourceSlot", SlotArgument.slot()).executes((p_180363_) -> {
-                                                                                                                                                                                                                                return entityToEntities(p_180363_.getSource(), EntityArgument.getEntity(p_180363_, "source"), SlotArgument.getSlot(p_180363_, "sourceSlot"), EntityArgument.getEntities(p_180363_, "targets"), SlotArgument.getSlot(p_180363_, "slot"));
-                                                                                                                                                                                                                            })
-                                                                                        .then(Commands.argument("modifier", ResourceLocationArgument.id()).suggests(SUGGEST_MODIFIER).executes((p_180359_) -> {
-                                                                                            return entityToEntities(p_180359_.getSource(), EntityArgument.getEntity(p_180359_, "source"), SlotArgument.getSlot(p_180359_, "sourceSlot"), EntityArgument.getEntities(p_180359_, "targets"), SlotArgument.getSlot(p_180359_, "slot"), ResourceLocationArgument.getItemModifier(p_180359_, "modifier"));
-                                                                                        }))))))))))
-                        .then(Commands.literal("modify").then(Commands.literal("block").then(Commands.argument("pos", BlockPosArgument.blockPos()).then(Commands.argument("slot", SlotArgument.slot()).then(Commands.argument("modifier", ResourceLocationArgument.id()).suggests(SUGGEST_MODIFIER).executes((p_180351_) -> {
-                                                            return modifyBlockItem(p_180351_.getSource(), BlockPosArgument.getLoadedBlockPos(p_180351_, "pos"), SlotArgument.getSlot(p_180351_, "slot"), ResourceLocationArgument.getItemModifier(p_180351_, "modifier"));
-                                                        })))))
-                                        .then(Commands.literal("entity").then(Commands.argument("targets", EntityArgument.entities()).then(Commands.argument("slot", SlotArgument.slot()).then(Commands.argument("modifier", ResourceLocationArgument.id()).suggests(SUGGEST_MODIFIER).executes((p_180251_) -> {
-                                            return modifyEntityItem(p_180251_.getSource(), EntityArgument.getEntities(p_180251_, "targets"), SlotArgument.getSlot(p_180251_, "slot"), ResourceLocationArgument.getItemModifier(p_180251_, "modifier"));
-                                        })))))));
+        pDispatcher.register(
+                Commands.literal("item")
+                        .requires(p_180256_ -> {
+                            return p_180256_.hasPermission(2);
+                        })
+                        .then(
+                                Commands.literal("replace")
+                                        .then(
+                                                Commands.literal("block")
+                                                        .then(
+                                                                Commands.argument("pos", BlockPosArgument.blockPos())
+                                                                        .then(
+                                                                                Commands.argument("slot", SlotArgument.slot())
+                                                                                        .then(
+                                                                                                Commands.literal("with")
+                                                                                                        .then(
+                                                                                                                Commands.argument("item", ItemArgument.item(pContext))
+                                                                                                                        .executes(p_180383_ -> {
+                                                                                                                            return setBlockItem(
+                                                                                                                                    p_180383_.getSource(),
+                                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_180383_, "pos"),
+                                                                                                                                    SlotArgument.getSlot(p_180383_, "slot"),
+                                                                                                                                    ItemArgument.getItem(p_180383_, "item").createItemStack(1, false));
+                                                                                                                        })
+                                                                                                                        .then(
+                                                                                                                                Commands.argument("count", IntegerArgumentType.integer(1, 64))
+                                                                                                                                        .executes(p_180381_ -> {
+                                                                                                                                            return setBlockItem(
+                                                                                                                                                    p_180381_.getSource(),
+                                                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_180381_, "pos"),
+                                                                                                                                                    SlotArgument.getSlot(p_180381_, "slot"),
+                                                                                                                                                    ItemArgument.getItem(p_180381_, "item")
+                                                                                                                                                            .createItemStack(IntegerArgumentType.getInteger(p_180381_, "count"), true));
+                                                                                                                                        }))))
+                                                                                        .then(
+                                                                                                Commands.literal("from")
+                                                                                                        .then(
+                                                                                                                Commands.literal("block")
+                                                                                                                        .then(
+                                                                                                                                Commands.argument("source", BlockPosArgument.blockPos())
+                                                                                                                                        .then(
+                                                                                                                                                Commands.argument("sourceSlot", SlotArgument.slot())
+                                                                                                                                                        .executes(p_180379_ -> {
+                                                                                                                                                            return blockToBlock(
+                                                                                                                                                                    p_180379_.getSource(),
+                                                                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_180379_, "source"),
+                                                                                                                                                                    SlotArgument.getSlot(p_180379_, "sourceSlot"),
+                                                                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_180379_, "pos"),
+                                                                                                                                                                    SlotArgument.getSlot(p_180379_, "slot"));
+                                                                                                                                                        })
+                                                                                                                                                        .then(
+                                                                                                                                                                Commands.argument("modifier", ResourceLocationArgument.id())
+                                                                                                                                                                        .suggests(SUGGEST_MODIFIER)
+                                                                                                                                                                        .executes(p_180377_ -> {
+                                                                                                                                                                            return blockToBlock(
+                                                                                                                                                                                    p_180377_.getSource(),
+                                                                                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_180377_, "source"),
+                                                                                                                                                                                    SlotArgument.getSlot(p_180377_, "sourceSlot"),
+                                                                                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_180377_, "pos"),
+                                                                                                                                                                                    SlotArgument.getSlot(p_180377_, "slot"),
+                                                                                                                                                                                    ResourceLocationArgument.getItemModifier(
+                                                                                                                                                                                            p_180377_, "modifier"));
+                                                                                                                                                                        })))))
+                                                                                                        .then(
+                                                                                                                Commands.literal("entity")
+                                                                                                                        .then(
+                                                                                                                                Commands.argument("source", EntityArgument.entity())
+                                                                                                                                        .then(
+                                                                                                                                                Commands.argument("sourceSlot", SlotArgument.slot())
+                                                                                                                                                        .executes(p_180375_ -> {
+                                                                                                                                                            return entityToBlock(
+                                                                                                                                                                    p_180375_.getSource(),
+                                                                                                                                                                    EntityArgument.getEntity(p_180375_, "source"),
+                                                                                                                                                                    SlotArgument.getSlot(p_180375_, "sourceSlot"),
+                                                                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_180375_, "pos"),
+                                                                                                                                                                    SlotArgument.getSlot(p_180375_, "slot"));
+                                                                                                                                                        })
+                                                                                                                                                        .then(
+                                                                                                                                                                Commands.argument("modifier", ResourceLocationArgument.id())
+                                                                                                                                                                        .suggests(SUGGEST_MODIFIER)
+                                                                                                                                                                        .executes(p_180373_ -> {
+                                                                                                                                                                            return entityToBlock(
+                                                                                                                                                                                    p_180373_.getSource(),
+                                                                                                                                                                                    EntityArgument.getEntity(p_180373_, "source"),
+                                                                                                                                                                                    SlotArgument.getSlot(p_180373_, "sourceSlot"),
+                                                                                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_180373_, "pos"),
+                                                                                                                                                                                    SlotArgument.getSlot(p_180373_, "slot"),
+                                                                                                                                                                                    ResourceLocationArgument.getItemModifier(
+                                                                                                                                                                                            p_180373_, "modifier"));
+                                                                                                                                                                        })))))))))
+                                        .then(
+                                                Commands.literal("entity")
+                                                        .then(
+                                                                Commands.argument("targets", EntityArgument.entities())
+                                                                        .then(
+                                                                                Commands.argument("slot", SlotArgument.slot())
+                                                                                        .then(
+                                                                                                Commands.literal("with")
+                                                                                                        .then(
+                                                                                                                Commands.argument("item", ItemArgument.item(pContext))
+                                                                                                                        .executes(p_180371_ -> {
+                                                                                                                            return setEntityItem(
+                                                                                                                                    p_180371_.getSource(),
+                                                                                                                                    EntityArgument.getEntities(p_180371_, "targets"),
+                                                                                                                                    SlotArgument.getSlot(p_180371_, "slot"),
+                                                                                                                                    ItemArgument.getItem(p_180371_, "item").createItemStack(1, false));
+                                                                                                                        })
+                                                                                                                        .then(
+                                                                                                                                Commands.argument("count", IntegerArgumentType.integer(1, 64))
+                                                                                                                                        .executes(p_180369_ -> {
+                                                                                                                                            return setEntityItem(
+                                                                                                                                                    p_180369_.getSource(),
+                                                                                                                                                    EntityArgument.getEntities(p_180369_, "targets"),
+                                                                                                                                                    SlotArgument.getSlot(p_180369_, "slot"),
+                                                                                                                                                    ItemArgument.getItem(p_180369_, "item")
+                                                                                                                                                            .createItemStack(IntegerArgumentType.getInteger(p_180369_, "count"), true));
+                                                                                                                                        }))))
+                                                                                        .then(
+                                                                                                Commands.literal("from")
+                                                                                                        .then(
+                                                                                                                Commands.literal("block")
+                                                                                                                        .then(
+                                                                                                                                Commands.argument("source", BlockPosArgument.blockPos())
+                                                                                                                                        .then(
+                                                                                                                                                Commands.argument("sourceSlot", SlotArgument.slot())
+                                                                                                                                                        .executes(p_180367_ -> {
+                                                                                                                                                            return blockToEntities(
+                                                                                                                                                                    p_180367_.getSource(),
+                                                                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_180367_, "source"),
+                                                                                                                                                                    SlotArgument.getSlot(p_180367_, "sourceSlot"),
+                                                                                                                                                                    EntityArgument.getEntities(p_180367_, "targets"),
+                                                                                                                                                                    SlotArgument.getSlot(p_180367_, "slot"));
+                                                                                                                                                        })
+                                                                                                                                                        .then(
+                                                                                                                                                                Commands.argument("modifier", ResourceLocationArgument.id())
+                                                                                                                                                                        .suggests(SUGGEST_MODIFIER)
+                                                                                                                                                                        .executes(p_180365_ -> {
+                                                                                                                                                                            return blockToEntities(
+                                                                                                                                                                                    p_180365_.getSource(),
+                                                                                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_180365_, "source"),
+                                                                                                                                                                                    SlotArgument.getSlot(p_180365_, "sourceSlot"),
+                                                                                                                                                                                    EntityArgument.getEntities(p_180365_, "targets"),
+                                                                                                                                                                                    SlotArgument.getSlot(p_180365_, "slot"),
+                                                                                                                                                                                    ResourceLocationArgument.getItemModifier(
+                                                                                                                                                                                            p_180365_, "modifier"));
+                                                                                                                                                                        })))))
+                                                                                                        .then(
+                                                                                                                Commands.literal("entity")
+                                                                                                                        .then(
+                                                                                                                                Commands.argument("source", EntityArgument.entity())
+                                                                                                                                        .then(
+                                                                                                                                                Commands.argument("sourceSlot", SlotArgument.slot())
+                                                                                                                                                        .executes(p_180363_ -> {
+                                                                                                                                                            return entityToEntities(
+                                                                                                                                                                    p_180363_.getSource(),
+                                                                                                                                                                    EntityArgument.getEntity(p_180363_, "source"),
+                                                                                                                                                                    SlotArgument.getSlot(p_180363_, "sourceSlot"),
+                                                                                                                                                                    EntityArgument.getEntities(p_180363_, "targets"),
+                                                                                                                                                                    SlotArgument.getSlot(p_180363_, "slot"));
+                                                                                                                                                        })
+                                                                                                                                                        .then(
+                                                                                                                                                                Commands.argument("modifier", ResourceLocationArgument.id())
+                                                                                                                                                                        .suggests(SUGGEST_MODIFIER)
+                                                                                                                                                                        .executes(p_180359_ -> {
+                                                                                                                                                                            return entityToEntities(
+                                                                                                                                                                                    p_180359_.getSource(),
+                                                                                                                                                                                    EntityArgument.getEntity(p_180359_, "source"),
+                                                                                                                                                                                    SlotArgument.getSlot(p_180359_, "sourceSlot"),
+                                                                                                                                                                                    EntityArgument.getEntities(p_180359_, "targets"),
+                                                                                                                                                                                    SlotArgument.getSlot(p_180359_, "slot"),
+                                                                                                                                                                                    ResourceLocationArgument.getItemModifier(
+                                                                                                                                                                                            p_180359_, "modifier"));
+                                                                                                                                                                        }))))))))))
+                        .then(
+                                Commands.literal("modify")
+                                        .then(
+                                                Commands.literal("block")
+                                                        .then(
+                                                                Commands.argument("pos", BlockPosArgument.blockPos())
+                                                                        .then(
+                                                                                Commands.argument("slot", SlotArgument.slot())
+                                                                                        .then(
+                                                                                                Commands.argument("modifier", ResourceLocationArgument.id())
+                                                                                                        .suggests(SUGGEST_MODIFIER)
+                                                                                                        .executes(p_180351_ -> {
+                                                                                                            return modifyBlockItem(
+                                                                                                                    p_180351_.getSource(),
+                                                                                                                    BlockPosArgument.getLoadedBlockPos(p_180351_, "pos"),
+                                                                                                                    SlotArgument.getSlot(p_180351_, "slot"),
+                                                                                                                    ResourceLocationArgument.getItemModifier(p_180351_, "modifier"));
+                                                                                                        })))))
+                                        .then(
+                                                Commands.literal("entity")
+                                                        .then(
+                                                                Commands.argument("targets", EntityArgument.entities())
+                                                                        .then(
+                                                                                Commands.argument("slot", SlotArgument.slot())
+                                                                                        .then(
+                                                                                                Commands.argument("modifier", ResourceLocationArgument.id())
+                                                                                                        .suggests(SUGGEST_MODIFIER)
+                                                                                                        .executes(p_180251_ -> {
+                                                                                                            return modifyEntityItem(
+                                                                                                                    p_180251_.getSource(),
+                                                                                                                    EntityArgument.getEntities(p_180251_, "targets"),
+                                                                                                                    SlotArgument.getSlot(p_180251_, "slot"),
+                                                                                                                    ResourceLocationArgument.getItemModifier(p_180251_, "modifier"));
+                                                                                                        })))))));
     }
 
     private static int modifyBlockItem(CommandSourceStack pSource, BlockPos pPos, int pSlot, LootItemFunction pModifier) throws CommandSyntaxException {
@@ -230,7 +401,8 @@ public class ItemCommands {
 
     private static ItemStack applyModifier(CommandSourceStack pSource, LootItemFunction pModifier, ItemStack pItem) {
         ServerLevel serverlevel = pSource.getLevel();
-        LootContext.Builder lootcontext$builder = (new LootContext.Builder(serverlevel)).withParameter(LootContextParams.ORIGIN, pSource.getExactPosition().toExactVec3()).withOptionalParameter(LootContextParams.THIS_ENTITY, pSource.getEntity());
+        LootContext.Builder lootcontext$builder =
+                (new LootContext.Builder(serverlevel)).withParameter(LootContextParams.ORIGIN, pSource.getExactPosition().toExactVec3()).withOptionalParameter(LootContextParams.THIS_ENTITY, pSource.getEntity());
         return pModifier.apply(pItem, lootcontext$builder.create(LootContextParamSets.COMMAND));
     }
 

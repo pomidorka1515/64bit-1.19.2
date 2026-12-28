@@ -46,8 +46,7 @@ public abstract class AbstractHurtingProjectile extends Projectile {
         this.setRot(pShooter.getYRot(), pShooter.getXRot());
     }
 
-    protected void defineSynchedData() {
-    }
+    protected void defineSynchedData() {}
 
     public boolean shouldRenderAtSqrDistance(double pDistance) {
         double d0 = this.exactBoundingBox().getSize() * 4.0D;
@@ -165,8 +164,7 @@ public abstract class AbstractHurtingProjectile extends Projectile {
     public Packet<?> getAddEntityPacket() {
         Entity entity = this.getOwner();
         int i = entity == null ? 0 : entity.getId();
-        return new ClientboundAddEntityPacket(this.getId(), this.getUUID(), this.sectorPosition(), this.getXRot(), this.getYRot(),
-                this.getType(), i, new Vec3(this.xPower, this.yPower, this.zPower), 0.0D);
+        return new ClientboundAddEntityPacket(this.getId(), this.getUUID(), this.sectorPosition(), this.getXRot(), this.getYRot(), this.getType(), i, new Vec3(this.xPower, this.yPower, this.zPower), 0.0D);
     }
 
     public void recreateFromPacket(ClientboundAddEntityPacket pPacket) {

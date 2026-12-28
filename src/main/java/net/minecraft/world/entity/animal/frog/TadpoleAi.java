@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
+
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -43,10 +44,23 @@ public class TadpoleAi {
     }
 
     private static void initIdleActivity(Brain<Tadpole> pBrain) {
-        pBrain.addActivity(Activity.IDLE, ImmutableList.of(Pair.of(0, new RunSometimes<>(new SetEntityLookTarget(EntityType.PLAYER, 6.0F), UniformInt.of(30, 60))), Pair.of(1, new FollowTemptation((p_218740_) -> {
-            return 1.25F;
-        })),
-                                                     Pair.of(2, new GateBehavior<>(ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT), ImmutableSet.of(), GateBehavior.OrderPolicy.ORDERED, GateBehavior.RunningPolicy.TRY_ALL, ImmutableList.of(Pair.of(new RandomSwim(0.5F), 2), Pair.of(new SetWalkTargetFromLookTarget(0.5F, 3), 3), Pair.of(new RunIf<>(Entity::isInWaterOrBubble, new DoNothing(30, 60)), 5))))));
+        pBrain.addActivity(
+                Activity.IDLE,
+                ImmutableList.of(
+                        Pair.of(0, new RunSometimes<>(new SetEntityLookTarget(EntityType.PLAYER, 6.0F), UniformInt.of(30, 60))),
+                        Pair.of(
+                                1,
+                                new FollowTemptation(p_218740_ -> {
+                                    return 1.25F;
+                                })),
+                        Pair.of(
+                                2,
+                                new GateBehavior<>(
+                                        ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT),
+                                        ImmutableSet.of(),
+                                        GateBehavior.OrderPolicy.ORDERED,
+                                        GateBehavior.RunningPolicy.TRY_ALL,
+                                        ImmutableList.of(Pair.of(new RandomSwim(0.5F), 2), Pair.of(new SetWalkTargetFromLookTarget(0.5F, 3), 3), Pair.of(new RunIf<>(Entity::isInWaterOrBubble, new DoNothing(30, 60)), 5))))));
     }
 
     public static void updateActivity(Tadpole pTadpole) {

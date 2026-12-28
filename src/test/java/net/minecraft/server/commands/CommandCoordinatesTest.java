@@ -1,8 +1,9 @@
 package net.minecraft.server.commands;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.mojang.brigadier.CommandDispatcher;
-import java.util.ArrayList;
-import java.util.List;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.Int1088;
@@ -15,9 +16,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec2;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 class CommandCoordinatesTest {
     @BeforeAll
@@ -30,9 +34,17 @@ class CommandCoordinatesTest {
     void teleportDispatcherRetainsExactTargetsRelativeCarryAndFeedback() throws Exception {
         CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
         TeleportCommand.register(dispatcher);
-        for (Int1088 axis : new Int1088[] {Int1088.ZERO, Int1088.fromLong(-1), Int1088.parseDecimal("9007199254740993"),
-                Int1088.ONE.shiftLeftSaturated(127), Int1088.ONE.shiftLeftSaturated(1024),
-                Int1088.ONE.shiftLeftSaturated(1024).negate(), Int1088.MIN, Int1088.MAX}) {
+        for (Int1088 axis :
+                new Int1088[] {
+                    Int1088.ZERO,
+                    Int1088.fromLong(-1),
+                    Int1088.parseDecimal("9007199254740993"),
+                    Int1088.ONE.shiftLeftSaturated(127),
+                    Int1088.ONE.shiftLeftSaturated(1024),
+                    Int1088.ONE.shiftLeftSaturated(1024).negate(),
+                    Int1088.MIN,
+                    Int1088.MAX
+                }) {
             TestEntity entity = new TestEntity();
             Source source = new Source(entity);
             assertEquals(1, dispatcher.execute("tp @s " + axis + " 100 " + axis, source));
@@ -48,8 +60,7 @@ class CommandCoordinatesTest {
             SectorVec3 origin = entity.exactPosition();
             CommandSourceStack relativeSource = new Source(entity);
             if (axis.equals(Int1088.MIN) || axis.equals(Int1088.MAX)) {
-                assertThrows(net.minecraft.commands.CommandRuntimeException.class,
-                        () -> dispatcher.execute("tp @s ~.75 ~1.25 ~-.75", relativeSource));
+                assertThrows(net.minecraft.commands.CommandRuntimeException.class, () -> dispatcher.execute("tp @s ~.75 ~1.25 ~-.75", relativeSource));
                 assertEquals(origin, entity.exactPosition());
                 continue;
             }
@@ -71,25 +82,40 @@ class CommandCoordinatesTest {
         assertEquals(new java.math.BigDecimal("5.123456e+306").toBigIntegerExact().toString(), entity.exactPosition().blockX().toDecimalString());
         var invalid = dispatcher.parse("tp @s 2^1088+1 0 0", new Source(entity));
         assertTrue(invalid.getReader().canRead() || !invalid.getExceptions().isEmpty());
-        assertThrows(com.mojang.brigadier.exceptions.CommandSyntaxException.class,
-                () -> dispatcher.execute("tp @s 2^1088+1 0 0", new Source(entity)));
+        assertThrows(com.mojang.brigadier.exceptions.CommandSyntaxException.class, () -> dispatcher.execute("tp @s 2^1088+1 0 0", new Source(entity)));
     }
 
     private static class Source extends CommandSourceStack {
         final List<Component> messages = new ArrayList<>();
+
         Source(Entity entity) {
             super(null, entity.exactPosition().toExactVec3(), Vec2.ZERO, null, 2, "test", Component.literal("test"), null, entity);
         }
+
         @Override
-        public void sendSuccess(Component message, boolean broadcast) { messages.add(message); }
+        public void sendSuccess(Component message, boolean broadcast) {
+            messages.add(message);
+        }
     }
 
     private static class TestEntity extends Entity {
-        TestEntity() { super(EntityType.PIG, null); }
-        @Override public Component getDisplayName() { return Component.literal("test"); }
-        protected void defineSynchedData() { }
-        protected void readAdditionalSaveData(CompoundTag tag) { }
-        protected void addAdditionalSaveData(CompoundTag tag) { }
-        public Packet<?> getAddEntityPacket() { throw new UnsupportedOperationException(); }
+        TestEntity() {
+            super(EntityType.PIG, null);
+        }
+
+        @Override
+        public Component getDisplayName() {
+            return Component.literal("test");
+        }
+
+        protected void defineSynchedData() {}
+
+        protected void readAdditionalSaveData(CompoundTag tag) {}
+
+        protected void addAdditionalSaveData(CompoundTag tag) {}
+
+        public Packet<?> getAddEntityPacket() {
+            throw new UnsupportedOperationException();
+        }
     }
 }

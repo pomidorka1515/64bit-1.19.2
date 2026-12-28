@@ -5,19 +5,7 @@ import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.OutputStream;
-import java.io.Reader;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Optional;
-import java.util.function.Consumer;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -45,7 +33,23 @@ import net.minecraft.world.level.block.entity.StructureBlockEntity;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+
 import org.apache.commons.io.IOUtils;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
 
 public class TestCommand {
     private static final int DEFAULT_CLEAR_RADIUS = 200;
@@ -59,78 +63,158 @@ public class TestCommand {
     private static final int DEFAULT_Z_SIZE = 5;
 
     public static void register(CommandDispatcher<CommandSourceStack> pDispatcher) {
-        pDispatcher.register(Commands.literal("test").then(Commands.literal("runthis").executes((p_128057_) -> {
-                                                       return runNearbyTest(p_128057_.getSource());
-                                                   }))
-                        .then(Commands.literal("runthese").executes((p_128055_) -> {
-                            return runAllNearbyTests(p_128055_.getSource());
-                        }))
-                        .then(Commands.literal("runfailed").executes((p_128053_) -> {
-                                                               return runLastFailedTests(p_128053_.getSource(), false, 0, 8);
-                                                           })
-                                        .then(Commands.argument("onlyRequiredTests", BoolArgumentType.bool()).executes((p_128051_) -> {
-                                                                                                                 return runLastFailedTests(p_128051_.getSource(), BoolArgumentType.getBool(p_128051_, "onlyRequiredTests"), 0, 8);
-                                                                                                             })
-                                                        .then(Commands.argument("rotationSteps", IntegerArgumentType.integer()).executes((p_128049_) -> {
-                                                                                                                                   return runLastFailedTests(p_128049_.getSource(), BoolArgumentType.getBool(p_128049_, "onlyRequiredTests"), IntegerArgumentType.getInteger(p_128049_, "rotationSteps"), 8);
-                                                                                                                               })
-                                                                        .then(Commands.argument("testsPerRow", IntegerArgumentType.integer()).executes((p_128047_) -> {
-                                                                            return runLastFailedTests(p_128047_.getSource(), BoolArgumentType.getBool(p_128047_, "onlyRequiredTests"), IntegerArgumentType.getInteger(p_128047_, "rotationSteps"), IntegerArgumentType.getInteger(p_128047_, "testsPerRow"));
-                                                                        })))))
-                        .then(Commands.literal("run").then(Commands.argument("testName", TestFunctionArgument.testFunctionArgument()).executes((p_128045_) -> {
-                                                                                                                                         return runTest(p_128045_.getSource(), TestFunctionArgument.getTestFunction(p_128045_, "testName"), 0);
-                                                                                                                                     })
-                                        .then(Commands.argument("rotationSteps", IntegerArgumentType.integer()).executes((p_128043_) -> {
-                                            return runTest(p_128043_.getSource(), TestFunctionArgument.getTestFunction(p_128043_, "testName"), IntegerArgumentType.getInteger(p_128043_, "rotationSteps"));
-                                        }))))
-                        .then(Commands.literal("runall").executes((p_128041_) -> {
-                                                            return runAllTests(p_128041_.getSource(), 0, 8);
+        pDispatcher.register(
+                Commands.literal("test")
+                        .then(
+                                Commands.literal("runthis")
+                                        .executes(p_128057_ -> {
+                                            return runNearbyTest(p_128057_.getSource());
+                                        }))
+                        .then(
+                                Commands.literal("runthese")
+                                        .executes(p_128055_ -> {
+                                            return runAllNearbyTests(p_128055_.getSource());
+                                        }))
+                        .then(
+                                Commands.literal("runfailed")
+                                        .executes(p_128053_ -> {
+                                            return runLastFailedTests(p_128053_.getSource(), false, 0, 8);
+                                        })
+                                        .then(
+                                                Commands.argument("onlyRequiredTests", BoolArgumentType.bool())
+                                                        .executes(p_128051_ -> {
+                                                            return runLastFailedTests(p_128051_.getSource(), BoolArgumentType.getBool(p_128051_, "onlyRequiredTests"), 0, 8);
                                                         })
-                                        .then(Commands.argument("testClassName", TestClassNameArgument.testClassName()).executes((p_128039_) -> {
-                                                                                                                           return runAllTestsInClass(p_128039_.getSource(), TestClassNameArgument.getTestClassName(p_128039_, "testClassName"), 0, 8);
-                                                                                                                       })
-                                                        .then(Commands.argument("rotationSteps", IntegerArgumentType.integer()).executes((p_128037_) -> {
-                                                                                                                                   return runAllTestsInClass(p_128037_.getSource(), TestClassNameArgument.getTestClassName(p_128037_, "testClassName"), IntegerArgumentType.getInteger(p_128037_, "rotationSteps"), 8);
-                                                                                                                               })
-                                                                        .then(Commands.argument("testsPerRow", IntegerArgumentType.integer()).executes((p_128035_) -> {
-                                                                            return runAllTestsInClass(p_128035_.getSource(), TestClassNameArgument.getTestClassName(p_128035_, "testClassName"), IntegerArgumentType.getInteger(p_128035_, "rotationSteps"), IntegerArgumentType.getInteger(p_128035_, "testsPerRow"));
+                                                        .then(
+                                                                Commands.argument("rotationSteps", IntegerArgumentType.integer())
+                                                                        .executes(p_128049_ -> {
+                                                                            return runLastFailedTests(
+                                                                                    p_128049_.getSource(), BoolArgumentType.getBool(p_128049_, "onlyRequiredTests"), IntegerArgumentType.getInteger(p_128049_, "rotationSteps"), 8);
+                                                                        })
+                                                                        .then(
+                                                                                Commands.argument("testsPerRow", IntegerArgumentType.integer())
+                                                                                        .executes(p_128047_ -> {
+                                                                                            return runLastFailedTests(
+                                                                                                    p_128047_.getSource(),
+                                                                                                    BoolArgumentType.getBool(p_128047_, "onlyRequiredTests"),
+                                                                                                    IntegerArgumentType.getInteger(p_128047_, "rotationSteps"),
+                                                                                                    IntegerArgumentType.getInteger(p_128047_, "testsPerRow"));
+                                                                                        })))))
+                        .then(
+                                Commands.literal("run")
+                                        .then(
+                                                Commands.argument("testName", TestFunctionArgument.testFunctionArgument())
+                                                        .executes(p_128045_ -> {
+                                                            return runTest(p_128045_.getSource(), TestFunctionArgument.getTestFunction(p_128045_, "testName"), 0);
+                                                        })
+                                                        .then(
+                                                                Commands.argument("rotationSteps", IntegerArgumentType.integer())
+                                                                        .executes(p_128043_ -> {
+                                                                            return runTest(p_128043_.getSource(), TestFunctionArgument.getTestFunction(p_128043_, "testName"), IntegerArgumentType.getInteger(p_128043_, "rotationSteps"));
                                                                         }))))
-                                        .then(Commands.argument("rotationSteps", IntegerArgumentType.integer()).executes((p_128033_) -> {
-                                                                                                                   return runAllTests(p_128033_.getSource(), IntegerArgumentType.getInteger(p_128033_, "rotationSteps"), 8);
-                                                                                                               })
-                                                        .then(Commands.argument("testsPerRow", IntegerArgumentType.integer()).executes((p_128031_) -> {
-                                                            return runAllTests(p_128031_.getSource(), IntegerArgumentType.getInteger(p_128031_, "rotationSteps"), IntegerArgumentType.getInteger(p_128031_, "testsPerRow"));
-                                                        }))))
-                        .then(Commands.literal("export").then(Commands.argument("testName", StringArgumentType.word()).executes((p_128029_) -> {
-                            return exportTestStructure(p_128029_.getSource(), StringArgumentType.getString(p_128029_, "testName"));
-                        })))
-                        .then(Commands.literal("exportthis").executes((p_128027_) -> {
-                            return exportNearestTestStructure(p_128027_.getSource());
-                        }))
-                        .then(Commands.literal("import").then(Commands.argument("testName", StringArgumentType.word()).executes((p_128025_) -> {
-                            return importTestStructure(p_128025_.getSource(), StringArgumentType.getString(p_128025_, "testName"));
-                        })))
-                        .then(Commands.literal("pos").executes((p_128023_) -> {
-                                                         return showPos(p_128023_.getSource(), "pos");
-                                                     })
-                                        .then(Commands.argument("var", StringArgumentType.word()).executes((p_128021_) -> {
-                                            return showPos(p_128021_.getSource(), StringArgumentType.getString(p_128021_, "var"));
-                                        })))
-                        .then(Commands.literal("create").then(Commands.argument("testName", StringArgumentType.word()).executes((p_128019_) -> {
-                                                                                                                          return createNewStructure(p_128019_.getSource(), StringArgumentType.getString(p_128019_, "testName"), 5, 5, 5);
-                                                                                                                      })
-                                        .then(Commands.argument("width", IntegerArgumentType.integer()).executes((p_128014_) -> {
-                                                                                                           return createNewStructure(p_128014_.getSource(), StringArgumentType.getString(p_128014_, "testName"), IntegerArgumentType.getInteger(p_128014_, "width"), IntegerArgumentType.getInteger(p_128014_, "width"), IntegerArgumentType.getInteger(p_128014_, "width"));
-                                                                                                       })
-                                                        .then(Commands.argument("height", IntegerArgumentType.integer()).then(Commands.argument("depth", IntegerArgumentType.integer()).executes((p_128007_) -> {
-                                                            return createNewStructure(p_128007_.getSource(), StringArgumentType.getString(p_128007_, "testName"), IntegerArgumentType.getInteger(p_128007_, "width"), IntegerArgumentType.getInteger(p_128007_, "height"), IntegerArgumentType.getInteger(p_128007_, "depth"));
-                                                        }))))))
-                        .then(Commands.literal("clearall").executes((p_128000_) -> {
-                                                              return clearAllTests(p_128000_.getSource(), 200);
-                                                          })
-                                        .then(Commands.argument("radius", IntegerArgumentType.integer()).executes((p_127949_) -> {
-                                            return clearAllTests(p_127949_.getSource(), IntegerArgumentType.getInteger(p_127949_, "radius"));
-                                        }))));
+                        .then(
+                                Commands.literal("runall")
+                                        .executes(p_128041_ -> {
+                                            return runAllTests(p_128041_.getSource(), 0, 8);
+                                        })
+                                        .then(
+                                                Commands.argument("testClassName", TestClassNameArgument.testClassName())
+                                                        .executes(p_128039_ -> {
+                                                            return runAllTestsInClass(p_128039_.getSource(), TestClassNameArgument.getTestClassName(p_128039_, "testClassName"), 0, 8);
+                                                        })
+                                                        .then(
+                                                                Commands.argument("rotationSteps", IntegerArgumentType.integer())
+                                                                        .executes(p_128037_ -> {
+                                                                            return runAllTestsInClass(
+                                                                                    p_128037_.getSource(), TestClassNameArgument.getTestClassName(p_128037_, "testClassName"), IntegerArgumentType.getInteger(p_128037_, "rotationSteps"), 8);
+                                                                        })
+                                                                        .then(
+                                                                                Commands.argument("testsPerRow", IntegerArgumentType.integer())
+                                                                                        .executes(p_128035_ -> {
+                                                                                            return runAllTestsInClass(
+                                                                                                    p_128035_.getSource(),
+                                                                                                    TestClassNameArgument.getTestClassName(p_128035_, "testClassName"),
+                                                                                                    IntegerArgumentType.getInteger(p_128035_, "rotationSteps"),
+                                                                                                    IntegerArgumentType.getInteger(p_128035_, "testsPerRow"));
+                                                                                        }))))
+                                        .then(
+                                                Commands.argument("rotationSteps", IntegerArgumentType.integer())
+                                                        .executes(p_128033_ -> {
+                                                            return runAllTests(p_128033_.getSource(), IntegerArgumentType.getInteger(p_128033_, "rotationSteps"), 8);
+                                                        })
+                                                        .then(
+                                                                Commands.argument("testsPerRow", IntegerArgumentType.integer())
+                                                                        .executes(p_128031_ -> {
+                                                                            return runAllTests(p_128031_.getSource(), IntegerArgumentType.getInteger(p_128031_, "rotationSteps"), IntegerArgumentType.getInteger(p_128031_, "testsPerRow"));
+                                                                        }))))
+                        .then(
+                                Commands.literal("export")
+                                        .then(
+                                                Commands.argument("testName", StringArgumentType.word())
+                                                        .executes(p_128029_ -> {
+                                                            return exportTestStructure(p_128029_.getSource(), StringArgumentType.getString(p_128029_, "testName"));
+                                                        })))
+                        .then(
+                                Commands.literal("exportthis")
+                                        .executes(p_128027_ -> {
+                                            return exportNearestTestStructure(p_128027_.getSource());
+                                        }))
+                        .then(
+                                Commands.literal("import")
+                                        .then(
+                                                Commands.argument("testName", StringArgumentType.word())
+                                                        .executes(p_128025_ -> {
+                                                            return importTestStructure(p_128025_.getSource(), StringArgumentType.getString(p_128025_, "testName"));
+                                                        })))
+                        .then(
+                                Commands.literal("pos")
+                                        .executes(p_128023_ -> {
+                                            return showPos(p_128023_.getSource(), "pos");
+                                        })
+                                        .then(
+                                                Commands.argument("var", StringArgumentType.word())
+                                                        .executes(p_128021_ -> {
+                                                            return showPos(p_128021_.getSource(), StringArgumentType.getString(p_128021_, "var"));
+                                                        })))
+                        .then(
+                                Commands.literal("create")
+                                        .then(
+                                                Commands.argument("testName", StringArgumentType.word())
+                                                        .executes(p_128019_ -> {
+                                                            return createNewStructure(p_128019_.getSource(), StringArgumentType.getString(p_128019_, "testName"), 5, 5, 5);
+                                                        })
+                                                        .then(
+                                                                Commands.argument("width", IntegerArgumentType.integer())
+                                                                        .executes(p_128014_ -> {
+                                                                            return createNewStructure(
+                                                                                    p_128014_.getSource(),
+                                                                                    StringArgumentType.getString(p_128014_, "testName"),
+                                                                                    IntegerArgumentType.getInteger(p_128014_, "width"),
+                                                                                    IntegerArgumentType.getInteger(p_128014_, "width"),
+                                                                                    IntegerArgumentType.getInteger(p_128014_, "width"));
+                                                                        })
+                                                                        .then(
+                                                                                Commands.argument("height", IntegerArgumentType.integer())
+                                                                                        .then(
+                                                                                                Commands.argument("depth", IntegerArgumentType.integer())
+                                                                                                        .executes(p_128007_ -> {
+                                                                                                            return createNewStructure(
+                                                                                                                    p_128007_.getSource(),
+                                                                                                                    StringArgumentType.getString(p_128007_, "testName"),
+                                                                                                                    IntegerArgumentType.getInteger(p_128007_, "width"),
+                                                                                                                    IntegerArgumentType.getInteger(p_128007_, "height"),
+                                                                                                                    IntegerArgumentType.getInteger(p_128007_, "depth"));
+                                                                                                        }))))))
+                        .then(
+                                Commands.literal("clearall")
+                                        .executes(p_128000_ -> {
+                                            return clearAllTests(p_128000_.getSource(), 200);
+                                        })
+                                        .then(
+                                                Commands.argument("radius", IntegerArgumentType.integer())
+                                                        .executes(p_127949_ -> {
+                                                            return clearAllTests(p_127949_.getSource(), IntegerArgumentType.getInteger(p_127949_, "radius"));
+                                                        }))));
     }
 
     private static int createNewStructure(CommandSourceStack pSource, String pStructureName, int pX, int pY, int pZ) {
@@ -173,7 +257,14 @@ public class TestCommand {
             BlockPos blockpos1 = blockpos.subtract(optional.get());
             String s = blockpos1.getX() + ", " + blockpos1.getY() + ", " + blockpos1.getZ();
             String s1 = structureblockentity.getStructurePath();
-            Component component = Component.literal(s).setStyle(Style.EMPTY.withBold(true).withColor(ChatFormatting.GREEN).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Click to copy to clipboard"))).withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, "final BlockPos " + p_127961_ + " = new BlockPos(" + s + ");")));
+            Component component =
+                    Component.literal(s)
+                            .setStyle(
+                                    Style.EMPTY
+                                            .withBold(true)
+                                            .withColor(ChatFormatting.GREEN)
+                                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Click to copy to clipboard")))
+                                            .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, "final BlockPos " + p_127961_ + " = new BlockPos(" + s + ");")));
             p_127960_.sendSuccess(Component.literal("Position relative to " + s1 + ": ").append(component), false);
             DebugPackets.sendGameTestAddMarker(serverlevel, new BlockPos(blockpos), s, -2147418368, 10000);
             return 1;
@@ -205,7 +296,7 @@ public class TestCommand {
             GameTestRunner.clearMarkers(serverlevel);
             say(pSource, "Running " + collection.size() + " tests...");
             MultipleTestTracker multipletesttracker = new MultipleTestTracker();
-            collection.forEach((p_127943_) -> {
+            collection.forEach(p_127943_ -> {
                 runTest(serverlevel, p_127943_, multipletesttracker);
             });
             return 1;
@@ -316,7 +407,7 @@ public class TestCommand {
         Collection<GameTestInfo> collection = GameTestRunner.runTests(p_127975_, blockpos1, rotation, serverlevel, GameTestTicker.SINGLETON, p_127977_);
         MultipleTestTracker multipletesttracker = new MultipleTestTracker(collection);
         multipletesttracker.addListener(new TestCommand.TestSummaryDisplayer(serverlevel, multipletesttracker));
-        multipletesttracker.addFailureListener((p_127992_) -> {
+        multipletesttracker.addFailureListener(p_127992_ -> {
             GameTestRegistry.rememberFailedTest(p_127992_.getTestFunction());
         });
     }
@@ -400,10 +491,11 @@ public class TestCommand {
     }
 
     private static void say(ServerLevel pServerLevel, String pMessage, ChatFormatting pFormatting) {
-        pServerLevel.getPlayers((p_127945_) -> {
-                     return true;
-                 })
-                .forEach((p_127990_) -> {
+        pServerLevel
+                .getPlayers(p_127945_ -> {
+                    return true;
+                })
+                .forEach(p_127990_ -> {
                     p_127990_.sendSystemMessage(Component.literal(pFormatting + pMessage));
                 });
     }
@@ -417,8 +509,7 @@ public class TestCommand {
             this.tracker = pTracker;
         }
 
-        public void testStructureLoaded(GameTestInfo pTestInfo) {
-        }
+        public void testStructureLoaded(GameTestInfo pTestInfo) {}
 
         public void testPassed(GameTestInfo pTestInfo) {
             TestCommand.showTestSummaryIfAllDone(this.level, this.tracker);

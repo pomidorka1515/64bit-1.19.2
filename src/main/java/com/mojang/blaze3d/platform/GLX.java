@@ -9,22 +9,26 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
-import java.util.List;
-import java.util.Locale;
-import java.util.function.Consumer;
-import java.util.function.LongSupplier;
-import java.util.function.Supplier;
+
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.lwjgl.Version;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWErrorCallback;
 import org.lwjgl.glfw.GLFWErrorCallbackI;
 import org.lwjgl.glfw.GLFWVidMode;
 import org.slf4j.Logger;
+
 import oshi.SystemInfo;
 import oshi.hardware.CentralProcessor;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Consumer;
+import java.util.function.LongSupplier;
+import java.util.function.Supplier;
 
 @OnlyIn(Dist.CLIENT)
 @DontObfuscate
@@ -59,15 +63,17 @@ public class GLX {
             throw new IllegalStateException(String.format(Locale.ROOT, "GLFW error before init: [0x%X]%s", p_242032_, p_242033_));
         });
         List<String> list = Lists.newArrayList();
-        GLFWErrorCallback glfwerrorcallback = GLFW.glfwSetErrorCallback((p_69365_, p_69366_) -> {
-            list.add(String.format(Locale.ROOT, "GLFW error during init: [0x%X]%s", p_69365_, p_69366_));
-        });
+        GLFWErrorCallback glfwerrorcallback =
+                GLFW.glfwSetErrorCallback((p_69365_, p_69366_) -> {
+                    list.add(String.format(Locale.ROOT, "GLFW error during init: [0x%X]%s", p_69365_, p_69366_));
+                });
         if (!GLFW.glfwInit()) {
             throw new IllegalStateException("Failed to initialize GLFW, errors: " + Joiner.on(",").join(list));
         } else {
-            LongSupplier longsupplier = () -> {
-                return (long) (GLFW.glfwGetTime() * 1.0E9D);
-            };
+            LongSupplier longsupplier =
+                    () -> {
+                        return (long) (GLFW.glfwGetTime() * 1.0E9D);
+                    };
 
             for (String s : list) {
                 LOGGER.error("GLFW error collected during initialization: {}", (Object) s);

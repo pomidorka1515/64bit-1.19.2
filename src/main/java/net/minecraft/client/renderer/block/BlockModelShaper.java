@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.block;
 
 import com.google.common.collect.Maps;
-import java.util.Map;
+
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelManager;
@@ -13,6 +13,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Map;
 
 @OnlyIn(Dist.CLIENT)
 public class BlockModelShaper {
@@ -44,9 +46,11 @@ public class BlockModelShaper {
         this.modelByStateCache.clear();
 
         for (Block block : Registry.BLOCK) {
-            block.getStateDefinition().getPossibleStates().forEach((p_110898_) -> {
-                this.modelByStateCache.put(p_110898_, this.modelManager.getModel(stateToModelLocation(p_110898_)));
-            });
+            block.getStateDefinition()
+                    .getPossibleStates()
+                    .forEach(p_110898_ -> {
+                        this.modelByStateCache.put(p_110898_, this.modelManager.getModel(stateToModelLocation(p_110898_)));
+                    });
         }
     }
 

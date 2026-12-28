@@ -1,6 +1,5 @@
 package net.minecraft.world.item.context;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -8,7 +7,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
+
+import javax.annotation.Nullable;
 
 public class BlockPlaceContext extends UseOnContext {
     private final BlockPos relativePos;
@@ -29,7 +29,16 @@ public class BlockPlaceContext extends UseOnContext {
     }
 
     public static BlockPlaceContext at(BlockPlaceContext pContext, BlockPos pPos, Direction pDirection) {
-        return new BlockPlaceContext(pContext.getLevel(), pContext.getPlayer(), pContext.getHand(), pContext.getItemInHand(), new BlockHitResult(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D + pDirection.getStepX() * 0.5D, pPos.getY() + 0.5D + pDirection.getStepY() * 0.5D, pPos.getZ(), 0.5D + pDirection.getStepZ() * 0.5D), pDirection, pPos, false));
+        return new BlockPlaceContext(
+                pContext.getLevel(),
+                pContext.getPlayer(),
+                pContext.getHand(),
+                pContext.getItemInHand(),
+                new BlockHitResult(
+                        net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D + pDirection.getStepX() * 0.5D, pPos.getY() + 0.5D + pDirection.getStepY() * 0.5D, pPos.getZ(), 0.5D + pDirection.getStepZ() * 0.5D),
+                        pDirection,
+                        pPos,
+                        false));
     }
 
     public BlockPos getClickedPos() {
@@ -60,8 +69,7 @@ public class BlockPlaceContext extends UseOnContext {
             Direction direction = this.getClickedFace();
 
             int i;
-            for (i = 0; i < adirection.length && adirection[i] != direction.getOpposite(); ++i) {
-            }
+            for (i = 0; i < adirection.length && adirection[i] != direction.getOpposite(); ++i) {}
 
             if (i > 0) {
                 System.arraycopy(adirection, 0, adirection, 1, i);

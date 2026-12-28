@@ -1,6 +1,7 @@
 package net.minecraft.network.protocol.login;
 
 import com.mojang.authlib.GameProfile;
+
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 

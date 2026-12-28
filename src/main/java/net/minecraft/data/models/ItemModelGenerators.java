@@ -1,9 +1,7 @@
 package net.minecraft.data.models;
 
 import com.google.gson.JsonElement;
-import java.util.Locale;
-import java.util.function.BiConsumer;
-import java.util.function.Supplier;
+
 import net.minecraft.data.models.model.ModelLocationUtils;
 import net.minecraft.data.models.model.ModelTemplate;
 import net.minecraft.data.models.model.ModelTemplates;
@@ -11,6 +9,10 @@ import net.minecraft.data.models.model.TextureMapping;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+
+import java.util.Locale;
+import java.util.function.BiConsumer;
+import java.util.function.Supplier;
 
 public class ItemModelGenerators {
     private final BiConsumer<ResourceLocation, Supplier<JsonElement>> output;

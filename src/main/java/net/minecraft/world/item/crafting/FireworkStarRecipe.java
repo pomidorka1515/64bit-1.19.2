@@ -2,8 +2,7 @@ package net.minecraft.world.item.crafting;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.List;
-import java.util.Map;
+
 import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -15,21 +14,28 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
+import java.util.List;
+import java.util.Map;
+
 public class FireworkStarRecipe extends CustomRecipe {
-    private static final Ingredient SHAPE_INGREDIENT = Ingredient.of(Items.FIRE_CHARGE, Items.FEATHER, Items.GOLD_NUGGET, Items.SKELETON_SKULL, Items.WITHER_SKELETON_SKULL, Items.CREEPER_HEAD, Items.PLAYER_HEAD, Items.DRAGON_HEAD, Items.ZOMBIE_HEAD);
+    private static final Ingredient SHAPE_INGREDIENT =
+            Ingredient.of(Items.FIRE_CHARGE, Items.FEATHER, Items.GOLD_NUGGET, Items.SKELETON_SKULL, Items.WITHER_SKELETON_SKULL, Items.CREEPER_HEAD, Items.PLAYER_HEAD, Items.DRAGON_HEAD, Items.ZOMBIE_HEAD);
     private static final Ingredient TRAIL_INGREDIENT = Ingredient.of(Items.DIAMOND);
     private static final Ingredient FLICKER_INGREDIENT = Ingredient.of(Items.GLOWSTONE_DUST);
-    private static final Map<Item, FireworkRocketItem.Shape> SHAPE_BY_ITEM = Util.make(Maps.newHashMap(), (p_43898_) -> {
-        p_43898_.put(Items.FIRE_CHARGE, FireworkRocketItem.Shape.LARGE_BALL);
-        p_43898_.put(Items.FEATHER, FireworkRocketItem.Shape.BURST);
-        p_43898_.put(Items.GOLD_NUGGET, FireworkRocketItem.Shape.STAR);
-        p_43898_.put(Items.SKELETON_SKULL, FireworkRocketItem.Shape.CREEPER);
-        p_43898_.put(Items.WITHER_SKELETON_SKULL, FireworkRocketItem.Shape.CREEPER);
-        p_43898_.put(Items.CREEPER_HEAD, FireworkRocketItem.Shape.CREEPER);
-        p_43898_.put(Items.PLAYER_HEAD, FireworkRocketItem.Shape.CREEPER);
-        p_43898_.put(Items.DRAGON_HEAD, FireworkRocketItem.Shape.CREEPER);
-        p_43898_.put(Items.ZOMBIE_HEAD, FireworkRocketItem.Shape.CREEPER);
-    });
+    private static final Map<Item, FireworkRocketItem.Shape> SHAPE_BY_ITEM =
+            Util.make(
+                    Maps.newHashMap(),
+                    p_43898_ -> {
+                        p_43898_.put(Items.FIRE_CHARGE, FireworkRocketItem.Shape.LARGE_BALL);
+                        p_43898_.put(Items.FEATHER, FireworkRocketItem.Shape.BURST);
+                        p_43898_.put(Items.GOLD_NUGGET, FireworkRocketItem.Shape.STAR);
+                        p_43898_.put(Items.SKELETON_SKULL, FireworkRocketItem.Shape.CREEPER);
+                        p_43898_.put(Items.WITHER_SKELETON_SKULL, FireworkRocketItem.Shape.CREEPER);
+                        p_43898_.put(Items.CREEPER_HEAD, FireworkRocketItem.Shape.CREEPER);
+                        p_43898_.put(Items.PLAYER_HEAD, FireworkRocketItem.Shape.CREEPER);
+                        p_43898_.put(Items.DRAGON_HEAD, FireworkRocketItem.Shape.CREEPER);
+                        p_43898_.put(Items.ZOMBIE_HEAD, FireworkRocketItem.Shape.CREEPER);
+                    });
     private static final Ingredient GUNPOWDER_INGREDIENT = Ingredient.of(Items.GUNPOWDER);
 
     public FireworkStarRecipe(ResourceLocation pId) {

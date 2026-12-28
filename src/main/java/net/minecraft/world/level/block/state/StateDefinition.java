@@ -11,6 +11,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.Decoder;
 import com.mojang.serialization.Encoder;
 import com.mojang.serialization.MapCodec;
+
+import net.minecraft.world.level.block.state.properties.Property;
+
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -20,8 +23,8 @@ import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+
 import javax.annotation.Nullable;
-import net.minecraft.world.level.block.state.properties.Property;
 
 public class StateDefinition<O, S extends StateHolder<O, S>> {
     static final Pattern NAME_PATTERN = Pattern.compile("^[a-z0-9_]+$");
@@ -32,9 +35,10 @@ public class StateDefinition<O, S extends StateHolder<O, S>> {
     protected StateDefinition(Function<O, S> pStateValueFunction, O pOwner, StateDefinition.Factory<O, S> pValueFunction, Map<String, Property<?>> pPropertiesByName) {
         this.owner = pOwner;
         this.propertiesByName = ImmutableSortedMap.copyOf(pPropertiesByName);
-        Supplier<S> supplier = () -> {
-            return pStateValueFunction.apply(pOwner);
-        };
+        Supplier<S> supplier =
+                () -> {
+                    return pStateValueFunction.apply(pOwner);
+                };
         MapCodec<S> mapcodec = MapCodec.of(Encoder.empty(), Decoder.unit(supplier));
 
         for (Map.Entry<String, Property<?>> entry : this.propertiesByName.entrySet()) {
@@ -47,16 +51,18 @@ public class StateDefinition<O, S extends StateHolder<O, S>> {
         Stream<List<Pair<Property<?>, Comparable<?>>>> stream = Stream.of(Collections.emptyList());
 
         for (Property<?> property : this.propertiesByName.values()) {
-            stream = stream.flatMap((p_61072_) -> {
-                return property.getPossibleValues().stream().map((p_155961_) -> {
-                    List<Pair<Property<?>, Comparable<?>>> list1 = Lists.newArrayList(p_61072_);
-                    list1.add(Pair.of(property, p_155961_));
-                    return list1;
-                });
-            });
+            stream =
+                    stream.flatMap(p_61072_ -> {
+                        return property.getPossibleValues().stream()
+                                .map(p_155961_ -> {
+                                    List<Pair<Property<?>, Comparable<?>>> list1 = Lists.newArrayList(p_61072_);
+                                    list1.add(Pair.of(property, p_155961_));
+                                    return list1;
+                                });
+                    });
         }
 
-        stream.forEach((p_61063_) -> {
+        stream.forEach(p_61063_ -> {
             ImmutableMap<Property<?>, Comparable<?>> immutablemap = p_61063_.stream().collect(ImmutableMap.toImmutableMap(Pair::getFirst, Pair::getSecond));
             S s1 = pValueFunction.create(pOwner, immutablemap, mapcodec1);
             map.put(immutablemap, s1);
@@ -71,9 +77,23 @@ public class StateDefinition<O, S extends StateHolder<O, S>> {
     }
 
     private static <S extends StateHolder<?, S>, T extends Comparable<T>> MapCodec<S> appendPropertyCodec(MapCodec<S> pPropertyCodec, Supplier<S> pHolderSupplier, String pValue, Property<T> pProperty) {
-        return Codec.mapPair(pPropertyCodec, pProperty.valueCodec().fieldOf(pValue).orElseGet((p_187541_) -> {}, () -> {
-                        return pProperty.value(pHolderSupplier.get());
-                    })).xmap((p_187536_) -> { return p_187536_.getFirst().setValue(pProperty, p_187536_.getSecond().value()); }, (p_187533_) -> { return Pair.of(p_187533_, pProperty.value(p_187533_)); });
+        return Codec.mapPair(
+                        pPropertyCodec,
+                        pProperty
+                                .valueCodec()
+                                .fieldOf(pValue)
+                                .orElseGet(
+                                        p_187541_ -> {},
+                                        () -> {
+                                            return pProperty.value(pHolderSupplier.get());
+                                        }))
+                .xmap(
+                        p_187536_ -> {
+                            return p_187536_.getFirst().setValue(pProperty, p_187536_.getSecond().value());
+                        },
+                        p_187533_ -> {
+                            return Pair.of(p_187533_, pProperty.value(p_187533_));
+                        });
     }
 
     public ImmutableList<S> getPossibleStates() {

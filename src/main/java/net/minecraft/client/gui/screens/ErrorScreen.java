@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -18,9 +19,16 @@ public class ErrorScreen extends Screen {
 
     protected void init() {
         super.init();
-        this.addRenderableWidget(new Button(this.width / 2 - 100, 140, 200, 20, CommonComponents.GUI_CANCEL, (p_96057_) -> {
-            this.minecraft.setScreen((Screen) null);
-        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 100,
+                        140,
+                        200,
+                        20,
+                        CommonComponents.GUI_CANCEL,
+                        p_96057_ -> {
+                            this.minecraft.setScreen((Screen) null);
+                        }));
     }
 
     public void render(PoseStack pPoseStack, int pMouseX, int pMouseY, float pPartialTick) {

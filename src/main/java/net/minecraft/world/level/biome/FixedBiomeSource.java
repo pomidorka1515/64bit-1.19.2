@@ -4,19 +4,29 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Sets;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
-import java.util.Set;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Int1088;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelReader;
 
+import java.util.Set;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
+
 public class FixedBiomeSource extends BiomeSource implements BiomeManager.NoiseBiomeSource {
-    public static final Codec<FixedBiomeSource> CODEC = Biome.CODEC.fieldOf("biome").xmap(FixedBiomeSource::new, (p_204259_) -> {
-                                                                                        return p_204259_.biome;
-                                                                                    }).stable().codec();
+    public static final Codec<FixedBiomeSource> CODEC =
+            Biome.CODEC
+                    .fieldOf("biome")
+                    .xmap(
+                            FixedBiomeSource::new,
+                            p_204259_ -> {
+                                return p_204259_.biome;
+                            })
+                    .stable()
+                    .codec();
     private final Holder<Biome> biome;
 
     public FixedBiomeSource(Holder<Biome> p_204257_) {

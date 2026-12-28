@@ -5,23 +5,26 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSyntaxException;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.EntityType;
 
-public abstract class EntityTypePredicate {
-    public static final EntityTypePredicate ANY = new EntityTypePredicate() {
-        public boolean matches(EntityType<?> p_37652_) {
-            return true;
-        }
+import javax.annotation.Nullable;
 
-        public JsonElement serializeToJson() {
-            return JsonNull.INSTANCE;
-        }
-    };
+public abstract class EntityTypePredicate {
+    public static final EntityTypePredicate ANY =
+            new EntityTypePredicate() {
+                public boolean matches(EntityType<?> p_37652_) {
+                    return true;
+                }
+
+                public JsonElement serializeToJson() {
+                    return JsonNull.INSTANCE;
+                }
+            };
     private static final Joiner COMMA_JOINER = Joiner.on(", ");
 
     public abstract boolean matches(EntityType<?> pType);
@@ -36,9 +39,12 @@ public abstract class EntityTypePredicate {
                 return new EntityTypePredicate.TagPredicate(TagKey.create(Registry.ENTITY_TYPE_REGISTRY, resourcelocation1));
             } else {
                 ResourceLocation resourcelocation = new ResourceLocation(s);
-                EntityType<?> entitytype = Registry.ENTITY_TYPE.getOptional(resourcelocation).orElseThrow(() -> {
-                    return new JsonSyntaxException("Unknown entity type '" + resourcelocation + "', valid types are: " + COMMA_JOINER.join(Registry.ENTITY_TYPE.keySet()));
-                });
+                EntityType<?> entitytype =
+                        Registry.ENTITY_TYPE
+                                .getOptional(resourcelocation)
+                                .orElseThrow(() -> {
+                                    return new JsonSyntaxException("Unknown entity type '" + resourcelocation + "', valid types are: " + COMMA_JOINER.join(Registry.ENTITY_TYPE.keySet()));
+                                });
                 return new EntityTypePredicate.TypePredicate(entitytype);
             }
         } else {

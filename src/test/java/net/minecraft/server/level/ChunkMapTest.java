@@ -1,13 +1,7 @@
 package net.minecraft.server.level;
 
-import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionException;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
@@ -19,10 +13,18 @@ import net.minecraft.world.level.ChunkPosMap;
 import net.minecraft.world.level.ForcedChunksSavedData;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.WorldBounds;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 
 class ChunkMapTest {
     @BeforeAll
@@ -33,16 +35,23 @@ class ChunkMapTest {
 
     @Test
     void saveDependencySkipsDebugFormattingAndStillWaits() {
-        ChunkHolder holder = new ChunkHolder(ChunkPos.ZERO, 31,
-                LevelHeightAccessor.create(-64, 384), null, null, null);
+        ChunkHolder holder = new ChunkHolder(ChunkPos.ZERO, 31, LevelHeightAccessor.create(-64, 384), null, null, null);
         CompletableFuture<Void> dependency = new CompletableFuture<>();
-        holder.addSaveDependency(() -> { throw new AssertionError("debug source evaluated"); }, dependency);
+        holder.addSaveDependency(
+                () -> {
+                    throw new AssertionError("debug source evaluated");
+                },
+                dependency);
         assertFalse(holder.getChunkToSave().isDone());
         dependency.complete(null);
         assertNull(holder.getChunkToSave().join());
 
         CompletableFuture<Void> failed = new CompletableFuture<>();
-        holder.addSaveDependency(() -> { throw new AssertionError("debug source evaluated"); }, failed);
+        holder.addSaveDependency(
+                () -> {
+                    throw new AssertionError("debug source evaluated");
+                },
+                failed);
         failed.completeExceptionally(new IllegalStateException("failure"));
         assertThrows(CompletionException.class, () -> holder.getChunkToSave().join());
     }
@@ -66,16 +75,14 @@ class ChunkMapTest {
             positions.add(new ChunkPos(WorldBounds.MAX_CHUNK, WorldBounds.MIN_CHUNK));
             for (ChunkPos pos : positions) {
                 manager.addTicket(TicketType.FORCED, pos, 31, pos);
-                manager.holders.put(pos, new ChunkHolder(pos, 31,
-                        LevelHeightAccessor.create(-64, 384), null, null, null));
+                manager.holders.put(pos, new ChunkHolder(pos, 31, LevelHeightAccessor.create(-64, 384), null, null, null));
             }
             assertEquals(positions.size(), manager.tickets.size());
             for (ChunkPos pos : positions) {
                 ChunkPos copy = new ChunkPos(pos.x(), pos.z());
                 assertEquals(1, manager.tickets.get(copy.x(), copy.z()).size());
                 assertEquals(pos, manager.getChunk(copy).getPos());
-                Int1088 neighborX = pos.x().equals(WorldBounds.MAX_CHUNK)
-                        ? pos.x().subtract(Int1088.ONE) : pos.x().add(Int1088.ONE);
+                Int1088 neighborX = pos.x().equals(WorldBounds.MAX_CHUNK) ? pos.x().subtract(Int1088.ONE) : pos.x().add(Int1088.ONE);
                 assertEquals("no_ticket", manager.getTicketDebugString(new ChunkPos(neighborX, pos.z())));
             }
             for (int i = 0; i < positions.size(); i += 2) {
@@ -221,9 +228,11 @@ class ChunkMapTest {
             }
         }
         Set<ChunkPos> actualTicking = new HashSet<>();
-        manager.tickingTracker().chunks.forEach((pos, level) -> {
-            if (level < 33) actualTicking.add(pos);
-        });
+        manager.tickingTracker()
+                .chunks
+                .forEach((pos, level) -> {
+                    if (level < 33) actualTicking.add(pos);
+                });
         assertEquals(expectedTicking, actualTicking);
     }
 

@@ -1,15 +1,18 @@
 package net.minecraft.server.commands;
 
-import java.nio.file.Path;
-import java.util.List;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.minecraft.core.Int1088;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.chunk.storage.RegionPaths;
 import net.minecraft.world.level.chunk.storage.RegionPos;
 import net.minecraft.world.phys.SectorVec3;
+
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+
+import java.nio.file.Path;
+import java.util.List;
 
 class CoordsCommandTest {
     @Test
@@ -44,8 +47,7 @@ class CoordsCommandTest {
         assertEquals("Z Limbs:", lines.get(12).getString());
         assertEquals(" 0=0000000000000000", lines.get(13).getString());
         assertEquals(" 0=0000000100000000", CoordsCommand.limbs(Int1088.ONE.shiftLeftSaturated(32)).getString());
-        assertEquals(" 0=0123456789abcdef, 1=123456789abcdef0",
-                CoordsCommand.limbs(Int1088.of(0x0123456789abcdefL, 0x123456789abcdef0L)).getString());
+        assertEquals(" 0=0123456789abcdef, 1=123456789abcdef0", CoordsCommand.limbs(Int1088.of(0x0123456789abcdefL, 0x123456789abcdef0L)).getString());
         for (Int1088 endpoint : new Int1088[] {Int1088.MIN, Int1088.MAX}) {
             String[] words = CoordsCommand.limbs(endpoint).getString().trim().split(", ");
             assertEquals(17, words.length);

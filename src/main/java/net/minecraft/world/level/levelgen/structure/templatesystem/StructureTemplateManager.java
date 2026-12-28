@@ -4,6 +4,21 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.FileUtil;
+import net.minecraft.ResourceLocationException;
+import net.minecraft.SharedConstants;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.level.storage.LevelStorageSource;
+
+import org.apache.commons.io.IOUtils;
+import org.slf4j.Logger;
+
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
@@ -25,18 +40,6 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import net.minecraft.FileUtil;
-import net.minecraft.ResourceLocationException;
-import net.minecraft.SharedConstants;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtIo;
-import net.minecraft.nbt.NbtUtils;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.world.level.storage.LevelResource;
-import net.minecraft.world.level.storage.LevelStorageSource;
-import org.apache.commons.io.IOUtils;
-import org.slf4j.Logger;
 
 public class StructureTemplateManager {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -78,9 +81,10 @@ public class StructureTemplateManager {
     }
 
     public Stream<ResourceLocation> listTemplates() {
-        return this.sources.stream().flatMap((p_230376_) -> {
-                                        return p_230376_.lister().get();
-                                    })
+        return this.sources.stream()
+                .flatMap(p_230376_ -> {
+                    return p_230376_.lister().get();
+                })
                 .distinct();
     }
 
@@ -105,15 +109,27 @@ public class StructureTemplateManager {
 
     private Optional<StructureTemplate> loadFromResource(ResourceLocation p_230428_) {
         ResourceLocation resourcelocation = new ResourceLocation(p_230428_.getNamespace(), "structures/" + p_230428_.getPath() + ".nbt");
-        return this.load(() -> { return this.resourceManager.open(resourcelocation); }, (p_230366_) -> { LOGGER.error("Couldn't load structure {}", p_230428_, p_230366_); });
+        return this.load(
+                () -> {
+                    return this.resourceManager.open(resourcelocation);
+                },
+                p_230366_ -> {
+                    LOGGER.error("Couldn't load structure {}", p_230428_, p_230366_);
+                });
     }
 
     private Stream<ResourceLocation> listResources() {
-        return this.resourceManager.listResources("structures", (p_230436_) -> {
-                                       return true;
-                                   }).keySet().stream().map((p_230434_) -> {
-            return new ResourceLocation(p_230434_.getNamespace(), p_230434_.getPath().substring("structures".length() + 1, p_230434_.getPath().length() - ".nbt".length()));
-        });
+        return this.resourceManager
+                .listResources(
+                        "structures",
+                        p_230436_ -> {
+                            return true;
+                        })
+                .keySet()
+                .stream()
+                .map(p_230434_ -> {
+                    return new ResourceLocation(p_230434_.getNamespace(), p_230434_.getPath().substring("structures".length() + 1, p_230434_.getPath().length() - ".nbt".length()));
+                });
     }
 
     private Optional<StructureTemplate> loadFromTestStructures(ResourceLocation p_230430_) {
@@ -129,7 +145,13 @@ public class StructureTemplateManager {
             return Optional.empty();
         } else {
             Path path = createAndValidatePathToStructure(this.generatedDir, p_230432_, ".nbt");
-            return this.load(() -> { return new FileInputStream(path.toFile()); }, (p_230400_) -> { LOGGER.error("Couldn't load structure from {}", path, p_230400_); });
+            return this.load(
+                    () -> {
+                        return new FileInputStream(path.toFile());
+                    },
+                    p_230400_ -> {
+                        LOGGER.error("Couldn't load structure from {}", path, p_230400_);
+                    });
         }
     }
 
@@ -138,10 +160,11 @@ public class StructureTemplateManager {
             return Stream.empty();
         } else {
             try {
-                return Files.list(this.generatedDir).filter((p_230419_) -> {
-                                                        return Files.isDirectory(p_230419_);
-                                                    })
-                        .flatMap((p_230410_) -> {
+                return Files.list(this.generatedDir)
+                        .filter(p_230419_ -> {
+                            return Files.isDirectory(p_230419_);
+                        })
+                        .flatMap(p_230410_ -> {
                             return this.listGeneratedInNamespace(p_230410_);
                         });
             } catch (IOException ioexception) {
@@ -160,14 +183,16 @@ public class StructureTemplateManager {
             return Stream.empty();
         } else {
             int i = pPath.length();
-            Function<String, String> function = (p_230358_) -> {
-                return p_230358_.substring(0, p_230358_.length() - i);
-            };
+            Function<String, String> function =
+                    p_230358_ -> {
+                        return p_230358_.substring(0, p_230358_.length() - i);
+                    };
 
             try {
-                return Files.walk(pFolder).filter((p_230381_) -> {
-                                                return p_230381_.toString().endsWith(pPath);
-                                            })
+                return Files.walk(pFolder)
+                        .filter(p_230381_ -> {
+                            return p_230381_.toString().endsWith(pPath);
+                        })
                         .mapMulti((p_230386_, p_230387_) -> {
                             try {
                                 p_230387_.accept(new ResourceLocation(pNamespace, function.apply(this.relativize(pFolder, p_230386_))));
@@ -348,6 +373,5 @@ public class StructureTemplateManager {
         InputStream open() throws IOException;
     }
 
-    static record Source(Function<ResourceLocation, Optional<StructureTemplate>> loader, Supplier<Stream<ResourceLocation>> lister) {
-    }
+    static record Source(Function<ResourceLocation, Optional<StructureTemplate>> loader, Supplier<Stream<ResourceLocation>> lister) {}
 }

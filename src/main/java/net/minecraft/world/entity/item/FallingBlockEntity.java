@@ -1,8 +1,7 @@
 package net.minecraft.world.entity.item;
 
 import com.mojang.logging.LogUtils;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
+
 import net.minecraft.CrashReportCategory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -40,9 +39,14 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.SectorVec3;
+import net.minecraft.world.phys.Vec3;
+
 import org.slf4j.Logger;
+
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
 
 public class FallingBlockEntity extends Entity {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -53,8 +57,7 @@ public class FallingBlockEntity extends Entity {
     private boolean hurtEntities;
     private int fallDamageMax = 40;
     private float fallDamagePerDistance;
-    @Nullable
-    public CompoundTag blockData;
+    @Nullable public CompoundTag blockData;
     protected static final EntityDataAccessor<BlockPos> DATA_START_POS = SynchedEntityData.defineId(FallingBlockEntity.class, EntityDataSerializers.BLOCK_POS);
 
     public FallingBlockEntity(EntityType<? extends FallingBlockEntity> pEntityType, Level pLevel) {
@@ -72,11 +75,9 @@ public class FallingBlockEntity extends Entity {
     }
 
     public static FallingBlockEntity fall(Level pLevel, BlockPos pPos, BlockState pBlockState) {
-        FallingBlockEntity fallingblockentity = new FallingBlockEntity(pLevel, 0.5D,
-                (double) pPos.getY(), 0.5D,
-                pBlockState.hasProperty(BlockStateProperties.WATERLOGGED) ? pBlockState.setValue(BlockStateProperties.WATERLOGGED, Boolean.valueOf(false)) : pBlockState);
-        fallingblockentity.applyExactPosition(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(),
-                0.5D, (double) pPos.getY(), pPos.getZ(), 0.5D));
+        FallingBlockEntity fallingblockentity =
+                new FallingBlockEntity(pLevel, 0.5D, (double) pPos.getY(), 0.5D, pBlockState.hasProperty(BlockStateProperties.WATERLOGGED) ? pBlockState.setValue(BlockStateProperties.WATERLOGGED, Boolean.valueOf(false)) : pBlockState);
+        fallingblockentity.applyExactPosition(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY(), pPos.getZ(), 0.5D));
         fallingblockentity.setOldPosAndRot();
         fallingblockentity.setStartPos(pPos);
         pLevel.setBlock(pPos, pBlockState.getFluidState().createLegacyBlock(), 3);
@@ -228,9 +229,10 @@ public class FallingBlockEntity extends Entity {
                 }
 
                 float f = (float) Math.min(Mth.floor((float) i * this.fallDamagePerDistance), this.fallDamageMax);
-                this.getEntitiesInExactRange(Entity.class, this.getSectorBoundingBox(), predicate).forEach((p_149649_) -> {
-                    p_149649_.hurt(damagesource, f);
-                });
+                this.getEntitiesInExactRange(Entity.class, this.getSectorBoundingBox(), predicate)
+                        .forEach(p_149649_ -> {
+                            p_149649_.hurt(damagesource, f);
+                        });
                 boolean flag = this.blockState.is(BlockTags.ANVIL);
                 if (flag && f > 0.0F && this.random.nextFloat() < 0.05F + (float) i * 0.05F) {
                     BlockState blockstate = AnvilBlock.damage(this.blockState);

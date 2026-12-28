@@ -1,7 +1,5 @@
 package net.minecraft.world.inventory;
 
-import java.util.Map;
-import java.util.stream.Collectors;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -17,6 +15,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Map;
+import java.util.stream.Collectors;
+
 public class GrindstoneMenu extends AbstractContainerMenu {
     public static final int MAX_NAME_LENGTH = 35;
     public static final int INPUT_SLOT = 0;
@@ -27,12 +28,13 @@ public class GrindstoneMenu extends AbstractContainerMenu {
     private static final int USE_ROW_SLOT_START = 30;
     private static final int USE_ROW_SLOT_END = 39;
     private final Container resultSlots = new ResultContainer();
-    final Container repairSlots = new SimpleContainer(2) {
-        public void setChanged() {
-            super.setChanged();
-            GrindstoneMenu.this.slotsChanged(this);
-        }
-    };
+    final Container repairSlots =
+            new SimpleContainer(2) {
+                public void setChanged() {
+                    super.setChanged();
+                    GrindstoneMenu.this.slotsChanged(this);
+                }
+            };
     private final ContainerLevelAccess access;
 
     public GrindstoneMenu(int pContainerId, Inventory pPlayerInventory) {
@@ -42,60 +44,63 @@ public class GrindstoneMenu extends AbstractContainerMenu {
     public GrindstoneMenu(int pContainerId, Inventory pPlayerInventory, final ContainerLevelAccess pAccess) {
         super(MenuType.GRINDSTONE, pContainerId);
         this.access = pAccess;
-        this.addSlot(new Slot(this.repairSlots, 0, 49, 19) {
-            public boolean mayPlace(ItemStack p_39607_) {
-                return p_39607_.isDamageableItem() || p_39607_.is(Items.ENCHANTED_BOOK) || p_39607_.isEnchanted();
-            }
-        });
-        this.addSlot(new Slot(this.repairSlots, 1, 49, 40) {
-            public boolean mayPlace(ItemStack p_39616_) {
-                return p_39616_.isDamageableItem() || p_39616_.is(Items.ENCHANTED_BOOK) || p_39616_.isEnchanted();
-            }
-        });
-        this.addSlot(new Slot(this.resultSlots, 2, 129, 34) {
-            public boolean mayPlace(ItemStack p_39630_) {
-                return false;
-            }
-
-            public void onTake(Player p_150574_, ItemStack p_150575_) {
-                pAccess.execute((p_39634_, p_39635_) -> {
-                    if (p_39634_ instanceof ServerLevel) {
-                        ExperienceOrb.award((ServerLevel) p_39634_, Vec3.atCenterOf(p_39635_), this.getExperienceAmount(p_39634_));
+        this.addSlot(
+                new Slot(this.repairSlots, 0, 49, 19) {
+                    public boolean mayPlace(ItemStack p_39607_) {
+                        return p_39607_.isDamageableItem() || p_39607_.is(Items.ENCHANTED_BOOK) || p_39607_.isEnchanted();
                     }
-
-                    p_39634_.levelEvent(1042, p_39635_, 0);
                 });
-                GrindstoneMenu.this.repairSlots.setItem(0, ItemStack.EMPTY);
-                GrindstoneMenu.this.repairSlots.setItem(1, ItemStack.EMPTY);
-            }
-
-            private int getExperienceAmount(Level p_39632_) {
-                int l = 0;
-                l += this.getExperienceFromItem(GrindstoneMenu.this.repairSlots.getItem(0));
-                l += this.getExperienceFromItem(GrindstoneMenu.this.repairSlots.getItem(1));
-                if (l > 0) {
-                    int i1 = (int) Math.ceil((double) l / 2.0D);
-                    return i1 + p_39632_.random.nextInt(i1);
-                } else {
-                    return 0;
-                }
-            }
-
-            private int getExperienceFromItem(ItemStack p_39637_) {
-                int l = 0;
-                Map<Enchantment, Long> map = EnchantmentHelper.getEnchantments(p_39637_);
-
-                for (Map.Entry<Enchantment, Long> entry : map.entrySet()) {
-                    Enchantment enchantment = entry.getKey();
-                    Long integer = entry.getValue();
-                    if (!enchantment.isCurse()) {
-                        l += enchantment.getMinCost(integer);
+        this.addSlot(
+                new Slot(this.repairSlots, 1, 49, 40) {
+                    public boolean mayPlace(ItemStack p_39616_) {
+                        return p_39616_.isDamageableItem() || p_39616_.is(Items.ENCHANTED_BOOK) || p_39616_.isEnchanted();
                     }
-                }
+                });
+        this.addSlot(
+                new Slot(this.resultSlots, 2, 129, 34) {
+                    public boolean mayPlace(ItemStack p_39630_) {
+                        return false;
+                    }
 
-                return l;
-            }
-        });
+                    public void onTake(Player p_150574_, ItemStack p_150575_) {
+                        pAccess.execute((p_39634_, p_39635_) -> {
+                            if (p_39634_ instanceof ServerLevel) {
+                                ExperienceOrb.award((ServerLevel) p_39634_, Vec3.atCenterOf(p_39635_), this.getExperienceAmount(p_39634_));
+                            }
+
+                            p_39634_.levelEvent(1042, p_39635_, 0);
+                        });
+                        GrindstoneMenu.this.repairSlots.setItem(0, ItemStack.EMPTY);
+                        GrindstoneMenu.this.repairSlots.setItem(1, ItemStack.EMPTY);
+                    }
+
+                    private int getExperienceAmount(Level p_39632_) {
+                        int l = 0;
+                        l += this.getExperienceFromItem(GrindstoneMenu.this.repairSlots.getItem(0));
+                        l += this.getExperienceFromItem(GrindstoneMenu.this.repairSlots.getItem(1));
+                        if (l > 0) {
+                            int i1 = (int) Math.ceil((double) l / 2.0D);
+                            return i1 + p_39632_.random.nextInt(i1);
+                        } else {
+                            return 0;
+                        }
+                    }
+
+                    private int getExperienceFromItem(ItemStack p_39637_) {
+                        int l = 0;
+                        Map<Enchantment, Long> map = EnchantmentHelper.getEnchantments(p_39637_);
+
+                        for (Map.Entry<Enchantment, Long> entry : map.entrySet()) {
+                            Enchantment enchantment = entry.getKey();
+                            Long integer = entry.getValue();
+                            if (!enchantment.isCurse()) {
+                                l += enchantment.getMinCost(integer);
+                            }
+                        }
+
+                        return l;
+                    }
+                });
 
         for (int i = 0; i < 3; ++i) {
             for (int j = 0; j < 9; ++j) {
@@ -192,10 +197,12 @@ public class GrindstoneMenu extends AbstractContainerMenu {
         }
 
         itemstack.setCount(pCount);
-        Map<Enchantment, Long> map = EnchantmentHelper.getEnchantments(pStack).entrySet().stream().filter((p_39584_) -> {
-                                                                                                           return p_39584_.getKey().isCurse();
-                                                                                                       })
-                                                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        Map<Enchantment, Long> map =
+                EnchantmentHelper.getEnchantments(pStack).entrySet().stream()
+                        .filter(p_39584_ -> {
+                            return p_39584_.getKey().isCurse();
+                        })
+                        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
         EnchantmentHelper.setEnchantments(map, itemstack);
         itemstack.setRepairCost(0);
         if (itemstack.is(Items.ENCHANTED_BOOK) && map.size() == 0) {

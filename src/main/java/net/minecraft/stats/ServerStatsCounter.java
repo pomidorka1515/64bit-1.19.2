@@ -9,15 +9,10 @@ import com.google.gson.JsonPrimitive;
 import com.google.gson.internal.Streams;
 import com.google.gson.stream.JsonReader;
 import com.mojang.logging.LogUtils;
+
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import java.io.File;
-import java.io.IOException;
-import java.io.StringReader;
-import java.util.Iterator;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
@@ -27,8 +22,17 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+
 import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.StringReader;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 
 public class ServerStatsCounter extends StatsCounter {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -73,54 +77,68 @@ public class ServerStatsCounter extends StatsCounter {
         try {
             JsonReader jsonreader = new JsonReader(new StringReader(pJson));
 
-        label51: {
-            try {
-                jsonreader.setLenient(false);
-                JsonElement jsonelement = Streams.parse(jsonreader);
-                if (!jsonelement.isJsonNull()) {
-                    CompoundTag compoundtag = fromJson(jsonelement.getAsJsonObject());
-                    if (!compoundtag.contains("stats", 10)) {
-                        break label51;
-                    }
-
-                    CompoundTag compoundtag1 = compoundtag.getCompound("stats");
-                    Iterator iterator = compoundtag1.getAllKeys().iterator();
-
-                    while (true) {
-                        if (!iterator.hasNext()) {
+            label51:
+            {
+                try {
+                    jsonreader.setLenient(false);
+                    JsonElement jsonelement = Streams.parse(jsonreader);
+                    if (!jsonelement.isJsonNull()) {
+                        CompoundTag compoundtag = fromJson(jsonelement.getAsJsonObject());
+                        if (!compoundtag.contains("stats", 10)) {
                             break label51;
                         }
 
-                        String s = (String) iterator.next();
-                        if (compoundtag1.contains(s, 10)) {
-                            Util.ifElse(Registry.STAT_TYPE.getOptional(new ResourceLocation(s)), (p_12844_) -> {
-                                CompoundTag compoundtag2 = compoundtag1.getCompound(s);
+                        CompoundTag compoundtag1 = compoundtag.getCompound("stats");
+                        Iterator iterator = compoundtag1.getAllKeys().iterator();
 
-                                for (String s1 : compoundtag2.getAllKeys()) {
-                                    if (compoundtag2.contains(s1, 99)) {
-                                        Util.ifElse(this.getStat(p_12844_, s1), (p_144252_) -> { this.stats.put(p_144252_, compoundtag2.getInt(s1)); }, () -> { LOGGER.warn("Invalid statistic in {}: Don't know what {} is", this.file, s1); });
-                                    } else {
-                                        LOGGER.warn("Invalid statistic value in {}: Don't know what {} is for key {}", this.file, compoundtag2.get(s1), s1);
-                                    }
-                                } }, () -> { LOGGER.warn("Invalid statistic type in {}: Don't know what {} is", this.file, s); });
+                        while (true) {
+                            if (!iterator.hasNext()) {
+                                break label51;
+                            }
+
+                            String s = (String) iterator.next();
+                            if (compoundtag1.contains(s, 10)) {
+                                Util.ifElse(
+                                        Registry.STAT_TYPE.getOptional(new ResourceLocation(s)),
+                                        p_12844_ -> {
+                                            CompoundTag compoundtag2 = compoundtag1.getCompound(s);
+
+                                            for (String s1 : compoundtag2.getAllKeys()) {
+                                                if (compoundtag2.contains(s1, 99)) {
+                                                    Util.ifElse(
+                                                            this.getStat(p_12844_, s1),
+                                                            p_144252_ -> {
+                                                                this.stats.put(p_144252_, compoundtag2.getInt(s1));
+                                                            },
+                                                            () -> {
+                                                                LOGGER.warn("Invalid statistic in {}: Don't know what {} is", this.file, s1);
+                                                            });
+                                                } else {
+                                                    LOGGER.warn("Invalid statistic value in {}: Don't know what {} is for key {}", this.file, compoundtag2.get(s1), s1);
+                                                }
+                                            }
+                                        },
+                                        () -> {
+                                            LOGGER.warn("Invalid statistic type in {}: Don't know what {} is", this.file, s);
+                                        });
+                            }
                         }
                     }
+
+                    LOGGER.error("Unable to parse Stat data from {}", (Object) this.file);
+                } catch (Throwable throwable1) {
+                    try {
+                        jsonreader.close();
+                    } catch (Throwable throwable) {
+                        throwable1.addSuppressed(throwable);
+                    }
+
+                    throw throwable1;
                 }
 
-                LOGGER.error("Unable to parse Stat data from {}", (Object) this.file);
-            } catch (Throwable throwable1) {
-                try {
-                    jsonreader.close();
-                } catch (Throwable throwable) {
-                    throwable1.addSuppressed(throwable);
-                }
-
-                throw throwable1;
+                jsonreader.close();
+                return;
             }
-
-            jsonreader.close();
-            return;
-        }
 
             jsonreader.close();
         } catch (IOException | JsonParseException jsonparseexception) {
@@ -155,9 +173,12 @@ public class ServerStatsCounter extends StatsCounter {
 
         for (Object2IntMap.Entry<Stat<?>> entry : this.stats.object2IntEntrySet()) {
             Stat<?> stat = entry.getKey();
-            map.computeIfAbsent(stat.getType(), (p_12822_) -> {
-                   return new JsonObject();
-               }).addProperty(getKey(stat).toString(), entry.getIntValue());
+            map.computeIfAbsent(
+                            stat.getType(),
+                            p_12822_ -> {
+                                return new JsonObject();
+                            })
+                    .addProperty(getKey(stat).toString(), entry.getIntValue());
         }
 
         JsonObject jsonobject = new JsonObject();

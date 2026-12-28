@@ -3,9 +3,7 @@ package net.minecraft.world.entity.monster.piglin;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -67,7 +65,10 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraft.world.phys.Vec3;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
 
 public class PiglinAi {
     public static final int REPELLENT_DETECTION_RANGE_HORIZONTAL = 8;
@@ -127,45 +128,112 @@ public class PiglinAi {
     }
 
     private static void initCoreActivity(Brain<Piglin> pBrain) {
-        pBrain.addActivity(Activity.CORE, 0, ImmutableList.of(new LookAtTargetSink(45, 90), new MoveToTargetSink(), new InteractWithDoor(), babyAvoidNemesis(), avoidZombified(), new StopHoldingItemIfNoLongerAdmiring<>(), new StartAdmiringItemIfSeen<>(120), new StartCelebratingIfTargetDead(300, PiglinAi::wantsToDance), new StopBeingAngryIfTargetDead<>()));
+        pBrain.addActivity(
+                Activity.CORE,
+                0,
+                ImmutableList.of(
+                        new LookAtTargetSink(45, 90),
+                        new MoveToTargetSink(),
+                        new InteractWithDoor(),
+                        babyAvoidNemesis(),
+                        avoidZombified(),
+                        new StopHoldingItemIfNoLongerAdmiring<>(),
+                        new StartAdmiringItemIfSeen<>(120),
+                        new StartCelebratingIfTargetDead(300, PiglinAi::wantsToDance),
+                        new StopBeingAngryIfTargetDead<>()));
     }
 
     private static void initIdleActivity(Brain<Piglin> pBrain) {
-        pBrain.addActivity(Activity.IDLE, 10, ImmutableList.of(new SetEntityLookTarget(PiglinAi::isPlayerHoldingLovedItem, 14.0F), new StartAttacking<>(AbstractPiglin::isAdult, PiglinAi::findNearestValidAttackTarget), new RunIf<>(Piglin::canHunt, new StartHuntingHoglin<>()), avoidRepellent(), babySometimesRideBabyHoglin(), createIdleLookBehaviors(), createIdleMovementBehaviors(), new SetLookAndInteract(EntityType.PLAYER, 4)));
+        pBrain.addActivity(
+                Activity.IDLE,
+                10,
+                ImmutableList.of(
+                        new SetEntityLookTarget(PiglinAi::isPlayerHoldingLovedItem, 14.0F),
+                        new StartAttacking<>(AbstractPiglin::isAdult, PiglinAi::findNearestValidAttackTarget),
+                        new RunIf<>(Piglin::canHunt, new StartHuntingHoglin<>()),
+                        avoidRepellent(),
+                        babySometimesRideBabyHoglin(),
+                        createIdleLookBehaviors(),
+                        createIdleMovementBehaviors(),
+                        new SetLookAndInteract(EntityType.PLAYER, 4)));
     }
 
     private static void initFightActivity(Piglin pPiglin, Brain<Piglin> pBrain) {
-        pBrain.addActivityAndRemoveMemoryWhenStopped(Activity.FIGHT, 10, ImmutableList.<net.minecraft.world.entity.ai.behavior.Behavior<? super Piglin>>of(new StopAttackingIfTargetInvalid<Piglin>((p_34981_) -> {
-            return !isNearestValidAttackTarget(pPiglin, p_34981_);
-        }),
-                                                                                   new RunIf<>(PiglinAi::hasCrossbow, new BackUpIfTooClose<>(5, 0.75F)), new SetWalkTargetFromAttackTargetIfTargetOutOfReach(1.0F), new MeleeAttack(20), new CrossbowAttack(), new RememberIfHoglinWasKilled(), new EraseMemoryIf<>(PiglinAi::isNearZombified, MemoryModuleType.ATTACK_TARGET)),
+        pBrain.addActivityAndRemoveMemoryWhenStopped(
+                Activity.FIGHT,
+                10,
+                ImmutableList.<net.minecraft.world.entity.ai.behavior.Behavior<? super Piglin>>of(
+                        new StopAttackingIfTargetInvalid<Piglin>(p_34981_ -> {
+                            return !isNearestValidAttackTarget(pPiglin, p_34981_);
+                        }),
+                        new RunIf<>(PiglinAi::hasCrossbow, new BackUpIfTooClose<>(5, 0.75F)),
+                        new SetWalkTargetFromAttackTargetIfTargetOutOfReach(1.0F),
+                        new MeleeAttack(20),
+                        new CrossbowAttack(),
+                        new RememberIfHoglinWasKilled(),
+                        new EraseMemoryIf<>(PiglinAi::isNearZombified, MemoryModuleType.ATTACK_TARGET)),
                 MemoryModuleType.ATTACK_TARGET);
     }
 
     private static void initCelebrateActivity(Brain<Piglin> pBrain) {
-        pBrain.addActivityAndRemoveMemoryWhenStopped(Activity.CELEBRATE, 10, ImmutableList.of(avoidRepellent(), new SetEntityLookTarget(PiglinAi::isPlayerHoldingLovedItem, 14.0F), new StartAttacking<Piglin>(AbstractPiglin::isAdult, PiglinAi::findNearestValidAttackTarget), new RunIf<Piglin>((p_34804_) -> {
-            return !p_34804_.isDancing();
-        }, new GoToTargetLocation<>(MemoryModuleType.CELEBRATE_LOCATION, 2, 1.0F)), new RunIf<Piglin>(Piglin::isDancing, new GoToTargetLocation<>(MemoryModuleType.CELEBRATE_LOCATION, 4, 0.6F)), new RunOne<>(ImmutableList.of(Pair.of(new SetEntityLookTarget(EntityType.PIGLIN, 8.0F), 1), Pair.of(new RandomStroll(0.6F, 2, 1), 1), Pair.of(new DoNothing(10, 20), 1)))), MemoryModuleType.CELEBRATE_LOCATION);
+        pBrain.addActivityAndRemoveMemoryWhenStopped(
+                Activity.CELEBRATE,
+                10,
+                ImmutableList.of(
+                        avoidRepellent(),
+                        new SetEntityLookTarget(PiglinAi::isPlayerHoldingLovedItem, 14.0F),
+                        new StartAttacking<Piglin>(AbstractPiglin::isAdult, PiglinAi::findNearestValidAttackTarget),
+                        new RunIf<Piglin>(
+                                p_34804_ -> {
+                                    return !p_34804_.isDancing();
+                                },
+                                new GoToTargetLocation<>(MemoryModuleType.CELEBRATE_LOCATION, 2, 1.0F)),
+                        new RunIf<Piglin>(Piglin::isDancing, new GoToTargetLocation<>(MemoryModuleType.CELEBRATE_LOCATION, 4, 0.6F)),
+                        new RunOne<>(ImmutableList.of(Pair.of(new SetEntityLookTarget(EntityType.PIGLIN, 8.0F), 1), Pair.of(new RandomStroll(0.6F, 2, 1), 1), Pair.of(new DoNothing(10, 20), 1)))),
+                MemoryModuleType.CELEBRATE_LOCATION);
     }
 
     private static void initAdmireItemActivity(Brain<Piglin> pBrain) {
-        pBrain.addActivityAndRemoveMemoryWhenStopped(Activity.ADMIRE_ITEM, 10, ImmutableList.of(new GoToWantedItem<>(PiglinAi::isNotHoldingLovedItemInOffHand, 1.0F, true, 9), new StopAdmiringIfItemTooFarAway<>(9), new StopAdmiringIfTiredOfTryingToReachItem<>(200, 200)), MemoryModuleType.ADMIRING_ITEM);
+        pBrain.addActivityAndRemoveMemoryWhenStopped(
+                Activity.ADMIRE_ITEM,
+                10,
+                ImmutableList.of(new GoToWantedItem<>(PiglinAi::isNotHoldingLovedItemInOffHand, 1.0F, true, 9), new StopAdmiringIfItemTooFarAway<>(9), new StopAdmiringIfTiredOfTryingToReachItem<>(200, 200)),
+                MemoryModuleType.ADMIRING_ITEM);
     }
 
     private static void initRetreatActivity(Brain<Piglin> pBrain) {
-        pBrain.addActivityAndRemoveMemoryWhenStopped(Activity.AVOID, 10, ImmutableList.of(SetWalkTargetAwayFrom.entity(MemoryModuleType.AVOID_TARGET, 1.0F, 12, true), createIdleLookBehaviors(), createIdleMovementBehaviors(), new EraseMemoryIf<Piglin>(PiglinAi::wantsToStopFleeing, MemoryModuleType.AVOID_TARGET)), MemoryModuleType.AVOID_TARGET);
+        pBrain.addActivityAndRemoveMemoryWhenStopped(
+                Activity.AVOID,
+                10,
+                ImmutableList.of(
+                        SetWalkTargetAwayFrom.entity(MemoryModuleType.AVOID_TARGET, 1.0F, 12, true),
+                        createIdleLookBehaviors(),
+                        createIdleMovementBehaviors(),
+                        new EraseMemoryIf<Piglin>(PiglinAi::wantsToStopFleeing, MemoryModuleType.AVOID_TARGET)),
+                MemoryModuleType.AVOID_TARGET);
     }
 
     private static void initRideHoglinActivity(Brain<Piglin> pBrain) {
-        pBrain.addActivityAndRemoveMemoryWhenStopped(Activity.RIDE, 10, ImmutableList.of(new Mount<>(0.8F), new SetEntityLookTarget(PiglinAi::isPlayerHoldingLovedItem, 8.0F), new RunIf<>(Entity::isPassenger, createIdleLookBehaviors()), new DismountOrSkipMounting<>(8, PiglinAi::wantsToStopRiding)), MemoryModuleType.RIDE_TARGET);
+        pBrain.addActivityAndRemoveMemoryWhenStopped(
+                Activity.RIDE,
+                10,
+                ImmutableList.of(
+                        new Mount<>(0.8F), new SetEntityLookTarget(PiglinAi::isPlayerHoldingLovedItem, 8.0F), new RunIf<>(Entity::isPassenger, createIdleLookBehaviors()), new DismountOrSkipMounting<>(8, PiglinAi::wantsToStopRiding)),
+                MemoryModuleType.RIDE_TARGET);
     }
 
     private static RunOne<Piglin> createIdleLookBehaviors() {
-        return new RunOne<>(ImmutableList.of(Pair.of(new SetEntityLookTarget(EntityType.PLAYER, 8.0F), 1), Pair.of(new SetEntityLookTarget(EntityType.PIGLIN, 8.0F), 1), Pair.of(new SetEntityLookTarget(8.0F), 1), Pair.of(new DoNothing(30, 60), 1)));
+        return new RunOne<>(
+                ImmutableList.of(Pair.of(new SetEntityLookTarget(EntityType.PLAYER, 8.0F), 1), Pair.of(new SetEntityLookTarget(EntityType.PIGLIN, 8.0F), 1), Pair.of(new SetEntityLookTarget(8.0F), 1), Pair.of(new DoNothing(30, 60), 1)));
     }
 
     private static RunOne<Piglin> createIdleMovementBehaviors() {
-        return new RunOne<>(ImmutableList.of(Pair.of(new RandomStroll(0.6F), 2), Pair.of(InteractWith.of(EntityType.PIGLIN, 8, MemoryModuleType.INTERACTION_TARGET, 0.6F, 2), 2), Pair.of(new RunIf<>(PiglinAi::doesntSeeAnyPlayerHoldingLovedItem, new SetWalkTargetFromLookTarget(0.6F, 3)), 2), Pair.of(new DoNothing(30, 60), 1)));
+        return new RunOne<>(
+                ImmutableList.of(
+                        Pair.of(new RandomStroll(0.6F), 2),
+                        Pair.of(InteractWith.of(EntityType.PIGLIN, 8, MemoryModuleType.INTERACTION_TARGET, 0.6F, 2), 2),
+                        Pair.of(new RunIf<>(PiglinAi::doesntSeeAnyPlayerHoldingLovedItem, new SetWalkTargetFromLookTarget(0.6F, 3)), 2),
+                        Pair.of(new DoNothing(30, 60), 1)));
     }
 
     private static SetWalkTargetAwayFrom<BlockPos> avoidRepellent() {
@@ -325,7 +393,8 @@ public class PiglinAi {
 
     private static List<ItemStack> getBarterResponseItems(Piglin pPiglin) {
         LootTable loottable = pPiglin.level.getServer().getLootTables().get(BuiltInLootTables.PIGLIN_BARTERING);
-        List<ItemStack> list = loottable.getRandomItems((new LootContext.Builder((ServerLevel) pPiglin.level)).withParameter(LootContextParams.THIS_ENTITY, pPiglin).withRandom(pPiglin.level.random).create(LootContextParamSets.PIGLIN_BARTER));
+        List<ItemStack> list =
+                loottable.getRandomItems((new LootContext.Builder((ServerLevel) pPiglin.level)).withParameter(LootContextParams.THIS_ENTITY, pPiglin).withRandom(pPiglin.level.random).create(LootContextParamSets.PIGLIN_BARTER));
         return list;
     }
 
@@ -373,9 +442,10 @@ public class PiglinAi {
     }
 
     private static boolean isNearestValidAttackTarget(Piglin pPiglin, LivingEntity pTarget) {
-        return findNearestValidAttackTarget(pPiglin).filter((p_34887_) -> {
-                                                         return p_34887_ == pTarget;
-                                                     })
+        return findNearestValidAttackTarget(pPiglin)
+                .filter(p_34887_ -> {
+                    return p_34887_ == pTarget;
+                })
                 .isPresent();
     }
 
@@ -418,10 +488,12 @@ public class PiglinAi {
 
     public static void angerNearbyPiglins(Player pPlayer, boolean pAngerOnlyIfCanSee) {
         List<Piglin> list = pPlayer.level.getEntitiesOfClass(Piglin.class, pPlayer.exactBoundingBox().inflate(16.0D));
-        list.stream().filter(PiglinAi::isIdle).filter((p_34881_) -> {
-                                                  return !pAngerOnlyIfCanSee || BehaviorUtils.canSee(p_34881_, pPlayer);
-                                              })
-                .forEach((p_34872_) -> {
+        list.stream()
+                .filter(PiglinAi::isIdle)
+                .filter(p_34881_ -> {
+                    return !pAngerOnlyIfCanSee || BehaviorUtils.canSee(p_34881_, pPlayer);
+                })
+                .forEach(p_34872_ -> {
                     if (p_34872_.level.getGameRules().getBoolean(GameRules.RULE_UNIVERSAL_ANGER)) {
                         setAngerTargetToNearestTargetablePlayerIfFound(p_34872_, pPlayer);
                     } else {
@@ -461,11 +533,12 @@ public class PiglinAi {
                 brain.setMemoryWithExpiry(MemoryModuleType.ADMIRING_DISABLED, true, 400L);
             }
 
-            getAvoidTarget(pPiglin).ifPresent((p_34816_) -> {
-                if (p_34816_.getType() != pTarget.getType()) {
-                    brain.eraseMemory(MemoryModuleType.AVOID_TARGET);
-                }
-            });
+            getAvoidTarget(pPiglin)
+                    .ifPresent(p_34816_ -> {
+                        if (p_34816_.getType() != pTarget.getType()) {
+                            brain.eraseMemory(MemoryModuleType.AVOID_TARGET);
+                        }
+                    });
             if (pPiglin.isBaby()) {
                 brain.setMemoryWithExpiry(MemoryModuleType.AVOID_TARGET, pTarget, 100L);
                 if (Sensor.isEntityAttackableIgnoringLineOfSight(pPiglin, pTarget)) {
@@ -498,9 +571,11 @@ public class PiglinAi {
     }
 
     public static Optional<SoundEvent> getSoundForCurrentActivity(Piglin pPiglin) {
-        return pPiglin.getBrain().getActiveNonCoreActivity().map((p_34908_) -> {
-            return getSoundForActivity(pPiglin, p_34908_);
-        });
+        return pPiglin.getBrain()
+                .getActiveNonCoreActivity()
+                .map(p_34908_ -> {
+                    return getSoundForActivity(pPiglin, p_34908_);
+                });
     }
 
     private static SoundEvent getSoundForActivity(Piglin pPiglin, Activity pActivity) {
@@ -527,9 +602,11 @@ public class PiglinAi {
     }
 
     protected static boolean hasAnyoneNearbyHuntedRecently(Piglin pPiglin) {
-        return pPiglin.getBrain().hasMemoryValue(MemoryModuleType.HUNTED_RECENTLY) || getVisibleAdultPiglins(pPiglin).stream().anyMatch((p_34995_) -> {
-            return p_34995_.getBrain().hasMemoryValue(MemoryModuleType.HUNTED_RECENTLY);
-        });
+        return pPiglin.getBrain().hasMemoryValue(MemoryModuleType.HUNTED_RECENTLY)
+                || getVisibleAdultPiglins(pPiglin).stream()
+                        .anyMatch(p_34995_ -> {
+                            return p_34995_.getBrain().hasMemoryValue(MemoryModuleType.HUNTED_RECENTLY);
+                        });
     }
 
     private static List<AbstractPiglin> getVisibleAdultPiglins(Piglin pPiglin) {
@@ -561,19 +638,22 @@ public class PiglinAi {
     }
 
     protected static void broadcastAngerTarget(AbstractPiglin pPiglin, LivingEntity pTarget) {
-        getAdultPiglins(pPiglin).forEach((p_34890_) -> {
-            if (pTarget.getType() != EntityType.HOGLIN || p_34890_.canHunt() && ((Hoglin) pTarget).canBeHunted()) {
-                setAngerTargetIfCloserThanCurrent(p_34890_, pTarget);
-            }
-        });
+        getAdultPiglins(pPiglin)
+                .forEach(p_34890_ -> {
+                    if (pTarget.getType() != EntityType.HOGLIN || p_34890_.canHunt() && ((Hoglin) pTarget).canBeHunted()) {
+                        setAngerTargetIfCloserThanCurrent(p_34890_, pTarget);
+                    }
+                });
     }
 
     protected static void broadcastUniversalAnger(AbstractPiglin pPiglin) {
-        getAdultPiglins(pPiglin).forEach((p_34991_) -> {
-            getNearestVisibleTargetablePlayer(p_34991_).ifPresent((p_149964_) -> {
-                setAngerTarget(p_34991_, p_149964_);
-            });
-        });
+        getAdultPiglins(pPiglin)
+                .forEach(p_34991_ -> {
+                    getNearestVisibleTargetablePlayer(p_34991_)
+                            .ifPresent(p_149964_ -> {
+                                setAngerTarget(p_34991_, p_149964_);
+                            });
+                });
     }
 
     protected static void broadcastDontKillAnyMoreHoglinsForAWhile(Piglin pPiglin) {
@@ -624,10 +704,11 @@ public class PiglinAi {
     }
 
     private static void broadcastRetreat(Piglin pPiglin, LivingEntity pTarget) {
-        getVisibleAdultPiglins(pPiglin).stream().filter((p_34985_) -> {
-                                                     return p_34985_ instanceof Piglin;
-                                                 })
-                .forEach((p_34819_) -> {
+        getVisibleAdultPiglins(pPiglin).stream()
+                .filter(p_34985_ -> {
+                    return p_34985_ instanceof Piglin;
+                })
+                .forEach(p_34819_ -> {
                     retreatFromNearestTarget((Piglin) p_34819_, pTarget);
                 });
     }

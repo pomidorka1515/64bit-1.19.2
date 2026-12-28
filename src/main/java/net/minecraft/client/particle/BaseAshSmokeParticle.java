@@ -9,7 +9,23 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 public class BaseAshSmokeParticle extends TextureSheetParticle {
     private final SpriteSet sprites;
 
-    protected BaseAshSmokeParticle(ClientLevel pLevel, double pX, double pY, double pZ, float pXSeedMultiplier, float pYSpeedMultiplier, float pZSpeedMultiplier, double pXSpeed, double pYSpeed, double pZSpeed, float pQuadSizeMultiplier, SpriteSet pSprites, float pRColMultiplier, int pLifetime, float pGravity, boolean pHasPhysics) {
+    protected BaseAshSmokeParticle(
+            ClientLevel pLevel,
+            double pX,
+            double pY,
+            double pZ,
+            float pXSeedMultiplier,
+            float pYSpeedMultiplier,
+            float pZSpeedMultiplier,
+            double pXSpeed,
+            double pYSpeed,
+            double pZSpeed,
+            float pQuadSizeMultiplier,
+            SpriteSet pSprites,
+            float pRColMultiplier,
+            int pLifetime,
+            float pGravity,
+            boolean pHasPhysics) {
         super(pLevel, pX, pY, pZ, 0.0D, 0.0D, 0.0D);
         this.friction = 0.96F;
         this.gravity = pGravity;

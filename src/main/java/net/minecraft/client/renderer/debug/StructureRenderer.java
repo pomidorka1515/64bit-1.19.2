@@ -3,8 +3,7 @@ package net.minecraft.client.renderer.debug;
 import com.google.common.collect.Maps;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import java.util.List;
-import java.util.Map;
+
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -16,6 +15,9 @@ import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
+import java.util.Map;
 
 @OnlyIn(Dist.CLIENT)
 public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -39,7 +41,22 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
         if (this.postMainBoxes.containsKey(dimensiontype)) {
             for (BoundingBox boundingbox : this.postMainBoxes.get(dimensiontype).values()) {
                 if (blockpos.closerThan(boundingbox.getCenter(), 500.0D)) {
-                    LevelRenderer.renderLineBox(pPoseStack, vertexconsumer, relative.relativeX(boundingbox.minX()), relative.relativeY(boundingbox.minY()), relative.relativeZ(boundingbox.minZ()), relative.relativeX(boundingbox.maxX()) + 1, relative.relativeY(boundingbox.maxY()) + 1, relative.relativeZ(boundingbox.maxZ()) + 1, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F);
+                    LevelRenderer.renderLineBox(
+                            pPoseStack,
+                            vertexconsumer,
+                            relative.relativeX(boundingbox.minX()),
+                            relative.relativeY(boundingbox.minY()),
+                            relative.relativeZ(boundingbox.minZ()),
+                            relative.relativeX(boundingbox.maxX()) + 1,
+                            relative.relativeY(boundingbox.maxY()) + 1,
+                            relative.relativeZ(boundingbox.maxZ()) + 1,
+                            1.0F,
+                            1.0F,
+                            1.0F,
+                            1.0F,
+                            1.0F,
+                            1.0F,
+                            1.0F);
                 }
             }
         }
@@ -51,9 +68,39 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
                 Boolean obool = this.startPiecesMap.get(dimensiontype).get(s);
                 if (blockpos.closerThan(boundingbox1.getCenter(), 500.0D)) {
                     if (obool) {
-                        LevelRenderer.renderLineBox(pPoseStack, vertexconsumer, relative.relativeX(boundingbox1.minX()), relative.relativeY(boundingbox1.minY()), relative.relativeZ(boundingbox1.minZ()), relative.relativeX(boundingbox1.maxX()) + 1, relative.relativeY(boundingbox1.maxY()) + 1, relative.relativeZ(boundingbox1.maxZ()) + 1, 0.0F, 1.0F, 0.0F, 1.0F, 0.0F, 1.0F, 0.0F);
+                        LevelRenderer.renderLineBox(
+                                pPoseStack,
+                                vertexconsumer,
+                                relative.relativeX(boundingbox1.minX()),
+                                relative.relativeY(boundingbox1.minY()),
+                                relative.relativeZ(boundingbox1.minZ()),
+                                relative.relativeX(boundingbox1.maxX()) + 1,
+                                relative.relativeY(boundingbox1.maxY()) + 1,
+                                relative.relativeZ(boundingbox1.maxZ()) + 1,
+                                0.0F,
+                                1.0F,
+                                0.0F,
+                                1.0F,
+                                0.0F,
+                                1.0F,
+                                0.0F);
                     } else {
-                        LevelRenderer.renderLineBox(pPoseStack, vertexconsumer, relative.relativeX(boundingbox1.minX()), relative.relativeY(boundingbox1.minY()), relative.relativeZ(boundingbox1.minZ()), relative.relativeX(boundingbox1.maxX()) + 1, relative.relativeY(boundingbox1.maxY()) + 1, relative.relativeZ(boundingbox1.maxZ()) + 1, 0.0F, 0.0F, 1.0F, 1.0F, 0.0F, 0.0F, 1.0F);
+                        LevelRenderer.renderLineBox(
+                                pPoseStack,
+                                vertexconsumer,
+                                relative.relativeX(boundingbox1.minX()),
+                                relative.relativeY(boundingbox1.minY()),
+                                relative.relativeZ(boundingbox1.minZ()),
+                                relative.relativeX(boundingbox1.maxX()) + 1,
+                                relative.relativeY(boundingbox1.maxY()) + 1,
+                                relative.relativeZ(boundingbox1.maxZ()) + 1,
+                                0.0F,
+                                0.0F,
+                                1.0F,
+                                1.0F,
+                                0.0F,
+                                0.0F,
+                                1.0F);
                     }
                 }
             }

@@ -2,8 +2,7 @@ package net.minecraft.world.level.block.piston;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.List;
-import java.util.Map;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -35,6 +34,9 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.List;
+import java.util.Map;
 
 public class PistonBaseBlock extends DirectionalBlock {
     public static final BooleanProperty EXTENDED = BlockStateProperties.EXTENDED;
@@ -198,7 +200,10 @@ public class PistonBaseBlock extends DirectionalBlock {
                 }
 
                 if (!flag1) {
-                    if (pId != 1 || blockstate1.isAir() || !isPushable(blockstate1, pLevel, blockpos, direction.getOpposite(), false, direction) || blockstate1.getPistonPushReaction() != PushReaction.NORMAL && !blockstate1.is(Blocks.PISTON) && !blockstate1.is(Blocks.STICKY_PISTON)) {
+                    if (pId != 1
+                            || blockstate1.isAir()
+                            || !isPushable(blockstate1, pLevel, blockpos, direction.getOpposite(), false, direction)
+                            || blockstate1.getPistonPushReaction() != PushReaction.NORMAL && !blockstate1.is(Blocks.PISTON) && !blockstate1.is(Blocks.STICKY_PISTON)) {
                         pLevel.removeBlock(pPos.relative(direction), false);
                     } else {
                         this.moveBlocks(pLevel, pPos, direction, false);

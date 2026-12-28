@@ -4,23 +4,28 @@ import com.google.common.collect.Queues;
 import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Quaternion;
-import java.util.Deque;
+
 import net.minecraft.Util;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Deque;
+
 @OnlyIn(Dist.CLIENT)
 public class PoseStack {
     // Stack-local, not global: nested renderers and separate stacks cannot alias.
     private final Deque<PoseStack.Pose> freePoses = Queues.newArrayDeque();
-    private final Deque<PoseStack.Pose> poseStack = Util.make(Queues.newArrayDeque(), (p_85848_) -> {
-        Matrix4f matrix4f = new Matrix4f();
-        matrix4f.setIdentity();
-        Matrix3f matrix3f = new Matrix3f();
-        matrix3f.setIdentity();
-        p_85848_.add(new PoseStack.Pose(matrix4f, matrix3f));
-    });
+    private final Deque<PoseStack.Pose> poseStack =
+            Util.make(
+                    Queues.newArrayDeque(),
+                    p_85848_ -> {
+                        Matrix4f matrix4f = new Matrix4f();
+                        matrix4f.setIdentity();
+                        Matrix3f matrix3f = new Matrix3f();
+                        matrix3f.setIdentity();
+                        p_85848_.add(new PoseStack.Pose(matrix4f, matrix3f));
+                    });
 
     public void translate(double pX, double pY, double pZ) {
         PoseStack.Pose posestack$pose = this.poseStack.getLast();

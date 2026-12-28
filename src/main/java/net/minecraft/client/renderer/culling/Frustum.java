@@ -2,7 +2,7 @@ package net.minecraft.client.renderer.culling;
 
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector4f;
-import java.util.IdentityHashMap;
+
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.CameraRelativePosition;
 import net.minecraft.core.BlockPos;
@@ -14,6 +14,8 @@ import net.minecraft.world.phys.SectorAABB;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.IdentityHashMap;
 
 @OnlyIn(Dist.CLIENT)
 public class Frustum {
@@ -30,6 +32,7 @@ public class Frustum {
     private RenderOrigin lastOrigin;
     private OriginOffset lastOffset;
     private Object classificationToken = new Object();
+
     // Subtract exact camera bases before narrowing local distances to float.
 
     public Frustum(Matrix4f pProjection, Matrix4f pFrustum) {
@@ -74,14 +77,9 @@ public class Frustum {
         this.resetOriginOffsets();
     }
 
-    /**
-    * Prepares the frustum from the exact camera position.  The legacy double
-    * overload remains for ordinary cameras, while sector cameras retain their
-    * integral X/Z coordinates all the way through culling.
-    */
+    /** Prepares the frustum from the exact camera position. The legacy double overload remains for ordinary cameras, while sector cameras retain their integral X/Z coordinates all the way through culling. */
     public void prepare(Camera camera) {
-        if (camera == null)
-            throw new NullPointerException("camera");
+        if (camera == null) throw new NullPointerException("camera");
         if (camera.getExactPosition() != null) {
             this.cameraRelativePosition = CameraRelativePosition.of(camera.getExactPosition());
             this.camX = camera.getExactPosition().subX();
@@ -121,9 +119,7 @@ public class Frustum {
     }
 
     public SectionBounds createSectionBounds(BlockPos position) {
-        return new SectionBounds(this.renderOrigin, position,
-                WorldBounds.signedDifferenceAsLong(position.getX(), this.renderOrigin.x()), position.getY(),
-                WorldBounds.signedDifferenceAsLong(position.getZ(), this.renderOrigin.z()));
+        return new SectionBounds(this.renderOrigin, position, WorldBounds.signedDifferenceAsLong(position.getX(), this.renderOrigin.x()), position.getY(), WorldBounds.signedDifferenceAsLong(position.getZ(), this.renderOrigin.z()));
     }
 
     private record OriginOffset(long x, long z) {}
@@ -132,8 +128,7 @@ public class Frustum {
         if (this.lastOrigin == origin) return this.lastOffset;
         OriginOffset offset = this.originOffsets.get(origin);
         if (offset == null) {
-            offset = new OriginOffset(WorldBounds.signedDifferenceAsLong(origin.x(), this.cameraRelativePosition.baseX()),
-                    WorldBounds.signedDifferenceAsLong(origin.z(), this.cameraRelativePosition.baseZ()));
+            offset = new OriginOffset(WorldBounds.signedDifferenceAsLong(origin.x(), this.cameraRelativePosition.baseX()), WorldBounds.signedDifferenceAsLong(origin.z(), this.cameraRelativePosition.baseZ()));
             this.originOffsets.put(origin, offset);
         }
         this.lastOrigin = origin;
@@ -148,9 +143,7 @@ public class Frustum {
         // local bounds to avoid overflow. Unusual distant caches use the exact
         // fallback so that a later teleport can still bring them into view.
         long span = WorldBounds.MAX_SAFE_LOCAL_SPAN;
-        if (offset.x < -span * 2 || offset.x > span * 2 || offset.z < -span * 2 || offset.z > span * 2
-                || bounds.x < -span || bounds.x > span || bounds.z < -span || bounds.z > span)
-            return this.isRenderSectionVisible(bounds.position);
+        if (offset.x < -span * 2 || offset.x > span * 2 || offset.z < -span * 2 || offset.z > span * 2 || bounds.x < -span || bounds.x > span || bounds.z < -span || bounds.z > span) return this.isRenderSectionVisible(bounds.position);
         long dx = bounds.x + offset.x;
         long dz = bounds.z + offset.z;
         if (dx < -span || dx > span || dz < -span || dz > span) return false;
@@ -166,10 +159,8 @@ public class Frustum {
         float y = (float) this.cameraRelativePosition.relativeY(bounds.y);
         float z = (float) ((double) dz - this.cameraRelativePosition.fractionZ());
         // Narrow each endpoint independently, matching the exact fallback.
-        return this.sectionInFrustum(x, y, z,
-                (float) ((double) dx - this.cameraRelativePosition.fractionX() + 16.0D),
-                (float) (this.cameraRelativePosition.relativeY(bounds.y) + 16.0D),
-                (float) ((double) dz - this.cameraRelativePosition.fractionZ() + 16.0D));
+        return this.sectionInFrustum(
+                x, y, z, (float) ((double) dx - this.cameraRelativePosition.fractionX() + 16.0D), (float) (this.cameraRelativePosition.relativeY(bounds.y) + 16.0D), (float) ((double) dz - this.cameraRelativePosition.fractionZ() + 16.0D));
     }
 
     private int classifyTile(RenderOrigin.Tile tile, OriginOffset offset) {
@@ -184,11 +175,9 @@ public class Frustum {
         for (int i = 0; i < 24; i += 4) {
             float a = this.sectionPlanes[i], b = this.sectionPlanes[i + 1];
             float c = this.sectionPlanes[i + 2], d = this.sectionPlanes[i + 3];
-            float far = a * (a >= 0 ? maxX : minX) + b * (b >= 0 ? maxY : minY)
-                    + c * (c >= 0 ? maxZ : minZ) + d;
+            float far = a * (a >= 0 ? maxX : minX) + b * (b >= 0 ? maxY : minY) + c * (c >= 0 ? maxZ : minZ) + d;
             if (!(far > 0)) return -1;
-            float near = a * (a >= 0 ? minX : maxX) + b * (b >= 0 ? minY : maxY)
-                    + c * (c >= 0 ? minZ : maxZ) + d;
+            float near = a * (a >= 0 ? minX : maxX) + b * (b >= 0 ? minY : maxY) + c * (c >= 0 ? minZ : maxZ) + d;
             if (!(near > 0)) inside = false;
         }
         return inside ? 1 : 0;
@@ -208,8 +197,7 @@ public class Frustum {
 
     private static boolean sectionPlane(float[] p, int i, float x, float y, float z, float xx, float yy, float zz) {
         if (p[i] * x + p[i + 1] * y + p[i + 2] * z + p[i + 3] > 0.0F) return true;
-        return p[i] * (p[i] >= 0 ? xx : x) + p[i + 1] * (p[i + 1] >= 0 ? yy : y)
-                + p[i + 2] * (p[i + 2] >= 0 ? zz : z) + p[i + 3] > 0.0F;
+        return p[i] * (p[i] >= 0 ? xx : x) + p[i + 1] * (p[i + 1] >= 0 ? yy : y) + p[i + 2] * (p[i + 2] >= 0 ? zz : z) + p[i + 3] > 0.0F;
     }
 
     private void calculateFrustum(Matrix4f pProjection, Matrix4f pFrustumMatrix) {
@@ -239,8 +227,7 @@ public class Frustum {
     }
 
     public boolean isVisible(AABB pAabb) {
-        if (pAabb.getSectorBounds() != null)
-            return this.isVisible(pAabb.getSectorBounds());
+        if (pAabb.getSectorBounds() != null) return this.isVisible(pAabb.getSectorBounds());
         long minBlockX = Mth.lfloor(pAabb.minX);
         int minBlockY = Mth.floor(pAabb.minY);
         long minBlockZ = Mth.lfloor(pAabb.minZ);
@@ -258,26 +245,19 @@ public class Frustum {
 
     /** Tests an exact X/Z box without reconstructing its endpoints as doubles. */
     public boolean isVisible(SectorAABB box) {
-        if (box == null)
-            throw new NullPointerException("box");
+        if (box == null) throw new NullPointerException("box");
         return this.cubeInFrustumLocal(
-                relativeX(box.minBlockX(), box.minSubX()), box.minY() - this.camY,
-                relativeZ(box.minBlockZ(), box.minSubZ()), relativeX(box.maxBlockX(), box.maxSubX()),
-                box.maxY() - this.camY, relativeZ(box.maxBlockZ(), box.maxSubZ()));
+                relativeX(box.minBlockX(), box.minSubX()), box.minY() - this.camY, relativeZ(box.minBlockZ(), box.minSubZ()), relativeX(box.maxBlockX(), box.maxSubX()), box.maxY() - this.camY, relativeZ(box.maxBlockZ(), box.maxSubZ()));
     }
 
     /** Tests a block-local shape at an exact block position. */
     public boolean isVisible(BlockPos blockPos, AABB localShape) {
-        if (blockPos == null)
-            throw new NullPointerException("blockPos");
-        if (localShape == null)
-            throw new NullPointerException("localShape");
+        if (blockPos == null) throw new NullPointerException("blockPos");
+        if (localShape == null) throw new NullPointerException("localShape");
         double x = this.cameraRelativePosition.relativeX(blockPos.getX());
         double y = relativeY(blockPos.getY());
         double z = this.cameraRelativePosition.relativeZ(blockPos.getZ());
-        return this.cubeInFrustumLocal(
-                x + localShape.minX, y + localShape.minY, z + localShape.minZ,
-                x + localShape.maxX, y + localShape.maxY, z + localShape.maxZ);
+        return this.cubeInFrustumLocal(x + localShape.minX, y + localShape.minY, z + localShape.minZ, x + localShape.maxX, y + localShape.maxY, z + localShape.maxZ);
     }
 
     public boolean isChunkVisible(Int1088 chunkX, int originBlockY, Int1088 chunkZ) {
@@ -295,8 +275,7 @@ public class Frustum {
 
         long dx = WorldBounds.signedDifferenceAsLong(blockMinX, this.cameraRelativePosition.baseX());
         long dz = WorldBounds.signedDifferenceAsLong(blockMinZ, this.cameraRelativePosition.baseZ());
-        if (dx < -WorldBounds.MAX_SAFE_LOCAL_SPAN || dx > WorldBounds.MAX_SAFE_LOCAL_SPAN
-                || dz < -WorldBounds.MAX_SAFE_LOCAL_SPAN || dz > WorldBounds.MAX_SAFE_LOCAL_SPAN) {
+        if (dx < -WorldBounds.MAX_SAFE_LOCAL_SPAN || dx > WorldBounds.MAX_SAFE_LOCAL_SPAN || dz < -WorldBounds.MAX_SAFE_LOCAL_SPAN || dz > WorldBounds.MAX_SAFE_LOCAL_SPAN) {
             return false;
         }
 
@@ -348,15 +327,11 @@ public class Frustum {
         return true;
     }
 
-    static boolean planeIntersectsBox(Vector4f plane, float minX, float minY, float minZ,
-            float maxX, float maxY, float maxZ) {
+    static boolean planeIntersectsBox(Vector4f plane, float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
         // The support vertex maximizes the dot product. Retain the eight-corner
         // path for non-finite inputs/NaN arithmetic and inverted legacy boxes.
-        if (minX <= maxX && minY <= maxY && minZ <= maxZ
-                && Float.isFinite(minX) && Float.isFinite(minY) && Float.isFinite(minZ)
-                && Float.isFinite(maxX) && Float.isFinite(maxY) && Float.isFinite(maxZ)) {
-            float distance = dotPoint(plane, plane.x() >= 0 ? maxX : minX,
-                    plane.y() >= 0 ? maxY : minY, plane.z() >= 0 ? maxZ : minZ);
+        if (minX <= maxX && minY <= maxY && minZ <= maxZ && Float.isFinite(minX) && Float.isFinite(minY) && Float.isFinite(minZ) && Float.isFinite(maxX) && Float.isFinite(maxY) && Float.isFinite(maxZ)) {
+            float distance = dotPoint(plane, plane.x() >= 0 ? maxX : minX, plane.y() >= 0 ? maxY : minY, plane.z() >= 0 ? maxZ : minZ);
             if (!Float.isNaN(distance)) return distance > 0.0F;
         }
         return dotPoint(plane, minX, minY, minZ) > 0.0F

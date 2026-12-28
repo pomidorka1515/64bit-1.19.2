@@ -13,8 +13,7 @@ public class BannerPatternTags {
     public static final TagKey<BannerPattern> PATTERN_ITEM_GLOBE = create("pattern_item/globe");
     public static final TagKey<BannerPattern> PATTERN_ITEM_PIGLIN = create("pattern_item/piglin");
 
-    private BannerPatternTags() {
-    }
+    private BannerPatternTags() {}
 
     private static TagKey<BannerPattern> create(String pName) {
         return TagKey.create(Registry.BANNER_PATTERN_REGISTRY, new ResourceLocation(pName));

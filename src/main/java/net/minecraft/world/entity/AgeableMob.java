@@ -1,6 +1,5 @@
 package net.minecraft.world.entity;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -10,6 +9,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+
+import javax.annotation.Nullable;
 
 public abstract class AgeableMob extends PathfinderMob {
     private static final EntityDataAccessor<Boolean> DATA_BABY_ID = SynchedEntityData.defineId(AgeableMob.class, EntityDataSerializers.BOOLEAN);
@@ -116,8 +117,15 @@ public abstract class AgeableMob extends PathfinderMob {
         if (this.level.isClientSide) {
             if (this.forcedAgeTimer > 0) {
                 if (this.forcedAgeTimer % 4 == 0) {
-                    this.level.addParticle(ParticleTypes.HAPPY_VILLAGER, this.particlePosition((2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth(), this.random.nextDouble() * (double) this.getBbHeight() + 0.5D, (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth()),
-                            0.0D, 0.0D, 0.0D);
+                    this.level.addParticle(
+                            ParticleTypes.HAPPY_VILLAGER,
+                            this.particlePosition(
+                                    (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth(),
+                                    this.random.nextDouble() * (double) this.getBbHeight() + 0.5D,
+                                    (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth()),
+                            0.0D,
+                            0.0D,
+                            0.0D);
                 }
 
                 --this.forcedAgeTimer;
@@ -134,8 +142,7 @@ public abstract class AgeableMob extends PathfinderMob {
         }
     }
 
-    protected void ageBoundaryReached() {
-    }
+    protected void ageBoundaryReached() {}
 
     public boolean isBaby() {
         return this.getAge() < 0;

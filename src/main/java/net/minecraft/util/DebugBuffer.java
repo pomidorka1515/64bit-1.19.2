@@ -1,6 +1,7 @@
 package net.minecraft.util;
 
 import com.google.common.collect.ImmutableList;
+
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReferenceArray;

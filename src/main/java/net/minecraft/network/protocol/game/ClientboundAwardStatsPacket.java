@@ -2,12 +2,14 @@ package net.minecraft.network.protocol.game;
 
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import java.util.Map;
+
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.stats.Stat;
 import net.minecraft.stats.StatType;
+
+import java.util.Map;
 
 public class ClientboundAwardStatsPacket implements Packet<ClientGamePacketListener> {
     private final Object2IntMap<Stat<?>> stats;
@@ -17,10 +19,14 @@ public class ClientboundAwardStatsPacket implements Packet<ClientGamePacketListe
     }
 
     public ClientboundAwardStatsPacket(FriendlyByteBuf pBuffer) {
-        this.stats = pBuffer.readMap(Object2IntOpenHashMap::new, (p_237577_) -> {
-            StatType<?> stattype = p_237577_.readById(Registry.STAT_TYPE);
-            return readStatCap(pBuffer, stattype);
-        }, FriendlyByteBuf::readVarInt);
+        this.stats =
+                pBuffer.readMap(
+                        Object2IntOpenHashMap::new,
+                        p_237577_ -> {
+                            StatType<?> stattype = p_237577_.readById(Registry.STAT_TYPE);
+                            return readStatCap(pBuffer, stattype);
+                        },
+                        FriendlyByteBuf::readVarInt);
     }
 
     private static <T> Stat<T> readStatCap(FriendlyByteBuf pBuffer, StatType<T> pStatType) {

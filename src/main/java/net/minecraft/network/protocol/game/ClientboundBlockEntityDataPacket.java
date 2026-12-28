@@ -1,7 +1,5 @@
 package net.minecraft.network.protocol.game;
 
-import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
@@ -10,11 +8,14 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
+import java.util.function.Function;
+
+import javax.annotation.Nullable;
+
 public class ClientboundBlockEntityDataPacket implements Packet<ClientGamePacketListener> {
     private final BlockPos pos;
     private final BlockEntityType<?> type;
-    @Nullable
-    private final CompoundTag tag;
+    @Nullable private final CompoundTag tag;
 
     public static ClientboundBlockEntityDataPacket create(BlockEntity pBlockEntity, Function<BlockEntity, CompoundTag> pTagGetter) {
         return new ClientboundBlockEntityDataPacket(pBlockEntity.getBlockPos(), pBlockEntity.getType(), pTagGetter.apply(pBlockEntity));

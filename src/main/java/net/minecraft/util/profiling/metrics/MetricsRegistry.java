@@ -5,33 +5,36 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.WeakHashMap;
 import java.util.stream.Collectors;
+
 import javax.annotation.Nullable;
 
 public class MetricsRegistry {
     public static final MetricsRegistry INSTANCE = new MetricsRegistry();
     private final WeakHashMap<ProfilerMeasured, Void> measuredInstances = new WeakHashMap<>();
 
-    private MetricsRegistry() {
-    }
+    private MetricsRegistry() {}
 
     public void add(ProfilerMeasured pKey) {
         this.measuredInstances.put(pKey, (Void) null);
     }
 
     public List<MetricSampler> getRegisteredSamplers() {
-        Map<String, List<MetricSampler>> map = this.measuredInstances.keySet().stream().flatMap((p_146079_) -> {
-                                                                                           return p_146079_.profiledMetrics().stream();
-                                                                                       })
-                                                       .collect(Collectors.groupingBy(MetricSampler::getName));
+        Map<String, List<MetricSampler>> map =
+                this.measuredInstances.keySet().stream()
+                        .flatMap(p_146079_ -> {
+                            return p_146079_.profiledMetrics().stream();
+                        })
+                        .collect(Collectors.groupingBy(MetricSampler::getName));
         return aggregateDuplicates(map);
     }
 
     private static List<MetricSampler> aggregateDuplicates(Map<String, List<MetricSampler>> pSamplers) {
-        return pSamplers.entrySet().stream().map((p_146075_) -> {
-                                                String s = p_146075_.getKey();
-                                                List<MetricSampler> list = p_146075_.getValue();
-                                                return (MetricSampler) (list.size() > 1 ? new MetricsRegistry.AggregatedMetricSampler(s, list) : list.get(0));
-                                            })
+        return pSamplers.entrySet().stream()
+                .map(p_146075_ -> {
+                    String s = p_146075_.getKey();
+                    List<MetricSampler> list = p_146075_.getValue();
+                    return (MetricSampler) (list.size() > 1 ? new MetricsRegistry.AggregatedMetricSampler(s, list) : list.get(0));
+                })
                 .collect(Collectors.toList());
     }
 
@@ -39,15 +42,25 @@ public class MetricsRegistry {
         private final List<MetricSampler> delegates;
 
         AggregatedMetricSampler(String pName, List<MetricSampler> pDelegates) {
-            super(pName, pDelegates.get(0).getCategory(), () -> { return averageValueFromDelegates(pDelegates); }, () -> { beforeTick(pDelegates); }, thresholdTest(pDelegates));
+            super(
+                    pName,
+                    pDelegates.get(0).getCategory(),
+                    () -> {
+                        return averageValueFromDelegates(pDelegates);
+                    },
+                    () -> {
+                        beforeTick(pDelegates);
+                    },
+                    thresholdTest(pDelegates));
             this.delegates = pDelegates;
         }
 
         private static MetricSampler.ThresholdTest thresholdTest(List<MetricSampler> pSamplers) {
-            return (p_146091_) -> {
-                return pSamplers.stream().anyMatch((p_146086_) -> {
-                    return p_146086_.thresholdTest != null ? p_146086_.thresholdTest.test(p_146091_) : false;
-                });
+            return p_146091_ -> {
+                return pSamplers.stream()
+                        .anyMatch(p_146086_ -> {
+                            return p_146086_.thresholdTest != null ? p_146086_.thresholdTest.test(p_146091_) : false;
+                        });
             };
         }
 

@@ -4,6 +4,7 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSyntaxException;
+
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -66,13 +67,13 @@ public class SetContainerLootTable extends LootItemConditionalFunction {
     }
 
     public static LootItemConditionalFunction.Builder<?> withLootTable(BlockEntityType<?> p_193050_, ResourceLocation p_193051_) {
-        return simpleBuilder((p_193064_) -> {
+        return simpleBuilder(p_193064_ -> {
             return new SetContainerLootTable(p_193064_, p_193051_, 0L, p_193050_);
         });
     }
 
     public static LootItemConditionalFunction.Builder<?> withLootTable(BlockEntityType<?> p_193053_, ResourceLocation p_193054_, long p_193055_) {
-        return simpleBuilder((p_193060_) -> {
+        return simpleBuilder(p_193060_ -> {
             return new SetContainerLootTable(p_193060_, p_193054_, p_193055_, p_193053_);
         });
     }
@@ -91,9 +92,12 @@ public class SetContainerLootTable extends LootItemConditionalFunction {
             ResourceLocation resourcelocation = new ResourceLocation(GsonHelper.getAsString(pObject, "name"));
             long i = GsonHelper.getAsLong(pObject, "seed", 0L);
             ResourceLocation resourcelocation1 = new ResourceLocation(GsonHelper.getAsString(pObject, "type"));
-            BlockEntityType<?> blockentitytype = Registry.BLOCK_ENTITY_TYPE.getOptional(resourcelocation1).orElseThrow(() -> {
-                return new JsonSyntaxException("Unknown block entity type id '" + resourcelocation1 + "'");
-            });
+            BlockEntityType<?> blockentitytype =
+                    Registry.BLOCK_ENTITY_TYPE
+                            .getOptional(resourcelocation1)
+                            .orElseThrow(() -> {
+                                return new JsonSyntaxException("Unknown block entity type id '" + resourcelocation1 + "'");
+                            });
             return new SetContainerLootTable(pConditions, resourcelocation, i, blockentitytype);
         }
     }

@@ -6,8 +6,7 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSerializationContext;
-import java.util.Map;
-import java.util.Set;
+
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -19,6 +18,9 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+
+import java.util.Map;
+import java.util.Set;
 
 public class ApplyBonusCount extends LootItemConditionalFunction {
     static final Map<ResourceLocation, ApplyBonusCount.FormulaDeserializer> FORMULAS = Maps.newHashMap();
@@ -51,25 +53,25 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
     }
 
     public static LootItemConditionalFunction.Builder<?> addBonusBinomialDistributionCount(Enchantment pEnchantment, float pProbability, int pExtraRounds) {
-        return simpleBuilder((p_79928_) -> {
+        return simpleBuilder(p_79928_ -> {
             return new ApplyBonusCount(p_79928_, pEnchantment, new ApplyBonusCount.BinomialWithBonusCount(pExtraRounds, pProbability));
         });
     }
 
     public static LootItemConditionalFunction.Builder<?> addOreBonusCount(Enchantment p_79916_) {
-        return simpleBuilder((p_79943_) -> {
+        return simpleBuilder(p_79943_ -> {
             return new ApplyBonusCount(p_79943_, p_79916_, new ApplyBonusCount.OreDrops());
         });
     }
 
     public static LootItemConditionalFunction.Builder<?> addUniformBonusCount(Enchantment pEnchantment) {
-        return simpleBuilder((p_79935_) -> {
+        return simpleBuilder(p_79935_ -> {
             return new ApplyBonusCount(p_79935_, pEnchantment, new ApplyBonusCount.UniformBonusCount(1));
         });
     }
 
     public static LootItemConditionalFunction.Builder<?> addUniformBonusCount(Enchantment pEnchantment, int pBonusMultiplier) {
-        return simpleBuilder((p_79932_) -> {
+        return simpleBuilder(p_79932_ -> {
             return new ApplyBonusCount(p_79932_, pEnchantment, new ApplyBonusCount.UniformBonusCount(pBonusMultiplier));
         });
     }
@@ -145,8 +147,7 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
             }
         }
 
-        public void serializeParams(JsonObject pJson, JsonSerializationContext pSerializationContext) {
-        }
+        public void serializeParams(JsonObject pJson, JsonSerializationContext pSerializationContext) {}
 
         public static ApplyBonusCount.Formula deserialize(JsonObject pJson, JsonDeserializationContext pDeserializationContext) {
             return new ApplyBonusCount.OreDrops();
@@ -171,9 +172,12 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
 
         public ApplyBonusCount deserialize(JsonObject pObject, JsonDeserializationContext pDeserializationContext, LootItemCondition[] pConditions) {
             ResourceLocation resourcelocation = new ResourceLocation(GsonHelper.getAsString(pObject, "enchantment"));
-            Enchantment enchantment = Registry.ENCHANTMENT.getOptional(resourcelocation).orElseThrow(() -> {
-                return new JsonParseException("Invalid enchantment id: " + resourcelocation);
-            });
+            Enchantment enchantment =
+                    Registry.ENCHANTMENT
+                            .getOptional(resourcelocation)
+                            .orElseThrow(() -> {
+                                return new JsonParseException("Invalid enchantment id: " + resourcelocation);
+                            });
             ResourceLocation resourcelocation1 = new ResourceLocation(GsonHelper.getAsString(pObject, "formula"));
             ApplyBonusCount.FormulaDeserializer applybonuscount$formuladeserializer = ApplyBonusCount.FORMULAS.get(resourcelocation1);
             if (applybonuscount$formuladeserializer == null) {

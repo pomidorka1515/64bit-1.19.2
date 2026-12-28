@@ -9,12 +9,14 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Matrix4f;
-import java.nio.IntBuffer;
+
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.nio.IntBuffer;
 
 @OnlyIn(Dist.CLIENT)
 public abstract class RenderTarget {
@@ -30,9 +32,10 @@ public abstract class RenderTarget {
     public int frameBufferId;
     protected int colorTextureId;
     protected int depthBufferId;
-    private final float[] clearChannels = Util.make(() -> {
-        return new float[] {1.0F, 1.0F, 1.0F, 0.0F};
-    });
+    private final float[] clearChannels =
+            Util.make(() -> {
+                return new float[] {1.0F, 1.0F, 1.0F, 0.0F};
+            });
     public int filterMode;
 
     public RenderTarget(boolean pUseDepth) {

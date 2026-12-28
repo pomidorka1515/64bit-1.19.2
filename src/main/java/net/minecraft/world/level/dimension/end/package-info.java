@@ -3,6 +3,7 @@
 @FieldsAreNonnullByDefault
 package net.minecraft.world.level.dimension.end;
 
-import javax.annotation.ParametersAreNonnullByDefault;
 import net.minecraft.FieldsAreNonnullByDefault;
 import net.minecraft.MethodsReturnNonnullByDefault;
+
+import javax.annotation.ParametersAreNonnullByDefault;

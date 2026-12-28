@@ -2,8 +2,9 @@ package net.minecraft.core;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.math.BigInteger;
 import org.junit.jupiter.api.Test;
+
+import java.math.BigInteger;
 
 class Vec3iCross1088Test {
     @Test

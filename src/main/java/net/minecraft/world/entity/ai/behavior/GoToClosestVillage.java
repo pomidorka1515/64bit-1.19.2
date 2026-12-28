@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
+
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -31,9 +32,14 @@ public class GoToClosestVillage extends Behavior<Villager> {
         SectorVec3 target = null;
 
         for (int j = 0; j < 5; ++j) {
-            SectorVec3 candidate = LandRandomPos.getSectorPos(pEntity, 15, 7, (p_147554_) -> {
-                return (double) (-poimanager.sectionsToVillage(SectionPos.of(p_147554_)));
-            });
+            SectorVec3 candidate =
+                    LandRandomPos.getSectorPos(
+                            pEntity,
+                            15,
+                            7,
+                            p_147554_ -> {
+                                return (double) (-poimanager.sectionsToVillage(SectionPos.of(p_147554_)));
+                            });
             if (candidate != null) {
                 int k = poimanager.sectionsToVillage(SectionPos.of(candidate.blockPosition()));
                 if (k < i) {
@@ -48,8 +54,7 @@ public class GoToClosestVillage extends Behavior<Villager> {
         }
 
         if (target != null) {
-            pEntity.getBrain().setMemory(MemoryModuleType.WALK_TARGET,
-                    new WalkTarget(target, this.speedModifier, this.closeEnoughDistance));
+            pEntity.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(target, this.speedModifier, this.closeEnoughDistance));
         }
     }
 }

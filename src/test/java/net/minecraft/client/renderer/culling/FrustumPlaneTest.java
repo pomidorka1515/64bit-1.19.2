@@ -1,29 +1,29 @@
 package net.minecraft.client.renderer.culling;
 
-import com.mojang.math.Vector4f;
-import java.util.Random;
-import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.mojang.math.Vector4f;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.Random;
 
 class FrustumPlaneTest {
     @Test
     void supportVertexMatchesEightCorners() {
         Random random = new Random(0xf12a57);
         for (int i = 0; i < 20000; ++i) {
-            Vector4f plane = new Vector4f(random.nextFloat() * 2 - 1, random.nextFloat() * 2 - 1,
-                    random.nextFloat() * 2 - 1, random.nextFloat() * 64 - 32);
+            Vector4f plane = new Vector4f(random.nextFloat() * 2 - 1, random.nextFloat() * 2 - 1, random.nextFloat() * 2 - 1, random.nextFloat() * 64 - 32);
             float x = random.nextFloat() * 1024 - 512;
             float y = random.nextFloat() * 1024 - 512;
             float z = random.nextFloat() * 1024 - 512;
-            check(plane, x, y, z, x + random.nextFloat() * 64,
-                    y + random.nextFloat() * 64, z + random.nextFloat() * 64);
+            check(plane, x, y, z, x + random.nextFloat() * 64, y + random.nextFloat() * 64, z + random.nextFloat() * 64);
         }
     }
 
     @Test
     void exceptionalAndBoundaryInputsKeepOriginalStrictComparison() {
-        float[] values = {0, -0.0F, 1, -1, Float.MIN_VALUE, Float.MAX_VALUE,
-                -Float.MAX_VALUE, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY, Float.NaN};
+        float[] values = {0, -0.0F, 1, -1, Float.MIN_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY, Float.NaN};
         for (float value : values) {
             for (float coefficient : values) {
                 Vector4f plane = new Vector4f(coefficient, -1, 0, value);

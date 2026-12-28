@@ -3,19 +3,23 @@ package net.minecraft.nbt;
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
+
 import it.unimi.dsi.fastutil.bytes.ByteCollection;
 import it.unimi.dsi.fastutil.bytes.ByteOpenHashSet;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+
+import org.slf4j.Logger;
+
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.regex.Pattern;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import org.slf4j.Logger;
 
 public class TextComponentTagVisitor implements TagVisitor {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -196,7 +200,12 @@ public class TextComponentTagVisitor implements TagVisitor {
             MutableComponent mutablecomponent1;
             for (Iterator<String> iterator = collection.iterator(); iterator.hasNext(); mutablecomponent.append(mutablecomponent1)) {
                 String s = iterator.next();
-                mutablecomponent1 = Component.literal(Strings.repeat(this.indentation, this.depth + 1)).append(handleEscapePretty(s)).append(NAME_VALUE_SEPARATOR).append(" ").append((new TextComponentTagVisitor(this.indentation, this.depth + 1)).visit(pTag.get(s)));
+                mutablecomponent1 =
+                        Component.literal(Strings.repeat(this.indentation, this.depth + 1))
+                                .append(handleEscapePretty(s))
+                                .append(NAME_VALUE_SEPARATOR)
+                                .append(" ")
+                                .append((new TextComponentTagVisitor(this.indentation, this.depth + 1)).visit(pTag.get(s)));
                 if (iterator.hasNext()) {
                     mutablecomponent1.append(ELEMENT_SEPARATOR).append(this.indentation.isEmpty() ? " " : "\n");
                 }

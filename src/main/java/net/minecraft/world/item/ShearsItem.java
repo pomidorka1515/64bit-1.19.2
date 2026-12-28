@@ -24,12 +24,25 @@ public class ShearsItem extends Item {
 
     public boolean mineBlock(ItemStack pStack, Level pLevel, BlockState pState, BlockPos pPos, LivingEntity pEntityLiving) {
         if (!pLevel.isClientSide && !pState.is(BlockTags.FIRE)) {
-            pStack.hurtAndBreak(1, pEntityLiving, (p_43076_) -> {
-                p_43076_.broadcastBreakEvent(EquipmentSlot.MAINHAND);
-            });
+            pStack.hurtAndBreak(
+                    1,
+                    pEntityLiving,
+                    p_43076_ -> {
+                        p_43076_.broadcastBreakEvent(EquipmentSlot.MAINHAND);
+                    });
         }
 
-        return !pState.is(BlockTags.LEAVES) && !pState.is(Blocks.COBWEB) && !pState.is(Blocks.GRASS) && !pState.is(Blocks.FERN) && !pState.is(Blocks.DEAD_BUSH) && !pState.is(Blocks.HANGING_ROOTS) && !pState.is(Blocks.VINE) && !pState.is(Blocks.TRIPWIRE) && !pState.is(BlockTags.WOOL) ? super.mineBlock(pStack, pLevel, pState, pPos, pEntityLiving) : true;
+        return !pState.is(BlockTags.LEAVES)
+                        && !pState.is(Blocks.COBWEB)
+                        && !pState.is(Blocks.GRASS)
+                        && !pState.is(Blocks.FERN)
+                        && !pState.is(Blocks.DEAD_BUSH)
+                        && !pState.is(Blocks.HANGING_ROOTS)
+                        && !pState.is(Blocks.VINE)
+                        && !pState.is(Blocks.TRIPWIRE)
+                        && !pState.is(BlockTags.WOOL)
+                ? super.mineBlock(pStack, pLevel, pState, pPos, pEntityLiving)
+                : true;
     }
 
     public boolean isCorrectToolForDrops(BlockState pBlock) {
@@ -64,9 +77,12 @@ public class ShearsItem extends Item {
                 level.playSound(player, blockpos, SoundEvents.GROWING_PLANT_CROP, SoundSource.BLOCKS, 1.0F, 1.0F);
                 level.setBlockAndUpdate(blockpos, growingplantheadblock.getMaxAgeState(blockstate));
                 if (player != null) {
-                    itemstack.hurtAndBreak(1, player, (p_186374_) -> {
-                        p_186374_.broadcastBreakEvent(pContext.getHand());
-                    });
+                    itemstack.hurtAndBreak(
+                            1,
+                            player,
+                            p_186374_ -> {
+                                p_186374_.broadcastBreakEvent(pContext.getHand());
+                            });
                 }
 
                 return InteractionResult.sidedSuccess(level.isClientSide);

@@ -1,12 +1,7 @@
 package net.minecraft.world.entity.boss.wither;
 
-import net.minecraft.world.phys.SectorVec3;
-
 import com.google.common.collect.ImmutableList;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -54,7 +49,14 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.EnumSet;
+import java.util.List;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
 
 public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob {
     private static final EntityDataAccessor<Integer> DATA_TARGET_A = SynchedEntityData.defineId(WitherBoss.class, EntityDataSerializers.INT);
@@ -71,9 +73,10 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
     private final int[] idleHeadUpdates = new int[2];
     private int destroyBlocksTick;
     private final ServerBossEvent bossEvent = (ServerBossEvent) (new ServerBossEvent(this.getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS)).setDarkenScreen(true);
-    private static final Predicate<LivingEntity> LIVING_ENTITY_SELECTOR = (p_31504_) -> {
-        return p_31504_.getMobType() != MobType.UNDEAD && p_31504_.attackable();
-    };
+    private static final Predicate<LivingEntity> LIVING_ENTITY_SELECTOR =
+            p_31504_ -> {
+                return p_31504_.getMobType() != MobType.UNDEAD && p_31504_.attackable();
+            };
     private static final TargetingConditions TARGETING_CONDITIONS = TargetingConditions.forCombat().range(20.0D).selector(LIVING_ENTITY_SELECTOR);
 
     public WitherBoss(EntityType<? extends WitherBoss> pEntityType, Level pLevel) {
@@ -206,16 +209,21 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
                 headZ = (double) Mth.sin(angle) * 1.3D;
             }
 
-            this.level.addParticle(ParticleTypes.SMOKE, this.particlePosition(headX + this.random.nextGaussian() * (double) 0.3F, headY + this.random.nextGaussian() * (double) 0.3F, headZ + this.random.nextGaussian() * (double) 0.3F), 0.0D, 0.0D, 0.0D);
+            this.level.addParticle(
+                    ParticleTypes.SMOKE, this.particlePosition(headX + this.random.nextGaussian() * (double) 0.3F, headY + this.random.nextGaussian() * (double) 0.3F, headZ + this.random.nextGaussian() * (double) 0.3F), 0.0D, 0.0D, 0.0D);
             if (flag && this.level.random.nextInt(4) == 0) {
-                this.level.addParticle(ParticleTypes.ENTITY_EFFECT, this.particlePosition(headX + this.random.nextGaussian() * (double) 0.3F, headY + this.random.nextGaussian() * (double) 0.3F, headZ + this.random.nextGaussian() * (double) 0.3F), (double) 0.7F, (double) 0.7F, 0.5D);
+                this.level.addParticle(
+                        ParticleTypes.ENTITY_EFFECT,
+                        this.particlePosition(headX + this.random.nextGaussian() * (double) 0.3F, headY + this.random.nextGaussian() * (double) 0.3F, headZ + this.random.nextGaussian() * (double) 0.3F),
+                        (double) 0.7F,
+                        (double) 0.7F,
+                        0.5D);
             }
         }
 
         if (this.getInvulnerableTicks() > 0) {
             for (int i1 = 0; i1 < 3; ++i1) {
-                this.level.addParticle(ParticleTypes.ENTITY_EFFECT, this.particlePosition(this.random.nextGaussian(), (double) (this.random.nextFloat() * 3.3F), this.random.nextGaussian()),
-                        (double) 0.7F, (double) 0.7F, (double) 0.9F);
+                this.level.addParticle(ParticleTypes.ENTITY_EFFECT, this.particlePosition(this.random.nextGaussian(), (double) (this.random.nextFloat() * 3.3F), this.random.nextGaussian()), (double) 0.7F, (double) 0.7F, (double) 0.9F);
             }
         }
     }
@@ -226,8 +234,7 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
             this.bossEvent.setProgress(1.0F - (float) k1 / 220.0F);
             if (k1 <= 0) {
                 Explosion.BlockInteraction explosion$blockinteraction = this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) ? Explosion.BlockInteraction.DESTROY : Explosion.BlockInteraction.NONE;
-                this.level.explode(this, this.particlePosition(0.0D, (double) this.getEyeHeight(), 0.0D),
-                        7.0F, false, explosion$blockinteraction);
+                this.level.explode(this, this.particlePosition(0.0D, (double) this.getEyeHeight(), 0.0D), 7.0F, false, explosion$blockinteraction);
                 if (!this.isSilent()) {
                     this.level.globalLevelEvent(1023, this.blockPosition(), 0);
                 }
@@ -251,10 +258,7 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
                         if (j3 > 15) {
                             float f = 10.0F;
                             float f1 = 5.0F;
-                            SectorVec3 spawn = this.sectorPosition().add(
-                                    (this.random.nextDouble() - 0.5D) * 2.0D * 10.0D,
-                                    (this.random.nextDouble() - 0.5D) * 2.0D * 5.0D,
-                                    (this.random.nextDouble() - 0.5D) * 2.0D * 10.0D);
+                            SectorVec3 spawn = this.sectorPosition().add((this.random.nextDouble() - 0.5D) * 2.0D * 10.0D, (this.random.nextDouble() - 0.5D) * 2.0D * 5.0D, (this.random.nextDouble() - 0.5D) * 2.0D * 10.0D);
                             this.performRangedAttack(i + 1, spawn, true);
                             this.idleHeadUpdates[i - 1] = 0;
                         }
@@ -327,8 +331,7 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
         this.setHealth(this.getMaxHealth() / 3.0F);
     }
 
-    public void makeStuckInBlock(BlockState pState, Vec3 pMotionMultiplier) {
-    }
+    public void makeStuckInBlock(BlockState pState, Vec3 pMotionMultiplier) {}
 
     public void startSeenByPlayer(ServerPlayer pPlayer) {
         super.startSeenByPlayer(pPlayer);

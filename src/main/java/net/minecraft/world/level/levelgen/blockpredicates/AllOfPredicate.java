@@ -1,9 +1,11 @@
 package net.minecraft.world.level.levelgen.blockpredicates;
 
 import com.mojang.serialization.Codec;
-import java.util.List;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.WorldGenLevel;
+
+import java.util.List;
 
 class AllOfPredicate extends CombiningPredicate {
     public static final Codec<AllOfPredicate> CODEC = codec(AllOfPredicate::new);

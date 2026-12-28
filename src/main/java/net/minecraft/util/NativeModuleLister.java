@@ -13,6 +13,11 @@ import com.sun.jna.platform.win32.Version;
 import com.sun.jna.platform.win32.Win32Exception;
 import com.sun.jna.ptr.IntByReference;
 import com.sun.jna.ptr.PointerByReference;
+
+import net.minecraft.CrashReportCategory;
+
+import org.slf4j.Logger;
+
 import java.nio.charset.StandardCharsets;
 import java.util.Comparator;
 import java.util.List;
@@ -20,8 +25,6 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.stream.Collectors;
-import net.minecraft.CrashReportCategory;
-import org.slf4j.Logger;
 
 public class NativeModuleLister {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -124,15 +127,19 @@ public class NativeModuleLister {
     }
 
     public static void addCrashSection(CrashReportCategory pCrashSection) {
-        pCrashSection.setDetail("Modules", () -> {
-            return listModules().stream().sorted(Comparator.comparing((p_184685_) -> {
-                                             return p_184685_.name;
-                                         }))
-                    .map((p_184668_) -> {
-                        return "\n\t\t" + p_184668_;
-                    })
-                    .collect(Collectors.joining());
-        });
+        pCrashSection.setDetail(
+                "Modules",
+                () -> {
+                    return listModules().stream()
+                            .sorted(
+                                    Comparator.comparing(p_184685_ -> {
+                                        return p_184685_.name;
+                                    }))
+                            .map(p_184668_ -> {
+                                return "\n\t\t" + p_184668_;
+                            })
+                            .collect(Collectors.joining());
+                });
     }
 
     public static class NativeModuleInfo {
@@ -145,9 +152,10 @@ public class NativeModuleLister {
         }
 
         public String toString() {
-            return this.version.map((p_184696_) -> {
-                                   return this.name + ":" + p_184696_;
-                               })
+            return this.version
+                    .map(p_184696_ -> {
+                        return this.name + ":" + p_184696_;
+                    })
                     .orElse(this.name);
         }
     }

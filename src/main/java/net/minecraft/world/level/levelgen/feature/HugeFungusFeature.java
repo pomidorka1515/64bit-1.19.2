@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -57,10 +58,12 @@ public class HugeFungusFeature extends Feature<HugeFungusConfiguration> {
     }
 
     private static boolean isReplaceable(LevelAccessor pLevel, BlockPos pPos, boolean pReplacePlants) {
-        return pLevel.isStateAtPosition(pPos, (p_65966_) -> {
-            Material material = p_65966_.getMaterial();
-            return p_65966_.getMaterial().isReplaceable() || pReplacePlants && material == Material.PLANT;
-        });
+        return pLevel.isStateAtPosition(
+                pPos,
+                p_65966_ -> {
+                    Material material = p_65966_.getMaterial();
+                    return p_65966_.getMaterial().isReplaceable() || pReplacePlants && material == Material.PLANT;
+                });
     }
 
     private void placeStem(LevelAccessor pLevel, RandomSource pRandom, HugeFungusConfiguration pConfig, BlockPos pPos, int pHeight, boolean pDoubleWide) {

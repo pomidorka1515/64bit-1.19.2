@@ -1,14 +1,18 @@
 package net.minecraft.network;
 
 import com.mojang.logging.LogUtils;
+
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.MessageToByteEncoder;
-import java.io.IOException;
+
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
+
 import org.slf4j.Logger;
+
+import java.io.IOException;
 
 public class PacketEncoder extends MessageToByteEncoder<Packet<?>> {
     private static final Logger LOGGER = LogUtils.getLogger();

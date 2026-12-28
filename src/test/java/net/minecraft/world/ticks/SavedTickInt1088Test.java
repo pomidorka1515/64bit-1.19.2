@@ -1,12 +1,10 @@
 package net.minecraft.world.ticks;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.List;
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
@@ -14,7 +12,11 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
+
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Optional;
 
 class SavedTickInt1088Test {
     @Test
@@ -40,8 +42,7 @@ class SavedTickInt1088Test {
                             CompoundTag snapshot = invalid.copy();
                             ListTag list = new ListTag();
                             list.add(invalid);
-                            assertThrows(IllegalArgumentException.class,
-                                    () -> SavedTick.loadTickList(list, id -> Optional.of(type), new ChunkPos(tick.pos()), value -> {}));
+                            assertThrows(IllegalArgumentException.class, () -> SavedTick.loadTickList(list, id -> Optional.of(type), new ChunkPos(tick.pos()), value -> {}));
                             assertEquals(snapshot, invalid);
                         }
                         CompoundTag invalid = tag.copy();
@@ -57,8 +58,7 @@ class SavedTickInt1088Test {
 
     @Test
     void pendingTickSnapshotsMutableWideAddressesBeforeHashingAndUnpacking() {
-        for (Int1088 origin : List.of(Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(127),
-                Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX)) {
+        for (Int1088 origin : List.of(Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(127), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX)) {
             BlockPos original = new BlockPos(origin, 64, origin);
             BlockPos.MutableBlockPos cursor = original.mutable();
             Object type = new Object();

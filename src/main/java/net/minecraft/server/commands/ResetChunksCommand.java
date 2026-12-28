@@ -7,44 +7,52 @@ import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.datafixers.util.Unit;
 import com.mojang.logging.LogUtils;
-import java.util.List;
-import java.util.Locale;
-import java.util.concurrent.CompletableFuture;
+
 import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.WorldBounds;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.thread.ProcessorMailbox;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.ImposterProtoChunk;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.phys.Vec3;
+
 import org.slf4j.Logger;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
 
 public class ResetChunksCommand {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public static void register(CommandDispatcher<CommandSourceStack> pDispatcher) {
-        pDispatcher.register(Commands.literal("resetchunks").requires((p_183683_) -> {
-                                                              return p_183683_.hasPermission(2);
-                                                          })
-                        .executes((p_183693_) -> {
+        pDispatcher.register(
+                Commands.literal("resetchunks")
+                        .requires(p_183683_ -> {
+                            return p_183683_.hasPermission(2);
+                        })
+                        .executes(p_183693_ -> {
                             return resetChunks(p_183693_.getSource(), 0, true);
                         })
-                        .then(Commands.argument("range", IntegerArgumentType.integer(0, 5)).executes((p_183689_) -> {
-                                                                                               return resetChunks(p_183689_.getSource(), IntegerArgumentType.getInteger(p_183689_, "range"), true);
-                                                                                           })
-                                        .then(Commands.argument("skipOldChunks", BoolArgumentType.bool()).executes((p_183669_) -> {
-                                            return resetChunks(p_183669_.getSource(), IntegerArgumentType.getInteger(p_183669_, "range"), BoolArgumentType.getBool(p_183669_, "skipOldChunks"));
-                                        }))));
+                        .then(
+                                Commands.argument("range", IntegerArgumentType.integer(0, 5))
+                                        .executes(p_183689_ -> {
+                                            return resetChunks(p_183689_.getSource(), IntegerArgumentType.getInteger(p_183689_, "range"), true);
+                                        })
+                                        .then(
+                                                Commands.argument("skipOldChunks", BoolArgumentType.bool())
+                                                        .executes(p_183669_ -> {
+                                                            return resetChunks(p_183669_.getSource(), IntegerArgumentType.getInteger(p_183669_, "range"), BoolArgumentType.getBool(p_183669_, "skipOldChunks"));
+                                                        }))));
     }
 
     private static int resetChunks(CommandSourceStack pSource, int pRange, boolean pSkipOldChunks) {
@@ -65,7 +73,8 @@ public class ResetChunksCommand {
                 ChunkPos chunkpos1 = new ChunkPos(j1, i1);
                 LevelChunk levelchunk = (LevelChunk) serverchunkcache.getChunk(j1, i1, ChunkStatus.FULL, false);
                 if (levelchunk != null && (!pSkipOldChunks || !levelchunk.isOldNoiseGeneration())) {
-                    for (BlockPos blockpos : BlockPos.betweenClosed(chunkpos1.getMinBlockX(), serverlevel.getMinBuildHeight(), chunkpos1.getMinBlockZ(), chunkpos1.getMaxBlockX(), serverlevel.getMaxBuildHeight() - 1, chunkpos1.getMaxBlockZ())) {
+                    for (BlockPos blockpos :
+                            BlockPos.betweenClosed(chunkpos1.getMinBlockX(), serverlevel.getMinBuildHeight(), chunkpos1.getMinBlockZ(), chunkpos1.getMaxBlockX(), serverlevel.getMaxBuildHeight() - 1, chunkpos1.getMaxBlockZ())) {
                         serverlevel.setBlock(blockpos, Blocks.AIR.defaultBlockState(), 16);
                     }
                 }
@@ -78,9 +87,12 @@ public class ResetChunksCommand {
 
         for (ChunkStatus chunkstatus : ImmutableList.of(ChunkStatus.BIOMES, ChunkStatus.NOISE, ChunkStatus.SURFACE, ChunkStatus.CARVERS, ChunkStatus.LIQUID_CARVERS, ChunkStatus.FEATURES)) {
             long k1 = System.currentTimeMillis();
-            CompletableFuture<Unit> completablefuture = CompletableFuture.supplyAsync(() -> {
-                return Unit.INSTANCE;
-            }, processormailbox::tell);
+            CompletableFuture<Unit> completablefuture =
+                    CompletableFuture.supplyAsync(
+                            () -> {
+                                return Unit.INSTANCE;
+                            },
+                            processormailbox::tell);
 
             boolean moreStageZ = i.compareTo(j) <= 0;
             for (net.minecraft.core.Int1088 i2 = i; moreStageZ; moreStageZ = i2.compareTo(j) < 0, i2 = WorldBounds.addChunkOffset(i2, 1L)) {
@@ -111,19 +123,34 @@ public class ResetChunksCommand {
                             }
                         }
 
-                        completablefuture = completablefuture.thenComposeAsync((p_183678_) -> {
-                            return chunkstatus.generate(processormailbox::tell, serverlevel, serverchunkcache.getGenerator(), serverlevel.getStructureManager(), serverchunkcache.getLightEngine(), (p_183691_) -> {
-                                                  throw new UnsupportedOperationException("Not creating full chunks here");
-                                              }, list, true).thenApply((p_183681_) -> {
-                                if (chunkstatus == ChunkStatus.NOISE) {
-                                    p_183681_.left().ifPresent((p_183671_) -> {
-                                        Heightmap.primeHeightmaps(p_183671_, ChunkStatus.POST_FEATURES);
-                                    });
-                                }
+                        completablefuture =
+                                completablefuture.thenComposeAsync(
+                                        p_183678_ -> {
+                                            return chunkstatus
+                                                    .generate(
+                                                            processormailbox::tell,
+                                                            serverlevel,
+                                                            serverchunkcache.getGenerator(),
+                                                            serverlevel.getStructureManager(),
+                                                            serverchunkcache.getLightEngine(),
+                                                            p_183691_ -> {
+                                                                throw new UnsupportedOperationException("Not creating full chunks here");
+                                                            },
+                                                            list,
+                                                            true)
+                                                    .thenApply(p_183681_ -> {
+                                                        if (chunkstatus == ChunkStatus.NOISE) {
+                                                            p_183681_
+                                                                    .left()
+                                                                    .ifPresent(p_183671_ -> {
+                                                                        Heightmap.primeHeightmaps(p_183671_, ChunkStatus.POST_FEATURES);
+                                                                    });
+                                                        }
 
-                                return Unit.INSTANCE;
-                            });
-                        }, processormailbox::tell);
+                                                        return Unit.INSTANCE;
+                                                    });
+                                        },
+                                        processormailbox::tell);
                     }
                 }
             }
@@ -141,7 +168,8 @@ public class ResetChunksCommand {
                 ChunkPos chunkpos3 = new ChunkPos(l1, i4);
                 LevelChunk levelchunk2 = (LevelChunk) serverchunkcache.getChunk(l1, i4, ChunkStatus.FULL, false);
                 if (levelchunk2 != null && (!pSkipOldChunks || !levelchunk2.isOldNoiseGeneration())) {
-                    for (BlockPos blockpos1 : BlockPos.betweenClosed(chunkpos3.getMinBlockX(), serverlevel.getMinBuildHeight(), chunkpos3.getMinBlockZ(), chunkpos3.getMaxBlockX(), serverlevel.getMaxBuildHeight() - 1, chunkpos3.getMaxBlockZ())) {
+                    for (BlockPos blockpos1 :
+                            BlockPos.betweenClosed(chunkpos3.getMinBlockX(), serverlevel.getMinBuildHeight(), chunkpos3.getMinBlockZ(), chunkpos3.getMaxBlockX(), serverlevel.getMaxBuildHeight() - 1, chunkpos3.getMaxBlockZ())) {
                         serverchunkcache.blockChanged(blockpos1);
                     }
                 }

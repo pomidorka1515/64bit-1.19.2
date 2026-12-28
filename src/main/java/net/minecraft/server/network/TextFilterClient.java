@@ -9,6 +9,15 @@ import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.SharedConstants;
+import net.minecraft.Util;
+import net.minecraft.network.chat.FilterMask;
+import net.minecraft.util.GsonHelper;
+import net.minecraft.util.thread.ProcessorMailbox;
+
+import org.slf4j.Logger;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -26,22 +35,18 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicInteger;
+
 import javax.annotation.Nullable;
-import net.minecraft.SharedConstants;
-import net.minecraft.Util;
-import net.minecraft.network.chat.FilterMask;
-import net.minecraft.util.GsonHelper;
-import net.minecraft.util.thread.ProcessorMailbox;
-import org.slf4j.Logger;
 
 public class TextFilterClient implements AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final AtomicInteger WORKER_COUNT = new AtomicInteger(1);
-    private static final ThreadFactory THREAD_FACTORY = (p_10148_) -> {
-        Thread thread = new Thread(p_10148_);
-        thread.setName("Chat-Filter-Worker-" + WORKER_COUNT.getAndIncrement());
-        return thread;
-    };
+    private static final ThreadFactory THREAD_FACTORY =
+            p_10148_ -> {
+                Thread thread = new Thread(p_10148_);
+                thread.setName("Chat-Filter-Worker-" + WORKER_COUNT.getAndIncrement());
+                return thread;
+            };
     private static final String DEFAULT_ENDPOINT = "v1/chat";
     private final URL chatEndpoint;
     private final TextFilterClient.MessageEncoder chatEncoder;
@@ -53,7 +58,16 @@ public class TextFilterClient implements AutoCloseable {
     final TextFilterClient.IgnoreStrategy chatIgnoreStrategy;
     final ExecutorService workerPool;
 
-    private TextFilterClient(URL pChatEndpoint, TextFilterClient.MessageEncoder pChatEncoder, URL pJoinEndpoint, TextFilterClient.JoinOrLeaveEncoder pJoinEncoder, URL pLeaveEndpoint, TextFilterClient.JoinOrLeaveEncoder pLeaveEncoder, String pAuthKey, TextFilterClient.IgnoreStrategy pChatIgnoreStrategy, int pWorkerThreadCount) {
+    private TextFilterClient(
+            URL pChatEndpoint,
+            TextFilterClient.MessageEncoder pChatEncoder,
+            URL pJoinEndpoint,
+            TextFilterClient.JoinOrLeaveEncoder pJoinEncoder,
+            URL pLeaveEndpoint,
+            TextFilterClient.JoinOrLeaveEncoder pLeaveEncoder,
+            String pAuthKey,
+            TextFilterClient.IgnoreStrategy pChatIgnoreStrategy,
+            int pWorkerThreadCount) {
         this.authKey = pAuthKey;
         this.chatIgnoreStrategy = pChatIgnoreStrategy;
         this.chatEndpoint = pChatEndpoint;
@@ -97,40 +111,43 @@ public class TextFilterClient implements AutoCloseable {
                     URL url = uri.resolve("/" + s3).toURL();
                     URL url1 = getEndpoint(uri, jsonobject1, "join", "v1/join");
                     URL url2 = getEndpoint(uri, jsonobject1, "leave", "v1/leave");
-                    TextFilterClient.JoinOrLeaveEncoder textfilterclient$joinorleaveencoder = (p_215310_) -> {
-                        JsonObject jsonobject2 = new JsonObject();
-                        jsonobject2.addProperty("server", s1);
-                        jsonobject2.addProperty("room", s2);
-                        jsonobject2.addProperty("user_id", p_215310_.getId().toString());
-                        jsonobject2.addProperty("user_display_name", p_215310_.getName());
-                        return jsonobject2;
-                    };
+                    TextFilterClient.JoinOrLeaveEncoder textfilterclient$joinorleaveencoder =
+                            p_215310_ -> {
+                                JsonObject jsonobject2 = new JsonObject();
+                                jsonobject2.addProperty("server", s1);
+                                jsonobject2.addProperty("room", s2);
+                                jsonobject2.addProperty("user_id", p_215310_.getId().toString());
+                                jsonobject2.addProperty("user_display_name", p_215310_.getName());
+                                return jsonobject2;
+                            };
                     TextFilterClient.MessageEncoder textfilterclient$messageencoder;
                     if (flag) {
-                        textfilterclient$messageencoder = (p_238214_, p_238215_) -> {
-                            JsonObject jsonobject2 = new JsonObject();
-                            jsonobject2.addProperty("rule", i);
-                            jsonobject2.addProperty("server", s1);
-                            jsonobject2.addProperty("room", s2);
-                            jsonobject2.addProperty("player", p_238214_.getId().toString());
-                            jsonobject2.addProperty("player_display_name", p_238214_.getName());
-                            jsonobject2.addProperty("text", p_238215_);
-                            jsonobject2.addProperty("language", "*");
-                            return jsonobject2;
-                        };
+                        textfilterclient$messageencoder =
+                                (p_238214_, p_238215_) -> {
+                                    JsonObject jsonobject2 = new JsonObject();
+                                    jsonobject2.addProperty("rule", i);
+                                    jsonobject2.addProperty("server", s1);
+                                    jsonobject2.addProperty("room", s2);
+                                    jsonobject2.addProperty("player", p_238214_.getId().toString());
+                                    jsonobject2.addProperty("player_display_name", p_238214_.getName());
+                                    jsonobject2.addProperty("text", p_238215_);
+                                    jsonobject2.addProperty("language", "*");
+                                    return jsonobject2;
+                                };
                     } else {
                         String s4 = String.valueOf(i);
-                        textfilterclient$messageencoder = (p_238220_, p_238221_) -> {
-                            JsonObject jsonobject2 = new JsonObject();
-                            jsonobject2.addProperty("rule_id", s4);
-                            jsonobject2.addProperty("category", s1);
-                            jsonobject2.addProperty("subcategory", s2);
-                            jsonobject2.addProperty("user_id", p_238220_.getId().toString());
-                            jsonobject2.addProperty("user_display_name", p_238220_.getName());
-                            jsonobject2.addProperty("text", p_238221_);
-                            jsonobject2.addProperty("language", "*");
-                            return jsonobject2;
-                        };
+                        textfilterclient$messageencoder =
+                                (p_238220_, p_238221_) -> {
+                                    JsonObject jsonobject2 = new JsonObject();
+                                    jsonobject2.addProperty("rule_id", s4);
+                                    jsonobject2.addProperty("category", s1);
+                                    jsonobject2.addProperty("subcategory", s2);
+                                    jsonobject2.addProperty("user_id", p_238220_.getId().toString());
+                                    jsonobject2.addProperty("user_display_name", p_238220_.getName());
+                                    jsonobject2.addProperty("text", p_238221_);
+                                    jsonobject2.addProperty("language", "*");
+                                    return jsonobject2;
+                                };
                     }
 
                     TextFilterClient.IgnoreStrategy textfilterclient$ignorestrategy = TextFilterClient.IgnoreStrategy.select(j);
@@ -157,29 +174,33 @@ public class TextFilterClient implements AutoCloseable {
     }
 
     CompletableFuture<FilteredText> requestMessageProcessing(GameProfile pProfile, String pText, TextFilterClient.IgnoreStrategy pIgnoreStrategy, Executor pExecutor) {
-        return pText.isEmpty() ? CompletableFuture.completedFuture(FilteredText.EMPTY) : CompletableFuture.supplyAsync(() -> {
-            JsonObject jsonobject = this.chatEncoder.encode(pProfile, pText);
+        return pText.isEmpty()
+                ? CompletableFuture.completedFuture(FilteredText.EMPTY)
+                : CompletableFuture.supplyAsync(
+                        () -> {
+                            JsonObject jsonobject = this.chatEncoder.encode(pProfile, pText);
 
-            try {
-                JsonObject jsonobject1 = this.processRequestResponse(jsonobject, this.chatEndpoint);
-                boolean flag = GsonHelper.getAsBoolean(jsonobject1, "response", false);
-                if (flag) {
-                    return FilteredText.passThrough(pText);
-                } else {
-                    String s = GsonHelper.getAsString(jsonobject1, "hashed", (String) null);
-                    if (s == null) {
-                        return FilteredText.fullyFiltered(pText);
-                    } else {
-                        JsonArray jsonarray = GsonHelper.getAsJsonArray(jsonobject1, "hashes");
-                        FilterMask filtermask = this.parseMask(pText, jsonarray, pIgnoreStrategy);
-                        return new FilteredText(pText, filtermask);
-                    }
-                }
-            } catch (Exception exception) {
-                LOGGER.warn("Failed to validate message '{}'", pText, exception);
-                return FilteredText.fullyFiltered(pText);
-            }
-        }, pExecutor);
+                            try {
+                                JsonObject jsonobject1 = this.processRequestResponse(jsonobject, this.chatEndpoint);
+                                boolean flag = GsonHelper.getAsBoolean(jsonobject1, "response", false);
+                                if (flag) {
+                                    return FilteredText.passThrough(pText);
+                                } else {
+                                    String s = GsonHelper.getAsString(jsonobject1, "hashed", (String) null);
+                                    if (s == null) {
+                                        return FilteredText.fullyFiltered(pText);
+                                    } else {
+                                        JsonArray jsonarray = GsonHelper.getAsJsonArray(jsonobject1, "hashes");
+                                        FilterMask filtermask = this.parseMask(pText, jsonarray, pIgnoreStrategy);
+                                        return new FilteredText(pText, filtermask);
+                                    }
+                                }
+                            } catch (Exception exception) {
+                                LOGGER.warn("Failed to validate message '{}'", pText, exception);
+                                return FilteredText.fullyFiltered(pText);
+                            }
+                        },
+                        pExecutor);
     }
 
     private FilterMask parseMask(String pText, JsonArray pHashes, TextFilterClient.IgnoreStrategy pIgnoreStrategy) {
@@ -205,8 +226,7 @@ public class TextFilterClient implements AutoCloseable {
     private void drainStream(InputStream p_10146_) throws IOException {
         byte[] abyte = new byte[1024];
 
-        while (p_10146_.read(abyte) != -1) {
-        }
+        while (p_10146_.read(abyte) != -1) {}
     }
 
     private JsonObject processRequestResponse(JsonObject p_10128_, URL p_10129_) throws IOException {
@@ -214,36 +234,37 @@ public class TextFilterClient implements AutoCloseable {
         InputStream inputstream = httpurlconnection.getInputStream();
 
         JsonObject jsonobject;
-    label89: {
-        try {
-            if (httpurlconnection.getResponseCode() == 204) {
-                jsonobject = new JsonObject();
-                break label89;
-            }
-
+        label89:
+        {
             try {
-                jsonobject = Streams.parse(new JsonReader(new InputStreamReader(inputstream, StandardCharsets.UTF_8))).getAsJsonObject();
-            } finally {
-                this.drainStream(inputstream);
-            }
-        } catch (Throwable throwable1) {
-            if (inputstream != null) {
-                try {
-                    inputstream.close();
-                } catch (Throwable throwable) {
-                    throwable1.addSuppressed(throwable);
+                if (httpurlconnection.getResponseCode() == 204) {
+                    jsonobject = new JsonObject();
+                    break label89;
                 }
+
+                try {
+                    jsonobject = Streams.parse(new JsonReader(new InputStreamReader(inputstream, StandardCharsets.UTF_8))).getAsJsonObject();
+                } finally {
+                    this.drainStream(inputstream);
+                }
+            } catch (Throwable throwable1) {
+                if (inputstream != null) {
+                    try {
+                        inputstream.close();
+                    } catch (Throwable throwable) {
+                        throwable1.addSuppressed(throwable);
+                    }
+                }
+
+                throw throwable1;
             }
 
-            throw throwable1;
-        }
+            if (inputstream != null) {
+                inputstream.close();
+            }
 
-        if (inputstream != null) {
-            inputstream.close();
+            return jsonobject;
         }
-
-        return jsonobject;
-    }
 
         if (inputstream != null) {
             inputstream.close();
@@ -330,12 +351,14 @@ public class TextFilterClient implements AutoCloseable {
 
     @FunctionalInterface
     public interface IgnoreStrategy {
-        TextFilterClient.IgnoreStrategy NEVER_IGNORE = (p_10169_, p_10170_) -> {
-            return false;
-        };
-        TextFilterClient.IgnoreStrategy IGNORE_FULLY_FILTERED = (p_10166_, p_10167_) -> {
-            return p_10166_.length() == p_10167_;
-        };
+        TextFilterClient.IgnoreStrategy NEVER_IGNORE =
+                (p_10169_, p_10170_) -> {
+                    return false;
+                };
+        TextFilterClient.IgnoreStrategy IGNORE_FULLY_FILTERED =
+                (p_10166_, p_10167_) -> {
+                    return p_10166_.length() == p_10167_;
+                };
 
         static TextFilterClient.IgnoreStrategy ignoreOverThreshold(int p_143739_) {
             return (p_143742_, p_143743_) -> {
@@ -391,13 +414,16 @@ public class TextFilterClient implements AutoCloseable {
         }
 
         public CompletableFuture<List<FilteredText>> processMessageBundle(List<String> pTexts) {
-            List<CompletableFuture<FilteredText>> list = pTexts.stream().map((p_10195_) -> {
-                                                                              return TextFilterClient.this.requestMessageProcessing(this.profile, p_10195_, TextFilterClient.this.chatIgnoreStrategy, this.streamExecutor);
-                                                                          })
-                                                                 .collect(ImmutableList.toImmutableList());
-            return Util.sequenceFailFast(list).exceptionally((p_143747_) -> {
-                return ImmutableList.of();
-            });
+            List<CompletableFuture<FilteredText>> list =
+                    pTexts.stream()
+                            .map(p_10195_ -> {
+                                return TextFilterClient.this.requestMessageProcessing(this.profile, p_10195_, TextFilterClient.this.chatIgnoreStrategy, this.streamExecutor);
+                            })
+                            .collect(ImmutableList.toImmutableList());
+            return Util.sequenceFailFast(list)
+                    .exceptionally(p_143747_ -> {
+                        return ImmutableList.of();
+                    });
         }
 
         public CompletableFuture<FilteredText> processStreamMessage(String pText) {

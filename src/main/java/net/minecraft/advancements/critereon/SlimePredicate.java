@@ -1,11 +1,13 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
-import javax.annotation.Nullable;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.Slime;
 import net.minecraft.world.phys.Vec3;
+
+import javax.annotation.Nullable;
 
 public class SlimePredicate implements EntitySubPredicate {
     private final MinMaxBounds.Ints size;

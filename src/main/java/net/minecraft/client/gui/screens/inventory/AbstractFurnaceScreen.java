@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screens.inventory;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.screens.recipebook.AbstractFurnaceRecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
@@ -34,11 +35,21 @@ public abstract class AbstractFurnaceScreen<T extends AbstractFurnaceMenu> exten
         this.widthTooNarrow = this.width < 379;
         this.recipeBookComponent.init(this.width, this.height, this.minecraft, this.widthTooNarrow, this.menu);
         this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
-        this.addRenderableWidget(new ImageButton(this.leftPos + 20, this.height / 2 - 49, 20, 18, 0, 0, 19, RECIPE_BUTTON_LOCATION, (p_97863_) -> {
-            this.recipeBookComponent.toggleVisibility();
-            this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
-            ((ImageButton) p_97863_).setPosition(this.leftPos + 20, this.height / 2 - 49);
-        }));
+        this.addRenderableWidget(
+                new ImageButton(
+                        this.leftPos + 20,
+                        this.height / 2 - 49,
+                        20,
+                        18,
+                        0,
+                        0,
+                        19,
+                        RECIPE_BUTTON_LOCATION,
+                        p_97863_ -> {
+                            this.recipeBookComponent.toggleVisibility();
+                            this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
+                            ((ImageButton) p_97863_).setPosition(this.leftPos + 20, this.height / 2 - 49);
+                        }));
         this.titleLabelX = (this.imageWidth - this.font.width(this.title)) / 2;
     }
 

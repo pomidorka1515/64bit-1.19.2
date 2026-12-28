@@ -1,8 +1,9 @@
 package net.minecraft.world.level.levelgen.material;
 
-import javax.annotation.Nullable;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.NoiseChunk;
+
+import javax.annotation.Nullable;
 
 public interface WorldGenMaterialRule {
     @Nullable

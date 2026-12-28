@@ -1,7 +1,8 @@
 package net.minecraft.world.phys;
 
-import javax.annotation.Nullable;
 import net.minecraft.world.entity.Entity;
+
+import javax.annotation.Nullable;
 
 public abstract class HitResult {
     protected final Vec3 location;
@@ -18,8 +19,7 @@ public abstract class HitResult {
 
     public double distanceTo(Entity pEntity) {
         SectorVec3 exact = this.getExactLocation();
-        return (exact != null ? exact : ExactVec3.position(this.location))
-                .relativeTo(pEntity.sectorPosition()).lengthSqr();
+        return (exact != null ? exact : ExactVec3.position(this.location)).relativeTo(pEntity.sectorPosition()).lengthSqr();
     }
 
     public abstract HitResult.Type getType();

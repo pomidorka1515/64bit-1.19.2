@@ -1,12 +1,13 @@
 package net.minecraft.world.entity.ai.goal;
 
-import java.util.EnumSet;
-import java.util.List;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.horse.Llama;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.EnumSet;
+import java.util.List;
 
 public class LlamaFollowCaravanGoal extends Goal {
     public final Llama llama;
@@ -22,10 +23,14 @@ public class LlamaFollowCaravanGoal extends Goal {
 
     public boolean canUse() {
         if (!this.llama.isLeashed() && !this.llama.inCaravan()) {
-            List<Entity> list = this.llama.level.getEntities(this.llama, this.llama.exactBoundingBox().inflate(9.0D, 4.0D, 9.0D), (p_25505_) -> {
-                EntityType<?> entitytype = p_25505_.getType();
-                return entitytype == EntityType.LLAMA || entitytype == EntityType.TRADER_LLAMA;
-            });
+            List<Entity> list =
+                    this.llama.level.getEntities(
+                            this.llama,
+                            this.llama.exactBoundingBox().inflate(9.0D, 4.0D, 9.0D),
+                            p_25505_ -> {
+                                EntityType<?> entitytype = p_25505_.getType();
+                                return entitytype == EntityType.LLAMA || entitytype == EntityType.TRADER_LLAMA;
+                            });
             Llama llama = null;
             double d0 = Double.MAX_VALUE;
 
@@ -105,8 +110,7 @@ public class LlamaFollowCaravanGoal extends Goal {
                 double d0 = (double) this.llama.distanceTo(llama);
                 float f = 2.0F;
                 Vec3 vec3 = llama.sectorPosition().relativeTo(this.llama.sectorPosition()).normalize().scale(Math.max(d0 - 2.0D, 0.0D));
-                this.llama.getNavigation().moveTo(this.llama.sectorPosition().add(vec3.x, vec3.y, vec3.z),
-                        this.speedModifier);
+                this.llama.getNavigation().moveTo(this.llama.sectorPosition().add(vec3.x, vec3.y, vec3.z), this.speedModifier);
             }
         }
     }

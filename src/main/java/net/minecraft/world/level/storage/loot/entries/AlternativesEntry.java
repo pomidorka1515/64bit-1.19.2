@@ -1,12 +1,15 @@
 package net.minecraft.world.level.storage.loot.entries;
 
 import com.google.common.collect.Lists;
+
+import net.minecraft.world.level.storage.loot.ValidationContext;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+
+import org.apache.commons.lang3.ArrayUtils;
+
 import java.util.Collection;
 import java.util.List;
 import java.util.function.Function;
-import net.minecraft.world.level.storage.loot.ValidationContext;
-import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import org.apache.commons.lang3.ArrayUtils;
 
 public class AlternativesEntry extends CompositeEntryBase {
     AlternativesEntry(LootPoolEntryContainer[] pChildren, LootItemCondition[] pConditions) {
@@ -53,9 +56,12 @@ public class AlternativesEntry extends CompositeEntryBase {
     }
 
     public static <E> AlternativesEntry.Builder alternatives(Collection<E> p_230934_, Function<E, LootPoolEntryContainer.Builder<?>> p_230935_) {
-        return new AlternativesEntry.Builder(p_230934_.stream().map(p_230935_::apply).toArray((p_230932_) -> {
-            return new LootPoolEntryContainer.Builder[p_230932_];
-        }));
+        return new AlternativesEntry.Builder(
+                p_230934_.stream()
+                        .map(p_230935_::apply)
+                        .toArray(p_230932_ -> {
+                            return new LootPoolEntryContainer.Builder[p_230932_];
+                        }));
     }
 
     public static class Builder extends LootPoolEntryContainer.Builder<AlternativesEntry.Builder> {

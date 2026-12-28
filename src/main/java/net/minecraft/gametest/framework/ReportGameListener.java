@@ -1,7 +1,7 @@
 package net.minecraft.gametest.framework;
 
 import com.google.common.base.MoreObjects;
-import java.util.Arrays;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -19,7 +19,10 @@ import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+
 import org.apache.commons.lang3.exception.ExceptionUtils;
+
+import java.util.Arrays;
 
 class ReportGameListener implements GameTestListener {
     private final GameTestInfo originalTestInfo;
@@ -143,9 +146,10 @@ class ReportGameListener implements GameTestListener {
         ItemStack itemstack = new ItemStack(Items.WRITABLE_BOOK);
         ListTag listtag = new ListTag();
         StringBuffer stringbuffer = new StringBuffer();
-        Arrays.stream(pTestName.split("\\.")).forEach((p_177716_) -> {
-            stringbuffer.append(p_177716_).append('\n');
-        });
+        Arrays.stream(pTestName.split("\\."))
+                .forEach(p_177716_ -> {
+                    stringbuffer.append(p_177716_).append('\n');
+                });
         if (!pRequired) {
             stringbuffer.append("(optional)\n");
         }
@@ -157,10 +161,11 @@ class ReportGameListener implements GameTestListener {
     }
 
     protected static void say(ServerLevel pServerLevel, ChatFormatting pFormatting, String pMessage) {
-        pServerLevel.getPlayers((p_177705_) -> {
-                     return true;
-                 })
-                .forEach((p_177709_) -> {
+        pServerLevel
+                .getPlayers(p_177705_ -> {
+                    return true;
+                })
+                .forEach(p_177709_ -> {
                     p_177709_.sendSystemMessage(Component.literal(pMessage).withStyle(pFormatting));
                 });
     }

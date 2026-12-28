@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.components.toasts;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.resources.ResourceLocation;

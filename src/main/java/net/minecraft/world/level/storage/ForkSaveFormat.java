@@ -1,7 +1,8 @@
 package net.minecraft.world.level.storage;
 
-import java.io.IOException;
 import net.minecraft.nbt.CompoundTag;
+
+import java.io.IOException;
 
 public final class ForkSaveFormat {
     // Deliberately outside vanilla's Anvil/McRegion storage-version IDs.
@@ -9,8 +10,7 @@ public final class ForkSaveFormat {
     public static final String SERIES = "mcp-int1088-coordinates";
     public static final String FORMAT_MARKER = "int1088-coordinates-v1";
 
-    private ForkSaveFormat() {
-    }
+    private ForkSaveFormat() {}
 
     public static Format inspect(CompoundTag data) {
         if (!data.contains("version", 3) || !data.contains("Version", 10) || !data.contains("ForkFormat", 8)) {
@@ -24,12 +24,10 @@ public final class ForkSaveFormat {
 
         int storageVersion = data.getInt("version");
         String series = version.getString("Series");
-        if (storageVersion == STORAGE_VERSION && SERIES.equals(series)
-                && FORMAT_MARKER.equals(data.getString("ForkFormat"))) {
+        if (storageVersion == STORAGE_VERSION && SERIES.equals(series) && FORMAT_MARKER.equals(data.getString("ForkFormat"))) {
             return Format.CURRENT;
         }
-        if (storageVersion == 0x4C534302 && "mcp-int128-coordinates".equals(series)
-                && "int128-coordinates-v1".equals(data.getString("ForkFormat"))) {
+        if (storageVersion == 0x4C534302 && "mcp-int128-coordinates".equals(series) && "int128-coordinates-v1".equals(data.getString("ForkFormat"))) {
             return Format.INT128_FORK;
         }
         return Format.FOREIGN;

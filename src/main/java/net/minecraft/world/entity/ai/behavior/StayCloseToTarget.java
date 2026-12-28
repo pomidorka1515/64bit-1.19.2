@@ -1,12 +1,13 @@
 package net.minecraft.world.entity.ai.behavior;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.function.Function;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
 
 public class StayCloseToTarget<E extends LivingEntity> extends Behavior<E> {
     private final Function<LivingEntity, Optional<PositionTracker>> targetPositionGetter;
@@ -28,8 +29,7 @@ public class StayCloseToTarget<E extends LivingEntity> extends Behavior<E> {
             return false;
         } else {
             PositionTracker positiontracker = optional.get();
-            return positiontracker.currentExactPosition().relativeTo(pOwner.sectorPosition()).lengthSqr()
-                    > (double) (this.tooFar * this.tooFar);
+            return positiontracker.currentExactPosition().relativeTo(pOwner.sectorPosition()).lengthSqr() > (double) (this.tooFar * this.tooFar);
         }
     }
 

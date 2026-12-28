@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Quaternion;
 import com.mojang.math.Vector3f;
+
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -16,11 +17,11 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.phys.SectorVec3;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
+import net.minecraft.world.phys.SectorVec3;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -83,9 +84,7 @@ public class EndCrystalRenderer extends EntityRenderer<EndCrystal> {
         pMatrixStack.popPose();
         BlockPos blockpos = pEntity.getBeamTarget();
         if (blockpos != null) {
-            Vec3 delta = SectorVec3.fromBlockAndFraction(
-                    blockpos.getX(), 0.5D, blockpos.getY() + 0.5D, blockpos.getZ(), 0.5D)
-                    .relativeTo(pEntity.interpolatedExactPosition(pPartialTicks));
+            Vec3 delta = SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.5D, blockpos.getY() + 0.5D, blockpos.getZ(), 0.5D).relativeTo(pEntity.interpolatedExactPosition(pPartialTicks));
             float f6 = (float) delta.x;
             float f7 = (float) delta.y;
             float f8 = (float) delta.z;

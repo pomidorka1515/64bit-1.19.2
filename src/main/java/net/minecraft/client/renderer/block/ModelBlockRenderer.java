@@ -2,12 +2,10 @@ package net.minecraft.client.renderer.block;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+
 import it.unimi.dsi.fastutil.objects.Object2FloatLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntLinkedOpenHashMap;
 
-import java.util.BitSet;
-import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -28,6 +26,11 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.BitSet;
+import java.util.List;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class ModelBlockRenderer {
     private static final int FACE_CUBIC = 0;
@@ -36,6 +39,7 @@ public class ModelBlockRenderer {
     private final BlockColors blockColors;
     private static final int CACHE_SIZE = 100;
     static final ThreadLocal<ModelBlockRenderer.Cache> CACHE = ThreadLocal.withInitial(ModelBlockRenderer.Cache::new);
+
     /** Per-render-thread scratch. These arrays are written immediately before use and never escape. */
     private static final ThreadLocal<RenderScratch> SCRATCH = ThreadLocal.withInitial(RenderScratch::new);
 
@@ -127,15 +131,58 @@ public class ModelBlockRenderer {
         }
     }
 
-    private void renderModelFaceAO(BlockAndTintGetter pLevel, BlockState pState, BlockPos pPos, PoseStack pPoseStack, VertexConsumer pConsumer, List<BakedQuad> pQuads, float[] pShape, BitSet pShapeFlags, ModelBlockRenderer.AmbientOcclusionFace pAoFace, RenderScratch pScratch, int pPackedOverlay) {
+    private void renderModelFaceAO(
+            BlockAndTintGetter pLevel,
+            BlockState pState,
+            BlockPos pPos,
+            PoseStack pPoseStack,
+            VertexConsumer pConsumer,
+            List<BakedQuad> pQuads,
+            float[] pShape,
+            BitSet pShapeFlags,
+            ModelBlockRenderer.AmbientOcclusionFace pAoFace,
+            RenderScratch pScratch,
+            int pPackedOverlay) {
         for (BakedQuad bakedquad : pQuads) {
             this.calculateShape(pLevel, pState, pPos, bakedquad.getVertices(), bakedquad.getDirection(), pShape, pShapeFlags);
             pAoFace.calculate(pLevel, pState, pPos, bakedquad.getDirection(), pShape, pShapeFlags, bakedquad.isShade());
-            this.putQuadData(pLevel, pState, pPos, pConsumer, pPoseStack.last(), bakedquad, pAoFace.brightness[0], pAoFace.brightness[1], pAoFace.brightness[2], pAoFace.brightness[3], pAoFace.lightmap[0], pAoFace.lightmap[1], pAoFace.lightmap[2], pAoFace.lightmap[3], pScratch, pPackedOverlay);
+            this.putQuadData(
+                    pLevel,
+                    pState,
+                    pPos,
+                    pConsumer,
+                    pPoseStack.last(),
+                    bakedquad,
+                    pAoFace.brightness[0],
+                    pAoFace.brightness[1],
+                    pAoFace.brightness[2],
+                    pAoFace.brightness[3],
+                    pAoFace.lightmap[0],
+                    pAoFace.lightmap[1],
+                    pAoFace.lightmap[2],
+                    pAoFace.lightmap[3],
+                    pScratch,
+                    pPackedOverlay);
         }
     }
 
-    private void putQuadData(BlockAndTintGetter pLevel, BlockState pState, BlockPos pPos, VertexConsumer pConsumer, PoseStack.Pose pPose, BakedQuad pQuad, float pBrightness0, float pBrightness1, float pBrightness2, float pBrightness3, int pLightmap0, int pLightmap1, int pLightmap2, int pLightmap3, RenderScratch pScratch, int pPackedOverlay) {
+    private void putQuadData(
+            BlockAndTintGetter pLevel,
+            BlockState pState,
+            BlockPos pPos,
+            VertexConsumer pConsumer,
+            PoseStack.Pose pPose,
+            BakedQuad pQuad,
+            float pBrightness0,
+            float pBrightness1,
+            float pBrightness2,
+            float pBrightness3,
+            int pLightmap0,
+            int pLightmap1,
+            int pLightmap2,
+            int pLightmap3,
+            RenderScratch pScratch,
+            int pPackedOverlay) {
         Direction face = pQuad.getDirection();
         if ((face == Direction.WEST && pPos.getX().equals(net.minecraft.core.Int1088.MIN))
                 || (face == Direction.EAST && pPos.getX().equals(net.minecraft.core.Int1088.MAX))
@@ -237,7 +284,18 @@ public class ModelBlockRenderer {
         }
     }
 
-    private void renderModelFaceFlat(BlockAndTintGetter pLevel, BlockState pState, BlockPos pPos, int pPackedLight, int pPackedOverlay, boolean pRepackLight, PoseStack pPoseStack, VertexConsumer pConsumer, List<BakedQuad> pQuads, BitSet pShapeFlags, RenderScratch pScratch) {
+    private void renderModelFaceFlat(
+            BlockAndTintGetter pLevel,
+            BlockState pState,
+            BlockPos pPos,
+            int pPackedLight,
+            int pPackedOverlay,
+            boolean pRepackLight,
+            PoseStack pPoseStack,
+            VertexConsumer pConsumer,
+            List<BakedQuad> pQuads,
+            BitSet pShapeFlags,
+            RenderScratch pScratch) {
         for (BakedQuad bakedquad : pQuads) {
             if (pRepackLight) {
                 this.calculateShape(pLevel, pState, pPos, bakedquad.getVertices(), bakedquad.getDirection(), (float[]) null, pShapeFlags);
@@ -292,12 +350,270 @@ public class ModelBlockRenderer {
 
     @OnlyIn(Dist.CLIENT)
     protected static enum AdjacencyInfo {
-        DOWN(new Direction[] {Direction.WEST, Direction.EAST, Direction.NORTH, Direction.SOUTH}, 0.5F, true, new ModelBlockRenderer.SizeInfo[] {ModelBlockRenderer.SizeInfo.FLIP_WEST, ModelBlockRenderer.SizeInfo.SOUTH, ModelBlockRenderer.SizeInfo.FLIP_WEST, ModelBlockRenderer.SizeInfo.FLIP_SOUTH, ModelBlockRenderer.SizeInfo.WEST, ModelBlockRenderer.SizeInfo.FLIP_SOUTH, ModelBlockRenderer.SizeInfo.WEST, ModelBlockRenderer.SizeInfo.SOUTH}, new ModelBlockRenderer.SizeInfo[] {ModelBlockRenderer.SizeInfo.FLIP_WEST, ModelBlockRenderer.SizeInfo.NORTH, ModelBlockRenderer.SizeInfo.FLIP_WEST, ModelBlockRenderer.SizeInfo.FLIP_NORTH, ModelBlockRenderer.SizeInfo.WEST, ModelBlockRenderer.SizeInfo.FLIP_NORTH, ModelBlockRenderer.SizeInfo.WEST, ModelBlockRenderer.SizeInfo.NORTH}, new ModelBlockRenderer.SizeInfo[] {ModelBlockRenderer.SizeInfo.FLIP_EAST, ModelBlockRenderer.SizeInfo.NORTH, ModelBlockRenderer.SizeInfo.FLIP_EAST, ModelBlockRenderer.SizeInfo.FLIP_NORTH, ModelBlockRenderer.SizeInfo.EAST, ModelBlockRenderer.SizeInfo.FLIP_NORTH, ModelBlockRenderer.SizeInfo.EAST, ModelBlockRenderer.SizeInfo.NORTH}, new ModelBlockRenderer.SizeInfo[] {ModelBlockRenderer.SizeInfo.FLIP_EAST, ModelBlockRenderer.SizeInfo.SOUTH, ModelBlockRenderer.SizeInfo.FLIP_EAST, ModelBlockRenderer.SizeInfo.FLIP_SOUTH, ModelBlockRenderer.SizeInfo.EAST, ModelBlockRenderer.SizeInfo.FLIP_SOUTH, ModelBlockRenderer.SizeInfo.EAST, ModelBlockRenderer.SizeInfo.SOUTH}),
-        UP(new Direction[] {Direction.EAST, Direction.WEST, Direction.NORTH, Direction.SOUTH}, 1.0F, true, new ModelBlockRenderer.SizeInfo[] {ModelBlockRenderer.SizeInfo.EAST, ModelBlockRenderer.SizeInfo.SOUTH, ModelBlockRenderer.SizeInfo.EAST, ModelBlockRenderer.SizeInfo.FLIP_SOUTH, ModelBlockRenderer.SizeInfo.FLIP_EAST, ModelBlockRenderer.SizeInfo.FLIP_SOUTH, ModelBlockRenderer.SizeInfo.FLIP_EAST, ModelBlockRenderer.SizeInfo.SOUTH}, new ModelBlockRenderer.SizeInfo[] {ModelBlockRenderer.SizeInfo.EAST, ModelBlockRenderer.SizeInfo.NORTH, ModelBlockRenderer.SizeInfo.EAST, ModelBlockRenderer.SizeInfo.FLIP_NORTH, ModelBlockRenderer.SizeInfo.FLIP_EAST, ModelBlockRenderer.SizeInfo.FLIP_NORTH, ModelBlockRenderer.SizeInfo.FLIP_EAST, ModelBlockRenderer.SizeInfo.NORTH}, new ModelBlockRenderer.SizeInfo[] {ModelBlockRenderer.SizeInfo.WEST, ModelBlockRenderer.SizeInfo.NORTH, ModelBlockRenderer.SizeInfo.WEST, ModelBlockRenderer.SizeInfo.FLIP_NORTH, ModelBlockRenderer.SizeInfo.FLIP_WEST, ModelBlockRenderer.SizeInfo.FLIP_NORTH, ModelBlockRenderer.SizeInfo.FLIP_WEST, ModelBlockRenderer.SizeInfo.NORTH}, new ModelBlockRenderer.SizeInfo[] {ModelBlockRenderer.SizeInfo.WEST, ModelBlockRenderer.SizeInfo.SOUTH, ModelBlockRenderer.SizeInfo.WEST, ModelBlockRenderer.SizeInfo.FLIP_SOUTH, ModelBlockRenderer.SizeInfo.FLIP_WEST, ModelBlockRenderer.SizeInfo.FLIP_SOUTH, ModelBlockRenderer.SizeInfo.FLIP_WEST, ModelBlockRenderer.SizeInfo.SOUTH}),
-        NORTH(new Direction[] {Direction.UP, Direction.DOWN, Direction.EAST, Direction.WEST}, 0.8F, true, new ModelBlockRenderer.SizeInfo[] {ModelBlockRenderer.SizeInfo.UP, ModelBlockRenderer.SizeInfo.FLIP_WEST, ModelBlockRenderer.SizeInfo.UP, ModelBlockRenderer.SizeInfo.WEST, ModelBlockRenderer.SizeInfo.FLIP_UP, ModelBlockRenderer.SizeInfo.WEST, ModelBlockRenderer.SizeInfo.FLIP_UP, ModelBlockRenderer.SizeInfo.FLIP_WEST}, new ModelBlockRenderer.SizeInfo[] {ModelBlockRenderer.SizeInfo.UP, ModelBlockRenderer.SizeInfo.FLIP_EAST, ModelBlockRenderer.SizeInfo.UP, ModelBlockRenderer.SizeInfo.EAST, ModelBlockRenderer.SizeInfo.FLIP_UP, ModelBlockRenderer.SizeInfo.EAST, ModelBlockRenderer.SizeInfo.FLIP_UP, ModelBlockRenderer.SizeInfo.FLIP_EAST}, new ModelBlockRenderer.SizeInfo[] {ModelBlockRenderer.SizeInfo.DOWN, ModelBlockRenderer.SizeInfo.FLIP_EAST, ModelBlockRenderer.SizeInfo.DOWN, ModelBlockRenderer.SizeInfo.EAST, ModelBlockRenderer.SizeInfo.FLIP_DOWN, ModelBlockRenderer.SizeInfo.EAST, ModelBlockRenderer.SizeInfo.FLIP_DOWN, ModelBlockRenderer.SizeInfo.FLIP_EAST}, new ModelBlockRenderer.SizeInfo[] {ModelBlockRenderer.SizeInfo.DOWN, ModelBlockRenderer.SizeInfo.FLIP_WEST, ModelBlockRenderer.SizeInfo.DOWN, ModelBlockRenderer.SizeInfo.WEST, ModelBlockRenderer.SizeInfo.FLIP_DOWN, ModelBlockRenderer.SizeInfo.WEST, ModelBlockRenderer.SizeInfo.FLIP_DOWN, ModelBlockRenderer.SizeInfo.FLIP_WEST}),
-        SOUTH(new Direction[] {Direction.WEST, Direction.EAST, Direction.DOWN, Direction.UP}, 0.8F, true, new ModelBlockRenderer.SizeInfo[] {ModelBlockRenderer.SizeInfo.UP, ModelBlockRenderer.SizeInfo.FLIP_WEST, ModelBlockRenderer.SizeInfo.FLIP_UP, ModelBlockRenderer.SizeInfo.FLIP_WEST, ModelBlockRenderer.SizeInfo.FLIP_UP, ModelBlockRenderer.SizeInfo.WEST, ModelBlockRenderer.SizeInfo.UP, ModelBlockRenderer.SizeInfo.WEST}, new ModelBlockRenderer.SizeInfo[] {ModelBlockRenderer.SizeInfo.DOWN, ModelBlockRenderer.SizeInfo.FLIP_WEST, ModelBlockRenderer.SizeInfo.FLIP_DOWN, ModelBlockRenderer.SizeInfo.FLIP_WEST, ModelBlockRenderer.SizeInfo.FLIP_DOWN, ModelBlockRenderer.SizeInfo.WEST, ModelBlockRenderer.SizeInfo.DOWN, ModelBlockRenderer.SizeInfo.WEST}, new ModelBlockRenderer.SizeInfo[] {ModelBlockRenderer.SizeInfo.DOWN, ModelBlockRenderer.SizeInfo.FLIP_EAST, ModelBlockRenderer.SizeInfo.FLIP_DOWN, ModelBlockRenderer.SizeInfo.FLIP_EAST, ModelBlockRenderer.SizeInfo.FLIP_DOWN, ModelBlockRenderer.SizeInfo.EAST, ModelBlockRenderer.SizeInfo.DOWN, ModelBlockRenderer.SizeInfo.EAST}, new ModelBlockRenderer.SizeInfo[] {ModelBlockRenderer.SizeInfo.UP, ModelBlockRenderer.SizeInfo.FLIP_EAST, ModelBlockRenderer.SizeInfo.FLIP_UP, ModelBlockRenderer.SizeInfo.FLIP_EAST, ModelBlockRenderer.SizeInfo.FLIP_UP, ModelBlockRenderer.SizeInfo.EAST, ModelBlockRenderer.SizeInfo.UP, ModelBlockRenderer.SizeInfo.EAST}),
-        WEST(new Direction[] {Direction.UP, Direction.DOWN, Direction.NORTH, Direction.SOUTH}, 0.6F, true, new ModelBlockRenderer.SizeInfo[] {ModelBlockRenderer.SizeInfo.UP, ModelBlockRenderer.SizeInfo.SOUTH, ModelBlockRenderer.SizeInfo.UP, ModelBlockRenderer.SizeInfo.FLIP_SOUTH, ModelBlockRenderer.SizeInfo.FLIP_UP, ModelBlockRenderer.SizeInfo.FLIP_SOUTH, ModelBlockRenderer.SizeInfo.FLIP_UP, ModelBlockRenderer.SizeInfo.SOUTH}, new ModelBlockRenderer.SizeInfo[] {ModelBlockRenderer.SizeInfo.UP, ModelBlockRenderer.SizeInfo.NORTH, ModelBlockRenderer.SizeInfo.UP, ModelBlockRenderer.SizeInfo.FLIP_NORTH, ModelBlockRenderer.SizeInfo.FLIP_UP, ModelBlockRenderer.SizeInfo.FLIP_NORTH, ModelBlockRenderer.SizeInfo.FLIP_UP, ModelBlockRenderer.SizeInfo.NORTH}, new ModelBlockRenderer.SizeInfo[] {ModelBlockRenderer.SizeInfo.DOWN, ModelBlockRenderer.SizeInfo.NORTH, ModelBlockRenderer.SizeInfo.DOWN, ModelBlockRenderer.SizeInfo.FLIP_NORTH, ModelBlockRenderer.SizeInfo.FLIP_DOWN, ModelBlockRenderer.SizeInfo.FLIP_NORTH, ModelBlockRenderer.SizeInfo.FLIP_DOWN, ModelBlockRenderer.SizeInfo.NORTH}, new ModelBlockRenderer.SizeInfo[] {ModelBlockRenderer.SizeInfo.DOWN, ModelBlockRenderer.SizeInfo.SOUTH, ModelBlockRenderer.SizeInfo.DOWN, ModelBlockRenderer.SizeInfo.FLIP_SOUTH, ModelBlockRenderer.SizeInfo.FLIP_DOWN, ModelBlockRenderer.SizeInfo.FLIP_SOUTH, ModelBlockRenderer.SizeInfo.FLIP_DOWN, ModelBlockRenderer.SizeInfo.SOUTH}),
-        EAST(new Direction[] {Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH}, 0.6F, true, new ModelBlockRenderer.SizeInfo[] {ModelBlockRenderer.SizeInfo.FLIP_DOWN, ModelBlockRenderer.SizeInfo.SOUTH, ModelBlockRenderer.SizeInfo.FLIP_DOWN, ModelBlockRenderer.SizeInfo.FLIP_SOUTH, ModelBlockRenderer.SizeInfo.DOWN, ModelBlockRenderer.SizeInfo.FLIP_SOUTH, ModelBlockRenderer.SizeInfo.DOWN, ModelBlockRenderer.SizeInfo.SOUTH}, new ModelBlockRenderer.SizeInfo[] {ModelBlockRenderer.SizeInfo.FLIP_DOWN, ModelBlockRenderer.SizeInfo.NORTH, ModelBlockRenderer.SizeInfo.FLIP_DOWN, ModelBlockRenderer.SizeInfo.FLIP_NORTH, ModelBlockRenderer.SizeInfo.DOWN, ModelBlockRenderer.SizeInfo.FLIP_NORTH, ModelBlockRenderer.SizeInfo.DOWN, ModelBlockRenderer.SizeInfo.NORTH}, new ModelBlockRenderer.SizeInfo[] {ModelBlockRenderer.SizeInfo.FLIP_UP, ModelBlockRenderer.SizeInfo.NORTH, ModelBlockRenderer.SizeInfo.FLIP_UP, ModelBlockRenderer.SizeInfo.FLIP_NORTH, ModelBlockRenderer.SizeInfo.UP, ModelBlockRenderer.SizeInfo.FLIP_NORTH, ModelBlockRenderer.SizeInfo.UP, ModelBlockRenderer.SizeInfo.NORTH}, new ModelBlockRenderer.SizeInfo[] {ModelBlockRenderer.SizeInfo.FLIP_UP, ModelBlockRenderer.SizeInfo.SOUTH, ModelBlockRenderer.SizeInfo.FLIP_UP, ModelBlockRenderer.SizeInfo.FLIP_SOUTH, ModelBlockRenderer.SizeInfo.UP, ModelBlockRenderer.SizeInfo.FLIP_SOUTH, ModelBlockRenderer.SizeInfo.UP, ModelBlockRenderer.SizeInfo.SOUTH});
+        DOWN(
+                new Direction[] {Direction.WEST, Direction.EAST, Direction.NORTH, Direction.SOUTH},
+                0.5F,
+                true,
+                new ModelBlockRenderer.SizeInfo[] {
+                    ModelBlockRenderer.SizeInfo.FLIP_WEST,
+                    ModelBlockRenderer.SizeInfo.SOUTH,
+                    ModelBlockRenderer.SizeInfo.FLIP_WEST,
+                    ModelBlockRenderer.SizeInfo.FLIP_SOUTH,
+                    ModelBlockRenderer.SizeInfo.WEST,
+                    ModelBlockRenderer.SizeInfo.FLIP_SOUTH,
+                    ModelBlockRenderer.SizeInfo.WEST,
+                    ModelBlockRenderer.SizeInfo.SOUTH
+                },
+                new ModelBlockRenderer.SizeInfo[] {
+                    ModelBlockRenderer.SizeInfo.FLIP_WEST,
+                    ModelBlockRenderer.SizeInfo.NORTH,
+                    ModelBlockRenderer.SizeInfo.FLIP_WEST,
+                    ModelBlockRenderer.SizeInfo.FLIP_NORTH,
+                    ModelBlockRenderer.SizeInfo.WEST,
+                    ModelBlockRenderer.SizeInfo.FLIP_NORTH,
+                    ModelBlockRenderer.SizeInfo.WEST,
+                    ModelBlockRenderer.SizeInfo.NORTH
+                },
+                new ModelBlockRenderer.SizeInfo[] {
+                    ModelBlockRenderer.SizeInfo.FLIP_EAST,
+                    ModelBlockRenderer.SizeInfo.NORTH,
+                    ModelBlockRenderer.SizeInfo.FLIP_EAST,
+                    ModelBlockRenderer.SizeInfo.FLIP_NORTH,
+                    ModelBlockRenderer.SizeInfo.EAST,
+                    ModelBlockRenderer.SizeInfo.FLIP_NORTH,
+                    ModelBlockRenderer.SizeInfo.EAST,
+                    ModelBlockRenderer.SizeInfo.NORTH
+                },
+                new ModelBlockRenderer.SizeInfo[] {
+                    ModelBlockRenderer.SizeInfo.FLIP_EAST,
+                    ModelBlockRenderer.SizeInfo.SOUTH,
+                    ModelBlockRenderer.SizeInfo.FLIP_EAST,
+                    ModelBlockRenderer.SizeInfo.FLIP_SOUTH,
+                    ModelBlockRenderer.SizeInfo.EAST,
+                    ModelBlockRenderer.SizeInfo.FLIP_SOUTH,
+                    ModelBlockRenderer.SizeInfo.EAST,
+                    ModelBlockRenderer.SizeInfo.SOUTH
+                }),
+        UP(
+                new Direction[] {Direction.EAST, Direction.WEST, Direction.NORTH, Direction.SOUTH},
+                1.0F,
+                true,
+                new ModelBlockRenderer.SizeInfo[] {
+                    ModelBlockRenderer.SizeInfo.EAST,
+                    ModelBlockRenderer.SizeInfo.SOUTH,
+                    ModelBlockRenderer.SizeInfo.EAST,
+                    ModelBlockRenderer.SizeInfo.FLIP_SOUTH,
+                    ModelBlockRenderer.SizeInfo.FLIP_EAST,
+                    ModelBlockRenderer.SizeInfo.FLIP_SOUTH,
+                    ModelBlockRenderer.SizeInfo.FLIP_EAST,
+                    ModelBlockRenderer.SizeInfo.SOUTH
+                },
+                new ModelBlockRenderer.SizeInfo[] {
+                    ModelBlockRenderer.SizeInfo.EAST,
+                    ModelBlockRenderer.SizeInfo.NORTH,
+                    ModelBlockRenderer.SizeInfo.EAST,
+                    ModelBlockRenderer.SizeInfo.FLIP_NORTH,
+                    ModelBlockRenderer.SizeInfo.FLIP_EAST,
+                    ModelBlockRenderer.SizeInfo.FLIP_NORTH,
+                    ModelBlockRenderer.SizeInfo.FLIP_EAST,
+                    ModelBlockRenderer.SizeInfo.NORTH
+                },
+                new ModelBlockRenderer.SizeInfo[] {
+                    ModelBlockRenderer.SizeInfo.WEST,
+                    ModelBlockRenderer.SizeInfo.NORTH,
+                    ModelBlockRenderer.SizeInfo.WEST,
+                    ModelBlockRenderer.SizeInfo.FLIP_NORTH,
+                    ModelBlockRenderer.SizeInfo.FLIP_WEST,
+                    ModelBlockRenderer.SizeInfo.FLIP_NORTH,
+                    ModelBlockRenderer.SizeInfo.FLIP_WEST,
+                    ModelBlockRenderer.SizeInfo.NORTH
+                },
+                new ModelBlockRenderer.SizeInfo[] {
+                    ModelBlockRenderer.SizeInfo.WEST,
+                    ModelBlockRenderer.SizeInfo.SOUTH,
+                    ModelBlockRenderer.SizeInfo.WEST,
+                    ModelBlockRenderer.SizeInfo.FLIP_SOUTH,
+                    ModelBlockRenderer.SizeInfo.FLIP_WEST,
+                    ModelBlockRenderer.SizeInfo.FLIP_SOUTH,
+                    ModelBlockRenderer.SizeInfo.FLIP_WEST,
+                    ModelBlockRenderer.SizeInfo.SOUTH
+                }),
+        NORTH(
+                new Direction[] {Direction.UP, Direction.DOWN, Direction.EAST, Direction.WEST},
+                0.8F,
+                true,
+                new ModelBlockRenderer.SizeInfo[] {
+                    ModelBlockRenderer.SizeInfo.UP,
+                    ModelBlockRenderer.SizeInfo.FLIP_WEST,
+                    ModelBlockRenderer.SizeInfo.UP,
+                    ModelBlockRenderer.SizeInfo.WEST,
+                    ModelBlockRenderer.SizeInfo.FLIP_UP,
+                    ModelBlockRenderer.SizeInfo.WEST,
+                    ModelBlockRenderer.SizeInfo.FLIP_UP,
+                    ModelBlockRenderer.SizeInfo.FLIP_WEST
+                },
+                new ModelBlockRenderer.SizeInfo[] {
+                    ModelBlockRenderer.SizeInfo.UP,
+                    ModelBlockRenderer.SizeInfo.FLIP_EAST,
+                    ModelBlockRenderer.SizeInfo.UP,
+                    ModelBlockRenderer.SizeInfo.EAST,
+                    ModelBlockRenderer.SizeInfo.FLIP_UP,
+                    ModelBlockRenderer.SizeInfo.EAST,
+                    ModelBlockRenderer.SizeInfo.FLIP_UP,
+                    ModelBlockRenderer.SizeInfo.FLIP_EAST
+                },
+                new ModelBlockRenderer.SizeInfo[] {
+                    ModelBlockRenderer.SizeInfo.DOWN,
+                    ModelBlockRenderer.SizeInfo.FLIP_EAST,
+                    ModelBlockRenderer.SizeInfo.DOWN,
+                    ModelBlockRenderer.SizeInfo.EAST,
+                    ModelBlockRenderer.SizeInfo.FLIP_DOWN,
+                    ModelBlockRenderer.SizeInfo.EAST,
+                    ModelBlockRenderer.SizeInfo.FLIP_DOWN,
+                    ModelBlockRenderer.SizeInfo.FLIP_EAST
+                },
+                new ModelBlockRenderer.SizeInfo[] {
+                    ModelBlockRenderer.SizeInfo.DOWN,
+                    ModelBlockRenderer.SizeInfo.FLIP_WEST,
+                    ModelBlockRenderer.SizeInfo.DOWN,
+                    ModelBlockRenderer.SizeInfo.WEST,
+                    ModelBlockRenderer.SizeInfo.FLIP_DOWN,
+                    ModelBlockRenderer.SizeInfo.WEST,
+                    ModelBlockRenderer.SizeInfo.FLIP_DOWN,
+                    ModelBlockRenderer.SizeInfo.FLIP_WEST
+                }),
+        SOUTH(
+                new Direction[] {Direction.WEST, Direction.EAST, Direction.DOWN, Direction.UP},
+                0.8F,
+                true,
+                new ModelBlockRenderer.SizeInfo[] {
+                    ModelBlockRenderer.SizeInfo.UP,
+                    ModelBlockRenderer.SizeInfo.FLIP_WEST,
+                    ModelBlockRenderer.SizeInfo.FLIP_UP,
+                    ModelBlockRenderer.SizeInfo.FLIP_WEST,
+                    ModelBlockRenderer.SizeInfo.FLIP_UP,
+                    ModelBlockRenderer.SizeInfo.WEST,
+                    ModelBlockRenderer.SizeInfo.UP,
+                    ModelBlockRenderer.SizeInfo.WEST
+                },
+                new ModelBlockRenderer.SizeInfo[] {
+                    ModelBlockRenderer.SizeInfo.DOWN,
+                    ModelBlockRenderer.SizeInfo.FLIP_WEST,
+                    ModelBlockRenderer.SizeInfo.FLIP_DOWN,
+                    ModelBlockRenderer.SizeInfo.FLIP_WEST,
+                    ModelBlockRenderer.SizeInfo.FLIP_DOWN,
+                    ModelBlockRenderer.SizeInfo.WEST,
+                    ModelBlockRenderer.SizeInfo.DOWN,
+                    ModelBlockRenderer.SizeInfo.WEST
+                },
+                new ModelBlockRenderer.SizeInfo[] {
+                    ModelBlockRenderer.SizeInfo.DOWN,
+                    ModelBlockRenderer.SizeInfo.FLIP_EAST,
+                    ModelBlockRenderer.SizeInfo.FLIP_DOWN,
+                    ModelBlockRenderer.SizeInfo.FLIP_EAST,
+                    ModelBlockRenderer.SizeInfo.FLIP_DOWN,
+                    ModelBlockRenderer.SizeInfo.EAST,
+                    ModelBlockRenderer.SizeInfo.DOWN,
+                    ModelBlockRenderer.SizeInfo.EAST
+                },
+                new ModelBlockRenderer.SizeInfo[] {
+                    ModelBlockRenderer.SizeInfo.UP,
+                    ModelBlockRenderer.SizeInfo.FLIP_EAST,
+                    ModelBlockRenderer.SizeInfo.FLIP_UP,
+                    ModelBlockRenderer.SizeInfo.FLIP_EAST,
+                    ModelBlockRenderer.SizeInfo.FLIP_UP,
+                    ModelBlockRenderer.SizeInfo.EAST,
+                    ModelBlockRenderer.SizeInfo.UP,
+                    ModelBlockRenderer.SizeInfo.EAST
+                }),
+        WEST(
+                new Direction[] {Direction.UP, Direction.DOWN, Direction.NORTH, Direction.SOUTH},
+                0.6F,
+                true,
+                new ModelBlockRenderer.SizeInfo[] {
+                    ModelBlockRenderer.SizeInfo.UP,
+                    ModelBlockRenderer.SizeInfo.SOUTH,
+                    ModelBlockRenderer.SizeInfo.UP,
+                    ModelBlockRenderer.SizeInfo.FLIP_SOUTH,
+                    ModelBlockRenderer.SizeInfo.FLIP_UP,
+                    ModelBlockRenderer.SizeInfo.FLIP_SOUTH,
+                    ModelBlockRenderer.SizeInfo.FLIP_UP,
+                    ModelBlockRenderer.SizeInfo.SOUTH
+                },
+                new ModelBlockRenderer.SizeInfo[] {
+                    ModelBlockRenderer.SizeInfo.UP,
+                    ModelBlockRenderer.SizeInfo.NORTH,
+                    ModelBlockRenderer.SizeInfo.UP,
+                    ModelBlockRenderer.SizeInfo.FLIP_NORTH,
+                    ModelBlockRenderer.SizeInfo.FLIP_UP,
+                    ModelBlockRenderer.SizeInfo.FLIP_NORTH,
+                    ModelBlockRenderer.SizeInfo.FLIP_UP,
+                    ModelBlockRenderer.SizeInfo.NORTH
+                },
+                new ModelBlockRenderer.SizeInfo[] {
+                    ModelBlockRenderer.SizeInfo.DOWN,
+                    ModelBlockRenderer.SizeInfo.NORTH,
+                    ModelBlockRenderer.SizeInfo.DOWN,
+                    ModelBlockRenderer.SizeInfo.FLIP_NORTH,
+                    ModelBlockRenderer.SizeInfo.FLIP_DOWN,
+                    ModelBlockRenderer.SizeInfo.FLIP_NORTH,
+                    ModelBlockRenderer.SizeInfo.FLIP_DOWN,
+                    ModelBlockRenderer.SizeInfo.NORTH
+                },
+                new ModelBlockRenderer.SizeInfo[] {
+                    ModelBlockRenderer.SizeInfo.DOWN,
+                    ModelBlockRenderer.SizeInfo.SOUTH,
+                    ModelBlockRenderer.SizeInfo.DOWN,
+                    ModelBlockRenderer.SizeInfo.FLIP_SOUTH,
+                    ModelBlockRenderer.SizeInfo.FLIP_DOWN,
+                    ModelBlockRenderer.SizeInfo.FLIP_SOUTH,
+                    ModelBlockRenderer.SizeInfo.FLIP_DOWN,
+                    ModelBlockRenderer.SizeInfo.SOUTH
+                }),
+        EAST(
+                new Direction[] {Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH},
+                0.6F,
+                true,
+                new ModelBlockRenderer.SizeInfo[] {
+                    ModelBlockRenderer.SizeInfo.FLIP_DOWN,
+                    ModelBlockRenderer.SizeInfo.SOUTH,
+                    ModelBlockRenderer.SizeInfo.FLIP_DOWN,
+                    ModelBlockRenderer.SizeInfo.FLIP_SOUTH,
+                    ModelBlockRenderer.SizeInfo.DOWN,
+                    ModelBlockRenderer.SizeInfo.FLIP_SOUTH,
+                    ModelBlockRenderer.SizeInfo.DOWN,
+                    ModelBlockRenderer.SizeInfo.SOUTH
+                },
+                new ModelBlockRenderer.SizeInfo[] {
+                    ModelBlockRenderer.SizeInfo.FLIP_DOWN,
+                    ModelBlockRenderer.SizeInfo.NORTH,
+                    ModelBlockRenderer.SizeInfo.FLIP_DOWN,
+                    ModelBlockRenderer.SizeInfo.FLIP_NORTH,
+                    ModelBlockRenderer.SizeInfo.DOWN,
+                    ModelBlockRenderer.SizeInfo.FLIP_NORTH,
+                    ModelBlockRenderer.SizeInfo.DOWN,
+                    ModelBlockRenderer.SizeInfo.NORTH
+                },
+                new ModelBlockRenderer.SizeInfo[] {
+                    ModelBlockRenderer.SizeInfo.FLIP_UP,
+                    ModelBlockRenderer.SizeInfo.NORTH,
+                    ModelBlockRenderer.SizeInfo.FLIP_UP,
+                    ModelBlockRenderer.SizeInfo.FLIP_NORTH,
+                    ModelBlockRenderer.SizeInfo.UP,
+                    ModelBlockRenderer.SizeInfo.FLIP_NORTH,
+                    ModelBlockRenderer.SizeInfo.UP,
+                    ModelBlockRenderer.SizeInfo.NORTH
+                },
+                new ModelBlockRenderer.SizeInfo[] {
+                    ModelBlockRenderer.SizeInfo.FLIP_UP,
+                    ModelBlockRenderer.SizeInfo.SOUTH,
+                    ModelBlockRenderer.SizeInfo.FLIP_UP,
+                    ModelBlockRenderer.SizeInfo.FLIP_SOUTH,
+                    ModelBlockRenderer.SizeInfo.UP,
+                    ModelBlockRenderer.SizeInfo.FLIP_SOUTH,
+                    ModelBlockRenderer.SizeInfo.UP,
+                    ModelBlockRenderer.SizeInfo.SOUTH
+                });
 
         final Direction[] corners;
         final boolean doNonCubicWeight;
@@ -305,16 +621,20 @@ public class ModelBlockRenderer {
         final ModelBlockRenderer.SizeInfo[] vert1Weights;
         final ModelBlockRenderer.SizeInfo[] vert2Weights;
         final ModelBlockRenderer.SizeInfo[] vert3Weights;
-        private static final ModelBlockRenderer.AdjacencyInfo[] BY_FACING = Util.make(new ModelBlockRenderer.AdjacencyInfo[6], (p_111134_) -> {
-            p_111134_[Direction.DOWN.get3DDataValue()] = DOWN;
-            p_111134_[Direction.UP.get3DDataValue()] = UP;
-            p_111134_[Direction.NORTH.get3DDataValue()] = NORTH;
-            p_111134_[Direction.SOUTH.get3DDataValue()] = SOUTH;
-            p_111134_[Direction.WEST.get3DDataValue()] = WEST;
-            p_111134_[Direction.EAST.get3DDataValue()] = EAST;
-        });
+        private static final ModelBlockRenderer.AdjacencyInfo[] BY_FACING =
+                Util.make(
+                        new ModelBlockRenderer.AdjacencyInfo[6],
+                        p_111134_ -> {
+                            p_111134_[Direction.DOWN.get3DDataValue()] = DOWN;
+                            p_111134_[Direction.UP.get3DDataValue()] = UP;
+                            p_111134_[Direction.NORTH.get3DDataValue()] = NORTH;
+                            p_111134_[Direction.SOUTH.get3DDataValue()] = SOUTH;
+                            p_111134_[Direction.WEST.get3DDataValue()] = WEST;
+                            p_111134_[Direction.EAST.get3DDataValue()] = EAST;
+                        });
 
-        private AdjacencyInfo(Direction[] p_111122_, float p_111123_, boolean p_111124_, ModelBlockRenderer.SizeInfo[] p_111125_, ModelBlockRenderer.SizeInfo[] p_111126_, ModelBlockRenderer.SizeInfo[] p_111127_, ModelBlockRenderer.SizeInfo[] p_111128_) {
+        private AdjacencyInfo(
+                Direction[] p_111122_, float p_111123_, boolean p_111124_, ModelBlockRenderer.SizeInfo[] p_111125_, ModelBlockRenderer.SizeInfo[] p_111126_, ModelBlockRenderer.SizeInfo[] p_111127_, ModelBlockRenderer.SizeInfo[] p_111128_) {
             this.corners = p_111122_;
             this.doNonCubicWeight = p_111124_;
             this.vert0Weights = p_111125_;
@@ -526,14 +846,17 @@ public class ModelBlockRenderer {
         final int vert1;
         final int vert2;
         final int vert3;
-        private static final ModelBlockRenderer.AmbientVertexRemap[] BY_FACING = Util.make(new ModelBlockRenderer.AmbientVertexRemap[6], (p_111204_) -> {
-            p_111204_[Direction.DOWN.get3DDataValue()] = DOWN;
-            p_111204_[Direction.UP.get3DDataValue()] = UP;
-            p_111204_[Direction.NORTH.get3DDataValue()] = NORTH;
-            p_111204_[Direction.SOUTH.get3DDataValue()] = SOUTH;
-            p_111204_[Direction.WEST.get3DDataValue()] = WEST;
-            p_111204_[Direction.EAST.get3DDataValue()] = EAST;
-        });
+        private static final ModelBlockRenderer.AmbientVertexRemap[] BY_FACING =
+                Util.make(
+                        new ModelBlockRenderer.AmbientVertexRemap[6],
+                        p_111204_ -> {
+                            p_111204_[Direction.DOWN.get3DDataValue()] = DOWN;
+                            p_111204_[Direction.UP.get3DDataValue()] = UP;
+                            p_111204_[Direction.NORTH.get3DDataValue()] = NORTH;
+                            p_111204_[Direction.SOUTH.get3DDataValue()] = SOUTH;
+                            p_111204_[Direction.WEST.get3DDataValue()] = WEST;
+                            p_111204_[Direction.EAST.get3DDataValue()] = EAST;
+                        });
 
         private AmbientVertexRemap(int p_111195_, int p_111196_, int p_111197_, int p_111198_) {
             this.vert0 = p_111195_;
@@ -554,32 +877,31 @@ public class ModelBlockRenderer {
         // but these bounded pools avoid rebuilding their wide mutable axes.
         private final BlockPos.MutableBlockPos[] colorKeys = new BlockPos.MutableBlockPos[CACHE_SIZE];
         private final BlockPos.MutableBlockPos[] brightnessKeys = new BlockPos.MutableBlockPos[CACHE_SIZE];
-        private final Object2IntLinkedOpenHashMap<BlockPos> colorCache = Util.make(() -> {
-            Object2IntLinkedOpenHashMap<BlockPos> long2intlinkedopenhashmap = new Object2IntLinkedOpenHashMap<>(100, 0.25F) {
-                /**
-             *
-             */
-                private static final long serialVersionUID = 8964L;
+        private final Object2IntLinkedOpenHashMap<BlockPos> colorCache =
+                Util.make(() -> {
+                    Object2IntLinkedOpenHashMap<BlockPos> long2intlinkedopenhashmap =
+                            new Object2IntLinkedOpenHashMap<>(100, 0.25F) {
+                                /** */
+                                private static final long serialVersionUID = 8964L;
 
-                protected void rehash(int p_111238_) {
-                }
-            };
-            long2intlinkedopenhashmap.defaultReturnValue(Integer.MAX_VALUE);
-            return long2intlinkedopenhashmap;
-        });
-        private final Object2FloatLinkedOpenHashMap<BlockPos> brightnessCache = Util.make(() -> {
-            Object2FloatLinkedOpenHashMap<BlockPos> long2floatlinkedopenhashmap = new Object2FloatLinkedOpenHashMap<>(100, 0.25F) {
-                private static final long serialVersionUID = 8964L;
+                                protected void rehash(int p_111238_) {}
+                            };
+                    long2intlinkedopenhashmap.defaultReturnValue(Integer.MAX_VALUE);
+                    return long2intlinkedopenhashmap;
+                });
+        private final Object2FloatLinkedOpenHashMap<BlockPos> brightnessCache =
+                Util.make(() -> {
+                    Object2FloatLinkedOpenHashMap<BlockPos> long2floatlinkedopenhashmap =
+                            new Object2FloatLinkedOpenHashMap<>(100, 0.25F) {
+                                private static final long serialVersionUID = 8964L;
 
-                protected void rehash(int p_111245_) {
-                }
-            };
-            long2floatlinkedopenhashmap.defaultReturnValue(Float.NaN);
-            return long2floatlinkedopenhashmap;
-        });
+                                protected void rehash(int p_111245_) {}
+                            };
+                    long2floatlinkedopenhashmap.defaultReturnValue(Float.NaN);
+                    return long2floatlinkedopenhashmap;
+                });
 
-        private Cache() {
-        }
+        private Cache() {}
 
         public void enable() {
             this.enabled = true;

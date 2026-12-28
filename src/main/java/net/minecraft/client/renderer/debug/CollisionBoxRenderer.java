@@ -3,8 +3,7 @@ package net.minecraft.client.renderer.debug;
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import java.util.Collections;
-import java.util.List;
+
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -15,6 +14,9 @@ import net.minecraft.world.phys.SectorPhysicsOrigin;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Collections;
+import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
 public class CollisionBoxRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -41,7 +43,8 @@ public class CollisionBoxRenderer implements DebugRenderer.SimpleDebugRenderer {
 
         for (VoxelShape voxelshape : this.shapes) {
             var camera = DebugRenderer.cameraPosition();
-            LevelRenderer.renderVoxelShape(pPoseStack, vertexconsumer, voxelshape, camera.relativeX(this.origin.originBlockX()), camera.relativeY(this.origin.originBlockY()), camera.relativeZ(this.origin.originBlockZ()), 1.0F, 1.0F, 1.0F, 1.0F);
+            LevelRenderer.renderVoxelShape(
+                    pPoseStack, vertexconsumer, voxelshape, camera.relativeX(this.origin.originBlockX()), camera.relativeY(this.origin.originBlockY()), camera.relativeZ(this.origin.originBlockZ()), 1.0F, 1.0F, 1.0F, 1.0F);
         }
     }
 }

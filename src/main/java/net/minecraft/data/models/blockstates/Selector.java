@@ -1,16 +1,19 @@
 package net.minecraft.data.models.blockstates;
 
 import com.google.common.collect.ImmutableList;
+
+import net.minecraft.world.level.block.state.properties.Property;
+
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
-import net.minecraft.world.level.block.state.properties.Property;
 
 public final class Selector {
     private static final Selector EMPTY = new Selector(ImmutableList.of());
-    private static final Comparator<Property.Value<?>> COMPARE_BY_NAME = Comparator.comparing((p_125494_) -> {
-        return p_125494_.property().getName();
-    });
+    private static final Comparator<Property.Value<?>> COMPARE_BY_NAME =
+            Comparator.comparing(p_125494_ -> {
+                return p_125494_.property().getName();
+            });
     private final List<Property.Value<?>> values;
 
     public Selector extend(Property.Value<?> pValue) {

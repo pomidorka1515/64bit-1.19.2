@@ -1,8 +1,10 @@
 package net.minecraft.server.network;
 
-import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.network.chat.FilterMask;
+
+import java.util.Objects;
+
+import javax.annotation.Nullable;
 
 public record FilteredText(String raw, FilterMask mask) {
     public static final FilteredText EMPTY = passThrough("");

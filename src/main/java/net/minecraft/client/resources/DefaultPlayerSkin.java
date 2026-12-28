@@ -1,9 +1,10 @@
 package net.minecraft.client.resources;
 
-import java.util.UUID;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.UUID;
 
 @OnlyIn(Dist.CLIENT)
 public class DefaultPlayerSkin {

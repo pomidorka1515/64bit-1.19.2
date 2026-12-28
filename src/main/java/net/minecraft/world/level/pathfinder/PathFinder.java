@@ -3,6 +3,13 @@ package net.minecraft.world.level.pathfinder;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.util.profiling.metrics.MetricCategory;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.PathNavigationRegion;
+
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -10,12 +17,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+
 import javax.annotation.Nullable;
-import net.minecraft.core.BlockPos;
-import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.util.profiling.metrics.MetricCategory;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.level.PathNavigationRegion;
 
 public class PathFinder {
     private static final float FUDGING = 1.5F;
@@ -39,10 +42,8 @@ public class PathFinder {
             return null;
         } else {
             try {
-                Map<Target, BlockPos> map = pTargetPositions.stream().collect(Collectors.toMap(
-                        this.nodeEvaluator::getGoal, Function.identity()));
-                if (map.isEmpty())
-                    return null;
+                Map<Target, BlockPos> map = pTargetPositions.stream().collect(Collectors.toMap(this.nodeEvaluator::getGoal, Function.identity()));
+                if (map.isEmpty()) return null;
                 return this.findPath(pRegion.getProfiler(), node, map, pMaxRange, pAccuracy, pSearchDepthMultiplier);
             } finally {
                 this.nodeEvaluator.done();
@@ -108,14 +109,18 @@ public class PathFinder {
             }
         }
 
-        Optional<Path> optional = !set2.isEmpty() ? set2.stream().map((p_77454_) -> {
-                                                                     return this.reconstructPath(p_77454_.getBestNode(), pTargetPos.get(p_77454_), true);
-                                                                 })
-                                                            .min(Comparator.comparingInt(Path::getNodeCount))
-                                                  : set.stream().map((p_77451_) -> {
-                                                                    return this.reconstructPath(p_77451_.getBestNode(), pTargetPos.get(p_77451_), false);
-                                                                })
-                                                            .min(Comparator.comparingDouble(Path::getDistToTarget).thenComparingInt(Path::getNodeCount));
+        Optional<Path> optional =
+                !set2.isEmpty()
+                        ? set2.stream()
+                                .map(p_77454_ -> {
+                                    return this.reconstructPath(p_77454_.getBestNode(), pTargetPos.get(p_77454_), true);
+                                })
+                                .min(Comparator.comparingInt(Path::getNodeCount))
+                        : set.stream()
+                                .map(p_77451_ -> {
+                                    return this.reconstructPath(p_77451_.getBestNode(), pTargetPos.get(p_77451_), false);
+                                })
+                                .min(Comparator.comparingDouble(Path::getDistToTarget).thenComparingInt(Path::getNodeCount));
         pProfiler.pop();
         return !optional.isPresent() ? null : optional.get();
     }

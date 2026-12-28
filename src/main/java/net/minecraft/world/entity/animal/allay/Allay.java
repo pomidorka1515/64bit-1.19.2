@@ -3,9 +3,7 @@ package net.minecraft.world.entity.animal.allay;
 import com.google.common.collect.ImmutableList;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.function.BiConsumer;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Vec3i;
@@ -65,8 +63,13 @@ import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.level.gameevent.vibrations.VibrationListener;
 import net.minecraft.world.phys.SectorAABB;
 import net.minecraft.world.phys.Vec3;
+
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
+
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.BiConsumer;
 
 public class Allay extends PathfinderMob implements InventoryCarrier {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -82,7 +85,20 @@ public class Allay extends PathfinderMob implements InventoryCarrier {
     private static final EntityDataAccessor<Boolean> DATA_DANCING = SynchedEntityData.defineId(Allay.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_CAN_DUPLICATE = SynchedEntityData.defineId(Allay.class, EntityDataSerializers.BOOLEAN);
     protected static final ImmutableList<SensorType<? extends Sensor<? super Allay>>> SENSOR_TYPES = ImmutableList.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.HURT_BY, SensorType.NEAREST_ITEMS);
-    protected static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(MemoryModuleType.PATH, MemoryModuleType.LOOK_TARGET, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryModuleType.WALK_TARGET, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.HURT_BY, MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM, MemoryModuleType.LIKED_PLAYER, MemoryModuleType.LIKED_NOTEBLOCK_POSITION, MemoryModuleType.LIKED_NOTEBLOCK_COOLDOWN_TICKS, MemoryModuleType.ITEM_PICKUP_COOLDOWN_TICKS, MemoryModuleType.IS_PANICKING);
+    protected static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES =
+            ImmutableList.of(
+                    MemoryModuleType.PATH,
+                    MemoryModuleType.LOOK_TARGET,
+                    MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
+                    MemoryModuleType.WALK_TARGET,
+                    MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
+                    MemoryModuleType.HURT_BY,
+                    MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM,
+                    MemoryModuleType.LIKED_PLAYER,
+                    MemoryModuleType.LIKED_NOTEBLOCK_POSITION,
+                    MemoryModuleType.LIKED_NOTEBLOCK_COOLDOWN_TICKS,
+                    MemoryModuleType.ITEM_PICKUP_COOLDOWN_TICKS,
+                    MemoryModuleType.IS_PANICKING);
     public static final ImmutableList<Float> THROW_SOUND_PITCHES = ImmutableList.of(0.5625F, 0.625F, 0.75F, 0.9375F, 1.0F, 1.0F, 1.125F, 1.25F, 1.5F, 1.875F, 2.0F, 2.25F, 2.5F, 3.0F, 3.75F, 4.0F);
     private final DynamicGameEventListener<VibrationListener> dynamicVibrationListener;
     private final VibrationListener.VibrationListenerConfig vibrationListenerConfig;
@@ -176,11 +192,9 @@ public class Allay extends PathfinderMob implements InventoryCarrier {
         return super.hurt(pSource, pAmount);
     }
 
-    protected void playStepSound(BlockPos pPos, BlockState pState) {
-    }
+    protected void playStepSound(BlockPos pPos, BlockState pState) {}
 
-    protected void checkFallDamage(double pY, boolean pOnGround, BlockState pState, BlockPos pPos) {
-    }
+    protected void checkFallDamage(double pY, boolean pOnGround, BlockState pState, BlockPos pPos) {}
 
     protected SoundEvent getAmbientSound() {
         return this.hasItemInSlot(EquipmentSlot.MAINHAND) ? SoundEvents.ALLAY_AMBIENT_WITH_ITEM : SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM;
@@ -392,9 +406,12 @@ public class Allay extends PathfinderMob implements InventoryCarrier {
     public void addAdditionalSaveData(CompoundTag pCompound) {
         super.addAdditionalSaveData(pCompound);
         pCompound.put("Inventory", this.inventory.createTag());
-        VibrationListener.codec(this.vibrationListenerConfig).encodeStart(NbtOps.INSTANCE, this.dynamicVibrationListener.getListener()).resultOrPartial(LOGGER::error).ifPresent((p_218353_) -> {
-            pCompound.put("listener", p_218353_);
-        });
+        VibrationListener.codec(this.vibrationListenerConfig)
+                .encodeStart(NbtOps.INSTANCE, this.dynamicVibrationListener.getListener())
+                .resultOrPartial(LOGGER::error)
+                .ifPresent(p_218353_ -> {
+                    pCompound.put("listener", p_218353_);
+                });
         pCompound.putLong("DuplicationCooldown", this.duplicationCooldown);
         pCompound.putBoolean("CanDuplicate", this.canDuplicate());
     }
@@ -403,9 +420,12 @@ public class Allay extends PathfinderMob implements InventoryCarrier {
         super.readAdditionalSaveData(pCompound);
         this.inventory.fromTag(pCompound.getList("Inventory", 10));
         if (pCompound.contains("listener", 10)) {
-            VibrationListener.codec(this.vibrationListenerConfig).parse(new Dynamic<>(NbtOps.INSTANCE, pCompound.getCompound("listener"))).resultOrPartial(LOGGER::error).ifPresent((p_218346_) -> {
-                this.dynamicVibrationListener.updateListener(p_218346_, this.level);
-            });
+            VibrationListener.codec(this.vibrationListenerConfig)
+                    .parse(new Dynamic<>(NbtOps.INSTANCE, pCompound.getCompound("listener")))
+                    .resultOrPartial(LOGGER::error)
+                    .ifPresent(p_218346_ -> {
+                        this.dynamicVibrationListener.updateListener(p_218346_, this.level);
+                    });
         }
 
         this.duplicationCooldown = (long) pCompound.getInt("DuplicationCooldown");
@@ -485,7 +505,13 @@ public class Allay extends PathfinderMob implements InventoryCarrier {
         double d0 = this.random.nextGaussian() * 0.02D;
         double d1 = this.random.nextGaussian() * 0.02D;
         double d2 = this.random.nextGaussian() * 0.02D;
-        this.level.addParticle(ParticleTypes.HEART, this.particlePosition((2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth(), this.random.nextDouble() * (double) this.getBbHeight() + 0.5D, (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth()), d0, d1, d2);
+        this.level.addParticle(
+                ParticleTypes.HEART,
+                this.particlePosition(
+                        (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth(), this.random.nextDouble() * (double) this.getBbHeight() + 0.5D, (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth()),
+                d0,
+                d1,
+                d2);
     }
 
     class AllayVibrationListenerConfig implements VibrationListener.VibrationListenerConfig {

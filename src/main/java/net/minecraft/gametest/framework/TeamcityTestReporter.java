@@ -3,7 +3,9 @@ package net.minecraft.gametest.framework;
 import com.google.common.escape.Escaper;
 import com.google.common.escape.Escapers;
 import com.mojang.logging.LogUtils;
+
 import net.minecraft.Util;
+
 import org.slf4j.Logger;
 
 public class TeamcityTestReporter implements TestReporter {

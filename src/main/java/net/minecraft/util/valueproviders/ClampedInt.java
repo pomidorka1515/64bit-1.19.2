@@ -3,26 +3,42 @@ package net.minecraft.util.valueproviders;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.function.Function;
+
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
+import java.util.function.Function;
+
 public class ClampedInt extends IntProvider {
-    public static final Codec<ClampedInt> CODEC = RecordCodecBuilder.<ClampedInt>create((p_146400_) -> {
-                                                                        return p_146400_.group(IntProvider.CODEC.fieldOf("source").forGetter((p_146410_) -> {
-                                                                                            return p_146410_.source;
-                                                                                        }),
-                                                                                                Codec.INT.fieldOf("min_inclusive").forGetter((p_146408_) -> {
-                                                                                                    return p_146408_.minInclusive;
-                                                                                                }),
-                                                                                                Codec.INT.fieldOf("max_inclusive").forGetter((p_146405_) -> {
-                                                                                                    return p_146405_.maxInclusive;
-                                                                                                }))
-                                                                                .apply(p_146400_, ClampedInt::new);
-                                                                    })
-                                                          .comapFlatMap((p_146394_) -> {
-                                                              return p_146394_.maxInclusive < p_146394_.minInclusive ? DataResult.error("Max must be at least min, min_inclusive: " + p_146394_.minInclusive + ", max_inclusive: " + p_146394_.maxInclusive) : DataResult.success(p_146394_);
-                                                          }, Function.identity());
+    public static final Codec<ClampedInt> CODEC =
+            RecordCodecBuilder.<ClampedInt>create(
+                            p_146400_ -> {
+                                return p_146400_
+                                        .group(
+                                                IntProvider.CODEC
+                                                        .fieldOf("source")
+                                                        .forGetter(p_146410_ -> {
+                                                            return p_146410_.source;
+                                                        }),
+                                                Codec.INT
+                                                        .fieldOf("min_inclusive")
+                                                        .forGetter(p_146408_ -> {
+                                                            return p_146408_.minInclusive;
+                                                        }),
+                                                Codec.INT
+                                                        .fieldOf("max_inclusive")
+                                                        .forGetter(p_146405_ -> {
+                                                            return p_146405_.maxInclusive;
+                                                        }))
+                                        .apply(p_146400_, ClampedInt::new);
+                            })
+                    .comapFlatMap(
+                            p_146394_ -> {
+                                return p_146394_.maxInclusive < p_146394_.minInclusive
+                                        ? DataResult.error("Max must be at least min, min_inclusive: " + p_146394_.minInclusive + ", max_inclusive: " + p_146394_.maxInclusive)
+                                        : DataResult.success(p_146394_);
+                            },
+                            Function.identity());
     private final IntProvider source;
     private int minInclusive;
     private int maxInclusive;

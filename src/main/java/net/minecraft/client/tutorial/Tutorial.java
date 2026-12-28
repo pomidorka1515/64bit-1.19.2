@@ -1,8 +1,7 @@
 package net.minecraft.client.tutorial;
 
 import com.google.common.collect.Lists;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -19,11 +18,14 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.List;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class Tutorial {
     private final Minecraft minecraft;
-    @Nullable
-    private TutorialStepInstance instance;
+    @Nullable private TutorialStepInstance instance;
     private final List<Tutorial.TimedToast> timedToasts = Lists.newArrayList();
     private final BundleTutorial bundleTutorial;
 
@@ -89,7 +91,7 @@ public class Tutorial {
     }
 
     public void removeTimedToast(TutorialToast pToast) {
-        this.timedToasts.removeIf((p_120577_) -> {
+        this.timedToasts.removeIf(p_120577_ -> {
             return p_120577_.toast == pToast;
         });
         pToast.hide();

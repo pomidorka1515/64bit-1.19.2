@@ -1,8 +1,7 @@
 package net.minecraft.server.level;
 
 import com.mojang.logging.LogUtils;
-import java.util.Objects;
-import javax.annotation.Nullable;
+
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,16 +23,19 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.SectorVec3;
-import net.minecraft.world.phys.Vec3;
+
 import org.slf4j.Logger;
+
+import java.util.Objects;
+
+import javax.annotation.Nullable;
 
 public class ServerPlayerGameMode {
     private static final Logger LOGGER = LogUtils.getLogger();
     protected ServerLevel level;
     protected final ServerPlayer player;
     private GameType gameModeForPlayer = GameType.DEFAULT_MODE;
-    @Nullable
-    private GameType previousGameModeForPlayer;
+    @Nullable private GameType previousGameModeForPlayer;
     private boolean isDestroyingBlock;
     private int destroyProgressStart;
     private BlockPos destroyPos = BlockPos.ZERO;
@@ -120,12 +122,10 @@ public class ServerPlayerGameMode {
         return f;
     }
 
-    private void debugLogging(BlockPos p_215126_, boolean p_215127_, int p_215128_, String p_215129_) {
-    }
+    private void debugLogging(BlockPos p_215126_, boolean p_215127_, int p_215128_, String p_215129_) {}
 
     public void handleBlockBreakAction(BlockPos pPos, ServerboundPlayerActionPacket.Action pAction, Direction pFace, int pMaxBuildHeight, int pSequence) {
-        SectorVec3 exactBlockCenter = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D,
-                (double) pPos.getY() + 0.5D, pPos.getZ(), 0.5D);
+        SectorVec3 exactBlockCenter = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 0.5D, pPos.getZ(), 0.5D);
         if (this.player.exactDistanceToSqr(exactBlockCenter) > ServerGamePacketListenerImpl.MAX_INTERACTION_DISTANCE) {
             this.debugLogging(pPos, false, pSequence, "too far");
         } else if (pPos.getY() >= pMaxBuildHeight) {

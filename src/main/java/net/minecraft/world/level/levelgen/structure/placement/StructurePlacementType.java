@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.structure.placement;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.Registry;
 
 public interface StructurePlacementType<SP extends StructurePlacement> {
@@ -10,8 +11,11 @@ public interface StructurePlacementType<SP extends StructurePlacement> {
     Codec<SP> codec();
 
     private static <SP extends StructurePlacement> StructurePlacementType<SP> register(String pName, Codec<SP> pCodec) {
-        return Registry.register(Registry.STRUCTURE_PLACEMENT_TYPE, pName, () -> {
-            return pCodec;
-        });
+        return Registry.register(
+                Registry.STRUCTURE_PLACEMENT_TYPE,
+                pName,
+                () -> {
+                    return pCodec;
+                });
     }
 }

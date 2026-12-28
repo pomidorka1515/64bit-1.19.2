@@ -2,17 +2,7 @@ package net.minecraft.server.chase;
 
 import com.google.common.base.Charsets;
 import com.mojang.logging.LogUtils;
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.StringReader;
-import java.net.Socket;
-import java.util.List;
-import java.util.Locale;
-import java.util.NoSuchElementException;
-import java.util.Optional;
-import java.util.Scanner;
-import javax.annotation.Nullable;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.CommonComponents;
@@ -24,8 +14,22 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
+
 import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.StringReader;
+import java.net.Socket;
+import java.util.List;
+import java.util.Locale;
+import java.util.NoSuchElementException;
+import java.util.Optional;
+import java.util.Scanner;
+
+import javax.annotation.Nullable;
 
 public class ChaseClient {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -34,10 +38,8 @@ public class ChaseClient {
     private final int serverPort;
     private final MinecraftServer server;
     private volatile boolean wantsToRun;
-    @Nullable
-    private Socket socket;
-    @Nullable
-    private Thread thread;
+    @Nullable private Socket socket;
+    @Nullable private Thread thread;
 
     public ChaseClient(String pServerHost, int pServerPort, MinecraftServer pServer) {
         this.serverHost = pServerHost;
@@ -141,10 +143,11 @@ public class ChaseClient {
     }
 
     private void handleTeleport(Scanner p_195997_) {
-        this.parseTarget(p_195997_).ifPresent((p_195999_) -> {
-            var position = p_195999_.pos.exactPosition();
-            this.executeCommand(String.format(Locale.ROOT, "execute in %s run tp @s %s %.3f %s %.3f %.3f", p_195999_.level.location(), position.formatX(3), position.y(), position.formatZ(3), p_195999_.rot.y, p_195999_.rot.x));
-        });
+        this.parseTarget(p_195997_)
+                .ifPresent(p_195999_ -> {
+                    var position = p_195999_.pos.exactPosition();
+                    this.executeCommand(String.format(Locale.ROOT, "execute in %s run tp @s %s %.3f %s %.3f %.3f", p_195999_.level.location(), position.formatX(3), position.y(), position.formatZ(3), p_195999_.rot.y, p_195999_.rot.x));
+                });
     }
 
     private Optional<ChaseClient.TeleportTarget> parseTarget(Scanner p_196004_) {
@@ -174,6 +177,5 @@ public class ChaseClient {
         });
     }
 
-    static record TeleportTarget(ResourceKey<Level> level, Vec3 pos, Vec2 rot) {
-    }
+    static record TeleportTarget(ResourceKey<Level> level, Vec3 pos, Vec2 rot) {}
 }

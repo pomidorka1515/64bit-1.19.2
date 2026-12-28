@@ -5,11 +5,9 @@ import com.google.common.collect.Sets;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
+
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Set;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
@@ -37,6 +35,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Comparator;
+import java.util.List;
+import java.util.Set;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class StatsScreen extends Screen implements StatsUpdateListener {
     private static final Component PENDING_TEXT = Component.translatable("multiplayer.downloadingStats");
@@ -45,8 +49,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
     StatsScreen.ItemStatisticsList itemStatsList;
     private StatsScreen.MobsStatisticsList mobsStatsList;
     final StatsCounter stats;
-    @Nullable
-    private ObjectSelectionList<?> activeList;
+    @Nullable private ObjectSelectionList<?> activeList;
     private boolean isLoading = true;
     private static final int SLOT_TEX_SIZE = 128;
     private static final int SLOT_BG_SIZE = 18;
@@ -79,18 +82,48 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
     }
 
     public void initButtons() {
-        this.addRenderableWidget(new Button(this.width / 2 - 120, this.height - 52, 80, 20, Component.translatable("stat.generalButton"), (p_96963_) -> {
-            this.setActiveList(this.statsList);
-        }));
-        Button button = this.addRenderableWidget(new Button(this.width / 2 - 40, this.height - 52, 80, 20, Component.translatable("stat.itemsButton"), (p_96959_) -> {
-            this.setActiveList(this.itemStatsList);
-        }));
-        Button button1 = this.addRenderableWidget(new Button(this.width / 2 + 40, this.height - 52, 80, 20, Component.translatable("stat.mobsButton"), (p_96949_) -> {
-            this.setActiveList(this.mobsStatsList);
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height - 28, 200, 20, CommonComponents.GUI_DONE, (p_96923_) -> {
-            this.minecraft.setScreen(this.lastScreen);
-        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 120,
+                        this.height - 52,
+                        80,
+                        20,
+                        Component.translatable("stat.generalButton"),
+                        p_96963_ -> {
+                            this.setActiveList(this.statsList);
+                        }));
+        Button button =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 - 40,
+                                this.height - 52,
+                                80,
+                                20,
+                                Component.translatable("stat.itemsButton"),
+                                p_96959_ -> {
+                                    this.setActiveList(this.itemStatsList);
+                                }));
+        Button button1 =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 + 40,
+                                this.height - 52,
+                                80,
+                                20,
+                                Component.translatable("stat.mobsButton"),
+                                p_96949_ -> {
+                                    this.setActiveList(this.mobsStatsList);
+                                }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 100,
+                        this.height - 28,
+                        200,
+                        20,
+                        CommonComponents.GUI_DONE,
+                        p_96923_ -> {
+                            this.minecraft.setScreen(this.lastScreen);
+                        }));
         if (this.itemStatsList.children().isEmpty()) {
             button.active = false;
         }
@@ -166,9 +199,10 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
         public GeneralStatisticsList(Minecraft p_96995_) {
             super(p_96995_, StatsScreen.this.width, StatsScreen.this.height, 32, StatsScreen.this.height - 64, 10);
             ObjectArrayList<Stat<ResourceLocation>> objectarraylist = new ObjectArrayList<>(Stats.CUSTOM.iterator());
-            objectarraylist.sort(Comparator.comparing((p_96997_) -> {
-                return I18n.get(StatsScreen.getTranslationKey(p_96997_));
-            }));
+            objectarraylist.sort(
+                    Comparator.comparing(p_96997_ -> {
+                        return I18n.get(StatsScreen.getTranslationKey(p_96997_));
+                    }));
 
             for (Stat<ResourceLocation> stat : objectarraylist) {
                 this.addEntry(new StatsScreen.GeneralStatisticsList.Entry(stat));
@@ -212,8 +246,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
         private final int[] iconOffsets = new int[] {3, 4, 1, 2, 5, 6};
         protected int headerPressed = -1;
         protected final Comparator<StatsScreen.ItemStatisticsList.ItemRow> itemStatSorter = new StatsScreen.ItemStatisticsList.ItemRowComparator();
-        @Nullable
-        protected StatType<?> sortColumn;
+        @Nullable protected StatType<?> sortColumn;
         protected int sortOrder;
 
         public ItemStatisticsList(Minecraft p_97032_) {

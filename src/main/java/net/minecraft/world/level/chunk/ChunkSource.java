@@ -1,12 +1,14 @@
 package net.minecraft.world.level.chunk;
 
-import java.io.IOException;
-import java.util.function.BooleanSupplier;
-import javax.annotation.Nullable;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.lighting.LevelLightEngine;
+
+import java.io.IOException;
+import java.util.function.BooleanSupplier;
+
+import javax.annotation.Nullable;
 
 public abstract class ChunkSource implements LightChunkGetter, AutoCloseable {
     @Nullable
@@ -62,14 +64,11 @@ public abstract class ChunkSource implements LightChunkGetter, AutoCloseable {
 
     public abstract int getLoadedChunksCount();
 
-    public void close() throws IOException {
-    }
+    public void close() throws IOException {}
 
     public abstract LevelLightEngine getLightEngine();
 
-    public void setSpawnSettings(boolean pHostile, boolean pPeaceful) {
-    }
+    public void setSpawnSettings(boolean pHostile, boolean pPeaceful) {}
 
-    public void updateChunkForced(ChunkPos pPos, boolean pAdd) {
-    }
+    public void updateChunkForced(ChunkPos pPos, boolean pAdd) {}
 }

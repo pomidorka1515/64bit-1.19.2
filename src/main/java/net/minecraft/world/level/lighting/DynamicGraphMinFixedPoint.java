@@ -1,13 +1,14 @@
 package net.minecraft.world.level.lighting;
 
-import java.util.function.Predicate;
-
 import it.unimi.dsi.fastutil.objects.Object2ByteMap;
 import it.unimi.dsi.fastutil.objects.Object2ByteOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectList;
+
 import net.minecraft.util.Mth;
+
+import java.util.function.Predicate;
 
 public abstract class DynamicGraphMinFixedPoint<T> {
     private static final int NO_COMPUTED_LEVEL = 255;
@@ -26,26 +27,28 @@ public abstract class DynamicGraphMinFixedPoint<T> {
             this.queues = new ObjectLinkedOpenHashSet[pFirstQueuedLevel];
 
             for (int i = 0; i < pFirstQueuedLevel; ++i) {
-                this.queues[i] = new ObjectLinkedOpenHashSet<>(pWidth, 0.5F) {
-                    private static final long serialVersionUID = 8964L;
+                this.queues[i] =
+                        new ObjectLinkedOpenHashSet<>(pWidth, 0.5F) {
+                            private static final long serialVersionUID = 8964L;
 
-                    protected void rehash(int p_75611_) {
-                        if (p_75611_ > pWidth) {
-                            super.rehash(p_75611_);
-                        }
-                    }
-                };
+                            protected void rehash(int p_75611_) {
+                                if (p_75611_ > pWidth) {
+                                    super.rehash(p_75611_);
+                                }
+                            }
+                        };
             }
 
-            this.computedLevels = new Object2ByteOpenHashMap<>(pHeight, 0.5F) {
-                private static final long serialVersionUID = 8964L;
+            this.computedLevels =
+                    new Object2ByteOpenHashMap<>(pHeight, 0.5F) {
+                        private static final long serialVersionUID = 8964L;
 
-                protected void rehash(int p_75620_) {
-                    if (p_75620_ > pHeight) {
-                        super.rehash(p_75620_);
-                    }
-                }
-            };
+                        protected void rehash(int p_75620_) {
+                            if (p_75620_ > pHeight) {
+                                super.rehash(p_75620_);
+                            }
+                        }
+                    };
             this.computedLevels.defaultReturnValue((byte) -1);
             this.firstQueuedLevel = pFirstQueuedLevel;
         }
@@ -88,11 +91,13 @@ public abstract class DynamicGraphMinFixedPoint<T> {
 
     public void removeIf(Predicate<T> pPredicate) {
         ObjectList<T> longlist = new ObjectArrayList<T>();
-        this.computedLevels.keySet().forEach((T p_75586_) -> {
-            if (pPredicate.test(p_75586_)) {
-                longlist.add(p_75586_);
-            }
-        });
+        this.computedLevels
+                .keySet()
+                .forEach((T p_75586_) -> {
+                    if (pPredicate.test(p_75586_)) {
+                        longlist.add(p_75586_);
+                    }
+                });
         longlist.forEach((java.util.function.Consumer<T>) this::removeFromQueue);
     }
 

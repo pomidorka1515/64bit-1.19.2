@@ -1,13 +1,15 @@
 package net.minecraft.network.chat;
 
 import com.google.common.collect.Sets;
-import java.util.Set;
+
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.protocol.game.ClientboundPlayerChatHeaderPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerChatPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
+
+import java.util.Set;
 
 public interface OutgoingPlayerChatMessage {
     Component serverContent();
@@ -41,8 +43,7 @@ public interface OutgoingPlayerChatMessage {
             }
         }
 
-        public void sendHeadersToRemainingPlayers(PlayerList pPlayerList) {
-        }
+        public void sendHeadersToRemainingPlayers(PlayerList pPlayerList) {}
     }
 
     public static class Tracked implements OutgoingPlayerChatMessage {
@@ -63,9 +64,11 @@ public interface OutgoingPlayerChatMessage {
                 this.playersWithFullMessage.add(pPlayer);
                 RegistryAccess registryaccess = pPlayer.level.registryAccess();
                 ChatType.BoundNetwork chattype$boundnetwork = pBoundChatType.toNetwork(registryaccess);
-                pPlayer.connection.send(new ClientboundPlayerChatPacket(playerchatmessage, chattype$boundnetwork), PacketSendListener.exceptionallySend(() -> {
-                    return new ClientboundPlayerChatHeaderPacket(this.message);
-                }));
+                pPlayer.connection.send(
+                        new ClientboundPlayerChatPacket(playerchatmessage, chattype$boundnetwork),
+                        PacketSendListener.exceptionallySend(() -> {
+                            return new ClientboundPlayerChatHeaderPacket(this.message);
+                        }));
                 pPlayer.connection.addPendingMessage(playerchatmessage);
             }
         }

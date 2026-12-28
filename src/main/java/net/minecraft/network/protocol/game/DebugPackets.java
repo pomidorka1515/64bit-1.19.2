@@ -2,17 +2,11 @@ package net.minecraft.network.protocol.game;
 
 import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
+
 import io.netty.buffer.Unpooled;
+
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
@@ -54,7 +48,19 @@ import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
+
 import org.slf4j.Logger;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
 
 public class DebugPackets {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -73,8 +79,7 @@ public class DebugPackets {
         sendPacketToAllPlayers(pLevel, friendlybytebuf, ClientboundCustomPayloadPacket.DEBUG_GAME_TEST_CLEAR);
     }
 
-    public static void sendPoiPacketsForChunk(ServerLevel pLevel, ChunkPos pChunkPos) {
-    }
+    public static void sendPoiPacketsForChunk(ServerLevel pLevel, ChunkPos pChunkPos) {}
 
     public static void sendPoiAddedPacket(ServerLevel pLevel, BlockPos pPos) {
         sendVillageSectionsPacket(pLevel, pPos);
@@ -88,41 +93,29 @@ public class DebugPackets {
         sendVillageSectionsPacket(pLevel, pPos);
     }
 
-    private static void sendVillageSectionsPacket(ServerLevel pLevel, BlockPos pPos) {
-    }
+    private static void sendVillageSectionsPacket(ServerLevel pLevel, BlockPos pPos) {}
 
-    public static void sendPathFindingPacket(Level pLevel, Mob pMob, @Nullable Path pPath, float pMaxDistanceToWaypoint) {
-    }
+    public static void sendPathFindingPacket(Level pLevel, Mob pMob, @Nullable Path pPath, float pMaxDistanceToWaypoint) {}
 
-    public static void sendNeighborsUpdatePacket(Level pLevel, BlockPos pPos) {
-    }
+    public static void sendNeighborsUpdatePacket(Level pLevel, BlockPos pPos) {}
 
-    public static void sendStructurePacket(WorldGenLevel pLevel, StructureStart pStructureStart) {
-    }
+    public static void sendStructurePacket(WorldGenLevel pLevel, StructureStart pStructureStart) {}
 
     public static void sendGoalSelector(Level pLevel, Mob pMob, GoalSelector pGoalSelector) {
-        if (pLevel instanceof ServerLevel) {
-            ;
-        }
+        if (pLevel instanceof ServerLevel) {}
     }
 
-    public static void sendRaids(ServerLevel pLevel, Collection<Raid> pRaids) {
-    }
+    public static void sendRaids(ServerLevel pLevel, Collection<Raid> pRaids) {}
 
-    public static void sendEntityBrain(LivingEntity pLivingEntity) {
-    }
+    public static void sendEntityBrain(LivingEntity pLivingEntity) {}
 
-    public static void sendBeeInfo(Bee pBee) {
-    }
+    public static void sendBeeInfo(Bee pBee) {}
 
-    public static void sendGameEventInfo(Level pLevel, GameEvent pGameEvent, Vec3 pPos) {
-    }
+    public static void sendGameEventInfo(Level pLevel, GameEvent pGameEvent, Vec3 pPos) {}
 
-    public static void sendGameEventListenerInfo(Level pLevel, GameEventListener pGameEventListener) {
-    }
+    public static void sendGameEventListenerInfo(Level pLevel, GameEventListener pGameEventListener) {}
 
-    public static void sendHiveInfo(Level pLevel, BlockPos pPos, BlockState pBlockState, BeehiveBlockEntity pHiveBlockEntity) {
-    }
+    public static void sendHiveInfo(Level pLevel, BlockPos pPos, BlockState pBlockState, BeehiveBlockEntity pHiveBlockEntity) {}
 
     private static void writeBrain(LivingEntity pLivingEntity, FriendlyByteBuf pBuffer) {
         Brain<?> brain = pLivingEntity.getBrain();
@@ -134,9 +127,11 @@ public class DebugPackets {
             pBuffer.writeUtf("");
         }
 
-        pBuffer.writeOptional(brain.hasMemoryValue(MemoryModuleType.PATH) ? brain.getMemory(MemoryModuleType.PATH) : Optional.empty(), (p_237912_, p_237913_) -> {
-            p_237913_.writeToStream(p_237912_);
-        });
+        pBuffer.writeOptional(
+                brain.hasMemoryValue(MemoryModuleType.PATH) ? brain.getMemory(MemoryModuleType.PATH) : Optional.empty(),
+                (p_237912_, p_237913_) -> {
+                    p_237913_.writeToStream(p_237912_);
+                });
         if (pLivingEntity instanceof Villager villager) {
             boolean flag = villager.wantsToSpawnGolem(i);
             pBuffer.writeBoolean(flag);
@@ -151,15 +146,19 @@ public class DebugPackets {
             pBuffer.writeInt(-1);
         }
 
-        pBuffer.writeCollection(brain.getActiveActivities(), (p_237909_, p_237910_) -> {
-            p_237909_.writeUtf(p_237910_.getName());
-        });
+        pBuffer.writeCollection(
+                brain.getActiveActivities(),
+                (p_237909_, p_237910_) -> {
+                    p_237909_.writeUtf(p_237910_.getName());
+                });
         Set<String> set = brain.getRunningBehaviors().stream().map(Behavior::toString).collect(Collectors.toSet());
         pBuffer.writeCollection(set, FriendlyByteBuf::writeUtf);
-        pBuffer.writeCollection(getMemoryDescriptions(pLivingEntity, i), (p_237915_, p_237916_) -> {
-            String s = StringUtil.truncateStringIfNecessary(p_237916_, 255, true);
-            p_237915_.writeUtf(s);
-        });
+        pBuffer.writeCollection(
+                getMemoryDescriptions(pLivingEntity, i),
+                (p_237915_, p_237916_) -> {
+                    String s = StringUtil.truncateStringIfNecessary(p_237916_, 255, true);
+                    p_237915_.writeUtf(s);
+                });
         if (pLivingEntity instanceof Villager) {
             Set<BlockPos> set1 = Stream.of(MemoryModuleType.JOB_SITE, MemoryModuleType.HOME, MemoryModuleType.MEETING_POINT).map(brain::getMemory).flatMap(Optional::stream).map(GlobalPos::pos).collect(Collectors.toSet());
             pBuffer.writeCollection(set1, FriendlyByteBuf::writeBlockPos);

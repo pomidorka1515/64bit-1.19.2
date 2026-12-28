@@ -1,6 +1,17 @@
 package net.minecraft.util.profiling.metrics.storage;
 
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.Util;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.CsvOutput;
+import net.minecraft.util.profiling.ProfileResults;
+import net.minecraft.util.profiling.metrics.MetricCategory;
+import net.minecraft.util.profiling.metrics.MetricSampler;
+
+import org.apache.commons.io.IOUtils;
+import org.slf4j.Logger;
+
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.io.Writer;
@@ -16,14 +27,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.minecraft.Util;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.CsvOutput;
-import net.minecraft.util.profiling.ProfileResults;
-import net.minecraft.util.profiling.metrics.MetricCategory;
-import net.minecraft.util.profiling.metrics.MetricSampler;
-import org.apache.commons.io.IOUtils;
-import org.slf4j.Logger;
 
 public class MetricsPersister {
     public static final Path PROFILING_RESULTS_DIR = Paths.get("debug/profiling");
@@ -94,12 +97,16 @@ public class MetricsPersister {
 
             for (int k = i; k <= j; ++k) {
                 int l = k;
-                Stream<String> stream = list.stream().map((p_146222_) -> {
-                    return String.valueOf(p_146222_.valueAtTick(l));
-                });
-                Object[] aobject = Stream.concat(Stream.of(String.valueOf(k)), stream).toArray((p_146219_) -> {
-                    return new String[p_146219_];
-                });
+                Stream<String> stream =
+                        list.stream()
+                                .map(p_146222_ -> {
+                                    return String.valueOf(p_146222_.valueAtTick(l));
+                                });
+                Object[] aobject =
+                        Stream.concat(Stream.of(String.valueOf(k)), stream)
+                                .toArray(p_146219_ -> {
+                                    return new String[p_146219_];
+                                });
                 csvoutput.writeRow(aobject);
             }
 
@@ -114,7 +121,7 @@ public class MetricsPersister {
     private void saveDeviations(Map<MetricSampler, List<RecordedDeviation>> pDeviations, Path pPath) {
         DateTimeFormatter datetimeformatter = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss.SSS", Locale.UK).withZone(ZoneId.systemDefault());
         pDeviations.forEach((p_146242_, p_146243_) -> {
-            p_146243_.forEach((p_146238_) -> {
+            p_146243_.forEach(p_146238_ -> {
                 String s = datetimeformatter.format(p_146238_.timestamp);
                 Path path = pPath.resolve(Util.sanitizeName(p_146242_.getName(), ResourceLocation::validPathChar)).resolve(String.format(Locale.ROOT, "%d@%s.txt", p_146238_.tick, s));
                 p_146238_.profilerResultAtTick.saveResults(path);

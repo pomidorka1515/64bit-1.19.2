@@ -3,6 +3,7 @@ package net.minecraft.world.entity;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.netty.buffer.Unpooled;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
@@ -14,6 +15,7 @@ import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.SectorVec3;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -29,8 +31,7 @@ class CoordinatePersistenceTest {
 
     @Test
     void entityTypeSaveLoadAndSpawnPacketsPreserveEveryLimbAndIgnorePosMirror() {
-        for (String id : new String[] {"minecraft:marker", "minecraft:boat", "minecraft:armor_stand",
-                "minecraft:snowball", "minecraft:item", "minecraft:tnt", "minecraft:experience_orb"}) {
+        for (String id : new String[] {"minecraft:marker", "minecraft:boat", "minecraft:armor_stand", "minecraft:snowball", "minecraft:item", "minecraft:tnt", "minecraft:experience_orb"}) {
             for (Int1088 coordinate : SectorEntityCoordinatesTest.coordinates()) {
                 SectorVec3 expected = SectorEntityCoordinatesTest.position(coordinate);
                 Entity entity = spawn(id, expected);
@@ -108,8 +109,7 @@ class CoordinatePersistenceTest {
         CompoundTag template = new CompoundTag();
         template.putString("id", id);
         if (id.equals("minecraft:item")) {
-            template.put("Item", new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE)
-                    .save(new CompoundTag()));
+            template.put("Item", new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE).save(new CompoundTag()));
         }
         Entity entity = EntityType.loadEntityRecursive(template, level, position, loaded -> loaded);
         assertNotNull(entity, id);

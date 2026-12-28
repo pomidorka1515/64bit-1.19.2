@@ -1,7 +1,5 @@
 package net.minecraft.world.level.levelgen;
 
-import java.util.Arrays;
-import javax.annotation.Nullable;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
@@ -12,8 +10,11 @@ import net.minecraft.world.level.biome.OverworldBiomeBuilder;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.level.levelgen.synth.WorldgenCoordinate;
 import net.minecraft.world.level.levelgen.synth.NoiseSampling;
+
+import java.util.Arrays;
+
+import javax.annotation.Nullable;
 
 public interface Aquifer {
     static Aquifer create(NoiseChunk pChunk, ChunkPos pChunkPos, NoiseRouter pNoiseRouter, PositionalRandomFactory pPositionalRandomFactory, int pMinY, int pHeight, Aquifer.FluidPicker pGlobalFluidPicker) {
@@ -262,8 +263,7 @@ public interface Aquifer {
                         this.shouldScheduleFluidUpdate = true;
                         return this.filterWaterOutput(aquifer$fluidstatus1, blockstate);
                     } else {
-                        return this.computePressureSubstance(pContext, pSubstance, aquifer$fluidstatus1,
-                                blockstate, k2, l2, d1, k1, l1, i2);
+                        return this.computePressureSubstance(pContext, pSubstance, aquifer$fluidstatus1, blockstate, k2, l2, d1, k1, l1, i2);
                     }
                 }
             }
@@ -272,21 +272,20 @@ public interface Aquifer {
         private void updateCandidates(long gridX, int gridY, long gridZ) {
             int next = 0;
             // Keep the original X/Y/Z ordering: equal distances select the later center.
-            for (int dx = 0; dx <= 1; ++dx) for (int dy = -1; dy <= 1; ++dy) {
-                int base = this.getIndex(gridX + dx, gridY + dy, gridZ);
-                for (int dz = 0; dz <= 1; ++dz) {
-                    int index = base + dz * this.gridSizeX;
-                    if (this.centerY[index] == Integer.MIN_VALUE) {
-                        RandomSource random = this.positionalRandomFactory.at(
-                                this.seedX[(int) (gridX + dx - this.minGridX)], gridY + dy,
-                                this.seedZ[(int) (gridZ + dz - this.minGridZ)]);
-                        this.centerX[index] = (int) ((gridX + dx) * 16 + random.nextInt(10));
-                        this.centerY[index] = (gridY + dy) * 12 + random.nextInt(9);
-                        this.centerZ[index] = (int) ((gridZ + dz) * 16 + random.nextInt(10));
+            for (int dx = 0; dx <= 1; ++dx)
+                for (int dy = -1; dy <= 1; ++dy) {
+                    int base = this.getIndex(gridX + dx, gridY + dy, gridZ);
+                    for (int dz = 0; dz <= 1; ++dz) {
+                        int index = base + dz * this.gridSizeX;
+                        if (this.centerY[index] == Integer.MIN_VALUE) {
+                            RandomSource random = this.positionalRandomFactory.at(this.seedX[(int) (gridX + dx - this.minGridX)], gridY + dy, this.seedZ[(int) (gridZ + dz - this.minGridZ)]);
+                            this.centerX[index] = (int) ((gridX + dx) * 16 + random.nextInt(10));
+                            this.centerY[index] = (gridY + dy) * 12 + random.nextInt(9);
+                            this.centerZ[index] = (int) ((gridZ + dz) * 16 + random.nextInt(10));
+                        }
+                        this.candidates[next++] = index;
                     }
-                    this.candidates[next++] = index;
                 }
-            }
             this.candidateGridX = gridX;
             this.candidateGridY = gridY;
             this.candidateGridZ = gridZ;
@@ -295,9 +294,17 @@ public interface Aquifer {
         }
 
         @Nullable
-        private BlockState computePressureSubstance(DensityFunction.FunctionContext context, double substance,
-                Aquifer.FluidStatus first, BlockState state, int secondIndex, int thirdIndex,
-                double firstSecondSimilarity, double firstDistance, double secondDistance, double thirdDistance) {
+        private BlockState computePressureSubstance(
+                DensityFunction.FunctionContext context,
+                double substance,
+                Aquifer.FluidStatus first,
+                BlockState state,
+                int secondIndex,
+                int thirdIndex,
+                double firstSecondSimilarity,
+                double firstDistance,
+                double secondDistance,
+                double thirdDistance) {
             this.pressureNoise = Double.NaN;
             Aquifer.FluidStatus second = this.getAquiferStatus(secondIndex);
             double pressure = firstSecondSimilarity * this.calculatePressure(context, first, second);
@@ -505,8 +512,7 @@ public interface Aquifer {
             // Only tag locally computed water whose actual floodedness sample extrapolated.
             // Surface/ocean early returns can share picker statuses and must remain untouched.
             // Keep fluid levels/types unchanged for pressure and lava calculations.
-            boolean extrapolated = filterWater && (surface & (1L << 32)) != 0 && type.is(Blocks.WATER)
-                    && l1 != DimensionType.WAY_BELOW_MIN_Y;
+            boolean extrapolated = filterWater && (surface & (1L << 32)) != 0 && type.is(Blocks.WATER) && l1 != DimensionType.WAY_BELOW_MIN_Y;
             if (!extrapolated && l1 == aquifer$fluidstatus.fluidLevel && type == aquifer$fluidstatus.fluidType) {
                 return aquifer$fluidstatus;
             }
@@ -525,8 +531,7 @@ public interface Aquifer {
             int index = (int) local + 64;
             Int1088 result = cache[index];
             if (result == null) {
-                result = shift == 0 ? WorldBounds.addBlockOffset(origin, local)
-                        : this.sampleCoordinate(local, x, 0).shiftRight(shift);
+                result = shift == 0 ? WorldBounds.addBlockOffset(origin, local) : this.sampleCoordinate(local, x, 0).shiftRight(shift);
                 cache[index] = result;
             }
             return result;
@@ -551,11 +556,26 @@ public interface Aquifer {
         private static final class SamplingContext implements DensityFunction.FunctionContext {
             private Int1088 x, z;
             private int y;
-            public int blockXLimbCount() { return this.x.limbCount(); }
-            public long blockXLimb(int index) { return this.x.limb(index); }
-            public int blockY() { return this.y; }
-            public int blockZLimbCount() { return this.z.limbCount(); }
-            public long blockZLimb(int index) { return this.z.limb(index); }
+
+            public int blockXLimbCount() {
+                return this.x.limbCount();
+            }
+
+            public long blockXLimb(int index) {
+                return this.x.limb(index);
+            }
+
+            public int blockY() {
+                return this.y;
+            }
+
+            public int blockZLimbCount() {
+                return this.z.limbCount();
+            }
+
+            public long blockZLimb(int index) {
+                return this.z.limb(index);
+            }
         }
 
         // Low 32 bits are the level; bit 32 carries provenance without a result allocation.

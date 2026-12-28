@@ -1,7 +1,7 @@
 package net.minecraft.world.level.lighting;
 
-import java.util.HashMap;
-import java.util.Map;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
@@ -14,9 +14,11 @@ import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LightChunkGetter;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.util.HashMap;
+import java.util.Map;
 
 class SkylightHotPathTest {
     @Test
@@ -165,17 +167,14 @@ class SkylightHotPathTest {
         SectionPos section = SectionPos.of(block);
         int empty = 0;
         if ((block.getY() & 15) == 0) {
-            while (!engine.storage.storingLightForSection(section.offset(0, -empty - 1, 0))
-                    && engine.storage.hasSectionsBelow(section.y() - empty - 1)) ++empty;
+            while (!engine.storage.storingLightForSection(section.offset(0, -empty - 1, 0)) && engine.storage.hasSectionsBelow(section.y() - empty - 1)) ++empty;
         }
         BlockPos below = block.below(1 + empty * 16);
-        if (!below.equals(block) && (section.contains(below) || engine.storage.storingLightForSection(SectionPos.of(below))))
-            engine.checkNeighbor(block, below, 0, true);
+        if (!below.equals(block) && (section.contains(below) || engine.storage.storingLightForSection(SectionPos.of(below)))) engine.checkNeighbor(block, below, 0, true);
         BlockPos above = block.above();
-        if (!above.equals(block) && (section.contains(above) || engine.storage.storingLightForSection(SectionPos.of(above))))
-            engine.checkNeighbor(block, above, 0, true);
+        if (!above.equals(block) && (section.contains(above) || engine.storage.storingLightForSection(SectionPos.of(above)))) engine.checkNeighbor(block, above, 0, true);
         for (Direction direction : new Direction[] {Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST}) {
-            for (int distance = 0;; ++distance) {
+            for (int distance = 0; ; ++distance) {
                 BlockPos neighbor = block.offset(direction.getStepX(), -distance, direction.getStepZ());
                 if (section.contains(neighbor)) {
                     if (!neighbor.equals(block)) engine.checkNeighbor(block, neighbor, 0, true);
@@ -199,7 +198,10 @@ class SkylightHotPathTest {
     }
 
     private record Collision(int value) {
-        @Override public int hashCode() { return 123; }
+        @Override
+        public int hashCode() {
+            return 123;
+        }
     }
 
     private static class TestWorld implements BlockGetter, LightChunkGetter {
@@ -207,15 +209,34 @@ class SkylightHotPathTest {
         BlockPos hole;
         BlockPos counted;
         int targetReads;
+
         public BlockState getBlockState(BlockPos pos) {
             if (pos.equals(this.counted)) ++this.targetReads;
             return (this.roof && pos.getY() == 10 && !pos.equals(this.hole) ? Blocks.STONE : Blocks.AIR).defaultBlockState();
         }
-        public BlockEntity getBlockEntity(BlockPos pos) { return null; }
-        public FluidState getFluidState(BlockPos pos) { return Fluids.EMPTY.defaultFluidState(); }
-        public int getMinBuildHeight() { return 0; }
-        public int getHeight() { return 16; }
-        public BlockGetter getChunkForLighting(Int1088 x, Int1088 z) { return this; }
-        public BlockGetter getLevel() { return this; }
+
+        public BlockEntity getBlockEntity(BlockPos pos) {
+            return null;
+        }
+
+        public FluidState getFluidState(BlockPos pos) {
+            return Fluids.EMPTY.defaultFluidState();
+        }
+
+        public int getMinBuildHeight() {
+            return 0;
+        }
+
+        public int getHeight() {
+            return 16;
+        }
+
+        public BlockGetter getChunkForLighting(Int1088 x, Int1088 z) {
+            return this;
+        }
+
+        public BlockGetter getLevel() {
+            return this;
+        }
     }
 }

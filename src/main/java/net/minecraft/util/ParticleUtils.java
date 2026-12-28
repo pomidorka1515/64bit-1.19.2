@@ -1,6 +1,5 @@
 package net.minecraft.util;
 
-import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
@@ -10,12 +9,21 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.function.Supplier;
+
 public class ParticleUtils {
     public static void spawnParticlesOnBlockFaces(Level p_216314_, BlockPos p_216315_, ParticleOptions p_216316_, IntProvider p_216317_) {
         for (Direction direction : Direction.values()) {
-            spawnParticlesOnBlockFace(p_216314_, p_216315_, p_216316_, p_216317_, direction, () -> {
-                return getRandomSpeedRanges(p_216314_.random);
-            }, 0.55D);
+            spawnParticlesOnBlockFace(
+                    p_216314_,
+                    p_216315_,
+                    p_216316_,
+                    p_216317_,
+                    direction,
+                    () -> {
+                        return getRandomSpeedRanges(p_216314_.random);
+                    },
+                    0.55D);
         }
     }
 

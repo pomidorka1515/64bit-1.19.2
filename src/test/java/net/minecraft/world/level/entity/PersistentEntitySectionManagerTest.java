@@ -1,34 +1,38 @@
 package net.minecraft.world.level.entity;
 
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldBounds;
+
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 class PersistentEntitySectionManagerTest {
     @Test
     void pendingLoadsVisibilityAndUnloadCancellationUseEveryChunkLimb() {
         List<ChunkPos> requested = new java.util.ArrayList<>();
         java.util.Map<ChunkPos, CompletableFuture<ChunkEntities<EntityAccess>>> pending = new java.util.HashMap<>();
-        EntityPersistentStorage<EntityAccess> storage = new EntityPersistentStorage<>() {
-            public CompletableFuture<ChunkEntities<EntityAccess>> loadEntities(ChunkPos pos) {
-                requested.add(pos);
-                CompletableFuture<ChunkEntities<EntityAccess>> future = new CompletableFuture<>();
-                pending.put(pos, future);
-                return future;
-            }
-            public void storeEntities(ChunkEntities<EntityAccess> entities) {
-                assertTrue(entities.getEntities().findAny().isEmpty());
-            }
-            public void flush(boolean synchronize) {}
-        };
-        PersistentEntitySectionManager<EntityAccess> manager =
-                new PersistentEntitySectionManager<>(EntityAccess.class, null, storage);
+        EntityPersistentStorage<EntityAccess> storage =
+                new EntityPersistentStorage<>() {
+                    public CompletableFuture<ChunkEntities<EntityAccess>> loadEntities(ChunkPos pos) {
+                        requested.add(pos);
+                        CompletableFuture<ChunkEntities<EntityAccess>> future = new CompletableFuture<>();
+                        pending.put(pos, future);
+                        return future;
+                    }
+
+                    public void storeEntities(ChunkEntities<EntityAccess> entities) {
+                        assertTrue(entities.getEntities().findAny().isEmpty());
+                    }
+
+                    public void flush(boolean synchronize) {}
+                };
+        PersistentEntitySectionManager<EntityAccess> manager = new PersistentEntitySectionManager<>(EntityAccess.class, null, storage);
         List<ChunkPos> chunks = new java.util.ArrayList<>();
         chunks.add(new ChunkPos(0L, 0L));
         for (int limb = 1; limb < Int1088.LIMBS; ++limb) {
@@ -71,22 +75,19 @@ class PersistentEntitySectionManagerTest {
 
     @Test
     void blockTickingProbeUsesContainingChunkAndHiddenDefault() {
-        EntityPersistentStorage<EntityAccess> storage = new EntityPersistentStorage<>() {
-            public CompletableFuture<ChunkEntities<EntityAccess>> loadEntities(ChunkPos pos) {
-                return CompletableFuture.completedFuture(new ChunkEntities<>(pos, List.of()));
-            }
+        EntityPersistentStorage<EntityAccess> storage =
+                new EntityPersistentStorage<>() {
+                    public CompletableFuture<ChunkEntities<EntityAccess>> loadEntities(ChunkPos pos) {
+                        return CompletableFuture.completedFuture(new ChunkEntities<>(pos, List.of()));
+                    }
 
-            public void storeEntities(ChunkEntities<EntityAccess> entities) {
-            }
+                    public void storeEntities(ChunkEntities<EntityAccess> entities) {}
 
-            public void flush(boolean synchronize) {
-            }
-        };
+                    public void flush(boolean synchronize) {}
+                };
         // No entities are inserted, so no entity lifecycle callbacks are invoked.
-        PersistentEntitySectionManager<EntityAccess> manager =
-                new PersistentEntitySectionManager<>(EntityAccess.class, null, storage);
-        for (Int1088 coordinate : List.of(Int1088.fromLong(-1L), Int1088.of(-1L, 7L),
-                Int1088.of(0L, -8L), WorldBounds.MIN_BLOCK, WorldBounds.MAX_BLOCK)) {
+        PersistentEntitySectionManager<EntityAccess> manager = new PersistentEntitySectionManager<>(EntityAccess.class, null, storage);
+        for (Int1088 coordinate : List.of(Int1088.fromLong(-1L), Int1088.of(-1L, 7L), Int1088.of(0L, -8L), WorldBounds.MIN_BLOCK, WorldBounds.MAX_BLOCK)) {
             BlockPos block = new BlockPos(coordinate, 64, coordinate);
             ChunkPos chunk = new ChunkPos(block);
             assertFalse(manager.canPositionTick(block));

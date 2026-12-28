@@ -12,10 +12,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.math.Vector3f;
-import java.util.Collection;
-import java.util.List;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.AttackIndicatorStatus;
@@ -72,6 +69,12 @@ import net.minecraft.world.scores.Scoreboard;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Collection;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class Gui extends GuiComponent {
     private static final ResourceLocation VIGNETTE_LOCATION = new ResourceLocation("textures/misc/vignette.png");
@@ -95,8 +98,7 @@ public class Gui extends GuiComponent {
     private final ItemRenderer itemRenderer;
     private final ChatComponent chat;
     private int tickCount;
-    @Nullable
-    private Component overlayMessageString;
+    @Nullable private Component overlayMessageString;
     private int overlayMessageTime;
     private boolean animateOverlayMessageColor;
     public float vignetteBrightness = 1.0F;
@@ -108,10 +110,8 @@ public class Gui extends GuiComponent {
     private final PlayerTabOverlay tabList;
     private final BossHealthOverlay bossOverlay;
     private int titleTime;
-    @Nullable
-    private Component title;
-    @Nullable
-    private Component subtitle;
+    @Nullable private Component title;
+    @Nullable private Component subtitle;
     private int titleFadeInTime;
     private int titleStayTime;
     private int titleFadeOutTime;
@@ -467,7 +467,9 @@ public class Gui extends GuiComponent {
                         this.blit(pPoseStack, i, j, 141, 166, 24, 24);
                         if (mobeffectinstance.getDuration() <= 200) {
                             int k = 10 - mobeffectinstance.getDuration() / 20;
-                            f = Mth.clamp((float) mobeffectinstance.getDuration() / 10.0F / 5.0F * 0.5F, 0.0F, 0.5F) + Mth.cos((float) mobeffectinstance.getDuration() * (float) Math.PI / 5.0F) * Mth.clamp((float) k / 10.0F * 0.25F, 0.0F, 0.25F);
+                            f =
+                                    Mth.clamp((float) mobeffectinstance.getDuration() / 10.0F / 5.0F * 0.5F, 0.0F, 0.5F)
+                                            + Mth.cos((float) mobeffectinstance.getDuration() * (float) Math.PI / 5.0F) * Mth.clamp((float) k / 10.0F * 0.25F, 0.0F, 0.25F);
                         }
                     }
 
@@ -645,10 +647,12 @@ public class Gui extends GuiComponent {
     private void displayScoreboardSidebar(PoseStack pPoseStack, Objective pObjective) {
         Scoreboard scoreboard = pObjective.getScoreboard();
         Collection<Score> collection = scoreboard.getPlayerScores(pObjective);
-        List<Score> list = collection.stream().filter((p_93027_) -> {
-                                                  return p_93027_.getOwner() != null && !p_93027_.getOwner().startsWith("#");
-                                              })
-                                   .collect(Collectors.toList());
+        List<Score> list =
+                collection.stream()
+                        .filter(p_93027_ -> {
+                            return p_93027_.getOwner() != null && !p_93027_.getOwner().startsWith("#");
+                        })
+                        .collect(Collectors.toList());
         if (list.size() > 15) {
             collection = Lists.newArrayList(Iterables.skip(list, collection.size() - 15));
         } else {

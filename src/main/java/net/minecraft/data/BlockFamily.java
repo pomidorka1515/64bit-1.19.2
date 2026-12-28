@@ -1,21 +1,23 @@
 package net.minecraft.data;
 
 import com.google.common.collect.Maps;
+
+import net.minecraft.world.level.block.Block;
+
+import org.apache.commons.lang3.StringUtils;
+
 import java.util.Map;
 import java.util.Optional;
+
 import javax.annotation.Nullable;
-import net.minecraft.world.level.block.Block;
-import org.apache.commons.lang3.StringUtils;
 
 public class BlockFamily {
     private final Block baseBlock;
     final Map<BlockFamily.Variant, Block> variants = Maps.newHashMap();
     boolean generateModel = true;
     boolean generateRecipe = true;
-    @Nullable
-    String recipeGroupPrefix;
-    @Nullable
-    String recipeUnlockedBy;
+    @Nullable String recipeGroupPrefix;
+    @Nullable String recipeUnlockedBy;
 
     BlockFamily(Block pBaseBlock) {
         this.baseBlock = pBaseBlock;

@@ -5,13 +5,16 @@ import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import com.mojang.logging.LogUtils;
-import java.io.IOException;
-import java.io.Reader;
-import java.util.Map;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
+
 import org.slf4j.Logger;
+
+import java.io.IOException;
+import java.io.Reader;
+import java.util.Map;
 
 public abstract class SimpleJsonResourceReloadListener extends SimplePreparableReloadListener<Map<ResourceLocation, JsonElement>> {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -29,9 +32,14 @@ public abstract class SimpleJsonResourceReloadListener extends SimplePreparableR
         Map<ResourceLocation, JsonElement> map = Maps.newHashMap();
         int i = this.directory.length() + 1;
 
-        for (Map.Entry<ResourceLocation, Resource> entry : pResourceManager.listResources(this.directory, (p_215600_) -> {
-                                                                       return p_215600_.getPath().endsWith(".json");
-                                                                   }).entrySet()) {
+        for (Map.Entry<ResourceLocation, Resource> entry :
+                pResourceManager
+                        .listResources(
+                                this.directory,
+                                p_215600_ -> {
+                                    return p_215600_.getPath().endsWith(".json");
+                                })
+                        .entrySet()) {
             ResourceLocation resourcelocation = entry.getKey();
             String s = resourcelocation.getPath();
             ResourceLocation resourcelocation1 = new ResourceLocation(resourcelocation.getNamespace(), s.substring(i, s.length() - PATH_SUFFIX_LENGTH));

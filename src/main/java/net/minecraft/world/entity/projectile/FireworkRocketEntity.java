@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.projectile;
 
-import java.util.OptionalInt;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -28,14 +26,17 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.OptionalInt;
+
+import javax.annotation.Nullable;
+
 public class FireworkRocketEntity extends Projectile implements ItemSupplier {
     private static final EntityDataAccessor<ItemStack> DATA_ID_FIREWORKS_ITEM = SynchedEntityData.defineId(FireworkRocketEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<OptionalInt> DATA_ATTACHED_TO_TARGET = SynchedEntityData.defineId(FireworkRocketEntity.class, EntityDataSerializers.OPTIONAL_UNSIGNED_INT);
     private static final EntityDataAccessor<Boolean> DATA_SHOT_AT_ANGLE = SynchedEntityData.defineId(FireworkRocketEntity.class, EntityDataSerializers.BOOLEAN);
     private int life;
     private int lifetime;
-    @Nullable
-    private LivingEntity attachedToEntity;
+    @Nullable private LivingEntity attachedToEntity;
 
     public FireworkRocketEntity(EntityType<? extends FireworkRocketEntity> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
@@ -108,12 +109,14 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
         super.tick();
         if (this.isAttachedToEntity()) {
             if (this.attachedToEntity == null) {
-                this.entityData.get(DATA_ATTACHED_TO_TARGET).ifPresent((p_37067_) -> {
-                    Entity entity = this.level.getEntity(p_37067_);
-                    if (entity instanceof LivingEntity) {
-                        this.attachedToEntity = (LivingEntity) entity;
-                    }
-                });
+                this.entityData
+                        .get(DATA_ATTACHED_TO_TARGET)
+                        .ifPresent(p_37067_ -> {
+                            Entity entity = this.level.getEntity(p_37067_);
+                            if (entity instanceof LivingEntity) {
+                                this.attachedToEntity = (LivingEntity) entity;
+                            }
+                        });
             }
 
             if (this.attachedToEntity != null) {
@@ -156,9 +159,7 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
 
         ++this.life;
         if (this.level.isClientSide && this.life % 2 < 2) {
-            this.level.addParticle(ParticleTypes.FIREWORK, this.particlePosition(0.0D, 0.0D, 0.0D),
-                    this.random.nextGaussian() * 0.05D, -this.getDeltaMovement().y * 0.5D,
-                    this.random.nextGaussian() * 0.05D);
+            this.level.addParticle(ParticleTypes.FIREWORK, this.particlePosition(0.0D, 0.0D, 0.0D), this.random.nextGaussian() * 0.05D, -this.getDeltaMovement().y * 0.5D, this.random.nextGaussian() * 0.05D);
         }
 
         if (!this.level.isClientSide && this.life > this.lifetime) {
@@ -214,15 +215,13 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
             double d0 = 5.0D;
             net.minecraft.world.phys.SectorVec3 position = this.sectorPosition();
 
-            for (LivingEntity livingentity : this.getEntitiesInExactRange(LivingEntity.class,
-                         this.getSectorBoundingBox().inflate(5.0D, 5.0D, 5.0D), livingentity -> true)) {
+            for (LivingEntity livingentity : this.getEntitiesInExactRange(LivingEntity.class, this.getSectorBoundingBox().inflate(5.0D, 5.0D, 5.0D), livingentity -> true)) {
                 if (livingentity != this.attachedToEntity && !(this.distanceToSqr(livingentity) > 25.0D)) {
                     boolean flag = false;
 
                     for (int i = 0; i < 2; ++i) {
                         net.minecraft.world.phys.SectorVec3 target = livingentity.sectorPosition().withY(livingentity.getY(0.5D * (double) i));
-                        HitResult hitresult = net.minecraft.world.level.SectorClipper.clip(this.level, position, target, this,
-                                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE);
+                        HitResult hitresult = net.minecraft.world.level.SectorClipper.clip(this.level, position, target, this, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE);
                         if (hitresult.getType() == HitResult.Type.MISS) {
                             flag = true;
                             break;
@@ -250,15 +249,13 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
         if (pId == 17 && this.level.isClientSide) {
             if (!this.hasExplosion()) {
                 for (int i = 0; i < this.random.nextInt(3) + 2; ++i) {
-                    this.level.addParticle(ParticleTypes.POOF, this.particlePosition(0.0D, 0.0D, 0.0D),
-                            this.random.nextGaussian() * 0.05D, 0.005D, this.random.nextGaussian() * 0.05D);
+                    this.level.addParticle(ParticleTypes.POOF, this.particlePosition(0.0D, 0.0D, 0.0D), this.random.nextGaussian() * 0.05D, 0.005D, this.random.nextGaussian() * 0.05D);
                 }
             } else {
                 ItemStack itemstack = this.entityData.get(DATA_ID_FIREWORKS_ITEM);
                 CompoundTag compoundtag = itemstack.isEmpty() ? null : itemstack.getTagElement("Fireworks");
                 Vec3 vec3 = this.getDeltaMovement();
-                this.level.createFireworks(this.particlePosition(0.0D, 0.0D, 0.0D),
-                        vec3.x, vec3.y, vec3.z, compoundtag);
+                this.level.createFireworks(this.particlePosition(0.0D, 0.0D, 0.0D), vec3.x, vec3.y, vec3.z, compoundtag);
             }
         }
 

@@ -1,6 +1,5 @@
 package net.minecraft.world.level.chunk;
 
-import java.util.function.Predicate;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
@@ -13,6 +12,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+
+import java.util.function.Predicate;
 
 public class LevelChunkSection {
     public static final int SECTION_WIDTH = 16;

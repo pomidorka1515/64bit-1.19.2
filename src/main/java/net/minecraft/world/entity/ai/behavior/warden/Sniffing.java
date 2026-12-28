@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.ai.behavior.warden;
 
 import com.google.common.collect.ImmutableMap;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Pose;
@@ -15,7 +16,23 @@ public class Sniffing<E extends Warden> extends Behavior<E> {
     private static final double ANGER_FROM_SNIFFING_MAX_DISTANCE_Y = 20.0D;
 
     public Sniffing(int pDuration) {
-        super(ImmutableMap.of(MemoryModuleType.IS_SNIFFING, MemoryStatus.VALUE_PRESENT, MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED, MemoryModuleType.NEAREST_ATTACKABLE, MemoryStatus.REGISTERED, MemoryModuleType.DISTURBANCE_LOCATION, MemoryStatus.REGISTERED, MemoryModuleType.SNIFF_COOLDOWN, MemoryStatus.REGISTERED), pDuration);
+        super(
+                ImmutableMap.of(
+                        MemoryModuleType.IS_SNIFFING,
+                        MemoryStatus.VALUE_PRESENT,
+                        MemoryModuleType.ATTACK_TARGET,
+                        MemoryStatus.VALUE_ABSENT,
+                        MemoryModuleType.WALK_TARGET,
+                        MemoryStatus.VALUE_ABSENT,
+                        MemoryModuleType.LOOK_TARGET,
+                        MemoryStatus.REGISTERED,
+                        MemoryModuleType.NEAREST_ATTACKABLE,
+                        MemoryStatus.REGISTERED,
+                        MemoryModuleType.DISTURBANCE_LOCATION,
+                        MemoryStatus.REGISTERED,
+                        MemoryModuleType.SNIFF_COOLDOWN,
+                        MemoryStatus.REGISTERED),
+                pDuration);
     }
 
     protected boolean canStillUse(ServerLevel pLevel, E pEntity, long pGameTime) {
@@ -32,14 +49,17 @@ public class Sniffing<E extends Warden> extends Behavior<E> {
         }
 
         pEntity.getBrain().eraseMemory(MemoryModuleType.IS_SNIFFING);
-        pEntity.getBrain().getMemory(MemoryModuleType.NEAREST_ATTACKABLE).filter(pEntity::canTargetEntity).ifPresent((p_217658_) -> {
-            if (pEntity.closerThan(p_217658_, 6.0D, 20.0D)) {
-                pEntity.increaseAngerAt(p_217658_);
-            }
+        pEntity.getBrain()
+                .getMemory(MemoryModuleType.NEAREST_ATTACKABLE)
+                .filter(pEntity::canTargetEntity)
+                .ifPresent(p_217658_ -> {
+                    if (pEntity.closerThan(p_217658_, 6.0D, 20.0D)) {
+                        pEntity.increaseAngerAt(p_217658_);
+                    }
 
-            if (!pEntity.getBrain().hasMemoryValue(MemoryModuleType.DISTURBANCE_LOCATION)) {
-                WardenAi.setDisturbanceLocation(pEntity, p_217658_.blockPosition());
-            }
-        });
+                    if (!pEntity.getBrain().hasMemoryValue(MemoryModuleType.DISTURBANCE_LOCATION)) {
+                        WardenAi.setDisturbanceLocation(pEntity, p_217658_.blockPosition());
+                    }
+                });
     }
 }

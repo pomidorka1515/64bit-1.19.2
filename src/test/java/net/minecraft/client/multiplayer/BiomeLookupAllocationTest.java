@@ -2,8 +2,6 @@ package net.minecraft.client.multiplayer;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.lang.management.ManagementFactory;
-import java.lang.reflect.Field;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Int1088;
@@ -16,7 +14,11 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
+
 import org.junit.jupiter.api.Test;
+
+import java.lang.management.ManagementFactory;
+import java.lang.reflect.Field;
 
 class BiomeLookupAllocationTest {
     private static volatile long sink;
@@ -25,15 +27,22 @@ class BiomeLookupAllocationTest {
     void loadedClientBiomePathDoesNotAllocateAtAnyWidth() throws Exception {
         var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
         if (!bean.isThreadAllocatedMemoryEnabled()) bean.setThreadAllocatedMemoryEnabled(true);
-        for (Int1088 anchor : new Int1088[] {Int1088.fromLong(-12345), Int1088.fromLong(12345),
-                Int1088.ONE.shiftLeftSaturated(160), Int1088.ONE.shiftLeftSaturated(1024).negate()}) {
+        for (Int1088 anchor : new Int1088[] {Int1088.fromLong(-12345), Int1088.fromLong(12345), Int1088.ONE.shiftLeftSaturated(160), Int1088.ONE.shiftLeftSaturated(1024).negate()}) {
             Fixture fixture = fixture(anchor);
             Int1088 block = anchor.shiftLeftSaturated(4).addSaturated(8);
             BlockPos pos = new BlockPos(block, 64, block);
-            BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos(block, 64, block) {
-                @Override public Int1088 getX() { throw new AssertionError("boxed X"); }
-                @Override public Int1088 getZ() { throw new AssertionError("boxed Z"); }
-            };
+            BlockPos.MutableBlockPos mutable =
+                    new BlockPos.MutableBlockPos(block, 64, block) {
+                        @Override
+                        public Int1088 getX() {
+                            throw new AssertionError("boxed X");
+                        }
+
+                        @Override
+                        public Int1088 getZ() {
+                            throw new AssertionError("boxed Z");
+                        }
+                    };
             for (BlockPos sample : new BlockPos[] {pos, mutable}) {
                 for (int i = 0; i < 30000; ++i) fixture.level.getBiome(sample);
                 long thread = Thread.currentThread().getId();
@@ -85,8 +94,7 @@ class BiomeLookupAllocationTest {
         SampleChunk chunk = (SampleChunk) unsafe.allocateInstance(SampleChunk.class);
         set(ChunkAccess.class, chunk, "chunkPos", new ChunkPos(anchor, anchor));
         set(ChunkAccess.class, chunk, "levelHeightAccessor", LevelHeightAccessor.create(64, 16));
-        set(ChunkAccess.class, chunk, "sections", new LevelChunkSection[] {new LevelChunkSection(4,
-                net.minecraft.data.BuiltinRegistries.BIOME)});
+        set(ChunkAccess.class, chunk, "sections", new LevelChunkSection[] {new LevelChunkSection(4, net.minecraft.data.BuiltinRegistries.BIOME)});
         cache.storage = cache.new Storage(5);
         cache.updateViewCenter(anchor, anchor);
         cache.storage.chunks.set(cache.storage.getIndex(anchor, anchor), chunk);
@@ -101,16 +109,23 @@ class BiomeLookupAllocationTest {
         field.set(target, value);
     }
 
-    private record Fixture(ClientLevel level, ClientChunkCache cache, SampleChunk chunk) { }
+    private record Fixture(ClientLevel level, ClientChunkCache cache, SampleChunk chunk) {}
 
     private static class SampleChunk extends LevelChunk {
         long samples;
-        private SampleChunk() { super(null, ChunkPos.ZERO); }
-        @Override public Holder<Biome> getNoiseBiome(long x, int y, long z) {
+
+        private SampleChunk() {
+            super(null, ChunkPos.ZERO);
+        }
+
+        @Override
+        public Holder<Biome> getNoiseBiome(long x, int y, long z) {
             ++samples;
             return super.getNoiseBiome(x, y, z);
         }
-        @Override public Holder<Biome> getNoiseBiome(Int1088 x, int y, Int1088 z) {
+
+        @Override
+        public Holder<Biome> getNoiseBiome(Int1088 x, int y, Int1088 z) {
             throw new AssertionError("boxed palette coordinates");
         }
     }

@@ -1,10 +1,7 @@
 package net.minecraft.world.item;
 
 import com.google.common.collect.Lists;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -19,6 +16,12 @@ import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 public class FireworkRocketItem extends Item {
     public static final String TAG_FIREWORKS = "Fireworks";
@@ -42,7 +45,8 @@ public class FireworkRocketItem extends Item {
             ItemStack itemstack = pContext.getItemInHand();
             Vec3 vec3 = pContext.getClickLocation();
             Direction direction = pContext.getClickedFace();
-            FireworkRocketEntity fireworkrocketentity = new FireworkRocketEntity(level, pContext.getPlayer(), vec3.x + (double) direction.getStepX() * 0.15D, vec3.y + (double) direction.getStepY() * 0.15D, vec3.z + (double) direction.getStepZ() * 0.15D, itemstack);
+            FireworkRocketEntity fireworkrocketentity =
+                    new FireworkRocketEntity(level, pContext.getPlayer(), vec3.x + (double) direction.getStepX() * 0.15D, vec3.y + (double) direction.getStepY() * 0.15D, vec3.z + (double) direction.getStepZ() * 0.15D, itemstack);
             level.addFreshEntity(fireworkrocketentity);
             itemstack.shrink(1);
         }
@@ -107,12 +111,15 @@ public class FireworkRocketItem extends Item {
         CREEPER(3, "creeper"),
         BURST(4, "burst");
 
-        private static final FireworkRocketItem.Shape[] BY_ID = Arrays.stream(values()).sorted(Comparator.comparingInt((p_41240_) -> {
-                                                                                           return p_41240_.id;
-                                                                                       }))
-                                                                        .toArray((p_41243_) -> {
-                                                                            return new FireworkRocketItem.Shape[p_41243_];
-                                                                        });
+        private static final FireworkRocketItem.Shape[] BY_ID =
+                Arrays.stream(values())
+                        .sorted(
+                                Comparator.comparingInt(p_41240_ -> {
+                                    return p_41240_.id;
+                                }))
+                        .toArray(p_41243_ -> {
+                            return new FireworkRocketItem.Shape[p_41243_];
+                        });
         private final int id;
         private final String name;
 

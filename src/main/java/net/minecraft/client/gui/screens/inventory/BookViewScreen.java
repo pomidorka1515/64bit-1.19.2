@@ -3,11 +3,7 @@ package net.minecraft.client.gui.screens.inventory;
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.Collections;
-import java.util.List;
-import java.util.function.Consumer;
-import java.util.function.IntFunction;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.Minecraft;
@@ -30,20 +26,28 @@ import net.minecraft.world.item.WrittenBookItem;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Collections;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.IntFunction;
+
+import javax.annotation.Nullable;
+
 @OnlyIn(Dist.CLIENT)
 public class BookViewScreen extends Screen {
     public static final int PAGE_INDICATOR_TEXT_Y_OFFSET = 16;
     public static final int PAGE_TEXT_X_OFFSET = 36;
     public static final int PAGE_TEXT_Y_OFFSET = 30;
-    public static final BookViewScreen.BookAccess EMPTY_ACCESS = new BookViewScreen.BookAccess() {
-        public int getPageCount() {
-            return 0;
-        }
+    public static final BookViewScreen.BookAccess EMPTY_ACCESS =
+            new BookViewScreen.BookAccess() {
+                public int getPageCount() {
+                    return 0;
+                }
 
-        public FormattedText getPageRaw(int p_98306_) {
-            return FormattedText.EMPTY;
-        }
-    };
+                public FormattedText getPageRaw(int p_98306_) {
+                    return FormattedText.EMPTY;
+                }
+            };
     public static final ResourceLocation BOOK_LOCATION = new ResourceLocation("textures/gui/book.png");
     protected static final int TEXT_WIDTH = 114;
     protected static final int TEXT_HEIGHT = 128;
@@ -101,20 +105,41 @@ public class BookViewScreen extends Screen {
     }
 
     protected void createMenuControls() {
-        this.addRenderableWidget(new Button(this.width / 2 - 100, 196, 200, 20, CommonComponents.GUI_DONE, (p_98299_) -> {
-            this.minecraft.setScreen((Screen) null);
-        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 - 100,
+                        196,
+                        200,
+                        20,
+                        CommonComponents.GUI_DONE,
+                        p_98299_ -> {
+                            this.minecraft.setScreen((Screen) null);
+                        }));
     }
 
     protected void createPageControlButtons() {
         int i = (this.width - 192) / 2;
         int j = 2;
-        this.forwardButton = this.addRenderableWidget(new PageButton(i + 116, 159, true, (p_98297_) -> {
-            this.pageForward();
-        }, this.playTurnSound));
-        this.backButton = this.addRenderableWidget(new PageButton(i + 43, 159, false, (p_98287_) -> {
-            this.pageBack();
-        }, this.playTurnSound));
+        this.forwardButton =
+                this.addRenderableWidget(
+                        new PageButton(
+                                i + 116,
+                                159,
+                                true,
+                                p_98297_ -> {
+                                    this.pageForward();
+                                },
+                                this.playTurnSound));
+        this.backButton =
+                this.addRenderableWidget(
+                        new PageButton(
+                                i + 43,
+                                159,
+                                false,
+                                p_98287_ -> {
+                                    this.pageBack();
+                                },
+                                this.playTurnSound));
         this.updateButtonVisibility();
     }
 
@@ -267,10 +292,11 @@ public class BookViewScreen extends Screen {
         IntFunction<String> intfunction;
         if (Minecraft.getInstance().isTextFilteringEnabled() && pTag.contains("filtered_pages", 10)) {
             CompoundTag compoundtag = pTag.getCompound("filtered_pages");
-            intfunction = (p_169702_) -> {
-                String s = String.valueOf(p_169702_);
-                return compoundtag.contains(s) ? compoundtag.getString(s) : listtag.getString(p_169702_);
-            };
+            intfunction =
+                    p_169702_ -> {
+                        String s = String.valueOf(p_169702_);
+                        return compoundtag.contains(s) ? compoundtag.getString(s) : listtag.getString(p_169702_);
+                    };
         } else {
             intfunction = listtag::getString;
         }
@@ -331,7 +357,10 @@ public class BookViewScreen extends Screen {
 
         private static List<String> readPages(ItemStack pWrittenBookStack) {
             CompoundTag compoundtag = pWrittenBookStack.getTag();
-            return (List<String>) (compoundtag != null && WrittenBookItem.makeSureTagIsValid(compoundtag) ? BookViewScreen.loadPages(compoundtag) : ImmutableList.of(Component.Serializer.toJson(Component.translatable("book.invalid.tag").withStyle(ChatFormatting.DARK_RED))));
+            return (List<String>)
+                    (compoundtag != null && WrittenBookItem.makeSureTagIsValid(compoundtag)
+                            ? BookViewScreen.loadPages(compoundtag)
+                            : ImmutableList.of(Component.Serializer.toJson(Component.translatable("book.invalid.tag").withStyle(ChatFormatting.DARK_RED))));
         }
 
         public int getPageCount() {

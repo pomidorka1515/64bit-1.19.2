@@ -4,11 +4,9 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import it.unimi.dsi.fastutil.longs.Long2FloatLinkedOpenHashMap;
+
 import it.unimi.dsi.fastutil.objects.Object2FloatLinkedOpenHashMap;
 
-import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -33,41 +31,60 @@ import net.minecraft.world.level.levelgen.synth.PerlinSimplexNoise;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 
+import java.util.Optional;
+
+import javax.annotation.Nullable;
+
 public final class Biome {
-    public static final Codec<Biome> DIRECT_CODEC = RecordCodecBuilder.create((p_220544_) -> {
-        return p_220544_.group(Biome.ClimateSettings.CODEC.forGetter((p_151717_) -> {
-                            return p_151717_.climateSettings;
-                        }),
-                                BiomeSpecialEffects.CODEC.fieldOf("effects").forGetter((p_220550_) -> {
-                                    return p_220550_.specialEffects;
+    public static final Codec<Biome> DIRECT_CODEC =
+            RecordCodecBuilder.create(p_220544_ -> {
+                return p_220544_
+                        .group(
+                                Biome.ClimateSettings.CODEC.forGetter(p_151717_ -> {
+                                    return p_151717_.climateSettings;
                                 }),
-                                BiomeGenerationSettings.CODEC.forGetter((p_220548_) -> {
+                                BiomeSpecialEffects.CODEC
+                                        .fieldOf("effects")
+                                        .forGetter(p_220550_ -> {
+                                            return p_220550_.specialEffects;
+                                        }),
+                                BiomeGenerationSettings.CODEC.forGetter(p_220548_ -> {
                                     return p_220548_.generationSettings;
                                 }),
-                                MobSpawnSettings.CODEC.forGetter((p_220546_) -> {
+                                MobSpawnSettings.CODEC.forGetter(p_220546_ -> {
                                     return p_220546_.mobSettings;
                                 }))
-                .apply(p_220544_, Biome::new);
-    });
-    public static final Codec<Biome> NETWORK_CODEC = RecordCodecBuilder.create((p_220540_) -> {
-        return p_220540_.group(Biome.ClimateSettings.CODEC.forGetter((p_220542_) -> {
-                            return p_220542_.climateSettings;
-                        }),
-                                BiomeSpecialEffects.CODEC.fieldOf("effects").forGetter((p_220538_) -> {
-                                    return p_220538_.specialEffects;
-                                }))
-                .apply(p_220540_, (p_220535_, p_220536_) -> {
-                    return new Biome(p_220535_, p_220536_, BiomeGenerationSettings.EMPTY, MobSpawnSettings.EMPTY);
-                });
-    });
+                        .apply(p_220544_, Biome::new);
+            });
+    public static final Codec<Biome> NETWORK_CODEC =
+            RecordCodecBuilder.create(p_220540_ -> {
+                return p_220540_
+                        .group(
+                                Biome.ClimateSettings.CODEC.forGetter(p_220542_ -> {
+                                    return p_220542_.climateSettings;
+                                }),
+                                BiomeSpecialEffects.CODEC
+                                        .fieldOf("effects")
+                                        .forGetter(p_220538_ -> {
+                                            return p_220538_.specialEffects;
+                                        }))
+                        .apply(
+                                p_220540_,
+                                (p_220535_, p_220536_) -> {
+                                    return new Biome(p_220535_, p_220536_, BiomeGenerationSettings.EMPTY, MobSpawnSettings.EMPTY);
+                                });
+            });
     public static final Codec<Holder<Biome>> CODEC = RegistryFileCodec.create(Registry.BIOME_REGISTRY, DIRECT_CODEC);
     public static final Codec<HolderSet<Biome>> LIST_CODEC = RegistryCodecs.homogeneousList(Registry.BIOME_REGISTRY, DIRECT_CODEC);
     private static final PerlinSimplexNoise TEMPERATURE_NOISE = new PerlinSimplexNoise(new WorldgenRandom(new LegacyRandomSource(1234L)), ImmutableList.of(0));
     static final PerlinSimplexNoise FROZEN_TEMPERATURE_NOISE = new PerlinSimplexNoise(new WorldgenRandom(new LegacyRandomSource(3456L)), ImmutableList.of(-2, -1, 0));
-    /** @deprecated */
-    @Deprecated(
-            forRemoval = true)
+
+    /**
+     * @deprecated
+     */
+    @Deprecated(forRemoval = true)
     public static final PerlinSimplexNoise BIOME_INFO_NOISE = new PerlinSimplexNoise(new WorldgenRandom(new LegacyRandomSource(2345L)), ImmutableList.of(0));
+
     private static final int TEMPERATURE_CACHE_SIZE = 1024;
     private final Biome.ClimateSettings climateSettings;
     private final BiomeGenerationSettings generationSettings;
@@ -75,18 +92,19 @@ public final class Biome {
     private final BiomeSpecialEffects specialEffects;
     private final net.minecraft.world.phys.Vec3 skyColorVector;
     private final net.minecraft.world.phys.Vec3 fogColorVector;
-    private final ThreadLocal<Object2FloatLinkedOpenHashMap<BlockPos>> temperatureCache = ThreadLocal.withInitial(() -> {
-        return Util.make(() -> {
-            Object2FloatLinkedOpenHashMap<BlockPos> long2floatlinkedopenhashmap = new Object2FloatLinkedOpenHashMap<>(1024, 0.25F) {
-                private static final long serialVersionUID = 8964L;
+    private final ThreadLocal<Object2FloatLinkedOpenHashMap<BlockPos>> temperatureCache =
+            ThreadLocal.withInitial(() -> {
+                return Util.make(() -> {
+                    Object2FloatLinkedOpenHashMap<BlockPos> long2floatlinkedopenhashmap =
+                            new Object2FloatLinkedOpenHashMap<>(1024, 0.25F) {
+                                private static final long serialVersionUID = 8964L;
 
-                protected void rehash(int p_47580_) {
-                }
-            };
-            long2floatlinkedopenhashmap.defaultReturnValue(Float.NaN);
-            return long2floatlinkedopenhashmap;
-        });
-    });
+                                protected void rehash(int p_47580_) {}
+                            };
+                    long2floatlinkedopenhashmap.defaultReturnValue(Float.NaN);
+                    return long2floatlinkedopenhashmap;
+                });
+            });
 
     Biome(Biome.ClimateSettings p_220530_, BiomeSpecialEffects p_220531_, BiomeGenerationSettings p_220532_, MobSpawnSettings p_220533_) {
         this.climateSettings = p_220530_;
@@ -126,14 +144,22 @@ public final class Biome {
         float f = this.climateSettings.temperatureModifier.modifyTemperature(pPos, this.getBaseTemperature());
         if (pPos.getY() > 80) {
             // Temperature noise retains the deferred low-64 worldgen projection.
-            float f1 = (float) (TEMPERATURE_NOISE.getValue((double) (net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.toFloat(pPos.getX()) / 8.0F), (double) (net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.toFloat(pPos.getZ()) / 8.0F), false) * 8.0D);
+            float f1 =
+                    (float)
+                            (TEMPERATURE_NOISE.getValue(
+                                            (double) (net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.toFloat(pPos.getX()) / 8.0F),
+                                            (double) (net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.toFloat(pPos.getZ()) / 8.0F),
+                                            false)
+                                    * 8.0D);
             return f - (f1 + (float) pPos.getY() - 80.0F) * 0.05F / 40.0F;
         } else {
             return f;
         }
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     private float getTemperature(BlockPos pPos) {
         Object2FloatLinkedOpenHashMap<BlockPos> long2floatlinkedopenhashmap = this.temperatureCache.get();
@@ -279,19 +305,13 @@ public final class Biome {
     }
 
     public static class BiomeBuilder {
-        @Nullable
-        private Biome.Precipitation precipitation;
-        @Nullable
-        private Float temperature;
+        @Nullable private Biome.Precipitation precipitation;
+        @Nullable private Float temperature;
         private Biome.TemperatureModifier temperatureModifier = Biome.TemperatureModifier.NONE;
-        @Nullable
-        private Float downfall;
-        @Nullable
-        private BiomeSpecialEffects specialEffects;
-        @Nullable
-        private MobSpawnSettings mobSpawnSettings;
-        @Nullable
-        private BiomeGenerationSettings generationSettings;
+        @Nullable private Float downfall;
+        @Nullable private BiomeSpecialEffects specialEffects;
+        @Nullable private MobSpawnSettings mobSpawnSettings;
+        @Nullable private BiomeGenerationSettings generationSettings;
 
         public Biome.BiomeBuilder precipitation(Biome.Precipitation pPrecipitation) {
             this.precipitation = pPrecipitation;
@@ -337,26 +357,50 @@ public final class Biome {
         }
 
         public String toString() {
-            return "BiomeBuilder{\nprecipitation=" + this.precipitation + ",\ntemperature=" + this.temperature + ",\ntemperatureModifier=" + this.temperatureModifier + ",\ndownfall=" + this.downfall + ",\nspecialEffects=" + this.specialEffects + ",\nmobSpawnSettings=" + this.mobSpawnSettings + ",\ngenerationSettings=" + this.generationSettings + ",\n}";
+            return "BiomeBuilder{\nprecipitation="
+                    + this.precipitation
+                    + ",\ntemperature="
+                    + this.temperature
+                    + ",\ntemperatureModifier="
+                    + this.temperatureModifier
+                    + ",\ndownfall="
+                    + this.downfall
+                    + ",\nspecialEffects="
+                    + this.specialEffects
+                    + ",\nmobSpawnSettings="
+                    + this.mobSpawnSettings
+                    + ",\ngenerationSettings="
+                    + this.generationSettings
+                    + ",\n}";
         }
     }
 
     static record ClimateSettings(Biome.Precipitation precipitation, float temperature, Biome.TemperatureModifier temperatureModifier, float downfall) {
-        public static final MapCodec<Biome.ClimateSettings> CODEC = RecordCodecBuilder.mapCodec((p_47699_) -> {
-            return p_47699_.group(Biome.Precipitation.CODEC.fieldOf("precipitation").forGetter((p_151739_) -> {
-                               return p_151739_.precipitation;
-                           }),
-                                   Codec.FLOAT.fieldOf("temperature").forGetter((p_151737_) -> {
-                                       return p_151737_.temperature;
-                                   }),
-                                   Biome.TemperatureModifier.CODEC.optionalFieldOf("temperature_modifier", Biome.TemperatureModifier.NONE).forGetter((p_151735_) -> {
-                                       return p_151735_.temperatureModifier;
-                                   }),
-                                   Codec.FLOAT.fieldOf("downfall").forGetter((p_151733_) -> {
-                                       return p_151733_.downfall;
-                                   }))
-                    .apply(p_47699_, Biome.ClimateSettings::new);
-        });
+        public static final MapCodec<Biome.ClimateSettings> CODEC =
+                RecordCodecBuilder.mapCodec(p_47699_ -> {
+                    return p_47699_.group(
+                                    Biome.Precipitation.CODEC
+                                            .fieldOf("precipitation")
+                                            .forGetter(p_151739_ -> {
+                                                return p_151739_.precipitation;
+                                            }),
+                                    Codec.FLOAT
+                                            .fieldOf("temperature")
+                                            .forGetter(p_151737_ -> {
+                                                return p_151737_.temperature;
+                                            }),
+                                    Biome.TemperatureModifier.CODEC
+                                            .optionalFieldOf("temperature_modifier", Biome.TemperatureModifier.NONE)
+                                            .forGetter(p_151735_ -> {
+                                                return p_151735_.temperatureModifier;
+                                            }),
+                                    Codec.FLOAT
+                                            .fieldOf("downfall")
+                                            .forGetter(p_151733_ -> {
+                                                return p_151733_.downfall;
+                                            }))
+                            .apply(p_47699_, Biome.ClimateSettings::new);
+                });
     }
 
     public static enum Precipitation implements StringRepresentable {

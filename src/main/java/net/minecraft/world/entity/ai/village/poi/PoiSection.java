@@ -6,8 +6,18 @@ import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import it.unimi.dsi.fastutil.shorts.Short2ObjectMap;
 import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
+
+import net.minecraft.Util;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.SectionPos;
+import net.minecraft.util.VisibleForDebug;
+
+import org.slf4j.Logger;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -16,12 +26,6 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import net.minecraft.Util;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
-import net.minecraft.core.SectionPos;
-import net.minecraft.util.VisibleForDebug;
-import org.slf4j.Logger;
 
 public class PoiSection {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -31,15 +35,22 @@ public class PoiSection {
     private boolean isValid;
 
     public static Codec<PoiSection> codec(Runnable pExecutable) {
-        return RecordCodecBuilder.<PoiSection>create((p_27299_) -> {
-                                     return p_27299_.group(RecordCodecBuilder.point(pExecutable), Codec.BOOL.optionalFieldOf("Valid", Boolean.valueOf(false)).forGetter((p_148681_) -> {
-                                                        return p_148681_.isValid;
-                                                    }),
-                                                            PoiRecord.codec(pExecutable).listOf().fieldOf("Records").forGetter((p_148675_) -> {
-                                                                return ImmutableList.copyOf(p_148675_.records.values());
-                                                            }))
-                                             .apply(p_27299_, PoiSection::new);
-                                 });
+        return RecordCodecBuilder.<PoiSection>create(p_27299_ -> {
+            return p_27299_.group(
+                            RecordCodecBuilder.point(pExecutable),
+                            Codec.BOOL
+                                    .optionalFieldOf("Valid", Boolean.valueOf(false))
+                                    .forGetter(p_148681_ -> {
+                                        return p_148681_.isValid;
+                                    }),
+                            PoiRecord.codec(pExecutable)
+                                    .listOf()
+                                    .fieldOf("Records")
+                                    .forGetter(p_148675_ -> {
+                                        return ImmutableList.copyOf(p_148675_.records.values());
+                                    }))
+                    .apply(p_27299_, PoiSection::new);
+        });
     }
 
     public PoiSection(Runnable pSetDirty) {
@@ -53,10 +64,11 @@ public class PoiSection {
     }
 
     public Stream<PoiRecord> getRecords(Predicate<Holder<PoiType>> pTypePredicate, PoiManager.Occupancy pStatus) {
-        return this.byType.entrySet().stream().filter((p_27309_) -> {
-                                                  return pTypePredicate.test(p_27309_.getKey());
-                                              })
-                .flatMap((p_27301_) -> {
+        return this.byType.entrySet().stream()
+                .filter(p_27309_ -> {
+                    return pTypePredicate.test(p_27309_.getKey());
+                })
+                .flatMap(p_27301_ -> {
                     return p_27301_.getValue().stream();
                 })
                 .filter(pStatus.getTest());
@@ -64,10 +76,13 @@ public class PoiSection {
 
     public void add(BlockPos pPos, Holder<PoiType> pType) {
         if (this.add(new PoiRecord(pPos, pType, this.setDirty))) {
-            LOGGER.debug("Added POI of type {} @ {}", pType.unwrapKey().map((p_218020_) -> {
-                                                                               return p_218020_.location().toString();
-                                                                           })
-                                                              .orElse("[unregistered]"),
+            LOGGER.debug(
+                    "Added POI of type {} @ {}",
+                    pType.unwrapKey()
+                            .map(p_218020_ -> {
+                                return p_218020_.location().toString();
+                            })
+                            .orElse("[unregistered]"),
                     pPos);
             this.setDirty.run();
         }
@@ -87,9 +102,13 @@ public class PoiSection {
         }
 
         this.records.put(short1, p_27274_);
-        this.byType.computeIfAbsent(holder, (p_218029_) -> {
-                       return Sets.newHashSet();
-                   }).add(p_27274_);
+        this.byType
+                .computeIfAbsent(
+                        holder,
+                        p_218029_ -> {
+                            return Sets.newHashSet();
+                        })
+                .add(p_27274_);
         return true;
     }
 
@@ -104,7 +123,9 @@ public class PoiSection {
         }
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     @VisibleForDebug
     public int getFreeTickets(BlockPos pPos) {
@@ -140,9 +161,12 @@ public class PoiSection {
             this.clear();
             pPosToTypeConsumer.accept((p_218032_, p_218033_) -> {
                 short short1 = SectionPos.sectionRelativePos(p_218032_);
-                PoiRecord poirecord = short2objectmap.computeIfAbsent(short1, (p_218027_) -> {
-                    return new PoiRecord(p_218032_, p_218033_, this.setDirty);
-                });
+                PoiRecord poirecord =
+                        short2objectmap.computeIfAbsent(
+                                short1,
+                                p_218027_ -> {
+                                    return new PoiRecord(p_218032_, p_218033_, this.setDirty);
+                                });
                 this.add(poirecord);
             });
             this.isValid = true;

@@ -2,15 +2,7 @@ package net.minecraft.world.entity;
 
 import com.google.common.collect.ImmutableSet;
 import com.mojang.logging.LogUtils;
-import java.util.List;
-import java.util.Optional;
-import java.util.Spliterator;
-import java.util.UUID;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
-import javax.annotation.Nullable;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -154,7 +146,19 @@ import net.minecraft.world.phys.SectorPhysicsOrigin;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
 import org.slf4j.Logger;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.Spliterator;
+import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
+
+import javax.annotation.Nullable;
 
 public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -162,7 +166,8 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     private final Holder.Reference<EntityType<?>> builtInRegistryHolder = Registry.ENTITY_TYPE.createIntrusiveHolder(this);
     private static final float MAGIC_HORSE_WIDTH = 1.3964844F;
     public static final EntityType<Allay> ALLAY = register("allay", EntityType.Builder.<Allay>of(Allay::new, MobCategory.CREATURE).sized(0.35F, 0.6F).clientTrackingRange(8).updateInterval(2));
-    public static final EntityType<AreaEffectCloud> AREA_EFFECT_CLOUD = register("area_effect_cloud", EntityType.Builder.<AreaEffectCloud>of(AreaEffectCloud::new, MobCategory.MISC).fireImmune().sized(6.0F, 0.5F).clientTrackingRange(10).updateInterval(Integer.MAX_VALUE));
+    public static final EntityType<AreaEffectCloud> AREA_EFFECT_CLOUD =
+            register("area_effect_cloud", EntityType.Builder.<AreaEffectCloud>of(AreaEffectCloud::new, MobCategory.MISC).fireImmune().sized(6.0F, 0.5F).clientTrackingRange(10).updateInterval(Integer.MAX_VALUE));
     public static final EntityType<ArmorStand> ARMOR_STAND = register("armor_stand", EntityType.Builder.<ArmorStand>of(ArmorStand::new, MobCategory.MISC).sized(0.5F, 1.975F).clientTrackingRange(10));
     public static final EntityType<Arrow> ARROW = register("arrow", EntityType.Builder.<Arrow>of(Arrow::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(4).updateInterval(20));
     public static final EntityType<Axolotl> AXOLOTL = register("axolotl", EntityType.Builder.<Axolotl>of(Axolotl::new, MobCategory.AXOLOTLS).sized(0.75F, 0.42F).clientTrackingRange(10));
@@ -190,13 +195,16 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     public static final EntityType<EvokerFangs> EVOKER_FANGS = register("evoker_fangs", EntityType.Builder.<EvokerFangs>of(EvokerFangs::new, MobCategory.MISC).sized(0.5F, 0.8F).clientTrackingRange(6).updateInterval(2));
     public static final EntityType<ExperienceOrb> EXPERIENCE_ORB = register("experience_orb", EntityType.Builder.<ExperienceOrb>of(ExperienceOrb::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(6).updateInterval(20));
     public static final EntityType<EyeOfEnder> EYE_OF_ENDER = register("eye_of_ender", EntityType.Builder.<EyeOfEnder>of(EyeOfEnder::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(4));
-    public static final EntityType<FallingBlockEntity> FALLING_BLOCK = register("falling_block", EntityType.Builder.<FallingBlockEntity>of(FallingBlockEntity::new, MobCategory.MISC).sized(0.98F, 0.98F).clientTrackingRange(10).updateInterval(20));
-    public static final EntityType<FireworkRocketEntity> FIREWORK_ROCKET = register("firework_rocket", EntityType.Builder.<FireworkRocketEntity>of(FireworkRocketEntity::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10));
+    public static final EntityType<FallingBlockEntity> FALLING_BLOCK =
+            register("falling_block", EntityType.Builder.<FallingBlockEntity>of(FallingBlockEntity::new, MobCategory.MISC).sized(0.98F, 0.98F).clientTrackingRange(10).updateInterval(20));
+    public static final EntityType<FireworkRocketEntity> FIREWORK_ROCKET =
+            register("firework_rocket", EntityType.Builder.<FireworkRocketEntity>of(FireworkRocketEntity::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10));
     public static final EntityType<Fox> FOX = register("fox", EntityType.Builder.<Fox>of(Fox::new, MobCategory.CREATURE).sized(0.6F, 0.7F).clientTrackingRange(8).immuneTo(Blocks.SWEET_BERRY_BUSH));
     public static final EntityType<Frog> FROG = register("frog", EntityType.Builder.<Frog>of(Frog::new, MobCategory.CREATURE).sized(0.5F, 0.5F).clientTrackingRange(10));
     public static final EntityType<Ghast> GHAST = register("ghast", EntityType.Builder.<Ghast>of(Ghast::new, MobCategory.MONSTER).fireImmune().sized(4.0F, 4.0F).clientTrackingRange(10));
     public static final EntityType<Giant> GIANT = register("giant", EntityType.Builder.<Giant>of(Giant::new, MobCategory.MONSTER).sized(3.6F, 12.0F).clientTrackingRange(10));
-    public static final EntityType<GlowItemFrame> GLOW_ITEM_FRAME = register("glow_item_frame", EntityType.Builder.<GlowItemFrame>of(GlowItemFrame::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(10).updateInterval(Integer.MAX_VALUE));
+    public static final EntityType<GlowItemFrame> GLOW_ITEM_FRAME =
+            register("glow_item_frame", EntityType.Builder.<GlowItemFrame>of(GlowItemFrame::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(10).updateInterval(Integer.MAX_VALUE));
     public static final EntityType<GlowSquid> GLOW_SQUID = register("glow_squid", EntityType.Builder.<GlowSquid>of(GlowSquid::new, MobCategory.UNDERGROUND_WATER_CREATURE).sized(0.8F, 0.8F).clientTrackingRange(10));
     public static final EntityType<Goat> GOAT = register("goat", EntityType.Builder.<Goat>of(Goat::new, MobCategory.CREATURE).sized(0.9F, 1.3F).clientTrackingRange(10));
     public static final EntityType<Guardian> GUARDIAN = register("guardian", EntityType.Builder.<Guardian>of(Guardian::new, MobCategory.MONSTER).sized(0.85F, 0.85F).clientTrackingRange(8));
@@ -208,15 +216,18 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     public static final EntityType<ItemEntity> ITEM = register("item", EntityType.Builder.<ItemEntity>of(ItemEntity::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(6).updateInterval(20));
     public static final EntityType<ItemFrame> ITEM_FRAME = register("item_frame", EntityType.Builder.<ItemFrame>of(ItemFrame::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(10).updateInterval(Integer.MAX_VALUE));
     public static final EntityType<LargeFireball> FIREBALL = register("fireball", EntityType.Builder.<LargeFireball>of(LargeFireball::new, MobCategory.MISC).sized(1.0F, 1.0F).clientTrackingRange(4).updateInterval(10));
-    public static final EntityType<LeashFenceKnotEntity> LEASH_KNOT = register("leash_knot", EntityType.Builder.<LeashFenceKnotEntity>of(LeashFenceKnotEntity::new, MobCategory.MISC).noSave().sized(0.375F, 0.5F).clientTrackingRange(10).updateInterval(Integer.MAX_VALUE));
-    public static final EntityType<LightningBolt> LIGHTNING_BOLT = register("lightning_bolt", EntityType.Builder.<LightningBolt>of(LightningBolt::new, MobCategory.MISC).noSave().sized(0.0F, 0.0F).clientTrackingRange(16).updateInterval(Integer.MAX_VALUE));
+    public static final EntityType<LeashFenceKnotEntity> LEASH_KNOT =
+            register("leash_knot", EntityType.Builder.<LeashFenceKnotEntity>of(LeashFenceKnotEntity::new, MobCategory.MISC).noSave().sized(0.375F, 0.5F).clientTrackingRange(10).updateInterval(Integer.MAX_VALUE));
+    public static final EntityType<LightningBolt> LIGHTNING_BOLT =
+            register("lightning_bolt", EntityType.Builder.<LightningBolt>of(LightningBolt::new, MobCategory.MISC).noSave().sized(0.0F, 0.0F).clientTrackingRange(16).updateInterval(Integer.MAX_VALUE));
     public static final EntityType<Llama> LLAMA = register("llama", EntityType.Builder.<Llama>of(Llama::new, MobCategory.CREATURE).sized(0.9F, 1.87F).clientTrackingRange(10));
     public static final EntityType<LlamaSpit> LLAMA_SPIT = register("llama_spit", EntityType.Builder.<LlamaSpit>of(LlamaSpit::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10));
     public static final EntityType<MagmaCube> MAGMA_CUBE = register("magma_cube", EntityType.Builder.<MagmaCube>of(MagmaCube::new, MobCategory.MONSTER).fireImmune().sized(2.04F, 2.04F).clientTrackingRange(8));
     public static final EntityType<Marker> MARKER = register("marker", EntityType.Builder.<Marker>of(Marker::new, MobCategory.MISC).sized(0.0F, 0.0F).clientTrackingRange(0));
     public static final EntityType<Minecart> MINECART = register("minecart", EntityType.Builder.<Minecart>of(Minecart::new, MobCategory.MISC).sized(0.98F, 0.7F).clientTrackingRange(8));
     public static final EntityType<MinecartChest> CHEST_MINECART = register("chest_minecart", EntityType.Builder.<MinecartChest>of(MinecartChest::new, MobCategory.MISC).sized(0.98F, 0.7F).clientTrackingRange(8));
-    public static final EntityType<MinecartCommandBlock> COMMAND_BLOCK_MINECART = register("command_block_minecart", EntityType.Builder.<MinecartCommandBlock>of(MinecartCommandBlock::new, MobCategory.MISC).sized(0.98F, 0.7F).clientTrackingRange(8));
+    public static final EntityType<MinecartCommandBlock> COMMAND_BLOCK_MINECART =
+            register("command_block_minecart", EntityType.Builder.<MinecartCommandBlock>of(MinecartCommandBlock::new, MobCategory.MISC).sized(0.98F, 0.7F).clientTrackingRange(8));
     public static final EntityType<MinecartFurnace> FURNACE_MINECART = register("furnace_minecart", EntityType.Builder.<MinecartFurnace>of(MinecartFurnace::new, MobCategory.MISC).sized(0.98F, 0.7F).clientTrackingRange(8));
     public static final EntityType<MinecartHopper> HOPPER_MINECART = register("hopper_minecart", EntityType.Builder.<MinecartHopper>of(MinecartHopper::new, MobCategory.MISC).sized(0.98F, 0.7F).clientTrackingRange(8));
     public static final EntityType<MinecartSpawner> SPAWNER_MINECART = register("spawner_minecart", EntityType.Builder.<MinecartSpawner>of(MinecartSpawner::new, MobCategory.MISC).sized(0.98F, 0.7F).clientTrackingRange(8));
@@ -256,7 +267,8 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     public static final EntityType<Tadpole> TADPOLE = register("tadpole", EntityType.Builder.<Tadpole>of(Tadpole::new, MobCategory.CREATURE).sized(Tadpole.HITBOX_WIDTH, Tadpole.HITBOX_HEIGHT).clientTrackingRange(10));
     public static final EntityType<ThrownEgg> EGG = register("egg", EntityType.Builder.<ThrownEgg>of(ThrownEgg::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10));
     public static final EntityType<ThrownEnderpearl> ENDER_PEARL = register("ender_pearl", EntityType.Builder.<ThrownEnderpearl>of(ThrownEnderpearl::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10));
-    public static final EntityType<ThrownExperienceBottle> EXPERIENCE_BOTTLE = register("experience_bottle", EntityType.Builder.<ThrownExperienceBottle>of(ThrownExperienceBottle::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10));
+    public static final EntityType<ThrownExperienceBottle> EXPERIENCE_BOTTLE =
+            register("experience_bottle", EntityType.Builder.<ThrownExperienceBottle>of(ThrownExperienceBottle::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10));
     public static final EntityType<ThrownPotion> POTION = register("potion", EntityType.Builder.<ThrownPotion>of(ThrownPotion::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10));
     public static final EntityType<ThrownTrident> TRIDENT = register("trident", EntityType.Builder.<ThrownTrident>of(ThrownTrident::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(4).updateInterval(20));
     public static final EntityType<TraderLlama> TRADER_LLAMA = register("trader_llama", EntityType.Builder.<TraderLlama>of(TraderLlama::new, MobCategory.CREATURE).sized(0.9F, 1.87F).clientTrackingRange(10));
@@ -269,7 +281,8 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     public static final EntityType<Warden> WARDEN = register("warden", EntityType.Builder.<Warden>of(Warden::new, MobCategory.MONSTER).sized(0.9F, 2.9F).clientTrackingRange(16).fireImmune());
     public static final EntityType<Witch> WITCH = register("witch", EntityType.Builder.<Witch>of(Witch::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(8));
     public static final EntityType<WitherBoss> WITHER = register("wither", EntityType.Builder.<WitherBoss>of(WitherBoss::new, MobCategory.MONSTER).fireImmune().immuneTo(Blocks.WITHER_ROSE).sized(0.9F, 3.5F).clientTrackingRange(10));
-    public static final EntityType<WitherSkeleton> WITHER_SKELETON = register("wither_skeleton", EntityType.Builder.<WitherSkeleton>of(WitherSkeleton::new, MobCategory.MONSTER).fireImmune().immuneTo(Blocks.WITHER_ROSE).sized(0.7F, 2.4F).clientTrackingRange(8));
+    public static final EntityType<WitherSkeleton> WITHER_SKELETON =
+            register("wither_skeleton", EntityType.Builder.<WitherSkeleton>of(WitherSkeleton::new, MobCategory.MONSTER).fireImmune().immuneTo(Blocks.WITHER_ROSE).sized(0.7F, 2.4F).clientTrackingRange(8));
     public static final EntityType<WitherSkull> WITHER_SKULL = register("wither_skull", EntityType.Builder.<WitherSkull>of(WitherSkull::new, MobCategory.MISC).sized(0.3125F, 0.3125F).clientTrackingRange(4).updateInterval(10));
     public static final EntityType<Wolf> WOLF = register("wolf", EntityType.Builder.<Wolf>of(Wolf::new, MobCategory.CREATURE).sized(0.6F, 0.85F).clientTrackingRange(10));
     public static final EntityType<Zoglin> ZOGLIN = register("zoglin", EntityType.Builder.<Zoglin>of(Zoglin::new, MobCategory.MONSTER).fireImmune().sized(1.3964844F, 1.4F).clientTrackingRange(8));
@@ -278,7 +291,8 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     public static final EntityType<ZombieVillager> ZOMBIE_VILLAGER = register("zombie_villager", EntityType.Builder.<ZombieVillager>of(ZombieVillager::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(8));
     public static final EntityType<ZombifiedPiglin> ZOMBIFIED_PIGLIN = register("zombified_piglin", EntityType.Builder.<ZombifiedPiglin>of(ZombifiedPiglin::new, MobCategory.MONSTER).fireImmune().sized(0.6F, 1.95F).clientTrackingRange(8));
     public static final EntityType<Player> PLAYER = register("player", EntityType.Builder.<Player>createNothing(MobCategory.MISC).noSave().noSummon().sized(0.6F, 1.8F).clientTrackingRange(32).updateInterval(2));
-    public static final EntityType<FishingHook> FISHING_BOBBER = register("fishing_bobber", EntityType.Builder.<FishingHook>of(FishingHook::new, MobCategory.MISC).noSave().noSummon().sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(5));
+    public static final EntityType<FishingHook> FISHING_BOBBER =
+            register("fishing_bobber", EntityType.Builder.<FishingHook>of(FishingHook::new, MobCategory.MISC).noSave().noSummon().sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(5));
     private final EntityType.EntityFactory<T> factory;
     private final MobCategory category;
     private final ImmutableSet<Block> immuneTo;
@@ -288,12 +302,9 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     private final boolean canSpawnFarFromPlayer;
     private final int clientTrackingRange;
     private final int updateInterval;
-    @Nullable
-    private String descriptionId;
-    @Nullable
-    private Component description;
-    @Nullable
-    private ResourceLocation lootTable;
+    @Nullable private String descriptionId;
+    @Nullable private Component description;
+    @Nullable private ResourceLocation lootTable;
     private final EntityDimensions dimensions;
 
     private static <T extends Entity> EntityType<T> register(String pKey, EntityType.Builder<T> pBuilder) {
@@ -308,7 +319,17 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
         return Registry.ENTITY_TYPE.getOptional(ResourceLocation.tryParse(pKey));
     }
 
-    public EntityType(EntityType.EntityFactory<T> pFactory, MobCategory pCategory, boolean pSerialize, boolean pSummon, boolean pFireImmune, boolean pCanSpawnFarFromPlayer, ImmutableSet<Block> pImmuneTo, EntityDimensions pDimensions, int pClientTrackingRange, int pUpdateInterval) {
+    public EntityType(
+            EntityType.EntityFactory<T> pFactory,
+            MobCategory pCategory,
+            boolean pSerialize,
+            boolean pSummon,
+            boolean pFireImmune,
+            boolean pCanSpawnFarFromPlayer,
+            ImmutableSet<Block> pImmuneTo,
+            EntityDimensions pDimensions,
+            int pClientTrackingRange,
+            int pUpdateInterval) {
         this.factory = pFactory;
         this.category = pCategory;
         this.canSpawnFarFromPlayer = pCanSpawnFarFromPlayer;
@@ -344,17 +365,14 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
         } else {
             double d0;
             if (pShouldOffsetY) {
-                SectorVec3 initialPosition = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D,
-                        (double) (pPos.getY() + 1), pPos.getZ(), 0.5D);
+                SectorVec3 initialPosition = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) (pPos.getY() + 1), pPos.getZ(), 0.5D);
                 t.applyExactPosition(initialPosition);
                 d0 = getExactYOffset(pLevel, pPos, pShouldOffsetYMore, t);
             } else {
                 d0 = 0.0D;
             }
 
-            t.moveTo(SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D,
-                             (double) pPos.getY() + d0, pPos.getZ(), 0.5D),
-                    Mth.wrapDegrees(pLevel.random.nextFloat() * 360.0F), 0.0F);
+            t.moveTo(SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + d0, pPos.getZ(), 0.5D), Mth.wrapDegrees(pLevel.random.nextFloat() * 360.0F), 0.0F);
             if (t instanceof Mob) {
                 Mob mob = (Mob) t;
                 mob.yHeadRot = mob.getYRot();
@@ -373,24 +391,27 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     }
 
     /**
-    * Computes the spawn-egg vertical offset in the entity's local exact frame.
-    *
-    * <p>The temporary entity has already been placed at the center of the
-    * target block. Its compatibility {@link AABB} carries exact X/Z bounds, so
-    * using the legacy block collision iterator would instead translate blocks
-    * to global doubles and make every horizontal fraction disappear above
-    * 2^53. That turns the normal downward placement probe into a collision with
-    * the clicked block itself. Keep both the probe and the entity box local to
-    * the target block while preserving vanilla's Y-axis calculation and its
-    * entity-collision semantics.</p>
-    */
+     * Computes the spawn-egg vertical offset in the entity's local exact frame.
+     *
+     * <p>The temporary entity has already been placed at the center of the target block. Its compatibility {@link AABB} carries exact X/Z bounds, so using the legacy block collision iterator would instead translate blocks to global doubles
+     * and make every horizontal fraction disappear above 2^53. That turns the normal downward placement probe into a collision with the clicked block itself. Keep both the probe and the entity box local to the target block while preserving
+     * vanilla's Y-axis calculation and its entity-collision semantics.
+     */
     private static double getExactYOffset(LevelReader level, BlockPos position, boolean canSpawnBelow, Entity entity) {
         net.minecraft.core.Int1088 probeMaxX = WorldBounds.addBlockOffset(position.getX(), 1L);
         net.minecraft.core.Int1088 probeMaxZ = WorldBounds.addBlockOffset(position.getZ(), 1L);
-        SectorAABB exactProbe = new SectorAABB(position.getX(), 0.0D, (double) position.getY(),
-                position.getZ(), 0.0D, probeMaxX, probeMaxX.equals(position.getX()) ? Math.nextDown(1.0D) : 0.0D,
-                (double) position.getY() + 1.0D, probeMaxZ,
-                probeMaxZ.equals(position.getZ()) ? Math.nextDown(1.0D) : 0.0D);
+        SectorAABB exactProbe =
+                new SectorAABB(
+                        position.getX(),
+                        0.0D,
+                        (double) position.getY(),
+                        position.getZ(),
+                        0.0D,
+                        probeMaxX,
+                        probeMaxX.equals(position.getX()) ? Math.nextDown(1.0D) : 0.0D,
+                        (double) position.getY() + 1.0D,
+                        probeMaxZ,
+                        probeMaxZ.equals(position.getZ()) ? Math.nextDown(1.0D) : 0.0D);
         if (canSpawnBelow) {
             exactProbe = exactProbe.expandTowards(0.0D, -1.0D, 0.0D);
         }
@@ -485,10 +506,12 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     }
 
     public static Optional<Entity> create(CompoundTag pCompound, Level pLevel) {
-        return Util.ifElse(by(pCompound).map((p_185998_) -> {
-            return p_185998_.create(pLevel);
-        }),
-                (p_185990_) -> {
+        return Util.ifElse(
+                by(pCompound)
+                        .map(p_185998_ -> {
+                            return p_185998_.create(pLevel);
+                        }),
+                p_185990_ -> {
                     p_185990_.load(pCompound);
                 },
                 () -> {
@@ -548,47 +571,54 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
 
     @Nullable
     public static Entity loadEntityRecursive(CompoundTag pCompound, Level pLevel, Function<Entity, Entity> pEntityFunction) {
-        return loadStaticEntity(pCompound, pLevel).map(pEntityFunction).map((p_185995_) -> {
-                                                                     if (pCompound.contains("Passengers", 9)) {
-                                                                         ListTag listtag = pCompound.getList("Passengers", 10);
+        return loadStaticEntity(pCompound, pLevel)
+                .map(pEntityFunction)
+                .map(p_185995_ -> {
+                    if (pCompound.contains("Passengers", 9)) {
+                        ListTag listtag = pCompound.getList("Passengers", 10);
 
-                                                                         for (int i = 0; i < listtag.size(); ++i) {
-                                                                             Entity entity = loadEntityRecursive(listtag.getCompound(i), pLevel, pEntityFunction);
-                                                                             if (entity != null) {
-                                                                                 entity.startRiding(p_185995_, true);
-                                                                             }
-                                                                         }
-                                                                     }
+                        for (int i = 0; i < listtag.size(); ++i) {
+                            Entity entity = loadEntityRecursive(listtag.getCompound(i), pLevel, pEntityFunction);
+                            if (entity != null) {
+                                entity.startRiding(p_185995_, true);
+                            }
+                        }
+                    }
 
-                                                                     return p_185995_;
-                                                                 })
+                    return p_185995_;
+                })
                 .orElse((Entity) null);
     }
 
     public static Stream<Entity> loadEntitiesRecursive(final List<? extends Tag> pTags, final Level pLevel) {
         final Spliterator<? extends Tag> spliterator = pTags.spliterator();
-        return StreamSupport.stream(new Spliterator<Entity>() {
-         public boolean tryAdvance(Consumer<? super Entity> p_147066_) {
-             return spliterator.tryAdvance((p_147059_) -> {
-                 EntityType.loadEntityRecursive((CompoundTag) p_147059_, pLevel, (p_147062_) -> {
-                     p_147066_.accept(p_147062_);
-                     return p_147062_;
-                 });
-             });
-         }
+        return StreamSupport.stream(
+                new Spliterator<Entity>() {
+                    public boolean tryAdvance(Consumer<? super Entity> p_147066_) {
+                        return spliterator.tryAdvance(p_147059_ -> {
+                            EntityType.loadEntityRecursive(
+                                    (CompoundTag) p_147059_,
+                                    pLevel,
+                                    p_147062_ -> {
+                                        p_147066_.accept(p_147062_);
+                                        return p_147062_;
+                                    });
+                        });
+                    }
 
-         public Spliterator<Entity> trySplit() {
-             return null;
-         }
+                    public Spliterator<Entity> trySplit() {
+                        return null;
+                    }
 
-         public long estimateSize() {
-             return (long) pTags.size();
-         }
+                    public long estimateSize() {
+                        return (long) pTags.size();
+                    }
 
-         public int characteristics() {
-             return 1297;
-         }
-        }, false);
+                    public int characteristics() {
+                        return 1297;
+                    }
+                },
+                false);
     }
 
     private static Optional<Entity> loadStaticEntity(CompoundTag pCompound, Level pLevel) {
@@ -625,7 +655,9 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
         return Entity.class;
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public Holder.Reference<EntityType<?>> builtInRegistryHolder() {
         return this.builtInRegistryHolder;
@@ -654,9 +686,11 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
         }
 
         public static <T extends Entity> EntityType.Builder<T> createNothing(MobCategory pCategory) {
-            return new EntityType.Builder<>((p_20708_, p_20709_) -> {
-                return (T) null;
-            }, pCategory);
+            return new EntityType.Builder<>(
+                    (p_20708_, p_20709_) -> {
+                        return (T) null;
+                    },
+                    pCategory);
         }
 
         public EntityType.Builder<T> sized(float pWidth, float pHeight) {

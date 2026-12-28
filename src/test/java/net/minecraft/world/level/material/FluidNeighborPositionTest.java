@@ -1,17 +1,19 @@
 package net.minecraft.world.level.material;
 
-import java.lang.reflect.Proxy;
-import java.util.HashMap;
-import java.util.Map;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.lang.reflect.Proxy;
+import java.util.HashMap;
+import java.util.Map;
 
 class FluidNeighborPositionTest {
     @Test
@@ -23,20 +25,23 @@ class FluidNeighborPositionTest {
         Direction[] directions = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
         BlockPos center = new BlockPos(Int1088.ONE.shiftLeftSaturated(160), 64, Int1088.ZERO);
         Map<BlockPos, BlockState> blocks = new HashMap<>();
-        LevelReader reader = (LevelReader) Proxy.newProxyInstance(LevelReader.class.getClassLoader(),
-                new Class<?>[] {LevelReader.class}, (proxy, method, args) -> {
-                    BlockState state = blocks.getOrDefault(args[0], Blocks.AIR.defaultBlockState());
-                    if (method.getName().equals("getFluidState")) return state.getFluidState();
-                    if (method.getName().equals("getBlockState")) return state;
-                    throw new AssertionError(method.getName());
-                });
+        LevelReader reader =
+                (LevelReader)
+                        Proxy.newProxyInstance(
+                                LevelReader.class.getClassLoader(),
+                                new Class<?>[] {LevelReader.class},
+                                (proxy, method, args) -> {
+                                    BlockState state = blocks.getOrDefault(args[0], Blocks.AIR.defaultBlockState());
+                                    if (method.getName().equals("getFluidState")) return state.getFluidState();
+                                    if (method.getName().equals("getBlockState")) return state;
+                                    throw new AssertionError(method.getName());
+                                });
         for (int run = 0; run < 500; ++run) {
             blocks.clear();
             FluidState current = water.getFlowing(1 + random.nextInt(8), random.nextBoolean());
             double x = 0, z = 0;
             for (Direction direction : directions) {
-                BlockState neighbor = random.nextBoolean() ? Blocks.STONE.defaultBlockState()
-                        : water.getFlowing(1 + random.nextInt(8), false).createLegacyBlock();
+                BlockState neighbor = random.nextBoolean() ? Blocks.STONE.defaultBlockState() : water.getFlowing(1 + random.nextInt(8), false).createLegacyBlock();
                 blocks.put(center.relative(direction), neighbor);
                 float height = neighbor.getFluidState().getOwnHeight();
                 float difference = height > 0 ? current.getOwnHeight() - height : 0;
@@ -45,8 +50,7 @@ class FluidNeighborPositionTest {
                     z += (double) ((float) direction.getStepZ() * difference);
                 }
             }
-            net.minecraft.world.phys.Vec3 expected = x == 0 && z == 0
-                    ? net.minecraft.world.phys.Vec3.ZERO : new net.minecraft.world.phys.Vec3(x, 0, z);
+            net.minecraft.world.phys.Vec3 expected = x == 0 && z == 0 ? net.minecraft.world.phys.Vec3.ZERO : new net.minecraft.world.phys.Vec3(x, 0, z);
             if (current.getValue(FlowingFluid.FALLING)) {
                 for (Direction direction : directions) {
                     BlockPos neighbor = center.relative(direction);
@@ -69,32 +73,35 @@ class FluidNeighborPositionTest {
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
         FlowingFluid water = (FlowingFluid) Fluids.WATER;
-        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.fromLong(Long.MAX_VALUE),
-                Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX}) {
+        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.fromLong(Long.MAX_VALUE), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX}) {
             BlockPos center = new BlockPos(base, 64, base);
             Map<BlockPos, BlockState> blocks = new HashMap<>();
             boolean[] nested = {false};
-            LevelReader reader = (LevelReader) Proxy.newProxyInstance(LevelReader.class.getClassLoader(),
-                    new Class<?>[] {LevelReader.class}, (proxy, method, args) -> {
-                        if (method.getName().equals("getFluidState")) {
-                            return blocks.getOrDefault(args[0], Blocks.AIR.defaultBlockState()).getFluidState();
-                        }
-                        if (method.getName().equals("getBlockState")) {
-                            BlockPos pos = (BlockPos) args[0];
-                            BlockPos before = new BlockPos(pos);
-                            if (!nested[0]) {
-                                nested[0] = true;
-                                try {
-                                    water.getNewLiquid((LevelReader) proxy, center, Blocks.AIR.defaultBlockState());
-                                } finally {
-                                    nested[0] = false;
-                                }
-                            }
-                            assertEquals(before, pos, "Nested lookup changed the outer scratch cursor");
-                            return blocks.getOrDefault(pos, Blocks.AIR.defaultBlockState());
-                        }
-                        throw new AssertionError("Unexpected level call: " + method.getName());
-                    });
+            LevelReader reader =
+                    (LevelReader)
+                            Proxy.newProxyInstance(
+                                    LevelReader.class.getClassLoader(),
+                                    new Class<?>[] {LevelReader.class},
+                                    (proxy, method, args) -> {
+                                        if (method.getName().equals("getFluidState")) {
+                                            return blocks.getOrDefault(args[0], Blocks.AIR.defaultBlockState()).getFluidState();
+                                        }
+                                        if (method.getName().equals("getBlockState")) {
+                                            BlockPos pos = (BlockPos) args[0];
+                                            BlockPos before = new BlockPos(pos);
+                                            if (!nested[0]) {
+                                                nested[0] = true;
+                                                try {
+                                                    water.getNewLiquid((LevelReader) proxy, center, Blocks.AIR.defaultBlockState());
+                                                } finally {
+                                                    nested[0] = false;
+                                                }
+                                            }
+                                            assertEquals(before, pos, "Nested lookup changed the outer scratch cursor");
+                                            return blocks.getOrDefault(pos, Blocks.AIR.defaultBlockState());
+                                        }
+                                        throw new AssertionError("Unexpected level call: " + method.getName());
+                                    });
             assertTrue(water.getNewLiquid(reader, center, Blocks.AIR.defaultBlockState()).isEmpty());
             // Choose inward neighbors at the saturated world endpoints.
             Direction x = base.equals(Int1088.MAX) ? Direction.WEST : Direction.EAST;

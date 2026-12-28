@@ -7,6 +7,21 @@ import com.google.common.collect.Sets;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Position;
+import net.minecraft.network.protocol.game.DebugEntityNameGenerator;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.phys.SectorVec3;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
+import org.slf4j.Logger;
+
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
@@ -15,19 +30,8 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+
 import javax.annotation.Nullable;
-import net.minecraft.client.Minecraft;
-import net.minecraft.world.phys.SectorVec3;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Position;
-import net.minecraft.network.protocol.game.DebugEntityNameGenerator;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.pathfinder.Path;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import org.slf4j.Logger;
 
 @OnlyIn(Dist.CLIENT)
 public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -69,8 +73,7 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private final Minecraft minecraft;
     private final Map<BlockPos, BrainDebugRenderer.PoiInfo> pois = Maps.newHashMap();
     private final Map<UUID, BrainDebugRenderer.BrainDump> brainDumpsPerEntity = Maps.newHashMap();
-    @Nullable
-    private UUID lastLookedAtUuid;
+    @Nullable private UUID lastLookedAtUuid;
 
     public BrainDebugRenderer(Minecraft pMinecraft) {
         this.minecraft = pMinecraft;
@@ -104,9 +107,11 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     public void removeBrainDump(int pId) {
-        this.brainDumpsPerEntity.values().removeIf((p_173814_) -> {
-            return p_173814_.id == pId;
-        });
+        this.brainDumpsPerEntity
+                .values()
+                .removeIf(p_173814_ -> {
+                    return p_173814_.id == pId;
+                });
     }
 
     public void render(PoseStack pPoseStack, MultiBufferSource pBufferSource, double pCamX, double pCamY, double pCamZ) {
@@ -123,19 +128,23 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     private void clearRemovedEntities() {
-        this.brainDumpsPerEntity.entrySet().removeIf((p_113263_) -> {
-            Entity entity = this.minecraft.level.getEntity((p_113263_.getValue()).id);
-            return entity == null || entity.isRemoved();
-        });
+        this.brainDumpsPerEntity
+                .entrySet()
+                .removeIf(p_113263_ -> {
+                    Entity entity = this.minecraft.level.getEntity((p_113263_.getValue()).id);
+                    return entity == null || entity.isRemoved();
+                });
     }
 
     private void doRender(double pX, double pY, double pZ) {
         BlockPos blockpos = this.minecraft.gameRenderer.getMainCamera().getBlockPosition();
-        this.brainDumpsPerEntity.values().forEach((p_113210_) -> {
-            if (this.isPlayerCloseEnoughToMob(p_113210_)) {
-                this.renderBrainInfo(p_113210_, pX, pY, pZ);
-            }
-        });
+        this.brainDumpsPerEntity
+                .values()
+                .forEach(p_113210_ -> {
+                    if (this.isPlayerCloseEnoughToMob(p_113210_)) {
+                        this.renderBrainInfo(p_113210_, pX, pY, pZ);
+                    }
+                });
 
         for (BlockPos blockpos1 : this.pois.keySet()) {
             if (blockpos.closerThan(blockpos1, 30.0D)) {
@@ -143,16 +152,19 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             }
         }
 
-        this.pois.values().forEach((p_113238_) -> {
-            if (blockpos.closerThan(p_113238_.pos, 30.0D)) {
-                this.renderPoiInfo(p_113238_);
-            }
-        });
-        this.getGhostPois().forEach((p_113241_, p_113242_) -> {
-            if (blockpos.closerThan(p_113241_, 30.0D)) {
-                this.renderGhostPoi(p_113241_, p_113242_);
-            }
-        });
+        this.pois
+                .values()
+                .forEach(p_113238_ -> {
+                    if (blockpos.closerThan(p_113238_.pos, 30.0D)) {
+                        this.renderPoiInfo(p_113238_);
+                    }
+                });
+        this.getGhostPois()
+                .forEach((p_113241_, p_113242_) -> {
+                    if (blockpos.closerThan(p_113241_, 30.0D)) {
+                        this.renderGhostPoi(p_113241_, p_113242_);
+                    }
+                });
     }
 
     private static void highlightPoi(BlockPos pPos) {
@@ -308,17 +320,19 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     private Collection<UUID> getTicketHolders(BlockPos pPos) {
-        return this.brainDumpsPerEntity.values().stream().filter((p_113278_) -> {
-                                                             return p_113278_.hasPoi(pPos);
-                                                         })
+        return this.brainDumpsPerEntity.values().stream()
+                .filter(p_113278_ -> {
+                    return p_113278_.hasPoi(pPos);
+                })
                 .map(BrainDebugRenderer.BrainDump::getUuid)
                 .collect(Collectors.toSet());
     }
 
     private Collection<UUID> getPotentialTicketHolders(BlockPos pPos) {
-        return this.brainDumpsPerEntity.values().stream().filter((p_113235_) -> {
-                                                             return p_113235_.hasPotentialPoi(pPos);
-                                                         })
+        return this.brainDumpsPerEntity.values().stream()
+                .filter(p_113235_ -> {
+                    return p_113235_.hasPotentialPoi(pPos);
+                })
                 .map(BrainDebugRenderer.BrainDump::getUuid)
                 .collect(Collectors.toSet());
     }
@@ -329,9 +343,12 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         for (BrainDebugRenderer.BrainDump braindebugrenderer$braindump : this.brainDumpsPerEntity.values()) {
             for (BlockPos blockpos : Iterables.concat(braindebugrenderer$braindump.pois, braindebugrenderer$braindump.potentialPois)) {
                 if (!this.pois.containsKey(blockpos)) {
-                    map.computeIfAbsent(blockpos, (p_113292_) -> {
-                           return Lists.newArrayList();
-                       }).add(braindebugrenderer$braindump.name);
+                    map.computeIfAbsent(
+                                    blockpos,
+                                    p_113292_ -> {
+                                        return Lists.newArrayList();
+                                    })
+                            .add(braindebugrenderer$braindump.name);
                 }
             }
         }
@@ -340,9 +357,10 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     private void updateLastLookedAtUuid() {
-        DebugRenderer.getTargetedEntity(this.minecraft.getCameraEntity(), 8).ifPresent((p_113212_) -> {
-            this.lastLookedAtUuid = p_113212_.getUUID();
-        });
+        DebugRenderer.getTargetedEntity(this.minecraft.getCameraEntity(), 8)
+                .ifPresent(p_113212_ -> {
+                    this.lastLookedAtUuid = p_113212_.getUUID();
+                });
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -367,9 +385,7 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         public final Set<BlockPos> potentialPois = Sets.newHashSet();
 
         public BrainDump(UUID pUuid, int pId, String pName, String pProfession, int pXp, float pHealth, float pMaxHealth, Position pPos, String pInventory, @Nullable Path pPath, boolean pWantsGolem, int pAngerLevel) {
-            this(pUuid, pId, pName, pProfession, pXp, pHealth, pMaxHealth,
-                    pPos.exactPosition(),
-                    pInventory, pPath, pWantsGolem, pAngerLevel);
+            this(pUuid, pId, pName, pProfession, pXp, pHealth, pMaxHealth, pPos.exactPosition(), pInventory, pPath, pWantsGolem, pAngerLevel);
         }
 
         public BrainDump(UUID pUuid, int pId, String pName, String pProfession, int pXp, float pHealth, float pMaxHealth, SectorVec3 pPos, String pInventory, @Nullable Path pPath, boolean pWantsGolem, int pAngerLevel) {

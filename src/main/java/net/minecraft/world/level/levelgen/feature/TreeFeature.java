@@ -4,11 +4,7 @@ import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.serialization.Codec;
-import java.util.List;
-import java.util.OptionalInt;
-import java.util.Set;
-import java.util.function.BiConsumer;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
@@ -31,6 +27,13 @@ import net.minecraft.world.level.material.Material;
 import net.minecraft.world.phys.shapes.BitSetDiscreteVoxelShape;
 import net.minecraft.world.phys.shapes.DiscreteVoxelShape;
 
+import java.util.List;
+import java.util.OptionalInt;
+import java.util.Set;
+import java.util.function.BiConsumer;
+
+import javax.annotation.Nullable;
+
 public class TreeFeature extends Feature<TreeConfiguration> {
     private static final int BLOCK_UPDATE_FLAGS = 19;
 
@@ -39,28 +42,36 @@ public class TreeFeature extends Feature<TreeConfiguration> {
     }
 
     private static boolean isVine(LevelSimulatedReader pLevel, BlockPos pPos) {
-        return pLevel.isStateAtPosition(pPos, (p_225299_) -> {
-            return p_225299_.is(Blocks.VINE);
-        });
+        return pLevel.isStateAtPosition(
+                pPos,
+                p_225299_ -> {
+                    return p_225299_.is(Blocks.VINE);
+                });
     }
 
     public static boolean isBlockWater(LevelSimulatedReader pLevel, BlockPos pPos) {
-        return pLevel.isStateAtPosition(pPos, (p_225297_) -> {
-            return p_225297_.is(Blocks.WATER);
-        });
+        return pLevel.isStateAtPosition(
+                pPos,
+                p_225297_ -> {
+                    return p_225297_.is(Blocks.WATER);
+                });
     }
 
     public static boolean isAirOrLeaves(LevelSimulatedReader pLevel, BlockPos pPos) {
-        return pLevel.isStateAtPosition(pPos, (p_225295_) -> {
-            return p_225295_.isAir() || p_225295_.is(BlockTags.LEAVES);
-        });
+        return pLevel.isStateAtPosition(
+                pPos,
+                p_225295_ -> {
+                    return p_225295_.isAir() || p_225295_.is(BlockTags.LEAVES);
+                });
     }
 
     private static boolean isReplaceablePlant(LevelSimulatedReader pLevel, BlockPos pPos) {
-        return pLevel.isStateAtPosition(pPos, (p_225293_) -> {
-            Material material = p_225293_.getMaterial();
-            return material == Material.REPLACEABLE_PLANT || material == Material.REPLACEABLE_WATER_PLANT || material == Material.REPLACEABLE_FIREPROOF_PLANT;
-        });
+        return pLevel.isStateAtPosition(
+                pPos,
+                p_225293_ -> {
+                    Material material = p_225293_.getMaterial();
+                    return material == Material.REPLACEABLE_PLANT || material == Material.REPLACEABLE_WATER_PLANT || material == Material.REPLACEABLE_FIREPROOF_PLANT;
+                });
     }
 
     private static void setBlockKnownShape(LevelWriter pLevel, BlockPos pPos, BlockState pState) {
@@ -71,15 +82,24 @@ public class TreeFeature extends Feature<TreeConfiguration> {
         return isAirOrLeaves(pLevel, pPos) || isReplaceablePlant(pLevel, pPos) || isBlockWater(pLevel, pPos);
     }
 
-    private boolean doPlace(WorldGenLevel pLevel, RandomSource pRandom, BlockPos pPos, BiConsumer<BlockPos, BlockState> pRootBlockSetter, BiConsumer<BlockPos, BlockState> pTrunkBlockSetter, BiConsumer<BlockPos, BlockState> pFoliageBlockSetter, TreeConfiguration pConfig) {
+    private boolean doPlace(
+            WorldGenLevel pLevel,
+            RandomSource pRandom,
+            BlockPos pPos,
+            BiConsumer<BlockPos, BlockState> pRootBlockSetter,
+            BiConsumer<BlockPos, BlockState> pTrunkBlockSetter,
+            BiConsumer<BlockPos, BlockState> pFoliageBlockSetter,
+            TreeConfiguration pConfig) {
         int i = pConfig.trunkPlacer.getTreeHeight(pRandom);
         int j = pConfig.foliagePlacer.foliageHeight(pRandom, i, pConfig);
         int k = i - j;
         int l = pConfig.foliagePlacer.foliageRadius(pRandom, k);
-        BlockPos blockpos = pConfig.rootPlacer.map((p_225286_) -> {
-                                                    return p_225286_.getTrunkOrigin(pPos, pRandom);
-                                                })
-                                    .orElse(pPos);
+        BlockPos blockpos =
+                pConfig.rootPlacer
+                        .map(p_225286_ -> {
+                            return p_225286_.getTrunkOrigin(pPos, pRandom);
+                        })
+                        .orElse(pPos);
         int i1 = Math.min(pPos.getY(), blockpos.getY());
         int j1 = Math.max(pPos.getY(), blockpos.getY()) + i + 1;
         if (i1 >= pLevel.getMinBuildHeight() + 1 && j1 <= pLevel.getMaxBuildHeight()) {
@@ -90,7 +110,7 @@ public class TreeFeature extends Feature<TreeConfiguration> {
                     return false;
                 } else {
                     List<FoliagePlacer.FoliageAttachment> list = pConfig.trunkPlacer.placeTrunk(pLevel, pTrunkBlockSetter, pRandom, k1, blockpos, pConfig);
-                    list.forEach((p_225279_) -> {
+                    list.forEach(p_225279_ -> {
                         pConfig.foliagePlacer.createFoliage(pLevel, pFoliageBlockSetter, pRandom, pConfig, k1, p_225279_, j, l);
                     });
                     return true;
@@ -135,39 +155,44 @@ public class TreeFeature extends Feature<TreeConfiguration> {
         Set<BlockPos> set1 = Sets.newHashSet();
         Set<BlockPos> set2 = Sets.newHashSet();
         Set<BlockPos> set3 = Sets.newHashSet();
-        BiConsumer<BlockPos, BlockState> biconsumer = (p_160555_, p_160556_) -> {
-            set.add(p_160555_.immutable());
-            worldgenlevel.setBlock(p_160555_, p_160556_, 19);
-        };
-        BiConsumer<BlockPos, BlockState> biconsumer1 = (p_160548_, p_160549_) -> {
-            set1.add(p_160548_.immutable());
-            worldgenlevel.setBlock(p_160548_, p_160549_, 19);
-        };
-        BiConsumer<BlockPos, BlockState> biconsumer2 = (p_160543_, p_160544_) -> {
-            set2.add(p_160543_.immutable());
-            worldgenlevel.setBlock(p_160543_, p_160544_, 19);
-        };
-        BiConsumer<BlockPos, BlockState> biconsumer3 = (p_225290_, p_225291_) -> {
-            set3.add(p_225290_.immutable());
-            worldgenlevel.setBlock(p_225290_, p_225291_, 19);
-        };
+        BiConsumer<BlockPos, BlockState> biconsumer =
+                (p_160555_, p_160556_) -> {
+                    set.add(p_160555_.immutable());
+                    worldgenlevel.setBlock(p_160555_, p_160556_, 19);
+                };
+        BiConsumer<BlockPos, BlockState> biconsumer1 =
+                (p_160548_, p_160549_) -> {
+                    set1.add(p_160548_.immutable());
+                    worldgenlevel.setBlock(p_160548_, p_160549_, 19);
+                };
+        BiConsumer<BlockPos, BlockState> biconsumer2 =
+                (p_160543_, p_160544_) -> {
+                    set2.add(p_160543_.immutable());
+                    worldgenlevel.setBlock(p_160543_, p_160544_, 19);
+                };
+        BiConsumer<BlockPos, BlockState> biconsumer3 =
+                (p_225290_, p_225291_) -> {
+                    set3.add(p_225290_.immutable());
+                    worldgenlevel.setBlock(p_225290_, p_225291_, 19);
+                };
         boolean flag = this.doPlace(worldgenlevel, randomsource, blockpos, biconsumer, biconsumer1, biconsumer2, treeconfiguration);
         if (flag && (!set1.isEmpty() || !set2.isEmpty())) {
             if (!treeconfiguration.decorators.isEmpty()) {
                 TreeDecorator.Context treedecorator$context = new TreeDecorator.Context(worldgenlevel, biconsumer3, randomsource, set1, set2, set);
-                treeconfiguration.decorators.forEach((p_225282_) -> {
+                treeconfiguration.decorators.forEach(p_225282_ -> {
                     p_225282_.place(treedecorator$context);
                 });
             }
 
-            return BoundingBox.encapsulatingPositions(Iterables.concat(set, set1, set2, set3)).map((p_225270_) -> {
-                                                                                                  DiscreteVoxelShape discretevoxelshape = updateLeaves(worldgenlevel, p_225270_, set1, set3, set);
-                                                                                                  if (discretevoxelshape != null) {
-                                                                                                      StructureTemplate.updateShapeAtEdge(worldgenlevel, 3, discretevoxelshape, p_225270_.minX(), p_225270_.minY(), p_225270_.minZ());
-                                                                                                  }
+            return BoundingBox.encapsulatingPositions(Iterables.concat(set, set1, set2, set3))
+                    .map(p_225270_ -> {
+                        DiscreteVoxelShape discretevoxelshape = updateLeaves(worldgenlevel, p_225270_, set1, set3, set);
+                        if (discretevoxelshape != null) {
+                            StructureTemplate.updateShapeAtEdge(worldgenlevel, 3, discretevoxelshape, p_225270_.minX(), p_225270_.minY(), p_225270_.minZ());
+                        }
 
-                                                                                                  return true;
-                                                                                              })
+                        return true;
+                    })
                     .orElse(false);
         } else {
             return false;
@@ -180,8 +205,7 @@ public class TreeFeature extends Feature<TreeConfiguration> {
         int ySpan = pBox.getYSpan();
         Int1088 zSpan = pBox.getZSpan();
         Int1088 maxSpan = Int1088.fromLong(Integer.MAX_VALUE);
-        if (xSpan.compareTo(Int1088.ZERO) <= 0 || xSpan.compareTo(maxSpan) > 0 || ySpan <= 0
-            || zSpan.compareTo(Int1088.ZERO) <= 0 || zSpan.compareTo(maxSpan) > 0) {
+        if (xSpan.compareTo(Int1088.ZERO) <= 0 || xSpan.compareTo(maxSpan) > 0 || ySpan <= 0 || zSpan.compareTo(Int1088.ZERO) <= 0 || zSpan.compareTo(maxSpan) > 0) {
             return null;
         }
 
@@ -262,7 +286,6 @@ public class TreeFeature extends Feature<TreeConfiguration> {
 
     private static void fillShape(DiscreteVoxelShape shape, BoundingBox box, BlockPos pos) {
         // The caller established containment and int-sized spans before allocating the shape.
-        shape.fill((int) WorldBounds.blockOffsetInRange(pos.getX(), box.minX(), box.maxX()).lowLimb(),
-            pos.getY() - box.minY(), (int) WorldBounds.blockOffsetInRange(pos.getZ(), box.minZ(), box.maxZ()).lowLimb());
+        shape.fill((int) WorldBounds.blockOffsetInRange(pos.getX(), box.minX(), box.maxX()).lowLimb(), pos.getY() - box.minY(), (int) WorldBounds.blockOffsetInRange(pos.getZ(), box.minZ(), box.maxZ()).lowLimb());
     }
 }

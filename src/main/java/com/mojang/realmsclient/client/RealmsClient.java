@@ -25,17 +25,21 @@ import com.mojang.realmsclient.exception.RealmsHttpException;
 import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.exception.RetryCallException;
 import com.mojang.realmsclient.util.WorldGenerationInfo;
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.util.Locale;
-import java.util.UUID;
-import javax.annotation.Nullable;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.Locale;
+import java.util.UUID;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class RealmsClient {
@@ -138,15 +142,13 @@ public class RealmsClient {
     }
 
     public RealmsServer getOwnWorld(long pServerId) throws RealmsServiceException {
-        String s = this.url("worlds"
-                + "/$ID".replace("$ID", String.valueOf(pServerId)));
+        String s = this.url("worlds" + "/$ID".replace("$ID", String.valueOf(pServerId)));
         String s1 = this.execute(Request.get(s));
         return RealmsServer.parse(s1);
     }
 
     public ServerActivityList getActivity(long pWorldId) throws RealmsServiceException {
-        String s = this.url("activities"
-                + "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(pWorldId)));
+        String s = this.url("activities" + "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(pWorldId)));
         String s1 = this.execute(Request.get(s));
         return ServerActivityList.parse(s1);
     }
@@ -158,16 +160,14 @@ public class RealmsClient {
     }
 
     public RealmsServerAddress join(long pServerId) throws RealmsServiceException {
-        String s = this.url("worlds"
-                + "/v1/$ID/join/pc".replace("$ID", "" + pServerId));
+        String s = this.url("worlds" + "/v1/$ID/join/pc".replace("$ID", "" + pServerId));
         String s1 = this.execute(Request.get(s, 5000, 30000));
         return RealmsServerAddress.parse(s1);
     }
 
     public void initializeWorld(long pWorldId, String pName, String pDescription) throws RealmsServiceException {
         RealmsDescriptionDto realmsdescriptiondto = new RealmsDescriptionDto(pName, pDescription);
-        String s = this.url("worlds"
-                + "/$WORLD_ID/initialize".replace("$WORLD_ID", String.valueOf(pWorldId)));
+        String s = this.url("worlds" + "/$WORLD_ID/initialize".replace("$WORLD_ID", String.valueOf(pWorldId)));
         String s1 = GSON.toJson(realmsdescriptiondto);
         this.execute(Request.post(s, s1, 5000, 10000));
     }
@@ -196,65 +196,54 @@ public class RealmsClient {
     }
 
     public void uninvite(long pWorldId, String pUuid) throws RealmsServiceException {
-        String s = this.url("invites"
-                + "/$WORLD_ID/invite/$UUID".replace("$WORLD_ID", String.valueOf(pWorldId)).replace("$UUID", pUuid));
+        String s = this.url("invites" + "/$WORLD_ID/invite/$UUID".replace("$WORLD_ID", String.valueOf(pWorldId)).replace("$UUID", pUuid));
         this.execute(Request.delete(s));
     }
 
     public void uninviteMyselfFrom(long pWorldId) throws RealmsServiceException {
-        String s = this.url("invites"
-                + "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(pWorldId)));
+        String s = this.url("invites" + "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(pWorldId)));
         this.execute(Request.delete(s));
     }
 
     public RealmsServer invite(long pWorldId, String pPlayerName) throws RealmsServiceException {
         PlayerInfo playerinfo = new PlayerInfo();
         playerinfo.setName(pPlayerName);
-        String s = this.url("invites"
-                + "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(pWorldId)));
+        String s = this.url("invites" + "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(pWorldId)));
         String s1 = this.execute(Request.post(s, GSON.toJson(playerinfo)));
         return RealmsServer.parse(s1);
     }
 
     public BackupList backupsFor(long pWorldId) throws RealmsServiceException {
-        String s = this.url("worlds"
-                + "/$WORLD_ID/backups".replace("$WORLD_ID", String.valueOf(pWorldId)));
+        String s = this.url("worlds" + "/$WORLD_ID/backups".replace("$WORLD_ID", String.valueOf(pWorldId)));
         String s1 = this.execute(Request.get(s));
         return BackupList.parse(s1);
     }
 
     public void update(long pWorldId, String pName, String pDescription) throws RealmsServiceException {
         RealmsDescriptionDto realmsdescriptiondto = new RealmsDescriptionDto(pName, pDescription);
-        String s = this.url("worlds"
-                + "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(pWorldId)));
+        String s = this.url("worlds" + "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(pWorldId)));
         this.execute(Request.post(s, GSON.toJson(realmsdescriptiondto)));
     }
 
     public void updateSlot(long pWorldId, int pSlotId, RealmsWorldOptions pWorldOptions) throws RealmsServiceException {
-        String s = this.url("worlds"
-                + "/$WORLD_ID/slot/$SLOT_ID".replace("$WORLD_ID", String.valueOf(pWorldId)).replace("$SLOT_ID", String.valueOf(pSlotId)));
+        String s = this.url("worlds" + "/$WORLD_ID/slot/$SLOT_ID".replace("$WORLD_ID", String.valueOf(pWorldId)).replace("$SLOT_ID", String.valueOf(pSlotId)));
         String s1 = pWorldOptions.toJson();
         this.execute(Request.post(s, s1));
     }
 
     public boolean switchSlot(long pWorldId, int pSlotId) throws RealmsServiceException {
-        String s = this.url("worlds"
-                + "/$WORLD_ID/slot/$SLOT_ID".replace("$WORLD_ID", String.valueOf(pWorldId)).replace("$SLOT_ID", String.valueOf(pSlotId)));
+        String s = this.url("worlds" + "/$WORLD_ID/slot/$SLOT_ID".replace("$WORLD_ID", String.valueOf(pWorldId)).replace("$SLOT_ID", String.valueOf(pSlotId)));
         String s1 = this.execute(Request.put(s, ""));
         return Boolean.valueOf(s1);
     }
 
     public void restoreWorld(long pWorldId, String pBackupId) throws RealmsServiceException {
-        String s = this.url("worlds"
-                        + "/$WORLD_ID/backups".replace("$WORLD_ID", String.valueOf(pWorldId)),
-                "backupId=" + pBackupId);
+        String s = this.url("worlds" + "/$WORLD_ID/backups".replace("$WORLD_ID", String.valueOf(pWorldId)), "backupId=" + pBackupId);
         this.execute(Request.put(s, "", 40000, 600000));
     }
 
     public WorldTemplatePaginatedList fetchWorldTemplates(int pPage, int pPageSize, RealmsServer.WorldType pWorldType) throws RealmsServiceException {
-        String s = this.url("worlds"
-                        + "/templates/$WORLD_TYPE".replace("$WORLD_TYPE", pWorldType.toString()),
-                String.format(Locale.ROOT, "page=%d&pageSize=%d", pPage, pPageSize));
+        String s = this.url("worlds" + "/templates/$WORLD_TYPE".replace("$WORLD_TYPE", pWorldType.toString()), String.format(Locale.ROOT, "page=%d&pageSize=%d", pPage, pPageSize));
         String s1 = this.execute(Request.get(s));
         return WorldTemplatePaginatedList.parse(s1);
     }
@@ -278,38 +267,33 @@ public class RealmsClient {
     }
 
     public Boolean open(long pWorldId) throws RealmsServiceException {
-        String s = this.url("worlds"
-                + "/$WORLD_ID/open".replace("$WORLD_ID", String.valueOf(pWorldId)));
+        String s = this.url("worlds" + "/$WORLD_ID/open".replace("$WORLD_ID", String.valueOf(pWorldId)));
         String s1 = this.execute(Request.put(s, ""));
         return Boolean.valueOf(s1);
     }
 
     public Boolean close(long pWorldId) throws RealmsServiceException {
-        String s = this.url("worlds"
-                + "/$WORLD_ID/close".replace("$WORLD_ID", String.valueOf(pWorldId)));
+        String s = this.url("worlds" + "/$WORLD_ID/close".replace("$WORLD_ID", String.valueOf(pWorldId)));
         String s1 = this.execute(Request.put(s, ""));
         return Boolean.valueOf(s1);
     }
 
     public Boolean resetWorldWithSeed(long pWorldId, WorldGenerationInfo pGenerationInfo) throws RealmsServiceException {
         RealmsWorldResetDto realmsworldresetdto = new RealmsWorldResetDto(pGenerationInfo.getSeed(), -1L, pGenerationInfo.getLevelType().getDtoIndex(), pGenerationInfo.shouldGenerateStructures());
-        String s = this.url("worlds"
-                + "/$WORLD_ID/reset".replace("$WORLD_ID", String.valueOf(pWorldId)));
+        String s = this.url("worlds" + "/$WORLD_ID/reset".replace("$WORLD_ID", String.valueOf(pWorldId)));
         String s1 = this.execute(Request.post(s, GSON.toJson(realmsworldresetdto), 30000, 80000));
         return Boolean.valueOf(s1);
     }
 
     public Boolean resetWorldWithTemplate(long pWorldId, String pWorldTemplateId) throws RealmsServiceException {
         RealmsWorldResetDto realmsworldresetdto = new RealmsWorldResetDto((String) null, Long.valueOf(pWorldTemplateId), -1, false);
-        String s = this.url("worlds"
-                + "/$WORLD_ID/reset".replace("$WORLD_ID", String.valueOf(pWorldId)));
+        String s = this.url("worlds" + "/$WORLD_ID/reset".replace("$WORLD_ID", String.valueOf(pWorldId)));
         String s1 = this.execute(Request.post(s, GSON.toJson(realmsworldresetdto), 30000, 80000));
         return Boolean.valueOf(s1);
     }
 
     public Subscription subscriptionFor(long pWorldId) throws RealmsServiceException {
-        String s = this.url("subscriptions"
-                + "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(pWorldId)));
+        String s = this.url("subscriptions" + "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(pWorldId)));
         String s1 = this.execute(Request.get(s));
         return Subscription.parse(s1);
     }
@@ -336,28 +320,24 @@ public class RealmsClient {
     }
 
     public void acceptInvitation(String pInviteId) throws RealmsServiceException {
-        String s = this.url("invites"
-                + "/accept/$INVITATION_ID".replace("$INVITATION_ID", pInviteId));
+        String s = this.url("invites" + "/accept/$INVITATION_ID".replace("$INVITATION_ID", pInviteId));
         this.execute(Request.put(s, ""));
     }
 
     public WorldDownload requestDownloadInfo(long pWorldId, int pSlotId) throws RealmsServiceException {
-        String s = this.url("worlds"
-                + "/$WORLD_ID/slot/$SLOT_ID/download".replace("$WORLD_ID", String.valueOf(pWorldId)).replace("$SLOT_ID", String.valueOf(pSlotId)));
+        String s = this.url("worlds" + "/$WORLD_ID/slot/$SLOT_ID/download".replace("$WORLD_ID", String.valueOf(pWorldId)).replace("$SLOT_ID", String.valueOf(pSlotId)));
         String s1 = this.execute(Request.get(s));
         return WorldDownload.parse(s1);
     }
 
     @Nullable
     public UploadInfo requestUploadInfo(long pWorldId, @Nullable String pToken) throws RealmsServiceException {
-        String s = this.url("worlds"
-                + "/$WORLD_ID/backups/upload".replace("$WORLD_ID", String.valueOf(pWorldId)));
+        String s = this.url("worlds" + "/$WORLD_ID/backups/upload".replace("$WORLD_ID", String.valueOf(pWorldId)));
         return UploadInfo.parse(this.execute(Request.put(s, UploadInfo.createRequest(pToken))));
     }
 
     public void rejectInvitation(String pInviteId) throws RealmsServiceException {
-        String s = this.url("invites"
-                + "/reject/$INVITATION_ID".replace("$INVITATION_ID", pInviteId));
+        String s = this.url("invites" + "/reject/$INVITATION_ID".replace("$INVITATION_ID", pInviteId));
         this.execute(Request.put(s, ""));
     }
 
@@ -384,8 +364,7 @@ public class RealmsClient {
     }
 
     public void deleteWorld(long pWorldId) throws RealmsServiceException {
-        String s = this.url("worlds"
-                + "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(pWorldId)));
+        String s = this.url("worlds" + "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(pWorldId)));
         this.execute(Request.delete(s));
     }
 

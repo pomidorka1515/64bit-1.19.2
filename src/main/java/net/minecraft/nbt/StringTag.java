@@ -1,42 +1,44 @@
 package net.minecraft.nbt;
 
+import net.minecraft.Util;
+
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
 import java.io.UTFDataFormatException;
 import java.util.Objects;
-import net.minecraft.Util;
 
 public class StringTag implements Tag {
     private static final int SELF_SIZE_IN_BITS = 288;
-    public static final TagType<StringTag> TYPE = new TagType.VariableSize<StringTag>() {
-        public StringTag load(DataInput p_129315_, int p_129316_, NbtAccounter p_129317_) throws IOException {
-            p_129317_.accountBits(288L);
-            String s = p_129315_.readUTF();
-            p_129317_.accountBits((long) (16 * s.length()));
-            return StringTag.valueOf(s);
-        }
+    public static final TagType<StringTag> TYPE =
+            new TagType.VariableSize<StringTag>() {
+                public StringTag load(DataInput p_129315_, int p_129316_, NbtAccounter p_129317_) throws IOException {
+                    p_129317_.accountBits(288L);
+                    String s = p_129315_.readUTF();
+                    p_129317_.accountBits((long) (16 * s.length()));
+                    return StringTag.valueOf(s);
+                }
 
-        public StreamTagVisitor.ValueResult parse(DataInput p_197570_, StreamTagVisitor p_197571_) throws IOException {
-            return p_197571_.visit(p_197570_.readUTF());
-        }
+                public StreamTagVisitor.ValueResult parse(DataInput p_197570_, StreamTagVisitor p_197571_) throws IOException {
+                    return p_197571_.visit(p_197570_.readUTF());
+                }
 
-        public void skip(DataInput p_197568_) throws IOException {
-            StringTag.skipString(p_197568_);
-        }
+                public void skip(DataInput p_197568_) throws IOException {
+                    StringTag.skipString(p_197568_);
+                }
 
-        public String getName() {
-            return "STRING";
-        }
+                public String getName() {
+                    return "STRING";
+                }
 
-        public String getPrettyName() {
-            return "TAG_String";
-        }
+                public String getPrettyName() {
+                    return "TAG_String";
+                }
 
-        public boolean isValue() {
-            return true;
-        }
-    };
+                public boolean isValue() {
+                    return true;
+                }
+            };
     private static final StringTag EMPTY = new StringTag("");
     private static final char DOUBLE_QUOTE = '"';
     private static final char SINGLE_QUOTE = '\'';

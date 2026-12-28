@@ -1,7 +1,7 @@
 package net.minecraft.world.level.block.entity;
 
 import com.mojang.logging.LogUtils;
-import javax.annotation.Nullable;
+
 import net.minecraft.CrashReportCategory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -16,13 +16,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.SectorVec3;
+
 import org.slf4j.Logger;
+
+import javax.annotation.Nullable;
 
 public abstract class BlockEntity {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final BlockEntityType<?> type;
-    @Nullable
-    protected Level level;
+    @Nullable protected Level level;
     protected final BlockPos worldPosition;
     protected boolean remove;
     private BlockState blockState;
@@ -50,11 +52,9 @@ public abstract class BlockEntity {
         return this.level != null;
     }
 
-    public void load(CompoundTag pTag) {
-    }
+    public void load(CompoundTag pTag) {}
 
-    protected void saveAdditional(CompoundTag pTag) {
-    }
+    protected void saveAdditional(CompoundTag pTag) {}
 
     public final CompoundTag saveWithFullMetadata() {
         CompoundTag compoundtag = this.saveWithoutMetadata();
@@ -111,15 +111,17 @@ public abstract class BlockEntity {
             LOGGER.error("Block entity has invalid type: {}", (Object) s);
             return null;
         } else {
-            return Registry.BLOCK_ENTITY_TYPE.getOptional(resourcelocation).map((p_155240_) -> {
-                                                                               try {
-                                                                                   return p_155240_.create(pPos, pState);
-                                                                               } catch (Throwable throwable) {
-                                                                                   LOGGER.error("Failed to create block entity {}", s, throwable);
-                                                                                   return null;
-                                                                               }
-                                                                           })
-                    .map((p_155249_) -> {
+            return Registry.BLOCK_ENTITY_TYPE
+                    .getOptional(resourcelocation)
+                    .map(p_155240_ -> {
+                        try {
+                            return p_155240_.create(pPos, pState);
+                        } catch (Throwable throwable) {
+                            LOGGER.error("Failed to create block entity {}", s, throwable);
+                            return null;
+                        }
+                    })
+                    .map(p_155249_ -> {
                         try {
                             p_155249_.load(pTag);
                             return p_155249_;
@@ -152,18 +154,14 @@ public abstract class BlockEntity {
         return this.worldPosition;
     }
 
-    /**
-    * Tests the distance from a player to this block's center without rebuilding
-    * its long X/Z coordinates as an absolute double.
-    */
+    /** Tests the distance from a player to this block's center without rebuilding its long X/Z coordinates as an absolute double. */
     protected final boolean isWithinUsableDistance(Player p_155252_, double pLevel) {
         return isWithinUsableDistance(p_155252_.exactPosition(), this.worldPosition, pLevel);
     }
 
     /** Exact variant shared by block-entity menu validation and regression tests. */
     public static boolean isWithinUsableDistance(SectorVec3 pPos, BlockPos pState, double pBlockEntity) {
-        SectorVec3 center = SectorVec3.fromBlockAndFraction(pState.getX(), 0.5D,
-                (double) pState.getY() + 0.5D, pState.getZ(), 0.5D);
+        SectorVec3 center = SectorVec3.fromBlockAndFraction(pState.getX(), 0.5D, (double) pState.getY() + 0.5D, pState.getZ(), 0.5D);
         return pPos.relativeTo(center).lengthSqr() <= pBlockEntity * pBlockEntity;
     }
 
@@ -197,9 +195,11 @@ public abstract class BlockEntity {
     }
 
     public void fillCrashReportCategory(CrashReportCategory pReportCategory) {
-        pReportCategory.setDetail("Name", () -> {
-            return Registry.BLOCK_ENTITY_TYPE.getKey(this.getType()) + " // " + this.getClass().getCanonicalName();
-        });
+        pReportCategory.setDetail(
+                "Name",
+                () -> {
+                    return Registry.BLOCK_ENTITY_TYPE.getKey(this.getType()) + " // " + this.getClass().getCanonicalName();
+                });
         if (this.level != null) {
             CrashReportCategory.populateBlockDetails(pReportCategory, this.level, this.worldPosition, this.getBlockState());
             CrashReportCategory.populateBlockDetails(pReportCategory, this.level, this.worldPosition, this.level.getBlockState(this.worldPosition));
@@ -214,7 +214,9 @@ public abstract class BlockEntity {
         return this.type;
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public void setBlockState(BlockState pBlockState) {
         this.blockState = pBlockState;

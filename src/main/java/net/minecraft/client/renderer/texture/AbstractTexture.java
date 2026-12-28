@@ -3,12 +3,14 @@ package net.minecraft.client.renderer.texture;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
-import java.io.IOException;
-import java.util.concurrent.Executor;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.io.IOException;
+import java.util.concurrent.Executor;
 
 @OnlyIn(Dist.CLIENT)
 public abstract class AbstractTexture implements AutoCloseable {
@@ -75,6 +77,5 @@ public abstract class AbstractTexture implements AutoCloseable {
         pTextureManager.register(pPath, this);
     }
 
-    public void close() {
-    }
+    public void close() {}
 }

@@ -1,20 +1,22 @@
 package net.minecraft.world.level.levelgen;
 
+import static org.junit.jupiter.api.Assertions.*;
+
+import net.minecraft.core.Int1088;
+import net.minecraft.world.level.levelgen.synth.WorldgenCoordinate;
+
+import org.junit.jupiter.api.Test;
+
 import java.math.BigInteger;
 import java.util.HashSet;
 import java.util.Random;
 import java.util.Set;
-import net.minecraft.core.Int1088;
-import net.minecraft.world.level.levelgen.synth.WorldgenCoordinate;
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class WorldgenCoordinateInt1088Test {
     @Test
     void narrowSeedsRemainTheOriginalSignedLong() {
         Random random = new Random(903);
-        for (long n : new long[]{Long.MIN_VALUE, -1, 0, 1, Long.MAX_VALUE}) {
+        for (long n : new long[] {Long.MIN_VALUE, -1, 0, 1, Long.MAX_VALUE}) {
             assertEquals(n, WorldgenCoordinate.seedCoordinate(Int1088.fromLong(n)));
         }
         for (int i = 0; i < 10000; i++) {
@@ -27,10 +29,9 @@ class WorldgenCoordinateInt1088Test {
     void signedLimbSeamsAndRandomValuesMatchIndependentFold() {
         Random random = new Random(1088903);
         for (int bit = 63; bit < 1088; bit += 64) {
-            for (int sign : new int[]{-1, 1}) {
+            for (int sign : new int[] {-1, 1}) {
                 for (int delta = -1; delta <= 1; delta++) {
-                    BigInteger n = BigInteger.ONE.shiftLeft(bit).multiply(BigInteger.valueOf(sign))
-                            .add(BigInteger.valueOf(delta));
+                    BigInteger n = BigInteger.ONE.shiftLeft(bit).multiply(BigInteger.valueOf(sign)).add(BigInteger.valueOf(delta));
                     if (n.compareTo(MIN) >= 0 && n.compareTo(MAX) <= 0) check(n);
                 }
             }
@@ -45,11 +46,10 @@ class WorldgenCoordinateInt1088Test {
 
     @Test
     void eachUpperLimbAffectsBothSignedFixtures() {
-        for (int sign : new int[]{-1, 1}) {
+        for (int sign : new int[] {-1, 1}) {
             Set<Long> seeds = new HashSet<>();
             for (int limb = 1; limb < 17; limb++) {
-                BigInteger n = BigInteger.ONE.shiftLeft(limb * 64).add(BigInteger.valueOf(37))
-                        .multiply(BigInteger.valueOf(sign));
+                BigInteger n = BigInteger.ONE.shiftLeft(limb * 64).add(BigInteger.valueOf(37)).multiply(BigInteger.valueOf(sign));
                 assertTrue(seeds.add(WorldgenCoordinate.seedCoordinate(value(n))), "limb " + limb);
                 assertNotEquals((long) sign * 37, WorldgenCoordinate.seedCoordinate(value(n)));
             }

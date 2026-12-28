@@ -1,10 +1,7 @@
 package net.minecraft.world.entity.ai.util;
 
 import com.google.common.annotations.VisibleForTesting;
-import java.util.function.Predicate;
-import java.util.function.Supplier;
-import java.util.function.ToDoubleFunction;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.util.Mth;
@@ -13,6 +10,12 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+import java.util.function.ToDoubleFunction;
+
+import javax.annotation.Nullable;
 
 public class RandomPos {
     private static final int RANDOM_POS_ATTEMPTS = 10;
@@ -45,8 +48,7 @@ public class RandomPos {
             return pPos;
         } else {
             BlockPos blockpos;
-            for (blockpos = pPos.above(); blockpos.getY() < pMaxY && pPosPredicate.test(blockpos); blockpos = blockpos.above()) {
-            }
+            for (blockpos = pPos.above(); blockpos.getY() < pMaxY && pPosPredicate.test(blockpos); blockpos = blockpos.above()) {}
 
             return blockpos;
         }
@@ -60,8 +62,7 @@ public class RandomPos {
             return pPos;
         } else {
             BlockPos blockpos;
-            for (blockpos = pPos.above(); blockpos.getY() < pMaxY && pPosPredicate.test(blockpos); blockpos = blockpos.above()) {
-            }
+            for (blockpos = pPos.above(); blockpos.getY() < pMaxY && pPosPredicate.test(blockpos); blockpos = blockpos.above()) {}
 
             BlockPos blockpos1;
             BlockPos blockpos2;
@@ -95,8 +96,7 @@ public class RandomPos {
 
     /** Selects a random block target without converting its exact X/Z to doubles. */
     @Nullable
-    public static SectorVec3 generateRandomSectorPos(Supplier<BlockPos> supplier,
-            ToDoubleFunction<BlockPos> score) {
+    public static SectorVec3 generateRandomSectorPos(Supplier<BlockPos> supplier, ToDoubleFunction<BlockPos> score) {
         double bestScore = Double.NEGATIVE_INFINITY;
         BlockPos best = null;
 
@@ -114,8 +114,7 @@ public class RandomPos {
         return best == null ? null : SectorVec3.fromBlockAndFraction(best.getX(), 0.5D, (double) best.getY(), best.getZ(), 0.5D);
     }
 
-    public static BlockPos generateRandomPosTowardDirection(PathfinderMob mob, int horizontalRange,
-            RandomSource random, BlockPos offset) {
+    public static BlockPos generateRandomPosTowardDirection(PathfinderMob mob, int horizontalRange, RandomSource random, BlockPos offset) {
         Int1088 offsetX = offset.getX();
         Int1088 offsetZ = offset.getZ();
         if (mob.hasRestriction() && horizontalRange > 1) {
@@ -124,16 +123,14 @@ public class RandomPos {
             // lower corner. Keep that behavior using the exact fractional component;
             // comparing only getBlockX/Z made every mob in the center block choose
             // the same outward adjustment.
-            boolean eastOfRestriction = mob.getBlockX().compareTo(restriction.getX()) > 0
-                    || mob.getBlockX().equals(restriction.getX()) && mob.sectorPosition().subX() > 0.0D;
+            boolean eastOfRestriction = mob.getBlockX().compareTo(restriction.getX()) > 0 || mob.getBlockX().equals(restriction.getX()) && mob.sectorPosition().subX() > 0.0D;
             if (eastOfRestriction) {
                 offsetX = WorldBounds.subtractBlockOffset(offsetX, random.nextInt(horizontalRange / 2));
             } else {
                 offsetX = WorldBounds.addBlockOffset(offsetX, random.nextInt(horizontalRange / 2));
             }
 
-            boolean southOfRestriction = mob.getBlockZ().compareTo(restriction.getZ()) > 0
-                    || mob.getBlockZ().equals(restriction.getZ()) && mob.sectorPosition().subZ() > 0.0D;
+            boolean southOfRestriction = mob.getBlockZ().compareTo(restriction.getZ()) > 0 || mob.getBlockZ().equals(restriction.getZ()) && mob.sectorPosition().subZ() > 0.0D;
             if (southOfRestriction) {
                 offsetZ = WorldBounds.subtractBlockOffset(offsetZ, random.nextInt(horizontalRange / 2));
             } else {
@@ -141,7 +138,6 @@ public class RandomPos {
             }
         }
 
-        return new BlockPos(WorldBounds.addBlockOffset(mob.getBlockX(), offsetX),
-                mob.getBlockY() + offset.getY(), WorldBounds.addBlockOffset(mob.getBlockZ(), offsetZ));
+        return new BlockPos(WorldBounds.addBlockOffset(mob.getBlockX(), offsetX), mob.getBlockY() + offset.getY(), WorldBounds.addBlockOffset(mob.getBlockZ(), offsetZ));
     }
 }

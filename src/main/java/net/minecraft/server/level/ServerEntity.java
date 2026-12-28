@@ -3,11 +3,7 @@ package net.minecraft.server.level;
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
-import java.util.Set;
-import java.util.function.Consumer;
+
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundMoveEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
@@ -36,7 +32,14 @@ import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
+
 import org.slf4j.Logger;
+
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
 
 public class ServerEntity {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -118,8 +121,7 @@ public class ServerEntity {
                 int l = Mth.floor(this.entity.getYRot() * 256.0F / 360.0F);
                 int k1 = Mth.floor(this.entity.getXRot() * 256.0F / 360.0F);
                 SectorVec3 exactPosition = this.entity.exactPosition();
-                boolean flag2 = this.positionCodec.getSectorBase() == null
-                        || exactPosition.relativeTo(this.positionCodec.getSectorBase()).lengthSqr() >= (double) 7.6293945E-6F;
+                boolean flag2 = this.positionCodec.getSectorBase() == null || exactPosition.relativeTo(this.positionCodec.getSectorBase()).lengthSqr() >= (double) 7.6293945E-6F;
                 Packet<?> packet1 = null;
                 boolean flag3 = flag2 || this.tickCount % 60 == 0;
                 boolean flag4 = Math.abs(l - this.yRotp) >= 1 || Math.abs(k1 - this.xRotp) >= 1;

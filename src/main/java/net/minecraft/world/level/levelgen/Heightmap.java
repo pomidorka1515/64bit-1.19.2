@@ -2,12 +2,11 @@ package net.minecraft.world.level.levelgen;
 
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
+
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
-import java.util.EnumSet;
-import java.util.Set;
-import java.util.function.Predicate;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.BitStorage;
 import net.minecraft.util.Mth;
@@ -17,16 +16,23 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
+
 import org.slf4j.Logger;
+
+import java.util.EnumSet;
+import java.util.Set;
+import java.util.function.Predicate;
 
 public class Heightmap {
     private static final Logger LOGGER = LogUtils.getLogger();
-    static final Predicate<BlockState> NOT_AIR = (p_64263_) -> {
-        return !p_64263_.isAir();
-    };
-    static final Predicate<BlockState> MATERIAL_MOTION_BLOCKING = (p_64255_) -> {
-        return p_64255_.getMaterial().blocksMotion();
-    };
+    static final Predicate<BlockState> NOT_AIR =
+            p_64263_ -> {
+                return !p_64263_.isAir();
+            };
+    static final Predicate<BlockState> MATERIAL_MOTION_BLOCKING =
+            p_64255_ -> {
+                return p_64255_.getMaterial().blocksMotion();
+            };
     private final BitStorage data;
     private final Predicate<BlockState> isOpaque;
     private final ChunkAccess chunk;
@@ -144,12 +150,18 @@ public class Heightmap {
         WORLD_SURFACE("WORLD_SURFACE", Heightmap.Usage.CLIENT, Heightmap.NOT_AIR),
         OCEAN_FLOOR_WG("OCEAN_FLOOR_WG", Heightmap.Usage.WORLDGEN, Heightmap.MATERIAL_MOTION_BLOCKING),
         OCEAN_FLOOR("OCEAN_FLOOR", Heightmap.Usage.LIVE_WORLD, Heightmap.MATERIAL_MOTION_BLOCKING),
-        MOTION_BLOCKING("MOTION_BLOCKING", Heightmap.Usage.CLIENT, (p_64296_) -> {
-            return p_64296_.getMaterial().blocksMotion() || !p_64296_.getFluidState().isEmpty();
-        }),
-        MOTION_BLOCKING_NO_LEAVES("MOTION_BLOCKING_NO_LEAVES", Heightmap.Usage.LIVE_WORLD, (p_64289_) -> {
-            return (p_64289_.getMaterial().blocksMotion() || !p_64289_.getFluidState().isEmpty()) && !(p_64289_.getBlock() instanceof LeavesBlock);
-        });
+        MOTION_BLOCKING(
+                "MOTION_BLOCKING",
+                Heightmap.Usage.CLIENT,
+                p_64296_ -> {
+                    return p_64296_.getMaterial().blocksMotion() || !p_64296_.getFluidState().isEmpty();
+                }),
+        MOTION_BLOCKING_NO_LEAVES(
+                "MOTION_BLOCKING_NO_LEAVES",
+                Heightmap.Usage.LIVE_WORLD,
+                p_64289_ -> {
+                    return (p_64289_.getMaterial().blocksMotion() || !p_64289_.getFluidState().isEmpty()) && !(p_64289_.getBlock() instanceof LeavesBlock);
+                });
 
         public static final Codec<Heightmap.Types> CODEC = StringRepresentable.fromEnum(Heightmap.Types::values);
         private final String serializationKey;

@@ -1,12 +1,13 @@
 package net.minecraft.world.level.storage;
 
-import java.util.Locale;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.LevelHeightAccessor;
+
+import java.util.Locale;
 
 public interface LevelData {
     Int1088 getXSpawn();
@@ -36,11 +37,15 @@ public interface LevelData {
     boolean isDifficultyLocked();
 
     default void fillCrashReportCategory(CrashReportCategory pCrashReportCategory, LevelHeightAccessor pLevel) {
-        pCrashReportCategory.setDetail("Level spawn location", () -> {
-            return CrashReportCategory.formatLocation(pLevel, new BlockPos(this.getXSpawn(), this.getYSpawn(), this.getZSpawn()));
-        });
-        pCrashReportCategory.setDetail("Level time", () -> {
-            return String.format(Locale.ROOT, "%d game time, %d day time", this.getGameTime(), this.getDayTime());
-        });
+        pCrashReportCategory.setDetail(
+                "Level spawn location",
+                () -> {
+                    return CrashReportCategory.formatLocation(pLevel, new BlockPos(this.getXSpawn(), this.getYSpawn(), this.getZSpawn()));
+                });
+        pCrashReportCategory.setDetail(
+                "Level time",
+                () -> {
+                    return String.format(Locale.ROOT, "%d game time, %d day time", this.getGameTime(), this.getDayTime());
+                });
     }
 }

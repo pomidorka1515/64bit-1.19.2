@@ -2,6 +2,7 @@ package net.minecraft.core.particles;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+
 import net.minecraft.network.FriendlyByteBuf;
 
 public interface ParticleOptions {
@@ -11,7 +12,9 @@ public interface ParticleOptions {
 
     String writeToString();
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public interface Deserializer<T extends ParticleOptions> {
         T fromCommand(ParticleType<T> pParticleType, StringReader pReader) throws CommandSyntaxException;

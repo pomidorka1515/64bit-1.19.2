@@ -83,8 +83,7 @@ public final class ItemTags {
     public static final TagKey<Item> CLUSTER_MAX_HARVESTABLES = bind("cluster_max_harvestables");
     public static final TagKey<Item> COMPASSES = bind("compasses");
 
-    private ItemTags() {
-    }
+    private ItemTags() {}
 
     private static TagKey<Item> bind(String pName) {
         return TagKey.create(Registry.ITEM_REGISTRY, new ResourceLocation(pName));

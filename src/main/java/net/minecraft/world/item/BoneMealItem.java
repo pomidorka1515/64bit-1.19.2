@@ -1,6 +1,5 @@
 package net.minecraft.world.item;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -20,6 +19,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.SectorVec3;
+
+import javax.annotation.Nullable;
 
 public class BoneMealItem extends Item {
     public static final int GRASS_SPREAD_WIDTH = 3;
@@ -82,7 +83,7 @@ public class BoneMealItem extends Item {
             } else {
                 RandomSource randomsource = pLevel.getRandom();
 
-            label78:
+                label78:
                 for (int i = 0; i < 128; ++i) {
                     BlockPos blockpos = pPos;
                     BlockState blockstate = Blocks.SEAGRASS.defaultBlockState();
@@ -97,30 +98,38 @@ public class BoneMealItem extends Item {
                     Holder<Biome> holder = pLevel.getBiome(blockpos);
                     if (holder.is(BiomeTags.PRODUCES_CORALS_FROM_BONEMEAL)) {
                         if (i == 0 && pClickedSide != null && pClickedSide.getAxis().isHorizontal()) {
-                            blockstate = Registry.BLOCK.getTag(BlockTags.WALL_CORALS).flatMap((p_204098_) -> {
-                                                                                         return p_204098_.getRandomElement(pLevel.random);
-                                                                                     })
-                                                 .map((p_204100_) -> {
-                                                     return p_204100_.value().defaultBlockState();
-                                                 })
-                                                 .orElse(blockstate);
+                            blockstate =
+                                    Registry.BLOCK
+                                            .getTag(BlockTags.WALL_CORALS)
+                                            .flatMap(p_204098_ -> {
+                                                return p_204098_.getRandomElement(pLevel.random);
+                                            })
+                                            .map(p_204100_ -> {
+                                                return p_204100_.value().defaultBlockState();
+                                            })
+                                            .orElse(blockstate);
                             if (blockstate.hasProperty(BaseCoralWallFanBlock.FACING)) {
                                 blockstate = blockstate.setValue(BaseCoralWallFanBlock.FACING, pClickedSide);
                             }
                         } else if (randomsource.nextInt(4) == 0) {
-                            blockstate = Registry.BLOCK.getTag(BlockTags.UNDERWATER_BONEMEALS).flatMap((p_204091_) -> {
-                                                                                                  return p_204091_.getRandomElement(pLevel.random);
-                                                                                              })
-                                                 .map((p_204095_) -> {
-                                                     return p_204095_.value().defaultBlockState();
-                                                 })
-                                                 .orElse(blockstate);
+                            blockstate =
+                                    Registry.BLOCK
+                                            .getTag(BlockTags.UNDERWATER_BONEMEALS)
+                                            .flatMap(p_204091_ -> {
+                                                return p_204091_.getRandomElement(pLevel.random);
+                                            })
+                                            .map(p_204095_ -> {
+                                                return p_204095_.value().defaultBlockState();
+                                            })
+                                            .orElse(blockstate);
                         }
                     }
 
-                    if (blockstate.is(BlockTags.WALL_CORALS, (p_204093_) -> {
-                            return p_204093_.hasProperty(BaseCoralWallFanBlock.FACING);
-                        })) {
+                    if (blockstate.is(
+                            BlockTags.WALL_CORALS,
+                            p_204093_ -> {
+                                return p_204093_.hasProperty(BaseCoralWallFanBlock.FACING);
+                            })) {
                         for (int k = 0; !blockstate.canSurvive(pLevel, blockpos) && k < 4; ++k) {
                             blockstate = blockstate.setValue(BaseCoralWallFanBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(randomsource));
                         }
@@ -174,10 +183,7 @@ public class BoneMealItem extends Item {
                 double d3 = randomsource.nextGaussian() * 0.02D;
                 double d4 = randomsource.nextGaussian() * 0.02D;
                 double d5 = 0.5D - d0;
-                SectorVec3 position = SectorVec3.fromBlockAndFraction(pPos.getX(),
-                        d5 + randomsource.nextDouble() * d0 * 2.0D,
-                        (double) pPos.getY() + randomsource.nextDouble() * d1, pPos.getZ(),
-                        d5 + randomsource.nextDouble() * d0 * 2.0D);
+                SectorVec3 position = SectorVec3.fromBlockAndFraction(pPos.getX(), d5 + randomsource.nextDouble() * d0 * 2.0D, (double) pPos.getY() + randomsource.nextDouble() * d1, pPos.getZ(), d5 + randomsource.nextDouble() * d0 * 2.0D);
                 if (!pLevel.getBlockState(position.blockPosition().below()).isAir()) {
                     pLevel.addParticle(ParticleTypes.HAPPY_VILLAGER, position, d2, d3, d4);
                 }

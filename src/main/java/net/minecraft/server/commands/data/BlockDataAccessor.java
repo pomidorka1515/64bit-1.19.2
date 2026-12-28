@@ -4,8 +4,7 @@ import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import java.util.Locale;
-import java.util.function.Function;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.NbtPathArgument;
@@ -18,25 +17,29 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.Locale;
+import java.util.function.Function;
+
 public class BlockDataAccessor implements DataAccessor {
     static final SimpleCommandExceptionType ERROR_NOT_A_BLOCK_ENTITY = new SimpleCommandExceptionType(Component.translatable("commands.data.block.invalid"));
-    public static final Function<String, DataCommands.DataProvider> PROVIDER = (p_139305_) -> {
-        return new DataCommands.DataProvider() {
-            public DataAccessor access(CommandContext<CommandSourceStack> p_139319_) throws CommandSyntaxException {
-                BlockPos blockpos = BlockPosArgument.getLoadedBlockPos(p_139319_, p_139305_ + "Pos");
-                BlockEntity blockentity = p_139319_.getSource().getLevel().getBlockEntity(blockpos);
-                if (blockentity == null) {
-                    throw BlockDataAccessor.ERROR_NOT_A_BLOCK_ENTITY.create();
-                } else {
-                    return new BlockDataAccessor(blockentity, blockpos);
-                }
-            }
+    public static final Function<String, DataCommands.DataProvider> PROVIDER =
+            p_139305_ -> {
+                return new DataCommands.DataProvider() {
+                    public DataAccessor access(CommandContext<CommandSourceStack> p_139319_) throws CommandSyntaxException {
+                        BlockPos blockpos = BlockPosArgument.getLoadedBlockPos(p_139319_, p_139305_ + "Pos");
+                        BlockEntity blockentity = p_139319_.getSource().getLevel().getBlockEntity(blockpos);
+                        if (blockentity == null) {
+                            throw BlockDataAccessor.ERROR_NOT_A_BLOCK_ENTITY.create();
+                        } else {
+                            return new BlockDataAccessor(blockentity, blockpos);
+                        }
+                    }
 
-            public ArgumentBuilder<CommandSourceStack, ?> wrap(ArgumentBuilder<CommandSourceStack, ?> p_139316_, Function<ArgumentBuilder<CommandSourceStack, ?>, ArgumentBuilder<CommandSourceStack, ?>> p_139317_) {
-                return p_139316_.then(Commands.literal("block").then(p_139317_.apply(Commands.argument(p_139305_ + "Pos", BlockPosArgument.blockPos()))));
-            }
-        };
-    };
+                    public ArgumentBuilder<CommandSourceStack, ?> wrap(ArgumentBuilder<CommandSourceStack, ?> p_139316_, Function<ArgumentBuilder<CommandSourceStack, ?>, ArgumentBuilder<CommandSourceStack, ?>> p_139317_) {
+                        return p_139316_.then(Commands.literal("block").then(p_139317_.apply(Commands.argument(p_139305_ + "Pos", BlockPosArgument.blockPos()))));
+                    }
+                };
+            };
     private final BlockEntity entity;
     private final BlockPos pos;
 

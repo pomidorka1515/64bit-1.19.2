@@ -1,15 +1,18 @@
 package net.minecraft.util;
 
 import it.unimi.dsi.fastutil.HashCommon;
-import java.util.Locale;
-import java.util.UUID;
-import java.util.function.IntPredicate;
-import java.util.stream.IntStream;
+
 import net.minecraft.Util;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+
 import org.apache.commons.lang3.math.NumberUtils;
+
+import java.util.Locale;
+import java.util.UUID;
+import java.util.function.IntPredicate;
+import java.util.stream.IntStream;
 
 public class Mth {
     private static final int BIG_ENOUGH_INT = 1024;
@@ -26,11 +29,14 @@ public class Mth {
     public static final float EPSILON = 1.0E-5F;
     public static final float SQRT_OF_TWO = sqrt(2.0F);
     private static final float SIN_SCALE = 10430.378F;
-    private static final float[] SIN = Util.make(new float[65536], (p_14077_) -> {
-        for (int i = 0; i < p_14077_.length; ++i) {
-            p_14077_[i] = (float) Math.sin((double) i * Math.PI * 2.0D / 65536.0D);
-        }
-    });
+    private static final float[] SIN =
+            Util.make(
+                    new float[65536],
+                    p_14077_ -> {
+                        for (int i = 0; i < p_14077_.length; ++i) {
+                            p_14077_[i] = (float) Math.sin((double) i * Math.PI * 2.0D / 65536.0D);
+                        }
+                    });
     private static final RandomSource RANDOM = RandomSource.createThreadSafe();
     private static final int[] MULTIPLY_DE_BRUIJN_BIT_POSITION = new int[] {0, 1, 28, 2, 29, 14, 24, 3, 30, 22, 20, 15, 25, 17, 4, 8, 31, 27, 13, 23, 21, 19, 16, 7, 26, 12, 18, 6, 11, 5, 10, 9};
     private static final double ONE_SIXTH = 0.16666666666666666D;
@@ -371,7 +377,10 @@ public class Mth {
         double d1 = ((3.0D * p_144897_ - 5.0D) * p_144897_ * p_144897_ + 2.0D) * 0.5D;
         double d2 = ((-3.0D * p_144897_ + 4.0D) * p_144897_ + 1.0D) * p_144897_ * 0.5D;
         double d3 = (p_144897_ - 1.0D) * p_144897_ * p_144897_ * 0.5D;
-        return new Vec3(p_144893_.x * d0 + p_144894_.x * d1 + p_144895_.x * d2 + p_144896_.x * d3, p_144893_.y * d0 + p_144894_.y * d1 + p_144895_.y * d2 + p_144896_.y * d3, p_144893_.z * d0 + p_144894_.z * d1 + p_144895_.z * d2 + p_144896_.z * d3);
+        return new Vec3(
+                p_144893_.x * d0 + p_144894_.x * d1 + p_144895_.x * d2 + p_144896_.x * d3,
+                p_144893_.y * d0 + p_144894_.y * d1 + p_144895_.y * d2 + p_144896_.y * d3,
+                p_144893_.z * d0 + p_144894_.z * d1 + p_144895_.z * d2 + p_144896_.z * d3);
     }
 
     public static long getSeed(Vec3i pPos) {
@@ -644,7 +653,11 @@ public class Mth {
         int i = 0;
 
         for (int j = p_144864_; j <= p_144865_; ++j) {
-            adouble[i] = Math.max(0.0D, p_144858_ * StrictMath.exp(-((double) j - p_144860_) * ((double) j - p_144860_) / (2.0D * p_144859_ * p_144859_)) + p_144861_ * StrictMath.exp(-((double) j - p_144863_) * ((double) j - p_144863_) / (2.0D * p_144862_ * p_144862_)));
+            adouble[i] =
+                    Math.max(
+                            0.0D,
+                            p_144858_ * StrictMath.exp(-((double) j - p_144860_) * ((double) j - p_144860_) / (2.0D * p_144859_ * p_144859_))
+                                    + p_144861_ * StrictMath.exp(-((double) j - p_144863_) * ((double) j - p_144863_) / (2.0D * p_144862_ * p_144862_)));
             ++i;
         }
 
@@ -697,7 +710,11 @@ public class Mth {
     }
 
     public static float catmullrom(float p_216245_, float p_216246_, float p_216247_, float p_216248_, float p_216249_) {
-        return 0.5F * (2.0F * p_216247_ + (p_216248_ - p_216246_) * p_216245_ + (2.0F * p_216246_ - 5.0F * p_216247_ + 4.0F * p_216248_ - p_216249_) * p_216245_ * p_216245_ + (3.0F * p_216247_ - p_216246_ - 3.0F * p_216248_ + p_216249_) * p_216245_ * p_216245_ * p_216245_);
+        return 0.5F
+                * (2.0F * p_216247_
+                        + (p_216248_ - p_216246_) * p_216245_
+                        + (2.0F * p_216246_ - 5.0F * p_216247_ + 4.0F * p_216248_ - p_216249_) * p_216245_ * p_216245_
+                        + (3.0F * p_216247_ - p_216246_ - 3.0F * p_216248_ + p_216249_) * p_216245_ * p_216245_ * p_216245_);
     }
 
     public static double smoothstep(double p_14198_) {
@@ -724,12 +741,13 @@ public class Mth {
         return Math.min(p_144949_ * p_144949_ * 0.6F + p_144950_ * p_144950_ * ((3.0F + p_144950_) / 4.0F) + p_144951_ * p_144951_ * 0.8F, 1.0F);
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public static float rotlerp(float pStart, float pEnd, float pDelta) {
         float f;
-        for (f = pEnd - pStart; f < -180.0F; f += 360.0F) {
-        }
+        for (f = pEnd - pStart; f < -180.0F; f += 360.0F) {}
 
         while (f >= 180.0F) {
             f -= 360.0F;
@@ -738,7 +756,9 @@ public class Mth {
         return pStart + pDelta * f;
     }
 
-    /** @deprecated */
+    /**
+     * @deprecated
+     */
     @Deprecated
     public static float rotWrap(double pValue) {
         while (pValue >= 180.0D) {
@@ -846,20 +866,27 @@ public class Mth {
         } else if (p_216254_ < 1) {
             throw new IllegalArgumentException(String.format(Locale.ROOT, "steps expected to be >= 1, was %d", p_216254_));
         } else {
-            return p_216251_ >= p_216252_ && p_216251_ <= p_216253_ ? IntStream.iterate(p_216251_, (p_216282_) -> {
-            int i = Math.abs(p_216251_ - p_216282_);
-            return p_216251_ - i >= p_216252_ || p_216251_ + i <= p_216253_; }, (p_216260_) -> {
-            boolean flag = p_216260_ <= p_216251_;
-            int i = Math.abs(p_216251_ - p_216260_);
-            boolean flag1 = p_216251_ + i + p_216254_ <= p_216253_;
-            if (!flag || !flag1) {
-               int j = p_216251_ - i - (flag ? p_216254_ : 0);
-               if (j >= p_216252_) {
-                  return j;
-               }
-            }
+            return p_216251_ >= p_216252_ && p_216251_ <= p_216253_
+                    ? IntStream.iterate(
+                            p_216251_,
+                            p_216282_ -> {
+                                int i = Math.abs(p_216251_ - p_216282_);
+                                return p_216251_ - i >= p_216252_ || p_216251_ + i <= p_216253_;
+                            },
+                            p_216260_ -> {
+                                boolean flag = p_216260_ <= p_216251_;
+                                int i = Math.abs(p_216251_ - p_216260_);
+                                boolean flag1 = p_216251_ + i + p_216254_ <= p_216253_;
+                                if (!flag || !flag1) {
+                                    int j = p_216251_ - i - (flag ? p_216254_ : 0);
+                                    if (j >= p_216252_) {
+                                        return j;
+                                    }
+                                }
 
-            return p_216251_ + i + p_216254_; }) : IntStream.empty();
+                                return p_216251_ + i + p_216254_;
+                            })
+                    : IntStream.empty();
         }
     }
 

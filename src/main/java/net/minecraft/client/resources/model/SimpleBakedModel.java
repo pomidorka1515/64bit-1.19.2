@@ -2,9 +2,7 @@ package net.minecraft.client.resources.model;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.List;
-import java.util.Map;
-import javax.annotation.Nullable;
+
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
@@ -15,6 +13,11 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
+import java.util.Map;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class SimpleBakedModel implements BakedModel {
@@ -27,7 +30,15 @@ public class SimpleBakedModel implements BakedModel {
     protected final ItemTransforms transforms;
     protected final ItemOverrides overrides;
 
-    public SimpleBakedModel(List<BakedQuad> pUnculledFaces, Map<Direction, List<BakedQuad>> pCulledFaces, boolean pHasAmbientOcclusion, boolean pUsesBlockLight, boolean pIsGui3d, TextureAtlasSprite pParticleIcon, ItemTransforms pTransforms, ItemOverrides pOverrides) {
+    public SimpleBakedModel(
+            List<BakedQuad> pUnculledFaces,
+            Map<Direction, List<BakedQuad>> pCulledFaces,
+            boolean pHasAmbientOcclusion,
+            boolean pUsesBlockLight,
+            boolean pIsGui3d,
+            TextureAtlasSprite pParticleIcon,
+            ItemTransforms pTransforms,
+            ItemOverrides pOverrides) {
         this.unculledFaces = pUnculledFaces;
         this.culledFaces = pCulledFaces;
         this.hasAmbientOcclusion = pHasAmbientOcclusion;

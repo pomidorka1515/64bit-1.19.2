@@ -8,8 +8,7 @@ public class Vector4f {
     private float z;
     private float w;
 
-    public Vector4f() {
-    }
+    public Vector4f() {}
 
     public Vector4f(float pX, float pY, float pZ, float pW) {
         this.x = pX;

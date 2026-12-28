@@ -4,6 +4,7 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSyntaxException;
+
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -31,7 +32,7 @@ public class SetPotionFunction extends LootItemConditionalFunction {
     }
 
     public static LootItemConditionalFunction.Builder<?> setPotion(Potion pPotion) {
-        return simpleBuilder((p_193079_) -> {
+        return simpleBuilder(p_193079_ -> {
             return new SetPotionFunction(p_193079_, pPotion);
         });
     }
@@ -44,9 +45,12 @@ public class SetPotionFunction extends LootItemConditionalFunction {
 
         public SetPotionFunction deserialize(JsonObject p_193082_, JsonDeserializationContext p_193083_, LootItemCondition[] p_193084_) {
             String s = GsonHelper.getAsString(p_193082_, "id");
-            Potion potion = Registry.POTION.getOptional(ResourceLocation.tryParse(s)).orElseThrow(() -> {
-                return new JsonSyntaxException("Unknown potion '" + s + "'");
-            });
+            Potion potion =
+                    Registry.POTION
+                            .getOptional(ResourceLocation.tryParse(s))
+                            .orElseThrow(() -> {
+                                return new JsonSyntaxException("Unknown potion '" + s + "'");
+                            });
             return new SetPotionFunction(p_193084_, potion);
         }
     }

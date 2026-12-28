@@ -1,8 +1,7 @@
 package net.minecraft.world.entity.decoration;
 
 import com.mojang.logging.LogUtils;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -23,14 +22,20 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
+
 public abstract class HangingEntity extends Entity {
     private static final Logger LOGGER = LogUtils.getLogger();
-    protected static final Predicate<Entity> HANGING_ENTITY = (p_31734_) -> {
-        return p_31734_ instanceof HangingEntity;
-    };
+    protected static final Predicate<Entity> HANGING_ENTITY =
+            p_31734_ -> {
+                return p_31734_ instanceof HangingEntity;
+            };
     private int checkInterval;
     protected BlockPos pos;
     protected Direction direction = Direction.SOUTH;
@@ -44,8 +49,7 @@ public abstract class HangingEntity extends Entity {
         this.pos = pPos;
     }
 
-    protected void defineSynchedData() {
-    }
+    protected void defineSynchedData() {}
 
     protected void setDirection(Direction pFacingDirection) {
         Validate.notNull(pFacingDirection);
@@ -84,9 +88,8 @@ public abstract class HangingEntity extends Entity {
             d7 /= 32.0D;
             d8 /= 32.0D;
             net.minecraft.world.phys.SectorVec3 center = this.sectorPosition();
-            this.setBoundingBox(AABB.fromSectorBounds(new net.minecraft.world.phys.SectorAABB(center.blockX(), center.subX(), d1,
-                                                                                          center.blockZ(), center.subZ(), center.blockX(), center.subX(), d1, center.blockZ(), center.subZ())
-                            .inflate(d6, d7, d8)));
+            this.setBoundingBox(
+                    AABB.fromSectorBounds(new net.minecraft.world.phys.SectorAABB(center.blockX(), center.subX(), d1, center.blockZ(), center.subZ(), center.blockX(), center.subX(), d1, center.blockZ(), center.subZ()).inflate(d6, d7, d8)));
         }
     }
 
@@ -253,9 +256,7 @@ public abstract class HangingEntity extends Entity {
         return this.rotate(pTransformMirror.getRotation(this.direction));
     }
 
-    public void thunderHit(ServerLevel pLevel, LightningBolt pLightning) {
-    }
+    public void thunderHit(ServerLevel pLevel, LightningBolt pLightning) {}
 
-    public void refreshDimensions() {
-    }
+    public void refreshDimensions() {}
 }

@@ -1,11 +1,11 @@
 package net.minecraft.world.level.block;
 
 import com.google.common.collect.ImmutableList;
+
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import java.util.List;
-import java.util.function.ToIntFunction;
+
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,24 +31,29 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.List;
+import java.util.function.ToIntFunction;
+
 public class CandleBlock extends AbstractCandleBlock implements SimpleWaterloggedBlock {
     public static final int MIN_CANDLES = 1;
     public static final int MAX_CANDLES = 4;
     public static final IntegerProperty CANDLES = BlockStateProperties.CANDLES;
     public static final BooleanProperty LIT = AbstractCandleBlock.LIT;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-    public static final ToIntFunction<BlockState> LIGHT_EMISSION = (p_152848_) -> {
-        return p_152848_.getValue(LIT) ? 3 * p_152848_.getValue(CANDLES) : 0;
-    };
-    private static final Int2ObjectMap<List<Vec3>> PARTICLE_OFFSETS = Util.make(() -> {
-        Int2ObjectMap<List<Vec3>> int2objectmap = new Int2ObjectOpenHashMap<>();
-        int2objectmap.defaultReturnValue(ImmutableList.of());
-        int2objectmap.put(1, ImmutableList.of(new Vec3(0.5D, 0.5D, 0.5D)));
-        int2objectmap.put(2, ImmutableList.of(new Vec3(0.375D, 0.44D, 0.5D), new Vec3(0.625D, 0.5D, 0.44D)));
-        int2objectmap.put(3, ImmutableList.of(new Vec3(0.5D, 0.313D, 0.625D), new Vec3(0.375D, 0.44D, 0.5D), new Vec3(0.56D, 0.5D, 0.44D)));
-        int2objectmap.put(4, ImmutableList.of(new Vec3(0.44D, 0.313D, 0.56D), new Vec3(0.625D, 0.44D, 0.56D), new Vec3(0.375D, 0.44D, 0.375D), new Vec3(0.56D, 0.5D, 0.375D)));
-        return Int2ObjectMaps.unmodifiable(int2objectmap);
-    });
+    public static final ToIntFunction<BlockState> LIGHT_EMISSION =
+            p_152848_ -> {
+                return p_152848_.getValue(LIT) ? 3 * p_152848_.getValue(CANDLES) : 0;
+            };
+    private static final Int2ObjectMap<List<Vec3>> PARTICLE_OFFSETS =
+            Util.make(() -> {
+                Int2ObjectMap<List<Vec3>> int2objectmap = new Int2ObjectOpenHashMap<>();
+                int2objectmap.defaultReturnValue(ImmutableList.of());
+                int2objectmap.put(1, ImmutableList.of(new Vec3(0.5D, 0.5D, 0.5D)));
+                int2objectmap.put(2, ImmutableList.of(new Vec3(0.375D, 0.44D, 0.5D), new Vec3(0.625D, 0.5D, 0.44D)));
+                int2objectmap.put(3, ImmutableList.of(new Vec3(0.5D, 0.313D, 0.625D), new Vec3(0.375D, 0.44D, 0.5D), new Vec3(0.56D, 0.5D, 0.44D)));
+                int2objectmap.put(4, ImmutableList.of(new Vec3(0.44D, 0.313D, 0.56D), new Vec3(0.625D, 0.44D, 0.56D), new Vec3(0.375D, 0.44D, 0.375D), new Vec3(0.56D, 0.5D, 0.375D)));
+                return Int2ObjectMaps.unmodifiable(int2objectmap);
+            });
     private static final VoxelShape ONE_AABB = Block.box(7.0D, 0.0D, 7.0D, 9.0D, 6.0D, 9.0D);
     private static final VoxelShape TWO_AABB = Block.box(5.0D, 0.0D, 6.0D, 11.0D, 6.0D, 9.0D);
     private static final VoxelShape THREE_AABB = Block.box(5.0D, 0.0D, 6.0D, 10.0D, 6.0D, 11.0D);
@@ -130,9 +135,13 @@ public class CandleBlock extends AbstractCandleBlock implements SimpleWaterlogge
     }
 
     public static boolean canLight(BlockState pState) {
-        return pState.is(BlockTags.CANDLES, (p_152810_) -> {
-            return p_152810_.hasProperty(LIT) && p_152810_.hasProperty(WATERLOGGED);
-        }) && !pState.getValue(LIT) && !pState.getValue(WATERLOGGED);
+        return pState.is(
+                        BlockTags.CANDLES,
+                        p_152810_ -> {
+                            return p_152810_.hasProperty(LIT) && p_152810_.hasProperty(WATERLOGGED);
+                        })
+                && !pState.getValue(LIT)
+                && !pState.getValue(WATERLOGGED);
     }
 
     protected Iterable<Vec3> getParticleOffsets(BlockState pState) {

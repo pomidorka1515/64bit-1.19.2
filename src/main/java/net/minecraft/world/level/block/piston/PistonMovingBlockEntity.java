@@ -1,7 +1,5 @@
 package net.minecraft.world.level.block.piston;
 
-import java.util.Iterator;
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -25,6 +23,9 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.Iterator;
+import java.util.List;
+
 public class PistonMovingBlockEntity extends BlockEntity {
     private static final int TICKS_TO_EXTEND = 2;
     private static final double PUSH_OFFSET = 0.01D;
@@ -33,9 +34,10 @@ public class PistonMovingBlockEntity extends BlockEntity {
     private Direction direction;
     private boolean extending;
     private boolean isSourcePiston;
-    private static final ThreadLocal<Direction> NOCLIP = ThreadLocal.withInitial(() -> {
-        return null;
-    });
+    private static final ThreadLocal<Direction> NOCLIP =
+            ThreadLocal.withInitial(() -> {
+                return null;
+            });
     private float progress;
     private float progressO;
     private long lastTicked;
@@ -94,7 +96,13 @@ public class PistonMovingBlockEntity extends BlockEntity {
     }
 
     private BlockState getCollisionRelatedBlockState() {
-        return !this.isExtending() && this.isSourcePiston() && this.movedState.getBlock() instanceof PistonBaseBlock ? Blocks.PISTON_HEAD.defaultBlockState().setValue(PistonHeadBlock.SHORT, Boolean.valueOf(this.progress > 0.25F)).setValue(PistonHeadBlock.TYPE, this.movedState.is(Blocks.STICKY_PISTON) ? PistonType.STICKY : PistonType.DEFAULT).setValue(PistonHeadBlock.FACING, this.movedState.getValue(PistonBaseBlock.FACING)) : this.movedState;
+        return !this.isExtending() && this.isSourcePiston() && this.movedState.getBlock() instanceof PistonBaseBlock
+                ? Blocks.PISTON_HEAD
+                        .defaultBlockState()
+                        .setValue(PistonHeadBlock.SHORT, Boolean.valueOf(this.progress > 0.25F))
+                        .setValue(PistonHeadBlock.TYPE, this.movedState.is(Blocks.STICKY_PISTON) ? PistonType.STICKY : PistonType.DEFAULT)
+                        .setValue(PistonHeadBlock.FACING, this.movedState.getValue(PistonBaseBlock.FACING))
+                : this.movedState;
     }
 
     private static void moveCollidedEntities(Level p_155911_, BlockPos p_155912_, float p_155913_, PistonMovingBlockEntity p_155914_) {
@@ -183,9 +191,13 @@ public class PistonMovingBlockEntity extends BlockEntity {
                 AABB aabb = moveByPositionAndProgress(p_155933_, new AABB(0.0D, d0, 0.0D, 1.0D, 1.5000000999999998D, 1.0D), p_155935_);
                 double d1 = (double) (p_155934_ - p_155935_.progress);
 
-                for (Entity entity : p_155932_.getEntities((Entity) null, aabb, (p_60384_) -> {
-                         return matchesStickyCritera(aabb, p_60384_);
-                     })) {
+                for (Entity entity :
+                        p_155932_.getEntities(
+                                (Entity) null,
+                                aabb,
+                                p_60384_ -> {
+                                    return matchesStickyCritera(aabb, p_60384_);
+                                })) {
                     moveEntityByPiston(direction, entity, d1, direction);
                 }
             }
@@ -195,12 +207,13 @@ public class PistonMovingBlockEntity extends BlockEntity {
     private static boolean matchesStickyCritera(AABB pShape, Entity pEntity) {
         var origin = net.minecraft.world.phys.SectorPhysicsOrigin.from(pEntity.sectorPosition());
         net.minecraft.world.phys.Vec3 position = origin.toLocal(pEntity.sectorPosition());
-        AABB shape = pShape.getSectorBounds() != null ? pShape.getSectorBounds().toLocalAABB(origin)
-                : new AABB(origin.toLocal(net.minecraft.world.phys.SectorVec3.fromApproximate(pShape.minX, pShape.minY, pShape.minZ)),
-                        origin.toLocal(net.minecraft.world.phys.SectorVec3.fromApproximate(pShape.maxX, pShape.maxY, pShape.maxZ)));
-        return pEntity.getPistonPushReaction() == PushReaction.NORMAL && pEntity.isOnGround()
-                && position.x >= shape.minX && position.x <= shape.maxX
-                && position.z >= shape.minZ && position.z <= shape.maxZ;
+        AABB shape =
+                pShape.getSectorBounds() != null
+                        ? pShape.getSectorBounds().toLocalAABB(origin)
+                        : new AABB(
+                                origin.toLocal(net.minecraft.world.phys.SectorVec3.fromApproximate(pShape.minX, pShape.minY, pShape.minZ)),
+                                origin.toLocal(net.minecraft.world.phys.SectorVec3.fromApproximate(pShape.maxX, pShape.maxY, pShape.maxZ)));
+        return pEntity.getPistonPushReaction() == PushReaction.NORMAL && pEntity.isOnGround() && position.x >= shape.minX && position.x <= shape.maxX && position.z >= shape.minZ && position.z <= shape.maxZ;
     }
 
     private boolean isStickyForEntities() {

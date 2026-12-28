@@ -1,18 +1,10 @@
 package net.minecraft.world.entity.vehicle;
 
-import net.minecraft.world.phys.SectorPhysicsOrigin;
-
-import net.minecraft.world.phys.SectorAABB;
-
-import net.minecraft.world.phys.SectorVec3;
-
-import java.util.function.Function;
-import javax.annotation.Nullable;
-import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
@@ -21,16 +13,32 @@ import net.minecraft.world.level.CollisionGetter;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.SectorAABB;
+import net.minecraft.world.phys.SectorPhysicsOrigin;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.function.Function;
+
+import javax.annotation.Nullable;
 
 public class DismountHelper {
     public static int[][] offsetsForDirection(Direction pDirection) {
         Direction direction = pDirection.getClockWise();
         Direction direction1 = direction.getOpposite();
         Direction direction2 = pDirection.getOpposite();
-        return new int[][] {{(int) direction.getStepX(), (int) direction.getStepZ()}, {(int) direction1.getStepX(), (int) direction1.getStepZ()}, {(int) (direction2.getStepX() + direction.getStepX()), (int) (direction2.getStepZ() + direction.getStepZ())}, {(int) (direction2.getStepX() + direction1.getStepX()), (int) (direction2.getStepZ() + direction1.getStepZ())}, {(int) (pDirection.getStepX() + direction.getStepX()), (int) (pDirection.getStepZ() + direction.getStepZ())}, {(int) (pDirection.getStepX() + direction1.getStepX()), (int) (pDirection.getStepZ() + direction1.getStepZ())}, {(int) direction2.getStepX(), (int) direction2.getStepZ()}, {(int) pDirection.getStepX(), (int) pDirection.getStepZ()}};
+        return new int[][] {
+            {(int) direction.getStepX(), (int) direction.getStepZ()},
+            {(int) direction1.getStepX(), (int) direction1.getStepZ()},
+            {(int) (direction2.getStepX() + direction.getStepX()), (int) (direction2.getStepZ() + direction.getStepZ())},
+            {(int) (direction2.getStepX() + direction1.getStepX()), (int) (direction2.getStepZ() + direction1.getStepZ())},
+            {(int) (pDirection.getStepX() + direction.getStepX()), (int) (pDirection.getStepZ() + direction.getStepZ())},
+            {(int) (pDirection.getStepX() + direction1.getStepX()), (int) (pDirection.getStepZ() + direction1.getStepZ())},
+            {(int) direction2.getStepX(), (int) direction2.getStepZ()},
+            {(int) pDirection.getStepX(), (int) pDirection.getStepZ()}
+        };
     }
 
     public static boolean isBlockFloorValid(double pDistance) {
@@ -54,20 +62,16 @@ public class DismountHelper {
         return canDismountTo(pLevel, pPassenger, pPassenger.getLocalBoundsForPose(pPose).move(pOffset));
     }
 
-    /**
-    * Exact split-coordinate variant.  The passenger's pose box stays a small
-    * local box; the collision query is centered on {@code origin}, so no
-    * global-double translation can quantize the check near 2^63.
-    */
-    public static boolean canExactDismountTo(CollisionGetter level, LivingEntity passenger,
-            SectorVec3 candidate, Pose pose) {
+    /** Exact split-coordinate variant. The passenger's pose box stays a small local box; the collision query is centered on {@code origin}, so no global-double translation can quantize the check near 2^63. */
+    public static boolean canExactDismountTo(CollisionGetter level, LivingEntity passenger, SectorVec3 candidate, Pose pose) {
         SectorPhysicsOrigin origin = SectorPhysicsOrigin.from(candidate);
         AABB localBox = passenger.getLocalBoundsForPose(pose);
-        AABB worldBox = localBox.move(net.minecraft.world.level.WorldBounds.signedDifference(candidate.blockX(), origin.originBlockX()),
-                candidate.y() - (double) origin.originBlockY(), net.minecraft.world.level.WorldBounds.signedDifference(candidate.blockZ(), origin.originBlockZ()));
-        for (VoxelShape voxelshape : level.getSectorBlockCollisions(passenger,
-                     SectorAABB.around(candidate, localBox.getXsize(), localBox.getYsize()),
-                     worldBox, origin)) {
+        AABB worldBox =
+                localBox.move(
+                        net.minecraft.world.level.WorldBounds.signedDifference(candidate.blockX(), origin.originBlockX()),
+                        candidate.y() - (double) origin.originBlockY(),
+                        net.minecraft.world.level.WorldBounds.signedDifference(candidate.blockZ(), origin.originBlockZ()));
+        for (VoxelShape voxelshape : level.getSectorBlockCollisions(passenger, SectorAABB.around(candidate, localBox.getXsize(), localBox.getYsize()), worldBox, origin)) {
             if (!voxelshape.isEmpty()) {
                 return false;
             }
@@ -103,9 +107,12 @@ public class DismountHelper {
         if (pOnlySafePositions && pEntityType.isBlockDangerous(pLevel.getBlockState(pPos))) {
             return null;
         } else {
-            double d0 = pLevel.getBlockFloorHeight(nonClimbableShape(pLevel, pPos), () -> {
-                return nonClimbableShape(pLevel, pPos.below());
-            });
+            double d0 =
+                    pLevel.getBlockFloorHeight(
+                            nonClimbableShape(pLevel, pPos),
+                            () -> {
+                                return nonClimbableShape(pLevel, pPos.below());
+                            });
             if (!isBlockFloorValid(d0)) {
                 return null;
             } else if (pOnlySafePositions && d0 <= 0.0D && pEntityType.isBlockDangerous(pLevel.getBlockState(pPos.below()))) {
@@ -116,8 +123,7 @@ public class DismountHelper {
 
                 SectorPhysicsOrigin origin = SectorPhysicsOrigin.from(vec3.exactPosition());
                 SectorAABB exactBox = aabb.getSectorBounds();
-                for (VoxelShape voxelshape : pLevel.getSectorBlockCollisions((Entity) null, exactBox,
-                        exactBox.toLocalAABB(origin), origin)) {
+                for (VoxelShape voxelshape : pLevel.getSectorBlockCollisions((Entity) null, exactBox, exactBox.toLocalAABB(origin), origin)) {
                     if (!voxelshape.isEmpty()) {
                         return null;
                     }
@@ -131,23 +137,25 @@ public class DismountHelper {
     /** Exact split-coordinate variant of {@link #findSafeDismountLocation}; never reconstructs a global X/Z double. */
     @Nullable
     public static SectorVec3 findExactSafeDismountLocation(EntityType<?> type, CollisionGetter level, BlockPos pos) {
-        double floorHeight = level.getBlockFloorHeight(nonClimbableShape(level, pos), () -> {
-            return nonClimbableShape(level, pos.below());
-        });
+        double floorHeight =
+                level.getBlockFloorHeight(
+                        nonClimbableShape(level, pos),
+                        () -> {
+                            return nonClimbableShape(level, pos.below());
+                        });
         if (!isBlockFloorValid(floorHeight)) {
             return null;
         }
-        SectorVec3 candidate = SectorVec3.fromBlockAndFraction(
-                pos.getX(), 0.5D, (double) pos.getY() + floorHeight, pos.getZ(), 0.5D);
+        SectorVec3 candidate = SectorVec3.fromBlockAndFraction(pos.getX(), 0.5D, (double) pos.getY() + floorHeight, pos.getZ(), 0.5D);
         SectorPhysicsOrigin origin = SectorPhysicsOrigin.from(candidate);
         EntityDimensions dimensions = type.getDimensions();
-        AABB localBox = new AABB(-dimensions.width / 2.0D, 0.0D, -dimensions.width / 2.0D,
-                dimensions.width / 2.0D, dimensions.height, dimensions.width / 2.0D);
-        AABB worldBox = localBox.move(net.minecraft.world.level.WorldBounds.signedDifference(candidate.blockX(), origin.originBlockX()),
-                candidate.y() - (double) origin.originBlockY(), net.minecraft.world.level.WorldBounds.signedDifference(candidate.blockZ(), origin.originBlockZ()));
-        for (VoxelShape voxelshape : level.getSectorBlockCollisions(null,
-                     SectorAABB.around(candidate, dimensions.width, dimensions.height),
-                     worldBox, origin)) {
+        AABB localBox = new AABB(-dimensions.width / 2.0D, 0.0D, -dimensions.width / 2.0D, dimensions.width / 2.0D, dimensions.height, dimensions.width / 2.0D);
+        AABB worldBox =
+                localBox.move(
+                        net.minecraft.world.level.WorldBounds.signedDifference(candidate.blockX(), origin.originBlockX()),
+                        candidate.y() - (double) origin.originBlockY(),
+                        net.minecraft.world.level.WorldBounds.signedDifference(candidate.blockZ(), origin.originBlockZ()));
+        for (VoxelShape voxelshape : level.getSectorBlockCollisions(null, SectorAABB.around(candidate, dimensions.width, dimensions.height), worldBox, origin)) {
             if (!voxelshape.isEmpty()) {
                 return null;
             }

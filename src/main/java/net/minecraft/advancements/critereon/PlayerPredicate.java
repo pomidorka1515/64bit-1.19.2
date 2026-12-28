@@ -6,11 +6,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonPrimitive;
+
 import it.unimi.dsi.fastutil.objects.Object2BooleanMap;
 import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
-import java.util.Map;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
+
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.advancements.CriterionProgress;
@@ -28,17 +27,20 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.phys.SectorVec3;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.Map;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
 
 public class PlayerPredicate implements EntitySubPredicate {
     public static final int LOOKING_AT_RANGE = 100;
     private final MinMaxBounds.Ints level;
-    @Nullable
-    private final GameType gameType;
+    @Nullable private final GameType gameType;
     private final Map<Stat<?>, MinMaxBounds.Ints> stats;
     private final Object2BooleanMap<ResourceLocation> recipes;
     private final Map<ResourceLocation, PlayerPredicate.AdvancementPredicate> advancements;
@@ -51,15 +53,23 @@ public class PlayerPredicate implements EntitySubPredicate {
         } else {
             Object2BooleanMap<String> object2booleanmap = new Object2BooleanOpenHashMap<>();
             JsonObject jsonobject = GsonHelper.convertToJsonObject(pJson, "criterion data");
-            jsonobject.entrySet().forEach((p_62288_) -> {
-                boolean flag1 = GsonHelper.convertToBoolean(p_62288_.getValue(), "criterion test");
-                object2booleanmap.put(p_62288_.getKey(), flag1);
-            });
+            jsonobject
+                    .entrySet()
+                    .forEach(p_62288_ -> {
+                        boolean flag1 = GsonHelper.convertToBoolean(p_62288_.getValue(), "criterion test");
+                        object2booleanmap.put(p_62288_.getKey(), flag1);
+                    });
             return new PlayerPredicate.AdvancementCriterionsPredicate(object2booleanmap);
         }
     }
 
-    PlayerPredicate(MinMaxBounds.Ints pLevel, @Nullable GameType pGameType, Map<Stat<?>, MinMaxBounds.Ints> pStats, Object2BooleanMap<ResourceLocation> pRecipes, Map<ResourceLocation, PlayerPredicate.AdvancementPredicate> pAdvancements, EntityPredicate pLookingAt) {
+    PlayerPredicate(
+            MinMaxBounds.Ints pLevel,
+            @Nullable GameType pGameType,
+            Map<Stat<?>, MinMaxBounds.Ints> pStats,
+            Object2BooleanMap<ResourceLocation> pRecipes,
+            Map<ResourceLocation, PlayerPredicate.AdvancementPredicate> pAdvancements,
+            EntityPredicate pLookingAt) {
         this.level = pLevel;
         this.gameType = pGameType;
         this.stats = pStats;
@@ -109,9 +119,15 @@ public class PlayerPredicate implements EntitySubPredicate {
                 SectorVec3 eye = serverplayer.exactEyePosition();
                 Vec3 vec31 = serverplayer.getViewVector(1.0F);
                 SectorVec3 end = eye.add(vec31.x * 100.0D, vec31.y * 100.0D, vec31.z * 100.0D);
-                EntityHitResult entityhitresult = ProjectileUtil.getSectorEntityHitResult(serverplayer, eye, end, (p_156765_) -> {
-                    return !p_156765_.isSpectator();
-                }, 1.0D);
+                EntityHitResult entityhitresult =
+                        ProjectileUtil.getSectorEntityHitResult(
+                                serverplayer,
+                                eye,
+                                end,
+                                p_156765_ -> {
+                                    return !p_156765_.isSpectator();
+                                },
+                                1.0D);
                 if (entityhitresult == null || entityhitresult.getType() != HitResult.Type.ENTITY) {
                     return false;
                 }
@@ -274,8 +290,7 @@ public class PlayerPredicate implements EntitySubPredicate {
 
     public static class Builder {
         private MinMaxBounds.Ints level = MinMaxBounds.Ints.ANY;
-        @Nullable
-        private GameType gameType;
+        @Nullable private GameType gameType;
         private final Map<Stat<?>, MinMaxBounds.Ints> stats = Maps.newHashMap();
         private final Object2BooleanMap<ResourceLocation> recipes = new Object2BooleanOpenHashMap<>();
         private final Map<ResourceLocation, PlayerPredicate.AdvancementPredicate> advancements = Maps.newHashMap();

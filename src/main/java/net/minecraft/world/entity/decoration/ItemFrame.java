@@ -1,8 +1,7 @@
 package net.minecraft.world.entity.decoration;
 
 import com.mojang.logging.LogUtils;
-import java.util.OptionalInt;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -35,8 +34,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
+
+import java.util.OptionalInt;
+
+import javax.annotation.Nullable;
 
 public class ItemFrame extends HangingEntity {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -110,9 +114,8 @@ public class ItemFrame extends HangingEntity {
             d5 /= 32.0D;
             d6 /= 32.0D;
             net.minecraft.world.phys.SectorVec3 center = this.sectorPosition();
-            this.setBoundingBox(AABB.fromSectorBounds(new net.minecraft.world.phys.SectorAABB(center.blockX(), center.subX(), d2,
-                                                                                          center.blockZ(), center.subZ(), center.blockX(), center.subX(), d2, center.blockZ(), center.subZ())
-                            .inflate(d4, d5, d6)));
+            this.setBoundingBox(
+                    AABB.fromSectorBounds(new net.minecraft.world.phys.SectorAABB(center.blockX(), center.subX(), d2, center.blockZ(), center.subZ(), center.blockX(), center.subX(), d2, center.blockZ(), center.subZ()).inflate(d4, d5, d6)));
         }
     }
 
@@ -234,13 +237,14 @@ public class ItemFrame extends HangingEntity {
     }
 
     private void removeFramedMap(ItemStack pStack) {
-        this.getFramedMapId().ifPresent((p_218864_) -> {
-            MapItemSavedData mapitemsaveddata = MapItem.getSavedData(p_218864_, this.level);
-            if (mapitemsaveddata != null) {
-                mapitemsaveddata.removedFromFrame(this.pos, this.getId());
-                mapitemsaveddata.setDirty(true);
-            }
-        });
+        this.getFramedMapId()
+                .ifPresent(p_218864_ -> {
+                    MapItemSavedData mapitemsaveddata = MapItem.getSavedData(p_218864_, this.level);
+                    if (mapitemsaveddata != null) {
+                        mapitemsaveddata.removedFromFrame(this.pos, this.getId());
+                        mapitemsaveddata.setDirty(true);
+                    }
+                });
         pStack.setEntityRepresentation((Entity) null);
     }
 
@@ -290,16 +294,18 @@ public class ItemFrame extends HangingEntity {
     }
 
     public SlotAccess getSlot(int pSlot) {
-        return pSlot == 0 ? new SlotAccess() {
-            public ItemStack get() {
-                return ItemFrame.this.getItem();
-            }
+        return pSlot == 0
+                ? new SlotAccess() {
+                    public ItemStack get() {
+                        return ItemFrame.this.getItem();
+                    }
 
-            public boolean set(ItemStack p_149635_) {
-                ItemFrame.this.setItem(p_149635_);
-                return true;
-            }
-        } : super.getSlot(pSlot);
+                    public boolean set(ItemStack p_149635_) {
+                        ItemFrame.this.setItem(p_149635_);
+                        return true;
+                    }
+                }
+                : super.getSlot(pSlot);
     }
 
     public void onSyncedDataUpdated(EntityDataAccessor<?> pKey) {

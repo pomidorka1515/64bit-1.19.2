@@ -1,12 +1,12 @@
 package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import java.io.IOException;
-import java.util.Optional;
+
 import net.minecraft.Util;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.VillagerHeadModel;
@@ -26,15 +26,21 @@ import net.minecraft.world.entity.npc.VillagerType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.io.IOException;
+import java.util.Optional;
+
 @OnlyIn(Dist.CLIENT)
 public class VillagerProfessionLayer<T extends LivingEntity & VillagerDataHolder, M extends EntityModel<T> & VillagerHeadModel> extends RenderLayer<T, M> {
-    private static final Int2ObjectMap<ResourceLocation> LEVEL_LOCATIONS = Util.make(new Int2ObjectOpenHashMap<>(), (p_117657_) -> {
-        p_117657_.put(1, new ResourceLocation("stone"));
-        p_117657_.put(2, new ResourceLocation("iron"));
-        p_117657_.put(3, new ResourceLocation("gold"));
-        p_117657_.put(4, new ResourceLocation("emerald"));
-        p_117657_.put(5, new ResourceLocation("diamond"));
-    });
+    private static final Int2ObjectMap<ResourceLocation> LEVEL_LOCATIONS =
+            Util.make(
+                    new Int2ObjectOpenHashMap<>(),
+                    p_117657_ -> {
+                        p_117657_.put(1, new ResourceLocation("stone"));
+                        p_117657_.put(2, new ResourceLocation("iron"));
+                        p_117657_.put(3, new ResourceLocation("gold"));
+                        p_117657_.put(4, new ResourceLocation("emerald"));
+                        p_117657_.put(5, new ResourceLocation("diamond"));
+                    });
     private final Object2ObjectMap<VillagerType, VillagerMetaDataSection.Hat> typeHatCache = new Object2ObjectOpenHashMap<>();
     private final Object2ObjectMap<VillagerProfession, VillagerMetaDataSection.Hat> professionHatCache = new Object2ObjectOpenHashMap<>();
     private final ResourceManager resourceManager;
@@ -74,15 +80,19 @@ public class VillagerProfessionLayer<T extends LivingEntity & VillagerDataHolder
     }
 
     public <K> VillagerMetaDataSection.Hat getHatData(Object2ObjectMap<K, VillagerMetaDataSection.Hat> p_117659_, String p_117660_, DefaultedRegistry<K> p_117661_, K p_117662_) {
-        return p_117659_.computeIfAbsent(p_117662_, (p_234880_) -> {
-            return this.resourceManager.getResource(this.getResourceLocation(p_117660_, p_117661_.getKey(p_117662_))).flatMap((p_234875_) -> {
-                                                                                                                         try {
-                                                                                                                             return p_234875_.metadata().getSection(VillagerMetaDataSection.SERIALIZER).map(VillagerMetaDataSection::getHat);
-                                                                                                                         } catch (IOException ioexception) {
-                                                                                                                             return Optional.empty();
-                                                                                                                         }
-                                                                                                                     })
-                    .orElse(VillagerMetaDataSection.Hat.NONE);
-        });
+        return p_117659_.computeIfAbsent(
+                p_117662_,
+                p_234880_ -> {
+                    return this.resourceManager
+                            .getResource(this.getResourceLocation(p_117660_, p_117661_.getKey(p_117662_)))
+                            .flatMap(p_234875_ -> {
+                                try {
+                                    return p_234875_.metadata().getSection(VillagerMetaDataSection.SERIALIZER).map(VillagerMetaDataSection::getHat);
+                                } catch (IOException ioexception) {
+                                    return Optional.empty();
+                                }
+                            })
+                            .orElse(VillagerMetaDataSection.Hat.NONE);
+                });
     }
 }

@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
+
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -68,6 +69,13 @@ public abstract class ArrowRenderer<T extends AbstractArrow> extends EntityRende
     }
 
     public void vertex(Matrix4f p_113826_, Matrix3f p_113827_, VertexConsumer p_113828_, int p_113829_, int p_113830_, int p_113831_, float p_113832_, float p_113833_, int p_113834_, int p_113835_, int p_113836_, int p_113837_) {
-        p_113828_.vertex(p_113826_, (float) p_113829_, (float) p_113830_, (float) p_113831_).color(255, 255, 255, 255).uv(p_113832_, p_113833_).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(p_113837_).normal(p_113827_, (float) p_113834_, (float) p_113836_, (float) p_113835_).endVertex();
+        p_113828_
+                .vertex(p_113826_, (float) p_113829_, (float) p_113830_, (float) p_113831_)
+                .color(255, 255, 255, 255)
+                .uv(p_113832_, p_113833_)
+                .overlayCoords(OverlayTexture.NO_OVERLAY)
+                .uv2(p_113837_)
+                .normal(p_113827_, (float) p_113834_, (float) p_113836_, (float) p_113835_)
+                .endVertex();
     }
 }

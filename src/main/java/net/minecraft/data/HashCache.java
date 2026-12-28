@@ -3,6 +3,12 @@ package net.minecraft.data;
 import com.google.common.hash.HashCode;
 import com.google.common.hash.Hashing;
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.WorldVersion;
+
+import org.apache.commons.lang3.mutable.MutableInt;
+import org.slf4j.Logger;
+
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
@@ -18,10 +24,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Stream;
+
 import javax.annotation.Nullable;
-import net.minecraft.WorldVersion;
-import org.apache.commons.lang3.mutable.MutableInt;
-import org.slf4j.Logger;
 
 public class HashCache {
     static final Logger LOGGER = LogUtils.getLogger();
@@ -76,16 +80,18 @@ public class HashCache {
     }
 
     public CachedOutput getUpdater(DataProvider pProvider) {
-        return this.cachesToWrite.computeIfAbsent(pProvider, (p_236112_) -> {
-            HashCache.ProviderCache hashcache$providercache = this.existingCaches.get(p_236112_);
-            if (hashcache$providercache == null) {
-                throw new IllegalStateException("Provider not registered: " + p_236112_.getName());
-            } else {
-                HashCache.CacheUpdater hashcache$cacheupdater = new HashCache.CacheUpdater(this.versionId, hashcache$providercache);
-                this.existingCaches.put(p_236112_, hashcache$cacheupdater.newCache);
-                return hashcache$cacheupdater;
-            }
-        });
+        return this.cachesToWrite.computeIfAbsent(
+                pProvider,
+                p_236112_ -> {
+                    HashCache.ProviderCache hashcache$providercache = this.existingCaches.get(p_236112_);
+                    if (hashcache$providercache == null) {
+                        throw new IllegalStateException("Provider not registered: " + p_236112_.getName());
+                    } else {
+                        HashCache.CacheUpdater hashcache$cacheupdater = new HashCache.CacheUpdater(this.versionId, hashcache$providercache);
+                        this.existingCaches.put(p_236112_, hashcache$cacheupdater.newCache);
+                        return hashcache$cacheupdater;
+                    }
+                });
     }
 
     public void purgeStaleAndWrite() throws IOException {
@@ -96,16 +102,18 @@ public class HashCache {
             mutableint.add(p_236101_.writes);
         });
         Set<Path> set = new HashSet<>();
-        this.existingCaches.values().forEach((p_236097_) -> {
-            set.addAll(p_236097_.data().keySet());
-        });
+        this.existingCaches
+                .values()
+                .forEach(p_236097_ -> {
+                    set.addAll(p_236097_.data().keySet());
+                });
         set.add(this.rootDir.resolve("version.json"));
         MutableInt mutableint1 = new MutableInt();
         MutableInt mutableint2 = new MutableInt();
         Stream<Path> stream = Files.walk(this.rootDir);
 
         try {
-            stream.forEach((p_236106_) -> {
+            stream.forEach(p_236106_ -> {
                 if (!Files.isDirectory(p_236106_)) {
                     if (!this.cachePaths.contains(p_236106_)) {
                         mutableint1.increment();
@@ -196,10 +204,12 @@ public class HashCache {
                 String[] astring = s.substring("// ".length()).split("\t", 2);
                 String s1 = astring[0];
                 Map<Path, HashCode> map = new HashMap<>();
-                bufferedreader.lines().forEach((p_236149_) -> {
-                    int i = p_236149_.indexOf(32);
-                    map.put(p_236140_.resolve(p_236149_.substring(i + 1)), HashCode.fromString(p_236149_.substring(0, i)));
-                });
+                bufferedreader
+                        .lines()
+                        .forEach(p_236149_ -> {
+                            int i = p_236149_.indexOf(32);
+                            map.put(p_236140_.resolve(p_236149_.substring(i + 1)), HashCode.fromString(p_236149_.substring(0, i)));
+                        });
                 hashcache$providercache = new HashCache.ProviderCache(s1, Map.copyOf(map));
             } catch (Throwable throwable1) {
                 if (bufferedreader != null) {

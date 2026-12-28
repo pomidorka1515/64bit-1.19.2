@@ -1,8 +1,5 @@
 package net.minecraft.world.entity.monster;
 
-import java.time.LocalDate;
-import java.time.temporal.ChronoField;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvent;
@@ -46,19 +43,25 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
+import java.time.LocalDate;
+import java.time.temporal.ChronoField;
+
+import javax.annotation.Nullable;
+
 public abstract class AbstractSkeleton extends Monster implements RangedAttackMob {
     private final RangedBowAttackGoal<AbstractSkeleton> bowGoal = new RangedBowAttackGoal<>(this, 1.0D, 20, 15.0F);
-    private final MeleeAttackGoal meleeGoal = new MeleeAttackGoal(this, 1.2D, false) {
-        public void stop() {
-            super.stop();
-            AbstractSkeleton.this.setAggressive(false);
-        }
+    private final MeleeAttackGoal meleeGoal =
+            new MeleeAttackGoal(this, 1.2D, false) {
+                public void stop() {
+                    super.stop();
+                    AbstractSkeleton.this.setAggressive(false);
+                }
 
-        public void start() {
-            super.start();
-            AbstractSkeleton.this.setAggressive(true);
-        }
-    };
+                public void start() {
+                    super.start();
+                    AbstractSkeleton.this.setAggressive(true);
+                }
+            };
 
     protected AbstractSkeleton(EntityType<? extends AbstractSkeleton> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);

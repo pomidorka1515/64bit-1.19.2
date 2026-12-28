@@ -1,9 +1,7 @@
 package net.minecraft.world.entity.projectile;
 
 import com.mojang.logging.LogUtils;
-import java.util.Collections;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -42,7 +40,13 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+
 import org.slf4j.Logger;
+
+import java.util.Collections;
+import java.util.List;
+
+import javax.annotation.Nullable;
 
 public class FishingHook extends Projectile {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -58,8 +62,7 @@ public class FishingHook extends Projectile {
     private int timeUntilHooked;
     private float fishAngle;
     private boolean openWater = true;
-    @Nullable
-    private Entity hookedIn;
+    @Nullable private Entity hookedIn;
     private FishingHook.FishHookState currentState = FishingHook.FishHookState.FLYING;
     private final int luck;
     private final int lureSpeed;
@@ -122,8 +125,7 @@ public class FishingHook extends Projectile {
         return pDistance < 4096.0D;
     }
 
-    public void lerpTo(double pX, double pY, double pZ, float pYaw, float pPitch, int pPosRotationIncrements, boolean pTeleport) {
-    }
+    public void lerpTo(double pX, double pY, double pZ, float pYaw, float pPitch, int pPosRotationIncrements, boolean pTeleport) {}
 
     public void tick() {
         this.syncronizedRandom.setSeed(this.getUUID().getLeastSignificantBits() ^ this.level.getGameTime());
@@ -371,9 +373,11 @@ public class FishingHook extends Projectile {
     }
 
     private FishingHook.OpenWaterType getOpenWaterTypeForArea(BlockPos pFirstPos, BlockPos pSecondPos) {
-        return BlockPos.betweenClosedStream(pFirstPos, pSecondPos).map(this::getOpenWaterTypeForBlock).reduce((p_37139_, p_37140_) -> {
-                                                                                                       return p_37139_ == p_37140_ ? p_37139_ : FishingHook.OpenWaterType.INVALID;
-                                                                                                   })
+        return BlockPos.betweenClosedStream(pFirstPos, pSecondPos)
+                .map(this::getOpenWaterTypeForBlock)
+                .reduce((p_37139_, p_37140_) -> {
+                    return p_37139_ == p_37140_ ? p_37139_ : FishingHook.OpenWaterType.INVALID;
+                })
                 .orElse(FishingHook.OpenWaterType.INVALID);
     }
 
@@ -391,11 +395,9 @@ public class FishingHook extends Projectile {
         return this.openWater;
     }
 
-    public void addAdditionalSaveData(CompoundTag pCompound) {
-    }
+    public void addAdditionalSaveData(CompoundTag pCompound) {}
 
-    public void readAdditionalSaveData(CompoundTag pCompound) {
-    }
+    public void readAdditionalSaveData(CompoundTag pCompound) {}
 
     public int retrieve(ItemStack pStack) {
         Player player = this.getPlayerOwner();
@@ -407,7 +409,13 @@ public class FishingHook extends Projectile {
                 this.level.broadcastEntityEvent(this, (byte) 31);
                 i = this.hookedIn instanceof ItemEntity ? 3 : 5;
             } else if (this.nibble > 0) {
-                LootContext.Builder lootcontext$builder = (new LootContext.Builder((ServerLevel) this.level)).withParameter(LootContextParams.ORIGIN, new net.minecraft.world.phys.ExactVec3(this.sectorPosition())).withParameter(LootContextParams.TOOL, pStack).withParameter(LootContextParams.THIS_ENTITY, this).withRandom(this.random).withLuck((float) this.luck + player.getLuck());
+                LootContext.Builder lootcontext$builder =
+                        (new LootContext.Builder((ServerLevel) this.level))
+                                .withParameter(LootContextParams.ORIGIN, new net.minecraft.world.phys.ExactVec3(this.sectorPosition()))
+                                .withParameter(LootContextParams.TOOL, pStack)
+                                .withParameter(LootContextParams.THIS_ENTITY, this)
+                                .withRandom(this.random)
+                                .withLuck((float) this.luck + player.getLuck());
                 LootTable loottable = this.level.getServer().getLootTables().get(BuiltInLootTables.FISHING);
                 List<ItemStack> list = loottable.getRandomItems(lootcontext$builder.create(LootContextParamSets.FISHING));
                 CriteriaTriggers.FISHING_ROD_HOOKED.trigger((ServerPlayer) player, pStack, this, list);

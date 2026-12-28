@@ -2,6 +2,7 @@ package net.minecraft.world.item.crafting;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -23,9 +24,13 @@ public class SimpleCookingSerializer<T extends AbstractCookingRecipe> implements
         Ingredient ingredient = Ingredient.fromJson(jsonelement);
         String s1 = GsonHelper.getAsString(pJson, "result");
         ResourceLocation resourcelocation = new ResourceLocation(s1);
-        ItemStack itemstack = new ItemStack(Registry.ITEM.getOptional(resourcelocation).orElseThrow(() -> {
-            return new IllegalStateException("Item: " + s1 + " does not exist");
-        }));
+        ItemStack itemstack =
+                new ItemStack(
+                        Registry.ITEM
+                                .getOptional(resourcelocation)
+                                .orElseThrow(() -> {
+                                    return new IllegalStateException("Item: " + s1 + " does not exist");
+                                }));
         float f = GsonHelper.getAsFloat(pJson, "experience", 0.0F);
         int i = GsonHelper.getAsInt(pJson, "cookingtime", this.defaultCookingTime);
         return this.factory.create(pRecipeId, s, ingredient, itemstack, f, i);

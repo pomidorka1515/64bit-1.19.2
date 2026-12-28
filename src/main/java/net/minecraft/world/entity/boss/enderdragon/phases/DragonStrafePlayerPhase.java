@@ -1,7 +1,7 @@
 package net.minecraft.world.entity.boss.enderdragon.phases;
 
 import com.mojang.logging.LogUtils;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -11,18 +11,18 @@ import net.minecraft.world.entity.projectile.DragonFireball;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
+
 import org.slf4j.Logger;
+
+import javax.annotation.Nullable;
 
 public class DragonStrafePlayerPhase extends AbstractDragonPhaseInstance {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int FIREBALL_CHARGE_AMOUNT = 5;
     private int fireballCharge;
-    @Nullable
-    private Path currentPath;
-    @Nullable
-    private net.minecraft.world.phys.SectorVec3 targetLocation;
-    @Nullable
-    private LivingEntity attackTarget;
+    @Nullable private Path currentPath;
+    @Nullable private net.minecraft.world.phys.SectorVec3 targetLocation;
+    @Nullable private LivingEntity attackTarget;
     private boolean holdingPatternClockwise;
 
     public DragonStrafePlayerPhase(EnderDragon pDragon) {

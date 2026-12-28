@@ -2,9 +2,7 @@ package net.minecraft.world.level.levelgen.carver;
 
 import com.google.common.collect.ImmutableSet;
 import com.mojang.serialization.Codec;
-import java.util.Set;
-import java.util.function.Function;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -24,7 +22,13 @@ import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+
 import org.apache.commons.lang3.mutable.MutableBoolean;
+
+import java.util.Set;
+import java.util.function.Function;
+
+import javax.annotation.Nullable;
 
 public abstract class WorldCarver<C extends CarverConfiguration> {
     public static final WorldCarver<CaveCarverConfiguration> CAVE = register("cave", new CaveWorldCarver(CaveCarverConfiguration.CODEC));
@@ -64,17 +68,27 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
     }
 
     private static boolean needsLocalAxis(net.minecraft.core.Int1088 coordinate) {
-        return !coordinate.fitsLong()
-                || coordinate.lowLimb() < Long.MIN_VALUE + 144L || coordinate.lowLimb() > Long.MAX_VALUE - 144L;
+        return !coordinate.fitsLong() || coordinate.lowLimb() < Long.MIN_VALUE + 144L || coordinate.lowLimb() > Long.MAX_VALUE - 144L;
     }
 
     protected static double startCoordinate(ChunkPos source, ChunkPos target, int offset, boolean x) {
         if (!usesLocalFrame(target)) return (double) (x ? source.getBlockX(offset).lowLimb() : source.getBlockZ(offset).lowLimb());
-        return (x ? net.minecraft.world.level.WorldBounds.signedDifference(source.x(), target.x())
-                : net.minecraft.world.level.WorldBounds.signedDifference(source.z(), target.z())) * 16.0D + offset;
+        return (x ? net.minecraft.world.level.WorldBounds.signedDifference(source.x(), target.x()) : net.minecraft.world.level.WorldBounds.signedDifference(source.z(), target.z())) * 16.0D + offset;
     }
 
-    protected boolean carveEllipsoid(CarvingContext pContext, C pConfig, ChunkAccess pChunk, Function<BlockPos, Holder<Biome>> pBiomeAccessor, Aquifer pAquifer, double pX, double pY, double pZ, double pHorizontalRadius, double pVerticalRadius, CarvingMask pCarvingMask, WorldCarver.CarveSkipChecker pSkipChecker) {
+    protected boolean carveEllipsoid(
+            CarvingContext pContext,
+            C pConfig,
+            ChunkAccess pChunk,
+            Function<BlockPos, Holder<Biome>> pBiomeAccessor,
+            Aquifer pAquifer,
+            double pX,
+            double pY,
+            double pZ,
+            double pHorizontalRadius,
+            double pVerticalRadius,
+            CarvingMask pCarvingMask,
+            WorldCarver.CarveSkipChecker pSkipChecker) {
         ChunkPos chunkpos = pChunk.getPos();
         boolean local = usesLocalFrame(chunkpos);
         double d0 = local ? 8.0D : (double) chunkpos.getMiddleBlockX().lowLimb();
@@ -98,19 +112,34 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
             BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
             BlockPos.MutableBlockPos blockpos$mutableblockpos1 = new BlockPos.MutableBlockPos();
             // Aquifer sampling is synchronous; reuse this live limb view for the whole ellipsoid.
-            DensityFunction.FunctionContext aquiferContext = new DensityFunction.FunctionContext() {
-                public int blockXLimbCount() { return blockpos$mutableblockpos.xLimbCount(); }
-                public long blockXLimb(int index) { return blockpos$mutableblockpos.xLimb(index); }
-                public int blockY() { return blockpos$mutableblockpos.getY(); }
-                public int blockZLimbCount() { return blockpos$mutableblockpos.zLimbCount(); }
-                public long blockZLimb(int index) { return blockpos$mutableblockpos.zLimb(index); }
-            };
+            DensityFunction.FunctionContext aquiferContext =
+                    new DensityFunction.FunctionContext() {
+                        public int blockXLimbCount() {
+                            return blockpos$mutableblockpos.xLimbCount();
+                        }
 
-            for (long j2 = k;; j2 = WorldBounds.addBlockOffset(j2, 1L)) {
+                        public long blockXLimb(int index) {
+                            return blockpos$mutableblockpos.xLimb(index);
+                        }
+
+                        public int blockY() {
+                            return blockpos$mutableblockpos.getY();
+                        }
+
+                        public int blockZLimbCount() {
+                            return blockpos$mutableblockpos.zLimbCount();
+                        }
+
+                        public long blockZLimb(int index) {
+                            return blockpos$mutableblockpos.zLimb(index);
+                        }
+                    };
+
+            for (long j2 = k; ; j2 = WorldBounds.addBlockOffset(j2, 1L)) {
                 long k2 = local ? j2 : chunkpos.getBlockX(j2).lowLimb();
                 double d3 = ((double) k2 + 0.5D - pX) / pHorizontalRadius;
 
-                for (long l2 = l1;; l2 = WorldBounds.addBlockOffset(l2, 1L)) {
+                for (long l2 = l1; ; l2 = WorldBounds.addBlockOffset(l2, 1L)) {
                     long i3 = local ? l2 : chunkpos.getBlockZ(l2).lowLimb();
                     double d4 = ((double) i3 + 0.5D - pZ) / pHorizontalRadius;
                     if (!(d3 * d3 + d4 * d4 >= 1.0D)) {
@@ -142,7 +171,17 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
         }
     }
 
-    protected boolean carveBlock(CarvingContext pContext, C pConfig, ChunkAccess pChunk, Function<BlockPos, Holder<Biome>> pBiomeGetter, CarvingMask pCarvingMask, BlockPos.MutableBlockPos pPos, BlockPos.MutableBlockPos pCheckPos, Aquifer pAquifer, MutableBoolean pReachedSurface, DensityFunction.FunctionContext pAquiferContext) {
+    protected boolean carveBlock(
+            CarvingContext pContext,
+            C pConfig,
+            ChunkAccess pChunk,
+            Function<BlockPos, Holder<Biome>> pBiomeGetter,
+            CarvingMask pCarvingMask,
+            BlockPos.MutableBlockPos pPos,
+            BlockPos.MutableBlockPos pCheckPos,
+            Aquifer pAquifer,
+            MutableBoolean pReachedSurface,
+            DensityFunction.FunctionContext pAquiferContext) {
         BlockState blockstate = pChunk.getBlockState(pPos);
         if (blockstate.is(Blocks.GRASS_BLOCK) || blockstate.is(Blocks.MYCELIUM)) {
             pReachedSurface.setTrue();
@@ -163,12 +202,13 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
                 if (pReachedSurface.isTrue()) {
                     pCheckPos.setWithOffset(pPos, Direction.DOWN);
                     if (pChunk.getBlockState(pCheckPos).is(Blocks.DIRT)) {
-                        pContext.topMaterial(pBiomeGetter, pChunk, pCheckPos, !blockstate1.getFluidState().isEmpty()).ifPresent((p_190743_) -> {
-                            pChunk.setBlockState(pCheckPos, p_190743_, false);
-                            if (!p_190743_.getFluidState().isEmpty()) {
-                                pChunk.markPosForPostprocessing(pCheckPos);
-                            }
-                        });
+                        pContext.topMaterial(pBiomeGetter, pChunk, pCheckPos, !blockstate1.getFluidState().isEmpty())
+                                .ifPresent(p_190743_ -> {
+                                    pChunk.setBlockState(pCheckPos, p_190743_, false);
+                                    if (!p_190743_.getFluidState().isEmpty()) {
+                                        pChunk.markPosForPostprocessing(pCheckPos);
+                                    }
+                                });
                     }
                 }
 

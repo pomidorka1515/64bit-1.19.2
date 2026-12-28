@@ -1,8 +1,9 @@
 package net.minecraft.client;
 
-import javax.annotation.Nullable;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public record GuiMessageTag(int indicatorColor, @Nullable String logTag) {

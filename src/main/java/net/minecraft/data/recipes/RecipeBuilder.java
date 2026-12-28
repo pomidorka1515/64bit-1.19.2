@@ -1,12 +1,14 @@
 package net.minecraft.data.recipes;
 
-import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.advancements.CriterionTriggerInstance;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
+
+import java.util.function.Consumer;
+
+import javax.annotation.Nullable;
 
 public interface RecipeBuilder {
     ResourceLocation ROOT_RECIPE_ADVANCEMENT = new ResourceLocation("recipes/root");

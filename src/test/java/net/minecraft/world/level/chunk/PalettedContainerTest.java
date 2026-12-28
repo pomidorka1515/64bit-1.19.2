@@ -1,15 +1,11 @@
 package net.minecraft.world.level.chunk;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.mojang.serialization.Codec;
+
 import io.netty.buffer.Unpooled;
-import java.io.ByteArrayOutputStream;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.IdentityHashMap;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Random;
+
 import net.minecraft.core.IdMapper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
@@ -17,9 +13,17 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.LongArrayTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.FriendlyByteBuf;
+
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.io.ByteArrayOutputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
 
 class PalettedContainerTest {
     private static volatile Object packedSink;
@@ -31,9 +35,8 @@ class PalettedContainerTest {
         Object second = fixture.registry.byId(19);
         int[] ids = new int[4096];
         for (int i = 0; i < ids.length; ++i) ids[i] = i % 3;
-        PalettedContainer<Object> source = new PalettedContainer<>(fixture.registry, fixture.strategy,
-                fixture.strategy.getConfiguration(fixture.registry, 4),
-                new net.minecraft.util.SimpleBitStorage(4, ids.length, ids), List.of(first, second, first));
+        PalettedContainer<Object> source =
+                new PalettedContainer<>(fixture.registry, fixture.strategy, fixture.strategy.getConfiguration(fixture.registry, 4), new net.minecraft.util.SimpleBitStorage(4, ids.length, ids), List.of(first, second, first));
         var packed = source.pack(fixture.registry, fixture.strategy);
         assertEquals(List.of(first, second), packed.paletteEntries());
         int[] decoded = new int[ids.length];
@@ -53,39 +56,38 @@ class PalettedContainerTest {
                 PalettedContainer<Object> source = fixture.filled(fixture.values(entries, 91));
                 FriendlyByteBuf wire = new FriendlyByteBuf(Unpooled.wrappedBuffer(write(source)));
                 int runtimeBits = wire.readByte();
-                Palette<Object> palette = strategy.<Object>getConfiguration(fixture.registry, runtimeBits)
-                        .factory().create(runtimeBits, fixture.registry, (bits, value) -> 0, List.of());
+                Palette<Object> palette = strategy.<Object>getConfiguration(fixture.registry, runtimeBits).factory().create(runtimeBits, fixture.registry, (bits, value) -> 0, List.of());
                 palette.read(wire);
-                net.minecraft.util.BitStorage storage = runtimeBits == 0
-                        ? new net.minecraft.util.ZeroBitStorage(strategy.size())
-                        : new net.minecraft.util.SimpleBitStorage(runtimeBits, strategy.size());
+                net.minecraft.util.BitStorage storage = runtimeBits == 0 ? new net.minecraft.util.ZeroBitStorage(strategy.size()) : new net.minecraft.util.SimpleBitStorage(runtimeBits, strategy.size());
                 wire.readLongArray(storage.getRaw());
                 wire.release();
-                Runnable oldPack = () -> {
-                    HashMapPalette<Object> compact = new HashMapPalette<>(fixture.registry, storage.getBits(), (bits, value) -> 0);
-                    int[] values = new int[strategy.size()];
-                    storage.unpack(values);
-                    int previous = -1, mapped = -1;
-                    for (int i = 0; i < values.length; ++i) {
-                        int id = values[i];
-                        if (id != previous) {
-                            previous = id;
-                            mapped = compact.idFor(palette.valueFor(id));
-                        }
-                        values[i] = mapped;
-                    }
-                    int bits = strategy.calculateBitsForSerialization(fixture.registry, compact.getSize());
-                    var raw = bits == 0 ? java.util.Optional.<java.util.stream.LongStream>empty()
-                            : java.util.Optional.of(Arrays.stream(new net.minecraft.util.SimpleBitStorage(bits, strategy.size(), values).getRaw()));
-                    packedSink = new PalettedContainerRO.PackedData<>(compact.getEntries(), raw);
-                };
+                Runnable oldPack =
+                        () -> {
+                            HashMapPalette<Object> compact = new HashMapPalette<>(fixture.registry, storage.getBits(), (bits, value) -> 0);
+                            int[] values = new int[strategy.size()];
+                            storage.unpack(values);
+                            int previous = -1, mapped = -1;
+                            for (int i = 0; i < values.length; ++i) {
+                                int id = values[i];
+                                if (id != previous) {
+                                    previous = id;
+                                    mapped = compact.idFor(palette.valueFor(id));
+                                }
+                                values[i] = mapped;
+                            }
+                            int bits = strategy.calculateBitsForSerialization(fixture.registry, compact.getSize());
+                            var raw = bits == 0 ? java.util.Optional.<java.util.stream.LongStream>empty() : java.util.Optional.of(Arrays.stream(new net.minecraft.util.SimpleBitStorage(bits, strategy.size(), values).getRaw()));
+                            packedSink = new PalettedContainerRO.PackedData<>(compact.getEntries(), raw);
+                        };
                 Runnable newPack = () -> packedSink = source.pack(fixture.registry, strategy);
-                for (int i = 0; i < 4000; ++i) { oldPack.run(); newPack.run(); }
+                for (int i = 0; i < 4000; ++i) {
+                    oldPack.run();
+                    newPack.run();
+                }
                 double[] oldResult = measurePacking(oldPack, memory);
                 double[] newResult = measurePacking(newPack, memory);
                 assertTrue(newResult[1] < oldResult[1], "allocation regression");
-                System.out.printf("pack size=%d entries=%d: old %.0f ns %.0f B; new %.0f ns %.0f B%n",
-                        strategy.size(), entries, oldResult[0], oldResult[1], newResult[0], newResult[1]);
+                System.out.printf("pack size=%d entries=%d: old %.0f ns %.0f B; new %.0f ns %.0f B%n", strategy.size(), entries, oldResult[0], oldResult[1], newResult[0], newResult[1]);
             }
         }
     }
@@ -132,9 +134,7 @@ class PalettedContainerTest {
                 long x = index % fixture.side;
                 int y = index / (fixture.side * fixture.side);
                 long z = index / fixture.side % fixture.side;
-                Object previous = (step & 1) == 0
-                        ? container.getAndSet(x, y, z, value)
-                        : container.getAndSetUnchecked(x, y, z, value);
+                Object previous = (step & 1) == 0 ? container.getAndSet(x, y, z, value) : container.getAndSetUnchecked(x, y, z, value);
                 assertSame(oracle[index], previous);
                 oracle[index] = value;
                 if (step % 127 == 0 || step == 8191) {
@@ -168,39 +168,45 @@ class PalettedContainerTest {
 
     @Test
     void copyCanResizeFromZeroBitsWithoutChangingSource() {
-        assertAll(strategies().stream().map(strategy -> () -> {
-            IdMapper<Object> registry = registry();
-            PalettedContainer<Object> source = new PalettedContainer<>(registry, registry.byId(0), strategy);
-            PalettedContainer<Object> copy = source.copy();
-            copy.set(0, 0, 0, registry.byId(1));
-            assertSame(registry.byId(1), copy.get(0, 0, 0));
-            for (int i = 0; i < strategy.size(); ++i) {
-                assertSame(registry.byId(0), source.get(i), "source index " + i);
-                assertSame(registry.byId(i == 0 ? 1 : 0), copy.get(i), "copy index " + i);
-            }
-        }));
+        assertAll(
+                strategies().stream()
+                        .map(strategy ->
+                                () -> {
+                                    IdMapper<Object> registry = registry();
+                                    PalettedContainer<Object> source = new PalettedContainer<>(registry, registry.byId(0), strategy);
+                                    PalettedContainer<Object> copy = source.copy();
+                                    copy.set(0, 0, 0, registry.byId(1));
+                                    assertSame(registry.byId(1), copy.get(0, 0, 0));
+                                    for (int i = 0; i < strategy.size(); ++i) {
+                                        assertSame(registry.byId(0), source.get(i), "source index " + i);
+                                        assertSame(registry.byId(i == 0 ? 1 : 0), copy.get(i), "copy index " + i);
+                                    }
+                                }));
     }
 
     @Test
     void copyCanResizeFullLocalPaletteWithoutChangingEitherArrayOracle() {
-        assertAll(strategies().stream().map(strategy -> () -> {
-            IdMapper<Object> registry = registry();
-            PalettedContainer<Object> source = new PalettedContainer<>(registry, registry.byId(0), strategy);
-            int entries = strategy == PalettedContainer.Strategy.SECTION_STATES ? 16 : 2;
-            int side = strategy == PalettedContainer.Strategy.SECTION_STATES ? 16 : 4;
-            Object[] expected = new Object[strategy.size()];
-            Arrays.fill(expected, registry.byId(0));
-            for (int i = 1; i < entries; ++i) {
-                source.set(i % side, 0, i / side, registry.byId(i));
-                expected[i] = registry.byId(i);
-            }
-            PalettedContainer<Object> copy = source.copy();
-            copy.set(0, 0, 0, registry.byId(entries));
-            for (int i = 0; i < strategy.size(); ++i) {
-                assertSame(expected[i], source.get(i), "source index " + i);
-                assertSame(i == 0 ? registry.byId(entries) : expected[i], copy.get(i), "copy index " + i);
-            }
-        }));
+        assertAll(
+                strategies().stream()
+                        .map(strategy ->
+                                () -> {
+                                    IdMapper<Object> registry = registry();
+                                    PalettedContainer<Object> source = new PalettedContainer<>(registry, registry.byId(0), strategy);
+                                    int entries = strategy == PalettedContainer.Strategy.SECTION_STATES ? 16 : 2;
+                                    int side = strategy == PalettedContainer.Strategy.SECTION_STATES ? 16 : 4;
+                                    Object[] expected = new Object[strategy.size()];
+                                    Arrays.fill(expected, registry.byId(0));
+                                    for (int i = 1; i < entries; ++i) {
+                                        source.set(i % side, 0, i / side, registry.byId(i));
+                                        expected[i] = registry.byId(i);
+                                    }
+                                    PalettedContainer<Object> copy = source.copy();
+                                    copy.set(0, 0, 0, registry.byId(entries));
+                                    for (int i = 0; i < strategy.size(); ++i) {
+                                        assertSame(expected[i], source.get(i), "source index " + i);
+                                        assertSame(i == 0 ? registry.byId(entries) : expected[i], copy.get(i), "copy index " + i);
+                                    }
+                                }));
     }
 
     @Test
@@ -232,8 +238,7 @@ class PalettedContainerTest {
                     assertArrayEquals(expected, write(target));
                     // Reading into a copy must not mutate the original, even at zero bits.
                     PalettedContainer<Object> copy = target.copy();
-                    FriendlyByteBuf replacement = new FriendlyByteBuf(Unpooled.wrappedBuffer(
-                            fixture.wire(fixture.values(entries, offset + 1), entries)));
+                    FriendlyByteBuf replacement = new FriendlyByteBuf(Unpooled.wrappedBuffer(fixture.wire(fixture.values(entries, offset + 1), entries)));
                     try {
                         copy.read(replacement);
                         assertEquals(0, replacement.readableBytes());
@@ -251,8 +256,7 @@ class PalettedContainerTest {
     void packedSaveLayoutAndCodecRoundTripsMatchIndependentOracle() {
         for (PalettedContainer.Strategy strategy : strategies()) {
             Fixture fixture = new Fixture(strategy);
-            Codec<PalettedContainer<Object>> codec = PalettedContainer.codecRW(fixture.registry,
-                    Codec.INT.xmap(fixture.registry::byId, fixture.registry::getId), strategy, fixture.registry.byId(0));
+            Codec<PalettedContainer<Object>> codec = PalettedContainer.codecRW(fixture.registry, Codec.INT.xmap(fixture.registry::byId, fixture.registry::getId), strategy, fixture.registry.byId(0));
             for (int entries : new int[] {1, 2, 8, 9, 16, 17, 32, 33, 256, 257, 511}) {
                 if (entries > strategy.size()) {
                     continue;
@@ -260,8 +264,7 @@ class PalettedContainerTest {
                 Object[] oracle = fixture.values(entries, 91);
                 PalettedContainer<Object> source = fixture.filled(oracle);
                 List<Object> palette = palette(oracle);
-                int bits = entries == 1 ? 0 : strategy == PalettedContainer.Strategy.SECTION_STATES
-                        ? Math.max(4, bits(entries)) : bits(entries);
+                int bits = entries == 1 ? 0 : strategy == PalettedContainer.Strategy.SECTION_STATES ? Math.max(4, bits(entries)) : bits(entries);
                 long[] raw = pack(oracle, palette, fixture.registry, bits, false);
                 PalettedContainerRO.PackedData<Object> packed = source.pack(fixture.registry, strategy);
                 assertEquals(palette, packed.paletteEntries());

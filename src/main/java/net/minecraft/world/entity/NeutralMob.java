@@ -1,13 +1,15 @@
 package net.minecraft.world.entity;
 
-import java.util.Objects;
-import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+
+import java.util.Objects;
+import java.util.UUID;
+
+import javax.annotation.Nullable;
 
 public interface NeutralMob {
     String TAG_ANGER_TIME = "AngerTime";

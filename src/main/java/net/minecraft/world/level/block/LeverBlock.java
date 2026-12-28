@@ -19,8 +19,8 @@ import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -104,10 +104,17 @@ public class LeverBlock extends FaceAttachedHorizontalDirectionalBlock {
     private static void makeParticle(BlockState pState, LevelAccessor pLevel, BlockPos pPos, float pAlpha) {
         Direction direction = pState.getValue(FACING).getOpposite();
         Direction direction1 = getConnectedDirection(pState).getOpposite();
-        pLevel.addParticle(new DustParticleOptions(DustParticleOptions.REDSTONE_PARTICLE_COLOR, pAlpha),
-                SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D + 0.1D * (double) direction.getStepX() + 0.2D * (double) direction1.getStepX(), (double) pPos.getY() + 0.5D + 0.1D * (double) direction.getStepY() + 0.2D * (double) direction1.getStepY(),
-                        pPos.getZ(), 0.5D + 0.1D * (double) direction.getStepZ() + 0.2D * (double) direction1.getStepZ()),
-                0.0D, 0.0D, 0.0D);
+        pLevel.addParticle(
+                new DustParticleOptions(DustParticleOptions.REDSTONE_PARTICLE_COLOR, pAlpha),
+                SectorVec3.fromBlockAndFraction(
+                        pPos.getX(),
+                        0.5D + 0.1D * (double) direction.getStepX() + 0.2D * (double) direction1.getStepX(),
+                        (double) pPos.getY() + 0.5D + 0.1D * (double) direction.getStepY() + 0.2D * (double) direction1.getStepY(),
+                        pPos.getZ(),
+                        0.5D + 0.1D * (double) direction.getStepZ() + 0.2D * (double) direction1.getStepZ()),
+                0.0D,
+                0.0D,
+                0.0D);
     }
 
     public void animateTick(BlockState pState, Level pLevel, BlockPos pPos, RandomSource pRandom) {

@@ -5,6 +5,13 @@ import com.google.common.collect.Table;
 import com.google.common.primitives.UnsignedLong;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+
+import org.slf4j.Logger;
+
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
@@ -12,10 +19,6 @@ import java.util.PriorityQueue;
 import java.util.Queue;
 import java.util.Set;
 import java.util.stream.Stream;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
-import org.slf4j.Logger;
 
 public class TimerQueue<T> {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -28,10 +31,11 @@ public class TimerQueue<T> {
     private final Table<String, Long, TimerQueue.Event<T>> events = HashBasedTable.create();
 
     private static <T> Comparator<TimerQueue.Event<T>> createComparator() {
-        return Comparator.<TimerQueue.Event<T>>comparingLong((p_82272_) -> {
-                             return p_82272_.triggerTime;
-                         })
-                .thenComparing((p_82269_) -> {
+        return Comparator.<TimerQueue.Event<T>>comparingLong(
+                        p_82272_ -> {
+                            return p_82272_.triggerTime;
+                        })
+                .thenComparing(p_82269_ -> {
                     return p_82269_.sequentialId;
                 });
     }
@@ -41,7 +45,7 @@ public class TimerQueue<T> {
         this.queue.clear();
         this.events.clear();
         this.sequentialId = UnsignedLong.ZERO;
-        p_82250_.forEach((p_82253_) -> {
+        p_82250_.forEach(p_82253_ -> {
             if (!(p_82253_.getValue() instanceof CompoundTag)) {
                 LOGGER.warn("Invalid format of events: {}", (Object) p_82253_);
             } else {

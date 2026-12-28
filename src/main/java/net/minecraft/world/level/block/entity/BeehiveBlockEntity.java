@@ -1,10 +1,7 @@
 package net.minecraft.world.level.block.entity;
 
 import com.google.common.collect.Lists;
-import java.util.Arrays;
-import java.util.Iterator;
-import java.util.List;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -27,6 +24,12 @@ import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 
+import java.util.Arrays;
+import java.util.Iterator;
+import java.util.List;
+
+import javax.annotation.Nullable;
+
 public class BeehiveBlockEntity extends BlockEntity {
     public static final String TAG_FLOWER_POS = "FlowerPos";
     public static final String MIN_OCCUPATION_TICKS = "MinOccupationTicks";
@@ -34,14 +37,41 @@ public class BeehiveBlockEntity extends BlockEntity {
     public static final String TICKS_IN_HIVE = "TicksInHive";
     public static final String HAS_NECTAR = "HasNectar";
     public static final String BEES = "Bees";
-    private static final List<String> IGNORED_BEE_TAGS = Arrays.asList("Air", "ArmorDropChances", "ArmorItems", "Brain", "CanPickUpLoot", "DeathTime", "FallDistance", "FallFlying", "Fire", "HandDropChances", "HandItems", "HurtByTimestamp", "HurtTime", "LeftHanded", "Motion", "NoGravity", "OnGround", "PortalCooldown", "Pos", "Rotation", "CannotEnterHiveTicks", "TicksSincePollination", "CropsGrownSincePollination", "HivePos", "Passengers", "Leash", "UUID");
+    private static final List<String> IGNORED_BEE_TAGS =
+            Arrays.asList(
+                    "Air",
+                    "ArmorDropChances",
+                    "ArmorItems",
+                    "Brain",
+                    "CanPickUpLoot",
+                    "DeathTime",
+                    "FallDistance",
+                    "FallFlying",
+                    "Fire",
+                    "HandDropChances",
+                    "HandItems",
+                    "HurtByTimestamp",
+                    "HurtTime",
+                    "LeftHanded",
+                    "Motion",
+                    "NoGravity",
+                    "OnGround",
+                    "PortalCooldown",
+                    "Pos",
+                    "Rotation",
+                    "CannotEnterHiveTicks",
+                    "TicksSincePollination",
+                    "CropsGrownSincePollination",
+                    "HivePos",
+                    "Passengers",
+                    "Leash",
+                    "UUID");
     public static final int MAX_OCCUPANTS = 3;
     private static final int MIN_TICKS_BEFORE_REENTERING_HIVE = 400;
     private static final int MIN_OCCUPATION_TICKS_NECTAR = 2400;
     public static final int MIN_OCCUPATION_TICKS_NECTARLESS = 600;
     private final List<BeehiveBlockEntity.BeeData> stored = Lists.newArrayList();
-    @Nullable
-    private BlockPos savedFlowerPos;
+    @Nullable private BlockPos savedFlowerPos;
 
     public BeehiveBlockEntity(BlockPos pPos, BlockState pBlockState) {
         super(BlockEntityType.BEEHIVE, pPos, pBlockState);
@@ -97,7 +127,7 @@ public class BeehiveBlockEntity extends BlockEntity {
 
     private List<Entity> releaseAllOccupants(BlockState pState, BeehiveBlockEntity.BeeReleaseStatus pReleaseStatus) {
         List<Entity> list = Lists.newArrayList();
-        this.stored.removeIf((p_58766_) -> {
+        this.stored.removeIf(p_58766_ -> {
             return releaseOccupant(this.level, this.worldPosition, pState, p_58766_, list, pReleaseStatus, this.savedFlowerPos);
         });
         if (!list.isEmpty()) {
@@ -154,7 +184,8 @@ public class BeehiveBlockEntity extends BlockEntity {
         this.stored.add(new BeehiveBlockEntity.BeeData(pEntityData, pTicksInHive, pHasNectar ? 2400 : 600));
     }
 
-    private static boolean releaseOccupant(Level pLevel, BlockPos pPos, BlockState pState, BeehiveBlockEntity.BeeData pData, @Nullable List<Entity> pStoredInHives, BeehiveBlockEntity.BeeReleaseStatus pReleaseStatus, @Nullable BlockPos pSavedFlowerPos) {
+    private static boolean releaseOccupant(
+            Level pLevel, BlockPos pPos, BlockState pState, BeehiveBlockEntity.BeeData pData, @Nullable List<Entity> pStoredInHives, BeehiveBlockEntity.BeeReleaseStatus pReleaseStatus, @Nullable BlockPos pSavedFlowerPos) {
         if ((pLevel.isNight() || pLevel.isRaining()) && pReleaseStatus != BeehiveBlockEntity.BeeReleaseStatus.EMERGENCY) {
             return false;
         } else {
@@ -169,9 +200,13 @@ public class BeehiveBlockEntity extends BlockEntity {
             if (flag && pReleaseStatus != BeehiveBlockEntity.BeeReleaseStatus.EMERGENCY) {
                 return false;
             } else {
-                Entity entity = EntityType.loadEntityRecursive(compoundtag, pLevel, (p_58740_) -> {
-                    return p_58740_;
-                });
+                Entity entity =
+                        EntityType.loadEntityRecursive(
+                                compoundtag,
+                                pLevel,
+                                p_58740_ -> {
+                                    return p_58740_;
+                                });
                 if (entity != null) {
                     if (!entity.getType().is(EntityTypeTags.BEEHIVE_INHABITORS)) {
                         return false;
@@ -184,9 +219,11 @@ public class BeehiveBlockEntity extends BlockEntity {
 
                             if (pReleaseStatus == BeehiveBlockEntity.BeeReleaseStatus.HONEY_DELIVERED) {
                                 bee.dropOffNectar();
-                                if (pState.is(BlockTags.BEEHIVES, (p_202037_) -> {
-                                        return p_202037_.hasProperty(BeehiveBlock.HONEY_LEVEL);
-                                    })) {
+                                if (pState.is(
+                                        BlockTags.BEEHIVES,
+                                        p_202037_ -> {
+                                            return p_202037_.hasProperty(BeehiveBlock.HONEY_LEVEL);
+                                        })) {
                                     int i = getHoneyLevel(pState);
                                     if (i < 5) {
                                         int j = pLevel.random.nextInt(100) == 0 ? 2 : 1;
@@ -264,7 +301,8 @@ public class BeehiveBlockEntity extends BlockEntity {
         for (Iterator<BeehiveBlockEntity.BeeData> iterator = pData.iterator(); iterator.hasNext(); ++beehiveblockentity$beedata.ticksInHive) {
             beehiveblockentity$beedata = iterator.next();
             if (beehiveblockentity$beedata.ticksInHive > beehiveblockentity$beedata.minOccupationTicks) {
-                BeehiveBlockEntity.BeeReleaseStatus beehiveblockentity$beereleasestatus = beehiveblockentity$beedata.entityData.getBoolean("HasNectar") ? BeehiveBlockEntity.BeeReleaseStatus.HONEY_DELIVERED : BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED;
+                BeehiveBlockEntity.BeeReleaseStatus beehiveblockentity$beereleasestatus =
+                        beehiveblockentity$beedata.entityData.getBoolean("HasNectar") ? BeehiveBlockEntity.BeeReleaseStatus.HONEY_DELIVERED : BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED;
                 if (releaseOccupant(pLevel, pPos, pState, beehiveblockentity$beedata, (List<Entity>) null, beehiveblockentity$beereleasestatus, pSavedFlowerPos)) {
                     flag = true;
                     iterator.remove();

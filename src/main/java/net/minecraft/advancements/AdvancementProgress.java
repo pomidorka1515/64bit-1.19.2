@@ -9,15 +9,18 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
+
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.util.GsonHelper;
+
 import java.lang.reflect.Type;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
 import javax.annotation.Nullable;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.util.GsonHelper;
 
 public class AdvancementProgress implements Comparable<AdvancementProgress> {
     final Map<String, CriterionProgress> criteria;
@@ -33,9 +36,11 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
 
     public void update(Map<String, Criterion> pCriteria, String[][] pRequirements) {
         Set<String> set = pCriteria.keySet();
-        this.criteria.entrySet().removeIf((p_8203_) -> {
-            return !set.contains(p_8203_.getKey());
-        });
+        this.criteria
+                .entrySet()
+                .removeIf(p_8203_ -> {
+                    return !set.contains(p_8203_.getKey());
+                });
 
         for (String s : set) {
             if (!this.criteria.containsKey(s)) {
@@ -105,9 +110,12 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
     }
 
     public void serializeToNetwork(FriendlyByteBuf pBuffer) {
-        pBuffer.writeMap(this.criteria, FriendlyByteBuf::writeUtf, (p_144360_, p_144361_) -> {
-            p_144361_.serializeToNetwork(p_144360_);
-        });
+        pBuffer.writeMap(
+                this.criteria,
+                FriendlyByteBuf::writeUtf,
+                (p_144360_, p_144361_) -> {
+                    p_144361_.serializeToNetwork(p_144360_);
+                });
     }
 
     public static AdvancementProgress fromNetwork(FriendlyByteBuf pBuffer) {

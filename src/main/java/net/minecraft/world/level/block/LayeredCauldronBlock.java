@@ -1,7 +1,5 @@
 package net.minecraft.world.level.block;
 
-import java.util.Map;
-import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.world.entity.Entity;
@@ -17,18 +15,23 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
+import java.util.Map;
+import java.util.function.Predicate;
+
 public class LayeredCauldronBlock extends AbstractCauldronBlock {
     public static final int MIN_FILL_LEVEL = 1;
     public static final int MAX_FILL_LEVEL = 3;
     public static final IntegerProperty LEVEL = BlockStateProperties.LEVEL_CAULDRON;
     private static final int BASE_CONTENT_HEIGHT = 6;
     private static final double HEIGHT_PER_LEVEL = 3.0D;
-    public static final Predicate<Biome.Precipitation> RAIN = (p_153553_) -> {
-        return p_153553_ == Biome.Precipitation.RAIN;
-    };
-    public static final Predicate<Biome.Precipitation> SNOW = (p_153526_) -> {
-        return p_153526_ == Biome.Precipitation.SNOW;
-    };
+    public static final Predicate<Biome.Precipitation> RAIN =
+            p_153553_ -> {
+                return p_153553_ == Biome.Precipitation.RAIN;
+            };
+    public static final Predicate<Biome.Precipitation> SNOW =
+            p_153526_ -> {
+                return p_153526_ == Biome.Precipitation.SNOW;
+            };
     private final Predicate<Biome.Precipitation> fillPredicate;
 
     public LayeredCauldronBlock(BlockBehaviour.Properties pProperties, Predicate<Biome.Precipitation> pFillPredicate, Map<Item, CauldronInteraction> pInteractions) {

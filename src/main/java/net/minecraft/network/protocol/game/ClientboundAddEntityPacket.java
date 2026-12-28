@@ -1,8 +1,6 @@
 package net.minecraft.network.protocol.game;
 
-import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
@@ -12,6 +10,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.UUID;
 
 public class ClientboundAddEntityPacket implements Packet<ClientGamePacketListener> {
     private static final double MAGICAL_QUANTIZATION = 8000.0D;
@@ -34,8 +34,16 @@ public class ClientboundAddEntityPacket implements Packet<ClientGamePacketListen
     }
 
     public ClientboundAddEntityPacket(LivingEntity pLivingEntity, int pData) {
-        this(pLivingEntity.getId(), pLivingEntity.getUUID(), pLivingEntity.exactPosition(), pLivingEntity.getXRot(), pLivingEntity.getYRot(),
-                pLivingEntity.getType(), pData, pLivingEntity.getDeltaMovement(), (double) pLivingEntity.yHeadRot);
+        this(
+                pLivingEntity.getId(),
+                pLivingEntity.getUUID(),
+                pLivingEntity.exactPosition(),
+                pLivingEntity.getXRot(),
+                pLivingEntity.getYRot(),
+                pLivingEntity.getType(),
+                pData,
+                pLivingEntity.getDeltaMovement(),
+                (double) pLivingEntity.yHeadRot);
     }
 
     public ClientboundAddEntityPacket(Entity pEntity) {
@@ -43,17 +51,14 @@ public class ClientboundAddEntityPacket implements Packet<ClientGamePacketListen
     }
 
     public ClientboundAddEntityPacket(Entity pEntity, int pData) {
-        this(pEntity.getId(), pEntity.getUUID(), pEntity.exactPosition(), pEntity.getXRot(), pEntity.getYRot(),
-                pEntity.getType(), pData, pEntity.getDeltaMovement(), 0.0D);
+        this(pEntity.getId(), pEntity.getUUID(), pEntity.exactPosition(), pEntity.getXRot(), pEntity.getYRot(), pEntity.getType(), pData, pEntity.getDeltaMovement(), 0.0D);
     }
 
     public ClientboundAddEntityPacket(Entity pEntity, int pData, BlockPos pPos) {
-        this(pEntity.getId(), pEntity.getUUID(), SectorVec3.fromBlockAndFraction(pPos.getX(), 0.0D, (double) pPos.getY(), pPos.getZ(), 0.0D), pEntity.getXRot(), pEntity.getYRot(),
-                pEntity.getType(), pData, pEntity.getDeltaMovement(), 0.0D);
+        this(pEntity.getId(), pEntity.getUUID(), SectorVec3.fromBlockAndFraction(pPos.getX(), 0.0D, (double) pPos.getY(), pPos.getZ(), 0.0D), pEntity.getXRot(), pEntity.getYRot(), pEntity.getType(), pData, pEntity.getDeltaMovement(), 0.0D);
     }
 
-    public ClientboundAddEntityPacket(int id, UUID uuid, SectorVec3 position, float xRot, float yRot, EntityType<?> type,
-            int data, Vec3 velocity, double yHeadRot) {
+    public ClientboundAddEntityPacket(int id, UUID uuid, SectorVec3 position, float xRot, float yRot, EntityType<?> type, int data, Vec3 velocity, double yHeadRot) {
         this.id = id;
         this.uuid = uuid;
         this.type = type;

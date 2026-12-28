@@ -5,24 +5,26 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Queues;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import java.util.Collection;
-import java.util.Deque;
-import java.util.List;
-import java.util.Optional;
-import javax.annotation.Nullable;
+
 import net.minecraft.commands.CommandFunction;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.GameRules;
 
+import java.util.Collection;
+import java.util.Deque;
+import java.util.List;
+import java.util.Optional;
+
+import javax.annotation.Nullable;
+
 public class ServerFunctionManager {
     private static final Component NO_RECURSIVE_TRACES = Component.translatable("commands.debug.function.noRecursion");
     private static final ResourceLocation TICK_FUNCTION_TAG = new ResourceLocation("tick");
     private static final ResourceLocation LOAD_FUNCTION_TAG = new ResourceLocation("load");
     final MinecraftServer server;
-    @Nullable
-    private ServerFunctionManager.ExecutionContext context;
+    @Nullable private ServerFunctionManager.ExecutionContext context;
     private List<CommandFunction> ticking = ImmutableList.of();
     private boolean postReload;
     private ServerFunctionLibrary library;
@@ -118,8 +120,7 @@ public class ServerFunctionManager {
 
     class ExecutionContext {
         private int depth;
-        @Nullable
-        private final ServerFunctionManager.TraceCallbacks tracer;
+        @Nullable private final ServerFunctionManager.TraceCallbacks tracer;
         private final Deque<ServerFunctionManager.QueuedCommand> commandQueue = Queues.newArrayDeque();
         private final List<ServerFunctionManager.QueuedCommand> nestedCalls = Lists.newArrayList();
 

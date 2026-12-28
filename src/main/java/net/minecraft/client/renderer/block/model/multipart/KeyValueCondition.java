@@ -2,17 +2,19 @@ package net.minecraft.client.renderer.block.model.multipart;
 
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Splitter;
-import java.util.List;
-import java.util.Locale;
-import java.util.Optional;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
+
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 @OnlyIn(Dist.CLIENT)
 public class KeyValueCondition implements Condition {
@@ -44,15 +46,19 @@ public class KeyValueCondition implements Condition {
                 if (list.size() == 1) {
                     predicate = this.getBlockStatePredicate(pDefinition, property, s);
                 } else {
-                    List<Predicate<BlockState>> list1 = list.stream().map((p_111958_) -> {
-                                                                         return this.getBlockStatePredicate(pDefinition, property, p_111958_);
-                                                                     })
-                                                                .collect(Collectors.toList());
-                    predicate = (p_111954_) -> {
-                        return list1.stream().anyMatch((p_173509_) -> {
-                            return p_173509_.test(p_111954_);
-                        });
-                    };
+                    List<Predicate<BlockState>> list1 =
+                            list.stream()
+                                    .map(p_111958_ -> {
+                                        return this.getBlockStatePredicate(pDefinition, property, p_111958_);
+                                    })
+                                    .collect(Collectors.toList());
+                    predicate =
+                            p_111954_ -> {
+                                return list1.stream()
+                                        .anyMatch(p_173509_ -> {
+                                            return p_173509_.test(p_111954_);
+                                        });
+                            };
                 }
 
                 return flag ? predicate.negate() : predicate;
@@ -65,7 +71,7 @@ public class KeyValueCondition implements Condition {
         if (!optional.isPresent()) {
             throw new RuntimeException(String.format(Locale.ROOT, "Unknown value '%s' for property '%s' on '%s' in '%s'", pValue, this.key, pDefinition.getOwner(), this.value));
         } else {
-            return (p_111951_) -> {
+            return p_111951_ -> {
                 return p_111951_.getValue(pProperty).equals(optional.get());
             };
         }

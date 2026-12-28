@@ -1,12 +1,13 @@
 package net.minecraft.world.entity.ai.behavior;
 
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 import net.minecraft.world.phys.SectorVec3;
+
+import java.util.Optional;
 
 public class EntityTracker implements PositionTracker {
     private final Entity entity;
@@ -18,9 +19,7 @@ public class EntityTracker implements PositionTracker {
     }
 
     public SectorVec3 currentExactPosition() {
-        return this.trackEyeHeight
-                ? this.entity.sectorPosition().add(0.0D, (double) this.entity.getEyeHeight(), 0.0D)
-                : this.entity.sectorPosition();
+        return this.trackEyeHeight ? this.entity.sectorPosition().add(0.0D, (double) this.entity.getEyeHeight(), 0.0D) : this.entity.sectorPosition();
     }
 
     public BlockPos currentBlockPosition() {

@@ -1,9 +1,10 @@
 package net.minecraft.network.chat.contents;
 
-import java.util.Optional;
 import net.minecraft.network.chat.ComponentContents;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
+
+import java.util.Optional;
 
 public record LiteralContents(String text) implements ComponentContents {
     public <T> Optional<T> visit(FormattedText.ContentConsumer<T> p_237373_) {

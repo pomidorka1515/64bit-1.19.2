@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.structure.templatesystem;
 
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.Registry;
 
 public interface RuleTestType<P extends RuleTest> {
@@ -14,8 +15,11 @@ public interface RuleTestType<P extends RuleTest> {
     Codec<P> codec();
 
     static <P extends RuleTest> RuleTestType<P> register(String pName, Codec<P> pCodec) {
-        return Registry.register(Registry.RULE_TEST, pName, () -> {
-            return pCodec;
-        });
+        return Registry.register(
+                Registry.RULE_TEST,
+                pName,
+                () -> {
+                    return pCodec;
+                });
     }
 }

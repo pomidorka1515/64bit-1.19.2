@@ -1,11 +1,12 @@
 package net.minecraft.world.level.chunk.storage;
 
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.ChunkPos;
+
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.level.ChunkPos;
 
 public class ChunkStorage implements AutoCloseable {
     private final IOWorker worker;

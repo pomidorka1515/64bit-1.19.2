@@ -10,10 +10,7 @@ import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.CompletableFuture;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -30,84 +27,229 @@ import net.minecraft.world.scores.Score;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+
 public class ScoreboardCommand {
     private static final SimpleCommandExceptionType ERROR_OBJECTIVE_ALREADY_EXISTS = new SimpleCommandExceptionType(Component.translatable("commands.scoreboard.objectives.add.duplicate"));
     private static final SimpleCommandExceptionType ERROR_DISPLAY_SLOT_ALREADY_EMPTY = new SimpleCommandExceptionType(Component.translatable("commands.scoreboard.objectives.display.alreadyEmpty"));
     private static final SimpleCommandExceptionType ERROR_DISPLAY_SLOT_ALREADY_SET = new SimpleCommandExceptionType(Component.translatable("commands.scoreboard.objectives.display.alreadySet"));
     private static final SimpleCommandExceptionType ERROR_TRIGGER_ALREADY_ENABLED = new SimpleCommandExceptionType(Component.translatable("commands.scoreboard.players.enable.failed"));
     private static final SimpleCommandExceptionType ERROR_NOT_TRIGGER = new SimpleCommandExceptionType(Component.translatable("commands.scoreboard.players.enable.invalid"));
-    private static final Dynamic2CommandExceptionType ERROR_NO_VALUE = new Dynamic2CommandExceptionType((p_138534_, p_138535_) -> {
-        return Component.translatable("commands.scoreboard.players.get.null", p_138534_, p_138535_);
-    });
+    private static final Dynamic2CommandExceptionType ERROR_NO_VALUE =
+            new Dynamic2CommandExceptionType((p_138534_, p_138535_) -> {
+                return Component.translatable("commands.scoreboard.players.get.null", p_138534_, p_138535_);
+            });
 
     public static void register(CommandDispatcher<CommandSourceStack> pDispatcher) {
-        pDispatcher.register(Commands.literal("scoreboard").requires((p_138552_) -> {
-                                                             return p_138552_.hasPermission(2);
-                                                         })
-                        .then(Commands.literal("objectives").then(Commands.literal("list").executes((p_138585_) -> {
-                                                                return listObjectives(p_138585_.getSource());
-                                                            }))
-                                        .then(Commands.literal("add").then(Commands.argument("objective", StringArgumentType.word()).then(Commands.argument("criteria", ObjectiveCriteriaArgument.criteria()).executes((p_138583_) -> {
-                                                                                                                                                                                                                 return addObjective(p_138583_.getSource(), StringArgumentType.getString(p_138583_, "objective"), ObjectiveCriteriaArgument.getCriteria(p_138583_, "criteria"), Component.literal(StringArgumentType.getString(p_138583_, "objective")));
-                                                                                                                                                                                                             })
-                                                        .then(Commands.argument("displayName", ComponentArgument.textComponent()).executes((p_138581_) -> {
-                                                            return addObjective(p_138581_.getSource(), StringArgumentType.getString(p_138581_, "objective"), ObjectiveCriteriaArgument.getCriteria(p_138581_, "criteria"), ComponentArgument.getComponent(p_138581_, "displayName"));
-                                                        })))))
-                                        .then(Commands.literal("modify").then(Commands.argument("objective", ObjectiveArgument.objective()).then(Commands.literal("displayname").then(Commands.argument("displayName", ComponentArgument.textComponent()).executes((p_138579_) -> {
-                                                                                                                                               return setDisplayName(p_138579_.getSource(), ObjectiveArgument.getObjective(p_138579_, "objective"), ComponentArgument.getComponent(p_138579_, "displayName"));
-                                                                                                                                           })))
-                                                        .then(createRenderTypeModify())))
-                                        .then(Commands.literal("remove").then(Commands.argument("objective", ObjectiveArgument.objective()).executes((p_138577_) -> {
-                                            return removeObjective(p_138577_.getSource(), ObjectiveArgument.getObjective(p_138577_, "objective"));
-                                        })))
-                                        .then(Commands.literal("setdisplay").then(Commands.argument("slot", ScoreboardSlotArgument.displaySlot()).executes((p_138575_) -> {
-                                                                                                                                                     return clearDisplaySlot(p_138575_.getSource(), ScoreboardSlotArgument.getDisplaySlot(p_138575_, "slot"));
-                                                                                                                                                 })
-                                                        .then(Commands.argument("objective", ObjectiveArgument.objective()).executes((p_138573_) -> {
-                                                            return setDisplaySlot(p_138573_.getSource(), ScoreboardSlotArgument.getDisplaySlot(p_138573_, "slot"), ObjectiveArgument.getObjective(p_138573_, "objective"));
-                                                        })))))
-                        .then(Commands.literal("players").then(Commands.literal("list").executes((p_138571_) -> {
-                                                                                           return listTrackedPlayers(p_138571_.getSource());
-                                                                                       })
-                                                                         .then(Commands.argument("target", ScoreHolderArgument.scoreHolder()).suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS).executes((p_138569_) -> {
-                                                                             return listTrackedPlayerScores(p_138569_.getSource(), ScoreHolderArgument.getName(p_138569_, "target"));
-                                                                         })))
-                                        .then(Commands.literal("set").then(Commands.argument("targets", ScoreHolderArgument.scoreHolders()).suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS).then(Commands.argument("objective", ObjectiveArgument.objective()).then(Commands.argument("score", IntegerArgumentType.integer()).executes((p_138567_) -> {
-                                            return setScore(p_138567_.getSource(), ScoreHolderArgument.getNamesWithDefaultWildcard(p_138567_, "targets"), ObjectiveArgument.getWritableObjective(p_138567_, "objective"), IntegerArgumentType.getInteger(p_138567_, "score"));
-                                        })))))
-                                        .then(Commands.literal("get").then(Commands.argument("target", ScoreHolderArgument.scoreHolder()).suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS).then(Commands.argument("objective", ObjectiveArgument.objective()).executes((p_138565_) -> {
-                                            return getScore(p_138565_.getSource(), ScoreHolderArgument.getName(p_138565_, "target"), ObjectiveArgument.getObjective(p_138565_, "objective"));
-                                        }))))
-                                        .then(Commands.literal("add").then(Commands.argument("targets", ScoreHolderArgument.scoreHolders()).suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS).then(Commands.argument("objective", ObjectiveArgument.objective()).then(Commands.argument("score", IntegerArgumentType.integer(0)).executes((p_138563_) -> {
-                                            return addScore(p_138563_.getSource(), ScoreHolderArgument.getNamesWithDefaultWildcard(p_138563_, "targets"), ObjectiveArgument.getWritableObjective(p_138563_, "objective"), IntegerArgumentType.getInteger(p_138563_, "score"));
-                                        })))))
-                                        .then(Commands.literal("remove").then(Commands.argument("targets", ScoreHolderArgument.scoreHolders()).suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS).then(Commands.argument("objective", ObjectiveArgument.objective()).then(Commands.argument("score", IntegerArgumentType.integer(0)).executes((p_138561_) -> {
-                                            return removeScore(p_138561_.getSource(), ScoreHolderArgument.getNamesWithDefaultWildcard(p_138561_, "targets"), ObjectiveArgument.getWritableObjective(p_138561_, "objective"), IntegerArgumentType.getInteger(p_138561_, "score"));
-                                        })))))
-                                        .then(Commands.literal("reset").then(Commands.argument("targets", ScoreHolderArgument.scoreHolders()).suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS).executes((p_138559_) -> {
-                                                                                                                                                                                                     return resetScores(p_138559_.getSource(), ScoreHolderArgument.getNamesWithDefaultWildcard(p_138559_, "targets"));
-                                                                                                                                                                                                 })
-                                                        .then(Commands.argument("objective", ObjectiveArgument.objective()).executes((p_138550_) -> {
-                                                            return resetScore(p_138550_.getSource(), ScoreHolderArgument.getNamesWithDefaultWildcard(p_138550_, "targets"), ObjectiveArgument.getObjective(p_138550_, "objective"));
-                                                        }))))
-                                        .then(Commands.literal("enable").then(Commands.argument("targets", ScoreHolderArgument.scoreHolders()).suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS).then(Commands.argument("objective", ObjectiveArgument.objective()).suggests((p_138473_, p_138474_) -> {
-                                                                                                                                                                                                                                                                         return suggestTriggers(p_138473_.getSource(), ScoreHolderArgument.getNamesWithDefaultWildcard(p_138473_, "targets"), p_138474_);
-                                                                                                                                                                                                                                                                     })
-                                                        .executes((p_138537_) -> {
-                                                            return enableTrigger(p_138537_.getSource(), ScoreHolderArgument.getNamesWithDefaultWildcard(p_138537_, "targets"), ObjectiveArgument.getObjective(p_138537_, "objective"));
-                                                        }))))
-                                        .then(Commands.literal("operation").then(Commands.argument("targets", ScoreHolderArgument.scoreHolders()).suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS).then(Commands.argument("targetObjective", ObjectiveArgument.objective()).then(Commands.argument("operation", OperationArgument.operation()).then(Commands.argument("source", ScoreHolderArgument.scoreHolders()).suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS).then(Commands.argument("sourceObjective", ObjectiveArgument.objective()).executes((p_138471_) -> {
-                                            return performOperation(p_138471_.getSource(), ScoreHolderArgument.getNamesWithDefaultWildcard(p_138471_, "targets"), ObjectiveArgument.getWritableObjective(p_138471_, "targetObjective"), OperationArgument.getOperation(p_138471_, "operation"), ScoreHolderArgument.getNamesWithDefaultWildcard(p_138471_, "source"), ObjectiveArgument.getObjective(p_138471_, "sourceObjective"));
-                                        })))))))));
+        pDispatcher.register(
+                Commands.literal("scoreboard")
+                        .requires(p_138552_ -> {
+                            return p_138552_.hasPermission(2);
+                        })
+                        .then(
+                                Commands.literal("objectives")
+                                        .then(
+                                                Commands.literal("list")
+                                                        .executes(p_138585_ -> {
+                                                            return listObjectives(p_138585_.getSource());
+                                                        }))
+                                        .then(
+                                                Commands.literal("add")
+                                                        .then(
+                                                                Commands.argument("objective", StringArgumentType.word())
+                                                                        .then(
+                                                                                Commands.argument("criteria", ObjectiveCriteriaArgument.criteria())
+                                                                                        .executes(p_138583_ -> {
+                                                                                            return addObjective(
+                                                                                                    p_138583_.getSource(),
+                                                                                                    StringArgumentType.getString(p_138583_, "objective"),
+                                                                                                    ObjectiveCriteriaArgument.getCriteria(p_138583_, "criteria"),
+                                                                                                    Component.literal(StringArgumentType.getString(p_138583_, "objective")));
+                                                                                        })
+                                                                                        .then(
+                                                                                                Commands.argument("displayName", ComponentArgument.textComponent())
+                                                                                                        .executes(p_138581_ -> {
+                                                                                                            return addObjective(
+                                                                                                                    p_138581_.getSource(),
+                                                                                                                    StringArgumentType.getString(p_138581_, "objective"),
+                                                                                                                    ObjectiveCriteriaArgument.getCriteria(p_138581_, "criteria"),
+                                                                                                                    ComponentArgument.getComponent(p_138581_, "displayName"));
+                                                                                                        })))))
+                                        .then(
+                                                Commands.literal("modify")
+                                                        .then(
+                                                                Commands.argument("objective", ObjectiveArgument.objective())
+                                                                        .then(
+                                                                                Commands.literal("displayname")
+                                                                                        .then(
+                                                                                                Commands.argument("displayName", ComponentArgument.textComponent())
+                                                                                                        .executes(p_138579_ -> {
+                                                                                                            return setDisplayName(
+                                                                                                                    p_138579_.getSource(),
+                                                                                                                    ObjectiveArgument.getObjective(p_138579_, "objective"),
+                                                                                                                    ComponentArgument.getComponent(p_138579_, "displayName"));
+                                                                                                        })))
+                                                                        .then(createRenderTypeModify())))
+                                        .then(
+                                                Commands.literal("remove")
+                                                        .then(
+                                                                Commands.argument("objective", ObjectiveArgument.objective())
+                                                                        .executes(p_138577_ -> {
+                                                                            return removeObjective(p_138577_.getSource(), ObjectiveArgument.getObjective(p_138577_, "objective"));
+                                                                        })))
+                                        .then(
+                                                Commands.literal("setdisplay")
+                                                        .then(
+                                                                Commands.argument("slot", ScoreboardSlotArgument.displaySlot())
+                                                                        .executes(p_138575_ -> {
+                                                                            return clearDisplaySlot(p_138575_.getSource(), ScoreboardSlotArgument.getDisplaySlot(p_138575_, "slot"));
+                                                                        })
+                                                                        .then(
+                                                                                Commands.argument("objective", ObjectiveArgument.objective())
+                                                                                        .executes(p_138573_ -> {
+                                                                                            return setDisplaySlot(
+                                                                                                    p_138573_.getSource(), ScoreboardSlotArgument.getDisplaySlot(p_138573_, "slot"), ObjectiveArgument.getObjective(p_138573_, "objective"));
+                                                                                        })))))
+                        .then(
+                                Commands.literal("players")
+                                        .then(
+                                                Commands.literal("list")
+                                                        .executes(p_138571_ -> {
+                                                            return listTrackedPlayers(p_138571_.getSource());
+                                                        })
+                                                        .then(
+                                                                Commands.argument("target", ScoreHolderArgument.scoreHolder())
+                                                                        .suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS)
+                                                                        .executes(p_138569_ -> {
+                                                                            return listTrackedPlayerScores(p_138569_.getSource(), ScoreHolderArgument.getName(p_138569_, "target"));
+                                                                        })))
+                                        .then(
+                                                Commands.literal("set")
+                                                        .then(
+                                                                Commands.argument("targets", ScoreHolderArgument.scoreHolders())
+                                                                        .suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS)
+                                                                        .then(
+                                                                                Commands.argument("objective", ObjectiveArgument.objective())
+                                                                                        .then(
+                                                                                                Commands.argument("score", IntegerArgumentType.integer())
+                                                                                                        .executes(p_138567_ -> {
+                                                                                                            return setScore(
+                                                                                                                    p_138567_.getSource(),
+                                                                                                                    ScoreHolderArgument.getNamesWithDefaultWildcard(p_138567_, "targets"),
+                                                                                                                    ObjectiveArgument.getWritableObjective(p_138567_, "objective"),
+                                                                                                                    IntegerArgumentType.getInteger(p_138567_, "score"));
+                                                                                                        })))))
+                                        .then(
+                                                Commands.literal("get")
+                                                        .then(
+                                                                Commands.argument("target", ScoreHolderArgument.scoreHolder())
+                                                                        .suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS)
+                                                                        .then(
+                                                                                Commands.argument("objective", ObjectiveArgument.objective())
+                                                                                        .executes(p_138565_ -> {
+                                                                                            return getScore(p_138565_.getSource(), ScoreHolderArgument.getName(p_138565_, "target"), ObjectiveArgument.getObjective(p_138565_, "objective"));
+                                                                                        }))))
+                                        .then(
+                                                Commands.literal("add")
+                                                        .then(
+                                                                Commands.argument("targets", ScoreHolderArgument.scoreHolders())
+                                                                        .suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS)
+                                                                        .then(
+                                                                                Commands.argument("objective", ObjectiveArgument.objective())
+                                                                                        .then(
+                                                                                                Commands.argument("score", IntegerArgumentType.integer(0))
+                                                                                                        .executes(p_138563_ -> {
+                                                                                                            return addScore(
+                                                                                                                    p_138563_.getSource(),
+                                                                                                                    ScoreHolderArgument.getNamesWithDefaultWildcard(p_138563_, "targets"),
+                                                                                                                    ObjectiveArgument.getWritableObjective(p_138563_, "objective"),
+                                                                                                                    IntegerArgumentType.getInteger(p_138563_, "score"));
+                                                                                                        })))))
+                                        .then(
+                                                Commands.literal("remove")
+                                                        .then(
+                                                                Commands.argument("targets", ScoreHolderArgument.scoreHolders())
+                                                                        .suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS)
+                                                                        .then(
+                                                                                Commands.argument("objective", ObjectiveArgument.objective())
+                                                                                        .then(
+                                                                                                Commands.argument("score", IntegerArgumentType.integer(0))
+                                                                                                        .executes(p_138561_ -> {
+                                                                                                            return removeScore(
+                                                                                                                    p_138561_.getSource(),
+                                                                                                                    ScoreHolderArgument.getNamesWithDefaultWildcard(p_138561_, "targets"),
+                                                                                                                    ObjectiveArgument.getWritableObjective(p_138561_, "objective"),
+                                                                                                                    IntegerArgumentType.getInteger(p_138561_, "score"));
+                                                                                                        })))))
+                                        .then(
+                                                Commands.literal("reset")
+                                                        .then(
+                                                                Commands.argument("targets", ScoreHolderArgument.scoreHolders())
+                                                                        .suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS)
+                                                                        .executes(p_138559_ -> {
+                                                                            return resetScores(p_138559_.getSource(), ScoreHolderArgument.getNamesWithDefaultWildcard(p_138559_, "targets"));
+                                                                        })
+                                                                        .then(
+                                                                                Commands.argument("objective", ObjectiveArgument.objective())
+                                                                                        .executes(p_138550_ -> {
+                                                                                            return resetScore(
+                                                                                                    p_138550_.getSource(),
+                                                                                                    ScoreHolderArgument.getNamesWithDefaultWildcard(p_138550_, "targets"),
+                                                                                                    ObjectiveArgument.getObjective(p_138550_, "objective"));
+                                                                                        }))))
+                                        .then(
+                                                Commands.literal("enable")
+                                                        .then(
+                                                                Commands.argument("targets", ScoreHolderArgument.scoreHolders())
+                                                                        .suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS)
+                                                                        .then(
+                                                                                Commands.argument("objective", ObjectiveArgument.objective())
+                                                                                        .suggests((p_138473_, p_138474_) -> {
+                                                                                            return suggestTriggers(p_138473_.getSource(), ScoreHolderArgument.getNamesWithDefaultWildcard(p_138473_, "targets"), p_138474_);
+                                                                                        })
+                                                                                        .executes(p_138537_ -> {
+                                                                                            return enableTrigger(
+                                                                                                    p_138537_.getSource(),
+                                                                                                    ScoreHolderArgument.getNamesWithDefaultWildcard(p_138537_, "targets"),
+                                                                                                    ObjectiveArgument.getObjective(p_138537_, "objective"));
+                                                                                        }))))
+                                        .then(
+                                                Commands.literal("operation")
+                                                        .then(
+                                                                Commands.argument("targets", ScoreHolderArgument.scoreHolders())
+                                                                        .suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS)
+                                                                        .then(
+                                                                                Commands.argument("targetObjective", ObjectiveArgument.objective())
+                                                                                        .then(
+                                                                                                Commands.argument("operation", OperationArgument.operation())
+                                                                                                        .then(
+                                                                                                                Commands.argument("source", ScoreHolderArgument.scoreHolders())
+                                                                                                                        .suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS)
+                                                                                                                        .then(
+                                                                                                                                Commands.argument("sourceObjective", ObjectiveArgument.objective())
+                                                                                                                                        .executes(p_138471_ -> {
+                                                                                                                                            return performOperation(
+                                                                                                                                                    p_138471_.getSource(),
+                                                                                                                                                    ScoreHolderArgument.getNamesWithDefaultWildcard(p_138471_, "targets"),
+                                                                                                                                                    ObjectiveArgument.getWritableObjective(p_138471_, "targetObjective"),
+                                                                                                                                                    OperationArgument.getOperation(p_138471_, "operation"),
+                                                                                                                                                    ScoreHolderArgument.getNamesWithDefaultWildcard(p_138471_, "source"),
+                                                                                                                                                    ObjectiveArgument.getObjective(p_138471_, "sourceObjective"));
+                                                                                                                                        })))))))));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> createRenderTypeModify() {
         LiteralArgumentBuilder<CommandSourceStack> literalargumentbuilder = Commands.literal("rendertype");
 
         for (ObjectiveCriteria.RenderType objectivecriteria$rendertype : ObjectiveCriteria.RenderType.values()) {
-            literalargumentbuilder.then(Commands.literal(objectivecriteria$rendertype.getId()).executes((p_138532_) -> {
-                return setRenderType(p_138532_.getSource(), ObjectiveArgument.getObjective(p_138532_, "objective"), objectivecriteria$rendertype);
-            }));
+            literalargumentbuilder.then(
+                    Commands.literal(objectivecriteria$rendertype.getId())
+                            .executes(p_138532_ -> {
+                                return setRenderType(p_138532_.getSource(), ObjectiveArgument.getObjective(p_138532_, "objective"), objectivecriteria$rendertype);
+                            }));
         }
 
         return literalargumentbuilder;
@@ -148,7 +290,8 @@ public class ScoreboardCommand {
         }
     }
 
-    private static int performOperation(CommandSourceStack pSource, Collection<String> pTargetEntities, Objective pTargetObjectives, OperationArgument.Operation pOperation, Collection<String> pSourceEntities, Objective pSourceObjective) throws CommandSyntaxException {
+    private static int performOperation(CommandSourceStack pSource, Collection<String> pTargetEntities, Objective pTargetObjectives, OperationArgument.Operation pOperation, Collection<String> pSourceEntities, Objective pSourceObjective)
+            throws CommandSyntaxException {
         Scoreboard scoreboard = pSource.getServer().getScoreboard();
         int i = 0;
 

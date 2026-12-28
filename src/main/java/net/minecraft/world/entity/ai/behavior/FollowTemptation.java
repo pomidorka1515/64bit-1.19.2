@@ -1,8 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.Optional;
-import java.util.function.Function;
+
 import net.minecraft.Util;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,23 +12,27 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.player.Player;
 
+import java.util.Optional;
+import java.util.function.Function;
+
 public class FollowTemptation extends Behavior<PathfinderMob> {
     public static final int TEMPTATION_COOLDOWN = 100;
     public static final double CLOSE_ENOUGH_DIST = 2.5D;
     private final Function<LivingEntity, Float> speedModifier;
 
     public FollowTemptation(Function<LivingEntity, Float> pSpeedModifier) {
-        super(Util.make(() -> {
-            ImmutableMap.Builder<MemoryModuleType<?>, MemoryStatus> builder = ImmutableMap.builder();
-            builder.put(MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED);
-            builder.put(MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED);
-            builder.put(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS, MemoryStatus.VALUE_ABSENT);
-            builder.put(MemoryModuleType.IS_TEMPTED, MemoryStatus.REGISTERED);
-            builder.put(MemoryModuleType.TEMPTING_PLAYER, MemoryStatus.VALUE_PRESENT);
-            builder.put(MemoryModuleType.BREED_TARGET, MemoryStatus.VALUE_ABSENT);
-            builder.put(MemoryModuleType.IS_PANICKING, MemoryStatus.VALUE_ABSENT);
-            return builder.build();
-        }));
+        super(
+                Util.make(() -> {
+                    ImmutableMap.Builder<MemoryModuleType<?>, MemoryStatus> builder = ImmutableMap.builder();
+                    builder.put(MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED);
+                    builder.put(MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED);
+                    builder.put(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS, MemoryStatus.VALUE_ABSENT);
+                    builder.put(MemoryModuleType.IS_TEMPTED, MemoryStatus.REGISTERED);
+                    builder.put(MemoryModuleType.TEMPTING_PLAYER, MemoryStatus.VALUE_PRESENT);
+                    builder.put(MemoryModuleType.BREED_TARGET, MemoryStatus.VALUE_ABSENT);
+                    builder.put(MemoryModuleType.IS_PANICKING, MemoryStatus.VALUE_ABSENT);
+                    return builder.build();
+                }));
         this.speedModifier = pSpeedModifier;
     }
 

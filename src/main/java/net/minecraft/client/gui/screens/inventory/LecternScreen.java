@@ -14,17 +14,18 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 @OnlyIn(Dist.CLIENT)
 public class LecternScreen extends BookViewScreen implements MenuAccess<LecternMenu> {
     private final LecternMenu menu;
-    private final ContainerListener listener = new ContainerListener() {
-        public void slotChanged(AbstractContainerMenu p_99054_, int p_99055_, ItemStack p_99056_) {
-            LecternScreen.this.bookChanged();
-        }
+    private final ContainerListener listener =
+            new ContainerListener() {
+                public void slotChanged(AbstractContainerMenu p_99054_, int p_99055_, ItemStack p_99056_) {
+                    LecternScreen.this.bookChanged();
+                }
 
-        public void dataChanged(AbstractContainerMenu p_169772_, int p_169773_, int p_169774_) {
-            if (p_169773_ == 0) {
-                LecternScreen.this.pageChanged();
-            }
-        }
-    };
+                public void dataChanged(AbstractContainerMenu p_169772_, int p_169773_, int p_169774_) {
+                    if (p_169773_ == 0) {
+                        LecternScreen.this.pageChanged();
+                    }
+                }
+            };
 
     public LecternScreen(LecternMenu pMenu, Inventory pPlayerInventory, Component pTitle) {
         this.menu = pMenu;
@@ -51,12 +52,26 @@ public class LecternScreen extends BookViewScreen implements MenuAccess<LecternM
 
     protected void createMenuControls() {
         if (this.minecraft.player.mayBuild()) {
-            this.addRenderableWidget(new Button(this.width / 2 - 100, 196, 98, 20, CommonComponents.GUI_DONE, (p_99033_) -> {
-                this.onClose();
-            }));
-            this.addRenderableWidget(new Button(this.width / 2 + 2, 196, 98, 20, Component.translatable("lectern.take_book"), (p_99024_) -> {
-                this.sendButtonClick(3);
-            }));
+            this.addRenderableWidget(
+                    new Button(
+                            this.width / 2 - 100,
+                            196,
+                            98,
+                            20,
+                            CommonComponents.GUI_DONE,
+                            p_99033_ -> {
+                                this.onClose();
+                            }));
+            this.addRenderableWidget(
+                    new Button(
+                            this.width / 2 + 2,
+                            196,
+                            98,
+                            20,
+                            Component.translatable("lectern.take_book"),
+                            p_99024_ -> {
+                                this.sendButtonClick(3);
+                            }));
         } else {
             super.createMenuControls();
         }

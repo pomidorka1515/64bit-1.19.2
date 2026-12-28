@@ -3,12 +3,7 @@ package com.mojang.realmsclient.gui.screens;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.List;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
@@ -21,7 +16,16 @@ import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.LevelSummary;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class RealmsSelectFileToUploadScreen extends RealmsScreen {
@@ -49,10 +53,12 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
 
     private void loadLevelList() throws Exception {
         LevelStorageSource.LevelCandidates levelstoragesource$levelcandidates = this.minecraft.getLevelSource().findLevelCandidates();
-        this.levelList = this.minecraft.getLevelSource().loadLevelSummaries(levelstoragesource$levelcandidates).join().stream().filter((p_193517_) -> {
-                                                                                                                                   return !p_193517_.requiresManualConversion() && !p_193517_.isLocked();
-                                                                                                                               })
-                                 .collect(Collectors.toList());
+        this.levelList =
+                this.minecraft.getLevelSource().loadLevelSummaries(levelstoragesource$levelcandidates).join().stream()
+                        .filter(p_193517_ -> {
+                            return !p_193517_.requiresManualConversion() && !p_193517_.isLocked();
+                        })
+                        .collect(Collectors.toList());
 
         for (LevelSummary levelsummary : this.levelList) {
             this.worldSelectionList.addEntry(levelsummary);
@@ -72,13 +78,28 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
         }
 
         this.addWidget(this.worldSelectionList);
-        this.uploadButton = this.addRenderableWidget(new Button(this.width / 2 - 154, this.height - 32, 153, 20, Component.translatable("mco.upload.button.name"), (p_231307_) -> {
-            this.upload();
-        }));
+        this.uploadButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 - 154,
+                                this.height - 32,
+                                153,
+                                20,
+                                Component.translatable("mco.upload.button.name"),
+                                p_231307_ -> {
+                                    this.upload();
+                                }));
         this.uploadButton.active = this.selectedWorld >= 0 && this.selectedWorld < this.levelList.size();
-        this.addRenderableWidget(new Button(this.width / 2 + 6, this.height - 32, 153, 20, CommonComponents.GUI_BACK, (p_89525_) -> {
-            this.minecraft.setScreen(this.lastScreen);
-        }));
+        this.addRenderableWidget(
+                new Button(
+                        this.width / 2 + 6,
+                        this.height - 32,
+                        153,
+                        20,
+                        CommonComponents.GUI_BACK,
+                        p_89525_ -> {
+                            this.minecraft.setScreen(this.lastScreen);
+                        }));
         this.addLabel(new RealmsLabel(Component.translatable("mco.upload.select.world.subtitle"), this.width / 2, row(-1), 10526880));
         if (this.levelList.isEmpty()) {
             this.addLabel(new RealmsLabel(Component.translatable("mco.upload.select.world.none"), this.width / 2, this.height / 2 - 20, 16777215));
@@ -172,7 +193,9 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
         }
 
         public Component getNarration() {
-            Component component = CommonComponents.joinLines(Component.literal(this.levelSummary.getLevelName()), Component.literal(RealmsSelectFileToUploadScreen.formatLastPlayed(this.levelSummary)), RealmsSelectFileToUploadScreen.gameModeName(this.levelSummary));
+            Component component =
+                    CommonComponents.joinLines(
+                            Component.literal(this.levelSummary.getLevelName()), Component.literal(RealmsSelectFileToUploadScreen.formatLastPlayed(this.levelSummary)), RealmsSelectFileToUploadScreen.gameModeName(this.levelSummary));
             return Component.translatable("narrator.select", component);
         }
     }
@@ -202,7 +225,10 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
         public void setSelected(@Nullable RealmsSelectFileToUploadScreen.Entry pSelected) {
             super.setSelected(pSelected);
             RealmsSelectFileToUploadScreen.this.selectedWorld = this.children().indexOf(pSelected);
-            RealmsSelectFileToUploadScreen.this.uploadButton.active = RealmsSelectFileToUploadScreen.this.selectedWorld >= 0 && RealmsSelectFileToUploadScreen.this.selectedWorld < this.getItemCount() && !RealmsSelectFileToUploadScreen.this.levelList.get(RealmsSelectFileToUploadScreen.this.selectedWorld).isHardcore();
+            RealmsSelectFileToUploadScreen.this.uploadButton.active =
+                    RealmsSelectFileToUploadScreen.this.selectedWorld >= 0
+                            && RealmsSelectFileToUploadScreen.this.selectedWorld < this.getItemCount()
+                            && !RealmsSelectFileToUploadScreen.this.levelList.get(RealmsSelectFileToUploadScreen.this.selectedWorld).isHardcore();
         }
     }
 }

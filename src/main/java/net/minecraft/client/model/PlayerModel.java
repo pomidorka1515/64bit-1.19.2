@@ -4,7 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Iterables;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import java.util.List;
+
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
@@ -18,6 +18,8 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
 public class PlayerModel<T extends LivingEntity> extends HumanoidModel<T> {
@@ -47,10 +49,12 @@ public class PlayerModel<T extends LivingEntity> extends HumanoidModel<T> {
         this.leftPants = pRoot.getChild("left_pants");
         this.rightPants = pRoot.getChild("right_pants");
         this.jacket = pRoot.getChild("jacket");
-        this.parts = pRoot.getAllParts().filter((p_170824_) -> {
-                                                return !p_170824_.isEmpty();
-                                            })
-                             .collect(ImmutableList.toImmutableList());
+        this.parts =
+                pRoot.getAllParts()
+                        .filter(p_170824_ -> {
+                            return !p_170824_.isEmpty();
+                        })
+                        .collect(ImmutableList.toImmutableList());
     }
 
     public static MeshDefinition createMesh(CubeDeformation pCubeDeformation, boolean pSlim) {

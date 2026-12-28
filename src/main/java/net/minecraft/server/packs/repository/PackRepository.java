@@ -5,6 +5,10 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
+
+import net.minecraft.server.packs.PackResources;
+import net.minecraft.server.packs.PackType;
+
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -12,9 +16,8 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+
 import javax.annotation.Nullable;
-import net.minecraft.server.packs.PackResources;
-import net.minecraft.server.packs.PackType;
 
 public class PackRepository {
     private final Set<RepositorySource> sources;
@@ -28,9 +31,11 @@ public class PackRepository {
     }
 
     public PackRepository(PackType pType, RepositorySource... pSources) {
-        this((p_143894_, p_143895_, p_143896_, p_143897_, p_143898_, p_143899_, p_143900_) -> {
-            return new Pack(p_143894_, p_143895_, p_143896_, p_143897_, p_143898_, pType, p_143899_, p_143900_);
-        }, pSources);
+        this(
+                (p_143894_, p_143895_, p_143896_, p_143897_, p_143898_, p_143899_, p_143900_) -> {
+                    return new Pack(p_143894_, p_143895_, p_143896_, p_143897_, p_143898_, pType, p_143899_, p_143900_);
+                },
+                pSources);
     }
 
     public void reload() {
@@ -43,9 +48,11 @@ public class PackRepository {
         Map<String, Pack> map = Maps.newTreeMap();
 
         for (RepositorySource repositorysource : this.sources) {
-            repositorysource.loadPacks((p_143903_) -> {
-                map.put(p_143903_.getId(), p_143903_);
-            }, this.constructor);
+            repositorysource.loadPacks(
+                    p_143903_ -> {
+                        map.put(p_143903_.getId(), p_143903_);
+                    },
+                    this.constructor);
         }
 
         return ImmutableMap.copyOf(map);

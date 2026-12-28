@@ -1,10 +1,11 @@
 package net.minecraft.util;
 
-import java.util.Arrays;
-import java.util.Random;
+import static org.junit.jupiter.api.Assertions.*;
+
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.util.Arrays;
+import java.util.Random;
 
 class SimpleBitStorageTest {
     private static volatile BitStorage snapshotSink;
@@ -83,8 +84,7 @@ class SimpleBitStorageTest {
             SimpleBitStorage storage = new SimpleBitStorage(bits, size);
             for (int step = 0; step < size + 1000; ++step) {
                 int index = step < size ? step : random.nextInt(size);
-                int value = step % 3 == 0 ? 0 : step % 3 == 1
-                        ? writableMask(bits) : random.nextInt() & writableMask(bits);
+                int value = step % 3 == 0 ? 0 : step % 3 == 1 ? writableMask(bits) : random.nextInt() & writableMask(bits);
                 if ((step & 1) == 0) {
                     assertEquals(values[index], storage.getAndSet(index, value));
                 } else {
@@ -162,10 +162,8 @@ class SimpleBitStorageTest {
         for (int bits = 1; bits <= 32; ++bits) {
             int width = bits;
             int size = 64 / bits + 1;
-            assertThrows(SimpleBitStorage.InitializationException.class,
-                    () -> new SimpleBitStorage(width, size, new long[1]));
-            assertThrows(SimpleBitStorage.InitializationException.class,
-                    () -> new SimpleBitStorage(width, size, new long[3]));
+            assertThrows(SimpleBitStorage.InitializationException.class, () -> new SimpleBitStorage(width, size, new long[1]));
+            assertThrows(SimpleBitStorage.InitializationException.class, () -> new SimpleBitStorage(width, size, new long[3]));
             SimpleBitStorage storage = new SimpleBitStorage(bits, size);
             storage.set(0, writableMask(bits));
             long[] before = storage.getRaw().clone();

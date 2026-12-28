@@ -1,13 +1,16 @@
 package net.minecraft.world.phys.shapes;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import com.google.common.math.DoubleMath;
+
+import net.minecraft.core.Direction;
+
+import org.junit.jupiter.api.Test;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import net.minecraft.core.Direction;
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ShapePredicateTest {
     @Test
@@ -21,12 +24,10 @@ class ShapePredicateTest {
             double z = random.nextInt(17) / 8.0 - 0.5;
             double perturb = new double[] {0, 0.5E-7, -0.5E-7, 2E-7}[i & 3];
             var box = new net.minecraft.world.phys.AABB(x + perturb, y, z, x + 0.5, y + 0.75, z + 0.25);
-            assertEquals(Shapes.joinIsNotEmpty(shape, Shapes.create(box), BooleanOp.AND),
-                    shape.intersects(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ), "query " + i);
+            assertEquals(Shapes.joinIsNotEmpty(shape, Shapes.create(box), BooleanOp.AND), shape.intersects(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ), "query " + i);
             for (Direction.Axis axis : Direction.Axis.values()) {
                 double delta = random.nextDouble() * 4 - 2;
-                assertEquals(shape.collide(axis, box, delta), shape.collide(axis,
-                        box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, delta));
+                assertEquals(shape.collide(axis, box, delta), shape.collide(axis, box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, delta));
             }
         }
     }
@@ -47,15 +48,13 @@ class ShapePredicateTest {
         shapes.add(Shapes.box(-0.2, 0, 0, 1.2, 1, 1));
         shapes.add(Shapes.box(0.13, 0, 0, 0.81, 1, 1));
         shapes.add(Shapes.box(0, 0, 0, 1 - 0.5E-7, 0.47, 1));
-        BooleanOp[] operations = {BooleanOp.AND, BooleanOp.OR, BooleanOp.ONLY_FIRST,
-                BooleanOp.ONLY_SECOND, BooleanOp.NOT_SAME, BooleanOp.SAME};
+        BooleanOp[] operations = {BooleanOp.AND, BooleanOp.OR, BooleanOp.ONLY_FIRST, BooleanOp.ONLY_SECOND, BooleanOp.NOT_SAME, BooleanOp.SAME};
         for (int repeat = 0; repeat < 2; ++repeat) {
             for (VoxelShape first : shapes) {
                 for (VoxelShape second : shapes) {
                     for (BooleanOp operation : operations) {
                         if (!operation.apply(false, false)) {
-                            assertEquals(!Shapes.joinUnoptimized(first, second, operation).isEmpty(),
-                                    Shapes.joinIsNotEmpty(first, second, operation));
+                            assertEquals(!Shapes.joinUnoptimized(first, second, operation).isEmpty(), Shapes.joinIsNotEmpty(first, second, operation));
                         }
                     }
                     for (Direction side : Direction.values()) {
@@ -81,10 +80,7 @@ class ShapePredicateTest {
 
     private static VoxelShape randomBox(Random random) {
         int x = random.nextInt(8), y = random.nextInt(8), z = random.nextInt(8);
-        return Shapes.box(x / 8.0, y / 8.0, z / 8.0,
-                (x + 1 + random.nextInt(8 - x)) / 8.0,
-                (y + 1 + random.nextInt(8 - y)) / 8.0,
-                (z + 1 + random.nextInt(8 - z)) / 8.0);
+        return Shapes.box(x / 8.0, y / 8.0, z / 8.0, (x + 1 + random.nextInt(8 - x)) / 8.0, (y + 1 + random.nextInt(8 - y)) / 8.0, (z + 1 + random.nextInt(8 - z)) / 8.0);
     }
 
     private static boolean referenceFace(VoxelShape first, VoxelShape second, Direction side) {
@@ -94,8 +90,7 @@ class ShapePredicateTest {
         VoxelShape negative = side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? second : first;
         if (!DoubleMath.fuzzyEquals(positive.max(axis), 1, Shapes.EPSILON)) positive = Shapes.empty();
         if (!DoubleMath.fuzzyEquals(negative.min(axis), 0, Shapes.EPSILON)) negative = Shapes.empty();
-        VoxelShape union = Shapes.joinUnoptimized(new SliceShape(positive, axis, positive.shape.getSize(axis) - 1),
-                new SliceShape(negative, axis, 0), BooleanOp.OR);
+        VoxelShape union = Shapes.joinUnoptimized(new SliceShape(positive, axis, positive.shape.getSize(axis) - 1), new SliceShape(negative, axis, 0), BooleanOp.OR);
         return Shapes.joinUnoptimized(Shapes.block(), union, BooleanOp.ONLY_FIRST).isEmpty();
     }
 }

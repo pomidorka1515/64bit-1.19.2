@@ -2,15 +2,16 @@ package net.minecraft.world.phys;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
-import net.minecraft.SharedConstants;
-import net.minecraft.server.Bootstrap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.server.Bootstrap;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
+
 import org.junit.jupiter.api.Test;
 
 class SectorEntityCoordinatesTest {
@@ -20,16 +21,14 @@ class SectorEntityCoordinatesTest {
         Bootstrap.bootStrap();
         Entity entity = new TestEntity();
         for (Int1088 coordinate : new Int1088[] {Int1088.of(7L, 1234L), Int1088.of(7L, -1234L)}) {
-            SectorVec3 position = SectorVec3.fromBlockAndFraction(coordinate, 0.25D, 10.0D,
-                    coordinate, 0.75D);
+            SectorVec3 position = SectorVec3.fromBlockAndFraction(coordinate, 0.25D, 10.0D, coordinate, 0.75D);
             entity.applyExactPosition(position);
             AABB bridge = entity.exactBoundingBox();
             assertEquals(entity.getSectorBoundingBox(), bridge.getSectorBounds());
             assertEquals(entity.getBbWidth(), bridge.getXsize(), 1.0E-6D);
             assertEquals(entity.getBbHeight(), bridge.getYsize(), 1.0E-6D);
             assertTrue(bridge.inflate(0.5D).contains(position.toExactVec3()));
-            assertFalse(bridge.intersects(AABB.fromSectorBounds(
-                    entity.getSectorBoundingBox().move(10.0D, 0.0D, 0.0D))));
+            assertFalse(bridge.intersects(AABB.fromSectorBounds(entity.getSectorBoundingBox().move(10.0D, 0.0D, 0.0D))));
         }
     }
 
@@ -49,14 +48,11 @@ class SectorEntityCoordinatesTest {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
         Entity entity = new TestEntity();
-        SectorVec3 origin = SectorVec3.fromBlockAndFraction(Int1088.MAX.subtract(Int1088.fromLong(4L)), 0.25D, 10.0D,
-                Int1088.MIN.add(Int1088.fromLong(4L)), 0.5D);
+        SectorVec3 origin = SectorVec3.fromBlockAndFraction(Int1088.MAX.subtract(Int1088.fromLong(4L)), 0.25D, 10.0D, Int1088.MIN.add(Int1088.fromLong(4L)), 0.5D);
         entity.applyExactPosition(origin);
         SectorVec3 target = origin.add(0.5D, 0.0D, 0.0D);
-        net.minecraft.commands.arguments.EntityAnchorArgument.Anchor anchor =
-                net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.FEET;
-        net.minecraft.network.FriendlyByteBuf buffer = new net.minecraft.network.FriendlyByteBuf(
-                io.netty.buffer.Unpooled.buffer());
+        net.minecraft.commands.arguments.EntityAnchorArgument.Anchor anchor = net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.FEET;
+        net.minecraft.network.FriendlyByteBuf buffer = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
         try {
             new net.minecraft.network.protocol.game.ClientboundPlayerLookAtPacket(anchor, target).write(buffer);
             var decoded = new net.minecraft.network.protocol.game.ClientboundPlayerLookAtPacket(buffer);
@@ -92,8 +88,7 @@ class SectorEntityCoordinatesTest {
         assertEquals(destination, portal.exactPos);
         assertEquals(new BlockPos(x, 64, z), portal.exactPos.blockPosition());
         assertEquals(destination, ExactVec3.position(portal.pos));
-        assertEquals(destination, new net.minecraft.world.level.portal.PortalInfo(portal.pos,
-                Vec3.ZERO, 0.0F, 0.0F).exactPos);
+        assertEquals(destination, new net.minecraft.world.level.portal.PortalInfo(portal.pos, Vec3.ZERO, 0.0F, 0.0F).exactPos);
     }
 
     @Test
@@ -102,20 +97,15 @@ class SectorEntityCoordinatesTest {
         Bootstrap.bootStrap();
         Entity entity = new TestEntity();
         for (Int1088 coordinate : new Int1088[] {Int1088.of(7L, 1234L), Int1088.of(7L, -1234L)}) {
-            SectorVec3 start = SectorVec3.fromBlockAndFraction(coordinate, 0.25D, 10.0D,
-                    coordinate, 0.75D);
+            SectorVec3 start = SectorVec3.fromBlockAndFraction(coordinate, 0.25D, 10.0D, coordinate, 0.75D);
             entity.applyExactPosition(start.add(0.5D, 2.0D, -0.5D));
             entity.setOldExactPosition(start);
-            assertEquals(start.add(0.25D, 1.0D + entity.getEyeHeight(), -0.25D),
-                    entity.exactEyePosition(0.5F));
+            assertEquals(start.add(0.25D, 1.0D + entity.getEyeHeight(), -0.25D), entity.exactEyePosition(0.5F));
             EntityHitResult hit = new EntityHitResult(entity);
             assertEquals(entity.exactPosition(), ExactVec3.position(hit.getLocation()));
             assertEquals(0.0D, hit.distanceTo(entity));
-            assertEquals(0.0625D, new EntityHitResult(entity,
-                    entity.exactPosition().add(0.25D, 0.0D, 0.0D)).distanceTo(entity));
-            assertEquals(entity.exactPosition().add(0.0D, 0.5D, 0.0D),
-                    new net.minecraft.world.level.gameevent.EntityPositionSource(entity, 0.5F)
-                            .exactPosition(null).orElseThrow());
+            assertEquals(0.0625D, new EntityHitResult(entity, entity.exactPosition().add(0.25D, 0.0D, 0.0D)).distanceTo(entity));
+            assertEquals(entity.exactPosition().add(0.0D, 0.5D, 0.0D), new net.minecraft.world.level.gameevent.EntityPositionSource(entity, 0.5F).exactPosition(null).orElseThrow());
         }
     }
 
@@ -144,9 +134,13 @@ class SectorEntityCoordinatesTest {
         TestEntity() {
             super(EntityType.PIG, null);
         }
+
         protected void defineSynchedData() {}
+
         protected void readAdditionalSaveData(CompoundTag tag) {}
+
         protected void addAdditionalSaveData(CompoundTag tag) {}
+
         public Packet<?> getAddEntityPacket() {
             return null;
         }
@@ -154,8 +148,7 @@ class SectorEntityCoordinatesTest {
 
     @Test
     void blockTargetDistancesKeepFractionsBeyondDoublePrecision() {
-        for (Int1088 coordinate : new Int1088[] {Int1088.fromLong(1L << 54), Int1088.of(-1L, 5L),
-                Int1088.MAX.subtract(Int1088.fromLong(8L)), Int1088.MIN.add(Int1088.fromLong(8L))}) {
+        for (Int1088 coordinate : new Int1088[] {Int1088.fromLong(1L << 54), Int1088.of(-1L, 5L), Int1088.MAX.subtract(Int1088.fromLong(8L)), Int1088.MIN.add(Int1088.fromLong(8L))}) {
             BlockPos target = new BlockPos(coordinate, 20, coordinate);
             SectorVec3 position = SectorVec3.fromBlockAndFraction(coordinate, 0.75D, 20.5D, coordinate, 0.5D);
             assertEquals(0.0625D, target.distToCenterSqr(position), 1.0E-12D);

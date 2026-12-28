@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block.entity;
 
-import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
@@ -24,89 +23,91 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
+import javax.annotation.Nullable;
+
 public class LecternBlockEntity extends BlockEntity implements Clearable, MenuProvider {
     public static final int DATA_PAGE = 0;
     public static final int NUM_DATA = 1;
     public static final int SLOT_BOOK = 0;
     public static final int NUM_SLOTS = 1;
-    private final Container bookAccess = new Container() {
-        public int getContainerSize() {
-            return 1;
-        }
-
-        public boolean isEmpty() {
-            return LecternBlockEntity.this.book.isEmpty();
-        }
-
-        public ItemStack getItem(int p_59580_) {
-            return p_59580_ == 0 ? LecternBlockEntity.this.book : ItemStack.EMPTY;
-        }
-
-        public ItemStack removeItem(int p_59582_, int p_59583_) {
-            if (p_59582_ == 0) {
-                ItemStack itemstack = LecternBlockEntity.this.book.split(p_59583_);
-                if (LecternBlockEntity.this.book.isEmpty()) {
-                    LecternBlockEntity.this.onBookItemRemove();
+    private final Container bookAccess =
+            new Container() {
+                public int getContainerSize() {
+                    return 1;
                 }
 
-                return itemstack;
-            } else {
-                return ItemStack.EMPTY;
-            }
-        }
+                public boolean isEmpty() {
+                    return LecternBlockEntity.this.book.isEmpty();
+                }
 
-        public ItemStack removeItemNoUpdate(int p_59590_) {
-            if (p_59590_ == 0) {
-                ItemStack itemstack = LecternBlockEntity.this.book;
-                LecternBlockEntity.this.book = ItemStack.EMPTY;
-                LecternBlockEntity.this.onBookItemRemove();
-                return itemstack;
-            } else {
-                return ItemStack.EMPTY;
-            }
-        }
+                public ItemStack getItem(int p_59580_) {
+                    return p_59580_ == 0 ? LecternBlockEntity.this.book : ItemStack.EMPTY;
+                }
 
-        public void setItem(int p_59585_, ItemStack p_59586_) {
-        }
+                public ItemStack removeItem(int p_59582_, int p_59583_) {
+                    if (p_59582_ == 0) {
+                        ItemStack itemstack = LecternBlockEntity.this.book.split(p_59583_);
+                        if (LecternBlockEntity.this.book.isEmpty()) {
+                            LecternBlockEntity.this.onBookItemRemove();
+                        }
 
-        public int getMaxStackSize() {
-            return 1;
-        }
+                        return itemstack;
+                    } else {
+                        return ItemStack.EMPTY;
+                    }
+                }
 
-        public void setChanged() {
-            LecternBlockEntity.this.setChanged();
-        }
+                public ItemStack removeItemNoUpdate(int p_59590_) {
+                    if (p_59590_ == 0) {
+                        ItemStack itemstack = LecternBlockEntity.this.book;
+                        LecternBlockEntity.this.book = ItemStack.EMPTY;
+                        LecternBlockEntity.this.onBookItemRemove();
+                        return itemstack;
+                    } else {
+                        return ItemStack.EMPTY;
+                    }
+                }
 
-        public boolean stillValid(Player p_59588_) {
-            if (LecternBlockEntity.this.level.getBlockEntity(LecternBlockEntity.this.worldPosition) != LecternBlockEntity.this) {
-                return false;
-            } else {
-                return LecternBlockEntity.this.isWithinUsableDistance(p_59588_, 8.0D) && LecternBlockEntity.this.hasBook();
-            }
-        }
+                public void setItem(int p_59585_, ItemStack p_59586_) {}
 
-        public boolean canPlaceItem(int p_59592_, ItemStack p_59593_) {
-            return false;
-        }
+                public int getMaxStackSize() {
+                    return 1;
+                }
 
-        public void clearContent() {
-        }
-    };
-    private final ContainerData dataAccess = new ContainerData() {
-        public int get(int p_59600_) {
-            return p_59600_ == 0 ? LecternBlockEntity.this.page : 0;
-        }
+                public void setChanged() {
+                    LecternBlockEntity.this.setChanged();
+                }
 
-        public void set(int p_59602_, int p_59603_) {
-            if (p_59602_ == 0) {
-                LecternBlockEntity.this.setPage(p_59603_);
-            }
-        }
+                public boolean stillValid(Player p_59588_) {
+                    if (LecternBlockEntity.this.level.getBlockEntity(LecternBlockEntity.this.worldPosition) != LecternBlockEntity.this) {
+                        return false;
+                    } else {
+                        return LecternBlockEntity.this.isWithinUsableDistance(p_59588_, 8.0D) && LecternBlockEntity.this.hasBook();
+                    }
+                }
 
-        public int getCount() {
-            return 1;
-        }
-    };
+                public boolean canPlaceItem(int p_59592_, ItemStack p_59593_) {
+                    return false;
+                }
+
+                public void clearContent() {}
+            };
+    private final ContainerData dataAccess =
+            new ContainerData() {
+                public int get(int p_59600_) {
+                    return p_59600_ == 0 ? LecternBlockEntity.this.page : 0;
+                }
+
+                public void set(int p_59602_, int p_59603_) {
+                    if (p_59602_ == 0) {
+                        LecternBlockEntity.this.setPage(p_59603_);
+                    }
+                }
+
+                public int getCount() {
+                    return 1;
+                }
+            };
     ItemStack book = ItemStack.EMPTY;
     int page;
     private int pageCount;

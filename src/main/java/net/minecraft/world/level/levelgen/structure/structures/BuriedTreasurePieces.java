@@ -27,8 +27,7 @@ public class BuriedTreasurePieces {
             super(StructurePieceType.BURIED_TREASURE_PIECE, pTag);
         }
 
-        protected void addAdditionalSaveData(StructurePieceSerializationContext pContext, CompoundTag pTag) {
-        }
+        protected void addAdditionalSaveData(StructurePieceSerializationContext pContext, CompoundTag pTag) {}
 
         public void postProcess(WorldGenLevel pLevel, StructureManager pStructureManager, ChunkGenerator pGenerator, RandomSource pRandom, BoundingBox pBox, ChunkPos pChunkPos, BlockPos pPos) {
             int i = pLevel.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, this.boundingBox.minX(), this.boundingBox.minZ());
@@ -37,7 +36,11 @@ public class BuriedTreasurePieces {
             while (blockpos$mutableblockpos.getY() > pLevel.getMinBuildHeight()) {
                 BlockState blockstate = pLevel.getBlockState(blockpos$mutableblockpos);
                 BlockState blockstate1 = pLevel.getBlockState(blockpos$mutableblockpos.below());
-                if (blockstate1 == Blocks.SANDSTONE.defaultBlockState() || blockstate1 == Blocks.STONE.defaultBlockState() || blockstate1 == Blocks.ANDESITE.defaultBlockState() || blockstate1 == Blocks.GRANITE.defaultBlockState() || blockstate1 == Blocks.DIORITE.defaultBlockState()) {
+                if (blockstate1 == Blocks.SANDSTONE.defaultBlockState()
+                        || blockstate1 == Blocks.STONE.defaultBlockState()
+                        || blockstate1 == Blocks.ANDESITE.defaultBlockState()
+                        || blockstate1 == Blocks.GRANITE.defaultBlockState()
+                        || blockstate1 == Blocks.DIORITE.defaultBlockState()) {
                     BlockState blockstate2 = !blockstate.isAir() && !this.isLiquid(blockstate) ? blockstate : Blocks.SAND.defaultBlockState();
 
                     for (Direction direction : Direction.values()) {

@@ -1,16 +1,24 @@
 package net.minecraft.world.level.levelgen.placement;
 
 import com.mojang.serialization.Codec;
-import java.util.stream.Stream;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.GenerationStep;
 
+import java.util.stream.Stream;
+
 public class CarvingMaskPlacement extends PlacementModifier {
-    public static final Codec<CarvingMaskPlacement> CODEC = GenerationStep.Carving.CODEC.fieldOf("step").xmap(CarvingMaskPlacement::new, (p_191593_) -> {
-                                                                                                            return p_191593_.step;
-                                                                                                        }).codec();
+    public static final Codec<CarvingMaskPlacement> CODEC =
+            GenerationStep.Carving.CODEC
+                    .fieldOf("step")
+                    .xmap(
+                            CarvingMaskPlacement::new,
+                            p_191593_ -> {
+                                return p_191593_.step;
+                            })
+                    .codec();
     private final GenerationStep.Carving step;
 
     private CarvingMaskPlacement(GenerationStep.Carving p_191589_) {

@@ -1,12 +1,14 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
-import java.util.Optional;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.levelgen.feature.configurations.PointedDripstoneConfiguration;
+
+import java.util.Optional;
 
 public class PointedDripstoneFeature extends Feature<PointedDripstoneConfiguration> {
     public PointedDripstoneFeature(Codec<PointedDripstoneConfiguration> pCodec) {

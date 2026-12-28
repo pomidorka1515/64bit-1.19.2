@@ -19,28 +19,30 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
         int i = 3;
         pContainer.startOpen(pPlayerInventory.player);
         int j = -18;
-        this.addSlot(new Slot(pContainer, 0, 8, 18) {
-            public boolean mayPlace(ItemStack p_39677_) {
-                return p_39677_.is(Items.SADDLE) && !this.hasItem() && pHorse.isSaddleable();
-            }
+        this.addSlot(
+                new Slot(pContainer, 0, 8, 18) {
+                    public boolean mayPlace(ItemStack p_39677_) {
+                        return p_39677_.is(Items.SADDLE) && !this.hasItem() && pHorse.isSaddleable();
+                    }
 
-            public boolean isActive() {
-                return pHorse.isSaddleable();
-            }
-        });
-        this.addSlot(new Slot(pContainer, 1, 8, 36) {
-            public boolean mayPlace(ItemStack p_39690_) {
-                return pHorse.isArmor(p_39690_);
-            }
+                    public boolean isActive() {
+                        return pHorse.isSaddleable();
+                    }
+                });
+        this.addSlot(
+                new Slot(pContainer, 1, 8, 36) {
+                    public boolean mayPlace(ItemStack p_39690_) {
+                        return pHorse.isArmor(p_39690_);
+                    }
 
-            public boolean isActive() {
-                return pHorse.canWearArmor();
-            }
+                    public boolean isActive() {
+                        return pHorse.canWearArmor();
+                    }
 
-            public int getMaxStackSize() {
-                return 1;
-            }
-        });
+                    public int getMaxStackSize() {
+                        return 1;
+                    }
+                });
         if (this.hasChest(pHorse)) {
             for (int k = 0; k < 3; ++k) {
                 for (int l = 0; l < ((AbstractChestedHorse) pHorse).getInventoryColumns(); ++l) {

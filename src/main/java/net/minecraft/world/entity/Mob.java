@@ -1,19 +1,10 @@
 package net.minecraft.world.entity;
 
-import net.minecraft.world.level.WorldBounds;
-
-import net.minecraft.core.Int1088;
-
-import net.minecraft.world.phys.SectorAABB;
-
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
-import java.util.Arrays;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
-import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.ParticleTypes;
@@ -73,10 +64,19 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.phys.SectorAABB;
+
+import java.util.Arrays;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+import javax.annotation.Nullable;
 
 public abstract class Mob extends LivingEntity {
     private static final EntityDataAccessor<Byte> DATA_MOB_FLAGS_ID = SynchedEntityData.defineId(Mob.class, EntityDataSerializers.BYTE);
@@ -102,8 +102,7 @@ public abstract class Mob extends LivingEntity {
     protected PathNavigation navigation;
     protected final GoalSelector goalSelector;
     protected final GoalSelector targetSelector;
-    @Nullable
-    private LivingEntity target;
+    @Nullable private LivingEntity target;
     private final Sensing sensing;
     private final NonNullList<ItemStack> handItems = NonNullList.withSize(2, ItemStack.EMPTY);
     protected final float[] handDropChances = new float[2];
@@ -112,14 +111,11 @@ public abstract class Mob extends LivingEntity {
     private boolean canPickUpLoot;
     private boolean persistenceRequired;
     private final Map<BlockPathTypes, Float> pathfindingMalus = Maps.newEnumMap(BlockPathTypes.class);
-    @Nullable
-    private ResourceLocation lootTable;
+    @Nullable private ResourceLocation lootTable;
     private long lootTableSeed;
-    @Nullable
-    private Entity leashHolder;
+    @Nullable private Entity leashHolder;
     private int delayedLeashHolderId;
-    @Nullable
-    private CompoundTag leashInfoTag;
+    @Nullable private CompoundTag leashInfoTag;
     private BlockPos restrictCenter = BlockPos.ZERO;
     private float restrictRadius = -1.0F;
 
@@ -140,8 +136,7 @@ public abstract class Mob extends LivingEntity {
         }
     }
 
-    protected void registerGoals() {
-    }
+    protected void registerGoals() {}
 
     public static AttributeSupplier.Builder createMobAttributes() {
         return LivingEntity.createLivingAttributes().add(Attributes.FOLLOW_RANGE, 16.0D).add(Attributes.ATTACK_KNOCKBACK);
@@ -295,8 +290,12 @@ public abstract class Mob extends LivingEntity {
                 double d1 = this.random.nextGaussian() * 0.02D;
                 double d2 = this.random.nextGaussian() * 0.02D;
                 double d3 = 10.0D;
-                this.level.addParticle(ParticleTypes.POOF, this.particlePosition((double) this.getBbWidth() - d0 * 10.0D, this.random.nextDouble() * (double) this.getBbHeight() - d1 * 10.0D, (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth() - d2 * 10.0D),
-                        d0, d1, d2);
+                this.level.addParticle(
+                        ParticleTypes.POOF,
+                        this.particlePosition((double) this.getBbWidth() - d0 * 10.0D, this.random.nextDouble() * (double) this.getBbHeight() - d1 * 10.0D, (2.0D * this.random.nextDouble() - 1.0D) * (double) this.getBbWidth() - d2 * 10.0D),
+                        d0,
+                        d1,
+                        d2);
             }
         } else {
             this.level.broadcastEntityEvent(this, (byte) 20);
@@ -501,7 +500,9 @@ public abstract class Mob extends LivingEntity {
         if (!this.level.isClientSide && this.canPickUpLoot() && this.isAlive() && !this.dead && this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
             Vec3i vec3i = this.getPickupReach();
 
-            for (ItemEntity itementity : this.level.getEntitiesOfClass(ItemEntity.class, this.exactBoundingBox().inflate(WorldBounds.signedDifference(vec3i.getX(), Int1088.ZERO), (double) vec3i.getY(), WorldBounds.signedDifference(vec3i.getZ(), Int1088.ZERO)))) {
+            for (ItemEntity itementity :
+                    this.level.getEntitiesOfClass(
+                            ItemEntity.class, this.exactBoundingBox().inflate(WorldBounds.signedDifference(vec3i.getX(), Int1088.ZERO), (double) vec3i.getY(), WorldBounds.signedDifference(vec3i.getZ(), Int1088.ZERO)))) {
                 if (!itementity.isRemoved() && !itementity.getItem().isEmpty() && !itementity.hasPickUpDelay() && this.wantsToPickUp(itementity.getItem())) {
                     this.pickUpItem(itementity);
                 }
@@ -616,11 +617,14 @@ public abstract class Mob extends LivingEntity {
     public boolean canReplaceEqualItem(ItemStack pCandidate, ItemStack pExisting) {
         if (pCandidate.getDamageValue() >= pExisting.getDamageValue() && (!pCandidate.hasTag() || pExisting.hasTag())) {
             if (pCandidate.hasTag() && pExisting.hasTag()) {
-                return pCandidate.getTag().getAllKeys().stream().anyMatch((p_21513_) -> {
-                    return !p_21513_.equals("Damage");
-                }) && !pExisting.getTag().getAllKeys().stream().anyMatch((p_21503_) -> {
-                    return !p_21503_.equals("Damage");
-                });
+                return pCandidate.getTag().getAllKeys().stream()
+                                .anyMatch(p_21513_ -> {
+                                    return !p_21513_.equals("Damage");
+                                })
+                        && !pExisting.getTag().getAllKeys().stream()
+                                .anyMatch(p_21503_ -> {
+                                    return !p_21503_.equals("Damage");
+                                });
             } else {
                 return false;
             }
@@ -720,8 +724,7 @@ public abstract class Mob extends LivingEntity {
         DebugPackets.sendGoalSelector(this.level, this, this.goalSelector);
     }
 
-    protected void customServerAiStep() {
-    }
+    protected void customServerAiStep() {}
 
     public int getMaxHeadXRot() {
         return 40;
@@ -1065,11 +1068,11 @@ public abstract class Mob extends LivingEntity {
             if (itemstack.getItem() instanceof SpawnEggItem) {
                 if (this.level instanceof ServerLevel) {
                     SpawnEggItem spawneggitem = (SpawnEggItem) itemstack.getItem();
-               Optional<Mob> optional = spawneggitem.spawnOffspringFromSpawnEgg(pPlayer, this, (EntityType<? extends Mob>)this.getType(), (ServerLevel)this.level, this.sectorPosition(), itemstack);
-               optional.ifPresent((p_21476_) -> {
-                   this.onOffspringSpawnedFromEgg(pPlayer, p_21476_);
-               });
-               return optional.isPresent() ? InteractionResult.SUCCESS : InteractionResult.PASS;
+                    Optional<Mob> optional = spawneggitem.spawnOffspringFromSpawnEgg(pPlayer, this, (EntityType<? extends Mob>) this.getType(), (ServerLevel) this.level, this.sectorPosition(), itemstack);
+                    optional.ifPresent(p_21476_ -> {
+                        this.onOffspringSpawnedFromEgg(pPlayer, p_21476_);
+                    });
+                    return optional.isPresent() ? InteractionResult.SUCCESS : InteractionResult.PASS;
                 } else {
                     return InteractionResult.CONSUME;
                 }
@@ -1079,8 +1082,7 @@ public abstract class Mob extends LivingEntity {
         }
     }
 
-    protected void onOffspringSpawnedFromEgg(Player pPlayer, Mob pChild) {
-    }
+    protected void onOffspringSpawnedFromEgg(Player pPlayer, Mob pChild) {}
 
     protected InteractionResult mobInteract(Player pPlayer, InteractionHand pHand) {
         return InteractionResult.PASS;
@@ -1289,8 +1291,7 @@ public abstract class Mob extends LivingEntity {
         return (this.entityData.get(DATA_MOB_FLAGS_ID) & 4) != 0;
     }
 
-    public void setBaby(boolean pBaby) {
-    }
+    public void setBaby(boolean pBaby) {}
 
     public HumanoidArm getMainArm() {
         return this.isLeftHanded() ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
@@ -1376,9 +1377,10 @@ public abstract class Mob extends LivingEntity {
     protected void removeAfterChangingDimensions() {
         super.removeAfterChangingDimensions();
         this.dropLeash(true, false);
-        this.getAllSlots().forEach((p_181125_) -> {
-            p_181125_.setCount(0);
-        });
+        this.getAllSlots()
+                .forEach(p_181125_ -> {
+                    p_181125_.setCount(0);
+                });
     }
 
     @Nullable
@@ -1393,10 +1395,6 @@ public abstract class Mob extends LivingEntity {
         Int1088 maxX = box.maxBlockXForRangeInclusive();
         Int1088 minZ = box.minBlockZForRange();
         Int1088 maxZ = box.maxBlockZForRangeInclusive();
-        return ImmutableSet.of(
-                new BlockPos(minX, this.getBlockY(), minZ),
-                new BlockPos(minX, this.getBlockY(), maxZ),
-                new BlockPos(maxX, this.getBlockY(), minZ),
-                new BlockPos(maxX, this.getBlockY(), maxZ));
+        return ImmutableSet.of(new BlockPos(minX, this.getBlockY(), minZ), new BlockPos(minX, this.getBlockY(), maxZ), new BlockPos(maxX, this.getBlockY(), minZ), new BlockPos(maxX, this.getBlockY(), maxZ));
     }
 }

@@ -1,10 +1,12 @@
 package net.minecraft.world.entity.ai.targeting;
 
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
 
 public class TargetingConditions {
     public static final TargetingConditions DEFAULT = forCombat();
@@ -13,8 +15,7 @@ public class TargetingConditions {
     private double range = -1.0D;
     private boolean checkLineOfSight = true;
     private boolean testInvisible = true;
-    @Nullable
-    private Predicate<LivingEntity> selector;
+    @Nullable private Predicate<LivingEntity> selector;
 
     private TargetingConditions(boolean pIsCombat) {
         this.isCombat = pIsCombat;

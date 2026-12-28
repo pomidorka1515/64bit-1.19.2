@@ -9,10 +9,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.Dynamic4CommandExceptionType;
-import java.util.Collection;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -29,31 +26,72 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Material;
 import net.minecraft.world.phys.SectorVec3;
-import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.scores.Team;
+
+import java.util.Collection;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 public class SpreadPlayersCommand {
     private static final int MAX_ITERATION_COUNT = 10000;
-    private static final Dynamic4CommandExceptionType ERROR_FAILED_TO_SPREAD_TEAMS = new Dynamic4CommandExceptionType((p_138745_, p_138746_, p_138747_, p_138748_) -> {
-        return Component.translatable("commands.spreadplayers.failed.teams", p_138745_, p_138746_, p_138747_, p_138748_);
-    });
-    private static final Dynamic4CommandExceptionType ERROR_FAILED_TO_SPREAD_ENTITIES = new Dynamic4CommandExceptionType((p_138723_, p_138724_, p_138725_, p_138726_) -> {
-        return Component.translatable("commands.spreadplayers.failed.entities", p_138723_, p_138724_, p_138725_, p_138726_);
-    });
-    private static final Dynamic2CommandExceptionType ERROR_INVALID_MAX_HEIGHT = new Dynamic2CommandExceptionType((p_201854_, p_201855_) -> {
-        return Component.translatable("commands.spreadplayers.failed.invalid.height", p_201854_, p_201855_);
-    });
+    private static final Dynamic4CommandExceptionType ERROR_FAILED_TO_SPREAD_TEAMS =
+            new Dynamic4CommandExceptionType((p_138745_, p_138746_, p_138747_, p_138748_) -> {
+                return Component.translatable("commands.spreadplayers.failed.teams", p_138745_, p_138746_, p_138747_, p_138748_);
+            });
+    private static final Dynamic4CommandExceptionType ERROR_FAILED_TO_SPREAD_ENTITIES =
+            new Dynamic4CommandExceptionType((p_138723_, p_138724_, p_138725_, p_138726_) -> {
+                return Component.translatable("commands.spreadplayers.failed.entities", p_138723_, p_138724_, p_138725_, p_138726_);
+            });
+    private static final Dynamic2CommandExceptionType ERROR_INVALID_MAX_HEIGHT =
+            new Dynamic2CommandExceptionType((p_201854_, p_201855_) -> {
+                return Component.translatable("commands.spreadplayers.failed.invalid.height", p_201854_, p_201855_);
+            });
 
     public static void register(CommandDispatcher<CommandSourceStack> pDispatcher) {
-        pDispatcher.register(Commands.literal("spreadplayers").requires((p_201852_) -> {
-                                                                return p_201852_.hasPermission(2);
-                                                            })
-                        .then(Commands.argument("center", Vec2Argument.vec2()).then(Commands.argument("spreadDistance", FloatArgumentType.floatArg(0.0F)).then(Commands.argument("maxRange", FloatArgumentType.floatArg(1.0F)).then(Commands.argument("respectTeams", BoolArgumentType.bool()).then(Commands.argument("targets", EntityArgument.entities()).executes((p_138699_) -> {
-                                                                                                                                                                                                                                  return spreadPlayers(p_138699_.getSource(), Vec2Argument.getExactVec2(p_138699_, "center"), FloatArgumentType.getFloat(p_138699_, "spreadDistance"), FloatArgumentType.getFloat(p_138699_, "maxRange"), p_138699_.getSource().getLevel().getMaxBuildHeight(), BoolArgumentType.getBool(p_138699_, "respectTeams"), EntityArgument.getEntities(p_138699_, "targets"));
-                                                                                                                                                                                                                              })))
-                                        .then(Commands.literal("under").then(Commands.argument("maxHeight", IntegerArgumentType.integer()).then(Commands.argument("respectTeams", BoolArgumentType.bool()).then(Commands.argument("targets", EntityArgument.entities()).executes((p_201850_) -> {
-                                            return spreadPlayers(p_201850_.getSource(), Vec2Argument.getExactVec2(p_201850_, "center"), FloatArgumentType.getFloat(p_201850_, "spreadDistance"), FloatArgumentType.getFloat(p_201850_, "maxRange"), IntegerArgumentType.getInteger(p_201850_, "maxHeight"), BoolArgumentType.getBool(p_201850_, "respectTeams"), EntityArgument.getEntities(p_201850_, "targets"));
-                                        })))))))));
+        pDispatcher.register(
+                Commands.literal("spreadplayers")
+                        .requires(p_201852_ -> {
+                            return p_201852_.hasPermission(2);
+                        })
+                        .then(
+                                Commands.argument("center", Vec2Argument.vec2())
+                                        .then(
+                                                Commands.argument("spreadDistance", FloatArgumentType.floatArg(0.0F))
+                                                        .then(
+                                                                Commands.argument("maxRange", FloatArgumentType.floatArg(1.0F))
+                                                                        .then(
+                                                                                Commands.argument("respectTeams", BoolArgumentType.bool())
+                                                                                        .then(
+                                                                                                Commands.argument("targets", EntityArgument.entities())
+                                                                                                        .executes(p_138699_ -> {
+                                                                                                            return spreadPlayers(
+                                                                                                                    p_138699_.getSource(),
+                                                                                                                    Vec2Argument.getExactVec2(p_138699_, "center"),
+                                                                                                                    FloatArgumentType.getFloat(p_138699_, "spreadDistance"),
+                                                                                                                    FloatArgumentType.getFloat(p_138699_, "maxRange"),
+                                                                                                                    p_138699_.getSource().getLevel().getMaxBuildHeight(),
+                                                                                                                    BoolArgumentType.getBool(p_138699_, "respectTeams"),
+                                                                                                                    EntityArgument.getEntities(p_138699_, "targets"));
+                                                                                                        })))
+                                                                        .then(
+                                                                                Commands.literal("under")
+                                                                                        .then(
+                                                                                                Commands.argument("maxHeight", IntegerArgumentType.integer())
+                                                                                                        .then(
+                                                                                                                Commands.argument("respectTeams", BoolArgumentType.bool())
+                                                                                                                        .then(
+                                                                                                                                Commands.argument("targets", EntityArgument.entities())
+                                                                                                                                        .executes(p_201850_ -> {
+                                                                                                                                            return spreadPlayers(
+                                                                                                                                                    p_201850_.getSource(),
+                                                                                                                                                    Vec2Argument.getExactVec2(p_201850_, "center"),
+                                                                                                                                                    FloatArgumentType.getFloat(p_201850_, "spreadDistance"),
+                                                                                                                                                    FloatArgumentType.getFloat(p_201850_, "maxRange"),
+                                                                                                                                                    IntegerArgumentType.getInteger(p_201850_, "maxHeight"),
+                                                                                                                                                    BoolArgumentType.getBool(p_201850_, "respectTeams"),
+                                                                                                                                                    EntityArgument.getEntities(p_201850_, "targets"));
+                                                                                                                                        })))))))));
     }
 
     private static int spreadPlayers(CommandSourceStack pSource, SectorVec3 center, float pSpreadDistance, float pMaxRange, int pMaxHeight, boolean pRespectTeams, Collection<? extends Entity> pTargets) throws CommandSyntaxException {
@@ -70,7 +108,9 @@ public class SpreadPlayersCommand {
             SpreadPlayersCommand.Position[] aspreadplayerscommand$position = createInitialPositions(randomsource, pRespectTeams ? getNumberOfTeams(pTargets) : pTargets.size(), d0, d1, d2, d3);
             spreadPositions(center, (double) pSpreadDistance, serverlevel, randomsource, d0, d1, d2, d3, pMaxHeight, aspreadplayerscommand$position, pRespectTeams);
             double d4 = setPlayerPositions(pTargets, serverlevel, center, aspreadplayerscommand$position, pMaxHeight, pRespectTeams);
-            pSource.sendSuccess(Component.translatable("commands.spreadplayers.success." + (pRespectTeams ? "teams" : "entities"), aspreadplayerscommand$position.length, center.formatX(2), center.formatZ(2), String.format(Locale.ROOT, "%.2f", d4)), true);
+            pSource.sendSuccess(
+                    Component.translatable("commands.spreadplayers.success." + (pRespectTeams ? "teams" : "entities"), aspreadplayerscommand$position.length, center.formatX(2), center.formatZ(2), String.format(Locale.ROOT, "%.2f", d4)),
+                    true);
             return aspreadplayerscommand$position.length;
         }
     }
@@ -89,7 +129,9 @@ public class SpreadPlayersCommand {
         return set.size();
     }
 
-    private static void spreadPositions(SectorVec3 center, double pSpreadDistance, ServerLevel pLevel, RandomSource pRandom, double pMinX, double pMinZ, double pMaxX, double pMaxZ, int pMaxHeight, SpreadPlayersCommand.Position[] pPositions, boolean pRespectTeams) throws CommandSyntaxException {
+    private static void spreadPositions(
+            SectorVec3 center, double pSpreadDistance, ServerLevel pLevel, RandomSource pRandom, double pMinX, double pMinZ, double pMaxX, double pMaxZ, int pMaxHeight, SpreadPlayersCommand.Position[] pPositions, boolean pRespectTeams)
+            throws CommandSyntaxException {
         boolean flag = true;
         double d0 = (double) Float.MAX_VALUE;
 

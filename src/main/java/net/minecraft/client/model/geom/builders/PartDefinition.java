@@ -2,14 +2,17 @@ package net.minecraft.client.model.geom.builders;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
+
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
+
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @OnlyIn(Dist.CLIENT)
 public class PartDefinition {
@@ -33,11 +36,24 @@ public class PartDefinition {
     }
 
     public ModelPart bake(int pTexWidth, int pTexHeight) {
-        Object2ObjectArrayMap<String, ModelPart> object2objectarraymap = this.children.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, (p_171593_) -> { return p_171593_.getValue().bake(pTexWidth, pTexHeight); }, (p_171595_, p_171596_) -> { return p_171595_; }, Object2ObjectArrayMap::new));
-        List<ModelPart.Cube> list = this.cubes.stream().map((p_171589_) -> {
-                                                           return p_171589_.bake(pTexWidth, pTexHeight);
-                                                       })
-                                            .collect(ImmutableList.toImmutableList());
+        Object2ObjectArrayMap<String, ModelPart> object2objectarraymap =
+                this.children.entrySet().stream()
+                        .collect(
+                                Collectors.toMap(
+                                        Map.Entry::getKey,
+                                        p_171593_ -> {
+                                            return p_171593_.getValue().bake(pTexWidth, pTexHeight);
+                                        },
+                                        (p_171595_, p_171596_) -> {
+                                            return p_171595_;
+                                        },
+                                        Object2ObjectArrayMap::new));
+        List<ModelPart.Cube> list =
+                this.cubes.stream()
+                        .map(p_171589_ -> {
+                            return p_171589_.bake(pTexWidth, pTexHeight);
+                        })
+                        .collect(ImmutableList.toImmutableList());
         ModelPart modelpart = new ModelPart(list, object2objectarraymap);
         modelpart.setInitialPose(this.partPose);
         modelpart.loadPose(this.partPose);

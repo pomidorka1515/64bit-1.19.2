@@ -67,7 +67,6 @@ public final class RenderOrigin {
     public boolean contains(SectorVec3 position) {
         long dx = WorldBounds.signedDifferenceAsLong(position.blockX(), this.x);
         long dz = WorldBounds.signedDifferenceAsLong(position.blockZ(), this.z);
-        return dx >= -REBASE_DISTANCE && dx <= REBASE_DISTANCE
-                && dz >= -REBASE_DISTANCE && dz <= REBASE_DISTANCE;
+        return dx >= -REBASE_DISTANCE && dx <= REBASE_DISTANCE && dz >= -REBASE_DISTANCE && dz <= REBASE_DISTANCE;
     }
 }

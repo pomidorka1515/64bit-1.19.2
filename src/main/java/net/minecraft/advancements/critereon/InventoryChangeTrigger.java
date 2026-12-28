@@ -3,8 +3,9 @@ package net.minecraft.advancements.critereon;
 import com.google.common.collect.ImmutableSet;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import java.util.List;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -14,6 +15,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.level.ItemLike;
+
+import java.util.List;
 
 public class InventoryChangeTrigger extends SimpleCriterionTrigger<InventoryChangeTrigger.TriggerInstance> {
     static final ResourceLocation ID = new ResourceLocation("inventory_changed");
@@ -52,9 +55,11 @@ public class InventoryChangeTrigger extends SimpleCriterionTrigger<InventoryChan
     }
 
     private void trigger(ServerPlayer pPlayer, Inventory pInventory, ItemStack pStack, int pFull, int pEmpty, int pOccupied) {
-        this.trigger(pPlayer, (p_43166_) -> {
-            return p_43166_.matches(pInventory, pStack, pFull, pEmpty, pOccupied);
-        });
+        this.trigger(
+                pPlayer,
+                p_43166_ -> {
+                    return p_43166_.matches(pInventory, pStack, pFull, pEmpty, pOccupied);
+                });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
@@ -79,7 +84,8 @@ public class InventoryChangeTrigger extends SimpleCriterionTrigger<InventoryChan
             ItemPredicate[] aitempredicate = new ItemPredicate[pItems.length];
 
             for (int i = 0; i < pItems.length; ++i) {
-                aitempredicate[i] = new ItemPredicate((TagKey<Item>) null, ImmutableSet.of(pItems[i].asItem()), MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, EnchantmentPredicate.NONE, EnchantmentPredicate.NONE, (Potion) null, NbtPredicate.ANY);
+                aitempredicate[i] =
+                        new ItemPredicate((TagKey<Item>) null, ImmutableSet.of(pItems[i].asItem()), MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, EnchantmentPredicate.NONE, EnchantmentPredicate.NONE, (Potion) null, NbtPredicate.ANY);
             }
 
             return hasItems(aitempredicate);
@@ -130,7 +136,7 @@ public class InventoryChangeTrigger extends SimpleCriterionTrigger<InventoryChan
 
                         ItemStack itemstack = pInventory.getItem(k);
                         if (!itemstack.isEmpty()) {
-                            list.removeIf((p_43194_) -> {
+                            list.removeIf(p_43194_ -> {
                                 return p_43194_.matches(itemstack);
                             });
                         }

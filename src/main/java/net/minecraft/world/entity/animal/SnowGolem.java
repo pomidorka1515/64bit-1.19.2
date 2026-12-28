@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.animal;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -9,7 +8,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -40,6 +38,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 
+import javax.annotation.Nullable;
+
 public class SnowGolem extends AbstractGolem implements Shearable, RangedAttackMob {
     private static final EntityDataAccessor<Byte> DATA_PUMPKIN_ID = SynchedEntityData.defineId(SnowGolem.class, EntityDataSerializers.BYTE);
     private static final byte PUMPKIN_FLAG = 16;
@@ -54,9 +54,17 @@ public class SnowGolem extends AbstractGolem implements Shearable, RangedAttackM
         this.goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 1.0D, 1.0000001E-5F));
         this.goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 6.0F));
         this.goalSelector.addGoal(4, new RandomLookAroundGoal(this));
-        this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Mob.class, 10, true, false, (p_29932_) -> {
-            return p_29932_ instanceof Enemy;
-        }));
+        this.targetSelector.addGoal(
+                1,
+                new NearestAttackableTargetGoal<>(
+                        this,
+                        Mob.class,
+                        10,
+                        true,
+                        false,
+                        p_29932_ -> {
+                            return p_29932_ instanceof Enemy;
+                        }));
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -100,9 +108,7 @@ public class SnowGolem extends AbstractGolem implements Shearable, RangedAttackM
             BlockState blockstate = Blocks.SNOW.defaultBlockState();
 
             for (int l = 0; l < 4; ++l) {
-                BlockPos blockpos1 = this.sectorPosition().add((double) ((float) (l % 2 * 2 - 1) * 0.25F),
-                                                                  0.0D, (double) ((float) (l / 2 % 2 * 2 - 1) * 0.25F))
-                                             .blockPosition();
+                BlockPos blockpos1 = this.sectorPosition().add((double) ((float) (l % 2 * 2 - 1) * 0.25F), 0.0D, (double) ((float) (l / 2 % 2 * 2 - 1) * 0.25F)).blockPosition();
                 if (this.level.getBlockState(blockpos1).isAir() && blockstate.canSurvive(this.level, blockpos1)) {
                     this.level.setBlockAndUpdate(blockpos1, blockstate);
                     this.level.gameEvent(GameEvent.BLOCK_PLACE, blockpos1, GameEvent.Context.of(this, blockstate));
@@ -134,9 +140,12 @@ public class SnowGolem extends AbstractGolem implements Shearable, RangedAttackM
             this.shear(SoundSource.PLAYERS);
             this.gameEvent(GameEvent.SHEAR, pPlayer);
             if (!this.level.isClientSide) {
-                itemstack.hurtAndBreak(1, pPlayer, (p_29910_) -> {
-                    p_29910_.broadcastBreakEvent(pHand);
-                });
+                itemstack.hurtAndBreak(
+                        1,
+                        pPlayer,
+                        p_29910_ -> {
+                            p_29910_.broadcastBreakEvent(pHand);
+                        });
             }
 
             return InteractionResult.sidedSuccess(this.level.isClientSide);

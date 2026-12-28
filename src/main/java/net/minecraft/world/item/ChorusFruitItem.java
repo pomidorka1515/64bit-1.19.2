@@ -10,7 +10,6 @@ import net.minecraft.world.entity.animal.Fox;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.phys.Vec3;
 
 public class ChorusFruitItem extends Item {
     public ChorusFruitItem(Item.Properties pProperties) {

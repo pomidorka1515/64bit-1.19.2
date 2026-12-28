@@ -1,7 +1,8 @@
 package net.minecraft.world.entity.ai.goal;
 
-import java.util.EnumSet;
 import net.minecraft.util.Mth;
+
+import java.util.EnumSet;
 
 public abstract class Goal {
     private final EnumSet<Goal.Flag> flags = EnumSet.noneOf(Goal.Flag.class);
@@ -16,18 +17,15 @@ public abstract class Goal {
         return true;
     }
 
-    public void start() {
-    }
+    public void start() {}
 
-    public void stop() {
-    }
+    public void stop() {}
 
     public boolean requiresUpdateEveryTick() {
         return false;
     }
 
-    public void tick() {
-    }
+    public void tick() {}
 
     public void setFlags(EnumSet<Goal.Flag> pFlagSet) {
         this.flags.clear();

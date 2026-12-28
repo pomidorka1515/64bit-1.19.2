@@ -1,10 +1,11 @@
 package net.minecraft.network.protocol.game;
 
-import java.util.UUID;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.SectorVec3;
+
+import java.util.UUID;
 
 public class ClientboundAddPlayerPacket implements Packet<ClientGamePacketListener> {
     private final int entityId;

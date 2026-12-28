@@ -2,10 +2,13 @@ package net.minecraft.client.multiplayer.resolver;
 
 import com.google.common.net.HostAndPort;
 import com.mojang.logging.LogUtils;
-import java.net.IDN;
+
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.slf4j.Logger;
+
+import java.net.IDN;
 
 @OnlyIn(Dist.CLIENT)
 public final class ServerAddress {

@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens.inventory;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
@@ -41,23 +42,51 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
 
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.doneButton = this.addRenderableWidget(new Button(this.width / 2 - 4 - 150, this.height / 4 + 120 + 12, 150, 20, CommonComponents.GUI_DONE, (p_97691_) -> {
-            this.onDone();
-        }));
-        this.cancelButton = this.addRenderableWidget(new Button(this.width / 2 + 4, this.height / 4 + 120 + 12, 150, 20, CommonComponents.GUI_CANCEL, (p_97687_) -> {
-            this.onClose();
-        }));
+        this.doneButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 - 4 - 150,
+                                this.height / 4 + 120 + 12,
+                                150,
+                                20,
+                                CommonComponents.GUI_DONE,
+                                p_97691_ -> {
+                                    this.onDone();
+                                }));
+        this.cancelButton =
+                this.addRenderableWidget(
+                        new Button(
+                                this.width / 2 + 4,
+                                this.height / 4 + 120 + 12,
+                                150,
+                                20,
+                                CommonComponents.GUI_CANCEL,
+                                p_97687_ -> {
+                                    this.onClose();
+                                }));
         boolean flag = this.getCommandBlock().isTrackOutput();
-        this.outputButton = this.addRenderableWidget(CycleButton.booleanBuilder(Component.literal("O"), Component.literal("X")).withInitialValue(flag).displayOnlyValue().create(this.width / 2 + 150 - 20, this.getPreviousY(), 20, 20, Component.translatable("advMode.trackOutput"), (p_169596_, p_169597_) -> {
-            BaseCommandBlock basecommandblock = this.getCommandBlock();
-            basecommandblock.setTrackOutput(p_169597_);
-            this.updatePreviousOutput(p_169597_);
-        }));
-        this.commandEdit = new EditBox(this.font, this.width / 2 - 150, 50, 300, 20, Component.translatable("advMode.command")) {
-            protected MutableComponent createNarrationMessage() {
-                return super.createNarrationMessage().append(AbstractCommandBlockEditScreen.this.commandSuggestions.getNarrationMessage());
-            }
-        };
+        this.outputButton =
+                this.addRenderableWidget(
+                        CycleButton.booleanBuilder(Component.literal("O"), Component.literal("X"))
+                                .withInitialValue(flag)
+                                .displayOnlyValue()
+                                .create(
+                                        this.width / 2 + 150 - 20,
+                                        this.getPreviousY(),
+                                        20,
+                                        20,
+                                        Component.translatable("advMode.trackOutput"),
+                                        (p_169596_, p_169597_) -> {
+                                            BaseCommandBlock basecommandblock = this.getCommandBlock();
+                                            basecommandblock.setTrackOutput(p_169597_);
+                                            this.updatePreviousOutput(p_169597_);
+                                        }));
+        this.commandEdit =
+                new EditBox(this.font, this.width / 2 - 150, 50, 300, 20, Component.translatable("advMode.command")) {
+                    protected MutableComponent createNarrationMessage() {
+                        return super.createNarrationMessage().append(AbstractCommandBlockEditScreen.this.commandSuggestions.getNarrationMessage());
+                    }
+                };
         this.commandEdit.setMaxLength(32500);
         this.commandEdit.setResponder(this::onEdited);
         this.addWidget(this.commandEdit);

@@ -1,21 +1,24 @@
 package net.minecraft.network.chat;
 
 import com.google.common.collect.ImmutableList;
+
+import net.minecraft.util.Unit;
+
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.util.Unit;
 
 public interface FormattedText {
     Optional<Unit> STOP_ITERATION = Optional.of(Unit.INSTANCE);
-    FormattedText EMPTY = new FormattedText() {
-        public <T> Optional<T> visit(FormattedText.ContentConsumer<T> p_130779_) {
-            return Optional.empty();
-        }
+    FormattedText EMPTY =
+            new FormattedText() {
+                public <T> Optional<T> visit(FormattedText.ContentConsumer<T> p_130779_) {
+                    return Optional.empty();
+                }
 
-        public <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> p_130781_, Style p_130782_) {
-            return Optional.empty();
-        }
-    };
+                public <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> p_130781_, Style p_130782_) {
+                    return Optional.empty();
+                }
+            };
 
     <T> Optional<T> visit(FormattedText.ContentConsumer<T> pAcceptor);
 
@@ -77,7 +80,7 @@ public interface FormattedText {
 
     default String getString() {
         StringBuilder stringbuilder = new StringBuilder();
-        this.visit((p_130767_) -> {
+        this.visit(p_130767_ -> {
             stringbuilder.append(p_130767_);
             return Optional.empty();
         });

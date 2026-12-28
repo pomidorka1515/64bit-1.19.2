@@ -1,13 +1,16 @@
 package net.minecraft.core;
 
 import com.mojang.serialization.Lifecycle;
-import java.util.Optional;
-import java.util.function.Function;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
+
+import java.util.Optional;
+import java.util.function.Function;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 public class DefaultedRegistry<T> extends MappedRegistry<T> {
     private final ResourceLocation defaultKey;
@@ -55,9 +58,10 @@ public class DefaultedRegistry<T> extends MappedRegistry<T> {
     }
 
     public Optional<Holder<T>> getRandom(RandomSource pRandom) {
-        return super.getRandom(pRandom).or(() -> {
-            return Optional.of(this.defaultValue);
-        });
+        return super.getRandom(pRandom)
+                .or(() -> {
+                    return Optional.of(this.defaultValue);
+                });
     }
 
     public ResourceLocation getDefaultKey() {

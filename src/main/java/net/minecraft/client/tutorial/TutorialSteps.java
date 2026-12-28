@@ -1,8 +1,9 @@
 package net.minecraft.client.tutorial;
 
-import java.util.function.Function;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.function.Function;
 
 @OnlyIn(Dist.CLIENT)
 public enum TutorialSteps {

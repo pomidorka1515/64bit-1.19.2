@@ -6,9 +6,12 @@ import net.minecraft.world.phys.Vec3;
 
 public class VecDeltaCodec {
     private static final double TRUNCATION_STEPS = 4096.0D;
+
     /** Signed-short wire range, in 1/4096-block steps. */
     public static final long MAX_RELATIVE_DELTA = 32767L;
+
     public static final long MIN_RELATIVE_DELTA = -32768L;
+
     /** Outside the relative wire range: ServerEntity must send an absolute teleport. */
     public static final long ABSOLUTE_POSITION_REQUIRED = MAX_RELATIVE_DELTA + 1L;
 
@@ -29,8 +32,7 @@ public class VecDeltaCodec {
         // Saturation prevents opposite Int1088 edges wrapping into a tiny delta.
         // Only bounded local differences are ever projected to double.
         Int1088 difference = block.subtractSaturated(baseBlock);
-        if (difference.compareTo(Int1088.fromLong(-8L)) < 0
-                || difference.compareTo(Int1088.fromLong(8L)) > 0) {
+        if (difference.compareTo(Int1088.fromLong(-8L)) < 0 || difference.compareTo(Int1088.fromLong(8L)) > 0) {
             return ABSOLUTE_POSITION_REQUIRED;
         }
         return encode((double) difference.lowLimb() + (fraction - baseFraction));
@@ -49,11 +51,7 @@ public class VecDeltaCodec {
         return x == 0L && y == 0L && z == 0L ? this.base : position.toExactVec3();
     }
 
-    /**
-     * Applies validated local deltas to the last network target, never the render
-     * interpolation position. SectorVec3 clamps outward movement at Int1088 world
-     * edges rather than wrapping; zero deltas preserve the exact fractions.
-     */
+    /** Applies validated local deltas to the last network target, never the render interpolation position. SectorVec3 clamps outward movement at Int1088 world edges rather than wrapping; zero deltas preserve the exact fractions. */
     public SectorVec3 decodeExact(long x, long y, long z) {
         double dx = decode(x);
         double dy = decode(y);

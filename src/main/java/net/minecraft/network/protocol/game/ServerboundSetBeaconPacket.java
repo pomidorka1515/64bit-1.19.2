@@ -1,10 +1,11 @@
 package net.minecraft.network.protocol.game;
 
-import java.util.Optional;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.effect.MobEffect;
+
+import java.util.Optional;
 
 public class ServerboundSetBeaconPacket implements Packet<ServerGamePacketListener> {
     private final Optional<MobEffect> primary;
@@ -16,21 +17,27 @@ public class ServerboundSetBeaconPacket implements Packet<ServerGamePacketListen
     }
 
     public ServerboundSetBeaconPacket(FriendlyByteBuf pBuffer) {
-        this.primary = pBuffer.readOptional((p_238002_) -> {
-            return p_238002_.readById(Registry.MOB_EFFECT);
-        });
-        this.secondary = pBuffer.readOptional((p_237996_) -> {
-            return p_237996_.readById(Registry.MOB_EFFECT);
-        });
+        this.primary =
+                pBuffer.readOptional(p_238002_ -> {
+                    return p_238002_.readById(Registry.MOB_EFFECT);
+                });
+        this.secondary =
+                pBuffer.readOptional(p_237996_ -> {
+                    return p_237996_.readById(Registry.MOB_EFFECT);
+                });
     }
 
     public void write(FriendlyByteBuf pBuffer) {
-        pBuffer.writeOptional(this.primary, (p_237998_, p_237999_) -> {
-            p_237998_.writeId(Registry.MOB_EFFECT, p_237999_);
-        });
-        pBuffer.writeOptional(this.secondary, (p_237992_, p_237993_) -> {
-            p_237992_.writeId(Registry.MOB_EFFECT, p_237993_);
-        });
+        pBuffer.writeOptional(
+                this.primary,
+                (p_237998_, p_237999_) -> {
+                    p_237998_.writeId(Registry.MOB_EFFECT, p_237999_);
+                });
+        pBuffer.writeOptional(
+                this.secondary,
+                (p_237992_, p_237993_) -> {
+                    p_237992_.writeId(Registry.MOB_EFFECT, p_237993_);
+                });
     }
 
     public void handle(ServerGamePacketListener pHandler) {

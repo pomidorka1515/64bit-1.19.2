@@ -6,12 +6,15 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.util.JsonUtils;
+
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
+import org.slf4j.Logger;
+
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import org.slf4j.Logger;
 
 @OnlyIn(Dist.CLIENT)
 public class WorldTemplatePaginatedList extends ValueObject {
@@ -21,8 +24,7 @@ public class WorldTemplatePaginatedList extends ValueObject {
     public int size;
     public int total;
 
-    public WorldTemplatePaginatedList() {
-    }
+    public WorldTemplatePaginatedList() {}
 
     public WorldTemplatePaginatedList(int pSize) {
         this.templates = Collections.emptyList();

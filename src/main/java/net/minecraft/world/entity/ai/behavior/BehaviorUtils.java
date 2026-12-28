@@ -1,11 +1,5 @@
 package net.minecraft.world.entity.ai.behavior;
 
-import java.util.Comparator;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.function.Predicate;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
@@ -28,9 +22,16 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Comparator;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
+
 public class BehaviorUtils {
-    private BehaviorUtils() {
-    }
+    private BehaviorUtils() {}
 
     public static void lockGazeAndWalkToEachOther(LivingEntity pFirstEntity, LivingEntity pSecondEntity, float pSpeed) {
         lookAtEachOther(pFirstEntity, pSecondEntity);
@@ -43,15 +44,21 @@ public class BehaviorUtils {
     }
 
     public static boolean targetIsValid(Brain<?> pBrains, MemoryModuleType<? extends LivingEntity> pMemorymodule, EntityType<?> pEntityType) {
-        return targetIsValid(pBrains, pMemorymodule, (p_186022_) -> {
-            return p_186022_.getType() == pEntityType;
-        });
+        return targetIsValid(
+                pBrains,
+                pMemorymodule,
+                p_186022_ -> {
+                    return p_186022_.getType() == pEntityType;
+                });
     }
 
     private static boolean targetIsValid(Brain<?> pBrain, MemoryModuleType<? extends LivingEntity> pMemoryType, Predicate<LivingEntity> pLivingPredicate) {
-        return pBrain.getMemory(pMemoryType).filter(pLivingPredicate).filter(LivingEntity::isAlive).filter((p_186037_) -> {
-                                                                                              return entityIsVisible(pBrain, p_186037_);
-                                                                                          })
+        return pBrain.getMemory(pMemoryType)
+                .filter(pLivingPredicate)
+                .filter(LivingEntity::isAlive)
+                .filter(p_186037_ -> {
+                    return entityIsVisible(pBrain, p_186037_);
+                })
                 .isPresent();
     }
 
@@ -110,9 +117,10 @@ public class BehaviorUtils {
 
     public static SectionPos findSectionClosestToVillage(ServerLevel pServerLevel, SectionPos pSectionPos, int pRadius) {
         int i = pServerLevel.sectionsToVillage(pSectionPos);
-        return SectionPos.cube(pSectionPos, pRadius).filter((p_186017_) -> {
-                                                      return pServerLevel.sectionsToVillage(p_186017_) < i;
-                                                  })
+        return SectionPos.cube(pSectionPos, pRadius)
+                .filter(p_186017_ -> {
+                    return pServerLevel.sectionsToVillage(p_186017_) < i;
+                })
                 .min(Comparator.comparingInt(pServerLevel::sectionsToVillage))
                 .orElse(pSectionPos);
     }
@@ -155,10 +163,11 @@ public class BehaviorUtils {
 
     public static Optional<LivingEntity> getLivingEntityFromUUIDMemory(LivingEntity pLivingEntity, MemoryModuleType<UUID> pTargetMemory) {
         Optional<UUID> optional = pLivingEntity.getBrain().getMemory(pTargetMemory);
-        return optional.map((p_186027_) -> {
-                           return ((ServerLevel) pLivingEntity.level).getEntity(p_186027_);
-                       })
-                .map((p_186019_) -> {
+        return optional.map(
+                        p_186027_ -> {
+                            return ((ServerLevel) pLivingEntity.level).getEntity(p_186027_);
+                        })
+                .map(p_186019_ -> {
                     LivingEntity livingentity1;
                     if (p_186019_ instanceof LivingEntity livingentity) {
                         livingentity1 = livingentity;
@@ -171,16 +180,20 @@ public class BehaviorUtils {
     }
 
     public static Stream<Villager> getNearbyVillagersWithCondition(Villager pVillager, Predicate<Villager> pVillagerPredicate) {
-        return pVillager.getBrain().getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).map((p_186034_) -> {
-                                                                                          return p_186034_.stream().filter((p_186030_) -> {
-                                                                                                                       return p_186030_ instanceof Villager && p_186030_ != pVillager;
-                                                                                                                   })
-                                                                                                  .map((p_186024_) -> {
-                                                                                                      return (Villager) p_186024_;
-                                                                                                  })
-                                                                                                  .filter(LivingEntity::isAlive)
-                                                                                                  .filter(pVillagerPredicate);
-                                                                                      })
+        return pVillager
+                .getBrain()
+                .getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES)
+                .map(p_186034_ -> {
+                    return p_186034_.stream()
+                            .filter(p_186030_ -> {
+                                return p_186030_ instanceof Villager && p_186030_ != pVillager;
+                            })
+                            .map(p_186024_ -> {
+                                return (Villager) p_186024_;
+                            })
+                            .filter(LivingEntity::isAlive)
+                            .filter(pVillagerPredicate);
+                })
                 .orElseGet(Stream::empty);
     }
 
@@ -191,13 +204,12 @@ public class BehaviorUtils {
     }
 
     @Nullable
-    public static SectorVec3 getRandomSwimmableSectorPos(PathfinderMob mob, int horizontalRange,
-            int verticalRange) {
+    public static SectorVec3 getRandomSwimmableSectorPos(PathfinderMob mob, int horizontalRange, int verticalRange) {
         SectorVec3 target = DefaultRandomPos.getSectorPos(mob, horizontalRange, verticalRange);
 
-        for (int i = 0; target != null && !mob.level.getBlockState(target.blockPosition()).isPathfindable(mob.level, target.blockPosition(), PathComputationType.WATER) && i++ < 10;
-                target = DefaultRandomPos.getSectorPos(mob, horizontalRange, verticalRange)) {
-        }
+        for (int i = 0;
+                target != null && !mob.level.getBlockState(target.blockPosition()).isPathfindable(mob.level, target.blockPosition(), PathComputationType.WATER) && i++ < 10;
+                target = DefaultRandomPos.getSectorPos(mob, horizontalRange, verticalRange)) {}
 
         return target;
     }

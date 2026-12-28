@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block;
 
-import java.util.function.ToIntFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -18,6 +17,8 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 
+import java.util.function.ToIntFunction;
+
 public class GlowLichenBlock extends MultifaceBlock implements BonemealableBlock, SimpleWaterloggedBlock {
     private static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     private final MultifaceSpreader spreader = new MultifaceSpreader(this);
@@ -28,7 +29,7 @@ public class GlowLichenBlock extends MultifaceBlock implements BonemealableBlock
     }
 
     public static ToIntFunction<BlockState> emission(int p_181223_) {
-        return (p_181221_) -> {
+        return p_181221_ -> {
             return MultifaceBlock.hasAnyFace(p_181221_) ? p_181223_ : 0;
         };
     }
@@ -51,9 +52,10 @@ public class GlowLichenBlock extends MultifaceBlock implements BonemealableBlock
     }
 
     public boolean isValidBonemealTarget(BlockGetter pLevel, BlockPos pPos, BlockState pState, boolean pIsClient) {
-        return Direction.stream().anyMatch((p_153316_) -> {
-            return this.spreader.canSpreadInAnyDirection(pState, pLevel, pPos, p_153316_.getOpposite());
-        });
+        return Direction.stream()
+                .anyMatch(p_153316_ -> {
+                    return this.spreader.canSpreadInAnyDirection(pState, pLevel, pPos, p_153316_.getOpposite());
+                });
     }
 
     public boolean isBonemealSuccess(Level pLevel, RandomSource pRandom, BlockPos pPos, BlockState pState) {

@@ -11,8 +11,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSyntaxException;
-import java.util.Map;
-import java.util.Set;
+
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -25,6 +24,9 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
+
+import java.util.Map;
+import java.util.Set;
 
 public class SetStewEffectFunction extends LootItemConditionalFunction {
     final Map<MobEffect, NumberProvider> effectDurationMap;
@@ -39,9 +41,10 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
     }
 
     public Set<LootContextParam<?>> getReferencedContextParams() {
-        return this.effectDurationMap.values().stream().flatMap((p_165470_) -> {
-                                                           return p_165470_.getReferencedContextParams().stream();
-                                                       })
+        return this.effectDurationMap.values().stream()
+                .flatMap(p_165470_ -> {
+                    return p_165470_.getReferencedContextParams().stream();
+                })
                 .collect(ImmutableSet.toImmutableSet());
     }
 
@@ -111,9 +114,12 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
             if (pObject.has("effects")) {
                 for (JsonElement jsonelement : GsonHelper.getAsJsonArray(pObject, "effects")) {
                     String s = GsonHelper.getAsString(jsonelement.getAsJsonObject(), "type");
-                    MobEffect mobeffect = Registry.MOB_EFFECT.getOptional(new ResourceLocation(s)).orElseThrow(() -> {
-                        return new JsonSyntaxException("Unknown mob effect '" + s + "'");
-                    });
+                    MobEffect mobeffect =
+                            Registry.MOB_EFFECT
+                                    .getOptional(new ResourceLocation(s))
+                                    .orElseThrow(() -> {
+                                        return new JsonSyntaxException("Unknown mob effect '" + s + "'");
+                                    });
                     NumberProvider numberprovider = GsonHelper.getAsObject(jsonelement.getAsJsonObject(), "duration", pDeserializationContext, NumberProvider.class);
                     map.put(mobeffect, numberprovider);
                 }

@@ -163,7 +163,10 @@ public class ChunkPos {
     /** Tests chunk membership without allocating a key or shifted coordinates. */
     public boolean contains(BlockPos pos) {
         if (pos.xFitsLong() && pos.zFitsLong()) return this.equals(pos.xLow() >> 4, pos.zLow() >> 4);
-        for (int i = 0; i < Int1088.LIMBS; ++i) {
+        // Compare the significant words plus their sign, not all seventeen
+        // sign-extension words. A right shift cannot increase canonical length.
+        int count = Math.max(Math.max(pos.xLimbCount(), pos.zLimbCount()), Math.max(this.xLimbCount(), this.zLimbCount()));
+        for (int i = 0; i < count; ++i) {
             long x = pos.xLimb(i) >> 4;
             long z = pos.zLimb(i) >> 4;
             if (i + 1 < Int1088.LIMBS) {

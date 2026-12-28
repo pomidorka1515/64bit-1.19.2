@@ -30,17 +30,35 @@ public class BlockPos extends Vec3i {
     public static final BlockPos ZERO = new BlockPos(0, 0, 0);
     // Bound snapshot retention per worker rather than charging every position
     // two references (and retaining derived positions for its entire lifetime).
-    private static final ThreadLocal<ChunkPos[]> CHUNKS = ThreadLocal.withInitial(() -> new ChunkPos[4096]);
+    private static final class ChunkCache {
+        final ChunkPos[] chunks = new ChunkPos[4096];
+        final Int1088[] x = new Int1088[4096];
+        final Int1088[] z = new Int1088[4096];
+    }
+    private static final ThreadLocal<ChunkCache> CHUNKS = ThreadLocal.withInitial(ChunkCache::new);
 
     /** Immutable horizontal snapshot; cache entries never retain mutable positions. */
     public ChunkPos chunkPosition() {
         long x = (this.xLow() >>> 4) | (this.xLimb(1) << 60);
         long z = (this.zLow() >>> 4) | (this.zLimb(1) << 60);
         long hash = x * 0x9e3779b97f4a7c15L + z * 0xc2b2ae3d27d4eb4fL;
-        ChunkPos[] cache = CHUNKS.get();
+        ChunkCache snapshots = CHUNKS.get();
+        ChunkPos[] cache = snapshots.chunks;
         int slot = (int) (hash ^ (hash >>> 32)) & (cache.length - 1);
         ChunkPos chunk = cache[slot];
+        // Compare immutable unshifted axes using the JVM's vectorized equality,
+        // rather than reassembling every shifted word on every cache hit.
+        if (this.getClass() == BlockPos.class && (!this.xFitsLong() || !this.zFitsLong())) {
+            Int1088 bx = this.getX(), bz = this.getZ();
+            if (chunk != null && snapshots.x[slot] != null && snapshots.x[slot].equalsIgnoringLowBits(bx, 4)
+                    && snapshots.z[slot].equalsIgnoringLowBits(bz, 4)) return chunk;
+            if (chunk == null || !chunk.contains(this)) cache[slot] = chunk = new ChunkPos(bx.shiftRight(4), bz.shiftRight(4));
+            snapshots.x[slot] = bx;
+            snapshots.z[slot] = bz;
+            return chunk;
+        }
         if (chunk == null || !chunk.contains(this)) {
+            snapshots.x[slot] = snapshots.z[slot] = null;
             cache[slot] = chunk = this.xFitsLong() && this.zFitsLong() ? new ChunkPos(this.xLow() >> 4, this.zLow() >> 4) : new ChunkPos(this.getX().shiftRight(4), this.getZ().shiftRight(4));
         }
         return chunk;

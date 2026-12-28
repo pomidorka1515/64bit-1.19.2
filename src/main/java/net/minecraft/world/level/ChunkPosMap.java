@@ -8,6 +8,7 @@ import net.minecraft.core.Int1088;
 
 /** A normal ChunkPos map with allocation-free, read-only raw-coordinate probes. */
 public class ChunkPosMap<V> extends Object2ObjectOpenHashMap<ChunkPos, V> {
+    private static final ThreadLocal<BlockPos.MutableBlockPos> OFFSET = ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
     public ChunkPosMap() {
         super();
     }
@@ -51,7 +52,7 @@ public class ChunkPosMap<V> extends Object2ObjectOpenHashMap<ChunkPos, V> {
         return this.get(pos.chunkPosition());
     }
 
-    /** Offset-and-probe without temporary blocks or keys on the signed-long fast path. */
+    /** Offset-and-probe with a worker-local scratch block, never an escaping mutable key. */
     public V getContaining(BlockPos pos, long dx, long dz) {
         if (pos.xFitsLong() && pos.zFitsLong()) {
             long x = pos.xLow(), z = pos.zLow();
@@ -60,6 +61,6 @@ public class ChunkPosMap<V> extends Object2ObjectOpenHashMap<ChunkPos, V> {
                 return this.get(nextX >> 4, nextZ >> 4);
             }
         }
-        return this.getContaining(pos.offset(dx, 0, dz));
+        return this.getContaining(OFFSET.get().setWithOffset(pos, dx, 0, dz));
     }
 }

@@ -102,6 +102,15 @@ public final class BlockCoordinateHotspotProbe {
                                                 return sum;
                                             });
                             if (cached != expected) throw new AssertionError("Cached chunk lookup mismatch");
+                            long raw =
+                                    ClientHotspotPerformanceProbe.measure(
+                                            label + " raw-block-hit",
+                                            () -> {
+                                                long sum = 0;
+                                                for (int i = 0; i < COUNT; ++i) sum += rawChunks.getContaining(positions[i & 1023]);
+                                                return sum;
+                                            });
+                            if (raw != expected) throw new AssertionError("Raw chunk lookup mismatch");
                             ClientHotspotPerformanceProbe.measure(
                                     label + " miss",
                                     () -> {

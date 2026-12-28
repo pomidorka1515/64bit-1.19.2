@@ -802,6 +802,14 @@ public final class Int1088 implements Comparable<Int1088> {
         return Int1088Math.hash(this.l0, this.l1);
     }
 
+    /** Compares all but the low bits without constructing shifted coordinates. */
+    public boolean equalsIgnoringLowBits(Int1088 other, int bits) {
+        if (bits <= 0 || bits >= 64) throw new IllegalArgumentException("Expected shift in 1..63");
+        if (this == other) return true;
+        if (this.length != other.length || (this.l0 >>> bits) != (other.l0 >>> bits) || this.l1 != other.l1) return false;
+        return this.length <= 2 || Arrays.equals(this.rest, 2, this.length, other.rest, 2, other.length);
+    }
+
     public int hashXZ() {
         return Long.hashCode(this.hash());
     }

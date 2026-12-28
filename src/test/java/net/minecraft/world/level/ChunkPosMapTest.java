@@ -164,6 +164,95 @@ class ChunkPosMapTest {
     }
 
     @Test
+    void offsetProbesMatchAllocatingReferenceAcrossCarriesAndSaturation() {
+        ChunkPosMap<String> map = new ChunkPosMap<>(1);
+        map.defaultReturnValue("missing");
+        for (Int1088 coordinate : List.of(Int1088.MIN, Int1088.MAX, Int1088.fromLong(Long.MIN_VALUE),
+                Int1088.fromLong(Long.MAX_VALUE), Int1088.of(-1L, 7L), Int1088.of(0L, -8L),
+                Int1088.ONE.shiftLeftSaturated(160), Int1088.ONE.shiftLeftSaturated(1024))) {
+            for (boolean mutable : new boolean[] {false, true}) {
+                BlockPos block = new BlockPos(coordinate, 64, coordinate.negate());
+                if (mutable) block = block.mutable();
+                for (long offset : new long[] {0, 1, -1, 16, -16, 4096, Long.MIN_VALUE, Long.MAX_VALUE}) {
+                    ChunkPos expected = new ChunkPos(block.offset(offset, 0, offset));
+                    map.clear();
+                    assertEquals("missing", map.getContaining(block, offset, offset));
+                    map.put(expected, "found");
+                    assertEquals("found", map.getContaining(block, offset, offset));
+                    map.put(expected, null);
+                    assertNull(map.getContaining(block, offset, offset));
+                }
+            }
+        }
+    }
+
+    @Test
+    void warmedWideOffsetMissesDoNotAllocate() {
+        var bean = ManagementFactory.getThreadMXBean();
+        assumeTrue(bean instanceof com.sun.management.ThreadMXBean);
+        var allocations = (com.sun.management.ThreadMXBean) bean;
+        assumeTrue(allocations.isThreadAllocatedMemorySupported());
+        allocations.setThreadAllocatedMemoryEnabled(true);
+        ChunkPosMap<Integer> map = new ChunkPosMap<>();
+        for (int bits : new int[] {160, 1024}) {
+            for (int sign : new int[] {-1, 1}) {
+                Int1088 coordinate = Int1088.ONE.shiftLeftSaturated(bits).multiplySaturated(sign);
+                BlockPos block = new BlockPos(coordinate, 64, coordinate.negate());
+                map.clear();
+                map.put(new ChunkPos(block), 1);
+                for (BlockPos source : new BlockPos[] {block, block.mutable()}) {
+                    for (int i = 0; i < 30; ++i) lookupChecksum = wideOffsetLoop(map, source);
+                    long before = allocations.getThreadAllocatedBytes(Thread.currentThread().getId());
+                    lookupChecksum = wideOffsetLoop(map, source);
+                    long bytes = allocations.getThreadAllocatedBytes(Thread.currentThread().getId()) - before;
+                    assertEquals(100_000L, lookupChecksum);
+                    assertEquals(0L, bytes, "warmed wide offset misses must not allocate");
+                }
+            }
+        }
+    }
+
+    private static long wideOffsetLoop(ChunkPosMap<Integer> map, BlockPos block) {
+        long misses = 0;
+        for (int i = 0; i < 100_000; ++i) if (map.getContaining(block, 4096, 4096) == null) ++misses;
+        return misses;
+    }
+
+    @Test
+    void chunkSnapshotCacheDoesNotReuseStaleImmutableAxesAfterMutableCollision() {
+        Int1088 wide = Int1088.ONE.shiftLeftSaturated(1024);
+        BlockPos original = new BlockPos(wide, 64, wide.negate());
+        ChunkPos expected = new ChunkPos(wide.shiftRight(4), wide.negate().shiftRight(4));
+        assertEquals(expected, original.chunkPosition());
+        // Same low chunk words, different upper limbs: deliberately the same cache slot.
+        BlockPos other = new BlockPos(wide.addSaturated(Int1088.ONE.shiftLeftSaturated(512)), 64, wide.negate());
+        BlockPos.MutableBlockPos mutable = other.mutable();
+        assertEquals(new ChunkPos(other), mutable.chunkPosition());
+        assertEquals(expected, original.chunkPosition());
+        mutable.set(original);
+        assertEquals(expected, mutable.chunkPosition());
+        mutable.set(other);
+        assertEquals(new ChunkPos(other), mutable.chunkPosition());
+        assertEquals(expected, original.chunkPosition());
+    }
+
+    @Test
+    void ignoringLowBitsMatchesArithmeticShiftForEveryCanonicalLength() {
+        Random random = new Random(0xcac4eL);
+        for (int length = 1; length <= Int1088.LIMBS; ++length) {
+            long[] words = new long[length];
+            for (int i = 0; i < length; ++i) words[i] = random.nextLong();
+            Int1088 value = Int1088.fromLimbs(words, 0, length);
+            for (int bits : new int[] {1, 4, 32, 63}) {
+                for (long offset : new long[] {-16, -1, 0, 1, 16}) {
+                    Int1088 other = value.addSaturated(offset);
+                    assertEquals(value.shiftRight(bits).equals(other.shiftRight(bits)), value.equalsIgnoringLowBits(other, bits));
+                }
+            }
+        }
+    }
+
+    @Test
     void everyLimbRemainsDistinctAfterRehashAndRemoval() {
         ChunkPosMap<Integer> map = new ChunkPosMap<>(1);
         Map<ChunkPos, Integer> expected = new HashMap<>();

@@ -1116,9 +1116,10 @@ public final class DensityFunctions {
         private static final Codec<CubicSpline<DensityFunctions.Spline.Point, DensityFunctions.Spline.Coordinate>> SPLINE_CODEC = CubicSpline.codec(DensityFunctions.Spline.Coordinate.CODEC);
         private static final MapCodec<DensityFunctions.Spline> DATA_CODEC = SPLINE_CODEC.fieldOf("spline").xmap(DensityFunctions.Spline::new, DensityFunctions.Spline::spline);
         public static final KeyDispatchDataCodec<DensityFunctions.Spline> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
+        private static final CubicSpline.CoordinateEvaluator<DensityFunctions.Spline.Coordinate, DensityFunction.FunctionContext> CONTEXT_EVALUATOR = DensityFunctions.Spline.Coordinate::apply;
 
         public double compute(DensityFunction.FunctionContext p_211715_) {
-            return (double) this.spline.apply(new DensityFunctions.Spline.Point(p_211715_));
+            return (double) this.spline.apply(p_211715_, CONTEXT_EVALUATOR);
         }
 
         public double minValue() {
@@ -1171,7 +1172,11 @@ public final class DensityFunctions {
             }
 
             public float apply(DensityFunctions.Spline.Point p_224130_) {
-                return (float) this.function.value().compute(p_224130_.context());
+                return this.apply(p_224130_.context());
+            }
+
+            public float apply(DensityFunction.FunctionContext context) {
+                return (float) this.function.value().compute(context);
             }
 
             public float minValue() {

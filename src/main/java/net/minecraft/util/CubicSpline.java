@@ -15,6 +15,9 @@ import java.util.stream.IntStream;
 import org.apache.commons.lang3.mutable.MutableObject;
 
 public interface CubicSpline<C, I extends ToFloatFunction<C>> extends ToFloatFunction<C> {
+    /** Evaluates with an alternate context without allocating a wrapper for {@code C}. */
+    <T> float apply(T context, CubicSpline.CoordinateEvaluator<I, T> evaluator);
+
     @VisibleForDebug
     String parityString();
 
@@ -131,6 +134,10 @@ public interface CubicSpline<C, I extends ToFloatFunction<C>> extends ToFloatFun
             return this.value;
         }
 
+        public <T> float apply(T context, CubicSpline.CoordinateEvaluator<I, T> evaluator) {
+            return this.value;
+        }
+
         public String parityString() {
             return String.format(Locale.ROOT, "k=%.3f", this.value);
         }
@@ -150,6 +157,11 @@ public interface CubicSpline<C, I extends ToFloatFunction<C>> extends ToFloatFun
 
     public interface CoordinateVisitor<I> {
         I visit(I p_216123_);
+    }
+
+    @FunctionalInterface
+    public interface CoordinateEvaluator<I, T> {
+        float apply(I coordinate, T context);
     }
 
     @VisibleForDebug
@@ -231,23 +243,27 @@ public interface CubicSpline<C, I extends ToFloatFunction<C>> extends ToFloatFun
         }
 
         public float apply(C p_184340_) {
-            float f = this.coordinate.apply(p_184340_);
+            return this.apply(p_184340_, ToFloatFunction::apply);
+        }
+
+        public <T> float apply(T context, CubicSpline.CoordinateEvaluator<I, T> evaluator) {
+            float f = evaluator.apply(this.coordinate, context);
             int i = findIntervalStart(this.locations, f);
             int j = this.locations.length - 1;
             if (i < 0) {
-                return linearExtend(f, this.locations, this.values.get(0).apply(p_184340_), this.derivatives, 0);
+                return linearExtend(f, this.locations, this.values.get(0).apply(context, evaluator), this.derivatives, 0);
             } else if (i == j) {
-                return linearExtend(f, this.locations, this.values.get(j).apply(p_184340_), this.derivatives, j);
+                return linearExtend(f, this.locations, this.values.get(j).apply(context, evaluator), this.derivatives, j);
             } else {
                 float f1 = this.locations[i];
                 float f2 = this.locations[i + 1];
                 float f3 = (f - f1) / (f2 - f1);
-                ToFloatFunction<C> tofloatfunction = this.values.get(i);
-                ToFloatFunction<C> tofloatfunction1 = this.values.get(i + 1);
+                CubicSpline<C, I> tofloatfunction = this.values.get(i);
+                CubicSpline<C, I> tofloatfunction1 = this.values.get(i + 1);
                 float f4 = this.derivatives[i];
                 float f5 = this.derivatives[i + 1];
-                float f6 = tofloatfunction.apply(p_184340_);
-                float f7 = tofloatfunction1.apply(p_184340_);
+                float f6 = tofloatfunction.apply(context, evaluator);
+                float f7 = tofloatfunction1.apply(context, evaluator);
                 float f8 = f4 * (f2 - f1) - (f7 - f6);
                 float f9 = -f5 * (f2 - f1) + (f7 - f6);
                 return Mth.lerp(f3, f6, f7) + f3 * (1.0F - f3) * Mth.lerp(f3, f8, f9);

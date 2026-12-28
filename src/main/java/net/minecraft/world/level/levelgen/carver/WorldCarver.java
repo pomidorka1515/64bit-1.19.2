@@ -97,6 +97,14 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
             boolean flag = false;
             BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
             BlockPos.MutableBlockPos blockpos$mutableblockpos1 = new BlockPos.MutableBlockPos();
+            // Aquifer sampling is synchronous; reuse this live limb view for the whole ellipsoid.
+            DensityFunction.FunctionContext aquiferContext = new DensityFunction.FunctionContext() {
+                public int blockXLimbCount() { return blockpos$mutableblockpos.xLimbCount(); }
+                public long blockXLimb(int index) { return blockpos$mutableblockpos.xLimb(index); }
+                public int blockY() { return blockpos$mutableblockpos.getY(); }
+                public int blockZLimbCount() { return blockpos$mutableblockpos.zLimbCount(); }
+                public long blockZLimb(int index) { return blockpos$mutableblockpos.zLimb(index); }
+            };
 
             for (long j2 = k;; j2 = WorldBounds.addBlockOffset(j2, 1L)) {
                 long k2 = local ? j2 : chunkpos.getBlockX(j2).lowLimb();
@@ -113,7 +121,7 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
                             if (!pSkipChecker.shouldSkip(pContext, d3, d5, d4, j3) && (!pCarvingMask.get((int) j2, j3, (int) l2) || isDebugEnabled(pConfig))) {
                                 pCarvingMask.set(j2, j3, l2);
                                 blockpos$mutableblockpos.set(chunkpos.getBlockX(j2), j3, chunkpos.getBlockZ(l2));
-                                flag |= this.carveBlock(pContext, pConfig, pChunk, pBiomeAccessor, pCarvingMask, blockpos$mutableblockpos, blockpos$mutableblockpos1, pAquifer, mutableboolean);
+                                flag |= this.carveBlock(pContext, pConfig, pChunk, pBiomeAccessor, pCarvingMask, blockpos$mutableblockpos, blockpos$mutableblockpos1, pAquifer, mutableboolean, aquiferContext);
                             }
                         }
                     }
@@ -134,7 +142,7 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
         }
     }
 
-    protected boolean carveBlock(CarvingContext pContext, C pConfig, ChunkAccess pChunk, Function<BlockPos, Holder<Biome>> pBiomeGetter, CarvingMask pCarvingMask, BlockPos.MutableBlockPos pPos, BlockPos.MutableBlockPos pCheckPos, Aquifer pAquifer, MutableBoolean pReachedSurface) {
+    protected boolean carveBlock(CarvingContext pContext, C pConfig, ChunkAccess pChunk, Function<BlockPos, Holder<Biome>> pBiomeGetter, CarvingMask pCarvingMask, BlockPos.MutableBlockPos pPos, BlockPos.MutableBlockPos pCheckPos, Aquifer pAquifer, MutableBoolean pReachedSurface, DensityFunction.FunctionContext pAquiferContext) {
         BlockState blockstate = pChunk.getBlockState(pPos);
         if (blockstate.is(Blocks.GRASS_BLOCK) || blockstate.is(Blocks.MYCELIUM)) {
             pReachedSurface.setTrue();
@@ -143,7 +151,7 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
         if (!this.canReplaceBlock(pConfig, blockstate) && !isDebugEnabled(pConfig)) {
             return false;
         } else {
-            BlockState blockstate1 = this.getCarveState(pContext, pConfig, pPos, pAquifer);
+            BlockState blockstate1 = this.getCarveState(pContext, pConfig, pPos, pAquifer, pAquiferContext);
             if (blockstate1 == null) {
                 return false;
             } else {
@@ -170,11 +178,11 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
     }
 
     @Nullable
-    private BlockState getCarveState(CarvingContext pContext, C pConfig, BlockPos pPos, Aquifer pAquifer) {
+    private BlockState getCarveState(CarvingContext pContext, C pConfig, BlockPos pPos, Aquifer pAquifer, DensityFunction.FunctionContext pAquiferContext) {
         if (pPos.getY() <= pConfig.lavaLevel.resolveY(pContext)) {
             return LAVA.createLegacyBlock();
         } else {
-            BlockState blockstate = pAquifer.computeSubstance(new DensityFunction.SinglePointContext(pPos.getX(), pPos.getY(), pPos.getZ()), 0.0D);
+            BlockState blockstate = pAquifer.computeSubstance(pAquiferContext, 0.0D);
             if (blockstate == null) {
                 return isDebugEnabled(pConfig) ? pConfig.debugSettings.getBarrierState() : null;
             } else {

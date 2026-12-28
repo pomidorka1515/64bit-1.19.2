@@ -43,6 +43,8 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 
 public class ProtoChunk extends ChunkAccess {
+    // Cache values() once: both EnumSet iteration and values() allocate in this hot path.
+    private static final Heightmap.Types[] HEIGHTMAP_TYPES = Heightmap.Types.values();
     @Nullable private volatile LevelLightEngine lightEngine;
     private volatile ChunkStatus status = ChunkStatus.EMPTY;
     private final List<CompoundTag> entities = Lists.newArrayList();
@@ -152,7 +154,10 @@ public class ProtoChunk extends ChunkAccess {
                 EnumSet<Heightmap.Types> enumset = this.getStatus().heightmapsAfter();
                 EnumSet<Heightmap.Types> enumset1 = null;
 
-                for (Heightmap.Types heightmap$types : enumset) {
+                for (Heightmap.Types heightmap$types : HEIGHTMAP_TYPES) {
+                    if (!enumset.contains(heightmap$types)) {
+                        continue;
+                    }
                     Heightmap heightmap = this.heightmaps.get(heightmap$types);
                     if (heightmap == null) {
                         if (enumset1 == null) {
@@ -167,8 +172,10 @@ public class ProtoChunk extends ChunkAccess {
                     Heightmap.primeHeightmaps(this, enumset1);
                 }
 
-                for (Heightmap.Types heightmap$types1 : enumset) {
-                    this.heightmaps.get(heightmap$types1).update((int) i & 15, j, (int) k & 15, pState);
+                for (Heightmap.Types heightmap$types1 : HEIGHTMAP_TYPES) {
+                    if (enumset.contains(heightmap$types1)) {
+                        this.heightmaps.get(heightmap$types1).update((int) i & 15, j, (int) k & 15, pState);
+                    }
                 }
 
                 return blockstate;

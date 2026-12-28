@@ -186,12 +186,17 @@ public class LevelChunkSection {
     public void fillBiomesFromNoise(BiomeResolver pResolver, Climate.Sampler pSampler, net.minecraft.core.Int1088 pX, net.minecraft.core.Int1088 pZ) {
         PalettedContainer<Holder<Biome>> palettedcontainer = this.biomes.recreate();
         int i = QuartPos.fromBlock(this.bottomBlockY());
-        int j = 4;
+        net.minecraft.core.Int1088[] xs = new net.minecraft.core.Int1088[4];
+        net.minecraft.core.Int1088[] zs = new net.minecraft.core.Int1088[4];
+        for (int offset = 0; offset < 4; ++offset) {
+            xs[offset] = pX.addSaturated(offset);
+            zs[offset] = pZ.addSaturated(offset);
+        }
 
         for (int k = 0; k < 4; ++k) {
             for (int l = 0; l < 4; ++l) {
                 for (int i1 = 0; i1 < 4; ++i1) {
-                    palettedcontainer.getAndSetUnchecked(k, l, i1, pResolver.getNoiseBiome(pX.addSaturated(net.minecraft.core.Int1088.fromLong(k)), i + l, pZ.addSaturated(net.minecraft.core.Int1088.fromLong(i1)), pSampler));
+                    palettedcontainer.getAndSetUnchecked(k, l, i1, pResolver.getNoiseBiome(xs[k], i + l, zs[i1], pSampler));
                 }
             }
         }

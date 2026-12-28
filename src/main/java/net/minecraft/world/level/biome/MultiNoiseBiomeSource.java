@@ -65,12 +65,12 @@ public class MultiNoiseBiomeSource extends BiomeSource {
     }
 
     public Holder<Biome> getNoiseBiome(long pX, int pY, long pZ, Climate.Sampler pSampler) {
-        return this.getNoiseBiome(pSampler.sample(pX, pY, pZ));
+        return pSampler.sampleAndFind(pX, pY, pZ, this.parameters);
     }
 
     @Override
     public Holder<Biome> getNoiseBiome(Int1088 pX, int pY, Int1088 pZ, Climate.Sampler pSampler) {
-        return this.getNoiseBiome(pSampler.sample(pX, pY, pZ));
+        return pSampler.sampleAndFind(pX, pY, pZ, this.parameters);
     }
 
     @VisibleForDebug

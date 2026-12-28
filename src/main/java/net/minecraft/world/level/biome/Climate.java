@@ -17,6 +17,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
+import net.minecraft.core.Int1088Math;
 import net.minecraft.core.QuartPos;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
@@ -190,6 +191,7 @@ public class Climate {
         private static final int CHILDREN_PER_NODE = 10;
         private final Climate.RTree.Node<T> root;
         private final ThreadLocal<Climate.RTree.Leaf<T>> lastResult = new ThreadLocal<>();
+        private final ThreadLocal<SampleScratch> searchScratch = ThreadLocal.withInitial(SampleScratch::new);
 
         private RTree(Climate.RTree.Node<T> pRoot) {
             this.root = pRoot;
@@ -328,8 +330,17 @@ public class Climate {
         }
 
         public T search(Climate.TargetPoint pTargetPoint, Climate.DistanceMetric<T> pDistanceMetric) {
-            long[] along = pTargetPoint.toParameterArray();
-            Climate.RTree.Leaf<T> leaf = this.root.search(along, this.lastResult.get(), pDistanceMetric);
+            SampleScratch scratch = this.searchScratch.get().acquire();
+            try {
+                pTargetPoint.writeParameters(scratch.parameters);
+                return this.search(scratch.parameters, pDistanceMetric);
+            } finally {
+                scratch.inUse = false;
+            }
+        }
+
+        private T search(long[] parameters, Climate.DistanceMetric<T> pDistanceMetric) {
+            Climate.RTree.Leaf<T> leaf = this.root.search(parameters, this.lastResult.get(), pDistanceMetric);
             this.lastResult.set(leaf);
             return leaf.value;
         }
@@ -405,25 +416,118 @@ public class Climate {
     }
 
     public static record Sampler(DensityFunction temperature, DensityFunction humidity, DensityFunction continentalness, DensityFunction erosion, DensityFunction depth, DensityFunction weirdness, List<Climate.ParameterPoint> spawnTarget) {
+        private static final ThreadLocal<SampleScratch> SCRATCH = ThreadLocal.withInitial(SampleScratch::new);
+
         public Climate.TargetPoint sample(Int1088 pX, int pY, Int1088 pZ) {
-            if (pX.fitsLong() && pZ.fitsLong()
-                    && pX.lowLimb() >= Long.MIN_VALUE / 4 && pX.lowLimb() <= Long.MAX_VALUE / 4
-                    && pZ.lowLimb() >= Long.MIN_VALUE / 4 && pZ.lowLimb() <= Long.MAX_VALUE / 4)
-                return this.sample(pX.lowLimb(), pY, pZ.lowLimb());
-            DensityFunction.SinglePointContext context = new DensityFunction.SinglePointContext(pX.shiftLeftSaturated(2), QuartPos.toBlock(pY), pZ.shiftLeftSaturated(2));
-            return Climate.target((float) this.temperature.compute(context), (float) this.humidity.compute(context), (float) this.continentalness.compute(context), (float) this.erosion.compute(context), (float) this.depth.compute(context), (float) this.weirdness.compute(context));
+            SampleScratch scratch = SCRATCH.get().acquire();
+            try {
+                scratch.setQuart(pX, pY, pZ);
+                this.sampleInto(scratch);
+                return scratch.snapshot();
+            } finally {
+                scratch.inUse = false;
+            }
         }
 
         public Climate.TargetPoint sample(long p_186975_, int p_186976_, long p_186977_) {
-            long i = QuartPos.toBlock(p_186975_);
-            int j = QuartPos.toBlock(p_186976_);
-            long k = QuartPos.toBlock(p_186977_);
-            DensityFunction.SinglePointContext densityfunction$singlepointcontext = new DensityFunction.SinglePointContext(i, j, k);
-            return Climate.target((float) this.temperature.compute(densityfunction$singlepointcontext), (float) this.humidity.compute(densityfunction$singlepointcontext), (float) this.continentalness.compute(densityfunction$singlepointcontext), (float) this.erosion.compute(densityfunction$singlepointcontext), (float) this.depth.compute(densityfunction$singlepointcontext), (float) this.weirdness.compute(densityfunction$singlepointcontext));
+            SampleScratch scratch = SCRATCH.get().acquire();
+            try {
+                scratch.setQuart(p_186975_, p_186976_, p_186977_);
+                this.sampleInto(scratch);
+                return scratch.snapshot();
+            } finally {
+                scratch.inUse = false;
+            }
+        }
+
+        public <T> T sampleAndFind(Int1088 x, int y, Int1088 z, Climate.ParameterList<T> parameters) {
+            SampleScratch scratch = SCRATCH.get().acquire();
+            try {
+                scratch.setQuart(x, y, z);
+                this.sampleInto(scratch);
+                return parameters.index.search(scratch.parameters, Climate.RTree.Node::distance);
+            } finally {
+                scratch.inUse = false;
+            }
+        }
+
+        public <T> T sampleAndFind(long x, int y, long z, Climate.ParameterList<T> parameters) {
+            SampleScratch scratch = SCRATCH.get().acquire();
+            try {
+                scratch.setQuart(x, y, z);
+                this.sampleInto(scratch);
+                return parameters.index.search(scratch.parameters, Climate.RTree.Node::distance);
+            } finally {
+                scratch.inUse = false;
+            }
+        }
+
+        private void sampleInto(SampleScratch scratch) {
+            scratch.parameters[0] = quantizeCoord((float) this.temperature.compute(scratch));
+            scratch.parameters[1] = quantizeCoord((float) this.humidity.compute(scratch));
+            scratch.parameters[2] = quantizeCoord((float) this.continentalness.compute(scratch));
+            scratch.parameters[3] = quantizeCoord((float) this.erosion.compute(scratch));
+            scratch.parameters[4] = quantizeCoord((float) this.depth.compute(scratch));
+            scratch.parameters[5] = quantizeCoord((float) this.weirdness.compute(scratch));
+            scratch.parameters[6] = 0L;
         }
 
         public BlockPos findSpawnPosition() {
             return this.spawnTarget.isEmpty() ? BlockPos.ZERO : Climate.findSpawnPosition(this.spawnTarget, this);
+        }
+    }
+
+    /** Thread-confined, synchronous context. Nested sampling leases another reusable frame. */
+    private static final class SampleScratch implements DensityFunction.FunctionContext {
+        private final long[] input = new long[Int1088.LIMBS];
+        private final long[] x = new long[Int1088.LIMBS];
+        private final long[] z = new long[Int1088.LIMBS];
+        private final long[] parameters = new long[PARAMETER_COUNT];
+        private int xLength;
+        private int zLength;
+        private int y;
+        private boolean inUse;
+        private SampleScratch next;
+
+        private SampleScratch acquire() {
+            SampleScratch frame = this;
+            while (frame.inUse) {
+                if (frame.next == null) frame.next = new SampleScratch();
+                frame = frame.next;
+            }
+            frame.inUse = true;
+            return frame;
+        }
+
+        private void setQuart(Int1088 x, int y, Int1088 z) {
+            x.copyFixed(this.input, 0);
+            this.xLength = Int1088Math.shiftLeftSaturated(this.input, 0, x.limbCount(), 2, this.x, 0);
+            z.copyFixed(this.input, 0);
+            this.zLength = Int1088Math.shiftLeftSaturated(this.input, 0, z.limbCount(), 2, this.z, 0);
+            this.y = QuartPos.toBlock(y);
+        }
+
+        private void setQuart(long x, int y, long z) {
+            // Preserve the long overload's existing QuartPos conversion semantics.
+            this.x[0] = QuartPos.toBlock(x);
+            this.z[0] = QuartPos.toBlock(z);
+            this.xLength = this.zLength = 1;
+            this.y = QuartPos.toBlock(y);
+        }
+
+        private Climate.TargetPoint snapshot() {
+            return new Climate.TargetPoint(this.parameters[0], this.parameters[1], this.parameters[2], this.parameters[3], this.parameters[4], this.parameters[5]);
+        }
+
+        public int blockXLimbCount() { return this.xLength; }
+        public long blockXLimb(int index) { return this.word(this.x, this.xLength, index); }
+        public int blockY() { return this.y; }
+        public int blockZLimbCount() { return this.zLength; }
+        public long blockZLimb(int index) { return this.word(this.z, this.zLength, index); }
+
+        private long word(long[] words, int length, int index) {
+            if (index < 0 || index >= Int1088.LIMBS) throw new IndexOutOfBoundsException(index);
+            return index < length ? words[index] : words[length - 1] >> 63;
         }
     }
 
@@ -478,6 +582,16 @@ public class Climate {
     }
 
     public static record TargetPoint(long temperature, long humidity, long continentalness, long erosion, long depth, long weirdness) {
+        private void writeParameters(long[] parameters) {
+            parameters[0] = this.temperature;
+            parameters[1] = this.humidity;
+            parameters[2] = this.continentalness;
+            parameters[3] = this.erosion;
+            parameters[4] = this.depth;
+            parameters[5] = this.weirdness;
+            parameters[6] = 0L;
+        }
+
         @VisibleForTesting
         protected long[] toParameterArray() {
             return new long[] {this.temperature, this.humidity, this.continentalness, this.erosion, this.depth, this.weirdness, 0L};

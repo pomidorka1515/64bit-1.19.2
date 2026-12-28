@@ -12,6 +12,62 @@ import org.junit.jupiter.api.Test;
 
 class Int1088MathTest {
     @Test
+    void canonicalLengthHandlesEveryViewSizeAndSignBoundary() {
+        long[] words = {0, -1, 1, -2, Long.MIN_VALUE, Long.MAX_VALUE};
+        for (int offset = 0; offset <= 3; ++offset) {
+            for (int length = 1; length <= Int1088Math.CAPACITY; ++length) {
+                for (long sign : new long[]{0, -1}) {
+                    long[] limbs = new long[offset + length];
+                    Arrays.fill(limbs, sign);
+                    assertEquals(1, Int1088Math.canonicalLength(limbs, offset, length));
+                    for (int index = 0; index < length; ++index) {
+                        for (long word : words) {
+                            limbs[offset + index] = word;
+                            int expected = length;
+                            while (expected > 1 && limbs[offset + expected - 1]
+                                    == (limbs[offset + expected - 2] >> 63)) --expected;
+                            long[] original = limbs.clone();
+                            assertEquals(expected, Int1088Math.canonicalLength(limbs, offset, length));
+                            assertArrayEquals(original, limbs);
+                            limbs[offset + index] = sign;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    void canonicalLengthPreservesViewValidation() {
+        long[] limbs = new long[Int1088Math.CAPACITY + 1];
+        for (int length : new int[]{Integer.MIN_VALUE, -1, 0, Int1088Math.CAPACITY + 1, Integer.MAX_VALUE}) {
+            assertThrows(IllegalArgumentException.class, () -> Int1088Math.canonicalLength(limbs, 0, length));
+        }
+        for (int offset : new int[]{Integer.MIN_VALUE, -1, limbs.length, Integer.MAX_VALUE}) {
+            assertThrows(IndexOutOfBoundsException.class, () -> Int1088Math.canonicalLength(limbs, offset, 2));
+        }
+        assertThrows(IndexOutOfBoundsException.class, () -> Int1088Math.canonicalLength(new long[0], 0, 1));
+        assertThrows(NullPointerException.class, () -> Int1088Math.canonicalLength(null, 0, 1));
+    }
+
+    @Test
+    void canonicalLengthMatchesOriginalScanForRandomViews() {
+        Random random = new Random(0x1088caL);
+        long[] limbs = new long[Int1088Math.CAPACITY + 4];
+        for (int trial = 0; trial < 100000; ++trial) {
+            int offset = random.nextInt(5);
+            int length = 1 + random.nextInt(Int1088Math.CAPACITY);
+            int significant = 1 + random.nextInt(length);
+            for (int i = 0; i < significant; ++i) limbs[offset + i] = random.nextLong();
+            Arrays.fill(limbs, offset + significant, offset + length, limbs[offset + significant - 1] >> 63);
+            int expected = length;
+            while (expected > 1 && limbs[offset + expected - 1]
+                    == (limbs[offset + expected - 2] >> 63)) --expected;
+            assertEquals(expected, Int1088Math.canonicalLength(limbs, offset, length));
+        }
+    }
+
+    @Test
     void roundingTiesStickyBitsAndWordSeamsMatchBigInteger() {
         for (int precision : new int[] {24, 53}) {
             for (int bits = precision + 1; bits <= 1087; ++bits) {

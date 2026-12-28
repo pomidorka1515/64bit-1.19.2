@@ -34,8 +34,18 @@ public final class Int1088Math {
         // buffers; avoiding Objects.checkFromIndexSize also avoids its range-mismatch helper
         // (ArraysSupport) in the coordinate hot path.
         if (off < 0 || off > a.length - len) throw new IndexOutOfBoundsException();
-        while (len > 1 && a[off + len - 1] == (a[off + len - 2] >> 63)) --len;
-        return len;
+        if (len == 1) return 1;
+        int top = off + len - 1;
+        long high = a[top];
+        long sign = high >> 63;
+        if (high != sign) return len;
+        // Redundant high words must all equal the original sign extension. Scan
+        // with one load per word; only the first different word needs a sign test.
+        while (top > off) {
+            long next = a[--top];
+            if (next != sign) return top - off + 1 + (int) ((next ^ sign) >>> 63);
+        }
+        return 1;
     }
 
     public static boolean fitsLong(long[] a, int ao, int alen) {

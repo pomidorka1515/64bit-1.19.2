@@ -893,37 +893,43 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     private BlockPos getOnPos(float pYOffset) {
+        try (var scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+            this.getOnPosState(pYOffset, scratch.pos());
+            return scratch.pos().immutable();
+        }
+    }
+
+    private BlockState getOnPosState(float pYOffset) {
+        try (var scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+            return this.getOnPosState(pYOffset, scratch.pos());
+        }
+    }
+
+    // The caller owns the scratch scope; leave the selected position in pos.
+    private BlockState getOnPosState(float pYOffset, BlockPos.MutableBlockPos pos) {
         if (this.usesSectorPhysics()) {
             SectorVec3 position = this.sectorPosition();
-            int y = Mth.floor(position.y() - (double) pYOffset);
-            BlockPos blockpos = new BlockPos(position.blockX(), y, position.blockZ());
-            if (this.level.getBlockState(blockpos).isAir()) {
-                BlockPos below = blockpos.below();
-                BlockState belowState = this.level.getBlockState(below);
-                if (belowState.is(BlockTags.FENCES) || belowState.is(BlockTags.WALLS)
-                        || belowState.getBlock() instanceof FenceGateBlock)
-                    return below;
-            }
-            return blockpos;
+            pos.set(position.blockX(), Mth.floor(position.y() - (double) pYOffset), position.blockZ());
+        } else {
+            pos.set(Mth.floor(this.position.x), Mth.floor(this.position.y - (double) pYOffset), Mth.floor(this.position.z));
         }
-        int i = Mth.floor(this.position.x);
-        int j = Mth.floor(this.position.y - (double) pYOffset);
-        int k = Mth.floor(this.position.z);
-        BlockPos blockpos = new BlockPos(i, j, k);
-        if (this.level.getBlockState(blockpos).isAir()) {
-            BlockPos blockpos1 = blockpos.below();
-            BlockState blockstate = this.level.getBlockState(blockpos1);
-            if (blockstate.is(BlockTags.FENCES) || blockstate.is(BlockTags.WALLS) || blockstate.getBlock() instanceof FenceGateBlock) {
-                return blockpos1;
+        BlockState state = this.level.getBlockState(pos);
+        if (state.isAir()) {
+            int y = pos.getY();
+            pos.setWithOffset(pos, 0, -1, 0);
+            BlockState belowState = this.level.getBlockState(pos);
+            if (belowState.is(BlockTags.FENCES) || belowState.is(BlockTags.WALLS)
+                    || belowState.getBlock() instanceof FenceGateBlock) {
+                return belowState;
             }
+            pos.setY(y);
         }
-
-        return blockpos;
+        return state;
     }
 
     protected float getBlockJumpFactor() {
         float f = this.level.getBlockState(this.blockPosition()).getBlock().getJumpFactor();
-        float f1 = this.level.getBlockState(this.getBlockPosBelowThatAffectsMyMovement()).getBlock().getJumpFactor();
+        float f1 = this.getBlockStateBelowThatAffectsMyMovement().getBlock().getJumpFactor();
         return (double) f == 1.0D ? f1 : f;
     }
 
@@ -931,18 +937,33 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         BlockState blockstate = this.level.getBlockState(this.blockPosition());
         float f = blockstate.getBlock().getSpeedFactor();
         if (!blockstate.is(Blocks.WATER) && !blockstate.is(Blocks.BUBBLE_COLUMN)) {
-            return (double) f == 1.0D ? this.level.getBlockState(this.getBlockPosBelowThatAffectsMyMovement()).getBlock().getSpeedFactor() : f;
+            return (double) f == 1.0D ? this.getBlockStateBelowThatAffectsMyMovement().getBlock().getSpeedFactor() : f;
         } else {
             return f;
         }
     }
 
     protected BlockPos getBlockPosBelowThatAffectsMyMovement() {
+        try (var scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+            this.setBlockPosBelowThatAffectsMyMovement(scratch.pos());
+            return scratch.pos().immutable();
+        }
+    }
+
+    protected BlockState getBlockStateBelowThatAffectsMyMovement() {
+        try (var scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+            this.setBlockPosBelowThatAffectsMyMovement(scratch.pos());
+            return this.level.getBlockState(scratch.pos());
+        }
+    }
+
+    private void setBlockPosBelowThatAffectsMyMovement(BlockPos.MutableBlockPos pos) {
         if (this.usesSectorPhysics()) {
             SectorVec3 position = this.sectorPosition();
-            return new BlockPos(position.blockX(), Mth.floor(position.y() - 0.5000001D), position.blockZ());
+            pos.set(position.blockX(), Mth.floor(position.y() - 0.5000001D), position.blockZ());
+        } else {
+            pos.set(this.position.x, this.exactBoundingBox().minY - 0.5000001D, this.position.z);
         }
-        return new BlockPos(this.position.x, this.exactBoundingBox().minY - 0.5000001D, this.position.z);
     }
 
     protected Vec3 maybeBackOffFromEdge(Vec3 pVec, MoverType pMover) {
@@ -1018,8 +1039,13 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         this.verticalCollisionBelow = this.verticalCollision && movement.y < 0.0D;
         this.minorHorizontalCollision = this.horizontalCollision && this.isHorizontalCollisionMinor(resolved);
         this.onGround = this.verticalCollision && movement.y < 0.0D;
-        BlockPos onPos = this.getOnPosLegacy();
-        BlockState state = this.level.getBlockState(onPos);
+        BlockPos onPos;
+        BlockState state;
+        try (var scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+            state = this.getOnPosState(0.2F, scratch.pos());
+            // Fall/step callbacks may retain their position, so never pass pooled storage.
+            onPos = scratch.pos().immutable();
+        }
         this.checkFallDamage(resolved.y, this.onGround, state, onPos);
         if (!this.isRemoved()) {
             if (this.horizontalCollision) {
@@ -1548,11 +1574,11 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     /** @deprecated */
     @Deprecated
     protected BlockState getBlockStateOnLegacy() {
-        return this.level.getBlockState(this.getOnPosLegacy());
+        return this.getOnPosState(0.2F);
     }
 
     public BlockState getBlockStateOn() {
-        return this.level.getBlockState(this.getOnPos());
+        return this.getOnPosState(1.0E-5F);
     }
 
     public boolean canSpawnSprintParticle() {

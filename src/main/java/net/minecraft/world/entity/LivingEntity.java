@@ -437,7 +437,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     protected boolean onSoulSpeedBlock() {
-        return this.level.getBlockState(this.getBlockPosBelowThatAffectsMyMovement()).is(BlockTags.SOUL_SPEED_BLOCKS);
+        return this.getBlockStateBelowThatAffectsMyMovement().is(BlockTags.SOUL_SPEED_BLOCKS);
     }
 
     protected float getBlockSpeedFactor() {

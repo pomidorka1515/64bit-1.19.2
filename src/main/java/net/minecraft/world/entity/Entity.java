@@ -1528,12 +1528,26 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
             }
         }
 
-        // Sector players address the eye fluid using exact X/Z and ordinary small-height Y.
-        BlockPos blockpos = new BlockPos(this.sectorPosition().blockX(), Mth.floor(d0), this.sectorPosition().blockZ());
+        int eyeBlockY = Mth.floor(d0);
+        if (this.blockPosition != null && this.blockPosition.getY() == eyeBlockY) {
+            this.updateFluidOnEyes(this.blockPosition, d0);
+            return;
+        }
+
+        // Preserve exact X/Z without materializing an immutable eye position.
+        try (var scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+            this.updateFluidOnEyes(scratch.pos().set(this.getBlockX(), eyeBlockY, this.getBlockZ()), d0);
+        }
+    }
+
+    private void updateFluidOnEyes(BlockPos blockpos, double eyeY) {
         FluidState fluidstate = this.level.getFluidState(blockpos);
         double d1 = (double) ((float) blockpos.getY() + fluidstate.getHeight(this.level, blockpos));
-        if (d1 > d0) {
-            fluidstate.getTags().forEach(this.fluidOnEyes::add);
+        if (d1 > eyeY) {
+            var tags = fluidstate.getTags().iterator();
+            while (tags.hasNext()) {
+                this.fluidOnEyes.add(tags.next());
+            }
         }
     }
 

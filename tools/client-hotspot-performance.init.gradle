@@ -14,12 +14,13 @@ allprojects {
                         'tools/NoiseSamplingHotspotProbe.java', 'tools/AquiferHotspotProbe.java', 'tools/HeightmapHotspotProbe.java',
                         'tools/CoordinatePacketHotspotProbe.java', 'tools/BlockStateHotspotProbe.java',
                         'tools/LiveClientHotspotProbe.java', 'tools/Int1088HashPerformanceProbe.java',
-                        'tools/LightPropagationPerfProbe.java')
+                        'tools/LightPropagationPerfProbe.java', 'tools/ChunkPosEqualsPerformanceProbe.java')
                 classpath = sourceSets.main.runtimeClasspath
                 destinationDirectory = layout.buildDirectory.dir('classes/java/clientHotspotPerformance')
                 javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(17) }
             }
-            def entries = [int1088HashPerformanceProbe: 'net.minecraft.core.Int1088HashPerformanceProbe',
+            def entries = [chunkPosEqualsPerformanceProbe: 'net.minecraft.world.level.ChunkPosEqualsPerformanceProbe',
+               int1088HashPerformanceProbe: 'net.minecraft.core.Int1088HashPerformanceProbe',
               lightPropagationPerformanceProbe: 'net.minecraft.world.level.lighting.LightPropagationPerfProbe',
               liveClientHotspotProbe: 'net.minecraft.client.renderer.LiveClientHotspotProbe',
               clientHotspotPerformanceProbe: 'net.minecraft.client.renderer.ClientHotspotPerformanceProbe',

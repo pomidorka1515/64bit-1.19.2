@@ -37,6 +37,8 @@ public class ChunkPos {
     private final Int1088 x, z;
     // A null value selects an inline signed-long coordinate, not a truncated
     // mirror. Wide axes keep their complete immutable value instead.
+    // These primitives also retain the low limbs of wide axes, so neighboring
+    // chunks can be rejected without dereferencing either Int1088.
     private final long narrowX, narrowZ;
     private final int wideHash;
 
@@ -52,8 +54,8 @@ public class ChunkPos {
         z = WorldBounds.clampChunk(z);
         this.x = x.fitsLong() ? null : x;
         this.z = z.fitsLong() ? null : z;
-        this.narrowX = this.x == null ? x.lowLimb() : 0;
-        this.narrowZ = this.z == null ? z.lowLimb() : 0;
+        this.narrowX = x.lowLimb();
+        this.narrowZ = z.lowLimb();
         this.wideHash = this.x == null && this.z == null ? 0 : hash(x, z);
     }
 
@@ -111,11 +113,11 @@ public class ChunkPos {
     }
 
     public long xLow() {
-        return this.x == null ? this.narrowX : this.x.lowLimb();
+        return this.narrowX;
     }
 
     public long zLow() {
-        return this.z == null ? this.narrowZ : this.z.lowLimb();
+        return this.narrowZ;
     }
 
     public static ChunkPos minFromRegion(long x, long z) {
@@ -153,11 +155,12 @@ public class ChunkPos {
 
     public boolean equals(Int1088 x, Int1088 z) {
         if (x == null || z == null) return false;
-        return (this.x == null ? x.fitsLong() && this.narrowX == x.lowLimb() : this.x.equals(x)) && (this.z == null ? z.fitsLong() && this.narrowZ == z.lowLimb() : this.z.equals(z));
+        if (((this.narrowX ^ x.lowLimb()) | (this.narrowZ ^ z.lowLimb())) != 0) return false;
+        return (this.x == null ? x.fitsLong() : this.x.equals(x)) && (this.z == null ? z.fitsLong() : this.z.equals(z));
     }
 
     public boolean equals(long x, long z) {
-        return this.x == null && this.z == null && this.narrowX == x && this.narrowZ == z;
+        return ((this.narrowX ^ x) | (this.narrowZ ^ z)) == 0 && this.x == null && this.z == null;
     }
 
     /** Tests chunk membership without allocating a key or shifted coordinates. */
@@ -181,8 +184,9 @@ public class ChunkPos {
     /** Exact comparison with canonical borrowed limb views, without boxing inline axes. */
     public boolean equals(long[] x, int xl, long[] z, int zl) {
         if (this.xLimbCount() != xl || this.zLimbCount() != zl) return false;
-        for (int i = 0; i < xl; ++i) if (this.xLimb(i) != x[i]) return false;
-        for (int i = 0; i < zl; ++i) if (this.zLimb(i) != z[i]) return false;
+        if (((this.narrowX ^ x[0]) | (this.narrowZ ^ z[0])) != 0) return false;
+        for (int i = 1; i < xl; ++i) if (this.xLimb(i) != x[i]) return false;
+        for (int i = 1; i < zl; ++i) if (this.zLimb(i) != z[i]) return false;
         return true;
     }
 
@@ -191,7 +195,8 @@ public class ChunkPos {
         if (this == other) return true;
         if (!(other instanceof ChunkPos)) return false;
         ChunkPos pos = (ChunkPos) other;
-        return this.narrowX == pos.narrowX && this.narrowZ == pos.narrowZ && java.util.Objects.equals(this.x, pos.x) && java.util.Objects.equals(this.z, pos.z);
+        if (((this.narrowX ^ pos.narrowX) | (this.narrowZ ^ pos.narrowZ)) != 0) return false;
+        return java.util.Objects.equals(this.x, pos.x) && java.util.Objects.equals(this.z, pos.z);
     }
 
     public Int1088 getMiddleBlockX() {

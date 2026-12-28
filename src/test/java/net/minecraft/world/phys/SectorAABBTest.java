@@ -13,6 +13,105 @@ class SectorAABBTest {
     private static volatile AABB mirrorSink;
     private static volatile Int1088 rangeSink;
     private static volatile boolean containsSink;
+    private static volatile SectorAABB boxSink;
+    private static volatile SectorVec3 centerSink;
+
+    @Test
+    void constructionAndTransformsAllocateOnlyTheResultBox() {
+        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        bean.setThreadAllocatedMemoryEnabled(true);
+        Int1088 coordinate = Int1088.ONE.shiftLeftSaturated(1024);
+        SectorVec3 position = SectorVec3.fromBlockAndFraction(coordinate, 0.5, 64, coordinate, 0.5);
+        SectorAABB box = SectorAABB.around(position, 0.2, 2);
+        for (int operation = 0; operation < 6; ++operation) {
+            for (int i = 0; i < 40000; ++i) boxSink = allocationOperation(operation, box, position);
+            long thread = Thread.currentThread().getId();
+            long before = bean.getThreadAllocatedBytes(thread);
+            for (int i = 0; i < 10000; ++i) boxSink = allocationOperation(operation, box, position);
+            long bytes = bean.getThreadAllocatedBytes(thread) - before;
+            org.junit.jupiter.api.Assertions.assertTrue(bytes <= 801024, "operation " + operation + " allocated " + bytes + " bytes; expected only 80-byte result boxes");
+        }
+    }
+
+    private static SectorAABB allocationOperation(int operation, SectorAABB box, SectorVec3 position) {
+        switch (operation) {
+            case 0: return new SectorAABB(position.blockX(), 0.25, 64, position.blockZ(), 0.25, position.blockX(), 0.75, 66, position.blockZ(), 0.75);
+            case 1: return SectorAABB.around(position, 0.2, 2);
+            case 2: return box.move(0.01, 0.02, -0.01);
+            case 3: return box.contract(0.01, 0.02, -0.01);
+            case 4: return box.expandTowards(0.01, 0.02, -0.01);
+            default: return box.inflate(0.01, 0.02, 0.01);
+        }
+    }
+
+    @Test
+    void idleTransformsAndRepeatedLocalCentersDoNotAllocate() {
+        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        bean.setThreadAllocatedMemoryEnabled(true);
+        Int1088 coordinate = Int1088.ONE.shiftLeftSaturated(1024);
+        SectorAABB box = new SectorAABB(coordinate, 0.25, 64, coordinate, 0.25, coordinate, 0.75, 66, coordinate, 0.75);
+        org.junit.jupiter.api.Assertions.assertSame(box, box.move(0, 0, 0));
+        org.junit.jupiter.api.Assertions.assertSame(box, box.contract(0, 0, 0));
+        org.junit.jupiter.api.Assertions.assertSame(box, box.expandTowards(0, 0, 0));
+        org.junit.jupiter.api.Assertions.assertSame(box, box.inflate(0, 0, 0));
+        org.junit.jupiter.api.Assertions.assertSame(box, box.intersect(box));
+        org.junit.jupiter.api.Assertions.assertSame(box, box.minmax(box));
+        for (int i = 0; i < 40000; ++i) readIdleOperations(box);
+        long thread = Thread.currentThread().getId();
+        long before = bean.getThreadAllocatedBytes(thread);
+        for (int i = 0; i < 10000; ++i) readIdleOperations(box);
+        long bytes = bean.getThreadAllocatedBytes(thread) - before;
+        org.junit.jupiter.api.Assertions.assertTrue(bytes <= 1024, "allocated " + bytes + " bytes");
+    }
+
+    private static void readIdleOperations(SectorAABB box) {
+        boxSink = box.move(0, 0, 0);
+        boxSink = box.contract(0, 0, 0);
+        boxSink = box.expandTowards(0, 0, 0);
+        boxSink = box.inflate(0, 0, 0);
+        boxSink = box.intersect(box);
+        boxSink = box.minmax(box);
+        centerSink = box.getCenter();
+    }
+
+    @Test
+    void inlineNormalizationMatchesSectorPositionsIncludingExceptionalOffsets() {
+        for (Int1088 block : new Int1088[] {Int1088.MIN, Int1088.MAX, Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(1024)}) {
+            for (double fraction : new double[] {-0.0, 0, Math.nextDown(1.0), -Double.MIN_VALUE, -2.75, 3.25, -0x1.0p63, 0x1.0p63, -Double.MAX_VALUE, Double.MAX_VALUE, Double.NaN, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY}) {
+                SectorVec3 expected = SectorVec3.fromBlockAndFraction(block, fraction, 64, block, fraction);
+                SectorAABB box = new SectorAABB(block, fraction, 64, block, fraction, block, fraction, 64, block, fraction);
+                assertEquals(expected.blockX(), box.minBlockX());
+                assertEquals(expected.subX(), box.minSubX());
+                assertEquals(expected.blockZ(), box.maxBlockZ());
+                assertEquals(expected.subZ(), box.maxSubZ());
+            }
+        }
+    }
+
+    @Test
+    void transformsMatchLocalBoxesIncludingInversionAndIgnoredNanComponents() {
+        SectorVec3 position = SectorVec3.fromBlockAndFraction(Int1088.ONE.shiftLeftSaturated(1024), 0.5, 64, Int1088.MIN, 0.5);
+        SectorAABB box = SectorAABB.around(position, 0.5, 2);
+        AABB local = box.toLocalAABB(position);
+        for (double dx : new double[] {-2, -0.125, 0, 0.125, 2}) {
+            for (double dy : new double[] {-3, 0, 3}) {
+                for (double dz : new double[] {-0.125, 0, 0.125}) {
+                    assertEquals(local.move(dx, dy, dz), box.move(dx, dy, dz).toLocalAABB(position));
+                    assertEquals(local.contract(dx, dy, dz), box.contract(dx, dy, dz).toLocalAABB(position));
+                    assertEquals(local.expandTowards(dx, dy, dz), box.expandTowards(dx, dy, dz).toLocalAABB(position));
+                    assertEquals(local.inflate(dx, dy, dz), box.inflate(dx, dy, dz).toLocalAABB(position));
+                }
+            }
+        }
+        assertEquals(box.contract(0, 1, 0.125), box.contract(Double.NaN, 1, 0.125));
+        assertEquals(box.expandTowards(0.125, 1, 0), box.expandTowards(0.125, 1, Double.NaN));
+        assertThrows(IllegalArgumentException.class, () -> box.move(Double.NaN, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> box.inflate(Double.NaN, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> box.expandTowards(Double.POSITIVE_INFINITY, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> box.contract(0, 0, Double.NEGATIVE_INFINITY));
+    }
 
     @Test
     void containsKeepsHalfOpenBoundsAcrossWideCoordinatesAndWorldEdges() {

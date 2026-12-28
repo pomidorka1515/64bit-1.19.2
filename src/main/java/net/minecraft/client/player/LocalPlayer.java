@@ -505,8 +505,8 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     private boolean suffocatesAtSector(BlockPos blockPos) {
-        SectorAABB playerBox = SectorAABB.around(this.sectorPosition(), this.getBbWidth(), this.getBbHeight());
-        SectorAABB column = new SectorAABB(blockPos.getX(), 0.0D, playerBox.minY(), blockPos.getZ(), 0.0D, blockPos.getX(), 1.0D, playerBox.maxY(), blockPos.getZ(), 1.0D).inflate(-1.0E-7D, -1.0E-7D, -1.0E-7D);
+        double minY = this.sectorPosition().y();
+        SectorAABB column = new SectorAABB(blockPos.getX(), 0.0D, minY, blockPos.getZ(), 0.0D, blockPos.getX(), 1.0D, minY + this.getBbHeight(), blockPos.getZ(), 1.0D).inflate(-1.0E-7D, -1.0E-7D, -1.0E-7D);
         return this.sectorCollidesWithSuffocatingBlock(column);
     }
 

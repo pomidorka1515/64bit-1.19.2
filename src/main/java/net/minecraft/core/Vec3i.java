@@ -35,9 +35,10 @@ public class Vec3i implements Comparable<Vec3i> {
         return LongStream.of(coordinates);
     });
     public static final Vec3i ZERO = new Vec3i(0, 0, 0);
-    private Int1088 xValue;
+    // Shared with mutable subclasses as immutable snapshots, never mutable limbs.
+    protected Int1088 xValue;
     private int y;
-    private Int1088 zValue;
+    protected Int1088 zValue;
     // Null axes are complete inline signed longs, not truncated wide values.
     private long narrowX, narrowZ;
 

@@ -98,18 +98,14 @@ public class SectionPos extends Vec3i {
     }
 
     public static SectionPos of(BlockPos pPos) {
-        SectionPos section = pPos.cachedSection;
-        if (section == null) {
-            SectionPos[] cache = BLOCK_SECTIONS.get();
-            int slot = blockCacheSlot(pPos);
-            section = cache[slot];
-            if (section == null || !section.containsUncached(pPos)) {
-                section = pPos.xFitsLong() && pPos.zFitsLong()
-                        ? new SectionPos(pPos.xLow() >> 4, pPos.getY() >> 4, pPos.zLow() >> 4, true)
-                        : new SectionPos(pPos);
-                cache[slot] = section;
-            }
-            pPos.cachedSection = section;
+        SectionPos[] cache = BLOCK_SECTIONS.get();
+        int slot = blockCacheSlot(pPos);
+        SectionPos section = cache[slot];
+        if (section == null || !section.containsUncached(pPos)) {
+            section = pPos.xFitsLong() && pPos.zFitsLong()
+                    ? new SectionPos(pPos.xLow() >> 4, pPos.getY() >> 4, pPos.zLow() >> 4, true)
+                    : new SectionPos(pPos);
+            cache[slot] = section;
         }
         return section;
     }
@@ -146,7 +142,7 @@ public class SectionPos extends Vec3i {
 
     /** Full-width comparison without allocating either section or coordinate objects. */
     public boolean contains(BlockPos pos) {
-        return pos.cachedSection == this || this.containsUncached(pos);
+        return this.containsUncached(pos);
     }
 
     private boolean containsUncached(BlockPos pos) {

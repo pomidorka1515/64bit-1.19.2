@@ -201,20 +201,24 @@ public abstract class VoxelShape {
             SectorPhysicsOrigin origin = new SectorPhysicsOrigin(pPos.getX(), pPos.getY(), pPos.getZ());
             Vec3 start = origin.toLocal(pStartVec);
             Vec3 end = origin.toLocal(pEndVec);
-            Vec3 vec3 = end.subtract(start);
+            double dx = end.x - start.x;
+            double dy = end.y - start.y;
+            double dz = end.z - start.z;
             double limit = WorldBounds.MAX_SAFE_LOCAL_SPAN;
-            if (!Double.isFinite(vec3.x) || !Double.isFinite(vec3.y) || !Double.isFinite(vec3.z)
-                    || Math.abs(vec3.x) > limit || Math.abs(vec3.y) > limit || Math.abs(vec3.z) > limit) {
+            if (!Double.isFinite(dx) || !Double.isFinite(dy) || !Double.isFinite(dz)
+                    || Math.abs(dx) > limit || Math.abs(dy) > limit || Math.abs(dz) > limit) {
                 throw new IllegalArgumentException("Ray exceeds safe local physics span");
             }
-            if (vec3.lengthSqr() < 1.0E-7D) {
+            if (dx * dx + dy * dy + dz * dz < 1.0E-7D) {
                 return null;
             } else {
-                Vec3 vec31 = start.add(vec3.scale(0.001D));
-                if (this.shape.isFullWide(this.findIndex(Direction.Axis.X, vec31.x), this.findIndex(Direction.Axis.Y, vec31.y), this.findIndex(Direction.Axis.Z, vec31.z))) {
-                    SectorVec3 location = SectorVec3.fromBlockAndFraction(pPos.getX(), vec31.x,
-                            (double) pPos.getY() + vec31.y, pPos.getZ(), vec31.z);
-                    return new BlockHitResult(location, Direction.getNearest(vec3.x, vec3.y, vec3.z).getOpposite(), pPos, true);
+                double probeX = start.x + dx * 0.001D;
+                double probeY = start.y + dy * 0.001D;
+                double probeZ = start.z + dz * 0.001D;
+                if (this.shape.isFullWide(this.findIndex(Direction.Axis.X, probeX), this.findIndex(Direction.Axis.Y, probeY), this.findIndex(Direction.Axis.Z, probeZ))) {
+                    SectorVec3 location = SectorVec3.fromBlockAndFraction(pPos.getX(), probeX,
+                            (double) pPos.getY() + probeY, pPos.getZ(), probeZ);
+                    return new BlockHitResult(location, Direction.getNearest(dx, dy, dz).getOpposite(), pPos, true);
                 }
                 return AABB.clip(this.toAabbs(), pStartVec, pEndVec, pPos);
             }

@@ -23,6 +23,27 @@ import org.junit.jupiter.api.Test;
 
 class SectorEntityCoordinatesTest {
     @Test
+    void velocitySnapshotsAreLazyImmutableAndInvalidatedOnlyByChanges() {
+        TestEntity entity = new TestEntity(null);
+        Vec3 zero = entity.getDeltaMovement();
+        assertSame(zero, entity.getDeltaMovement());
+        entity.setDeltaMovement(0, 0, 0);
+        assertSame(zero, entity.getDeltaMovement());
+        entity.setDeltaMovement(1, 2, 3);
+        Vec3 moving = entity.getDeltaMovement();
+        assertSame(moving, entity.getDeltaMovement());
+        assertEquals(new Vec3(0, 0, 0), zero);
+        entity.setDeltaMovement(moving);
+        assertSame(moving, entity.getDeltaMovement());
+        entity.setDeltaMovement(-0.0, Double.NaN, Double.POSITIVE_INFINITY);
+        Vec3 sanitized = entity.getDeltaMovement();
+        assertEquals(Double.doubleToRawLongBits(-0.0), Double.doubleToRawLongBits(sanitized.x));
+        assertEquals(0, sanitized.y);
+        assertEquals(0, sanitized.z);
+        assertEquals(new Vec3(1, 2, 3), moving);
+    }
+
+    @Test
     void poseAndUnitCubeBoundsPreserveWideCoordinatesAndWorldEdgeSaturation() {
         TestEntity entity = new TestEntity(null);
         for (Int1088 coordinate : coordinates()) {

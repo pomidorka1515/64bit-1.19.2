@@ -168,7 +168,7 @@ public class ItemEntity extends Entity {
 
             this.hasImpulse |= this.updateInWaterStateAndDoFluidPushing();
             if (!this.level.isClientSide) {
-                double d0 = this.getDeltaMovement().subtract(vec3).lengthSqr();
+                double d0 = this.getDeltaMovement().distanceToSqr(vec3);
                 if (d0 > 0.01D) {
                     this.hasImpulse = true;
                 }

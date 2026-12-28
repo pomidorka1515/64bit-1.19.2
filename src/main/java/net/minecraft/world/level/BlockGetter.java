@@ -96,7 +96,7 @@ public interface BlockGetter extends LevelHeightAccessor {
         BlockHitResult blockhitresult = pShape.clip(pStartVec, pEndVec, pPos);
         if (blockhitresult != null) {
             BlockHitResult blockhitresult1 = pState.getInteractionShape(this, pPos).clip(pStartVec, pEndVec, pPos);
-            if (blockhitresult1 != null && blockhitresult1.getLocation().subtract(pStartVec).lengthSqr() < blockhitresult.getLocation().subtract(pStartVec).lengthSqr()) {
+            if (blockhitresult1 != null && blockhitresult1.getLocation().distanceToSqr(pStartVec) < blockhitresult.getLocation().distanceToSqr(pStartVec)) {
                 return blockhitresult.withDirection(blockhitresult1.getDirection());
             }
         }

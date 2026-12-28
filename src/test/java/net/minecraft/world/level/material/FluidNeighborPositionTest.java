@@ -15,6 +15,56 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class FluidNeighborPositionTest {
     @Test
+    void scalarFlowMatchesFrozenVectorNormalization() {
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+        FlowingFluid water = (FlowingFluid) Fluids.WATER;
+        java.util.Random random = new java.util.Random(74123);
+        Direction[] directions = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+        BlockPos center = new BlockPos(Int1088.ONE.shiftLeftSaturated(160), 64, Int1088.ZERO);
+        Map<BlockPos, BlockState> blocks = new HashMap<>();
+        LevelReader reader = (LevelReader) Proxy.newProxyInstance(LevelReader.class.getClassLoader(),
+                new Class<?>[] {LevelReader.class}, (proxy, method, args) -> {
+                    BlockState state = blocks.getOrDefault(args[0], Blocks.AIR.defaultBlockState());
+                    if (method.getName().equals("getFluidState")) return state.getFluidState();
+                    if (method.getName().equals("getBlockState")) return state;
+                    throw new AssertionError(method.getName());
+                });
+        for (int run = 0; run < 500; ++run) {
+            blocks.clear();
+            FluidState current = water.getFlowing(1 + random.nextInt(8), random.nextBoolean());
+            double x = 0, z = 0;
+            for (Direction direction : directions) {
+                BlockState neighbor = random.nextBoolean() ? Blocks.STONE.defaultBlockState()
+                        : water.getFlowing(1 + random.nextInt(8), false).createLegacyBlock();
+                blocks.put(center.relative(direction), neighbor);
+                float height = neighbor.getFluidState().getOwnHeight();
+                float difference = height > 0 ? current.getOwnHeight() - height : 0;
+                if (difference != 0) {
+                    x += (double) ((float) direction.getStepX() * difference);
+                    z += (double) ((float) direction.getStepZ() * difference);
+                }
+            }
+            net.minecraft.world.phys.Vec3 expected = x == 0 && z == 0
+                    ? net.minecraft.world.phys.Vec3.ZERO : new net.minecraft.world.phys.Vec3(x, 0, z);
+            if (current.getValue(FlowingFluid.FALLING)) {
+                for (Direction direction : directions) {
+                    BlockPos neighbor = center.relative(direction);
+                    if (water.isSolidFace(reader, neighbor, direction) || water.isSolidFace(reader, neighbor.above(), direction)) {
+                        expected = expected.normalize().add(0, -6, 0);
+                        break;
+                    }
+                }
+            }
+            expected = expected.normalize();
+            var actual = water.getFlow(reader, center, current);
+            assertEquals(Double.doubleToLongBits(expected.x), Double.doubleToLongBits(actual.x));
+            assertEquals(Double.doubleToLongBits(expected.y), Double.doubleToLongBits(actual.y));
+            assertEquals(Double.doubleToLongBits(expected.z), Double.doubleToLongBits(actual.z));
+        }
+    }
+
+    @Test
     void liquidNeighborsPreserveSourcesFallingFlowAndReentrantQueries() {
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();

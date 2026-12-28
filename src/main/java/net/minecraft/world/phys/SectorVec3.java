@@ -384,9 +384,8 @@ public final class SectorVec3 {
      */
     public SectorVec3 offsetCamera(double dx, double dy, double dz) {
         SectorVec3 bounded = this.add(dx, dy, dz);
-        Vec3 applied = bounded.relativeTo(this);
-        return new SectorVec3(bounded.blockX, bounded.subX + (dx - applied.x),
-                bounded.y, bounded.blockZ, bounded.subZ + (dz - applied.z));
+        return new SectorVec3(bounded.blockX, bounded.subX + (dx - bounded.relativeX(this)),
+                bounded.y, bounded.blockZ, bounded.subZ + (dz - bounded.relativeZ(this)));
     }
 
     /** Whether this render-only position has a representable block address. */

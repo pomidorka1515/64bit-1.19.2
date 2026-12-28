@@ -73,6 +73,8 @@ public final class Biome {
     private final BiomeGenerationSettings generationSettings;
     private final MobSpawnSettings mobSettings;
     private final BiomeSpecialEffects specialEffects;
+    private final net.minecraft.world.phys.Vec3 skyColorVector;
+    private final net.minecraft.world.phys.Vec3 fogColorVector;
     private final ThreadLocal<Object2FloatLinkedOpenHashMap<BlockPos>> temperatureCache = ThreadLocal.withInitial(() -> {
         return Util.make(() -> {
             Object2FloatLinkedOpenHashMap<BlockPos> long2floatlinkedopenhashmap = new Object2FloatLinkedOpenHashMap<>(1024, 0.25F) {
@@ -91,10 +93,21 @@ public final class Biome {
         this.generationSettings = p_220532_;
         this.mobSettings = p_220533_;
         this.specialEffects = p_220531_;
+        this.skyColorVector = net.minecraft.world.phys.Vec3.fromRGB24(p_220531_.getSkyColor());
+        this.fogColorVector = net.minecraft.world.phys.Vec3.fromRGB24(p_220531_.getFogColor());
     }
 
     public int getSkyColor() {
         return this.specialEffects.getSkyColor();
+    }
+
+    /** Immutable biome colors, shared by the per-frame cubic samplers. */
+    public net.minecraft.world.phys.Vec3 getSkyColorVector() {
+        return this.skyColorVector;
+    }
+
+    public net.minecraft.world.phys.Vec3 getFogColorVector() {
+        return this.fogColorVector;
     }
 
     public MobSpawnSettings getMobSettings() {

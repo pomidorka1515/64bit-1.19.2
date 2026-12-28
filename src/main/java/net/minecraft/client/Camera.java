@@ -197,9 +197,9 @@ public class Camera {
         double d0 = (double) minecraft.getWindow().getWidth() / (double) minecraft.getWindow().getHeight();
         double d1 = Math.tan((double) ((float) minecraft.options.fov().get().intValue() * ((float) Math.PI / 180F)) / 2.0D) * (double) 0.05F;
         double d2 = d1 * d0;
-        Vec3 vec3 = (new Vec3(this.forwards)).scale((double) 0.05F);
-        Vec3 vec31 = (new Vec3(this.left)).scale(d2);
-        Vec3 vec32 = (new Vec3(this.up)).scale(d1);
+        Vec3 vec3 = new Vec3(this.forwards.x() * (double) 0.05F, this.forwards.y() * (double) 0.05F, this.forwards.z() * (double) 0.05F);
+        Vec3 vec31 = new Vec3(this.left.x() * d2, this.left.y() * d2, this.left.z() * d2);
+        Vec3 vec32 = new Vec3(this.up.x() * d1, this.up.y() * d1, this.up.z() * d1);
         return new Camera.NearPlane(vec3, vec31, vec32);
     }
 
@@ -271,23 +271,38 @@ public class Camera {
         }
 
         public Vec3 getTopLeft() {
-            return this.forward.add(this.up).add(this.left);
+            if (!this.hasPlainVectors()) return this.forward.add(this.up).add(this.left);
+            return new Vec3((this.forward.x + this.up.x) + this.left.x,
+                    (this.forward.y + this.up.y) + this.left.y, (this.forward.z + this.up.z) + this.left.z);
         }
 
         public Vec3 getTopRight() {
-            return this.forward.add(this.up).subtract(this.left);
+            if (!this.hasPlainVectors()) return this.forward.add(this.up).subtract(this.left);
+            return new Vec3((this.forward.x + this.up.x) - this.left.x,
+                    (this.forward.y + this.up.y) - this.left.y, (this.forward.z + this.up.z) - this.left.z);
         }
 
         public Vec3 getBottomLeft() {
-            return this.forward.subtract(this.up).add(this.left);
+            if (!this.hasPlainVectors()) return this.forward.subtract(this.up).add(this.left);
+            return new Vec3((this.forward.x - this.up.x) + this.left.x,
+                    (this.forward.y - this.up.y) + this.left.y, (this.forward.z - this.up.z) + this.left.z);
         }
 
         public Vec3 getBottomRight() {
-            return this.forward.subtract(this.up).subtract(this.left);
+            if (!this.hasPlainVectors()) return this.forward.subtract(this.up).subtract(this.left);
+            return new Vec3((this.forward.x - this.up.x) - this.left.x,
+                    (this.forward.y - this.up.y) - this.left.y, (this.forward.z - this.up.z) - this.left.z);
         }
 
         public Vec3 getPointOnPlane(float pLeftScale, float pUpScale) {
-            return this.forward.add(this.up.scale((double) pUpScale)).subtract(this.left.scale((double) pLeftScale));
+            if (!this.hasPlainVectors()) return this.forward.add(this.up.scale((double) pUpScale)).subtract(this.left.scale((double) pLeftScale));
+            return new Vec3((this.forward.x + this.up.x * pUpScale) - this.left.x * pLeftScale,
+                    (this.forward.y + this.up.y * pUpScale) - this.left.y * pLeftScale,
+                    (this.forward.z + this.up.z * pUpScale) - this.left.z * pLeftScale);
+        }
+
+        private boolean hasPlainVectors() {
+            return this.forward.getClass() == Vec3.class && this.left.getClass() == Vec3.class && this.up.getClass() == Vec3.class;
         }
     }
 }

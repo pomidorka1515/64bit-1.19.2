@@ -201,8 +201,7 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneConfiguration> 
                 return pPos;
             } else {
                 int i = this.originY - pPos.getY();
-                Vec3 vec3 = this.windSpeed.scale((double) i);
-                return pPos.offset(vec3.x, 0.0D, vec3.z);
+                return pPos.offset(this.windSpeed.x * (double) i, 0.0D, this.windSpeed.z * (double) i);
             }
         }
     }

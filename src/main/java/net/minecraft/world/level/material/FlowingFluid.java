@@ -108,18 +108,32 @@ public abstract class FlowingFluid extends Fluid {
             }
         }
 
-        Vec3 vec3 = d0 == 0.0D && d1 == 0.0D ? Vec3.ZERO : new Vec3(d0, 0.0D, d1);
+        // Keep both normalization stages scalar; chunk meshing queries this for every fluid face.
+        if (d0 == 0.0D && d1 == 0.0D) {
+            d0 = 0.0D;
+            d1 = 0.0D;
+        }
+        double flowY = 0.0D;
         if (pFluidState.getValue(FALLING)) {
             for (Direction direction1 : FLOW_DIRECTIONS) {
                 blockpos$mutableblockpos.setWithOffset(pPos, direction1);
                 if (this.isSolidFace(pBlockReader, blockpos$mutableblockpos, direction1) || this.isSolidFace(pBlockReader, scratch.vertical.setWithOffset(blockpos$mutableblockpos, Direction.UP), direction1)) {
-                    vec3 = vec3.normalize().add(0.0D, -6.0D, 0.0D);
+                    double length = Math.sqrt(d0 * d0 + 0.0D + d1 * d1);
+                    if (length < 1.0E-4D) {
+                        d0 = 0.0D;
+                        d1 = 0.0D;
+                    } else {
+                        d0 = d0 / length + 0.0D;
+                        d1 = d1 / length + 0.0D;
+                    }
+                    flowY = -6.0D;
                     break;
                 }
             }
         }
 
-        return vec3.normalize();
+        double length = Math.sqrt(d0 * d0 + flowY * flowY + d1 * d1);
+        return length < 1.0E-4D ? Vec3.ZERO : new Vec3(d0 / length, flowY / length, d1 / length);
     }
 
     private boolean affectsFlow(FluidState pState) {

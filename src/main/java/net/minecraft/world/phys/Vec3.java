@@ -59,13 +59,25 @@ public class Vec3 implements Position {
         this((double) pFloatVector.x(), (double) pFloatVector.y(), (double) pFloatVector.z());
     }
 
+    /** Reuse immutable values, without losing signed zero or specialized position data. */
+    private Vec3 reuseOrCreate(double x, double y, double z) {
+        long bx = Double.doubleToRawLongBits(x);
+        long by = Double.doubleToRawLongBits(y);
+        long bz = Double.doubleToRawLongBits(z);
+        if (this.getClass() == Vec3.class && bx == Double.doubleToRawLongBits(this.x)
+                && by == Double.doubleToRawLongBits(this.y) && bz == Double.doubleToRawLongBits(this.z)) {
+            return this;
+        }
+        return (bx | by | bz) == 0L ? ZERO : new Vec3(x, y, z);
+    }
+
     public Vec3 vectorTo(Vec3 pVec) {
         return pVec.subtract(this);
     }
 
     public Vec3 normalize() {
         double d0 = Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z);
-        return d0 < 1.0E-4D ? ZERO : new Vec3(this.x / d0, this.y / d0, this.z / d0);
+        return d0 < 1.0E-4D ? ZERO : this.reuseOrCreate(this.x / d0, this.y / d0, this.z / d0);
     }
 
     public double dot(Vec3 pVec) {
@@ -73,7 +85,7 @@ public class Vec3 implements Position {
     }
 
     public Vec3 cross(Vec3 pVec) {
-        return new Vec3(this.y * pVec.z - this.z * pVec.y, this.z * pVec.x - this.x * pVec.z, this.x * pVec.y - this.y * pVec.x);
+        return this.reuseOrCreate(this.y * pVec.z - this.z * pVec.y, this.z * pVec.x - this.x * pVec.z, this.x * pVec.y - this.y * pVec.x);
     }
 
     public Vec3 subtract(Vec3 pVec) {
@@ -95,7 +107,7 @@ public class Vec3 implements Position {
     }
 
     public Vec3 add(double pX, double pY, double pZ) {
-        return new Vec3(this.x + pX, this.y + pY, this.z + pZ);
+        return this.reuseOrCreate(this.x + pX, this.y + pY, this.z + pZ);
     }
 
     public boolean closerThan(Position pPos, double pDistance) {
@@ -142,7 +154,7 @@ public class Vec3 implements Position {
     }
 
     public Vec3 multiply(double pFactorX, double pFactorY, double pFactorZ) {
-        return new Vec3(this.x * pFactorX, this.y * pFactorY, this.z * pFactorZ);
+        return this.reuseOrCreate(this.x * pFactorX, this.y * pFactorY, this.z * pFactorZ);
     }
 
     public double length() {
@@ -195,7 +207,7 @@ public class Vec3 implements Position {
         if (this instanceof ExactVec3 || pTo instanceof ExactVec3) {
             return ExactVec3.position(this).lerpTo(ExactVec3.position(pTo), pDelta).toExactVec3();
         }
-        return new Vec3(Mth.lerp(pDelta, this.x, pTo.x), Mth.lerp(pDelta, this.y, pTo.y), Mth.lerp(pDelta, this.z, pTo.z));
+        return this.reuseOrCreate(Mth.lerp(pDelta, this.x, pTo.x), Mth.lerp(pDelta, this.y, pTo.y), Mth.lerp(pDelta, this.z, pTo.z));
     }
 
     public Vec3 xRot(float pPitch) {
@@ -204,7 +216,7 @@ public class Vec3 implements Position {
         double d0 = this.x;
         double d1 = this.y * (double) f + this.z * (double) f1;
         double d2 = this.z * (double) f - this.y * (double) f1;
-        return new Vec3(d0, d1, d2);
+        return this.reuseOrCreate(d0, d1, d2);
     }
 
     public Vec3 yRot(float pYaw) {
@@ -213,7 +225,7 @@ public class Vec3 implements Position {
         double d0 = this.x * (double) f + this.z * (double) f1;
         double d1 = this.y;
         double d2 = this.z * (double) f - this.x * (double) f1;
-        return new Vec3(d0, d1, d2);
+        return this.reuseOrCreate(d0, d1, d2);
     }
 
     public Vec3 zRot(float pRoll) {
@@ -222,7 +234,7 @@ public class Vec3 implements Position {
         double d0 = this.x * (double) f + this.y * (double) f1;
         double d1 = this.y * (double) f - this.x * (double) f1;
         double d2 = this.z;
-        return new Vec3(d0, d1, d2);
+        return this.reuseOrCreate(d0, d1, d2);
     }
 
     public static Vec3 directionFromRotation(Vec2 pVec) {
@@ -241,7 +253,7 @@ public class Vec3 implements Position {
         double d0 = pAxes.contains(Direction.Axis.X) ? (double) Mth.lfloor(this.x) : this.x;
         double d1 = pAxes.contains(Direction.Axis.Y) ? (double) Mth.floor(this.y) : this.y;
         double d2 = pAxes.contains(Direction.Axis.Z) ? (double) Mth.lfloor(this.z) : this.z;
-        return new Vec3(d0, d1, d2);
+        return this.reuseOrCreate(d0, d1, d2);
     }
 
     public double get(Direction.Axis pAxis) {
@@ -252,7 +264,7 @@ public class Vec3 implements Position {
         double d0 = pAxis == Direction.Axis.X ? pLength : this.x;
         double d1 = pAxis == Direction.Axis.Y ? pLength : this.y;
         double d2 = pAxis == Direction.Axis.Z ? pLength : this.z;
-        return new Vec3(d0, d1, d2);
+        return this.reuseOrCreate(d0, d1, d2);
     }
 
     public Vec3 relative(Direction p_231076_, double p_231077_) {

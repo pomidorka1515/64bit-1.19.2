@@ -171,6 +171,8 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     private double deltaX;
     private double deltaY;
     private double deltaZ;
+    // Immutable snapshot, built only when a caller reads a changed velocity.
+    private Vec3 cachedDeltaMovement;
     private float yRot;
     private float xRot;
     public float yRotO;
@@ -3555,7 +3557,11 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     public Vec3 getDeltaMovement() {
-        return new Vec3(this.deltaX, this.deltaY, this.deltaZ);
+        Vec3 cached = this.cachedDeltaMovement;
+        if (cached == null) {
+            this.cachedDeltaMovement = cached = new Vec3(this.deltaX, this.deltaY, this.deltaZ);
+        }
+        return cached;
     }
 
     public void setDeltaMovement(Vec3 pMotion) {
@@ -3566,9 +3572,17 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         // Malformed AI targets, hostile packets, and zero-length normalizations must
         // never poison an entity for every subsequent tick. Vanilla movement can
         // safely recover by dropping only the non-finite components.
-        this.deltaX = finiteMovementComponent(pX);
-        this.deltaY = finiteMovementComponent(pY);
-        this.deltaZ = finiteMovementComponent(pZ);
+        pX = finiteMovementComponent(pX);
+        pY = finiteMovementComponent(pY);
+        pZ = finiteMovementComponent(pZ);
+        if (Double.doubleToRawLongBits(this.deltaX) != Double.doubleToRawLongBits(pX)
+                || Double.doubleToRawLongBits(this.deltaY) != Double.doubleToRawLongBits(pY)
+                || Double.doubleToRawLongBits(this.deltaZ) != Double.doubleToRawLongBits(pZ)) {
+            this.cachedDeltaMovement = null;
+        }
+        this.deltaX = pX;
+        this.deltaY = pY;
+        this.deltaZ = pZ;
     }
 
     private static double finiteMovementComponent(double value) {

@@ -657,7 +657,7 @@ public class ClientLevel extends Level {
         float f = this.getTimeOfDay(pPartialTick);
         BiomeManager biomemanager = this.getBiomeManager();
         Vec3 vec31 = sampleBiomeColors(pPos, (p_194161_, p_194162_, p_194163_) -> {
-            return Vec3.fromRGB24(biomemanager.getNoiseBiomeAtQuart(p_194161_, p_194162_, p_194163_).value().getSkyColor());
+            return biomemanager.getNoiseBiomeAtQuart(p_194161_, p_194162_, p_194163_).value().getSkyColorVector();
         });
         float f1 = Mth.cos(f * ((float) Math.PI * 2F)) * 2.0F + 0.5F;
         f1 = Mth.clamp(f1, 0.0F, 1.0F);

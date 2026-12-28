@@ -86,8 +86,24 @@ public class FogRenderer {
             float f10 = (float) vec3.z;
             float f11 = Mth.clamp(Mth.cos(pLevel.getTimeOfDay(pPartialTicks) * ((float) Math.PI * 2F)) * 2.0F + 0.5F, 0.0F, 1.0F);
             BiomeManager biomemanager = pLevel.getBiomeManager();
+            // Brightness is constant throughout this sample window. Transform each
+            // distinct immutable biome color once, rather than once per kernel tap.
+            java.util.IdentityHashMap<Vec3, Vec3> fogColors = new java.util.IdentityHashMap<>();
             Vec3 vec32 = ClientLevel.sampleBiomeColors(pActiveRenderInfo.exactPosition(), (p_109033_, p_109034_, p_109035_) -> {
-                return pLevel.effects().getBrightnessDependentFogColor(Vec3.fromRGB24(biomemanager.getNoiseBiomeAtQuart(p_109033_, p_109034_, p_109035_).value().getFogColor()), f11);
+                Vec3 color = biomemanager.getNoiseBiomeAtQuart(p_109033_, p_109034_, p_109035_).value().getFogColorVector();
+                // Unknown dimension effects may be stateful; keep their callback semantics.
+                Class<?> effectsType = pLevel.effects().getClass();
+                if (effectsType != DimensionSpecialEffects.OverworldEffects.class
+                        && effectsType != DimensionSpecialEffects.NetherEffects.class
+                        && effectsType != DimensionSpecialEffects.EndEffects.class) {
+                    return pLevel.effects().getBrightnessDependentFogColor(color, f11);
+                }
+                Vec3 adjusted = fogColors.get(color);
+                if (adjusted == null) {
+                    adjusted = pLevel.effects().getBrightnessDependentFogColor(color, f11);
+                    fogColors.put(color, adjusted);
+                }
+                return adjusted;
             });
             fogRed = (float) vec32.x();
             fogGreen = (float) vec32.y();

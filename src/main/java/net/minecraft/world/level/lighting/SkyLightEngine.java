@@ -26,6 +26,10 @@ public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorag
         super(chunkSource, LightLayer.SKY, new SkyLightSectionStorage(chunkSource));
     }
 
+    protected int minimumLevelFromNeighbor(BlockPos source, BlockPos target, int level) {
+        return level;
+    }
+
     protected int computeLevelFromNeighbor(BlockPos source, BlockPos target, int level) {
         if (source == null || target == null) return 15;
         if (level >= 15) return level;

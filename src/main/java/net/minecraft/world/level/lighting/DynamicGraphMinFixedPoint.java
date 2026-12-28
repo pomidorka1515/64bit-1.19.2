@@ -172,24 +172,34 @@ public abstract class DynamicGraphMinFixedPoint<T> {
     }
 
     protected final void checkNeighbor(T pFromPos, T pToPos, int pSourceLevel, boolean pIsDecreasing) {
-        int i = this.computedLevels.getByte(pToPos) & 255;
-        int j = Mth.clamp(this.computeLevelFromNeighbor(pFromPos, pToPos, pSourceLevel), 0, this.levelCount - 1);
         if (pIsDecreasing) {
-            this.checkEdge(pFromPos, pToPos, j, this.getLevel(pToPos), i, true);
+            // Opacity and occlusion can only worsen this conservative bound.
+            // Reject redundant edges before loading block states or shapes.
+            int minimum = this.minimumLevelFromNeighbor(pFromPos, pToPos, pSourceLevel);
+            if (minimum >= this.levelCount - 1) return;
+            int pending = this.computedLevels.getByte(pToPos) & 255;
+            if (pending != NO_COMPUTED_LEVEL && minimum >= pending) return;
+            int current = this.getLevel(pToPos);
+            if (minimum >= current && pending == NO_COMPUTED_LEVEL) return;
+            int proposed = Mth.clamp(this.computeLevelFromNeighbor(pFromPos, pToPos, pSourceLevel), 0, this.levelCount - 1);
+            if (proposed >= this.levelCount - 1 || pending != NO_COMPUTED_LEVEL && proposed >= pending) return;
+            this.checkEdge(pFromPos, pToPos, proposed, current, pending, true);
+            return;
+        }
+        int j = Mth.clamp(this.computeLevelFromNeighbor(pFromPos, pToPos, pSourceLevel), 0, this.levelCount - 1);
+        int i = this.computedLevels.getByte(pToPos) & 255;
+        int k;
+        boolean flag;
+        if (i == 255) {
+            flag = true;
+            k = Mth.clamp(this.getLevel(pToPos), 0, this.levelCount - 1);
         } else {
-            int k;
-            boolean flag;
-            if (i == 255) {
-                flag = true;
-                k = Mth.clamp(this.getLevel(pToPos), 0, this.levelCount - 1);
-            } else {
-                k = i;
-                flag = false;
-            }
+            k = i;
+            flag = false;
+        }
 
-            if (j == k) {
-                this.checkEdge(pFromPos, pToPos, this.levelCount - 1, flag ? k : this.getLevel(pToPos), i, false);
-            }
+        if (j == k) {
+            this.checkEdge(pFromPos, pToPos, this.levelCount - 1, flag ? k : this.getLevel(pToPos), i, false);
         }
     }
 
@@ -241,4 +251,9 @@ public abstract class DynamicGraphMinFixedPoint<T> {
     protected abstract void setLevel(T pChunkPos, int pLevel);
 
     protected abstract int computeLevelFromNeighbor(T pStartPos, T pEndPos, int pStartLevel);
+
+    /** Conservative lower bound, before opacity/shape reads; generic graphs may have arbitrary edges. */
+    protected int minimumLevelFromNeighbor(T from, T to, int level) {
+        return 0;
+    }
 }

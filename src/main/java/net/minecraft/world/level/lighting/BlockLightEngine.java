@@ -30,6 +30,10 @@ public final class BlockLightEngine extends LayerLightEngine<BlockLightSectionSt
         return level != null ? level.getLightEmission(this.pos.set(blockPos)) : 0;
     }
 
+    protected int minimumLevelFromNeighbor(BlockPos source, BlockPos target, int level) {
+        return source == null ? 0 : Math.min(15, level + 1);
+    }
+
     protected int computeLevelFromNeighbor(BlockPos source, BlockPos target, int level) {
         if (target == null) return 15;
         if (source == null) return level + 15 - this.getLightEmission(target);

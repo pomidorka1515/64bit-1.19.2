@@ -63,6 +63,16 @@ public class LegacyRandomSource implements BitRandomSource {
             return new LegacyRandomSource(j);
         }
 
+        @Override
+        public PositionalRandomFactory.At reusableAt() {
+            if (getClass() != LegacyPositionalRandomFactory.class) return PositionalRandomFactory.super.reusableAt();
+            LegacyRandomSource random = new LegacyRandomSource(0L);
+            return (x, y, z) -> {
+                random.setSeed(Mth.getSeed(x, y, z) ^ this.seed);
+                return random;
+            };
+        }
+
         public RandomSource fromHashOf(String pName) {
             int i = pName.hashCode();
             return new LegacyRandomSource((long) i ^ this.seed);

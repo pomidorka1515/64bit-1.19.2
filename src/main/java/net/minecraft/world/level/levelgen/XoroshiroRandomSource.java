@@ -36,6 +36,11 @@ public class XoroshiroRandomSource implements RandomSource {
         this.gaussianSource.reset();
     }
 
+    public void setSeed(long seedLo, long seedHi) {
+        this.randomNumberGenerator.setSeed(seedLo, seedHi);
+        this.gaussianSource.reset();
+    }
+
     public int nextInt() {
         return (int) this.randomNumberGenerator.nextLong();
     }
@@ -103,6 +108,16 @@ public class XoroshiroRandomSource implements RandomSource {
             long i = Mth.getSeed(p_224691_, p_224692_, p_224693_);
             long j = i ^ this.seedLo;
             return new XoroshiroRandomSource(j, this.seedHi);
+        }
+
+        @Override
+        public PositionalRandomFactory.At reusableAt() {
+            if (getClass() != XoroshiroPositionalRandomFactory.class) return PositionalRandomFactory.super.reusableAt();
+            XoroshiroRandomSource random = new XoroshiroRandomSource(0L, 0L);
+            return (x, y, z) -> {
+                random.setSeed(Mth.getSeed(x, y, z) ^ this.seedLo, this.seedHi);
+                return random;
+            };
         }
 
         public RandomSource fromHashOf(String p_224695_) {

@@ -24,6 +24,32 @@ public interface PositionalRandomFactory {
         return at(net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(x), y, net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(z));
     }
 
+    /**
+     * Creates a caller-confined sampler. Its result is borrowed until the next call;
+     * callers must not retain it or use the sampler concurrently. Unknown factories
+     * keep their ordinary allocation/dispatch semantics.
+     */
+    default PositionalRandomFactory.At reusableAt() {
+        return new At() {
+            public RandomSource at(long x, int y, long z) {
+                return PositionalRandomFactory.this.at(x, y, z);
+            }
+
+            public RandomSource at(net.minecraft.core.Int1088 x, int y, net.minecraft.core.Int1088 z) {
+                return PositionalRandomFactory.this.at(x, y, z);
+            }
+        };
+    }
+
+    @FunctionalInterface
+    interface At {
+        RandomSource at(long x, int y, long z);
+
+        default RandomSource at(net.minecraft.core.Int1088 x, int y, net.minecraft.core.Int1088 z) {
+            return at(net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(x), y, net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(z));
+        }
+    }
+
     @VisibleForTesting
     void parityConfigString(StringBuilder pBuilder);
 }

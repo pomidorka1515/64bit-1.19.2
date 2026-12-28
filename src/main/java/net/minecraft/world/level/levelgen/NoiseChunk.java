@@ -309,7 +309,8 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
             this.inCellZ = 0;
             ++this.arrayInterpolationCounter;
 
-            for (NoiseChunk.NoiseInterpolator noisechunk$noiseinterpolator : this.interpolators) {
+            for (int index = 0; index < this.interpolators.size(); ++index) {
+                NoiseChunk.NoiseInterpolator noisechunk$noiseinterpolator = this.interpolators.get(index);
                 double[] adouble = (pIsSlice0 ? noisechunk$noiseinterpolator.slice0 : noisechunk$noiseinterpolator.slice1)[i];
                 noisechunk$noiseinterpolator.fillArray(adouble, this.sliceFillingContextProvider);
             }
@@ -370,15 +371,16 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
     }
 
     public void selectCellYZ(int pY, int pZ) {
-        this.interpolators.forEach(p_209205_ -> {
-            p_209205_.selectCellYZ(pY, pZ);
-        });
+        for (int i = 0; i < this.interpolators.size(); ++i) {
+            this.interpolators.get(i).selectCellYZ(pY, pZ);
+        }
         this.fillingCell = true;
         this.cellStartBlockY = (pY + this.cellNoiseMinY) * this.cellHeight;
         this.setCellZ(pZ);
         ++this.arrayInterpolationCounter;
 
-        for (NoiseChunk.CacheAllInCell noisechunk$cacheallincell : this.cellCaches) {
+        for (int i = 0; i < this.cellCaches.size(); ++i) {
+            NoiseChunk.CacheAllInCell noisechunk$cacheallincell = this.cellCaches.get(i);
             noisechunk$cacheallincell.noiseFiller.fillArray(noisechunk$cacheallincell.values, this);
         }
 
@@ -841,13 +843,7 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         private double[][] allocateSlice(int p_188855_, int p_188856_) {
             int i = p_188856_ + 1;
             int j = p_188855_ + 1;
-            double[][] adouble = new double[i][j];
-
-            for (int k = 0; k < i; ++k) {
-                adouble[k] = new double[j];
-            }
-
-            return adouble;
+            return new double[i][j];
         }
 
         void selectCellYZ(int p_188864_, int p_188865_) {

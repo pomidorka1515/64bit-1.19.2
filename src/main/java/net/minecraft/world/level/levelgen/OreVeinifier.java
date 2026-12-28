@@ -20,6 +20,8 @@ public final class OreVeinifier {
 
     protected static NoiseChunk.BlockStateFiller create(DensityFunction p_209668_, DensityFunction p_209669_, DensityFunction p_209670_, PositionalRandomFactory p_209671_) {
         BlockState blockstate = null;
+        // The filler and its density caches belong to a single NoiseChunk worker.
+        PositionalRandomFactory.At positionalRandom = p_209671_.reusableAt();
         return p_209666_ -> {
             double d0 = p_209668_.compute(p_209666_);
             int i = p_209666_.blockY();
@@ -33,7 +35,7 @@ public final class OreVeinifier {
                 if (d1 + d2 < (double) 0.4F) {
                     return blockstate;
                 } else {
-                    RandomSource randomsource = p_209671_.at(seedCoordinate(p_209666_, true), i, seedCoordinate(p_209666_, false));
+                    RandomSource randomsource = positionalRandom.at(seedCoordinate(p_209666_, true), i, seedCoordinate(p_209666_, false));
                     if (randomsource.nextFloat() > 0.7F) {
                         return blockstate;
                     } else if (p_209669_.compute(p_209666_) >= 0.0D) {

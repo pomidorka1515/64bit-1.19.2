@@ -9,6 +9,10 @@ public class Xoroshiro128PlusPlus {
     }
 
     public Xoroshiro128PlusPlus(long p_190092_, long p_190093_) {
+        this.setSeed(p_190092_, p_190093_);
+    }
+
+    public void setSeed(long p_190092_, long p_190093_) {
         this.seedLo = p_190092_;
         this.seedHi = p_190093_;
         if ((this.seedLo | this.seedHi) == 0L) {

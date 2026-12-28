@@ -91,7 +91,7 @@ public interface Aquifer {
         private final DensityFunction fluidLevelFloodednessNoise;
         private final DensityFunction fluidLevelSpreadNoise;
         private final DensityFunction lavaNoise;
-        private final PositionalRandomFactory positionalRandomFactory;
+        private final PositionalRandomFactory.At positionalRandom;
         private final Aquifer.FluidStatus[] aquiferCache;
         // Centers are bounded chunk-local coordinates, not world positions.
         private final int[] centerX;
@@ -141,7 +141,7 @@ public interface Aquifer {
             this.lavaNoise = pNoiseRouter.lavaNoise();
             this.erosion = pNoiseRouter.erosion();
             this.depth = pNoiseRouter.depth();
-            this.positionalRandomFactory = pPositionalRandomFactory;
+            this.positionalRandom = pPositionalRandomFactory.reusableAt();
             this.originX = pChunkPos.getMinBlockX();
             this.originZ = pChunkPos.getMinBlockZ();
             this.originGridX = this.originX.shiftRight(4);
@@ -278,7 +278,7 @@ public interface Aquifer {
                     for (int dz = 0; dz <= 1; ++dz) {
                         int index = base + dz * this.gridSizeX;
                         if (this.centerY[index] == Integer.MIN_VALUE) {
-                            RandomSource random = this.positionalRandomFactory.at(this.seedX[(int) (gridX + dx - this.minGridX)], gridY + dy, this.seedZ[(int) (gridZ + dz - this.minGridZ)]);
+                            RandomSource random = this.positionalRandom.at(this.seedX[(int) (gridX + dx - this.minGridX)], gridY + dy, this.seedZ[(int) (gridZ + dz - this.minGridZ)]);
                             this.centerX[index] = (int) ((gridX + dx) * 16 + random.nextInt(10));
                             this.centerY[index] = (gridY + dy) * 12 + random.nextInt(9);
                             this.centerZ[index] = (int) ((gridZ + dz) * 16 + random.nextInt(10));

@@ -29,8 +29,13 @@ public class Beardifier implements DensityFunctions.BeardifierOrMarker {
             }
         }
     });
-    private final ObjectListIterator<Beardifier.Rigid> pieceIterator;
-    private final ObjectListIterator<JigsawJunction> junctionIterator;
+    private final Rigid[] pieces;
+    private final JigsawJunction[] junctions;
+    // Chunk-owned horizontal working set. Density filling visits the same X/Z
+    // at many heights; structure distances do not depend on Y.
+    private final double[] pieceX, pieceZ, junctionX, junctionZ;
+    private final long[] lastX = new long[Int1088.LIMBS], lastZ = new long[Int1088.LIMBS];
+    private int lastXLength, lastZLength;
 
     public static Beardifier forStructuresInChunk(StructureManager pStructureManager, ChunkPos pChunkPos) {
         Int1088 i = pChunkPos.getMinBlockX();
@@ -69,21 +74,35 @@ public class Beardifier implements DensityFunctions.BeardifierOrMarker {
 
     @VisibleForTesting
     public Beardifier(ObjectListIterator<Beardifier.Rigid> pPieceIterator, ObjectListIterator<JigsawJunction> pJunctionIterator) {
-        this.pieceIterator = pPieceIterator;
-        this.junctionIterator = pJunctionIterator;
+        ObjectArrayList<Rigid> pieces = new ObjectArrayList<>();
+        ObjectArrayList<JigsawJunction> junctions = new ObjectArrayList<>();
+        while (pPieceIterator.hasNext()) pieces.add(pPieceIterator.next());
+        while (pJunctionIterator.hasNext()) junctions.add(pJunctionIterator.next());
+        pPieceIterator.back(Integer.MAX_VALUE);
+        pJunctionIterator.back(Integer.MAX_VALUE);
+        this.pieces = pieces.toArray(new Rigid[0]);
+        this.junctions = junctions.toArray(new JigsawJunction[0]);
+        this.pieceX = new double[this.pieces.length];
+        this.pieceZ = new double[this.pieces.length];
+        this.junctionX = new double[this.junctions.length];
+        this.junctionZ = new double[this.junctions.length];
     }
 
     public double compute(DensityFunction.FunctionContext pContext) {
+        if (this.pieces.length == 0 && this.junctions.length == 0) return 0.0D;
+        updateHorizontal(pContext, true);
+        updateHorizontal(pContext, false);
         int j = pContext.blockY();
 
         double d0;
         double d1;
-        for (d0 = 0.0D; this.pieceIterator.hasNext(); d0 += d1) {
-            Beardifier.Rigid beardifier$rigid = this.pieceIterator.next();
+        int pieceIndex = 0;
+        for (d0 = 0.0D; pieceIndex < this.pieces.length; d0 += d1, ++pieceIndex) {
+            Beardifier.Rigid beardifier$rigid = this.pieces[pieceIndex];
             BoundingBox boundingbox = beardifier$rigid.box();
             int l = beardifier$rigid.groundLevelDelta();
-            double i1 = Math.max(0.0D, Math.max(-difference(pContext, true, boundingbox.minX()), difference(pContext, true, boundingbox.maxX())));
-            double j1 = Math.max(0.0D, Math.max(-difference(pContext, false, boundingbox.minZ()), difference(pContext, false, boundingbox.maxZ())));
+            double i1 = this.pieceX[pieceIndex];
+            double j1 = this.pieceZ[pieceIndex];
             int k1 = boundingbox.minY() + l;
             int l1 = j - k1;
             int i3;
@@ -119,26 +138,56 @@ public class Beardifier implements DensityFunctions.BeardifierOrMarker {
             }
         }
 
-        this.pieceIterator.back(Integer.MAX_VALUE);
-
-        while (this.junctionIterator.hasNext()) {
-            JigsawJunction jigsawjunction = this.junctionIterator.next();
-            double j2 = difference(pContext, true, jigsawjunction.getSourceX());
+        for (int index = 0; index < this.junctions.length; ++index) {
+            JigsawJunction jigsawjunction = this.junctions[index];
+            double j2 = this.junctionX[index];
             int k2 = j - jigsawjunction.getSourceGroundY();
-            double l2 = difference(pContext, false, jigsawjunction.getSourceZ());
+            double l2 = this.junctionZ[index];
             d0 += getBeardContribution(j2, k2, l2, k2) * 0.4D;
         }
 
-        this.junctionIterator.back(Integer.MAX_VALUE);
         return d0;
     }
 
+    private void updateHorizontal(DensityFunction.FunctionContext context, boolean x) {
+        long[] words = x ? this.lastX : this.lastZ;
+        int length = x ? context.blockXLimbCount() : context.blockZLimbCount();
+        boolean changed = length != (x ? this.lastXLength : this.lastZLength);
+        for (int i = 0; i < length; ++i) {
+            long word = x ? context.blockXLimb(i) : context.blockZLimb(i);
+            changed |= words[i] != word;
+            words[i] = word;
+        }
+        if (!changed) return;
+        if (x) this.lastXLength = length;
+        else this.lastZLength = length;
+        double[] distances = x ? this.pieceX : this.pieceZ;
+        for (int i = 0; i < this.pieces.length; ++i) {
+            BoundingBox box = this.pieces[i].box();
+            distances[i] = Math.max(0.0D, Math.max(-difference(words, length, x ? box.minX() : box.minZ()),
+                    difference(words, length, x ? box.maxX() : box.maxZ())));
+        }
+        distances = x ? this.junctionX : this.junctionZ;
+        for (int i = 0; i < this.junctions.length; ++i) {
+            JigsawJunction junction = this.junctions[i];
+            distances[i] = difference(words, length, x ? junction.getSourceX() : junction.getSourceZ());
+        }
+    }
+
     /** Exact local subtraction; remote differences saturate without aliasing a limb. */
-    private static double difference(DensityFunction.FunctionContext context, boolean x, Int1088 value) {
+    @VisibleForTesting
+    static double difference(long[] words, int length, Int1088 value) {
+        if (length == 1 && value.fitsLong()) {
+            long a = words[0], b = value.lowLimb(), result = a - b;
+            if (((a ^ b) & (a ^ result)) < 0L) return a < 0L ? -Double.MAX_VALUE : Double.MAX_VALUE;
+            return (double) result;
+        }
         long low = 0L, borrow = 0L, sign = 0L, top = 0L;
         boolean fits = true;
-        for (int index = 0; index < Int1088.LIMBS; ++index) {
-            long a = x ? context.blockXLimb(index) : context.blockZLimb(index);
+        int count = Math.min(Int1088.LIMBS, Math.max(length, value.limbCount()) + 1);
+        long sourceTop = words[length - 1] >> 63;
+        for (int index = 0; index < count; ++index) {
+            long a = index < length ? words[index] : sourceTop;
             long b = value.limb(index);
             long first = a - b;
             long result = first - borrow;
@@ -147,7 +196,6 @@ public class Beardifier implements DensityFunctions.BeardifierOrMarker {
             else if (result != sign) fits = false;
             top = result;
         }
-        long sourceTop = x ? context.blockXLimb(Int1088.LIMBS - 1) : context.blockZLimb(Int1088.LIMBS - 1);
         if (((sourceTop ^ value.limb(Int1088.LIMBS - 1)) & (sourceTop ^ top)) < 0L)
             return sourceTop < 0L ? -Double.MAX_VALUE : Double.MAX_VALUE;
         return fits ? (double) low : top < 0L ? -Double.MAX_VALUE : Double.MAX_VALUE;

@@ -6,7 +6,7 @@ allprojects {
                 dependsOn classes
                 source = project.files('tools/ClientHotspotPerformanceProbe.java', 'tools/HotspotMeasurement.java',
                         'tools/NoiseVertexPerformanceProbe.java', 'tools/RenderPerformanceProbe.java',
-                        'tools/BiomeLookupPerformanceProbe.java',
+                        'tools/BiomeLookupPerformanceProbe.java', 'tools/BeardifierHotspotProbe.java',
                         'tools/BlockCoordinateHotspotProbe.java', 'tools/SectorPositionHotspotProbe.java',
                         'tools/MutableCoordinateHotspotProbe.java',
                         'tools/ChunkStorageHotspotProbe.java', 'tools/RenderRegionHotspotProbe.java',
@@ -24,6 +24,7 @@ allprojects {
               mutableCoordinatePerformanceProbe: 'net.minecraft.core.MutableCoordinateHotspotProbe',
              noiseVertexPerformanceProbe: 'net.minecraft.world.level.levelgen.synth.NoiseVertexPerformanceProbe',
              biomeLookupPerformanceProbe: 'net.minecraft.client.renderer.BiomeLookupPerformanceProbe',
+             beardifierPerformanceProbe: 'net.minecraft.world.level.levelgen.BeardifierHotspotProbe',
              frustumPerformanceProbe: 'net.minecraft.client.renderer.RenderPerformanceProbe',
              blockNeighborPerformanceProbe: 'net.minecraft.client.renderer.BlockCoordinateHotspotProbe',
              sectionCoordinatePerformanceProbe: 'net.minecraft.client.renderer.BlockCoordinateHotspotProbe',

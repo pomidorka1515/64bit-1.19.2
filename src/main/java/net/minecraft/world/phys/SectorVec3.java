@@ -21,6 +21,41 @@ public final class SectorVec3 {
                                     com.mojang.serialization.Codec.DOUBLE.fieldOf("sub_z").forGetter(SectorVec3::subZ))
                             .apply(instance, SectorVec3::fromBlockAndFraction));
     private static final double TWO_TO_THE_63 = 0x1.0p63;
+    private static final ThreadLocal<PositionCache> POSITION_CACHE = ThreadLocal.withInitial(PositionCache::new);
+
+    /** Bounded immutable reuse, never a mutable scratch vector that can escape to callers. */
+    private static final class PositionCache {
+        private static final int SET_MASK = 2047;
+        private final SectorVec3[] values = new SectorVec3[(SET_MASK + 1) * 2];
+
+        SectorVec3 get(Int1088 x, double subX, double y, Int1088 z, double subZ) {
+            int hash = x.hashCode();
+            hash = 31 * hash + Double.hashCode(subX);
+            hash = 31 * hash + Double.hashCode(y);
+            hash = 31 * hash + z.hashCode();
+            hash = 31 * hash + Double.hashCode(subZ);
+            hash ^= hash >>> 16;
+            int slot = (hash & SET_MASK) * 2;
+            SectorVec3 first = this.values[slot];
+            if (matches(first, x, subX, y, z, subZ)) return first;
+            SectorVec3 second = this.values[slot + 1];
+            if (matches(second, x, subX, y, z, subZ)) {
+                this.values[slot] = second;
+                this.values[slot + 1] = first;
+                return second;
+            }
+            SectorVec3 result = new SectorVec3(x, subX, y, z, subZ);
+            this.values[slot + 1] = first;
+            this.values[slot] = result;
+            return result;
+        }
+
+        private static boolean matches(SectorVec3 value, Int1088 x, double subX, double y, Int1088 z, double subZ) {
+            return value != null && value.subX == subX && value.subZ == subZ
+                    && Double.doubleToLongBits(value.y) == Double.doubleToLongBits(y)
+                    && value.blockX.equals(x) && value.blockZ.equals(z);
+        }
+    }
 
     private final Int1088 blockX;
     private final double subX;
@@ -44,7 +79,7 @@ public final class SectorVec3 {
 
     public static SectorVec3 fromBlockAndFraction(Int1088 blockX, double subX, double y, Int1088 blockZ, double subZ) {
         if (subX >= 0.0D && subX < 1.0D && subZ >= 0.0D && subZ < 1.0D) {
-            return new SectorVec3(blockX, subX == 0.0D ? 0.0D : subX, Double.isFinite(y) ? y : 0.0D, blockZ, subZ == 0.0D ? 0.0D : subZ);
+            return POSITION_CACHE.get().get(blockX, subX == 0.0D ? 0.0D : subX, Double.isFinite(y) ? y : 0.0D, blockZ, subZ == 0.0D ? 0.0D : subZ);
         }
         // Local carries need no Axis carriers, even when this factory cannot
         // be inlined by the caller (for example, entity position updates).
@@ -54,11 +89,25 @@ public final class SectorVec3 {
         if (floorX >= -TWO_TO_THE_63 && floorX < TWO_TO_THE_63 && floorZ >= -TWO_TO_THE_63 && floorZ < TWO_TO_THE_63) {
             long carryX = (long) floorX, carryZ = (long) floorZ;
             Int1088 x = blockX.addSaturated(carryX), z = blockZ.addSaturated(carryZ);
-            return new SectorVec3(x, carriedFraction(blockX, x, carryX, subX - floorX), Double.isFinite(y) ? y : 0.0D, z, carriedFraction(blockZ, z, carryZ, subZ - floorZ));
+            return POSITION_CACHE.get().get(x, carriedFraction(blockX, x, carryX, subX - floorX), Double.isFinite(y) ? y : 0.0D, z, carriedFraction(blockZ, z, carryZ, subZ - floorZ));
         }
-        Axis x = normalize(blockX, finiteFractionOrZero(subX));
-        Axis z = normalize(blockZ, finiteFractionOrZero(subZ));
-        return new SectorVec3(x.block, x.fraction, Double.isFinite(y) ? y : 0.0D, z.block, z.fraction);
+        Int1088 x = normalizedBlock(blockX, floorX);
+        Int1088 z = normalizedBlock(blockZ, floorZ);
+        return POSITION_CACHE.get().get(x, normalizedFraction(blockX, x, subX, floorX), Double.isFinite(y) ? y : 0.0D,
+                z, normalizedFraction(blockZ, z, subZ, floorZ));
+    }
+
+    private static Int1088 normalizedBlock(Int1088 block, double floor) {
+        return floor >= -TWO_TO_THE_63 && floor < TWO_TO_THE_63
+                ? block.addSaturated((long) floor) : block.addSaturated(Int1088.fromDoubleFloorSaturated(floor));
+    }
+
+    private static double normalizedFraction(Int1088 block, Int1088 result, double fraction, double floor) {
+        if (floor >= -TWO_TO_THE_63 && floor < TWO_TO_THE_63) return carriedFraction(block, result, (long) floor, fraction - floor);
+        Int1088 carry = Int1088.fromDoubleFloorSaturated(floor);
+        if (carry.signum() > 0 && result.equals(Int1088.MAX) && block.compareTo(Int1088.MAX.subtract(carry)) > 0) return Math.nextDown(1.0D);
+        if (carry.signum() < 0 && result.equals(Int1088.MIN) && block.compareTo(Int1088.MIN.subtract(carry)) < 0) return 0.0D;
+        return clampFraction(fraction - floor);
     }
 
     private record Axis(Int1088 block, double fraction) {}

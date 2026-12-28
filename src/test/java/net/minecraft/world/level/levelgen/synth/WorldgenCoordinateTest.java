@@ -13,6 +13,31 @@ import java.util.Random;
 
 class WorldgenCoordinateTest {
     @Test
+    void narrowRemainderBoundariesMatchExactProduct() {
+        Random random = new Random(0x5ca1e);
+        PreciseNoiseCoordinate.Split out = new PreciseNoiseCoordinate.Split();
+        for (int i = 0; i < 3000; ++i) {
+            long value = i % 7 == 0 ? Long.MIN_VALUE : i % 7 == 1 ? Long.MAX_VALUE : random.nextLong();
+            // Exercise both sides of the one-word remainder boundary, normal
+            // and subnormal fractions, and both signs of the multiplier.
+            double scale = Math.scalb(1.0181268882175227D, new int[] {-1023, -65, -13, -12, -11, 0, 52}[i % 7]);
+            if ((i & 1) != 0) scale = -scale;
+            int octave = -(i % 17);
+            WorldgenCoordinate.scale(value, scale, octave, out);
+            BigDecimal exact = BigDecimal.valueOf(value).multiply(new BigDecimal(scale))
+                    .divide(new BigDecimal(BigInteger.ONE.shiftLeft(-octave)));
+            BigInteger lattice = exact.setScale(0, RoundingMode.FLOOR).toBigIntegerExact();
+            double fraction = exact.subtract(new BigDecimal(lattice)).doubleValue();
+            if (fraction == 1.0D) {
+                lattice = lattice.add(BigInteger.ONE);
+                fraction = 0.0D;
+            }
+            assertEquals(lattice.longValue(), out.lattice, "lattice at " + i);
+            assertEquals(fraction, out.fraction, Math.ulp(fraction) * 2, "fraction at " + i);
+        }
+    }
+
+    @Test
     void tinyNegativeFractionsIgnorePreviousWideProducts() {
         PreciseNoiseCoordinate.Split out = new PreciseNoiseCoordinate.Split();
         Int1088 negative = Int1088.ONE.shiftLeftSaturated(100).negate();

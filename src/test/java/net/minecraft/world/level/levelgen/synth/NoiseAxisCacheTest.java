@@ -25,7 +25,7 @@ class NoiseAxisCacheTest {
                         for (int w = 0; w < words.length; ++w) words[w] = random.nextLong();
                         // Same low word, different upper words: deliberately collide in the cache.
                         words[0] = i & 3;
-                        Int1088 x = Int1088.fromLimbs(words, 0, words.length);
+                        Int1088 x = i % 3 == 0 ? Int1088.fromLong(random.nextLong()) : Int1088.fromLimbs(words, 0, words.length);
                         Int1088 z = x.negate();
                         double scale = new double[] {0.25, 1.0181268882175227, -0.1, Double.MIN_VALUE}[i & 3];
                         double shift = (i % 9 - 4) * 0.375;
@@ -45,6 +45,10 @@ class NoiseAxisCacheTest {
                             assertEquals(Double.doubleToRawLongBits(expected), Double.doubleToRawLongBits(actual));
                             actual = NoiseSampling.sample(noise, xWords, 1, Int1088.LIMBS, scale, shift, new long[] {17}, 0, 1, 0.125, 0, zWords, 1, Int1088.LIMBS, scale, -shift, octave, 0.2, 0.1);
                             assertEquals(Double.doubleToRawLongBits(expected), Double.doubleToRawLongBits(actual));
+                            if (x.fitsLong() && z.fitsLong()) {
+                                actual = NoiseSampling.sample(noise, x.lowLimb(), scale, shift, 17, 0.125, 0, z.lowLimb(), scale, -shift, octave, 0.2, 0.1);
+                                assertEquals(Double.doubleToRawLongBits(expected), Double.doubleToRawLongBits(actual));
+                            }
                         }
                     }
                 }

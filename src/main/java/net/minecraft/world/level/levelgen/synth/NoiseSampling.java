@@ -68,9 +68,10 @@ public final class NoiseSampling {
         WorldgenCoordinate.scale(x, xScale, octave, axes.x);
         WorldgenCoordinate.scale(y, yScale, octave, axes.y);
         WorldgenCoordinate.scale(z, zScale, octave, axes.z);
-        route(axes.x, Math.scalb(shiftX, octave) + noise.xo);
-        route(axes.y, Math.scalb(shiftY, octave) + noise.yo);
-        route(axes.z, Math.scalb(shiftZ, octave) + noise.zo);
+        GeneratorConfig config = GenerationContext.current();
+        route(axes.x, Math.scalb(shiftX, octave) + noise.xo, config);
+        route(axes.y, Math.scalb(shiftY, octave) + noise.yo, config);
+        route(axes.z, Math.scalb(shiftZ, octave) + noise.zo, config);
         return noise.sampleRouted(axes.x, axes.y, axes.z, smear, smearOffset);
     }
 
@@ -114,10 +115,6 @@ public final class NoiseSampling {
         axes.cy.sample(y, yo, yl, yScale, octave, Math.scalb(shiftY, octave) + noise.yo, axes.y, config);
         axes.cz.sample(z, zo, zl, zScale, octave, Math.scalb(shiftZ, octave) + noise.zo, axes.z, config);
         return noise.sampleRouted(axes.x, axes.y, axes.z, smear, smearOffset);
-    }
-
-    private static void route(PreciseNoiseCoordinate.Split axis, double shift) {
-        route(axis, shift, GenerationContext.current());
     }
 
     private static void route(PreciseNoiseCoordinate.Split axis, double shift, GeneratorConfig config) {

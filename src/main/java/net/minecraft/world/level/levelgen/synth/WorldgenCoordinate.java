@@ -264,7 +264,7 @@ public final class WorldgenCoordinate {
         if (guard >= 0 && (words[guard >>> 6] & (1L << (guard & 63))) != 0) {
             if ((significand & 1) != 0 || anyBitsBelow(words, guard)) ++significand;
         }
-        return Math.scalb((double) significand, (int) Math.max(-2099, top - keep + 1L - shift));
+        return scaleBinary((double) significand, (int) Math.max(-2099, top - keep + 1L - shift));
     }
 
     private static boolean anyBitsBelow(long[] words, int bit) {
@@ -277,6 +277,16 @@ public final class WorldgenCoordinate {
     /** Preserve the historical seed domain and mix only its formerly discarded bits. */
     private static double unsignedDouble(long value) {
         return (double) (value >>> 1) * 2.0D + (value & 1L);
+    }
+
+    // A normal power of two is exactly representable. Multiplication gives the
+    // same rounding as scalb without its general exponent-splitting machinery.
+    // Keep scalb for subnormal powers and extreme exponents.
+    private static double scaleBinary(double value, int power) {
+        if (power >= -1022 && power <= 1023) {
+            return value * Double.longBitsToDouble((long) (power + 1023) << 52);
+        }
+        return Math.scalb(value, power);
     }
 
     /** Floor division by positive int; allocation occurs only at the placement API boundary. */
@@ -325,13 +335,10 @@ public final class WorldgenCoordinate {
         long r0 = maskBelow(p0, shift), r1 = maskBelow(p1, shift - 64);
         boolean remainder = (r0 | r1) != 0L;
         long lattice = negative ? -integer - (remainder ? 1L : 0L) : integer;
-        if (negative && remainder && shift <= 192) {
-            long c0 = -r0;
-            long c1 = ~r1 + (r0 == 0L ? 1L : 0L);
-            long c2 = ~0L + (r0 == 0L && r1 == 0L ? 1L : 0L);
-            r0 = maskBelow(c0, shift);
-            r1 = maskBelow(c1, shift - 64);
-            double fraction = Math.scalb(unsignedDouble(r0), -shift) + Math.scalb(unsignedDouble(r1), 64 - shift) + Math.scalb(unsignedDouble(maskBelow(c2, shift - 128)), 128 - shift);
+        if (shift <= 64) {
+            // The entire remainder fits in one word, including its complement.
+            long fractionWord = negative && remainder ? maskBelow(-r0, shift) : r0;
+            double fraction = scaleBinary(unsignedDouble(fractionWord), -shift);
             if (fraction >= 1.0D) {
                 ++lattice;
                 out.addExtended(1);
@@ -341,7 +348,23 @@ public final class WorldgenCoordinate {
             out.fraction = fraction;
             return;
         }
-        double fraction = Math.scalb(unsignedDouble(r0), -shift) + Math.scalb(unsignedDouble(r1), 64 - shift);
+        if (negative && remainder && shift <= 192) {
+            long c0 = -r0;
+            long c1 = ~r1 + (r0 == 0L ? 1L : 0L);
+            long c2 = ~0L + (r0 == 0L && r1 == 0L ? 1L : 0L);
+            r0 = maskBelow(c0, shift);
+            r1 = maskBelow(c1, shift - 64);
+            double fraction = scaleBinary(unsignedDouble(r0), -shift) + scaleBinary(unsignedDouble(r1), 64 - shift) + scaleBinary(unsignedDouble(maskBelow(c2, shift - 128)), 128 - shift);
+            if (fraction >= 1.0D) {
+                ++lattice;
+                out.addExtended(1);
+                fraction = 0.0D;
+            }
+            out.lattice = lattice;
+            out.fraction = fraction;
+            return;
+        }
+        double fraction = scaleBinary(unsignedDouble(r0), -shift) + scaleBinary(unsignedDouble(r1), 64 - shift);
         if (negative && remainder && shift > 192) fraction = 1.0D - fraction;
         if (fraction >= 1.0D) {
             ++lattice;

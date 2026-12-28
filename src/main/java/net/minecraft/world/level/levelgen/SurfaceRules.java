@@ -555,7 +555,8 @@ public class SurfaceRules {
     static record SequenceRule(List<SurfaceRules.SurfaceRule> rules) implements SurfaceRules.SurfaceRule {
         @Nullable
         public BlockState tryApply(Int1088 p_189694_, int p_189695_, Int1088 p_189696_) {
-            for (SurfaceRules.SurfaceRule surfacerules$surfacerule : this.rules) {
+            for (int ruleIndex = 0, size = this.rules.size(); ruleIndex < size; ++ruleIndex) {
+                SurfaceRules.SurfaceRule surfacerules$surfacerule = this.rules.get(ruleIndex);
                 BlockState blockstate = surfacerules$surfacerule.tryApply(p_189694_, p_189695_, p_189696_);
                 if (blockstate != null) {
                     return blockstate;
@@ -579,7 +580,8 @@ public class SurfaceRules {
             } else {
                 ImmutableList.Builder<SurfaceRules.SurfaceRule> builder = ImmutableList.builder();
 
-                for (SurfaceRules.RuleSource surfacerules$rulesource : this.sequence) {
+                for (int ruleIndex = 0, size = this.sequence.size(); ruleIndex < size; ++ruleIndex) {
+                    SurfaceRules.RuleSource surfacerules$rulesource = this.sequence.get(ruleIndex);
                     builder.add(surfacerules$rulesource.apply(p_189704_));
                 }
 

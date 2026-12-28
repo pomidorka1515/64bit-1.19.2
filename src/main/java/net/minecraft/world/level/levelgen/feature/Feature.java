@@ -166,16 +166,17 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     }
 
     public static boolean checkNeighbors(Function<BlockPos, BlockState> pAdjacentStateAccessor, BlockPos pPos, Predicate<BlockState> pFilter) {
-        BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
-
-        for (Direction direction : Direction.values()) {
-            blockpos$mutableblockpos.setWithOffset(pPos, direction);
-            if (pFilter.test(pAdjacentStateAccessor.apply(blockpos$mutableblockpos))) {
-                return true;
+        try (net.minecraft.core.BlockPosScratch scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+            BlockPos.MutableBlockPos blockpos$mutableblockpos = scratch.pos();
+            for (Direction direction : Direction.values()) {
+                blockpos$mutableblockpos.setWithOffset(pPos, direction);
+                if (pFilter.test(pAdjacentStateAccessor.apply(blockpos$mutableblockpos))) {
+                    return true;
+                }
             }
-        }
 
-        return false;
+            return false;
+        }
     }
 
     public static boolean isAdjacentToAir(Function<BlockPos, BlockState> pAdjacentStateAccessor, BlockPos pPos) {

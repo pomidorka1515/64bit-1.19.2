@@ -25,7 +25,8 @@ public class RuleProcessor extends StructureProcessor {
         RandomSource randomsource = RandomSource.create(Mth.getSeed(p_74303_.pos));
         BlockState blockstate = p_74299_.getBlockState(p_74303_.pos);
 
-        for (ProcessorRule processorrule : this.rules) {
+        for (int i = 0, size = this.rules.size(); i < size; ++i) {
+            ProcessorRule processorrule = this.rules.get(i);
             if (processorrule.test(p_74303_.state, blockstate, p_74302_.pos, p_74303_.pos, p_74301_, randomsource)) {
                 return new StructureTemplate.StructureBlockInfo(p_74303_.pos, processorrule.getOutputState(), processorrule.getOutputTag());
             }

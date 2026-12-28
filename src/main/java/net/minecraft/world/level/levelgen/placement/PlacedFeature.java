@@ -42,7 +42,8 @@ public record PlacedFeature(Holder<ConfiguredFeature<?, ?>> feature, List<Placem
     private boolean placeWithContext(PlacementContext pContext, RandomSource pSource, BlockPos pPos) {
         Stream<BlockPos> stream = Stream.of(pPos);
 
-        for (PlacementModifier placementmodifier : this.placement) {
+        for (int i = 0, size = this.placement.size(); i < size; ++i) {
+            PlacementModifier placementmodifier = this.placement.get(i);
             stream = stream.flatMap((p_226376_) -> {
                 return placementmodifier.getPositions(pContext, pSource, p_226376_);
             });

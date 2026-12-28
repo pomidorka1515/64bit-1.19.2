@@ -15,6 +15,25 @@ class WorldGenRegionTest {
     private static volatile long lookupChecksum;
 
     @Test
+    void primitiveLookupHandlesSignedLongBoundariesWithoutMaterializingAxes() {
+        Int1088[] origins = {Int1088.fromLong(Long.MIN_VALUE).addSaturated(-16),
+                Int1088.fromLong(Long.MAX_VALUE).addSaturated(-31), Int1088.fromLong(-32)};
+        for (Int1088 origin : origins) {
+            ChunkPos center = new ChunkPos(origin.shiftRight(4), origin.shiftRight(4));
+            var lookup = new WorldGenRegion.BlockLookup(center,
+                    new ChunkPos(center.x().addSaturated(-1), center.z().addSaturated(-1)),
+                    new ChunkPos(center.x().addSaturated(1), center.z().addSaturated(1)), 3);
+            for (long delta = -32; delta <= 32; ++delta) {
+                Int1088 value = origin.addSaturated(delta);
+                if (!value.fitsLong()) continue;
+                BlockPos primitive = new BlockPos(value.lowLimb(), 0, value.lowLimb());
+                BlockPos boxed = new BlockPos(value, 0, value);
+                assertEquals(lookup.index(boxed), lookup.index(primitive));
+            }
+        }
+    }
+
+    @Test
     void wideBlockLookupAllocatesNothingInTheHotLoop() {
         ChunkPos center = new ChunkPos(Int1088.ONE.shiftLeftSaturated(1024), Int1088.ONE.shiftLeftSaturated(160).negate());
         var lookup = new WorldGenRegion.BlockLookup(center,

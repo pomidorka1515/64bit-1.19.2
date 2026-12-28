@@ -196,7 +196,8 @@ public class OreFeature extends Feature<OreConfiguration> {
                                                         int k3 = SectionPos.sectionRelative(blockpos$mutableblockpos.getZ());
                                                         BlockState blockstate = levelchunksection.getBlockState(i3, j3, k3);
 
-                                                        for (OreConfiguration.TargetBlockState oreconfiguration$targetblockstate : pConfig.targetStates) {
+                                                        for (int targetIndex = 0, targetCount = pConfig.targetStates.size(); targetIndex < targetCount; ++targetIndex) {
+                                                            OreConfiguration.TargetBlockState oreconfiguration$targetblockstate = pConfig.targetStates.get(targetIndex);
                                                             if (canPlaceOre(blockstate, bulksectionaccess::getBlockState, pRandom, pConfig, oreconfiguration$targetblockstate, blockpos$mutableblockpos)) {
                                                                 levelchunksection.setBlockState(i3, j3, k3, oreconfiguration$targetblockstate.state, false);
                                                                 ++i;

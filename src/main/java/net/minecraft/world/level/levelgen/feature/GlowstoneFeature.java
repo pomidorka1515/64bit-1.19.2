@@ -18,6 +18,7 @@ public class GlowstoneFeature extends Feature<NoneFeatureConfiguration> {
         WorldGenLevel worldgenlevel = p_159861_.level();
         BlockPos blockpos = p_159861_.origin();
         RandomSource randomsource = p_159861_.random();
+        BlockPos.MutableBlockPos neighbor = new BlockPos.MutableBlockPos();
         if (!worldgenlevel.isEmptyBlock(blockpos)) {
             return false;
         } else {
@@ -33,7 +34,7 @@ public class GlowstoneFeature extends Feature<NoneFeatureConfiguration> {
                         int j = 0;
 
                         for (Direction direction : Direction.values()) {
-                            if (worldgenlevel.getBlockState(blockpos1.relative(direction)).is(Blocks.GLOWSTONE)) {
+                            if (worldgenlevel.getBlockState(neighbor.setWithOffset(blockpos1, direction)).is(Blocks.GLOWSTONE)) {
                                 ++j;
                             }
 

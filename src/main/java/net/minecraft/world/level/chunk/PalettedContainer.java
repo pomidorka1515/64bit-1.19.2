@@ -279,7 +279,12 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
     }
 
     public PalettedContainer<T> copy() {
-        return new PalettedContainer<>(this.registry, this.strategy, this.data);
+        this.acquire();
+        try {
+            return new PalettedContainer<>(this.registry, this.strategy, this.data);
+        } finally {
+            this.release();
+        }
     }
 
     public PalettedContainer<T> recreate() {
@@ -349,13 +354,15 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
         }
 
         public int getSerializedSize() {
-            return 1 + this.palette.getSerializedSize() + FriendlyByteBuf.getVarIntSize(this.storage.getSize()) + this.storage.getRaw().length * 8;
+            int length = this.storage instanceof SimpleBitStorage simple ? simple.getRawLength() : this.storage.getRaw().length;
+            return 1 + this.palette.getSerializedSize() + FriendlyByteBuf.getVarIntSize(length) + length * 8;
         }
 
         public void write(FriendlyByteBuf pBuffer) {
             pBuffer.writeByte(this.storage.getBits());
             this.palette.write(pBuffer);
-            pBuffer.writeLongArray(this.storage.getRaw());
+            if (this.storage instanceof SimpleBitStorage simple) simple.writeRaw(pBuffer);
+            else pBuffer.writeLongArray(this.storage.getRaw());
         }
 
         public PalettedContainer.Data<T> copy() {

@@ -13,7 +13,8 @@ class AllOfPredicate extends CombiningPredicate {
     }
 
     public boolean test(WorldGenLevel p_190376_, BlockPos p_190377_) {
-        for (BlockPredicate blockpredicate : this.predicates) {
+        for (int i = 0, size = this.predicates.size(); i < size; ++i) {
+            BlockPredicate blockpredicate = this.predicates.get(i);
             if (!blockpredicate.test(p_190376_, p_190377_)) {
                 return false;
             }

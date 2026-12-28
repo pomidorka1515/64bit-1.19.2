@@ -24,7 +24,8 @@ public record RuleBasedBlockStateProvider(BlockStateProvider fallback, List<Rule
     }
 
     public BlockState getState(WorldGenLevel pLevel, RandomSource pRandom, BlockPos pPos) {
-        for (RuleBasedBlockStateProvider.Rule rulebasedblockstateprovider$rule : this.rules) {
+        for (int i = 0, size = this.rules.size(); i < size; ++i) {
+            RuleBasedBlockStateProvider.Rule rulebasedblockstateprovider$rule = this.rules.get(i);
             if (rulebasedblockstateprovider$rule.ifTrue().test(pLevel, pPos)) {
                 return rulebasedblockstateprovider$rule.then().getState(pRandom, pPos);
             }

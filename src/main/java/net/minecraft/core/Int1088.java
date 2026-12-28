@@ -253,6 +253,13 @@ public final class Int1088 implements Comparable<Int1088> {
         return this.length <= 2 && other.length <= 2 ? this.l1 == other.l1 : this.sameUpperLimbs(other);
     }
 
+    static int boundedSectionIndex(long value, Int1088 first, Int1088 last, long size) {
+        long offset = value - first.l0;
+        if (offset < 0 || offset >= size) return -1;
+        Int1088 expected = Long.compareUnsigned(value, first.l0) < 0 ? last : first;
+        return expected.length <= 2 && expected.l1 == (value >> 63) ? (int) (offset >>> 4) : -1;
+    }
+
     int boundedSectionIndex(Int1088 first, Int1088 last, long size) {
         long offset = this.l0 - first.l0;
         if (offset < 0 || offset >= size) return -1;

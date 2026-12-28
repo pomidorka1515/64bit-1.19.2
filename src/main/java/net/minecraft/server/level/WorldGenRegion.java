@@ -191,7 +191,8 @@ public class WorldGenRegion implements WorldGenLevel {
     public ChunkAccess getChunk(BlockPos pos) {
         int index = this.blockLookup.index(pos);
         if (index >= 0) return this.cache.get(index);
-        return this.getChunk(pos.getX().shiftRight(4), pos.getZ().shiftRight(4), ChunkStatus.EMPTY, true);
+        ChunkPos chunk = pos.chunkPosition();
+        return this.getChunk(chunk.x(), chunk.z(), ChunkStatus.EMPTY, true);
     }
 
     public BlockState getBlockState(BlockPos pPos) {

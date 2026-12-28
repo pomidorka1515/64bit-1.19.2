@@ -7,6 +7,47 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SimpleBitStorageTest {
+    private static volatile BitStorage snapshotSink;
+
+    @Test
+    void sharedSnapshotsDetachOnBothWritersAndRawExposure() {
+        for (int bits = 1; bits <= 32; ++bits) {
+            SimpleBitStorage source = new SimpleBitStorage(bits, 4096);
+            source.set(0, 1);
+            BitStorage first = source.copy();
+            BitStorage second = first.copy();
+            source.set(0, 0);
+            assertEquals(1, first.get(0));
+            assertEquals(1, second.get(0));
+            first.getAndSet(1, 1);
+            assertEquals(0, second.get(1));
+            BitStorage third = second.copy();
+            long[] exposed = second.getRaw();
+            exposed[0] = 0;
+            assertEquals(1, third.get(0));
+            BitStorage fourth = second.copy();
+            exposed[0] = -1;
+            assertEquals(0, fourth.get(0));
+            assertSame(exposed, second.getRaw());
+        }
+    }
+
+    @Test
+    void readOnlyCopiesDoNotAllocateSectionArrays() {
+        var memory = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+        org.junit.jupiter.api.Assumptions.assumeTrue(memory.isThreadAllocatedMemorySupported());
+        memory.setThreadAllocatedMemoryEnabled(true);
+        SimpleBitStorage source = new SimpleBitStorage(4, 4096);
+        source.set(0, 1);
+        for (int i = 0; i < 20000; ++i) snapshotSink = source.copy();
+        long thread = Thread.currentThread().getId();
+        long before = memory.getThreadAllocatedBytes(thread);
+        for (int i = 0; i < 10000; ++i) snapshotSink = source.copy();
+        long allocated = memory.getThreadAllocatedBytes(thread) - before;
+        assertTrue(allocated < 128L * 10000, "copies allocated " + allocated + " bytes");
+        System.out.printf("SimpleBitStorage snapshot: %.1f bytes/copy%n", allocated / 10000.0);
+    }
+
     @Test
     void writesMatchIntegerAndRawOraclesForEveryWidth() {
         Random random = new Random(0x51B17L);

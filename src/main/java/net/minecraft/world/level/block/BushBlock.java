@@ -24,8 +24,10 @@ public class BushBlock extends Block {
     }
 
     public boolean canSurvive(BlockState pState, LevelReader pLevel, BlockPos pPos) {
-        BlockPos blockpos = pPos.below();
-        return this.mayPlaceOn(pLevel.getBlockState(blockpos), pLevel, blockpos);
+        try (net.minecraft.core.BlockPosScratch scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+            BlockPos blockpos = scratch.pos().setWithOffset(pPos, Direction.DOWN);
+            return this.mayPlaceOn(pLevel.getBlockState(blockpos), pLevel, blockpos);
+        }
     }
 
     public boolean propagatesSkylightDown(BlockState pState, BlockGetter pReader, BlockPos pPos) {

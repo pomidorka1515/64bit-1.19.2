@@ -19,6 +19,7 @@ public class BlueIceFeature extends Feature<NoneFeatureConfiguration> {
         BlockPos blockpos = p_159475_.origin();
         WorldGenLevel worldgenlevel = p_159475_.level();
         RandomSource randomsource = p_159475_.random();
+        BlockPos.MutableBlockPos neighbor = new BlockPos.MutableBlockPos();
         if (blockpos.getY() > worldgenlevel.getSeaLevel() - 1) {
             return false;
         } else if (!worldgenlevel.getBlockState(blockpos).is(Blocks.WATER) && !worldgenlevel.getBlockState(blockpos.below()).is(Blocks.WATER)) {
@@ -27,7 +28,7 @@ public class BlueIceFeature extends Feature<NoneFeatureConfiguration> {
             boolean flag = false;
 
             for (Direction direction : Direction.values()) {
-                if (direction != Direction.DOWN && worldgenlevel.getBlockState(blockpos.relative(direction)).is(Blocks.PACKED_ICE)) {
+                if (direction != Direction.DOWN && worldgenlevel.getBlockState(neighbor.setWithOffset(blockpos, direction)).is(Blocks.PACKED_ICE)) {
                     flag = true;
                     break;
                 }
@@ -50,7 +51,7 @@ public class BlueIceFeature extends Feature<NoneFeatureConfiguration> {
                         BlockState blockstate = worldgenlevel.getBlockState(blockpos1);
                         if (blockstate.getMaterial() == Material.AIR || blockstate.is(Blocks.WATER) || blockstate.is(Blocks.PACKED_ICE) || blockstate.is(Blocks.ICE)) {
                             for (Direction direction1 : Direction.values()) {
-                                BlockState blockstate1 = worldgenlevel.getBlockState(blockpos1.relative(direction1));
+                                BlockState blockstate1 = worldgenlevel.getBlockState(neighbor.setWithOffset(blockpos1, direction1));
                                 if (blockstate1.is(Blocks.BLUE_ICE)) {
                                     worldgenlevel.setBlock(blockpos1, Blocks.BLUE_ICE.defaultBlockState(), 2);
                                     break;

@@ -720,17 +720,21 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     protected final boolean sectorContainsAnyLiquid(SectorAABB exactBox) {
         if (!isSafeEntityScan(exactBox))
             return true;
-        for (Int1088 x = exactBox.minBlockXForRange();; x = WorldBounds.addBlockOffset(x, 1L)) {
-            for (int y = exactBox.minBlockYForRange(); y < exactBox.maxBlockYExclusive(); ++y) {
-                for (Int1088 z = exactBox.minBlockZForRange();; z = WorldBounds.addBlockOffset(z, 1L)) {
-                    if (!this.level.getFluidState(new BlockPos(x, y, z)).isEmpty())
-                        return true;
-                    if (z.equals(exactBox.maxBlockZForRangeInclusive()))
-                        break;
+        Int1088 minX = exactBox.minBlockXForRange(), minZ = exactBox.minBlockZForRange();
+        Int1088 maxX = exactBox.maxBlockXForRangeInclusive(), maxZ = exactBox.maxBlockZForRangeInclusive();
+        long spanX = maxX.lowLimb() - minX.lowLimb(), spanZ = maxZ.lowLimb() - minZ.lowLimb();
+        int maxY = exactBox.maxBlockYExclusive();
+        try (var scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+            BlockPos.MutableBlockPos pos = scratch.pos();
+            for (long ix = 0; ix <= spanX; ++ix) {
+                for (int y = exactBox.minBlockYForRange(); y < maxY; ++y) {
+                    for (long iz = 0; iz <= spanZ; ++iz) {
+                        pos.set(minX, y, minZ).setWithOffset(pos, ix, 0, iz);
+                        if (!this.level.getFluidState(pos).isEmpty())
+                            return true;
+                    }
                 }
             }
-            if (x.equals(exactBox.maxBlockXForRangeInclusive()))
-                break;
         }
         return false;
     }
@@ -1250,8 +1254,10 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         AABB aabb = this.exactBoundingBox();
         BlockPos blockpos = new BlockPos(aabb.minX + 0.001D, aabb.minY + 0.001D, aabb.minZ + 0.001D);
         BlockPos blockpos1 = new BlockPos(aabb.maxX - 0.001D, aabb.maxY - 0.001D, aabb.maxZ - 0.001D);
-        if (this.level.hasChunksAt(blockpos, blockpos1)) {
-            BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
+        if (!this.level.hasChunksAt(blockpos, blockpos1))
+            return;
+        try (var scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+            BlockPos.MutableBlockPos blockpos$mutableblockpos = scratch.pos();
 
             for (Int1088 i = blockpos.getX();; i = WorldBounds.addBlockOffset(i, 1L)) {
                 for (int j = blockpos.getY(); j <= blockpos1.getY(); ++j) {
@@ -1285,30 +1291,32 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         SectorAABB scan = exact.inflate(-0.001D, -0.001D, -0.001D);
         if (!isSafeEntityScan(scan))
             return;
-        if (!this.level.hasChunksAt(scan.minBlockXForRange(), scan.minBlockYForRange(), scan.minBlockZForRange(),
-                    scan.maxBlockXForRangeInclusive(), scan.maxBlockYExclusive(), scan.maxBlockZForRangeInclusive()))
+        Int1088 minX = scan.minBlockXForRange(), minZ = scan.minBlockZForRange();
+        Int1088 maxX = scan.maxBlockXForRangeInclusive(), maxZ = scan.maxBlockZForRangeInclusive();
+        int minY = scan.minBlockYForRange(), maxY = scan.maxBlockYExclusive();
+        if (!this.level.hasChunksAt(minX, minY, minZ, maxX, maxY, maxZ))
             return;
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for (Int1088 x = scan.minBlockXForRange();; x = WorldBounds.addBlockOffset(x, 1L)) {
-            for (int y = scan.minBlockYForRange(); y < scan.maxBlockYExclusive(); ++y) {
-                for (Int1088 z = scan.minBlockZForRange();; z = WorldBounds.addBlockOffset(z, 1L)) {
-                    pos.set(x, y, z);
-                    BlockState state = this.level.getBlockState(pos);
-                    try {
-                        state.entityInside(this.level, pos, this);
-                        this.onInsideBlock(state);
-                    } catch (Throwable throwable) {
-                        CrashReport report = CrashReport.forThrowable(throwable, "Colliding entity with block");
-                        CrashReportCategory category = report.addCategory("Block being collided with");
-                        CrashReportCategory.populateBlockDetails(category, this.level, pos, state);
-                        throw new ReportedException(report);
+        // Safe scans span at most 64 blocks; low-limb subtraction also works across carries.
+        long spanX = maxX.lowLimb() - minX.lowLimb(), spanZ = maxZ.lowLimb() - minZ.lowLimb();
+        try (var scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+            BlockPos.MutableBlockPos pos = scratch.pos();
+            for (long ix = 0; ix <= spanX; ++ix) {
+                for (int y = minY; y < maxY; ++y) {
+                    for (long iz = 0; iz <= spanZ; ++iz) {
+                        pos.set(minX, y, minZ).setWithOffset(pos, ix, 0, iz);
+                        BlockState state = this.level.getBlockState(pos);
+                        try {
+                            state.entityInside(this.level, pos, this);
+                            this.onInsideBlock(state);
+                        } catch (Throwable throwable) {
+                            CrashReport report = CrashReport.forThrowable(throwable, "Colliding entity with block");
+                            CrashReportCategory category = report.addCategory("Block being collided with");
+                            CrashReportCategory.populateBlockDetails(category, this.level, pos, state);
+                            throw new ReportedException(report);
+                        }
                     }
-                    if (z.equals(scan.maxBlockZForRangeInclusive()))
-                        break;
                 }
             }
-            if (x.equals(scan.maxBlockXForRangeInclusive()))
-                break;
         }
     }
 
@@ -2550,18 +2558,20 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     protected void moveTowardsClosestSpace(SectorVec3 position) {
         BlockPos blockpos = position.blockPosition();
         Vec3 vec3 = new Vec3(position.subX(), position.y() - (double) blockpos.getY(), position.subZ());
-        BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
         Direction direction = Direction.UP;
         double d0 = Double.MAX_VALUE;
 
-        for (Direction direction1 : new Direction[] {Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, Direction.UP}) {
-            blockpos$mutableblockpos.setWithOffset(blockpos, direction1);
-            if (!this.level.getBlockState(blockpos$mutableblockpos).isCollisionShapeFullBlock(this.level, blockpos$mutableblockpos)) {
-                double d1 = vec3.get(direction1.getAxis());
-                double d2 = direction1.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1.0D - d1 : d1;
-                if (d2 < d0) {
-                    d0 = d2;
-                    direction = direction1;
+        try (var scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+            BlockPos.MutableBlockPos blockpos$mutableblockpos = scratch.pos();
+            for (Direction direction1 : new Direction[] {Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, Direction.UP}) {
+                blockpos$mutableblockpos.setWithOffset(blockpos, direction1);
+                if (!this.level.getBlockState(blockpos$mutableblockpos).isCollisionShapeFullBlock(this.level, blockpos$mutableblockpos)) {
+                    double d1 = vec3.get(direction1.getAxis());
+                    double d2 = direction1.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1.0D - d1 : d1;
+                    if (d2 < d0) {
+                        d0 = d2;
+                        direction = direction1;
+                    }
                 }
             }
         }
@@ -3248,53 +3258,36 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
             double d0 = 0.0D;
             boolean flag = this.isPushedByFluid();
             boolean flag1 = false;
-            Vec3 vec3 = Vec3.ZERO;
+            double flowX = 0.0D, flowY = 0.0D, flowZ = 0.0D;
             int k1 = 0;
-            BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
+            try (var scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+                BlockPos.MutableBlockPos blockpos$mutableblockpos = scratch.pos();
 
-            for (int l1 = i; l1 < j; ++l1) {
-                for (int i2 = k; i2 < l; ++i2) {
-                    for (int j2 = i1; j2 < j1; ++j2) {
-                        blockpos$mutableblockpos.set(l1, i2, j2);
-                        FluidState fluidstate = this.level.getFluidState(blockpos$mutableblockpos);
-                        if (fluidstate.is(pFluidTag)) {
-                            double d1 = (double) ((float) i2 + fluidstate.getHeight(this.level, blockpos$mutableblockpos));
-                            if (d1 >= aabb.minY) {
-                                flag1 = true;
-                                d0 = Math.max(d1 - aabb.minY, d0);
-                                if (flag) {
-                                    Vec3 vec31 = fluidstate.getFlow(this.level, blockpos$mutableblockpos);
-                                    if (d0 < 0.4D) {
-                                        vec31 = vec31.scale(d0);
+                for (int l1 = i; l1 < j; ++l1) {
+                    for (int i2 = k; i2 < l; ++i2) {
+                        for (int j2 = i1; j2 < j1; ++j2) {
+                            blockpos$mutableblockpos.set(l1, i2, j2);
+                            FluidState fluidstate = this.level.getFluidState(blockpos$mutableblockpos);
+                            if (fluidstate.is(pFluidTag)) {
+                                double d1 = (double) ((float) i2 + fluidstate.getHeight(this.level, blockpos$mutableblockpos));
+                                if (d1 >= aabb.minY) {
+                                    flag1 = true;
+                                    d0 = Math.max(d1 - aabb.minY, d0);
+                                    if (flag) {
+                                        Vec3 vec31 = fluidstate.getFlow(this.level, blockpos$mutableblockpos);
+                                        double weight = d0 < 0.4D ? d0 : 1.0D;
+                                        flowX += vec31.x * weight;
+                                        flowY += vec31.y * weight;
+                                        flowZ += vec31.z * weight;
+                                        ++k1;
                                     }
-
-                                    vec3 = vec3.add(vec31);
-                                    ++k1;
                                 }
                             }
                         }
                     }
                 }
             }
-
-            if (vec3.length() > 0.0D) {
-                if (k1 > 0) {
-                    vec3 = vec3.scale(1.0D / (double) k1);
-                }
-
-                if (!(this instanceof Player)) {
-                    vec3 = vec3.normalize();
-                }
-
-                Vec3 vec32 = this.getDeltaMovement();
-                vec3 = vec3.scale(pMotionScale * 1.0D);
-                double d2 = 0.003D;
-                if (Math.abs(vec32.x) < 0.003D && Math.abs(vec32.z) < 0.003D && vec3.length() < 0.0045000000000000005D) {
-                    vec3 = vec3.normalize().scale(0.0045000000000000005D);
-                }
-
-                this.setDeltaMovement(this.getDeltaMovement().add(vec3));
-            }
+            this.applyFluidFlow(flowX, flowY, flowZ, k1, pMotionScale, !(this instanceof Player));
 
             this.fluidHeight.put(pFluidTag, d0);
             return flag1;
@@ -3319,47 +3312,78 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         double maxDepth = 0.0D;
         boolean pushed = this.isPushedByFluid();
         boolean found = false;
-        Vec3 flow = Vec3.ZERO;
+        double flowX = 0.0D, flowY = 0.0D, flowZ = 0.0D;
         int flowCount = 0;
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for (Int1088 x = box.minBlockXForRange();; x = WorldBounds.addBlockOffset(x, 1L)) {
-            for (int y = box.minBlockYForRange(); y < box.maxBlockYExclusive(); ++y) {
-                for (Int1088 z = box.minBlockZForRange();; z = WorldBounds.addBlockOffset(z, 1L)) {
-                    pos.set(x, y, z);
-                    FluidState state = this.level.getFluidState(pos);
-                    if (state.is(tag)) {
-                        double surface = (double) ((float) y + state.getHeight(this.level, pos));
-                        if (surface >= box.minY()) {
-                            found = true;
-                            maxDepth = Math.max(surface - box.minY(), maxDepth);
-                            if (pushed) {
-                                Vec3 blockFlow = state.getFlow(this.level, pos);
-                                if (maxDepth < 0.4D)
-                                    blockFlow = blockFlow.scale(maxDepth);
-                                flow = flow.add(blockFlow);
-                                ++flowCount;
+        Int1088 minX = box.minBlockXForRange(), minZ = box.minBlockZForRange();
+        Int1088 maxX = box.maxBlockXForRangeInclusive(), maxZ = box.maxBlockZForRangeInclusive();
+        long spanX = maxX.lowLimb() - minX.lowLimb(), spanZ = maxZ.lowLimb() - minZ.lowLimb();
+        int maxY = box.maxBlockYExclusive();
+        try (var scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+            BlockPos.MutableBlockPos pos = scratch.pos();
+            for (long ix = 0; ix <= spanX; ++ix) {
+                for (int y = box.minBlockYForRange(); y < maxY; ++y) {
+                    for (long iz = 0; iz <= spanZ; ++iz) {
+                        pos.set(minX, y, minZ).setWithOffset(pos, ix, 0, iz);
+                        FluidState state = this.level.getFluidState(pos);
+                        if (state.is(tag)) {
+                            double surface = (double) ((float) y + state.getHeight(this.level, pos));
+                            if (surface >= box.minY()) {
+                                found = true;
+                                maxDepth = Math.max(surface - box.minY(), maxDepth);
+                                if (pushed) {
+                                    Vec3 blockFlow = state.getFlow(this.level, pos);
+                                    double weight = maxDepth < 0.4D ? maxDepth : 1.0D;
+                                    flowX += blockFlow.x * weight;
+                                    flowY += blockFlow.y * weight;
+                                    flowZ += blockFlow.z * weight;
+                                    ++flowCount;
+                                }
                             }
                         }
                     }
-                    if (z.equals(box.maxBlockZForRangeInclusive()))
-                        break;
                 }
             }
-            if (x.equals(box.maxBlockXForRangeInclusive()))
-                break;
         }
-        if (flow.length() > 0.0D) {
-            if (flowCount > 0)
-                flow = flow.scale(1.0D / (double) flowCount);
-            Vec3 velocity = this.getDeltaMovement();
-            flow = flow.scale(flowScale);
-            if (Math.abs(velocity.x) < 0.003D && Math.abs(velocity.z) < 0.003D && flow.length() < 0.0045000000000000005D) {
-                flow = flow.normalize().scale(0.0045000000000000005D);
-            }
-            this.setDeltaMovement(velocity.add(flow));
-        }
+        this.applyFluidFlow(flowX, flowY, flowZ, flowCount, flowScale, false);
         this.fluidHeight.put(tag, maxDepth);
         return found;
+    }
+
+    /** Preserves Vec3's operation order and near-zero normalization without temporary vectors. */
+    private void applyFluidFlow(double x, double y, double z, int count, double scale, boolean normalize) {
+        if (Math.sqrt(x * x + y * y + z * z) > 0.0D) {
+            if (count > 0) {
+                double inverseCount = 1.0D / (double) count;
+                x *= inverseCount;
+                y *= inverseCount;
+                z *= inverseCount;
+            }
+            if (normalize) {
+                double length = Math.sqrt(x * x + y * y + z * z);
+                if (length < 1.0E-4D) {
+                    x = y = z = 0.0D;
+                } else {
+                    x /= length;
+                    y /= length;
+                    z /= length;
+                }
+            }
+            Vec3 velocity = this.getDeltaMovement();
+            x *= scale;
+            y *= scale;
+            z *= scale;
+            double length = Math.sqrt(x * x + y * y + z * z);
+            if (Math.abs(velocity.x) < 0.003D && Math.abs(velocity.z) < 0.003D && length < 0.0045000000000000005D) {
+                if (length < 1.0E-4D) {
+                    x = y = z = 0.0D;
+                } else {
+                    x = x / length * 0.0045000000000000005D;
+                    y = y / length * 0.0045000000000000005D;
+                    z = z / length * 0.0045000000000000005D;
+                }
+            }
+            this.setDeltaMovement(velocity.x + x, velocity.y + y, velocity.z + z);
+        }
     }
 
     public boolean touchingUnloadedChunk() {

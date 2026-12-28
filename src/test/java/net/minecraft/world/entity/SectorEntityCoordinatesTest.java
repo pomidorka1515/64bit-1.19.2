@@ -27,6 +27,39 @@ class SectorEntityCoordinatesTest {
     }
 
     @Test
+    void scalarFluidFlowMatchesVectorOperations() throws Exception {
+        Method apply = Entity.class.getDeclaredMethod("applyFluidFlow", double.class, double.class,
+                double.class, int.class, double.class, boolean.class);
+        apply.setAccessible(true);
+        TestEntity entity = new TestEntity(null);
+        for (Vec3 sum : new Vec3[] {Vec3.ZERO, new Vec3(1.0E-8D, 0, 0),
+                new Vec3(0.1D, -0.2D, 0.3D), new Vec3(-1.0D, 0.5D, 2.0D)}) {
+            for (Vec3 velocity : new Vec3[] {Vec3.ZERO, new Vec3(0.02D, -0.1D, 0.03D)}) {
+                for (boolean normalize : new boolean[] {false, true}) {
+                    for (int count : new int[] {1, 3, 64}) {
+                        for (double scale : new double[] {0.0D, 0.0001D, 0.014D, -0.007D}) {
+                            Vec3 expected = velocity;
+                            if (sum.length() > 0.0D) {
+                                Vec3 flow = sum.scale(1.0D / count);
+                                if (normalize) flow = flow.normalize();
+                                flow = flow.scale(scale);
+                                if (Math.abs(velocity.x) < 0.003D && Math.abs(velocity.z) < 0.003D
+                                        && flow.length() < 0.0045000000000000005D) {
+                                    flow = flow.normalize().scale(0.0045000000000000005D);
+                                }
+                                expected = velocity.add(flow);
+                            }
+                            entity.setDeltaMovement(velocity);
+                            apply.invoke(entity, sum.x, sum.y, sum.z, count, scale, normalize);
+                            assertEquals(expected, entity.getDeltaMovement());
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
     void targetAdaptersRetainExactCarriersRatherThanTheirDoubleMirrors() {
         DragonChargePlayerPhase charge = new DragonChargePlayerPhase(null);
         CapturingJump jump = new CapturingJump();

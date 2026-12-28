@@ -11,6 +11,28 @@ class BlockPosScratchTest {
     private static volatile long sink;
 
     @Test
+    void boundedScanOffsetsCrossEveryLimbSeam() {
+        for (int bit = 64; bit <= 1024; bit += 64) {
+            for (int sign : new int[] {-1, 1}) {
+                Int1088 seam = Int1088.ONE.shiftLeftSaturated(bit).multiplySaturated(sign);
+                Int1088 min = seam.addSaturated(-2L), max = seam.addSaturated(2L);
+                long span = max.lowLimb() - min.lowLimb();
+                assertEquals(4L, span);
+                try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+                    var pos = scratch.pos();
+                    for (long ix = 0; ix <= span; ++ix) {
+                        for (long iz = 0; iz <= span; ++iz) {
+                            pos.set(min, 64, min).setWithOffset(pos, ix, 0, iz);
+                            assertEquals(min.addSaturated(ix), pos.getX());
+                            assertEquals(min.addSaturated(iz), pos.getZ());
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
     void nestedBorrowsDoNotAliasAndSnapshotsSurviveReuse() {
         BlockPos expected = new BlockPos(Int1088.MAX, 64, Int1088.MIN);
         BlockPos snapshot;

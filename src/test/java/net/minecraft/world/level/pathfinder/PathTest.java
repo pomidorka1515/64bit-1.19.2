@@ -153,6 +153,11 @@ class PathTest {
                 SectorVec3 position = SectorVec3.fromBlockAndFraction(copy(x), 0.5D,
                         flying ? 64.5D : 65.0D, copy(z), 0.5D);
                 set(Entity.class, mob, "sectorPosition", position);
+                set(Entity.class, mob, "positionBlockX", position.blockX());
+                set(Entity.class, mob, "positionBlockZ", position.blockZ());
+                set(Entity.class, mob, "positionSubX", position.subX());
+                set(Entity.class, mob, "positionSubZ", position.subZ());
+                set(Entity.class, mob, "positionY", position.y());
                 set(Entity.class, mob, "blockPosition", position.blockPosition());
                 set(Entity.class, mob, "position", new Vec3(0.0D, position.y(), 0.0D));
                 PathNavigation navigation = flying ? new PausedFlyingNavigation(mob) : new PausedNavigation(mob);

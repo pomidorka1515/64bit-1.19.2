@@ -37,9 +37,19 @@ class BiomeLookupAllocationTest {
             for (BlockPos sample : new BlockPos[] {pos, mutable}) {
                 for (int i = 0; i < 30000; ++i) fixture.level.getBiome(sample);
                 long thread = Thread.currentThread().getId();
-                long before = bean.getThreadAllocatedBytes(thread);
-                for (int i = 0; i < 10000; ++i) fixture.level.getBiome(sample);
-                long allocated = bean.getThreadAllocatedBytes(thread) - before;
+                // Other tests load subclasses and invalidate compiled lookup paths.
+                // Let tiered compilation settle, requiring three consecutive clean
+                // batches rather than treating a fixed iteration count as warmup.
+                long allocated = 0;
+                int stable = 0;
+                for (int attempt = 0; attempt < 10 && stable < 3; ++attempt) {
+                    for (int i = 0; i < 30000; ++i) fixture.level.getBiome(sample);
+                    long before = bean.getThreadAllocatedBytes(thread);
+                    for (int i = 0; i < 10000; ++i) fixture.level.getBiome(sample);
+                    allocated = bean.getThreadAllocatedBytes(thread) - before;
+                    stable = allocated <= 1024 ? stable + 1 : 0;
+                }
+                assertEquals(3, stable, "biome lookup allocation did not stabilize");
                 assertTrue(allocated <= 1024, "bytes per 10000 lookups: " + allocated);
             }
             assertTrue(fixture.chunk.samples > 0);

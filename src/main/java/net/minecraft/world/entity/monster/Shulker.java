@@ -184,7 +184,7 @@ public class Shulker extends AbstractGolem implements Enemy {
         }
     }
 
-    protected AABB makeBoundingBox() {
+    protected SectorAABB makeSectorBoundingBox() {
         float f = getPhysicalPeek(this.currentPeekAmount);
         Direction direction = this.getAttachFace().getOpposite();
         float f1 = this.getType().getWidth() / 2.0F;
@@ -193,8 +193,7 @@ public class Shulker extends AbstractGolem implements Enemy {
         SectorAABB exact = SectorAABB.around(
                                              pos, 1.0D, 1.0D)
                                    .contract((double) f1, 0.0D, (double) f1);
-        AABB box = AABB.fromSectorBounds(exact);
-        return box.move(0.0D, local.minY, 0.0D).expandTowards((double) direction.getStepX() * (local.getXsize() - 1.0D), (double) direction.getStepY() * (local.getYsize() - 1.0D), (double) direction.getStepZ() * (local.getZsize() - 1.0D));
+        return exact.move(0.0D, local.minY, 0.0D).expandTowards((double) direction.getStepX() * (local.getXsize() - 1.0D), (double) direction.getStepY() * (local.getYsize() - 1.0D), (double) direction.getStepZ() * (local.getZsize() - 1.0D));
     }
 
     private static float getPhysicalPeek(float pPeek) {

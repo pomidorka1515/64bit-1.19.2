@@ -81,6 +81,97 @@ class SectorEntityCoordinatesTest {
     }
 
     @Test
+    void shulkerCustomBoundsRemainExactAfterLazyPositionUpdates() {
+        var shulker = new net.minecraft.world.entity.monster.Shulker(EntityType.SHULKER, EntityLoadingTestLevel.create());
+        SectorVec3 start = position(Int1088.ONE.shiftLeftSaturated(160));
+        shulker.applyExactPosition(start);
+        var bounds = shulker.getSectorBoundingBox();
+        assertSame(bounds, shulker.exactBoundingBox().getSectorBounds());
+        shulker.applyExactPosition(start.add(2.0D, 3.0D, -2.0D));
+        var moved = shulker.getSectorBoundingBox();
+        assertEquals(bounds.minY() + 3.0D, moved.minY());
+        assertEquals(bounds.minBlockX().addSaturated(2), moved.minBlockX());
+        assertEquals(bounds.minBlockZ().addSaturated(-2), moved.minBlockZ());
+        assertSame(moved, shulker.exactBoundingBox().getSectorBounds());
+    }
+
+    @Test
+    void explicitBoundsSurviveReadsButMovementRestoresDimensionBounds() {
+        TestEntity entity = new TestEntity(null);
+        entity.noPhysics = true;
+        SectorVec3 start = position(Int1088.ONE.shiftLeftSaturated(160));
+        entity.applyExactPosition(start);
+        var custom = net.minecraft.world.phys.AABB.fromSectorBounds(
+                net.minecraft.world.phys.SectorAABB.around(start, 4.0D, 7.0D));
+        entity.setBoundingBox(custom);
+        assertSame(custom, entity.exactBoundingBox());
+        assertSame(custom.getSectorBounds(), entity.getSectorBoundingBox());
+        entity.move(MoverType.SELF, new Vec3(0.125D, 0.125D, 0.125D));
+        assertEquals(7.0D, custom.getYsize());
+        assertEquals(entity.getBbHeight(), entity.getSectorBoundingBox().getYsize(), 1.0E-7D);
+        assertEquals(entity.getY(), entity.exactBoundingBox().minY);
+    }
+
+    @Test
+    void movementCallbacksSeeFreshLazyStateAndIgnoreNoOpMoves() {
+        TestEntity entity = new TestEntity(null);
+        entity.noPhysics = true;
+        SectorVec3 start = position(Int1088.ONE.shiftLeftSaturated(127));
+        entity.applyExactPosition(start);
+        SectorVec3 target = start.add(0.125D, 0.125D, 0.125D);
+        int[] calls = {0};
+        entity.setLevelCallback(new net.minecraft.world.level.entity.EntityInLevelCallback() {
+            public void onMove() {
+                calls[0]++;
+                assertEquals(target, entity.exactPosition());
+                assertEquals(target, ExactVec3.position(entity.exactPositionVector()));
+                assertEquals(target.blockPosition(), entity.blockPosition());
+                assertEquals(target.y(), entity.exactBoundingBox().minY);
+            }
+
+            public void onRemove(Entity.RemovalReason reason) {}
+        });
+        entity.move(MoverType.SELF, new Vec3(0.125D, 0.125D, 0.125D));
+        entity.move(MoverType.SELF, Vec3.ZERO);
+        entity.applyExactPosition(target);
+        assertEquals(1, calls[0]);
+    }
+
+    @Test
+    void subBlockMovementInvalidatesCarriersWithoutAllocatingReplacements() throws Exception {
+        TestEntity entity = new TestEntity(null);
+        entity.noPhysics = true;
+        SectorVec3 start = position(Int1088.ONE.shiftLeftSaturated(1024));
+        entity.moveTo(start, 0.0F, 0.0F);
+        var oldBlock = entity.blockPosition();
+        var oldChunk = entity.chunkPosition();
+        var oldBounds = entity.exactBoundingBox();
+        var oldVector = entity.exactPositionVector();
+        entity.move(MoverType.SELF, new Vec3(0.125D, 0.125D, 0.125D));
+        for (String name : new String[] {"sectorPosition", "position", "bb", "sectorBoundingBox"}) {
+            var field = Entity.class.getDeclaredField(name);
+            field.setAccessible(true);
+            assertNull(field.get(entity), name + " should remain unmaterialized after movement");
+        }
+        assertTrue(entity.hasSectorPosition());
+        assertEquals(64.625D, entity.getY());
+        assertSame(oldBlock, entity.blockPosition());
+        assertSame(oldChunk, entity.chunkPosition());
+        SectorVec3 expected = start.add(0.125D, 0.125D, 0.125D);
+        assertEquals(expected, entity.exactPosition());
+        assertEquals(start, ExactVec3.position(oldVector));
+        assertEquals(start, entity.oldExactPosition());
+        assertEquals(start.y(), oldBounds.minY);
+        assertEquals(expected.y(), entity.exactBoundingBox().minY);
+        assertSame(entity.exactBoundingBox(), entity.exactBoundingBox());
+        assertSame(entity.exactPositionVector(), entity.exactPositionVector());
+        entity.move(MoverType.SELF, new Vec3(1.0D, 1.0D, -1.0D));
+        assertEquals(expected.add(1.0D, 1.0D, -1.0D), entity.exactPosition());
+        assertEquals(entity.exactPosition().blockPosition(), entity.blockPosition());
+        assertEquals(new net.minecraft.world.level.ChunkPos(entity.blockPosition()), entity.chunkPosition());
+    }
+
+    @Test
     void movementInterpolationBoundsAndDistanceCrossEveryLimbSeam() {
         TestEntity entity = new TestEntity(null);
         TestEntity other = new TestEntity(null);

@@ -88,10 +88,20 @@ class ChunkLookupAllocationTest {
 
     private static long measureLookups(com.sun.management.ThreadMXBean bean, ServerChunkCache cache,
             Int1088[] xs, long[][] limbs, long[] z, Int1088 missing, Int1088 base) {
-        runLookups(cache, xs, limbs, z, missing, base, 200000);
-        long before = bean.getThreadAllocatedBytes(Thread.currentThread().getId());
-        runLookups(cache, xs, limbs, z, missing, base, 100000);
-        return bean.getThreadAllocatedBytes(Thread.currentThread().getId()) - before;
+        // Class loading elsewhere in the suite can deoptimize these polymorphic
+        // calls. Require consecutive steady-state samples after bounded warmup;
+        // persistent per-lookup allocation still fails the original budget.
+        int stable = 0;
+        long allocated = 0;
+        for (int attempt = 0; attempt < 10 && stable < 3; ++attempt) {
+            runLookups(cache, xs, limbs, z, missing, base, 200000);
+            long before = bean.getThreadAllocatedBytes(Thread.currentThread().getId());
+            runLookups(cache, xs, limbs, z, missing, base, 100000);
+            allocated = bean.getThreadAllocatedBytes(Thread.currentThread().getId()) - before;
+            stable = allocated < 100000 * 2L ? stable + 1 : 0;
+        }
+        assertEquals(3, stable, "chunk lookup allocation did not stabilize");
+        return allocated;
     }
 
     private static void runLookups(ServerChunkCache cache, Int1088[] xs, long[][] limbs, long[] z,

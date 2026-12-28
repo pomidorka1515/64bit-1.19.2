@@ -237,6 +237,13 @@ class CommandCoordinateGateTest {
             var field = Entity.class.getDeclaredField("sectorPosition");
             field.setAccessible(true);
             field.set(player, position);
+            for (var entry : java.util.Map.<String, Object>of(
+                    "positionBlockX", position.blockX(), "positionBlockZ", position.blockZ(),
+                    "positionSubX", position.subX(), "positionSubZ", position.subZ(), "positionY", position.y()).entrySet()) {
+                var coordinate = Entity.class.getDeclaredField(entry.getKey());
+                coordinate.setAccessible(true);
+                coordinate.set(player, entry.getValue());
+            }
             Source source = new Source(level, player, position);
             assertEquals(1, dispatcher.execute("particle minecraft:flame ~.5 ~1 ~-.5 0 0 0 0 1 force @s", source));
             assertEquals(SectorVec3.fromBlockAndFraction(axis, 0.75, 101, axis, 0.25), level.particle);

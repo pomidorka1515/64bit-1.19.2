@@ -2,15 +2,10 @@ package net.minecraft.world.level.levelgen;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
-import it.unimi.dsi.fastutil.longs.Long2IntMap;
-import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
-import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.ToIntFunction;
 
 import javax.annotation.Nullable;
 import net.minecraft.core.QuartPos;
@@ -18,7 +13,6 @@ import net.minecraft.core.Int1088;
 import net.minecraft.core.Int1088Math;
 import net.minecraft.world.level.levelgen.synth.WorldgenCoordinate;
 import net.minecraft.core.SectionPos;
-import net.minecraft.server.level.ColumnPos;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
@@ -42,8 +36,9 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
     final List<NoiseChunk.NoiseInterpolator> interpolators;
     final List<NoiseChunk.CacheAllInCell> cellCaches;
     private final Map<DensityFunction, DensityFunction> wrapped = new HashMap<>();
-    private final Object2IntMap<ChunkPos> preliminarySurfaceLevel = new Object2IntOpenHashMap<>();
-    private final Object2IntMap<ColumnPos> exactPreliminarySurfaceLevel = new Object2IntOpenHashMap<>();
+    private final PreliminarySurfaceLevelCache preliminarySurfaceLevel = new PreliminarySurfaceLevelCache();
+    private final PreliminarySurfaceLevelCache exactPreliminarySurfaceLevel = new PreliminarySurfaceLevelCache();
+    private final PreliminarySurfaceLevelCache.Column preliminarySurfaceContext = new PreliminarySurfaceLevelCache.Column();
     private final Aquifer aquifer;
     private final DensityFunction initialDensityNoJaggedness;
     private final NoiseChunk.BlockStateFiller blockStateRule;
@@ -221,50 +216,37 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         long i = QuartPos.toBlock(QuartPos.fromBlock(pX));
         long j = QuartPos.toBlock(QuartPos.fromBlock(pZ));
         if (FarlandsMode.usesPreciseCoordinates()) {
-            // Precise sampling uses unclamped block-column keys.
-            return this.exactPreliminarySurfaceLevel.computeIfAbsent(new ColumnPos(i, j),
-                    (ToIntFunction<ColumnPos>) column -> this.computePreliminarySurfaceLevel(column.x(), column.z()));
+            this.preliminarySurfaceContext.set(i, j);
+            return this.preliminarySurfaceLevel(this.exactPreliminarySurfaceLevel);
         }
-        return this.preliminarySurfaceLevel.computeIfAbsent(legacyNoiseColumnKey(i, j), (ToIntFunction<ChunkPos>) this::computePreliminarySurfaceLevel);
+        // Preserve the legacy cache AND sampling domain, not world chunk identity.
+        long min = Long.MIN_VALUE >> 4;
+        long max = Long.MAX_VALUE >> 4;
+        this.preliminarySurfaceContext.set(Math.max(min, Math.min(max, i)), Math.max(min, Math.min(max, j)));
+        return this.preliminarySurfaceLevel(this.preliminarySurfaceLevel);
     }
 
     public int preliminarySurfaceLevel(Int1088 x, Int1088 z) {
         if (x.fitsLong() && z.fitsLong())
             return preliminarySurfaceLevel(x.limb(0), z.limb(0));
-        return this.exactPreliminarySurfaceLevel.computeIfAbsent(new ColumnPos(x.shiftRight(2).shiftLeftSaturated(2), z.shiftRight(2).shiftLeftSaturated(2)),
-                (ToIntFunction<ColumnPos>) column -> this.computePreliminarySurfaceLevel(column.x(), column.z()));
+        this.preliminarySurfaceContext.setQuart(x, z);
+        return this.preliminarySurfaceLevel(this.exactPreliminarySurfaceLevel);
     }
 
-    private int computePreliminarySurfaceLevel(Int1088 x, Int1088 z) {
+    private int preliminarySurfaceLevel(PreliminarySurfaceLevelCache cache) {
+        long cached = cache.get(this.preliminarySurfaceContext);
+        if (cached != PreliminarySurfaceLevelCache.MISS) return (int) cached;
+        int result = Integer.MAX_VALUE;
         int min = this.noiseSettings.minY();
         for (int y = min + this.noiseSettings.height(); y >= min; y -= this.cellHeight) {
-            if (this.initialDensityNoJaggedness.compute(new DensityFunction.SinglePointContext(x, y, z)) > 0.390625D)
-                return y;
-        }
-        return Integer.MAX_VALUE;
-    }
-
-    /** Preserve the legacy cache domain for narrow lossy sampling, not world chunk identity. */
-    private static ChunkPos legacyNoiseColumnKey(long x, long z) {
-        long min = Long.MIN_VALUE >> 4;
-        long max = Long.MAX_VALUE >> 4;
-        return new ChunkPos(Math.max(min, Math.min(max, x)), Math.max(min, Math.min(max, z)));
-    }
-
-    private int computePreliminarySurfaceLevel(ChunkPos p_198250_) {
-        return this.computePreliminarySurfaceLevel(p_198250_.x(), p_198250_.z());
-    }
-
-    private int computePreliminarySurfaceLevel(long i, long j) {
-        int k = this.noiseSettings.minY();
-
-        for (int l = k + this.noiseSettings.height(); l >= k; l -= this.cellHeight) {
-            if (this.initialDensityNoJaggedness.compute(new DensityFunction.SinglePointContext(i, l, j)) > 0.390625D) {
-                return l;
+            this.preliminarySurfaceContext.y = y;
+            if (this.initialDensityNoJaggedness.compute(this.preliminarySurfaceContext) > 0.390625D) {
+                result = y;
+                break;
             }
         }
-
-        return Integer.MAX_VALUE;
+        cache.put(this.preliminarySurfaceContext, result);
+        return result;
     }
 
     public Blender getBlender() {

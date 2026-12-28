@@ -180,6 +180,76 @@ class NoiseChunkExactCacheTest {
     }
 
     @Test
+    void preliminarySurfaceHitsAllocateNothingForNarrowAndWideColumns() {
+        com.sun.management.ThreadMXBean bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        bean.setThreadAllocatedMemoryEnabled(true);
+        Int1088 x = Int1088.of(35L, 17L);
+        Int1088 z = Int1088.of(51L, -19L);
+        for (FarlandsMode.Mode mode : FarlandsMode.Mode.values()) {
+            FarlandsMode.setMode(mode);
+            ColumnDensity density = new ColumnDensity();
+            NoiseChunk chunk = chunk(0L, settings(density));
+            for (int i = 0; i < 100_000; ++i) {
+                chunk.preliminarySurfaceLevel(35L, -51L);
+                chunk.preliminarySurfaceLevel(x, z);
+            }
+            int calls = density.calls.get();
+            long thread = Thread.currentThread().getId();
+            long before = bean.getThreadAllocatedBytes(thread);
+            for (int i = 0; i < 10_000; ++i) {
+                chunk.preliminarySurfaceLevel(35L, -51L);
+                chunk.preliminarySurfaceLevel(x, z);
+            }
+            long allocated = bean.getThreadAllocatedBytes(thread) - before;
+            assertEquals(calls, density.calls.get());
+            org.junit.jupiter.api.Assertions.assertTrue(allocated < 1024L, mode + " surface hits allocated " + allocated);
+        }
+    }
+
+    @Test
+    void preliminarySurfaceScanReusesContextAndCachesNoSurfaceResult() {
+        ColumnDensity density = new ColumnDensity() {
+            DensityFunction.FunctionContext first;
+
+            public double compute(DensityFunction.FunctionContext context) {
+                if (this.first == null) this.first = context;
+                org.junit.jupiter.api.Assertions.assertSame(this.first, context);
+                this.calls.incrementAndGet();
+                return 0.0D;
+            }
+        };
+        NoiseGeneratorSettings settings = settings(density);
+        NoiseChunk chunk = chunk(0L, settings);
+        assertEquals(Integer.MAX_VALUE, chunk.preliminarySurfaceLevel(0L, 0L));
+        int steps = settings.noiseSettings().height() / settings.noiseSettings().getCellHeight() + 1;
+        assertEquals(steps, density.calls.get());
+        assertEquals(Integer.MAX_VALUE, chunk.preliminarySurfaceLevel(1L, 1L));
+        assertEquals(steps, density.calls.get());
+        chunk.preliminarySurfaceLevel(Int1088.of(0L, 17L), Int1088.of(0L, -19L));
+        assertEquals(steps * 2, density.calls.get());
+    }
+
+    @Test
+    void preliminarySurfaceLimbCacheSurvivesGrowthAndOwnsKeys() {
+        PreliminarySurfaceLevelCache cache = new PreliminarySurfaceLevelCache();
+        PreliminarySurfaceLevelCache.Column column = new PreliminarySurfaceLevelCache.Column();
+        for (int i = 0; i < 1000; ++i) {
+            column.setQuart(Int1088.of(i * 4L, i + 1L), Int1088.of(-i * 4L, -i - 1L));
+            assertEquals(PreliminarySurfaceLevelCache.MISS, cache.get(column));
+            cache.put(column, i % 2 == 0 ? Integer.MAX_VALUE : -i);
+        }
+        for (int i = 0; i < 1000; ++i) {
+            column.setQuart(Int1088.of(i * 4L + 3L, i + 1L), Int1088.of(-i * 4L + 1L, -i - 1L));
+            assertEquals(i % 2 == 0 ? Integer.MAX_VALUE : -i, cache.get(column));
+        }
+        for (Int1088 edge : new Int1088[] {Int1088.MIN, Int1088.MAX, Int1088.fromLong(-1L), Int1088.ZERO}) {
+            column.setQuart(edge, edge);
+            assertContext(edge.shiftRight(2).shiftLeftSaturated(2), edge.shiftRight(2).shiftLeftSaturated(2), column);
+        }
+    }
+
+    @Test
     void fullWidthChunkTransportCarriesAcrossLimbsAndSaturatesAtWorldEdge() {
         Int1088[] origins = {
                 Int1088.of(-16L, 5L), Int1088.of(Long.MIN_VALUE, 0L), Int1088.of(0L, -2L),

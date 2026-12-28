@@ -29,6 +29,20 @@ class SectorClipperTest {
     }
 
     @Test
+    void traversalReusesOneWorldCursorAndSnapshotsTheHit() {
+        BlockPos solid = new BlockPos(8, 64, 0);
+        TestLevel level = new TestLevel(solid, Blocks.STONE.defaultBlockState());
+        level.checkCursor = true;
+        SectorVec3 from = SectorVec3.fromBlockAndFraction(0, 0.5, 64.5, 0, 0.5);
+        BlockHitResult hit = clip(level, from, from.add(10, 0, 0), ClipContext.Fluid.NONE);
+        assertEquals(solid, hit.getBlockPos());
+        assertTrue(level.visited.size() > 8);
+        assertInstanceOf(BlockPos.MutableBlockPos.class, level.cursor);
+        ((BlockPos.MutableBlockPos) level.cursor).set(0, 0, 0);
+        assertEquals(solid, hit.getBlockPos());
+    }
+
+    @Test
     void raysCrossEverySignedLimbSeamOnBothAxes() {
         List<Int1088> coordinates = new ArrayList<>();
         coordinates.add(Int1088.ZERO);
@@ -145,6 +159,8 @@ class SectorClipperTest {
         private final BlockPos solid;
         private final BlockState state;
         private final List<BlockPos> visited = new ArrayList<>();
+        private BlockPos cursor;
+        private boolean checkCursor;
 
         TestLevel(BlockPos solid, BlockState state) {
             this.solid = solid;
@@ -152,6 +168,8 @@ class SectorClipperTest {
         }
 
         @Override public BlockState getBlockState(BlockPos pos) {
+            if (this.cursor == null) this.cursor = pos;
+            else if (this.checkCursor) assertSame(this.cursor, pos, "A ray must reuse its world cursor");
             this.visited.add(pos.immutable());
             return this.solid.equals(pos) ? this.state : Blocks.AIR.defaultBlockState();
         }

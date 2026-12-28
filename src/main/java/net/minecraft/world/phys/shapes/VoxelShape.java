@@ -221,6 +221,90 @@ public abstract class VoxelShape {
         }
     }
 
+    /**
+     * Clips the discrete cells in an already-local physics frame. The caller owns
+     * the reusable result; neither misses nor individual cells allocate objects.
+     * Offsets translate coordinates, not the shape or the ray.
+     */
+    public void clipLocal(double startX, double startY, double startZ,
+            double deltaX, double deltaY, double deltaZ,
+            double offsetX, double offsetY, double offsetZ, RayClip result) {
+        result.reset();
+        if (this.isEmpty() || deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ < 1.0E-7D) return;
+        double probeX = startX + deltaX * 0.001D;
+        double probeY = startY + deltaY * 0.001D;
+        double probeZ = startZ + deltaZ * 0.001D;
+        if (this.shape.isFullWide(this.findTranslatedIndex(Direction.Axis.X, probeX, offsetX),
+                this.findTranslatedIndex(Direction.Axis.Y, probeY, offsetY),
+                this.findTranslatedIndex(Direction.Axis.Z, probeZ, offsetZ))) {
+            result.fraction = 0.001D;
+            result.direction = Direction.getNearest(deltaX, deltaY, deltaZ).getOpposite();
+            result.inside = true;
+            return;
+        }
+        DoubleList xs = this.getCoords(Direction.Axis.X);
+        DoubleList ys = this.getCoords(Direction.Axis.Y);
+        DoubleList zs = this.getCoords(Direction.Axis.Z);
+        // Match the box visitor's Y/X/Z order. Only exposed entry faces count:
+        // subdividing a solid must not introduce artificial internal hits.
+        for (int y = 0; y < this.shape.ySize; ++y) {
+            double minY = ys.getDouble(y) + offsetY, maxY = ys.getDouble(y + 1) + offsetY;
+            for (int x = 0; x < this.shape.xSize; ++x) {
+                double minX = xs.getDouble(x) + offsetX, maxX = xs.getDouble(x + 1) + offsetX;
+                for (int z = 0; z < this.shape.zSize; ++z) {
+                    if (!this.shape.isFull(x, y, z)) continue;
+                    double minZ = zs.getDouble(z) + offsetZ, maxZ = zs.getDouble(z + 1) + offsetZ;
+                    if (deltaX > 1.0E-7D && !this.shape.isFullWide(x - 1, y, z))
+                        result.face(startX, startY, startZ, deltaX, deltaY, deltaZ, minX, minY, maxY, minZ, maxZ, Direction.WEST);
+                    else if (deltaX < -1.0E-7D && !this.shape.isFullWide(x + 1, y, z))
+                        result.face(startX, startY, startZ, deltaX, deltaY, deltaZ, maxX, minY, maxY, minZ, maxZ, Direction.EAST);
+                    if (deltaY > 1.0E-7D && !this.shape.isFullWide(x, y - 1, z))
+                        result.face(startY, startZ, startX, deltaY, deltaZ, deltaX, minY, minZ, maxZ, minX, maxX, Direction.DOWN);
+                    else if (deltaY < -1.0E-7D && !this.shape.isFullWide(x, y + 1, z))
+                        result.face(startY, startZ, startX, deltaY, deltaZ, deltaX, maxY, minZ, maxZ, minX, maxX, Direction.UP);
+                    if (deltaZ > 1.0E-7D && !this.shape.isFullWide(x, y, z - 1))
+                        result.face(startZ, startX, startY, deltaZ, deltaX, deltaY, minZ, minX, maxX, minY, maxY, Direction.NORTH);
+                    else if (deltaZ < -1.0E-7D && !this.shape.isFullWide(x, y, z + 1))
+                        result.face(startZ, startX, startY, deltaZ, deltaX, deltaY, maxZ, minX, maxX, minY, maxY, Direction.SOUTH);
+                }
+            }
+        }
+    }
+
+    private int findTranslatedIndex(Direction.Axis axis, double position, double offset) {
+        int low = 0, high = this.shape.getSize(axis) + 1;
+        while (low < high) {
+            int mid = (low + high) >>> 1;
+            if (position < this.get(axis, mid) + offset) high = mid;
+            else low = mid + 1;
+        }
+        return low - 1;
+    }
+
+    /** Mutable, invocation-scoped clipping scratch. A null direction denotes a miss. */
+    public static final class RayClip {
+        public double fraction;
+        @Nullable public Direction direction;
+        public boolean inside;
+
+        private void reset() {
+            this.fraction = 1.0D;
+            this.direction = null;
+            this.inside = false;
+        }
+
+        private void face(double start, double startA, double startB, double delta, double deltaA,
+                double deltaB, double plane, double minA, double maxA, double minB, double maxB, Direction side) {
+            double t = (plane - start) / delta;
+            double a = startA + t * deltaA, b = startB + t * deltaB;
+            if (0.0D < t && t < this.fraction && minA - 1.0E-7D < a && a < maxA + 1.0E-7D
+                    && minB - 1.0E-7D < b && b < maxB + 1.0E-7D) {
+                this.fraction = t;
+                this.direction = side;
+            }
+        }
+    }
+
     public Optional<Vec3> closestPointTo(Vec3 pPoint) {
         if (this.isEmpty()) {
             return Optional.empty();

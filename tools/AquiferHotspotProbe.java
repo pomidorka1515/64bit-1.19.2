@@ -55,7 +55,6 @@ public final class AquiferHotspotProbe {
                 if (hash != expected) throw new AssertionError("Aquifer baseline mismatch: " + mode + " " + hash);
             }
         }
-        System.out.println("Aquifer baseline fingerprints match (all modes, full-width and saturated edges)");
     }
 
     private static long accumulate(long hash, Aquifer aquifer, DensityFunction.FunctionContext point, double density) {

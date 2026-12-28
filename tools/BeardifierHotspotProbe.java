@@ -44,8 +44,8 @@ public final class BeardifierHotspotProbe {
                 checksum += value;
                 fingerprint = fingerprint * 31 + Double.doubleToRawLongBits(value);
             }
-            System.out.println("checksum bits=" + bits + " " + Long.toHexString(Double.doubleToRawLongBits(checksum)));
-            System.out.println("per-sample fingerprint bits=" + bits + " " + Long.toHexString(fingerprint));
+            Bootstrap.realStdoutPrintln("checksum bits=" + bits + " " + Long.toHexString(Double.doubleToRawLongBits(checksum)));
+            Bootstrap.realStdoutPrintln("per-sample fingerprint bits=" + bits + " " + Long.toHexString(fingerprint));
         }
     }
 }

@@ -770,7 +770,15 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     public final AABB exactUnitCubeAtPosition() {
-        return AABB.fromSectorBounds(SectorAABB.around(this.sectorPosition().add(0.5D, 0.0D, 0.5D), 1.0D, 1.0D));
+        SectorVec3 position = this.sectorPosition();
+        // Preserve the centered construction's saturation at the positive world edge.
+        if (position.blockX().equals(Int1088.MAX) && position.subX() >= 0.5D
+                || position.blockZ().equals(Int1088.MAX) && position.subZ() >= 0.5D) {
+            return AABB.fromSectorBounds(SectorAABB.around(position.add(0.5D, 0.0D, 0.5D), 1.0D, 1.0D));
+        }
+        return AABB.fromSectorBounds(new SectorAABB(position.blockX(), position.subX(), position.y(),
+                position.blockZ(), position.subZ(), position.blockX(), position.subX() + 1.0D,
+                position.y() + 1.0D, position.blockZ(), position.subZ() + 1.0D));
     }
 
     /** Local physics box. Values are small; the exact world position is never converted to a double here. */
@@ -780,11 +788,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     protected final SectorAABB getSectorBoundingBoxForPose(Pose pose) {
         EntityDimensions dimensions = this.getDimensions(pose);
-        SectorVec3 position = this.sectorPosition();
-        return new SectorAABB(position.blockX(), position.subX(), position.y(),
-                position.blockZ(), position.subZ(), position.blockX(), position.subX(),
-                position.y() + (double) dimensions.height, position.blockZ(), position.subZ())
-                .inflate((double) dimensions.width * 0.5D, 0.0D, (double) dimensions.width * 0.5D);
+        return SectorAABB.around(this.sectorPosition(), (double) dimensions.width, (double) dimensions.height);
     }
 
     protected final AABB getLocalBoundingBoxForPose(Pose pose, SectorPhysicsOrigin origin) {

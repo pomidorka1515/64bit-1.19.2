@@ -14,12 +14,65 @@ import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.boss.enderdragon.phases.DragonChargePlayerPhase;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.ExactVec3;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.SectorAABB;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class SectorEntityCoordinatesTest {
+    @Test
+    void poseAndUnitCubeBoundsPreserveWideCoordinatesAndWorldEdgeSaturation() {
+        TestEntity entity = new TestEntity(null);
+        for (Int1088 coordinate : coordinates()) {
+            for (double fraction : new double[] {0.0D, 0.125D, 0.5D, 0.75D, Math.nextDown(1.0D)}) {
+                SectorVec3 position = SectorVec3.fromBlockAndFraction(coordinate, fraction, 64.5D,
+                        coordinate.not(), fraction);
+                entity.applyExactPosition(position);
+                for (Pose pose : Pose.values()) {
+                    EntityDimensions dimensions = entity.getDimensions(pose);
+                    SectorAABB expected = new SectorAABB(position.blockX(), position.subX(), position.y(),
+                            position.blockZ(), position.subZ(), position.blockX(), position.subX(),
+                            position.y() + dimensions.height, position.blockZ(), position.subZ())
+                            .inflate(dimensions.width * 0.5D, 0.0D, dimensions.width * 0.5D);
+                    assertEquals(expected, entity.getSectorBoundingBoxForPose(pose));
+                }
+                SectorAABB expectedCube = SectorAABB.around(position.add(0.5D, 0.0D, 0.5D), 1.0D, 1.0D);
+                SectorAABB actualCube = entity.exactUnitCubeAtPosition().getSectorBounds();
+                AABB expectedLocal = expectedCube.toLocalAABB(position);
+                AABB actualLocal = actualCube.toLocalAABB(position);
+                assertEquals(expectedLocal.minX, actualLocal.minX, 1.0E-15D);
+                assertEquals(expectedLocal.minZ, actualLocal.minZ, 1.0E-15D);
+                assertEquals(expectedLocal.maxX, actualLocal.maxX, 1.0E-15D);
+                assertEquals(expectedLocal.maxZ, actualLocal.maxZ, 1.0E-15D);
+                assertEquals(expectedCube.minY(), actualCube.minY());
+                assertEquals(expectedCube.maxY(), actualCube.maxY());
+            }
+        }
+    }
+
+    @Test
+    void fallbackBoundsAreCachedAndInvalidatedWithPositionAndBoundingBox() {
+        TestEntity entity = new TestEntity(null);
+        entity.applyExactPosition(position(Int1088.ONE.shiftLeftSaturated(160)));
+        entity.setBoundingBox(new AABB(0, 0, 0, 1, 1, 1));
+        SectorAABB first = entity.getSectorBoundingBox();
+        assertSame(first, entity.getSectorBoundingBox());
+        AABB mirror = entity.exactBoundingBox();
+        assertSame(first, mirror.getSectorBounds());
+        assertSame(mirror, entity.exactBoundingBox());
+        entity.applyExactPosition(entity.exactPosition().add(1, 0, 0));
+        SectorAABB moved = entity.getSectorBoundingBox();
+        assertNotEquals(first, moved);
+        assertSame(moved, entity.getSectorBoundingBox());
+        entity.setBoundingBox(AABB.fromSectorBounds(first));
+        assertSame(first, entity.getSectorBoundingBox());
+        entity.setBoundingBox(new AABB(0, 0, 0, 1, 1, 1));
+        assertNotSame(first, entity.getSectorBoundingBox());
+        assertEquals(moved, entity.getSectorBoundingBox());
+    }
+
     @BeforeAll
     static void bootstrap() {
         SharedConstants.tryDetectVersion();

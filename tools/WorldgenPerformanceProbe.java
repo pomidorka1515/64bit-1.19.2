@@ -17,6 +17,7 @@ import java.nio.file.Path;
 
 /** In-memory generation benchmark. Never opens a save or changes generator policy. */
 public final class WorldgenPerformanceProbe {
+    private static Int1088 exactX;
     public static void main(String[] args) throws Exception {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
@@ -28,6 +29,7 @@ public final class WorldgenPerformanceProbe {
             int repetitions = args.length == 0 ? 8 : Integer.parseInt(args[0]);
             // An optional longer warmup separates steady-state work from JIT startup.
             int warmup = args.length > 2 ? Integer.parseInt(args[2]) : 3;
+            if (args.length > 3) exactX = Int1088.parseDecimal(args[3]);
             for (int i = 0; i < warmup; ++i) for (int bits : new int[] {0, 160, 1024}) generate(generator, state, bits, i);
             try (var recording = new jdk.jfr.Recording(jdk.jfr.Configuration.getConfiguration("profile"))) {
                 recording.start();
@@ -65,7 +67,7 @@ public final class WorldgenPerformanceProbe {
 
     private static long generate(NoiseBasedChunkGenerator generator, RandomState state, int bits, int index) {
         Int1088 z = (bits == 0 ? Int1088.ZERO : Int1088.ONE.shiftLeftSaturated(bits)).add(Int1088.fromLong(index * 16L));
-        var chunk = new ProtoChunk(new ChunkPos(Int1088.fromLong(8), z.shiftRight(4)), UpgradeData.EMPTY, LevelHeightAccessor.create(-64, 384), BuiltinRegistries.BIOME, null);
+        var chunk = new ProtoChunk(new ChunkPos(exactX == null || bits == 0 ? Int1088.fromLong(8) : exactX.shiftRight(4), exactX == null ? z.shiftRight(4) : Int1088.fromLong(index)), UpgradeData.EMPTY, LevelHeightAccessor.create(-64, 384), BuiltinRegistries.BIOME, null);
         var settings = BuiltinRegistries.NOISE_GENERATOR_SETTINGS.getOrThrow(NoiseGeneratorSettings.OVERWORLD);
         chunk.getOrCreateNoiseChunk(c ->
                 NoiseChunk.forChunk(

@@ -29,7 +29,6 @@ public abstract class LayerLightEngine<M extends DataLayerStorageMap<M>, S exten
     private final BlockGetter[] chunks = new BlockGetter[4];
     private boolean cacheChunks;
     private final BlockPos.MutableBlockPos checkBlockNeighbor = new BlockPos.MutableBlockPos();
-    private final LightBlockKeyCache queuedBlockKeys = new LightBlockKeyCache();
     // Neighbor propagation repeatedly reads the same source and target. Keep
     // caller-owned snapshots, not immutable keys allocated per light edge.
     // Valid only during synchronous updates: never retain states across calls.
@@ -130,7 +129,24 @@ public abstract class LayerLightEngine<M extends DataLayerStorageMap<M>, S exten
 
     @Override
     protected BlockPos queuedKey(BlockPos pos) {
-        return this.queuedBlockKeys.immutable(pos);
+        return pos == null ? null : pos.immutable();
+    }
+
+    @Override
+    protected BlockPos queuedKey(BlockPos pos, BlockPos reusable) {
+        if (pos == null) return null;
+        BlockPos.MutableBlockPos key = reusable == null ? new BlockPos.MutableBlockPos() : (BlockPos.MutableBlockPos) reusable;
+        return key.set(pos);
+    }
+
+    @Override
+    protected boolean reuseQueuedKeys() {
+        return true;
+    }
+
+    @Override
+    protected BlockPos createQueuedKey() {
+        return new BlockPos.MutableBlockPos();
     }
 
     protected void setLevel(BlockPos blockPos, int level) {

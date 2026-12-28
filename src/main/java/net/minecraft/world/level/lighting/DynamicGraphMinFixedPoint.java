@@ -1,9 +1,6 @@
 package net.minecraft.world.level.lighting;
 
-import it.unimi.dsi.fastutil.objects.Object2ByteMap;
-import it.unimi.dsi.fastutil.objects.Object2ByteOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 
 import net.minecraft.util.Mth;
@@ -13,43 +10,16 @@ import java.util.function.Predicate;
 public abstract class DynamicGraphMinFixedPoint<T> {
     private static final int NO_COMPUTED_LEVEL = 255;
     private final int levelCount;
-    private final ObjectLinkedOpenHashSet<T>[] queues;
-    private final Object2ByteMap<T> computedLevels;
+    private final LightUpdateQueue<T> pending;
     private int firstQueuedLevel;
     private volatile boolean hasWork;
 
-    @SuppressWarnings("unchecked")
     protected DynamicGraphMinFixedPoint(int pFirstQueuedLevel, final int pWidth, final int pHeight) {
         if (pFirstQueuedLevel >= 254) {
             throw new IllegalArgumentException("Level count must be < 254.");
         } else {
             this.levelCount = pFirstQueuedLevel;
-            this.queues = new ObjectLinkedOpenHashSet[pFirstQueuedLevel];
-
-            for (int i = 0; i < pFirstQueuedLevel; ++i) {
-                this.queues[i] =
-                        new ObjectLinkedOpenHashSet<>(pWidth, 0.5F) {
-                            private static final long serialVersionUID = 8964L;
-
-                            protected void rehash(int p_75611_) {
-                                if (p_75611_ > pWidth) {
-                                    super.rehash(p_75611_);
-                                }
-                            }
-                        };
-            }
-
-            this.computedLevels =
-                    new Object2ByteOpenHashMap<>(pHeight, 0.5F) {
-                        private static final long serialVersionUID = 8964L;
-
-                        protected void rehash(int p_75620_) {
-                            if (p_75620_ > pHeight) {
-                                super.rehash(p_75620_);
-                            }
-                        }
-                    };
-            this.computedLevels.defaultReturnValue((byte) -1);
+            this.pending = new LightUpdateQueue<>(pFirstQueuedLevel, Math.max(pWidth, pHeight), this::createQueuedKey);
             this.firstQueuedLevel = pFirstQueuedLevel;
         }
     }
@@ -72,7 +42,7 @@ public abstract class DynamicGraphMinFixedPoint<T> {
         this.firstQueuedLevel = pMaxLevel;
 
         for (int j = i + 1; j < pMaxLevel; ++j) {
-            if (!this.queues[j].isEmpty()) {
+            if (!this.pending.isEmpty(j)) {
                 this.firstQueuedLevel = j;
                 break;
             }
@@ -80,7 +50,7 @@ public abstract class DynamicGraphMinFixedPoint<T> {
     }
 
     protected void removeFromQueue(T p_75601_) {
-        int i = this.computedLevels.getByte(p_75601_) & 255;
+        int i = this.pending.level(p_75601_);
         if (i != 255) {
             int j = this.getLevel(p_75601_);
             int k = this.getKey(j, i);
@@ -91,23 +61,25 @@ public abstract class DynamicGraphMinFixedPoint<T> {
 
     public void removeIf(Predicate<T> pPredicate) {
         ObjectList<T> longlist = new ObjectArrayList<T>();
-        this.computedLevels
-                .keySet()
-                .forEach((T p_75586_) -> {
-                    if (pPredicate.test(p_75586_)) {
-                        longlist.add(p_75586_);
-                    }
-                });
+        for (int level = 0; level < this.levelCount; ++level) {
+            for (LightUpdateQueue.Entry<T> entry = this.pending.first(level); entry != null; entry = entry.next) {
+                if (pPredicate.test(entry.key)) longlist.add(entry.key);
+            }
+        }
         longlist.forEach((java.util.function.Consumer<T>) this::removeFromQueue);
     }
 
     private void dequeue(T pPos, int pLevel, int pMaxLevel, boolean pRemoveAll) {
-        if (pRemoveAll) {
-            this.computedLevels.removeByte(pPos);
+        LightUpdateQueue.Entry<T> entry = this.pending.get(pPos);
+        if (entry != null) {
+            if (pRemoveAll) {
+                this.pending.remove(entry);
+                this.pending.release(entry);
+            } else {
+                this.pending.unlink(entry);
+            }
         }
-
-        this.queues[pLevel].remove(pPos);
-        if (this.queues[pLevel].isEmpty() && this.firstQueuedLevel == pLevel) {
+        if (this.pending.isEmpty(pLevel) && this.firstQueuedLevel == pLevel) {
             this.checkFirstQueuedLevel(pMaxLevel);
         }
     }
@@ -117,13 +89,30 @@ public abstract class DynamicGraphMinFixedPoint<T> {
         return pos;
     }
 
+    /** The reusable key belongs exclusively to this entry, never to a caller. */
+    protected T queuedKey(T pos, T reusable) {
+        return this.queuedKey(pos);
+    }
+
+    protected boolean reuseQueuedKeys() {
+        return false;
+    }
+
+    /** Called during construction; overrides must not access subclass fields. */
+    protected T createQueuedKey() {
+        return null;
+    }
+
     private void enqueue(T pPos, int pLevelToSet, int pUpdateLevel) {
-        // Repeated propagation often updates an entry already in this queue.
-        // Reuse its owned key before freezing a mutable lookup cursor.
-        T queued = this.queues[pUpdateLevel].get(pPos);
-        pPos = queued != null ? queued : this.queuedKey(pPos);
-        this.computedLevels.put(pPos, (byte) pLevelToSet);
-        this.queues[pUpdateLevel].add(pPos);
+        LightUpdateQueue.Entry<T> entry = this.pending.get(pPos);
+        if (entry == null) {
+            entry = this.pending.acquire();
+            entry.key = this.queuedKey(pPos, entry.reusableKey);
+            if (this.reuseQueuedKeys()) entry.reusableKey = entry.key;
+            this.pending.insert(entry);
+        }
+        entry.level = pLevelToSet;
+        this.pending.enqueue(entry, pUpdateLevel);
         if (this.firstQueuedLevel > pUpdateLevel) {
             this.firstQueuedLevel = pUpdateLevel;
         }
@@ -134,7 +123,7 @@ public abstract class DynamicGraphMinFixedPoint<T> {
     }
 
     protected void checkEdge(T pFromPos, T pToPos, int pNewLevel, boolean pIsDecreasing) {
-        this.checkEdge(pFromPos, pToPos, pNewLevel, this.getLevel(pToPos), this.computedLevels.getByte(pToPos) & 255, pIsDecreasing);
+        this.checkEdge(pFromPos, pToPos, pNewLevel, this.getLevel(pToPos), this.pending.level(pToPos), pIsDecreasing);
         this.hasWork = this.firstQueuedLevel < this.levelCount;
     }
 
@@ -177,7 +166,7 @@ public abstract class DynamicGraphMinFixedPoint<T> {
             // Reject redundant edges before loading block states or shapes.
             int minimum = this.minimumLevelFromNeighbor(pFromPos, pToPos, pSourceLevel);
             if (minimum >= this.levelCount - 1) return;
-            int pending = this.computedLevels.getByte(pToPos) & 255;
+            int pending = this.pending.level(pToPos);
             if (pending != NO_COMPUTED_LEVEL && minimum >= pending) return;
             int current = this.getLevel(pToPos);
             if (minimum >= current && pending == NO_COMPUTED_LEVEL) return;
@@ -187,7 +176,7 @@ public abstract class DynamicGraphMinFixedPoint<T> {
             return;
         }
         int j = Mth.clamp(this.computeLevelFromNeighbor(pFromPos, pToPos, pSourceLevel), 0, this.levelCount - 1);
-        int i = this.computedLevels.getByte(pToPos) & 255;
+        int i = this.pending.level(pToPos);
         int k;
         boolean flag;
         if (i == 255) {
@@ -213,21 +202,28 @@ public abstract class DynamicGraphMinFixedPoint<T> {
         } else {
             while (this.firstQueuedLevel < this.levelCount && pToUpdateCount > 0) {
                 --pToUpdateCount;
-                ObjectLinkedOpenHashSet<T> longlinkedopenhashset = this.queues[this.firstQueuedLevel];
-                T i = longlinkedopenhashset.removeFirst();
-                int j = Mth.clamp(this.getLevel(i), 0, this.levelCount - 1);
-                if (longlinkedopenhashset.isEmpty()) {
-                    this.checkFirstQueuedLevel(this.levelCount);
-                }
+                LightUpdateQueue.Entry<T> entry = this.pending.first(this.firstQueuedLevel);
+                T i = entry.key;
+                this.pending.remove(entry);
+                // Keep the popped entry out of the pool until callbacks finish:
+                // propagation can enqueue new keys while still reading i.
+                try {
+                    int j = Mth.clamp(this.getLevel(i), 0, this.levelCount - 1);
+                    if (this.pending.isEmpty(this.firstQueuedLevel)) {
+                        this.checkFirstQueuedLevel(this.levelCount);
+                    }
 
-                int k = this.computedLevels.removeByte(i) & 255;
-                if (k < j) {
-                    this.setLevel(i, k);
-                    this.checkNeighborsAfterUpdate(i, k, true);
-                } else if (k > j) {
-                    this.enqueue(i, k, this.getKey(this.levelCount - 1, k));
-                    this.setLevel(i, this.levelCount - 1);
-                    this.checkNeighborsAfterUpdate(i, j, false);
+                    int k = entry.level;
+                    if (k < j) {
+                        this.setLevel(i, k);
+                        this.checkNeighborsAfterUpdate(i, k, true);
+                    } else if (k > j) {
+                        this.enqueue(i, k, this.getKey(this.levelCount - 1, k));
+                        this.setLevel(i, this.levelCount - 1);
+                        this.checkNeighborsAfterUpdate(i, j, false);
+                    }
+                } finally {
+                    this.pending.release(entry);
                 }
             }
 
@@ -237,7 +233,7 @@ public abstract class DynamicGraphMinFixedPoint<T> {
     }
 
     public int getQueueSize() {
-        return this.computedLevels.size();
+        return this.pending.size();
     }
 
     protected abstract boolean isSource(T pPos);

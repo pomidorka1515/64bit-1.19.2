@@ -2,10 +2,12 @@ package net.minecraft.world.level;
 
 import java.util.Arrays;
 import java.util.Iterator;
+import java.util.List;
 import java.util.NoSuchElementException;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Cursor3D;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -14,7 +16,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.SectorAABB;
 import net.minecraft.world.phys.SectorPhysicsOrigin;
-import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -39,7 +40,6 @@ public final class SectorBlockCollisions implements Iterator<VoxelShape>, AutoCl
     private CollisionContext context;
     private final Cursor3D cursor = new Cursor3D(0L, 0, 0L, -1L, -1, -1L);
     private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-    private VoxelShape localEntityShape;
     private CollisionGetter collisionGetter;
     private SectorPhysicsOrigin origin;
     private boolean onlySuffocatingBlocks;
@@ -50,12 +50,14 @@ public final class SectorBlockCollisions implements Iterator<VoxelShape>, AutoCl
     private boolean computing;
     private boolean leased;
     private final VoxelShape.TranslationPool translations = new VoxelShape.TranslationPool();
+    private VoxelShape[] hits = new VoxelShape[16];
+    private int hitCount;
     private SectorAABB rangeBox;
     private Int1088 minX, maxX, minZ, maxZ;
     private double localMinX, localMinZ;
     private int minY, maxY;
     // A validated sweep spans at most 65 blocks on either horizontal axis.
-    // Materialize addresses once per immutable box, not once per visited block.
+    // Materialize addresses once per horizontal block range, not per box identity.
     private final Int1088[] blockXs = new Int1088[65];
     private final Int1088[] blockZs = new Int1088[65];
     private final Int1088[] chunkXs = new Int1088[65];
@@ -113,11 +115,12 @@ public final class SectorBlockCollisions implements Iterator<VoxelShape>, AutoCl
         this.leased = false;
         this.done = true;
         this.next = null;
+        Arrays.fill(this.hits, 0, this.hitCount, null);
+        this.hitCount = 0;
         this.translations.clear();
         this.collisionGetter = null;
         this.context = null;
         this.localBox = null;
-        this.localEntityShape = null;
         this.origin = null;
         this.cachedChunk = null;
         Arrays.fill(this.chunks, null);
@@ -130,7 +133,6 @@ public final class SectorBlockCollisions implements Iterator<VoxelShape>, AutoCl
         this.collisionGetter = collisionGetter;
         this.origin = origin;
         this.localBox = localBox;
-        this.localEntityShape = null; // Air and full cubes do not need a voxelized query box.
         this.context = entity == null ? CollisionContext.empty() : CollisionContext.of(entity);
         this.onlySuffocatingBlocks = onlySuffocatingBlocks;
         this.invalidRangeReported = false;
@@ -144,14 +146,17 @@ public final class SectorBlockCollisions implements Iterator<VoxelShape>, AutoCl
 
         // Immutable bounds can be reused by repeated probes. This retains only
         // geometry, never a level/entity or a chunk lookup across operations.
-        if (this.rangeBox != exactBox) {
-            this.hasRangeCoordinates = false;
-            this.minX = exactBox.minBlockXForCollision();
-            this.maxX = exactBox.maxBlockXForCollision();
+        if (!exactBox.equals(this.rangeBox)) {
+            Int1088 newMinX = exactBox.minBlockXForCollision(), newMaxX = exactBox.maxBlockXForCollision();
+            Int1088 newMinZ = exactBox.minBlockZForCollision(), newMaxZ = exactBox.maxBlockZForCollision();
+            this.hasRangeCoordinates &= newMinX.equals(this.minX) && newMaxX.equals(this.maxX)
+                    && newMinZ.equals(this.minZ) && newMaxZ.equals(this.maxZ);
+            this.minX = newMinX;
+            this.maxX = newMaxX;
+            this.minZ = newMinZ;
+            this.maxZ = newMaxZ;
             this.minY = exactBox.minBlockYForCollision();
             this.maxY = exactBox.maxBlockYForCollision();
-            this.minZ = exactBox.minBlockZForCollision();
-            this.maxZ = exactBox.maxBlockZForCollision();
             this.rangeBox = exactBox;
         }
         Int1088 minX = this.minX, maxX = this.maxX, minZ = this.minZ, maxZ = this.maxZ;
@@ -270,9 +275,29 @@ public final class SectorBlockCollisions implements Iterator<VoxelShape>, AutoCl
         return shape;
     }
 
-    private VoxelShape queryShape() {
-        if (this.localEntityShape == null) this.localEntityShape = Shapes.create(this.localBox);
-        return this.localEntityShape;
+    private boolean overlapsQuery(VoxelShape shape) {
+        return shape.intersects(this.localBox.minX, this.localBox.minY, this.localBox.minZ,
+                this.localBox.maxX, this.localBox.maxY, this.localBox.maxZ);
+    }
+
+    /** Materialize once while leased, then revisit in entity-before-block order for each axis. */
+    public void collect(List<VoxelShape> entityShapes) {
+        for (int i = 0; i < entityShapes.size(); ++i) this.addHit(entityShapes.get(i));
+        while (this.hasNext()) this.addHit(this.next());
+    }
+
+    private void addHit(VoxelShape shape) {
+        if (this.hitCount == this.hits.length) this.hits = Arrays.copyOf(this.hits, this.hitCount * 2);
+        this.hits[this.hitCount++] = shape;
+    }
+
+    public double collide(Direction.Axis axis, double minX, double minY, double minZ,
+            double maxX, double maxY, double maxZ, double delta) {
+        for (int i = 0; i < this.hitCount; ++i) {
+            if (Math.abs(delta) < 1.0E-7D) return 0.0D;
+            delta = this.hits[i].collide(axis, minX, minY, minZ, maxX, maxY, maxZ, delta);
+        }
+        return delta;
     }
 
     private VoxelShape translate(VoxelShape shape, double x, double y, double z) {
@@ -333,7 +358,7 @@ public final class SectorBlockCollisions implements Iterator<VoxelShape>, AutoCl
                 VoxelShape localShape = this.translate(Shapes.block(), localX, localY, localZ);
                 if (this.localBox.intersects(localX, localY, localZ,
                             localX + 1.0D, localY + 1.0D, localZ + 1.0D)
-                        && Shapes.joinIsNotEmpty(localShape, this.queryShape(), BooleanOp.AND)) {
+                        && this.overlapsQuery(localShape)) {
                     return localShape;
                 }
                 continue;
@@ -363,7 +388,7 @@ public final class SectorBlockCollisions implements Iterator<VoxelShape>, AutoCl
                 continue;
             }
             VoxelShape localShape = this.translate(shape, localX, localY, localZ);
-            if (!Shapes.joinIsNotEmpty(localShape, this.queryShape(), BooleanOp.AND)) {
+            if (!this.overlapsQuery(localShape)) {
                 continue;
             }
             return localShape;

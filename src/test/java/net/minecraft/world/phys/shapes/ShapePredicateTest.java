@@ -11,6 +11,27 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ShapePredicateTest {
     @Test
+    void primitiveOverlapAndAxisResolutionMatchBoxReference() {
+        Random random = new Random(981122);
+        for (int i = 0; i < 5000; ++i) {
+            VoxelShape shape = Shapes.or(randomBox(random), randomBox(random));
+            if ((i & 1) == 0) shape = shape.move(-0.25, 1, 0.5);
+            double x = random.nextInt(17) / 8.0 - 0.5;
+            double y = random.nextInt(17) / 8.0;
+            double z = random.nextInt(17) / 8.0 - 0.5;
+            double perturb = new double[] {0, 0.5E-7, -0.5E-7, 2E-7}[i & 3];
+            var box = new net.minecraft.world.phys.AABB(x + perturb, y, z, x + 0.5, y + 0.75, z + 0.25);
+            assertEquals(Shapes.joinIsNotEmpty(shape, Shapes.create(box), BooleanOp.AND),
+                    shape.intersects(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ), "query " + i);
+            for (Direction.Axis axis : Direction.Axis.values()) {
+                double delta = random.nextDouble() * 4 - 2;
+                assertEquals(shape.collide(axis, box, delta), shape.collide(axis,
+                        box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, delta));
+            }
+        }
+    }
+
+    @Test
     void predicatesMatchConstructiveReference() {
         Random random = new Random(310719);
         List<VoxelShape> shapes = new ArrayList<>();

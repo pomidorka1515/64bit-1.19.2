@@ -269,11 +269,56 @@ public abstract class VoxelShape {
         }
     }
 
+    /** Allocation-free equivalent of intersecting this shape with a voxelized query box. */
+    public boolean intersects(double minX, double minY, double minZ,
+            double maxX, double maxY, double maxZ) {
+        if (this.isEmpty() || maxX - minX < 1.0E-7D || maxY - minY < 1.0E-7D
+                || maxZ - minZ < 1.0E-7D) return false;
+        int bx = Shapes.findBits(minX, maxX), by = Shapes.findBits(minY, maxY), bz = Shapes.findBits(minZ, maxZ);
+        boolean cube = bx >= 0 && by >= 0 && bz >= 0;
+        if (cube) {
+            minX = Math.round(minX * (1 << bx)) / (double) (1 << bx);
+            maxX = Math.round(maxX * (1 << bx)) / (double) (1 << bx);
+            minY = Math.round(minY * (1 << by)) / (double) (1 << by);
+            maxY = Math.round(maxY * (1 << by)) / (double) (1 << by);
+            minZ = Math.round(minZ * (1 << bz)) / (double) (1 << bz);
+            maxZ = Math.round(maxZ * (1 << bz)) / (double) (1 << bz);
+        }
+        double epsilon = cube && this instanceof CubeVoxelShape ? 0.0D : 1.0E-7D;
+        for (int x = 0; x < this.shape.xSize; ++x) {
+            if (this.get(Direction.Axis.X, x + 1) <= minX + epsilon
+                    || this.get(Direction.Axis.X, x) >= maxX - epsilon) continue;
+            for (int y = 0; y < this.shape.ySize; ++y) {
+                if (this.get(Direction.Axis.Y, y + 1) <= minY + epsilon
+                        || this.get(Direction.Axis.Y, y) >= maxY - epsilon) continue;
+                for (int z = 0; z < this.shape.zSize; ++z) {
+                    if (this.get(Direction.Axis.Z, z + 1) > minZ + epsilon
+                            && this.get(Direction.Axis.Z, z) < maxZ - epsilon
+                            && this.shape.isFull(x, y, z)) return true;
+                }
+            }
+        }
+        return false;
+    }
+
     public double collide(Direction.Axis pMovementAxis, AABB pCollisionBox, double pDesiredOffset) {
         return this.collideX(AxisCycle.between(pMovementAxis, Direction.Axis.X), pCollisionBox, pDesiredOffset);
     }
 
     protected double collideX(AxisCycle pMovementAxis, AABB pCollisionBox, double pDesiredOffset) {
+        return this.collideX(pMovementAxis, pCollisionBox.minX, pCollisionBox.minY, pCollisionBox.minZ,
+                pCollisionBox.maxX, pCollisionBox.maxY, pCollisionBox.maxZ, pDesiredOffset);
+    }
+
+    /** Resolves against primitive local bounds without constructing a translated AABB. */
+    public double collide(Direction.Axis axis, double minX, double minY, double minZ,
+            double maxX, double maxY, double maxZ, double offset) {
+        return this.collideX(AxisCycle.between(axis, Direction.Axis.X),
+                minX, minY, minZ, maxX, maxY, maxZ, offset);
+    }
+
+    private double collideX(AxisCycle pMovementAxis, double minX, double minY, double minZ,
+            double maxX, double maxY, double maxZ, double pDesiredOffset) {
         if (this.isEmpty()) {
             return pDesiredOffset;
         } else if (Math.abs(pDesiredOffset) < 1.0E-7D) {
@@ -283,14 +328,14 @@ public abstract class VoxelShape {
             Direction.Axis direction$axis = axiscycle.cycle(Direction.Axis.X);
             Direction.Axis direction$axis1 = axiscycle.cycle(Direction.Axis.Y);
             Direction.Axis direction$axis2 = axiscycle.cycle(Direction.Axis.Z);
-            double d0 = pCollisionBox.max(direction$axis);
-            double d1 = pCollisionBox.min(direction$axis);
+            double d0 = direction$axis.choose(maxX, maxY, maxZ);
+            double d1 = direction$axis.choose(minX, minY, minZ);
             int i = this.findIndex(direction$axis, d1 + 1.0E-7D);
             int j = this.findIndex(direction$axis, d0 - 1.0E-7D);
-            int k = Math.max(0, this.findIndex(direction$axis1, pCollisionBox.min(direction$axis1) + 1.0E-7D));
-            int l = Math.min(this.shape.getSize(direction$axis1), this.findIndex(direction$axis1, pCollisionBox.max(direction$axis1) - 1.0E-7D) + 1);
-            int i1 = Math.max(0, this.findIndex(direction$axis2, pCollisionBox.min(direction$axis2) + 1.0E-7D));
-            int j1 = Math.min(this.shape.getSize(direction$axis2), this.findIndex(direction$axis2, pCollisionBox.max(direction$axis2) - 1.0E-7D) + 1);
+            int k = Math.max(0, this.findIndex(direction$axis1, direction$axis1.choose(minX, minY, minZ) + 1.0E-7D));
+            int l = Math.min(this.shape.getSize(direction$axis1), this.findIndex(direction$axis1, direction$axis1.choose(maxX, maxY, maxZ) - 1.0E-7D) + 1);
+            int i1 = Math.max(0, this.findIndex(direction$axis2, direction$axis2.choose(minX, minY, minZ) + 1.0E-7D));
+            int j1 = Math.min(this.shape.getSize(direction$axis2), this.findIndex(direction$axis2, direction$axis2.choose(maxX, maxY, maxZ) - 1.0E-7D) + 1);
             int k1 = this.shape.getSize(direction$axis);
             if (pDesiredOffset > 0.0D) {
                 for (int l1 = j + 1; l1 < k1; ++l1) {

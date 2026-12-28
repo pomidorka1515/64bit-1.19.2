@@ -1041,25 +1041,26 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         boolean zBlocked = movement.z != resolved.z;
         boolean canStep = this.onGround || yBlocked && movement.y < 0.0D;
         if (this.maxUpStep > 0.0F && canStep && (xBlocked || zBlocked)) {
-            Vec3 raised = this.collideSectorBoundingBox(new Vec3(movement.x, (double) this.maxUpStep, movement.z),
+            Vec3 raised = this.collideSectorBoundingBox(movement.x, (double) this.maxUpStep, movement.z,
                     exactBox, localBox, origin);
             SectorAABB horizontalBox = exactBox.expandTowards(movement.x, 0.0D, movement.z);
-            Vec3 step = this.collideSectorBoundingBox(new Vec3(0.0D, (double) this.maxUpStep, 0.0D),
+            Vec3 step = this.collideSectorBoundingBox(0.0D, (double) this.maxUpStep, 0.0D,
                     horizontalBox, horizontalBox.toLocalAABB(origin), origin);
             if (step.y < (double) this.maxUpStep) {
                 // Vanilla tests the horizontal leg from the original box moved by the
                 // vertical step. Using horizontalBox here expands the player twice and
                 // changes wall/step contact behavior, especially against a two-block wall.
                 SectorAABB steppedBox = exactBox.move(step.x, step.y, step.z);
-                Vec3 across = this.collideSectorBoundingBox(new Vec3(movement.x, 0.0D, movement.z),
+                Vec3 across = this.collideSectorBoundingBox(movement.x, 0.0D, movement.z,
                                           steppedBox, steppedBox.toLocalAABB(origin), origin)
                                       .add(step);
                 if (across.horizontalDistanceSqr() > raised.horizontalDistanceSqr())
                     raised = across;
             }
             if (raised.horizontalDistanceSqr() > resolved.horizontalDistanceSqr()) {
-                return raised.add(this.collideSectorBoundingBox(new Vec3(0.0D, -raised.y + movement.y, 0.0D),
-                        exactBox.move(raised.x, raised.y, raised.z), exactBox.move(raised.x, raised.y, raised.z).toLocalAABB(origin), origin));
+                SectorAABB raisedBox = exactBox.move(raised.x, raised.y, raised.z);
+                return raised.add(this.collideSectorBoundingBox(0.0D, -raised.y + movement.y, 0.0D,
+                        raisedBox, raisedBox.toLocalAABB(origin), origin));
             }
         }
         return resolved;
@@ -1067,12 +1068,16 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     private Vec3 collideSectorBoundingBox(Vec3 movement, SectorAABB exactBox, AABB localBox,
             SectorPhysicsOrigin origin) {
-        if (movement.lengthSqr() == 0.0D)
-            return movement;
-        SectorAABB sweptBox = exactBox.expandTowards(movement.x, movement.y, movement.z);
-        AABB sweptLocalBox = localBox.expandTowards(movement);
+        return this.collideSectorBoundingBox(movement.x, movement.y, movement.z, exactBox, localBox, origin);
+    }
+
+    private Vec3 collideSectorBoundingBox(double x, double y, double z, SectorAABB exactBox, AABB localBox,
+            SectorPhysicsOrigin origin) {
+        if (x == 0.0D && y == 0.0D && z == 0.0D) return Vec3.ZERO;
+        SectorAABB sweptBox = exactBox.expandTowards(x, y, z);
+        AABB sweptLocalBox = localBox.expandTowards(x, y, z);
         List<VoxelShape> entityShapes = this.level.getSectorEntityCollisions(this, sweptBox, sweptLocalBox, origin);
-        return collideSectorBoundingBox(this, movement, exactBox, localBox, this.level, entityShapes, origin);
+        return collideSectorSweep(this, x, y, z, localBox, this.level, entityShapes, origin, sweptBox, sweptLocalBox);
     }
 
     private Vec3 collide(Vec3 pVec) {
@@ -1109,15 +1114,40 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     public static Vec3 collideSectorBoundingBox(@Nullable Entity entity, Vec3 movement, SectorAABB exactBox,
             AABB localBox, Level level, List<VoxelShape> entityShapes,
             SectorPhysicsOrigin origin) {
-        ImmutableList.Builder<VoxelShape> builder = ImmutableList.builderWithExpectedSize(entityShapes.size() + 1);
-        if (!entityShapes.isEmpty()) {
-            builder.addAll(entityShapes);
-        }
+        return collideSectorSweep(entity, movement.x, movement.y, movement.z, localBox, level, entityShapes, origin,
+                exactBox.expandTowards(movement.x, movement.y, movement.z), localBox.expandTowards(movement));
+    }
+
+    private static Vec3 collideSectorSweep(@Nullable Entity entity, double x, double y, double z, AABB localBox,
+            Level level, List<VoxelShape> entityShapes, SectorPhysicsOrigin origin,
+            SectorAABB sweptBox, AABB sweptLocalBox) {
         try (var collisions = net.minecraft.world.level.SectorBlockCollisions.acquire(level, entity,
-                exactBox.expandTowards(movement.x, movement.y, movement.z),
-                localBox.expandTowards(movement), origin, false)) {
-            builder.addAll(collisions);
-            return collideWithShapes(movement, localBox, builder.build(), true);
+                sweptBox, sweptLocalBox, origin, false)) {
+            collisions.collect(entityShapes);
+            double minX = localBox.minX, minY = localBox.minY, minZ = localBox.minZ;
+            double maxX = localBox.maxX, maxY = localBox.maxY, maxZ = localBox.maxZ;
+            if (y != 0.0D) {
+                y = collisions.collide(Direction.Axis.Y, minX, minY, minZ, maxX, maxY, maxZ, y);
+                minY += y;
+                maxY += y;
+            }
+            boolean zFirst = Math.abs(x) < Math.abs(z);
+            if (zFirst && z != 0.0D) {
+                z = safeCollisionDelta(z, collisions.collide(Direction.Axis.Z, minX, minY, minZ, maxX, maxY, maxZ, z));
+                minZ += z;
+                maxZ += z;
+            }
+            if (x != 0.0D) {
+                x = safeCollisionDelta(x, collisions.collide(Direction.Axis.X, minX, minY, minZ, maxX, maxY, maxZ, x));
+                if (!zFirst) {
+                    minX += x;
+                    maxX += x;
+                }
+            }
+            if (!zFirst && z != 0.0D) {
+                z = safeCollisionDelta(z, collisions.collide(Direction.Axis.Z, minX, minY, minZ, maxX, maxY, maxZ, z));
+            }
+            return x == 0.0D && y == 0.0D && z == 0.0D ? Vec3.ZERO : new Vec3(x, y, z);
         }
     }
 

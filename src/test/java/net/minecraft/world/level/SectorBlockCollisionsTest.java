@@ -29,6 +29,26 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class SectorBlockCollisionsTest {
+    @Test
+    void reconstructedRangesReuseCoordinatesAndVerticalChangesKeepHorizontalAddresses() throws Exception {
+        Int1088 x = Int1088.ONE.shiftLeftSaturated(1024).subtractSaturated(Int1088.ONE);
+        SingleBlockCollisionGetter level = new SingleBlockCollisionGetter(new BlockPos(x, 64, x));
+        SectorPhysicsOrigin origin = new SectorPhysicsOrigin(x, 64, x);
+        var field = SectorBlockCollisions.class.getDeclaredField("blockXs");
+        field.setAccessible(true);
+        Int1088[] previous = null;
+        for (double y : new double[] {64, 64, 64.25, 65}) {
+            SectorAABB box = SectorAABB.around(SectorVec3.fromBlockAndFraction(x, 0.5, y, x, 0.5), 0.6, 1.8);
+            try (var collisions = SectorBlockCollisions.acquire(level, null, box, box.toLocalAABB(origin), origin, false)) {
+                Int1088[] coordinates = (Int1088[]) field.get(collisions);
+                if (previous != null) {
+                    for (int i = 0; i < previous.length; ++i) assertSame(previous[i], coordinates[i]);
+                }
+                previous = coordinates.clone();
+            }
+        }
+    }
+
     @BeforeAll
     static void bootstrapMinecraft() {
         SharedConstants.tryDetectVersion();

@@ -22,6 +22,102 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PalettedContainerTest {
+    private static volatile Object packedSink;
+
+    @Test
+    void packingCoalescesDuplicateNetworkPaletteValuesInFirstUseOrder() {
+        Fixture fixture = new Fixture(PalettedContainer.Strategy.SECTION_STATES);
+        Object first = fixture.registry.byId(7);
+        Object second = fixture.registry.byId(19);
+        int[] ids = new int[4096];
+        for (int i = 0; i < ids.length; ++i) ids[i] = i % 3;
+        PalettedContainer<Object> source = new PalettedContainer<>(fixture.registry, fixture.strategy,
+                fixture.strategy.getConfiguration(fixture.registry, 4),
+                new net.minecraft.util.SimpleBitStorage(4, ids.length, ids), List.of(first, second, first));
+        var packed = source.pack(fixture.registry, fixture.strategy);
+        assertEquals(List.of(first, second), packed.paletteEntries());
+        int[] decoded = new int[ids.length];
+        new net.minecraft.util.SimpleBitStorage(4, ids.length, packed.storage().orElseThrow().toArray()).unpack(decoded);
+        for (int i = 0; i < decoded.length; ++i) assertEquals(i % 3 == 1 ? 1 : 0, decoded[i]);
+    }
+
+    @Test
+    void packingAllocationAndCpuComparedWithOriginalAlgorithm() {
+        var memory = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+        org.junit.jupiter.api.Assumptions.assumeTrue(memory.isThreadAllocatedMemorySupported());
+        memory.setThreadAllocatedMemoryEnabled(true);
+        for (PalettedContainer.Strategy strategy : strategies()) {
+            Fixture fixture = new Fixture(strategy);
+            for (int entries : new int[] {1, 8, 33, 300}) {
+                if (entries > strategy.size()) continue;
+                PalettedContainer<Object> source = fixture.filled(fixture.values(entries, 91));
+                FriendlyByteBuf wire = new FriendlyByteBuf(Unpooled.wrappedBuffer(write(source)));
+                int runtimeBits = wire.readByte();
+                Palette<Object> palette = strategy.<Object>getConfiguration(fixture.registry, runtimeBits)
+                        .factory().create(runtimeBits, fixture.registry, (bits, value) -> 0, List.of());
+                palette.read(wire);
+                net.minecraft.util.BitStorage storage = runtimeBits == 0
+                        ? new net.minecraft.util.ZeroBitStorage(strategy.size())
+                        : new net.minecraft.util.SimpleBitStorage(runtimeBits, strategy.size());
+                wire.readLongArray(storage.getRaw());
+                wire.release();
+                Runnable oldPack = () -> {
+                    HashMapPalette<Object> compact = new HashMapPalette<>(fixture.registry, storage.getBits(), (bits, value) -> 0);
+                    int[] values = new int[strategy.size()];
+                    storage.unpack(values);
+                    int previous = -1, mapped = -1;
+                    for (int i = 0; i < values.length; ++i) {
+                        int id = values[i];
+                        if (id != previous) {
+                            previous = id;
+                            mapped = compact.idFor(palette.valueFor(id));
+                        }
+                        values[i] = mapped;
+                    }
+                    int bits = strategy.calculateBitsForSerialization(fixture.registry, compact.getSize());
+                    var raw = bits == 0 ? java.util.Optional.<java.util.stream.LongStream>empty()
+                            : java.util.Optional.of(Arrays.stream(new net.minecraft.util.SimpleBitStorage(bits, strategy.size(), values).getRaw()));
+                    packedSink = new PalettedContainerRO.PackedData<>(compact.getEntries(), raw);
+                };
+                Runnable newPack = () -> packedSink = source.pack(fixture.registry, strategy);
+                for (int i = 0; i < 4000; ++i) { oldPack.run(); newPack.run(); }
+                double[] oldResult = measurePacking(oldPack, memory);
+                double[] newResult = measurePacking(newPack, memory);
+                assertTrue(newResult[1] < oldResult[1], "allocation regression");
+                System.out.printf("pack size=%d entries=%d: old %.0f ns %.0f B; new %.0f ns %.0f B%n",
+                        strategy.size(), entries, oldResult[0], oldResult[1], newResult[0], newResult[1]);
+            }
+        }
+    }
+
+    private static double[] measurePacking(Runnable action, com.sun.management.ThreadMXBean memory) {
+        long thread = Thread.currentThread().getId();
+        double best = Double.POSITIVE_INFINITY;
+        long bytes = 0;
+        for (int sample = 0; sample < 5; ++sample) {
+            long before = memory.getThreadAllocatedBytes(thread);
+            long start = System.nanoTime();
+            for (int i = 0; i < 2000; ++i) action.run();
+            best = Math.min(best, (System.nanoTime() - start) / 2000.0);
+            bytes = memory.getThreadAllocatedBytes(thread) - before;
+        }
+        return new double[] {best, bytes / 2000.0};
+    }
+
+    @Test
+    void pendingPackedStreamsAndPalettesSurviveFurtherPacksAndMutations() {
+        for (PalettedContainer.Strategy strategy : strategies()) {
+            Fixture fixture = new Fixture(strategy);
+            PalettedContainer<Object> source = fixture.filled(fixture.values(8, 91));
+            var pending = source.pack(fixture.registry, strategy);
+            var expected = source.pack(fixture.registry, strategy);
+            fixture.fill(source, fixture.values(1, 7));
+            source.pack(fixture.registry, strategy);
+            assertEquals(expected.paletteEntries(), pending.paletteEntries());
+            assertArrayEquals(expected.storage().orElseThrow().toArray(), pending.storage().orElseThrow().toArray());
+        }
+    }
+
     @Test
     void randomUpdatesCountsAndDistinctValuesMatchArrayAcrossPaletteGrowth() {
         Random random = new Random(0x50414C45545445L);

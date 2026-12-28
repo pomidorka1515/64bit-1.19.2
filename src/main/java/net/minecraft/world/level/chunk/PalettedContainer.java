@@ -7,6 +7,7 @@ import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArraySet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -17,6 +18,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.IdMap;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.BitStorage;
+import net.minecraft.util.CrudeIncrementalIntIdentityHashBiMap;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.util.SimpleBitStorage;
@@ -25,9 +27,14 @@ import net.minecraft.util.ZeroBitStorage;
 
 public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainerRO<T> {
     private static final int MIN_PALETTE_BITS = 0;
-    private final PaletteResize<T> dummyPaletteResize = (p_238275_, p_238276_) -> {
-        return 0;
-    };
+    private static final ThreadLocal<PackingScratch> PACKING_SCRATCH = ThreadLocal.withInitial(PackingScratch::new);
+
+    private static final class PackingScratch {
+        int[] values = new int[4096];
+        int[] remap = new int[256];
+        final CrudeIncrementalIntIdentityHashBiMap<Object> ids = CrudeIncrementalIntIdentityHashBiMap.create(256);
+        boolean inUse;
+    }
     private final IdMap<T> registry;
     private volatile PalettedContainer.Data<T> data;
     private final PalettedContainer.Strategy strategy;
@@ -170,7 +177,8 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
             int i = pBuffer.readByte();
             PalettedContainer.Data<T> data = this.createOrReuseData(this.data, i);
             data.palette.read(pBuffer);
-            pBuffer.readLongArray(data.storage.getRaw());
+            if (data.storage instanceof SimpleBitStorage simple) simple.readRaw(pBuffer);
+            else pBuffer.readLongArray(data.storage.getRaw());
             this.data = data;
         } finally {
             this.release();
@@ -216,7 +224,7 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
                     });
                     bitstorage = new SimpleBitStorage(configuration.bits(), i, aint);
                 } else {
-                    bitstorage = new SimpleBitStorage(configuration.bits(), i, along);
+                    bitstorage = SimpleBitStorage.ofOwned(configuration.bits(), i, along);
                 }
             } catch (SimpleBitStorage.InitializationException simplebitstorage$initializationexception) {
                 return DataResult.error("Failed to read PalettedContainer: " + simplebitstorage$initializationexception.getMessage());
@@ -228,17 +236,42 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
 
     public PalettedContainerRO.PackedData<T> pack(IdMap<T> p_188065_, PalettedContainer.Strategy p_188066_) {
         this.acquire();
-
-        PalettedContainerRO.PackedData palettedcontainerro$packeddata;
+        PackingScratch scratch = PACKING_SCRATCH.get();
+        // Registry/strategy implementations may reenter packing on this thread.
+        if (scratch.inUse) scratch = new PackingScratch();
+        scratch.inUse = true;
         try {
-            HashMapPalette<T> hashmappalette = new HashMapPalette<>(p_188065_, this.data.storage.getBits(), this.dummyPaletteResize);
+            Data<T> data = this.data;
+            if (data.palette.getSize() == 1) {
+                return new PalettedContainerRO.PackedData<>(List.of(data.palette.valueFor(0)), Optional.empty());
+            }
             int i = p_188066_.size();
-            int[] aint = new int[i];
-            this.data.storage.unpack(aint);
-            swapPalette(aint, (p_198178_) -> {
-                return hashmappalette.idFor(this.data.palette.valueFor(p_198178_));
-            });
-            int j = p_188066_.calculateBitsForSerialization(p_188065_, hashmappalette.getSize());
+            if (scratch.values.length < i) scratch.values = new int[i];
+            int paletteSize = data.palette.getSize();
+            if (scratch.remap.length < paletteSize) scratch.remap = new int[paletteSize];
+            Arrays.fill(scratch.remap, 0, paletteSize, -1);
+            int[] aint = scratch.values;
+            data.storage.unpack(aint);
+            List<T> entries = new ArrayList<>(Math.min(paletteSize, 16));
+            for (int index = 0; index < i; ++index) {
+                int oldId = aint[index];
+                int id = scratch.remap[oldId];
+                if (id == -1) {
+                    T value = data.palette.valueFor(oldId);
+                    // Also coalesce duplicate values in palettes read from the network.
+                    int existing = scratch.ids.getId(value);
+                    if (existing == -1) {
+                        id = entries.size();
+                        entries.add(value);
+                        scratch.ids.add(value);
+                    } else {
+                        id = existing;
+                    }
+                    scratch.remap[oldId] = id;
+                }
+                aint[index] = id;
+            }
+            int j = p_188066_.calculateBitsForSerialization(p_188065_, entries.size());
             Optional<LongStream> optional;
             if (j != 0) {
                 SimpleBitStorage simplebitstorage = new SimpleBitStorage(j, i, aint);
@@ -247,12 +280,12 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
                 optional = Optional.empty();
             }
 
-            palettedcontainerro$packeddata = new PalettedContainerRO.PackedData<>(hashmappalette.getEntries(), optional);
+            return new PalettedContainerRO.PackedData<>(entries, optional);
         } finally {
+            scratch.ids.clear();
+            scratch.inUse = false;
             this.release();
         }
-
-        return palettedcontainerro$packeddata;
     }
 
     private static <T> void swapPalette(int[] pBits, IntUnaryOperator pOperator) {

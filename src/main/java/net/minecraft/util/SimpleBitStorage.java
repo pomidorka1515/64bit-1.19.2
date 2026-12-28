@@ -137,6 +137,19 @@ public class SimpleBitStorage implements BitStorage {
         return this.data;
     }
 
+    /** Takes ownership of an array produced solely for this storage. Do not retain it. */
+    public static SimpleBitStorage ofOwned(int bits, int size, long[] data) {
+        SimpleBitStorage storage = new SimpleBitStorage(bits, size, data);
+        storage.exposed = false;
+        return storage;
+    }
+
+    /** Fill in place without permanently exposing the array and disabling snapshot sharing. */
+    public void readRaw(net.minecraft.network.FriendlyByteBuf buffer) {
+        this.ensureWritable();
+        buffer.readLongArray(this.data);
+    }
+
     private void ensureWritable() {
         if (this.shared) {
             this.data = this.data.clone();

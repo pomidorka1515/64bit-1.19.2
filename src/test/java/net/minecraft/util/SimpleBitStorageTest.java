@@ -10,6 +10,32 @@ class SimpleBitStorageTest {
     private static volatile BitStorage snapshotSink;
 
     @Test
+    void ownedLoadsAndNetworkReadsKeepSnapshotsShareable() {
+        var memory = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+        org.junit.jupiter.api.Assumptions.assumeTrue(memory.isThreadAllocatedMemorySupported());
+        memory.setThreadAllocatedMemoryEnabled(true);
+        SimpleBitStorage source = SimpleBitStorage.ofOwned(4, 4096, new long[256]);
+        var buffer = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+        try {
+            long[] replacement = new long[256];
+            replacement[0] = 1;
+            buffer.writeLongArray(replacement);
+            BitStorage before = source.copy();
+            source.readRaw(buffer);
+            assertEquals(0, before.get(0));
+            assertEquals(1, source.get(0));
+            for (int i = 0; i < 20000; ++i) snapshotSink = source.copy();
+            long thread = Thread.currentThread().getId();
+            long start = memory.getThreadAllocatedBytes(thread);
+            for (int i = 0; i < 10000; ++i) snapshotSink = source.copy();
+            long allocated = memory.getThreadAllocatedBytes(thread) - start;
+            assertTrue(allocated < 128L * 10000, "loaded snapshots allocated " + allocated);
+        } finally {
+            buffer.release();
+        }
+    }
+
+    @Test
     void sharedSnapshotsDetachOnBothWritersAndRawExposure() {
         for (int bits = 1; bits <= 32; ++bits) {
             SimpleBitStorage source = new SimpleBitStorage(bits, 4096);

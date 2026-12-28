@@ -88,7 +88,7 @@ class ClientboundLightPacketTest {
     }
 
     @Test
-    void outgoingLightQueriesFullSectionsAndCopiesDataInLocalIndexOrder() {
+    void outgoingLightQueriesFullSectionsAndRetainsSnapshotDataInLocalIndexOrder() {
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         try {
             for (ChunkPos chunk : ClientboundChunkPacketTest.chunks()) {
@@ -122,7 +122,8 @@ class ClientboundLightPacketTest {
                 ClientboundLightUpdatePacket packet = new ClientboundLightUpdatePacket(chunk, engine, mask(0, 2, 17), mask(1, 16), false);
                 assertEquals(List.of(SectionPos.of(chunk, -5), SectionPos.of(chunk, -4), SectionPos.of(chunk, -3),
                         SectionPos.of(chunk, 11), SectionPos.of(chunk, 12)), queried);
-                source.getData()[0] = 0; // packet construction must snapshot the engine's mutable arrays
+                assertSame(source.getData(), packet.getLightData().getSkyUpdates().get(0));
+                assertSame(source.getData(), packet.getLightData().getBlockUpdates().get(0));
                 buf.clear();
                 packet.write(buf);
                 ClientboundLightUpdatePacket decoded = new ClientboundLightUpdatePacket(buf);

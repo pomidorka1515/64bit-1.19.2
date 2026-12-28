@@ -80,6 +80,7 @@ public class WorldGenRegion implements WorldGenLevel {
     private final BiomeManager biomeManager;
     private final ChunkPos firstPos;
     private final ChunkPos lastPos;
+    private final BlockLookup blockLookup;
     private final StructureManager structureManager;
     private final ChunkStatus generatingStatus;
     private final int writeRadiusCutoff;
@@ -106,6 +107,7 @@ public class WorldGenRegion implements WorldGenLevel {
             this.biomeManager = new BiomeManager(this, BiomeManager.obfuscateSeed(this.seed));
             this.firstPos = pCache.get(0).getPos();
             this.lastPos = pCache.get(pCache.size() - 1).getPos();
+            this.blockLookup = new BlockLookup(this.center.getPos(), this.firstPos, this.lastPos, this.size);
             this.structureManager = pLevel.structureManager().forWorldGenRegion(this);
         }
     }
@@ -187,19 +189,50 @@ public class WorldGenRegion implements WorldGenLevel {
 
     @Override
     public ChunkAccess getChunk(BlockPos pos) {
+        int index = this.blockLookup.index(pos);
+        if (index >= 0) return this.cache.get(index);
         return this.getChunk(pos.getX().shiftRight(4), pos.getZ().shiftRight(4), ChunkStatus.EMPTY, true);
     }
 
     public BlockState getBlockState(BlockPos pPos) {
-        Int1088 x = pPos.getX().shiftRight(4), z = pPos.getZ().shiftRight(4);
-        return this.hasChunk(x, z) ? this.getChunk(x, z, ChunkStatus.EMPTY, true).getBlockState(pPos)
+        int index = this.blockLookup.index(pPos);
+        return index >= 0 ? this.cache.get(index).getBlockState(pPos)
                 : Blocks.VOID_AIR.defaultBlockState();
     }
 
     public FluidState getFluidState(BlockPos pPos) {
-        Int1088 x = pPos.getX().shiftRight(4), z = pPos.getZ().shiftRight(4);
-        return this.hasChunk(x, z) ? this.getChunk(x, z, ChunkStatus.EMPTY, true).getFluidState(pPos)
+        int index = this.blockLookup.index(pPos);
+        return index >= 0 ? this.cache.get(index).getFluidState(pPos)
                 : Fluids.EMPTY.defaultFluidState();
+    }
+
+    /** Precomputed once per region; block/feature probes never materialize shifted coordinates.
+     * Bounds remain full width. Edge duplicates select the slot nearest the center,
+     * just like getChunkIndex, rather than the first occurrence in the cache.
+     */
+    static final class BlockLookup {
+        private final Int1088 minX, maxX, minZ, maxZ;
+        private final long spanX, spanZ;
+        private final int size, offsetX, offsetZ;
+
+        BlockLookup(ChunkPos center, ChunkPos first, ChunkPos last, int size) {
+            this.minX = first.getMinBlockX();
+            this.maxX = last.getMaxBlockX();
+            this.minZ = first.getMinBlockZ();
+            this.maxZ = last.getMaxBlockZ();
+            this.spanX = WorldBounds.signedDifferenceAsLong(this.maxX, this.minX) + 1;
+            this.spanZ = WorldBounds.signedDifferenceAsLong(this.maxZ, this.minZ) + 1;
+            this.size = size;
+            this.offsetX = size / 2 - (int) WorldBounds.signedDifferenceAsLong(center.x(), first.x());
+            this.offsetZ = size / 2 - (int) WorldBounds.signedDifferenceAsLong(center.z(), first.z());
+        }
+
+        int index(BlockPos pos) {
+            int x = pos.xSectionIndex(this.minX, this.maxX, this.spanX);
+            if (x < 0) return -1;
+            int z = pos.zSectionIndex(this.minZ, this.maxZ, this.spanZ);
+            return z < 0 ? -1 : x + this.offsetX + (z + this.offsetZ) * this.size;
+        }
     }
 
     @Nullable

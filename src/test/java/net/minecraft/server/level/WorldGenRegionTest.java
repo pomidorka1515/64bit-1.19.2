@@ -6,11 +6,58 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.Int1088;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldBounds;
 import org.junit.jupiter.api.Test;
 
 class WorldGenRegionTest {
+    private static volatile long lookupChecksum;
+
+    @Test
+    void wideBlockLookupAllocatesNothingInTheHotLoop() {
+        ChunkPos center = new ChunkPos(Int1088.ONE.shiftLeftSaturated(1024), Int1088.ONE.shiftLeftSaturated(160).negate());
+        var lookup = new WorldGenRegion.BlockLookup(center,
+                new ChunkPos(center.x().addSaturated(-8), center.z().addSaturated(-8)),
+                new ChunkPos(center.x().addSaturated(8), center.z().addSaturated(8)), 17);
+        BlockPos[] positions = new BlockPos[4096];
+        for (int i = 0; i < positions.length; ++i)
+            positions[i] = new BlockPos(center.getBlockX((i & 255) - 128), i & 255,
+                    center.getBlockZ((i >>> 4 & 255) - 128));
+        for (int repeat = 0; repeat < 100; ++repeat) lookupChecksum = sumLookup(lookup, positions);
+        var memory = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+        long thread = Thread.currentThread().getId();
+        // Initialize management/JIT paths before measuring.
+        memory.getThreadAllocatedBytes(thread);
+        long before = memory.getThreadAllocatedBytes(thread);
+        long start = System.nanoTime();
+        for (int repeat = 0; repeat < 256; ++repeat) lookupChecksum = sumLookup(lookup, positions);
+        long elapsed = System.nanoTime() - start;
+        long allocated = memory.getThreadAllocatedBytes(thread) - before;
+        assertEquals(0, allocated, "region lookup must not allocate coordinates or temporary keys");
+        System.out.printf("WorldGenRegion wide lookup: %.2f ns/probe, %d bytes%n", elapsed / (256.0 * positions.length), allocated);
+        for (int repeat = 0; repeat < 30; ++repeat) lookupChecksum = sumOldLookup(center, positions);
+        before = memory.getThreadAllocatedBytes(thread);
+        start = System.nanoTime();
+        for (int repeat = 0; repeat < 256; ++repeat) lookupChecksum = sumOldLookup(center, positions);
+        elapsed = System.nanoTime() - start;
+        allocated = memory.getThreadAllocatedBytes(thread) - before;
+        System.out.printf("WorldGenRegion old lookup: %.2f ns/probe, %d bytes%n", elapsed / (256.0 * positions.length), allocated);
+    }
+
+    private static long sumLookup(WorldGenRegion.BlockLookup lookup, BlockPos[] positions) {
+        long sum = 0;
+        for (BlockPos pos : positions) sum += lookup.index(pos);
+        return sum;
+    }
+
+    private static long sumOldLookup(ChunkPos center, BlockPos[] positions) {
+        long sum = 0;
+        for (BlockPos pos : positions)
+            sum += WorldGenRegion.getChunkIndex(center, 17, pos.getX().shiftRight(4), pos.getZ().shiftRight(4));
+        return sum;
+    }
+
     @Test
     void reportedCrashCoordinatesSelectTheCenterNotItsWesternNeighbor() {
         assertCacheLookups(new ChunkPos(-576460752303423481L, 576460752303423476L), 8);
@@ -49,6 +96,25 @@ class WorldGenRegionTest {
                         WorldBounds.addChunkOffset(center.z(), dz)));
             }
         }
+
+        var lookup = new WorldGenRegion.BlockLookup(center, cache.get(0), cache.get(cache.size() - 1), size);
+        BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
+        for (ChunkPos requested : cache) {
+            int expected = WorldGenRegion.getChunkIndex(center, size, requested.x(), requested.z());
+            for (int x : new int[] {0, 15}) for (int z : new int[] {0, 15}) {
+                BlockPos block = new BlockPos(requested.getBlockX(x), 12, requested.getBlockZ(z));
+                assertEquals(expected, lookup.index(block));
+                assertEquals(expected, lookup.index(mutable.set(block)));
+            }
+        }
+        ChunkPos first = cache.get(0), last = cache.get(cache.size() - 1);
+        if (!first.x().equals(WorldBounds.MIN_CHUNK))
+            assertEquals(-1, lookup.index(new BlockPos(first.getMinBlockX().addSaturated(-1), 0, center.getMinBlockZ())));
+        if (!last.z().equals(WorldBounds.MAX_CHUNK))
+            assertEquals(-1, lookup.index(new BlockPos(center.getMinBlockX(), 0, last.getMaxBlockZ().addSaturated(1))));
+        // Same low word, different high limbs must not alias a region entry.
+        Int1088 alias = center.getMinBlockX().xor(Int1088.ONE.shiftLeftSaturated(512));
+        assertEquals(-1, lookup.index(new BlockPos(alias, 0, center.getMinBlockZ())));
 
         assertEquals(cache.size() / 2,
                 WorldGenRegion.getChunkIndex(center, size, center.x(), center.z()),

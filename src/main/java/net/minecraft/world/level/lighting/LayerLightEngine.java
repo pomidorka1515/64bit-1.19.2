@@ -28,6 +28,13 @@ public abstract class LayerLightEngine<M extends DataLayerStorageMap<M>, S exten
     private boolean cacheChunks;
     private final BlockPos.MutableBlockPos checkBlockNeighbor = new BlockPos.MutableBlockPos();
     private final LightBlockKeyCache queuedBlockKeys = new LightBlockKeyCache();
+    // Neighbor propagation repeatedly reads the same source and target. Keep
+    // caller-owned snapshots, not immutable keys allocated per light edge.
+    // Valid only during synchronous updates: never retain states across calls.
+    private final BlockPos.MutableBlockPos statePos0 = new BlockPos.MutableBlockPos();
+    private final BlockPos.MutableBlockPos statePos1 = new BlockPos.MutableBlockPos();
+    private BlockState state0;
+    private BlockState state1;
 
     /** Positive results only, scoped to one synchronous update invocation. */
     @Nullable
@@ -73,16 +80,29 @@ public abstract class LayerLightEngine<M extends DataLayerStorageMap<M>, S exten
     }
 
     protected BlockState getStateAndOpacity(BlockPos blockPos, @Nullable MutableInt opacity) {
-        BlockGetter level = this.getChunk(blockPos);
-        if (level == null) {
-            if (opacity != null) {
-                opacity.setValue(16);
-            }
+        BlockState state = null;
+        if (this.cacheChunks) {
+            if (this.state0 != null && this.statePos0.equals(blockPos)) state = this.state0;
+            else if (this.state1 != null && this.statePos1.equals(blockPos)) state = this.state1;
+        }
+        if (state == null) {
+            BlockGetter level = this.getChunk(blockPos);
+            if (level == null) {
+                if (opacity != null) {
+                    opacity.setValue(16);
+                }
 
-            return Blocks.BEDROCK.defaultBlockState();
+                return Blocks.BEDROCK.defaultBlockState();
+            }
+            state = level.getBlockState(blockPos);
+            if (this.cacheChunks) {
+                this.statePos1.set(this.statePos0);
+                this.state1 = this.state0;
+                this.statePos0.set(blockPos);
+                this.state0 = state;
+            }
         }
 
-        BlockState state = level.getBlockState(blockPos);
         boolean useShape = state.canOcclude() && state.useShapeForLightOcclusion();
         if (opacity != null) {
             opacity.setValue(state.getLightBlock(this.chunkSource.getLevel(), blockPos));
@@ -145,6 +165,8 @@ public abstract class LayerLightEngine<M extends DataLayerStorageMap<M>, S exten
             return this.runLightUpdates(maxSteps, updateSkyLight, skipEdgeChecks);
         } finally {
             this.cacheChunks = false;
+            this.state0 = null;
+            this.state1 = null;
             java.util.Arrays.fill(this.chunks, null);
             java.util.Arrays.fill(this.chunkX, null);
             java.util.Arrays.fill(this.chunkZ, null);

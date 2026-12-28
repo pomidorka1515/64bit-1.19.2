@@ -27,11 +27,10 @@ public class DustColorTransitionParticle extends DustParticleBase<DustColorTrans
 
     private void lerpColors(float p_172070_) {
         float f = ((float) this.age + p_172070_) / ((float) this.lifetime + 1.0F);
-        Vector3f vector3f = this.fromColor.copy();
-        vector3f.lerp(this.toColor, f);
-        this.rCol = vector3f.x();
-        this.gCol = vector3f.y();
-        this.bCol = vector3f.z();
+        float inverse = 1.0F - f;
+        this.rCol = this.fromColor.x() * inverse + this.toColor.x() * f;
+        this.gCol = this.fromColor.y() * inverse + this.toColor.y() * f;
+        this.bCol = this.fromColor.z() * inverse + this.toColor.z() * f;
     }
 
     public void render(VertexConsumer pBuffer, Camera pRenderInfo, float pPartialTicks) {

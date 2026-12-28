@@ -135,9 +135,9 @@ class BufferBuilderSortTest {
             owner.builder.setQuadSortOrigin(0, 0, 0);
             BufferBuilder.SortState state = owner.builder.getSortState();
             owner.builder.end().release();
-            Vector3f first = state.sortingPoints[0].copy();
+            float[] snapshot = state.sortingPoints.clone();
             check(owner.builder, vertices(255, 6), new float[] {0, 0, 0});
-            assertEquals(first, state.sortingPoints[0]);
+            assertArrayEquals(snapshot, state.sortingPoints);
         }
     }
 
@@ -146,11 +146,11 @@ class BufferBuilderSortTest {
         builder.setQuadSortOrigin(origin[0], origin[1], origin[2]);
         BufferBuilder.SortState state = builder.getSortState();
         Vector3f[] expected = centers(vertices);
-        assertEquals(expected.length, state.sortingPoints.length);
+        assertEquals(expected.length * 3, state.sortingPoints.length);
         for (int i = 0; i < expected.length; i++) {
-            assertEquals(Float.floatToIntBits(expected[i].x()), Float.floatToIntBits(state.sortingPoints[i].x()));
-            assertEquals(Float.floatToIntBits(expected[i].y()), Float.floatToIntBits(state.sortingPoints[i].y()));
-            assertEquals(Float.floatToIntBits(expected[i].z()), Float.floatToIntBits(state.sortingPoints[i].z()));
+            assertEquals(Float.floatToIntBits(expected[i].x()), Float.floatToIntBits(state.sortingPoints[i * 3]));
+            assertEquals(Float.floatToIntBits(expected[i].y()), Float.floatToIntBits(state.sortingPoints[i * 3 + 1]));
+            assertEquals(Float.floatToIntBits(expected[i].z()), Float.floatToIntBits(state.sortingPoints[i * 3 + 2]));
         }
         BufferBuilder.RenderedBuffer batch = builder.end();
         assertFalse(batch.drawState().sequentialIndex());
@@ -233,7 +233,13 @@ class BufferBuilderSortTest {
                 owner.builder.setQuadSortOrigin(origin[0], origin[1], origin[2]);
                 owner.builder.end().release();
                 // Isolate repeated index sorting/writes, excluding unchanged center creation.
-                field("sortingPoints").set(owner.builder, points);
+                float[] packed = new float[points.length * 3];
+                for (int i = 0; i < points.length; i++) {
+                    packed[i * 3] = points[i].x();
+                    packed[i * 3 + 1] = points[i].y();
+                    packed[i * 3 + 2] = points[i].z();
+                }
+                field("sortingPoints").set(owner.builder, packed);
                 field("sortX").setFloat(owner.builder, origin[0]);
                 field("sortY").setFloat(owner.builder, origin[1]);
                 field("sortZ").setFloat(owner.builder, origin[2]);

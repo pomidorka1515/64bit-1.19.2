@@ -26,6 +26,19 @@ public final class Matrix3f {
 
     public Matrix3f() {}
 
+    // Match Vector3f.transform's evaluation order, including signed zero and NaN.
+    public float transformX(float x, float y, float z) {
+        return this.m00 * x + this.m01 * y + this.m02 * z;
+    }
+
+    public float transformY(float x, float y, float z) {
+        return this.m10 * x + this.m11 * y + this.m12 * z;
+    }
+
+    public float transformZ(float x, float y, float z) {
+        return this.m20 * x + this.m21 * y + this.m22 * z;
+    }
+
     public Matrix3f(Quaternion pQuaternion) {
         float f = pQuaternion.i();
         float f1 = pQuaternion.j();

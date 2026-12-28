@@ -193,6 +193,32 @@ public final class Quaternion {
         this.r *= pMultiplier;
     }
 
+    // q * (x,y,z,0) * conjugate(q), not a unit-quaternion shortcut.
+    // Keep both Hamilton products in their original float evaluation order.
+    public float transformX(float x, float y, float z) {
+        float qi = this.r * x + this.i * 0.0F + this.j * z - this.k * y;
+        float qj = this.r * y - this.i * z + this.j * 0.0F + this.k * x;
+        float qk = this.r * z + this.i * y - this.j * x + this.k * 0.0F;
+        float qr = this.r * 0.0F - this.i * x - this.j * y - this.k * z;
+        return qr * -this.i + qi * this.r + qj * -this.k - qk * -this.j;
+    }
+
+    public float transformY(float x, float y, float z) {
+        float qi = this.r * x + this.i * 0.0F + this.j * z - this.k * y;
+        float qj = this.r * y - this.i * z + this.j * 0.0F + this.k * x;
+        float qk = this.r * z + this.i * y - this.j * x + this.k * 0.0F;
+        float qr = this.r * 0.0F - this.i * x - this.j * y - this.k * z;
+        return qr * -this.j - qi * -this.k + qj * this.r + qk * -this.i;
+    }
+
+    public float transformZ(float x, float y, float z) {
+        float qi = this.r * x + this.i * 0.0F + this.j * z - this.k * y;
+        float qj = this.r * y - this.i * z + this.j * 0.0F + this.k * x;
+        float qk = this.r * z + this.i * y - this.j * x + this.k * 0.0F;
+        float qr = this.r * 0.0F - this.i * x - this.j * y - this.k * z;
+        return qr * -this.k + qi * -this.j - qj * -this.i + qk * this.r;
+    }
+
     public void conj() {
         this.i = -this.i;
         this.j = -this.j;

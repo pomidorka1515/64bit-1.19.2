@@ -2,7 +2,6 @@ package net.minecraft.client.renderer;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.math.Vector3f;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -110,10 +109,9 @@ public class LightTexture implements AutoCloseable {
                     f5 = 0.0F;
                 }
 
-                Vector3f vector3f = new Vector3f(f, f, 1.0F);
-                vector3f.lerp(new Vector3f(1.0F, 1.0F, 1.0F), 0.35F);
+                float skyRG = f * (1.0F - 0.35F) + 1.0F * 0.35F;
+                float skyB = 1.0F * (1.0F - 0.35F) + 1.0F * 0.35F;
                 float f7 = this.blockLightRedFlicker + 1.5F;
-                Vector3f vector3f1 = new Vector3f();
 
                 for (int i = 0; i < 16; ++i) {
                     for (int j = 0; j < 16; ++j) {
@@ -121,53 +119,61 @@ public class LightTexture implements AutoCloseable {
                         float f9 = getBrightness(clientlevel.dimensionType(), j) * f7;
                         float f10 = f9 * ((f9 * 0.6F + 0.4F) * 0.6F + 0.4F);
                         float f11 = f9 * (f9 * f9 * 0.6F + 0.4F);
-                        vector3f1.set(f9, f10, f11);
+                        float red = f9, green = f10, blue = f11;
                         boolean flag = clientlevel.effects().forceBrightLightmap();
                         if (flag) {
-                            vector3f1.lerp(new Vector3f(0.99F, 1.12F, 1.0F), 0.25F);
-                            vector3f1.clamp(0.0F, 1.0F);
+                            red = Mth.clamp(blend(red, 0.99F, 0.25F), 0.0F, 1.0F);
+                            green = Mth.clamp(blend(green, 1.12F, 0.25F), 0.0F, 1.0F);
+                            blue = Mth.clamp(blend(blue, 1.0F, 0.25F), 0.0F, 1.0F);
                         } else {
-                            Vector3f vector3f2 = vector3f.copy();
-                            vector3f2.mul(f8);
-                            vector3f1.add(vector3f2);
-                            vector3f1.lerp(new Vector3f(0.75F, 0.75F, 0.75F), 0.04F);
+                            red += skyRG * f8;
+                            green += skyRG * f8;
+                            blue += skyB * f8;
+                            red = blend(red, 0.75F, 0.04F);
+                            green = blend(green, 0.75F, 0.04F);
+                            blue = blend(blue, 0.75F, 0.04F);
                             if (this.renderer.getDarkenWorldAmount(pPartialTicks) > 0.0F) {
                                 float f12 = this.renderer.getDarkenWorldAmount(pPartialTicks);
-                                Vector3f vector3f3 = vector3f1.copy();
-                                vector3f3.mul(0.7F, 0.6F, 0.6F);
-                                vector3f1.lerp(vector3f3, f12);
+                                red = blend(red, red * 0.7F, f12);
+                                green = blend(green, green * 0.6F, f12);
+                                blue = blend(blue, blue * 0.6F, f12);
                             }
                         }
 
                         if (f5 > 0.0F) {
-                            float f13 = Math.max(vector3f1.x(), Math.max(vector3f1.y(), vector3f1.z()));
+                            float f13 = Math.max(red, Math.max(green, blue));
                             if (f13 < 1.0F) {
                                 float f15 = 1.0F / f13;
-                                Vector3f vector3f5 = vector3f1.copy();
-                                vector3f5.mul(f15);
-                                vector3f1.lerp(vector3f5, f5);
+                                red = blend(red, red * f15, f5);
+                                green = blend(green, green * f15, f5);
+                                blue = blend(blue, blue * f15, f5);
                             }
                         }
 
                         if (!flag) {
                             if (f4 > 0.0F) {
-                                vector3f1.add(-f4, -f4, -f4);
+                                red += -f4;
+                                green += -f4;
+                                blue += -f4;
                             }
 
-                            vector3f1.clamp(0.0F, 1.0F);
+                            red = Mth.clamp(red, 0.0F, 1.0F);
+                            green = Mth.clamp(green, 0.0F, 1.0F);
+                            blue = Mth.clamp(blue, 0.0F, 1.0F);
                         }
 
                         float f14 = this.minecraft.options.gamma().get().floatValue();
-                        Vector3f vector3f4 = vector3f1.copy();
-                        vector3f4.map(this::notGamma);
-                        vector3f1.lerp(vector3f4, Math.max(0.0F, f14 - f3));
-                        vector3f1.lerp(new Vector3f(0.75F, 0.75F, 0.75F), 0.04F);
-                        vector3f1.clamp(0.0F, 1.0F);
-                        vector3f1.mul(255.0F);
+                        float gamma = Math.max(0.0F, f14 - f3);
+                        red = blend(red, this.notGamma(red), gamma);
+                        green = blend(green, this.notGamma(green), gamma);
+                        blue = blend(blue, this.notGamma(blue), gamma);
+                        red = Mth.clamp(blend(red, 0.75F, 0.04F), 0.0F, 1.0F) * 255.0F;
+                        green = Mth.clamp(blend(green, 0.75F, 0.04F), 0.0F, 1.0F) * 255.0F;
+                        blue = Mth.clamp(blend(blue, 0.75F, 0.04F), 0.0F, 1.0F) * 255.0F;
                         int j1 = 255;
-                        int k = (int) vector3f1.x();
-                        int l = (int) vector3f1.y();
-                        int i1 = (int) vector3f1.z();
+                        int k = (int) red;
+                        int l = (int) green;
+                        int i1 = (int) blue;
                         this.lightPixels.setPixelRGBA(j, i, -16777216 | i1 << 16 | l << 8 | k);
                     }
                 }
@@ -181,6 +187,11 @@ public class LightTexture implements AutoCloseable {
     private float notGamma(float p_109893_) {
         float f = 1.0F - p_109893_;
         return 1.0F - f * f * f * f;
+    }
+
+    private static float blend(float from, float to, float delta) {
+        // Vector3f.lerp, deliberately not Mth.lerp (different float rounding).
+        return from * (1.0F - delta) + to * delta;
     }
 
     public static float getBrightness(DimensionType pDimensionType, int pLightLevel) {

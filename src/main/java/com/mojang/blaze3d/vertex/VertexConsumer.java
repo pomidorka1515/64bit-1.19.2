@@ -2,7 +2,6 @@ package com.mojang.blaze3d.vertex;
 
 import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
-import com.mojang.math.Vector3f;
 import com.mojang.math.Vector4f;
 
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -71,9 +70,14 @@ public interface VertexConsumer {
         int[] aint = new int[] {pCombinedLights[0], pCombinedLights[1], pCombinedLights[2], pCombinedLights[3]};
         int[] aint1 = pQuad.getVertices();
         Vec3i vec3i = pQuad.getDirection().getNormal();
-        Vector3f vector3f = new Vector3f((float) vec3i.getX().toDoubleRounded(), (float) vec3i.getY(), (float) vec3i.getZ().toDoubleRounded());
+        float nx = (float) vec3i.getX().toDoubleRounded();
+        float ny = (float) vec3i.getY();
+        float nz = (float) vec3i.getZ().toDoubleRounded();
         Matrix4f matrix4f = pPoseEntry.pose();
-        vector3f.transform(pPoseEntry.normal());
+        Matrix3f normal = pPoseEntry.normal();
+        float normalX = normal.transformX(nx, ny, nz);
+        float normalY = normal.transformY(nx, ny, nz);
+        float normalZ = normal.transformZ(nx, ny, nz);
         int i = 8;
         int j = aint1.length / 8;
         MemoryStack memorystack = MemoryStack.stackPush();
@@ -109,7 +113,7 @@ public interface VertexConsumer {
                 float f10 = bytebuffer.getFloat(20);
                 Vector4f vector4f = new Vector4f(f, f1, f2, 1.0F);
                 vector4f.transform(matrix4f);
-                this.vertex(vector4f.x(), vector4f.y(), vector4f.z(), f3, f4, f5, 1.0F, f9, f10, pCombinedOverlay, l, vector3f.x(), vector3f.y(), vector3f.z());
+                this.vertex(vector4f.x(), vector4f.y(), vector4f.z(), f3, f4, f5, 1.0F, f9, f10, pCombinedOverlay, l, normalX, normalY, normalZ);
             }
         } catch (Throwable throwable1) {
             if (memorystack != null) {
@@ -135,8 +139,6 @@ public interface VertexConsumer {
     }
 
     default VertexConsumer normal(Matrix3f pMatrix, float pX, float pY, float pZ) {
-        Vector3f vector3f = new Vector3f(pX, pY, pZ);
-        vector3f.transform(pMatrix);
-        return this.normal(vector3f.x(), vector3f.y(), vector3f.z());
+        return this.normal(pMatrix.transformX(pX, pY, pZ), pMatrix.transformY(pX, pY, pZ), pMatrix.transformZ(pX, pY, pZ));
     }
 }

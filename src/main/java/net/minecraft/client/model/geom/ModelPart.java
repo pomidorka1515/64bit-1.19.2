@@ -281,11 +281,10 @@ public final class ModelPart {
             Matrix3f matrix3f = pPose.normal();
 
             for (ModelPart.Polygon modelpart$polygon : this.polygons) {
-                Vector3f vector3f = modelpart$polygon.normal.copy();
-                vector3f.transform(matrix3f);
-                float f = vector3f.x();
-                float f1 = vector3f.y();
-                float f2 = vector3f.z();
+                Vector3f normal = modelpart$polygon.normal;
+                float f = matrix3f.transformX(normal.x(), normal.y(), normal.z());
+                float f1 = matrix3f.transformY(normal.x(), normal.y(), normal.z());
+                float f2 = matrix3f.transformZ(normal.x(), normal.y(), normal.z());
 
                 for (ModelPart.Vertex modelpart$vertex : modelpart$polygon.vertices) {
                     float f3 = modelpart$vertex.pos.x() / 16.0F;

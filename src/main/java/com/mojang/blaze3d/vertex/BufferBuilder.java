@@ -5,7 +5,7 @@ import com.google.common.primitives.Floats;
 import com.mojang.blaze3d.platform.MemoryTracker;
 import com.mojang.logging.LogUtils;
 import com.mojang.math.Matrix4f;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Matrix3f;
 import com.mojang.math.Vector4f;
 
 import it.unimi.dsi.fastutil.ints.IntArrays;
@@ -44,7 +44,7 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
     private boolean fastFormat;
     private boolean fullFormat;
     private boolean building;
-    @Nullable private Vector3f[] sortingPoints;
+    @Nullable private float[] sortingPoints;
     @Nullable private float[] sortingDistances;
     @Nullable private int[] sortingIndices;
     @Nullable private int[] sortingSupport;
@@ -167,13 +167,14 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
         return intconsumer;
     }
 
-    private Vector3f[] makeQuadSortingPoints() {
+    private float[] makeQuadSortingPoints() {
         FloatBuffer floatbuffer = this.buffer.asFloatBuffer();
         int i = this.renderedBufferPointer / 4;
         int j = this.format.getIntegerSize();
         int k = j * this.mode.primitiveStride;
         int l = this.vertices / this.mode.primitiveStride;
-        Vector3f[] avector3f = new Vector3f[l];
+        // Owned by the SortState snapshot; never reuse this as builder scratch.
+        float[] avector3f = new float[l * 3];
 
         for (int i1 = 0; i1 < l; ++i1) {
             float f = floatbuffer.get(i + i1 * k + 0);
@@ -185,14 +186,16 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
             float f6 = (f + f3) / 2.0F;
             float f7 = (f1 + f4) / 2.0F;
             float f8 = (f2 + f5) / 2.0F;
-            avector3f[i1] = new Vector3f(f6, f7, f8);
+            avector3f[i1 * 3] = f6;
+            avector3f[i1 * 3 + 1] = f7;
+            avector3f[i1 * 3 + 2] = f8;
         }
 
         return avector3f;
     }
 
     private void putSortedQuadIndices(VertexFormat.IndexType pIndexType) {
-        int count = this.sortingPoints.length;
+        int count = this.sortingPoints.length / 3;
         float[] afloat;
         int[] aint;
         int[] support;
@@ -215,9 +218,9 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
         }
 
         for (int i = 0; i < count; i++) {
-            float f = this.sortingPoints[i].x() - this.sortX;
-            float f1 = this.sortingPoints[i].y() - this.sortY;
-            float f2 = this.sortingPoints[i].z() - this.sortZ;
+            float f = this.sortingPoints[i * 3] - this.sortX;
+            float f1 = this.sortingPoints[i * 3 + 1] - this.sortY;
+            float f2 = this.sortingPoints[i * 3 + 2] - this.sortZ;
             afloat[i] = f * f + f1 * f1 + f2 * f2;
             // Merge sort alternates source/destination; both need fresh indices.
             aint[i] = i;
@@ -443,9 +446,14 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
             boolean pMulColor) {
         int[] data = pQuad.getVertices();
         Vec3i face = pQuad.getDirection().getNormal();
-        Vector3f normal = new Vector3f((float) face.getX().toDoubleRounded(), (float) face.getY(), (float) face.getZ().toDoubleRounded());
+        float nx = (float) face.getX().toDoubleRounded();
+        float ny = (float) face.getY();
+        float nz = (float) face.getZ().toDoubleRounded();
         Matrix4f matrix = pPoseEntry.pose();
-        normal.transform(pPoseEntry.normal());
+        Matrix3f normal = pPoseEntry.normal();
+        float normalX = normal.transformX(nx, ny, nz);
+        float normalY = normal.transformY(nx, ny, nz);
+        float normalZ = normal.transformZ(nx, ny, nz);
         Vector4f position = new Vector4f();
 
         for (int vertex = 0; vertex < 4; ++vertex) {
@@ -492,7 +500,7 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
 
             position.set(Float.intBitsToFloat(data[offset]), Float.intBitsToFloat(data[offset + 1]), Float.intBitsToFloat(data[offset + 2]), 1.0F);
             position.transform(matrix);
-            this.vertex(position.x(), position.y(), position.z(), red, green, blue, 1.0F, Float.intBitsToFloat(data[offset + 4]), Float.intBitsToFloat(data[offset + 5]), pOverlay, light, normal.x(), normal.y(), normal.z());
+            this.vertex(position.x(), position.y(), position.z(), red, green, blue, 1.0F, Float.intBitsToFloat(data[offset + 4]), Float.intBitsToFloat(data[offset + 5]), pOverlay, light, normalX, normalY, normalZ);
         }
     }
 
@@ -608,12 +616,12 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
     public static class SortState {
         final VertexFormat.Mode mode;
         final int vertices;
-        @Nullable final Vector3f[] sortingPoints;
+        @Nullable final float[] sortingPoints;
         final float sortX;
         final float sortY;
         final float sortZ;
 
-        SortState(VertexFormat.Mode pMode, int pVertices, @Nullable Vector3f[] pSortingPoints, float pSortX, float pSortY, float pSortZ) {
+        SortState(VertexFormat.Mode pMode, int pVertices, @Nullable float[] pSortingPoints, float pSortX, float pSortY, float pSortZ) {
             this.mode = pMode;
             this.vertices = pVertices;
             this.sortingPoints = pSortingPoints;

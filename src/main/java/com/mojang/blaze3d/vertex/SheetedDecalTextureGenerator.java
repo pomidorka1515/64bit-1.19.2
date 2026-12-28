@@ -46,9 +46,7 @@ public class SheetedDecalTextureGenerator extends DefaultedVertexConsumer {
     }
 
     public void endVertex() {
-        Vector3f vector3f = new Vector3f(this.nx, this.ny, this.nz);
-        vector3f.transform(this.normalInversePose);
-        Direction direction = Direction.getNearest(vector3f.x(), vector3f.y(), vector3f.z());
+        Direction direction = Direction.getNearest(this.normalInversePose.transformX(this.nx, this.ny, this.nz), this.normalInversePose.transformY(this.nx, this.ny, this.nz), this.normalInversePose.transformZ(this.nx, this.ny, this.nz));
         Vector4f vector4f = new Vector4f(this.x, this.y, this.z, 1.0F);
         vector4f.transform(this.cameraInversePose);
         vector4f.transform(Vector3f.YP.rotationDegrees(180.0F));

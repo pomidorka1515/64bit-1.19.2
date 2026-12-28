@@ -2,9 +2,46 @@ package net.minecraft.world.level.lighting;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Int1088;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.chunk.LightChunkGetter;
+
 import org.junit.jupiter.api.Test;
 
 class LightPropagationPruningTest {
+    @Test
+    void skyLowerBoundPreservesOnlyDirectUnattenuatedDownwardLight() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+        var source = new LightChunkGetter() {
+            public BlockGetter getChunkForLighting(Int1088 x, Int1088 z) {
+                return EmptyBlockGetter.INSTANCE;
+            }
+            public BlockGetter getLevel() {
+                return EmptyBlockGetter.INSTANCE;
+            }
+        };
+        SkyLightEngine engine = new SkyLightEngine(source);
+        for (int bits : new int[] {0, 160, 1024}) {
+            var x = bits == 0 ? Int1088.ZERO : Int1088.ONE.shiftLeftSaturated(bits);
+            var from = new BlockPos(x, 32, x.negate());
+            for (var direction : Direction.values()) {
+                var to = from.relative(direction);
+                for (int level = 0; level < 15; ++level) {
+                    int expected = direction == Direction.DOWN && level == 0 ? 0 : level + 1;
+                    assertEquals(expected, engine.minimumLevelFromNeighbor(from, to, level));
+                    assertEquals(expected, engine.computeLevelFromNeighbor(from, to, level));
+                }
+            }
+            assertEquals(0, engine.minimumLevelFromNeighbor(from, from.below(48), 0));
+        }
+    }
+
     @Test
     void opaqueDecreasingEdgesDoNotReadStorageOrEnqueue() {
         Graph graph = new Graph();

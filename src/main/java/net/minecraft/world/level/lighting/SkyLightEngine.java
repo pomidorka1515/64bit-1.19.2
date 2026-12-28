@@ -21,13 +21,38 @@ public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorag
     private final BlockPos.MutableBlockPos updateSource = new BlockPos.MutableBlockPos();
     private final BlockPos.MutableBlockPos checkNodeSearch = new BlockPos.MutableBlockPos();
     private final MutableInt opacity = new MutableInt();
+    private SectionPos neighborSection;
+    private final boolean[] storedNeighbors = new boolean[6];
+
+    private void cacheNeighbors(SectionPos section) {
+        if (section == this.neighborSection) return;
+        this.neighborSection = section;
+        for (Direction direction : DIRECTIONS) {
+            this.storedNeighbors[direction.ordinal()] = this.storage.storingLightForSection(section.offset(direction));
+        }
+    }
+
+    @Override
+    public int runUpdates(int maxSteps, boolean updateSkyLight, boolean skipEdgeChecks) {
+        // Section membership may change between invocations, never during the
+        // block propagation phase of a synchronous invocation.
+        this.neighborSection = null;
+        try {
+            return super.runUpdates(maxSteps, updateSkyLight, skipEdgeChecks);
+        } finally {
+            this.neighborSection = null;
+        }
+    }
 
     public SkyLightEngine(LightChunkGetter chunkSource) {
         super(chunkSource, LightLayer.SKY, new SkyLightSectionStorage(chunkSource));
     }
 
     protected int minimumLevelFromNeighbor(BlockPos source, BlockPos target, int level) {
-        return level;
+        // Only direct, unattenuated downward skylight can retain its level.
+        // Sparse columns may skip absent sections, so do not assume adjacency.
+        return level == 0 && target.getY() < source.getY()
+                && Vec3i.compareX(source, target) == 0 && Vec3i.compareZ(source, target) == 0 ? 0 : level + 1;
     }
 
     protected int computeLevelFromNeighbor(BlockPos source, BlockPos target, int level) {
@@ -54,22 +79,42 @@ public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorag
 
     protected void checkNeighborsAfterUpdate(BlockPos blockPos, int level, boolean decreasing) {
         SectionPos sectionPos = this.sectionForBlock(blockPos);
+        this.cacheNeighbors(sectionPos);
         int relativeY = SectionPos.sectionRelative(blockPos.getY());
         int sectionY = SectionPos.blockToSectionCoord(blockPos.getY());
         int emptySectionsBelow = 0;
-        if (relativeY == 0) {
+        if (relativeY == 0 && !this.storedNeighbors[Direction.DOWN.ordinal()]) {
             while (!this.storage.storingLightForSection(sectionPos.offset(0, -emptySectionsBelow - 1, 0)) && this.storage.hasSectionsBelow(sectionY - emptySectionsBelow - 1)) {
                 ++emptySectionsBelow;
             }
         }
 
         BlockPos below = this.updateNeighbor.setWithOffset(blockPos, 0, -(1 + emptySectionsBelow * 16), 0);
-        if (!below.equals(blockPos) && (sectionPos.contains(below) || this.storage.storingLightForSection(SectionPos.of(below)))) this.checkNeighbor(blockPos, below, level, decreasing);
+        if (!below.equals(blockPos) && (relativeY != 0 || emptySectionsBelow == 0 && this.storedNeighbors[Direction.DOWN.ordinal()]
+                || emptySectionsBelow != 0 && this.storage.storingLightForSection(this.sectionForBlock(below)))) this.checkNeighbor(blockPos, below, level, decreasing);
 
         BlockPos above = this.updateNeighbor.setWithOffset(blockPos, 0, 1, 0);
-        if (!above.equals(blockPos) && (sectionPos.contains(above) || this.storage.storingLightForSection(SectionPos.of(above)))) this.checkNeighbor(blockPos, above, level, decreasing);
+        if (!above.equals(blockPos) && (relativeY != 15 || this.storedNeighbors[Direction.UP.ordinal()])) this.checkNeighbor(blockPos, above, level, decreasing);
 
         for (Direction direction : HORIZONTALS) {
+            int local = (int) (direction.getAxis() == Direction.Axis.X ? blockPos.xLow() : blockPos.zLow()) & 15;
+            boolean inside = direction.getAxisDirection() == Direction.AxisDirection.POSITIVE ? local != 15 : local != 0;
+            if (emptySectionsBelow == 0) {
+                if (inside || this.storedNeighbors[direction.ordinal()]) {
+                    BlockPos neighbor = this.updateNeighbor.setWithOffset(blockPos, direction);
+                    if (!neighbor.equals(blockPos)) this.checkNeighbor(blockPos, neighbor, level, decreasing);
+                }
+                // At a horizontal section edge the sparse-column algorithm
+                // also checks one block below, even with no missing sections.
+                if (!inside) {
+                    BlockPos source = this.updateSource.setWithOffset(blockPos, 0, -1, 0);
+                    BlockPos target = this.updateNeighbor.setWithOffset(source, direction);
+                    boolean stored = relativeY != 0 ? this.storedNeighbors[direction.ordinal()]
+                            : this.storage.storingLightForSection(this.sectionForBlock(target));
+                    if (stored && !target.equals(source)) this.checkNeighbor(source, target, level, decreasing);
+                }
+                continue;
+            }
             for (int distance = 0; distance <= emptySectionsBelow * 16 + 1; ) {
                 BlockPos neighbor = this.updateNeighbor.setWithOffset(blockPos, direction.getStepX(), -distance, direction.getStepZ());
                 if (sectionPos.contains(neighbor)) {

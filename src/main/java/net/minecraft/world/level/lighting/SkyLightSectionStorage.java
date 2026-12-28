@@ -32,14 +32,20 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
     protected int getLightValue(BlockPos blockPos, boolean updating) {
         SkyDataLayerStorageMap data = updating ? this.updatingSectionData : this.visibleSectionData;
         SectionPos sectionPos = data.sectionForBlock(blockPos);
+        DataLayer localLayer = this.getDataLayer(data, sectionPos);
+        if (localLayer != null) {
+            return localLayer.get(SectionPos.sectionRelative(blockPos.xLow()), SectionPos.sectionRelative(blockPos.getY()), SectionPos.sectionRelative(blockPos.zLow()));
+        }
         int sectionY = sectionPos.y();
         int topSection = data.topSections.getOrDefault(SectionPos.getZeroNode(sectionPos), data.currentLowestY);
         if (topSection != data.currentLowestY && sectionY < topSection) {
-            DataLayer layer = this.getDataLayer(data, sectionPos);
+            DataLayer layer = null;
             while (layer == null) {
                 ++sectionY;
                 if (sectionY >= topSection) return 15;
-                sectionPos = sectionPos.offset(Direction.UP);
+                // Repeated reads below a sparse column traverse the same few
+                // section identities; do not allocate an offset key per read.
+                sectionPos = SectionPos.of(sectionPos.x(), sectionY, sectionPos.z());
                 layer = this.getDataLayer(data, sectionPos);
             }
             return layer.get(SectionPos.sectionRelative(blockPos.xLimb(0)), SectionPos.sectionRelative(blockPos.getY()), SectionPos.sectionRelative(blockPos.zLimb(0)));

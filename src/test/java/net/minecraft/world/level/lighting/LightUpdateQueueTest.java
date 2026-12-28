@@ -13,6 +13,50 @@ import java.util.List;
 
 class LightUpdateQueueTest {
     @Test
+    void keysAreCreatedOnlyAtTheConcurrentHighWaterMark() {
+        int[] created = {0};
+        LightUpdateQueue<BlockPos> queue = new LightUpdateQueue<>(16, 8192, () -> {
+            ++created[0];
+            return new BlockPos.MutableBlockPos();
+        });
+        assertEquals(0, created[0]);
+        for (int i = 0; i < 100; ++i) {
+            var entry = queue.acquire();
+            entry.key = ((BlockPos.MutableBlockPos) entry.reusableKey).set(i, 0, 0);
+            queue.insert(entry);
+            queue.enqueue(entry, 0);
+            assertSame(entry, queue.get(new BlockPos(i, 0, 0)));
+            queue.remove(entry);
+            queue.release(entry);
+        }
+        assertEquals(1, created[0]);
+    }
+
+    @Test
+    void identicalLowWordsDoNotAliasFullWidthQueueKeys() {
+        LightUpdateQueue<BlockPos> queue = new LightUpdateQueue<>(16, 16, BlockPos.MutableBlockPos::new);
+        List<LightUpdateQueue.Entry<BlockPos>> entries = new ArrayList<>();
+        for (int bits : new int[] {64, 160, 512, 1024}) {
+            for (int sign : new int[] {-1, 1}) {
+                var entry = queue.acquire();
+                Int1088 coordinate = Int1088.ONE.shiftLeftSaturated(bits);
+                if (sign < 0) coordinate = coordinate.negate();
+                entry.key = ((BlockPos.MutableBlockPos) entry.reusableKey).set(coordinate, 7, coordinate);
+                queue.insert(entry);
+                queue.enqueue(entry, 0);
+                entries.add(entry);
+            }
+        }
+        for (var entry : entries) assertSame(entry, queue.get(new BlockPos(entry.key)));
+        for (var entry : entries) {
+            queue.remove(entry);
+            assertNull(queue.get(entry.key));
+            queue.release(entry);
+        }
+        assertEquals(0, queue.size());
+    }
+
+    @Test
     void processingKeyIsNotRecycledDuringNeighborCallbacks() {
         PooledGraph graph = new PooledGraph(1) {
             @Override

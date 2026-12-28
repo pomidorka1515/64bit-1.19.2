@@ -3,6 +3,8 @@ package net.minecraft.world.level.lighting;
 import java.util.Objects;
 import java.util.function.Supplier;
 
+import net.minecraft.core.BlockPos;
+
 /** Thread-confined level map and FIFO priority queues sharing pooled entries.
  * Buckets never shrink or rehash; collision chains also link entries, not allocations.
  */
@@ -33,15 +35,22 @@ final class LightUpdateQueue<T> {
         this.buckets = new Entry[buckets];
         this.first = new Entry[levels];
         this.last = new Entry[levels];
-        for (int i = 0; i < capacity; ++i) {
-            Entry<T> entry = new Entry<>();
-            entry.reusableKey = keyFactory.get();
-            entry.next = this.free;
-            this.free = entry;
-        }
+        // Capacity sizes the hash table, not the live frontier. Creating every
+        // full-width key here costs megabytes even for a single sky column.
+        // acquire() grows the retained pool only to its actual high-water mark.
     }
 
     private int hash(T key) {
+        if (key instanceof BlockPos pos) {
+            // A lighting frontier is spatially local. Hash its changing low
+            // words, not all 34 coordinate limbs for every edge. Full equality
+            // still distinguishes arbitrary distant positions and world edges.
+            long hash = pos.xLow() * 0x9e3779b97f4a7c15L
+                    + pos.zLow() * 0xc2b2ae3d27d4eb4fL
+                    + pos.getY() * 0x165667b19e3779f9L;
+            hash ^= hash >>> 32;
+            return (int) hash;
+        }
         int hash = Objects.hashCode(key);
         return hash ^ (hash >>> 16);
     }

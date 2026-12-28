@@ -27,6 +27,95 @@ class SectorEntityCoordinatesTest {
     }
 
     @Test
+    void movementMutationHotPathsDoNotAllocateOrMaterializeVelocityVectors() throws Exception {
+        for (String field : new String[] {"deltaX", "deltaY", "deltaZ"}) {
+            assertEquals(double.class, Entity.class.getDeclaredField(field).getType());
+        }
+        try (java.io.InputStream input = Entity.class.getResourceAsStream("Entity.class")) {
+            assertNotNull(input);
+            new org.objectweb.asm.ClassReader(input).accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9) {
+                @Override
+                public org.objectweb.asm.MethodVisitor visitMethod(int access, String name, String descriptor,
+                        String signature, String[] exceptions) {
+                    if (!(name.equals("setDeltaMovement") || name.equals("moveRelative")
+                            || name.equals("applyFluidFlow")
+                            || name.equals("push") && descriptor.equals("(DDD)V"))) return null;
+                    return new org.objectweb.asm.MethodVisitor(org.objectweb.asm.Opcodes.ASM9) {
+                        @Override
+                        public void visitTypeInsn(int opcode, String type) {
+                            assertFalse(opcode == org.objectweb.asm.Opcodes.NEW
+                                    && type.equals("net/minecraft/world/phys/Vec3"), name);
+                        }
+
+                        @Override
+                        public void visitMethodInsn(int opcode, String owner, String method,
+                                String desc, boolean isInterface) {
+                            assertNotEquals("getDeltaMovement", method, name);
+                        }
+                    };
+                }
+            }, org.objectweb.asm.ClassReader.SKIP_DEBUG | org.objectweb.asm.ClassReader.SKIP_FRAMES);
+        }
+    }
+
+    @Test
+    void movementSettersSanitizeComponentsAndReturnIndependentSnapshots() {
+        TestEntity entity = new TestEntity(null);
+        assertEquals(Vec3.ZERO, entity.getDeltaMovement());
+        double[] values = {0.0D, -0.0D, 1.25D, -3.5D, Double.MAX_VALUE,
+                Double.MIN_VALUE, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY};
+        for (double x : values) {
+            for (double y : values) {
+                for (double z : values) {
+                    Vec3 expected = new Vec3(Double.isFinite(x) ? x : 0.0D,
+                            Double.isFinite(y) ? y : 0.0D, Double.isFinite(z) ? z : 0.0D);
+                    entity.setDeltaMovement(x, y, z);
+                    Vec3 snapshot = entity.getDeltaMovement();
+                    assertEquals(expected, snapshot);
+                    entity.setDeltaMovement(Vec3.ZERO);
+                    assertEquals(expected, snapshot);
+                    entity.setDeltaMovement(new Vec3(x, y, z));
+                    assertEquals(expected, entity.getDeltaMovement());
+                }
+            }
+        }
+    }
+
+    @Test
+    void scalarRelativeMovementAndPushMatchVectorArithmetic() {
+        TestEntity entity = new TestEntity(null);
+        for (Vec3 input : new Vec3[] {Vec3.ZERO, new Vec3(-0.0D, -0.0D, -0.0D),
+                new Vec3(1.0E-5D, 0, 0), new Vec3(0.1D, -0.2D, 0.3D),
+                new Vec3(3, -4, 5), new Vec3(Double.MAX_VALUE, 0, 0),
+                new Vec3(Double.NaN, 1, 0), new Vec3(Double.POSITIVE_INFINITY, 0, 1)}) {
+            for (float yaw : new float[] {0, 45, -90, 179}) {
+                for (float amount : new float[] {0, 0.1F, -2, Float.NaN, Float.POSITIVE_INFINITY}) {
+                    Vec3 initial = new Vec3(-0.0D, 0.25D, -0.5D);
+                    Vec3 acceleration = Vec3.ZERO;
+                    if (!(input.lengthSqr() < 1.0E-7D)) {
+                        Vec3 scaled = (input.lengthSqr() > 1.0D ? input.normalize() : input).scale(amount);
+                        float sin = net.minecraft.util.Mth.sin(yaw * ((float) Math.PI / 180F));
+                        float cos = net.minecraft.util.Mth.cos(yaw * ((float) Math.PI / 180F));
+                        acceleration = new Vec3(scaled.x * cos - scaled.z * sin, scaled.y,
+                                scaled.z * cos + scaled.x * sin);
+                    }
+                    entity.setDeltaMovement(initial.add(acceleration));
+                    Vec3 expected = entity.getDeltaMovement();
+                    entity.setDeltaMovement(initial);
+                    entity.setYRot(yaw);
+                    entity.moveRelative(amount, input);
+                    assertEquals(expected, entity.getDeltaMovement());
+                    entity.setDeltaMovement(initial.add(input.x, input.y, input.z));
+                    expected = entity.getDeltaMovement();
+                    entity.setDeltaMovement(initial);
+                    entity.push(input.x, input.y, input.z);
+                    assertEquals(expected, entity.getDeltaMovement());
+                }
+            }
+        }
+    }
+
+    @Test
     void scalarFluidFlowMatchesVectorOperations() throws Exception {
         Method apply = Entity.class.getDeclaredMethod("applyFluidFlow", double.class, double.class,
                 double.class, int.class, double.class, boolean.class);

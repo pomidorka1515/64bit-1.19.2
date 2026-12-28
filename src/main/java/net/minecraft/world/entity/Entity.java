@@ -168,7 +168,9 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     private SectorVec3 sectorPositionOld;
     private BlockPos blockPosition;
     private ChunkPos chunkPosition;
-    private Vec3 deltaMovement = Vec3.ZERO;
+    private double deltaX;
+    private double deltaY;
+    private double deltaZ;
     private float yRot;
     private float xRot;
     public float yRotO;
@@ -984,7 +986,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         if (!Double.isFinite(movement.x) || !Double.isFinite(movement.y) || !Double.isFinite(movement.z)) {
             movement = new Vec3(finiteMovementComponent(movement.x), finiteMovementComponent(movement.y),
                     finiteMovementComponent(movement.z));
-            this.setDeltaMovement(this.deltaMovement);
+            this.setDeltaMovement(this.deltaX, this.deltaY, this.deltaZ);
         }
         if (this.noPhysics) {
             this.moveSectorPosition(movement.x, movement.y, movement.z);
@@ -1021,8 +1023,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         this.checkFallDamage(resolved.y, this.onGround, state, onPos);
         if (!this.isRemoved()) {
             if (this.horizontalCollision) {
-                Vec3 delta = this.getDeltaMovement();
-                this.setDeltaMovement(horizontalX ? 0.0D : delta.x, delta.y, horizontalZ ? 0.0D : delta.z);
+                this.setDeltaMovement(horizontalX ? 0.0D : this.deltaX, this.deltaY, horizontalZ ? 0.0D : this.deltaZ);
             }
             if (movement.y != resolved.y)
                 state.getBlock().updateEntityAfterFallOn(this.level, this);
@@ -1030,7 +1031,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
                 state.getBlock().stepOn(this.level, onPos, state, this);
             this.tryCheckInsideBlocks();
             float speed = this.getBlockSpeedFactor();
-            this.setDeltaMovement(this.getDeltaMovement().multiply((double) speed, 1.0D, (double) speed));
+            this.setDeltaMovement(this.deltaX * (double) speed, this.deltaY, this.deltaZ * (double) speed);
         }
         this.level.getProfiler().pop();
     }
@@ -1577,20 +1578,24 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     public void moveRelative(float pAmount, Vec3 pRelative) {
-        Vec3 vec3 = getInputVector(pRelative, pAmount, this.getYRot());
-        this.setDeltaMovement(this.getDeltaMovement().add(vec3));
-    }
-
-    private static Vec3 getInputVector(Vec3 pRelative, float pMotionScaler, float pFacing) {
+        float facing = this.getYRot();
         double d0 = pRelative.lengthSqr();
-        if (d0 < 1.0E-7D) {
-            return Vec3.ZERO;
-        } else {
-            Vec3 vec3 = (d0 > 1.0D ? pRelative.normalize() : pRelative).scale((double) pMotionScaler);
-            float f = Mth.sin(pFacing * ((float) Math.PI / 180F));
-            float f1 = Mth.cos(pFacing * ((float) Math.PI / 180F));
-            return new Vec3(vec3.x * (double) f1 - vec3.z * (double) f, vec3.y, vec3.z * (double) f1 + vec3.x * (double) f);
+        double x = 0.0D;
+        double y = 0.0D;
+        double z = 0.0D;
+        if (!(d0 < 1.0E-7D)) {
+            double length = d0 > 1.0D ? Math.sqrt(d0) : 1.0D;
+            double inputX = (d0 > 1.0D ? pRelative.x / length : pRelative.x) * (double) pAmount;
+            double inputY = (d0 > 1.0D ? pRelative.y / length : pRelative.y) * (double) pAmount;
+            double inputZ = (d0 > 1.0D ? pRelative.z / length : pRelative.z) * (double) pAmount;
+            float f = Mth.sin(facing * ((float) Math.PI / 180F));
+            float f1 = Mth.cos(facing * ((float) Math.PI / 180F));
+            x = inputX * (double) f1 - inputZ * (double) f;
+            y = inputY;
+            z = inputZ * (double) f1 + inputX * (double) f;
         }
+        // Even tiny inputs add zero, preserving the vector path's signed-zero behavior.
+        this.setDeltaMovement(this.deltaX + x, this.deltaY + y, this.deltaZ + z);
     }
 
     /** @deprecated */
@@ -1692,7 +1697,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     public void push(double pX, double pY, double pZ) {
-        this.setDeltaMovement(this.getDeltaMovement().add(pX, pY, pZ));
+        this.setDeltaMovement(this.deltaX + pX, this.deltaY + pY, this.deltaZ + pZ);
         this.hasImpulse = true;
     }
 
@@ -3368,12 +3373,11 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
                     z /= length;
                 }
             }
-            Vec3 velocity = this.getDeltaMovement();
             x *= scale;
             y *= scale;
             z *= scale;
             double length = Math.sqrt(x * x + y * y + z * z);
-            if (Math.abs(velocity.x) < 0.003D && Math.abs(velocity.z) < 0.003D && length < 0.0045000000000000005D) {
+            if (Math.abs(this.deltaX) < 0.003D && Math.abs(this.deltaZ) < 0.003D && length < 0.0045000000000000005D) {
                 if (length < 1.0E-4D) {
                     x = y = z = 0.0D;
                 } else {
@@ -3382,7 +3386,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
                     z = z / length * 0.0045000000000000005D;
                 }
             }
-            this.setDeltaMovement(velocity.x + x, velocity.y + y, velocity.z + z);
+            this.setDeltaMovement(this.deltaX + x, this.deltaY + y, this.deltaZ + z);
         }
     }
 
@@ -3502,23 +3506,24 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     public Vec3 getDeltaMovement() {
-        return this.deltaMovement;
+        return new Vec3(this.deltaX, this.deltaY, this.deltaZ);
     }
 
     public void setDeltaMovement(Vec3 pMotion) {
+        this.setDeltaMovement(pMotion.x, pMotion.y, pMotion.z);
+    }
+
+    public void setDeltaMovement(double pX, double pY, double pZ) {
         // Malformed AI targets, hostile packets, and zero-length normalizations must
         // never poison an entity for every subsequent tick. Vanilla movement can
         // safely recover by dropping only the non-finite components.
-        this.deltaMovement = new Vec3(finiteMovementComponent(pMotion.x),
-                finiteMovementComponent(pMotion.y), finiteMovementComponent(pMotion.z));
+        this.deltaX = finiteMovementComponent(pX);
+        this.deltaY = finiteMovementComponent(pY);
+        this.deltaZ = finiteMovementComponent(pZ);
     }
 
     private static double finiteMovementComponent(double value) {
         return Double.isFinite(value) ? value : 0.0D;
-    }
-
-    public void setDeltaMovement(double pX, double pY, double pZ) {
-        this.setDeltaMovement(new Vec3(pX, pY, pZ));
     }
 
     public final Int1088 getBlockX() {

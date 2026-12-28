@@ -15,6 +15,31 @@ import org.junit.jupiter.api.Test;
 
 class BiomeManagerInt1088Test {
     @Test
+    void zoomCacheMatchesOriginalAcrossSeedsCollisionsAndAllCellFractions() {
+        java.util.Random random = new java.util.Random(89123);
+        BlockPos[] sampled = new BlockPos[1];
+        BiomeManager[] managers = new BiomeManager[4];
+        long[] seeds = {0, -1, Long.MIN_VALUE, Long.MAX_VALUE};
+        for (int i = 0; i < managers.length; ++i) {
+            managers[i] = new BiomeManager((x, y, z) -> {
+                sampled[0] = new BlockPos(x, y, z);
+                return null;
+            }, seeds[i]);
+        }
+        for (int cell = 0; cell < 128; ++cell) {
+            Int1088 x = cell % 2 == 0 ? Int1088.fromLong(random.nextLong()) : Int1088.of(random.nextLong(), random.nextLong());
+            Int1088 z = cell % 2 == 0 ? Int1088.fromLong(random.nextLong()) : Int1088.of(random.nextLong(), random.nextLong());
+            int y = random.nextInt();
+            for (int dx = 0; dx < 4; ++dx) for (int dy = 0; dy < 4; ++dy) for (int dz = 0; dz < 4; ++dz) {
+                BlockPos pos = new BlockPos(x.addSaturated(dx), y + dy, z.addSaturated(dz));
+                int id = (dx + dy + dz) & 3;
+                managers[id].getBiome(pos);
+                assertEquals(originalSelection(pos, seeds[id]), sampled[0]);
+            }
+        }
+    }
+
+    @Test
     void hoistedCornersPreserveOriginalBiomeSelection() {
         for (long seed : new long[] {0, 1234, Long.MIN_VALUE, Long.MAX_VALUE}) {
             BlockPos[] sampled = new BlockPos[1];

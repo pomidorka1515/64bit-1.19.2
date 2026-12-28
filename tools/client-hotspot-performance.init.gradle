@@ -6,7 +6,7 @@ allprojects {
                 dependsOn classes
                 source = project.files('tools/ClientHotspotPerformanceProbe.java', 'tools/HotspotMeasurement.java',
                         'tools/NoiseVertexPerformanceProbe.java', 'tools/RenderPerformanceProbe.java',
-                        'tools/BiomeLookupPerformanceProbe.java', 'tools/BeardifierHotspotProbe.java',
+                        'tools/BiomeLookupPerformanceProbe.java', 'tools/ClimateSearchPerformanceProbe.java', 'tools/BeardifierHotspotProbe.java',
                         'tools/BlockCoordinateHotspotProbe.java', 'tools/SectorPositionHotspotProbe.java',
                         'tools/MutableCoordinateHotspotProbe.java',
                         'tools/ChunkStorageHotspotProbe.java', 'tools/RenderRegionHotspotProbe.java',
@@ -19,7 +19,8 @@ allprojects {
                 destinationDirectory = layout.buildDirectory.dir('classes/java/clientHotspotPerformance')
                 javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(17) }
             }
-            def entries = [chunkPosEqualsPerformanceProbe: 'net.minecraft.world.level.ChunkPosEqualsPerformanceProbe',
+             def entries = [climateSearchPerformanceProbe: 'net.minecraft.world.level.biome.ClimateSearchPerformanceProbe',
+                chunkPosEqualsPerformanceProbe: 'net.minecraft.world.level.ChunkPosEqualsPerformanceProbe',
                int1088HashPerformanceProbe: 'net.minecraft.core.Int1088HashPerformanceProbe',
               lightPropagationPerformanceProbe: 'net.minecraft.world.level.lighting.LightPropagationPerfProbe',
               liveClientHotspotProbe: 'net.minecraft.client.renderer.LiveClientHotspotProbe',

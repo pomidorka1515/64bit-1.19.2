@@ -21,6 +21,7 @@ public class BiomeManager {
     private static final long[] MINUS_TWO = {-2L};
     private static final long[] PLUS_ONE = {1L};
     private static final ThreadLocal<AxisCache[]> WIDE_AXES = ThreadLocal.withInitial(() -> new AxisCache[] {new AxisCache(), new AxisCache()});
+    private static final ThreadLocal<ZoomCache> ZOOM_CACHE = ThreadLocal.withInitial(ZoomCache::new);
 
     public BiomeManager(BiomeManager.NoiseBiomeSource pNoiseBiomeSource, long pBiomeZoomSeed) {
         this.noiseBiomeSource = pNoiseBiomeSource;
@@ -86,16 +87,21 @@ public class BiomeManager {
         double d1 = (double) (j & 3) / 4.0D;
         int k1 = 0;
         double d3 = Double.POSITIVE_INFINITY;
+        ZoomCache cache = ZOOM_CACHE.get();
+        int offset = cache.prepare(this.biomeZoomSeed, seedX, seedNextX, i1, seedZ, seedNextZ);
+        double[] fiddles = cache.fiddles;
 
         for (int l1 = 0; l1 < 8; ++l1) {
             boolean flag = (l1 & 4) == 0;
             boolean flag1 = (l1 & 2) == 0;
             boolean flag2 = (l1 & 1) == 0;
-            int j2 = flag1 ? i1 : i1 + 1;
             double d4 = flag ? d0 : d0 - 1.0D;
             double d5 = flag1 ? d1 : d1 - 1.0D;
             double d6 = flag2 ? d2 : d2 - 1.0D;
-            double d7 = getFiddledDistance(this.biomeZoomSeed, flag ? seedX : seedNextX, j2, flag2 ? seedZ : seedNextZ, d4, d5, d6);
+            double fx = d4 + fiddles[offset++];
+            double fy = d5 + fiddles[offset++];
+            double fz = d6 + fiddles[offset++];
+            double d7 = fz * fz + fy * fy + fx * fx;
             if (d3 > d7) {
                 k1 = l1;
                 d3 = d7;
@@ -104,6 +110,50 @@ public class BiomeManager {
 
         int i3 = (k1 & 2) == 0 ? i1 : i1 + 1;
         return this.noiseBiomeSource.getNoiseBiome((k1 & 4) == 0 ? x : nx, (k1 & 4) == 0 ? xl : nxl, i3, (k1 & 1) == 0 ? z : nz, (k1 & 1) == 0 ? zl : nzl);
+    }
+
+    /** Cache only seed-derived jitter, never provider results or borrowed coordinates. */
+    private static final class ZoomCache {
+        private static final int MASK = 63;
+        private final long[] seeds = new long[64];
+        private final long[] xs = new long[64], nextXs = new long[64];
+        private final long[] zs = new long[64], nextZs = new long[64];
+        private final int[] ys = new int[64];
+        private final boolean[] valid = new boolean[64];
+        private final double[] fiddles = new double[64 * 24];
+
+        int prepare(long seed, long x, long nx, int y, long z, long nz) {
+            int slot = (int) net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(x * 31L + z * 17L + y) & MASK;
+            int offset = slot * 24;
+            if (valid[slot] && seeds[slot] == seed && xs[slot] == x && nextXs[slot] == nx
+                    && ys[slot] == y && zs[slot] == z && nextZs[slot] == nz) return offset;
+            seeds[slot] = seed;
+            xs[slot] = x;
+            nextXs[slot] = nx;
+            ys[slot] = y;
+            zs[slot] = z;
+            nextZs[slot] = nz;
+            valid[slot] = true;
+            long startX = LinearCongruentialGenerator.next(seed, x);
+            long startNextX = LinearCongruentialGenerator.next(seed, nx);
+            for (int corner = 0, write = offset; corner < 8; ++corner) {
+                long sx = (corner & 4) == 0 ? x : nx;
+                int sy = (corner & 2) == 0 ? y : y + 1;
+                long sz = (corner & 1) == 0 ? z : nz;
+                long state = (corner & 4) == 0 ? startX : startNextX;
+                state = LinearCongruentialGenerator.next(state, sy);
+                state = LinearCongruentialGenerator.next(state, sz);
+                state = LinearCongruentialGenerator.next(state, sx);
+                state = LinearCongruentialGenerator.next(state, sy);
+                state = LinearCongruentialGenerator.next(state, sz);
+                fiddles[write++] = getFiddle(state);
+                state = LinearCongruentialGenerator.next(state, seed);
+                fiddles[write++] = getFiddle(state);
+                state = LinearCongruentialGenerator.next(state, seed);
+                fiddles[write++] = getFiddle(state);
+            }
+            return offset;
+        }
     }
 
     public Holder<Biome> getNoiseBiomeAtPosition(double pX, double pY, double pZ) {
@@ -175,23 +225,8 @@ public class BiomeManager {
         return this.noiseBiomeSource.getNoiseBiome(pX, pY, pZ);
     }
 
-    private static double getFiddledDistance(long pSeed, long pX, int pY, long pZ, double pXNoise, double pYNoise, double pZNoise) {
-        long $$7 = LinearCongruentialGenerator.next(pSeed, (long) pX);
-        $$7 = LinearCongruentialGenerator.next($$7, (long) pY);
-        $$7 = LinearCongruentialGenerator.next($$7, (long) pZ);
-        $$7 = LinearCongruentialGenerator.next($$7, (long) pX);
-        $$7 = LinearCongruentialGenerator.next($$7, (long) pY);
-        $$7 = LinearCongruentialGenerator.next($$7, (long) pZ);
-        double d0 = getFiddle($$7);
-        $$7 = LinearCongruentialGenerator.next($$7, pSeed);
-        double d1 = getFiddle($$7);
-        $$7 = LinearCongruentialGenerator.next($$7, pSeed);
-        double d2 = getFiddle($$7);
-        return Mth.square(pZNoise + d2) + Mth.square(pYNoise + d1) + Mth.square(pXNoise + d0);
-    }
-
     private static double getFiddle(long pSeed) {
-        double d0 = (double) Math.floorMod(pSeed >> 24, 1024) / 1024.0D;
+        double d0 = (double) ((pSeed >> 24) & 1023L) / 1024.0D;
         return (d0 - 0.5D) * 0.9D;
     }
 

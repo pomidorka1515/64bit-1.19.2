@@ -169,7 +169,7 @@ public class Climate {
         }
 
         public T findValueIndex(Climate.TargetPoint pTargetPoint) {
-            return this.findValueIndex(pTargetPoint, Climate.RTree.Node::distance);
+            return this.index.search(pTargetPoint);
         }
 
         protected T findValueIndex(Climate.TargetPoint pTargetPoint, Climate.DistanceMetric<T> pDistanceMetric) {
@@ -239,11 +239,93 @@ public class Climate {
     protected static final class RTree<T> {
         private static final int CHILDREN_PER_NODE = 10;
         private final Climate.RTree.Node<T> root;
+        private final long[] bounds;
+        private final int[] next;
+        private final Climate.RTree.Leaf<T>[] leaves;
         private final ThreadLocal<Climate.RTree.Leaf<T>> lastResult = new ThreadLocal<>();
         private final ThreadLocal<SampleScratch> searchScratch = ThreadLocal.withInitial(SampleScratch::new);
 
         private RTree(Climate.RTree.Node<T> pRoot) {
             this.root = pRoot;
+            int size = countNodes(pRoot);
+            this.bounds = new long[size * 14];
+            this.next = new int[size];
+            this.leaves = new Climate.RTree.Leaf[size];
+            this.flatten(pRoot, 0);
+        }
+
+        private static int countNodes(Climate.RTree.Node<?> node) {
+            int count = 1;
+            if (node instanceof Climate.RTree.SubTree<?> subtree) {
+                for (Climate.RTree.Node<?> child : subtree.children) count += countNodes(child);
+            }
+            return count;
+        }
+
+        private int flatten(Climate.RTree.Node<T> node, int index) {
+            for (int axis = 0; axis < 7; ++axis) {
+                this.bounds[index * 14 + axis * 2] = node.parameterSpace[axis].min;
+                this.bounds[index * 14 + axis * 2 + 1] = node.parameterSpace[axis].max;
+            }
+            int end = index + 1;
+            if (node instanceof Climate.RTree.SubTree<T> subtree) {
+                for (Climate.RTree.Node<T> child : subtree.children) end = this.flatten(child, end);
+            } else {
+                this.leaves[index] = (Climate.RTree.Leaf<T>) node;
+            }
+            this.next[index] = end;
+            return end;
+        }
+
+        public T search(Climate.TargetPoint target) {
+            SampleScratch scratch = this.searchScratch.get().acquire();
+            try {
+                target.writeParameters(scratch.parameters);
+                return this.search(scratch.parameters);
+            } finally {
+                scratch.inUse = false;
+            }
+        }
+
+        private T search(long[] values) {
+            if (this.leaves[0] != null) return this.leaves[0].value;
+            Climate.RTree.Leaf<T> best = this.lastResult.get();
+            long distance = best == null ? Long.MAX_VALUE : best.distance(values);
+            // Preorder and strict comparisons deliberately match the recursive search.
+            // Do not stop on a zero distance or prune partial sums: distant climate
+            // values can overflow signed longs, and that behavior is observable.
+            for (int index = 1; index < this.next.length;) {
+                long candidate = this.distance(index * 14, values);
+                if (candidate < distance) {
+                    Climate.RTree.Leaf<T> leaf = this.leaves[index];
+                    if (leaf != null) {
+                        best = leaf;
+                        distance = candidate;
+                    }
+                    ++index;
+                } else {
+                    index = this.next[index];
+                }
+            }
+            this.lastResult.set(best);
+            return best.value;
+        }
+
+        private long distance(int offset, long[] values) {
+            long[] b = this.bounds;
+            long d0 = intervalDistance(values[0], b[offset], b[offset + 1]);
+            long d1 = intervalDistance(values[1], b[offset + 2], b[offset + 3]);
+            long d2 = intervalDistance(values[2], b[offset + 4], b[offset + 5]);
+            long d3 = intervalDistance(values[3], b[offset + 6], b[offset + 7]);
+            long d4 = intervalDistance(values[4], b[offset + 8], b[offset + 9]);
+            long d5 = intervalDistance(values[5], b[offset + 10], b[offset + 11]);
+            long d6 = intervalDistance(values[6], b[offset + 12], b[offset + 13]);
+            return Mth.square(d0) + Mth.square(d1) + Mth.square(d2) + Mth.square(d3) + Mth.square(d4) + Mth.square(d5) + Mth.square(d6);
+        }
+
+        private static long intervalDistance(long value, long min, long max) {
+            long above = value - max;
+            return above > 0L ? above : Math.max(min - value, 0L);
         }
 
         public static <T> Climate.RTree<T> create(List<Pair<Climate.ParameterPoint, T>> pNodes) {
@@ -499,7 +581,7 @@ public class Climate {
             try {
                 scratch.setQuart(x, y, z);
                 this.sampleInto(scratch);
-                return parameters.index.search(scratch.parameters, Climate.RTree.Node::distance);
+                return parameters.index.search(scratch.parameters);
             } finally {
                 scratch.inUse = false;
             }
@@ -510,7 +592,7 @@ public class Climate {
             try {
                 scratch.setQuart(x, y, z);
                 this.sampleInto(scratch);
-                return parameters.index.search(scratch.parameters, Climate.RTree.Node::distance);
+                return parameters.index.search(scratch.parameters);
             } finally {
                 scratch.inUse = false;
             }

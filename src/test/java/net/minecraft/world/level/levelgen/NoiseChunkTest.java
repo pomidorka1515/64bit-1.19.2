@@ -31,6 +31,29 @@ class NoiseChunkTest {
     }
 
     @Test
+    void cellIdentitiesSurviveWorkerCacheEviction() throws Exception {
+        var xField = NoiseChunk.class.getDeclaredField("cellStartBlockX");
+        var zField = NoiseChunk.class.getDeclaredField("cellStartBlockZ");
+        xField.setAccessible(true);
+        zField.setAccessible(true);
+        for (Int1088 origin : new Int1088[] {Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(90),
+                Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX}) {
+            NoiseChunk chunk = chunk(origin, origin);
+            chunk.initializeForFirstCellX();
+            chunk.advanceCellX(0);
+            chunk.selectCellYZ(0, 0);
+            Int1088 x = (Int1088) xField.get(chunk);
+            Int1088 z = (Int1088) zField.get(chunk);
+            for (int i = 0; i < 10_000; ++i) origin.addSaturated(i);
+            chunk.advanceCellX(0);
+            chunk.selectCellYZ(1, 0);
+            assertSame(x, xField.get(chunk));
+            assertSame(z, zField.get(chunk));
+            chunk.stopInterpolation();
+        }
+    }
+
+    @Test
     void interpolatedPositionsAreReusedOnlyWhileCellAndOffsetStillMatch() {
         for (Int1088 origin : new Int1088[]{Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(160),
                 Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX.subtractSaturated(Int1088.fromLong(15))}) {
@@ -46,9 +69,13 @@ class NoiseChunkTest {
             chunk.updateForZ(z, 0.5);
             assertSame(x, chunk.interpolatedBlockX());
             assertSame(z, chunk.interpolatedBlockZ());
+            assertSame(x, ContextCoordinates.copy(chunk, true));
+            assertSame(z, ContextCoordinates.copy(chunk, false));
             chunk.forIndex(0);
             assertNull(chunk.interpolatedBlockX());
             assertNull(chunk.interpolatedBlockZ());
+            assertEquals(origin, ContextCoordinates.copy(chunk, true));
+            assertEquals(origin, ContextCoordinates.copy(chunk, false));
             chunk.updateForX(x, 0.75);
             chunk.updateForZ(z, 0.5);
             chunk.selectCellYZ(0, 1);

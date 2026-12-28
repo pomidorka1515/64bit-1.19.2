@@ -35,6 +35,10 @@ public final class ContextCoordinates {
 
     public static Int1088 copy(DensityFunction.FunctionContext context, boolean x) {
         if (context instanceof DensityFunction.SinglePointContext point) return x ? point.blockX() : point.blockZ();
+        if (context instanceof NoiseChunk chunk) {
+            Int1088 interpolated = x ? chunk.interpolatedBlockX() : chunk.interpolatedBlockZ();
+            if (interpolated != null) return interpolated;
+        }
         int length = x ? context.blockXLimbCount() : context.blockZLimbCount();
         if (length == 1) return Int1088.fromLong(x ? context.blockXLow() : context.blockZLow());
         try (Int1088Scratch scratch = Int1088Scratch.acquire()) {

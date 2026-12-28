@@ -66,8 +66,10 @@ public final class Int1088 implements Comparable<Int1088> {
 
         Int1088 get(long[] src, int off, int length) {
             long low = src[off];
+            if (length == 1) return fromLong(low);
             long high = src[off + 1];
-            long top = length > 2 ? src[off + length - 1] : 0L;
+            if (length == 2) return this.getPair(low, high);
+            long top = src[off + length - 1];
             long upper = high * 0x9e3779b97f4a7c15L + top;
             int slot = ((int) (low ^ (low >>> 32) ^ upper ^ (upper >>> 32)) & SET_MASK) * 2;
             Int1088 first = this.values[slot];
@@ -78,11 +80,32 @@ public final class Int1088 implements Comparable<Int1088> {
                 this.values[slot + 1] = first;
                 return second;
             }
-            Int1088 result = length == 2 ? new Int1088(low, high)
-                    : new Int1088(Arrays.copyOfRange(src, off, off + length));
+            Int1088 result = new Int1088(Arrays.copyOfRange(src, off, off + length));
             this.values[slot + 1] = first;
             this.values[slot] = result;
             return result;
+        }
+
+        Int1088 getPair(long low, long high) {
+            if (high == (low >> 63)) return fromLong(low);
+            long upper = high * 0x9e3779b97f4a7c15L;
+            int slot = ((int) (low ^ (low >>> 32) ^ upper ^ (upper >>> 32)) & SET_MASK) * 2;
+            Int1088 first = this.values[slot];
+            if (matchesPair(first, low, high)) return first;
+            Int1088 second = this.values[slot + 1];
+            if (matchesPair(second, low, high)) {
+                this.values[slot] = second;
+                this.values[slot + 1] = first;
+                return second;
+            }
+            Int1088 result = new Int1088(low, high);
+            this.values[slot + 1] = first;
+            this.values[slot] = result;
+            return result;
+        }
+
+        private static boolean matchesPair(Int1088 value, long low, long high) {
+            return value != null && value.length == 2 && value.l0 == low && value.l1 == high;
         }
 
         private static boolean matches(Int1088 value, long[] src, int off, int length, long low, long high) {
@@ -150,20 +173,8 @@ public final class Int1088 implements Comparable<Int1088> {
         return fromLimbs(limbs17, 0, LIMBS);
     }
 
-    private static Int1088 result(long[] words, int length) {
-        // Arithmetic owns its freshly allocated buffer; do not defensively copy
-        // it again when the canonical result is one or two limbs.
-        if (length == 1) return fromLong(words[0]);
-        if (length == 2) return new Int1088(words[0], words[1]);
-        return new Int1088(length == words.length ? words : Arrays.copyOf(words, length));
-    }
-
-    /** Takes ownership of a newly allocated result, avoiding a second wide-array copy. */
-    private static Int1088 ownedResult(long[] words) {
-        int length = Int1088Math.canonicalLength(words, 0, words.length);
-        if (length == 1) return fromLong(words[0]);
-        if (length == 2) return new Int1088(words[0], words[1]);
-        return new Int1088(length == words.length ? words : Arrays.copyOf(words, length));
+    private static Int1088 fromPair(long low, long high) {
+        return high == (low >> 63) ? fromLong(low) : LIMB_CACHE.get().getPair(low, high);
     }
 
     public int limbCount() {
@@ -342,7 +353,7 @@ public final class Int1088 implements Comparable<Int1088> {
         if (this.fitsLong()) {
             long r = this.l0 + offset;
             if (((this.l0 ^ r) & (offset ^ r)) >= 0) return fromLong(r);
-            return new Int1088(r, this.l0 < 0 ? -1L : 0L);
+            return fromPair(r, this.l0 < 0 ? -1L : 0L);
         }
         if (this.length == 2) {
             long low = this.l0 + offset;
@@ -350,7 +361,7 @@ public final class Int1088 implements Comparable<Int1088> {
             if (offset < 0 ? Long.compareUnsigned(low, this.l0) > 0
                     : Long.compareUnsigned(low, this.l0) < 0) high += offset < 0 ? -1 : 1;
             if (((this.l1 ^ high) & (offset ^ high)) >= 0) {
-                return high == (low >> 63) ? fromLong(low) : new Int1088(low, high);
+                return fromPair(low, high);
             }
         }
         return this.addLongSaturated(offset);
@@ -393,6 +404,8 @@ public final class Int1088 implements Comparable<Int1088> {
     }
 
     public Int1088 subtractSaturated(Int1088 other) {
+        if (other.signum() == 0) return this;
+        if (this == other) return ZERO;
         if (this.fitsLong() && other.fitsLong()) {
             long a = this.lowLimb(), b = other.lowLimb(), r = a - b;
             if (((a ^ b) & (a ^ r)) >= 0) return fromLong(r);
@@ -431,7 +444,7 @@ public final class Int1088 implements Comparable<Int1088> {
         if (length > 1 && this.rightShiftWord(this.length - 1, shift)
                 == (this.rightShiftWord(this.length - 2, shift) >> 63)) --length;
         if (length == 1) return fromLong(this.rightShiftWord(words, shift));
-        if (length == 2) return new Int1088(this.rightShiftWord(words, shift), this.rightShiftWord(words + 1, shift));
+        if (length == 2) return fromPair(this.rightShiftWord(words, shift), this.rightShiftWord(words + 1, shift));
         LimbCache cache = LIMB_CACHE.get();
         long[] out = cache.arithmetic;
         for (int i = 0; i < length; ++i) {
@@ -485,7 +498,7 @@ public final class Int1088 implements Comparable<Int1088> {
         long low = operation == 0 ? this.l0 & other.l0 : operation == 1 ? this.l0 | other.l0 : this.l0 ^ other.l0;
         if (length == 1) return fromLong(low);
         long high = operation == 0 ? this.l1 & other.l1 : operation == 1 ? this.l1 | other.l1 : this.l1 ^ other.l1;
-        if (length == 2) return high == (low >> 63) ? fromLong(low) : new Int1088(low, high);
+        if (length == 2) return fromPair(low, high);
         // The cache snapshots wide values before returning, so the borrowed
         // arithmetic buffer is safe here and avoids a per-operation limb array.
         LimbCache cache = LIMB_CACHE.get();
@@ -511,7 +524,7 @@ public final class Int1088 implements Comparable<Int1088> {
 
     public Int1088 not() {
         if (this.fitsLong()) return fromLong(~this.l0);
-        if (this.length == 2) return new Int1088(~this.l0, ~this.l1);
+        if (this.length == 2) return fromPair(~this.l0, ~this.l1);
         try (Int1088Scratch scratch = Int1088Scratch.acquire()) {
             long[] out = scratch.limbs();
             for (int i = 0; i < this.length; ++i) out[i] = ~this.limbUnchecked(i);

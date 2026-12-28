@@ -145,8 +145,20 @@ public class Vec3i implements Comparable<Vec3i> {
     public long zLow() { return this.zValue == null ? this.narrowZ : this.zValue.lowLimb(); }
 
     /** Copies a sign-extended axis without materializing mutable coordinate values. */
-    public void copyX(long[] target) { this.getX().copyFixed(target, 0); }
-    public void copyZ(long[] target) { this.getZ().copyFixed(target, 0); }
+    public void copyX(long[] target) {
+        if (this.xValue != null) this.xValue.copyFixed(target, 0);
+        else copyNarrow(this.narrowX, target);
+    }
+    public void copyZ(long[] target) {
+        if (this.zValue != null) this.zValue.copyFixed(target, 0);
+        else copyNarrow(this.narrowZ, target);
+    }
+
+    private static void copyNarrow(long value, long[] target) {
+        java.util.Objects.checkFromIndexSize(0, Int1088.LIMBS, target.length);
+        target[0] = value;
+        java.util.Arrays.fill(target, 1, Int1088.LIMBS, value >> 63);
+    }
 
     /**
      * Local section slot in precomputed inclusive block bounds, or -1; no mutable axis materialization.

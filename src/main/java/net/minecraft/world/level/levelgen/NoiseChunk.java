@@ -57,6 +57,9 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
     int cellStartBlockY;
     private Int1088 cellStartBlockZ = Int1088.ZERO;
     private final Int1088 originX, originZ;
+    // Chunk-confined identities survive arithmetic-cache eviction between slices/Y layers.
+    private final Int1088[] cellStartsX, cellStartsZ;
+    private final Int1088[] noiseBlocksX, noiseBlocksZ;
     private final long[] absoluteX = new long[Int1088.LIMBS];
     private final long[] absoluteZ = new long[Int1088.LIMBS];
     private final long[] cellX = new long[Int1088.LIMBS];
@@ -112,6 +115,8 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         this.cellWidth = p_224347_.getCellWidth();
         this.cellHeight = p_224347_.getCellHeight();
         this.cellCountXZ = p_224343_;
+        this.cellStartsX = new Int1088[p_224343_ + 1];
+        this.cellStartsZ = new Int1088[p_224343_ + 1];
         this.cellCountY = Mth.intFloorDiv(p_224347_.height(), this.cellHeight);
         this.cellNoiseMinY = Mth.intFloorDiv(p_224347_.minY(), this.cellHeight);
         this.firstCellX = x.shiftRight(Integer.numberOfTrailingZeros(this.cellWidth));
@@ -121,18 +126,22 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         this.firstNoiseX = x.shiftRight(2);
         this.firstNoiseZ = z.shiftRight(2);
         this.noiseSizeXZ = QuartPos.fromBlock(p_224343_ * this.cellWidth);
+        this.noiseBlocksX = new Int1088[this.noiseSizeXZ + 1];
+        this.noiseBlocksZ = new Int1088[this.noiseSizeXZ + 1];
+        for (int offset = 0; offset <= this.noiseSizeXZ; ++offset) {
+            this.noiseBlocksX[offset] = WorldBounds.addBlockOffset(this.firstNoiseX, offset).shiftLeftSaturated(2);
+            this.noiseBlocksZ[offset] = WorldBounds.addBlockOffset(this.firstNoiseZ, offset).shiftLeftSaturated(2);
+        }
         this.blender = p_224351_;
         this.beardifier = p_224348_;
         this.blendAlpha = new NoiseChunk.FlatCache(new NoiseChunk.BlendAlpha(), false);
         this.blendOffset = new NoiseChunk.FlatCache(new NoiseChunk.BlendOffset(), false);
 
         for (int i = 0; i <= this.noiseSizeXZ; ++i) {
-            Int1088 j = WorldBounds.addBlockOffset(this.firstNoiseX, i);
-            Int1088 k = j.shiftLeftSaturated(2);
+            Int1088 k = this.noiseBlocksX[i];
 
             for (int l = 0; l <= this.noiseSizeXZ; ++l) {
-                Int1088 i1 = WorldBounds.addBlockOffset(this.firstNoiseZ, l);
-                Int1088 j1 = i1.shiftLeftSaturated(2);
+                Int1088 j1 = this.noiseBlocksZ[l];
                 Blender.BlendingOutput blender$blendingoutput = p_224351_.blendOffsetAndFactor(k, j1);
                 this.blendAlpha.values[i][l] = blender$blendingoutput.alpha();
                 this.blendOffset.values[i][l] = blender$blendingoutput.blendingOffset();
@@ -203,13 +212,29 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
     public long blockZLimb(int index) { updateAbsoluteZ(); return index < this.absoluteZLength ? this.absoluteZ[index] : this.absoluteZ[this.absoluteZLength - 1] >> 63; }
 
     private void setCellX(long offset) {
+        if (offset >= 0 && offset < this.cellStartsX.length) {
+            Int1088 cached = this.cellStartsX[(int) offset];
+            if (cached != null) {
+                this.cellStartBlockX = cached;
+                return;
+            }
+        }
         long local = offset * this.cellWidth - (this.originX.limb(0) & (this.cellWidth - 1));
         this.cellStartBlockX = WorldBounds.addBlockOffset(this.originX, local);
+        if (offset >= 0 && offset < this.cellStartsX.length) this.cellStartsX[(int) offset] = this.cellStartBlockX;
     }
 
     private void setCellZ(long offset) {
+        if (offset >= 0 && offset < this.cellStartsZ.length) {
+            Int1088 cached = this.cellStartsZ[(int) offset];
+            if (cached != null) {
+                this.cellStartBlockZ = cached;
+                return;
+            }
+        }
         long local = offset * this.cellWidth - (this.originZ.limb(0) & (this.cellWidth - 1));
         this.cellStartBlockZ = WorldBounds.addBlockOffset(this.originZ, local);
+        if (offset >= 0 && offset < this.cellStartsZ.length) this.cellStartsZ[(int) offset] = this.cellStartBlockZ;
     }
 
     public int preliminarySurfaceLevel(long pX, long pZ) {
@@ -711,12 +736,10 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
             this.values = new double[NoiseChunk.this.noiseSizeXZ + 1][NoiseChunk.this.noiseSizeXZ + 1];
             if (p_209331_) {
                 for (int i = 0; i <= NoiseChunk.this.noiseSizeXZ; ++i) {
-                    Int1088 j = WorldBounds.addBlockOffset(NoiseChunk.this.firstNoiseX, i);
-                    Int1088 k = j.shiftLeftSaturated(2);
+                    Int1088 k = NoiseChunk.this.noiseBlocksX[i];
 
                     for (int l = 0; l <= NoiseChunk.this.noiseSizeXZ; ++l) {
-                        Int1088 i1 = WorldBounds.addBlockOffset(NoiseChunk.this.firstNoiseZ, l);
-                        Int1088 j1 = i1.shiftLeftSaturated(2);
+                        Int1088 j1 = NoiseChunk.this.noiseBlocksZ[l];
                         this.values[i][l] = p_209330_.compute(new DensityFunction.SinglePointContext(k, 0, j1));
                     }
                 }

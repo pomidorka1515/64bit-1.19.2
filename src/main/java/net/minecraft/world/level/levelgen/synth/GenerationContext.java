@@ -20,6 +20,14 @@ public final class GenerationContext implements AutoCloseable {
 
     public static GenerationContext open(GeneratorConfig config) { return new GenerationContext(config); }
 
+    /** Allocation-free scope for hot paths. Restore the returned raw value in finally;
+     * null represents an absent binding, not an explicitly installed default. */
+    public static GeneratorConfig swap(GeneratorConfig config) {
+        GeneratorConfig previous = CURRENT.get();
+        if (config == null) CURRENT.remove(); else CURRENT.set(config);
+        return previous;
+    }
+
     /** Standalone sampler setup; servers always supply a lexical world-owned snapshot. */
     static void setStandalone(GeneratorConfig config) { CURRENT.set(config); }
 

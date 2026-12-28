@@ -38,6 +38,8 @@ import net.minecraft.world.level.levelgen.synth.WorldgenCoordinate;
 import org.slf4j.Logger;
 
 public final class DensityFunctions {
+    private static final GeneratorConfig PATCHED_SHIFT_CONFIG = new GeneratorConfig(GeneratorMode.PATCHED, CoordinatePrecision.PRECISE);
+
     private static Int1088Scratch axis(DensityFunction.FunctionContext context, boolean x) {
         Int1088Scratch scratch = Int1088Scratch.acquire();
         int length = x ? context.blockXLimbCount() : context.blockZLimbCount();
@@ -1019,16 +1021,22 @@ public final class DensityFunctions {
 
         /** Retain every limb, including ShiftB's rotated horizontal Y input. */
         default double computeAxes(DensityFunction.FunctionContext context, int rotation) {
-            boolean stable = rotation != 0 && GenerationContext.current().mode().usesStableShifts();
-            boolean patched = GenerationContext.current().mode() == GeneratorMode.PATCHED;
-            if (stable || patched || FarlandsMode.usesPreciseCoordinates()) {
-                try (Int1088Scratch x = axis(context, true); Int1088Scratch z = axis(context, false); Int1088Scratch y = Int1088Scratch.acquire();
-                        GenerationContext ignored = GenerationContext.open(stable || patched
-                                ? new GeneratorConfig(GeneratorMode.PATCHED, CoordinatePrecision.PRECISE) : GenerationContext.current())) {
-                    y.copyFrom(Int1088.fromLong(rotation == 0 ? context.blockY() : 0));
-                    return (rotation == 2
-                            ? this.offsetNoise().getValueScaledAxes(z.limbs(), 0, z.length(), x.limbs(), 0, x.length(), y.limbs(), 0, y.length(), 0.25D)
-                            : this.offsetNoise().getValueScaledAxes(x.limbs(), 0, x.length(), y.limbs(), 0, y.length(), z.limbs(), 0, z.length(), 0.25D)) * 4.0D;
+            GeneratorConfig config = GenerationContext.current();
+            boolean stable = rotation != 0 && config.mode().usesStableShifts();
+            boolean patched = config.mode() == GeneratorMode.PATCHED;
+            if (stable || patched || config.precision() == CoordinatePrecision.PRECISE) {
+                try (Int1088Scratch x = axis(context, true); Int1088Scratch z = axis(context, false); Int1088Scratch y = Int1088Scratch.acquire()) {
+                    y.limbs()[0] = rotation == 0 ? context.blockY() : 0L;
+                    y.setLength(1);
+                    boolean override = (stable || patched) && !config.equals(PATCHED_SHIFT_CONFIG);
+                    GeneratorConfig previous = override ? GenerationContext.swap(PATCHED_SHIFT_CONFIG) : null;
+                    try {
+                        return (rotation == 2
+                                ? this.offsetNoise().getValueScaledAxes(z.limbs(), 0, z.length(), x.limbs(), 0, x.length(), y.limbs(), 0, y.length(), 0.25D)
+                                : this.offsetNoise().getValueScaledAxes(x.limbs(), 0, x.length(), y.limbs(), 0, y.length(), z.limbs(), 0, z.length(), 0.25D)) * 4.0D;
+                    } finally {
+                        if (override) GenerationContext.swap(previous);
+                    }
                 }
             }
             try (Int1088Scratch x = axis(context, true); Int1088Scratch z = axis(context, false)) {

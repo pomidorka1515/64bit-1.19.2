@@ -26,6 +26,44 @@ class StableShiftsTest {
         }
     }
 
+    @Test void allShiftModesMatchScopedSamplingAndRestoreExactConfig() {
+        var parameters = new NormalNoise.NoiseParameters(-3, 1.0D, 1.0D);
+        var holder = new DensityFunction.NoiseHolder(Holder.direct(parameters),
+                NormalNoise.create(new LegacyRandomSource(42L), parameters));
+        var shifts = new DensityFunctions.ShiftNoise[] {new DensityFunctions.Shift(holder),
+                new DensityFunctions.ShiftA(holder), new DensityFunctions.ShiftB(holder)};
+        for (var mode : GeneratorMode.values()) {
+            for (var precision : CoordinatePrecision.values()) {
+                var config = new GeneratorConfig(mode, precision);
+                try (var ignored = GenerationContext.open(config)) {
+                    for (int rotation = 0; rotation < shifts.length; rotation++) {
+                        for (int blockY : new int[] {Integer.MIN_VALUE, -81, 0, 80, Integer.MAX_VALUE}) {
+                            var point = new DensityFunction.SinglePointContext(30_000_001L, blockY, -20_000_003L);
+                            double expected;
+                            boolean override = (rotation != 0 && mode.usesStableShifts()) || mode == GeneratorMode.PATCHED;
+                            if (override || precision == CoordinatePrecision.PRECISE) {
+                                long[] x = {point.blockXLow()};
+                                long[] z = {point.blockZLow()};
+                                long[] y = {rotation == 0 ? blockY : 0};
+                                try (var reference = GenerationContext.open(override
+                                        ? new GeneratorConfig(GeneratorMode.PATCHED, CoordinatePrecision.PRECISE) : config)) {
+                                    expected = (rotation == 2
+                                            ? holder.getValueScaledAxes(z, 0, 1, x, 0, 1, y, 0, 1, 0.25D)
+                                            : holder.getValueScaledAxes(x, 0, 1, y, 0, 1, z, 0, 1, 0.25D)) * 4.0D;
+                                }
+                            } else {
+                                expected = rotation == 2 ? shifts[rotation].compute(point.blockZLow(), point.blockXLow(), 0D)
+                                        : shifts[rotation].compute(point.blockXLow(), rotation == 0 ? blockY : 0D, point.blockZLow());
+                            }
+                            assertEquals(expected, shifts[rotation].compute(point));
+                            assertSame(config, GenerationContext.current());
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     @Test void bothShiftsMatchPatchedSamplingAcrossFull1088BitDomain() {
         // Lower octaves make a changed high limb distinguishable after permutation reduction.
         var parameters = new NormalNoise.NoiseParameters(-9, 1.0D, 1.0D, 1.0D, 0.0D);

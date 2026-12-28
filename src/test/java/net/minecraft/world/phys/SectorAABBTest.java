@@ -11,6 +11,72 @@ import org.junit.jupiter.api.Test;
 class SectorAABBTest {
     private static volatile AABB mirrorSink;
     private static volatile Int1088 rangeSink;
+    private static volatile boolean containsSink;
+
+    @Test
+    void containsKeepsHalfOpenBoundsAcrossWideCoordinatesAndWorldEdges() {
+        for (Int1088 coordinate : new Int1088[] {Int1088.MIN, Int1088.MAX, Int1088.ZERO,
+                Int1088.ONE.shiftLeftSaturated(64), Int1088.ONE.shiftLeftSaturated(1024).negate()}) {
+            SectorAABB box = new SectorAABB(coordinate, 0.25, 64, coordinate, 0.25,
+                    coordinate, 0.75, 66, coordinate, 0.75);
+            for (double x : new double[] {0, 0.25, 0.5, Math.nextDown(0.75), 0.75}) {
+                for (double y : new double[] {63, 64, 65, 66}) {
+                    for (double z : new double[] {0, 0.25, 0.5, Math.nextDown(0.75), 0.75}) {
+                        SectorVec3 point = SectorVec3.fromBlockAndFraction(coordinate, x, y, coordinate, z);
+                        boolean expected = x >= 0.25 && x < 0.75 && y >= 64 && y < 66 && z >= 0.25 && z < 0.75;
+                        assertEquals(expected, box.contains(point));
+                        assertEquals(expected, AABB.fromSectorBounds(box).contains(point.toExactVec3()));
+                    }
+                }
+            }
+            if (!coordinate.equals(Int1088.MIN)) {
+                org.junit.jupiter.api.Assertions.assertFalse(box.contains(SectorVec3.fromBlockAndFraction(
+                        coordinate.addSaturated(-1), 0.5, 65, coordinate, 0.5)));
+            }
+            if (!coordinate.equals(Int1088.MAX)) {
+                org.junit.jupiter.api.Assertions.assertFalse(box.contains(SectorVec3.fromBlockAndFraction(
+                        coordinate, 0.5, 65, coordinate.addSaturated(1), 0.5)));
+            }
+        }
+    }
+
+    @Test
+    void containsDoesNotAllocateTemporaryEndpoints() {
+        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        bean.setThreadAllocatedMemoryEnabled(true);
+        SectorVec3 point = SectorVec3.fromBlockAndFraction(
+                Int1088.ONE.shiftLeftSaturated(1024), 0.5, 65, Int1088.MIN, 0.5);
+        SectorAABB box = SectorAABB.around(point.withY(64), 0.5, 2);
+        for (int i = 0; i < 30000; ++i) containsSink = box.contains(point);
+        long thread = Thread.currentThread().getId();
+        long before = bean.getThreadAllocatedBytes(thread);
+        for (int i = 0; i < 10000; ++i) containsSink = box.contains(point);
+        long bytes = bean.getThreadAllocatedBytes(thread) - before;
+        org.junit.jupiter.api.Assertions.assertTrue(bytes <= 1024, "allocated " + bytes + " bytes");
+    }
+
+    @Test
+    void exactClipMatchesLocalHitsWithFractionalOrigins() {
+        for (Int1088 coordinate : new Int1088[] {Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(64),
+                Int1088.ONE.shiftLeftSaturated(1024).negate()}) {
+            SectorVec3 center = SectorVec3.fromBlockAndFraction(coordinate, 0.375, 64.25, coordinate, 0.625);
+            SectorAABB box = SectorAABB.around(center, 1, 2);
+            AABB mirror = AABB.fromSectorBounds(box);
+            SectorPhysicsOrigin origin = SectorPhysicsOrigin.from(center);
+            for (double[] delta : new double[][] {{2, 0.5, 0}, {-2, 0.5, 0},
+                    {0, 3, 0}, {0, -2, 0}, {0, 0.5, 2}, {0, 0.5, -2}, {2, 3, 2}}) {
+                SectorVec3 from = center.add(delta[0], delta[1], delta[2]);
+                SectorVec3 to = center.add(0, 1, 0);
+                Vec3 localFrom = origin.toLocal(from);
+                var expected = box.toLocalAABB(origin).clip(localFrom, origin.toLocal(to))
+                        .map(hit -> from.add(hit.x - localFrom.x, hit.y - localFrom.y, hit.z - localFrom.z));
+                assertEquals(expected, mirror.clip(from.toExactVec3(), to.toExactVec3()).map(Vec3::exactPosition));
+                assertEquals(java.util.Optional.empty(), mirror.clip(from.toExactVec3(),
+                        from.add(delta[0], delta[1], delta[2]).toExactVec3()));
+            }
+        }
+    }
 
     @Test
     void insetRangesMatchInflatedBoxesAtSeamsEdgesAndTinyExtents() {

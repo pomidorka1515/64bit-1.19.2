@@ -398,9 +398,10 @@ public class AABB {
         if (this.sectorBounds != null || pFrom instanceof ExactVec3 || pTo instanceof ExactVec3) {
             SectorVec3 from = pFrom.exactPosition();
             SectorPhysicsOrigin origin = SectorPhysicsOrigin.from(from);
-            return this.exactBounds().toLocalAABB(origin).clip(origin.toLocal(from), origin.toLocal(pTo.exactPosition()))
-                    .map(hit -> from.add(hit.x - origin.toLocal(from).x, hit.y - origin.toLocal(from).y,
-                            hit.z - origin.toLocal(from).z).toExactVec3());
+            Vec3 localFrom = origin.toLocal(from);
+            return this.exactBounds().toLocalAABB(origin).clip(localFrom, origin.toLocal(pTo.exactPosition()))
+                    .map(hit -> from.add(hit.x - localFrom.x, hit.y - localFrom.y,
+                            hit.z - localFrom.z).toExactVec3());
         }
         double[] adouble = new double[] {1.0D};
         double d0 = pTo.x - pFrom.x;

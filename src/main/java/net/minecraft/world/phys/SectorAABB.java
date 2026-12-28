@@ -90,11 +90,13 @@ public final class SectorAABB {
 
     /** Includes the lower endpoint and excludes the upper endpoint, like AABB. */
     public boolean contains(SectorVec3 position) {
-        Endpoint x = Endpoint.from(position.blockX(), position.subX());
-        Endpoint z = Endpoint.from(position.blockZ(), position.subZ());
-        return this.minX.compareTo(x) <= 0 && this.maxX.compareTo(x) > 0
+        // SectorVec3 fractions are already normalized; compare their components
+        // directly instead of allocating temporary endpoints for a read-only query.
+        return this.minX.compareTo(position.blockX(), position.subX()) <= 0
+                && this.maxX.compareTo(position.blockX(), position.subX()) > 0
                 && this.minY <= position.y() && this.maxY > position.y()
-                && this.minZ.compareTo(z) <= 0 && this.maxZ.compareTo(z) > 0;
+                && this.minZ.compareTo(position.blockZ(), position.subZ()) <= 0
+                && this.maxZ.compareTo(position.blockZ(), position.subZ()) > 0;
     }
 
     public double getXsize() {
@@ -446,10 +448,6 @@ public final class SectorAABB {
             return new Endpoint(value.blockX(), value.subX());
         }
 
-        private static Endpoint from(Int1088 block, double fraction) {
-            return of(block, fraction);
-        }
-
         private Endpoint add(double delta) {
             if (!Double.isFinite(delta))
                 throw new IllegalArgumentException("Endpoint delta must be finite");
@@ -459,8 +457,12 @@ public final class SectorAABB {
         }
 
         private int compareTo(Endpoint other) {
-            int result = this.block.compareTo(other.block);
-            return result != 0 ? result : Double.compare(this.fraction, other.fraction);
+            return this.compareTo(other.block, other.fraction);
+        }
+
+        private int compareTo(Int1088 block, double fraction) {
+            int result = this.block.compareTo(block);
+            return result != 0 ? result : Double.compare(this.fraction, fraction);
         }
 
         private double distanceFrom(Endpoint other) {

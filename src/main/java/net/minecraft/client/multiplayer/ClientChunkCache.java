@@ -11,7 +11,6 @@ import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Int1088Math;
-import net.minecraft.core.Int1088Scratch;
 import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
@@ -20,7 +19,6 @@ import net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
-import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.chunk.ChunkSource;
 import net.minecraft.world.level.chunk.ChunkStatus;
@@ -64,7 +62,7 @@ public class ClientChunkCache extends ChunkSource {
     }
 
     public boolean isInViewRange(long chunkX, long chunkZ) {
-        return this.isInViewRange(Int1088.fromLong(chunkX), Int1088.fromLong(chunkZ));
+        return this.storage.inRange(chunkX, chunkZ);
     }
 
     public boolean isInViewRange(Int1088 chunkX, Int1088 chunkZ) {
@@ -76,24 +74,33 @@ public class ClientChunkCache extends ChunkSource {
     }
 
     public void drop(Int1088 i2, Int1088 j) {
-        if (this.storage.inRange(i2, j)) {
-            int i = this.storage.getIndex(i2, j);
-            LevelChunk levelchunk = this.storage.getChunk(i);
+        Storage current = this.storage;
+        int i = current.getIndexIfInRange(i2, j);
+        if (i >= 0) {
+            LevelChunk levelchunk = current.getChunk(i);
             if (isValidChunk(levelchunk, i2, j)) {
-                this.storage.replace(i, levelchunk, (LevelChunk) null);
+                current.replace(i, levelchunk, (LevelChunk) null);
             }
         }
     }
 
     @Nullable
     public LevelChunk getChunk(long pChunkX, long pChunkZ, ChunkStatus pRequiredStatus, boolean pLoad) {
-        return this.getChunk(Int1088.fromLong(pChunkX), Int1088.fromLong(pChunkZ), pRequiredStatus, pLoad);
+        Storage current = this.storage;
+        int index = current.getIndexIfInRange(pChunkX, pChunkZ);
+        if (index >= 0) {
+            LevelChunk chunk = current.getChunk(index);
+            if (isValidChunk(chunk, pChunkX, pChunkZ)) return chunk;
+        }
+        return pLoad ? this.emptyChunk : null;
     }
 
     @Nullable
     public LevelChunk getChunk(Int1088 pChunkX, Int1088 pChunkZ, ChunkStatus pRequiredStatus, boolean pLoad) {
-        if (this.storage.inRange(pChunkX, pChunkZ)) {
-            LevelChunk levelchunk = this.storage.getChunk(this.storage.getIndex(pChunkX, pChunkZ));
+        Storage current = this.storage;
+        int index = current.getIndexIfInRange(pChunkX, pChunkZ);
+        if (index >= 0) {
+            LevelChunk levelchunk = current.getChunk(index);
             if (isValidChunk(levelchunk, pChunkX, pChunkZ)) {
                 return levelchunk;
             }
@@ -109,17 +116,10 @@ public class ClientChunkCache extends ChunkSource {
     @Nullable
     public LevelChunk getChunk(long[] x, int xl, long[] z, int zl, ChunkStatus status, boolean load) {
         Storage current = this.storage;
-        int ix = Math.floorMod(Int1088Math.remainder(x, 0, xl, current.viewRange), current.viewRange);
-        int iz = Math.floorMod(Int1088Math.remainder(z, 0, zl, current.viewRange), current.viewRange);
-        LevelChunk chunk = current.getChunk(iz * current.viewRange + ix);
-        if (chunk != null && chunk.getPos().equals(x, xl, z, zl)) {
-            try (Int1088Scratch center = Int1088Scratch.acquire()) {
-                center.copyFrom(current.viewCenterX);
-                long dx = Int1088Math.signedDifferenceAsLong(x, 0, xl, center.limbs(), 0, center.length());
-                center.copyFrom(current.viewCenterZ);
-                long dz = Int1088Math.signedDifferenceAsLong(z, 0, zl, center.limbs(), 0, center.length());
-                if (dx >= -current.chunkRadius && dx <= current.chunkRadius && dz >= -current.chunkRadius && dz <= current.chunkRadius) return chunk;
-            }
+        int index = current.getIndexIfInRange(x, xl, z, zl);
+        if (index >= 0) {
+            LevelChunk chunk = current.getChunk(index);
+            if (chunk != null && chunk.getPos().equals(x, xl, z, zl)) return chunk;
         }
         return load ? this.emptyChunk : null;
     }
@@ -131,22 +131,22 @@ public class ClientChunkCache extends ChunkSource {
 
     @Nullable
     public LevelChunk replaceWithPacketData(Int1088 pX, Int1088 pZ, FriendlyByteBuf pBuffer, CompoundTag pTag, Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> pConsumer) {
-        if (!this.storage.inRange(pX, pZ)) {
+        Storage current = this.storage;
+        int i = current.getIndexIfInRange(pX, pZ);
+        if (i < 0) {
             LOGGER.warn("Ignoring chunk since it's not in the view range: {}, {}", pX, pZ);
             return null;
         } else {
-            int i = this.storage.getIndex(pX, pZ);
-            LevelChunk levelchunk = this.storage.chunks.get(i);
-            ChunkPos chunkpos = new ChunkPos(pX, pZ);
+            LevelChunk levelchunk = current.getChunk(i);
             if (!isValidChunk(levelchunk, pX, pZ)) {
-                levelchunk = new LevelChunk(this.level, chunkpos);
+                levelchunk = new LevelChunk(this.level, new ChunkPos(pX, pZ));
                 levelchunk.replaceWithPacketData(pBuffer, pTag, pConsumer);
-                this.storage.replace(i, levelchunk);
+                current.replace(i, levelchunk);
             } else {
                 levelchunk.replaceWithPacketData(pBuffer, pTag, pConsumer);
             }
 
-            this.level.onChunkLoaded(chunkpos);
+            this.level.onChunkLoaded(levelchunk.getPos());
             return levelchunk;
         }
     }
@@ -159,25 +159,24 @@ public class ClientChunkCache extends ChunkSource {
 
     public void updateViewCenter(Int1088 pX, Int1088 pZ) {
         this.storage.updateIndexOrigin(pX, pZ);
-        this.storage.viewCenterX = pX;
-        this.storage.viewCenterZ = pZ;
     }
 
     public void updateViewRadius(int pViewDistance) {
-        int i = this.storage.chunkRadius;
+        Storage previous = this.storage;
+        int i = previous.chunkRadius;
         int j = calculateStorageRange(pViewDistance);
         if (i != j) {
             ClientChunkCache.Storage clientchunkcache$storage = new ClientChunkCache.Storage(j);
-            clientchunkcache$storage.viewCenterX = this.storage.viewCenterX;
-            clientchunkcache$storage.viewCenterZ = this.storage.viewCenterZ;
-            clientchunkcache$storage.updateIndexOrigin(clientchunkcache$storage.viewCenterX, clientchunkcache$storage.viewCenterZ);
+            IndexOrigin center = previous.indexOrigin;
+            clientchunkcache$storage.updateIndexOrigin(center.x(), center.z());
 
-            for (int k = 0; k < this.storage.chunks.length(); ++k) {
-                LevelChunk levelchunk = this.storage.chunks.get(k);
+            for (int k = 0; k < previous.chunks.length(); ++k) {
+                LevelChunk levelchunk = previous.chunks.get(k);
                 if (levelchunk != null) {
                     ChunkPos chunkpos = levelchunk.getPos();
-                    if (clientchunkcache$storage.inRange(chunkpos)) {
-                        clientchunkcache$storage.replace(clientchunkcache$storage.getIndex(chunkpos), levelchunk);
+                    int index = clientchunkcache$storage.getIndexIfInRange(chunkpos.x(), chunkpos.z());
+                    if (index >= 0) {
+                        clientchunkcache$storage.replace(index, levelchunk);
                     }
                 }
             }
@@ -207,7 +206,11 @@ public class ClientChunkCache extends ChunkSource {
     }
 
     static boolean inTrackingRange(Int1088 x, Int1088 z, Int1088 centerX, Int1088 centerZ, int radius) {
-        return radius >= 0 && WorldBounds.distance(x, centerX) <= radius && WorldBounds.distance(z, centerZ) <= radius;
+        if (radius < 0) return false;
+        long dx = Int1088Math.signedDifferenceAsLong(x, centerX);
+        if (dx < -radius || dx > radius) return false;
+        long dz = Int1088Math.signedDifferenceAsLong(z, centerZ);
+        return dz >= -radius && dz <= radius;
     }
 
     static int storageModulo(Int1088 value, int range) {
@@ -225,7 +228,17 @@ public class ClientChunkCache extends ChunkSource {
         return storageModulo(value, range);
     }
 
-    private record IndexOrigin(Int1088 x, Int1088 z, int xModulo, int zModulo) {}
+    private record IndexOrigin(Int1088 x, Int1088 z, int xModulo, int zModulo, long[] xWords, long[] zWords) {
+        IndexOrigin(Int1088 x, Int1088 z, int xModulo, int zModulo) {
+            this(x, z, xModulo, zModulo, words(x), words(z));
+        }
+
+        private static long[] words(Int1088 coordinate) {
+            long[] words = new long[Int1088.LIMBS];
+            coordinate.copyFixed(words, 0);
+            return words;
+        }
+    }
 
     @OnlyIn(Dist.CLIENT)
     final class Storage {
@@ -234,8 +247,6 @@ public class ClientChunkCache extends ChunkSource {
         private final int viewRange;
         // Publish coordinates and their residues together for concurrent chunk readers.
         private volatile IndexOrigin indexOrigin = new IndexOrigin(Int1088.ZERO, Int1088.ZERO, 0, 0);
-        volatile Int1088 viewCenterX = Int1088.ZERO;
-        volatile Int1088 viewCenterZ = Int1088.ZERO;
         int chunkCount;
 
         Storage(int p_104474_) {
@@ -245,7 +256,53 @@ public class ClientChunkCache extends ChunkSource {
         }
 
         int getIndex(long pX, long pZ) {
-            return this.getIndex(Int1088.fromLong(pX), Int1088.fromLong(pZ));
+            return (int) (Math.floorMod(pZ, (long) this.viewRange) * this.viewRange + Math.floorMod(pX, (long) this.viewRange));
+        }
+
+        // In-range deltas are bounded by radius; adding a center residue needs
+        // at most one correction, not division or a second full-width subtraction.
+        private int localIndex(long dx, long dz, IndexOrigin origin) {
+            int x = (int) dx + origin.xModulo();
+            int z = (int) dz + origin.zModulo();
+            if (x < 0) x += this.viewRange;
+            else if (x >= this.viewRange) x -= this.viewRange;
+            if (z < 0) z += this.viewRange;
+            else if (z >= this.viewRange) z -= this.viewRange;
+            return z * this.viewRange + x;
+        }
+
+        int getIndexIfInRange(Int1088 x, Int1088 z) {
+            return this.getIndexIfInRange(x, z, this.indexOrigin);
+        }
+
+        private int getIndexIfInRange(Int1088 x, Int1088 z, IndexOrigin origin) {
+            long dx = Int1088Math.signedDifferenceAsLong(x, origin.x());
+            if (dx < -this.chunkRadius || dx > this.chunkRadius) return -1;
+            long dz = Int1088Math.signedDifferenceAsLong(z, origin.z());
+            if (dz < -this.chunkRadius || dz > this.chunkRadius) return -1;
+            return this.localIndex(dx, dz, origin);
+        }
+
+        int getIndexIfInRange(long x, long z) {
+            IndexOrigin origin = this.indexOrigin;
+            if (!origin.x().fitsLong() || !origin.z().fitsLong()) {
+                return this.getIndexIfInRange(Int1088.fromLong(x), Int1088.fromLong(z), origin);
+            }
+            long cx = origin.x().lowLimb(), cz = origin.z().lowLimb();
+            long dx = x - cx;
+            if (((x ^ cx) & (x ^ dx)) < 0 || dx < -this.chunkRadius || dx > this.chunkRadius) return -1;
+            long dz = z - cz;
+            if (((z ^ cz) & (z ^ dz)) < 0 || dz < -this.chunkRadius || dz > this.chunkRadius) return -1;
+            return this.localIndex(dx, dz, origin);
+        }
+
+        int getIndexIfInRange(long[] x, int xl, long[] z, int zl) {
+            IndexOrigin origin = this.indexOrigin;
+            long dx = Int1088Math.signedDifferenceAsLong(x, 0, xl, origin.xWords(), 0, origin.x().limbCount());
+            if (dx < -this.chunkRadius || dx > this.chunkRadius) return -1;
+            long dz = Int1088Math.signedDifferenceAsLong(z, 0, zl, origin.zWords(), 0, origin.z().limbCount());
+            if (dz < -this.chunkRadius || dz > this.chunkRadius) return -1;
+            return this.localIndex(dx, dz, origin);
         }
 
         int getIndex(Int1088 pX, Int1088 pZ) {
@@ -287,15 +344,16 @@ public class ClientChunkCache extends ChunkSource {
         }
 
         boolean inRange(long pX, long pZ) {
-            return this.inRange(Int1088.fromLong(pX), Int1088.fromLong(pZ));
+            return this.getIndexIfInRange(pX, pZ) >= 0;
         }
 
         boolean inRange(Int1088 pX, Int1088 pZ) {
-            return inTrackingRange(pX, pZ, this.viewCenterX, this.viewCenterZ, this.chunkRadius);
+            IndexOrigin origin = this.indexOrigin;
+            return inTrackingRange(pX, pZ, origin.x(), origin.z(), this.chunkRadius);
         }
 
         boolean inRange(ChunkPos pos) {
-            return inTrackingRange(pos.x(), pos.z(), this.viewCenterX, this.viewCenterZ, this.chunkRadius);
+            return pos.xFitsLong() && pos.zFitsLong() ? this.inRange(pos.xLow(), pos.zLow()) : this.inRange(pos.x(), pos.z());
         }
 
         @Nullable

@@ -43,14 +43,36 @@ public final class Int1088Math {
         long sign = high >> 63;
         if (high != sign)
             return len;
-        // Redundant high words must all equal the original sign extension. Scan
-        // with one load per word; only the first different word needs a sign test.
-        while (top > off) {
-            long next = a[--top];
-            if (next != sign)
-                return top - off + 1 + (int) ((next ^ sign) >>> 63);
+        return canonicalPaddedLength(a, off, len, sign);
+    }
+
+    // Bounded fall-through scan eliminates loop counters/backedges and gives
+    // C2 constant array displacements. Keep it out of the canonical fast path.
+    @SuppressWarnings("fallthrough")
+    private static int canonicalPaddedLength(long[] a, int off, int len, long sign) {
+        long next;
+        switch (len) {
+            case 20: next = a[off + 18]; if (next != sign) return 19 + (int) ((next ^ sign) >>> 63);
+            case 19: next = a[off + 17]; if (next != sign) return 18 + (int) ((next ^ sign) >>> 63);
+            case 18: next = a[off + 16]; if (next != sign) return 17 + (int) ((next ^ sign) >>> 63);
+            case 17: next = a[off + 15]; if (next != sign) return 16 + (int) ((next ^ sign) >>> 63);
+            case 16: next = a[off + 14]; if (next != sign) return 15 + (int) ((next ^ sign) >>> 63);
+            case 15: next = a[off + 13]; if (next != sign) return 14 + (int) ((next ^ sign) >>> 63);
+            case 14: next = a[off + 12]; if (next != sign) return 13 + (int) ((next ^ sign) >>> 63);
+            case 13: next = a[off + 11]; if (next != sign) return 12 + (int) ((next ^ sign) >>> 63);
+            case 12: next = a[off + 10]; if (next != sign) return 11 + (int) ((next ^ sign) >>> 63);
+            case 11: next = a[off + 9]; if (next != sign) return 10 + (int) ((next ^ sign) >>> 63);
+            case 10: next = a[off + 8]; if (next != sign) return 9 + (int) ((next ^ sign) >>> 63);
+            case 9: next = a[off + 7]; if (next != sign) return 8 + (int) ((next ^ sign) >>> 63);
+            case 8: next = a[off + 6]; if (next != sign) return 7 + (int) ((next ^ sign) >>> 63);
+            case 7: next = a[off + 5]; if (next != sign) return 6 + (int) ((next ^ sign) >>> 63);
+            case 6: next = a[off + 4]; if (next != sign) return 5 + (int) ((next ^ sign) >>> 63);
+            case 5: next = a[off + 3]; if (next != sign) return 4 + (int) ((next ^ sign) >>> 63);
+            case 4: next = a[off + 2]; if (next != sign) return 3 + (int) ((next ^ sign) >>> 63);
+            case 3: next = a[off + 1]; if (next != sign) return 2 + (int) ((next ^ sign) >>> 63);
+            case 2: return 1 + (int) ((a[off] ^ sign) >>> 63);
+            default: return 1;
         }
-        return 1;
     }
 
     public static boolean fitsLong(long[] a, int ao, int alen) {
@@ -517,13 +539,37 @@ public final class Int1088Math {
             throw new IllegalArgumentException("Divisor must be positive");
         if (alen == 1)
             return (int) (a[ao] % divisor);
-        long rem = 0;
-        for (int i = N - 1; i >= 0; --i) {
-            long w = magnitudeWord(a, ao, alen, i);
-            rem = ((rem << 32) | (w >>> 32)) % divisor;
-            rem = ((rem << 32) | (w & 0xffffffffL)) % divisor;
+        long sign = a[ao + alen - 1] >> 63;
+        if ((divisor & (divisor - 1)) == 0) {
+            // Only the low word contributes, even for negative multiword values.
+            long magnitude = (a[ao] ^ sign) - sign;
+            int rem = (int) (magnitude & (divisor - 1));
+            return sign == 0 ? rem : -rem;
         }
-        return (int) (a[ao + alen - 1] < 0 ? -rem : rem);
+        alen = canonicalLength(a, ao, alen);
+        if (alen == 1)
+            return (int) (a[ao] % divisor);
+
+        // For negatives reduce ~a (the nonnegative magnitude minus one), then
+        // restore the missing one at the end. No carry scans or scratch storage.
+        int top = ao + alen - 1;
+        long rem = (a[top] ^ sign) % divisor;
+        // Non-power-of-two divisor >= 3: floor((2^64 - 1) / d) = floor(2^64 / d)
+        // fits in a signed long. Each dividend is < d * 2^32 < 2^63, so the
+        // multiply-high quotient underestimates by at most one.
+        long reciprocal = Long.divideUnsigned(-1L, divisor);
+        while (--top >= ao) {
+            long w = a[top] ^ sign;
+            long x = (rem << 32) | (w >>> 32);
+            rem = x - Math.multiplyHigh(x, reciprocal) * divisor;
+            if (rem >= divisor)
+                rem -= divisor;
+            x = (rem << 32) | (w & 0xffffffffL);
+            rem = x - Math.multiplyHigh(x, reciprocal) * divisor;
+            if (rem >= divisor)
+                rem -= divisor;
+        }
+        return sign == 0 ? (int) rem : rem == divisor - 1L ? 0 : (int) -rem - 1;
     }
 
     public static long hash(long[] a, int ao, int alen) {

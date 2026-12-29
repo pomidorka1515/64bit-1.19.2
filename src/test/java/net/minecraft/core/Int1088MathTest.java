@@ -95,6 +95,57 @@ class Int1088MathTest {
 
     private static final long SENTINEL = 0x123456789abcdefL;
 
+    @Test
+    void remainderHandlesEveryLimbBoundaryAndDivisorKind() {
+        int[] divisors = {1, 2, 3, 7, 16, 31, 257, 65535, 65536, 65537,
+            1000000000, 1073741823, 1073741824, 1073741825, Integer.MAX_VALUE};
+        long[] limbs = new long[21];
+        for (int bit = 0; bit < Int1088.BITS; ++bit) {
+            for (int delta = -1; delta <= 1; ++delta) {
+                for (int sign : new int[] {-1, 1}) {
+                    BigInteger n = BigInteger.ONE.shiftLeft(bit).add(BigInteger.valueOf(delta))
+                        .multiply(BigInteger.valueOf(sign));
+                    if (n.compareTo(MIN) < 0 || n.compareTo(MAX) > 0)
+                        continue;
+                    Int1088 value = value(n);
+                    for (int length : new int[] {value.limbCount(), Int1088.LIMBS}) {
+                        Arrays.fill(limbs, SENTINEL);
+                        for (int i = 0; i < length; ++i) limbs[2 + i] = value.limb(i);
+                        long[] original = limbs.clone();
+                        for (int divisor : divisors) {
+                            assertEquals(n.remainder(BigInteger.valueOf(divisor)).intValue(),
+                                Int1088Math.remainder(limbs, 2, length, divisor));
+                        }
+                        assertArrayEquals(original, limbs);
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    void remainderMatchesRandomSignedViewsAndDivisors() {
+        Random random = new Random(0x1088aeL);
+        long[] limbs = new long[21];
+        for (int trial = 0; trial < 20000; ++trial) {
+            int length = 1 + random.nextInt(Int1088.LIMBS);
+            BigInteger n = BigInteger.ZERO;
+            Arrays.fill(limbs, SENTINEL);
+            for (int i = length - 1; i >= 0; --i) {
+                long word = random.nextLong();
+                limbs[2 + i] = word;
+                n = n.shiftLeft(64).add(BigInteger.valueOf(word).and(BigInteger.ONE.shiftLeft(64).subtract(BigInteger.ONE)));
+            }
+            if (limbs[2 + length - 1] < 0)
+                n = n.subtract(BigInteger.ONE.shiftLeft(length * 64));
+            int divisor = (trial & 3) == 0 ? 1 << random.nextInt(31) : 1 + random.nextInt(Integer.MAX_VALUE);
+            long[] original = limbs.clone();
+            assertEquals(n.remainder(BigInteger.valueOf(divisor)).intValue(),
+                Int1088Math.remainder(limbs, 2, length, divisor));
+            assertArrayEquals(original, limbs);
+        }
+    }
+
     private static long[] view(Int1088 value, int offset, boolean redundant) {
         long[] out = new long[24];
         Arrays.fill(out, SENTINEL);

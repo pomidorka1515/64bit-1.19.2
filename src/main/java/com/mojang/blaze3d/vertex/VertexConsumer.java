@@ -10,10 +10,7 @@ import net.minecraft.util.FastColor;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
-import org.lwjgl.system.MemoryStack;
-
-import java.nio.ByteBuffer;
-import java.nio.IntBuffer;
+import java.nio.ByteOrder;
 
 @OnlyIn(Dist.CLIENT)
 public interface VertexConsumer {
@@ -62,12 +59,16 @@ public interface VertexConsumer {
     }
 
     default void putBulkData(PoseStack.Pose pPoseEntry, BakedQuad pQuad, float pRed, float pGreen, float pBlue, int pCombinedLight, int pCombinedOverlay) {
-        this.putBulkData(pPoseEntry, pQuad, new float[] {1.0F, 1.0F, 1.0F, 1.0F}, pRed, pGreen, pBlue, new int[] {pCombinedLight, pCombinedLight, pCombinedLight, pCombinedLight}, pCombinedOverlay, false);
+        this.putBulkQuad(pPoseEntry, pQuad, 1.0F, 1.0F, 1.0F, 1.0F, pRed, pGreen, pBlue, pCombinedLight, pCombinedLight, pCombinedLight, pCombinedLight, pCombinedOverlay, false);
     }
 
     default void putBulkData(PoseStack.Pose pPoseEntry, BakedQuad pQuad, float[] pColorMuls, float pRed, float pGreen, float pBlue, int[] pCombinedLights, int pCombinedOverlay, boolean pMulColor) {
-        float[] afloat = new float[] {pColorMuls[0], pColorMuls[1], pColorMuls[2], pColorMuls[3]};
-        int[] aint = new int[] {pCombinedLights[0], pCombinedLights[1], pCombinedLights[2], pCombinedLights[3]};
+        // Snapshot before calling user code: consumers may mutate the caller's
+        // arrays or recursively emit another quad from a vertex callback.
+        this.putBulkQuad(pPoseEntry, pQuad, pColorMuls[0], pColorMuls[1], pColorMuls[2], pColorMuls[3], pRed, pGreen, pBlue, pCombinedLights[0], pCombinedLights[1], pCombinedLights[2], pCombinedLights[3], pCombinedOverlay, pMulColor);
+    }
+
+    private void putBulkQuad(PoseStack.Pose pPoseEntry, BakedQuad pQuad, float brightness0, float brightness1, float brightness2, float brightness3, float pRed, float pGreen, float pBlue, int light0, int light1, int light2, int light3, int pCombinedOverlay, boolean pMulColor) {
         int[] aint1 = pQuad.getVertices();
         Vec3i vec3i = pQuad.getDirection().getNormal();
         float nx = (float) vec3i.getX().toDoubleRounded();
@@ -78,57 +79,49 @@ public interface VertexConsumer {
         float normalX = normal.transformX(nx, ny, nz);
         float normalY = normal.transformY(nx, ny, nz);
         float normalZ = normal.transformZ(nx, ny, nz);
-        int i = 8;
         int j = aint1.length / 8;
-        MemoryStack memorystack = MemoryStack.stackPush();
-
-        try {
-            ByteBuffer bytebuffer = memorystack.malloc(DefaultVertexFormat.BLOCK.getVertexSize());
-            IntBuffer intbuffer = bytebuffer.asIntBuffer();
-
-            for (int k = 0; k < j; ++k) {
-                intbuffer.clear();
-                intbuffer.put(aint1, k * 8, 8);
-                float f = bytebuffer.getFloat(0);
-                float f1 = bytebuffer.getFloat(4);
-                float f2 = bytebuffer.getFloat(8);
-                float f3;
-                float f4;
-                float f5;
-                if (pMulColor) {
-                    float f6 = (float) (bytebuffer.get(12) & 255) / 255.0F;
-                    float f7 = (float) (bytebuffer.get(13) & 255) / 255.0F;
-                    float f8 = (float) (bytebuffer.get(14) & 255) / 255.0F;
-                    f3 = f6 * afloat[k] * pRed;
-                    f4 = f7 * afloat[k] * pGreen;
-                    f5 = f8 * afloat[k] * pBlue;
-                } else {
-                    f3 = afloat[k] * pRed;
-                    f4 = afloat[k] * pGreen;
-                    f5 = afloat[k] * pBlue;
-                }
-
-                int l = aint[k];
-                float f9 = bytebuffer.getFloat(16);
-                float f10 = bytebuffer.getFloat(20);
-                Vector4f vector4f = new Vector4f(f, f1, f2, 1.0F);
-                vector4f.transform(matrix4f);
-                this.vertex(vector4f.x(), vector4f.y(), vector4f.z(), f3, f4, f5, 1.0F, f9, f10, pCombinedOverlay, l, normalX, normalY, normalZ);
-            }
-        } catch (Throwable throwable1) {
-            if (memorystack != null) {
-                try {
-                    memorystack.close();
-                } catch (Throwable throwable) {
-                    throwable1.addSuppressed(throwable);
-                }
+        for (int k = 0; k < j; ++k) {
+            // As before, reject a fifth vertex rather than silently reusing
+            // the fourth brightness/light entry on malformed input.
+            if (k >= 4) throw new ArrayIndexOutOfBoundsException(k);
+            float brightness = switch (k) {
+                case 0 -> brightness0;
+                case 1 -> brightness1;
+                case 2 -> brightness2;
+                default -> brightness3;
+            };
+            int light = switch (k) {
+                case 0 -> light0;
+                case 1 -> light1;
+                case 2 -> light2;
+                default -> light3;
+            };
+            int offset = k * 8;
+            float f = Float.intBitsToFloat(aint1[offset]);
+            float f1 = Float.intBitsToFloat(aint1[offset + 1]);
+            float f2 = Float.intBitsToFloat(aint1[offset + 2]);
+            float f3;
+            float f4;
+            float f5;
+            if (pMulColor) {
+                int color = ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN ? aint1[offset + 3] : Integer.reverseBytes(aint1[offset + 3]);
+                float f6 = (float) (color & 255) / 255.0F;
+                float f7 = (float) (color >>> 8 & 255) / 255.0F;
+                float f8 = (float) (color >>> 16 & 255) / 255.0F;
+                f3 = f6 * brightness * pRed;
+                f4 = f7 * brightness * pGreen;
+                f5 = f8 * brightness * pBlue;
+            } else {
+                f3 = brightness * pRed;
+                f4 = brightness * pGreen;
+                f5 = brightness * pBlue;
             }
 
-            throw throwable1;
-        }
-
-        if (memorystack != null) {
-            memorystack.close();
+            float f9 = Float.intBitsToFloat(aint1[offset + 4]);
+            float f10 = Float.intBitsToFloat(aint1[offset + 5]);
+            Vector4f vector4f = new Vector4f(f, f1, f2, 1.0F);
+            vector4f.transform(matrix4f);
+            this.vertex(vector4f.x(), vector4f.y(), vector4f.z(), f3, f4, f5, 1.0F, f9, f10, pCombinedOverlay, light, normalX, normalY, normalZ);
         }
     }
 

@@ -45,6 +45,9 @@ public final class Int1088 implements Comparable<Int1088> {
     // Bound retention per worker. Two ways keep nearby X/Z coordinates from
     // evicting each other; entries always own their immutable limb storage.
     private static final ThreadLocal<LimbCache> LIMB_CACHE = ThreadLocal.withInitial(LimbCache::new);
+    // Leaf formatter: no callbacks or nested borrows. String copies the used
+    // range, so the thread-confined digit buffer never escapes to callers.
+    private static final ThreadLocal<char[]> DECIMAL_DIGITS = ThreadLocal.withInitial(() -> new char[329]);
 
     private static final class LimbCache {
         private static final int SET_MASK = 2047;
@@ -792,23 +795,23 @@ public final class Int1088 implements Comparable<Int1088> {
             long[] magnitude = scratch.limbs();
             this.copyFixed(magnitude, 0);
             if (this.signum() < 0) Int1088Math.negateFixed(magnitude, 0);
-            int[] chunks = new int[37];
-            int count = 0;
+            char[] digits = DECIMAL_DIGITS.get();
+            int start = digits.length;
             boolean nonzero;
             do {
-                chunks[count++] = Int1088Math.divideMagnitude(magnitude, 0, 1000000000);
+                int chunk = Int1088Math.divideMagnitude(magnitude, 0, 1000000000);
                 nonzero = false;
                 for (int i = 0; i < LIMBS; ++i) nonzero |= magnitude[i] != 0;
+                // Lower groups always occupy nine digits, even when zero.
+                // Write directly instead of allocating Integer.toString's byte[].
+                int end = start;
+                do {
+                    digits[--start] = (char) ('0' + chunk % 10);
+                    chunk /= 10;
+                } while (chunk != 0 || nonzero && end - start < 9);
             } while (nonzero);
-            StringBuilder text = new StringBuilder(329);
-            if (this.signum() < 0) text.append('-');
-            text.append(chunks[--count]);
-            while (count > 0) {
-                String chunk = Integer.toString(chunks[--count]);
-                for (int i = chunk.length(); i < 9; ++i) text.append('0');
-                text.append(chunk);
-            }
-            return text.toString();
+            if (this.signum() < 0) digits[--start] = '-';
+            return new String(digits, start, digits.length - start);
         }
     }
 

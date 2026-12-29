@@ -1,5 +1,8 @@
 package net.minecraft.world.level.levelgen;
 
+import java.lang.reflect.Proxy;
+import java.nio.file.Path;
+import java.util.List;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -7,6 +10,7 @@ import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ThreadedLevelLightEngine;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
@@ -18,9 +22,8 @@ import net.minecraft.world.level.chunk.storage.IOWorker;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.storage.LevelData;
-
-import java.nio.file.Path;
-import java.util.List;
+import org.junit.jupiter.api.Assertions;
+import sun.misc.Unsafe;
 
 /** Real serializer/Anvil IO with only server services replaced, as in ChunkSerializerTest. */
 final class WorldgenReloadFixture {
@@ -48,11 +51,12 @@ final class WorldgenReloadFixture {
                         null);
         level.data =
                 (LevelData)
-                        java.lang.reflect.Proxy.newProxyInstance(
+                        Proxy.newProxyInstance(
                                 LevelData.class.getClassLoader(),
                                 new Class<?>[] {LevelData.class},
                                 (proxy, method, args) -> {
-                                    if (method.getName().equals("getGameTime")) return 0L;
+                                    if (method.getName().equals("getGameTime"))
+                                        return 0L;
                                     throw new AssertionError("Unexpected level-data call: " + method);
                                 });
         var tag = ChunkSerializer.write(level, chunk);
@@ -62,17 +66,17 @@ final class WorldgenReloadFixture {
         }
         try (var worker = new Worker(root)) {
             var encoded = worker.loadAsync(chunk.getPos()).join().orElseThrow();
-            org.junit.jupiter.api.Assertions.assertEquals(tag, encoded);
+            Assertions.assertEquals(tag, encoded);
             ProtoChunk loaded = ChunkSerializer.read(level, allocate(TestPoi.class), chunk.getPos(), encoded);
-            org.junit.jupiter.api.Assertions.assertEquals(tag, ChunkSerializer.write(level, loaded));
+            Assertions.assertEquals(tag, ChunkSerializer.write(level, loaded));
             return loaded;
         }
     }
 
     private static <T> T allocate(Class<T> type) throws Exception {
-        var field = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+        var field = Unsafe.class.getDeclaredField("theUnsafe");
         field.setAccessible(true);
-        return type.cast(((sun.misc.Unsafe) field.get(null)).allocateInstance(type));
+        return type.cast(((Unsafe) field.get(null)).allocateInstance(type));
     }
 
     private static class Worker extends IOWorker {
@@ -151,7 +155,7 @@ final class WorldgenReloadFixture {
         }
 
         @Override
-        public net.minecraft.server.packs.resources.ResourceManager getResourceManager() {
+        public ResourceManager getResourceManager() {
             return null;
         }
     }

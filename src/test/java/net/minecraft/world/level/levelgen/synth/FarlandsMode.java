@@ -3,7 +3,8 @@ package net.minecraft.world.level.levelgen.synth;
 /** Test adapter for pre-refactor reference fixtures; not shipped in production. */
 public final class FarlandsMode extends GenerationPolicy {
     public static void setMode(Mode mode) {
-        GeneratorMode generator = mode == Mode.BIT_64 ? GeneratorMode.BIT_64 : mode == Mode.OFF || mode == Mode.BIT_64_PRECISE ? GeneratorMode.PATCHED : GeneratorMode.BIT_32;
+        GeneratorMode generator = mode == Mode.BIT_64 ? GeneratorMode.BIT_64 : mode == Mode.OFF || mode == Mode.BIT_64_PRECISE ? GeneratorMode.PATCHED
+                                                                                                                               : GeneratorMode.BIT_32;
         GenerationContext.setStandalone(new GeneratorConfig(generator, mode == Mode.BIT_64_PRECISE ? CoordinatePrecision.PRECISE : CoordinatePrecision.LOSSY));
     }
 
@@ -16,7 +17,9 @@ public final class FarlandsMode extends GenerationPolicy {
     }
 
     public static Mode fromSerializedName(String name) {
-        for (Mode mode : Mode.values()) if (mode.serializedName().equals(name)) return mode;
+        for (Mode mode : Mode.values())
+            if (mode.serializedName().equals(name))
+                return mode;
         return "false".equals(name) ? Mode.BIT_64 : Mode.BIT_32;
     }
 

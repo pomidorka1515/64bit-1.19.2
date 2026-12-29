@@ -28,12 +28,14 @@ final class DebugInformationLayout {
             int logicalWidth = Math.max(1, width / scale);
             int rows = Math.max(1, (height / scale - 4) / 9);
             for (int columns = 1; columns <= maxColumns; columns++) {
-                if (columns > 1 && logicalWidth / columns < 120) continue;
+                if (columns > 1 && logicalWidth / columns < 120)
+                    continue;
                 int columnWidth = Math.max(1, (logicalWidth - 4) / columns);
                 List<T> lines = new ArrayList<>();
                 for (String line : source) lines.addAll(wrap.apply(line, Math.max(1, columnWidth - 6)));
                 var layout = new Layout<>(scale, columns, rows, columnWidth, logicalWidth, List.copyOf(lines));
-                if (lines.size() <= rows * columns) return layout;
+                if (lines.size() <= rows * columns)
+                    return layout;
                 if (scale == 1 && (fallback == null || lines.size() - rows * columns < fallback.lines().size() - fallback.rows() * fallback.columns())) {
                     fallback = layout;
                 }

@@ -2,18 +2,16 @@ package net.minecraft.world.level.levelgen.feature;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.levelgen.placement.InSquarePlacement;
 import net.minecraft.world.level.levelgen.placement.RandomOffsetPlacement;
-
 import org.junit.jupiter.api.Test;
-
-import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.List;
 
 class PlacementModifierInt1088Test {
     private static final BigInteger MIN = BigInteger.ONE.shiftLeft(1087).negate();

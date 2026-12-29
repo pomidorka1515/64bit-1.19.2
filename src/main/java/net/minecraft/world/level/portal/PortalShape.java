@@ -1,5 +1,8 @@
 package net.minecraft.world.level.portal;
 
+import java.util.Optional;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.BlockUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,12 +16,9 @@ import net.minecraft.world.level.block.NetherPortalBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.ExactVec3;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.Optional;
-import java.util.function.Predicate;
-
-import javax.annotation.Nullable;
 
 public class PortalShape {
     private static final int MIN_WIDTH = 2;
@@ -177,11 +177,11 @@ public class PortalShape {
 
     @Deprecated
     public static Vec3 getRelativePosition(BlockUtil.FoundRectangle p_77739_, Direction.Axis p_77740_, Vec3 p_77741_, EntityDimensions p_77742_) {
-        return getRelativePosition(p_77739_, p_77740_, net.minecraft.world.phys.ExactVec3.position(p_77741_), p_77742_);
+        return getRelativePosition(p_77739_, p_77740_, ExactVec3.position(p_77741_), p_77742_);
     }
 
-    public static Vec3 getRelativePosition(BlockUtil.FoundRectangle p_77739_, Direction.Axis p_77740_, net.minecraft.world.phys.SectorVec3 position, EntityDimensions p_77742_) {
-        Vec3 p_77741_ = position.relativeTo(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(p_77739_.minCorner.getX(), 0.0D, p_77739_.minCorner.getY(), p_77739_.minCorner.getZ(), 0.0D));
+    public static Vec3 getRelativePosition(BlockUtil.FoundRectangle p_77739_, Direction.Axis p_77740_, SectorVec3 position, EntityDimensions p_77742_) {
+        Vec3 p_77741_ = position.relativeTo(SectorVec3.fromBlockAndFraction(p_77739_.minCorner.getX(), 0.0D, p_77739_.minCorner.getY(), p_77739_.minCorner.getZ(), 0.0D));
         double d0 = (double) p_77739_.axis1Size - (double) p_77742_.width;
         double d1 = (double) p_77739_.axis2Size - (double) p_77742_.height;
         BlockPos blockpos = p_77739_.minCorner;
@@ -218,7 +218,7 @@ public class PortalShape {
         double d3 = (d1 - (double) p_77704_.height) * p_77703_.y();
         double d4 = 0.5D + p_77703_.z();
         boolean flag = direction$axis == Direction.Axis.X;
-        net.minecraft.world.phys.SectorVec3 vec31 = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos.getX(), flag ? d2 : d4, (double) blockpos.getY() + d3, blockpos.getZ(), flag ? d4 : d2);
+        SectorVec3 vec31 = SectorVec3.fromBlockAndFraction(blockpos.getX(), flag ? d2 : d4, (double) blockpos.getY() + d3, blockpos.getZ(), flag ? d4 : d2);
         return new PortalInfo(vec31, vec3, p_77706_ + (float) i, p_77707_);
     }
 }

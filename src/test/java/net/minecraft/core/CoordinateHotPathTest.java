@@ -2,12 +2,11 @@ package net.minecraft.core;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.jupiter.api.Test;
-
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import org.junit.jupiter.api.Test;
 
 class CoordinateHotPathTest {
     private static final BigInteger MIN = BigInteger.ONE.shiftLeft(1087).negate();
@@ -20,8 +19,10 @@ class CoordinateHotPathTest {
             BigInteger boundary = BigInteger.ONE.shiftLeft(bit);
             for (int delta = -1; delta <= 1; ++delta) {
                 BigInteger value = boundary.add(BigInteger.valueOf(delta));
-                if (value.compareTo(MAX) <= 0) values.add(value);
-                if (value.negate().compareTo(MIN) >= 0) values.add(value.negate());
+                if (value.compareTo(MAX) <= 0)
+                    values.add(value);
+                if (value.negate().compareTo(MIN) >= 0)
+                    values.add(value.negate());
             }
         }
         for (int width = 1; width <= 1087; width += 7) {
@@ -62,7 +63,9 @@ class CoordinateHotPathTest {
         for (BigInteger value : coordinates()) {
             Int1088 coordinate = Int1088.parseDecimal(value.toString());
             for (int shift : new int[] {0, 1, 4, 63, 64, 65, 511, 1024, 1087, 1088, Integer.MAX_VALUE}) {
-                BigInteger expected = shift >= 1088 ? (value.signum() == 0 ? BigInteger.ZERO : value.signum() < 0 ? MIN : MAX) : value.shiftLeft(shift).max(MIN).min(MAX);
+                BigInteger expected = shift >= 1088 ? (value.signum() == 0 ? BigInteger.ZERO : value.signum() < 0 ? MIN
+                                                                                                                  : MAX)
+                                                    : value.shiftLeft(shift).max(MIN).min(MAX);
                 assertEquals(expected.toString(), coordinate.shiftLeftSaturated(shift).toString());
             }
         }

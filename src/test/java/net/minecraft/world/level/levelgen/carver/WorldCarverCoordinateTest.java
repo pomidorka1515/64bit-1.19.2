@@ -2,16 +2,18 @@ package net.minecraft.world.level.levelgen.carver;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
+import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.ChunkPos;
-
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class WorldCarverCoordinateTest {
-    @org.junit.jupiter.api.BeforeAll
+    @BeforeAll
     static void bootstrap() {
-        net.minecraft.SharedConstants.tryDetectVersion();
-        net.minecraft.server.Bootstrap.bootStrap();
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
     }
 
     @Test

@@ -2,10 +2,9 @@ package net.minecraft.core;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.jupiter.api.Test;
-
 import java.util.ConcurrentModificationException;
 import java.util.NoSuchElementException;
+import org.junit.jupiter.api.Test;
 
 class Int1088LinkedMapTest {
     @Test

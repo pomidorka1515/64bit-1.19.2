@@ -1,5 +1,8 @@
 package net.minecraft.world.level.levelgen;
 
+import java.math.BigInteger;
+import java.util.LinkedHashMap;
+import java.util.Locale;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
@@ -8,10 +11,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.levelgen.synth.*;
-
-import java.math.BigInteger;
-import java.util.LinkedHashMap;
-import java.util.Locale;
 
 /** Seed-0 local transition verification only; does not run surface generation. ./gradlew -I tools/blended-transition.init.gradle blendedTransitionProbe Add -PtransitionArgs=--ranges for full-height finite/infinite/NaN ranges. */
 public final class BlendedTransitionProbe {
@@ -35,11 +34,14 @@ public final class BlendedTransitionProbe {
             for (boolean x : new boolean[] {true, false})
                 for (int sign : new int[] {1, -1}) {
                     BigInteger edge = new BigInteger(x ? "9176239949795123527441911776336772611302372340732" : "32625691010195151058308609052507027565430190694040");
-                    if (sign < 0) edge = edge.add(BigInteger.ONE);
+                    if (sign < 0)
+                        edge = edge.add(BigInteger.ONE);
                     for (int delta : new int[] {-1, 0}) {
                         BigInteger n = edge.add(BigInteger.valueOf(delta)).multiply(BigInteger.valueOf(sign));
                         int[] c = (int[]) column.invoke(null, state, n, x, BigInteger.ZERO, true);
-                        if (c[0] != (delta == 0 ? 0 : x ? 24 : 8)) throw new AssertionError("Local stone edge " + n);
+                        if (c[0] != (delta == 0 ? 0 : x ? 24
+                                                        : 8))
+                            throw new AssertionError("Local stone edge " + n);
                         for (var entry : nodes.entrySet()) {
                             int finite = 0, inf = 0, nan = 0;
                             StringBuilder ranges = new StringBuilder();
@@ -49,13 +51,18 @@ public final class BlendedTransitionProbe {
                                 if (y < 320) {
                                     var wide = Int1088.parseDecimal(n.toString());
                                     double v = entry.getValue().compute(new DensityFunction.SinglePointContext(x ? wide : Int1088.ZERO, y, x ? Int1088.ZERO : wide));
-                                    kind = Double.isNaN(v) ? 2 : Double.isInfinite(v) ? 1 : 0;
-                                    if (kind == 0) finite++;
-                                    else if (kind == 1) inf++;
-                                    else nan++;
+                                    kind = Double.isNaN(v) ? 2 : Double.isInfinite(v) ? 1
+                                                                                      : 0;
+                                    if (kind == 0)
+                                        finite++;
+                                    else if (kind == 1)
+                                        inf++;
+                                    else
+                                        nan++;
                                 }
                                 if (kind != previous) {
-                                    if (previous >= 0) ranges.append(start).append("..").append(y - 1).append(':').append(new String[] {"F", "I", "N"}[previous]).append(' ');
+                                    if (previous >= 0)
+                                        ranges.append(start).append("..").append(y - 1).append(':').append(new String[] {"F", "I", "N"}[previous]).append(' ');
                                     start = y;
                                     previous = kind;
                                 }

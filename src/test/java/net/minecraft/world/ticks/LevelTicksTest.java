@@ -2,20 +2,18 @@ package net.minecraft.world.ticks;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.util.profiling.InactiveProfiler;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-
 import org.junit.jupiter.api.Test;
-
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
 
 class LevelTicksTest {
     private static List<BlockPos> positions() {
@@ -60,7 +58,8 @@ class LevelTicksTest {
                     assertSame(type, value);
                     ran.add(pos);
                     assertFalse(ticks.willTickThisTick(pos, type));
-                    if (ran.size() == 1) assertTrue(ticks.willTickThisTick(positions.get(2), type));
+                    if (ran.size() == 1)
+                        assertTrue(ticks.willTickThisTick(positions.get(2), type));
                 });
         assertEquals(List.of(positions.get(0), positions.get(2), positions.get(4)), ran);
         BlockPos removed = positions.get(6);
@@ -72,7 +71,8 @@ class LevelTicksTest {
         ticks.tick(10L, positions.size(), (pos, value) -> ran.add(pos));
         List<BlockPos> expected = new ArrayList<>(List.of(positions.get(0), positions.get(2), positions.get(4)));
         for (int i = 0; i < positions.size(); ++i) {
-            if (i != 0 && i != 2 && i != 4 && i != 6) expected.add(positions.get(i));
+            if (i != 0 && i != 2 && i != 4 && i != 6)
+                expected.add(positions.get(i));
         }
         assertEquals(expected, ran);
         assertEquals(0, ticks.count());

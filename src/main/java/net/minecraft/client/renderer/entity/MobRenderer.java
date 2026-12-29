@@ -3,7 +3,6 @@ package net.minecraft.client.renderer.entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix4f;
-
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -14,6 +13,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.phys.ExactVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -54,7 +54,7 @@ public abstract class MobRenderer<T extends Mob, M extends EntityModel<T>> exten
         Vec3 vec31 = pEntityLiving.getLeashOffset();
         double d1 = Math.cos(d0) * vec31.z + Math.sin(d0) * vec31.x;
         double d2 = Math.sin(d0) * vec31.z - Math.cos(d0) * vec31.x;
-        Vec3 leashDelta = net.minecraft.world.phys.ExactVec3.position(vec3).relativeTo(pEntityLiving.interpolatedExactPosition(pPartialTicks).add(d1, vec31.y, d2));
+        Vec3 leashDelta = ExactVec3.position(vec3).relativeTo(pEntityLiving.interpolatedExactPosition(pPartialTicks).add(d1, vec31.y, d2));
         pMatrixStack.translate(d1, vec31.y, d2);
         float f = (float) leashDelta.x;
         float f1 = (float) leashDelta.y;

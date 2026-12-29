@@ -4,7 +4,12 @@ import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
-
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalInt;
+import javax.annotation.Nullable;
 import net.minecraft.BlockUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.CrashReport;
@@ -121,6 +126,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -135,21 +141,14 @@ import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.ExactVec3;
+import net.minecraft.world.phys.SectorAABB;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Score;
 import net.minecraft.world.scores.Team;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
-
 import org.slf4j.Logger;
-
-import java.util.Collection;
-import java.util.List;
-import java.util.Optional;
-import java.util.OptionalInt;
-
-import javax.annotation.Nullable;
 
 public class ServerPlayer extends Player {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -271,7 +270,7 @@ public class ServerPlayer extends Player {
                 int k2 = i2 / (i * 2 + 1);
                 BlockPos blockpos1 =
                         PlayerRespawnLogic.getOverworldRespawnPos(
-                                pLevel, net.minecraft.world.level.WorldBounds.addBlockOffset(blockpos.getX(), (long) j2 - i), net.minecraft.world.level.WorldBounds.addBlockOffset(blockpos.getZ(), (long) k2 - i));
+                                pLevel, WorldBounds.addBlockOffset(blockpos.getX(), (long) j2 - i), WorldBounds.addBlockOffset(blockpos.getZ(), (long) k2 - i));
                 if (blockpos1 != null) {
                     this.moveTo(blockpos1, 0.0F, 0.0F);
                     if (pLevel.noCollision(this)) {
@@ -864,7 +863,7 @@ public class ServerPlayer extends Player {
                         List<Monster> list =
                                 this.level.getEntitiesOfClass(
                                         Monster.class,
-                                        AABB.fromSectorBounds(net.minecraft.world.phys.SectorAABB.around(center, 16.0D, 10.0D)),
+                                        AABB.fromSectorBounds(SectorAABB.around(center, 16.0D, 10.0D)),
                                         p_9062_ -> {
                                             return p_9062_.isPreventingPlayerRest(this);
                                         });
@@ -941,7 +940,7 @@ public class ServerPlayer extends Player {
         super.stopRiding();
         Entity entity1 = this.getVehicle();
         if (entity1 != entity && this.connection != null) {
-            this.connection.teleportExact(this.sectorPosition(), this.getYRot(), this.getXRot(), java.util.Collections.emptySet(), true);
+            this.connection.teleportExact(this.sectorPosition(), this.getYRot(), this.getXRot(), Collections.emptySet(), true);
         }
     }
 

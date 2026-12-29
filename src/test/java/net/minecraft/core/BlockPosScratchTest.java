@@ -2,11 +2,12 @@ package net.minecraft.core;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.jupiter.api.Test;
-
+import com.sun.management.ThreadMXBean;
 import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
 import java.util.concurrent.atomic.AtomicReference;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
 
 class BlockPosScratchTest {
     private static volatile long sink;
@@ -90,8 +91,8 @@ class BlockPosScratchTest {
 
     @Test
     void warmedNestedQueriesDoNotAllocatePositionsOrArrays() {
-        var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         for (BlockPos origin : new BlockPos[] {new BlockPos(123456, 64, -987654), new BlockPos(Int1088.MAX, Integer.MIN_VALUE, Int1088.MIN)}) {
             for (int i = 0; i < 20; ++i) sink = exercise(origin);

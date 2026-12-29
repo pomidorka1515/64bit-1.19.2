@@ -2,24 +2,23 @@ package net.minecraft.util.worldupdate;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Random;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.chunk.storage.RegionFile;
 import net.minecraft.world.level.chunk.storage.RegionPaths;
 import net.minecraft.world.level.chunk.storage.RegionPos;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Random;
-
 class WorldUpgraderInt1088Test {
-    @TempDir Path root;
+    @TempDir
+    Path root;
 
     @Test
     void scansNestedRegionAndIgnoresInvalidPaths() throws Exception {
@@ -32,7 +31,10 @@ class WorldUpgraderInt1088Test {
             stream.writeInt(42);
         }
         Path relative = root.relativize(file);
-        for (String bad : new String[] {"short", "..like", "A" + "0".repeat(31), "0".repeat(15) + "1" + "0".repeat(16)}) {
+        for (String bad : new String[] {"short", "..like", "A"
+                             + "0".repeat(31),
+                     "0".repeat(15) + "1"
+                             + "0".repeat(16)}) {
             Path stray = root;
             for (int i = 0; i < relative.getNameCount(); ++i) {
                 stray = stray.resolve(i == 2 ? bad : relative.getName(i).toString());
@@ -41,7 +43,7 @@ class WorldUpgraderInt1088Test {
             Files.copy(file, stray);
         }
         Files.writeString(root.resolve("region/stray.mca"), "ignored");
-        assertEquals(java.util.List.of(chunk), WorldUpgrader.getAllChunkPos(root.toFile()));
+        assertEquals(List.of(chunk), WorldUpgrader.getAllChunkPos(root.toFile()));
     }
 
     @Test
@@ -62,8 +64,10 @@ class WorldUpgraderInt1088Test {
             Files.createDirectories(file.getParent());
             try (RegionFile regionFile = new RegionFile(file, root, true);
                     var stream = regionFile.getChunkDataOutputStream(chunk)) {
-                if (i == chunks.size() - 1) stream.write(external);
-                else stream.writeInt(i);
+                if (i == chunks.size() - 1)
+                    stream.write(external);
+                else
+                    stream.writeInt(i);
             }
         }
         assertTrue(Files.exists(RegionPaths.externalChunkFile(root, chunks.get(chunks.size() - 1))));

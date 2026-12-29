@@ -2,12 +2,17 @@ package net.minecraft.world.level.block;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
 import net.minecraft.server.Bootstrap;
-
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import org.junit.jupiter.api.Test;
 
 class BlockFaceBoundaryTest {
@@ -17,16 +22,16 @@ class BlockFaceBoundaryTest {
         Bootstrap.bootStrap();
         var stone = Blocks.STONE.defaultBlockState();
         var level =
-                new net.minecraft.world.level.BlockGetter() {
-                    public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(BlockPos pos) {
+                new BlockGetter() {
+                    public BlockEntity getBlockEntity(BlockPos pos) {
                         return null;
                     }
 
-                    public net.minecraft.world.level.block.state.BlockState getBlockState(BlockPos pos) {
+                    public BlockState getBlockState(BlockPos pos) {
                         return stone;
                     }
 
-                    public net.minecraft.world.level.material.FluidState getFluidState(BlockPos pos) {
+                    public FluidState getFluidState(BlockPos pos) {
                         return stone.getFluidState();
                     }
 
@@ -38,8 +43,8 @@ class BlockFaceBoundaryTest {
                         return -64;
                     }
                 };
-        java.util.List<Int1088> coordinates =
-                new java.util.ArrayList<>(java.util.List.of(Int1088.ZERO, Int1088.MIN, Int1088.MAX, Int1088.MIN.add(Int1088.ONE), Int1088.MAX.subtract(Int1088.ONE), Int1088.of(-1, 7), Int1088.ONE.shiftLeftSaturated(1024)));
+        List<Int1088> coordinates =
+                new ArrayList<>(List.of(Int1088.ZERO, Int1088.MIN, Int1088.MAX, Int1088.MIN.add(Int1088.ONE), Int1088.MAX.subtract(Int1088.ONE), Int1088.of(-1, 7), Int1088.ONE.shiftLeftSaturated(1024)));
         for (int bit = 64; bit <= 1024; bit += 64) {
             Int1088 delta = Int1088.ONE.shiftLeftSaturated(bit);
             coordinates.add(Int1088.MIN.add(delta));

@@ -5,7 +5,10 @@ import com.google.common.collect.Maps;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
-
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.commands.arguments.ParticleArgument;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleOptions;
@@ -25,14 +28,11 @@ import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.PushReaction;
-
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.SectorPhysicsOrigin;
+import net.minecraft.world.phys.SectorVec3;
+import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
-
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-
-import javax.annotation.Nullable;
 
 public class AreaEffectCloud extends Entity {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -63,7 +63,7 @@ public class AreaEffectCloud extends Entity {
 
     public AreaEffectCloud(Level pLevel, double pX, double pY, double pZ) {
         this(EntityType.AREA_EFFECT_CLOUD, pLevel);
-        this.applyExactPosition(net.minecraft.world.phys.SectorVec3.fromApproximate(pX, pY, pZ));
+        this.applyExactPosition(SectorVec3.fromApproximate(pX, pY, pZ));
     }
 
     protected void defineSynchedData() {
@@ -73,7 +73,7 @@ public class AreaEffectCloud extends Entity {
         this.getEntityData().define(DATA_PARTICLE, ParticleTypes.ENTITY_EFFECT);
     }
 
-    public AreaEffectCloud(Level level, net.minecraft.world.phys.SectorVec3 position) {
+    public AreaEffectCloud(Level level, SectorVec3 position) {
         this(EntityType.AREA_EFFECT_CLOUD, level);
         this.applyExactPosition(position);
     }
@@ -85,7 +85,7 @@ public class AreaEffectCloud extends Entity {
     }
 
     public void refreshDimensions() {
-        net.minecraft.world.phys.SectorVec3 position = this.sectorPosition();
+        SectorVec3 position = this.sectorPosition();
         super.refreshDimensions();
         this.applyExactPosition(position);
     }
@@ -238,13 +238,13 @@ public class AreaEffectCloud extends Entity {
                 if (list.isEmpty()) {
                     this.victims.clear();
                 } else {
-                    net.minecraft.world.phys.SectorPhysicsOrigin origin = this.sectorPhysicsOrigin();
-                    net.minecraft.world.phys.AABB localBox = this.getSectorBoundingBox().toLocalAABB(origin);
+                    SectorPhysicsOrigin origin = this.sectorPhysicsOrigin();
+                    AABB localBox = this.getSectorBoundingBox().toLocalAABB(origin);
                     List<LivingEntity> list1 = this.level.getSectorEntities(this, this.getSectorBoundingBox(), localBox, origin, livingentity -> livingentity instanceof LivingEntity).stream().map(LivingEntity.class::cast).toList();
                     if (!list1.isEmpty()) {
                         for (LivingEntity livingentity : list1) {
                             if (!this.victims.containsKey(livingentity) && livingentity.isAffectedByPotions()) {
-                                net.minecraft.world.phys.Vec3 delta = livingentity.sectorPosition().relativeTo(this.sectorPosition());
+                                Vec3 delta = livingentity.sectorPosition().relativeTo(this.sectorPosition());
                                 double d8 = delta.x;
                                 double d1 = delta.z;
                                 double d3 = d8 * d8 + d1 * d1;

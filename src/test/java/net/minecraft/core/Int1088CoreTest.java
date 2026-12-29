@@ -2,13 +2,11 @@ package net.minecraft.core;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import net.minecraft.world.level.block.Rotation;
-
-import org.junit.jupiter.api.Test;
-
 import java.math.BigInteger;
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.world.level.block.Rotation;
+import org.junit.jupiter.api.Test;
 
 class Int1088CoreTest {
     @Test

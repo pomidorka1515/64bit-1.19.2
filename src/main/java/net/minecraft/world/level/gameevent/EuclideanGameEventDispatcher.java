@@ -2,16 +2,15 @@ package net.minecraft.world.level.gameevent;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
-
-import net.minecraft.network.protocol.game.DebugPackets;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.phys.Vec3;
-
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiConsumer;
+import net.minecraft.network.protocol.game.DebugPackets;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.SectorVec3;
+import net.minecraft.world.phys.Vec3;
 
 public class EuclideanGameEventDispatcher implements GameEventDispatcher {
     private final List<GameEventListener> listeners = Lists.newArrayList();
@@ -47,11 +46,11 @@ public class EuclideanGameEventDispatcher implements GameEventDispatcher {
     }
 
     public boolean walkListeners(GameEvent p_223692_, Vec3 p_223693_, GameEvent.Context p_223694_, BiConsumer<GameEventListener, Vec3> p_223695_) {
-        return this.walkListeners(p_223692_, net.minecraft.world.phys.SectorVec3.fromApproximate(p_223693_), p_223694_, p_223695_);
+        return this.walkListeners(p_223692_, SectorVec3.fromApproximate(p_223693_), p_223694_, p_223695_);
     }
 
     @Override
-    public boolean walkListeners(GameEvent p_223692_, net.minecraft.world.phys.SectorVec3 p_223693_, GameEvent.Context p_223694_, BiConsumer<GameEventListener, Vec3> p_223695_) {
+    public boolean walkListeners(GameEvent p_223692_, SectorVec3 p_223693_, GameEvent.Context p_223694_, BiConsumer<GameEventListener, Vec3> p_223695_) {
         this.processing = true;
         boolean flag = false;
 
@@ -87,14 +86,14 @@ public class EuclideanGameEventDispatcher implements GameEventDispatcher {
         return flag;
     }
 
-    private static Optional<Vec3> getPostableListenerPosition(ServerLevel p_223688_, net.minecraft.world.phys.SectorVec3 p_223689_, GameEventListener p_223690_) {
-        Optional<net.minecraft.world.phys.SectorVec3> optional = p_223690_.getListenerSource().exactPosition(p_223688_);
+    private static Optional<Vec3> getPostableListenerPosition(ServerLevel p_223688_, SectorVec3 p_223689_, GameEventListener p_223690_) {
+        Optional<SectorVec3> optional = p_223690_.getListenerSource().exactPosition(p_223688_);
         if (optional.isEmpty()) {
             return Optional.empty();
         } else {
             double d0 = optional.get().relativeTo(p_223689_).lengthSqr();
             int i = p_223690_.getListenerRadius() * p_223690_.getListenerRadius();
-            return d0 > (double) i ? Optional.empty() : optional.map(net.minecraft.world.phys.SectorVec3::toExactVec3);
+            return d0 > (double) i ? Optional.empty() : optional.map(SectorVec3::toExactVec3);
         }
     }
 }

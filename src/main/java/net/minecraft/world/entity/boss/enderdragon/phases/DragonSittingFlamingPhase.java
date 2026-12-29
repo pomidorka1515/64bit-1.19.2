@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.boss.enderdragon.phases;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
@@ -7,9 +8,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
-import javax.annotation.Nullable;
 
 public class DragonSittingFlamingPhase extends AbstractDragonSittingPhase {
     private static final int FLAME_DURATION = 200;
@@ -55,7 +55,7 @@ public class DragonSittingFlamingPhase extends AbstractDragonSittingPhase {
         } else if (this.flameTicks == 10) {
             Vec3 vec3 = this.dragon.head.sectorPosition().relativeTo(this.dragon.sectorPosition()).multiply(1.0D, 0.0D, 1.0D).normalize();
             float f = 5.0F;
-            net.minecraft.world.phys.SectorVec3 target = this.dragon.head.sectorPosition().add(vec3.x * 5.0D / 2.0D, 0.0D, vec3.z * 5.0D / 2.0D);
+            SectorVec3 target = this.dragon.head.sectorPosition().add(vec3.x * 5.0D / 2.0D, 0.0D, vec3.z * 5.0D / 2.0D);
             double d2 = this.dragon.head.getY(0.5D);
             double d3 = d2;
             BlockPos.MutableBlockPos blockpos$mutableblockpos = target.withY(d2).blockPosition().mutable();

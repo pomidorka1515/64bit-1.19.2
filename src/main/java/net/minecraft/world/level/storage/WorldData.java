@@ -1,7 +1,9 @@
 package net.minecraft.world.level.storage;
 
 import com.mojang.serialization.Lifecycle;
-
+import java.util.Locale;
+import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
@@ -11,16 +13,12 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
-
-import java.util.Locale;
-import java.util.Set;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.level.levelgen.synth.GeneratorConfig;
 
 public interface WorldData {
-    net.minecraft.world.level.levelgen.synth.GeneratorConfig generatorConfig();
+    GeneratorConfig generatorConfig();
 
-    void setGeneratorConfig(net.minecraft.world.level.levelgen.synth.GeneratorConfig config);
+    void setGeneratorConfig(GeneratorConfig config);
 
     int ANVIL_VERSION_ID = 19133;
     int MCREGION_VERSION_ID = 19132;

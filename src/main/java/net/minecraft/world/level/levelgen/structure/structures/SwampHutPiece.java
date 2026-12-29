@@ -2,6 +2,7 @@ package net.minecraft.world.level.levelgen.structure.structures;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
@@ -28,10 +29,10 @@ public class SwampHutPiece extends ScatteredFeaturePiece {
     private boolean spawnedCat;
 
     public SwampHutPiece(RandomSource pRandom, long pX, long pZ) {
-        this(pRandom, net.minecraft.core.Int1088.fromLong(pX), net.minecraft.core.Int1088.fromLong(pZ));
+        this(pRandom, Int1088.fromLong(pX), Int1088.fromLong(pZ));
     }
 
-    public SwampHutPiece(RandomSource pRandom, net.minecraft.core.Int1088 pX, net.minecraft.core.Int1088 pZ) {
+    public SwampHutPiece(RandomSource pRandom, Int1088 pX, Int1088 pZ) {
         super(StructurePieceType.SWAMPLAND_HUT, pX, 64, pZ, 7, 7, 9, getRandomHorizontalDirection(pRandom));
     }
 

@@ -18,6 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.SectorVec3;
 
 public class BarrelBlockEntity extends RandomizableContainerBlockEntity {
     private NonNullList<ItemStack> items = NonNullList.withSize(27, ItemStack.EMPTY);
@@ -112,6 +113,6 @@ public class BarrelBlockEntity extends RandomizableContainerBlockEntity {
         double d1 = (double) this.worldPosition.getY() + 0.5D + (double) vec3i.getY() / 2.0D;
         double d2 = 0.5D + (double) vec3i.getZ().lowLimb() / 2.0D;
         this.level.playSound(
-                (Player) null, net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(this.worldPosition.getX(), d0, d1, this.worldPosition.getZ(), d2), pSound, SoundSource.BLOCKS, 0.5F, this.level.random.nextFloat() * 0.1F + 0.9F);
+                (Player) null, SectorVec3.fromBlockAndFraction(this.worldPosition.getX(), d0, d1, this.worldPosition.getZ(), d2), pSound, SoundSource.BLOCKS, 0.5F, this.level.random.nextFloat() * 0.1F + 0.9F);
     }
 }

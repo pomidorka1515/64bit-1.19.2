@@ -1,8 +1,9 @@
 package net.minecraft.world.level.levelgen.structure.structures;
 
 import com.google.common.collect.ImmutableMap;
-
+import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
@@ -28,8 +29,6 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
-
-import java.util.Map;
 
 public class IglooPieces {
     public static final int GENERATION_HEIGHT = 90;
@@ -97,7 +96,7 @@ public class IglooPieces {
             BlockPos blockpos1 =
                     this.templatePosition.offset(
                             StructureTemplate.calculateRelativePosition(
-                                    structureplacesettings, new BlockPos(net.minecraft.core.Int1088.fromLong(3).subtractSaturated(blockpos.getX()), 0, net.minecraft.core.Int1088.ZERO.subtractSaturated(blockpos.getZ()))));
+                                    structureplacesettings, new BlockPos(Int1088.fromLong(3).subtractSaturated(blockpos.getX()), 0, Int1088.ZERO.subtractSaturated(blockpos.getZ()))));
             int i = pLevel.getHeight(Heightmap.Types.WORLD_SURFACE_WG, blockpos1.getX(), blockpos1.getZ());
             BlockPos blockpos2 = this.templatePosition;
             this.templatePosition = this.templatePosition.offset(0, i - 90 - 1, 0);

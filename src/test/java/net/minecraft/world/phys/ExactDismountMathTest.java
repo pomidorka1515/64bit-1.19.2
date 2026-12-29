@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.WorldBounds;
-
 import org.junit.jupiter.api.Test;
 
 /**

@@ -1,9 +1,15 @@
 package net.minecraft.world.entity.animal;
 
+import java.util.EnumSet;
+import java.util.List;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -55,13 +61,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.EnumSet;
-import java.util.List;
-import java.util.function.Predicate;
-
-import javax.annotation.Nullable;
 
 public class Dolphin extends WaterAnimal {
     private static final EntityDataAccessor<BlockPos> TREASURE_POS = SynchedEntityData.defineId(Dolphin.class, EntityDataSerializers.BLOCK_POS);
@@ -128,17 +129,17 @@ public class Dolphin extends WaterAnimal {
 
     public void addAdditionalSaveData(CompoundTag pCompound) {
         super.addAdditionalSaveData(pCompound);
-        net.minecraft.nbt.NbtUtils.writeInt1088(pCompound, "TreasurePosX", this.getTreasurePos().getX());
+        NbtUtils.writeInt1088(pCompound, "TreasurePosX", this.getTreasurePos().getX());
         pCompound.putInt("TreasurePosY", this.getTreasurePos().getY());
-        net.minecraft.nbt.NbtUtils.writeInt1088(pCompound, "TreasurePosZ", this.getTreasurePos().getZ());
+        NbtUtils.writeInt1088(pCompound, "TreasurePosZ", this.getTreasurePos().getZ());
         pCompound.putBoolean("GotFish", this.gotFish());
         pCompound.putInt("Moistness", this.getMoistnessLevel());
     }
 
     public void readAdditionalSaveData(CompoundTag pCompound) {
-        net.minecraft.core.Int1088 i = net.minecraft.nbt.NbtUtils.readInt1088(pCompound, "TreasurePosX");
+        Int1088 i = NbtUtils.readInt1088(pCompound, "TreasurePosX");
         int j = pCompound.getInt("TreasurePosY");
-        net.minecraft.core.Int1088 k = net.minecraft.nbt.NbtUtils.readInt1088(pCompound, "TreasurePosZ");
+        Int1088 k = NbtUtils.readInt1088(pCompound, "TreasurePosZ");
         this.setTreasurePos(new BlockPos(i, j, k));
         super.readAdditionalSaveData(pCompound);
         this.setGotFish(pCompound.getBoolean("GotFish"));
@@ -394,8 +395,8 @@ public class Dolphin extends WaterAnimal {
             Level level = this.dolphin.level;
             if (this.dolphin.closeToNextPos() || this.dolphin.getNavigation().isDone()) {
                 BlockPos treasure = this.dolphin.getTreasurePos();
-                net.minecraft.world.phys.SectorVec3 vec3 = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(treasure.getX(), 0.5D, (double) treasure.getY() + 0.5D, treasure.getZ(), 0.5D);
-                net.minecraft.world.phys.SectorVec3 vec31 = DefaultRandomPos.getSectorPosTowards(this.dolphin, 16, 1, vec3, (double) ((float) Math.PI / 8F));
+                SectorVec3 vec3 = SectorVec3.fromBlockAndFraction(treasure.getX(), 0.5D, (double) treasure.getY() + 0.5D, treasure.getZ(), 0.5D);
+                SectorVec3 vec31 = DefaultRandomPos.getSectorPosTowards(this.dolphin, 16, 1, vec3, (double) ((float) Math.PI / 8F));
                 if (vec31 == null) {
                     vec31 = DefaultRandomPos.getSectorPosTowards(this.dolphin, 8, 4, vec3, (double) ((float) Math.PI / 2F));
                 }

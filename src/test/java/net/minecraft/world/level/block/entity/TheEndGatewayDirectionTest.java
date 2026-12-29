@@ -2,16 +2,14 @@ package net.minecraft.world.level.block.entity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
-import net.minecraft.world.phys.Vec3;
-
-import org.junit.jupiter.api.Test;
-
 import java.lang.reflect.Method;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.MathContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
+import net.minecraft.world.phys.Vec3;
+import org.junit.jupiter.api.Test;
 
 class TheEndGatewayDirectionTest {
     private static Vec3 direction(Int1088 x, Int1088 z) throws Exception {

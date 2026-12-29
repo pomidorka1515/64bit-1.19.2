@@ -7,7 +7,8 @@ import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Quaternion;
 import com.mojang.math.Vector3f;
-
+import java.util.Map;
+import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -31,6 +32,7 @@ import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPosScratch;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -55,10 +57,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-
-import java.util.Map;
-
-import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class EntityRenderDispatcher implements ResourceManagerReloadListener {
@@ -297,7 +295,7 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
     }
 
     private static void renderBlockShadow(PoseStack.Pose pMatrixEntry, VertexConsumer pBuffer, LevelReader pLevel, BlockPos pBlockPos, BlockPos.MutableBlockPos below, SectorVec3 position, float pSize, float pWeight) {
-        BlockPos blockpos = below.setWithOffset(pBlockPos, net.minecraft.core.Direction.DOWN);
+        BlockPos blockpos = below.setWithOffset(pBlockPos, Direction.DOWN);
         BlockState blockstate = pLevel.getBlockState(blockpos);
         if (blockstate.getRenderShape() != RenderShape.INVISIBLE && pLevel.getMaxLocalRawBrightness(pBlockPos) > 3) {
             if (blockstate.isCollisionShapeFullBlock(pLevel, blockpos)) {

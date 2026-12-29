@@ -2,17 +2,16 @@ package net.minecraft.core;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import net.minecraft.world.level.ChunkPos;
-
-import org.junit.jupiter.api.Test;
-
 import java.lang.reflect.Modifier;
+import java.util.Arrays;
+import net.minecraft.world.level.ChunkPos;
+import org.junit.jupiter.api.Test;
 
 class BlockPosFootprintTest {
     @Test
     void positionsDoNotCarryDerivedCachesOrDuplicateAxisSnapshots() {
-        assertEquals(0, java.util.Arrays.stream(BlockPos.class.getDeclaredFields()).filter(field -> !Modifier.isStatic(field.getModifiers())).count());
-        assertEquals(0, java.util.Arrays.stream(BlockPos.MutableBlockPos.class.getDeclaredFields()).filter(field -> !Modifier.isStatic(field.getModifiers()) && field.getType() == Int1088.class).count());
+        assertEquals(0, Arrays.stream(BlockPos.class.getDeclaredFields()).filter(field -> !Modifier.isStatic(field.getModifiers())).count());
+        assertEquals(0, Arrays.stream(BlockPos.MutableBlockPos.class.getDeclaredFields()).filter(field -> !Modifier.isStatic(field.getModifiers()) && field.getType() == Int1088.class).count());
     }
 
     @Test

@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.levelgen.synth.WorldgenCoordinate;
-
 import org.junit.jupiter.api.Test;
 
 class WorldgenSeed1088Test {

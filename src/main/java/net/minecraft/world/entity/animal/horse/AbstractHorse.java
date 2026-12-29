@@ -1,5 +1,9 @@
 package net.minecraft.world.entity.animal.horse;
 
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -64,14 +68,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.ExactVec3;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.Optional;
-import java.util.UUID;
-import java.util.function.Predicate;
-
-import javax.annotation.Nullable;
 
 public abstract class AbstractHorse extends Animal implements ContainerListener, HasCustomInventoryScreen, PlayerRideableJumping, Saddleable {
     public static final int EQUIPMENT_SLOT_OFFSET = 400;
@@ -1017,7 +1016,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     public Vec3 getDismountLocationForPassenger(LivingEntity pLivingEntity) {
-        return new net.minecraft.world.phys.ExactVec3(this.getExactDismountLocationForPassenger(pLivingEntity));
+        return new ExactVec3(this.getExactDismountLocationForPassenger(pLivingEntity));
     }
 
     /** Exact split-coordinate horse dismount target. */

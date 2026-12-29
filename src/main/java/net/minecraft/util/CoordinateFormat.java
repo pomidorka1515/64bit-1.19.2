@@ -1,13 +1,12 @@
 package net.minecraft.util;
 
-import net.minecraft.core.Int1088;
-import net.minecraft.world.phys.SectorVec3;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.Locale;
+import net.minecraft.core.Int1088;
+import net.minecraft.world.phys.SectorVec3;
 
 /** Shared exact chat formatting and bounded debug-overlay formatting. */
 public final class CoordinateFormat {

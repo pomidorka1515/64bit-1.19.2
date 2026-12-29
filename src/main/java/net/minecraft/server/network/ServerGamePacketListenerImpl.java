@@ -8,11 +8,24 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
-
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-
+import java.time.Instant;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
+import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
@@ -27,6 +40,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ArgumentSignatures;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -107,6 +121,7 @@ import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import net.minecraft.network.protocol.game.ServerboundTeleportToEntityPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
+import net.minecraft.network.protocol.game.WorldgenDebug;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -153,28 +168,11 @@ import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.StructureBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.SectorAABB;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
-
-import java.time.Instant;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.concurrent.CancellationException;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.BiFunction;
-import java.util.function.Consumer;
-import java.util.function.UnaryOperator;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-
-import javax.annotation.Nullable;
 
 public class ServerGamePacketListenerImpl implements ServerPlayerConnection, TickablePacketListener, ServerGamePacketListener {
     static final Logger LOGGER = LogUtils.getLogger();
@@ -230,7 +228,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         // Full worldgen diagnostics evaluate many noise functions; refresh at most
         // once per 20 server ticks instead of charging every tick for the F3 overlay.
         if (this.worldgenDebugSubscribed && this.worldgenDebugTicksUntilSample-- <= 0) {
-            this.send(net.minecraft.network.protocol.game.WorldgenDebug.sample(this.player));
+            this.send(WorldgenDebug.sample(this.player));
             this.worldgenDebugTicksUntilSample = 19;
         }
         if (this.ackBlockChangesUpTo > -1) {
@@ -443,15 +441,15 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
             return false;
         }
         Vec3 delta = target.relativeTo(entity.sectorPosition());
-        net.minecraft.world.phys.SectorAABB box = entity.getSectorBoundingBox().move(delta.x, delta.y, delta.z);
+        SectorAABB box = entity.getSectorBoundingBox().move(delta.x, delta.y, delta.z);
         return entity.level.hasChunksAt(box.minBlockXForRange(), box.minBlockZForRange(), box.maxBlockXForRangeInclusive(), box.maxBlockZForRangeInclusive());
     }
 
     private boolean noBlocksAround(Entity entity) {
-        net.minecraft.world.phys.SectorAABB box = entity.getSectorBoundingBox().inflate(0.0625D, 0.0625D, 0.0625D).expandTowards(0.0D, -0.55D, 0.0D);
-        for (net.minecraft.core.Int1088 x = box.minBlockXForRange(); ; x = WorldBounds.addBlockOffset(x, 1L)) {
+        SectorAABB box = entity.getSectorBoundingBox().inflate(0.0625D, 0.0625D, 0.0625D).expandTowards(0.0D, -0.55D, 0.0D);
+        for (Int1088 x = box.minBlockXForRange(); ; x = WorldBounds.addBlockOffset(x, 1L)) {
             for (int y = box.minBlockYForRange(); y < box.maxBlockYExclusive(); ++y) {
-                for (net.minecraft.core.Int1088 z = box.minBlockZForRange(); ; z = WorldBounds.addBlockOffset(z, 1L)) {
+                for (Int1088 z = box.minBlockZForRange(); ; z = WorldBounds.addBlockOffset(z, 1L)) {
                     if (!entity.level.getBlockState(new BlockPos(x, y, z)).isAir()) return false;
                     if (!WorldBounds.canAdvanceBlock(z, box.maxBlockZForRangeInclusive())) break;
                 }
@@ -1739,7 +1737,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
     }
 
     public void handleCustomPayload(ServerboundCustomPayloadPacket pPacket) {
-        if (net.minecraft.network.protocol.game.WorldgenDebug.CHANNEL.equals(pPacket.getIdentifier())) {
+        if (WorldgenDebug.CHANNEL.equals(pPacket.getIdentifier())) {
             PacketUtils.ensureRunningOnSameThread(pPacket, this, this.player.getLevel());
             this.worldgenDebugSubscribed = pPacket.getData().readBoolean();
             this.worldgenDebugTicksUntilSample = 0;

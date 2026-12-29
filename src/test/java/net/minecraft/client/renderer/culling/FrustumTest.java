@@ -5,17 +5,15 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector4f;
-
+import java.util.Random;
 import net.minecraft.client.Camera;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.SectorAABB;
 import net.minecraft.world.phys.SectorVec3;
-
 import org.junit.jupiter.api.Test;
-
-import java.util.Random;
 
 class FrustumTest {
     private static Matrix4f identity() {
@@ -30,15 +28,14 @@ class FrustumTest {
 
     private static Int1088[] bases() {
         return new Int1088[] {
-            Int1088.ZERO,
-            Int1088.fromLong(-4096),
-            Int1088.ONE.shiftLeftSaturated(160),
-            Int1088.ONE.shiftLeftSaturated(160).negate(),
-            Int1088.ONE.shiftLeftSaturated(1024),
-            Int1088.ONE.shiftLeftSaturated(1024).negate(),
-            Int1088.MIN.addSaturated(Int1088.fromLong(4096)),
-            Int1088.MAX.subtractSaturated(Int1088.fromLong(4095))
-        };
+                Int1088.ZERO,
+                Int1088.fromLong(-4096),
+                Int1088.ONE.shiftLeftSaturated(160),
+                Int1088.ONE.shiftLeftSaturated(160).negate(),
+                Int1088.ONE.shiftLeftSaturated(1024),
+                Int1088.ONE.shiftLeftSaturated(1024).negate(),
+                Int1088.MIN.addSaturated(Int1088.fromLong(4096)),
+                Int1088.MAX.subtractSaturated(Int1088.fromLong(4095))};
     }
 
     private static void prepare(Frustum frustum, Int1088 base) {
@@ -75,7 +72,8 @@ class FrustumTest {
                 float c = (float) ((corner & 4) == 0 ? z : zz);
                 inside |= plane.x() * a + plane.y() * b + plane.z() * c + plane.w() > 0.0F;
             }
-            if (!inside) return false;
+            if (!inside)
+                return false;
         }
         return true;
     }
@@ -136,7 +134,7 @@ class FrustumTest {
     }
 
     private static double legacyHorizontal(double coordinate) {
-        long block = net.minecraft.util.Mth.lfloor(coordinate);
+        long block = Mth.lfloor(coordinate);
         return (double) block + coordinate - (double) block;
     }
 

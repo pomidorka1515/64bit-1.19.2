@@ -6,9 +6,23 @@ import com.google.common.collect.Sets;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.logging.LogUtils;
-
 import io.netty.buffer.Unpooled;
-
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.text.ParseException;
+import java.util.ArrayList;
+import java.util.BitSet;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.client.ClientBrandRetriever;
@@ -197,6 +211,7 @@ import net.minecraft.network.protocol.game.ServerboundMoveVehiclePacket;
 import net.minecraft.network.protocol.game.ServerboundPongPacket;
 import net.minecraft.network.protocol.game.ServerboundResourcePackPacket;
 import net.minecraft.network.protocol.game.VecDeltaCodec;
+import net.minecraft.network.protocol.game.WorldgenDebug;
 import net.minecraft.realms.DisconnectedRealmsScreen;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceKey;
@@ -273,25 +288,7 @@ import net.minecraft.world.scores.Team;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-
 import org.slf4j.Logger;
-
-import java.net.MalformedURLException;
-import java.net.URL;
-import java.text.ParseException;
-import java.util.BitSet;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
-
-import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class ClientPacketListener implements ClientGamePacketListener {
@@ -1641,20 +1638,20 @@ public class ClientPacketListener implements ClientGamePacketListener {
 
     private boolean worldgenDebugSubscribed;
     private ResourceLocation worldgenDebugDimension;
-    private java.util.List<String> worldgenDebugLines = java.util.List.of();
+    private List<String> worldgenDebugLines = List.of();
 
     public void updateWorldgenDebugSubscription(boolean enabled) {
         if (enabled != this.worldgenDebugSubscribed) {
             this.worldgenDebugSubscribed = enabled;
-            this.worldgenDebugLines = java.util.List.of();
-            FriendlyByteBuf data = new FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+            this.worldgenDebugLines = List.of();
+            FriendlyByteBuf data = new FriendlyByteBuf(Unpooled.buffer());
             data.writeBoolean(enabled);
-            this.send(new ServerboundCustomPayloadPacket(net.minecraft.network.protocol.game.WorldgenDebug.CHANNEL, data));
+            this.send(new ServerboundCustomPayloadPacket(WorldgenDebug.CHANNEL, data));
         }
     }
 
-    public java.util.List<String> getWorldgenDebugLines() {
-        return this.minecraft.level != null && this.minecraft.level.dimension().location().equals(this.worldgenDebugDimension) ? this.worldgenDebugLines : java.util.List.of();
+    public List<String> getWorldgenDebugLines() {
+        return this.minecraft.level != null && this.minecraft.level.dimension().location().equals(this.worldgenDebugDimension) ? this.worldgenDebugLines : List.of();
     }
 
     public void handleCustomPayload(ClientboundCustomPayloadPacket pPacket) {
@@ -1664,13 +1661,13 @@ public class ClientPacketListener implements ClientGamePacketListener {
 
         try {
             friendlybytebuf = pPacket.getData();
-            if (net.minecraft.network.protocol.game.WorldgenDebug.CHANNEL.equals(resourcelocation)) {
+            if (WorldgenDebug.CHANNEL.equals(resourcelocation)) {
                 this.worldgenDebugDimension = friendlybytebuf.readResourceLocation();
                 int count = friendlybytebuf.readVarInt();
                 if (count < 0 || count > 64) throw new IllegalArgumentException("Invalid worldgen debug line count");
-                java.util.List<String> lines = new java.util.ArrayList<>();
+                List<String> lines = new ArrayList<>();
                 for (int i = 0; i < count; i++) lines.add(friendlybytebuf.readUtf());
-                this.worldgenDebugLines = java.util.List.copyOf(lines);
+                this.worldgenDebugLines = List.copyOf(lines);
             } else if (ClientboundCustomPayloadPacket.BRAND.equals(resourcelocation)) {
                 String s = friendlybytebuf.readUtf();
                 this.minecraft.player.setServerBrand(s);

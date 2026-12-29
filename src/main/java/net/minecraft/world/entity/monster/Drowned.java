@@ -222,7 +222,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
         if (path != null) {
             BlockPos blockpos = path.getTarget();
             if (blockpos != null) {
-                double d0 = this.exactPositionDistanceToSqr(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.0D, (double) blockpos.getY(), blockpos.getZ(), 0.0D));
+                double d0 = this.exactPositionDistanceToSqr(SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.0D, (double) blockpos.getY(), blockpos.getZ(), 0.0D));
                 if (d0 < 4.0D) {
                     return true;
                 }
@@ -299,7 +299,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
 
     static class DrownedGoToWaterGoal extends Goal {
         private final PathfinderMob mob;
-        private net.minecraft.world.phys.SectorVec3 wantedPosition;
+        private SectorVec3 wantedPosition;
         private final double speedModifier;
         private final Level level;
 
@@ -316,7 +316,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
             } else if (this.mob.isInWater()) {
                 return false;
             } else {
-                net.minecraft.world.phys.SectorVec3 vec3 = this.getWaterPos();
+                SectorVec3 vec3 = this.getWaterPos();
                 if (vec3 == null) {
                     return false;
                 } else {
@@ -335,14 +335,14 @@ public class Drowned extends Zombie implements RangedAttackMob {
         }
 
         @Nullable
-        private net.minecraft.world.phys.SectorVec3 getWaterPos() {
+        private SectorVec3 getWaterPos() {
             RandomSource randomsource = this.mob.getRandom();
             BlockPos blockpos = this.mob.blockPosition();
 
             for (int i = 0; i < 10; ++i) {
                 BlockPos blockpos1 = blockpos.offset(randomsource.nextInt(20) - 10, 2 - randomsource.nextInt(8), randomsource.nextInt(20) - 10);
                 if (this.level.getBlockState(blockpos1).is(Blocks.WATER)) {
-                    return net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos1.getX(), 0.5D, (double) blockpos1.getY(), blockpos1.getZ(), 0.5D);
+                    return SectorVec3.fromBlockAndFraction(blockpos1.getX(), 0.5D, (double) blockpos1.getY(), blockpos1.getZ(), 0.5D);
                 }
             }
 

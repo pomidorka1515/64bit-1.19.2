@@ -1,7 +1,7 @@
 package net.minecraft.client.particle;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-
+import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -16,10 +16,9 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.FireworkRocketItem;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-
-import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class FireworkParticles {
@@ -97,7 +96,7 @@ public class FireworkParticles {
         public void tick() {
             super.tick();
             if (this.trail && this.age < this.lifetime / 2 && (this.age + this.lifetime) % 2 == 0) {
-                net.minecraft.world.phys.SectorVec3 position = this.exactPosition();
+                SectorVec3 position = this.exactPosition();
                 FireworkParticles.SparkParticle fireworkparticles$sparkparticle = Particle.createAt(position, () -> new FireworkParticles.SparkParticle(this.level, 0.0D, position.y(), 0.0D, 0.0D, 0.0D, 0.0D, this.engine, this.sprites));
                 fireworkparticles$sparkparticle.setAlpha(0.99F);
                 fireworkparticles$sparkparticle.setColor(this.rCol, this.gCol, this.bCol);
@@ -255,7 +254,7 @@ public class FireworkParticles {
 
         private boolean isFarAwayFromCamera() {
             Minecraft minecraft = Minecraft.getInstance();
-            net.minecraft.world.phys.SectorVec3 camera = minecraft.gameRenderer.getMainCamera().exactPosition();
+            SectorVec3 camera = minecraft.gameRenderer.getMainCamera().exactPosition();
             return this.exactPosition().relativeTo(camera).lengthSqr() >= 256.0D;
         }
 

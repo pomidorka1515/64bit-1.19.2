@@ -1,8 +1,8 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
-
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.WorldGenLevel;
@@ -19,7 +19,7 @@ public class VoidStartPlatformFeature extends Feature<NoneFeatureConfiguration> 
         super(pCodec);
     }
 
-    private static double checkerboardDistance(net.minecraft.core.Int1088 pFirstX, net.minecraft.core.Int1088 pFirstZ, net.minecraft.core.Int1088 pSecondX, net.minecraft.core.Int1088 pSecondZ) {
+    private static double checkerboardDistance(Int1088 pFirstX, Int1088 pFirstZ, Int1088 pSecondX, Int1088 pSecondZ) {
         return Math.max(WorldBounds.distance(pFirstX, pSecondX), WorldBounds.distance(pFirstZ, pSecondZ));
     }
 
@@ -32,12 +32,12 @@ public class VoidStartPlatformFeature extends Feature<NoneFeatureConfiguration> 
             BlockPos blockpos = PLATFORM_OFFSET.atY(pContext.origin().getY() + PLATFORM_OFFSET.getY());
             BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
 
-            net.minecraft.core.Int1088 i = chunkpos.getMinBlockZ();
-            net.minecraft.core.Int1088 j = chunkpos.getMinBlockX();
+            Int1088 i = chunkpos.getMinBlockZ();
+            Int1088 j = chunkpos.getMinBlockX();
             for (int k = 0; k < 16; ++k) {
-                net.minecraft.core.Int1088 l = WorldBounds.addBlockOffset(i, k);
+                Int1088 l = WorldBounds.addBlockOffset(i, k);
                 for (int i1 = 0; i1 < 16; ++i1) {
-                    net.minecraft.core.Int1088 j1 = WorldBounds.addBlockOffset(j, i1);
+                    Int1088 j1 = WorldBounds.addBlockOffset(j, i1);
                     if (checkerboardDistance(blockpos.getX(), blockpos.getZ(), j1, l) <= 16.0D) {
                         blockpos$mutableblockpos.set(j1, blockpos.getY(), l);
                         if (blockpos$mutableblockpos.equals(blockpos)) {

@@ -1,15 +1,14 @@
 package net.minecraft.world.level.lighting;
 
 import com.sun.management.ThreadMXBean;
-
+import java.lang.management.ManagementFactory;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.function.LongSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.chunk.DataLayer;
-
-import java.lang.management.ManagementFactory;
-import java.util.Arrays;
-import java.util.HashMap;
 
 /** Synthetic CPU/allocation probe, not a frame-time or chunk-throughput test. */
 public final class LightingPerformanceProbe {
@@ -42,7 +41,8 @@ public final class LightingPerformanceProbe {
                         for (int repeat = 0; repeat < 32; ++repeat) {
                             for (BlockPos pos : positions) {
                                 SectionPos section = layers.sectionForBlock(pos);
-                                if (layers.getLayer(section) != null) ++sum;
+                                if (layers.getLayer(section) != null)
+                                    ++sum;
                             }
                         }
                         return sum;
@@ -61,7 +61,9 @@ public final class LightingPerformanceProbe {
                     () -> {
                         long sum = 0;
                         for (int repeat = 0; repeat < 16; ++repeat) {
-                            for (SectionPos section : sections) if (uncached.getLayer(section) != null) ++sum;
+                            for (SectionPos section : sections)
+                                if (uncached.getLayer(section) != null)
+                                    ++sum;
                         }
                         return sum;
                     });
@@ -69,7 +71,7 @@ public final class LightingPerformanceProbe {
         System.out.println("checksum=" + sink);
     }
 
-    private static void measure(String name, java.util.function.LongSupplier workload) {
+    private static void measure(String name, LongSupplier workload) {
         for (int i = 0; i < 200; ++i) sink = workload.getAsLong();
         long[] times = new long[31];
         long bytes = 0;

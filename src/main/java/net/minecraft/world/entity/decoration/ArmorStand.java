@@ -1,5 +1,8 @@
 package net.minecraft.world.entity.decoration;
 
+import java.util.List;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Rotations;
@@ -37,13 +40,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.SectorAABB;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.List;
-import java.util.function.Predicate;
-
-import javax.annotation.Nullable;
 
 public class ArmorStand extends LivingEntity {
     public static final int WOBBLE_TIME = 5;
@@ -100,7 +99,7 @@ public class ArmorStand extends LivingEntity {
     }
 
     public void refreshDimensions() {
-        net.minecraft.world.phys.SectorVec3 position = this.sectorPosition();
+        SectorVec3 position = this.sectorPosition();
         super.refreshDimensions();
         this.setSectorPosition(position);
         this.reapplyPosition();
@@ -755,7 +754,7 @@ public class ArmorStand extends LivingEntity {
     public Vec3 getLightProbePosition(float pPartialTicks) {
         if (this.isMarker()) {
             EntityDimensions dimensions = this.getDimensionsMarker(false);
-            AABB aabb = AABB.fromSectorBounds(net.minecraft.world.phys.SectorAABB.around(this.sectorPosition(), dimensions.width, dimensions.height));
+            AABB aabb = AABB.fromSectorBounds(SectorAABB.around(this.sectorPosition(), dimensions.width, dimensions.height));
             BlockPos blockpos = this.blockPosition();
             int i = Integer.MIN_VALUE;
 

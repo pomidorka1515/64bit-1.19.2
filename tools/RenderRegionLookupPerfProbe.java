@@ -1,16 +1,16 @@
 package net.minecraft.client.renderer.chunk;
 
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
-
-import java.lang.management.ManagementFactory;
 
 /** Models the exact region indexing call sites, including mutable-coordinate materialization. */
 public final class RenderRegionLookupPerfProbe {
     private static volatile long sink;
 
     public static void main(String[] args) {
-        var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
         long thread = Thread.currentThread().getId();
         int count = 300000;
         for (int bit : new int[] {0, 127, 512, 1024}) {

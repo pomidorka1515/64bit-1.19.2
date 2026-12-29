@@ -2,8 +2,9 @@ package net.minecraft.world.level.levelgen;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.Arrays;
 import net.minecraft.core.Int1088;
-
+import net.minecraft.util.KeyDispatchDataCodec;
 import org.junit.jupiter.api.Test;
 
 class DensityArrayScratchTest {
@@ -32,7 +33,7 @@ class DensityArrayScratchTest {
                 return 1000;
             }
 
-            public net.minecraft.util.KeyDispatchDataCodec<? extends DensityFunction> codec() {
+            public KeyDispatchDataCodec<? extends DensityFunction> codec() {
                 throw new UnsupportedOperationException();
             }
         };
@@ -77,12 +78,12 @@ class DensityArrayScratchTest {
                         return 1000;
                     }
 
-                    public net.minecraft.util.KeyDispatchDataCodec<? extends DensityFunction> codec() {
+                    public KeyDispatchDataCodec<? extends DensityFunction> codec() {
                         throw new UnsupportedOperationException();
                     }
                 };
         double[] scratch = DensityArrayScratch.acquire(19);
-        java.util.Arrays.fill(scratch, Double.NaN);
+        Arrays.fill(scratch, Double.NaN);
         DensityArrayScratch.release(scratch);
         var broken = DensityFunctions.add(linear(1), DensityFunctions.add(linear(2), failing));
         assertThrows(IllegalStateException.class, () -> broken.fillArray(new double[19], CONTEXT));

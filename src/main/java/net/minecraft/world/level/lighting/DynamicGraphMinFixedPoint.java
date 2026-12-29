@@ -2,10 +2,9 @@ package net.minecraft.world.level.lighting;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
-
-import net.minecraft.util.Mth;
-
+import java.util.function.Consumer;
 import java.util.function.Predicate;
+import net.minecraft.util.Mth;
 
 public abstract class DynamicGraphMinFixedPoint<T> {
     private static final int NO_COMPUTED_LEVEL = 255;
@@ -66,7 +65,7 @@ public abstract class DynamicGraphMinFixedPoint<T> {
                 if (pPredicate.test(entry.key)) longlist.add(entry.key);
             }
         }
-        longlist.forEach((java.util.function.Consumer<T>) this::removeFromQueue);
+        longlist.forEach((Consumer<T>) this::removeFromQueue);
     }
 
     private void dequeue(T pPos, int pLevel, int pMaxLevel, boolean pRemoveAll) {

@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.item;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -15,8 +16,7 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.phys.SectorVec3;
 
 public class PrimedTnt extends Entity {
     private static final EntityDataAccessor<Integer> DATA_FUSE_ID = SynchedEntityData.defineId(PrimedTnt.class, EntityDataSerializers.INT);
@@ -29,10 +29,10 @@ public class PrimedTnt extends Entity {
     }
 
     public PrimedTnt(Level pLevel, double pX, double pY, double pZ, @Nullable LivingEntity pOwner) {
-        this(pLevel, net.minecraft.world.phys.SectorVec3.fromApproximate(pX, pY, pZ), pOwner);
+        this(pLevel, SectorVec3.fromApproximate(pX, pY, pZ), pOwner);
     }
 
-    public PrimedTnt(Level pLevel, net.minecraft.world.phys.SectorVec3 position, @Nullable LivingEntity pOwner) {
+    public PrimedTnt(Level pLevel, SectorVec3 position, @Nullable LivingEntity pOwner) {
         this(EntityType.TNT, pLevel);
         this.moveTo(position, 0.0F, 0.0F);
         double d0 = pLevel.random.nextDouble() * (double) ((float) Math.PI * 2F);

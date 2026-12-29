@@ -2,16 +2,16 @@ package net.minecraft.world.level;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
-import net.minecraft.core.Int1088Math;
-
+import java.util.Objects;
+import java.util.Spliterator;
 import java.util.Spliterators;
 import java.util.function.Consumer;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
+import net.minecraft.core.Int1088Math;
 
 public class ChunkPos {
     public static final Codec<ChunkPos> CODEC =
@@ -87,12 +87,12 @@ public class ChunkPos {
     }
 
     public long xLimb(int index) {
-        java.util.Objects.checkIndex(index, Int1088.LIMBS);
+        Objects.checkIndex(index, Int1088.LIMBS);
         return this.x == null ? (index == 0 ? this.narrowX : this.narrowX >> 63) : this.x.limb(index);
     }
 
     public long zLimb(int index) {
-        java.util.Objects.checkIndex(index, Int1088.LIMBS);
+        Objects.checkIndex(index, Int1088.LIMBS);
         return this.z == null ? (index == 0 ? this.narrowZ : this.narrowZ >> 63) : this.z.limb(index);
     }
 
@@ -196,7 +196,7 @@ public class ChunkPos {
         if (!(other instanceof ChunkPos)) return false;
         ChunkPos pos = (ChunkPos) other;
         if (((this.narrowX ^ pos.narrowX) | (this.narrowZ ^ pos.narrowZ)) != 0) return false;
-        return java.util.Objects.equals(this.x, pos.x) && java.util.Objects.equals(this.z, pos.z);
+        return Objects.equals(this.x, pos.x) && Objects.equals(this.z, pos.z);
     }
 
     public Int1088 getMiddleBlockX() {
@@ -285,7 +285,7 @@ public class ChunkPos {
     public static Stream<ChunkPos> rangeClosed(ChunkPos start, ChunkPos end) {
         RangeCursor cursor = rangeClosedCursor(start, end);
         long size = Int1088Math.safeProduct(Int1088Math.distancePlusOne(start.x(), end.x()), Int1088Math.distancePlusOne(start.z(), end.z()));
-        int characteristics = java.util.Spliterator.ORDERED | (size == Long.MAX_VALUE ? 0 : java.util.Spliterator.SIZED);
+        int characteristics = Spliterator.ORDERED | (size == Long.MAX_VALUE ? 0 : Spliterator.SIZED);
         return StreamSupport.stream(
                 new Spliterators.AbstractSpliterator<ChunkPos>(size, characteristics) {
                     public boolean tryAdvance(Consumer<? super ChunkPos> consumer) {

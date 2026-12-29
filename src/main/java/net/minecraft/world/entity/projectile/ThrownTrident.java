@@ -200,7 +200,7 @@ public class ThrownTrident extends AbstractArrow {
     }
 
     @Override
-    public boolean shouldRender(net.minecraft.world.phys.SectorVec3 camera) {
+    public boolean shouldRender(SectorVec3 camera) {
         return true;
     }
 }

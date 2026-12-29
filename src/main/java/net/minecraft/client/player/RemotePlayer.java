@@ -1,17 +1,16 @@
 package net.minecraft.client.player;
 
 import com.mojang.authlib.GameProfile;
-
+import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.ProfilePublicKey;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-
-import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class RemotePlayer extends AbstractClientPlayer {
@@ -45,7 +44,7 @@ public class RemotePlayer extends AbstractClientPlayer {
             this.setYRot(this.getYRot() + (float) Mth.wrapDegrees(this.lerpYRot - (double) this.getYRot()) / (float) this.lerpSteps);
             this.setXRot(this.getXRot() + (float) (this.lerpXRot - (double) this.getXRot()) / (float) this.lerpSteps);
             if (this.exactLerpTarget != null) {
-                net.minecraft.world.phys.Vec3 delta = this.exactLerpTarget.relativeTo(this.sectorPosition());
+                Vec3 delta = this.exactLerpTarget.relativeTo(this.sectorPosition());
                 this.applyExactPosition(this.sectorPosition().add(delta.x / (double) this.lerpSteps, delta.y / (double) this.lerpSteps, delta.z / (double) this.lerpSteps));
             }
             --this.lerpSteps;

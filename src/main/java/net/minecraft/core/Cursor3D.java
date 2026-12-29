@@ -1,5 +1,8 @@
 package net.minecraft.core;
 
+import java.util.Arrays;
+import java.util.Objects;
+
 public class Cursor3D {
     public static final int TYPE_INSIDE = 0;
     public static final int TYPE_FACE = 1;
@@ -103,7 +106,7 @@ public class Cursor3D {
     }
 
     public long nextXLimb(int index) {
-        java.util.Objects.checkIndex(index, Int1088.LIMBS);
+        Objects.checkIndex(index, Int1088.LIMBS);
         return this.narrow && index > 0 ? this.x[0] >> 63 : this.x[index];
     }
 
@@ -116,15 +119,15 @@ public class Cursor3D {
     }
 
     public long nextZLimb(int index) {
-        java.util.Objects.checkIndex(index, Int1088.LIMBS);
+        Objects.checkIndex(index, Int1088.LIMBS);
         return this.narrow && index > 0 ? this.z[0] >> 63 : this.z[index];
     }
 
     /** Copies the full address into a reusable block iterator cursor. */
     void copyPosition(long[] x, long[] z) {
         if (this.narrow) {
-            java.util.Arrays.fill(x, this.x[0] >> 63);
-            java.util.Arrays.fill(z, this.z[0] >> 63);
+            Arrays.fill(x, this.x[0] >> 63);
+            Arrays.fill(z, this.z[0] >> 63);
             x[0] = this.x[0];
             z[0] = this.z[0];
         } else {

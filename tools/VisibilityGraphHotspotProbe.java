@@ -1,13 +1,12 @@
 package net.minecraft.client.renderer;
 
+import java.util.EnumSet;
+import java.util.Random;
 import net.minecraft.client.renderer.chunk.VisGraph;
 import net.minecraft.client.renderer.chunk.VisibilitySet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
-
-import java.util.EnumSet;
-import java.util.Random;
 
 /** Section rebuild occlusion graph construction plus resolve, not repeated resolve of a mutated graph. */
 public final class VisibilityGraphHotspotProbe {
@@ -37,7 +36,8 @@ public final class VisibilityGraphHotspotProbe {
                                 VisibilitySet result = graph.resolve();
                                 for (Direction from : directions)
                                     for (Direction to : directions) {
-                                        if (result.visibilityBetween(from, to)) ++sum;
+                                        if (result.visibilityBetween(from, to))
+                                            ++sum;
                                     }
                             }
                             return sum;
@@ -59,13 +59,16 @@ public final class VisibilityGraphHotspotProbe {
                                 for (int repeat = 0; repeat < 32; ++repeat) {
                                     VisGraph graph = new VisGraph();
                                     for (int i = 0; i < count; ++i) {
-                                        if (local) graph.setOpaque(indices[i]);
-                                        else graph.setOpaque(mutablePositions[i]);
+                                        if (local)
+                                            graph.setOpaque(indices[i]);
+                                        else
+                                            graph.setOpaque(mutablePositions[i]);
                                     }
                                     VisibilitySet result = graph.resolve();
                                     for (Direction from : directions)
                                         for (Direction to : directions) {
-                                            if (result.visibilityBetween(from, to)) ++sum;
+                                            if (result.visibilityBetween(from, to))
+                                                ++sum;
                                         }
                                 }
                                 return sum;
@@ -79,7 +82,9 @@ public final class VisibilityGraphHotspotProbe {
     private static VisibilitySet reference(boolean[] opaque) {
         VisibilitySet result = new VisibilitySet();
         int count = 0;
-        for (boolean cell : opaque) if (cell) ++count;
+        for (boolean cell : opaque)
+            if (cell)
+                ++count;
         if (count < 256) {
             result.setAll(true);
             return result;
@@ -88,7 +93,8 @@ public final class VisibilityGraphHotspotProbe {
         int[] queue = new int[4096];
         for (int start = 0; start < 4096; ++start) {
             int sx = start & 15, sy = start >>> 8, sz = start >>> 4 & 15;
-            if (visited[start] || sx != 0 && sx != 15 && sy != 0 && sy != 15 && sz != 0 && sz != 15) continue;
+            if (visited[start] || sx != 0 && sx != 15 && sy != 0 && sy != 15 && sz != 0 && sz != 15)
+                continue;
             EnumSet<Direction> faces = EnumSet.noneOf(Direction.class);
             int head = 0, tail = 1;
             queue[0] = start;
@@ -124,10 +130,12 @@ public final class VisibilityGraphHotspotProbe {
             for (BlockPos position : BlockPos.betweenClosed(origin, origin.offset(15, 15, 15))) {
                 int index = (ordinal & 15) | (ordinal & 240) << 4 | (ordinal >>> 8) << 4;
                 int expected = (int) (position.xLow() & 15) | (position.getY() & 15) << 8 | (int) (position.zLow() & 15) << 4;
-                if (index != expected) throw new AssertionError("Section iteration order at " + ordinal);
+                if (index != expected)
+                    throw new AssertionError("Section iteration order at " + ordinal);
                 ++ordinal;
             }
-            if (ordinal != 4096) throw new AssertionError("Section iteration size");
+            if (ordinal != 4096)
+                throw new AssertionError("Section iteration size");
         }
         int checked = 0;
         for (int fixture = 0; fixture < 80; ++fixture) {
@@ -161,8 +169,10 @@ public final class VisibilityGraphHotspotProbe {
                             if (opaque[index]) {
                                 Int1088 x = base.addSaturated(index & 15), z = base.addSaturated(index >>> 4 & 15);
                                 int y = (index >>> 8) - 32;
-                                if (mode == 2) graph.setOpaque(index);
-                                else graph.setOpaque(mode == 1 ? cursor.set(x, y, z) : new BlockPos(x, y, z));
+                                if (mode == 2)
+                                    graph.setOpaque(index);
+                                else
+                                    graph.setOpaque(mode == 1 ? cursor.set(x, y, z) : new BlockPos(x, y, z));
                             }
                         VisibilitySet actual = graph.resolve();
                         for (Direction from : directions)
@@ -179,7 +189,9 @@ public final class VisibilityGraphHotspotProbe {
         for (int mask = 0; mask < 64; ++mask) {
             VisibilitySet result = new VisibilitySet();
             EnumSet<Direction> faces = EnumSet.noneOf(Direction.class);
-            for (Direction face : directions) if ((mask & 1 << face.ordinal()) != 0) faces.add(face);
+            for (Direction face : directions)
+                if ((mask & 1 << face.ordinal()) != 0)
+                    faces.add(face);
             result.add(faces);
             for (Direction from : directions)
                 for (Direction to : directions) {
@@ -187,16 +199,19 @@ public final class VisibilityGraphHotspotProbe {
                         throw new AssertionError("VisibilitySet.add mask=" + mask);
                     }
                     result.set(from, to, false);
-                    if (result.visibilityBetween(from, to) || result.visibilityBetween(to, from)) throw new AssertionError("clear");
+                    if (result.visibilityBetween(from, to) || result.visibilityBetween(to, from))
+                        throw new AssertionError("clear");
                     result.set(from, to, true);
-                    if (!result.visibilityBetween(from, to) || !result.visibilityBetween(to, from)) throw new AssertionError("set");
+                    if (!result.visibilityBetween(from, to) || !result.visibilityBetween(to, from))
+                        throw new AssertionError("set");
                     result.set(from, to, faces.contains(from) && faces.contains(to));
                 }
             result.setAll(true);
             result.setAll(false);
             for (Direction from : directions)
                 for (Direction to : directions) {
-                    if (result.visibilityBetween(from, to)) throw new AssertionError("setAll(false)");
+                    if (result.visibilityBetween(from, to))
+                        throw new AssertionError("setAll(false)");
                 }
         }
         System.out.println("Visibility reference validation passed: " + checked + " section fixtures and 64 face masks");

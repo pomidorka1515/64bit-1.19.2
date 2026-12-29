@@ -2,23 +2,26 @@ package net.minecraft.world.level.levelgen;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
+import java.lang.reflect.Method;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.synth.*;
-
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import java.lang.reflect.Method;
-
 class AquiferOverflowTest {
-    private static volatile net.minecraft.world.level.block.state.BlockState sink;
+    private static volatile BlockState sink;
 
     @BeforeAll
     static void bootstrap() {
@@ -32,7 +35,7 @@ class AquiferOverflowTest {
         Method filtered = Aquifer.NoiseBasedAquifer.class.getDeclaredMethod("computeFluid", long.class, int.class, long.class);
         original.setAccessible(true);
         filtered.setAccessible(true);
-        Method output = Aquifer.NoiseBasedAquifer.class.getDeclaredMethod("filterWaterOutput", Aquifer.FluidStatus.class, net.minecraft.world.level.block.state.BlockState.class);
+        Method output = Aquifer.NoiseBasedAquifer.class.getDeclaredMethod("filterWaterOutput", Aquifer.FluidStatus.class, BlockState.class);
         output.setAccessible(true);
         int healthyWater = 0;
         int lava = 0;
@@ -55,7 +58,7 @@ class AquiferOverflowTest {
                         var after = (Aquifer.FluidStatus) filtered.invoke(aquifer, px, y, 0L);
                         assertEquals(before.fluidLevel, after.fluidLevel);
                         assertEquals(before.fluidType, after.fluidType, "Pressure inputs must stay unchanged");
-                        var emitted = (net.minecraft.world.level.block.state.BlockState) output.invoke(aquifer, after, after.fluidType);
+                        var emitted = (BlockState) output.invoke(aquifer, after, after.fluidType);
                         if (emitted.isAir() && !before.fluidType.isAir()) {
                             assertTrue(before.fluidType.is(Blocks.WATER));
                             assertNotEquals(DimensionType.WAY_BELOW_MIN_Y, before.fluidLevel);
@@ -63,8 +66,10 @@ class AquiferOverflowTest {
                             assertFalse(aquifer.shouldScheduleFluidUpdate());
                         } else {
                             assertEquals(before.fluidType, emitted);
-                            if (before.fluidType.is(Blocks.WATER) && !broken) healthyWater++;
-                            if (before.fluidType.is(Blocks.LAVA)) lava++;
+                            if (before.fluidType.is(Blocks.WATER) && !broken)
+                                healthyWater++;
+                            if (before.fluidType.is(Blocks.LAVA))
+                                lava++;
                         }
                         assertEquals(Double.doubleToLongBits(density), Double.doubleToLongBits(random.router().finalDensity().compute(context)));
                         assertEquals(Double.doubleToLongBits(floodedness), Double.doubleToLongBits(random.router().fluidLevelFloodednessNoise().compute(context)));
@@ -108,7 +113,7 @@ class AquiferOverflowTest {
                         return 1;
                     }
 
-                    public net.minecraft.util.KeyDispatchDataCodec<? extends DensityFunction> codec() {
+                    public KeyDispatchDataCodec<? extends DensityFunction> codec() {
                         throw new UnsupportedOperationException();
                     }
                 };
@@ -116,13 +121,13 @@ class AquiferOverflowTest {
         var router = new NoiseRouter(zero, floodedness, zero, zero, zero, zero, zero, zero, zero, zero, zero, zero, zero, zero, zero);
         var aquifer = new Aquifer.NoiseBasedAquifer(chunk, new ChunkPos(0, 0), router, random.aquiferRandom(), -64, 384, picker);
         Method compute = Aquifer.NoiseBasedAquifer.class.getDeclaredMethod("computeFluid", long.class, int.class, long.class);
-        Method output = Aquifer.NoiseBasedAquifer.class.getDeclaredMethod("filterWaterOutput", Aquifer.FluidStatus.class, net.minecraft.world.level.block.state.BlockState.class);
+        Method output = Aquifer.NoiseBasedAquifer.class.getDeclaredMethod("filterWaterOutput", Aquifer.FluidStatus.class, BlockState.class);
         compute.setAccessible(true);
         output.setAccessible(true);
 
         var broken = (Aquifer.FluidStatus) compute.invoke(aquifer, 0L, 0, 0L);
         assertEquals(1, samples[0]);
-        assertTrue(((net.minecraft.world.level.block.state.BlockState) output.invoke(aquifer, broken, broken.at(0))).isAir());
+        assertTrue(((BlockState) output.invoke(aquifer, broken, broken.at(0))).isAir());
         var healthy = (Aquifer.FluidStatus) compute.invoke(aquifer, 1L, 0, 0L);
         assertEquals(2, samples[0]);
         assertEquals(Blocks.WATER.defaultBlockState(), output.invoke(aquifer, healthy, healthy.at(0)));
@@ -138,8 +143,8 @@ class AquiferOverflowTest {
 
     @Test
     void changingWideColumnsReuseAbsoluteCoordinatesWithoutPerBlockCopies() {
-        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         var settings = BuiltinRegistries.NOISE_GENERATOR_SETTINGS.getHolderOrThrow(NoiseGeneratorSettings.OVERWORLD).value();
         var random = RandomState.create(settings, BuiltinRegistries.NOISE, 0);

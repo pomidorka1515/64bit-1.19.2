@@ -2,13 +2,14 @@ package net.minecraft.core;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.WorldBounds;
-
-import org.junit.jupiter.api.Test;
-
+import com.sun.management.ThreadMXBean;
 import java.lang.management.ManagementFactory;
 import java.util.Random;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.WorldBounds;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
 
 class BlockPosAllocationRegressionTest {
     private static volatile long checksumSink;
@@ -23,8 +24,10 @@ class BlockPosAllocationRegressionTest {
             int zHash = pos.getZ().hashXZ();
             assertEquals((pos.getY() + zHash * 31) * 31 + xHash, pos.hashCode());
             int comparison = pos.getX().compareTo(other.getX());
-            if (comparison == 0) comparison = Integer.compare(pos.getY(), other.getY());
-            if (comparison == 0) comparison = pos.getZ().compareTo(other.getZ());
+            if (comparison == 0)
+                comparison = Integer.compare(pos.getY(), other.getY());
+            if (comparison == 0)
+                comparison = pos.getZ().compareTo(other.getZ());
             assertEquals(comparison, pos.compareTo(other));
             assertEquals(0, pos.compareTo(new BlockPos(pos)));
         }
@@ -54,8 +57,8 @@ class BlockPosAllocationRegressionTest {
 
     @Test
     void scratchHotLoopDoesNotAllocatePerPosition() {
-        var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         BlockPos origin = new BlockPos(Int1088.of(-16L, 17L), 64, Int1088.of(16L, -18L));
         BlockPos.MutableBlockPos scratch = new BlockPos.MutableBlockPos();
@@ -69,8 +72,8 @@ class BlockPosAllocationRegressionTest {
 
     @Test
     void traversalAllocatesOnlyIteratorScratch() {
-        var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         for (Int1088 origin :
                 new Int1088[] {Int1088.fromLong(-8), Int1088.fromLong(Long.MAX_VALUE - 7), Int1088.ONE.shiftLeftSaturated(1024).subtractSaturated(Int1088.fromLong(8)), Int1088.MIN, Int1088.MAX.subtractSaturated(Int1088.fromLong(15))}) {
@@ -86,10 +89,10 @@ class BlockPosAllocationRegressionTest {
 
     @Test
     void randomTraversalAllocatesOnlyIteratorScratch() {
-        var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
-        var random = net.minecraft.util.RandomSource.create(0x108843);
+        var random = RandomSource.create(0x108843);
         for (Int1088[] bounds : new Int1088[][] {{Int1088.fromLong(-8), Int1088.fromLong(7)}, {Int1088.MIN, Int1088.MAX}}) {
             var iterable = BlockPos.randomBetweenClosed(random, 10000, bounds[0], 0, bounds[0], bounds[1], 15, bounds[1]);
             for (int i = 0; i < 20; ++i) checksumSink = traverse(iterable);
@@ -103,8 +106,8 @@ class BlockPosAllocationRegressionTest {
 
     @Test
     void cursorAdvanceAndBoundaryClassificationDoNotAllocate() {
-        var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         Int1088 origin = Int1088.ONE.shiftLeftSaturated(1024).subtractSaturated(Int1088.fromLong(8));
         Int1088 end = origin.addSaturated(Int1088.fromLong(15));

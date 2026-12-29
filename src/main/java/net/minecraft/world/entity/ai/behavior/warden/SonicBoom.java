@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.ai.behavior.warden;
 
 import com.google.common.collect.ImmutableMap;
-
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -14,6 +13,7 @@ import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.monster.warden.Warden;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 
 public class SonicBoom extends Behavior<Warden> {
@@ -69,7 +69,7 @@ public class SonicBoom extends Behavior<Warden> {
                         return pOwner.closerThan(p_217707_, 15.0D, 20.0D);
                     })
                     .ifPresent(p_217704_ -> {
-                        net.minecraft.world.phys.SectorVec3 origin = pOwner.sectorPosition().add(0.0D, (double) 1.6F, 0.0D);
+                        SectorVec3 origin = pOwner.sectorPosition().add(0.0D, (double) 1.6F, 0.0D);
                         Vec3 vec31 = p_217704_.exactEyePosition().relativeTo(origin);
                         Vec3 vec32 = vec31.normalize();
 

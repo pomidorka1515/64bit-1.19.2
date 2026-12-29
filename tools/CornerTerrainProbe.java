@@ -1,5 +1,6 @@
 package net.minecraft.world.level.levelgen;
 
+import java.math.BigInteger;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
@@ -7,6 +8,7 @@ import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.synth.*;
@@ -25,7 +27,7 @@ public final class CornerTerrainProbe {
                 var split = new PreciseNoiseCoordinate.Split();
                 WorldgenCoordinate.scale(axis == 0 ? x : z, 1.0181268882175227D, -5, split);
                 route.invoke(null, split, axis == 0 ? noise.xo : noise.zo);
-                System.out.printf("ROUGH_SECOND axis=%s lattice=%d fraction=%g fade=%g%n", axis == 0 ? "X" : "Z", split.lattice, split.fraction, net.minecraft.util.Mth.smoothstep(split.fraction));
+                System.out.printf("ROUGH_SECOND axis=%s lattice=%d fraction=%g fade=%g%n", axis == 0 ? "X" : "Z", split.lattice, split.fraction, Mth.smoothstep(split.fraction));
             }
         } catch (ReflectiveOperationException e) {
             throw new RuntimeException(e);
@@ -59,8 +61,8 @@ public final class CornerTerrainProbe {
                     s.router().finalDensity().compute(p));
         }
         var settings = BuiltinRegistries.NOISE_GENERATOR_SETTINGS.getOrThrow(NoiseGeneratorSettings.OVERWORLD);
-        var ox = Int1088.parseDecimal(new java.math.BigInteger(xs).shiftRight(4).shiftLeft(4).toString());
-        var oz = Int1088.parseDecimal(new java.math.BigInteger(zs).shiftRight(4).shiftLeft(4).toString());
+        var ox = Int1088.parseDecimal(new BigInteger(xs).shiftRight(4).shiftLeft(4).toString());
+        var oz = Int1088.parseDecimal(new BigInteger(zs).shiftRight(4).shiftLeft(4).toString());
         var chunk =
                 new NoiseChunk(
                         4,
@@ -70,14 +72,14 @@ public final class CornerTerrainProbe {
                         settings.noiseSettings(),
                         DensityFunctions.BeardifierMarker.INSTANCE,
                         settings,
-                        (px, py, pz) -> py < -54 ? new Aquifer.FluidStatus(-54, Blocks.LAVA.defaultBlockState()) : new Aquifer.FluidStatus(63, Blocks.WATER.defaultBlockState()),
-                        Blender.empty());
+                        (px, py, pz) -> py < -54 ? new Aquifer.FluidStatus(-54, Blocks.LAVA.defaultBlockState()) : new Aquifer.FluidStatus(63, Blocks.WATER.defaultBlockState()), Blender.empty());
         var density = s.router().finalDensity().mapAll(chunk::wrap);
         int lx = (int) x.lowLimb() & 15, lz = (int) z.lowLimb() & 15;
         chunk.initializeForFirstCellX();
         for (int cx = 0; cx <= lx / 4; cx++) {
             chunk.advanceCellX(cx);
-            if (cx < lx / 4) chunk.swapSlices();
+            if (cx < lx / 4)
+                chunk.swapSlices();
         }
         String last = "";
         int top = 320;
@@ -89,14 +91,17 @@ public final class CornerTerrainProbe {
                 chunk.updateForX(x, (lx % 4) / 4.0);
                 chunk.updateForZ(z, (lz % 4) / 4.0);
                 var b = chunk.getInterpolatedState();
-                if (b == null) b = settings.defaultBlock();
+                if (b == null)
+                    b = settings.defaultBlock();
                 String current = b.toString();
                 if (!current.equals(last)) {
-                    if (!last.isEmpty()) System.out.printf("FILL y=%d..%d %s%n", y + 1, top, last);
+                    if (!last.isEmpty())
+                        System.out.printf("FILL y=%d..%d %s%n", y + 1, top, last);
                     last = current;
                     top = y;
                 }
-                if (y == 88 || y == 80 || y == 61) System.out.printf("INTERPOLATED y=%d density=%g%n", y, density.compute(chunk));
+                if (y == 88 || y == 80 || y == 61)
+                    System.out.printf("INTERPOLATED y=%d density=%g%n", y, density.compute(chunk));
             }
         }
         System.out.printf("FILL y=-64..%d %s%n", top, last);
@@ -108,9 +113,11 @@ public final class CornerTerrainProbe {
         Bootstrap.bootStrap();
         try (var ignored = GenerationContext.open(new GeneratorConfig(GeneratorMode.BIT_64_STABLE_SHIFTS, CoordinatePrecision.PRECISE))) {
             var state = RandomState.create(BuiltinRegistries.NOISE_GENERATOR_SETTINGS.getOrThrow(NoiseGeneratorSettings.OVERWORLD), BuiltinRegistries.NOISE, 0);
-            if (args.length == 2) profile(state, args[0], args[1]);
+            if (args.length == 2)
+                profile(state, args[0], args[1]);
             else {
-                for (String x : new String[] {"289893046333429650128", "-289893046333429650123"}) for (String z : new String[] {"289893046333429650128", "-289893046333429650123"}) profile(state, x, z);
+                for (String x : new String[] {"289893046333429650128", "-289893046333429650123"})
+                    for (String z : new String[] {"289893046333429650128", "-289893046333429650123"}) profile(state, x, z);
                 profile(state, "289893046333429650107", "-289893046333429650145");
                 profile(state, "289893046333429650107", "-289893046333429650123");
                 profile(state, "289893046333429650117", "289893046333429650117");

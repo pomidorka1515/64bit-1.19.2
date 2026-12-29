@@ -1,7 +1,8 @@
 package net.minecraft.world.level.block;
 
 import com.google.common.collect.Maps;
-
+import java.util.Map;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
@@ -13,9 +14,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
-
-import java.util.Map;
-import java.util.function.Supplier;
+import net.minecraft.world.phys.SectorVec3;
 
 public class InfestedBlock extends Block {
     private final Block hostBlock;
@@ -39,7 +38,7 @@ public class InfestedBlock extends Block {
 
     private void spawnInfestation(ServerLevel pLevel, BlockPos pPos) {
         Silverfish silverfish = EntityType.SILVERFISH.create(pLevel);
-        silverfish.moveTo(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, pPos.getY(), pPos.getZ(), 0.5D), 0.0F, 0.0F);
+        silverfish.moveTo(SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, pPos.getY(), pPos.getZ(), 0.5D), 0.0F, 0.0F);
         pLevel.addFreshEntity(silverfish);
         silverfish.spawnAnim();
     }

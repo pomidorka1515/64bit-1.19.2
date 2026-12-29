@@ -3,7 +3,6 @@ package net.minecraft.world.level;
 import static org.junit.jupiter.api.Assertions.*;
 
 import net.minecraft.core.Int1088;
-
 import org.junit.jupiter.api.Test;
 
 class ChunkPosLinkedMapTest {
@@ -23,7 +22,8 @@ class ChunkPosLinkedMapTest {
                 z.copyFixed(zl, 0);
                 assertEquals(i, copy.get(x, z));
                 assertEquals(i, copy.get(xl, x.limbCount(), zl, z.limbCount()));
-                if (x.fitsLong() && z.fitsLong()) assertEquals(i, copy.get(x.lowLimb(), z.lowLimb()));
+                if (x.fitsLong() && z.fitsLong())
+                    assertEquals(i, copy.get(x.lowLimb(), z.lowLimb()));
                 if ((i & 1) == 0) {
                     assertEquals(i, map.remove(x, z));
                     assertNull(map.remove(x, z));

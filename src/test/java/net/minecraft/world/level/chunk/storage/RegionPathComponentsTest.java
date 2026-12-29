@@ -2,17 +2,16 @@ package net.minecraft.world.level.chunk.storage;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import net.minecraft.core.Int1088;
-
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Random;
+import net.minecraft.core.Int1088;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class RegionPathComponentsTest {
-    @TempDir Path directory;
+    @TempDir
+    Path directory;
 
     @Test
     void fixedShapeAndSignExtension() {
@@ -26,7 +25,8 @@ class RegionPathComponentsTest {
             assertEquals("r.mca", relative.getName(21).toString());
             assertEquals(coordinate.signum() < 0 ? "ffffffffffffffff" : "0000000000000000", relative.getName(2).toString().substring(0, 16));
             for (int i = 2; i <= 20; ++i) {
-                if (i != 11) assertTrue(relative.getName(i).toString().matches("[0-9a-f]{32}"));
+                if (i != 11)
+                    assertTrue(relative.getName(i).toString().matches("[0-9a-f]{32}"));
             }
             assertRoundTrip(directory, path, coordinate, coordinate);
         }
@@ -78,7 +78,9 @@ class RegionPathComponentsTest {
         for (int index : new int[] {2, 12}) {
             Path changed = directory;
             for (int i = 0; i < relative.getNameCount(); ++i) {
-                changed = changed.resolve(i == index ? "ffffffffffffffff" + "0".repeat(16) : relative.getName(i).toString());
+                changed = changed.resolve(i == index ? "ffffffffffffffff"
+                                        + "0".repeat(16)
+                                                     : relative.getName(i).toString());
             }
             assertInvalid(changed);
         }

@@ -3,18 +3,25 @@ package net.minecraft.world.level.chunk;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
-
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
 import it.unimi.dsi.fastutil.shorts.ShortArrayList;
 import it.unimi.dsi.fastutil.shorts.ShortList;
-
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
@@ -38,21 +45,12 @@ import net.minecraft.world.level.levelgen.NoiseChunk;
 import net.minecraft.world.level.levelgen.blending.BlendingData;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.synth.GenerationContext;
+import net.minecraft.world.level.levelgen.synth.GeneratorConfig;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.ticks.SerializableTickContainer;
 import net.minecraft.world.ticks.TickContainerAccess;
-
 import org.slf4j.Logger;
-
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Map;
-import java.util.Set;
-import java.util.function.Function;
-import java.util.function.Supplier;
-import java.util.stream.Stream;
-
-import javax.annotation.Nullable;
 
 public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiomeSource, StructureAccess {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -69,7 +67,7 @@ public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiom
     @Nullable @Deprecated private BiomeGenerationSettings carverBiomeSettings;
 
     @Nullable protected NoiseChunk noiseChunk;
-    private net.minecraft.world.level.levelgen.synth.GeneratorConfig noiseConfig;
+    private GeneratorConfig noiseConfig;
     protected final UpgradeData upgradeData;
     @Nullable protected BlendingData blendingData;
     protected final Map<Heightmap.Types, Heightmap> heightmaps = Maps.newEnumMap(Heightmap.Types.class);
@@ -357,7 +355,7 @@ public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiom
     }
 
     public NoiseChunk getOrCreateNoiseChunk(Function<ChunkAccess, NoiseChunk> pNoiseChunkCreator) {
-        var config = net.minecraft.world.level.levelgen.synth.GenerationContext.current();
+        var config = GenerationContext.current();
         if (this.noiseChunk == null || !config.equals(this.noiseConfig)) {
             this.noiseChunk = pNoiseChunkCreator.apply(this);
             this.noiseConfig = config;
@@ -392,7 +390,7 @@ public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiom
         }
     }
 
-    public Holder<Biome> getNoiseBiome(net.minecraft.core.Int1088 pX, int pY, net.minecraft.core.Int1088 pZ) {
+    public Holder<Biome> getNoiseBiome(Int1088 pX, int pY, Int1088 pZ) {
         try {
             int i = QuartPos.fromBlock(this.getMinBuildHeight());
             int k = i + QuartPos.fromBlock(this.getHeight()) - 1;
@@ -413,8 +411,8 @@ public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiom
 
     public void fillBiomesFromNoise(BiomeResolver pResolver, Climate.Sampler pSampler) {
         ChunkPos chunkpos = this.getPos();
-        net.minecraft.core.Int1088 i = chunkpos.getMinBlockX().shiftRight(2);
-        net.minecraft.core.Int1088 j = chunkpos.getMinBlockZ().shiftRight(2);
+        Int1088 i = chunkpos.getMinBlockX().shiftRight(2);
+        Int1088 j = chunkpos.getMinBlockZ().shiftRight(2);
         LevelHeightAccessor levelheightaccessor = this.getHeightAccessorForGeneration();
 
         for (int k = levelheightaccessor.getMinSection(); k < levelheightaccessor.getMaxSection(); ++k) {

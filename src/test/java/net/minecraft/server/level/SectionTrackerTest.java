@@ -4,17 +4,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.WorldBounds;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import java.util.HashSet;
-import java.util.Set;
 
 class SectionTrackerTest {
     @BeforeAll
@@ -56,7 +54,8 @@ class SectionTrackerTest {
                 for (int dz = -12; dz <= 12; ++dz) {
                     Int1088 x = WorldBounds.tryAddChunkOffset(center, dx);
                     Int1088 z = WorldBounds.tryAddChunkOffset(center, dz);
-                    if (x == null || z == null) continue;
+                    if (x == null || z == null)
+                        continue;
                     for (int radius : new int[] {0, 1, 2, 8}) {
                         assertEquals(ChunkMap.isChunkInRange(dx, dz, 0L, 0L, radius), ChunkMap.isChunkInRange(x, z, center, center, radius));
                     }

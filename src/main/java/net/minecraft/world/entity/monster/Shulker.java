@@ -420,7 +420,7 @@ public class Shulker extends AbstractGolem implements Enemy {
     }
 
     private void hitByShulkerBullet() {
-        net.minecraft.world.phys.SectorVec3 vec3 = this.sectorPosition();
+        SectorVec3 vec3 = this.sectorPosition();
         AABB aabb = this.exactBoundingBox();
         if (!this.isClosed() && this.teleportSomewhere()) {
             int i = this.level.getEntities(EntityType.SHULKER, aabb.inflate(8.0D), Entity::isAlive).size();

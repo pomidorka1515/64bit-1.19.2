@@ -7,12 +7,22 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.List;
+import java.util.NoSuchElementException;
+import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.material.FluidState;
@@ -22,20 +32,15 @@ import net.minecraft.world.phys.SectorAABB;
 import net.minecraft.world.phys.SectorPhysicsOrigin;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import java.util.Collections;
-import java.util.List;
-
-import javax.annotation.Nullable;
 
 class SectorBlockCollisionsTest {
     @Test
     void scopedClearanceScansAllocateLessThanOrdinaryIterators() {
-        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         long thread = Thread.currentThread().getId();
         Int1088 x = Int1088.ONE.shiftLeftSaturated(1024);
@@ -93,7 +98,7 @@ class SectorBlockCollisionsTest {
 
     @Test
     void everySignedLimbSeamUsesExactAddressesAndPoolOffsetsFollowTheSolveOrigin() {
-        java.util.List<Int1088> coordinates = new java.util.ArrayList<>();
+        List<Int1088> coordinates = new ArrayList<>();
         coordinates.add(Int1088.ZERO);
         coordinates.add(Int1088.ONE.shiftLeftSaturated(127));
         coordinates.add(Int1088.MIN);
@@ -120,7 +125,7 @@ class SectorBlockCollisionsTest {
                         assertTrue(collisions.hasNext(), "Missing collision at " + x);
                         VoxelShape shape = collisions.next();
                         assertEquals(expected.toAabbs(), shape.toAabbs());
-                        shape.getFaceShape(net.minecraft.core.Direction.EAST);
+                        shape.getFaceShape(Direction.EAST);
                         assertFalse(collisions.hasNext());
                     }
                 }
@@ -179,9 +184,9 @@ class SectorBlockCollisionsTest {
 
     @Test
     void emittedCubeSweepsDoNotAllocateAfterWarmup() {
-        org.junit.jupiter.api.Assumptions.assumeTrue(java.lang.management.ManagementFactory.getThreadMXBean() instanceof com.sun.management.ThreadMXBean);
-        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        Assumptions.assumeTrue(ManagementFactory.getThreadMXBean() instanceof ThreadMXBean);
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         Int1088 x = Int1088.ONE.shiftLeftSaturated(1024).subtractSaturated(Int1088.ONE);
         SingleBlockCollisionGetter level = new SingleBlockCollisionGetter(new BlockPos(x, 64, x));
@@ -195,13 +200,14 @@ class SectorBlockCollisionsTest {
             for (int i = 0; i < 20000; ++i) {
                 try (var collisions = SectorBlockCollisions.acquire(level, null, box, local, origin, false)) {
                     while (collisions.hasNext()) {
-                        shapes += (int) collisions.next().max(net.minecraft.core.Direction.Axis.X);
+                        shapes += (int) collisions.next().max(Direction.Axis.X);
                     }
                 }
             }
             long allocated = bean.getThreadAllocatedBytes(thread) - before;
             assertEquals(20000, shapes);
-            if (pass == 1) assertTrue(allocated < 20000 * 8L, "Allocated " + allocated + " bytes for 20000 sweeps");
+            if (pass == 1)
+                assertTrue(allocated < 20000 * 8L, "Allocated " + allocated + " bytes for 20000 sweeps");
         }
     }
 
@@ -219,7 +225,7 @@ class SectorBlockCollisionsTest {
             first = collisions.next();
             AABB bounds = first.bounds();
             // Populate the face cache; reuse must invalidate it.
-            first.getFaceShape(net.minecraft.core.Direction.EAST);
+            first.getFaceShape(Direction.EAST);
             second = collisions.next();
             assertNotSame(first, second);
             while (collisions.hasNext()) collisions.next();
@@ -281,7 +287,7 @@ class SectorBlockCollisionsTest {
         assertTrue(second.hasNext());
         assertEquals(first.next().bounds(), second.next().bounds());
         assertFalse(first.hasNext());
-        assertThrows(java.util.NoSuchElementException.class, first::next);
+        assertThrows(NoSuchElementException.class, first::next);
         assertTrue(iterable.iterator().hasNext());
     }
 
@@ -306,7 +312,7 @@ class SectorBlockCollisionsTest {
         SectorAABB exactBox = SectorAABB.around(player, 0.6D, 1.8D);
         AABB localBox = exactBox.toLocalAABB(origin);
 
-        List<VoxelShape> shapes = new java.util.ArrayList<>();
+        List<VoxelShape> shapes = new ArrayList<>();
         for (VoxelShape shape : level.getSectorBlockCollisions(null, exactBox, localBox, origin)) {
             shapes.add(shape);
         }
@@ -321,11 +327,10 @@ class SectorBlockCollisionsTest {
     @Test
     void findsSolidBlocksAtClippedWorldEdgesAndCorners() {
         Int1088[][] coordinates = {
-            {Int1088.MIN, Int1088.ZERO}, {Int1088.MAX, Int1088.ZERO},
-            {Int1088.ZERO, Int1088.MIN}, {Int1088.ZERO, Int1088.MAX},
-            {Int1088.MIN, Int1088.MIN}, {Int1088.MIN, Int1088.MAX},
-            {Int1088.MAX, Int1088.MIN}, {Int1088.MAX, Int1088.MAX}
-        };
+                {Int1088.MIN, Int1088.ZERO}, {Int1088.MAX, Int1088.ZERO},
+                {Int1088.ZERO, Int1088.MIN}, {Int1088.ZERO, Int1088.MAX},
+                {Int1088.MIN, Int1088.MIN}, {Int1088.MIN, Int1088.MAX},
+                {Int1088.MAX, Int1088.MIN}, {Int1088.MAX, Int1088.MAX}};
         for (Int1088[] coordinate : coordinates) {
             Int1088 x = coordinate[0];
             Int1088 z = coordinate[1];
@@ -333,7 +338,7 @@ class SectorBlockCollisionsTest {
             SectorPhysicsOrigin origin = new SectorPhysicsOrigin(x, 64, z);
             SectorVec3 position = SectorVec3.fromBlockAndFraction(x, 0.5D, 64.0D, z, 0.5D);
             SectorAABB box = SectorAABB.around(position, 0.6D, 1.8D);
-            List<VoxelShape> shapes = new java.util.ArrayList<>();
+            List<VoxelShape> shapes = new ArrayList<>();
             for (VoxelShape shape : level.getSectorBlockCollisions(null, box, box.toLocalAABB(origin), origin)) {
                 shapes.add(shape);
             }
@@ -366,7 +371,7 @@ class SectorBlockCollisionsTest {
         SingleBlockCollisionGetter level = new SingleBlockCollisionGetter(new BlockPos(0L, 64, 0L));
         // The iterator independently validates the exact range even if supplied a small local box.
         AABB local = new AABB(0.0D, 0.0D, 0.0D, 0.5D, 1.0D, 0.5D);
-        java.util.Iterator<VoxelShape> iterator = level.getSectorBlockCollisions(null, box, local, origin).iterator();
+        Iterator<VoxelShape> iterator = level.getSectorBlockCollisions(null, box, local, origin).iterator();
         assertTrue(iterator.hasNext());
         assertEquals(new AABB(0.0D, 0.0D, 0.0D, 1.0D, 1.0D, 1.0D), iterator.next().bounds());
         assertFalse(iterator.hasNext());
@@ -410,7 +415,7 @@ class SectorBlockCollisionsTest {
 
         @Override
         @Nullable
-        public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(BlockPos pos) {
+        public BlockEntity getBlockEntity(BlockPos pos) {
             return null;
         }
 

@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.data.BuiltinRegistries;
@@ -12,13 +14,9 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.synth.FarlandsMode;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import java.util.HashSet;
-import java.util.Set;
 
 /**
  * Guards the 3D sampling of the ore-vein noise chain (vein_toggle, vein_ridged, vein_gap) consumed by OreVeinifier. The planar-crush bug showed up when one of the three sample axes silently collapsed at 64-bit coordinates (fraction lost to

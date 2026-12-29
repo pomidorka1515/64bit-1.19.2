@@ -4,7 +4,12 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Int1088;
@@ -20,15 +25,8 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.placement.CaveSurface;
+import net.minecraft.world.level.levelgen.synth.GenerationPolicy;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
-
-import java.util.Arrays;
-import java.util.List;
-import java.util.Set;
-import java.util.function.Function;
-import java.util.function.Predicate;
-
-import javax.annotation.Nullable;
 
 public class SurfaceRules {
     public static final SurfaceRules.ConditionSource ON_FLOOR = stoneDepthCheck(0, false, CaveSurface.FLOOR);
@@ -387,7 +385,7 @@ public class SurfaceRules {
                 }
                 int l = Double.isFinite(interpolatedLevel) ? Mth.floor(interpolatedLevel) : this.context.getMinGenY();
                 this.minSurfaceLevel = SurfaceArithmetic.add(SurfaceArithmetic.add(l, this.surfaceDepth), -8);
-                if (net.minecraft.world.level.levelgen.synth.GenerationPolicy.usesNoFarlandsSafeguards()) this.minSurfaceLevel = clampSurfaceLevel(this.minSurfaceLevel);
+                if (GenerationPolicy.usesNoFarlandsSafeguards()) this.minSurfaceLevel = clampSurfaceLevel(this.minSurfaceLevel);
             }
 
             return this.minSurfaceLevel;

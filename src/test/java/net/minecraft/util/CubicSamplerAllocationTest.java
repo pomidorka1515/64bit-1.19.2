@@ -2,17 +2,16 @@ package net.minecraft.util;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import net.minecraft.core.Int1088;
-import net.minecraft.world.phys.ExactVec3;
-import net.minecraft.world.phys.SectorVec3;
-import net.minecraft.world.phys.Vec3;
-
-import org.junit.jupiter.api.Test;
-
+import com.sun.management.ThreadMXBean;
 import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import net.minecraft.core.Int1088;
+import net.minecraft.world.phys.ExactVec3;
+import net.minecraft.world.phys.SectorVec3;
+import net.minecraft.world.phys.Vec3;
+import org.junit.jupiter.api.Test;
 
 class CubicSamplerAllocationTest {
     private static final double[] KERNEL = {0, 1, 4, 6, 4, 1, 0};
@@ -67,13 +66,12 @@ class CubicSamplerAllocationTest {
         SectorVec3 exact = SectorVec3.fromBlockAndFraction(Int1088.ONE.shiftLeftSaturated(160), .25, 70, Int1088.fromLong(-19), .5);
         Vec3 position = new Vec3(.25, -.75, .5);
         CubicSampler.Vec3Fetcher fetcher =
-                (x, y, z) ->
-                        new Vec3(x, y, z) {
-                            @Override
-                            public Vec3 scale(double factor) {
-                                return new ExactVec3(exact);
-                            }
-                        };
+                (x, y, z) -> new Vec3(x, y, z) {
+            @Override
+            public Vec3 scale(double factor) {
+                return new ExactVec3(exact);
+            }
+        };
         Vec3 expected = reference(position, fetcher);
         Vec3 actual = CubicSampler.gaussianSampleVec3(position, fetcher);
         assertBits(expected, actual);
@@ -92,13 +90,11 @@ class CubicSamplerAllocationTest {
                 failure,
                 assertThrows(
                         RuntimeException.class,
-                        () ->
-                                CubicSampler.gaussianSampleVec3(
-                                        position,
-                                        (x, y, z) -> {
-                                            if (++calls[0] == 17) throw failure;
-                                            return Vec3.ZERO;
-                                        })));
+                        () -> CubicSampler.gaussianSampleVec3(position, (x, y, z) -> {
+                            if (++calls[0] == 17)
+                                throw failure;
+                            return Vec3.ZERO;
+                        })));
         assertEquals(17, calls[0]);
     }
 
@@ -111,20 +107,19 @@ class CubicSamplerAllocationTest {
     }
 
     private static CubicSampler.Vec3Fetcher specializedFetcher(int[] calls) {
-        return (x, y, z) ->
-                new Vec3(x, y, z) {
+        return (x, y, z) -> new Vec3(x, y, z) {
+            @Override
+            public Vec3 scale(double factor) {
+                ++calls[0];
+                return new Vec3(x * factor, y * factor, z * factor) {
                     @Override
-                    public Vec3 scale(double factor) {
+                    public Vec3 add(double a, double b, double c) {
                         ++calls[0];
-                        return new Vec3(x * factor, y * factor, z * factor) {
-                            @Override
-                            public Vec3 add(double a, double b, double c) {
-                                ++calls[0];
-                                return super.add(a, b, c);
-                            }
-                        };
+                        return super.add(a, b, c);
                     }
                 };
+            }
+        };
     }
 
     private static void assertBits(Vec3 expected, Vec3 actual) {
@@ -160,8 +155,9 @@ class CubicSamplerAllocationTest {
 
     /** Headless diagnostic only; no timing/GC-pause acceptance assertion. */
     public static void main(String[] args) {
-        com.sun.management.ThreadMXBean bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
-        if (!bean.isThreadAllocatedMemorySupported()) throw new IllegalStateException("allocation counters unavailable");
+        ThreadMXBean bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        if (!bean.isThreadAllocatedMemorySupported())
+            throw new IllegalStateException("allocation counters unavailable");
         bean.setThreadAllocatedMemoryEnabled(true);
         Vec3 position = new Vec3(.25, -.75, .5);
         CubicSampler.Vec3Fetcher fetcher = (x, y, z) -> new Vec3(x / 255.0, y / 255.0, z / 255.0);
@@ -177,6 +173,7 @@ class CubicSamplerAllocationTest {
         for (int i = 0; i < 10000; ++i) result = CubicSampler.gaussianSampleVec3(position, fetcher);
         long optimizedBytes = bean.getThreadAllocatedBytes(thread) - start;
         System.out.println("reference_bytes=" + referenceBytes + " optimized_bytes=" + optimizedBytes);
-        if (optimizedBytes >= referenceBytes) throw new AssertionError("no measured allocation reduction");
+        if (optimizedBytes >= referenceBytes)
+            throw new AssertionError("no measured allocation reduction");
     }
 }

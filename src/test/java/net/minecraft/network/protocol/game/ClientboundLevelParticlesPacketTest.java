@@ -3,7 +3,6 @@ package net.minecraft.network.protocol.game;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.netty.buffer.Unpooled;
-
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
@@ -11,7 +10,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.phys.SectorVec3;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 

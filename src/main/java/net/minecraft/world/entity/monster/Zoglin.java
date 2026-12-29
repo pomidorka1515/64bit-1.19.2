@@ -4,7 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Dynamic;
-
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.DebugPackets;
@@ -19,10 +19,12 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.ai.behavior.DoNothing;
 import net.minecraft.world.entity.ai.behavior.LookAtTargetSink;
@@ -46,8 +48,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-
-import java.util.Optional;
 
 public class Zoglin extends Monster implements Enemy, HoglinBase {
     private static final EntityDataAccessor<Boolean> DATA_BABY_ID = SynchedEntityData.defineId(Zoglin.class, EntityDataSerializers.BOOLEAN);
@@ -114,10 +114,10 @@ public class Zoglin extends Monster implements Enemy, HoglinBase {
         pBrain.addActivityAndRemoveMemoryWhenStopped(
                 Activity.FIGHT,
                 10,
-                ImmutableList.<net.minecraft.world.entity.ai.behavior.Behavior<net.minecraft.world.entity.Mob>>of(
+                ImmutableList.<Behavior<Mob>>of(
                         new SetWalkTargetFromAttackTargetIfTargetOutOfReach(1.0F),
-                        (net.minecraft.world.entity.ai.behavior.Behavior<net.minecraft.world.entity.Mob>) (net.minecraft.world.entity.ai.behavior.Behavior) new RunIf<Zoglin>(Zoglin::isAdult, new MeleeAttack(40)),
-                        (net.minecraft.world.entity.ai.behavior.Behavior<net.minecraft.world.entity.Mob>) (net.minecraft.world.entity.ai.behavior.Behavior) new RunIf<Zoglin>(Zoglin::isBaby, new MeleeAttack(15)),
+                        (Behavior<Mob>) (Behavior) new RunIf<Zoglin>(Zoglin::isAdult, new MeleeAttack(40)),
+                        (Behavior<Mob>) (Behavior) new RunIf<Zoglin>(Zoglin::isBaby, new MeleeAttack(15)),
                         new StopAttackingIfTargetInvalid()),
                 MemoryModuleType.ATTACK_TARGET);
     }

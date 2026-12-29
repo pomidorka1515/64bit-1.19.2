@@ -1,7 +1,6 @@
 package net.minecraft.world.level.levelgen;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-
 import net.minecraft.SharedConstants;
 import net.minecraft.client.renderer.ClientHotspotPerformanceProbe;
 import net.minecraft.core.Int1088;
@@ -28,7 +27,9 @@ public final class BeardifierHotspotProbe {
             Beardifier beardifier = new Beardifier(pieces.iterator(), junctions.iterator());
             DensityFunction.SinglePointContext[] contexts = new DensityFunction.SinglePointContext[16 * 16 * 96];
             int index = 0;
-            for (int x = 0; x < 16; ++x) for (int z = 0; z < 16; ++z) for (int y = 0; y < 96; ++y) contexts[index++] = new DensityFunction.SinglePointContext(base.addSaturated(x), y, base.addSaturated(z));
+            for (int x = 0; x < 16; ++x)
+                for (int z = 0; z < 16; ++z)
+                    for (int y = 0; y < 96; ++y) contexts[index++] = new DensityFunction.SinglePointContext(base.addSaturated(x), y, base.addSaturated(z));
             ClientHotspotPerformanceProbe.measure(
                     "beardifier bits=" + bits,
                     contexts.length,

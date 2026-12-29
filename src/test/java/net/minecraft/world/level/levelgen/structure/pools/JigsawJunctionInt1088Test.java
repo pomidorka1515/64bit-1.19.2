@@ -3,11 +3,9 @@ package net.minecraft.world.level.levelgen.structure.pools;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.mojang.serialization.Dynamic;
-
 import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-
 import org.junit.jupiter.api.Test;
 
 class JigsawJunctionInt1088Test {

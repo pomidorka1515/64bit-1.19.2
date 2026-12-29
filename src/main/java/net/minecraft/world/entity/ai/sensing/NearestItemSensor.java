@@ -1,17 +1,16 @@
 package net.minecraft.world.entity.ai.sensing;
 
 import com.google.common.collect.ImmutableSet;
-
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.item.ItemEntity;
-
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import net.minecraft.world.level.entity.EntityTypeTest;
 
 public class NearestItemSensor extends Sensor<Mob> {
     private static final long XZ_RANGE = 32L;
@@ -26,7 +25,7 @@ public class NearestItemSensor extends Sensor<Mob> {
         Brain<?> brain = pEntity.getBrain();
         List<ItemEntity> list =
                 pLevel.getSectorEntities(
-                        net.minecraft.world.level.entity.EntityTypeTest.forClass(ItemEntity.class),
+                        EntityTypeTest.forClass(ItemEntity.class),
                         pEntity.getSectorBoundingBox().inflate(32.0D, 16.0D, 32.0D),
                         p_26703_ -> {
                             return true;

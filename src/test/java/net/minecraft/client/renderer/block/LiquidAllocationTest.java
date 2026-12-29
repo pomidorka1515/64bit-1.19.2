@@ -3,7 +3,10 @@ package net.minecraft.client.renderer.block;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
+import java.lang.reflect.Field;
+import java.util.Arrays;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
@@ -16,11 +19,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
-
+import net.minecraft.world.phys.shapes.Shapes;
 import org.junit.jupiter.api.Test;
-
-import java.lang.management.ManagementFactory;
-import java.lang.reflect.Field;
+import sun.misc.Unsafe;
 
 class LiquidAllocationTest {
     @Test
@@ -31,7 +32,7 @@ class LiquidAllocationTest {
         World world = new World();
         Vertices vertices = new Vertices();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
         bean.setThreadAllocatedMemoryEnabled(true);
         for (boolean shore : new boolean[] {false, true}) {
             world.shore = shore;
@@ -48,11 +49,14 @@ class LiquidAllocationTest {
                 for (int i = 0; i < 10000; ++i) renderer.tesselate(world, pos, vertices, world.water, world.water.getFluidState());
                 long bytes = bean.getThreadAllocatedBytes(Thread.currentThread().getId()) - before;
                 System.out.printf("liquid shore=%s limbs=%d: %.2f B/block, vertices=%d hash=%d%n", shore, base.limbCount(), bytes / 10000.0, vertices.count, vertices.hash);
-                if (!Boolean.getBoolean("liquid.baseline")) assertTrue(bytes < 10000 * 8L, "liquid query allocations: " + bytes);
+                if (!Boolean.getBoolean("liquid.baseline"))
+                    assertTrue(bytes < 10000 * 8L, "liquid query allocations: " + bytes);
                 assertTrue(vertices.count > 0);
                 assertEquals(shore ? 8135174647812538369L : 3673197669826146305L, vertices.hash, "vertex/UV checksum differs from commit 626587d");
-                if (expected == 0) expected = vertices.hash;
-                else assertEquals(expected, vertices.hash, "mesh changed at wide coordinates");
+                if (expected == 0)
+                    expected = vertices.hash;
+                else
+                    assertEquals(expected, vertices.hash, "mesh changed at wide coordinates");
                 assertEquals(base, pos.getX(), "input cursor was modified");
             }
         }
@@ -67,8 +71,8 @@ class LiquidAllocationTest {
         World world = new World();
         for (Direction direction : Direction.values()) {
             for (float height : new float[] {1 / 9.0F, 0.5F, 0.8F, 0.8888889F, 0.99999994F, 1}) {
-                var shape = net.minecraft.world.phys.shapes.Shapes.box(0, 0, 0, 1, height, 1);
-                boolean expected = net.minecraft.world.phys.shapes.Shapes.blockOccudes(shape, net.minecraft.world.phys.shapes.Shapes.block(), direction);
+                var shape = Shapes.box(0, 0, 0, 1, height, 1);
+                boolean expected = Shapes.blockOccudes(shape, Shapes.block(), direction);
                 assertEquals(expected, method.invoke(null, world, direction, height, BlockPos.ZERO, Blocks.STONE.defaultBlockState()));
             }
         }
@@ -93,21 +97,23 @@ class LiquidAllocationTest {
     }
 
     private static LiquidBlockRenderer renderer() throws Exception {
-        Field f = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+        Field f = Unsafe.class.getDeclaredField("theUnsafe");
         f.setAccessible(true);
-        var unsafe = (sun.misc.Unsafe) f.get(null);
+        var unsafe = (Unsafe) f.get(null);
         TextureAtlasSprite sprite = (TextureAtlasSprite) unsafe.allocateInstance(TextureAtlasSprite.class);
         for (String name : new String[] {"width", "height", "u1", "v1"}) {
             Field field = TextureAtlasSprite.class.getDeclaredField(name);
             field.setAccessible(true);
-            if (field.getType() == int.class) field.setInt(sprite, 16);
-            else field.setFloat(sprite, 1);
+            if (field.getType() == int.class)
+                field.setInt(sprite, 16);
+            else
+                field.setFloat(sprite, 1);
         }
         LiquidBlockRenderer renderer = new LiquidBlockRenderer();
         for (String name : new String[] {"lavaIcons", "waterIcons"}) {
             Field field = LiquidBlockRenderer.class.getDeclaredField(name);
             field.setAccessible(true);
-            java.util.Arrays.fill((TextureAtlasSprite[]) field.get(renderer), sprite);
+            Arrays.fill((TextureAtlasSprite[]) field.get(renderer), sprite);
         }
         return renderer;
     }
@@ -124,8 +130,10 @@ class LiquidAllocationTest {
                 callback = null;
                 run.run();
             }
-            if (pos.getY() > 64) return Blocks.AIR.defaultBlockState();
-            if (pos.getY() < 64) return Blocks.STONE.defaultBlockState();
+            if (pos.getY() > 64)
+                return Blocks.AIR.defaultBlockState();
+            if (pos.getY() < 64)
+                return Blocks.STONE.defaultBlockState();
             return shore && pos.xLow() - base.lowLimb() > 0 ? Blocks.AIR.defaultBlockState() : water;
         }
 

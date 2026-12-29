@@ -1,15 +1,14 @@
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.math.BigInteger;
+import java.util.Locale;
+import java.util.function.Predicate;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.*;
 import net.minecraft.world.level.levelgen.synth.*;
-
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
-import java.math.BigInteger;
-import java.util.Locale;
-import java.util.function.Predicate;
 
 /** Read-only End arithmetic catalog. Run with compiled project classes and server dependencies. */
 public final class EndBoundaryProbe {
@@ -24,13 +23,17 @@ public final class EndBoundaryProbe {
 
     private static BigInteger first(BigInteger hi, Predicate<BigInteger> broken) {
         BigInteger lo = BigInteger.ZERO;
-        if (!broken.test(hi)) throw new AssertionError("Upper bound is healthy");
+        if (!broken.test(hi))
+            throw new AssertionError("Upper bound is healthy");
         while (hi.subtract(lo).compareTo(ONE) > 0) {
             BigInteger mid = lo.add(hi).shiftRight(1);
-            if (broken.test(mid)) hi = mid;
-            else lo = mid;
+            if (broken.test(mid))
+                hi = mid;
+            else
+                lo = mid;
         }
-        if (!broken.test(hi) || broken.test(hi.subtract(ONE))) throw new AssertionError("Neighbor check");
+        if (!broken.test(hi) || broken.test(hi.subtract(ONE)))
+            throw new AssertionError("Neighbor check");
         return hi;
     }
 
@@ -52,7 +55,8 @@ public final class EndBoundaryProbe {
                 for (BigInteger q : new BigInteger[] {start.subtract(ONE), start, end.subtract(ONE), end}) {
                     boolean expected = q.compareTo(start) >= 0 && q.compareTo(end) < 0;
                     long v = q.longValueExact();
-                    if ((v * v * factor < 0) != expected) throw new AssertionError("Ring band");
+                    if ((v * v * factor < 0) != expected)
+                        throw new AssertionError("Ring band");
                 }
                 System.out.printf(
                         "| %s | %d | %,d | %,d | %,d | %,d |%n",
@@ -69,16 +73,17 @@ public final class EndBoundaryProbe {
     private static void simplex(boolean bit32, int diagonal, int sign, boolean sum) {
         Predicate<BigInteger> broken =
                 n -> {
-                    double x = n.multiply(BigInteger.valueOf(sign)).doubleValue();
-                    double z = diagonal == 1 ? x : diagonal == -1 ? -x : 0;
-                    double skew = (x + z) * F2;
-                    double a = x + skew, b = z + skew;
-                    if (sum) {
-                        // Search this only before individual floor failure; the sum is an int only in BIT_32.
-                        return Math.floor(a) + Math.floor(b) > Integer.MAX_VALUE || Math.floor(a) + Math.floor(b) < Integer.MIN_VALUE;
-                    }
-                    return bit32 ? (double) Mth.floor(a) != Math.floor(a) || (double) Mth.floor(b) != Math.floor(b) : a >= 0x1p63 || a < -0x1p63 || b >= 0x1p63 || b < -0x1p63;
-                };
+            double x = n.multiply(BigInteger.valueOf(sign)).doubleValue();
+            double z = diagonal == 1 ? x : diagonal == -1 ? -x
+                                                          : 0;
+            double skew = (x + z) * F2;
+            double a = x + skew, b = z + skew;
+            if (sum) {
+                // Search this only before individual floor failure; the sum is an int only in BIT_32.
+                return Math.floor(a) + Math.floor(b) > Integer.MAX_VALUE || Math.floor(a) + Math.floor(b) < Integer.MIN_VALUE;
+            }
+            return bit32 ? (double) Mth.floor(a) != Math.floor(a) || (double) Mth.floor(b) != Math.floor(b) : a >= 0x1p63 || a < -0x1p63 || b >= 0x1p63 || b < -0x1p63;
+        };
         BigInteger edge = first(ONE.shiftLeft(bit32 ? 35 : 67), broken);
         System.out.printf(
                 "simplex %s %s diagonal=%d sign=%d input=%,d center-block=%,d%n",
@@ -130,7 +135,8 @@ public final class EndBoundaryProbe {
             for (int diagonal : new int[] {0, 1, -1}) {
                 for (int sign : new int[] {1, -1}) {
                     simplex(bit32, diagonal, sign, false);
-                    if (bit32 && diagonal != -1) simplex(true, diagonal, sign, true);
+                    if (bit32 && diagonal != -1)
+                        simplex(true, diagonal, sign, true);
                 }
             }
         }
@@ -142,7 +148,7 @@ public final class EndBoundaryProbe {
                 square.subtract(BigInteger.valueOf(12)).multiply(BigInteger.valueOf(16)), diagonal.subtract(BigInteger.valueOf(12)).multiply(BigInteger.valueOf(16)));
         ringBands();
         for (String sizeAxis : new String[] {"X", "Z", "diagonal"}) {
-            for (long n = 0; ; n++) {
+            for (long n = 0;; n++) {
                 long x = sizeAxis.equals("Z") ? 0 : n, z = sizeAxis.equals("X") ? 0 : n;
                 float actual = ((float) x * 3439F + (float) z * 147F) % 13F + 9F;
                 float exact = (float) ((x * 3439L + z * 147L) % 13L) + 9F;
@@ -155,7 +161,8 @@ public final class EndBoundaryProbe {
         for (int bits : new int[] {24, 53}) {
             BigInteger n = ONE.shiftLeft(bits).add(ONE);
             boolean lost = bits == 24 ? (long) n.floatValue() != n.longValueExact() : (long) n.doubleValue() != n.longValueExact();
-            if (!lost) throw new AssertionError("Integer conversion");
+            if (!lost)
+                throw new AssertionError("Integer conversion");
             System.out.printf("candidate integer-to-%s first loss input=%,d center-block=%,d%n", bits == 24 ? "float" : "double", n, n.multiply(BigInteger.valueOf(16)));
         }
         boolean previousRings = EndRingsMode.isEnabled();
@@ -168,7 +175,8 @@ public final class EndBoundaryProbe {
                     for (int sign : new int[] {1, -1}) {
                         double before = density.compute(new DensityFunction.SinglePointContext(sign * (edge - 1), 64, diag ? sign * (edge - 1) : 0));
                         double after = density.compute(new DensityFunction.SinglePointContext(sign * edge, 64, diag ? sign * edge : 0));
-                        if (!Double.isFinite(before) || (rings ? !Double.isNaN(after) : !Double.isFinite(after))) throw new AssertionError("Ring density");
+                        if (!Double.isFinite(before) || (rings ? !Double.isNaN(after) : !Double.isFinite(after)))
+                            throw new AssertionError("Ring density");
                         System.out.printf("density rings=%s diagonal=%s sign=%d before=%s after=%s%n", rings, diag, sign, before, after);
                     }
                 }
@@ -182,7 +190,8 @@ public final class EndBoundaryProbe {
             for (int sign : new int[] {1, -1}) {
                 BigInteger n = ONE.shiftLeft(exponent).multiply(BigInteger.valueOf(sign)).add(BigInteger.valueOf(123));
                 double value = simplex.getValueAt(Int1088.parseDecimal(n.toString()), Int1088.ZERO);
-                if (!Double.isFinite(value) || Math.abs(value) > 1) throw new AssertionError("Precise simplex " + n);
+                if (!Double.isFinite(value) || Math.abs(value) > 1)
+                    throw new AssertionError("Precise simplex " + n);
             }
         }
         System.out.println("precise simplex finite/range checks passed through input 2^123 (block scale 2^127)");

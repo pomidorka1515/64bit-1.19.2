@@ -3,7 +3,8 @@ package net.minecraft.world.level.levelgen.feature;
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
-
+import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,10 +24,8 @@ import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.feature.configurations.GeodeConfiguration;
 import net.minecraft.world.level.levelgen.synth.FarlandsMode;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
+import net.minecraft.world.level.levelgen.synth.WorldgenCoordinate;
 import net.minecraft.world.level.material.FluidState;
-
-import java.util.List;
-import java.util.function.Predicate;
 
 public class GeodeFeature extends Feature<GeodeConfiguration> {
     private static final Direction[] DIRECTIONS = Direction.values();
@@ -107,9 +106,9 @@ public class GeodeFeature extends Feature<GeodeConfiguration> {
                     FarlandsMode.usesPreciseCoordinates()
                             ? normalnoise.getValueScaled(blockpos3.getX(), 1.0D, blockpos3.getY(), 1.0D, blockpos3.getZ()) * geodeconfiguration.noiseMultiplier
                             : normalnoise.getValue(
-                                            net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.toDouble(blockpos3.getX()),
+                                            WorldgenCoordinate.toDouble(blockpos3.getX()),
                                             (double) blockpos3.getY(),
-                                            net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.toDouble(blockpos3.getZ()))
+                                            WorldgenCoordinate.toDouble(blockpos3.getZ()))
                                     * geodeconfiguration.noiseMultiplier;
             double d6 = 0.0D;
             double d7 = 0.0D;

@@ -7,14 +7,21 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -27,18 +34,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
-
 import org.slf4j.Logger;
-
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-
-import javax.annotation.Nullable;
 
 public class SculkSpreader {
     public static final int MAX_GROWTH_RATE_RADIUS = 24;
@@ -196,7 +192,7 @@ public class SculkSpreader {
                         p_222338_ -> {
                             BlockPos.betweenClosedStream(new BlockPos(-1, -1, -1), new BlockPos(1, 1, 1))
                                     .filter(p_222336_ -> {
-                                        return (p_222336_.getX().equals(net.minecraft.core.Int1088.ZERO) || p_222336_.getY() == 0 || p_222336_.getZ().equals(net.minecraft.core.Int1088.ZERO)) && !p_222336_.equals(BlockPos.ZERO);
+                                        return (p_222336_.getX().equals(Int1088.ZERO) || p_222336_.getY() == 0 || p_222336_.getZ().equals(Int1088.ZERO)) && !p_222336_.equals(BlockPos.ZERO);
                                     })
                                     .map(BlockPos::immutable)
                                     .forEach(p_222338_::add);
@@ -370,7 +366,7 @@ public class SculkSpreader {
                 Direction direction = Direction.fromAxisAndDirection(Direction.Axis.X, blockpos.getX().signum() < 0 ? Direction.AxisDirection.NEGATIVE : Direction.AxisDirection.POSITIVE);
                 Direction direction1 = Direction.fromAxisAndDirection(Direction.Axis.Y, blockpos.getY() < 0 ? Direction.AxisDirection.NEGATIVE : Direction.AxisDirection.POSITIVE);
                 Direction direction2 = Direction.fromAxisAndDirection(Direction.Axis.Z, blockpos.getZ().signum() < 0 ? Direction.AxisDirection.NEGATIVE : Direction.AxisDirection.POSITIVE);
-                if (blockpos.getX().equals(net.minecraft.core.Int1088.ZERO)) {
+                if (blockpos.getX().equals(Int1088.ZERO)) {
                     return isUnobstructed(pLevel, pFromPos, direction1) || isUnobstructed(pLevel, pFromPos, direction2);
                 } else if (blockpos.getY() == 0) {
                     return isUnobstructed(pLevel, pFromPos, direction) || isUnobstructed(pLevel, pFromPos, direction2);

@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.monster;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvent;
@@ -35,9 +36,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.phys.SectorAABB;
 import net.minecraft.world.phys.Vec3;
-
-import javax.annotation.Nullable;
 
 public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
     private static final int NUM_ILLUSIONS = 4;
@@ -86,7 +86,7 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
         super.defineSynchedData();
     }
 
-    public net.minecraft.world.phys.SectorAABB getSectorBoundingBoxForCulling() {
+    public SectorAABB getSectorBoundingBoxForCulling() {
         return this.getSectorBoundingBox().inflate(3.0D, 0.0D, 3.0D);
     }
 

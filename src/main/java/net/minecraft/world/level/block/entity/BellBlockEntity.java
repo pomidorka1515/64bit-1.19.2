@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block.entity;
 
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -17,10 +18,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.SectorVec3;
-
+import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.mutable.MutableInt;
-
-import java.util.List;
 
 public class BellBlockEntity extends BlockEntity {
     private static final int DURATION = 50;
@@ -153,7 +152,7 @@ public class BellBlockEntity extends BlockEntity {
                     SectorVec3 bellPosition = SectorVec3.fromBlockAndFraction(p_155209_.getX(), 0.5D, (double) p_155209_.getY() + 0.5D, p_155209_.getZ(), 0.5D);
                     SectorVec3 raiderPosition = p_155195_.exactPosition();
                     SectorVec3 particlePosition;
-                    net.minecraft.world.phys.Vec3 delta = raiderPosition.relativeTo(bellPosition);
+                    Vec3 delta = raiderPosition.relativeTo(bellPosition);
                     double length = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
                     particlePosition = length > 0.0D ? bellPosition.add(delta.x / length, 0.0D, delta.z / length) : bellPosition;
 

@@ -3,20 +3,18 @@ package net.minecraft.world.level.chunk.storage;
 import static org.junit.jupiter.api.Assertions.*;
 
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
-
-import net.minecraft.world.level.ChunkPos;
-
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import net.minecraft.world.level.ChunkPos;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class RegionFileTest {
-    @TempDir Path root;
+    @TempDir
+    Path root;
 
     @Test
     void failedExternalInstallPreservesPreviousChunk() throws Exception {

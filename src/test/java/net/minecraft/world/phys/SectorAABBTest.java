@@ -4,9 +4,20 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.WorldBounds;
-
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
 class SectorAABBTest {
@@ -18,8 +29,8 @@ class SectorAABBTest {
 
     @Test
     void constructionAndTransformsAllocateOnlyTheResultBox() {
-        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         Int1088 coordinate = Int1088.ONE.shiftLeftSaturated(1024);
         SectorVec3 position = SectorVec3.fromBlockAndFraction(coordinate, 0.5, 64, coordinate, 0.5);
@@ -30,40 +41,46 @@ class SectorAABBTest {
             long before = bean.getThreadAllocatedBytes(thread);
             for (int i = 0; i < 10000; ++i) boxSink = allocationOperation(operation, box, position);
             long bytes = bean.getThreadAllocatedBytes(thread) - before;
-            org.junit.jupiter.api.Assertions.assertTrue(bytes <= 801024, "operation " + operation + " allocated " + bytes + " bytes; expected only 80-byte result boxes");
+            Assertions.assertTrue(bytes <= 801024, "operation " + operation + " allocated " + bytes + " bytes; expected only 80-byte result boxes");
         }
     }
 
     private static SectorAABB allocationOperation(int operation, SectorAABB box, SectorVec3 position) {
         switch (operation) {
-            case 0: return new SectorAABB(position.blockX(), 0.25, 64, position.blockZ(), 0.25, position.blockX(), 0.75, 66, position.blockZ(), 0.75);
-            case 1: return SectorAABB.around(position, 0.2, 2);
-            case 2: return box.move(0.01, 0.02, -0.01);
-            case 3: return box.contract(0.01, 0.02, -0.01);
-            case 4: return box.expandTowards(0.01, 0.02, -0.01);
-            default: return box.inflate(0.01, 0.02, 0.01);
+            case 0:
+                return new SectorAABB(position.blockX(), 0.25, 64, position.blockZ(), 0.25, position.blockX(), 0.75, 66, position.blockZ(), 0.75);
+            case 1:
+                return SectorAABB.around(position, 0.2, 2);
+            case 2:
+                return box.move(0.01, 0.02, -0.01);
+            case 3:
+                return box.contract(0.01, 0.02, -0.01);
+            case 4:
+                return box.expandTowards(0.01, 0.02, -0.01);
+            default:
+                return box.inflate(0.01, 0.02, 0.01);
         }
     }
 
     @Test
     void idleTransformsAndRepeatedLocalCentersDoNotAllocate() {
-        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         Int1088 coordinate = Int1088.ONE.shiftLeftSaturated(1024);
         SectorAABB box = new SectorAABB(coordinate, 0.25, 64, coordinate, 0.25, coordinate, 0.75, 66, coordinate, 0.75);
-        org.junit.jupiter.api.Assertions.assertSame(box, box.move(0, 0, 0));
-        org.junit.jupiter.api.Assertions.assertSame(box, box.contract(0, 0, 0));
-        org.junit.jupiter.api.Assertions.assertSame(box, box.expandTowards(0, 0, 0));
-        org.junit.jupiter.api.Assertions.assertSame(box, box.inflate(0, 0, 0));
-        org.junit.jupiter.api.Assertions.assertSame(box, box.intersect(box));
-        org.junit.jupiter.api.Assertions.assertSame(box, box.minmax(box));
+        Assertions.assertSame(box, box.move(0, 0, 0));
+        Assertions.assertSame(box, box.contract(0, 0, 0));
+        Assertions.assertSame(box, box.expandTowards(0, 0, 0));
+        Assertions.assertSame(box, box.inflate(0, 0, 0));
+        Assertions.assertSame(box, box.intersect(box));
+        Assertions.assertSame(box, box.minmax(box));
         for (int i = 0; i < 40000; ++i) readIdleOperations(box);
         long thread = Thread.currentThread().getId();
         long before = bean.getThreadAllocatedBytes(thread);
         for (int i = 0; i < 10000; ++i) readIdleOperations(box);
         long bytes = bean.getThreadAllocatedBytes(thread) - before;
-        org.junit.jupiter.api.Assertions.assertTrue(bytes <= 1024, "allocated " + bytes + " bytes");
+        Assertions.assertTrue(bytes <= 1024, "allocated " + bytes + " bytes");
     }
 
     private static void readIdleOperations(SectorAABB box) {
@@ -128,18 +145,18 @@ class SectorAABBTest {
                 }
             }
             if (!coordinate.equals(Int1088.MIN)) {
-                org.junit.jupiter.api.Assertions.assertFalse(box.contains(SectorVec3.fromBlockAndFraction(coordinate.addSaturated(-1), 0.5, 65, coordinate, 0.5)));
+                Assertions.assertFalse(box.contains(SectorVec3.fromBlockAndFraction(coordinate.addSaturated(-1), 0.5, 65, coordinate, 0.5)));
             }
             if (!coordinate.equals(Int1088.MAX)) {
-                org.junit.jupiter.api.Assertions.assertFalse(box.contains(SectorVec3.fromBlockAndFraction(coordinate, 0.5, 65, coordinate.addSaturated(1), 0.5)));
+                Assertions.assertFalse(box.contains(SectorVec3.fromBlockAndFraction(coordinate, 0.5, 65, coordinate.addSaturated(1), 0.5)));
             }
         }
     }
 
     @Test
     void containsDoesNotAllocateTemporaryEndpoints() {
-        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         SectorVec3 point = SectorVec3.fromBlockAndFraction(Int1088.ONE.shiftLeftSaturated(1024), 0.5, 65, Int1088.MIN, 0.5);
         SectorAABB box = SectorAABB.around(point.withY(64), 0.5, 2);
@@ -148,7 +165,7 @@ class SectorAABBTest {
         long before = bean.getThreadAllocatedBytes(thread);
         for (int i = 0; i < 10000; ++i) containsSink = box.contains(point);
         long bytes = bean.getThreadAllocatedBytes(thread) - before;
-        org.junit.jupiter.api.Assertions.assertTrue(bytes <= 1024, "allocated " + bytes + " bytes");
+        Assertions.assertTrue(bytes <= 1024, "allocated " + bytes + " bytes");
     }
 
     @Test
@@ -164,14 +181,14 @@ class SectorAABBTest {
                 Vec3 localFrom = origin.toLocal(from);
                 var expected = box.toLocalAABB(origin).clip(localFrom, origin.toLocal(to)).map(hit -> from.add(hit.x - localFrom.x, hit.y - localFrom.y, hit.z - localFrom.z));
                 assertEquals(expected, mirror.clip(from.toExactVec3(), to.toExactVec3()).map(Vec3::exactPosition));
-                assertEquals(java.util.Optional.empty(), mirror.clip(from.toExactVec3(), from.add(delta[0], delta[1], delta[2]).toExactVec3()));
+                assertEquals(Optional.empty(), mirror.clip(from.toExactVec3(), from.add(delta[0], delta[1], delta[2]).toExactVec3()));
             }
         }
     }
 
     @Test
     void insetRangesMatchInflatedBoxesAtSeamsEdgesAndTinyExtents() {
-        java.util.List<Int1088> coordinates = new java.util.ArrayList<>();
+        List<Int1088> coordinates = new ArrayList<>();
         coordinates.add(Int1088.MIN);
         coordinates.add(Int1088.MAX);
         coordinates.add(Int1088.ZERO);
@@ -200,8 +217,8 @@ class SectorAABBTest {
 
     @Test
     void insetRangesDoNotAllocateForOrdinaryWideCoordinates() {
-        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         SectorAABB box = SectorAABB.around(SectorVec3.fromBlockAndFraction(Int1088.ONE.shiftLeftSaturated(1024), 0.5, 64, Int1088.MIN, 0.5), 0.6, 1.8);
         for (int i = 0; i < 30000; ++i) readInsetRanges(box);
@@ -209,7 +226,7 @@ class SectorAABBTest {
         long before = bean.getThreadAllocatedBytes(thread);
         for (int i = 0; i < 10000; ++i) readInsetRanges(box);
         long bytes = bean.getThreadAllocatedBytes(thread) - before;
-        org.junit.jupiter.api.Assertions.assertTrue(bytes <= 1024, "allocated " + bytes + " bytes");
+        Assertions.assertTrue(bytes <= 1024, "allocated " + bytes + " bytes");
     }
 
     private static void readInsetRanges(SectorAABB box) {
@@ -235,14 +252,14 @@ class SectorAABBTest {
             assertEquals(max.x, mirror.maxX);
             assertEquals(max.y, mirror.maxY);
             assertEquals(max.z, mirror.maxZ);
-            org.junit.jupiter.api.Assertions.assertSame(bounds, mirror.getSectorBounds());
+            Assertions.assertSame(bounds, mirror.getSectorBounds());
         }
     }
 
     @Test
     void compatibilityConversionAllocatesOnlyTheResultBox() {
-        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         SectorAABB bounds = SectorAABB.around(SectorVec3.fromBlockAndFraction(Int1088.ONE.shiftLeftSaturated(1024), 0.25, 64, Int1088.MIN, 0.75), 1.5, 2);
         for (int i = 0; i < 30000; ++i) mirrorSink = AABB.fromSectorBounds(bounds);
@@ -250,7 +267,7 @@ class SectorAABBTest {
         long before = bean.getThreadAllocatedBytes(thread);
         for (int i = 0; i < 10000; ++i) mirrorSink = AABB.fromSectorBounds(bounds);
         long bytes = bean.getThreadAllocatedBytes(thread) - before;
-        org.junit.jupiter.api.Assertions.assertTrue(bytes <= 800000, "expected only the escaping AABB result, allocated " + bytes + " bytes");
+        Assertions.assertTrue(bytes <= 800000, "expected only the escaping AABB result, allocated " + bytes + " bytes");
     }
 
     @Test
@@ -258,7 +275,8 @@ class SectorAABBTest {
         for (int bit = 64; bit <= 1024; bit += 64) {
             for (int sign : new int[] {-1, 1}) {
                 Int1088 seam = Int1088.ONE.shiftLeftSaturated(bit);
-                if (sign < 0) seam = seam.negate();
+                if (sign < 0)
+                    seam = seam.negate();
                 SectorVec3 position = SectorVec3.fromBlockAndFraction(seam, 0, 64, seam, 0);
                 SectorAABB box = SectorAABB.around(position, 1, 2);
                 assertEquals(seam.subtract(Int1088.ONE), box.minBlockXForRange());
@@ -267,10 +285,10 @@ class SectorAABBTest {
                 assertEquals(1.0D, box.getXsize());
                 assertEquals(1.0D, box.getZsize());
                 assertEquals(position.withY(65), box.getCenter());
-                org.junit.jupiter.api.Assertions.assertTrue(box.contains(position));
-                org.junit.jupiter.api.Assertions.assertFalse(box.contains(position.add(0.5D, 0, 0)));
+                Assertions.assertTrue(box.contains(position));
+                Assertions.assertFalse(box.contains(position.add(0.5D, 0, 0)));
                 SectorAABB shifted = box.move(0.25D, 0, -0.25D);
-                org.junit.jupiter.api.Assertions.assertTrue(box.intersects(shifted));
+                Assertions.assertTrue(box.intersects(shifted));
                 SectorAABB intersection = box.intersect(shifted);
                 assertEquals(0.75D, intersection.getXsize());
                 assertEquals(0.75D, intersection.getZsize());
@@ -282,22 +300,22 @@ class SectorAABBTest {
 
     @Test
     void midpointUsesFullWidthAverageWithoutOverflow() {
-        java.math.BigInteger min = new java.math.BigInteger(Int1088.MIN.toString());
-        java.math.BigInteger max = new java.math.BigInteger(Int1088.MAX.toString());
-        java.math.BigInteger wide = java.math.BigInteger.ONE.shiftLeft(1024);
-        for (java.math.BigInteger[] pair :
-                new java.math.BigInteger[][] {
-                    {min, max}, {min, min.add(java.math.BigInteger.ONE)},
-                    {max.subtract(java.math.BigInteger.ONE), max}, {wide.negate(), wide.add(java.math.BigInteger.ONE)}
-                }) {
+        BigInteger min = new BigInteger(Int1088.MIN.toString());
+        BigInteger max = new BigInteger(Int1088.MAX.toString());
+        BigInteger wide = BigInteger.ONE.shiftLeft(1024);
+        for (BigInteger[] pair :
+                new BigInteger[][] {
+                        {min, max}, {min, min.add(BigInteger.ONE)},
+                        {max.subtract(BigInteger.ONE), max}, {wide.negate(), wide.add(BigInteger.ONE)}}) {
             Int1088 low = Int1088.parseDecimal(pair[0].toString());
             Int1088 high = Int1088.parseDecimal(pair[1].toString());
             SectorAABB box = new SectorAABB(low, 0.25D, 10, low, 0.25D, high, 0.75D, 12, high, 0.75D);
-            java.math.BigInteger sum = pair[0].add(pair[1]);
+            BigInteger sum = pair[0].add(pair[1]);
             // Fractional average is 0.5, plus 0.5 if the integer sum is odd.
-            java.math.BigInteger block = sum.shiftRight(1);
+            BigInteger block = sum.shiftRight(1);
             double fraction = sum.testBit(0) ? 0.0D : 0.5D;
-            if (sum.testBit(0)) block = block.add(java.math.BigInteger.ONE);
+            if (sum.testBit(0))
+                block = block.add(BigInteger.ONE);
             SectorVec3 center = box.getCenter();
             assertEquals(Int1088.parseDecimal(block.toString()), center.blockX());
             assertEquals(center.blockX(), center.blockZ());
@@ -347,7 +365,7 @@ class SectorAABBTest {
         assertEquals(box, moved.move(-1.0D, 0.0D, 1.0D));
         SectorAABB same = SectorAABB.around(position, 0.5D, 1.0D);
         assertEquals(box.hashCode(), same.hashCode());
-        java.util.Map<SectorAABB, String> cache = new java.util.HashMap<>();
+        Map<SectorAABB, String> cache = new HashMap<>();
         cache.put(box, "hit");
         assertEquals("hit", cache.get(same));
         SectorAABB alias = SectorAABB.around(SectorVec3.fromBlockAndFraction(Int1088.of(-1L, 10L), 0.75D, 64.0D, position.blockZ(), 0.25D), 0.5D, 1.0D);
@@ -379,8 +397,8 @@ class SectorAABBTest {
     @Test
     void blockFactoriesAndMergesRetainHugeExactBounds() {
         long huge = 1L << 60;
-        AABB first = new AABB(new net.minecraft.core.BlockPos(huge, 64, -huge));
-        AABB second = new AABB(new net.minecraft.core.BlockPos(huge + 1, 64, -huge));
+        AABB first = new AABB(new BlockPos(huge, 64, -huge));
+        AABB second = new AABB(new BlockPos(huge + 1, 64, -huge));
         assertEquals(Int1088.fromLong(huge + 1), first.getSectorBounds().maxBlockX());
         assertEquals(Int1088.fromLong(-huge + 1), first.getSectorBounds().maxBlockZ());
         SectorAABB merged = first.minmax(second).getSectorBounds();
@@ -390,14 +408,14 @@ class SectorAABBTest {
         assertEquals(Int1088.fromLong(huge + 1), intersection.minBlockX());
         assertEquals(Int1088.fromLong(huge + 1), intersection.maxBlockX());
         assertEquals(0.5D, intersection.maxSubX());
-        SectorAABB structure = AABB.of(new net.minecraft.world.level.levelgen.structure.BoundingBox(huge, 64, -huge, huge + 2, 66, -huge + 2)).getSectorBounds();
+        SectorAABB structure = AABB.of(new BoundingBox(huge, 64, -huge, huge + 2, 66, -huge + 2)).getSectorBounds();
         assertEquals(Int1088.fromLong(huge + 3), structure.maxBlockX());
         assertEquals(Int1088.fromLong(-huge + 3), structure.maxBlockZ());
     }
 
     @Test
     void blockFactoryClampsAtSignedInt1088Edge() {
-        SectorAABB box = new AABB(new net.minecraft.core.BlockPos(Int1088.MAX, 64, Int1088.MIN)).getSectorBounds();
+        SectorAABB box = new AABB(new BlockPos(Int1088.MAX, 64, Int1088.MIN)).getSectorBounds();
         assertEquals(Int1088.MAX, box.maxBlockX());
         assertEquals(Math.nextDown(1.0D), box.maxSubX());
         assertEquals(Int1088.MIN.add(Int1088.ONE), box.maxBlockZ());

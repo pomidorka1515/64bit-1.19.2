@@ -3,7 +3,21 @@ package net.minecraft.server.dedicated;
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
-
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Writer;
+import java.net.InetAddress;
+import java.net.Proxy;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+import javax.annotation.Nullable;
 import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.DefaultUncaughtExceptionHandlerWithName;
 import net.minecraft.SharedConstants;
@@ -36,27 +50,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.storage.LevelStorageSource;
-
 import org.slf4j.Logger;
-
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.Writer;
-import java.net.InetAddress;
-import java.net.Proxy;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.Collections;
-import java.util.List;
-import java.util.Locale;
-import java.util.Optional;
-import java.util.function.BooleanSupplier;
-
-import javax.annotation.Nullable;
 
 public class DedicatedServer extends MinecraftServer implements ServerInterface {
     static final Logger LOGGER = LogUtils.getLogger();
@@ -376,8 +373,8 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
             return false;
         } else {
             BlockPos blockpos = pLevel.getSharedSpawnPos();
-            double i = net.minecraft.world.level.WorldBounds.distance(pPos.getX(), blockpos.getX());
-            double j = net.minecraft.world.level.WorldBounds.distance(pPos.getZ(), blockpos.getZ());
+            double i = WorldBounds.distance(pPos.getX(), blockpos.getX());
+            double j = WorldBounds.distance(pPos.getZ(), blockpos.getZ());
             double k = Math.max(i, j);
             return k <= this.getSpawnProtectionRadius();
         }

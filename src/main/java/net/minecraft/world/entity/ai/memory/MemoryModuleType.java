@@ -2,7 +2,10 @@ package net.minecraft.world.entity.ai.memory;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.mojang.serialization.Codec;
-
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
@@ -20,11 +23,7 @@ import net.minecraft.world.entity.monster.hoglin.Hoglin;
 import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.pathfinder.Path;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
+import net.minecraft.world.phys.SectorVec3;
 
 public class MemoryModuleType<U> {
     public static final MemoryModuleType<Void> DUMMY = register("dummy");
@@ -73,7 +72,7 @@ public class MemoryModuleType<U> {
     public static final MemoryModuleType<Boolean> LONG_JUMP_MID_JUMP = register("long_jump_mid_jump");
     public static final MemoryModuleType<Boolean> HAS_HUNTING_COOLDOWN = register("has_hunting_cooldown", Codec.BOOL);
     public static final MemoryModuleType<Integer> RAM_COOLDOWN_TICKS = register("ram_cooldown_ticks", Codec.INT);
-    public static final MemoryModuleType<net.minecraft.world.phys.SectorVec3> RAM_TARGET = register("ram_target");
+    public static final MemoryModuleType<SectorVec3> RAM_TARGET = register("ram_target");
     public static final MemoryModuleType<Unit> IS_IN_WATER = register("is_in_water", Codec.unit(Unit.INSTANCE));
     public static final MemoryModuleType<Unit> IS_PREGNANT = register("is_pregnant", Codec.unit(Unit.INSTANCE));
     public static final MemoryModuleType<Boolean> IS_PANICKING = register("is_panicking", Codec.BOOL);

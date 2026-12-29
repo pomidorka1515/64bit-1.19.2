@@ -4,7 +4,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.DecoderException;
-
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
@@ -18,12 +19,8 @@ import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import java.util.ArrayList;
-import java.util.List;
 
 class ClientboundChunkPacketTest {
     @BeforeAll
@@ -182,7 +179,8 @@ class ClientboundChunkPacketTest {
         try {
             for (boolean z : new boolean[] {false, true}) {
                 buf.clear();
-                if (z) buf.writeInt1088(Int1088.ZERO);
+                if (z)
+                    buf.writeInt1088(Int1088.ZERO);
                 buf.writeVarInt(18);
                 assertThrows(DecoderException.class, () -> new ClientboundLevelChunkWithLightPacket(buf));
                 buf.readerIndex(0);

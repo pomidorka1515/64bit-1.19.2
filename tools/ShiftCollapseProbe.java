@@ -1,13 +1,14 @@
-import net.minecraft.core.Int1088;
-import net.minecraft.data.BuiltinRegistries;
-import net.minecraft.util.Mth;
-import net.minecraft.world.level.levelgen.*;
-import net.minecraft.world.level.levelgen.synth.*;
-
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.math.BigInteger;
 import java.util.Locale;
+import net.minecraft.SharedConstants;
+import net.minecraft.core.Int1088;
+import net.minecraft.data.BuiltinRegistries;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.levelgen.*;
+import net.minecraft.world.level.levelgen.synth.*;
 
 /** Seed-0 arithmetic boundaries and a precisely defined density-grid transect, not a chunk renderer. */
 public final class ShiftCollapseProbe {
@@ -44,11 +45,14 @@ public final class ShiftCollapseProbe {
         BigInteger lo = BigInteger.ZERO, hi = BigInteger.ONE.shiftLeft(precise ? 80 : 36);
         while (hi.subtract(lo).compareTo(BigInteger.ONE) > 0) {
             BigInteger mid = lo.add(hi).shiftRight(1);
-            if (broken(mid.multiply(BigInteger.valueOf(sign)), factor, octave, offset, precise)) hi = mid;
-            else lo = mid;
+            if (broken(mid.multiply(BigInteger.valueOf(sign)), factor, octave, offset, precise))
+                hi = mid;
+            else
+                lo = mid;
         }
         BigInteger result = hi.multiply(BigInteger.valueOf(sign));
-        if (!broken(result, factor, octave, offset, precise) || broken(result.subtract(BigInteger.valueOf(sign)), factor, octave, offset, precise)) throw new AssertionError();
+        if (!broken(result, factor, octave, offset, precise) || broken(result.subtract(BigInteger.valueOf(sign)), factor, octave, offset, precise))
+            throw new AssertionError();
         return result;
     }
 
@@ -61,8 +65,8 @@ public final class ShiftCollapseProbe {
         Locale.setDefault(Locale.ROOT);
         boolean bit64 = args.length > 0 && args[0].equals("64");
         boolean precise = true;
-        net.minecraft.SharedConstants.tryDetectVersion();
-        net.minecraft.server.Bootstrap.bootStrap();
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
         try (var ignored = GenerationContext.open(new GeneratorConfig(bit64 ? GeneratorMode.BIT_64 : GeneratorMode.BIT_32, precise ? CoordinatePrecision.PRECISE : CoordinatePrecision.LOSSY))) {
             var state = RandomState.create(BuiltinRegistries.NOISE_GENERATOR_SETTINGS.getOrThrow(NoiseGeneratorSettings.OVERWORLD), BuiltinRegistries.NOISE, 0L);
             NormalNoise shift = state.getOrCreateNoise(Noises.SHIFT);
@@ -82,7 +86,8 @@ public final class ShiftCollapseProbe {
                         BigInteger b = boundary(sign, stack.equals("second") ? SECOND : 1, octave, axis == 0 ? noise.yo : noise.xo, precise);
                         BigInteger first = a.abs().min(b.abs()).multiply(BigInteger.valueOf(sign));
                         int slot = axis * 2 + (sign < 0 ? 1 : 0);
-                        if (stack.equals("second")) earliest[slot] = first;
+                        if (stack.equals("second"))
+                            earliest[slot] = first;
                         System.out.printf("%s%s shift_x=%s shift_z=%s earliest=%s%n", sign > 0 ? "+" : "-", axis == 0 ? "X" : "Z", a, b, first);
                     }
             }
@@ -124,7 +129,8 @@ public final class ShiftCollapseProbe {
                             break;
                         }
                     }
-                    if (firstDensity == null) System.out.println("no nonfinite density in search window");
+                    if (firstDensity == null)
+                        System.out.println("no nonfinite density in search window");
                 }
         }
     }

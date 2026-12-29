@@ -2,10 +2,9 @@ package net.minecraft.core;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.jupiter.api.Test;
-
 import java.math.BigInteger;
 import java.util.Random;
+import org.junit.jupiter.api.Test;
 
 class MutableBlockPosFastPathTest {
     private static final BigInteger MIN = BigInteger.ONE.shiftLeft(1087).negate();

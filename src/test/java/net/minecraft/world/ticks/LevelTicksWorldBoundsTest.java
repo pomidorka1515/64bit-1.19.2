@@ -4,12 +4,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.util.profiling.InactiveProfiler;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-
 import org.junit.jupiter.api.Test;
 
 class LevelTicksWorldBoundsTest {
@@ -18,24 +21,24 @@ class LevelTicksWorldBoundsTest {
         BlockPos first = new BlockPos(Int1088.of(0L, 16L), 64, Int1088.of(0L, 32L));
         BlockPos otherX = new BlockPos(Int1088.of(0L, 48L), 64, Int1088.of(0L, 32L));
         BlockPos otherZ = new BlockPos(Int1088.of(0L, 16L), 64, Int1088.of(0L, 64L));
-        java.util.Set<ChunkPos> ready = new java.util.HashSet<>();
+        Set<ChunkPos> ready = new HashSet<>();
         LevelTicks<Object> ticks = new LevelTicks<>(ready::contains, () -> InactiveProfiler.INSTANCE);
         Object type = new Object();
-        for (BlockPos pos : java.util.List.of(first, otherX, otherZ)) {
+        for (BlockPos pos : List.of(first, otherX, otherZ)) {
             ticks.addContainer(new ChunkPos(pos), new LevelChunkTicks<>());
             ticks.schedule(new ScheduledTick<>(type, pos, 10L, 0L));
         }
         ready.add(new ChunkPos(otherX));
-        java.util.List<BlockPos> ran = new java.util.ArrayList<>();
+        List<BlockPos> ran = new ArrayList<>();
         ticks.tick(10L, 10, (pos, value) -> ran.add(pos));
-        assertEquals(java.util.List.of(otherX), ran);
+        assertEquals(List.of(otherX), ran);
         assertTrue(ticks.hasScheduledTick(first, type));
         assertTrue(ticks.hasScheduledTick(otherZ, type));
         ticks.removeContainer(new ChunkPos(first));
         ready.add(new ChunkPos(first));
         ready.add(new ChunkPos(otherZ));
         ticks.tick(11L, 10, (pos, value) -> ran.add(pos));
-        assertEquals(java.util.List.of(otherX, otherZ), ran);
+        assertEquals(List.of(otherX, otherZ), ran);
         assertEquals(0, ticks.count());
     }
 

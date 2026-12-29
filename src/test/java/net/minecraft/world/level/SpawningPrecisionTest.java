@@ -2,6 +2,9 @@ package net.minecraft.world.level;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.Proxy;
+import java.util.Optional;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
@@ -10,10 +13,11 @@ import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.entity.EntityLoadingTestLevel;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.SectorPhysicsOrigin;
 import net.minecraft.world.phys.SectorVec3;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -45,8 +49,8 @@ class SpawningPrecisionTest {
                 };
         CompoundTag tag = new CompoundTag();
         tag.putString("id", "minecraft:marker");
-        spawner.setNextSpawnData(null, BlockPos.ZERO, new SpawnData(tag, java.util.Optional.empty()));
-        Level level = net.minecraft.world.entity.EntityLoadingTestLevel.create();
+        spawner.setNextSpawnData(null, BlockPos.ZERO, new SpawnData(tag, Optional.empty()));
+        Level level = EntityLoadingTestLevel.create();
         assertNotNull(spawner.getOrCreateDisplayEntity(level));
         assertEquals(1, tag.size());
         assertSame(spawner.getOrCreateDisplayEntity(level), spawner.getOrCreateDisplayEntity(level));
@@ -110,8 +114,8 @@ class SpawningPrecisionTest {
         CompoundTag tag = new CompoundTag();
         tag.putString("id", "minecraft:marker");
         tag.putString("ExactPos", "malformed");
-        spawner.setNextSpawnData(null, BlockPos.ZERO, new SpawnData(tag, java.util.Optional.empty()));
-        assertThrows(IllegalArgumentException.class, () -> spawner.getOrCreateDisplayEntity(net.minecraft.world.entity.EntityLoadingTestLevel.create()));
+        spawner.setNextSpawnData(null, BlockPos.ZERO, new SpawnData(tag, Optional.empty()));
+        assertThrows(IllegalArgumentException.class, () -> spawner.getOrCreateDisplayEntity(EntityLoadingTestLevel.create()));
     }
 
     @Test
@@ -120,14 +124,14 @@ class SpawningPrecisionTest {
             BlockPos water = new BlockPos(coordinate, 64, coordinate);
             LevelReader level =
                     (LevelReader)
-                            java.lang.reflect.Proxy.newProxyInstance(
+                            Proxy.newProxyInstance(
                                     LevelReader.class.getClassLoader(),
                                     new Class<?>[] {LevelReader.class},
                                     (proxy, method, args) -> {
                                         if (method.getName().equals("getFluidState")) {
-                                            return water.equals(args[0]) ? net.minecraft.world.level.material.Fluids.WATER.defaultFluidState() : net.minecraft.world.level.material.Fluids.EMPTY.defaultFluidState();
+                                            return water.equals(args[0]) ? Fluids.WATER.defaultFluidState() : Fluids.EMPTY.defaultFluidState();
                                         }
-                                        return java.lang.reflect.InvocationHandler.invokeDefault(proxy, method, args);
+                                        return InvocationHandler.invokeDefault(proxy, method, args);
                                     });
             SectorVec3 position = SectorVec3.fromBlockAndFraction(coordinate, 0.5D, 64.0D, coordinate, 0.5D);
             assertTrue(level.containsAnyLiquid(EntityType.PIG.getAABB(position)));

@@ -5,7 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.math.Matrix4f;
-
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
 import net.minecraft.client.Camera;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
@@ -13,7 +14,7 @@ import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.SectorAABB;
 import net.minecraft.world.phys.SectorVec3;
-
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
 class FrustumInt1088Test {
@@ -24,8 +25,8 @@ class FrustumInt1088Test {
         Matrix4f identity = new Matrix4f();
         identity.setIdentity();
         Matrix4f projection = Matrix4f.createScaleMatrix(0.001F, 0.001F, 0.001F);
-        var memory = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(memory.isThreadAllocatedMemorySupported());
+        var memory = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(memory.isThreadAllocatedMemorySupported());
         memory.setThreadAllocatedMemoryEnabled(true);
         for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(160), Int1088.MIN, WorldBounds.chunkToBlock(WorldBounds.MAX_CHUNK)}) {
             SectorVec3 position = SectorVec3.fromBlockAndFraction(base, 0.5D, 8.5D, base, 0.5D);
@@ -54,7 +55,10 @@ class FrustumInt1088Test {
 
     private static int cull(Frustum frustum, BlockPos[] origins) {
         int count = 0;
-        for (int i = 0; i < 100; ++i) for (BlockPos origin : origins) if (frustum.isRenderSectionVisible(origin)) ++count;
+        for (int i = 0; i < 100; ++i)
+            for (BlockPos origin : origins)
+                if (frustum.isRenderSectionVisible(origin))
+                    ++count;
         return count;
     }
 

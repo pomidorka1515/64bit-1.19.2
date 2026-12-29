@@ -3,13 +3,11 @@ package net.minecraft.server.commands;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.mojang.brigadier.CommandDispatcher;
-
-import net.minecraft.commands.CommandSourceStack;
-
-import org.junit.jupiter.api.Test;
-
+import com.mojang.brigadier.tree.CommandNode;
 import java.util.Set;
 import java.util.stream.Collectors;
+import net.minecraft.commands.CommandSourceStack;
+import org.junit.jupiter.api.Test;
 
 class GeneratorCommandTest {
     @Test
@@ -26,7 +24,7 @@ class GeneratorCommandTest {
         assertNull(root.getChild("precision").getCommand());
     }
 
-    private static Set<String> names(com.mojang.brigadier.tree.CommandNode<CommandSourceStack> node) {
-        return node.getChildren().stream().map(com.mojang.brigadier.tree.CommandNode::getName).collect(Collectors.toSet());
+    private static Set<String> names(CommandNode<CommandSourceStack> node) {
+        return node.getChildren().stream().map(CommandNode::getName).collect(Collectors.toSet());
     }
 }

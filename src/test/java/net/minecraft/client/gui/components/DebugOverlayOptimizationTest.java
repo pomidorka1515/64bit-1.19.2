@@ -2,14 +2,14 @@ package net.minecraft.client.gui.components;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.util.CoordinateFormat;
 import net.minecraft.world.phys.SectorVec3;
-
 import org.junit.jupiter.api.Test;
-
-import java.util.Random;
 
 class DebugOverlayOptimizationTest {
     @Test
@@ -24,7 +24,7 @@ class DebugOverlayOptimizationTest {
     }
 
     private static void checkCoordinate(Int1088 block, double fraction) {
-        String expected = new java.math.BigDecimal(block.toDecimalString()).add(java.math.BigDecimal.valueOf(fraction)).setScale(3, java.math.RoundingMode.HALF_UP).toPlainString();
+        String expected = new BigDecimal(block.toDecimalString()).add(BigDecimal.valueOf(fraction)).setScale(3, RoundingMode.HALF_UP).toPlainString();
         assertEquals(expected, SectorVec3.formatCoordinate(block, fraction, 3), () -> block + " + " + fraction);
         assertEquals(expected, DebugScreenOverlay.formatCoordinate(block, fraction), () -> block + " + " + fraction);
     }

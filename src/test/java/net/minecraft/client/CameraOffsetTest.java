@@ -3,6 +3,9 @@ package net.minecraft.client;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.renderer.CameraRelativePosition;
 import net.minecraft.core.Int1088;
@@ -15,13 +18,8 @@ import net.minecraft.world.entity.EntityLoadingTestLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.phys.SectorVec3;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.List;
 
 class CameraOffsetTest {
     @BeforeAll
@@ -126,12 +124,14 @@ class CameraOffsetTest {
 
         @Override
         public EntityDimensions getDimensions(Pose pose) {
-            return EntityDimensions.scalable(0.6F, pose == Pose.SWIMMING ? 0.6F : pose == Pose.CROUCHING ? 1.5F : 1.8F);
+            return EntityDimensions.scalable(0.6F, pose == Pose.SWIMMING ? 0.6F : pose == Pose.CROUCHING ? 1.5F
+                                                                                                         : 1.8F);
         }
 
         @Override
         protected float getEyeHeight(Pose pose, EntityDimensions dimensions) {
-            return pose == Pose.SWIMMING ? 0.4F : pose == Pose.CROUCHING ? 1.27F : 1.62F;
+            return pose == Pose.SWIMMING ? 0.4F : pose == Pose.CROUCHING ? 1.27F
+                                                                         : 1.62F;
         }
 
         @Override

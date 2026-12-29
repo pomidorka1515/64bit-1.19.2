@@ -1,12 +1,12 @@
 package net.minecraft.world.entity.boss.enderdragon.phases;
 
+import javax.annotation.Nullable;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 
-import javax.annotation.Nullable;
-
 public class DragonHoverPhase extends AbstractDragonPhaseInstance {
-    @Nullable private net.minecraft.world.phys.SectorVec3 targetLocation;
+    @Nullable private SectorVec3 targetLocation;
 
     public DragonHoverPhase(EnderDragon pDragon) {
         super(pDragon);
@@ -35,7 +35,7 @@ public class DragonHoverPhase extends AbstractDragonPhaseInstance {
         return this.targetLocation == null ? null : this.targetLocation.toExactVec3();
     }
 
-    public net.minecraft.world.phys.SectorVec3 getExactFlyTargetLocation() {
+    public SectorVec3 getExactFlyTargetLocation() {
         return this.targetLocation;
     }
 

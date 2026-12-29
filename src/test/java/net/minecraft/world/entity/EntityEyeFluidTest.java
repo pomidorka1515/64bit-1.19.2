@@ -2,6 +2,8 @@ package net.minecraft.world.entity;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.lang.reflect.Method;
+import java.util.List;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPosScratch;
@@ -14,13 +16,10 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.SectorVec3;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.*;
-
-import java.lang.reflect.Method;
-import java.util.List;
+import sun.misc.Unsafe;
 
 class EntityEyeFluidTest {
     @BeforeAll
@@ -31,9 +30,9 @@ class EntityEyeFluidTest {
 
     @Test
     void eyeQueriesReuseCachedFeetOrBorrowIndependentExactPositions() throws Exception {
-        var field = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+        var field = Unsafe.class.getDeclaredField("theUnsafe");
         field.setAccessible(true);
-        TestLevel level = (TestLevel) ((sun.misc.Unsafe) field.get(null)).allocateInstance(TestLevel.class);
+        TestLevel level = (TestLevel) ((Unsafe) field.get(null)).allocateInstance(TestLevel.class);
         TestEntity entity = new TestEntity(level);
         Method update = Entity.class.getDeclaredMethod("updateFluidOnEyes");
         update.setAccessible(true);
@@ -69,7 +68,8 @@ class EntityEyeFluidTest {
                             new ClassVisitor(Opcodes.ASM9) {
                                 @Override
                                 public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
-                                    if (!name.equals("updateFluidOnEyes")) return null;
+                                    if (!name.equals("updateFluidOnEyes"))
+                                        return null;
                                     return new MethodVisitor(Opcodes.ASM9) {
                                         @Override
                                         public void visitTypeInsn(int opcode, String type) {
@@ -115,8 +115,10 @@ class EntityEyeFluidTest {
         @Override
         public FluidState getFluidState(BlockPos pos) {
             assertEquals(expected, pos);
-            if (sameBlock) assertSame(cached, pos);
-            else assertInstanceOf(BlockPos.MutableBlockPos.class, pos);
+            if (sameBlock)
+                assertSame(cached, pos);
+            else
+                assertInstanceOf(BlockPos.MutableBlockPos.class, pos);
             return Fluids.EMPTY.defaultFluidState();
         }
     }

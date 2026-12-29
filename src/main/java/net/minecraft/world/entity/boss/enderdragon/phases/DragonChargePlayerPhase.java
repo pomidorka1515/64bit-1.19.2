@@ -1,18 +1,16 @@
 package net.minecraft.world.entity.boss.enderdragon.phases;
 
 import com.mojang.logging.LogUtils;
-
-import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
-import net.minecraft.world.phys.Vec3;
-
-import org.slf4j.Logger;
-
 import javax.annotation.Nullable;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.phys.SectorVec3;
+import net.minecraft.world.phys.Vec3;
+import org.slf4j.Logger;
 
 public class DragonChargePlayerPhase extends AbstractDragonPhaseInstance {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int CHARGE_RECOVERY_TIME = 10;
-    @Nullable private net.minecraft.world.phys.SectorVec3 targetLocation;
+    @Nullable private SectorVec3 targetLocation;
     private int timeSinceCharge;
 
     public DragonChargePlayerPhase(EnderDragon pDragon) {
@@ -39,10 +37,10 @@ public class DragonChargePlayerPhase extends AbstractDragonPhaseInstance {
     }
 
     public void setTarget(Vec3 pTargetLocation) {
-        this.setTarget(net.minecraft.world.phys.SectorVec3.fromApproximate(pTargetLocation));
+        this.setTarget(SectorVec3.fromApproximate(pTargetLocation));
     }
 
-    public void setTarget(net.minecraft.world.phys.SectorVec3 target) {
+    public void setTarget(SectorVec3 target) {
         this.targetLocation = target;
     }
 
@@ -55,7 +53,7 @@ public class DragonChargePlayerPhase extends AbstractDragonPhaseInstance {
         return this.targetLocation == null ? null : this.targetLocation.toExactVec3();
     }
 
-    public net.minecraft.world.phys.SectorVec3 getExactFlyTargetLocation() {
+    public SectorVec3 getExactFlyTargetLocation() {
         return this.targetLocation;
     }
 

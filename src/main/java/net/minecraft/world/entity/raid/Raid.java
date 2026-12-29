@@ -2,10 +2,22 @@ package net.minecraft.world.entity.raid;
 
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -46,20 +58,6 @@ import net.minecraft.world.level.block.entity.BannerPatterns;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.SectorVec3;
-
-import java.util.Collection;
-import java.util.Comparator;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
-import java.util.function.Predicate;
-import java.util.stream.Stream;
-
-import javax.annotation.Nullable;
 
 public class Raid {
     private static final int SECTION_RADIUS_FOR_FINDING_NEW_VILLAGE_CENTER = 2;
@@ -131,7 +129,7 @@ public class Raid {
         this.raidCooldownTicks = pCompound.getInt("PreRaidTicks");
         this.postRaidTicks = pCompound.getInt("PostRaidTicks");
         this.totalHealth = pCompound.getFloat("TotalHealth");
-        this.center = new BlockPos(net.minecraft.nbt.NbtUtils.readInt1088(pCompound, "CX"), pCompound.getInt("CY"), net.minecraft.nbt.NbtUtils.readInt1088(pCompound, "CZ"));
+        this.center = new BlockPos(NbtUtils.readInt1088(pCompound, "CX"), pCompound.getInt("CY"), NbtUtils.readInt1088(pCompound, "CZ"));
         this.numGroups = pCompound.getInt("NumGroups");
         this.status = Raid.RaidStatus.getByName(pCompound.getString("Status"));
         this.heroesOfTheVillage.clear();
@@ -636,8 +634,8 @@ public class Raid {
 
         for (int i1 = 0; i1 < pMaxTry; ++i1) {
             float f = this.level.random.nextFloat() * ((float) Math.PI * 2F);
-            net.minecraft.core.Int1088 j = WorldBounds.addBlockOffset(this.center.getX(), (long) Mth.floor(Mth.cos(f) * 32.0F * (float) i) + this.level.random.nextInt(5));
-            net.minecraft.core.Int1088 l = WorldBounds.addBlockOffset(this.center.getZ(), (long) Mth.floor(Mth.sin(f) * 32.0F * (float) i) + this.level.random.nextInt(5));
+            Int1088 j = WorldBounds.addBlockOffset(this.center.getX(), (long) Mth.floor(Mth.cos(f) * 32.0F * (float) i) + this.level.random.nextInt(5));
+            Int1088 l = WorldBounds.addBlockOffset(this.center.getZ(), (long) Mth.floor(Mth.sin(f) * 32.0F * (float) i) + this.level.random.nextInt(5));
             int k = this.level.getHeight(Heightmap.Types.WORLD_SURFACE, j, l);
             blockpos$mutableblockpos.set(j, k, l);
             if (!this.level.isVillage(blockpos$mutableblockpos) || pOffsetMultiplier >= 2) {
@@ -768,9 +766,9 @@ public class Raid {
         pCompound.putFloat("TotalHealth", this.totalHealth);
         pCompound.putInt("NumGroups", this.numGroups);
         pCompound.putString("Status", this.status.getName());
-        net.minecraft.nbt.NbtUtils.writeInt1088(pCompound, "CX", this.center.getX());
+        NbtUtils.writeInt1088(pCompound, "CX", this.center.getX());
         pCompound.putInt("CY", this.center.getY());
-        net.minecraft.nbt.NbtUtils.writeInt1088(pCompound, "CZ", this.center.getZ());
+        NbtUtils.writeInt1088(pCompound, "CZ", this.center.getZ());
         ListTag listtag = new ListTag();
 
         for (UUID uuid : this.heroesOfTheVillage) {

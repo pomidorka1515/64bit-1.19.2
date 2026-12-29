@@ -10,7 +10,6 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
-
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ByteMap;
@@ -21,7 +20,29 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
-
+import java.io.IOException;
+import java.io.Writer;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.BitSet;
+import java.util.List;
+import java.util.Map.Entry;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Queue;
+import java.util.Set;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.IntFunction;
+import java.util.function.IntSupplier;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -50,6 +71,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.ChunkPosLinkedMap;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -71,34 +93,9 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.phys.SectorVec3;
-
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.slf4j.Logger;
-
-import java.io.IOException;
-import java.io.Writer;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.BitSet;
-import java.util.List;
-import java.util.Map.Entry;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Queue;
-import java.util.Set;
-import java.util.concurrent.CancellationException;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionException;
-import java.util.concurrent.Executor;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
-import java.util.function.IntFunction;
-import java.util.function.IntSupplier;
-import java.util.stream.Collectors;
-
-import javax.annotation.Nullable;
 
 public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider {
     private static final byte CHUNK_TYPE_REPLACEABLE = -1;
@@ -112,8 +109,8 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     public static final int MAX_VIEW_DISTANCE = 33;
     public static final int MAX_CHUNK_DISTANCE = 33 + ChunkStatus.maxDistance();
     public static final int FORCED_TICKET_LEVEL = 31;
-    private final net.minecraft.world.level.ChunkPosLinkedMap<ChunkHolder> updatingChunkMap = new net.minecraft.world.level.ChunkPosLinkedMap<>();
-    private volatile net.minecraft.world.level.ChunkPosLinkedMap<ChunkHolder> visibleChunkMap = this.updatingChunkMap.clone();
+    private final ChunkPosLinkedMap<ChunkHolder> updatingChunkMap = new ChunkPosLinkedMap<>();
+    private volatile ChunkPosLinkedMap<ChunkHolder> visibleChunkMap = this.updatingChunkMap.clone();
     private final Object2ObjectLinkedOpenHashMap<ChunkPos, ChunkHolder> pendingUnloads = new Object2ObjectLinkedOpenHashMap<>();
     private final ObjectSet<ChunkPos> entitiesInLevel = new ObjectOpenHashSet<>();
     final ServerLevel level;
@@ -374,7 +371,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
                     return Either.left(list2);
                 });
 
-        java.util.function.Supplier<String> debugSource = () -> "getChunkRangeFuture " + p_140211_ + " " + p_140212_;
+        Supplier<String> debugSource = () -> "getChunkRangeFuture " + p_140211_ + " " + p_140212_;
         for (ChunkHolder chunkholder1 : list1) {
             chunkholder1.addSaveDependency(debugSource, completablefuture2);
         }
@@ -1007,7 +1004,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         return this.visibleChunkMap.size();
     }
 
-    public net.minecraft.server.level.DistanceManager getDistanceManager() {
+    public DistanceManager getDistanceManager() {
         return this.distanceManager;
     }
 

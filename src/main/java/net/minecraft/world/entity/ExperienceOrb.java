@@ -1,5 +1,7 @@
 package net.minecraft.world.entity;
 
+import java.util.List;
+import java.util.Map;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundAddExperienceOrbPacket;
@@ -14,10 +16,10 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.SectorAABB;
+import net.minecraft.world.phys.SectorPhysicsOrigin;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.List;
-import java.util.Map;
 
 public class ExperienceOrb extends Entity {
     private static final int LIFETIME = 6000;
@@ -32,10 +34,10 @@ public class ExperienceOrb extends Entity {
     private Player followingPlayer;
 
     public ExperienceOrb(Level pLevel, double pX, double pY, double pZ, int pValue) {
-        this(pLevel, net.minecraft.world.phys.SectorVec3.fromApproximate(pX, pY, pZ), pValue);
+        this(pLevel, SectorVec3.fromApproximate(pX, pY, pZ), pValue);
     }
 
-    public ExperienceOrb(Level pLevel, net.minecraft.world.phys.SectorVec3 position, int pValue) {
+    public ExperienceOrb(Level pLevel, SectorVec3 position, int pValue) {
         this(EntityType.EXPERIENCE_ORB, pLevel);
         this.applyExactPosition(position);
         this.setYRot((float) (this.random.nextDouble() * 360.0D));
@@ -117,11 +119,11 @@ public class ExperienceOrb extends Entity {
     }
 
     public static void award(ServerLevel pLevel, Vec3 pPos, int pAmount) {
-        award(pLevel, net.minecraft.world.phys.SectorVec3.fromApproximate(pPos), pAmount);
+        award(pLevel, SectorVec3.fromApproximate(pPos), pAmount);
     }
 
     /** Spawns and merges experience at an exact split-coordinate location. */
-    public static void award(ServerLevel level, net.minecraft.world.phys.SectorVec3 position, int value) {
+    public static void award(ServerLevel level, SectorVec3 position, int value) {
         while (value > 0) {
             int orbValue = getExperienceValue(value);
             value -= orbValue;
@@ -132,9 +134,9 @@ public class ExperienceOrb extends Entity {
         }
     }
 
-    private static boolean tryMergeToExisting(ServerLevel pLevel, net.minecraft.world.phys.SectorVec3 position, int pAmount) {
-        net.minecraft.world.phys.SectorAABB query = net.minecraft.world.phys.SectorAABB.around(position, 1.0D, 1.0D);
-        net.minecraft.world.phys.SectorPhysicsOrigin origin = net.minecraft.world.phys.SectorPhysicsOrigin.from(position);
+    private static boolean tryMergeToExisting(ServerLevel pLevel, SectorVec3 position, int pAmount) {
+        SectorAABB query = SectorAABB.around(position, 1.0D, 1.0D);
+        SectorPhysicsOrigin origin = SectorPhysicsOrigin.from(position);
         AABB localQuery = query.toLocalAABB(origin);
         int i = pLevel.getRandom().nextInt(40);
         for (Entity candidate : pLevel.getSectorEntities(null, query, localQuery, origin, entity -> entity instanceof ExperienceOrb)) {

@@ -63,7 +63,8 @@ public final class Int1088LinkedMap<V> {
     }
 
     private V getFirst(Node<V> node) {
-        if (node == null) return null;
+        if (node == null)
+            return null;
         moveFirst(node);
         return node.value;
     }
@@ -91,10 +92,12 @@ public final class Int1088LinkedMap<V> {
 
     private V put(Int1088 key, V value, boolean front) {
         Node<V> node = map.get(key);
-        if (node != null) return update(node, value, front);
+        if (node != null)
+            return update(node, value, front);
         node = new Node<>(key, value);
         map.put(key, node);
-        if (first == null) first = last = node;
+        if (first == null)
+            first = last = node;
         else if (front) {
             node.next = first;
             first.prev = node;
@@ -111,19 +114,25 @@ public final class Int1088LinkedMap<V> {
     private V update(Node<V> node, V value, boolean front) {
         V old = node.value;
         node.value = value;
-        if (front) moveFirst(node);
+        if (front)
+            moveFirst(node);
         return old;
     }
 
     private void unlink(Node<V> node) {
-        if (node.prev == null) first = node.next;
-        else node.prev.next = node.next;
-        if (node.next == null) last = node.prev;
-        else node.next.prev = node.prev;
+        if (node.prev == null)
+            first = node.next;
+        else
+            node.prev.next = node.next;
+        if (node.next == null)
+            last = node.prev;
+        else
+            node.next.prev = node.prev;
     }
 
     private void moveFirst(Node<V> node) {
-        if (node == first) return;
+        if (node == first)
+            return;
         unlink(node);
         node.prev = null;
         node.next = first;
@@ -141,17 +150,20 @@ public final class Int1088LinkedMap<V> {
     }
 
     public V removeFirst() {
-        if (first == null) throw new NoSuchElementException();
+        if (first == null)
+            throw new NoSuchElementException();
         return removeNode(first);
     }
 
     public V removeLast() {
-        if (last == null) throw new NoSuchElementException();
+        if (last == null)
+            throw new NoSuchElementException();
         return removeNode(last);
     }
 
     private V removeNode(Node<V> node) {
-        if (node == null) return null;
+        if (node == null)
+            return null;
         map.remove(node.key);
         unlink(node);
         version++;
@@ -159,7 +171,8 @@ public final class Int1088LinkedMap<V> {
     }
 
     public void clear() {
-        if (isEmpty()) return;
+        if (isEmpty())
+            return;
         map.clear();
         first = last = null;
         version++;
@@ -174,20 +187,23 @@ public final class Int1088LinkedMap<V> {
         private Node<V> upcoming = first, current;
 
         private void check() {
-            if (version != expectedVersion) throw new ConcurrentModificationException();
+            if (version != expectedVersion)
+                throw new ConcurrentModificationException();
         }
 
         public boolean advance() {
             check();
             current = upcoming;
-            if (current == null) return false;
+            if (current == null)
+                return false;
             upcoming = current.next;
             return true;
         }
 
         private Node<V> node() {
             check();
-            if (current == null) throw new NoSuchElementException();
+            if (current == null)
+                throw new NoSuchElementException();
             return current;
         }
 

@@ -4,6 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.function.Predicate;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,15 +30,9 @@ import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvi
 import net.minecraft.world.level.levelgen.synth.FarlandsMode;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
-import java.util.function.Predicate;
 
 class FancyTrunkPlacerPrecisionTest {
     private static final long HUGE_X = 52999999999999981L;
@@ -86,11 +85,11 @@ class FancyTrunkPlacerPrecisionTest {
     private static Map<BlockPos, BlockState> placeFancyTrunk(long x, int y, long z, long seed) {
         TreeConfiguration configuration =
                 new TreeConfiguration.TreeConfigurationBuilder(
-                                BlockStateProvider.simple(Blocks.OAK_LOG),
-                                new FancyTrunkPlacer(3, 11, 0),
-                                BlockStateProvider.simple(Blocks.OAK_LEAVES),
-                                new FancyFoliagePlacer(ConstantInt.of(2), ConstantInt.of(4), 4),
-                                new TwoLayersFeatureSize(0, 0, 0, java.util.OptionalInt.of(4)))
+                                             BlockStateProvider.simple(Blocks.OAK_LOG),
+                                             new FancyTrunkPlacer(3, 11, 0),
+                                             BlockStateProvider.simple(Blocks.OAK_LEAVES),
+                                             new FancyFoliagePlacer(ConstantInt.of(2), ConstantInt.of(4), 4),
+                                             new TwoLayersFeatureSize(0, 0, 0, OptionalInt.of(4)))
                         .ignoreVines()
                         .build();
         Map<BlockPos, BlockState> placed = new HashMap<>();

@@ -6,7 +6,11 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
-
+import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
@@ -32,34 +36,28 @@ import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.EndRingsMode;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
+import net.minecraft.world.level.levelgen.synth.GeneratorConfig;
 import net.minecraft.world.level.timers.TimerCallbacks;
 import net.minecraft.world.level.timers.TimerQueue;
-
 import org.slf4j.Logger;
-
-import java.util.Set;
-import java.util.UUID;
-import java.util.stream.Collectors;
-
-import javax.annotation.Nullable;
 
 public class PrimaryLevelData implements ServerLevelData, WorldData {
     private static final Logger LOGGER = LogUtils.getLogger();
     protected static final String PLAYER = "Player";
     protected static final String WORLD_GEN_SETTINGS = "WorldGenSettings";
     private LevelSettings settings;
-    private volatile net.minecraft.world.level.levelgen.synth.GeneratorConfig generatorConfig = net.minecraft.world.level.levelgen.synth.GeneratorConfig.DEFAULT;
+    private volatile GeneratorConfig generatorConfig = GeneratorConfig.DEFAULT;
 
-    public net.minecraft.world.level.levelgen.synth.GeneratorConfig generatorConfig() {
+    public GeneratorConfig generatorConfig() {
         return this.generatorConfig;
     }
 
-    public void setGeneratorConfig(net.minecraft.world.level.levelgen.synth.GeneratorConfig config) {
-        this.generatorConfig = java.util.Objects.requireNonNull(config);
+    public void setGeneratorConfig(GeneratorConfig config) {
+        this.generatorConfig = Objects.requireNonNull(config);
     }
 
     private PrimaryLevelData withGeneratorConfig(CompoundTag tag) {
-        this.setGeneratorConfig(net.minecraft.world.level.levelgen.synth.GeneratorConfig.read(tag));
+        this.setGeneratorConfig(GeneratorConfig.read(tag));
         return this;
     }
 

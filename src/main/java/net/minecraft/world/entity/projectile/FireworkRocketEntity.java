@@ -1,5 +1,7 @@
 package net.minecraft.world.entity.projectile;
 
+import java.util.OptionalInt;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -19,16 +21,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.SectorClipper;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.OptionalInt;
-
-import javax.annotation.Nullable;
 
 public class FireworkRocketEntity extends Projectile implements ItemSupplier {
     private static final EntityDataAccessor<ItemStack> DATA_ID_FIREWORKS_ITEM = SynchedEntityData.defineId(FireworkRocketEntity.class, EntityDataSerializers.ITEM_STACK);
@@ -213,15 +212,15 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
             }
 
             double d0 = 5.0D;
-            net.minecraft.world.phys.SectorVec3 position = this.sectorPosition();
+            SectorVec3 position = this.sectorPosition();
 
             for (LivingEntity livingentity : this.getEntitiesInExactRange(LivingEntity.class, this.getSectorBoundingBox().inflate(5.0D, 5.0D, 5.0D), livingentity -> true)) {
                 if (livingentity != this.attachedToEntity && !(this.distanceToSqr(livingentity) > 25.0D)) {
                     boolean flag = false;
 
                     for (int i = 0; i < 2; ++i) {
-                        net.minecraft.world.phys.SectorVec3 target = livingentity.sectorPosition().withY(livingentity.getY(0.5D * (double) i));
-                        HitResult hitresult = net.minecraft.world.level.SectorClipper.clip(this.level, position, target, this, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE);
+                        SectorVec3 target = livingentity.sectorPosition().withY(livingentity.getY(0.5D * (double) i));
+                        HitResult hitresult = SectorClipper.clip(this.level, position, target, this, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE);
                         if (hitresult.getType() == HitResult.Type.MISS) {
                             flag = true;
                             break;

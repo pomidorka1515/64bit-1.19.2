@@ -1,16 +1,14 @@
 package net.minecraft.core;
 
 import static net.minecraft.core.Int1088Test.*;
-
 import static org.junit.jupiter.api.Assertions.*;
-
-import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.RoundingMode;
 import java.util.Arrays;
 import java.util.Random;
+import org.junit.jupiter.api.Test;
 
 class Int1088MathTest {
     @Test
@@ -84,7 +82,8 @@ class Int1088MathTest {
                                 assertEquals(Double.doubleToRawLongBits(n.doubleValue()), Double.doubleToRawLongBits(Int1088Math.toDoubleWithOverflow(limbs, 2, length)));
                                 assertEquals(finiteDouble(n), Int1088Math.toDoubleRounded(limbs, 2, length));
                                 float expected = n.floatValue();
-                                if (Float.isInfinite(expected)) expected = Math.copySign(Float.MAX_VALUE, expected);
+                                if (Float.isInfinite(expected))
+                                    expected = Math.copySign(Float.MAX_VALUE, expected);
                                 assertEquals(expected, Int1088Math.toFloatRounded(limbs, 2, length));
                             }
                         }
@@ -198,7 +197,8 @@ class Int1088MathTest {
         long[] out = new long[24];
         for (int i = 0; i < 10000; ++i) {
             double d = Double.longBitsToDouble(random.nextLong());
-            BigInteger expected = Double.isNaN(d) ? BigInteger.ZERO : Double.isInfinite(d) ? d < 0 ? MIN : MAX : new BigDecimal(d).setScale(0, RoundingMode.FLOOR).toBigIntegerExact();
+            BigInteger expected = Double.isNaN(d) ? BigInteger.ZERO : Double.isInfinite(d) ? d < 0 ? MIN : MAX
+                                                                                           : new BigDecimal(d).setScale(0, RoundingMode.FLOOR).toBigIntegerExact();
             Arrays.fill(out, SENTINEL);
             output(expected, out, 4, Int1088Math.fromDoubleFloor(d, out, 4));
         }

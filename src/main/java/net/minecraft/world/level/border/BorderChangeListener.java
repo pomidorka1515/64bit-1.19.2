@@ -1,11 +1,13 @@
 package net.minecraft.world.level.border;
 
+import net.minecraft.world.phys.SectorVec3;
+
 public interface BorderChangeListener {
     void onBorderSizeSet(WorldBorder pBorder, double pSize);
 
     void onBorderSizeLerping(WorldBorder pBorder, double pOldSize, double pNewSize, long pTime);
 
-    void onBorderCenterSet(WorldBorder pBorder, net.minecraft.world.phys.SectorVec3 center);
+    void onBorderCenterSet(WorldBorder pBorder, SectorVec3 center);
 
     void onBorderSetWarningTime(WorldBorder pBorder, int pWarningTime);
 
@@ -30,7 +32,7 @@ public interface BorderChangeListener {
             this.worldBorder.lerpSizeBetween(pOldSize, pNewSize, pTime);
         }
 
-        public void onBorderCenterSet(WorldBorder pBorder, net.minecraft.world.phys.SectorVec3 center) {
+        public void onBorderCenterSet(WorldBorder pBorder, SectorVec3 center) {
             this.worldBorder.setCenter(center);
         }
 

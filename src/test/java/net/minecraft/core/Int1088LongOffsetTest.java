@@ -1,13 +1,12 @@
 package net.minecraft.core;
 
 import static net.minecraft.core.Int1088Test.*;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.jupiter.api.Test;
-
+import it.unimi.dsi.fastutil.HashCommon;
 import java.math.BigInteger;
 import java.util.Random;
+import org.junit.jupiter.api.Test;
 
 class Int1088LongOffsetTest {
     @Test
@@ -60,10 +59,10 @@ class Int1088LongOffsetTest {
             Int1088 coordinate = random(random);
             long hash = 0xcbf29ce484222325L;
             for (int limb = 0; limb < Int1088.LIMBS; ++limb) {
-                long mixed = it.unimi.dsi.fastutil.HashCommon.murmurHash3(coordinate.limb(limb) + 0x9e3779b97f4a7c15L * (limb + 1));
+                long mixed = HashCommon.murmurHash3(coordinate.limb(limb) + 0x9e3779b97f4a7c15L * (limb + 1));
                 hash = (hash ^ mixed) * 0x100000001b3L;
             }
-            assertEquals(it.unimi.dsi.fastutil.HashCommon.murmurHash3(hash), coordinate.hash());
+            assertEquals(HashCommon.murmurHash3(hash), coordinate.hash());
         }
     }
 }

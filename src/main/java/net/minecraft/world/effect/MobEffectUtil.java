@@ -1,16 +1,15 @@
 package net.minecraft.world.effect;
 
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.List;
-
-import javax.annotation.Nullable;
 
 public final class MobEffectUtil {
     public static String formatDuration(MobEffectInstance pEffect, float pDurationFactor) {
@@ -45,10 +44,10 @@ public final class MobEffectUtil {
     }
 
     public static List<ServerPlayer> addEffectToPlayersAround(ServerLevel pLevel, @Nullable Entity pSource, Vec3 pPos, double pRadius, MobEffectInstance pEffect, int pDuration) {
-        return addEffectToPlayersAround(pLevel, pSource, net.minecraft.world.phys.SectorVec3.fromApproximate(pPos.x, pPos.y, pPos.z), pRadius, pEffect, pDuration);
+        return addEffectToPlayersAround(pLevel, pSource, SectorVec3.fromApproximate(pPos.x, pPos.y, pPos.z), pRadius, pEffect, pDuration);
     }
 
-    public static List<ServerPlayer> addEffectToPlayersAround(ServerLevel pLevel, @Nullable Entity pSource, net.minecraft.world.phys.SectorVec3 pPos, double pRadius, MobEffectInstance pEffect, int pDuration) {
+    public static List<ServerPlayer> addEffectToPlayersAround(ServerLevel pLevel, @Nullable Entity pSource, SectorVec3 pPos, double pRadius, MobEffectInstance pEffect, int pDuration) {
         MobEffect mobeffect = pEffect.getEffect();
         List<ServerPlayer> list =
                 pLevel.getPlayers(p_238228_ -> {

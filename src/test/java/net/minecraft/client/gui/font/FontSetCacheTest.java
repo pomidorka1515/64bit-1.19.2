@@ -5,16 +5,15 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.font.GlyphProvider;
 import com.mojang.blaze3d.font.SheetGlyphInfo;
-
-import net.minecraft.client.gui.font.glyphs.BakedGlyph;
-import net.minecraft.client.gui.font.glyphs.SpecialGlyphs;
-import net.minecraft.resources.ResourceLocation;
-
-import org.junit.jupiter.api.Test;
-
+import it.unimi.dsi.fastutil.ints.IntSet;
+import it.unimi.dsi.fastutil.ints.IntSets;
 import java.lang.reflect.Field;
 import java.util.List;
 import java.util.function.Function;
+import net.minecraft.client.gui.font.glyphs.BakedGlyph;
+import net.minecraft.client.gui.font.glyphs.SpecialGlyphs;
+import net.minecraft.resources.ResourceLocation;
+import org.junit.jupiter.api.Test;
 
 class FontSetCacheTest {
     @Test
@@ -70,8 +69,8 @@ class FontSetCacheTest {
             return this.missing ? null : this.glyph;
         }
 
-        public it.unimi.dsi.fastutil.ints.IntSet getSupportedGlyphs() {
-            return it.unimi.dsi.fastutil.ints.IntSets.EMPTY_SET;
+        public IntSet getSupportedGlyphs() {
+            return IntSets.EMPTY_SET;
         }
     }
 

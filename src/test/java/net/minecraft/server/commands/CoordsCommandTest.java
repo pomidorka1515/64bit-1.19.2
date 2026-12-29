@@ -2,17 +2,15 @@ package net.minecraft.server.commands;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.nio.file.Path;
+import java.util.List;
 import net.minecraft.core.Int1088;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.chunk.storage.RegionPaths;
 import net.minecraft.world.level.chunk.storage.RegionPos;
 import net.minecraft.world.phys.SectorVec3;
-
 import org.junit.jupiter.api.Test;
-
-import java.nio.file.Path;
-import java.util.List;
 
 class CoordsCommandTest {
     @Test

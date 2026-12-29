@@ -2,20 +2,19 @@ package net.minecraft.client.renderer;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.LinkedHashSet;
 import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
-
 import org.junit.jupiter.api.Test;
-
-import java.util.LinkedHashSet;
+import sun.misc.Unsafe;
 
 class RenderChunkTrackingTest {
     @Test
     void movingViewRingCannotCorruptTheVisibilitySet() throws Exception {
-        var field = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+        var field = Unsafe.class.getDeclaredField("theUnsafe");
         field.setAccessible(true);
-        var unsafe = (sun.misc.Unsafe) field.get(null);
+        var unsafe = (Unsafe) field.get(null);
         // No GL resources are needed to exercise visibility tracking identity.
         var chunk = (ChunkRenderDispatcher.RenderChunk) unsafe.allocateInstance(ChunkRenderDispatcher.RenderChunk.class);
         var origin = ChunkRenderDispatcher.RenderChunk.class.getDeclaredField("origin");

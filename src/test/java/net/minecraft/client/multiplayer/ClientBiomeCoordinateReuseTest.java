@@ -2,15 +2,13 @@ package net.minecraft.client.multiplayer;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.Int1088;
 import net.minecraft.util.CubicSampler;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
 import org.junit.jupiter.api.Test;
-
-import java.util.ArrayList;
-import java.util.List;
 
 class ClientBiomeCoordinateReuseTest {
     private record Sample(Int1088 x, int y, Int1088 z) {}

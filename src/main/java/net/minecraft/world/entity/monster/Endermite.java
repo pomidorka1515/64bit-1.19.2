@@ -27,6 +27,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.SectorVec3;
 
 public class Endermite extends Monster {
     private static final int MAX_LIFE = 2400;
@@ -124,7 +125,7 @@ public class Endermite extends Monster {
 
     public static boolean checkEndermiteSpawnRules(EntityType<Endermite> pEndermite, LevelAccessor pServerLevel, MobSpawnType pSpawnType, BlockPos pPos, RandomSource pRandom) {
         if (checkAnyLightMonsterSpawnRules(pEndermite, pServerLevel, pSpawnType, pPos, pRandom)) {
-            Player player = pServerLevel.getNearestPlayer(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 0.5D, pPos.getZ(), 0.5D), 5.0D, true);
+            Player player = pServerLevel.getNearestPlayer(SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 0.5D, pPos.getZ(), 0.5D), 5.0D, true);
             return player == null;
         } else {
             return false;

@@ -2,15 +2,13 @@ package net.minecraft.client.gui.components;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
-import net.minecraft.world.phys.SectorVec3;
-
-import org.junit.jupiter.api.Test;
-
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
+import net.minecraft.world.phys.SectorVec3;
+import org.junit.jupiter.api.Test;
 
 class DebugPositionDisplayTest {
     @Test

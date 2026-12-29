@@ -11,7 +11,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.pathfinder.Node;
-
 import org.junit.jupiter.api.Test;
 
 class WorldEdgeArithmeticTest {

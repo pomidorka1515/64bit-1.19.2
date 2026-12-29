@@ -3,10 +3,15 @@ package net.minecraft.world.level.chunk;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Either;
-
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
-
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.function.Function;
+import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
@@ -21,15 +26,7 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
-
-import java.util.Collections;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
-import java.util.function.Function;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.level.levelgen.synth.GenerationContext;
 
 public class ChunkStatus {
     public static final int MAX_STRUCTURE_DISTANCE = 8;
@@ -363,8 +360,8 @@ public class ChunkStatus {
         ChunkAccess chunkaccess = p_223286_.get(p_223286_.size() / 2);
         ProfiledDuration profiledduration = JvmProfiler.INSTANCE.onChunkGenerate(chunkaccess.getPos(), p_223281_.dimension(), this.name);
         CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completablefuture;
-        try (var ignored = net.minecraft.world.level.levelgen.synth.GenerationContext.open(p_223281_.getServer().getWorldData().generatorConfig())) {
-            completablefuture = this.generationTask.doWork(this, net.minecraft.world.level.levelgen.synth.GenerationContext.capture(p_223280_), p_223281_, p_223282_, p_223283_, p_223284_, p_223285_, p_223286_, chunkaccess, p_223287_);
+        try (var ignored = GenerationContext.open(p_223281_.getServer().getWorldData().generatorConfig())) {
+            completablefuture = this.generationTask.doWork(this, GenerationContext.capture(p_223280_), p_223281_, p_223282_, p_223283_, p_223284_, p_223285_, p_223286_, chunkaccess, p_223287_);
         }
         return profiledduration != null
                 ? completablefuture.thenApply(p_223252_ -> {

@@ -2,18 +2,16 @@ package net.minecraft.world.level.lighting;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.chunk.LightChunkGetter;
-
 import org.junit.jupiter.api.Test;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
 
 class SectionStatusOptimizationTest {
     private static final LightChunkGetter SOURCE =
@@ -41,10 +39,14 @@ class SectionStatusOptimizationTest {
             for (int iteration = 0; iteration < 30; ++iteration) {
                 for (SectionPos neighbor : neighbors) {
                     storage.setLevel(neighbor, random.nextInt(3));
-                    if (random.nextBoolean()) storage.toMarkData.add(neighbor);
-                    else storage.toMarkData.remove(neighbor);
-                    if (random.nextBoolean()) storage.toMarkNoData.add(neighbor);
-                    else storage.toMarkNoData.remove(neighbor);
+                    if (random.nextBoolean())
+                        storage.toMarkData.add(neighbor);
+                    else
+                        storage.toMarkData.remove(neighbor);
+                    if (random.nextBoolean())
+                        storage.toMarkNoData.add(neighbor);
+                    else
+                        storage.toMarkNoData.remove(neighbor);
                 }
                 for (SectionPos excluded : exclusions) {
                     for (int level = 0; level <= 2; ++level) {
@@ -94,11 +96,13 @@ class SectionStatusOptimizationTest {
         List<SectionPos> sections = new ArrayList<>();
         for (int x = -1; x <= 1; ++x) {
             Int1088 nx = WorldBounds.tryAddChunkOffset(center.x(), x);
-            if (nx == null) continue;
+            if (nx == null)
+                continue;
             for (int y = -1; y <= 1; ++y) {
                 for (int z = -1; z <= 1; ++z) {
                     Int1088 nz = WorldBounds.tryAddChunkOffset(center.z(), z);
-                    if (nz != null) sections.add(SectionPos.of(nx, center.y() + y, nz));
+                    if (nz != null)
+                        sections.add(SectionPos.of(nx, center.y() + y, nz));
                 }
             }
         }
@@ -130,7 +134,8 @@ class SectionStatusOptimizationTest {
                 SectionPos neighbor = position.equals(section) ? null : position;
                 if (neighbor == null ? excluded != null : !neighbor.equals(excluded)) {
                     level = Math.min(level, this.computeLevelFromNeighbor(neighbor, section, neighbor == null ? 0 : this.getLevel(neighbor)));
-                    if (level == 0) return level;
+                    if (level == 0)
+                        return level;
                 }
             }
             return level;

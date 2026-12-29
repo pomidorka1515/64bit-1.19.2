@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.SectorVec3;
 
 public class PumpkinBlock extends StemGrownBlock {
     protected PumpkinBlock(BlockBehaviour.Properties pProperties) {
@@ -33,7 +34,7 @@ public class PumpkinBlock extends StemGrownBlock {
                 ItemEntity itementity =
                         new ItemEntity(
                                 pLevel,
-                                net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D + (double) direction1.getStepX() * 0.65D, (double) pPos.getY() + 0.1D, pPos.getZ(), 0.5D + (double) direction1.getStepZ() * 0.65D),
+                                SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D + (double) direction1.getStepX() * 0.65D, (double) pPos.getY() + 0.1D, pPos.getZ(), 0.5D + (double) direction1.getStepZ() * 0.65D),
                                 new ItemStack(Items.PUMPKIN_SEEDS, 4));
                 itementity.setDeltaMovement(0.05D * (double) direction1.getStepX() + pLevel.random.nextDouble() * 0.02D, 0.05D, 0.05D * (double) direction1.getStepZ() + pLevel.random.nextDouble() * 0.02D);
                 pLevel.addFreshEntity(itementity);

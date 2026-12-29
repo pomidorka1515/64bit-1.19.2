@@ -2,21 +2,25 @@ package net.minecraft.util;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.jupiter.api.Test;
-
+import com.sun.management.ThreadMXBean;
+import io.netty.buffer.Unpooled;
+import java.lang.management.ManagementFactory;
 import java.util.Arrays;
 import java.util.Random;
+import net.minecraft.network.FriendlyByteBuf;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
 
 class SimpleBitStorageTest {
     private static volatile BitStorage snapshotSink;
 
     @Test
     void ownedLoadsAndNetworkReadsKeepSnapshotsShareable() {
-        var memory = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(memory.isThreadAllocatedMemorySupported());
+        var memory = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(memory.isThreadAllocatedMemorySupported());
         memory.setThreadAllocatedMemoryEnabled(true);
         SimpleBitStorage source = SimpleBitStorage.ofOwned(4, 4096, new long[256]);
-        var buffer = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+        var buffer = new FriendlyByteBuf(Unpooled.buffer());
         try {
             long[] replacement = new long[256];
             replacement[0] = 1;
@@ -61,8 +65,8 @@ class SimpleBitStorageTest {
 
     @Test
     void readOnlyCopiesDoNotAllocateSectionArrays() {
-        var memory = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(memory.isThreadAllocatedMemorySupported());
+        var memory = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(memory.isThreadAllocatedMemorySupported());
         memory.setThreadAllocatedMemoryEnabled(true);
         SimpleBitStorage source = new SimpleBitStorage(4, 4096);
         source.set(0, 1);
@@ -84,7 +88,8 @@ class SimpleBitStorageTest {
             SimpleBitStorage storage = new SimpleBitStorage(bits, size);
             for (int step = 0; step < size + 1000; ++step) {
                 int index = step < size ? step : random.nextInt(size);
-                int value = step % 3 == 0 ? 0 : step % 3 == 1 ? writableMask(bits) : random.nextInt() & writableMask(bits);
+                int value = step % 3 == 0 ? 0 : step % 3 == 1 ? writableMask(bits)
+                                                              : random.nextInt() & writableMask(bits);
                 if ((step & 1) == 0) {
                     assertEquals(values[index], storage.getAndSet(index, value));
                 } else {

@@ -3,10 +3,8 @@ package net.minecraft.client.renderer.culling;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.mojang.math.Vector4f;
-
-import org.junit.jupiter.api.Test;
-
 import java.util.Random;
+import org.junit.jupiter.api.Test;
 
 class FrustumPlaneTest {
     @Test

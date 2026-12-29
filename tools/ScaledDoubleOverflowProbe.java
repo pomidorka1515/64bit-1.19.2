@@ -1,5 +1,6 @@
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.util.Locale;
 
 /** Exact scaled-integer conversion references, not measured sampler/world failures. Run: java tools/ScaledDoubleOverflowProbe.java */
 public final class ScaledDoubleOverflowProbe {
@@ -28,11 +29,12 @@ public final class ScaledDoubleOverflowProbe {
             BigInteger signed = n.multiply(BigInteger.valueOf(sign));
             double at = scaled(signed, numerator, denominator);
             double inward = scaled(signed.subtract(BigInteger.valueOf(sign)), numerator, denominator);
-            if (at != (sign > 0 ? Double.POSITIVE_INFINITY : Double.NEGATIVE_INFINITY) || !Double.isFinite(inward)) throw new AssertionError(label + " sign=" + sign);
+            if (at != (sign > 0 ? Double.POSITIVE_INFINITY : Double.NEGATIVE_INFINITY) || !Double.isFinite(inward))
+                throw new AssertionError(label + " sign=" + sign);
         }
         int shift = Math.max(0, n.bitLength() - 53);
         double log2 = shift + Math.log(n.shiftRight(shift).doubleValue()) / Math.log(2);
-        System.out.printf(java.util.Locale.ROOT, "%s: N=%s log2=%.6f (both signs, inward neighbors verified)%n", label, n, log2);
+        System.out.printf(Locale.ROOT, "%s: N=%s log2=%.6f (both signs, inward neighbors verified)%n", label, n, log2);
     }
 
     private static double scaled(BigInteger n, BigInteger numerator, BigInteger denominator) {

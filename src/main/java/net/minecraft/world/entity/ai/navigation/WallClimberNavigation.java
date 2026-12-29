@@ -1,12 +1,13 @@
 package net.minecraft.world.entity.ai.navigation;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.Path;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.phys.SectorVec3;
+import net.minecraft.world.phys.Vec3;
 
 public class WallClimberNavigation extends GroundPathNavigation {
     @Nullable private BlockPos pathToPosition;
@@ -41,8 +42,8 @@ public class WallClimberNavigation extends GroundPathNavigation {
             super.tick();
         } else {
             if (this.pathToPosition != null) {
-                net.minecraft.world.phys.SectorVec3 target = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(this.pathToPosition.getX(), 0.5D, (double) this.pathToPosition.getY(), this.pathToPosition.getZ(), 0.5D);
-                net.minecraft.world.phys.Vec3 delta = target.relativeTo(this.mob.sectorPosition());
+                SectorVec3 target = SectorVec3.fromBlockAndFraction(this.pathToPosition.getX(), 0.5D, (double) this.pathToPosition.getY(), this.pathToPosition.getZ(), 0.5D);
+                Vec3 delta = target.relativeTo(this.mob.sectorPosition());
                 double width = (double) this.mob.getBbWidth();
                 boolean close = delta.lengthSqr() < width * width;
                 boolean closeHorizontallyAbove = this.mob.getY() > (double) this.pathToPosition.getY() && delta.x * delta.x + delta.z * delta.z < width * width;

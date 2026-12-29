@@ -2,20 +2,20 @@ package net.minecraft.world.level;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.lang.reflect.Field;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
+import net.minecraft.server.Bootstrap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityLoadingTestLevel;
-
 import org.junit.jupiter.api.Test;
-
-import java.lang.reflect.Field;
 
 class RandomBlockPositionTest {
     @Test
     void wideSamplingMatchesLegacySequenceWithoutIntermediatePositions() throws Exception {
-        net.minecraft.SharedConstants.tryDetectVersion();
-        net.minecraft.server.Bootstrap.bootStrap();
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
         ServerLevel level = EntityLoadingTestLevel.create();
         Field random = Level.class.getDeclaredField("randValue");
         random.setAccessible(true);

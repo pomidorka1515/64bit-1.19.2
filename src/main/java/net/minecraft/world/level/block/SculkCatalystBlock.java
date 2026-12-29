@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -21,8 +22,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.gameevent.GameEventListener;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.phys.SectorVec3;
 
 public class SculkCatalystBlock extends BaseEntityBlock {
     public static final int PULSE_TICKS = 8;
@@ -47,7 +47,7 @@ public class SculkCatalystBlock extends BaseEntityBlock {
     public static void bloom(ServerLevel pLevel, BlockPos pPos, BlockState pState, RandomSource pSource) {
         pLevel.setBlock(pPos, pState.setValue(PULSE, Boolean.valueOf(true)), 3);
         pLevel.scheduleTick(pPos, pState.getBlock(), 8);
-        pLevel.sendParticles(ParticleTypes.SCULK_SOUL, net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, pPos.getY() + 1.15D, pPos.getZ(), 0.5D), 2, 0.2D, 0.0D, 0.2D, 0.0D);
+        pLevel.sendParticles(ParticleTypes.SCULK_SOUL, SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, pPos.getY() + 1.15D, pPos.getZ(), 0.5D), 2, 0.2D, 0.0D, 0.2D, 0.0D);
         pLevel.playSound((Player) null, pPos, SoundEvents.SCULK_CATALYST_BLOOM, SoundSource.BLOCKS, 2.0F, 0.6F + pSource.nextFloat() * 0.4F);
     }
 

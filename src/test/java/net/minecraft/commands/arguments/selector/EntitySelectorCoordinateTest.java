@@ -3,9 +3,12 @@ package net.minecraft.commands.arguments.selector;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.mojang.brigadier.StringReader;
-
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.SharedConstants;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -13,16 +16,12 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.phys.ExactVec3;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.List;
 
 class EntitySelectorCoordinateTest {
     @BeforeAll
@@ -40,8 +39,8 @@ class EntitySelectorCoordinateTest {
             assertTrue(parse("@s[x=" + axis + ",y=100,z=" + axis + ",dx=-2,dy=1,dz=-2]").findEntities(source).isEmpty());
             assertEquals(List.of(entity), parse("@s[distance=0]").findEntities(source));
             assertTrue(parse("@s[distance=1..]").findEntities(source).isEmpty());
-            assertEquals(entity.exactPosition(), net.minecraft.world.phys.ExactVec3.position(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.FEET.apply(entity)));
-            assertEquals(entity.exactPosition().add(0, entity.getEyeHeight(), 0), net.minecraft.world.phys.ExactVec3.position(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES.apply(source)));
+            assertEquals(entity.exactPosition(), ExactVec3.position(EntityAnchorArgument.Anchor.FEET.apply(entity)));
+            assertEquals(entity.exactPosition().add(0, entity.getEyeHeight(), 0), ExactVec3.position(EntityAnchorArgument.Anchor.EYES.apply(source)));
         }
     }
 
@@ -75,8 +74,7 @@ class EntitySelectorCoordinateTest {
 
     private static Int1088[] axes() {
         return new Int1088[] {
-            Int1088.ZERO, Int1088.fromLong(-1), Int1088.parseDecimal("9007199254740993"), Int1088.ONE.shiftLeftSaturated(127), Int1088.ONE.shiftLeftSaturated(1024), Int1088.ONE.shiftLeftSaturated(1024).negate(), Int1088.MIN, Int1088.MAX
-        };
+                Int1088.ZERO, Int1088.fromLong(-1), Int1088.parseDecimal("9007199254740993"), Int1088.ONE.shiftLeftSaturated(127), Int1088.ONE.shiftLeftSaturated(1024), Int1088.ONE.shiftLeftSaturated(1024).negate(), Int1088.MIN, Int1088.MAX};
     }
 
     private static EntitySelector parse(String text) throws Exception {

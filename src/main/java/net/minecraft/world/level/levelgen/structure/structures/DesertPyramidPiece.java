@@ -2,6 +2,7 @@ package net.minecraft.world.level.levelgen.structure.structures;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
@@ -23,10 +24,10 @@ public class DesertPyramidPiece extends ScatteredFeaturePiece {
     private final boolean[] hasPlacedChest = new boolean[4];
 
     public DesertPyramidPiece(RandomSource pRandom, long pX, long pZ) {
-        this(pRandom, net.minecraft.core.Int1088.fromLong(pX), net.minecraft.core.Int1088.fromLong(pZ));
+        this(pRandom, Int1088.fromLong(pX), Int1088.fromLong(pZ));
     }
 
-    public DesertPyramidPiece(RandomSource pRandom, net.minecraft.core.Int1088 pX, net.minecraft.core.Int1088 pZ) {
+    public DesertPyramidPiece(RandomSource pRandom, Int1088 pX, Int1088 pZ) {
         super(StructurePieceType.DESERT_PYRAMID_PIECE, pX, 64, pZ, 21, 15, 21, getRandomHorizontalDirection(pRandom));
     }
 

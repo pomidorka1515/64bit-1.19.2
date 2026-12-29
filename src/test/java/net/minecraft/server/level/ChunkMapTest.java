@@ -2,6 +2,15 @@ package net.minecraft.server.level;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
@@ -13,18 +22,8 @@ import net.minecraft.world.level.ChunkPosMap;
 import net.minecraft.world.level.ForcedChunksSavedData;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.WorldBounds;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionException;
 
 class ChunkMapTest {
     @BeforeAll
@@ -116,7 +115,7 @@ class ChunkMapTest {
     }
 
     private static List<ChunkPos> ticketPositions() {
-        Set<ChunkPos> positions = new java.util.LinkedHashSet<>();
+        Set<ChunkPos> positions = new LinkedHashSet<>();
         positions.add(ChunkPos.ZERO);
         for (int bit : new int[] {53, 63, 127, 1024}) {
             BigInteger value = BigInteger.ONE.shiftLeft(bit);
@@ -218,20 +217,23 @@ class ChunkMapTest {
             for (int dz = -3; dz <= 3; ++dz) {
                 BigInteger nx = x.add(BigInteger.valueOf(dx));
                 BigInteger nz = z.add(BigInteger.valueOf(dz));
-                if (nx.compareTo(min) < 0 || nx.compareTo(max) > 0 || nz.compareTo(min) < 0 || nz.compareTo(max) > 0) continue;
+                if (nx.compareTo(min) < 0 || nx.compareTo(max) > 0 || nz.compareTo(min) < 0 || nz.compareTo(max) > 0)
+                    continue;
                 ChunkPos neighbor = chunk(nx, nz);
                 int expected = Math.min(33, sourceLevel + Math.max(Math.abs(dx), Math.abs(dz)));
                 assertEquals(expected, manager.tickingTracker().getLevel(neighbor), () -> "level near " + center);
                 assertEquals(expected < 32, manager.inEntityTickingRange(neighbor));
                 assertEquals(expected < 33, manager.inBlockTickingRange(neighbor));
-                if (expected < 33) expectedTicking.add(neighbor);
+                if (expected < 33)
+                    expectedTicking.add(neighbor);
             }
         }
         Set<ChunkPos> actualTicking = new HashSet<>();
         manager.tickingTracker()
                 .chunks
                 .forEach((pos, level) -> {
-                    if (level < 33) actualTicking.add(pos);
+                    if (level < 33)
+                        actualTicking.add(pos);
                 });
         assertEquals(expectedTicking, actualTicking);
     }
@@ -277,7 +279,8 @@ class ChunkMapTest {
             for (int i = 0; i < positions.size(); ++i) {
                 ChunkPos pos = positions.get(i);
                 assertEquals(2, manager.tickets.get(decoded(pos)).size());
-                if ((i & 1) == 0) manager.addTicket(TicketType.UNKNOWN, decoded(pos), 33, decoded(pos));
+                if ((i & 1) == 0)
+                    manager.addTicket(TicketType.UNKNOWN, decoded(pos), 33, decoded(pos));
             }
             manager.purgeStaleTickets();
             for (int i = 0; i < positions.size(); ++i) {
@@ -289,7 +292,8 @@ class ChunkMapTest {
                 if ((i & 1) == 0) {
                     assertEquals(1, tickets.size());
                     assertSame(TicketType.UNKNOWN, tickets.first().getType());
-                } else assertNull(tickets);
+                } else
+                    assertNull(tickets);
             }
             manager.purgeStaleTickets();
             assertFalse(manager.hasTickets());
@@ -308,8 +312,10 @@ class ChunkMapTest {
         }
         List<Integer> expected = new ArrayList<>();
         for (int i = 0; i < positions.size(); ++i) {
-            if (i % 3 == 0) queue.release(decoded(positions.get(i)), true);
-            else if (i % 3 == 1) queue.resortChunkTasks(10, decoded(positions.get(i)), 5);
+            if (i % 3 == 0)
+                queue.release(decoded(positions.get(i)), true);
+            else if (i % 3 == 1)
+                queue.resortChunkTasks(10, decoded(positions.get(i)), 5);
         }
         for (int remainder : new int[] {1, 2}) {
             for (int i = 0; i < positions.size(); ++i) {

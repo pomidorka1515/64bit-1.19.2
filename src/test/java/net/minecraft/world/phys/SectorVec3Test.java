@@ -6,10 +6,14 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.math.RoundingMode;
+import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.WorldBounds;
-
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 class SectorVec3Test {
@@ -76,9 +80,13 @@ class SectorVec3Test {
                 Int1088 carry = Int1088.fromDoubleFloorSaturated(floor);
                 boolean above = carry.signum() > 0 && block.compareTo(Int1088.MAX.subtract(carry)) > 0;
                 boolean below = carry.signum() < 0 && block.compareTo(Int1088.MIN.subtract(carry)) < 0;
-                Int1088 expected = above ? Int1088.MAX : below ? Int1088.MIN : block.addSaturated(carry);
+                Int1088 expected = above ? Int1088.MAX : below ? Int1088.MIN
+                                                               : block.addSaturated(carry);
                 double remainder = fraction - floor;
-                double expectedFraction = above ? Math.nextDown(1.0D) : below ? 0.0D : remainder >= 1.0D ? Math.nextDown(1.0D) : remainder == 0.0D ? 0.0D : remainder;
+                double expectedFraction = above ? Math.nextDown(1.0D) : below ? 0.0D
+                        : remainder >= 1.0D                                   ? Math.nextDown(1.0D)
+                        : remainder == 0.0D                                   ? 0.0D
+                                                                              : remainder;
                 SectorVec3 result = SectorVec3.fromBlockAndFraction(block, fraction, 0, block, fraction);
                 assertEquals(expected, result.blockX());
                 assertEquals(expectedFraction, result.subX());
@@ -89,13 +97,13 @@ class SectorVec3Test {
 
     @Test
     void movementCarriesUseAllLimbsThroughTheLargestFiniteDouble() {
-        java.math.BigInteger min = new java.math.BigInteger(Int1088.MIN.toString());
-        java.math.BigInteger max = new java.math.BigInteger(Int1088.MAX.toString());
+        BigInteger min = new BigInteger(Int1088.MIN.toString());
+        BigInteger max = new BigInteger(Int1088.MAX.toString());
         for (Int1088 block : new Int1088[] {Int1088.ZERO, Int1088.MIN, Int1088.MAX, Int1088.ONE.shiftLeftSaturated(1024), Int1088.ONE.shiftLeftSaturated(1024).negate()}) {
             for (double magnitude : new double[] {1.0D, 0x1.0p53, 0x1.0p63, 0x1.0p127, 0x1.0p1023, Double.MAX_VALUE}) {
                 for (int sign : new int[] {-1, 1}) {
                     double delta = magnitude * sign;
-                    java.math.BigInteger sum = new java.math.BigInteger(block.toString()).add(new java.math.BigDecimal(delta).toBigIntegerExact());
+                    BigInteger sum = new BigInteger(block.toString()).add(new BigDecimal(delta).toBigIntegerExact());
                     SectorVec3 result = SectorVec3.fromBlockAndFraction(block, 0, 4.5D, block, 0).add(delta, 0.25D, delta);
                     assertEquals(Int1088.parseDecimal(sum.max(min).min(max).toString()), result.blockX());
                     assertEquals(result.blockX(), result.blockZ());
@@ -111,8 +119,8 @@ class SectorVec3Test {
     void everyLimbSeamRetainsFractionsAndExactCarrierIdentity() {
         for (int bit = 64; bit <= 1024; bit += 64) {
             for (int sign : new int[] {-1, 1}) {
-                java.math.BigInteger seam = java.math.BigInteger.ONE.shiftLeft(bit).multiply(java.math.BigInteger.valueOf(sign));
-                Int1088 before = Int1088.parseDecimal(seam.subtract(java.math.BigInteger.ONE).toString());
+                BigInteger seam = BigInteger.ONE.shiftLeft(bit).multiply(BigInteger.valueOf(sign));
+                Int1088 before = Int1088.parseDecimal(seam.subtract(BigInteger.ONE).toString());
                 Int1088 after = Int1088.parseDecimal(seam.toString());
                 SectorVec3 start = SectorVec3.fromBlockAndFraction(before, 0.75D, 10, after, 0.25D);
                 SectorVec3 moved = start.add(0.5D, 0, -0.5D);
@@ -132,7 +140,7 @@ class SectorVec3Test {
 
     @Test
     void decimalReplacementRoundsFractionsWithoutRoundingTheIntegerPart() {
-        String huge = java.math.BigInteger.ONE.shiftLeft(1024).toString();
+        String huge = BigInteger.ONE.shiftLeft(1024).toString();
         SectorVec3 start = SectorVec3.fromDecimal(huge + ".125", 12.5D, "-" + huge + ".75");
         SectorVec3 replaced = start.withXDecimal(huge + ".999999999999999999999999999999").withZDecimal("-" + huge + ".999999999999999999999999999999");
         assertEquals(start.blockX().add(Int1088.ONE), replaced.blockX());
@@ -147,7 +155,7 @@ class SectorVec3Test {
         assertEquals(Int1088.MIN, start.withXDecimal(Int1088.MIN.toString()).blockX());
         assertEquals(Int1088.MAX, start.withZDecimal(Int1088.MAX + ".").blockZ());
         for (String invalid :
-                new String[] {"", ".", "+", "-", "+-1", "+-1.5", "--1", "1-2", "1.2.3", "NaN", "Infinity", "1e3", " 1", "1 ", Int1088.MIN + ".1", new java.math.BigInteger(Int1088.MAX.toString()).add(java.math.BigInteger.ONE).toString()}) {
+                new String[] {"", ".", "+", "-", "+-1", "+-1.5", "--1", "1-2", "1.2.3", "NaN", "Infinity", "1e3", " 1", "1 ", Int1088.MIN + ".1", new BigInteger(Int1088.MAX.toString()).add(BigInteger.ONE).toString()}) {
             assertThrows(IllegalArgumentException.class, () -> start.withXDecimal(invalid), invalid);
             assertThrows(IllegalArgumentException.class, () -> start.withZDecimal(invalid), invalid);
         }
@@ -172,7 +180,7 @@ class SectorVec3Test {
         for (Int1088 block : blocks) {
             for (double fraction : fractions) {
                 for (int digits = 0; digits <= 8; ++digits) {
-                    String expected = new java.math.BigDecimal(block.toDecimalString()).add(java.math.BigDecimal.valueOf(fraction)).setScale(digits, java.math.RoundingMode.HALF_UP).toPlainString();
+                    String expected = new BigDecimal(block.toDecimalString()).add(BigDecimal.valueOf(fraction)).setScale(digits, RoundingMode.HALF_UP).toPlainString();
                     assertEquals(expected, SectorVec3.formatCoordinate(block, fraction, digits));
                 }
             }
@@ -181,11 +189,12 @@ class SectorVec3Test {
 
     @Test
     void hostileCarriesMatchExactDecimalOracleWithoutHotDecimalArithmetic() {
-        java.util.Random random = new java.util.Random(1008);
+        Random random = new Random(1008);
         for (int i = 0; i < 500; ++i) {
             long[] limbs = new long[Int1088.LIMBS];
             for (int limb = 0; limb < limbs.length; ++limb) limbs[limb] = random.nextLong();
-            Int1088 block = i == 0 ? Int1088.MIN : i == 1 ? Int1088.MAX : Int1088.of(limbs);
+            Int1088 block = i == 0 ? Int1088.MIN : i == 1 ? Int1088.MAX
+                                                          : Int1088.of(limbs);
             double carry =
                     switch (i % 6) {
                         case 0 -> 0x1.0p127;
@@ -195,9 +204,9 @@ class SectorVec3Test {
                         case 4 -> 0x1.0p128;
                         default -> -0x1.0p128;
                     };
-            java.math.BigInteger sum = new java.math.BigInteger(block.toString()).add(new java.math.BigDecimal(carry).toBigIntegerExact());
-            java.math.BigInteger min = new java.math.BigInteger(Int1088.MIN.toString());
-            java.math.BigInteger max = new java.math.BigInteger(Int1088.MAX.toString());
+            BigInteger sum = new BigInteger(block.toString()).add(new BigDecimal(carry).toBigIntegerExact());
+            BigInteger min = new BigInteger(Int1088.MIN.toString());
+            BigInteger max = new BigInteger(Int1088.MAX.toString());
             SectorVec3 result = SectorVec3.fromBlockAndFraction(block, carry, 0, block, carry);
             Int1088 expected = Int1088.parseDecimal(sum.max(min).min(max).toString());
             assertEquals(expected, result.blockX());
@@ -230,17 +239,16 @@ class SectorVec3Test {
         assertEquals(0.75D, position.subZ());
         assertEquals(Int1088.MAX + ".25", position.formatX(2));
         assertEquals("-18446744073709551616.25", position.formatZ(2));
-        assertThrows(IllegalArgumentException.class, () -> SectorVec3.fromDecimal(new java.math.BigInteger(Int1088.MAX.toString()).add(java.math.BigInteger.ONE).toString(), "0"));
+        assertThrows(IllegalArgumentException.class, () -> SectorVec3.fromDecimal(new BigInteger(Int1088.MAX.toString()).add(BigInteger.ONE).toString(), "0"));
     }
 
     @Test
     void localSpanGuardUsesMagnitudeRatherThanHighWordEquality() {
         Int1088[][] pairs = {
-            {Int1088.ZERO, Int1088.fromLong(1L << 62)},
-            {Int1088.ZERO, Int1088.of(Long.MIN_VALUE, 0L)},
-            {Int1088.ZERO, Int1088.fromLong(WorldBounds.MAX_SAFE_LOCAL_SPAN + 1L)},
-            {Int1088.MIN, Int1088.MAX}
-        };
+                {Int1088.ZERO, Int1088.fromLong(1L << 62)},
+                {Int1088.ZERO, Int1088.of(Long.MIN_VALUE, 0L)},
+                {Int1088.ZERO, Int1088.fromLong(WorldBounds.MAX_SAFE_LOCAL_SPAN + 1L)},
+                {Int1088.MIN, Int1088.MAX}};
         for (Int1088[] pair : pairs) {
             SectorVec3 a = SectorVec3.fromBlockAndFraction(pair[0], 0.0D, 0.0D, Int1088.ZERO, 0.0D);
             SectorVec3 b = SectorVec3.fromBlockAndFraction(pair[1], 0.0D, 0.0D, Int1088.ZERO, 0.0D);
@@ -250,9 +258,9 @@ class SectorVec3Test {
         }
         SectorVec3 a = SectorVec3.fromBlockAndFraction(Int1088.of(-1L, 0L), 0.25D, 0.0D, Int1088.ZERO, 0.0D);
         SectorVec3 b = a.add(2.0D, 0.0D, 0.0D);
-        org.junit.jupiter.api.Assertions.assertTrue(a.isLocalTo(b));
+        Assertions.assertTrue(a.isLocalTo(b));
         assertEquals(new Vec3(2.0D, 0.0D, 0.0D), b.relativeTo(a));
-        org.junit.jupiter.api.Assertions.assertTrue(a.isLocalTo(a.add(WorldBounds.MAX_SAFE_LOCAL_SPAN, 0.0D, 0.0D)));
+        Assertions.assertTrue(a.isLocalTo(a.add(WorldBounds.MAX_SAFE_LOCAL_SPAN, 0.0D, 0.0D)));
     }
 
     @Test
@@ -351,7 +359,7 @@ class SectorVec3Test {
     @Test
     void finiteDoubleIngressIsInsideTheWorldEdges() {
         SectorVec3 positive = SectorVec3.fromApproximate(Double.MAX_VALUE, 64.0D, Double.MAX_VALUE);
-        Int1088 maximumDoubleBlock = Int1088.parseDecimal(new java.math.BigDecimal(Double.MAX_VALUE).toBigIntegerExact().toString());
+        Int1088 maximumDoubleBlock = Int1088.parseDecimal(new BigDecimal(Double.MAX_VALUE).toBigIntegerExact().toString());
         assertEquals(maximumDoubleBlock, positive.blockX());
         assertEquals(0.0D, positive.subX());
         assertEquals(maximumDoubleBlock, positive.blockZ());

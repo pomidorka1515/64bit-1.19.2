@@ -7,7 +7,6 @@ import net.minecraft.util.CoordinateFormat;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.storage.RegionPaths;
 import net.minecraft.world.level.chunk.storage.RegionPos;
-
 import org.junit.jupiter.api.Test;
 
 class RegionDisplayInt1088Test {

@@ -2,15 +2,16 @@ package net.minecraft.core;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.jupiter.api.Test;
-
+import java.util.ArrayList;
+import java.util.List;
 import java.util.NoSuchElementException;
+import org.junit.jupiter.api.Test;
 
 class Int1088SpatialSetTest {
     @Test
     void everyLimbSurvivesGrowthDeletionReinsertionAndOrderedDrain() {
         Int1088SpatialSet set = new Int1088SpatialSet(0);
-        java.util.List<BlockPos> positions = new java.util.ArrayList<>();
+        List<BlockPos> positions = new ArrayList<>();
         positions.add(new BlockPos(0L, -4, 0L));
         for (int limb = 1; limb < Int1088.LIMBS; ++limb) {
             for (int sign : new int[] {-1, 1}) {
@@ -25,13 +26,14 @@ class Int1088SpatialSetTest {
             assertFalse(set.add(pos.getX(), pos.getY(), pos.getZ()));
             assertTrue(set.add(pos.getX(), pos.getY(), pos.getZ()));
         }
-        java.util.List<BlockPos> expected = new java.util.ArrayList<>();
+        List<BlockPos> expected = new ArrayList<>();
         for (int i = 0; i < positions.size(); ++i) {
             BlockPos pos = positions.get(i);
             if (i % 3 == 0) {
                 assertTrue(set.rem(pos.getX(), pos.getY(), pos.getZ()));
                 assertFalse(set.rem(pos.getX(), pos.getY(), pos.getZ()));
-            } else expected.add(pos);
+            } else
+                expected.add(pos);
         }
         for (int i = 0; i < positions.size(); i += 3) {
             BlockPos pos = positions.get(i);

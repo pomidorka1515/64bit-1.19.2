@@ -3,19 +3,24 @@ package net.minecraft.world.level.biome;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.mojang.datafixers.util.Pair;
-
-import net.minecraft.core.Int1088;
-import net.minecraft.util.KeyDispatchDataCodec;
-import net.minecraft.world.level.levelgen.DensityFunction;
-import net.minecraft.world.level.levelgen.DensityFunctions;
-
-import org.junit.jupiter.api.Test;
-
+import com.sun.management.ThreadMXBean;
 import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
+import net.minecraft.SharedConstants;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Int1088;
+import net.minecraft.data.BuiltinRegistries;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.util.KeyDispatchDataCodec;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.levelgen.DensityFunction;
+import net.minecraft.world.level.levelgen.DensityFunctions;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
 
 class ClimateSamplingScratchTest {
     private static volatile int sink;
@@ -41,8 +46,7 @@ class ClimateSamplingScratchTest {
     @Test
     void contextMatchesOriginalWideAndLongConversions() {
         Int1088[] coordinates = {
-            Int1088.ZERO, Int1088.fromLong(-17), Int1088.fromLong(Long.MAX_VALUE / 4), Int1088.fromLong(Long.MAX_VALUE / 4 + 1), Int1088.fromLong(Long.MIN_VALUE / 4 - 1), Int1088.of(-1, 42), Int1088.of(0, -42), Int1088.MIN, Int1088.MAX
-        };
+                Int1088.ZERO, Int1088.fromLong(-17), Int1088.fromLong(Long.MAX_VALUE / 4), Int1088.fromLong(Long.MAX_VALUE / 4 + 1), Int1088.fromLong(Long.MIN_VALUE / 4 - 1), Int1088.of(-1, 42), Int1088.of(0, -42), Int1088.MIN, Int1088.MAX};
         for (Int1088 x : coordinates) {
             for (Int1088 z : coordinates) {
                 Int1088 bx = x.shiftLeftSaturated(2);
@@ -94,7 +98,7 @@ class ClimateSamplingScratchTest {
                         });
         var pool = Executors.newFixedThreadPool(4);
         try {
-            List<java.util.concurrent.Callable<Void>> tasks = new ArrayList<>();
+            List<Callable<Void>> tasks = new ArrayList<>();
             for (int thread = 0; thread < 4; ++thread) {
                 final int id = thread;
                 tasks.add(() -> {
@@ -144,20 +148,20 @@ class ClimateSamplingScratchTest {
 
     @Test
     void sectionFillPreservesResolverOrderAndSaturatedCoordinates() {
-        net.minecraft.SharedConstants.tryDetectVersion();
-        net.minecraft.server.Bootstrap.bootStrap();
-        var registry = net.minecraft.data.BuiltinRegistries.BIOME;
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+        var registry = BuiltinRegistries.BIOME;
         var biome = registry.getHolderOrThrow(Biomes.PLAINS);
         for (Int1088 base : new Int1088[] {Int1088.of(-2, 123), Int1088.MIN, Int1088.MAX}) {
-            var section = new net.minecraft.world.level.chunk.LevelChunkSection(-4, registry);
+            var section = new LevelChunkSection(-4, registry);
             int[] calls = {0};
             BiomeResolver resolver =
                     new BiomeResolver() {
-                        public net.minecraft.core.Holder<Biome> getNoiseBiome(long x, int y, long z, Climate.Sampler sampler) {
+                        public Holder<Biome> getNoiseBiome(long x, int y, long z, Climate.Sampler sampler) {
                             throw new AssertionError("Wide resolver dispatch must be retained");
                         }
 
-                        public net.minecraft.core.Holder<Biome> getNoiseBiome(Int1088 x, int y, Int1088 z, Climate.Sampler sampler) {
+                        public Holder<Biome> getNoiseBiome(Int1088 x, int y, Int1088 z, Climate.Sampler sampler) {
                             int call = calls[0]++;
                             assertEquals(base.addSaturated(call / 16), x);
                             assertEquals(-16 + (call / 4) % 4, y);
@@ -167,14 +171,16 @@ class ClimateSamplingScratchTest {
                     };
             section.fillBiomesFromNoise(resolver, Climate.empty(), base, base);
             assertEquals(64, calls[0]);
-            for (int x = 0; x < 4; ++x) for (int y = 0; y < 4; ++y) for (int z = 0; z < 4; ++z) assertEquals(biome, section.getNoiseBiome(x, y, z));
+            for (int x = 0; x < 4; ++x)
+                for (int y = 0; y < 4; ++y)
+                    for (int z = 0; z < 4; ++z) assertEquals(biome, section.getNoiseBiome(x, y, z));
         }
     }
 
     @Test
     void warmedDirectSamplingAndObjectSearchAvoidPerQueryAllocation() {
-        var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         Climate.Sampler sampler = sampler(DensityFunctions.constant(0.25));
         Climate.ParameterList<Integer> parameters = new Climate.ParameterList<>(List.of(Pair.of(Climate.parameters(0, 0, 0, 0, 0, 0, 0), 1), Pair.of(Climate.parameters(1, 1, 1, 1, 1, 1, 0), 2)));

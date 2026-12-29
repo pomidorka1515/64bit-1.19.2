@@ -1,5 +1,8 @@
 package net.minecraft.world.entity.projectile;
 
+import java.util.Optional;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -10,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.SectorClipper;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -18,17 +22,12 @@ import net.minecraft.world.phys.SectorPhysicsOrigin;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.Optional;
-import java.util.function.Predicate;
-
-import javax.annotation.Nullable;
-
 public final class ProjectileUtil {
     public static HitResult getHitResult(Entity projectile, Predicate<Entity> predicate) {
         Vec3 movement = projectile.getDeltaMovement();
         SectorVec3 exactStart = projectile.sectorPosition();
         SectorVec3 exactEnd = exactStart.add(movement.x, movement.y, movement.z);
-        HitResult blockHit = net.minecraft.world.level.SectorClipper.clip(projectile.level, exactStart, exactEnd, projectile, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE);
+        HitResult blockHit = SectorClipper.clip(projectile.level, exactStart, exactEnd, projectile, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE);
         SectorVec3 exactBlockHit = blockHit.getExactLocation();
         SectorVec3 rayEnd = blockHit.getType() == HitResult.Type.MISS || exactBlockHit == null ? exactEnd : exactBlockHit;
         EntityHitResult entityHit = getSectorEntityHitResult(projectile, exactStart, rayEnd, predicate, 1.0D);

@@ -3,16 +3,16 @@ package net.minecraft.world.level;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
-
-import org.junit.jupiter.api.Test;
-
+import com.sun.management.ThreadMXBean;
+import it.unimi.dsi.fastutil.HashCommon;
 import java.lang.management.ManagementFactory;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
+import org.junit.jupiter.api.Test;
 
 class ChunkPosMapTest {
     @Test
@@ -48,8 +48,8 @@ class ChunkPosMapTest {
     @Test
     void warmedRawProbesDoNotAllocate() {
         var bean = ManagementFactory.getThreadMXBean();
-        assumeTrue(bean instanceof com.sun.management.ThreadMXBean);
-        var allocations = (com.sun.management.ThreadMXBean) bean;
+        assumeTrue(bean instanceof ThreadMXBean);
+        var allocations = (ThreadMXBean) bean;
         assumeTrue(allocations.isThreadAllocatedMemorySupported());
         allocations.setThreadAllocatedMemoryEnabled(true);
         ChunkPosMap<Integer> map = new ChunkPosMap<>(256);
@@ -130,10 +130,10 @@ class ChunkPosMapTest {
         ChunkPosMap<String> map = new ChunkPosMap<>(4);
         ChunkPos first = new ChunkPos(Int1088.of(13L, 7L), Int1088.of(17L, -8L));
         ChunkPos second = null;
-        int bucket = it.unimi.dsi.fastutil.HashCommon.mix(first.hashCode()) & 7;
+        int bucket = HashCommon.mix(first.hashCode()) & 7;
         for (int i = 0; i < 1000; ++i) {
             ChunkPos candidate = new ChunkPos(i, 42);
-            if ((it.unimi.dsi.fastutil.HashCommon.mix(candidate.hashCode()) & 7) == bucket) {
+            if ((HashCommon.mix(candidate.hashCode()) & 7) == bucket) {
                 second = candidate;
                 break;
             }
@@ -168,11 +168,12 @@ class ChunkPosMapTest {
         ChunkPosMap<String> map = new ChunkPosMap<>(1);
         map.defaultReturnValue("missing");
         for (Int1088 coordinate : List.of(Int1088.MIN, Int1088.MAX, Int1088.fromLong(Long.MIN_VALUE),
-                Int1088.fromLong(Long.MAX_VALUE), Int1088.of(-1L, 7L), Int1088.of(0L, -8L),
-                Int1088.ONE.shiftLeftSaturated(160), Int1088.ONE.shiftLeftSaturated(1024))) {
+                     Int1088.fromLong(Long.MAX_VALUE), Int1088.of(-1L, 7L), Int1088.of(0L, -8L),
+                     Int1088.ONE.shiftLeftSaturated(160), Int1088.ONE.shiftLeftSaturated(1024))) {
             for (boolean mutable : new boolean[] {false, true}) {
                 BlockPos block = new BlockPos(coordinate, 64, coordinate.negate());
-                if (mutable) block = block.mutable();
+                if (mutable)
+                    block = block.mutable();
                 for (long offset : new long[] {0, 1, -1, 16, -16, 4096, Long.MIN_VALUE, Long.MAX_VALUE}) {
                     ChunkPos expected = new ChunkPos(block.offset(offset, 0, offset));
                     map.clear();
@@ -189,8 +190,8 @@ class ChunkPosMapTest {
     @Test
     void warmedWideOffsetMissesDoNotAllocate() {
         var bean = ManagementFactory.getThreadMXBean();
-        assumeTrue(bean instanceof com.sun.management.ThreadMXBean);
-        var allocations = (com.sun.management.ThreadMXBean) bean;
+        assumeTrue(bean instanceof ThreadMXBean);
+        var allocations = (ThreadMXBean) bean;
         assumeTrue(allocations.isThreadAllocatedMemorySupported());
         allocations.setThreadAllocatedMemoryEnabled(true);
         ChunkPosMap<Integer> map = new ChunkPosMap<>();
@@ -214,7 +215,9 @@ class ChunkPosMapTest {
 
     private static long wideOffsetLoop(ChunkPosMap<Integer> map, BlockPos block) {
         long misses = 0;
-        for (int i = 0; i < 100_000; ++i) if (map.getContaining(block, 4096, 4096) == null) ++misses;
+        for (int i = 0; i < 100_000; ++i)
+            if (map.getContaining(block, 4096, 4096) == null)
+                ++misses;
         return misses;
     }
 
@@ -261,7 +264,8 @@ class ChunkPosMapTest {
                 long[] words = new long[Int1088.LIMBS];
                 words[limb] = 1L;
                 Int1088 coordinate = Int1088.fromFixedLimbs(words);
-                if (sign < 0) coordinate = coordinate.negate();
+                if (sign < 0)
+                    coordinate = coordinate.negate();
                 for (ChunkPos key : List.of(new ChunkPos(coordinate, Int1088.ZERO), new ChunkPos(Int1088.ZERO, coordinate))) {
                     int value = expected.size();
                     assertNull(expected.put(key, value));
@@ -279,7 +283,8 @@ class ChunkPosMapTest {
             }
         }
         for (var entry : expected.entrySet()) {
-            if ((entry.getValue() & 1) == 0) map.remove(entry.getKey());
+            if ((entry.getValue() & 1) == 0)
+                map.remove(entry.getKey());
         }
         map.trim();
         for (var entry : expected.entrySet()) {

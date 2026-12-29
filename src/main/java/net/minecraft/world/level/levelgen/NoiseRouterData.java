@@ -1,5 +1,9 @@
 package net.minecraft.world.level.levelgen;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.data.BuiltinRegistries;
@@ -9,8 +13,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.synth.BlendedNoise;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
-
-import java.util.stream.Stream;
 
 public class NoiseRouterData {
     public static final float GLOBAL_OFFSET = -0.50375F;
@@ -216,9 +218,9 @@ public class NoiseRouterData {
         return DensityFunctions.max(densityfunction6, densityfunction5).clamp(-1.0D, 1.0D);
     }
 
-    static java.util.Map<String, DensityFunction> debugCaves(ResourceKey<DensityFunction> slopedCheese) {
+    static Map<String, DensityFunction> debugCaves(ResourceKey<DensityFunction> slopedCheese) {
         Registry<DensityFunction> registry = BuiltinRegistries.DENSITY_FUNCTION;
-        var nodes = new java.util.LinkedHashMap<String, DensityFunction>();
+        var nodes = new LinkedHashMap<String, DensityFunction>();
         DensityFunction sloped = getFunction(registry, slopedCheese);
         DensityFunction underground = underground(registry, sloped, nodes);
         nodes.put("underground", underground);
@@ -230,7 +232,7 @@ public class NoiseRouterData {
         return underground(p_224472_, p_224473_, null);
     }
 
-    private static DensityFunction underground(Registry<DensityFunction> p_224472_, DensityFunction p_224473_, @javax.annotation.Nullable java.util.Map<String, DensityFunction> debug) {
+    private static DensityFunction underground(Registry<DensityFunction> p_224472_, DensityFunction p_224473_, @Nullable Map<String, DensityFunction> debug) {
         DensityFunction densityfunction = getFunction(p_224472_, SPAGHETTI_2D);
         DensityFunction densityfunction1 = getFunction(p_224472_, SPAGHETTI_ROUGHNESS_FUNCTION);
         DensityFunction densityfunction2 = DensityFunctions.noise(getNoise(Noises.CAVE_LAYER), 8.0D);

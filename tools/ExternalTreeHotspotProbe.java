@@ -1,7 +1,8 @@
 package net.minecraft.client.renderer;
 
 import io.netty.buffer.Unpooled;
-
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.renderer.chunk.VisGraph;
 import net.minecraft.client.renderer.chunk.VisibilitySet;
@@ -23,9 +24,6 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
-
-import java.util.HashMap;
-import java.util.Map;
 
 /** Public 1.19.2 API counterparts of the fork's headless workloads. No wide-coordinate shims. */
 public final class ExternalTreeHotspotProbe extends HotspotMeasurement {
@@ -87,23 +85,24 @@ public final class ExternalTreeHotspotProbe extends HotspotMeasurement {
                                             }
                                             return sum;
                                         });
-                        if (allocating != reused) throw new AssertionError("Neighbor checksum mismatch");
+                        if (allocating != reused)
+                            throw new AssertionError("Neighbor checksum mismatch");
                     }
                     case "sections" ->
-                            measure(
-                                    label + " construct+contains",
-                                    () -> {
-                                        long sum = 0;
-                                        for (int i = 0; i < OPERATIONS; ++i) {
-                                            BlockPos p = positions[i & 1023];
-                                            SectionPos section = SectionPos.of(p);
-                                            if (section.x() != p.getX() >> 4 || section.y() != p.getY() >> 4 || section.z() != p.getZ() >> 4) {
-                                                throw new AssertionError("Section does not contain block");
-                                            }
-                                            sum += section.hashCode() + SectionPos.sectionRelativePos(p);
+                        measure(
+                                label + " construct+contains",
+                                () -> {
+                                    long sum = 0;
+                                    for (int i = 0; i < OPERATIONS; ++i) {
+                                        BlockPos p = positions[i & 1023];
+                                        SectionPos section = SectionPos.of(p);
+                                        if (section.x() != p.getX() >> 4 || section.y() != p.getY() >> 4 || section.z() != p.getZ() >> 4) {
+                                            throw new AssertionError("Section does not contain block");
                                         }
-                                        return sum;
-                                    });
+                                        sum += section.hashCode() + SectionPos.sectionRelativePos(p);
+                                    }
+                                    return sum;
+                                });
                     case "chunk-map" -> {
                         long expected =
                                 measure(
@@ -121,18 +120,21 @@ public final class ExternalTreeHotspotProbe extends HotspotMeasurement {
                                             for (int i = 0; i < OPERATIONS; ++i) sum += chunks.get(new ChunkPos(positions[i & 1023]));
                                             return sum;
                                         });
-                        if (actual != expected || actual != OPERATIONS) throw new AssertionError("Chunk lookup mismatch");
+                        if (actual != expected || actual != OPERATIONS)
+                            throw new AssertionError("Chunk lookup mismatch");
                         long misses =
                                 measure(
                                         label + " miss",
                                         () -> {
                                             long sum = 0;
                                             for (int i = 0; i < OPERATIONS; ++i) {
-                                                if (chunks.get(new ChunkPos(positions[i & 1023].offset(4096, 0, 4096))) == null) ++sum;
+                                                if (chunks.get(new ChunkPos(positions[i & 1023].offset(4096, 0, 4096))) == null)
+                                                    ++sum;
                                             }
                                             return sum;
                                         });
-                        if (misses != OPERATIONS) throw new AssertionError("Chunk miss mismatch");
+                        if (misses != OPERATIONS)
+                            throw new AssertionError("Chunk miss mismatch");
                     }
                 }
             }
@@ -183,14 +185,18 @@ public final class ExternalTreeHotspotProbe extends HotspotMeasurement {
                     "proto block bits=0 mutable=" + mutable,
                     () -> {
                         long sum = 0;
-                        for (int i = 0; i < OPERATIONS; ++i) if (chunk.getBlockState(queries[(i * 73) & 4095]) == stone) ++sum;
+                        for (int i = 0; i < OPERATIONS; ++i)
+                            if (chunk.getBlockState(queries[(i * 73) & 4095]) == stone)
+                                ++sum;
                         return sum;
                     });
             measure(
                     "proto fluid bits=0 mutable=" + mutable,
                     () -> {
                         long sum = 0;
-                        for (int i = 0; i < OPERATIONS; ++i) if (!chunk.getFluidState(queries[(i * 73) & 4095]).isEmpty()) ++sum;
+                        for (int i = 0; i < OPERATIONS; ++i)
+                            if (!chunk.getFluidState(queries[(i * 73) & 4095]).isEmpty())
+                                ++sum;
                         return sum;
                     });
         }
@@ -199,15 +205,14 @@ public final class ExternalTreeHotspotProbe extends HotspotMeasurement {
     private static void sections() {
         Bootstrap.bootStrap();
         BlockState[] palette = {
-            Blocks.AIR.defaultBlockState(),
-            Blocks.STONE.defaultBlockState(),
-            Blocks.WATER.defaultBlockState(),
-            Blocks.DIRT.defaultBlockState(),
-            Blocks.GRASS_BLOCK.defaultBlockState(),
-            Blocks.SAND.defaultBlockState(),
-            Blocks.GRAVEL.defaultBlockState(),
-            Blocks.OAK_LOG.defaultBlockState()
-        };
+                Blocks.AIR.defaultBlockState(),
+                Blocks.STONE.defaultBlockState(),
+                Blocks.WATER.defaultBlockState(),
+                Blocks.DIRT.defaultBlockState(),
+                Blocks.GRASS_BLOCK.defaultBlockState(),
+                Blocks.SAND.defaultBlockState(),
+                Blocks.GRAVEL.defaultBlockState(),
+                Blocks.OAK_LOG.defaultBlockState()};
         for (int size : new int[] {1, 2, 8}) {
             LevelChunkSection section = new LevelChunkSection(4, BuiltinRegistries.BIOME);
             for (int i = 0; i < 4096; ++i) section.setBlockState(i & 15, i >>> 8, (i >>> 4) & 15, palette[i % size]);
@@ -218,7 +223,8 @@ public final class ExternalTreeHotspotProbe extends HotspotMeasurement {
                             long sum = 0;
                             for (int i = 0; i < OPERATIONS; ++i) {
                                 int p = (scattered ? i * 73 : i) & 4095;
-                                if (!section.getBlockState(p & 15, p >>> 8, (p >>> 4) & 15).isAir()) ++sum;
+                                if (!section.getBlockState(p & 15, p >>> 8, (p >>> 4) & 15).isAir())
+                                    ++sum;
                             }
                             return sum;
                         });
@@ -229,7 +235,8 @@ public final class ExternalTreeHotspotProbe extends HotspotMeasurement {
                         long sum = 0;
                         for (int i = 0; i < OPERATIONS; ++i) {
                             int p = (i * 73) & 4095;
-                            if (!section.getFluidState(p & 15, p >>> 8, (p >>> 4) & 15).isEmpty()) ++sum;
+                            if (!section.getFluidState(p & 15, p >>> 8, (p >>> 4) & 15).isEmpty())
+                                ++sum;
                         }
                         return sum;
                     });
@@ -262,7 +269,8 @@ public final class ExternalTreeHotspotProbe extends HotspotMeasurement {
         }
         for (boolean empty : new boolean[] {true, false}) {
             DataLayer layer = new DataLayer();
-            if (!empty) for (int i = 0; i < 4096; ++i) layer.set(i & 15, i >>> 8, (i >>> 4) & 15, i & 15);
+            if (!empty)
+                for (int i = 0; i < 4096; ++i) layer.set(i & 15, i >>> 8, (i >>> 4) & 15, i & 15);
             measure(
                     "light nibble read empty=" + empty,
                     () -> {
@@ -303,7 +311,8 @@ public final class ExternalTreeHotspotProbe extends HotspotMeasurement {
                                         VisibilitySet visible = graph.resolve();
                                         for (Direction from : directions)
                                             for (Direction to : directions) {
-                                                if (visible.visibilityBetween(from, to)) ++sum;
+                                                if (visible.visibilityBetween(from, to))
+                                                    ++sum;
                                             }
                                     }
                                     return sum;
@@ -330,7 +339,8 @@ public final class ExternalTreeHotspotProbe extends HotspotMeasurement {
                             double z = (((i & 1023) >>> 5) - 16) * 0.25 + (shifted ? -0.625 : 0);
                             sum += noise.getValue(x, ((i & 127) - 64) * 0.125, z);
                         }
-                        if (!Double.isFinite(sum)) throw new AssertionError("Non-finite noise");
+                        if (!Double.isFinite(sum))
+                            throw new AssertionError("Non-finite noise");
                         return Double.doubleToLongBits(sum);
                     });
         }
@@ -342,7 +352,8 @@ public final class ExternalTreeHotspotProbe extends HotspotMeasurement {
             Object[] values = new Object[size];
             for (int i = 0; i < size; ++i) {
                 BlockPos block = new BlockPos(sign * 1024 + i * 73, (i & 383) - 64, -sign * 1024 - i * 37);
-                values[i] = mode.equals("blocks") ? block : mode.equals("chunk-packets") ? new ChunkPos(block) : SectionPos.of(block);
+                values[i] = mode.equals("blocks") ? block : mode.equals("chunk-packets") ? new ChunkPos(block)
+                                                                                         : SectionPos.of(block);
             }
             FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer(size * 288, size * 288));
             try {
@@ -351,10 +362,12 @@ public final class ExternalTreeHotspotProbe extends HotspotMeasurement {
                 long batchChecksum = 0;
                 for (Object value : values) {
                     Object decoded = read(buffer, mode);
-                    if (!decoded.equals(value)) throw new AssertionError("Coordinate round-trip mismatch");
+                    if (!decoded.equals(value))
+                        throw new AssertionError("Coordinate round-trip mismatch");
                     batchChecksum += decoded.hashCode();
                 }
-                if (buffer.isReadable()) throw new AssertionError("Unread coordinate bytes");
+                if (buffer.isReadable())
+                    throw new AssertionError("Unread coordinate bytes");
                 String label = "coordinate packet " + mode + " bits=0 sign=" + sign;
                 long written =
                         measure(
@@ -369,7 +382,8 @@ public final class ExternalTreeHotspotProbe extends HotspotMeasurement {
                                     }
                                     return sum;
                                 });
-                if (written != (long) encodedBytes * (count / size)) throw new AssertionError("Encoded length mismatch");
+                if (written != (long) encodedBytes * (count / size))
+                    throw new AssertionError("Encoded length mismatch");
                 long decoded =
                         measure(
                                 label + " decode+hash",
@@ -382,7 +396,8 @@ public final class ExternalTreeHotspotProbe extends HotspotMeasurement {
                                     }
                                     return sum;
                                 });
-                if (decoded != batchChecksum * (count / size)) throw new AssertionError("Decoded checksum mismatch");
+                if (decoded != batchChecksum * (count / size))
+                    throw new AssertionError("Decoded checksum mismatch");
             } finally {
                 buffer.release();
             }
@@ -390,9 +405,12 @@ public final class ExternalTreeHotspotProbe extends HotspotMeasurement {
     }
 
     private static void write(FriendlyByteBuf buffer, Object value) {
-        if (value instanceof BlockPos block) buffer.writeBlockPos(block);
-        else if (value instanceof ChunkPos chunk) buffer.writeChunkPos(chunk);
-        else buffer.writeSectionPos((SectionPos) value);
+        if (value instanceof BlockPos block)
+            buffer.writeBlockPos(block);
+        else if (value instanceof ChunkPos chunk)
+            buffer.writeChunkPos(chunk);
+        else
+            buffer.writeSectionPos((SectionPos) value);
     }
 
     private static Object read(FriendlyByteBuf buffer, String mode) {

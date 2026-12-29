@@ -6,7 +6,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockSourceImpl;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Position;
-
 import org.junit.jupiter.api.Test;
 
 class ExactPositionInterfaceTest {

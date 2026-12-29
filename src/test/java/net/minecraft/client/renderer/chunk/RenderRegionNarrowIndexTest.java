@@ -2,13 +2,11 @@ package net.minecraft.client.renderer.chunk;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
-
-import org.junit.jupiter.api.Test;
-
 import java.math.BigInteger;
 import java.util.Random;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
+import org.junit.jupiter.api.Test;
 
 class RenderRegionNarrowIndexTest {
     @Test

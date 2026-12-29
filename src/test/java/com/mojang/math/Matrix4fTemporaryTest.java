@@ -5,19 +5,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-
-import org.junit.jupiter.api.Test;
-
-import java.nio.FloatBuffer;
+import com.sun.management.ThreadMXBean;
 import java.lang.management.ManagementFactory;
+import java.nio.FloatBuffer;
 import java.util.Random;
+import org.junit.jupiter.api.Test;
 
 class Matrix4fTemporaryTest {
     private static volatile boolean result;
     private static final float[] SPECIAL = {
-        0.0F, -0.0F, 1.0F, -1.0F, Float.MIN_VALUE, -Float.MIN_VALUE,
-        Float.MIN_NORMAL, Float.MAX_VALUE, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY, Float.NaN
-    };
+            0.0F, -0.0F, 1.0F, -1.0F, Float.MIN_VALUE, -Float.MIN_VALUE,
+            Float.MIN_NORMAL, Float.MAX_VALUE, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY, Float.NaN};
 
     private static float sample(Random random, int iteration) {
         return switch (iteration % 3) {
@@ -142,10 +140,11 @@ class Matrix4fTemporaryTest {
 
     @Test
     void warmedDirectMathDoesNotAllocate() {
-        assumeTrue(ManagementFactory.getThreadMXBean() instanceof com.sun.management.ThreadMXBean);
-        com.sun.management.ThreadMXBean bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
+        assumeTrue(ManagementFactory.getThreadMXBean() instanceof ThreadMXBean);
+        ThreadMXBean bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
         assumeTrue(bean.isThreadAllocatedMemorySupported());
-        if (!bean.isThreadAllocatedMemoryEnabled()) bean.setThreadAllocatedMemoryEnabled(true);
+        if (!bean.isThreadAllocatedMemoryEnabled())
+            bean.setThreadAllocatedMemoryEnabled(true);
         Matrix4f matrix = new Matrix4f();
         for (int i = 0; i < 100000; ++i) exerciseDirectMath(matrix);
         long thread = Thread.currentThread().getId();

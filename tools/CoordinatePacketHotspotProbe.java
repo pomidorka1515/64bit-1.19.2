@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer;
 
 import io.netty.buffer.Unpooled;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
@@ -36,11 +35,14 @@ public final class CoordinatePacketHotspotProbe {
                     long batchChecksum = 0;
                     for (int i = 0; i < SIZE; ++i) {
                         Object decoded = read(buffer, mode);
-                        Object expected = mode.equals("blocks") ? blocks[i] : mode.equals("chunks") ? chunks[i] : sections[i];
-                        if (!decoded.equals(expected)) throw new AssertionError("Coordinate round-trip mismatch");
+                        Object expected = mode.equals("blocks") ? blocks[i] : mode.equals("chunks") ? chunks[i]
+                                                                                                    : sections[i];
+                        if (!decoded.equals(expected))
+                            throw new AssertionError("Coordinate round-trip mismatch");
                         batchChecksum += decoded.hashCode();
                     }
-                    if (buffer.isReadable()) throw new AssertionError("Unread coordinate bytes");
+                    if (buffer.isReadable())
+                        throw new AssertionError("Unread coordinate bytes");
                     String label = "coordinate packet " + mode + " bits=" + bits + " sign=" + sign;
                     long written =
                             ClientHotspotPerformanceProbe.measure(
@@ -55,7 +57,8 @@ public final class CoordinatePacketHotspotProbe {
                                         }
                                         return sum;
                                     });
-                    if (written != (long) encodedBytes * (COUNT / SIZE)) throw new AssertionError("Encoded length mismatch");
+                    if (written != (long) encodedBytes * (COUNT / SIZE))
+                        throw new AssertionError("Encoded length mismatch");
                     long decoded =
                             ClientHotspotPerformanceProbe.measure(
                                     label + " decode+hash",
@@ -68,7 +71,8 @@ public final class CoordinatePacketHotspotProbe {
                                         }
                                         return sum;
                                     });
-                    if (decoded != batchChecksum * (COUNT / SIZE)) throw new AssertionError("Decoded checksum mismatch");
+                    if (decoded != batchChecksum * (COUNT / SIZE))
+                        throw new AssertionError("Decoded checksum mismatch");
                 } finally {
                     buffer.release();
                 }

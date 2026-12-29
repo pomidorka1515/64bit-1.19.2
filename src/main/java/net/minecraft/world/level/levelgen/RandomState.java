@@ -1,20 +1,21 @@
 package net.minecraft.world.level.levelgen;
 
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.levelgen.synth.BlendedNoise;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
-
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 
 public final class RandomState {
     final PositionalRandomFactory random;
@@ -121,14 +122,14 @@ public final class RandomState {
     }
 
     synchronized DensityFunction debugFunction(ResourceKey<DensityFunction> key) {
-        return this.debugFunctions.computeIfAbsent(key, k -> net.minecraft.data.BuiltinRegistries.DENSITY_FUNCTION.getOrThrow(k).mapAll(this.debugWiring));
+        return this.debugFunctions.computeIfAbsent(key, k -> BuiltinRegistries.DENSITY_FUNCTION.getOrThrow(k).mapAll(this.debugWiring));
     }
 
     synchronized Map<String, DensityFunction> debugCaves(ResourceKey<DensityFunction> slopedCheese) {
         return this.debugCaveFunctions.computeIfAbsent(
                 slopedCheese,
                 k -> {
-                    Map<String, DensityFunction> wired = new java.util.LinkedHashMap<>();
+                    Map<String, DensityFunction> wired = new LinkedHashMap<>();
                     NoiseRouterData.debugCaves(k).forEach((name, function) -> wired.put(name, function.mapAll(this.debugWiring)));
                     return Map.copyOf(wired);
                 });

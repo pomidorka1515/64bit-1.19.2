@@ -3,6 +3,7 @@ package net.minecraft.world.entity.ai.goal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.phys.SectorVec3;
 
 public class TryFindWaterGoal extends Goal {
     private final PathfinderMob mob;
@@ -26,7 +27,7 @@ public class TryFindWaterGoal extends Goal {
         }
 
         if (blockpos != null) {
-            this.mob.getMoveControl().setWantedPosition(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.0D, (double) blockpos.getY(), blockpos.getZ(), 0.0D), 1.0D);
+            this.mob.getMoveControl().setWantedPosition(SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.0D, (double) blockpos.getY(), blockpos.getZ(), 0.0D), 1.0D);
         }
     }
 }

@@ -2,13 +2,13 @@ package net.minecraft.world.level.pathfinder;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.BlockGetter;
-
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
-
-import java.lang.management.ManagementFactory;
 
 class WalkNodeAllocationTest {
     private static volatile Object sink;
@@ -44,8 +44,8 @@ class WalkNodeAllocationTest {
 
     @Test
     void cacheHitsAllocateNeitherImmutableNorMutablePositions() {
-        var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         Evaluator evaluator = new Evaluator();
         Int1088 wide = Int1088.ONE.shiftLeftSaturated(1024);

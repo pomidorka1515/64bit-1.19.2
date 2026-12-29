@@ -1,7 +1,7 @@
 package net.minecraft.world.entity.boss.enderdragon.phases;
 
 import com.mojang.logging.LogUtils;
-
+import javax.annotation.Nullable;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -10,18 +10,16 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.DragonFireball;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
 import org.slf4j.Logger;
-
-import javax.annotation.Nullable;
 
 public class DragonStrafePlayerPhase extends AbstractDragonPhaseInstance {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int FIREBALL_CHARGE_AMOUNT = 5;
     private int fireballCharge;
     @Nullable private Path currentPath;
-    @Nullable private net.minecraft.world.phys.SectorVec3 targetLocation;
+    @Nullable private SectorVec3 targetLocation;
     @Nullable private LivingEntity attackTarget;
     private boolean holdingPatternClockwise;
 
@@ -60,7 +58,7 @@ public class DragonStrafePlayerPhase extends AbstractDragonPhaseInstance {
                         double d14 = 1.0D;
                         Vec3 vec32 = this.dragon.getViewVector(1.0F);
                         double d7 = this.dragon.head.getY(0.5D) + 0.5D;
-                        net.minecraft.world.phys.SectorVec3 launch = this.dragon.head.sectorPosition().withY(d7).add(-vec32.x, 0.0D, -vec32.z);
+                        SectorVec3 launch = this.dragon.head.sectorPosition().withY(d7).add(-vec32.x, 0.0D, -vec32.z);
                         double d9 = this.attackTarget.sectorPosition().relativeX(launch);
                         double d10 = this.attackTarget.getY(0.5D) - d7;
                         double d11 = this.attackTarget.sectorPosition().relativeZ(launch);
@@ -134,7 +132,7 @@ public class DragonStrafePlayerPhase extends AbstractDragonPhaseInstance {
                 d1 = (double) ((float) vec3i.getY() + this.dragon.getRandom().nextFloat() * 20.0F);
             } while (d1 < (double) vec3i.getY());
 
-            this.targetLocation = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(vec3i.getX(), 0.0D, d1, vec3i.getZ(), 0.0D);
+            this.targetLocation = SectorVec3.fromBlockAndFraction(vec3i.getX(), 0.0D, d1, vec3i.getZ(), 0.0D);
         }
     }
 
@@ -151,7 +149,7 @@ public class DragonStrafePlayerPhase extends AbstractDragonPhaseInstance {
         int j = this.dragon.findClosestNode(this.attackTarget.sectorPosition());
         var k = this.attackTarget.getBlockX();
         var l = this.attackTarget.getBlockZ();
-        net.minecraft.world.phys.SectorVec3 blockTarget = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(k, 0.0D, this.attackTarget.getY(), l, 0.0D);
+        SectorVec3 blockTarget = SectorVec3.fromBlockAndFraction(k, 0.0D, this.attackTarget.getY(), l, 0.0D);
         double d0 = blockTarget.relativeX(this.dragon.sectorPosition());
         double d1 = blockTarget.relativeZ(this.dragon.sectorPosition());
         double d2 = Math.sqrt(d0 * d0 + d1 * d1);
@@ -170,7 +168,7 @@ public class DragonStrafePlayerPhase extends AbstractDragonPhaseInstance {
         return this.targetLocation == null ? null : this.targetLocation.toExactVec3();
     }
 
-    public net.minecraft.world.phys.SectorVec3 getExactFlyTargetLocation() {
+    public SectorVec3 getExactFlyTargetLocation() {
         return this.targetLocation;
     }
 

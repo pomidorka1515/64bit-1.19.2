@@ -7,16 +7,6 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
-import net.minecraft.core.Int1088Math;
-import net.minecraft.core.QuartPos;
-import net.minecraft.util.ExtraCodecs;
-import net.minecraft.util.Mth;
-import net.minecraft.world.level.levelgen.DensityFunction;
-import net.minecraft.world.level.levelgen.DensityFunctions;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -24,8 +14,16 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
-
 import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
+import net.minecraft.core.Int1088Math;
+import net.minecraft.core.QuartPos;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.WorldBounds;
+import net.minecraft.world.level.levelgen.DensityFunction;
+import net.minecraft.world.level.levelgen.DensityFunctions;
 
 public class Climate {
     private static final boolean DEBUG_SLOW_BIOME_SEARCH = false;
@@ -696,8 +694,8 @@ public class Climate {
             BlockPos blockpos = this.result.location();
 
             while (f1 <= pMax) {
-                Int1088 i = net.minecraft.world.level.WorldBounds.addBlockOffset(blockpos.getX(), (int) (Math.sin((double) f) * (double) f1));
-                Int1088 j = net.minecraft.world.level.WorldBounds.addBlockOffset(blockpos.getZ(), (int) (Math.cos((double) f) * (double) f1));
+                Int1088 i = WorldBounds.addBlockOffset(blockpos.getX(), (int) (Math.sin((double) f) * (double) f1));
+                Int1088 j = WorldBounds.addBlockOffset(blockpos.getZ(), (int) (Math.cos((double) f) * (double) f1));
                 Climate.SpawnFinder.Result climate$spawnfinder$result = getSpawnPositionAndFitness(pPoint, pSampler, i, j);
                 if (climate$spawnfinder$result.fitness() < this.result.fitness()) {
                     this.result = climate$spawnfinder$result;
@@ -713,8 +711,8 @@ public class Climate {
 
         private static Climate.SpawnFinder.Result getSpawnPositionAndFitness(List<Climate.ParameterPoint> pPoints, Climate.Sampler pSampler, Int1088 pX, Int1088 pZ) {
             double d0 = Mth.square(2500.0D);
-            double x = net.minecraft.world.level.WorldBounds.signedDifference(pX, Int1088.ZERO);
-            double z = net.minecraft.world.level.WorldBounds.signedDifference(pZ, Int1088.ZERO);
+            double x = WorldBounds.signedDifference(pX, Int1088.ZERO);
+            double z = WorldBounds.signedDifference(pZ, Int1088.ZERO);
             long j = (long) ((double) Mth.square(10000.0F) * Math.pow((Mth.square(x) + Mth.square(z)) / d0, 2.0D));
             Climate.TargetPoint climate$targetpoint = pSampler.sample(pX.shiftRight(2), 0, pZ.shiftRight(2));
             Climate.TargetPoint climate$targetpoint1 =

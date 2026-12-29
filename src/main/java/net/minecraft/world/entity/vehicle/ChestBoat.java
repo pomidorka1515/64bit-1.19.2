@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.vehicle;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -21,8 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.phys.SectorVec3;
 
 public class ChestBoat extends Boat implements HasCustomInventoryScreen, ContainerEntity {
     private static final int CONTAINER_SIZE = 27;
@@ -36,12 +36,12 @@ public class ChestBoat extends Boat implements HasCustomInventoryScreen, Contain
 
     public ChestBoat(Level pLevel, double pX, double pY, double pZ) {
         this(EntityType.CHEST_BOAT, pLevel);
-        this.applyExactPosition(net.minecraft.world.phys.SectorVec3.fromApproximate(pX, pY, pZ));
+        this.applyExactPosition(SectorVec3.fromApproximate(pX, pY, pZ));
         this.setOldPosAndRot();
     }
 
     /** Creates a chest boat at an exact split-coordinate position. */
-    public ChestBoat(Level level, net.minecraft.world.phys.SectorVec3 position) {
+    public ChestBoat(Level level, SectorVec3 position) {
         this(EntityType.CHEST_BOAT, level);
         this.applyExactPosition(position);
         this.setOldPosAndRot();

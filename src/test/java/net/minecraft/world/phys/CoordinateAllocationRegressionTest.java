@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
-
 import org.junit.jupiter.api.Test;
 
 class CoordinateAllocationRegressionTest {

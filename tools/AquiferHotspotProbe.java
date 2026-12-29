@@ -52,14 +52,18 @@ public final class AquiferHotspotProbe {
                             }
                 }
                 long expected = mode == GeneratorMode.PATCHED ? 2563513346468366964L : -6061001231969750482L;
-                if (hash != expected) throw new AssertionError("Aquifer baseline mismatch: " + mode + " " + hash);
+                if (hash != expected)
+                    throw new AssertionError("Aquifer baseline mismatch: " + mode + " " + hash);
             }
         }
     }
 
     private static long accumulate(long hash, Aquifer aquifer, DensityFunction.FunctionContext point, double density) {
         var state = aquifer.computeSubstance(point, density);
-        int value = state == null ? 0 : state.isAir() ? 1 : state.is(Blocks.WATER) ? 2 : state.is(Blocks.LAVA) ? 3 : 4;
+        int value = state == null ? 0 : state.isAir() ? 1
+                : state.is(Blocks.WATER)              ? 2
+                : state.is(Blocks.LAVA)               ? 3
+                                                      : 4;
         return hash * 31 + value * 2 + (aquifer.shouldScheduleFluidUpdate() ? 1 : 0);
     }
 
@@ -88,20 +92,21 @@ public final class AquiferHotspotProbe {
         Aquifer create() {
             var chunk =
                     underground
-                            ? new NoiseChunk(4, random, origin, origin, settings.noiseSettings(), DensityFunctions.BeardifierMarker.INSTANCE, settings, picker, Blender.empty()) {
-                                @Override
-                                public int preliminarySurfaceLevel(Int1088 x, Int1088 z) {
-                                    return 200;
-                                }
-                            }
-                            : new NoiseChunk(4, random, origin, origin, settings.noiseSettings(), DensityFunctions.BeardifierMarker.INSTANCE, settings, picker, Blender.empty());
+                    ? new NoiseChunk(4, random, origin, origin, settings.noiseSettings(), DensityFunctions.BeardifierMarker.INSTANCE, settings, picker, Blender.empty()) {
+                          @Override
+                          public int preliminarySurfaceLevel(Int1088 x, Int1088 z) {
+                              return 200;
+                          }
+                      }
+                    : new NoiseChunk(4, random, origin, origin, settings.noiseSettings(), DensityFunctions.BeardifierMarker.INSTANCE, settings, picker, Blender.empty());
             return new Aquifer.NoiseBasedAquifer(chunk, new ChunkPos(origin.shiftRight(4), origin.shiftRight(4)), random.router(), random.aquiferRandom(), -64, 384, picker);
         }
 
         long run(Aquifer aquifer) {
             long hash = 1;
             for (int i = 0; i < points.length; ++i) {
-                hash = accumulate(hash, aquifer, points[i], (i & 7) == 0 ? 0.1 : (i & 1) == 0 ? -0.01 : -1);
+                hash = accumulate(hash, aquifer, points[i], (i & 7) == 0 ? 0.1 : (i & 1) == 0 ? -0.01
+                                                                                              : -1);
             }
             return hash;
         }

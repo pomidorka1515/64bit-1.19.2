@@ -1,7 +1,11 @@
 package net.minecraft.client.particle;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-
+import com.mojang.math.Vector3f;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Supplier;
+import javax.annotation.Nullable;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -11,6 +15,7 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.SectorAABB;
 import net.minecraft.world.phys.SectorPhysicsOrigin;
@@ -18,12 +23,6 @@ import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Supplier;
-
-import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public abstract class Particle {
@@ -47,7 +46,7 @@ public abstract class Particle {
     private double cachedOldX, cachedOldY, cachedOldZ;
     private BlockPos.MutableBlockPos queryPosition;
     private BlockPos cachedBlockPosition;
-    private com.mojang.math.Vector3f renderPosition;
+    private Vector3f renderPosition;
     protected double xo;
     protected double yo;
     protected double zo;
@@ -235,8 +234,8 @@ public abstract class Particle {
     }
 
     /** Borrowed render-only float coordinates, consumed before rendering another particle. */
-    protected final com.mojang.math.Vector3f cameraRelativeRenderPosition(Camera camera, float partialTick) {
-        if (this.renderPosition == null) this.renderPosition = new com.mojang.math.Vector3f();
+    protected final Vector3f cameraRelativeRenderPosition(Camera camera, float partialTick) {
+        if (this.renderPosition == null) this.renderPosition = new Vector3f();
         if (partialTick < 0 || partialTick > 1 || !Float.isFinite(partialTick)) {
             Vec3 relative = this.cameraRelativePosition(camera, partialTick);
             this.renderPosition.set((float) relative.x, (float) relative.y, (float) relative.z);
@@ -261,12 +260,12 @@ public abstract class Particle {
 
     /** Finds a nearby player using exact split-coordinate distance. */
     @Nullable
-    protected final net.minecraft.world.entity.player.Player nearestPlayerWithin(double radius) {
+    protected final Player nearestPlayerWithin(double radius) {
         double radiusSqr = radius * radius;
-        net.minecraft.world.entity.player.Player nearest = null;
+        Player nearest = null;
         double nearestDistance = radiusSqr;
         SectorVec3 position = this.exactPosition();
-        for (net.minecraft.world.entity.player.Player player : this.level.players()) {
+        for (Player player : this.level.players()) {
             if (!player.isSpectator()) {
                 double distance = player.exactPositionDistanceToSqr(position);
                 if (distance < nearestDistance) {

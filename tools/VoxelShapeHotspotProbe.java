@@ -22,14 +22,18 @@ public final class VoxelShapeHotspotProbe {
                 "shape mergedFaceOccludes mixed",
                 () -> {
                     long sum = 0;
-                    for (int i = 0; i < count; ++i) if (Shapes.mergedFaceOccludes(shapes[i % 5], shapes[(i / 5) % 5], directions[i % 6])) ++sum;
+                    for (int i = 0; i < count; ++i)
+                        if (Shapes.mergedFaceOccludes(shapes[i % 5], shapes[(i / 5) % 5], directions[i % 6]))
+                            ++sum;
                     return sum;
                 });
         HotspotMeasurement.measure(
                 "shape joinIsNotEmpty AND mixed",
                 () -> {
                     long sum = 0;
-                    for (int i = 0; i < count; ++i) if (Shapes.joinIsNotEmpty(shapes[i % 5], shapes[(i / 5) % 5], BooleanOp.AND)) ++sum;
+                    for (int i = 0; i < count; ++i)
+                        if (Shapes.joinIsNotEmpty(shapes[i % 5], shapes[(i / 5) % 5], BooleanOp.AND))
+                            ++sum;
                     return sum;
                 });
         HotspotMeasurement.measure(

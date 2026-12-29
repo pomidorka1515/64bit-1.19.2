@@ -2,18 +2,16 @@ package net.minecraft.world.level.pathfinder;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
-
+import java.util.List;
+import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.ExactVec3;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.List;
-import java.util.Set;
-
-import javax.annotation.Nullable;
 
 public class Path {
     private final List<Node> nodes;
@@ -76,7 +74,7 @@ public class Path {
     }
 
     public Vec3 getEntityPosAtNode(Entity pEntity, int pIndex) {
-        return new net.minecraft.world.phys.ExactVec3(this.getExactEntityPosAtNode(pEntity, pIndex));
+        return new ExactVec3(this.getExactEntityPosAtNode(pEntity, pIndex));
     }
 
     public SectorVec3 getExactEntityPosAtNode(Entity entity, int index) {

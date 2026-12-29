@@ -2,16 +2,21 @@ package net.minecraft.world.phys;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.netty.buffer.Unpooled;
 import net.minecraft.SharedConstants;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientboundPlayerLookAtPacket;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
-
+import net.minecraft.world.level.gameevent.EntityPositionSource;
+import net.minecraft.world.level.portal.PortalInfo;
 import org.junit.jupiter.api.Test;
 
 class SectorEntityCoordinatesTest {
@@ -51,11 +56,11 @@ class SectorEntityCoordinatesTest {
         SectorVec3 origin = SectorVec3.fromBlockAndFraction(Int1088.MAX.subtract(Int1088.fromLong(4L)), 0.25D, 10.0D, Int1088.MIN.add(Int1088.fromLong(4L)), 0.5D);
         entity.applyExactPosition(origin);
         SectorVec3 target = origin.add(0.5D, 0.0D, 0.0D);
-        net.minecraft.commands.arguments.EntityAnchorArgument.Anchor anchor = net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.FEET;
-        net.minecraft.network.FriendlyByteBuf buffer = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+        EntityAnchorArgument.Anchor anchor = EntityAnchorArgument.Anchor.FEET;
+        FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
         try {
-            new net.minecraft.network.protocol.game.ClientboundPlayerLookAtPacket(anchor, target).write(buffer);
-            var decoded = new net.minecraft.network.protocol.game.ClientboundPlayerLookAtPacket(buffer);
+            new ClientboundPlayerLookAtPacket(anchor, target).write(buffer);
+            var decoded = new ClientboundPlayerLookAtPacket(buffer);
             assertEquals(target, decoded.getExactPosition(null));
             assertEquals(0, buffer.readableBytes());
             entity.lookAt(decoded.getFromAnchor(), decoded.getExactPosition(null));
@@ -84,11 +89,11 @@ class SectorEntityCoordinatesTest {
         Int1088 x = Int1088.MAX.subtract(Int1088.fromLong(2L));
         Int1088 z = Int1088.MIN.add(Int1088.fromLong(2L));
         SectorVec3 destination = SectorVec3.fromBlockAndFraction(x, 0.5D, 64.0D, z, 0.25D);
-        net.minecraft.world.level.portal.PortalInfo portal = new net.minecraft.world.level.portal.PortalInfo(destination, Vec3.ZERO, 90.0F, 0.0F);
+        PortalInfo portal = new PortalInfo(destination, Vec3.ZERO, 90.0F, 0.0F);
         assertEquals(destination, portal.exactPos);
         assertEquals(new BlockPos(x, 64, z), portal.exactPos.blockPosition());
         assertEquals(destination, ExactVec3.position(portal.pos));
-        assertEquals(destination, new net.minecraft.world.level.portal.PortalInfo(portal.pos, Vec3.ZERO, 0.0F, 0.0F).exactPos);
+        assertEquals(destination, new PortalInfo(portal.pos, Vec3.ZERO, 0.0F, 0.0F).exactPos);
     }
 
     @Test
@@ -105,7 +110,7 @@ class SectorEntityCoordinatesTest {
             assertEquals(entity.exactPosition(), ExactVec3.position(hit.getLocation()));
             assertEquals(0.0D, hit.distanceTo(entity));
             assertEquals(0.0625D, new EntityHitResult(entity, entity.exactPosition().add(0.25D, 0.0D, 0.0D)).distanceTo(entity));
-            assertEquals(entity.exactPosition().add(0.0D, 0.5D, 0.0D), new net.minecraft.world.level.gameevent.EntityPositionSource(entity, 0.5F).exactPosition(null).orElseThrow());
+            assertEquals(entity.exactPosition().add(0.0D, 0.5D, 0.0D), new EntityPositionSource(entity, 0.5F).exactPosition(null).orElseThrow());
         }
     }
 

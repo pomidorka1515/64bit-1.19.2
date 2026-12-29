@@ -4,7 +4,15 @@ import com.google.common.collect.Lists;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -19,20 +27,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
-import java.util.concurrent.CompletableFuture;
-import java.util.stream.Stream;
-
-import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class ClientSuggestionProvider implements SharedSuggestionProvider {
@@ -133,7 +131,7 @@ public class ClientSuggestionProvider implements SharedSuggestionProvider {
     public Collection<SharedSuggestionProvider.TextCoordinates> getAbsoluteCoordinates() {
         HitResult hitresult = this.minecraft.hitResult;
         if (hitresult != null && hitresult.getType() == HitResult.Type.BLOCK) {
-            net.minecraft.world.phys.SectorVec3 position = ((BlockHitResult) hitresult).getExactLocation();
+            SectorVec3 position = ((BlockHitResult) hitresult).getExactLocation();
             if (position == null) {
                 Vec3 legacy = hitresult.getLocation();
                 return Collections.singleton(new SharedSuggestionProvider.TextCoordinates(prettyPrint(legacy.x), prettyPrint(legacy.y), prettyPrint(legacy.z)));

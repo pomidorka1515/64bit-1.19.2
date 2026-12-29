@@ -2,6 +2,9 @@ package net.minecraft.client.renderer.debug;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.math.BigInteger;
+import java.util.Optional;
+import java.util.UUID;
 import net.minecraft.client.renderer.CameraRelativePosition;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
@@ -11,12 +14,7 @@ import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.level.gameevent.PositionSourceType;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
 import org.junit.jupiter.api.Test;
-
-import java.math.BigInteger;
-import java.util.Optional;
-import java.util.UUID;
 
 class DebugCoordinatesInt1088Test {
     @Test

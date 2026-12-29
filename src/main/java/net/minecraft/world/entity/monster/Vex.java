@@ -1,7 +1,10 @@
 package net.minecraft.world.entity.monster;
 
+import java.util.EnumSet;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -35,11 +38,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.EnumSet;
-
-import javax.annotation.Nullable;
 
 public class Vex extends Monster {
     public static final float FLAP_DEGREES_PER_TICK = 45.836624F;
@@ -101,7 +101,7 @@ public class Vex extends Monster {
     public void readAdditionalSaveData(CompoundTag pCompound) {
         super.readAdditionalSaveData(pCompound);
         if (pCompound.contains("BoundX") || pCompound.contains("BoundY") || pCompound.contains("BoundZ")) {
-            this.boundOrigin = new BlockPos(net.minecraft.nbt.NbtUtils.readInt1088(pCompound, "BoundX"), pCompound.getInt("BoundY"), net.minecraft.nbt.NbtUtils.readInt1088(pCompound, "BoundZ"));
+            this.boundOrigin = new BlockPos(NbtUtils.readInt1088(pCompound, "BoundX"), pCompound.getInt("BoundY"), NbtUtils.readInt1088(pCompound, "BoundZ"));
         }
 
         if (pCompound.contains("LifeTicks")) {
@@ -112,9 +112,9 @@ public class Vex extends Monster {
     public void addAdditionalSaveData(CompoundTag pCompound) {
         super.addAdditionalSaveData(pCompound);
         if (this.boundOrigin != null) {
-            net.minecraft.nbt.NbtUtils.writeInt1088(pCompound, "BoundX", this.boundOrigin.getX());
+            NbtUtils.writeInt1088(pCompound, "BoundX", this.boundOrigin.getX());
             pCompound.putInt("BoundY", this.boundOrigin.getY());
-            net.minecraft.nbt.NbtUtils.writeInt1088(pCompound, "BoundZ", this.boundOrigin.getZ());
+            NbtUtils.writeInt1088(pCompound, "BoundZ", this.boundOrigin.getZ());
         }
 
         if (this.hasLimitedLife) {
@@ -319,7 +319,7 @@ public class Vex extends Monster {
             for (int i = 0; i < 3; ++i) {
                 BlockPos blockpos1 = blockpos.offset(Vex.this.random.nextInt(15) - 7, Vex.this.random.nextInt(11) - 5, Vex.this.random.nextInt(15) - 7);
                 if (Vex.this.level.isEmptyBlock(blockpos1)) {
-                    net.minecraft.world.phys.SectorVec3 target = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos1.getX(), 0.5D, (double) blockpos1.getY() + 0.5D, blockpos1.getZ(), 0.5D);
+                    SectorVec3 target = SectorVec3.fromBlockAndFraction(blockpos1.getX(), 0.5D, (double) blockpos1.getY() + 0.5D, blockpos1.getZ(), 0.5D);
                     Vex.this.moveControl.setWantedPosition(target, 0.25D);
                     if (Vex.this.getTarget() == null) {
                         Vex.this.getLookControl().setLookAtExact(target, 180.0F, 20.0F);

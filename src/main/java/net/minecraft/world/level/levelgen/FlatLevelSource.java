@@ -2,9 +2,12 @@ package net.minecraft.world.level.levelgen;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -19,10 +22,6 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
-
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
 
 public class FlatLevelSource extends ChunkGenerator {
     public static final Codec<FlatLevelSource> CODEC =
@@ -74,7 +73,7 @@ public class FlatLevelSource extends ChunkGenerator {
         return CompletableFuture.completedFuture(pChunk);
     }
 
-    public int getBaseHeight(net.minecraft.core.Int1088 pX, net.minecraft.core.Int1088 pZ, Heightmap.Types pType, LevelHeightAccessor pLevel, RandomState pRandom) {
+    public int getBaseHeight(Int1088 pX, Int1088 pZ, Heightmap.Types pType, LevelHeightAccessor pLevel, RandomState pRandom) {
         List<BlockState> list = this.settings.getLayers();
 
         for (int i = Math.min(list.size(), pLevel.getMaxBuildHeight()) - 1; i >= 0; --i) {
@@ -87,7 +86,7 @@ public class FlatLevelSource extends ChunkGenerator {
         return pLevel.getMinBuildHeight();
     }
 
-    public NoiseColumn getBaseColumn(net.minecraft.core.Int1088 pX, net.minecraft.core.Int1088 pZ, LevelHeightAccessor pHeight, RandomState pRandom) {
+    public NoiseColumn getBaseColumn(Int1088 pX, Int1088 pZ, LevelHeightAccessor pHeight, RandomState pRandom) {
         return new NoiseColumn(
                 pHeight.getMinBuildHeight(),
                 this.settings.getLayers().stream()

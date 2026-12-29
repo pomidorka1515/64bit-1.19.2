@@ -1,6 +1,9 @@
 package net.minecraft.world.entity.npc;
 
+import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -19,12 +22,9 @@ import net.minecraft.world.level.CustomSpawner;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.NaturalSpawner;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.ServerLevelData;
-
-import java.util.Optional;
-
-import javax.annotation.Nullable;
 
 public class WanderingTraderSpawner implements CustomSpawner {
     private static final int DEFAULT_TICK_DELAY = 1200;
@@ -146,8 +146,8 @@ public class WanderingTraderSpawner implements CustomSpawner {
         BlockPos blockpos = null;
 
         for (int i = 0; i < 10; ++i) {
-            net.minecraft.core.Int1088 j = net.minecraft.world.level.WorldBounds.addBlockOffset(pPos.getX(), this.random.nextInt(pMaxDistance * 2) - pMaxDistance);
-            net.minecraft.core.Int1088 k = net.minecraft.world.level.WorldBounds.addBlockOffset(pPos.getZ(), this.random.nextInt(pMaxDistance * 2) - pMaxDistance);
+            Int1088 j = WorldBounds.addBlockOffset(pPos.getX(), this.random.nextInt(pMaxDistance * 2) - pMaxDistance);
+            Int1088 k = WorldBounds.addBlockOffset(pPos.getZ(), this.random.nextInt(pMaxDistance * 2) - pMaxDistance);
             int l = pLevel.getHeight(Heightmap.Types.WORLD_SURFACE, j, k);
             BlockPos blockpos1 = new BlockPos(j, l, k);
             if (NaturalSpawner.isSpawnPositionOk(SpawnPlacements.Type.ON_GROUND, pLevel, blockpos1, EntityType.WANDERING_TRADER)) {

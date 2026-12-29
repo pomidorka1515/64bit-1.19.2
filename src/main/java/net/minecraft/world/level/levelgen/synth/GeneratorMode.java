@@ -33,7 +33,9 @@ public enum GeneratorMode {
     }
 
     public static GeneratorMode parse(String name) {
-        for (GeneratorMode mode : values()) if (mode.name.equals(name)) return mode;
+        for (GeneratorMode mode : values())
+            if (mode.name.equals(name))
+                return mode;
         return null;
     }
 }

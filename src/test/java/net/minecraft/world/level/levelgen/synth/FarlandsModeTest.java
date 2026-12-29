@@ -10,7 +10,6 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;

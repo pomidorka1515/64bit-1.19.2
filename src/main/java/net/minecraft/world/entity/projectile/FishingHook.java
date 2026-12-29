@@ -1,7 +1,9 @@
 package net.minecraft.world.entity.projectile;
 
 import com.mojang.logging.LogUtils;
-
+import java.util.Collections;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -38,15 +40,11 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.ExactVec3;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
 import org.slf4j.Logger;
-
-import java.util.Collections;
-import java.util.List;
-
-import javax.annotation.Nullable;
 
 public class FishingHook extends Projectile {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -293,7 +291,7 @@ public class FishingHook extends Projectile {
                 double d0 = (double) (f1 * (float) this.timeUntilHooked * 0.1F);
                 double d1 = (double) ((float) Mth.floor(this.getY()) + 1.0F);
                 double d2 = (double) (f2 * (float) this.timeUntilHooked * 0.1F);
-                net.minecraft.world.phys.SectorVec3 wake = this.sectorPosition().add(d0, 0.0D, d2).withY(d1);
+                SectorVec3 wake = this.sectorPosition().add(d0, 0.0D, d2).withY(d1);
                 BlockState blockstate = serverlevel.getBlockState(wake.add(0.0D, -1.0D, 0.0D).blockPosition());
                 if (blockstate.is(Blocks.WATER)) {
                     if (this.random.nextFloat() < 0.15F) {
@@ -330,7 +328,7 @@ public class FishingHook extends Projectile {
                 double d4 = (double) (Mth.sin(f6) * f7) * 0.1D;
                 double d5 = (double) ((float) Mth.floor(this.getY()) + 1.0F);
                 double d6 = (double) (Mth.cos(f6) * f7) * 0.1D;
-                net.minecraft.world.phys.SectorVec3 splash = this.sectorPosition().add(d4, 0.0D, d6).withY(d5);
+                SectorVec3 splash = this.sectorPosition().add(d4, 0.0D, d6).withY(d5);
                 BlockState blockstate1 = serverlevel.getBlockState(splash.add(0.0D, -1.0D, 0.0D).blockPosition());
                 if (blockstate1.is(Blocks.WATER)) {
                     serverlevel.sendParticles(ParticleTypes.SPLASH, splash, 2 + this.random.nextInt(2), (double) 0.1F, 0.0D, (double) 0.1F, 0.0D);
@@ -411,7 +409,7 @@ public class FishingHook extends Projectile {
             } else if (this.nibble > 0) {
                 LootContext.Builder lootcontext$builder =
                         (new LootContext.Builder((ServerLevel) this.level))
-                                .withParameter(LootContextParams.ORIGIN, new net.minecraft.world.phys.ExactVec3(this.sectorPosition()))
+                                .withParameter(LootContextParams.ORIGIN, new ExactVec3(this.sectorPosition()))
                                 .withParameter(LootContextParams.TOOL, pStack)
                                 .withParameter(LootContextParams.THIS_ENTITY, this)
                                 .withRandom(this.random)

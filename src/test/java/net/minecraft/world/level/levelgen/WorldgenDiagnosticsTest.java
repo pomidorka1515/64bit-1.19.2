@@ -2,22 +2,23 @@ package net.minecraft.world.level.levelgen;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.levelgen.synth.BlendedNoise;
 import net.minecraft.world.level.levelgen.synth.CoordinatePrecision;
 import net.minecraft.world.level.levelgen.synth.GenerationContext;
 import net.minecraft.world.level.levelgen.synth.GeneratorConfig;
 import net.minecraft.world.level.levelgen.synth.GeneratorMode;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import java.util.ArrayList;
-import java.util.List;
 
 class WorldgenDiagnosticsTest {
     @BeforeAll
@@ -28,7 +29,7 @@ class WorldgenDiagnosticsTest {
 
     @Test
     void surfaceProbesShareGenerationSamplingAtUpperLimbsAndDomainEdges() {
-        var high = java.math.BigInteger.ONE.shiftLeft(1024).add(java.math.BigInteger.valueOf(123));
+        var high = BigInteger.ONE.shiftLeft(1024).add(BigInteger.valueOf(123));
         var coordinates = List.of(Int1088.parseDecimal(high.toString()), Int1088.parseDecimal(high.negate().toString()), Int1088.MIN, Int1088.MAX);
         for (var dimension : List.of(NoiseGeneratorSettings.OVERWORLD, NoiseGeneratorSettings.NETHER, NoiseGeneratorSettings.END)) {
             var settings = BuiltinRegistries.NOISE_GENERATOR_SETTINGS.getHolderOrThrow(dimension);
@@ -46,18 +47,18 @@ class WorldgenDiagnosticsTest {
                                 assertTrue(
                                         lines.contains(
                                                 "Surface primary: "
-                                                        + BlendedNoise.formatDebugValue(SurfaceSystem.sampleNoise(random.getOrCreateNoise(Noises.SURFACE), x, 1.0, z))
-                                                        + " secondary: "
-                                                        + BlendedNoise.formatDebugValue(SurfaceSystem.sampleNoise(random.getOrCreateNoise(Noises.SURFACE_SECONDARY), x, 1.0, z))));
+                                                + BlendedNoise.formatDebugValue(SurfaceSystem.sampleNoise(random.getOrCreateNoise(Noises.SURFACE), x, 1.0, z))
+                                                + " secondary: "
+                                                + BlendedNoise.formatDebugValue(SurfaceSystem.sampleNoise(random.getOrCreateNoise(Noises.SURFACE_SECONDARY), x, 1.0, z))));
                                 if (dimension.equals(NoiseGeneratorSettings.OVERWORLD)) {
                                     assertTrue(
                                             lines.contains(
                                                     "Badlands surface: "
-                                                            + BlendedNoise.formatDebugValue(SurfaceSystem.sampleNoise(random.getOrCreateNoise(Noises.BADLANDS_SURFACE), x, 1.0, z))
-                                                            + " pillar: "
-                                                            + BlendedNoise.formatDebugValue(SurfaceSystem.sampleNoise(random.getOrCreateNoise(Noises.BADLANDS_PILLAR), x, 0.2, z))
-                                                            + " roof: "
-                                                            + BlendedNoise.formatDebugValue(SurfaceSystem.sampleNoise(random.getOrCreateNoise(Noises.BADLANDS_PILLAR_ROOF), x, 0.75, z))));
+                                                    + BlendedNoise.formatDebugValue(SurfaceSystem.sampleNoise(random.getOrCreateNoise(Noises.BADLANDS_SURFACE), x, 1.0, z))
+                                                    + " pillar: "
+                                                    + BlendedNoise.formatDebugValue(SurfaceSystem.sampleNoise(random.getOrCreateNoise(Noises.BADLANDS_PILLAR), x, 0.2, z))
+                                                    + " roof: "
+                                                    + BlendedNoise.formatDebugValue(SurfaceSystem.sampleNoise(random.getOrCreateNoise(Noises.BADLANDS_PILLAR_ROOF), x, 0.75, z))));
                                 }
                             }
                         }
@@ -88,8 +89,10 @@ class WorldgenDiagnosticsTest {
                 assertEquals(Double.doubleToLongBits(before), Double.doubleToLongBits(random.router().finalDensity().compute(context)));
                 assertTrue(lines.stream().anyMatch(line -> line.startsWith("Caves layer:") && line.contains(" selected: ")));
                 assertTrue(lines.stream().noneMatch(line -> line.contains("=")));
-                if (coordinate.equals(x)) outward = roughness;
-                else inward = roughness;
+                if (coordinate.equals(x))
+                    outward = roughness;
+                else
+                    inward = roughness;
             }
             assertNotEquals(inward, outward);
         }
@@ -104,7 +107,7 @@ class WorldgenDiagnosticsTest {
                     new NoiseBasedChunkGenerator(
                             BuiltinRegistries.STRUCTURE_SETS,
                             BuiltinRegistries.NOISE,
-                            new net.minecraft.world.level.biome.FixedBiomeSource(BuiltinRegistries.BIOME.getHolderOrThrow(net.minecraft.world.level.biome.Biomes.NETHER_WASTES)),
+                            new FixedBiomeSource(BuiltinRegistries.BIOME.getHolderOrThrow(Biomes.NETHER_WASTES)),
                             settings);
             var pos = new BlockPos(123, 64, -456);
             List<String> lines = new ArrayList<>();

@@ -7,17 +7,16 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.phys.Vec3;
-
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.concurrent.CompletableFuture;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.phys.SectorVec3;
+import net.minecraft.world.phys.Vec3;
 
 public class Vec3Argument implements ArgumentType<Coordinates> {
     private static final Collection<String> EXAMPLES = Arrays.asList("0 0 0", "~ ~ ~", "^ ^ ^", "^1 ^ ^-5", "0.1 -0.5 .9", "~0.5 ~1 ~-5");
@@ -41,7 +40,7 @@ public class Vec3Argument implements ArgumentType<Coordinates> {
         return getExactVec3(context, name).toExactVec3();
     }
 
-    public static net.minecraft.world.phys.SectorVec3 getExactVec3(CommandContext<CommandSourceStack> context, String name) {
+    public static SectorVec3 getExactVec3(CommandContext<CommandSourceStack> context, String name) {
         return context.getArgument(name, Coordinates.class).getExactPosition(context.getSource());
     }
 

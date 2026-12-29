@@ -5,9 +5,15 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Queues;
 import com.mojang.logging.LogUtils;
-
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
-
+import java.util.Deque;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
+import java.util.function.ToIntFunction;
+import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -85,17 +91,7 @@ import net.minecraft.world.ticks.BlackholeTickAccess;
 import net.minecraft.world.ticks.LevelTickAccess;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-
 import org.slf4j.Logger;
-
-import java.util.Deque;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.function.BooleanSupplier;
-import java.util.function.Supplier;
-
-import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class ClientLevel extends Level {
@@ -829,7 +825,7 @@ public class ClientLevel extends Level {
         return calculateBlockTint(pBlockPos, i, pos -> pColorResolver.getColor(this.getBiome(pos).value(), WorldBounds.noiseCoordinate(pos.getX()), WorldBounds.noiseCoordinate(pos.getZ())));
     }
 
-    static int calculateBlockTint(BlockPos pBlockPos, int i, java.util.function.ToIntFunction<BlockPos> colorSource) {
+    static int calculateBlockTint(BlockPos pBlockPos, int i, ToIntFunction<BlockPos> colorSource) {
         if (i == 0) {
             return colorSource.applyAsInt(pBlockPos);
         } else {

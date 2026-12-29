@@ -240,7 +240,7 @@ public class ProtoChunk extends ChunkAccess {
         this.setUnsaved(true);
     }
 
-    public Holder<Biome> getNoiseBiome(net.minecraft.core.Int1088 pX, int pY, net.minecraft.core.Int1088 pZ) {
+    public Holder<Biome> getNoiseBiome(Int1088 pX, int pY, Int1088 pZ) {
         if (!this.getStatus().isOrAfter(ChunkStatus.BIOMES) && (this.belowZeroRetrogen == null || !this.belowZeroRetrogen.targetStatus().isOrAfter(ChunkStatus.BIOMES))) {
             throw new IllegalStateException("Asking for biomes before we have biomes");
         } else {

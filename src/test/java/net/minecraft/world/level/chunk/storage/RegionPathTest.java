@@ -2,17 +2,16 @@ package net.minecraft.world.level.chunk.storage;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.nio.file.Path;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldBounds;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.nio.file.Path;
-
 class RegionPathTest {
-    @TempDir Path root;
+    @TempDir
+    Path root;
 
     @Test
     void pathsRoundTripAndRemainIndependent() {

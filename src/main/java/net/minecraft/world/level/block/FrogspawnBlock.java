@@ -1,7 +1,6 @@
 package net.minecraft.world.level.block;
 
 import com.google.common.annotations.VisibleForTesting;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -21,6 +20,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -95,7 +95,7 @@ public class FrogspawnBlock extends Block {
             double d0 = this.getRandomTadpolePositionOffset(pRandom);
             double d1 = this.getRandomTadpolePositionOffset(pRandom);
             int k = pRandom.nextInt(1, 361);
-            tadpole.moveTo(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), d0, (double) pPos.getY() - 0.5D, pPos.getZ(), d1), (float) k, 0.0F);
+            tadpole.moveTo(SectorVec3.fromBlockAndFraction(pPos.getX(), d0, (double) pPos.getY() - 0.5D, pPos.getZ(), d1), (float) k, 0.0F);
             tadpole.setPersistenceRequired();
             pLevel.addFreshEntity(tadpole);
         }

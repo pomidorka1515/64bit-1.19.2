@@ -5,13 +5,17 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-
+import java.util.Deque;
+import java.util.List;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.blocks.BlockPredicateArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -22,12 +26,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-
-import java.util.Deque;
-import java.util.List;
-import java.util.function.Predicate;
-
-import javax.annotation.Nullable;
 
 public class CloneCommands {
     private static final int MAX_CLONE_AREA = 32768;
@@ -230,9 +228,9 @@ public class CloneCommands {
                     List<CloneCommands.CloneBlockInfo> list2 = Lists.newArrayList();
                     Deque<BlockPos> deque = Lists.newLinkedList();
 
-                    for (net.minecraft.core.Int1088 j = boundingbox.minZ(); ; j = WorldBounds.addBlockOffset(j, 1L)) {
+                    for (Int1088 j = boundingbox.minZ(); ; j = WorldBounds.addBlockOffset(j, 1L)) {
                         for (int k = boundingbox.minY(); k <= boundingbox.maxY(); ++k) {
-                            for (net.minecraft.core.Int1088 l = boundingbox.minX(); ; l = WorldBounds.addBlockOffset(l, 1L)) {
+                            for (Int1088 l = boundingbox.minX(); ; l = WorldBounds.addBlockOffset(l, 1L)) {
                                 BlockPos blockpos2 = new BlockPos(l, k, j);
                                 BlockPos blockpos3 =
                                         new BlockPos(

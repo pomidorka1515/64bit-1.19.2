@@ -2,14 +2,15 @@ package net.minecraft.world.level.levelgen.synth;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import net.minecraft.core.Int1088;
-
-import org.junit.jupiter.api.Test;
-
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.RoundingMode;
 import java.util.Random;
+import net.minecraft.core.Int1088;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
 
 class WorldgenCoordinateTest {
     @Test
@@ -17,15 +18,16 @@ class WorldgenCoordinateTest {
         Random random = new Random(0x5ca1e);
         PreciseNoiseCoordinate.Split out = new PreciseNoiseCoordinate.Split();
         for (int i = 0; i < 3000; ++i) {
-            long value = i % 7 == 0 ? Long.MIN_VALUE : i % 7 == 1 ? Long.MAX_VALUE : random.nextLong();
+            long value = i % 7 == 0 ? Long.MIN_VALUE : i % 7 == 1 ? Long.MAX_VALUE
+                                                                  : random.nextLong();
             // Exercise both sides of the one-word remainder boundary, normal
             // and subnormal fractions, and both signs of the multiplier.
             double scale = Math.scalb(1.0181268882175227D, new int[] {-1023, -65, -13, -12, -11, 0, 52}[i % 7]);
-            if ((i & 1) != 0) scale = -scale;
+            if ((i & 1) != 0)
+                scale = -scale;
             int octave = -(i % 17);
             WorldgenCoordinate.scale(value, scale, octave, out);
-            BigDecimal exact = BigDecimal.valueOf(value).multiply(new BigDecimal(scale))
-                    .divide(new BigDecimal(BigInteger.ONE.shiftLeft(-octave)));
+            BigDecimal exact = BigDecimal.valueOf(value).multiply(new BigDecimal(scale)).divide(new BigDecimal(BigInteger.ONE.shiftLeft(-octave)));
             BigInteger lattice = exact.setScale(0, RoundingMode.FLOOR).toBigIntegerExact();
             double fraction = exact.subtract(new BigDecimal(lattice)).doubleValue();
             if (fraction == 1.0D) {
@@ -68,8 +70,10 @@ class WorldgenCoordinateTest {
         PreciseNoiseCoordinate.Split out = new PreciseNoiseCoordinate.Split();
         double[] scales = {0.0D, 0.25D, -0.25D, 684.412D, 1.0181268882175227D, Double.MIN_VALUE, 0x1.0p-100, 0x1.0p100};
         for (int i = 0; i < 3000; ++i) {
-            long hi = i == 0 ? Long.MIN_VALUE : i == 1 ? Long.MAX_VALUE : random.nextLong();
-            long lo = i == 0 ? 0L : i == 1 ? -1L : random.nextLong();
+            long hi = i == 0 ? Long.MIN_VALUE : i == 1 ? Long.MAX_VALUE
+                                                       : random.nextLong();
+            long lo = i == 0 ? 0L : i == 1 ? -1L
+                                           : random.nextLong();
             double scale = scales[i % scales.length];
             int octave = -(i % 20);
             WorldgenCoordinate.scale(Int1088.of(lo, hi), scale, octave, out);
@@ -106,7 +110,8 @@ class WorldgenCoordinateTest {
             BigInteger value = integer(hi, lo);
             BigInteger[] division = value.divideAndRemainder(BigInteger.valueOf(divisor));
             BigInteger quotient = division[0];
-            if (division[1].signum() < 0) quotient = quotient.subtract(BigInteger.ONE);
+            if (division[1].signum() < 0)
+                quotient = quotient.subtract(BigInteger.ONE);
             var actual = WorldgenCoordinate.floorDivide(Int1088.of(lo, hi), divisor);
             assertEquals(quotient, new BigInteger(actual.toDecimalString()));
             assertEquals(division[1].intValue(), WorldgenCoordinate.remainder(Int1088.of(lo, hi), divisor));
@@ -120,8 +125,8 @@ class WorldgenCoordinateTest {
 
     @Test
     void fullWidthScalingDoesNotAllocateAfterWarmup() {
-        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         var out = new PreciseNoiseCoordinate.Split();
         long[] limbs = new long[Int1088.LIMBS];
@@ -141,8 +146,8 @@ class WorldgenCoordinateTest {
 
     @Test
     void patchedFullWidthCornerLookupDoesNotAllocateAfterWarmup() {
-        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         var out = new PreciseNoiseCoordinate.Split();
         long[] limbs = new long[Int1088.LIMBS];

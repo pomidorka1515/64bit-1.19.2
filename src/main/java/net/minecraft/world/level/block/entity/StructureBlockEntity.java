@@ -1,8 +1,14 @@
 package net.minecraft.world.level.block.entity;
 
+import java.util.Iterator;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.minecraft.ResourceLocationException;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -25,13 +31,6 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.BlockRotProce
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
-
-import java.util.Iterator;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.stream.Stream;
-
-import javax.annotation.Nullable;
 
 public class StructureBlockEntity extends BlockEntity {
     private static final int SCAN_CORNER_BLOCKS_RANGE = 5;
@@ -273,9 +272,9 @@ public class StructureBlockEntity extends BlockEntity {
                         if (j > 1 && k > 1 && l > 1) {
                             this.structurePos =
                                     new BlockPos(
-                                            WorldBounds.addSubtract(net.minecraft.core.Int1088.ONE, p_155790_.minX(), blockpos.getX()),
+                                            WorldBounds.addSubtract(Int1088.ONE, p_155790_.minX(), blockpos.getX()),
                                             p_155790_.minY() - blockpos.getY() + 1,
-                                            WorldBounds.addSubtract(net.minecraft.core.Int1088.ONE, p_155790_.minZ(), blockpos.getZ()));
+                                            WorldBounds.addSubtract(Int1088.ONE, p_155790_.minZ(), blockpos.getZ()));
                             this.structureSize = new Vec3i(j - 1, k - 1, l - 1);
                             this.setChanged();
                             BlockState blockstate = this.level.getBlockState(blockpos);
@@ -458,8 +457,8 @@ public class StructureBlockEntity extends BlockEntity {
         this.showBoundingBox = pShowBoundingBox;
     }
 
-    private static int localInt(net.minecraft.core.Int1088 value) {
-        if (value.compareTo(net.minecraft.core.Int1088.fromLong(Integer.MIN_VALUE)) < 0 || value.compareTo(net.minecraft.core.Int1088.fromLong(Integer.MAX_VALUE)) > 0) {
+    private static int localInt(Int1088 value) {
+        if (value.compareTo(Int1088.fromLong(Integer.MIN_VALUE)) < 0 || value.compareTo(Int1088.fromLong(Integer.MAX_VALUE)) > 0) {
             throw new IllegalArgumentException("Structure-local coordinate does not fit an int");
         }
         return (int) value.lowLimb();

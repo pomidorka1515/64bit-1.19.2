@@ -1,11 +1,9 @@
 package net.minecraft.world.level.levelgen.synth;
 
 import com.mojang.logging.LogUtils;
-
+import java.util.Objects;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
-
-import java.util.Objects;
 
 /** One immutable, atomically published world-generation policy. */
 public record GeneratorConfig(GeneratorMode mode, CoordinatePrecision precision) {
@@ -33,7 +31,8 @@ public record GeneratorConfig(GeneratorMode mode, CoordinatePrecision precision)
     }
 
     public static GeneratorConfig read(CompoundTag tag) {
-        String legacy = tag.contains("FarlandsMode", Tag.TAG_STRING) ? tag.getString("FarlandsMode") : tag.contains("FarlandsMode") ? Boolean.toString(tag.getBoolean("FarlandsMode")) : "32bit";
+        String legacy = tag.contains("FarlandsMode", Tag.TAG_STRING) ? tag.getString("FarlandsMode") : tag.contains("FarlandsMode") ? Boolean.toString(tag.getBoolean("FarlandsMode"))
+                                                                                                                                    : "32bit";
         GeneratorMode mode =
                 switch (legacy) {
                     case "64bit", "false" -> GeneratorMode.BIT_64;

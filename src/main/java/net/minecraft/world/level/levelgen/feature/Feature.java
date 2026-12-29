@@ -1,8 +1,11 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
-
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.tags.BlockTags;
@@ -50,10 +53,6 @@ import net.minecraft.world.level.levelgen.feature.configurations.TreeConfigurati
 import net.minecraft.world.level.levelgen.feature.configurations.TwistingVinesConfig;
 import net.minecraft.world.level.levelgen.feature.configurations.UnderwaterMagmaConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.VegetationPatchConfiguration;
-
-import java.util.Optional;
-import java.util.function.Function;
-import java.util.function.Predicate;
 
 public abstract class Feature<FC extends FeatureConfiguration> {
     public static final Feature<NoneFeatureConfiguration> NO_OP = register("no_op", new NoOpFeature(NoneFeatureConfiguration.CODEC));
@@ -173,7 +172,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     }
 
     public static boolean checkNeighbors(Function<BlockPos, BlockState> pAdjacentStateAccessor, BlockPos pPos, Predicate<BlockState> pFilter) {
-        try (net.minecraft.core.BlockPosScratch scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
             BlockPos.MutableBlockPos blockpos$mutableblockpos = scratch.pos();
             for (Direction direction : Direction.values()) {
                 blockpos$mutableblockpos.setWithOffset(pPos, direction);
@@ -191,7 +190,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     }
 
     protected void markAboveForPostProcessing(WorldGenLevel pLevel, BlockPos pBasePos) {
-        try (net.minecraft.core.BlockPosScratch scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
             BlockPos.MutableBlockPos blockpos$mutableblockpos = scratch.pos().set(pBasePos);
 
             for (int i = 0; i < 2; ++i) {

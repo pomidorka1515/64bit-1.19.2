@@ -1,8 +1,10 @@
 package net.minecraft.core;
 
+import net.minecraft.world.phys.SectorVec3;
+
 public class PositionImpl implements Position {
-    public net.minecraft.world.phys.SectorVec3 exactPosition() {
-        return net.minecraft.world.phys.SectorVec3.fromApproximate(this.x, this.y, this.z);
+    public SectorVec3 exactPosition() {
+        return SectorVec3.fromApproximate(this.x, this.y, this.z);
     }
 
     protected final double x;

@@ -2,16 +2,15 @@ package net.minecraft.world.level;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
-
-import org.junit.jupiter.api.Assumptions;
-import org.junit.jupiter.api.Test;
-
+import com.sun.management.ThreadMXBean;
 import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
 
 class ChunkPosEqualsTest {
     private static volatile long sink;
@@ -22,7 +21,8 @@ class ChunkPosEqualsTest {
                 Int1088.of(0, 1), Int1088.of(1, 1), Int1088.of(-1, -2), Int1088.ONE.shiftLeftSaturated(512),
                 WorldBounds.MIN_CHUNK, WorldBounds.MAX_CHUNK);
         List<ChunkPos> positions = new ArrayList<>();
-        for (Int1088 x : axes) for (Int1088 z : axes) positions.add(new ChunkPos(x, z));
+        for (Int1088 x : axes)
+            for (Int1088 z : axes) positions.add(new ChunkPos(x, z));
         for (ChunkPos a : positions) {
             assertTrue(a.equals(a));
             assertFalse(a.equals(null));
@@ -56,7 +56,7 @@ class ChunkPosEqualsTest {
 
     @Test
     void comparisonsAndMapProbesAllocateZeroBytes() throws Exception {
-        var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
         Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         ChunkPos[] keys = new ChunkPos[64], copies = new ChunkPos[64];
@@ -81,7 +81,8 @@ class ChunkPosEqualsTest {
                     long before = bean.getThreadAllocatedBytes(Thread.currentThread().getId());
                     run(keys, copies, xs, zs, xWords, zWords, map, 100000);
                     long bytes = bean.getThreadAllocatedBytes(Thread.currentThread().getId()) - before;
-                    if (bytes == 0) return;
+                    if (bytes == 0)
+                        return;
                 }
                 fail("ChunkPos comparisons/probes allocated after warmup");
             } catch (Throwable t) {
@@ -90,7 +91,8 @@ class ChunkPosEqualsTest {
         }, "chunk-equals-allocation");
         thread.start();
         thread.join();
-        if (failure.get() != null) throw new AssertionError(failure.get());
+        if (failure.get() != null)
+            throw new AssertionError(failure.get());
     }
 
     private static void run(ChunkPos[] keys, ChunkPos[] copies, Int1088[] xs, Int1088[] zs, long[][] x, long[][] z, ChunkPosMap<ChunkPos> map, int count) {
@@ -98,13 +100,20 @@ class ChunkPosEqualsTest {
         for (int i = 0; i < count; ++i) {
             int n = i & 63;
             ChunkPos key = keys[n];
-            if (key.equals(copies[n])) ++sum;
-            if (key.equals(copies[(n + 1) & 63])) ++sum;
-            if (key.equals(xs[n], zs[n])) ++sum;
-            if (key.equals(xs[n].lowLimb(), zs[n].lowLimb())) ++sum;
-            if (key.equals(x[n], xs[n].limbCount(), z[n], zs[n].limbCount())) ++sum;
-            if (map.get(copies[n]) != null) ++sum;
-            if (map.get(xs[n], zs[n]) != null) ++sum;
+            if (key.equals(copies[n]))
+                ++sum;
+            if (key.equals(copies[(n + 1) & 63]))
+                ++sum;
+            if (key.equals(xs[n], zs[n]))
+                ++sum;
+            if (key.equals(xs[n].lowLimb(), zs[n].lowLimb()))
+                ++sum;
+            if (key.equals(x[n], xs[n].limbCount(), z[n], zs[n].limbCount()))
+                ++sum;
+            if (map.get(copies[n]) != null)
+                ++sum;
+            if (map.get(xs[n], zs[n]) != null)
+                ++sum;
         }
         sink = sum;
     }

@@ -1,27 +1,27 @@
 package net.minecraft.client.renderer;
 
 import com.mojang.math.Matrix4f;
-
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.phys.SectorVec3;
-
-import java.lang.management.ManagementFactory;
+import sun.misc.Unsafe;
 
 /** Headless real RenderChunk visibility path; supports the pre-fix classpath too. */
 public final class RenderPerformanceProbe {
     private static volatile int sink;
 
     public static void main(String[] args) throws Exception {
-        var unsafeField = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+        var unsafeField = Unsafe.class.getDeclaredField("theUnsafe");
         unsafeField.setAccessible(true);
-        var unsafe = (sun.misc.Unsafe) unsafeField.get(null);
+        var unsafe = (Unsafe) unsafeField.get(null);
         var originField = ChunkRenderDispatcher.RenderChunk.class.getDeclaredField("origin");
         originField.setAccessible(true);
-        var memory = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
+        var memory = (ThreadMXBean) ManagementFactory.getThreadMXBean();
         memory.setThreadAllocatedMemoryEnabled(true);
         Matrix4f identity = new Matrix4f();
         identity.setIdentity();
@@ -72,7 +72,9 @@ public final class RenderPerformanceProbe {
 
     private static int cull(ChunkRenderDispatcher.RenderChunk[] chunks, Frustum frustum) {
         int count = 0;
-        for (var chunk : chunks) if (chunk.isVisible(frustum)) ++count;
+        for (var chunk : chunks)
+            if (chunk.isVisible(frustum))
+                ++count;
         return count;
     }
 }

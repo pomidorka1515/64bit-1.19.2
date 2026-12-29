@@ -29,6 +29,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.ExactVec3;
 import net.minecraft.world.phys.Vec3;
 
 public class LightningRodBlock extends RodBlock implements SimpleWaterloggedBlock {
@@ -114,7 +115,7 @@ public class LightningRodBlock extends RodBlock implements SimpleWaterloggedBloc
             BlockPos blockpos = pHit.getBlockPos();
             if (pLevel.canSeeSky(blockpos)) {
                 LightningBolt lightningbolt = EntityType.LIGHTNING_BOLT.create(pLevel);
-                lightningbolt.moveTo(net.minecraft.world.phys.ExactVec3.position(Vec3.atBottomCenterOf(blockpos.above())), lightningbolt.getYRot(), lightningbolt.getXRot());
+                lightningbolt.moveTo(ExactVec3.position(Vec3.atBottomCenterOf(blockpos.above())), lightningbolt.getYRot(), lightningbolt.getXRot());
                 Entity entity = pProjectile.getOwner();
                 lightningbolt.setCause(entity instanceof ServerPlayer ? (ServerPlayer) entity : null);
                 pLevel.addFreshEntity(lightningbolt);

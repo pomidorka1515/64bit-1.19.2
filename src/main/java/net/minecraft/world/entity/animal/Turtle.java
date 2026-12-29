@@ -1,8 +1,12 @@
 package net.minecraft.world.entity.animal;
 
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -49,6 +53,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.TurtleEggBlock;
@@ -56,10 +61,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.function.Predicate;
-
-import javax.annotation.Nullable;
 
 public class Turtle extends Animal {
     private static final EntityDataAccessor<BlockPos> HOME_POS = SynchedEntityData.defineId(Turtle.class, EntityDataSerializers.BLOCK_POS);
@@ -146,25 +147,25 @@ public class Turtle extends Animal {
 
     public void addAdditionalSaveData(CompoundTag pCompound) {
         super.addAdditionalSaveData(pCompound);
-        net.minecraft.nbt.NbtUtils.writeInt1088(pCompound, "HomePosX", this.getHomePos().getX());
+        NbtUtils.writeInt1088(pCompound, "HomePosX", this.getHomePos().getX());
         pCompound.putInt("HomePosY", this.getHomePos().getY());
-        net.minecraft.nbt.NbtUtils.writeInt1088(pCompound, "HomePosZ", this.getHomePos().getZ());
+        NbtUtils.writeInt1088(pCompound, "HomePosZ", this.getHomePos().getZ());
         pCompound.putBoolean("HasEgg", this.hasEgg());
-        net.minecraft.nbt.NbtUtils.writeInt1088(pCompound, "TravelPosX", this.getTravelPos().getX());
+        NbtUtils.writeInt1088(pCompound, "TravelPosX", this.getTravelPos().getX());
         pCompound.putInt("TravelPosY", this.getTravelPos().getY());
-        net.minecraft.nbt.NbtUtils.writeInt1088(pCompound, "TravelPosZ", this.getTravelPos().getZ());
+        NbtUtils.writeInt1088(pCompound, "TravelPosZ", this.getTravelPos().getZ());
     }
 
     public void readAdditionalSaveData(CompoundTag pCompound) {
-        net.minecraft.core.Int1088 i = net.minecraft.nbt.NbtUtils.readInt1088(pCompound, "HomePosX");
+        Int1088 i = NbtUtils.readInt1088(pCompound, "HomePosX");
         int j = pCompound.getInt("HomePosY");
-        net.minecraft.core.Int1088 k = net.minecraft.nbt.NbtUtils.readInt1088(pCompound, "HomePosZ");
+        Int1088 k = NbtUtils.readInt1088(pCompound, "HomePosZ");
         this.setHomePos(new BlockPos(i, j, k));
         super.readAdditionalSaveData(pCompound);
         this.setHasEgg(pCompound.getBoolean("HasEgg"));
-        net.minecraft.core.Int1088 l = net.minecraft.nbt.NbtUtils.readInt1088(pCompound, "TravelPosX");
+        Int1088 l = NbtUtils.readInt1088(pCompound, "TravelPosX");
         int i1 = pCompound.getInt("TravelPosY");
-        net.minecraft.core.Int1088 j1 = net.minecraft.nbt.NbtUtils.readInt1088(pCompound, "TravelPosZ");
+        Int1088 j1 = NbtUtils.readInt1088(pCompound, "TravelPosZ");
         this.setTravelPos(new BlockPos(l, i1, j1));
     }
 
@@ -623,14 +624,14 @@ public class Turtle extends Animal {
                 }
 
                 if (vec31 != null) {
-                    net.minecraft.core.Int1088 i = vec31.blockX();
-                    net.minecraft.core.Int1088 j = vec31.blockZ();
+                    Int1088 i = vec31.blockX();
+                    Int1088 j = vec31.blockZ();
                     int k = 34;
                     if (!this.turtle.level.hasChunksAt(
-                            net.minecraft.world.level.WorldBounds.addBlockOffset(i, -34),
-                            net.minecraft.world.level.WorldBounds.addBlockOffset(j, -34),
-                            net.minecraft.world.level.WorldBounds.addBlockOffset(i, 34),
-                            net.minecraft.world.level.WorldBounds.addBlockOffset(j, 34))) {
+                            WorldBounds.addBlockOffset(i, -34),
+                            WorldBounds.addBlockOffset(j, -34),
+                            WorldBounds.addBlockOffset(i, 34),
+                            WorldBounds.addBlockOffset(j, 34))) {
                         vec31 = null;
                     }
                 }

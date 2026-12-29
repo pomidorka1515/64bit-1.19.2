@@ -2,16 +2,16 @@ package net.minecraft.world.level.levelgen.feature;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
-
-import java.lang.management.ManagementFactory;
-import java.util.function.Function;
-import java.util.function.Predicate;
 
 class NeighborProbeAllocationTest {
     private static volatile boolean sink;
@@ -22,8 +22,8 @@ class NeighborProbeAllocationTest {
         BlockState stone = Blocks.STONE.defaultBlockState();
         Function<BlockPos, BlockState> accessor = pos -> stone;
         Predicate<BlockState> never = state -> false;
-        var memory = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(memory.isThreadAllocatedMemorySupported());
+        var memory = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(memory.isThreadAllocatedMemorySupported());
         memory.setThreadAllocatedMemoryEnabled(true);
         for (int i = 0; i < 20000; ++i) sink = Feature.checkNeighbors(accessor, origin, never);
         long thread = Thread.currentThread().getId();

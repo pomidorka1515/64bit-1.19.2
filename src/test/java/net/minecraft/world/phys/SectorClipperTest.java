@@ -2,11 +2,17 @@ package net.minecraft.world.phys;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.SectorClipper;
@@ -16,12 +22,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.shapes.Shapes;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import java.util.ArrayList;
-import java.util.List;
 
 class SectorClipperTest {
     @BeforeAll
@@ -145,18 +147,18 @@ class SectorClipperTest {
         return SectorClipper.clip(level, from, to, new TestEntity(), ClipContext.Block.COLLIDER, fluid);
     }
 
-    private static final class TestEntity extends net.minecraft.world.entity.Entity {
+    private static final class TestEntity extends Entity {
         TestEntity() {
-            super(net.minecraft.world.entity.EntityType.PIG, null);
+            super(EntityType.PIG, null);
         }
 
         protected void defineSynchedData() {}
 
-        protected void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {}
+        protected void readAdditionalSaveData(CompoundTag tag) {}
 
-        protected void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {}
+        protected void addAdditionalSaveData(CompoundTag tag) {}
 
-        public net.minecraft.network.protocol.Packet<?> getAddEntityPacket() {
+        public Packet<?> getAddEntityPacket() {
             return null;
         }
     }
@@ -175,8 +177,10 @@ class SectorClipperTest {
 
         @Override
         public BlockState getBlockState(BlockPos pos) {
-            if (this.cursor == null) this.cursor = pos;
-            else if (this.checkCursor) assertSame(this.cursor, pos, "A ray must reuse its world cursor");
+            if (this.cursor == null)
+                this.cursor = pos;
+            else if (this.checkCursor)
+                assertSame(this.cursor, pos, "A ray must reuse its world cursor");
             this.visited.add(pos.immutable());
             return this.solid.equals(pos) ? this.state : Blocks.AIR.defaultBlockState();
         }

@@ -4,7 +4,9 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.shaders.FogShape;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Vector3f;
-
+import java.util.IdentityHashMap;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -20,10 +22,6 @@ import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-
-import java.util.List;
-
-import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class FogRenderer {
@@ -88,7 +86,7 @@ public class FogRenderer {
             BiomeManager biomemanager = pLevel.getBiomeManager();
             // Brightness is constant throughout this sample window. Transform each
             // distinct immutable biome color once, rather than once per kernel tap.
-            java.util.IdentityHashMap<Vec3, Vec3> fogColors = new java.util.IdentityHashMap<>();
+            IdentityHashMap<Vec3, Vec3> fogColors = new IdentityHashMap<>();
             Vec3 vec32 =
                     ClientLevel.sampleBiomeColors(
                             pActiveRenderInfo.exactPosition(),

@@ -2,9 +2,8 @@ package net.minecraft.core;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.jupiter.api.Test;
-
 import java.math.BigInteger;
+import org.junit.jupiter.api.Test;
 
 class Cursor3DTest {
     @Test

@@ -1,5 +1,7 @@
 package net.minecraft.world.level.block;
 
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -40,13 +42,10 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
-import java.util.List;
-
-import javax.annotation.Nullable;
 
 public class ShulkerBoxBlock extends BaseEntityBlock {
     public static final EnumProperty<Direction> FACING = DirectionalBlock.FACING;
@@ -121,7 +120,7 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
                     itemstack.setHoverName(shulkerboxblockentity.getCustomName());
                 }
 
-                ItemEntity itementity = new ItemEntity(pLevel, net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 0.5D, pPos.getZ(), 0.5D), itemstack);
+                ItemEntity itementity = new ItemEntity(pLevel, SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 0.5D, pPos.getZ(), 0.5D), itemstack);
                 itementity.setDefaultPickUpDelay();
                 pLevel.addFreshEntity(itementity);
             } else {

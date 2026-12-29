@@ -2,6 +2,7 @@ package net.minecraft.client.renderer.chunk;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.Random;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -10,10 +11,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.PalettedContainer;
-
 import org.junit.jupiter.api.Test;
-
-import java.util.Random;
 
 class RenderChunkSnapshotTest {
     @Test

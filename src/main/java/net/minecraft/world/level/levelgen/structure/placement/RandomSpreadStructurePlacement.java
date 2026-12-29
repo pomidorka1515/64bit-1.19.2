@@ -3,15 +3,14 @@ package net.minecraft.world.level.levelgen.structure.placement;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
+import java.util.Optional;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
-
-import java.util.Optional;
 
 public class RandomSpreadStructurePlacement extends StructurePlacement {
     public static final Codec<RandomSpreadStructurePlacement> CODEC =
@@ -60,26 +59,26 @@ public class RandomSpreadStructurePlacement extends StructurePlacement {
     }
 
     public ChunkPos getPotentialStructureChunk(long p_227009_, long p_227010_, long p_227011_) {
-        return getPotentialStructureChunk(p_227009_, net.minecraft.core.Int1088.fromLong(p_227010_), net.minecraft.core.Int1088.fromLong(p_227011_));
+        return getPotentialStructureChunk(p_227009_, Int1088.fromLong(p_227010_), Int1088.fromLong(p_227011_));
     }
 
     protected boolean isPlacementChunk(ChunkGenerator pGenerator, RandomState pRandomState, long pSeed, long pX, long pZ) {
         return this.getPotentialStructureChunk(pSeed, pX, pZ).equals(new ChunkPos(pX, pZ));
     }
 
-    public ChunkPos getPotentialStructureChunk(long seed, net.minecraft.core.Int1088 x, net.minecraft.core.Int1088 z) {
+    public ChunkPos getPotentialStructureChunk(long seed, Int1088 x, Int1088 z) {
         // Divide before selecting the seed path. A single region may straddle
         // the signed-long seam; every chunk in it must use the same region seed.
-        net.minecraft.core.Int1088 rx = x.floorDivideSaturated(this.spacing);
-        net.minecraft.core.Int1088 rz = z.floorDivideSaturated(this.spacing);
+        Int1088 rx = x.floorDivideSaturated(this.spacing);
+        Int1088 rz = z.floorDivideSaturated(this.spacing);
         WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(0L));
         random.setLargeFeatureWithSalt(seed, rx, rz, salt());
         int bound = this.spacing - this.separation;
         int dx = this.spreadType.evaluate(random, bound), dz = this.spreadType.evaluate(random, bound);
-        return new ChunkPos(rx.multiplySaturated(this.spacing).addSaturated(net.minecraft.core.Int1088.fromLong(dx)), rz.multiplySaturated(this.spacing).addSaturated(net.minecraft.core.Int1088.fromLong(dz)));
+        return new ChunkPos(rx.multiplySaturated(this.spacing).addSaturated(Int1088.fromLong(dx)), rz.multiplySaturated(this.spacing).addSaturated(Int1088.fromLong(dz)));
     }
 
-    protected boolean isPlacementChunk(ChunkGenerator generator, RandomState random, long seed, net.minecraft.core.Int1088 x, net.minecraft.core.Int1088 z) {
+    protected boolean isPlacementChunk(ChunkGenerator generator, RandomState random, long seed, Int1088 x, Int1088 z) {
         return getPotentialStructureChunk(seed, x, z).equals(new ChunkPos(x, z));
     }
 

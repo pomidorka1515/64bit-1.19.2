@@ -15,7 +15,9 @@ public enum CoordinatePrecision {
     }
 
     public static CoordinatePrecision parse(String name) {
-        for (CoordinatePrecision precision : values()) if (precision.name.equals(name)) return precision;
+        for (CoordinatePrecision precision : values())
+            if (precision.name.equals(name))
+                return precision;
         return null;
     }
 }

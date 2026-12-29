@@ -7,29 +7,6 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
-
-import net.minecraft.FileUtil;
-import net.minecraft.Util;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtIo;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
-import net.minecraft.nbt.visitors.FieldSelector;
-import net.minecraft.nbt.visitors.SkipFields;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.DirectoryLock;
-import net.minecraft.util.MemoryReserve;
-import net.minecraft.world.level.DataPackConfig;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelSettings;
-import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.level.levelgen.WorldGenSettings;
-import net.minecraft.world.level.levelgen.presets.WorldPresets;
-
-import org.slf4j.Logger;
-
 import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.IOException;
@@ -54,8 +31,28 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
-
 import javax.annotation.Nullable;
+import net.minecraft.FileUtil;
+import net.minecraft.Util;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.visitors.FieldSelector;
+import net.minecraft.nbt.visitors.SkipFields;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.DirectoryLock;
+import net.minecraft.util.MemoryReserve;
+import net.minecraft.world.level.DataPackConfig;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.levelgen.WorldGenSettings;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.level.levelgen.synth.GeneratorConfig;
+import org.slf4j.Logger;
 
 public class LevelStorageSource {
     static final Logger LOGGER = LogUtils.getLogger();
@@ -428,7 +425,7 @@ public class LevelStorageSource {
                 File file4 = this.levelDirectory.dataFile().toFile();
                 Util.safeReplaceFile(file4, file2, file3);
                 CompoundTag saved = NbtIo.readCompressed(file4).getCompound("Data");
-                if (!pServerConfiguration.generatorConfig().equals(net.minecraft.world.level.levelgen.synth.GeneratorConfig.read(saved))) {
+                if (!pServerConfiguration.generatorConfig().equals(GeneratorConfig.read(saved))) {
                     throw new IOException("Saved generator configuration did not match world data");
                 }
             } catch (Exception exception) {

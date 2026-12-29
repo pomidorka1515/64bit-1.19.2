@@ -3,7 +3,9 @@ package net.minecraft.world.level.levelgen;
 import static org.junit.jupiter.api.Assertions.*;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -11,23 +13,21 @@ import net.minecraft.core.Int1088;
 import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.blending.Blender;
+import net.minecraft.world.level.levelgen.carver.WorldCarver;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
 import net.minecraft.world.level.levelgen.structure.pools.JigsawJunction;
+import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.synth.*;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.List;
 
 class DensityTerrainPipelineTest {
     @BeforeAll
@@ -86,8 +86,8 @@ class DensityTerrainPipelineTest {
                             assertEquals(Double.doubleToLongBits(expected), Double.doubleToLongBits(plain.compute(point)), mode + " " + precision + " " + x);
                             expected =
                                     precise
-                                            ? noise.getValueScaledShifted(xs, 0, xs.length, scale, 0.125, -37 * 0.2 - 0.75, zs, 0, zs.length, -0.375)
-                                            : noise.getValue(ContextCoordinates.scaled(x, scale, 0.125), -37 * 0.2 - 0.75, ContextCoordinates.scaled(z, scale, -0.375));
+                                    ? noise.getValueScaledShifted(xs, 0, xs.length, scale, 0.125, -37 * 0.2 - 0.75, zs, 0, zs.length, -0.375)
+                                    : noise.getValue(ContextCoordinates.scaled(x, scale, 0.125), -37 * 0.2 - 0.75, ContextCoordinates.scaled(z, scale, -0.375));
                             assertEquals(Double.doubleToLongBits(expected), Double.doubleToLongBits(shifted.compute(point)));
                             // Wrappers must forward the original full-width context, not projected axes.
                             assertEquals(plain.compute(point), DensityFunctions.add(plain, DensityFunctions.constant(0)).compute(point));
@@ -141,22 +141,22 @@ class DensityTerrainPipelineTest {
         List<BlockPos> seeded = new ArrayList<>();
         Aquifer.FluidPicker picker =
                 (x, y, z) -> {
-                    picked.add(new BlockPos(x, y, z));
-                    return new Aquifer.FluidStatus(63, Blocks.WATER.defaultBlockState());
-                };
+            picked.add(new BlockPos(x, y, z));
+            return new Aquifer.FluidStatus(63, Blocks.WATER.defaultBlockState());
+        };
         PositionalRandomFactory factory =
                 new PositionalRandomFactory() {
-                    public net.minecraft.util.RandomSource at(long x, int y, long z) {
+                    public RandomSource at(long x, int y, long z) {
                         throw new AssertionError("Expected wide entry point");
                     }
 
                     @Override
-                    public net.minecraft.util.RandomSource at(Int1088 x, int y, Int1088 z) {
+                    public RandomSource at(Int1088 x, int y, Int1088 z) {
                         seeded.add(new BlockPos(x, y, z));
                         return new LegacyRandomSource(0);
                     }
 
-                    public net.minecraft.util.RandomSource fromHashOf(String name) {
+                    public RandomSource fromHashOf(String name) {
                         throw new UnsupportedOperationException();
                     }
 
@@ -286,14 +286,16 @@ class DensityTerrainPipelineTest {
         // Finite absolute doubles retain the surface guard; actual overflow propagates.
         double dx = integer(x).doubleValue();
         double dz = integer(z).doubleValue();
-        if (Double.isFinite(dx)) dx = Math.max(-0x1p63, Math.min(Math.nextDown(0x1p63), dx));
-        if (Double.isFinite(dz)) dz = Math.max(-0x1p63, Math.min(Math.nextDown(0x1p63), dz));
+        if (Double.isFinite(dx))
+            dx = Math.max(-0x1p63, Math.min(Math.nextDown(0x1p63), dx));
+        if (Double.isFinite(dz))
+            dz = Math.max(-0x1p63, Math.min(Math.nextDown(0x1p63), dz));
         return noise.getValue(dx, 0, dz);
     }
 
     @Test
     void carverStartsSubtractWideChunkOriginsBeforeProjection() throws Exception {
-        var type = net.minecraft.world.level.levelgen.carver.WorldCarver.class;
+        var type = WorldCarver.class;
         var start = type.getDeclaredMethod("startCoordinate", ChunkPos.class, ChunkPos.class, int.class, boolean.class);
         var localFrame = type.getDeclaredMethod("usesLocalFrame", ChunkPos.class);
         start.setAccessible(true);
@@ -319,7 +321,8 @@ class DensityTerrainPipelineTest {
         for (TerrainAdjustment adjustment : TerrainAdjustment.values()) {
             for (Int1088 address : addresses()) {
                 // Leave room on both sides, including at MIN/MAX.
-                Int1088 origin = address.equals(Int1088.MIN) ? offset(address, 32) : address.equals(Int1088.MAX) ? offset(address, -32) : address;
+                Int1088 origin = address.equals(Int1088.MIN) ? offset(address, 32) : address.equals(Int1088.MAX) ? offset(address, -32)
+                                                                                                                 : address;
                 Beardifier translated = beardifier(origin, adjustment);
                 Beardifier narrow = beardifier(Int1088.ZERO, adjustment);
                 for (int local = -14; local <= 14; ++local) {
@@ -336,7 +339,7 @@ class DensityTerrainPipelineTest {
         var pieces = new ObjectArrayList<Beardifier.Rigid>();
         pieces.add(new Beardifier.Rigid(new BoundingBox(offset(origin, -3), 64, offset(origin, -4), offset(origin, 3), 72, offset(origin, 4)), adjustment, 1));
         var junctions = new ObjectArrayList<JigsawJunction>();
-        junctions.add(new JigsawJunction(origin, 65, origin, 0, net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool.Projection.RIGID));
+        junctions.add(new JigsawJunction(origin, 65, origin, 0, StructureTemplatePool.Projection.RIGID));
         return new Beardifier(pieces.iterator(), junctions.iterator());
     }
 
@@ -350,7 +353,8 @@ class DensityTerrainPipelineTest {
             rng.consumeCount(17292);
             var noise = new SimplexNoise(rng);
             for (Int1088 address : addresses()) {
-                if (address.fitsLong()) continue;
+                if (address.fitsLong())
+                    continue;
                 Int1088 z = offset(address, -19);
                 BigInteger x8 = integer(address).divide(BigInteger.valueOf(8));
                 BigInteger z8 = integer(z).divide(BigInteger.valueOf(8));

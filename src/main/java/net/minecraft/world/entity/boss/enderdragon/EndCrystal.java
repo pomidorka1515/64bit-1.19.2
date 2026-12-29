@@ -1,5 +1,7 @@
 package net.minecraft.world.entity.boss.enderdragon;
 
+import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -18,10 +20,7 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.dimension.end.EndDragonFight;
-
-import java.util.Optional;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.phys.SectorVec3;
 
 public class EndCrystal extends Entity {
     private static final EntityDataAccessor<Optional<BlockPos>> DATA_BEAM_TARGET = SynchedEntityData.defineId(EndCrystal.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
@@ -36,7 +35,7 @@ public class EndCrystal extends Entity {
 
     public EndCrystal(Level pLevel, double pX, double pY, double pZ) {
         this(EntityType.END_CRYSTAL, pLevel);
-        this.applyExactPosition(net.minecraft.world.phys.SectorVec3.fromApproximate(pX, pY, pZ));
+        this.applyExactPosition(SectorVec3.fromApproximate(pX, pY, pZ));
     }
 
     protected Entity.MovementEmission getMovementEmission() {

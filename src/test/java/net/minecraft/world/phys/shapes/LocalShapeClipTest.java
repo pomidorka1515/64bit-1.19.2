@@ -2,21 +2,21 @@ package net.minecraft.world.phys.shapes;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
+import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
-
-import java.lang.management.ManagementFactory;
-import java.util.Random;
 
 class LocalShapeClipTest {
     @Test
     void directClippingDoesNotAllocatePerShape() {
-        com.sun.management.ThreadMXBean bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        ThreadMXBean bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         VoxelShape shape = Shapes.or(Shapes.box(0, 0, 0, 1, 0.5, 1), Shapes.box(0, 0.5, 0, 0.5, 1, 1));
         VoxelShape.RayClip result = new VoxelShape.RayClip();
@@ -35,7 +35,11 @@ class LocalShapeClipTest {
         VoxelShape.RayClip result = new VoxelShape.RayClip();
         for (int sample = 0; sample < 40; ++sample) {
             BitSetDiscreteVoxelShape cells = new BitSetDiscreteVoxelShape(4, 4, 4);
-            for (int x = 0; x < 4; ++x) for (int y = 0; y < 4; ++y) for (int z = 0; z < 4; ++z) if (random.nextBoolean()) cells.fill(x, y, z);
+            for (int x = 0; x < 4; ++x)
+                for (int y = 0; y < 4; ++y)
+                    for (int z = 0; z < 4; ++z)
+                        if (random.nextBoolean())
+                            cells.fill(x, y, z);
             VoxelShape shape = new CubeVoxelShape(cells);
             double ox = sample - 20, oy = -3, oz = 7;
             VoxelShape translated = shape.move(ox, oy, oz);

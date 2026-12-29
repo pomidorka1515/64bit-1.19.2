@@ -3,6 +3,7 @@ package com.mojang.blaze3d.vertex;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import java.io.InputStream;
+import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
@@ -27,7 +28,8 @@ class VectorAllocationTest {
             new ClassReader(stream).accept(new ClassVisitor(Opcodes.ASM9) {
                 @Override
                 public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
-                    if (!java.util.Arrays.asList(methods).contains(name)) return null;
+                    if (!Arrays.asList(methods).contains(name))
+                        return null;
                     return new MethodVisitor(Opcodes.ASM9) {
                         @Override
                         public void visitTypeInsn(int opcode, String type) {

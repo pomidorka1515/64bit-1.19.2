@@ -2,7 +2,13 @@ package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
-
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.server.level.ServerLevel;
@@ -19,21 +25,15 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.SectorAABB;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Function;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
-
-import javax.annotation.Nullable;
 
 public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
     protected static final int FIND_JUMP_TRIES = 20;
@@ -46,7 +46,7 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
     protected final int maxLongJumpWidth;
     protected final float maxJumpVelocity;
     protected List<LongJumpToRandomPos.PossibleJump> jumpCandidates = Lists.newArrayList();
-    protected Optional<net.minecraft.world.phys.SectorVec3> initialPosition = Optional.empty();
+    protected Optional<SectorVec3> initialPosition = Optional.empty();
     @Nullable protected Vec3 chosenJump;
     protected int findJumpTries;
     protected long prepareJumpStart;
@@ -104,12 +104,12 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
         Int1088 k = blockpos.getZ();
         this.jumpCandidates =
                 BlockPos.betweenClosedStream(
-                                net.minecraft.world.level.WorldBounds.subtractBlockOffset(i, this.maxLongJumpWidth),
+                                WorldBounds.subtractBlockOffset(i, this.maxLongJumpWidth),
                                 j - this.maxLongJumpHeight,
-                                net.minecraft.world.level.WorldBounds.subtractBlockOffset(k, this.maxLongJumpWidth),
-                                net.minecraft.world.level.WorldBounds.addBlockOffset(i, this.maxLongJumpWidth),
+                                WorldBounds.subtractBlockOffset(k, this.maxLongJumpWidth),
+                                WorldBounds.addBlockOffset(i, this.maxLongJumpWidth),
                                 j + this.maxLongJumpHeight,
-                                net.minecraft.world.level.WorldBounds.addBlockOffset(k, this.maxLongJumpWidth))
+                                WorldBounds.addBlockOffset(k, this.maxLongJumpWidth))
                         .filter(p_217317_ -> {
                             return !p_217317_.equals(blockpos);
                         })
@@ -150,7 +150,7 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
                     continue;
                 }
 
-                net.minecraft.world.phys.SectorVec3 vec3 = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.5D, (double) blockpos.getY() + 0.5D, blockpos.getZ(), 0.5D);
+                SectorVec3 vec3 = SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.5D, (double) blockpos.getY() + 0.5D, blockpos.getZ(), 0.5D);
                 Vec3 vec31 = this.calculateOptimalJumpVector(pEntity, vec3);
                 if (vec31 == null) {
                     continue;
@@ -193,10 +193,10 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
 
     @Nullable
     protected Vec3 calculateOptimalJumpVector(Mob p_217304_, Vec3 p_217305_) {
-        return this.calculateOptimalJumpVector(p_217304_, net.minecraft.world.phys.SectorVec3.fromApproximate(p_217305_));
+        return this.calculateOptimalJumpVector(p_217304_, SectorVec3.fromApproximate(p_217305_));
     }
 
-    protected Vec3 calculateOptimalJumpVector(Mob p_217304_, net.minecraft.world.phys.SectorVec3 p_217305_) {
+    protected Vec3 calculateOptimalJumpVector(Mob p_217304_, SectorVec3 p_217305_) {
         List<Integer> list = Lists.newArrayList(ALLOWED_ANGLES);
         Collections.shuffle(list);
 
@@ -211,7 +211,7 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
     }
 
     @Nullable
-    private Vec3 calculateJumpVectorForAngle(Mob p_217307_, net.minecraft.world.phys.SectorVec3 target, int p_217309_) {
+    private Vec3 calculateJumpVectorForAngle(Mob p_217307_, SectorVec3 target, int p_217309_) {
         Vec3 delta = target.relativeTo(p_217307_.sectorPosition());
         Vec3 vec31 = (new Vec3(delta.x, 0.0D, delta.z)).normalize().scale(0.5D);
         Vec3 vec32 = delta.subtract(vec31);
@@ -269,8 +269,8 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
 
         for (int j = 0; j < i; ++j) {
             vec32 = j == i - 1 ? p_147666_ : vec32.add(vec31.scale(d0 * (double) 0.9F));
-            net.minecraft.world.phys.SectorVec3 position = p_147664_.sectorPosition().add(vec32.x, vec32.y, vec32.z);
-            AABB aabb = AABB.fromSectorBounds(net.minecraft.world.phys.SectorAABB.around(position, (double) entitydimensions.width, (double) entitydimensions.height));
+            SectorVec3 position = p_147664_.sectorPosition().add(vec32.x, vec32.y, vec32.z);
+            AABB aabb = AABB.fromSectorBounds(SectorAABB.around(position, (double) entitydimensions.width, (double) entitydimensions.height));
             if (!p_147664_.level.noCollision(p_147664_, aabb)) {
                 return false;
             }

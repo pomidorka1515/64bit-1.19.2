@@ -1,7 +1,8 @@
 package net.minecraft.network.protocol.game;
 
 import io.netty.buffer.Unpooled;
-
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -15,12 +16,10 @@ import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.synth.BlendedNoise;
+import net.minecraft.world.level.levelgen.synth.GenerationContext;
 import net.minecraft.world.level.levelgen.synth.GeneratorConfig;
 import net.minecraft.world.level.levelgen.synth.ImprovedNoise;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /** On-demand server diagnostics. Sampling never requests or generates chunks. */
 public final class WorldgenDebug {
@@ -38,7 +37,7 @@ public final class WorldgenDebug {
         List<String> lines = new ArrayList<>();
         BlendedNoise.beginDebugCapture();
         ImprovedNoise.beginDebugCapture();
-        try (var ignored = net.minecraft.world.level.levelgen.synth.GenerationContext.open(config)) {
+        try (var ignored = GenerationContext.open(config)) {
             // Include all generator F3 diagnostics in the same payload as the noise captures.
             lines.add(config.debugLine(EndRingsMode.isEnabled()));
             generator.addDebugScreenInfo(lines, randomState, pos);
@@ -52,7 +51,8 @@ public final class WorldgenDebug {
                         .mapAll(
                                 new DensityFunction.Visitor() {
                                     public DensityFunction apply(DensityFunction function) {
-                                        if (function instanceof BlendedNoise noise) noise.compute(context);
+                                        if (function instanceof BlendedNoise noise)
+                                            noise.compute(context);
                                         return function;
                                     }
                                 });
@@ -74,7 +74,7 @@ public final class WorldgenDebug {
         // The End does not use the biome surface-info noise sampled by this probe.
         if (!(generator instanceof NoiseBasedChunkGenerator noiseGenerator && noiseGenerator.stable(NoiseGeneratorSettings.END))) {
             SimplexNoise.beginDebugCapture();
-            try (var ignored = net.minecraft.world.level.levelgen.synth.GenerationContext.open(config)) {
+            try (var ignored = GenerationContext.open(config)) {
                 Biome.BIOME_INFO_NOISE.getValueScaled(pos.getX(), pos.getZ(), 1.0D, false);
                 lines.add(SimplexNoise.getDebugString());
             } finally {

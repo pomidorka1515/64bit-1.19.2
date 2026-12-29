@@ -2,7 +2,11 @@ package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
-
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.ToIntFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -19,12 +23,7 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
-
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Function;
-import java.util.function.ToIntFunction;
+import net.minecraft.world.phys.SectorVec3;
 
 public class PrepareRamNearestTarget<E extends PathfinderMob> extends Behavior<E> {
     public static final int TIME_OUT_DURATION = 160;
@@ -111,11 +110,11 @@ public class PrepareRamNearestTarget<E extends PathfinderMob> extends Behavior<E
         }
     }
 
-    private net.minecraft.world.phys.SectorVec3 getEdgeOfBlock(BlockPos pPos, BlockPos pOther) {
+    private SectorVec3 getEdgeOfBlock(BlockPos pPos, BlockPos pOther) {
         double d0 = 0.5D;
         double d1 = 0.5D * pOther.getX().compareTo(pPos.getX());
         double d2 = 0.5D * pOther.getZ().compareTo(pPos.getZ());
-        return net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pOther.getX(), 0.5D + d1, (double) pOther.getY(), pOther.getZ(), 0.5D + d2);
+        return SectorVec3.fromBlockAndFraction(pOther.getX(), 0.5D + d1, (double) pOther.getY(), pOther.getZ(), 0.5D + d2);
     }
 
     private Optional<BlockPos> calculateRammingStartPosition(PathfinderMob pPathfinder, LivingEntity pEntity) {

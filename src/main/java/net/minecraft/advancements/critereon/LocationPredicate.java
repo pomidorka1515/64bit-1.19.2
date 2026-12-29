@@ -5,8 +5,9 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.JsonOps;
-
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -16,10 +17,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.levelgen.structure.Structure;
-
+import net.minecraft.world.phys.SectorVec3;
 import org.slf4j.Logger;
-
-import javax.annotation.Nullable;
 
 public class LocationPredicate {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -90,24 +89,24 @@ public class LocationPredicate {
     }
 
     public boolean matches(ServerLevel pLevel, double pX, double pY, double pZ) {
-        return this.matches(pLevel, net.minecraft.world.phys.SectorVec3.fromApproximate(pX, pY, pZ));
+        return this.matches(pLevel, SectorVec3.fromApproximate(pX, pY, pZ));
     }
 
-    private static boolean matchesCoordinate(MinMaxBounds.Doubles bounds, net.minecraft.core.Int1088 block, double fraction) {
+    private static boolean matchesCoordinate(MinMaxBounds.Doubles bounds, Int1088 block, double fraction) {
         if (bounds.isAny()) return true;
         return (bounds.getMin() == null || compareCoordinate(block, fraction, bounds.getMin()) >= 0) && (bounds.getMax() == null || compareCoordinate(block, fraction, bounds.getMax()) <= 0);
     }
 
-    private static int compareCoordinate(net.minecraft.core.Int1088 block, double fraction, double bound) {
+    private static int compareCoordinate(Int1088 block, double fraction, double bound) {
         if (Double.isNaN(bound)) return -1;
         if (bound == Double.POSITIVE_INFINITY) return -1;
         if (bound == Double.NEGATIVE_INFINITY) return 1;
         double floor = Math.floor(bound);
-        int comparison = block.compareTo(net.minecraft.core.Int1088.fromDoubleFloorSaturated(floor));
+        int comparison = block.compareTo(Int1088.fromDoubleFloorSaturated(floor));
         return comparison != 0 ? comparison : Double.compare(fraction, bound - floor);
     }
 
-    public boolean matches(ServerLevel pLevel, net.minecraft.world.phys.SectorVec3 position) {
+    public boolean matches(ServerLevel pLevel, SectorVec3 position) {
         double pY = position.y();
         if (!matchesCoordinate(this.x, position.blockX(), position.subX())) {
             return false;

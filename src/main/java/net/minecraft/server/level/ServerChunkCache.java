@@ -3,10 +3,21 @@ package net.minecraft.server.level;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Either;
-
+import java.io.File;
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
+import net.minecraft.core.Int1088Math;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.level.progress.ChunkProgressListener;
@@ -22,6 +33,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.LocalMobCapCalculator;
 import net.minecraft.world.level.NaturalSpawner;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkSource;
@@ -34,19 +46,6 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.LevelStorageSource;
-
-import java.io.File;
-import java.io.IOException;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
-import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
-
-import javax.annotation.Nullable;
 
 public class ServerChunkCache extends ChunkSource {
     private static final List<ChunkStatus> CHUNK_STATUSES = ChunkStatus.getStatusList();
@@ -150,8 +149,8 @@ public class ServerChunkCache extends ChunkSource {
         } else {
             ProfilerFiller profilerfiller = this.level.getProfiler();
             profilerfiller.incrementCounter("getChunk");
-            Int1088 x = net.minecraft.world.level.WorldBounds.clampChunk(pChunkX);
-            Int1088 z = net.minecraft.world.level.WorldBounds.clampChunk(pChunkZ);
+            Int1088 x = WorldBounds.clampChunk(pChunkX);
+            Int1088 z = WorldBounds.clampChunk(pChunkZ);
 
             for (int j = 0; j < 4; ++j) {
                 if (this.lastChunkPos[j] != null && this.lastChunkPos[j].equals(x, z) && pRequiredStatus == this.lastChunkStatus[j]) {
@@ -219,8 +218,8 @@ public class ServerChunkCache extends ChunkSource {
 
         this.level.getProfiler().incrementCounter("getChunkNow");
         // Match ChunkPos's public clamping contract without constructing a key.
-        pChunkX = net.minecraft.world.level.WorldBounds.clampChunk(pChunkX);
-        pChunkZ = net.minecraft.world.level.WorldBounds.clampChunk(pChunkZ);
+        pChunkX = WorldBounds.clampChunk(pChunkX);
+        pChunkZ = WorldBounds.clampChunk(pChunkZ);
         for (int i = 0; i < 4; ++i) {
             if (this.lastChunkPos[i] != null && this.lastChunkPos[i].equals(pChunkX, pChunkZ) && this.lastChunkStatus[i] == status) {
                 return this.lastChunk[i];
@@ -251,8 +250,8 @@ public class ServerChunkCache extends ChunkSource {
     @Nullable
     public ChunkAccess getChunkNow(long[] x, int xl, long[] z, int zl, ChunkStatus status) {
         if (Thread.currentThread() != this.mainThread) return null;
-        xl = net.minecraft.core.Int1088Math.canonicalLength(x, 0, xl);
-        zl = net.minecraft.core.Int1088Math.canonicalLength(z, 0, zl);
+        xl = Int1088Math.canonicalLength(x, 0, xl);
+        zl = Int1088Math.canonicalLength(z, 0, zl);
         // Out-of-domain public inputs retain the Int1088 overload's clamping.
         // Normal chunk-domain probes never need to materialize either axis.
         if ((xl == Int1088.LIMBS && x[xl - 1] != (x[xl - 1] << 4 >> 4)) || (zl == Int1088.LIMBS && z[zl - 1] != (z[zl - 1] << 4 >> 4))) return this.getChunkNow(Int1088.fromLimbs(x, 0, xl), Int1088.fromLimbs(z, 0, zl), status);
@@ -327,7 +326,7 @@ public class ServerChunkCache extends ChunkSource {
     }
 
     public boolean hasChunk(Int1088 pX, Int1088 pZ) {
-        ChunkHolder chunkholder = this.chunkMap.getVisibleChunkIfPresent(net.minecraft.world.level.WorldBounds.clampChunk(pX), net.minecraft.world.level.WorldBounds.clampChunk(pZ));
+        ChunkHolder chunkholder = this.chunkMap.getVisibleChunkIfPresent(WorldBounds.clampChunk(pX), WorldBounds.clampChunk(pZ));
         int i = 33 + ChunkStatus.getDistance(ChunkStatus.FULL);
         return !this.chunkAbsent(chunkholder, i);
     }
@@ -337,7 +336,7 @@ public class ServerChunkCache extends ChunkSource {
     }
 
     public BlockGetter getChunkForLighting(Int1088 pChunkX, Int1088 pChunkZ) {
-        return this.getChunkForLighting(this.chunkMap.getVisibleChunkIfPresent(net.minecraft.world.level.WorldBounds.clampChunk(pChunkX), net.minecraft.world.level.WorldBounds.clampChunk(pChunkZ)));
+        return this.getChunkForLighting(this.chunkMap.getVisibleChunkIfPresent(WorldBounds.clampChunk(pChunkX), WorldBounds.clampChunk(pChunkZ)));
     }
 
     @Nullable

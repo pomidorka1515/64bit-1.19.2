@@ -2,16 +2,16 @@ package net.minecraft.world.level;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.Int1088;
-
-import org.junit.jupiter.api.Test;
-
+import com.sun.management.ThreadMXBean;
 import java.lang.management.ManagementFactory;
 import java.util.HashMap;
 import java.util.List;
 import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Int1088;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
 
 class BlockToChunkKeyTest {
     private static volatile ChunkPos escaped;
@@ -48,21 +48,7 @@ class BlockToChunkKeyTest {
         BlockPos origin = new BlockPos(wide, 64, wide.negate());
         List<Consumer<BlockPos.MutableBlockPos>> writers =
                 List.of(
-                        p -> p.setX(31L),
-                        p -> p.setZ(-17L),
-                        p -> p.setX(wide.negate()),
-                        p -> p.setZ(wide),
-                        p -> p.set(32L, 1, -33L),
-                        p -> p.set(origin.offset(32L, 0, -32L)),
-                        p -> p.set(wide.negate(), 0, wide),
-                        p -> p.setWithOffset(p, Direction.WEST),
-                        p -> p.setWithOffset(origin, Direction.NORTH),
-                        p -> p.setWithOffset(p, 32L, 1, -32L),
-                        p -> p.setWithOffset(p, new BlockPos(wide, 0, wide)),
-                        p -> p.move(Direction.EAST, 32),
-                        p -> p.move(32, 0, -32),
-                        p -> p.clamp(Direction.Axis.X, -32, 32),
-                        p -> p.setY(100));
+                        p -> p.setX(31L), p -> p.setZ(-17L), p -> p.setX(wide.negate()), p -> p.setZ(wide), p -> p.set(32L, 1, -33L), p -> p.set(origin.offset(32L, 0, -32L)), p -> p.set(wide.negate(), 0, wide), p -> p.setWithOffset(p, Direction.WEST), p -> p.setWithOffset(origin, Direction.NORTH), p -> p.setWithOffset(p, 32L, 1, -32L), p -> p.setWithOffset(p, new BlockPos(wide, 0, wide)), p -> p.move(Direction.EAST, 32), p -> p.move(32, 0, -32), p -> p.clamp(Direction.Axis.X, -32, 32), p -> p.setY(100));
         for (Consumer<BlockPos.MutableBlockPos> writer : writers) {
             BlockPos.MutableBlockPos pos = origin.mutable();
             ChunkPos old = pos.chunkPosition();
@@ -100,8 +86,8 @@ class BlockToChunkKeyTest {
 
     @Test
     void repeatedConversionsAllocateOnlyTheEscapingKey() {
-        var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         Int1088 wide = Int1088.ONE.shiftLeftSaturated(1024);
         for (BlockPos block : List.of(new BlockPos(-33L, 64, 65L), new BlockPos(wide, 64, wide.negate()))) {

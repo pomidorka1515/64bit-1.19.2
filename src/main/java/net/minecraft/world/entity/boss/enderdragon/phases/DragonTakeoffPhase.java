@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.boss.enderdragon.phases;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -7,14 +8,13 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.EndPodiumFeature;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
-import javax.annotation.Nullable;
 
 public class DragonTakeoffPhase extends AbstractDragonPhaseInstance {
     private boolean firstTick;
     @Nullable private Path currentPath;
-    @Nullable private net.minecraft.world.phys.SectorVec3 targetLocation;
+    @Nullable private SectorVec3 targetLocation;
 
     public DragonTakeoffPhase(EnderDragon pDragon) {
         super(pDragon);
@@ -69,7 +69,7 @@ public class DragonTakeoffPhase extends AbstractDragonPhaseInstance {
                     d0 = (double) ((float) vec3i.getY() + this.dragon.getRandom().nextFloat() * 20.0F);
                 } while (d0 < (double) vec3i.getY());
 
-                this.targetLocation = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(vec3i.getX(), 0.0D, d0, vec3i.getZ(), 0.0D);
+                this.targetLocation = SectorVec3.fromBlockAndFraction(vec3i.getX(), 0.0D, d0, vec3i.getZ(), 0.0D);
             }
         }
     }
@@ -79,7 +79,7 @@ public class DragonTakeoffPhase extends AbstractDragonPhaseInstance {
         return this.targetLocation == null ? null : this.targetLocation.toExactVec3();
     }
 
-    public net.minecraft.world.phys.SectorVec3 getExactFlyTargetLocation() {
+    public SectorVec3 getExactFlyTargetLocation() {
         return this.targetLocation;
     }
 

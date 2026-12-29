@@ -1,7 +1,13 @@
 package net.minecraft.server.level;
 
 import com.mojang.logging.LogUtils;
-
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -12,6 +18,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.sounds.SoundEvent;
@@ -50,20 +57,11 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.ticks.LevelTickAccess;
 import net.minecraft.world.ticks.WorldGenTickAccess;
-
 import org.slf4j.Logger;
-
-import java.util.Collections;
-import java.util.List;
-import java.util.Locale;
-import java.util.concurrent.atomic.AtomicLong;
-import java.util.function.Predicate;
-import java.util.function.Supplier;
-
-import javax.annotation.Nullable;
 
 public class WorldGenRegion implements WorldGenLevel {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -349,9 +347,9 @@ public class WorldGenRegion implements WorldGenLevel {
                     }
                 } else {
                     CompoundTag compoundtag = new CompoundTag();
-                    net.minecraft.nbt.NbtUtils.writeInt1088(compoundtag, "x", pPos.getX());
+                    NbtUtils.writeInt1088(compoundtag, "x", pPos.getX());
                     compoundtag.putLong("y", pPos.getY());
-                    net.minecraft.nbt.NbtUtils.writeInt1088(compoundtag, "z", pPos.getZ());
+                    NbtUtils.writeInt1088(compoundtag, "z", pPos.getZ());
                     compoundtag.putString("id", "DUMMY");
                     chunkaccess.setBlockEntityNbt(compoundtag);
                 }
@@ -458,7 +456,7 @@ public class WorldGenRegion implements WorldGenLevel {
 
     public void playSound(@Nullable Player pPlayer, BlockPos pPos, SoundEvent pSound, SoundSource pCategory, float pVolume, float pPitch) {}
 
-    public void addParticle(ParticleOptions pParticleData, net.minecraft.world.phys.SectorVec3 position, double pXSpeed, double pYSpeed, double pZSpeed) {}
+    public void addParticle(ParticleOptions pParticleData, SectorVec3 position, double pXSpeed, double pYSpeed, double pZSpeed) {}
 
     public void levelEvent(@Nullable Player pPlayer, int pType, BlockPos pPos, int pData) {}
 

@@ -1,7 +1,10 @@
 package net.minecraft.world.entity.ai.navigation;
 
 import com.google.common.collect.ImmutableSet;
-
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
@@ -14,21 +17,17 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.PathNavigationRegion;
+import net.minecraft.world.level.SectorClipper;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.NodeEvaluator;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
+import net.minecraft.world.phys.ExactVec3;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-
-import javax.annotation.Nullable;
 
 public abstract class PathNavigation {
     private static final int MAX_TIME_RECOMPUTE = 20;
@@ -225,7 +224,7 @@ public abstract class PathNavigation {
 
             DebugPackets.sendPathFindingPacket(this.level, this.mob, this.path, this.maxDistanceToWaypoint);
             if (!this.isDone()) {
-                net.minecraft.world.phys.SectorVec3 exactTarget = this.path.getNextExactEntityPos(this.mob);
+                SectorVec3 exactTarget = this.path.getNextExactEntityPos(this.mob);
                 this.mob.getMoveControl().setWantedPosition(exactTarget.withY(this.getGroundY(exactTarget.blockPosition(), exactTarget.y())), this.speedModifier);
             }
         }
@@ -365,10 +364,10 @@ public abstract class PathNavigation {
     }
 
     protected static boolean isClearForMovementBetween(Mob p_217804_, Vec3 p_217805_, Vec3 p_217806_) {
-        return net.minecraft.world.level.SectorClipper.clip(
+        return SectorClipper.clip(
                                 p_217804_.level,
-                                net.minecraft.world.phys.ExactVec3.position(p_217805_),
-                                net.minecraft.world.phys.ExactVec3.position(p_217806_).add(0.0D, p_217804_.getBbHeight() * 0.5D, 0.0D),
+                                ExactVec3.position(p_217805_),
+                                ExactVec3.position(p_217806_).add(0.0D, p_217804_.getBbHeight() * 0.5D, 0.0D),
                                 p_217804_,
                                 ClipContext.Block.COLLIDER,
                                 ClipContext.Fluid.NONE)

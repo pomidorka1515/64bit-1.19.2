@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.item;
 
+import javax.annotation.Nullable;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -8,11 +9,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-
-import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class CompassItemPropertyFunction implements ClampedItemPropertyFunction {
@@ -79,7 +79,7 @@ public class CompassItemPropertyFunction implements ClampedItemPropertyFunction 
 
     private double getAngleFromEntityToPos(Entity pEntity, BlockPos pPos) {
         Vec3 vec3 = Vec3.atCenterOf(pPos);
-        Vec3 delta = net.minecraft.world.phys.SectorVec3.fromApproximate(vec3).relativeTo(pEntity.sectorPosition());
+        Vec3 delta = SectorVec3.fromApproximate(vec3).relativeTo(pEntity.sectorPosition());
         return Math.atan2(delta.z, delta.x) / (double) ((float) Math.PI * 2F);
     }
 

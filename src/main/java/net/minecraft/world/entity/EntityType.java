@@ -2,11 +2,20 @@ package net.minecraft.world.entity;
 
 import com.google.common.collect.ImmutableSet;
 import com.mojang.logging.LogUtils;
-
+import java.util.List;
+import java.util.Optional;
+import java.util.Spliterator;
+import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
+import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -146,19 +155,7 @@ import net.minecraft.world.phys.SectorPhysicsOrigin;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
 import org.slf4j.Logger;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.Spliterator;
-import java.util.UUID;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
-
-import javax.annotation.Nullable;
 
 public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -398,8 +395,8 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
      * vanilla's Y-axis calculation and its entity-collision semantics.
      */
     private static double getExactYOffset(LevelReader level, BlockPos position, boolean canSpawnBelow, Entity entity) {
-        net.minecraft.core.Int1088 probeMaxX = WorldBounds.addBlockOffset(position.getX(), 1L);
-        net.minecraft.core.Int1088 probeMaxZ = WorldBounds.addBlockOffset(position.getZ(), 1L);
+        Int1088 probeMaxX = WorldBounds.addBlockOffset(position.getX(), 1L);
+        Int1088 probeMaxZ = WorldBounds.addBlockOffset(position.getZ(), 1L);
         SectorAABB exactProbe =
                 new SectorAABB(
                         position.getX(),

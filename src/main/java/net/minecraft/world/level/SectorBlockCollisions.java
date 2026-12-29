@@ -1,5 +1,10 @@
 package net.minecraft.world.level;
 
+import java.util.Arrays;
+import java.util.Iterator;
+import java.util.List;
+import java.util.NoSuchElementException;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Cursor3D;
 import net.minecraft.core.Direction;
@@ -14,13 +19,6 @@ import net.minecraft.world.phys.SectorPhysicsOrigin;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
-import java.util.Arrays;
-import java.util.Iterator;
-import java.util.List;
-import java.util.NoSuchElementException;
-
-import javax.annotation.Nullable;
 
 /**
  * Block collision iterator for a sector-physics operation.
@@ -74,7 +72,8 @@ public final class SectorBlockCollisions implements Iterator<VoxelShape>, AutoCl
     private int occupied;
     private Int1088 cachedX, cachedZ;
     private boolean hasCachedChunk;
-    @Nullable private BlockGetter cachedChunk;
+    @Nullable
+    private BlockGetter cachedChunk;
 
     public SectorBlockCollisions(CollisionGetter collisionGetter, @Nullable Entity entity, SectorAABB exactBox, AABB localBox, SectorPhysicsOrigin origin) {
         this(collisionGetter, entity, exactBox, localBox, origin, false);
@@ -94,7 +93,8 @@ public final class SectorBlockCollisions implements Iterator<VoxelShape>, AutoCl
         IdleSlot slot = IDLE.get();
         SectorBlockCollisions collisions = slot.value;
         slot.value = null;
-        if (collisions == null) collisions = new SectorBlockCollisions();
+        if (collisions == null)
+            collisions = new SectorBlockCollisions();
         collisions.idleSlot = slot;
         collisions.reset(getter, entity, exactBox, localBox, origin, onlySuffocatingBlocks);
         collisions.leased = true;
@@ -103,8 +103,10 @@ public final class SectorBlockCollisions implements Iterator<VoxelShape>, AutoCl
 
     @Override
     public void close() {
-        if (!this.leased) return;
-        if (this.computing) throw new IllegalStateException("Collision query is active");
+        if (!this.leased)
+            return;
+        if (this.computing)
+            throw new IllegalStateException("Collision query is active");
         this.leased = false;
         this.done = true;
         this.next = null;
@@ -241,9 +243,12 @@ public final class SectorBlockCollisions implements Iterator<VoxelShape>, AutoCl
 
     @Override
     public boolean hasNext() {
-        if (this.computing) throw new IllegalStateException("Recursive iterator access");
-        if (this.next != null) return true;
-        if (this.done) return false;
+        if (this.computing)
+            throw new IllegalStateException("Recursive iterator access");
+        if (this.next != null)
+            return true;
+        if (this.done)
+            return false;
         this.computing = true;
         this.done = true; // Fail closed if block shape computation throws.
         try {
@@ -257,7 +262,8 @@ public final class SectorBlockCollisions implements Iterator<VoxelShape>, AutoCl
 
     @Override
     public VoxelShape next() {
-        if (!this.hasNext()) throw new NoSuchElementException();
+        if (!this.hasNext())
+            throw new NoSuchElementException();
         VoxelShape shape = this.next;
         this.next = null;
         return shape;
@@ -274,13 +280,15 @@ public final class SectorBlockCollisions implements Iterator<VoxelShape>, AutoCl
     }
 
     private void addHit(VoxelShape shape) {
-        if (this.hitCount == this.hits.length) this.hits = Arrays.copyOf(this.hits, this.hitCount * 2);
+        if (this.hitCount == this.hits.length)
+            this.hits = Arrays.copyOf(this.hits, this.hitCount * 2);
         this.hits[this.hitCount++] = shape;
     }
 
     public double collide(Direction.Axis axis, double minX, double minY, double minZ, double maxX, double maxY, double maxZ, double delta) {
         for (int i = 0; i < this.hitCount; ++i) {
-            if (Math.abs(delta) < 1.0E-7D) return 0.0D;
+            if (Math.abs(delta) < 1.0E-7D)
+                return 0.0D;
             delta = this.hits[i].collide(axis, minX, minY, minZ, maxX, maxY, maxZ, delta);
         }
         return delta;

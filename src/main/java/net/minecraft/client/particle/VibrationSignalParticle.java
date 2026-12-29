@@ -3,18 +3,17 @@ package net.minecraft.client.particle;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Quaternion;
 import com.mojang.math.Vector3f;
-
+import java.util.Optional;
+import java.util.function.Consumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.VibrationParticleOption;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.phys.SectorVec3;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-
-import java.util.Optional;
-import java.util.function.Consumer;
 
 @OnlyIn(Dist.CLIENT)
 public class VibrationSignalParticle extends TextureSheetParticle {
@@ -110,7 +109,7 @@ public class VibrationSignalParticle extends TextureSheetParticle {
                 double d0 = 1.0D / (double) i;
                 SectorVec3 targetPosition = optional.get();
                 SectorVec3 currentPosition = this.exactPosition();
-                net.minecraft.world.phys.Vec3 targetRelative = targetPosition.relativeTo(currentPosition);
+                Vec3 targetRelative = targetPosition.relativeTo(currentPosition);
                 double dx = targetRelative.x * d0;
                 double dy = targetRelative.y * d0;
                 double dz = targetRelative.z * d0;

@@ -37,14 +37,17 @@ public final class ChunkPosEqualsPerformanceProbe {
     private static long compare(int offset) {
         long sum = 0;
         for (int i = 0; i < OPS; ++i) {
-            if (KEYS[i & (COUNT - 1)].equals(QUERIES[(i + offset) & (COUNT - 1)])) ++sum;
+            if (KEYS[i & (COUNT - 1)].equals(QUERIES[(i + offset) & (COUNT - 1)]))
+                ++sum;
         }
         return sum;
     }
 
     private static long lookup() {
         long sum = 0;
-        for (int i = 0; i < OPS; ++i) if (MAP.get(QUERIES[i & (COUNT - 1)]) != null) ++sum;
+        for (int i = 0; i < OPS; ++i)
+            if (MAP.get(QUERIES[i & (COUNT - 1)]) != null)
+                ++sum;
         return sum;
     }
 }

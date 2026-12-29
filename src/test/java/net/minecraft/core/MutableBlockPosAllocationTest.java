@@ -2,9 +2,11 @@ package net.minecraft.core;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.jupiter.api.Test;
-
+import com.sun.management.ThreadMXBean;
 import java.lang.management.ManagementFactory;
+import java.util.Random;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
 
 class MutableBlockPosAllocationTest {
     private static volatile Object sink;
@@ -12,7 +14,7 @@ class MutableBlockPosAllocationTest {
 
     @Test
     void offsetOverloadsMatchImmutableArithmeticAcrossWidthsAndCacheCollisions() {
-        var random = new java.util.Random(0xB10C1088L);
+        var random = new Random(0xB10C1088L);
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         Int1088[] bases = {Int1088.ZERO, Int1088.fromLong(Long.MIN_VALUE), Int1088.fromLong(Long.MAX_VALUE), Int1088.ONE.shiftLeftSaturated(64), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX};
         for (Int1088 x : bases) {
@@ -80,9 +82,9 @@ class MutableBlockPosAllocationTest {
         }
     }
 
-    private static com.sun.management.ThreadMXBean allocationBean() {
-        var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+    private static ThreadMXBean allocationBean() {
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         return bean;
     }

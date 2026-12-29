@@ -3,11 +3,7 @@ package net.minecraft.util;
 import com.google.common.primitives.Longs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-
 import it.unimi.dsi.fastutil.bytes.ByteArrays;
-
-import net.minecraft.network.FriendlyByteBuf;
-
 import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.security.KeyFactory;
@@ -21,12 +17,13 @@ import java.security.spec.EncodedKeySpec;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.Base64;
-
+import java.util.HexFormat;
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
+import net.minecraft.network.FriendlyByteBuf;
 
 public class Crypt {
     private static final String SYMMETRIC_ALGORITHM = "AES";
@@ -113,7 +110,7 @@ public class Crypt {
                 carry = value >>> 8;
             }
         }
-        String hex = java.util.HexFormat.of().formatHex(magnitude);
+        String hex = HexFormat.of().formatHex(magnitude);
         int first = 0;
         while (first < hex.length() - 1 && hex.charAt(first) == '0') ++first;
         return (negative ? "-" : "") + hex.substring(first);

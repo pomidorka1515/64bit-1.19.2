@@ -2,7 +2,11 @@ package net.minecraft.world.entity.monster.warden;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,12 +16,8 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
-
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
-import java.util.OptionalInt;
-import java.util.function.Predicate;
+import net.minecraft.world.phys.SectorAABB;
+import net.minecraft.world.phys.SectorVec3;
 
 public class WardenSpawnTracker {
     public static final Codec<WardenSpawnTracker> CODEC =
@@ -115,13 +115,13 @@ public class WardenSpawnTracker {
     }
 
     private static boolean hasNearbyWarden(ServerLevel pLevel, BlockPos pPos) {
-        net.minecraft.world.phys.SectorVec3 center = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 0.5D, pPos.getZ(), 0.5D);
-        AABB aabb = AABB.fromSectorBounds(net.minecraft.world.phys.SectorAABB.around(center.add(0.0D, -24.0D, 0.0D), 48.0D, 48.0D));
+        SectorVec3 center = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 0.5D, pPos.getZ(), 0.5D);
+        AABB aabb = AABB.fromSectorBounds(SectorAABB.around(center.add(0.0D, -24.0D, 0.0D), 48.0D, 48.0D));
         return !pLevel.getEntitiesOfClass(Warden.class, aabb).isEmpty();
     }
 
     private static List<ServerPlayer> getNearbyPlayers(ServerLevel pLevel, BlockPos pPos) {
-        net.minecraft.world.phys.SectorVec3 vec3 = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 0.5D, pPos.getZ(), 0.5D);
+        SectorVec3 vec3 = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY() + 0.5D, pPos.getZ(), 0.5D);
         Predicate<ServerPlayer> predicate =
                 p_219592_ -> {
                     return p_219592_.exactPositionDistanceToSqr(vec3) < 256.0D;

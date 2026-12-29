@@ -1,12 +1,20 @@
 package net.minecraft.world.entity.ai.village.poi;
 
 import com.mojang.datafixers.util.Pair;
-
 import it.unimi.dsi.fastutil.objects.Object2ByteMap;
 import it.unimi.dsi.fastutil.objects.Object2ByteOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
-
+import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
+import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -20,21 +28,11 @@ import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.storage.SectionStorage;
-
-import java.nio.file.Path;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.BiConsumer;
-import java.util.function.BiPredicate;
-import java.util.function.BooleanSupplier;
-import java.util.function.Predicate;
-import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 public class PoiManager extends SectionStorage<PoiSection> {
     public static final int MAX_VILLAGE_DISTANCE = 6;
@@ -78,8 +76,8 @@ public class PoiManager extends SectionStorage<PoiSection> {
                 })
                 .filter(p_217971_ -> {
                     BlockPos blockpos = p_217971_.getPos();
-                    return Math.abs(net.minecraft.world.level.WorldBounds.signedDifference(blockpos.getX(), pPos.getX())) <= pDistance
-                            && Math.abs(net.minecraft.world.level.WorldBounds.signedDifference(blockpos.getZ(), pPos.getZ())) <= pDistance;
+                    return Math.abs(WorldBounds.signedDifference(blockpos.getX(), pPos.getX())) <= pDistance
+                            && Math.abs(WorldBounds.signedDifference(blockpos.getZ(), pPos.getZ())) <= pDistance;
                 });
     }
 

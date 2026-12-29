@@ -1,7 +1,10 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.ToDoubleFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -20,12 +23,8 @@ import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Function;
-import java.util.function.ToDoubleFunction;
 
 public class RamTarget extends Behavior<Goat> {
     public static final int TIME_OUT_DURATION = 200;
@@ -66,8 +65,8 @@ public class RamTarget extends Behavior<Goat> {
     protected void start(ServerLevel pLevel, Goat pEntity, long pGameTime) {
         BlockPos blockpos = pEntity.blockPosition();
         Brain<?> brain = pEntity.getBrain();
-        net.minecraft.world.phys.SectorVec3 vec3 = brain.getMemory(MemoryModuleType.RAM_TARGET).get();
-        this.ramDirection = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.0D, vec3.y(), blockpos.getZ(), 0.0D).relativeTo(vec3).normalize();
+        SectorVec3 vec3 = brain.getMemory(MemoryModuleType.RAM_TARGET).get();
+        this.ramDirection = SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.0D, vec3.y(), blockpos.getZ(), 0.0D).relativeTo(vec3).normalize();
         brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(vec3, this.speed, 0));
     }
 
@@ -95,7 +94,7 @@ public class RamTarget extends Behavior<Goat> {
             this.finishRam(pLevel, pOwner);
         } else {
             Optional<WalkTarget> optional = brain.getMemory(MemoryModuleType.WALK_TARGET);
-            Optional<net.minecraft.world.phys.SectorVec3> optional1 = brain.getMemory(MemoryModuleType.RAM_TARGET);
+            Optional<SectorVec3> optional1 = brain.getMemory(MemoryModuleType.RAM_TARGET);
             boolean flag1 = !optional.isPresent() || !optional1.isPresent() || optional.get().getTarget().currentExactPosition().relativeTo(optional1.get()).lengthSqr() < 0.0625D;
             if (flag1) {
                 this.finishRam(pLevel, pOwner);

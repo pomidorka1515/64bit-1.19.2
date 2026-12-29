@@ -3,14 +3,16 @@ package net.minecraft.core;
 import com.google.common.base.MoreObjects;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-
-import net.minecraft.util.Mth;
-import net.minecraft.world.level.WorldBounds;
-
+import java.util.Arrays;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.LongStream;
-
 import javax.annotation.concurrent.Immutable;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.WorldBounds;
+import net.minecraft.world.phys.ExactVec3;
+import net.minecraft.world.phys.SectorVec3;
+import net.minecraft.world.phys.Vec3;
 
 @Immutable
 public class Vec3i implements Comparable<Vec3i> {
@@ -197,9 +199,9 @@ public class Vec3i implements Comparable<Vec3i> {
     }
 
     private static void copyNarrow(long value, long[] target) {
-        java.util.Objects.checkFromIndexSize(0, Int1088.LIMBS, target.length);
+        Objects.checkFromIndexSize(0, Int1088.LIMBS, target.length);
         target[0] = value;
-        java.util.Arrays.fill(target, 1, Int1088.LIMBS, value >> 63);
+        Arrays.fill(target, 1, Int1088.LIMBS, value >> 63);
     }
 
     /**
@@ -466,11 +468,11 @@ public class Vec3i implements Comparable<Vec3i> {
         return this.distToCenterSqr(pPosition) < Mth.square(pDistance);
     }
 
-    public boolean closerToCenterThan(net.minecraft.world.phys.SectorVec3 position, double distance) {
+    public boolean closerToCenterThan(SectorVec3 position, double distance) {
         return this.distToCenterSqr(position) < Mth.square(distance);
     }
 
-    public double distToCenterSqr(net.minecraft.world.phys.SectorVec3 position) {
+    public double distToCenterSqr(SectorVec3 position) {
         double dx = WorldBounds.signedDifference(this.getX(), position.blockX()) + 0.5D - position.subX();
         double dy = this.getY() + 0.5D - position.y();
         double dz = WorldBounds.signedDifference(this.getZ(), position.blockZ()) + 0.5D - position.subZ();
@@ -485,7 +487,7 @@ public class Vec3i implements Comparable<Vec3i> {
     }
 
     public double distToCenterSqr(Position pPosition) {
-        if (pPosition instanceof net.minecraft.world.phys.Vec3 vector && !(vector instanceof net.minecraft.world.phys.ExactVec3)) {
+        if (pPosition instanceof Vec3 vector && !(vector instanceof ExactVec3)) {
             return this.distToCenterSqr(vector.x, vector.y, vector.z);
         }
         return this.distToCenterSqr(pPosition.exactPosition());

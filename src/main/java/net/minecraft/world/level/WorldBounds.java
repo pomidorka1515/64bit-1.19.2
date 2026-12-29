@@ -75,14 +75,16 @@ public final class WorldBounds {
 
     /** Approximate count retaining the magnitude even when the signed count saturates. */
     public static double inclusiveBlockSpanDouble(Int1088 min, Int1088 max) {
-        if (!isAscendingBlockRange(min, max)) return 0.0D;
+        if (!isAscendingBlockRange(min, max))
+            return 0.0D;
         Int1088 halfDifference = max.shiftRight(1).subtractSaturated(min.shiftRight(1));
         return halfDifference.toDoubleRounded() * 2.0D + (max.lowLimb() & 1L) - (min.lowLimb() & 1L) + 1.0D;
     }
 
     /** Clamped non-negative offset; an unordered range has no local offsets. */
     public static Int1088 blockOffsetInRange(Int1088 coordinate, Int1088 min, Int1088 max) {
-        if (!isAscendingBlockRange(min, max) || coordinate.compareTo(min) <= 0) return Int1088.ZERO;
+        if (!isAscendingBlockRange(min, max) || coordinate.compareTo(min) <= 0)
+            return Int1088.ZERO;
         return (coordinate.compareTo(max) >= 0 ? max : coordinate).subtractSaturated(min);
     }
 
@@ -94,13 +96,16 @@ public final class WorldBounds {
 
     /** Floors the offset independently, preserving every bit of the absolute coordinate. */
     public static Int1088 addDoubleBlockOffset(Int1088 block, double offset) {
-        if (!Double.isFinite(offset) || offset == 0.0D) return block;
+        if (!Double.isFinite(offset) || offset == 0.0D)
+            return block;
         return block.addSaturated(Int1088.fromDoubleFloorSaturated(offset));
     }
 
     public static Int1088 clampChunk(Int1088 chunk) {
-        if (chunk.compareTo(MIN_CHUNK) < 0) return MIN_CHUNK;
-        if (chunk.compareTo(MAX_CHUNK) > 0) return MAX_CHUNK;
+        if (chunk.compareTo(MIN_CHUNK) < 0)
+            return MIN_CHUNK;
+        if (chunk.compareTo(MAX_CHUNK) > 0)
+            return MAX_CHUNK;
         return chunk;
     }
 
@@ -162,8 +167,10 @@ public final class WorldBounds {
     /** Adds two coordinates and subtracts a third, clamping only the final result. */
     public static Int1088 addSubtract(Int1088 first, Int1088 second, Int1088 subtrahend) {
         // Same-sign subtraction cannot overflow; do it first to preserve cancellation.
-        if ((first.signum() < 0) == (subtrahend.signum() < 0)) return first.subtract(subtrahend).addSaturated(second);
-        if ((second.signum() < 0) == (subtrahend.signum() < 0)) return second.subtract(subtrahend).addSaturated(first);
+        if ((first.signum() < 0) == (subtrahend.signum() < 0))
+            return first.subtract(subtrahend).addSaturated(second);
+        if ((second.signum() < 0) == (subtrahend.signum() < 0))
+            return second.subtract(subtrahend).addSaturated(first);
         return first.subtractSaturated(subtrahend).addSaturated(second);
     }
 
@@ -194,8 +201,10 @@ public final class WorldBounds {
     /** Scales an already low-64-projected X/Z coordinate without allowing infinity into a noise sampler. */
     public static double scaledNoiseCoordinate(long coordinate, double scale) {
         double result = (double) coordinate * scale;
-        if (Double.isNaN(result)) return 0.0D;
-        if (!Double.isFinite(result)) return result < 0.0D ? -0x1.0p63 : Math.nextDown(0x1.0p63);
+        if (Double.isNaN(result))
+            return 0.0D;
+        if (!Double.isFinite(result))
+            return result < 0.0D ? -0x1.0p63 : Math.nextDown(0x1.0p63);
         return clampProjectedNoiseCoordinate(result);
     }
 
@@ -205,7 +214,8 @@ public final class WorldBounds {
 
     /** Clamps an inclusive Y coordinate to a build-height interval. */
     public static int clampBuildHeight(int coordinate, int minY, int maxYExclusive) {
-        if (maxYExclusive <= minY) return minY;
+        if (maxYExclusive <= minY)
+            return minY;
         return Math.max(minY, Math.min(maxYExclusive - 1, coordinate));
     }
 
@@ -218,13 +228,15 @@ public final class WorldBounds {
     /** Saturating addition for values used by vertical rule expressions. */
     public static int addSaturated(int first, int second) {
         long result = (long) first + second;
-        return result < Integer.MIN_VALUE ? Integer.MIN_VALUE : result > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) result;
+        return result < Integer.MIN_VALUE ? Integer.MIN_VALUE : result > Integer.MAX_VALUE ? Integer.MAX_VALUE
+                                                                                           : (int) result;
     }
 
     /** Saturating multiplication for values used by vertical rule expressions. */
     public static int multiplySaturated(int first, int second) {
         long result = (long) first * second;
-        return result < Integer.MIN_VALUE ? Integer.MIN_VALUE : result > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) result;
+        return result < Integer.MIN_VALUE ? Integer.MIN_VALUE : result > Integer.MAX_VALUE ? Integer.MAX_VALUE
+                                                                                           : (int) result;
     }
 
     /** Saturating multiplication in the horizontal coordinate domain. */
@@ -232,7 +244,8 @@ public final class WorldBounds {
         long result = first * second;
         // Overflow is routine for broken climate samples. Do not allocate an
         // exception (and capture a stack trace) for every biome-distance axis.
-        return Math.multiplyHigh(first, second) == (result >> 63) ? result : (first ^ second) < 0L ? Long.MIN_VALUE : Long.MAX_VALUE;
+        return Math.multiplyHigh(first, second) == (result >> 63) ? result : (first ^ second) < 0L ? Long.MIN_VALUE
+                                                                                                   : Long.MAX_VALUE;
     }
 
     /** Computes a determinant before clamping, preserving cancellation. */
@@ -246,16 +259,21 @@ public final class WorldBounds {
     }
 
     private static long clampToLong(Int1088 value) {
-        if (value.compareTo(Int1088.fromLong(Long.MIN_VALUE)) < 0) return Long.MIN_VALUE;
-        if (value.compareTo(Int1088.fromLong(Long.MAX_VALUE)) > 0) return Long.MAX_VALUE;
+        if (value.compareTo(Int1088.fromLong(Long.MIN_VALUE)) < 0)
+            return Long.MIN_VALUE;
+        if (value.compareTo(Int1088.fromLong(Long.MAX_VALUE)) > 0)
+            return Long.MAX_VALUE;
         return value.lowLimb();
     }
 
     /** Noise is expected to be normalized. Far-away coordinates can make the legacy noise implementation produce very large values, so do not allow those values to enter surface arithmetic. */
     public static double clampNoise(double value) {
-        if (Double.isNaN(value)) return 0.0D;
-        if (value <= -1.0D) return -1.0D;
-        if (value >= 1.0D) return 1.0D;
+        if (Double.isNaN(value))
+            return 0.0D;
+        if (value <= -1.0D)
+            return -1.0D;
+        if (value >= 1.0D)
+            return 1.0D;
         return value;
     }
 
@@ -293,9 +311,12 @@ public final class WorldBounds {
     }
 
     private static long addSaturatedLong(long value, long offset) {
-        if (offset > 0L && value > Long.MAX_VALUE - offset) return Long.MAX_VALUE;
-        if (offset < 0L && value < Long.MIN_VALUE - offset) return Long.MIN_VALUE;
-        if (offset == Long.MIN_VALUE) return Long.MIN_VALUE;
+        if (offset > 0L && value > Long.MAX_VALUE - offset)
+            return Long.MAX_VALUE;
+        if (offset < 0L && value < Long.MIN_VALUE - offset)
+            return Long.MIN_VALUE;
+        if (offset == Long.MIN_VALUE)
+            return Long.MIN_VALUE;
         return value + offset;
     }
 
@@ -341,7 +362,8 @@ public final class WorldBounds {
 
     /** Returns the number of coordinates in an ordered inclusive horizontal range. Ranges too wide for a long are saturated instead of wrapping. */
     public static long inclusiveBlockSpan(long min, long max) {
-        if (!isAscendingBlockRange(min, max)) return 0L;
+        if (!isAscendingBlockRange(min, max))
+            return 0L;
         long distance = signedDifferenceAsLong(max, min);
         return distance == MAX_BLOCK_LONG ? MAX_BLOCK_LONG : distance + 1L;
     }
@@ -349,15 +371,19 @@ public final class WorldBounds {
     /** Returns a signed horizontal difference as a long, saturating a difference outside the signed-long domain instead of wrapping it to the other edge. */
     public static long signedDifferenceAsLong(long value, long origin) {
         double difference = signedDifference(value, origin);
-        if (difference >= (double) MAX_BLOCK_LONG) return MAX_BLOCK_LONG;
-        if (difference <= (double) MIN_BLOCK_LONG) return MIN_BLOCK_LONG;
+        if (difference >= (double) MAX_BLOCK_LONG)
+            return MAX_BLOCK_LONG;
+        if (difference <= (double) MIN_BLOCK_LONG)
+            return MIN_BLOCK_LONG;
         return (long) difference;
     }
 
     /** Returns the non-negative local offset of a coordinate inside an ordered range. Callers must verify containment first; an out-of-range coordinate is clamped to the nearest representable local offset. */
     public static long blockOffsetInRange(long coordinate, long min, long max) {
-        if (coordinate <= min) return 0L;
-        if (coordinate >= max) return inclusiveBlockSpan(min, max) - 1L;
+        if (coordinate <= min)
+            return 0L;
+        if (coordinate >= max)
+            return inclusiveBlockSpan(min, max) - 1L;
         return signedDifferenceAsLong(coordinate, min);
     }
 
@@ -391,7 +417,8 @@ public final class WorldBounds {
      * arithmetic can move the block by several units of last place and make a vertical log look like an X/Z step.
      */
     public static long addDoubleBlockOffset(long block, double offset) {
-        if (offset == 0.0D || !Double.isFinite(offset)) return block;
+        if (offset == 0.0D || !Double.isFinite(offset))
+            return block;
         long whole = (long) offset;
         if (offset < (double) whole && whole != Long.MIN_VALUE) {
             --whole;
@@ -402,10 +429,13 @@ public final class WorldBounds {
 
     /** Adds a block offset without wrapping at a signed-long edge. */
     public static long addBlockOffset(long block, long offset) {
-        if (offset > 0L && block > MAX_BLOCK_LONG - offset) return MAX_BLOCK_LONG;
+        if (offset > 0L && block > MAX_BLOCK_LONG - offset)
+            return MAX_BLOCK_LONG;
         if (offset < 0L) {
-            if (offset == Long.MIN_VALUE) return block < 0L ? MIN_BLOCK_LONG : MIN_BLOCK_LONG + block;
-            if (block < MIN_BLOCK_LONG - offset) return MIN_BLOCK_LONG;
+            if (offset == Long.MIN_VALUE)
+                return block < 0L ? MIN_BLOCK_LONG : MIN_BLOCK_LONG + block;
+            if (block < MIN_BLOCK_LONG - offset)
+                return MIN_BLOCK_LONG;
         }
         return block + offset;
     }
@@ -422,26 +452,33 @@ public final class WorldBounds {
 
     /** Subtracts a block offset without wrapping at a signed-long edge. */
     public static long subtractBlockOffset(long block, long offset) {
-        if (offset == Long.MIN_VALUE) return block < 0L ? MAX_BLOCK_LONG + block + 1L : MAX_BLOCK_LONG;
+        if (offset == Long.MIN_VALUE)
+            return block < 0L ? MAX_BLOCK_LONG + block + 1L : MAX_BLOCK_LONG;
         return addBlockOffset(block, -offset);
     }
 
     /** Adds a small chunk offset without wrapping at a long edge. */
     public static long addChunkOffset(long chunk, long offset) {
-        if (offset > 0L && chunk > MAX_CHUNK_LONG - offset) return MAX_CHUNK_LONG;
+        if (offset > 0L && chunk > MAX_CHUNK_LONG - offset)
+            return MAX_CHUNK_LONG;
         if (offset < 0L) {
-            if (offset == Long.MIN_VALUE) return chunk < 0L ? MIN_CHUNK_LONG : MIN_CHUNK_LONG + chunk;
-            if (chunk < MIN_CHUNK_LONG - offset) return MIN_CHUNK_LONG;
+            if (offset == Long.MIN_VALUE)
+                return chunk < 0L ? MIN_CHUNK_LONG : MIN_CHUNK_LONG + chunk;
+            if (chunk < MIN_CHUNK_LONG - offset)
+                return MIN_CHUNK_LONG;
         }
         return chunk + offset;
     }
 
     /** Returns null when the offset would leave the representable chunk range. */
     public static Long tryAddChunkOffset(long chunk, long offset) {
-        if (offset > 0L && chunk > MAX_CHUNK_LONG - offset) return null;
+        if (offset > 0L && chunk > MAX_CHUNK_LONG - offset)
+            return null;
         if (offset < 0L) {
-            if (offset == Long.MIN_VALUE) return null;
-            if (chunk < MIN_CHUNK_LONG - offset) return null;
+            if (offset == Long.MIN_VALUE)
+                return null;
+            if (chunk < MIN_CHUNK_LONG - offset)
+                return null;
         }
         long result = chunk + offset;
         return isValidChunkCoordinate(result) ? result : null;
@@ -449,9 +486,12 @@ public final class WorldBounds {
 
     /** Overflow-safe absolute difference, saturated rather than wrapped. */
     public static double distance(long first, long second) {
-        if (first == second) return 0.0D;
-        if (first >= 0L && second < 0L) return (double) first + -(double) second;
-        if (second >= 0L && first < 0L) return (double) second + -(double) first;
+        if (first == second)
+            return 0.0D;
+        if (first >= 0L && second < 0L)
+            return (double) first + -(double) second;
+        if (second >= 0L && first < 0L)
+            return (double) second + -(double) first;
         return first >= second ? (double) (first - second) : (double) (second - first);
     }
 
@@ -462,8 +502,10 @@ public final class WorldBounds {
 
     /** Returns value - origin without allowing signed-long subtraction to wrap. */
     public static double signedDifference(long value, long origin) {
-        if (value >= 0L && origin < 0L) return (double) value - (double) origin;
-        if (value < 0L && origin >= 0L) return (double) value - (double) origin;
+        if (value >= 0L && origin < 0L)
+            return (double) value - (double) origin;
+        if (value < 0L && origin >= 0L)
+            return (double) value - (double) origin;
         return (double) (value - origin);
     }
 
@@ -480,15 +522,20 @@ public final class WorldBounds {
 
     /** Keeps legacy entity Y ingress inside the range supported by BlockPos/AABB physics. */
     public static double clampVerticalDouble(double coordinate) {
-        if (Double.isNaN(coordinate)) return 0.0D;
-        if (coordinate == Double.NEGATIVE_INFINITY || coordinate < -20_000_000.0D) return -20_000_000.0D;
-        if (coordinate == Double.POSITIVE_INFINITY || coordinate > 20_000_000.0D) return 20_000_000.0D;
+        if (Double.isNaN(coordinate))
+            return 0.0D;
+        if (coordinate == Double.NEGATIVE_INFINITY || coordinate < -20_000_000.0D)
+            return -20_000_000.0D;
+        if (coordinate == Double.POSITIVE_INFINITY || coordinate > 20_000_000.0D)
+            return 20_000_000.0D;
         return coordinate;
     }
 
     /** Clamps an ordinary absolute double to the representable block interval. */
     public static double clampAbsoluteDouble(double coordinate) {
-        if (Double.isNaN(coordinate)) return 0.0D;
-        return coordinate == Double.NEGATIVE_INFINITY ? -Double.MAX_VALUE : coordinate == Double.POSITIVE_INFINITY ? Double.MAX_VALUE : coordinate;
+        if (Double.isNaN(coordinate))
+            return 0.0D;
+        return coordinate == Double.NEGATIVE_INFINITY ? -Double.MAX_VALUE : coordinate == Double.POSITIVE_INFINITY ? Double.MAX_VALUE
+                                                                                                                   : coordinate;
     }
 }

@@ -1,6 +1,8 @@
 package net.minecraft.world.entity;
 
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.ExactVec3;
+import net.minecraft.world.phys.SectorAABB;
 import net.minecraft.world.phys.Vec3;
 
 public class EntityDimensions {
@@ -15,8 +17,8 @@ public class EntityDimensions {
     }
 
     public AABB makeBoundingBox(Vec3 pPos) {
-        if (pPos instanceof net.minecraft.world.phys.ExactVec3) {
-            return AABB.fromSectorBounds(net.minecraft.world.phys.SectorAABB.around(pPos.exactPosition(), this.width, this.height));
+        if (pPos instanceof ExactVec3) {
+            return AABB.fromSectorBounds(SectorAABB.around(pPos.exactPosition(), this.width, this.height));
         }
         return this.makeBoundingBox(pPos.x, pPos.y, pPos.z);
     }

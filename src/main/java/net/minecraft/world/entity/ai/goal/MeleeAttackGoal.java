@@ -1,20 +1,20 @@
 package net.minecraft.world.entity.ai.goal;
 
+import java.util.EnumSet;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.pathfinder.Path;
-
-import java.util.EnumSet;
+import net.minecraft.world.phys.SectorVec3;
 
 public class MeleeAttackGoal extends Goal {
     protected final PathfinderMob mob;
     private final double speedModifier;
     private final boolean followingTargetEvenIfNotSeen;
     private Path path;
-    private net.minecraft.world.phys.SectorVec3 pathedTargetPosition;
+    private SectorVec3 pathedTargetPosition;
     private int ticksUntilNextPathRecalculation;
     private int ticksUntilNextAttack;
     private final int attackInterval = 20;

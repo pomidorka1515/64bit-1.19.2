@@ -1,8 +1,7 @@
 package net.minecraft.core;
 
-import net.minecraft.client.renderer.HotspotMeasurement;
-
 import java.util.Random;
+import net.minecraft.client.renderer.HotspotMeasurement;
 
 /** Run via ./gradlew int1088HashPerformanceProbe, or as part of the hotspot suite. */
 public final class Int1088HashPerformanceProbe {

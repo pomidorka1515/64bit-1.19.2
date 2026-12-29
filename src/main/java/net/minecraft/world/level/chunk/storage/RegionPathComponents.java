@@ -1,9 +1,8 @@
 package net.minecraft.world.level.chunk.storage;
 
-import net.minecraft.core.Int1088;
-
 import java.nio.file.Path;
 import java.util.Optional;
+import net.minecraft.core.Int1088;
 
 /** Shared cold-path encoding for the independent Anvil storage roots. */
 final class RegionPathComponents {
@@ -40,10 +39,12 @@ final class RegionPathComponents {
     /** Returns X/Z only after validating every component, including the extra sign limb. */
     static Optional<Int1088[]> parse(Path storageRoot, Path file, String tree, String leaf) {
         // Do not normalize a traversal into a seemingly valid canonical path.
-        if (hasTraversal(file) || hasTraversal(storageRoot)) return Optional.empty();
+        if (hasTraversal(file) || hasTraversal(storageRoot))
+            return Optional.empty();
         Path root = storageRoot.toAbsolutePath().normalize();
         Path absolute = file.toAbsolutePath().normalize();
-        if (!absolute.startsWith(root)) return Optional.empty();
+        if (!absolute.startsWith(root))
+            return Optional.empty();
         Path relative = root.relativize(absolute);
         if (relative.getNameCount() != 22 || !relative.getName(0).toString().equals(tree) || !relative.getName(1).toString().equals("x") || !relative.getName(11).toString().equals("z") || !relative.getName(21).toString().equals(leaf)) {
             return Optional.empty();
@@ -56,7 +57,8 @@ final class RegionPathComponents {
     private static boolean hasTraversal(Path path) {
         for (Path component : path) {
             String text = component.toString();
-            if (text.equals(".") || text.equals("..")) return true;
+            if (text.equals(".") || text.equals(".."))
+                return true;
         }
         return false;
     }
@@ -65,16 +67,19 @@ final class RegionPathComponents {
         long[] limbs = new long[Int1088.LIMBS];
         for (int index = 0; index < COMPONENTS; ++index) {
             String text = path.getName(start + index).toString();
-            if (text.length() != HEX_WIDTH) return null;
+            if (text.length() != HEX_WIDTH)
+                return null;
             for (int i = 0; i < HEX_WIDTH; ++i) {
                 char digit = text.charAt(i);
-                if (!(digit >= '0' && digit <= '9' || digit >= 'a' && digit <= 'f')) return null;
+                if (!(digit >= '0' && digit <= '9' || digit >= 'a' && digit <= 'f'))
+                    return null;
             }
             long high = Long.parseUnsignedLong(text.substring(0, 16), 16);
             long low = Long.parseUnsignedLong(text.substring(16), 16);
             int lowIndex = (COMPONENTS - 1 - index) * 2;
             if (lowIndex == Int1088.LIMBS - 1) {
-                if (high != low >> 63) return null;
+                if (high != low >> 63)
+                    return null;
             } else {
                 limbs[lowIndex + 1] = high;
             }

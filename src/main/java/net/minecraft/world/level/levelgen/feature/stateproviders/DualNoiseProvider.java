@@ -3,19 +3,18 @@ package net.minecraft.world.level.levelgen.feature.stateproviders;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.InclusiveRange;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.ContextCoordinates;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.synth.FarlandsMode;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
-
-import java.util.List;
 
 public class DualNoiseProvider extends NoiseProvider {
     public static final Codec<DualNoiseProvider> CODEC =
@@ -75,8 +74,8 @@ public class DualNoiseProvider extends NoiseProvider {
         }
 
         return this.slowNoise.getValue(
-                net.minecraft.world.level.levelgen.ContextCoordinates.scaled(pPos.getX(), this.slowScale, 0),
+                ContextCoordinates.scaled(pPos.getX(), this.slowScale, 0),
                 (double) ((float) pPos.getY() * this.slowScale),
-                net.minecraft.world.level.levelgen.ContextCoordinates.scaled(pPos.getZ(), this.slowScale, 0));
+                ContextCoordinates.scaled(pPos.getZ(), this.slowScale, 0));
     }
 }

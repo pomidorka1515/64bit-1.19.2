@@ -3,6 +3,7 @@ package net.minecraft.world.level.levelgen;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.data.BuiltinRegistries;
@@ -13,7 +14,6 @@ import net.minecraft.world.level.levelgen.synth.GenerationContext;
 import net.minecraft.world.level.levelgen.synth.GeneratorConfig;
 import net.minecraft.world.level.levelgen.synth.GeneratorMode;
 import net.minecraft.world.level.levelgen.synth.ImprovedNoise;
-
 import org.junit.jupiter.api.Test;
 
 class PatchedLossyNoiseTest {
@@ -53,7 +53,8 @@ class PatchedLossyNoiseTest {
             for (int power : new int[] {63, 177, 178, 1023}) {
                 for (int sign : new int[] {-1, 1}) {
                     var coordinate = Int1088.ONE.shiftLeftSaturated(power);
-                    if (sign < 0) coordinate = Int1088.ZERO.subtractSaturated(coordinate);
+                    if (sign < 0)
+                        coordinate = Int1088.ZERO.subtractSaturated(coordinate);
                     for (int axis = 0; axis < 2; axis++) {
                         var x = axis == 0 ? coordinate : Int1088.ZERO;
                         var z = axis == 1 ? coordinate : Int1088.ZERO;
@@ -62,11 +63,12 @@ class PatchedLossyNoiseTest {
                             assertTrue(Double.isFinite(state.router().finalDensity().compute(point)), "density at " + point);
                             state.router()
                                     .mapAll(function -> {
-                                        if (function instanceof DensityFunctions.WeirdScaledSampler sampler) assertBounded(sampler.compute(point), sampler.maxValue());
+                                        if (function instanceof DensityFunctions.WeirdScaledSampler sampler)
+                                            assertBounded(sampler.compute(point), sampler.maxValue());
                                         return function;
                                     });
                         }
-                        for (var key : java.util.List.of(Noises.BADLANDS_PILLAR, Noises.BADLANDS_PILLAR_ROOF, Noises.BADLANDS_SURFACE, Noises.ICEBERG_PILLAR, Noises.ICEBERG_PILLAR_ROOF, Noises.ICEBERG_SURFACE)) {
+                        for (var key : List.of(Noises.BADLANDS_PILLAR, Noises.BADLANDS_PILLAR_ROOF, Noises.BADLANDS_SURFACE, Noises.ICEBERG_PILLAR, Noises.ICEBERG_PILLAR_ROOF, Noises.ICEBERG_SURFACE)) {
                             var noise = state.getOrCreateNoise(key);
                             for (double scale : new double[] {1.0D, 0.2D, 0.25D, 1.28D}) assertBounded(SurfaceSystem.sampleNoise(noise, x, scale, z), noise.maxValue());
                         }

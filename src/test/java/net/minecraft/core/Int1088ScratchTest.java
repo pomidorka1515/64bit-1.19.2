@@ -2,8 +2,6 @@ package net.minecraft.core;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.jupiter.api.Test;
-
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -13,6 +11,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.Test;
 
 class Int1088ScratchTest {
     @Test
@@ -118,7 +117,8 @@ class Int1088ScratchTest {
                                 int reused = 0;
                                 for (int i = 0; i < second.length; ++i) {
                                     second[i] = Int1088Scratch.acquire();
-                                    if (identities.contains(second[i])) ++reused;
+                                    if (identities.contains(second[i]))
+                                        ++reused;
                                 }
                                 assertEquals(8, reused);
                                 for (Int1088Scratch scratch : second) scratch.close();

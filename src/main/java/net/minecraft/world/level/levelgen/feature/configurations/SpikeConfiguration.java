@@ -2,14 +2,12 @@ package net.minecraft.world.level.levelgen.feature.configurations;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.levelgen.feature.SpikeFeature;
-
 import java.util.List;
 import java.util.Optional;
-
 import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.levelgen.WorldgenPlacementCodecs;
+import net.minecraft.world.level.levelgen.feature.SpikeFeature;
 
 public class SpikeConfiguration implements FeatureConfiguration {
     public static final Codec<SpikeConfiguration> CODEC =
@@ -27,7 +25,7 @@ public class SpikeConfiguration implements FeatureConfiguration {
                                         .forGetter(p_161193_ -> {
                                             return p_161193_.spikes;
                                         }),
-                                net.minecraft.world.level.levelgen.WorldgenPlacementCodecs.optionalField(BlockPos.CODEC, "crystal_beam_target")
+                                WorldgenPlacementCodecs.optionalField(BlockPos.CODEC, "crystal_beam_target")
                                         .forGetter(p_161191_ -> {
                                             return Optional.ofNullable(p_161191_.crystalBeamTarget);
                                         }))

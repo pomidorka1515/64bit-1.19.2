@@ -4,7 +4,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
-
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -18,12 +20,10 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditions;
 import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
+import net.minecraft.world.phys.ExactVec3;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Team;
-
-import java.util.function.Predicate;
-
-import javax.annotation.Nullable;
 
 public class EntityPredicate {
     public static final EntityPredicate ANY =
@@ -131,8 +131,8 @@ public class EntityPredicate {
                 return false;
             } else {
                 if (this.steppingOnLocation != LocationPredicate.ANY) {
-                    net.minecraft.core.BlockPos pos = pEntity.getOnPosLegacy();
-                    if (!this.steppingOnLocation.matches(pLevel, net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pos.getX(), 0.5D, pos.getY() + 0.5D, pos.getZ(), 0.5D))) {
+                    BlockPos pos = pEntity.getOnPosLegacy();
+                    if (!this.steppingOnLocation.matches(pLevel, SectorVec3.fromBlockAndFraction(pos.getX(), 0.5D, pos.getY() + 0.5D, pos.getZ(), 0.5D))) {
                         return false;
                     }
                 }
@@ -172,7 +172,7 @@ public class EntityPredicate {
     }
 
     private static boolean matchesDistance(DistancePredicate predicate, Vec3 origin, Entity entity) {
-        Vec3 delta = entity.sectorPosition().relativeTo(net.minecraft.world.phys.ExactVec3.position(origin));
+        Vec3 delta = entity.sectorPosition().relativeTo(ExactVec3.position(origin));
         return predicate.matches(0.0D, 0.0D, 0.0D, delta.x, delta.y, delta.z);
     }
 

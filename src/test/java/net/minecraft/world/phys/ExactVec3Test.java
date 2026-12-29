@@ -4,15 +4,21 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.mojang.serialization.JsonOps;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
-
+import net.minecraft.core.Position;
+import net.minecraft.core.SectionPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import org.junit.jupiter.api.Test;
 
 class ExactVec3Test {
     @Test
     void splitCodecRoundTripsEveryLimbAndDomainEdge() {
-        java.util.List<Int1088> coordinates = new java.util.ArrayList<>();
+        List<Int1088> coordinates = new ArrayList<>();
         coordinates.add(Int1088.MIN);
         coordinates.add(Int1088.MAX);
         coordinates.add(Int1088.ZERO);
@@ -22,18 +28,18 @@ class ExactVec3Test {
         }
         for (Int1088 coordinate : coordinates) {
             SectorVec3 position = SectorVec3.fromBlockAndFraction(coordinate, 0.125D, -64.75D, coordinate.not(), 0.875D);
-            var encoded = SectorVec3.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, position).result().orElseThrow();
-            assertEquals(position, SectorVec3.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, encoded).result().orElseThrow());
-            var nbt = SectorVec3.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, position).result().orElseThrow();
-            net.minecraft.nbt.CompoundTag tag = (net.minecraft.nbt.CompoundTag) nbt;
+            var encoded = SectorVec3.CODEC.encodeStart(JsonOps.INSTANCE, position).result().orElseThrow();
+            assertEquals(position, SectorVec3.CODEC.parse(JsonOps.INSTANCE, encoded).result().orElseThrow());
+            var nbt = SectorVec3.CODEC.encodeStart(NbtOps.INSTANCE, position).result().orElseThrow();
+            CompoundTag tag = (CompoundTag) nbt;
             assertEquals(17, tag.getLongArray("block_x").length);
             assertEquals(17, tag.getLongArray("block_z").length);
-            assertEquals(position, SectorVec3.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, nbt).result().orElseThrow());
+            assertEquals(position, SectorVec3.CODEC.parse(NbtOps.INSTANCE, nbt).result().orElseThrow());
             assertEquals(position, ExactVec3.position(position.toExactVec3()));
             assertTrue(Double.isFinite(position.toExactVec3().x));
             assertTrue(Double.isFinite(position.toExactVec3().z));
             tag.putLongArray("block_x", new long[2]);
-            assertTrue(SectorVec3.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag).error().isPresent());
+            assertTrue(SectorVec3.CODEC.parse(NbtOps.INSTANCE, tag).error().isPresent());
         }
     }
 
@@ -42,8 +48,8 @@ class ExactVec3Test {
         Int1088 huge = Int1088.ONE.shiftLeftSaturated(1024).addSaturated(Int1088.fromLong(37L));
         BlockPos block = new BlockPos(huge, 10, huge.negate());
         Vec3 center = Vec3.atCenterOf(block);
-        assertEquals(block, new BlockPos((net.minecraft.core.Position) center));
-        assertEquals(net.minecraft.core.SectionPos.of(block), net.minecraft.core.SectionPos.of(center));
+        assertEquals(block, new BlockPos((Position) center));
+        assertEquals(SectionPos.of(block), SectionPos.of(center));
         assertEquals(0.0D, block.distToCenterSqr(center));
         assertEquals(0.5D, center.distanceTo(center.add(0.5D, 0.0D, 0.0D)));
         assertEquals(new Vec3(0.5D, 0.0D, 0.0D), center.vectorTo(center.add(0.5D, 0.0D, 0.0D)));
@@ -62,8 +68,8 @@ class ExactVec3Test {
     @Test
     void splitPositionCodecRetainsFractionsAndHighWords() {
         SectorVec3 position = SectorVec3.fromBlockAndFraction(Int1088.of(25L, -7L), 0.75D, 10.5D, Int1088.of(-1L, 5L), 0.125D);
-        var encoded = SectorVec3.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, position).result().orElseThrow();
-        assertEquals(position, SectorVec3.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, encoded).result().orElseThrow());
+        var encoded = SectorVec3.CODEC.encodeStart(JsonOps.INSTANCE, position).result().orElseThrow();
+        assertEquals(position, SectorVec3.CODEC.parse(JsonOps.INSTANCE, encoded).result().orElseThrow());
     }
 
     @Test

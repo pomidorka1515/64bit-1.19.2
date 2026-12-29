@@ -1,5 +1,6 @@
 package net.minecraft.world.level.levelgen;
 
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -7,8 +8,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.levelgen.synth.BlendedNoise;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
-
-import java.util.List;
 
 /** Display-only probes. Never creates a NoiseChunk or requests/generates a chunk. */
 final class WorldgenDiagnostics {
@@ -23,7 +22,8 @@ final class WorldgenDiagnostics {
     }
 
     static void append(List<String> lines, RandomState random, BlockPos pos, Holder<NoiseGeneratorSettings> settings) {
-        if (settings.is(NoiseGeneratorSettings.END)) return;
+        if (settings.is(NoiseGeneratorSettings.END))
+            return;
         var debug = new WorldgenDiagnostics(lines, random, pos);
         if (settings.is(NoiseGeneratorSettings.NETHER)) {
             // Legacy Nether routing has no shifts, Overworld caves, aquifers or ore veins.
@@ -39,7 +39,8 @@ final class WorldgenDiagnostics {
                 settings.value().useLegacyRandomSource() ? 0.0D : new DensityFunctions.ShiftB(shift).compute(debug.context));
         boolean overworld = settings.is(NoiseGeneratorSettings.OVERWORLD) || settings.is(NoiseGeneratorSettings.LARGE_BIOMES) || settings.is(NoiseGeneratorSettings.AMPLIFIED);
         if (overworld) {
-            String prefix = settings.is(NoiseGeneratorSettings.LARGE_BIOMES) ? "overworld_large_biomes/" : settings.is(NoiseGeneratorSettings.AMPLIFIED) ? "overworld_amplified/" : "overworld/";
+            String prefix = settings.is(NoiseGeneratorSettings.LARGE_BIOMES) ? "overworld_large_biomes/" : settings.is(NoiseGeneratorSettings.AMPLIFIED) ? "overworld_amplified/"
+                                                                                                                                                         : "overworld/";
             debug.terrain(prefix);
             debug.caves(prefix);
         } else {
@@ -173,7 +174,8 @@ final class WorldgenDiagnostics {
         StringBuilder line = new StringBuilder(group);
         for (int i = 0; i < fields.length; i += 2) {
             line.append(' ');
-            if (!fields[i].equals("")) line.append(fields[i]).append(": ");
+            if (!fields[i].equals(""))
+                line.append(fields[i]).append(": ");
             line.append(BlendedNoise.formatDebugValue((Double) fields[i + 1]));
         }
         lines.add(line.toString());

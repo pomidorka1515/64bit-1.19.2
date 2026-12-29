@@ -7,10 +7,11 @@ import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.chunk.LightChunkGetter;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LightChunkGetter;
+import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.level.material.FluidState;
 
 /** Actual skylight propagation, not map/coordinate microbenchmarks. No saves are opened.
@@ -27,20 +28,32 @@ public final class LightPropagationPerfProbe {
 
     private static void measure(boolean porous) {
         BlockGetter terrain = new BlockGetter() {
-            public BlockEntity getBlockEntity(BlockPos pos) { return null; }
+            public BlockEntity getBlockEntity(BlockPos pos) {
+                return null;
+            }
             public BlockState getBlockState(BlockPos pos) {
                 // Reproducible porous terrain: exercises blocked edges as well as
                 // the open-air propagation used by the original light probes.
-                long hash = net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(pos.xLow() * 31 + pos.zLow() * 8191 + pos.getY() * 131071L);
+                long hash = RandomSupport.mixStafford13(pos.xLow() * 31 + pos.zLow() * 8191 + pos.getY() * 131071L);
                 return (porous && pos.getY() < 12 && (hash & 3) == 0 ? Blocks.STONE : Blocks.AIR).defaultBlockState();
             }
-            public FluidState getFluidState(BlockPos pos) { return getBlockState(pos).getFluidState(); }
-            public int getMinBuildHeight() { return -64; }
-            public int getHeight() { return 384; }
+            public FluidState getFluidState(BlockPos pos) {
+                return getBlockState(pos).getFluidState();
+            }
+            public int getMinBuildHeight() {
+                return -64;
+            }
+            public int getHeight() {
+                return 384;
+            }
         };
         LightChunkGetter source = new LightChunkGetter() {
-            public BlockGetter getChunkForLighting(Int1088 x, Int1088 z) { return terrain; }
-            public BlockGetter getLevel() { return terrain; }
+            public BlockGetter getChunkForLighting(Int1088 x, Int1088 z) {
+                return terrain;
+            }
+            public BlockGetter getLevel() {
+                return terrain;
+            }
         };
         for (int bits : new int[] {0, 160, 1024}) {
             Int1088 origin = bits == 0 ? Int1088.ZERO : Int1088.ONE.shiftLeftSaturated(bits);

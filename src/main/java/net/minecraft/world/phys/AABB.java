@@ -1,14 +1,13 @@
 package net.minecraft.world.phys;
 
+import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Int1088;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-
-import java.util.Optional;
-
-import javax.annotation.Nullable;
 
 public class AABB {
     private static final double EPSILON = 1.0E-7D;
@@ -53,7 +52,7 @@ public class AABB {
                 bounds);
     }
 
-    private static double approximateCoordinate(net.minecraft.core.Int1088 block, double fraction) {
+    private static double approximateCoordinate(Int1088 block, double fraction) {
         // SectorAABB endpoints are already normalized. Match ExactVec3's lossy
         // mirror directly, keeping the authoritative bounds in sectorBounds.
         return WorldBounds.clampAbsoluteDouble(block.toDoubleSaturated() + fraction);

@@ -3,18 +3,17 @@ package net.minecraft.server.level.progress;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
+import java.util.List;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.chunk.ChunkStatus;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import java.lang.management.ManagementFactory;
-import java.util.List;
 
 class StoringChunkProgressListenerTest {
     private static volatile int lookupChecksum;
@@ -68,8 +67,8 @@ class StoringChunkProgressListenerTest {
     @Test
     void warmedStatusProbesDoNotAllocate() {
         var bean = ManagementFactory.getThreadMXBean();
-        assumeTrue(bean instanceof com.sun.management.ThreadMXBean);
-        var allocations = (com.sun.management.ThreadMXBean) bean;
+        assumeTrue(bean instanceof ThreadMXBean);
+        var allocations = (ThreadMXBean) bean;
         assumeTrue(allocations.isThreadAllocatedMemorySupported());
         allocations.setThreadAllocatedMemoryEnabled(true);
         StoringChunkProgressListener listener = new StoringChunkProgressListener(2);
@@ -88,7 +87,8 @@ class StoringChunkProgressListenerTest {
     private static int probeLoop(StoringChunkProgressListener listener, int radius) {
         int found = 0;
         for (int i = 0; i < 100_000; ++i) {
-            if (listener.getStatus(radius + 1, radius - 1) == ChunkStatus.FULL) ++found;
+            if (listener.getStatus(radius + 1, radius - 1) == ChunkStatus.FULL)
+                ++found;
         }
         return found;
     }

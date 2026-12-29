@@ -1,5 +1,6 @@
 package net.minecraft.world.level.lighting;
 
+import java.util.Arrays;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 
@@ -14,7 +15,8 @@ final class LightBlockKeyCache {
     private int lastSlot;
 
     BlockPos immutable(BlockPos pos) {
-        if (!(pos instanceof BlockPos.MutableBlockPos)) return pos;
+        if (!(pos instanceof BlockPos.MutableBlockPos))
+            return pos;
         int slot = this.lastSlot;
         SectionPos section = this.sections[slot];
         if (section == null || !section.contains(pos)) {
@@ -26,7 +28,8 @@ final class LightBlockKeyCache {
             slot = first;
             for (; slot < first + 4; ++slot) {
                 section = this.sections[slot];
-                if (section == null || section.contains(pos)) break;
+                if (section == null || section.contains(pos))
+                    break;
             }
             if (slot == first + 4) {
                 slot = first + this.victims[bucket];
@@ -35,7 +38,8 @@ final class LightBlockKeyCache {
             }
             if (section == null) {
                 this.sections[slot] = SectionPos.of(pos);
-                if (this.pages[slot] != null) java.util.Arrays.fill(this.pages[slot], null);
+                if (this.pages[slot] != null)
+                    Arrays.fill(this.pages[slot], null);
             }
             this.lastSlot = slot;
         }

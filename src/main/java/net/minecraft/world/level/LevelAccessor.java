@@ -1,7 +1,9 @@
 package net.minecraft.world.level;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.sounds.SoundEvent;
@@ -23,8 +25,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.ticks.LevelTickAccess;
 import net.minecraft.world.ticks.ScheduledTick;
 import net.minecraft.world.ticks.TickPriority;
-
-import javax.annotation.Nullable;
 
 public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess {
     default long dayTime() {
@@ -78,7 +78,7 @@ public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess {
         return this.getChunkSource().hasChunk(pChunkX, pChunkZ);
     }
 
-    default boolean hasChunk(net.minecraft.core.Int1088 pChunkX, net.minecraft.core.Int1088 pChunkZ) {
+    default boolean hasChunk(Int1088 pChunkX, Int1088 pChunkZ) {
         return this.getChunkSource().hasChunk(pChunkX, pChunkZ);
     }
 

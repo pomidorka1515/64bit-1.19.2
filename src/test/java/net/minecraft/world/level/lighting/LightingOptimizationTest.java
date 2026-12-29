@@ -2,36 +2,42 @@ package net.minecraft.world.level.lighting;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
-import net.minecraft.core.SectionPos;
-import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.EmptyBlockGetter;
-import net.minecraft.world.level.LightLayer;
-import net.minecraft.world.level.WorldBounds;
-import net.minecraft.world.level.chunk.DataLayer;
-import net.minecraft.world.level.chunk.LightChunkGetter;
-
-import org.junit.jupiter.api.Test;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
+import net.minecraft.core.SectionPos;
+import net.minecraft.core.Vec3i;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.WorldBounds;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.DataLayer;
+import net.minecraft.world.level.chunk.LightChunkGetter;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+import org.junit.jupiter.api.Test;
 
 class LightingOptimizationTest {
     @Test
     void cachedSpatialHashesMatchEqualGenericKeysAcrossSnapshotUpdates() {
-        LightStorageMap<net.minecraft.core.Vec3i, String> map = new LightStorageMap<>(Map.of());
+        LightStorageMap<Vec3i, String> map = new LightStorageMap<>(Map.of());
         for (Int1088 coordinate : new Int1088[] {Int1088.ZERO, Int1088.fromLong(-17), Int1088.ONE.shiftLeftSaturated(160), Int1088.ONE.shiftLeftSaturated(1024).negate()}) {
             SectionPos section = SectionPos.of(coordinate, 5, coordinate.negate());
-            net.minecraft.core.Vec3i generic = new net.minecraft.core.Vec3i(section.getX(), 5, section.getZ());
+            Vec3i generic = new Vec3i(section.getX(), 5, section.getZ());
             map.put(section, "before");
             assertEquals("before", map.get(generic));
             assertEquals("before", map.get(section));
             assertEquals(section.spatialHash(), section.spatialHash());
-            LightStorageMap<net.minecraft.core.Vec3i, String> snapshot = map.copy();
+            LightStorageMap<Vec3i, String> snapshot = map.copy();
             map.put(generic, "after");
             assertEquals("after", map.get(section));
             assertEquals("before", snapshot.get(generic));
@@ -98,17 +104,16 @@ class LightingOptimizationTest {
     void sectionMatchingHandlesMutableCoordinatesAndSignedLongBoundaries() {
         for (Int1088 coordinate :
                 new Int1088[] {
-                    Int1088.fromLong(Long.MIN_VALUE),
-                    Int1088.fromLong(Long.MAX_VALUE),
-                    Int1088.of(Long.MIN_VALUE, 0),
-                    Int1088.of(Long.MAX_VALUE, -1),
-                    Int1088.fromLong(-17),
-                    Int1088.fromLong(-1),
-                    Int1088.ZERO,
-                    Int1088.fromLong(16),
-                    Int1088.MIN,
-                    Int1088.MAX
-                }) {
+                        Int1088.fromLong(Long.MIN_VALUE),
+                        Int1088.fromLong(Long.MAX_VALUE),
+                        Int1088.of(Long.MIN_VALUE, 0),
+                        Int1088.of(Long.MAX_VALUE, -1),
+                        Int1088.fromLong(-17),
+                        Int1088.fromLong(-1),
+                        Int1088.ZERO,
+                        Int1088.fromLong(16),
+                        Int1088.MIN,
+                        Int1088.MAX}) {
             BlockPos.MutableBlockPos block = new BlockPos.MutableBlockPos(coordinate, -17, coordinate);
             SectionPos section = SectionPos.of(block);
             assertTrue(section.contains(block));
@@ -148,8 +153,8 @@ class LightingOptimizationTest {
 
     @Test
     void skylightSourcesPropagateAtWorldEdges() {
-        net.minecraft.SharedConstants.tryDetectVersion();
-        net.minecraft.server.Bootstrap.bootStrap();
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
         for (Int1088 x : new Int1088[] {Int1088.ZERO, Int1088.of(-8, 1), Int1088.ONE.shiftLeftSaturated(160).addSaturated(15), Int1088.ONE.shiftLeftSaturated(1024).negate(), Int1088.MIN, Int1088.MAX}) {
             LightChunkGetter source =
                     new LightChunkGetter() {
@@ -174,23 +179,23 @@ class LightingOptimizationTest {
 
     @Test
     void blockLightPropagatesAndRetractsAtFullWidthCoordinates() {
-        net.minecraft.SharedConstants.tryDetectVersion();
-        net.minecraft.server.Bootstrap.bootStrap();
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
         for (Int1088 x : new Int1088[] {Int1088.ZERO, Int1088.of(-8, 1), Int1088.ONE.shiftLeftSaturated(160).addSaturated(15), Int1088.ONE.shiftLeftSaturated(1024).negate(), Int1088.MIN, Int1088.MAX}) {
             BlockPos emitter = new BlockPos(x, 8, Int1088.of(8, -2));
             boolean[] emitting = {true};
             BlockGetter blocks =
                     new BlockGetter() {
-                        public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(BlockPos pos) {
+                        public BlockEntity getBlockEntity(BlockPos pos) {
                             return null;
                         }
 
-                        public net.minecraft.world.level.block.state.BlockState getBlockState(BlockPos pos) {
-                            return (emitting[0] && emitter.equals(pos) ? net.minecraft.world.level.block.Blocks.GLOWSTONE : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState();
+                        public BlockState getBlockState(BlockPos pos) {
+                            return (emitting[0] && emitter.equals(pos) ? Blocks.GLOWSTONE : Blocks.AIR).defaultBlockState();
                         }
 
-                        public net.minecraft.world.level.material.FluidState getFluidState(BlockPos pos) {
-                            return net.minecraft.world.level.material.Fluids.EMPTY.defaultFluidState();
+                        public FluidState getFluidState(BlockPos pos) {
+                            return Fluids.EMPTY.defaultFluidState();
                         }
 
                         public int getMinBuildHeight() {
@@ -270,8 +275,10 @@ class LightingOptimizationTest {
         }
         for (int i = 0; i < 5000; ++i) {
             SectionPos key = keys.get(random.nextInt(keys.size()));
-            if (random.nextInt(4) == 0) assertEquals(reference.remove(key), map.remove(key));
-            else assertEquals(reference.put(key, i), map.put(key, i));
+            if (random.nextInt(4) == 0)
+                assertEquals(reference.remove(key), map.remove(key));
+            else
+                assertEquals(reference.put(key, i), map.put(key, i));
             if (i % 100 == 0) {
                 snapshots.add(map.copy());
                 references.add(new HashMap<>(reference));

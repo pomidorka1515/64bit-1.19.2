@@ -14,8 +14,10 @@ final class SurfaceArithmetic {
 
     static int depth(double noise, double random) {
         double depth = noise(noise) * 2.75D + 3.0D + random * 0.25D;
-        if (!GenerationPolicy.usesNoFarlandsSafeguards()) return (int) depth;
-        if (!Double.isFinite(depth)) depth = 3.0D;
+        if (!GenerationPolicy.usesNoFarlandsSafeguards())
+            return (int) depth;
+        if (!Double.isFinite(depth))
+            depth = 3.0D;
         return WorldBounds.clampSurfaceDepth((int) Math.round(depth), DimensionType.Y_SIZE);
     }
 

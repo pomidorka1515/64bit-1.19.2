@@ -2,16 +2,16 @@ package net.minecraft.world.level.levelgen.synth;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.nio.file.Path;
+import java.util.function.Supplier;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.nio.file.Path;
-
 class GeneratorConfigTest {
-    @TempDir Path directory;
+    @TempDir
+    Path directory;
 
     @Test
     void allCombinationsPersistToCompressedNbt() throws Exception {
@@ -65,7 +65,7 @@ class GeneratorConfigTest {
     void scopesAndAsyncTasksKeepIndependentSnapshots() {
         GeneratorConfig first = new GeneratorConfig(GeneratorMode.BIT_32, CoordinatePrecision.PRECISE);
         GeneratorConfig second = new GeneratorConfig(GeneratorMode.BIT_64, CoordinatePrecision.LOSSY);
-        java.util.function.Supplier<GeneratorConfig> task;
+        Supplier<GeneratorConfig> task;
         try (var ignored = GenerationContext.open(first)) {
             task = GenerationContext.capture(GenerationContext::current);
             assertTrue(FarlandsMode.isEnabled());

@@ -2,10 +2,10 @@ package net.minecraft.world.level.levelgen.placement;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.levelgen.ContextCoordinates;
 import net.minecraft.world.level.levelgen.synth.FarlandsMode;
 
 public class NoiseThresholdCountPlacement extends RepeatingPlacement {
@@ -49,7 +49,7 @@ public class NoiseThresholdCountPlacement extends RepeatingPlacement {
                 FarlandsMode.usesPreciseCoordinates()
                         ? Biome.BIOME_INFO_NOISE.getValueScaled(pPos.getX(), pPos.getZ(), 1.0D / 200.0D, false)
                         : Biome.BIOME_INFO_NOISE.getValue(
-                                net.minecraft.world.level.levelgen.ContextCoordinates.scaled(pPos.getX(), 1.0D / 200.0D, 0.0D), net.minecraft.world.level.levelgen.ContextCoordinates.scaled(pPos.getZ(), 1.0D / 200.0D, 0.0D), false);
+                                ContextCoordinates.scaled(pPos.getX(), 1.0D / 200.0D, 0.0D), ContextCoordinates.scaled(pPos.getZ(), 1.0D / 200.0D, 0.0D), false);
         return d0 < this.noiseLevel ? this.belowNoise : this.aboveNoise;
     }
 

@@ -1,8 +1,7 @@
 package net.minecraft.world.level.chunk.storage;
 
-import net.minecraft.core.Int1088;
-
 import java.util.Objects;
+import net.minecraft.core.Int1088;
 
 /** Immutable region address, distinct from a chunk address. */
 public record RegionPos(Int1088 x, Int1088 z) {

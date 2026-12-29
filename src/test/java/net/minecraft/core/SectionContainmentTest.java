@@ -2,30 +2,19 @@ package net.minecraft.core;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.jupiter.api.Test;
-
+import java.util.Arrays;
+import java.util.List;
 import java.util.Random;
+import java.util.function.Consumer;
+import org.junit.jupiter.api.Test;
 
 class SectionContainmentTest {
     @Test
     void sectionSnapshotsSurviveEveryMutableWriter() {
         Int1088 wide = Int1088.ONE.shiftLeftSaturated(1024);
-        java.util.List<java.util.function.Consumer<BlockPos.MutableBlockPos>> writers =
-                java.util.List.of(
-                        p -> p.setX(48L),
-                        p -> p.setZ(-48L),
-                        p -> p.setY(96),
-                        p -> p.setX(wide),
-                        p -> p.setZ(wide.negate()),
-                        p -> p.set(48L, 96, -48L),
-                        p -> p.set(wide, 96, wide),
-                        p -> p.set(new BlockPos(wide, 96, wide)),
-                        p -> p.setWithOffset(p, Direction.EAST),
-                        p -> p.setWithOffset(p, 32L, 0, -32L),
-                        p -> p.setWithOffset(p, new Vec3i(wide, 0, wide)),
-                        p -> p.move(Direction.WEST, 32),
-                        p -> p.move(32, 16, 32),
-                        p -> p.clamp(Direction.Axis.X, -16, 16));
+        List<Consumer<BlockPos.MutableBlockPos>> writers =
+                List.of(
+                        p -> p.setX(48L), p -> p.setZ(-48L), p -> p.setY(96), p -> p.setX(wide), p -> p.setZ(wide.negate()), p -> p.set(48L, 96, -48L), p -> p.set(wide, 96, wide), p -> p.set(new BlockPos(wide, 96, wide)), p -> p.setWithOffset(p, Direction.EAST), p -> p.setWithOffset(p, 32L, 0, -32L), p -> p.setWithOffset(p, new Vec3i(wide, 0, wide)), p -> p.move(Direction.WEST, 32), p -> p.move(32, 16, 32), p -> p.clamp(Direction.Axis.X, -16, 16));
         for (Int1088 base : new Int1088[] {Int1088.fromLong(31), wide}) {
             for (var writer : writers) {
                 BlockPos.MutableBlockPos block = new BlockPos.MutableBlockPos(base, 64, base);
@@ -103,7 +92,7 @@ class SectionContainmentTest {
     @Test
     void fixedCopiesOverwriteSignExtensionWithoutTouchingAdjacentWords() {
         long[] destination = new long[Int1088.LIMBS + 2];
-        java.util.Arrays.fill(destination, 73);
+        Arrays.fill(destination, 73);
         for (Int1088 value : new Int1088[] {Int1088.MIN, Int1088.MAX, Int1088.of(0, -7), Int1088.ONE, Int1088.fromLong(-1)}) {
             value.copyFixed(destination, 1);
             assertEquals(73, destination[0]);

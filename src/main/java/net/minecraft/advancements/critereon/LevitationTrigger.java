@@ -1,9 +1,9 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
-
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.ExactVec3;
 import net.minecraft.world.phys.Vec3;
 
 public class LevitationTrigger extends SimpleCriterionTrigger<LevitationTrigger.TriggerInstance> {
@@ -42,7 +42,7 @@ public class LevitationTrigger extends SimpleCriterionTrigger<LevitationTrigger.
         }
 
         public boolean matches(ServerPlayer pPlayer, Vec3 pStartPos, int pDuration) {
-            Vec3 delta = pPlayer.sectorPosition().relativeTo(net.minecraft.world.phys.ExactVec3.position(pStartPos));
+            Vec3 delta = pPlayer.sectorPosition().relativeTo(ExactVec3.position(pStartPos));
             if (!this.distance.matches(0.0D, 0.0D, 0.0D, delta.x, delta.y, delta.z)) {
                 return false;
             } else {

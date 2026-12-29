@@ -5,10 +5,22 @@ import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
-
 import it.unimi.dsi.fastutil.objects.Object2DoubleArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
-
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiConsumer;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.minecraft.BlockUtil;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
@@ -17,8 +29,10 @@ import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.CoordinateScale;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -73,6 +87,8 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.SectorBlockCollisions;
+import net.minecraft.world.level.SectorClipper;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceGateBlock;
@@ -97,6 +113,7 @@ import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.level.portal.PortalShape;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.ExactVec3;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.SectorAABB;
 import net.minecraft.world.phys.SectorPhysicsOrigin;
@@ -109,23 +126,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Team;
-
 import org.slf4j.Logger;
-
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.BiConsumer;
-import java.util.function.Predicate;
-import java.util.stream.Stream;
-
-import javax.annotation.Nullable;
 
 public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -715,7 +716,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         Int1088 maxX = exactBox.maxBlockXForRangeInclusive(), maxZ = exactBox.maxBlockZForRangeInclusive();
         long spanX = maxX.lowLimb() - minX.lowLimb(), spanZ = maxZ.lowLimb() - minZ.lowLimb();
         int maxY = exactBox.maxBlockYExclusive();
-        try (var scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+        try (var scratch = BlockPosScratch.acquire()) {
             BlockPos.MutableBlockPos pos = scratch.pos();
             for (long ix = 0; ix <= spanX; ++ix) {
                 for (int y = exactBox.minBlockYForRange(); y < maxY; ++y) {
@@ -786,7 +787,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     /** Exact/local replacement for level.noCollision; callers must not pass localBox to legacy APIs. */
     protected final boolean sectorNoCollision(SectorAABB exactBox, AABB localBox, SectorPhysicsOrigin origin) {
-        try (var collisions = net.minecraft.world.level.SectorBlockCollisions.acquire(this.level, this, exactBox, localBox, origin, false)) {
+        try (var collisions = SectorBlockCollisions.acquire(this.level, this, exactBox, localBox, origin, false)) {
             while (collisions.hasNext()) {
                 if (!collisions.next().isEmpty()) return false;
             }
@@ -826,7 +827,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     protected final boolean sectorCollidesWithSuffocatingBlock(SectorAABB box) {
         SectorPhysicsOrigin origin = this.sectorPhysicsOrigin();
-        try (var collisions = net.minecraft.world.level.SectorBlockCollisions.acquire(this.level, this, box, box.toLocalAABB(origin), origin, true)) {
+        try (var collisions = SectorBlockCollisions.acquire(this.level, this, box, box.toLocalAABB(origin), origin, true)) {
             return collisions.hasNext();
         }
     }
@@ -884,14 +885,14 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     private BlockPos getOnPos(float pYOffset) {
-        try (var scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+        try (var scratch = BlockPosScratch.acquire()) {
             this.getOnPosState(pYOffset, scratch.pos());
             return scratch.pos().immutable();
         }
     }
 
     private BlockState getOnPosState(float pYOffset) {
-        try (var scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+        try (var scratch = BlockPosScratch.acquire()) {
             return this.getOnPosState(pYOffset, scratch.pos());
         }
     }
@@ -934,14 +935,14 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     protected BlockPos getBlockPosBelowThatAffectsMyMovement() {
-        try (var scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+        try (var scratch = BlockPosScratch.acquire()) {
             this.setBlockPosBelowThatAffectsMyMovement(scratch.pos());
             return scratch.pos().immutable();
         }
     }
 
     protected BlockState getBlockStateBelowThatAffectsMyMovement() {
-        try (var scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+        try (var scratch = BlockPosScratch.acquire()) {
             this.setBlockPosBelowThatAffectsMyMovement(scratch.pos());
             return this.level.getBlockState(scratch.pos());
         }
@@ -1029,7 +1030,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         this.onGround = this.verticalCollision && movement.y < 0.0D;
         BlockPos onPos;
         BlockState state;
-        try (var scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+        try (var scratch = BlockPosScratch.acquire()) {
             state = this.getOnPosState(0.2F, scratch.pos());
             // Fall/step callbacks may retain their position, so never pass pooled storage.
             onPos = scratch.pos().immutable();
@@ -1121,7 +1122,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     private static Vec3 collideSectorSweep(@Nullable Entity entity, double x, double y, double z, AABB localBox, Level level, List<VoxelShape> entityShapes, SectorPhysicsOrigin origin, SectorAABB sweptBox, AABB sweptLocalBox) {
-        try (var collisions = net.minecraft.world.level.SectorBlockCollisions.acquire(level, entity, sweptBox, sweptLocalBox, origin, false)) {
+        try (var collisions = SectorBlockCollisions.acquire(level, entity, sweptBox, sweptLocalBox, origin, false)) {
             collisions.collect(entityShapes);
             double minX = localBox.minX, minY = localBox.minY, minZ = localBox.minZ;
             double maxX = localBox.maxX, maxY = localBox.maxY, maxZ = localBox.maxZ;
@@ -1245,7 +1246,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         BlockPos blockpos = new BlockPos(aabb.minX + 0.001D, aabb.minY + 0.001D, aabb.minZ + 0.001D);
         BlockPos blockpos1 = new BlockPos(aabb.maxX - 0.001D, aabb.maxY - 0.001D, aabb.maxZ - 0.001D);
         if (!this.level.hasChunksAt(blockpos, blockpos1)) return;
-        try (var scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+        try (var scratch = BlockPosScratch.acquire()) {
             BlockPos.MutableBlockPos blockpos$mutableblockpos = scratch.pos();
 
             for (Int1088 i = blockpos.getX(); ; i = WorldBounds.addBlockOffset(i, 1L)) {
@@ -1282,7 +1283,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         if (!this.level.hasChunksAt(minX, minY, minZ, maxX, maxY, maxZ)) return;
         // Safe scans span at most 64 blocks; low-limb subtraction also works across carries.
         long spanX = maxX.lowLimb() - minX.lowLimb(), spanZ = maxZ.lowLimb() - minZ.lowLimb();
-        try (var scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+        try (var scratch = BlockPosScratch.acquire()) {
             BlockPos.MutableBlockPos pos = scratch.pos();
             for (long ix = 0; ix <= spanX; ++ix) {
                 for (int y = minY; y < maxY; ++y) {
@@ -1489,7 +1490,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         }
 
         // Preserve exact X/Z without materializing an immutable eye position.
-        try (var scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+        try (var scratch = BlockPosScratch.acquire()) {
             this.updateFluidOnEyes(scratch.pos().set(this.getBlockX(), eyeBlockY, this.getBlockZ()), d0);
         }
     }
@@ -1764,7 +1765,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         SectorVec3 from = this.exactEyePosition(partialTick);
         Vec3 view = this.getViewVector(partialTick);
         SectorVec3 to = from.add(view.x * range, view.y * range, view.z * range);
-        return net.minecraft.world.level.SectorClipper.clip(this.level, from, to, this, ClipContext.Block.OUTLINE, fluidMode);
+        return SectorClipper.clip(this.level, from, to, this, ClipContext.Block.OUTLINE, fluidMode);
     }
 
     public boolean isPickable() {
@@ -2072,7 +2073,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
             SectorAABB exactEyeBox = SectorAABB.around(eye, (double) width, 1.0E-6D);
             SectorPhysicsOrigin origin = SectorPhysicsOrigin.from(eye);
             AABB localEyeBox = exactEyeBox.toLocalAABB(origin);
-            try (var collisions = net.minecraft.world.level.SectorBlockCollisions.acquire(this.level, this, exactEyeBox, localEyeBox, origin, true)) {
+            try (var collisions = SectorBlockCollisions.acquire(this.level, this, exactEyeBox, localEyeBox, origin, true)) {
                 return collisions.hasNext();
             }
         }
@@ -2556,7 +2557,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         Direction direction = Direction.UP;
         double d0 = Double.MAX_VALUE;
 
-        try (var scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+        try (var scratch = BlockPosScratch.acquire()) {
             BlockPos.MutableBlockPos blockpos$mutableblockpos = scratch.pos();
             for (Direction direction1 : new Direction[] {Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, Direction.UP}) {
                 blockpos$mutableblockpos.setWithOffset(blockpos, direction1);
@@ -2728,7 +2729,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
                     overflowZ ? z : z.addSaturated(Int1088.fromLong((long) fractionZ)),
                     overflowZ ? (z.signum() < 0 ? 0.0D : Math.nextDown(1.0D)) : fractionZ - Math.floor(fractionZ));
         }
-        return net.minecraft.commands.CoordinateScale.scale(origin, scale);
+        return CoordinateScale.scale(origin, scale);
     }
 
     @Nullable
@@ -3187,7 +3188,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     public Vec3 getDismountLocationForPassenger(LivingEntity pPassenger) {
-        return new net.minecraft.world.phys.ExactVec3(this.getExactDismountLocationForPassenger(pPassenger));
+        return new ExactVec3(this.getExactDismountLocationForPassenger(pPassenger));
     }
 
     /** Exact split-coordinate dismount target. The default preserves the passenger's own sub-block X/Z instead of reconstructing a global double that would snap onto the coarse double grid near 2^63. */
@@ -3281,7 +3282,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
             boolean flag1 = false;
             double flowX = 0.0D, flowY = 0.0D, flowZ = 0.0D;
             int k1 = 0;
-            try (var scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+            try (var scratch = BlockPosScratch.acquire()) {
                 BlockPos.MutableBlockPos blockpos$mutableblockpos = scratch.pos();
 
                 for (int l1 = i; l1 < j; ++l1) {
@@ -3338,7 +3339,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         Int1088 maxX = box.maxBlockXForRangeInclusive(), maxZ = box.maxBlockZForRangeInclusive();
         long spanX = maxX.lowLimb() - minX.lowLimb(), spanZ = maxZ.lowLimb() - minZ.lowLimb();
         int maxY = box.maxBlockYExclusive();
-        try (var scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+        try (var scratch = BlockPosScratch.acquire()) {
             BlockPos.MutableBlockPos pos = scratch.pos();
             for (long ix = 0; ix <= spanX; ++ix) {
                 for (int y = box.minBlockYForRange(); y < maxY; ++y) {
@@ -3480,7 +3481,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     /** Exact local-frame entity query for gameplay ranges. */
     public final <T extends Entity> List<T> getEntitiesInExactRange(Class<T> type, SectorAABB query, Predicate<? super T> predicate) {
         SectorPhysicsOrigin origin = SectorPhysicsOrigin.from(this.sectorPosition());
-        List<T> result = new java.util.ArrayList<>();
+        List<T> result = new ArrayList<>();
         for (Entity candidate : this.level.getSectorEntities(this, query, query.toLocalAABB(origin), origin, candidate -> candidate != this && type.isInstance(candidate))) {
             T cast = type.cast(candidate);
             if (predicate.test(cast)) result.add(cast);

@@ -9,7 +9,15 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
-
+import java.util.Collection;
+import java.util.ConcurrentModificationException;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.BlockUtil;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -22,6 +30,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -88,6 +97,7 @@ import net.minecraft.world.item.enchantment.FrostWalkerEnchantment;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.SectorClipper;
 import net.minecraft.world.level.block.AbstractSkullBlock;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
@@ -105,24 +115,13 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.ExactVec3;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.SectorAABB;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
-
 import org.slf4j.Logger;
-
-import java.util.Collection;
-import java.util.ConcurrentModificationException;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.function.Predicate;
-
-import javax.annotation.Nullable;
 
 public abstract class LivingEntity extends Entity {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -670,9 +669,9 @@ public abstract class LivingEntity extends Entity {
         pCompound.putBoolean("FallFlying", this.isFallFlying());
         this.getSleepingPos()
                 .ifPresent(p_21099_ -> {
-                    net.minecraft.nbt.NbtUtils.writeInt1088(pCompound, "SleepingX", p_21099_.getX());
+                    NbtUtils.writeInt1088(pCompound, "SleepingX", p_21099_.getX());
                     pCompound.putInt("SleepingY", p_21099_.getY());
-                    net.minecraft.nbt.NbtUtils.writeInt1088(pCompound, "SleepingZ", p_21099_.getZ());
+                    NbtUtils.writeInt1088(pCompound, "SleepingZ", p_21099_.getZ());
                 });
         DataResult<Tag> dataresult = this.brain.serializeStart(NbtOps.INSTANCE);
         dataresult
@@ -722,7 +721,7 @@ public abstract class LivingEntity extends Entity {
 
         if (pCompound.contains("SleepingX") || pCompound.contains("SleepingZ") || pCompound.contains("SleepingY")) {
             if (!pCompound.contains("SleepingY", 3)) throw new IllegalArgumentException("Missing SleepingY entity coordinate");
-            BlockPos blockpos = new BlockPos(net.minecraft.nbt.NbtUtils.readInt1088(pCompound, "SleepingX"), pCompound.getInt("SleepingY"), net.minecraft.nbt.NbtUtils.readInt1088(pCompound, "SleepingZ"));
+            BlockPos blockpos = new BlockPos(NbtUtils.readInt1088(pCompound, "SleepingX"), pCompound.getInt("SleepingY"), NbtUtils.readInt1088(pCompound, "SleepingZ"));
             this.setSleepingPos(blockpos);
             this.entityData.set(DATA_POSE, Pose.SLEEPING);
             if (!this.firstTick) {
@@ -1359,7 +1358,7 @@ public abstract class LivingEntity extends Entity {
                 (new LootContext.Builder((ServerLevel) this.level))
                         .withRandom(this.random)
                         .withParameter(LootContextParams.THIS_ENTITY, this)
-                        .withParameter(LootContextParams.ORIGIN, new net.minecraft.world.phys.ExactVec3(this.sectorPosition()))
+                        .withParameter(LootContextParams.ORIGIN, new ExactVec3(this.sectorPosition()))
                         .withParameter(LootContextParams.DAMAGE_SOURCE, pDamageSource)
                         .withOptionalParameter(LootContextParams.KILLER_ENTITY, pDamageSource.getEntity())
                         .withOptionalParameter(LootContextParams.DIRECT_KILLER_ENTITY, pDamageSource.getDirectEntity());
@@ -2728,7 +2727,7 @@ public abstract class LivingEntity extends Entity {
             if (vec31.relativeTo(vec3).lengthSqr() > 16384.0D) {
                 return false;
             } else {
-                return net.minecraft.world.level.SectorClipper.clip(this.level, vec3, vec31, this, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE).getType() == HitResult.Type.MISS;
+                return SectorClipper.clip(this.level, vec3, vec31, this, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE).getType() == HitResult.Type.MISS;
             }
         }
     }

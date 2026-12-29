@@ -3,7 +3,7 @@ package net.minecraft.server.commands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-
+import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ComponentArgument;
@@ -23,8 +23,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.entity.raid.Raids;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.phys.SectorVec3;
 
 public class RaidCommand {
     public static void register(CommandDispatcher<CommandSourceStack> pDispatcher) {
@@ -110,7 +109,7 @@ public class RaidCommand {
         Raider raider = EntityType.PILLAGER.create(pSource.getLevel());
         raider.setPatrolLeader(true);
         raider.setItemSlot(EquipmentSlot.HEAD, Raid.getLeaderBannerInstance());
-        net.minecraft.world.phys.SectorVec3 exact = pSource.getExactPosition();
+        SectorVec3 exact = pSource.getExactPosition();
         raider.applyExactPosition(exact);
         raider.finalizeSpawn(pSource.getLevel(), pSource.getLevel().getCurrentDifficultyAt(exact.blockPosition()), MobSpawnType.COMMAND, (SpawnGroupData) null, (CompoundTag) null);
         pSource.getLevel().addFreshEntityWithPassengers(raider);

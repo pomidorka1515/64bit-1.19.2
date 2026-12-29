@@ -1,5 +1,6 @@
 package net.minecraft.world.level;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
@@ -11,8 +12,6 @@ import net.minecraft.world.phys.SectorPhysicsOrigin;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
-import javax.annotation.Nullable;
 
 /**
  * Exact X/Z block ray traversal for sector-aware entities.
@@ -31,7 +30,8 @@ public final class SectorClipper {
         Vec3 to = eye.add(toOffset);
         requireSafeRay(from, to);
         ClipContext context = new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, entity);
-        if (from.equals(to)) return Double.POSITIVE_INFINITY;
+        if (from.equals(to))
+            return Double.POSITIVE_INFINITY;
         ClipScratch scratch = new ClipScratch(context);
         BlockHitResult hit =
                 BlockGetter.traverseBlocks(
@@ -45,7 +45,8 @@ public final class SectorClipper {
                             return clipBlock(level, context, origin, pos, scratch);
                         },
                         ignored -> null);
-        if (hit == null) return Double.POSITIVE_INFINITY;
+        if (hit == null)
+            return Double.POSITIVE_INFINITY;
         double x = fromOffset.x + scratch.hitX - from.x;
         double y = fromOffset.y + scratch.hitY - from.y;
         double z = fromOffset.z + scratch.hitZ - from.z;
@@ -74,8 +75,7 @@ public final class SectorClipper {
                 localFrom,
                 ddaTo,
                 context,
-                (ignored, localPos) -> clipBlock(level, context, origin, localPos, scratch),
-                ignored -> BlockHitResult.missExact(to, Direction.getNearest(localFrom.x - localTo.x, localFrom.y - localTo.y, localFrom.z - localTo.z), to.blockPosition()));
+                (ignored, localPos) -> clipBlock(level, context, origin, localPos, scratch), ignored -> BlockHitResult.missExact(to, Direction.getNearest(localFrom.x - localTo.x, localFrom.y - localTo.y, localFrom.z - localTo.z), to.blockPosition()));
     }
 
     private static Vec3 safeDdaEnd(Vec3 from, Vec3 to) {
@@ -89,7 +89,8 @@ public final class SectorClipper {
 
     private static void requireSafeRay(Vec3 from, Vec3 to) {
         double limit = WorldBounds.MAX_SAFE_LOCAL_SPAN;
-        if (!safeComponent(from.x, to.x, limit) || !safeComponent(from.y, to.y, limit) || !safeComponent(from.z, to.z, limit)) throw new IllegalArgumentException("Ray exceeds safe local physics span");
+        if (!safeComponent(from.x, to.x, limit) || !safeComponent(from.y, to.y, limit) || !safeComponent(from.z, to.z, limit))
+            throw new IllegalArgumentException("Ray exceeds safe local physics span");
     }
 
     private static boolean safeComponent(double from, double to, double limit) {
@@ -97,7 +98,8 @@ public final class SectorClipper {
     }
 
     private static double safeDirection(double direction) {
-        if (Math.abs(direction) >= 1.0E-9D) return direction;
+        if (Math.abs(direction) >= 1.0E-9D)
+            return direction;
         return direction < 0.0D ? -1.0E-9D : 1.0E-9D;
     }
 
@@ -132,7 +134,8 @@ public final class SectorClipper {
             result = scratch.other;
             direction = result.direction;
         }
-        if (direction == null) return null;
+        if (direction == null)
+            return null;
         scratch.hitX = scratch.from.x + result.fraction * scratch.dx;
         scratch.hitY = scratch.from.y + result.fraction * scratch.dy;
         scratch.hitZ = scratch.from.z + result.fraction * scratch.dz;

@@ -2,10 +2,9 @@ package net.minecraft.core;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.jupiter.api.Test;
-
 import java.math.BigInteger;
 import java.util.Random;
+import org.junit.jupiter.api.Test;
 
 class Int1088LocalDifferenceTest {
     private static final BigInteger LONG_MIN = BigInteger.valueOf(Long.MIN_VALUE);
@@ -30,9 +29,9 @@ class Int1088LocalDifferenceTest {
         System.out.println("local-difference seed=" + seed);
         Random random = new Random(seed);
         Int1088[] edges = {
-            Int1088.ZERO, Int1088.ONE, Int1088.fromLong(-1), Int1088.MIN, Int1088.MAX, Int1088.fromLong(Long.MIN_VALUE), Int1088.fromLong(Long.MAX_VALUE), Int1088.ONE.shiftLeftSaturated(1024), Int1088.ONE.shiftLeftSaturated(1024).negate()
-        };
-        for (Int1088 a : edges) for (Int1088 b : edges) check(a, b);
+                Int1088.ZERO, Int1088.ONE, Int1088.fromLong(-1), Int1088.MIN, Int1088.MAX, Int1088.fromLong(Long.MIN_VALUE), Int1088.fromLong(Long.MAX_VALUE), Int1088.ONE.shiftLeftSaturated(1024), Int1088.ONE.shiftLeftSaturated(1024).negate()};
+        for (Int1088 a : edges)
+            for (Int1088 b : edges) check(a, b);
         for (int limb = 1; limb < Int1088.LIMBS; ++limb) {
             Int1088 boundary = Int1088.ONE.shiftLeftSaturated(limb * 64);
             check(boundary, boundary.subtractSaturated(Int1088.ONE));
@@ -57,7 +56,9 @@ class Int1088LocalDifferenceTest {
             double hint = Int1088Math.signedDifference(value, origin, exact);
             assertEquals(expected, exact[0]);
             assertEquals(expected, Int1088Math.signedDifferenceExact(value, origin));
-            assertEquals(expected ? (double) offset : offset < 0 ? (double) Long.MIN_VALUE : (double) Long.MAX_VALUE, hint);
+            assertEquals(expected ? (double) offset : offset < 0 ? (double) Long.MIN_VALUE
+                                                                 : (double) Long.MAX_VALUE,
+                    hint);
         }
     }
 

@@ -2,16 +2,17 @@ package net.minecraft.client.gui.components;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.jupiter.api.Test;
-
+import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import org.junit.jupiter.api.Test;
 
 class WorldgenInformationLayoutTest {
     @Test
     void fullDomainCoordinateLinesFitWithoutLosingAnyDigits() {
-        String min = java.math.BigInteger.ONE.shiftLeft(1087).negate().toString();
-        String max = java.math.BigInteger.ONE.shiftLeft(1087).subtract(java.math.BigInteger.ONE).toString();
+        String min = BigInteger.ONE.shiftLeft(1087).negate().toString();
+        String max = BigInteger.ONE.shiftLeft(1087).subtract(BigInteger.ONE).toString();
         List<String> lines = List.of("X: " + max + ".250", "Y: 64.12500", "Z: " + min + ".000");
         int widest = lines.stream().mapToInt(String::length).max().orElseThrow() * 6;
         for (int width : new int[] {854, 1920, 3840}) {
@@ -36,7 +37,8 @@ class WorldgenInformationLayoutTest {
     void lowResolutionUsesColumnsInsteadOfFractionalGlyphs() {
         List<String> lines = new ArrayList<>();
         for (int i = 0; i < 80; i++) lines.add("Group value: 1.234e+20 other: -2.123e+18");
-        lines.add("GPU " + "long hardware description ".repeat(8));
+        lines.add("GPU "
+                + "long hardware description ".repeat(8));
         var layout = DebugInformationLayout.arrange(lines, 854, 480, 2, WorldgenInformationLayoutTest::wrap);
         assertEquals(1, layout.pixelScale());
         assertTrue(layout.columns() > 1);
@@ -62,7 +64,9 @@ class WorldgenInformationLayoutTest {
         assertTrue(244 * scale <= divider);
         // The last background ends at y = 9 * lineCount + 1.
         assertEquals(10 * scale, 1080 - (9 * worldgen.size() + 1) * scale, 0.001);
-        var right = DebugInformationLayout.arrange(List.of("GPU " + "hardware ".repeat(20)), 1920 - divider, 1080, 2, WorldgenInformationLayoutTest::wrap);
+        var right = DebugInformationLayout.arrange(List.of("GPU "
+                                                           + "hardware ".repeat(20)),
+                1920 - divider, 1080, 2, WorldgenInformationLayoutTest::wrap);
         assertTrue(right.lines().size() > 1);
         assertEquals(2, right.pixelScale());
     }
@@ -91,7 +95,7 @@ class WorldgenInformationLayoutTest {
 
     @Test
     void multipleRightColumnsStayInsideTheirRegion() {
-        var layout = DebugInformationLayout.arrange(java.util.Collections.nCopies(60, "Hardware"), 854, 480, 2, WorldgenInformationLayoutTest::wrap);
+        var layout = DebugInformationLayout.arrange(Collections.nCopies(60, "Hardware"), 854, 480, 2, WorldgenInformationLayoutTest::wrap);
         assertEquals(2, layout.pixelScale());
         assertTrue(layout.columns() > 1);
         for (int i = 0; i < layout.lines().size(); i++) {

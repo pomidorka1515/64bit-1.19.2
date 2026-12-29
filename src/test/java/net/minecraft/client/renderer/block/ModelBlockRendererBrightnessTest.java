@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.Blocks;
-
 import org.junit.jupiter.api.Test;
 
 class ModelBlockRendererBrightnessTest {

@@ -4,7 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.mojang.serialization.Codec;
-
+import java.lang.reflect.Proxy;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Int1088;
@@ -13,11 +14,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;
-
 import org.junit.jupiter.api.Test;
-
-import java.lang.reflect.Proxy;
-import java.util.List;
 
 class BiomeSourceInt1088Test {
     @Test
@@ -45,12 +42,11 @@ class BiomeSourceInt1088Test {
                         Proxy.newProxyInstance(
                                 LevelReader.class.getClassLoader(),
                                 new Class<?>[] {LevelReader.class},
-                                (proxy, method, args) ->
-                                        switch (method.getName()) {
-                                            case "getMinBuildHeight" -> -64;
-                                            case "getMaxBuildHeight" -> 320;
-                                            default -> throw new AssertionError(method.getName());
-                                        });
+                                (proxy, method, args) -> switch (method.getName()) {
+                                    case "getMinBuildHeight" -> -64;
+                                    case "getMaxBuildHeight" -> 320;
+                                    default -> throw new AssertionError(method.getName());
+                                });
         assertEquals(origin, source.findClosestBiome3d(origin, 0, 1, 1, value -> true, null, level).getFirst());
     }
 

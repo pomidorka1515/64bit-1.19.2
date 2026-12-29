@@ -1,5 +1,8 @@
 package net.minecraft.world.level.levelgen;
 
+import java.math.BigInteger;
+import java.util.Arrays;
+import java.util.Locale;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
@@ -10,9 +13,6 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.synth.*;
-
-import java.math.BigInteger;
-import java.util.Locale;
 
 /** Read-only seed-0 probe for pillar infinity and its interpolated terrain effects. */
 public final class ExposureProbe {
@@ -34,14 +34,14 @@ public final class ExposureProbe {
                         settings.noiseSettings(),
                         DensityFunctions.BeardifierMarker.INSTANCE,
                         settings,
-                        (px, py, pz) -> py < -54 ? new Aquifer.FluidStatus(-54, Blocks.LAVA.defaultBlockState()) : new Aquifer.FluidStatus(63, Blocks.WATER.defaultBlockState()),
-                        Blender.empty());
+                        (px, py, pz) -> py < -54 ? new Aquifer.FluidStatus(-54, Blocks.LAVA.defaultBlockState()) : new Aquifer.FluidStatus(63, Blocks.WATER.defaultBlockState()), Blender.empty());
         var density = state.router().finalDensity().mapAll(chunk::wrap);
         int lx = x.subtract(ox).intValueExact(), lz = z.subtract(oz).intValueExact();
         chunk.initializeForFirstCellX();
         for (int cx = 0; cx <= lx / 4; cx++) {
             chunk.advanceCellX(cx);
-            if (cx < lx / 4) chunk.swapSlices();
+            if (cx < lx / 4)
+                chunk.swapSlices();
         }
         int top = -65, solid = 0, nan = 0;
         for (int cy = 47; cy >= 0; cy--) {
@@ -51,9 +51,11 @@ public final class ExposureProbe {
                 chunk.updateForY(y, dy / 8.0);
                 chunk.updateForX(Int1088.parseDecimal(x.toString()), (lx % 4) / 4.0);
                 chunk.updateForZ(Int1088.parseDecimal(z.toString()), (lz % 4) / 4.0);
-                if (Double.isNaN(density.compute(chunk))) nan++;
+                if (Double.isNaN(density.compute(chunk)))
+                    nan++;
                 var block = chunk.getInterpolatedState();
-                if (block == null) block = settings.defaultBlock();
+                if (block == null)
+                    block = settings.defaultBlock();
                 if (!block.isAir() && block.getFluidState().isEmpty()) {
                     solid++;
                     top = Math.max(top, y);
@@ -73,13 +75,17 @@ public final class ExposureProbe {
                 for (int other : new int[] {0, 4})
                     for (int y = -64; y <= 256; y += 8) {
                         BigInteger lo = BigInteger.TEN.pow(21), hi = BigInteger.TEN.pow(26);
-                        if (!Double.isFinite(pillars.compute(axisPoint(lo.multiply(BigInteger.valueOf(sign)), y, other, alongX)))) throw new AssertionError("Nonfinite lower bracket");
+                        if (!Double.isFinite(pillars.compute(axisPoint(lo.multiply(BigInteger.valueOf(sign)), y, other, alongX))))
+                            throw new AssertionError("Nonfinite lower bracket");
                         double end = pillars.compute(axisPoint(hi.multiply(BigInteger.valueOf(sign)), y, other, alongX));
-                        if (end != Double.POSITIVE_INFINITY) continue;
+                        if (end != Double.POSITIVE_INFINITY)
+                            continue;
                         while (hi.subtract(lo).compareTo(BigInteger.ONE) > 0) {
                             BigInteger mid = lo.add(hi).shiftRight(1);
-                            if (Double.isFinite(pillars.compute(axisPoint(mid.multiply(BigInteger.valueOf(sign)), y, other, alongX)))) lo = mid;
-                            else hi = mid;
+                            if (Double.isFinite(pillars.compute(axisPoint(mid.multiply(BigInteger.valueOf(sign)), y, other, alongX))))
+                                lo = mid;
+                            else
+                                hi = mid;
                         }
                         if (best == null || hi.compareTo(best) < 0) {
                             best = hi;
@@ -88,7 +94,8 @@ public final class ExposureProbe {
                         }
                     }
                 System.out.printf("BEST axis=%s sign=%d magnitude=%s y=%d other=%d%n", alongX ? "X" : "Z", sign, best, bestY, bestOther);
-                if (best == null) continue;
+                if (best == null)
+                    continue;
                 for (int delta = -1; delta <= 0; delta++) {
                     BigInteger n = best.add(BigInteger.valueOf(delta)).multiply(BigInteger.valueOf(sign));
                     System.out.printf("PILLAR n=%s value=%s%n", n, pillars.compute(axisPoint(n, bestY, bestOther, alongX)));
@@ -115,11 +122,10 @@ public final class ExposureProbe {
                         settings.noiseSettings(),
                         DensityFunctions.BeardifierMarker.INSTANCE,
                         settings,
-                        (px, py, pz) -> py < -54 ? new Aquifer.FluidStatus(-54, Blocks.LAVA.defaultBlockState()) : new Aquifer.FluidStatus(63, Blocks.WATER.defaultBlockState()),
-                        Blender.empty());
+                        (px, py, pz) -> py < -54 ? new Aquifer.FluidStatus(-54, Blocks.LAVA.defaultBlockState()) : new Aquifer.FluidStatus(63, Blocks.WATER.defaultBlockState()), Blender.empty());
         var density = state.router().finalDensity().mapAll(chunk::wrap);
         int[] solid = new int[16], nan = new int[16], top = new int[16];
-        java.util.Arrays.fill(top, -65);
+        Arrays.fill(top, -65);
         int lz = Math.floorMod(z, 16);
         chunk.initializeForFirstCellX();
         for (int cx = 0; cx < 4; cx++) {
@@ -134,9 +140,11 @@ public final class ExposureProbe {
                         chunk.updateForX(Int1088.parseDecimal(origin.toString()).addSaturated(Int1088.fromLong(lx)), dx / 4.0);
                         chunk.updateForZ(z, (lz % 4) / 4.0);
                         double value = density.compute(chunk);
-                        if (Double.isNaN(value)) nan[lx]++;
+                        if (Double.isNaN(value))
+                            nan[lx]++;
                         var block = chunk.getInterpolatedState();
-                        if (block == null) block = settings.defaultBlock();
+                        if (block == null)
+                            block = settings.defaultBlock();
                         if (!block.isAir() && block.getFluidState().isEmpty()) {
                             solid[lx]++;
                             top[lx] = Math.max(top[lx], y);
@@ -144,7 +152,8 @@ public final class ExposureProbe {
                     }
                 }
             }
-            if (cx < 3) chunk.swapSlices();
+            if (cx < 3)
+                chunk.swapSlices();
         }
         chunk.stopInterpolation();
         System.out.printf("STRIP x=%s z=%d", origin, z);
@@ -168,7 +177,8 @@ public final class ExposureProbe {
                     BigInteger edge = new BigInteger(edges[axis]);
                     for (int delta = -16; delta <= 16; delta++) {
                         int[] values = column(state, edge.add(BigInteger.valueOf((long) delta * sign)), alongX);
-                        if ((values[2] > 0) != (delta >= 0)) throw new AssertionError("NaN boundary changed axis=" + axis + " delta=" + delta);
+                        if ((values[2] > 0) != (delta >= 0))
+                            throw new AssertionError("NaN boundary changed axis=" + axis + " delta=" + delta);
                     }
                 }
                 System.out.println("PASS: exhaustive 33-column windows across all four 64-bit local NaN boundaries");
@@ -177,11 +187,14 @@ public final class ExposureProbe {
             } else if (args[0].equals("search64")) {
                 boolean alongX = args[1].equals("X");
                 BigInteger lo = new BigInteger(args[2]), hi = new BigInteger(args[3]);
-                if (column(state, lo, alongX)[2] != 0 || column(state, hi, alongX)[2] == 0) throw new AssertionError("Not bracketed");
+                if (column(state, lo, alongX)[2] != 0 || column(state, hi, alongX)[2] == 0)
+                    throw new AssertionError("Not bracketed");
                 while (hi.subtract(lo).abs().compareTo(BigInteger.ONE) > 0) {
                     BigInteger mid = lo.add(hi).shiftRight(1);
-                    if (column(state, mid, alongX)[2] == 0) lo = mid;
-                    else hi = mid;
+                    if (column(state, mid, alongX)[2] == 0)
+                        lo = mid;
+                    else
+                        hi = mid;
                 }
                 System.out.printf("NAN_EDGE axis=%s inward=%s outward=%s%n", args[1], lo, hi);
             } else if (args[0].equals("survey64")) {
@@ -190,27 +203,33 @@ public final class ExposureProbe {
                 BigInteger edge = new BigInteger("434257164951950");
                 double before = pillars.compute(point(edge.subtract(BigInteger.ONE), 152, 4));
                 double after = pillars.compute(point(edge, 152, 4));
-                if (!Double.isFinite(before) || after != Double.POSITIVE_INFINITY) throw new AssertionError("Pillar boundary changed");
+                if (!Double.isFinite(before) || after != Double.POSITIVE_INFINITY)
+                    throw new AssertionError("Pillar boundary changed");
                 var columns = strip(state, edge, 0);
                 for (int i = 0; i < 16; i++) {
-                    if (columns[2][i] != (i < 12 ? 0 : 16) || columns[1][i] != (i < 12 ? 299 : 283)) throw new AssertionError("Material boundary changed at " + i);
+                    if (columns[2][i] != (i < 12 ? 0 : 16) || columns[1][i] != (i < 12 ? 299 : 283))
+                        throw new AssertionError("Material boundary changed at " + i);
                 }
                 System.out.println("PASS: finite/infinite neighbors and all 16 interpolated material columns");
             } else if (args[0].equals("edges")) {
                 long z = Long.parseLong(args[1]);
                 for (int y = -64; y <= 256; y += 8) {
                     BigInteger lo = new BigInteger(args[2]), hi = new BigInteger(args[3]);
-                    if (!Double.isFinite(pillars.compute(point(lo, y, z))) || Double.isFinite(pillars.compute(point(hi, y, z)))) continue;
+                    if (!Double.isFinite(pillars.compute(point(lo, y, z))) || Double.isFinite(pillars.compute(point(hi, y, z))))
+                        continue;
                     // Local bracket only: noise is not assumed globally monotonic.
                     while (hi.subtract(lo).compareTo(BigInteger.ONE) > 0) {
                         BigInteger mid = lo.add(hi).shiftRight(1);
-                        if (Double.isFinite(pillars.compute(point(mid, y, z)))) lo = mid;
-                        else hi = mid;
+                        if (Double.isFinite(pillars.compute(point(mid, y, z))))
+                            lo = mid;
+                        else
+                            hi = mid;
                     }
                     System.out.printf("LOCAL_EDGE z=%d y=%d beforeX=%s before=%s afterX=%s after=%s%n", z, y, lo, pillars.compute(point(lo, y, z)), hi, pillars.compute(point(hi, y, z)));
                 }
             } else {
-                for (String coordinate : args[1].split(",")) for (String transverse : args[2].split(",")) strip(state, new BigInteger(coordinate), Long.parseLong(transverse));
+                for (String coordinate : args[1].split(","))
+                    for (String transverse : args[2].split(",")) strip(state, new BigInteger(coordinate), Long.parseLong(transverse));
             }
         }
     }

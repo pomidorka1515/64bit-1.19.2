@@ -135,7 +135,7 @@ public class GameTestRegistry {
                 gametest.required(),
                 gametest.requiredSuccesses(),
                 gametest.attempts(),
-                (Consumer<net.minecraft.gametest.framework.GameTestHelper>) turnMethodIntoConsumer(pTestMethod));
+                (Consumer<GameTestHelper>) turnMethodIntoConsumer(pTestMethod));
     }
 
     private static Consumer<?> turnMethodIntoConsumer(Method pTestMethod) {

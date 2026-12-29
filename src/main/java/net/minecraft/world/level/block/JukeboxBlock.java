@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
@@ -25,8 +26,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.phys.SectorVec3;
 
 public class JukeboxBlock extends BaseEntityBlock {
     public static final BooleanProperty HAS_RECORD = BlockStateProperties.HAS_RECORD;
@@ -81,7 +81,7 @@ public class JukeboxBlock extends BaseEntityBlock {
                     double d1 = (double) (pLevel.random.nextFloat() * 0.7F) + (double) 0.060000002F + 0.6D;
                     double d2 = (double) (pLevel.random.nextFloat() * 0.7F) + (double) 0.15F;
                     ItemStack itemstack1 = itemstack.copy();
-                    ItemEntity itementity = new ItemEntity(pLevel, net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), d0, (double) pPos.getY() + d1, pPos.getZ(), d2), itemstack1);
+                    ItemEntity itementity = new ItemEntity(pLevel, SectorVec3.fromBlockAndFraction(pPos.getX(), d0, (double) pPos.getY() + d1, pPos.getZ(), d2), itemstack1);
                     itementity.setDefaultPickUpDelay();
                     pLevel.addFreshEntity(itementity);
                 }

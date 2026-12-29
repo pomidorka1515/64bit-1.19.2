@@ -1,20 +1,24 @@
 package net.minecraft.client.renderer;
 
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
+import java.util.Arrays;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-
-import java.lang.management.ManagementFactory;
-import java.util.Arrays;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 
 /** Isolated live-profile targets; not an FPS benchmark. */
 public final class LiveClientHotspotProbe {
     private static volatile long sink;
-    private static final com.sun.management.ThreadMXBean BEAN = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
+    private static final ThreadMXBean BEAN = (ThreadMXBean) ManagementFactory.getThreadMXBean();
     private static final int OPS = 100_000;
 
     public static void main(String[] args) {
@@ -37,15 +41,15 @@ public final class LiveClientHotspotProbe {
             BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
             BlockGetter level =
                     new BlockGetter() {
-                        public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(BlockPos p) {
+                        public BlockEntity getBlockEntity(BlockPos p) {
                             return null;
                         }
 
-                        public net.minecraft.world.level.block.state.BlockState getBlockState(BlockPos p) {
+                        public BlockState getBlockState(BlockPos p) {
                             return Blocks.STONE.defaultBlockState();
                         }
 
-                        public net.minecraft.world.level.material.FluidState getFluidState(BlockPos p) {
+                        public FluidState getFluidState(BlockPos p) {
                             return getBlockState(p).getFluidState();
                         }
 
@@ -63,7 +67,8 @@ public final class LiveClientHotspotProbe {
                         long sum = 0;
                         for (int i = 0; i < OPS; ++i) {
                             pos.set(inputs[i & 255], 64, inputs[(i + 1) & 255]);
-                            if (net.minecraft.world.level.block.Block.shouldRenderFace(Blocks.STONE.defaultBlockState(), level, pos, Direction.WEST, pos)) ++sum;
+                            if (Block.shouldRenderFace(Blocks.STONE.defaultBlockState(), level, pos, Direction.WEST, pos))
+                                ++sum;
                         }
                         sink = sum;
                     });

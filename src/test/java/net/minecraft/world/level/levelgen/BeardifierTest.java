@@ -3,20 +3,21 @@ package net.minecraft.world.level.levelgen;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-
+import java.util.Random;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
+import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
-
+import net.minecraft.world.level.levelgen.structure.pools.JigsawJunction;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import java.util.Random;
-
 class BeardifierTest {
-    @org.junit.jupiter.api.BeforeAll
+    @BeforeAll
     static void bootstrap() {
-        net.minecraft.SharedConstants.tryDetectVersion();
-        net.minecraft.server.Bootstrap.bootStrap();
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
     }
 
     @Test
@@ -46,12 +47,12 @@ class BeardifierTest {
             for (TerrainAdjustment adjustment : TerrainAdjustment.values()) {
                 pieces.add(new Beardifier.Rigid(new BoundingBox(base, 40, base, base.addSaturated(8), 80, base.addSaturated(8)), adjustment, 2));
             }
-            Beardifier cached = new Beardifier(pieces.iterator(), new ObjectArrayList<net.minecraft.world.level.levelgen.structure.pools.JigsawJunction>().iterator());
+            Beardifier cached = new Beardifier(pieces.iterator(), new ObjectArrayList<JigsawJunction>().iterator());
             for (int x = -14; x < 15; ++x)
                 for (int z = -14; z < 15; ++z) {
                     for (int y = 30; y < 90; y += 7) {
                         var context = new DensityFunction.SinglePointContext(base.addSaturated(x), y, base.addSaturated(z));
-                        Beardifier fresh = new Beardifier(pieces.iterator(), new ObjectArrayList<net.minecraft.world.level.levelgen.structure.pools.JigsawJunction>().iterator());
+                        Beardifier fresh = new Beardifier(pieces.iterator(), new ObjectArrayList<JigsawJunction>().iterator());
                         assertEquals(Double.doubleToRawLongBits(fresh.compute(context)), Double.doubleToRawLongBits(cached.compute(context)));
                     }
                 }
@@ -67,11 +68,14 @@ class BeardifierTest {
             if (i == 0) {
                 low = result;
                 sign = result >> 63;
-            } else if (result != sign) fits = false;
+            } else if (result != sign)
+                fits = false;
             top = result;
         }
         long sourceTop = a.limb(Int1088.LIMBS - 1);
-        if (((sourceTop ^ b.limb(Int1088.LIMBS - 1)) & (sourceTop ^ top)) < 0) return sourceTop < 0 ? -Double.MAX_VALUE : Double.MAX_VALUE;
-        return fits ? (double) low : top < 0 ? -Double.MAX_VALUE : Double.MAX_VALUE;
+        if (((sourceTop ^ b.limb(Int1088.LIMBS - 1)) & (sourceTop ^ top)) < 0)
+            return sourceTop < 0 ? -Double.MAX_VALUE : Double.MAX_VALUE;
+        return fits ? (double) low : top < 0 ? -Double.MAX_VALUE
+                                             : Double.MAX_VALUE;
     }
 }

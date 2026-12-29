@@ -3,7 +3,8 @@ package net.minecraft.world.level;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.common.collect.Lists;
-
+import java.lang.reflect.Field;
+import java.util.List;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.Bootstrap;
@@ -17,12 +18,9 @@ import net.minecraft.world.level.entity.LevelEntityGetter;
 import net.minecraft.world.level.entity.LevelEntityGetterAdapter;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.SectorVec3;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import java.lang.reflect.Field;
-import java.util.List;
+import sun.misc.Unsafe;
 
 class ExplosionTest {
     @BeforeAll
@@ -33,9 +31,9 @@ class ExplosionTest {
 
     @Test
     void removingTargetsDoesNotInvalidateExplosionIteration() throws Exception {
-        Field unsafeField = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+        Field unsafeField = Unsafe.class.getDeclaredField("theUnsafe");
         unsafeField.setAccessible(true);
-        TestLevel level = (TestLevel) ((sun.misc.Unsafe) unsafeField.get(null)).allocateInstance(TestLevel.class);
+        TestLevel level = (TestLevel) ((Unsafe) unsafeField.get(null)).allocateInstance(TestLevel.class);
         level.lookup = new EntityLookup<>();
         Field random = Level.class.getDeclaredField("random");
         random.setAccessible(true);

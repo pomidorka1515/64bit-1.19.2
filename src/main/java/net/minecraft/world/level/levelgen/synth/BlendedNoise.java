@@ -4,7 +4,8 @@ import com.google.common.annotations.VisibleForTesting;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
+import java.util.Locale;
+import java.util.stream.IntStream;
 import net.minecraft.core.Int1088Scratch;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.util.Mth;
@@ -12,9 +13,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.ContextCoordinates;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
-
-import java.util.Locale;
-import java.util.stream.IntStream;
+import net.minecraft.world.phys.SectorVec3;
 
 public class BlendedNoise implements DensityFunction.SimpleFunction {
     private static final Codec<Double> SCALE_RANGE = Codec.doubleRange(0.001D, 1000.0D);
@@ -282,7 +281,7 @@ public class BlendedNoise implements DensityFunction.SimpleFunction {
         if (lattice > 1_000_000_000L || lattice < -1_000_000_001L || lattice == 1_000_000_000L && fraction > 0.0D || lattice == -1_000_000_001L && fraction < 1.0D) {
             return formatScientific((double) lattice + fraction);
         }
-        return net.minecraft.world.phys.SectorVec3.formatCoordinate(lattice, fraction, digits);
+        return SectorVec3.formatCoordinate(lattice, fraction, digits);
     }
 
     static String formatDebugCoordinate(double value, int digits) {

@@ -26,7 +26,8 @@ public final class ChunkLookupPerfProbe {
                 int sum = 0;
                 long start = System.nanoTime();
                 for (int i = 0; i < 1000000; ++i) {
-                    if (chunk.getBlockState(pos) == Blocks.STONE.defaultBlockState()) ++sum;
+                    if (chunk.getBlockState(pos) == Blocks.STONE.defaultBlockState())
+                        ++sum;
                 }
                 long elapsed = System.nanoTime() - start;
                 sink = sum;

@@ -4,6 +4,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -45,7 +46,7 @@ public class WaterDropParticle extends TextureSheetParticle {
             }
 
             BlockPos blockpos = this.blockPosition();
-            net.minecraft.world.phys.SectorVec3 position = this.exactPosition();
+            SectorVec3 position = this.exactPosition();
             double d0 =
                     Math.max(this.level.getBlockState(blockpos).getCollisionShape(this.level, blockpos).max(Direction.Axis.Y, position.subX(), position.subZ()), (double) this.level.getFluidState(blockpos).getHeight(this.level, blockpos));
             if (d0 > 0.0D && this.y < (double) blockpos.getY() + d0) {

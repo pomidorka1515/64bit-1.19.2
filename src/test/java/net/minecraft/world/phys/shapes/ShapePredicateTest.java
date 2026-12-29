@@ -3,14 +3,12 @@ package net.minecraft.world.phys.shapes;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.google.common.math.DoubleMath;
-
-import net.minecraft.core.Direction;
-
-import org.junit.jupiter.api.Test;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
+import org.junit.jupiter.api.Test;
 
 class ShapePredicateTest {
     @Test
@@ -18,12 +16,13 @@ class ShapePredicateTest {
         Random random = new Random(981122);
         for (int i = 0; i < 5000; ++i) {
             VoxelShape shape = Shapes.or(randomBox(random), randomBox(random));
-            if ((i & 1) == 0) shape = shape.move(-0.25, 1, 0.5);
+            if ((i & 1) == 0)
+                shape = shape.move(-0.25, 1, 0.5);
             double x = random.nextInt(17) / 8.0 - 0.5;
             double y = random.nextInt(17) / 8.0;
             double z = random.nextInt(17) / 8.0 - 0.5;
             double perturb = new double[] {0, 0.5E-7, -0.5E-7, 2E-7}[i & 3];
-            var box = new net.minecraft.world.phys.AABB(x + perturb, y, z, x + 0.5, y + 0.75, z + 0.25);
+            var box = new AABB(x + perturb, y, z, x + 0.5, y + 0.75, z + 0.25);
             assertEquals(Shapes.joinIsNotEmpty(shape, Shapes.create(box), BooleanOp.AND), shape.intersects(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ), "query " + i);
             for (Direction.Axis axis : Direction.Axis.values()) {
                 double delta = random.nextDouble() * 4 - 2;
@@ -40,7 +39,8 @@ class ShapePredicateTest {
         shapes.add(Shapes.block());
         for (int i = 0; i < 40; ++i) {
             VoxelShape shape = randomBox(random);
-            if ((i & 1) == 0) shape = Shapes.or(shape, randomBox(random));
+            if ((i & 1) == 0)
+                shape = Shapes.or(shape, randomBox(random));
             shapes.add(shape);
         }
         // Non-grid coordinates, overhanging shapes, and epsilon boundaries must
@@ -84,12 +84,15 @@ class ShapePredicateTest {
     }
 
     private static boolean referenceFace(VoxelShape first, VoxelShape second, Direction side) {
-        if (first == Shapes.block() || second == Shapes.block()) return true;
+        if (first == Shapes.block() || second == Shapes.block())
+            return true;
         Direction.Axis axis = side.getAxis();
         VoxelShape positive = side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? first : second;
         VoxelShape negative = side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? second : first;
-        if (!DoubleMath.fuzzyEquals(positive.max(axis), 1, Shapes.EPSILON)) positive = Shapes.empty();
-        if (!DoubleMath.fuzzyEquals(negative.min(axis), 0, Shapes.EPSILON)) negative = Shapes.empty();
+        if (!DoubleMath.fuzzyEquals(positive.max(axis), 1, Shapes.EPSILON))
+            positive = Shapes.empty();
+        if (!DoubleMath.fuzzyEquals(negative.min(axis), 0, Shapes.EPSILON))
+            negative = Shapes.empty();
         VoxelShape union = Shapes.joinUnoptimized(new SliceShape(positive, axis, positive.shape.getSize(axis) - 1), new SliceShape(negative, axis, 0), BooleanOp.OR);
         return Shapes.joinUnoptimized(Shapes.block(), union, BooleanOp.ONLY_FIRST).isEmpty();
     }

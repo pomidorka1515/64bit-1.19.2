@@ -1,5 +1,7 @@
 package net.minecraft.world.level;
 
+import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Direction;
@@ -18,19 +20,16 @@ import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
-
-import java.util.stream.Stream;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.phys.SectorAABB;
 
 public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeManager.NoiseBiomeSource {
     @Nullable
     default ChunkAccess getChunk(long pX, long pZ, ChunkStatus pRequiredStatus, boolean pNonnull) {
-        return this.getChunk(net.minecraft.core.Int1088.fromLong(pX), net.minecraft.core.Int1088.fromLong(pZ), pRequiredStatus, pNonnull);
+        return this.getChunk(Int1088.fromLong(pX), Int1088.fromLong(pZ), pRequiredStatus, pNonnull);
     }
 
     @Nullable
-    ChunkAccess getChunk(net.minecraft.core.Int1088 pX, net.minecraft.core.Int1088 pZ, ChunkStatus pRequiredStatus, boolean pNonnull);
+    ChunkAccess getChunk(Int1088 pX, Int1088 pZ, ChunkStatus pRequiredStatus, boolean pNonnull);
 
     /** Borrowed canonical coordinate views; implementations must not retain them. */
     @Nullable
@@ -43,10 +42,10 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
      */
     @Deprecated
     default boolean hasChunk(long pChunkX, long pChunkZ) {
-        return this.hasChunk(net.minecraft.core.Int1088.fromLong(pChunkX), net.minecraft.core.Int1088.fromLong(pChunkZ));
+        return this.hasChunk(Int1088.fromLong(pChunkX), Int1088.fromLong(pChunkZ));
     }
 
-    boolean hasChunk(net.minecraft.core.Int1088 pChunkX, net.minecraft.core.Int1088 pChunkZ);
+    boolean hasChunk(Int1088 pChunkX, Int1088 pChunkZ);
 
     int getHeight(Heightmap.Types pHeightmapType, long pX, long pZ);
 
@@ -194,11 +193,11 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
         return this.getChunk(pChunkX, pChunkZ, ChunkStatus.FULL, true);
     }
 
-    default ChunkAccess getChunk(net.minecraft.core.Int1088 pChunkX, net.minecraft.core.Int1088 pChunkZ) {
+    default ChunkAccess getChunk(Int1088 pChunkX, Int1088 pChunkZ) {
         return this.getChunk(pChunkX, pChunkZ, ChunkStatus.FULL, true);
     }
 
-    default ChunkAccess getChunk(net.minecraft.core.Int1088 pChunkX, net.minecraft.core.Int1088 pChunkZ, ChunkStatus pRequiredStatus) {
+    default ChunkAccess getChunk(Int1088 pChunkX, Int1088 pChunkZ, ChunkStatus pRequiredStatus) {
         return this.getChunk(pChunkX, pChunkZ, pRequiredStatus, true);
     }
 
@@ -221,7 +220,7 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
     }
 
     default boolean containsAnyLiquid(AABB pBb) {
-        net.minecraft.world.phys.SectorAABB exactBox = pBb.getSectorBounds();
+        SectorAABB exactBox = pBb.getSectorBounds();
         if (exactBox != null) {
             for (BlockPos pos :
                     BlockPos.betweenClosed(

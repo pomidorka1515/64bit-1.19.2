@@ -2,10 +2,17 @@ package net.minecraft.world.level;
 
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
-
+import java.io.IOException;
+import java.util.Iterator;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
+import net.minecraft.commands.CoordinateScale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Direction;
@@ -63,15 +70,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.SectorAABB;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.scores.Scoreboard;
-
-import java.io.IOException;
-import java.util.Iterator;
-import java.util.List;
-import java.util.function.Consumer;
-import java.util.function.Predicate;
-import java.util.function.Supplier;
-
-import javax.annotation.Nullable;
 
 public abstract class Level implements LevelAccessor, AutoCloseable {
     public static final Codec<ResourceKey<Level>> RESOURCE_KEY_CODEC = ResourceKey.codec(Registry.DIMENSION_REGISTRY);
@@ -141,7 +139,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
             this.worldBorder =
                     new WorldBorder() {
                         public SectorVec3 getExactCenter() {
-                            return net.minecraft.commands.CoordinateScale.scale(super.getExactCenter(), 1.0D / dimensiontype.coordinateScale());
+                            return CoordinateScale.scale(super.getExactCenter(), 1.0D / dimensiontype.coordinateScale());
                         }
                     };
         } else {
@@ -329,10 +327,10 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     public int getHeight(Heightmap.Types pHeightmapType, long pX, long pZ) {
-        return this.getHeight(pHeightmapType, net.minecraft.core.Int1088.fromLong(pX), net.minecraft.core.Int1088.fromLong(pZ));
+        return this.getHeight(pHeightmapType, Int1088.fromLong(pX), Int1088.fromLong(pZ));
     }
 
-    public int getHeight(Heightmap.Types pHeightmapType, net.minecraft.core.Int1088 pX, net.minecraft.core.Int1088 pZ) {
+    public int getHeight(Heightmap.Types pHeightmapType, Int1088 pX, Int1088 pZ) {
         int i;
         if (this.hasChunk(SectionPos.blockToSectionCoord(pX), SectionPos.blockToSectionCoord(pZ))) {
             LevelChunk chunk = this.getChunk(SectionPos.blockToSectionCoord(pX), SectionPos.blockToSectionCoord(pZ));

@@ -41,8 +41,12 @@ public final class ChunkGenerationPerfProbe {
                         generator.fillFromNoise(Runnable::run, Blender.empty(), state, null, chunk).join();
                         elapsed += System.nanoTime() - start;
                         for (var section : chunk.getSections()) {
-                            for (int y = 0; y < 16; ++y) for (int z = 0; z < 16; ++z) for (int x = 0; x < 16; ++x) checksum = checksum * 31 + Block.getId(section.getBlockState(x, y, z));
-                            for (int y = 0; y < 4; ++y) for (int z = 0; z < 4; ++z) for (int x = 0; x < 4; ++x) checksum = checksum * 31 + section.getNoiseBiome(x, y, z).unwrapKey().orElseThrow().location().hashCode();
+                            for (int y = 0; y < 16; ++y)
+                                for (int z = 0; z < 16; ++z)
+                                    for (int x = 0; x < 16; ++x) checksum = checksum * 31 + Block.getId(section.getBlockState(x, y, z));
+                            for (int y = 0; y < 4; ++y)
+                                for (int z = 0; z < 4; ++z)
+                                    for (int x = 0; x < 4; ++x) checksum = checksum * 31 + section.getNoiseBiome(x, y, z).unwrapKey().orElseThrow().location().hashCode();
                         }
                     }
                     System.out.printf("bit %d round %d: %.2f ms/chunk; checksum %d%n", bit, round, elapsed / 4000000.0, checksum);

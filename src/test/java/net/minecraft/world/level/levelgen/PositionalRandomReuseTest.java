@@ -2,9 +2,11 @@ package net.minecraft.world.level.levelgen;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
 import net.minecraft.core.Int1088;
 import net.minecraft.util.RandomSource;
-
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
 class PositionalRandomReuseTest {
@@ -12,12 +14,12 @@ class PositionalRandomReuseTest {
 
     @Test
     void changingPositionsDoNotAllocateAfterSamplerSetup() {
-        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         for (PositionalRandomFactory factory : new PositionalRandomFactory[] {
-                new LegacyRandomSource.LegacyPositionalRandomFactory(123),
-                new XoroshiroRandomSource.XoroshiroPositionalRandomFactory(123, 456)}) {
+                     new LegacyRandomSource.LegacyPositionalRandomFactory(123),
+                     new XoroshiroRandomSource.XoroshiroPositionalRandomFactory(123, 456)}) {
             var sampler = factory.reusableAt();
             for (int i = 0; i < 100_000; ++i) sink = sampler.at(i, -64, -i).nextInt(10);
             long thread = Thread.currentThread().getId();
@@ -33,15 +35,16 @@ class PositionalRandomReuseTest {
     @Test
     void borrowedRandomMatchesFreshSourcesIncludingGaussianResetAndWideSeeds() {
         for (PositionalRandomFactory factory : new PositionalRandomFactory[] {
-                new LegacyRandomSource.LegacyPositionalRandomFactory(12345),
-                new XoroshiroRandomSource.XoroshiroPositionalRandomFactory(12345, 67890),
-                new XoroshiroRandomSource.XoroshiroPositionalRandomFactory(0, 0)}) {
+                     new LegacyRandomSource.LegacyPositionalRandomFactory(12345),
+                     new XoroshiroRandomSource.XoroshiroPositionalRandomFactory(12345, 67890),
+                     new XoroshiroRandomSource.XoroshiroPositionalRandomFactory(0, 0)}) {
             var sampler = factory.reusableAt();
             RandomSource previous = null;
             for (Int1088 x : new Int1088[] {Int1088.ZERO, Int1088.fromLong(-17), Int1088.ONE.shiftLeftSaturated(127), Int1088.MIN, Int1088.MAX, Int1088.ZERO}) {
                 RandomSource expected = factory.at(x, -64, x.negate());
                 RandomSource actual = sampler.at(x, -64, x.negate());
-                if (previous != null) assertSame(previous, actual);
+                if (previous != null)
+                    assertSame(previous, actual);
                 previous = actual;
                 for (int i = 0; i < 20; ++i) {
                     assertEquals(expected.nextInt(10), actual.nextInt(10));

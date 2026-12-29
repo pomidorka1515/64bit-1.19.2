@@ -4,7 +4,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.DecoderException;
-
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.BitSet;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
@@ -16,12 +19,7 @@ import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LightChunkGetter;
 import net.minecraft.world.level.lighting.LayerLightEventListener;
 import net.minecraft.world.level.lighting.LevelLightEngine;
-
 import org.junit.jupiter.api.Test;
-
-import java.util.ArrayList;
-import java.util.BitSet;
-import java.util.List;
 
 class ClientboundLightPacketTest {
     static BitSet mask(int... indices) {
@@ -32,7 +30,7 @@ class ClientboundLightPacketTest {
 
     static byte[] lightBytes(int value) {
         byte[] bytes = new byte[2048];
-        java.util.Arrays.fill(bytes, (byte) value);
+        Arrays.fill(bytes, (byte) value);
         return bytes;
     }
 
@@ -124,7 +122,8 @@ class ClientboundLightPacketTest {
                                         queried.add(pos);
                                         assertEquals(chunk.x(), pos.getX());
                                         assertEquals(chunk.z(), pos.getZ());
-                                        if (layer == LightLayer.SKY && pos.getY() == -3) return new DataLayer();
+                                        if (layer == LightLayer.SKY && pos.getY() == -3)
+                                            return new DataLayer();
                                         return source;
                                     }
 
@@ -182,7 +181,8 @@ class ClientboundLightPacketTest {
         try {
             for (boolean z : new boolean[] {false, true}) {
                 buf.clear();
-                if (z) buf.writeInt1088(Int1088.ZERO);
+                if (z)
+                    buf.writeInt1088(Int1088.ZERO);
                 buf.writeVarInt(18);
                 assertThrows(DecoderException.class, () -> new ClientboundLightUpdatePacket(buf));
             }

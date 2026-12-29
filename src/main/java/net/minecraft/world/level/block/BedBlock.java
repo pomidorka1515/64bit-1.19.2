@@ -1,5 +1,8 @@
 package net.minecraft.world.level.block;
 
+import java.util.List;
+import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -22,6 +25,7 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.entity.BedBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -40,13 +44,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
 import org.apache.commons.lang3.ArrayUtils;
-
-import java.util.List;
-import java.util.Optional;
-
-import javax.annotation.Nullable;
 
 public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public static final EnumProperty<BedPart> PART = BlockStateProperties.BED_PART;
@@ -302,7 +300,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
 
         for (int[] aint : offsets) {
-            blockpos$mutableblockpos.set(net.minecraft.world.level.WorldBounds.addBlockOffset(pos.getX(), (long) aint[0]), pos.getY(), net.minecraft.world.level.WorldBounds.addBlockOffset(pos.getZ(), (long) aint[1]));
+            blockpos$mutableblockpos.set(WorldBounds.addBlockOffset(pos.getX(), (long) aint[0]), pos.getY(), WorldBounds.addBlockOffset(pos.getZ(), (long) aint[1]));
             SectorVec3 candidate = DismountHelper.findExactSafeDismountLocation(type, level, blockpos$mutableblockpos);
             if (candidate != null) {
                 return Optional.of(candidate);

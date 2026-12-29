@@ -1,5 +1,7 @@
 package net.minecraft.world.level.block.piston;
 
+import java.util.Iterator;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -19,12 +21,11 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.PistonType;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.SectorPhysicsOrigin;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
-import java.util.Iterator;
-import java.util.List;
 
 public class PistonMovingBlockEntity extends BlockEntity {
     private static final int TICKS_TO_EXTEND = 2;
@@ -205,14 +206,14 @@ public class PistonMovingBlockEntity extends BlockEntity {
     }
 
     private static boolean matchesStickyCritera(AABB pShape, Entity pEntity) {
-        var origin = net.minecraft.world.phys.SectorPhysicsOrigin.from(pEntity.sectorPosition());
-        net.minecraft.world.phys.Vec3 position = origin.toLocal(pEntity.sectorPosition());
+        var origin = SectorPhysicsOrigin.from(pEntity.sectorPosition());
+        Vec3 position = origin.toLocal(pEntity.sectorPosition());
         AABB shape =
                 pShape.getSectorBounds() != null
                         ? pShape.getSectorBounds().toLocalAABB(origin)
                         : new AABB(
-                                origin.toLocal(net.minecraft.world.phys.SectorVec3.fromApproximate(pShape.minX, pShape.minY, pShape.minZ)),
-                                origin.toLocal(net.minecraft.world.phys.SectorVec3.fromApproximate(pShape.maxX, pShape.maxY, pShape.maxZ)));
+                                origin.toLocal(SectorVec3.fromApproximate(pShape.minX, pShape.minY, pShape.minZ)),
+                                origin.toLocal(SectorVec3.fromApproximate(pShape.maxX, pShape.maxY, pShape.maxZ)));
         return pEntity.getPistonPushReaction() == PushReaction.NORMAL && pEntity.isOnGround() && position.x >= shape.minX && position.x <= shape.maxX && position.z >= shape.minZ && position.z <= shape.maxZ;
     }
 

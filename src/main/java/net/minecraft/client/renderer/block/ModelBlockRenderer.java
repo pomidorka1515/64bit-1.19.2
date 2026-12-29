@@ -2,10 +2,11 @@ package net.minecraft.client.renderer.block;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-
 import it.unimi.dsi.fastutil.objects.Object2FloatLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntLinkedOpenHashMap;
-
+import java.util.BitSet;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -13,10 +14,12 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Int1088;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockAndTintGetter;
@@ -25,11 +28,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-
-import java.util.BitSet;
-import java.util.List;
-
-import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class ModelBlockRenderer {
@@ -184,14 +182,14 @@ public class ModelBlockRenderer {
             RenderScratch pScratch,
             int pPackedOverlay) {
         Direction face = pQuad.getDirection();
-        if ((face == Direction.WEST && pPos.getX().equals(net.minecraft.core.Int1088.MIN))
-                || (face == Direction.EAST && pPos.getX().equals(net.minecraft.core.Int1088.MAX))
-                || (face == Direction.NORTH && pPos.getZ().equals(net.minecraft.core.Int1088.MIN))
-                || (face == Direction.SOUTH && pPos.getZ().equals(net.minecraft.core.Int1088.MAX))) {
+        if ((face == Direction.WEST && pPos.getX().equals(Int1088.MIN))
+                || (face == Direction.EAST && pPos.getX().equals(Int1088.MAX))
+                || (face == Direction.NORTH && pPos.getZ().equals(Int1088.MIN))
+                || (face == Direction.SOUTH && pPos.getZ().equals(Int1088.MAX))) {
             // The exterior is open void, but saturated neighbor coordinates
             // sample the opaque edge block. Avoid that false occlusion and
             // light only the outward surface at level 15.
-            pLightmap0 = pLightmap1 = pLightmap2 = pLightmap3 = net.minecraft.client.renderer.LightTexture.FULL_BRIGHT;
+            pLightmap0 = pLightmap1 = pLightmap2 = pLightmap3 = LightTexture.FULL_BRIGHT;
             pBrightness0 = pBrightness1 = pBrightness2 = pBrightness3 = pLevel.getShade(face, pQuad.isShade());
         }
         float f;

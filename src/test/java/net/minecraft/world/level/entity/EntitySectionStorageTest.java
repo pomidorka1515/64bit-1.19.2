@@ -3,32 +3,36 @@ package net.minecraft.world.level.entity;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.phys.AABB;
-
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
-import java.util.stream.Stream;
 
 class EntitySectionStorageTest {
     @Test
     void directVisitationAllocatesLessThanPerSectionStreams() {
-        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         long thread = Thread.currentThread().getId();
         EntitySection<EntityAccess> section = new EntitySection<>(EntityAccess.class, Visibility.TICKING);
         TestEntity entity = new TestEntity(new BlockPos(16L, 64, 16L));
         section.add(entity);
         long[] visits = {0};
-        java.util.function.Consumer<EntityAccess> consumer = ignored -> ++visits[0];
+        Consumer<EntityAccess> consumer = ignored -> ++visits[0];
         for (int i = 0; i < 10000; ++i) {
             section.getEntities().forEach(consumer);
             section.forEachEntity(consumer);
@@ -83,8 +87,8 @@ class EntitySectionStorageTest {
                 sections.add(SectionPos.of(Int1088.ZERO, 4, high));
             }
         }
-        sections.add(SectionPos.of(net.minecraft.world.level.WorldBounds.MIN_CHUNK, 4, net.minecraft.world.level.WorldBounds.MAX_CHUNK));
-        sections.add(SectionPos.of(net.minecraft.world.level.WorldBounds.MAX_CHUNK, 4, net.minecraft.world.level.WorldBounds.MIN_CHUNK));
+        sections.add(SectionPos.of(WorldBounds.MIN_CHUNK, 4, WorldBounds.MAX_CHUNK));
+        sections.add(SectionPos.of(WorldBounds.MAX_CHUNK, 4, WorldBounds.MIN_CHUNK));
         for (SectionPos section : sections) {
             TestEntity entity = new TestEntity(new BlockPos(section.chunk().getMinBlockX(), 64, section.chunk().getMinBlockZ()));
             storage.getOrCreateSection(section).add(entity);
@@ -95,7 +99,7 @@ class EntitySectionStorageTest {
         // A huge range uses the ordered section index rather than direct lookups.
         storage.getEntitiesInSections(Int1088.MIN, Int1088.MAX, 4, 4, Int1088.MIN, Int1088.MAX, found::add);
         assertEquals(sections.size(), found.size());
-        assertEquals(sections.size(), new java.util.HashSet<>(found).size());
+        assertEquals(sections.size(), new HashSet<>(found).size());
         for (SectionPos section : sections) {
             assertEquals(List.of(section), storage.getExistingSectionPositionsInChunk(section.chunk()).toList());
             found.clear();
@@ -183,7 +187,8 @@ class EntitySectionStorageTest {
             List<EntityAccess> found = new ArrayList<>();
             storage.getEntitiesInSections(chunk.x(), chunk.x(), 4, 4, chunk.z(), chunk.z(), found::add);
             assertEquals(chunk.equals(hidden) ? 0 : 1, found.size());
-            if (!found.isEmpty()) assertEquals(chunk, new ChunkPos(found.get(0).blockPosition()));
+            if (!found.isEmpty())
+                assertEquals(chunk, new ChunkPos(found.get(0).blockPosition()));
         }
         storage.remove(SectionPos.of(visible.x(), 4, visible.z()));
         assertEquals(2, storage.count());

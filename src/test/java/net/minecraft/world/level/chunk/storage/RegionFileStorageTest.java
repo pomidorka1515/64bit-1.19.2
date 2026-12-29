@@ -2,19 +2,18 @@ package net.minecraft.world.level.chunk.storage;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import net.minecraft.core.Int1088;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.level.ChunkPos;
-
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Random;
+import net.minecraft.core.Int1088;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.ChunkPos;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class RegionFileStorageTest {
-    @TempDir Path root;
+    @TempDir
+    Path root;
 
     @Test
     void independentRootsRoundTripExternalAndClear() throws Exception {

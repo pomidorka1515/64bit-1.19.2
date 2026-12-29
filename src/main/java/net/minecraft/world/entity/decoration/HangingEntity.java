@@ -1,10 +1,12 @@
 package net.minecraft.world.entity.decoration;
 
 import com.mojang.logging.LogUtils;
-
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -21,14 +23,11 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.SectorAABB;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
-
-import java.util.function.Predicate;
-
-import javax.annotation.Nullable;
 
 public abstract class HangingEntity extends Entity {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -74,7 +73,7 @@ public abstract class HangingEntity extends Entity {
             Direction direction = this.direction.getCounterClockWise();
             d0 += d4 * (double) direction.getStepX();
             d2 += d4 * (double) direction.getStepZ();
-            this.applyExactPosition(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(this.pos.getX(), d0, d1, this.pos.getZ(), d2));
+            this.applyExactPosition(SectorVec3.fromBlockAndFraction(this.pos.getX(), d0, d1, this.pos.getZ(), d2));
             double d6 = (double) this.getWidth();
             double d7 = (double) this.getHeight();
             double d8 = (double) this.getWidth();
@@ -87,9 +86,9 @@ public abstract class HangingEntity extends Entity {
             d6 /= 32.0D;
             d7 /= 32.0D;
             d8 /= 32.0D;
-            net.minecraft.world.phys.SectorVec3 center = this.sectorPosition();
+            SectorVec3 center = this.sectorPosition();
             this.setBoundingBox(
-                    AABB.fromSectorBounds(new net.minecraft.world.phys.SectorAABB(center.blockX(), center.subX(), d1, center.blockZ(), center.subZ(), center.blockX(), center.subX(), d1, center.blockZ(), center.subZ()).inflate(d6, d7, d8)));
+                    AABB.fromSectorBounds(new SectorAABB(center.blockX(), center.subX(), d1, center.blockZ(), center.subZ(), center.blockX(), center.subX(), d1, center.blockZ(), center.subZ()).inflate(d6, d7, d8)));
         }
     }
 
@@ -182,13 +181,13 @@ public abstract class HangingEntity extends Entity {
 
     public void addAdditionalSaveData(CompoundTag pCompound) {
         BlockPos blockpos = this.getPos();
-        net.minecraft.nbt.NbtUtils.writeInt1088(pCompound, "TileX", blockpos.getX());
+        NbtUtils.writeInt1088(pCompound, "TileX", blockpos.getX());
         pCompound.putInt("TileY", blockpos.getY());
-        net.minecraft.nbt.NbtUtils.writeInt1088(pCompound, "TileZ", blockpos.getZ());
+        NbtUtils.writeInt1088(pCompound, "TileZ", blockpos.getZ());
     }
 
     public void readAdditionalSaveData(CompoundTag pCompound) {
-        BlockPos blockpos = new BlockPos(net.minecraft.nbt.NbtUtils.readInt1088(pCompound, "TileX"), pCompound.getInt("TileY"), net.minecraft.nbt.NbtUtils.readInt1088(pCompound, "TileZ"));
+        BlockPos blockpos = new BlockPos(NbtUtils.readInt1088(pCompound, "TileX"), pCompound.getInt("TileY"), NbtUtils.readInt1088(pCompound, "TileZ"));
         if (!blockpos.closerThan(this.blockPosition(), 16.0D)) {
             LOGGER.error("Hanging entity at invalid position: {}", (Object) blockpos);
         } else {

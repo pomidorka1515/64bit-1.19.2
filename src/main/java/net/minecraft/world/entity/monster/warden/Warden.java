@@ -3,7 +3,10 @@ package net.minecraft.world.entity.monster.warden;
 import com.google.common.annotations.VisibleForTesting;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
-
+import java.util.Collections;
+import java.util.Optional;
+import java.util.function.BiConsumer;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -62,16 +65,12 @@ import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.SectorAABB;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
 import org.jetbrains.annotations.Contract;
 import org.slf4j.Logger;
-
-import java.util.Collections;
-import java.util.Optional;
-import java.util.function.BiConsumer;
-
-import javax.annotation.Nullable;
 
 public class Warden extends Monster implements VibrationListener.VibrationListenerConfig {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -137,7 +136,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
 
     public boolean checkSpawnObstruction(LevelReader pLevel) {
         return super.checkSpawnObstruction(pLevel)
-                && pLevel.noCollision(this, net.minecraft.world.phys.AABB.fromSectorBounds(net.minecraft.world.phys.SectorAABB.around(this.sectorPosition(), this.getType().getDimensions().width, this.getType().getDimensions().height)));
+                && pLevel.noCollision(this, AABB.fromSectorBounds(SectorAABB.around(this.sectorPosition(), this.getType().getDimensions().width, this.getType().getDimensions().height)));
     }
 
     public float getWalkTargetValue(BlockPos pPos, LevelReader pLevel) {
@@ -388,10 +387,10 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
     }
 
     public static void applyDarknessAround(ServerLevel pLevel, Vec3 pPos, @Nullable Entity pSource, int pRadius) {
-        applyDarknessAround(pLevel, net.minecraft.world.phys.SectorVec3.fromApproximate(pPos), pSource, pRadius);
+        applyDarknessAround(pLevel, SectorVec3.fromApproximate(pPos), pSource, pRadius);
     }
 
-    public static void applyDarknessAround(ServerLevel pLevel, net.minecraft.world.phys.SectorVec3 pPos, @Nullable Entity pSource, int pRadius) {
+    public static void applyDarknessAround(ServerLevel pLevel, SectorVec3 pPos, @Nullable Entity pSource, int pRadius) {
         MobEffectInstance mobeffectinstance = new MobEffectInstance(MobEffects.DARKNESS, 260, 0, false, false);
         MobEffectUtil.addEffectToPlayersAround(pLevel, pSource, pPos, (double) pRadius, mobeffectinstance, 200);
     }

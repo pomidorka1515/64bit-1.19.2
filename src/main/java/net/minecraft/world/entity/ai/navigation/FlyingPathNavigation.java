@@ -9,6 +9,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.FlyNodeEvaluator;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathFinder;
+import net.minecraft.world.phys.SectorVec3;
 
 public class FlyingPathNavigation extends PathNavigation {
     public FlyingPathNavigation(Mob pMob, Level pLevel) {
@@ -26,7 +27,7 @@ public class FlyingPathNavigation extends PathNavigation {
     }
 
     @Override
-    protected net.minecraft.world.phys.SectorVec3 getTempMobSectorPos() {
+    protected SectorVec3 getTempMobSectorPos() {
         return this.mob.sectorPosition();
     }
 
@@ -44,7 +45,7 @@ public class FlyingPathNavigation extends PathNavigation {
             if (this.canUpdatePath()) {
                 this.followThePath();
             } else if (this.path != null && !this.path.isDone()) {
-                net.minecraft.world.phys.SectorVec3 next = this.path.getNextExactEntityPos(this.mob);
+                SectorVec3 next = this.path.getNextExactEntityPos(this.mob);
                 if (this.mob.getBlockX().equals(next.blockX()) && this.mob.getBlockY() == Mth.floor(next.y()) && this.mob.getBlockZ().equals(next.blockZ())) {
                     this.path.advance();
                 }

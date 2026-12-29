@@ -2,7 +2,8 @@ package net.minecraft.world.entity.boss.enderdragon;
 
 import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
-
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -45,14 +46,10 @@ import net.minecraft.world.level.pathfinder.BinaryHeap;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.SectorAABB;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
 import org.slf4j.Logger;
-
-import java.util.List;
-
-import javax.annotation.Nullable;
 
 public class EnderDragon extends Mob implements Enemy {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -219,7 +216,7 @@ public class EnderDragon extends Mob implements Enemy {
                         dragonphaseinstance.doServerTick();
                     }
 
-                    net.minecraft.world.phys.SectorVec3 vec31 = dragonphaseinstance.getExactFlyTargetLocation();
+                    SectorVec3 vec31 = dragonphaseinstance.getExactFlyTargetLocation();
                     if (vec31 != null) {
                         Vec3 targetDelta = vec31.relativeTo(this.sectorPosition());
                         double d7 = targetDelta.x;
@@ -395,7 +392,7 @@ public class EnderDragon extends Mob implements Enemy {
     }
 
     private boolean checkWalls(AABB pArea) {
-        net.minecraft.world.phys.SectorAABB exact = pArea.getSectorBounds();
+        SectorAABB exact = pArea.getSectorBounds();
         if (exact != null) {
             boolean blocked = false;
             BlockPos removed = null;
@@ -414,9 +411,9 @@ public class EnderDragon extends Mob implements Enemy {
             if (removed != null) this.level.levelEvent(2008, removed, 0);
             return blocked;
         }
-        net.minecraft.world.phys.SectorVec3 min = net.minecraft.world.phys.SectorVec3.fromApproximate(pArea.minX, pArea.minY, pArea.minZ);
-        net.minecraft.world.phys.SectorVec3 max = net.minecraft.world.phys.SectorVec3.fromApproximate(pArea.maxX, pArea.maxY, pArea.maxZ);
-        return this.checkWalls(AABB.fromSectorBounds(new net.minecraft.world.phys.SectorAABB(min.blockX(), min.subX(), min.y(), min.blockZ(), min.subZ(), max.blockX(), max.subX(), max.y(), max.blockZ(), max.subZ())));
+        SectorVec3 min = SectorVec3.fromApproximate(pArea.minX, pArea.minY, pArea.minZ);
+        SectorVec3 max = SectorVec3.fromApproximate(pArea.maxX, pArea.maxY, pArea.maxZ);
+        return this.checkWalls(AABB.fromSectorBounds(new SectorAABB(min.blockX(), min.subX(), min.y(), min.blockZ(), min.subZ(), max.blockX(), max.subX(), max.y(), max.blockZ(), max.subZ())));
     }
 
     public boolean hurt(EnderDragonPart pPart, DamageSource pSource, float pDamage) {
@@ -570,10 +567,10 @@ public class EnderDragon extends Mob implements Enemy {
     }
 
     public int findClosestNode(double pX, double pY, double pZ) {
-        return this.findClosestNode(net.minecraft.world.phys.SectorVec3.fromApproximate(pX, pY, pZ));
+        return this.findClosestNode(SectorVec3.fromApproximate(pX, pY, pZ));
     }
 
-    public int findClosestNode(net.minecraft.world.phys.SectorVec3 position) {
+    public int findClosestNode(SectorVec3 position) {
         float f = 10000.0F;
         int i = 0;
         Node node = new Node(position.blockX(), position.blockPosition().getY(), position.blockZ());
@@ -789,7 +786,7 @@ public class EnderDragon extends Mob implements Enemy {
         if (pDamageSource.getEntity() instanceof Player) {
             player = (Player) pDamageSource.getEntity();
         } else {
-            player = this.level.getNearestPlayer(CRYSTAL_DESTROY_TARGETING, null, net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), 0.0D, pPos.getY(), pPos.getZ(), 0.0D));
+            player = this.level.getNearestPlayer(CRYSTAL_DESTROY_TARGETING, null, SectorVec3.fromBlockAndFraction(pPos.getX(), 0.0D, pPos.getY(), pPos.getZ(), 0.0D));
         }
 
         if (pCrystal == this.nearestCrystal) {

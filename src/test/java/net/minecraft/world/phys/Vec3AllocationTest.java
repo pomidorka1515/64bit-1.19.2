@@ -2,21 +2,22 @@ package net.minecraft.world.phys;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import net.minecraft.core.Direction;
-
-import org.junit.jupiter.api.Test;
-
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
 import java.util.Random;
+import net.minecraft.core.Direction;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
 
 class Vec3AllocationTest {
     private static volatile Vec3 sink;
 
     @Test
     void unchangedArithmeticEliminatesMeasuredAllocations() {
-        var bean = java.lang.management.ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean instanceof com.sun.management.ThreadMXBean);
-        var allocation = (com.sun.management.ThreadMXBean) bean;
-        org.junit.jupiter.api.Assumptions.assumeTrue(allocation.isThreadAllocatedMemorySupported());
+        var bean = ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean instanceof ThreadMXBean);
+        var allocation = (ThreadMXBean) bean;
+        Assumptions.assumeTrue(allocation.isThreadAllocatedMemorySupported());
         allocation.setThreadAllocatedMemoryEnabled(true);
         Vec3 v = new Vec3(1, 2, 3);
         for (int i = 0; i < 30000; ++i) {

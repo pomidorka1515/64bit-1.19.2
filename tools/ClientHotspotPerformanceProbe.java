@@ -18,7 +18,8 @@ public final class ClientHotspotPerformanceProbe extends HotspotMeasurement {
                 String label = "render-index bits=" + bits + " sign=" + sign;
                 long old = measure(label + " remainder", () -> lookup(positions, axis, false));
                 long next = measure(label + " window", () -> lookup(positions, axis, true));
-                if (old != next) throw new AssertionError("Index checksum mismatch");
+                if (old != next)
+                    throw new AssertionError("Index checksum mismatch");
             }
         }
     }

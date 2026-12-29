@@ -1,10 +1,11 @@
 package net.minecraft.core;
 
+import static net.minecraft.core.Int1088Test.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.math.BigInteger;
 import java.util.Random;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
-import static net.minecraft.core.Int1088Test.*;
 
 class Int1088LimbRegressionTest {
     @Test

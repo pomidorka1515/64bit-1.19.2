@@ -4,17 +4,15 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-
+import java.math.BigInteger;
+import net.minecraft.commands.CommandRuntimeException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.Int1088;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
-
 import org.junit.jupiter.api.Test;
-
-import java.math.BigInteger;
 
 class CoordinatesTest {
     @Test
@@ -56,7 +54,7 @@ class CoordinatesTest {
     void relativeCarryRejectsOutOfWorldDestinationsAndNeverAliasesTheOppositeEdge() throws Exception {
         for (Int1088 axis : axes()) {
             if (axis.equals(Int1088.MIN) || axis.equals(Int1088.MAX)) {
-                assertThrows(net.minecraft.commands.CommandRuntimeException.class, () -> WorldCoordinates.parseDouble(new StringReader("~1 ~ ~-1"), false).getExactPosition(source(axis)));
+                assertThrows(CommandRuntimeException.class, () -> WorldCoordinates.parseDouble(new StringReader("~1 ~ ~-1"), false).getExactPosition(source(axis)));
                 continue;
             }
             SectorVec3 plus = WorldCoordinates.parseDouble(new StringReader("~1 ~ ~-1"), false).getExactPosition(source(axis));
@@ -74,7 +72,8 @@ class CoordinatesTest {
         SectorVec3 originResult = local.getExactPosition(source(Int1088.ZERO));
         for (Int1088 axis : axes()) {
             // Avoid the intentional clipping of outward offsets at the domain edges.
-            if (axis.equals(Int1088.MIN) || axis.equals(Int1088.MAX)) continue;
+            if (axis.equals(Int1088.MIN) || axis.equals(Int1088.MAX))
+                continue;
             SectorVec3 result = local.getExactPosition(source(axis));
             assertEquals(axis.addSaturated(originResult.blockX()), result.blockX());
             assertEquals(axis.addSaturated(originResult.blockZ()), result.blockZ());
@@ -89,7 +88,8 @@ class CoordinatesTest {
 
     @Test
     void incompleteMixedAndMalformedTriplesReject() {
-        for (String text : new String[] {"", "1", "1 2", "1  2", " 1 2", "1 2 ", "^ ^", "^ ^ ~", "~ ^ ~", "^NaN ^ ^", "^Infinity ^ ^", "^1x ^ ^", "^1e2 ^ ^", "^" + "9".repeat(400) + " ^ ^"})
+        for (String text : new String[] {"", "1", "1 2", "1  2", " 1 2", "1 2 ", "^ ^", "^ ^ ~", "~ ^ ~", "^NaN ^ ^", "^Infinity ^ ^", "^1x ^ ^", "^1e2 ^ ^", "^"
+                             + "9".repeat(400) + " ^ ^"})
             assertThrows(CommandSyntaxException.class, () -> Vec3Argument.vec3().parse(new StringReader(text)), text);
         assertThrows(CommandSyntaxException.class, () -> Vec2Argument.vec2().parse(new StringReader("1 ")));
         assertThrows(CommandSyntaxException.class, () -> WorldCoordinates.parseInt(new StringReader("1.5 2 3")));
@@ -97,8 +97,7 @@ class CoordinatesTest {
 
     private static Int1088[] axes() {
         return new Int1088[] {
-            Int1088.ZERO, Int1088.fromLong(-1), Int1088.parseDecimal("9007199254740993"), Int1088.ONE.shiftLeftSaturated(127), Int1088.ONE.shiftLeftSaturated(1024), Int1088.ONE.shiftLeftSaturated(1024).negate(), Int1088.MIN, Int1088.MAX
-        };
+                Int1088.ZERO, Int1088.fromLong(-1), Int1088.parseDecimal("9007199254740993"), Int1088.ONE.shiftLeftSaturated(127), Int1088.ONE.shiftLeftSaturated(1024), Int1088.ONE.shiftLeftSaturated(1024).negate(), Int1088.MIN, Int1088.MAX};
     }
 
     private static CommandSourceStack source(Int1088 axis) {

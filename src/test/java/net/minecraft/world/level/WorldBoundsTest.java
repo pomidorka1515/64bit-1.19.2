@@ -5,18 +5,21 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Cursor3D;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
-
-import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
 
 class WorldBoundsTest {
     private static volatile long productSink;
@@ -63,18 +66,17 @@ class WorldBoundsTest {
     @Test
     void fullWidthRangesAndDifferencesMatchBigInteger() {
         Int1088[] edges = {
-            Int1088.MIN,
-            Int1088.MIN.add(Int1088.ONE),
-            Int1088.fromLong(Long.MIN_VALUE),
-            Int1088.fromLong(-1L),
-            Int1088.ZERO,
-            Int1088.ONE,
-            Int1088.fromLong(Long.MAX_VALUE),
-            Int1088.of(Long.MIN_VALUE, 0L),
-            Int1088.of(-1L, 0L),
-            Int1088.of(0L, 1L),
-            Int1088.MAX
-        };
+                Int1088.MIN,
+                Int1088.MIN.add(Int1088.ONE),
+                Int1088.fromLong(Long.MIN_VALUE),
+                Int1088.fromLong(-1L),
+                Int1088.ZERO,
+                Int1088.ONE,
+                Int1088.fromLong(Long.MAX_VALUE),
+                Int1088.of(Long.MIN_VALUE, 0L),
+                Int1088.of(-1L, 0L),
+                Int1088.of(0L, 1L),
+                Int1088.MAX};
         for (int limb = 1; limb < Int1088.LIMBS; ++limb) {
             for (int sign : new int[] {-1, 1}) {
                 BigInteger boundary = BigInteger.ONE.shiftLeft(64 * limb).multiply(BigInteger.valueOf(sign));
@@ -133,7 +135,7 @@ class WorldBoundsTest {
     void fullWidthDoubleOffsetsPreserveTheAnchorAndFloorTheDelta() {
         Int1088 anchor = Int1088.of(-19L, 123456789L);
         for (double offset : new double[] {-0x1p100, -0x1p63, -1.1D, -0.5D, 0.0D, 0.5D, 3.9D, 0x1p63, 0x1p100}) {
-            BigInteger delta = new java.math.BigDecimal(offset).setScale(0, java.math.RoundingMode.FLOOR).toBigIntegerExact();
+            BigInteger delta = new BigDecimal(offset).setScale(0, RoundingMode.FLOOR).toBigIntegerExact();
             assertEquals(clamp1088(wide(anchor).add(delta)).toString(), WorldBounds.addDoubleBlockOffset(anchor, offset).toString());
         }
         for (double offset : new double[] {Double.NaN, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY}) {
@@ -146,8 +148,7 @@ class WorldBoundsTest {
     @Test
     void fullWidthArithmeticMatchesBigInteger() {
         Int1088[] edges = {
-            Int1088.MIN, Int1088.MIN.add(Int1088.ONE), Int1088.fromLong(Long.MIN_VALUE), Int1088.fromLong(-1L), Int1088.ZERO, Int1088.ONE, Int1088.fromLong(Long.MAX_VALUE), Int1088.of(0L, 1L), Int1088.MAX.subtract(Int1088.ONE), Int1088.MAX
-        };
+                Int1088.MIN, Int1088.MIN.add(Int1088.ONE), Int1088.fromLong(Long.MIN_VALUE), Int1088.fromLong(-1L), Int1088.ZERO, Int1088.ONE, Int1088.fromLong(Long.MAX_VALUE), Int1088.of(0L, 1L), Int1088.MAX.subtract(Int1088.ONE), Int1088.MAX};
         long[] offsets = {Long.MIN_VALUE, Integer.MIN_VALUE, -1L, 0L, 1L, Integer.MAX_VALUE, Long.MAX_VALUE};
         for (Int1088 a : edges) {
             for (long offset : offsets) {
@@ -200,8 +201,8 @@ class WorldBoundsTest {
 
     @Test
     void overflowingProductsDoNotAllocateExceptions() {
-        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         for (int i = 0; i < 20; ++i) productSink = overflowingProducts();
         long thread = Thread.currentThread().getId();
@@ -267,7 +268,7 @@ class WorldBoundsTest {
         for (long high : new long[] {Long.MIN_VALUE, -1L, 0L, 1L, Long.MAX_VALUE}) {
             for (long low : new long[] {Long.MIN_VALUE, -1L, 0L, 1L, Long.MAX_VALUE}) {
                 Int1088 coordinate = Int1088.of(low, high);
-                double magnitude = new java.math.BigInteger(coordinate.toString()).doubleValue();
+                double magnitude = new BigInteger(coordinate.toString()).doubleValue();
                 assertEquals(magnitude, WorldBounds.noiseCoordinate(coordinate));
                 for (double scale : new double[] {-Double.MAX_VALUE, -1.0D, 0.0D, 0.5D, Double.MAX_VALUE, Double.NaN, Double.POSITIVE_INFINITY}) {
                     double product = magnitude * scale;
@@ -435,18 +436,14 @@ class WorldBoundsTest {
         assertFalse(atMaximum.isEmpty());
         assertTrue(
                 atMaximum.stream()
-                        .allMatch(section ->
-                                WorldBounds.isWithinBlockRange(section.x(), WorldBounds.MAX_CHUNK.subtract(Int1088.ONE), WorldBounds.MAX_CHUNK)
-                                        && WorldBounds.isWithinBlockRange(section.z(), WorldBounds.MAX_CHUNK.subtract(Int1088.ONE), WorldBounds.MAX_CHUNK)));
+                        .allMatch(section -> WorldBounds.isWithinBlockRange(section.x(), WorldBounds.MAX_CHUNK.subtract(Int1088.ONE), WorldBounds.MAX_CHUNK) && WorldBounds.isWithinBlockRange(section.z(), WorldBounds.MAX_CHUNK.subtract(Int1088.ONE), WorldBounds.MAX_CHUNK)));
 
         List<SectionPos> atMinimum = new ArrayList<>();
         SectionPos.aroundAndAtBlockPos(Int1088.MIN, 64, Int1088.MIN, atMinimum::add);
         assertFalse(atMinimum.isEmpty());
         assertTrue(
                 atMinimum.stream()
-                        .allMatch(section ->
-                                WorldBounds.isWithinBlockRange(section.x(), WorldBounds.MIN_CHUNK, WorldBounds.MIN_CHUNK.add(Int1088.ONE))
-                                        && WorldBounds.isWithinBlockRange(section.z(), WorldBounds.MIN_CHUNK, WorldBounds.MIN_CHUNK.add(Int1088.ONE))));
+                        .allMatch(section -> WorldBounds.isWithinBlockRange(section.x(), WorldBounds.MIN_CHUNK, WorldBounds.MIN_CHUNK.add(Int1088.ONE)) && WorldBounds.isWithinBlockRange(section.z(), WorldBounds.MIN_CHUNK, WorldBounds.MIN_CHUNK.add(Int1088.ONE))));
     }
 
     @Test

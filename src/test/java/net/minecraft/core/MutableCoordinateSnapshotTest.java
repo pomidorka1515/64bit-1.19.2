@@ -2,10 +2,12 @@ package net.minecraft.core;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.jupiter.api.Test;
-
+import com.sun.management.ThreadMXBean;
 import java.lang.management.ManagementFactory;
 import java.util.Arrays;
+import net.minecraft.util.RandomSource;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
 
 class MutableCoordinateSnapshotTest {
     private static final Int1088[] ESCAPED = new Int1088[256];
@@ -58,14 +60,15 @@ class MutableCoordinateSnapshotTest {
                 Int1088 expectedZ = base.addSaturated(index >>> 3);
                 assertEquals(expectedX, pos.getX());
                 assertEquals(expectedZ, pos.getZ());
-                if (previous != null) assertEquals(base.addSaturated((index - 1) & 3), previous);
+                if (previous != null)
+                    assertEquals(base.addSaturated((index - 1) & 3), previous);
                 previous = pos.getX();
                 ((BlockPos.MutableBlockPos) pos).set(Int1088.MIN, 12, Int1088.MAX);
                 ++index;
             }
             assertEquals(16, index);
         }
-        var random = net.minecraft.util.RandomSource.create(1088);
+        var random = RandomSource.create(1088);
         for (BlockPos pos : BlockPos.randomBetweenClosed(random, 100, -8, 0, -8, 7, 15, 7)) {
             BlockPos.MutableBlockPos cursor = (BlockPos.MutableBlockPos) pos;
             assertEquals(cursor.xLow(), cursor.getX().lowLimb());
@@ -107,8 +110,8 @@ class MutableCoordinateSnapshotTest {
 
     @Test
     void warmedEscapingReadsAndMovingNeighborsAllocateNoPerCallGarbage() {
-        var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         for (int bits : new int[] {0, 64, 160, 1024}) {
             Int1088 base = bits == 0 ? Int1088.fromLong(100000) : Int1088.ONE.shiftLeftSaturated(bits);

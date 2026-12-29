@@ -13,7 +13,12 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
 import com.mojang.logging.LogUtils;
-
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
@@ -37,6 +42,7 @@ import net.minecraft.server.commands.BanPlayerCommands;
 import net.minecraft.server.commands.BossBarCommands;
 import net.minecraft.server.commands.ClearInventoryCommands;
 import net.minecraft.server.commands.CloneCommands;
+import net.minecraft.server.commands.CoordsCommand;
 import net.minecraft.server.commands.DataPackCommand;
 import net.minecraft.server.commands.DeOpCommands;
 import net.minecraft.server.commands.DebugCommand;
@@ -105,16 +111,7 @@ import net.minecraft.server.commands.WrapRouterCommand;
 import net.minecraft.server.commands.data.DataCommands;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
-
 import org.slf4j.Logger;
-
-import java.util.Map;
-import java.util.Set;
-import java.util.function.Predicate;
-import java.util.function.UnaryOperator;
-import java.util.stream.Collectors;
-
-import javax.annotation.Nullable;
 
 public class Commands {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -131,7 +128,7 @@ public class Commands {
         ExecuteCommand.register(this.dispatcher, pContext);
         BossBarCommands.register(this.dispatcher);
         ClearInventoryCommands.register(this.dispatcher, pContext);
-        net.minecraft.server.commands.CoordsCommand.register(this.dispatcher);
+        CoordsCommand.register(this.dispatcher);
         CloneCommands.register(this.dispatcher, pContext);
         DataCommands.register(this.dispatcher);
         DataPackCommand.register(this.dispatcher);

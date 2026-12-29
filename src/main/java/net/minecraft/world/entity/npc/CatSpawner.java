@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.npc;
 
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -18,8 +19,8 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.phys.AABB;
-
-import java.util.List;
+import net.minecraft.world.phys.SectorAABB;
+import net.minecraft.world.phys.SectorVec3;
 
 public class CatSpawner implements CustomSpawner {
     private static final int TICK_DELAY = 1200;
@@ -92,7 +93,7 @@ public class CatSpawner implements CustomSpawner {
     }
 
     private static AABB getSpawnBox(BlockPos pos) {
-        return AABB.fromSectorBounds(net.minecraft.world.phys.SectorAABB.around(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pos.getX(), 0.5D, pos.getY(), pos.getZ(), 0.5D), 1.0D, 1.0D));
+        return AABB.fromSectorBounds(SectorAABB.around(SectorVec3.fromBlockAndFraction(pos.getX(), 0.5D, pos.getY(), pos.getZ(), 0.5D), 1.0D, 1.0D));
     }
 
     private int spawnCat(BlockPos pPos, ServerLevel pServerLevel) {

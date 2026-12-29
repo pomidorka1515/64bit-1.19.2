@@ -2,14 +2,13 @@ package net.minecraft.core;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.io.IOException;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
-
-import java.io.IOException;
-import java.util.Set;
 
 class HotPathPositionBytecodeTest {
     @Test
@@ -32,7 +31,8 @@ class HotPathPositionBytecodeTest {
             new ClassReader(stream).accept(new ClassVisitor(Opcodes.ASM9) {
                 @Override
                 public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
-                    if (!methods.contains(name)) return null;
+                    if (!methods.contains(name))
+                        return null;
                     return new MethodVisitor(Opcodes.ASM9) {
                         @Override
                         public void visitTypeInsn(int opcode, String owner) {

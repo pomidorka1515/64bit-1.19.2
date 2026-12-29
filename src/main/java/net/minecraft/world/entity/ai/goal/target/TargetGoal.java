@@ -1,15 +1,15 @@
 package net.minecraft.world.entity.ai.goal.target;
 
+import javax.annotation.Nullable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.scores.Team;
-
-import javax.annotation.Nullable;
 
 public abstract class TargetGoal extends Goal {
     private static final int EMPTY_REACH_CACHE = 0;
@@ -120,8 +120,8 @@ public abstract class TargetGoal extends Goal {
             if (node == null) {
                 return false;
             } else {
-                double i = net.minecraft.world.level.WorldBounds.signedDifference(node.x, pTarget.getBlockX());
-                double j = net.minecraft.world.level.WorldBounds.signedDifference(node.z, pTarget.getBlockZ());
+                double i = WorldBounds.signedDifference(node.x, pTarget.getBlockX());
+                double j = WorldBounds.signedDifference(node.z, pTarget.getBlockZ());
                 return i * i + j * j <= 2.25D;
             }
         }

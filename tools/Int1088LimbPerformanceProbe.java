@@ -34,15 +34,32 @@ public final class Int1088LimbPerformanceProbe {
             int slot = i & (COUNT - 1);
             Int1088 a = VALUES[slot], b = VALUES[(slot + 1) & (COUNT - 1)];
             switch (operation) {
-                case 0: for (int j = 0; j < Int1088.LIMBS; ++j) sum += a.limbUnchecked(j); break;
-                case 1: sum += Int1088Math.addSaturated(a, b, OUT) + OUT[0]; break;
-                case 2: sum += a.compareTo(NEAR[slot]); break;
-                case 3: sum += Int1088Math.signedDifferenceAsLong(a, b); break;
-                case 4: sum += Int1088Math.signedDifferenceAsLong(a, NEAR[slot]); break;
-                case 5: sum += a.shiftRight(4).lowLimb(); break;
-                case 6: sum += a.xor(b).lowLimb(); break;
-                case 7: sum += SectionPos.matchesBlockCoordinate(a.shiftRight(4), new BlockPos(a, 0, a), true) ? 1 : 0; break;
-                default: throw new AssertionError();
+                case 0:
+                    for (int j = 0; j < Int1088.LIMBS; ++j) sum += a.limbUnchecked(j);
+                    break;
+                case 1:
+                    sum += Int1088Math.addSaturated(a, b, OUT) + OUT[0];
+                    break;
+                case 2:
+                    sum += a.compareTo(NEAR[slot]);
+                    break;
+                case 3:
+                    sum += Int1088Math.signedDifferenceAsLong(a, b);
+                    break;
+                case 4:
+                    sum += Int1088Math.signedDifferenceAsLong(a, NEAR[slot]);
+                    break;
+                case 5:
+                    sum += a.shiftRight(4).lowLimb();
+                    break;
+                case 6:
+                    sum += a.xor(b).lowLimb();
+                    break;
+                case 7:
+                    sum += SectionPos.matchesBlockCoordinate(a.shiftRight(4), new BlockPos(a, 0, a), true) ? 1 : 0;
+                    break;
+                default:
+                    throw new AssertionError();
             }
         }
         return sum;

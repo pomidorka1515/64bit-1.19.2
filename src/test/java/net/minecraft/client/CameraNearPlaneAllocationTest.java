@@ -2,11 +2,9 @@ package net.minecraft.client;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import net.minecraft.world.phys.Vec3;
-
-import org.junit.jupiter.api.Test;
-
 import java.util.Random;
+import net.minecraft.world.phys.Vec3;
+import org.junit.jupiter.api.Test;
 
 class CameraNearPlaneAllocationTest {
     @Test

@@ -2,11 +2,12 @@ package net.minecraft.world.level.levelgen.blockpredicates;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.levelgen.WorldgenPlacementCodecs;
 
 public class HasSturdyFacePredicate implements BlockPredicate {
     private final Vec3i offset;
@@ -15,7 +16,7 @@ public class HasSturdyFacePredicate implements BlockPredicate {
             RecordCodecBuilder.create(p_198327_ -> {
                 return p_198327_
                         .group(
-                                net.minecraft.world.level.levelgen.WorldgenPlacementCodecs.optionalField(Vec3i.offsetCodec(16), "offset", Vec3i.ZERO)
+                                WorldgenPlacementCodecs.optionalField(Vec3i.offsetCodec(16), "offset", Vec3i.ZERO)
                                         .forGetter(p_198331_ -> {
                                             return p_198331_.offset;
                                         }),
@@ -33,7 +34,7 @@ public class HasSturdyFacePredicate implements BlockPredicate {
     }
 
     public boolean test(WorldGenLevel p_198324_, BlockPos p_198325_) {
-        try (net.minecraft.core.BlockPosScratch scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
             BlockPos blockpos = scratch.pos().setWithOffset(p_198325_, this.offset);
             return p_198324_.getBlockState(blockpos).isFaceSturdy(p_198324_, blockpos, this.direction);
         }

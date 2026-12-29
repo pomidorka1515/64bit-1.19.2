@@ -2,14 +2,12 @@ package net.minecraft.world.level.levelgen;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.List;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.material.MaterialRuleList;
-
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
 
 class MaterialRuleListTest {
     @Test

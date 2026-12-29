@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -14,6 +15,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -28,10 +30,9 @@ import net.minecraft.world.level.material.Material;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
-import javax.annotation.Nullable;
 
 public class DoorBlock extends Block {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
@@ -157,9 +158,9 @@ public class DoorBlock extends Block {
             if ((!flag1 || flag) && i >= 0) {
                 long j = direction.getStepX();
                 long k = direction.getStepZ();
-                net.minecraft.world.phys.SectorVec3 vec3 = pContext.getExactClickLocation();
-                double d0 = net.minecraft.world.level.WorldBounds.signedDifference(vec3.blockX(), blockpos.getX()) + vec3.subX();
-                double d1 = net.minecraft.world.level.WorldBounds.signedDifference(vec3.blockZ(), blockpos.getZ()) + vec3.subZ();
+                SectorVec3 vec3 = pContext.getExactClickLocation();
+                double d0 = WorldBounds.signedDifference(vec3.blockX(), blockpos.getX()) + vec3.subX();
+                double d1 = WorldBounds.signedDifference(vec3.blockZ(), blockpos.getZ()) + vec3.subZ();
                 return (j >= 0 || !(d1 < 0.5D)) && (j <= 0 || !(d1 > 0.5D)) && (k >= 0 || !(d0 > 0.5D)) && (k <= 0 || !(d0 < 0.5D)) ? DoorHingeSide.LEFT : DoorHingeSide.RIGHT;
             } else {
                 return DoorHingeSide.LEFT;

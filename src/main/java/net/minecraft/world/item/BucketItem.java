@@ -1,8 +1,10 @@
 package net.minecraft.world.item;
 
+import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -28,8 +30,6 @@ import net.minecraft.world.level.material.Material;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.SectorVec3;
-
-import javax.annotation.Nullable;
 
 public class BucketItem extends Item implements DispensibleContainerItem {
     private final Fluid content;
@@ -113,9 +113,9 @@ public class BucketItem extends Item implements DispensibleContainerItem {
             if (!flag1) {
                 return pResult != null && this.emptyContents(pPlayer, pLevel, pResult.getBlockPos().relative(pResult.getDirection()), (BlockHitResult) null);
             } else if (pLevel.dimensionType().ultraWarm() && this.content.is(FluidTags.WATER)) {
-                net.minecraft.core.Int1088 i = pPos.getX();
+                Int1088 i = pPos.getX();
                 int j = pPos.getY();
-                net.minecraft.core.Int1088 k = pPos.getZ();
+                Int1088 k = pPos.getZ();
                 pLevel.playSound(pPlayer, pPos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 2.6F + (pLevel.random.nextFloat() - pLevel.random.nextFloat()) * 0.8F);
 
                 for (int l = 0; l < 8; ++l) {

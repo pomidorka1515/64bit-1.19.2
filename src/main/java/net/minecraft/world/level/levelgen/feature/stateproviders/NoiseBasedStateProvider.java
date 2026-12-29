@@ -3,9 +3,9 @@ package net.minecraft.world.level.levelgen.feature.stateproviders;
 import com.mojang.datafixers.Products;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.level.levelgen.ContextCoordinates;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.synth.FarlandsMode;
@@ -48,6 +48,6 @@ public abstract class NoiseBasedStateProvider extends BlockStateProvider {
             return this.noise.getValueScaled(pPos.getX(), pDelta, pPos.getY(), pDelta, pPos.getZ());
         }
 
-        return this.noise.getValue(net.minecraft.world.level.levelgen.ContextCoordinates.scaled(pPos.getX(), pDelta, 0), (double) pPos.getY() * pDelta, net.minecraft.world.level.levelgen.ContextCoordinates.scaled(pPos.getZ(), pDelta, 0));
+        return this.noise.getValue(ContextCoordinates.scaled(pPos.getX(), pDelta, 0), (double) pPos.getY() * pDelta, ContextCoordinates.scaled(pPos.getZ(), pDelta, 0));
     }
 }

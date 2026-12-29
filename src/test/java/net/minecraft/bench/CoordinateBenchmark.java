@@ -5,32 +5,8 @@ package net.minecraft.bench;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.sun.management.ThreadMXBean;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-
-import net.minecraft.SharedConstants;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Cursor3D;
-import net.minecraft.core.Int1088;
-import net.minecraft.server.Bootstrap;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.ChunkPosMap;
-import net.minecraft.world.level.CollisionGetter;
-import net.minecraft.world.level.SectorBlockCollisions;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.border.WorldBorder;
-import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.SectorAABB;
-import net.minecraft.world.phys.SectorPhysicsOrigin;
-import net.minecraft.world.phys.SectorVec3;
-import net.minecraft.world.phys.shapes.VoxelShape;
-
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
-
 import java.lang.management.ManagementFactory;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -38,8 +14,34 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Cursor3D;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Int1088;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.ChunkPosMap;
+import net.minecraft.world.level.CollisionGetter;
+import net.minecraft.world.level.SectorBlockCollisions;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.level.chunk.storage.RegionPaths;
+import net.minecraft.world.level.chunk.storage.RegionPos;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.SectorAABB;
+import net.minecraft.world.phys.SectorPhysicsOrigin;
+import net.minecraft.world.phys.SectorVec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 
 class CoordinateBenchmark {
     // Five invocations can leave block traversal in tiered compilation during
@@ -55,10 +57,10 @@ class CoordinateBenchmark {
     private static final long[] REGION_COORDS = {0L, -1L, 1L, 105283943060505L, -105283943060506L, Long.MIN_VALUE >> 5, Long.MAX_VALUE >> 5, 1L << 40};
 
     private static final long[] SINK = new long[1];
-    private static final com.sun.management.ThreadMXBean ALLOCATIONS = allocationCounter();
+    private static final ThreadMXBean ALLOCATIONS = allocationCounter();
 
-    private static com.sun.management.ThreadMXBean allocationCounter() {
-        if (ManagementFactory.getThreadMXBean() instanceof com.sun.management.ThreadMXBean bean && bean.isThreadAllocatedMemorySupported()) {
+    private static ThreadMXBean allocationCounter() {
+        if (ManagementFactory.getThreadMXBean() instanceof ThreadMXBean bean && bean.isThreadAllocatedMemorySupported()) {
             bean.setThreadAllocatedMemoryEnabled(true);
             return bean;
         }
@@ -230,7 +232,7 @@ class CoordinateBenchmark {
             try (var collisions = SectorBlockCollisions.acquire(level, null, exactBox, localBox, origin, false)) {
                 while (collisions.hasNext()) {
                     VoxelShape shape = collisions.next();
-                    checksum += Double.doubleToRawLongBits(shape.min(net.minecraft.core.Direction.Axis.X));
+                    checksum += Double.doubleToRawLongBits(shape.min(Direction.Axis.X));
                     ++shapes;
                 }
             }
@@ -302,7 +304,8 @@ class CoordinateBenchmark {
         for (int rep = 0; rep < 20; ++rep) {
             for (ChunkPos key : this.wideProbes) {
                 Integer found = this.wideChunkKeys.get(key);
-                if (found == null) throw new IllegalStateException("missing wide chunk key");
+                if (found == null)
+                    throw new IllegalStateException("missing wide chunk key");
                 checksum += found + 1L;
                 ++ops;
             }
@@ -321,7 +324,8 @@ class CoordinateBenchmark {
                     long x = originX + dx;
                     long z = originZ + dz;
                     Integer found = this.rawChunkKeys.get(x, z);
-                    if (found == null) throw new IllegalStateException("missing raw chunk key");
+                    if (found == null)
+                        throw new IllegalStateException("missing raw chunk key");
                     checksum += found.intValue() + 1L;
                     ++ops;
                 }
@@ -336,7 +340,7 @@ class CoordinateBenchmark {
         for (int rep = 0; rep < 4000; ++rep) {
             for (long region : REGION_COORDS) {
                 String name =
-                        net.minecraft.world.level.chunk.storage.RegionPaths.regionFile(Path.of("benchmark"), new net.minecraft.world.level.chunk.storage.RegionPos(Int1088.fromLong(region), Int1088.fromLong(region ^ 0x5A5A5A5A5A5A5A5AL)))
+                        RegionPaths.regionFile(Path.of("benchmark"), new RegionPos(Int1088.fromLong(region), Int1088.fromLong(region ^ 0x5A5A5A5A5A5A5A5AL)))
                                 .toString();
                 checksum += name.length();
                 checksum += name.charAt(2);
@@ -417,7 +421,8 @@ class CoordinateBenchmark {
         AABB local = box.toLocalAABB(origin);
         for (int sweep = 0; sweep < 2000; ++sweep) {
             try (var collisions = SectorBlockCollisions.acquire(level, null, box, local, origin, false)) {
-                if (collisions.hasNext()) throw new AssertionError("air fixture emitted a collision");
+                if (collisions.hasNext())
+                    throw new AssertionError("air fixture emitted a collision");
             }
         }
         return new Result(2000, 1);
@@ -448,7 +453,7 @@ class CoordinateBenchmark {
 
         @Override
         @Nullable
-        public net.minecraft.world.level.BlockGetter getChunkForCollisions(Int1088 chunkX, Int1088 chunkZ) {
+        public BlockGetter getChunkForCollisions(Int1088 chunkX, Int1088 chunkZ) {
             return this;
         }
 
@@ -459,7 +464,7 @@ class CoordinateBenchmark {
 
         @Override
         @Nullable
-        public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(BlockPos pos) {
+        public BlockEntity getBlockEntity(BlockPos pos) {
             return null;
         }
 

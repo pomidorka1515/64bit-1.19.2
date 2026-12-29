@@ -2,7 +2,11 @@ package net.minecraft.world.entity;
 
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
-
+import java.util.Arrays;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.NonNullList;
@@ -70,13 +74,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.phys.SectorAABB;
-
-import java.util.Arrays;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.phys.Vec3;
 
 public abstract class Mob extends LivingEntity {
     private static final EntityDataAccessor<Byte> DATA_MOB_FLAGS_ID = SynchedEntityData.defineId(Mob.class, EntityDataSerializers.BYTE);
@@ -739,7 +737,7 @@ public abstract class Mob extends LivingEntity {
     }
 
     public void lookAt(Entity pEntity, float pMaxYRotIncrease, float pMaxXRotIncrease) {
-        net.minecraft.world.phys.Vec3 targetDelta = pEntity.sectorPosition().relativeTo(this.sectorPosition());
+        Vec3 targetDelta = pEntity.sectorPosition().relativeTo(this.sectorPosition());
         double d0 = targetDelta.x;
         double d2 = targetDelta.z;
         double d1;

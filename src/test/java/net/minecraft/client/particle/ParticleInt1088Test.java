@@ -3,23 +3,22 @@ package net.minecraft.client.particle;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.Camera;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
 import org.junit.jupiter.api.Test;
-
-import java.util.ArrayList;
-import java.util.List;
 
 class ParticleInt1088Test {
     private static volatile double allocationSink;
 
     @Test
     void renderPositionQueriesAllocateNothingAfterTickSnapshotsAreWarm() {
-        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
         bean.setThreadAllocatedMemoryEnabled(true);
         for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(160), Int1088.ONE.shiftLeftSaturated(1024).negate()}) {
             SectorVec3 spawn = SectorVec3.fromBlockAndFraction(base, 0.75, 64.5, base, 0.25);
@@ -131,12 +130,9 @@ class ParticleInt1088Test {
                     assertEquals(inner.blockPosition(), Particle.createAt(inner, Probe::new).blockPosition());
                     assertThrows(
                             IllegalStateException.class,
-                            () ->
-                                    Particle.createAt(
-                                            inner,
-                                            () -> {
-                                                throw new IllegalStateException();
-                                            }));
+                            () -> Particle.createAt(inner, () -> {
+                                throw new IllegalStateException();
+                            }));
                     assertEquals(outer.blockPosition(), new Probe().blockPosition());
                     return new Probe();
                 });

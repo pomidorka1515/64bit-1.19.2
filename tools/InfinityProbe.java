@@ -1,17 +1,18 @@
 package net.minecraft.world.level.levelgen;
 
+import java.math.BigInteger;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
 import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.levelgen.synth.*;
-
-import java.math.BigInteger;
-import java.util.LinkedHashMap;
-import java.util.Locale;
-import java.util.Map;
 
 /** Read-only seed-0 survey. Reports sampled failures, never assumes global monotonicity. */
 public final class InfinityProbe {
@@ -22,16 +23,20 @@ public final class InfinityProbe {
         int minExponent = args.length > 1 ? Integer.parseInt(args[1]) : 4;
         int maxExponent = args.length > 2 ? Integer.parseInt(args[2]) : 126;
         int steps = args.length > 3 ? Integer.parseInt(args[3]) : 16;
-        if (minExponent < 4 || maxExponent > 1086 || minExponent > maxExponent || steps < 1) throw new IllegalArgumentException("Expected 4 <= MIN_EXP <= MAX_EXP <= 1086, STEPS >= 1");
+        if (minExponent < 4 || maxExponent > 1086 || minExponent > maxExponent || steps < 1)
+            throw new IllegalArgumentException("Expected 4 <= MIN_EXP <= MAX_EXP <= 1086, STEPS >= 1");
         BigInteger threshold = BigInteger.ONE.shiftLeft(1024).subtract(BigInteger.ONE.shiftLeft(970));
-        if (!Double.isFinite(threshold.subtract(BigInteger.ONE).doubleValue()) || threshold.doubleValue() != Double.POSITIVE_INFINITY) throw new AssertionError("double boundary");
+        if (!Double.isFinite(threshold.subtract(BigInteger.ONE).doubleValue()) || threshold.doubleValue() != Double.POSITIVE_INFINITY)
+            throw new AssertionError("double boundary");
         System.out.println("DOUBLE_MAX=" + BigInteger.ONE.shiftLeft(1024).subtract(BigInteger.ONE.shiftLeft(971)));
         System.out.println("DOUBLE_OVERFLOW=" + threshold);
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
         for (GeneratorMode mode : new GeneratorMode[] {GeneratorMode.BIT_32, GeneratorMode.BIT_64, GeneratorMode.BIT_32_STABLE_SHIFTS, GeneratorMode.BIT_64_STABLE_SHIFTS}) {
-            if (stableOffsetCheck && mode != GeneratorMode.BIT_64_STABLE_SHIFTS) continue;
-            if (args.length > 1 && !mode.name().equals(args[0])) continue;
+            if (stableOffsetCheck && mode != GeneratorMode.BIT_64_STABLE_SHIFTS)
+                continue;
+            if (args.length > 1 && !mode.name().equals(args[0]))
+                continue;
             try (var ignored = GenerationContext.open(new GeneratorConfig(mode, CoordinatePrecision.PRECISE))) {
                 var state = RandomState.create(BuiltinRegistries.NOISE_GENERATOR_SETTINGS.getOrThrow(NoiseGeneratorSettings.OVERWORLD), BuiltinRegistries.NOISE, 0);
                 Map<String, DensityFunction> nodes = new LinkedHashMap<>();
@@ -53,7 +58,7 @@ public final class InfinityProbe {
                                     return Double.POSITIVE_INFINITY;
                                 }
 
-                                public net.minecraft.util.KeyDispatchDataCodec<? extends DensityFunction> codec() {
+                                public KeyDispatchDataCodec<? extends DensityFunction> codec() {
                                     throw new UnsupportedOperationException();
                                 }
                             });
@@ -62,7 +67,7 @@ public final class InfinityProbe {
                     if (key.getPath().startsWith("overworld/") || key.getPath().equals("shift_x") || key.getPath().equals("shift_z"))
                         nodes.put(key.getPath(), state.debugFunction(ResourceKey.create(Registry.DENSITY_FUNCTION_REGISTRY, key)));
                 }
-                state.debugCaves(ResourceKey.create(Registry.DENSITY_FUNCTION_REGISTRY, new net.minecraft.resources.ResourceLocation("overworld/sloped_cheese"))).forEach((name, function) -> nodes.put("cave_branch/" + name, function));
+                state.debugCaves(ResourceKey.create(Registry.DENSITY_FUNCTION_REGISTRY, new ResourceLocation("overworld/sloped_cheese"))).forEach((name, function) -> nodes.put("cave_branch/" + name, function));
                 // Include pre-clamp cave arithmetic: clamps otherwise conceal infinity.
                 var layer = new DensityFunctions.Noise(new DensityFunction.NoiseHolder(BuiltinRegistries.NOISE.getHolderOrThrow(Noises.CAVE_LAYER), state.getOrCreateNoise(Noises.CAVE_LAYER)), 1, 8);
                 nodes.put("cave_layer/square_times_four", DensityFunctions.mul(DensityFunctions.constant(4), layer.square()));
@@ -105,7 +110,8 @@ public final class InfinityProbe {
                                 var p = new DensityFunction.SinglePointContext(axis == 0 ? coordinate : Int1088.ZERO, 64, axis == 1 ? coordinate : Int1088.ZERO);
                                 for (var entry : nodes.entrySet()) {
                                     double value = entry.getValue().compute(p);
-                                    String kind = Double.isNaN(value) ? "NaN" : Double.isInfinite(value) ? "Infinity" : null;
+                                    String kind = Double.isNaN(value) ? "NaN" : Double.isInfinite(value) ? "Infinity"
+                                                                                                         : null;
                                     if (kind != null && seen.putIfAbsent(entry.getKey() + kind, true) == null)
                                         System.out.printf("%s %s%s %s %s %.8e %s value=%s%n", mode, sign > 0 ? "+" : "-", axis == 0 ? "X" : "Z", entry.getKey(), kind, n.abs().doubleValue(), n, value);
                                 }

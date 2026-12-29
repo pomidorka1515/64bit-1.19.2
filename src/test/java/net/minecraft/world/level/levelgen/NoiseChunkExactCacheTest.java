@@ -2,6 +2,10 @@ package net.minecraft.world.level.levelgen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.data.BuiltinRegistries;
@@ -10,13 +14,11 @@ import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.synth.FarlandsMode;
-
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 
 class NoiseChunkExactCacheTest {
     @BeforeAll
@@ -61,15 +63,15 @@ class NoiseChunkExactCacheTest {
         FarlandsMode.setMode(FarlandsMode.Mode.BIT_64_PRECISE);
         NoiseChunk.Cache2D cache = new NoiseChunk.Cache2D(new ColumnDensity());
         DensityFunction.FunctionContext context = new DensityFunction.SinglePointContext(Long.MIN_VALUE, 80, Long.MAX_VALUE);
-        com.sun.management.ThreadMXBean bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        ThreadMXBean bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         for (int i = 0; i < 100_000; ++i) cache.compute(context);
         long thread = Thread.currentThread().getId();
         long before = bean.getThreadAllocatedBytes(thread);
         for (int i = 0; i < 10_000; ++i) cache.compute(context);
         long allocated = bean.getThreadAllocatedBytes(thread) - before;
-        org.junit.jupiter.api.Assertions.assertTrue(allocated < 1024L, "cache hits allocated " + allocated + " bytes");
+        Assertions.assertTrue(allocated < 1024L, "cache hits allocated " + allocated + " bytes");
     }
 
     @Test
@@ -109,7 +111,8 @@ class NoiseChunkExactCacheTest {
     @Test
     void otherModesKeepTheirExisting2DCacheBehavior() {
         for (FarlandsMode.Mode mode : FarlandsMode.Mode.values()) {
-            if (mode == FarlandsMode.Mode.BIT_64_PRECISE) continue;
+            if (mode == FarlandsMode.Mode.BIT_64_PRECISE)
+                continue;
             FarlandsMode.setMode(mode);
             ColumnDensity density = new ColumnDensity();
             NoiseChunk.Cache2D cache = new NoiseChunk.Cache2D(density);
@@ -122,7 +125,8 @@ class NoiseChunkExactCacheTest {
     @Test
     void legacyCacheClampsBothEdgesButKeepsInteriorColumnsDistinct() {
         for (FarlandsMode.Mode mode : FarlandsMode.Mode.values()) {
-            if (mode == FarlandsMode.Mode.BIT_64_PRECISE) continue;
+            if (mode == FarlandsMode.Mode.BIT_64_PRECISE)
+                continue;
             FarlandsMode.setMode(mode);
             for (long origin : new long[] {Long.MIN_VALUE + 256L, Long.MAX_VALUE - 256L}) {
                 ColumnDensity density = new ColumnDensity();
@@ -140,7 +144,8 @@ class NoiseChunkExactCacheTest {
     @Test
     void legacySurfaceSamplingRetainsItsSignedLongChunkDomain() {
         for (FarlandsMode.Mode mode : FarlandsMode.Mode.values()) {
-            if (mode == FarlandsMode.Mode.BIT_64_PRECISE) continue;
+            if (mode == FarlandsMode.Mode.BIT_64_PRECISE)
+                continue;
             FarlandsMode.setMode(mode);
             for (long origin : new long[] {Long.MAX_VALUE - 255L, Long.MIN_VALUE + 256L}) {
                 ColumnDensity density = new ColumnDensity();
@@ -187,8 +192,8 @@ class NoiseChunkExactCacheTest {
 
     @Test
     void preliminarySurfaceHitsAllocateNothingForNarrowAndWideColumns() {
-        com.sun.management.ThreadMXBean bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        ThreadMXBean bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         Int1088 x = Int1088.of(35L, 17L);
         Int1088 z = Int1088.of(51L, -19L);
@@ -209,7 +214,7 @@ class NoiseChunkExactCacheTest {
             }
             long allocated = bean.getThreadAllocatedBytes(thread) - before;
             assertEquals(calls, density.calls.get());
-            org.junit.jupiter.api.Assertions.assertTrue(allocated < 1024L, mode + " surface hits allocated " + allocated);
+            Assertions.assertTrue(allocated < 1024L, mode + " surface hits allocated " + allocated);
         }
     }
 
@@ -220,8 +225,9 @@ class NoiseChunkExactCacheTest {
                     DensityFunction.FunctionContext first;
 
                     public double compute(DensityFunction.FunctionContext context) {
-                        if (this.first == null) this.first = context;
-                        org.junit.jupiter.api.Assertions.assertSame(this.first, context);
+                        if (this.first == null)
+                            this.first = context;
+                        Assertions.assertSame(this.first, context);
                         this.calls.incrementAndGet();
                         return 0.0D;
                     }
@@ -259,13 +265,12 @@ class NoiseChunkExactCacheTest {
     @Test
     void fullWidthChunkTransportCarriesAcrossLimbsAndSaturatesAtWorldEdge() {
         Int1088[] origins = {
-            Int1088.of(-16L, 5L),
-            Int1088.of(Long.MIN_VALUE, 0L),
-            Int1088.of(0L, -2L),
-            Int1088.fromLong(Long.MAX_VALUE - 15L),
-            Int1088.ONE.shiftLeftSaturated(1024).subtractSaturated(Int1088.fromLong(16L)),
-            Int1088.MAX.subtract(Int1088.fromLong(15L))
-        };
+                Int1088.of(-16L, 5L),
+                Int1088.of(Long.MIN_VALUE, 0L),
+                Int1088.of(0L, -2L),
+                Int1088.fromLong(Long.MAX_VALUE - 15L),
+                Int1088.ONE.shiftLeftSaturated(1024).subtractSaturated(Int1088.fromLong(16L)),
+                Int1088.MAX.subtract(Int1088.fromLong(15L))};
         for (FarlandsMode.Mode mode : FarlandsMode.Mode.values()) {
             FarlandsMode.setMode(mode);
             for (Int1088 origin : origins) {
@@ -305,7 +310,7 @@ class NoiseChunkExactCacheTest {
             assertEquals(height, chunk.preliminarySurfaceLevel(Int1088.of(35L, 17L), Int1088.of(51L, -19L)));
             assertEquals(calls, density.calls.get(), mode.toString());
             chunk.preliminarySurfaceLevel(Int1088.of(32L, 18L), Int1088.of(48L, -19L));
-            org.junit.jupiter.api.Assertions.assertTrue(density.calls.get() > calls);
+            Assertions.assertTrue(density.calls.get() > calls);
         }
     }
 
@@ -339,7 +344,8 @@ class NoiseChunkExactCacheTest {
             for (int limb = 1; limb < Int1088.LIMBS; ++limb) {
                 for (int sign : new int[] {-1, 1}) {
                     Int1088 high = Int1088.ONE.shiftLeftSaturated(limb * 64);
-                    if (sign < 0) high = high.negate();
+                    if (sign < 0)
+                        high = high.negate();
                     for (boolean x : new boolean[] {true, false}) {
                         Int1088 bx = x ? high : Int1088.of(3L, 1L);
                         Int1088 bz = x ? Int1088.of(5L, 1L) : high;

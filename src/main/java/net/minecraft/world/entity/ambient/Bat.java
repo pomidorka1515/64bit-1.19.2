@@ -1,5 +1,8 @@
 package net.minecraft.world.entity.ambient;
 
+import java.time.LocalDate;
+import java.time.temporal.ChronoField;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -23,12 +26,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
-import java.time.LocalDate;
-import java.time.temporal.ChronoField;
-
-import javax.annotation.Nullable;
 
 public class Bat extends AmbientCreature {
     public static final float FLAP_DEGREES_PER_TICK = 74.48451F;
@@ -140,7 +139,7 @@ public class Bat extends AmbientCreature {
                 this.targetPosition = this.blockPosition().offset((long) this.random.nextInt(7) - (long) this.random.nextInt(7), this.random.nextInt(6) - 2, (long) this.random.nextInt(7) - (long) this.random.nextInt(7));
             }
 
-            Vec3 targetDelta = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(this.targetPosition.getX(), 0.5D, (double) this.targetPosition.getY() + 0.1D, this.targetPosition.getZ(), 0.5D).relativeTo(this.sectorPosition());
+            Vec3 targetDelta = SectorVec3.fromBlockAndFraction(this.targetPosition.getX(), 0.5D, (double) this.targetPosition.getY() + 0.1D, this.targetPosition.getZ(), 0.5D).relativeTo(this.sectorPosition());
             double d2 = targetDelta.x;
             double d0 = targetDelta.y;
             double d1 = targetDelta.z;

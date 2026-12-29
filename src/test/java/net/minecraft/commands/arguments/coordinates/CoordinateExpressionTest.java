@@ -7,19 +7,16 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.time.Duration;
 import net.minecraft.SharedConstants;
 import net.minecraft.commands.CommandRuntimeException;
 import net.minecraft.commands.arguments.selector.EntitySelectorParser;
 import net.minecraft.core.Int1088;
 import net.minecraft.server.Bootstrap;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import java.math.BigDecimal;
-import java.math.BigInteger;
-import java.time.Duration;
 
 class CoordinateExpressionTest {
     @BeforeAll
@@ -85,16 +82,16 @@ class CoordinateExpressionTest {
                 () -> {
                     for (String text :
                             new String[] {
-                                "2^^5",
-                                "2^999999999999999999999999999999",
-                                "2^^99999999999999999",
-                                "1e2147483647",
-                                "1e-2147483647",
-                                "(".repeat(1000) + "1" + ")".repeat(1000),
-                                "-".repeat(1000) + "1",
-                                "1+".repeat(1100) + "1",
-                                "1".repeat(4097)
-                            }) assertThrows(NumberFormatException.class, () -> CoordinateExpression.parse(text), text);
+                                    "2^^5",
+                                    "2^999999999999999999999999999999",
+                                    "2^^99999999999999999",
+                                    "1e2147483647",
+                                    "1e-2147483647",
+                                    "(".repeat(1000) + "1"
+                                            + ")".repeat(1000),
+                                    "-".repeat(1000) + "1",
+                                    "1+".repeat(1100) + "1",
+                                    "1".repeat(4097)}) assertThrows(NumberFormatException.class, () -> CoordinateExpression.parse(text), text);
                 });
     }
 

@@ -1,22 +1,21 @@
 package net.minecraft.server.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
-
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.Int1088;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.CoordinateFormat;
 import net.minecraft.world.level.chunk.storage.RegionPaths;
 import net.minecraft.world.level.chunk.storage.RegionPos;
 import net.minecraft.world.phys.SectorVec3;
-
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
 
 public final class CoordsCommand {
     private CoordsCommand() {}
@@ -66,9 +65,10 @@ public final class CoordsCommand {
     // Show the actual used 64-bit limbs, without synthetic sign-extension limbs.
     static Component limbs(Int1088 value) {
         int count = value.limbCount();
-        net.minecraft.network.chat.MutableComponent line = Component.literal(" ");
+        MutableComponent line = Component.literal(" ");
         for (int i = 0; i < count; i++) {
-            if (i > 0) line.append(", ");
+            if (i > 0)
+                line.append(", ");
             line.append(field(i + "=", String.format(Locale.ROOT, "%016x", value.limb(i))));
         }
         return line;

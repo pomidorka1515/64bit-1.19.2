@@ -30,7 +30,8 @@ class SingleQuadParticleScalarTest {
                     VertexConsumer consumer = (VertexConsumer) Proxy.newProxyInstance(
                             VertexConsumer.class.getClassLoader(), new Class<?>[] {VertexConsumer.class},
                             (proxy, method, args) -> {
-                                if (method.getName().equals("vertex")) actual.add(new double[] {(double) args[0], (double) args[1], (double) args[2]});
+                                if (method.getName().equals("vertex"))
+                                    actual.add(new double[] {(double) args[0], (double) args[1], (double) args[2]});
                                 return method.getReturnType() == void.class ? null : proxy;
                             });
                     Vector3f relative = particle.cameraRelativeRenderPosition(camera, tick).copy();
@@ -61,17 +62,35 @@ class SingleQuadParticleScalarTest {
     }
 
     private static class TestCamera extends Camera {
-        TestCamera(SectorVec3 position) { this.setPosition(position); }
-        void rotate(float yaw, float pitch) { this.setRotation(yaw, pitch); }
+        TestCamera(SectorVec3 position) {
+            this.setPosition(position);
+        }
+        void rotate(float yaw, float pitch) {
+            this.setRotation(yaw, pitch);
+        }
     }
 
     private static class TestParticle extends SingleQuadParticle {
-        TestParticle() { super(null, 0, 0, 0); }
-        protected float getU0() { return 0; }
-        protected float getU1() { return 1; }
-        protected float getV0() { return 0; }
-        protected float getV1() { return 1; }
-        public int getLightColor(float tick) { return 240; }
-        public ParticleRenderType getRenderType() { return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT; }
+        TestParticle() {
+            super(null, 0, 0, 0);
+        }
+        protected float getU0() {
+            return 0;
+        }
+        protected float getU1() {
+            return 1;
+        }
+        protected float getV0() {
+            return 0;
+        }
+        protected float getV1() {
+            return 1;
+        }
+        public int getLightColor(float tick) {
+            return 240;
+        }
+        public ParticleRenderType getRenderType() {
+            return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+        }
     }
 }

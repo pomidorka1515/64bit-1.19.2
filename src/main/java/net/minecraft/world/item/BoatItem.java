@@ -39,7 +39,7 @@ public class BoatItem extends Item {
             double d0 = 5.0D;
             List<Entity> list = pLevel.getEntities(pPlayer, pPlayer.exactBoundingBox().expandTowards(vec3.scale(5.0D)).inflate(1.0D), ENTITY_PREDICATE);
             if (!list.isEmpty()) {
-                net.minecraft.world.phys.SectorVec3 eye = pPlayer.exactEyePosition();
+                SectorVec3 eye = pPlayer.exactEyePosition();
 
                 for (Entity entity : list) {
                     double radius = (double) entity.getPickRadius();

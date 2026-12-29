@@ -2,14 +2,14 @@ package net.minecraft.world.level.lighting;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
-
-import org.junit.jupiter.api.Test;
-
+import com.sun.management.ThreadMXBean;
 import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
 
 class LightBlockKeyCacheTest {
     private static volatile BlockPos sink;
@@ -21,7 +21,8 @@ class LightBlockKeyCacheTest {
         List<BlockPos> positions = new ArrayList<>();
         for (long x = 0; positions.size() < 5; ++x) {
             long hash = x * 0x9e3779b97f4a7c15L;
-            if (((int) (hash ^ (hash >>> 32)) & 63) == 0) positions.add(new BlockPos(x << 4, 0, 0));
+            if (((int) (hash ^ (hash >>> 32)) & 63) == 0)
+                positions.add(new BlockPos(x << 4, 0, 0));
         }
         BlockPos[] keys = new BlockPos[4];
         for (int i = 0; i < 4; ++i) keys[i] = cache.immutable(cursor.set(positions.get(i)));
@@ -52,9 +53,9 @@ class LightBlockKeyCacheTest {
     @Test
     void warmedLightingPageLookupsAllocateNoPositionsOrCoordinates() {
         var bean = ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean instanceof com.sun.management.ThreadMXBean);
-        var allocations = (com.sun.management.ThreadMXBean) bean;
-        org.junit.jupiter.api.Assumptions.assumeTrue(allocations.isThreadAllocatedMemorySupported());
+        Assumptions.assumeTrue(bean instanceof ThreadMXBean);
+        var allocations = (ThreadMXBean) bean;
+        Assumptions.assumeTrue(allocations.isThreadAllocatedMemorySupported());
         allocations.setThreadAllocatedMemoryEnabled(true);
         LightBlockKeyCache cache = new LightBlockKeyCache();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();

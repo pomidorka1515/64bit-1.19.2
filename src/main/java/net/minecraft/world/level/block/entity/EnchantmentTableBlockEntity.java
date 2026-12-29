@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block.entity;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -9,8 +10,7 @@ import net.minecraft.world.Nameable;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.phys.SectorVec3;
 
 public class EnchantmentTableBlockEntity extends BlockEntity implements Nameable {
     public int time;
@@ -47,9 +47,9 @@ public class EnchantmentTableBlockEntity extends BlockEntity implements Nameable
     public static void bookAnimationTick(Level pLevel, BlockPos pPos, BlockState pState, EnchantmentTableBlockEntity pBlockEntity) {
         pBlockEntity.oOpen = pBlockEntity.open;
         pBlockEntity.oRot = pBlockEntity.rot;
-        Player player = pLevel.getNearestPlayer(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, pPos.getY() + 0.5D, pPos.getZ(), 0.5D), 3.0D, false);
+        Player player = pLevel.getNearestPlayer(SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, pPos.getY() + 0.5D, pPos.getZ(), 0.5D), 3.0D, false);
         if (player != null) {
-            net.minecraft.world.phys.SectorVec3 center = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, pPos.getY() + 0.5D, pPos.getZ(), 0.5D);
+            SectorVec3 center = SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, pPos.getY() + 0.5D, pPos.getZ(), 0.5D);
             double d0 = player.exactPosition().relativeX(center);
             double d1 = player.exactPosition().relativeZ(center);
             pBlockEntity.tRot = (float) Mth.atan2(d1, d0);

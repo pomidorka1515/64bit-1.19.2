@@ -1,5 +1,6 @@
 package net.minecraft.world.level.levelgen;
 
+import net.minecraft.core.Int1088;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
@@ -58,7 +59,7 @@ public final class OreVeinifier {
     private static long seedCoordinate(DensityFunction.FunctionContext context, boolean x) {
         long previous = x ? context.blockXLimb(0) : context.blockZLimb(0);
         long seed = previous;
-        for (int index = 1; index < net.minecraft.core.Int1088.LIMBS; ++index) {
+        for (int index = 1; index < Int1088.LIMBS; ++index) {
             long limb = x ? context.blockXLimb(index) : context.blockZLimb(index);
             long extra = limb ^ (previous >> 63);
             if (extra != 0L) seed ^= RandomSupport.mixStafford13(extra + index * 0x9e3779b97f4a7c15L);

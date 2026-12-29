@@ -10,6 +10,7 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.Guardian;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -105,8 +106,8 @@ public class GuardianModel extends HierarchicalModel<Guardian> {
         }
 
         if (entity != null) {
-            net.minecraft.world.phys.SectorVec3 vec3 = entity.interpolatedExactPosition(0.0F).add(0.0D, entity.getEyeHeight(), 0.0D);
-            net.minecraft.world.phys.SectorVec3 vec31 = pEntity.interpolatedExactPosition(0.0F).add(0.0D, pEntity.getEyeHeight(), 0.0D);
+            SectorVec3 vec3 = entity.interpolatedExactPosition(0.0F).add(0.0D, entity.getEyeHeight(), 0.0D);
+            SectorVec3 vec31 = pEntity.interpolatedExactPosition(0.0F).add(0.0D, pEntity.getEyeHeight(), 0.0D);
             double d0 = vec3.y() - vec31.y();
             if (d0 > 0.0D) {
                 this.eye.y = 0.0F;

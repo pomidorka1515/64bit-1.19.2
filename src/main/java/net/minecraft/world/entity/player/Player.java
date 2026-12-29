@@ -325,11 +325,11 @@ public abstract class Player extends LivingEntity {
         this.moveExactCloak();
     }
 
-    private net.minecraft.world.phys.SectorVec3 exactCloak;
-    private net.minecraft.world.phys.SectorVec3 exactCloakOld;
+    private SectorVec3 exactCloak;
+    private SectorVec3 exactCloakOld;
 
     private void moveExactCloak() {
-        net.minecraft.world.phys.SectorVec3 position = this.sectorPosition();
+        SectorVec3 position = this.sectorPosition();
         if (this.exactCloak == null) {
             this.exactCloak = position;
         }

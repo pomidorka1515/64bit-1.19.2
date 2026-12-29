@@ -1,7 +1,10 @@
 package net.minecraft.world.entity.raid;
 
 import com.google.common.collect.Maps;
-
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -13,20 +16,16 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.PoiTypeTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiRecord;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-
-import javax.annotation.Nullable;
 
 public class Raids extends SavedData {
     private static final String RAID_FILE_ID = "raids";
@@ -108,9 +107,9 @@ public class Raids extends SavedData {
                     BlockPos blockpos2 = poirecord.getPos();
                     vec3 =
                             vec3.add(
-                                    net.minecraft.world.level.WorldBounds.signedDifference(blockpos2.getX(), blockpos.getX()),
+                                    WorldBounds.signedDifference(blockpos2.getX(), blockpos.getX()),
                                     (double) blockpos2.getY(),
-                                    net.minecraft.world.level.WorldBounds.signedDifference(blockpos2.getZ(), blockpos.getZ()));
+                                    WorldBounds.signedDifference(blockpos2.getZ(), blockpos.getZ()));
                     ++i;
                 }
 
@@ -119,9 +118,9 @@ public class Raids extends SavedData {
                     vec3 = vec3.scale(1.0D / (double) i);
                     blockpos1 =
                             new BlockPos(
-                                    net.minecraft.world.level.WorldBounds.addBlockOffset(blockpos.getX(), net.minecraft.util.Mth.floor(vec3.x)),
-                                    net.minecraft.util.Mth.floor(vec3.y),
-                                    net.minecraft.world.level.WorldBounds.addBlockOffset(blockpos.getZ(), net.minecraft.util.Mth.floor(vec3.z)));
+                                    WorldBounds.addBlockOffset(blockpos.getX(), Mth.floor(vec3.x)),
+                                    Mth.floor(vec3.y),
+                                    WorldBounds.addBlockOffset(blockpos.getZ(), Mth.floor(vec3.z)));
                 } else {
                     blockpos1 = blockpos;
                 }

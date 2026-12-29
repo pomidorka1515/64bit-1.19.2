@@ -2,6 +2,12 @@ package net.minecraft.world.level.levelgen.feature;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.lang.reflect.Proxy;
+import java.math.BigInteger;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
@@ -11,16 +17,8 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.EndGatewayConfiguration;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import java.lang.reflect.Proxy;
-import java.math.BigInteger;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 
 class EndGatewayFeatureInt1088Test {
     private static final BigInteger MIN = BigInteger.ONE.shiftLeft(1087).negate();
@@ -59,10 +57,12 @@ class EndGatewayFeatureInt1088Test {
                     for (int dz = -1; dz <= 1; dz++) {
                         BigInteger px = x.add(BigInteger.valueOf(dx));
                         BigInteger pz = z.add(BigInteger.valueOf(dz));
-                        if (px.compareTo(MIN) < 0 || px.compareTo(MAX) > 0 || pz.compareTo(MIN) < 0 || pz.compareTo(MAX) > 0) continue;
+                        if (px.compareTo(MIN) < 0 || px.compareTo(MAX) > 0 || pz.compareTo(MIN) < 0 || pz.compareTo(MAX) > 0)
+                            continue;
                         for (int dy = -2; dy <= 2; dy++) {
                             boolean column = dx == 0 && dz == 0;
-                            BlockState state = column && dy == 0 ? Blocks.END_GATEWAY.defaultBlockState() : dy != 0 && (Math.abs(dy) == 2 ? column : dx == 0 || dz == 0) ? Blocks.BEDROCK.defaultBlockState() : Blocks.AIR.defaultBlockState();
+                            BlockState state = column && dy == 0 ? Blocks.END_GATEWAY.defaultBlockState() : dy != 0 && (Math.abs(dy) == 2 ? column : dx == 0 || dz == 0) ? Blocks.BEDROCK.defaultBlockState()
+                                                                                                                                                                         : Blocks.AIR.defaultBlockState();
                             expected.put(pos(px, 70 + dy, pz), state);
                         }
                     }

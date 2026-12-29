@@ -2,9 +2,14 @@ package net.minecraft.world.level.block.entity;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
-
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -32,13 +37,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
-
-import java.util.Arrays;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
-
-import javax.annotation.Nullable;
 
 public class BeaconBlockEntity extends BlockEntity implements MenuProvider {
     private static final int MAX_LEVELS = 4;
@@ -105,9 +103,9 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider {
     }
 
     public static void tick(Level pLevel, BlockPos pPos, BlockState pState, BeaconBlockEntity pBlockEntity) {
-        net.minecraft.core.Int1088 i = pPos.getX();
+        Int1088 i = pPos.getX();
         int j = pPos.getY();
-        net.minecraft.core.Int1088 k = pPos.getZ();
+        Int1088 k = pPos.getZ();
         BlockPos blockpos;
         if (pBlockEntity.lastCheckY < j) {
             blockpos = pPos;
@@ -187,7 +185,7 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider {
         }
     }
 
-    private static int updateBase(Level pLevel, net.minecraft.core.Int1088 pX, int pY, net.minecraft.core.Int1088 pZ) {
+    private static int updateBase(Level pLevel, Int1088 pX, int pY, Int1088 pZ) {
         int i = 0;
 
         for (int j = 1; j <= 4; i = j++) {
@@ -198,10 +196,10 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider {
 
             boolean flag = true;
 
-            net.minecraft.core.Int1088 maxX = WorldBounds.addBlockOffset(pX, j);
-            net.minecraft.core.Int1088 maxZ = WorldBounds.addBlockOffset(pZ, j);
-            for (net.minecraft.core.Int1088 l = WorldBounds.addBlockOffset(pX, -j); flag; l = WorldBounds.addBlockOffset(l, 1L)) {
-                for (net.minecraft.core.Int1088 i1 = WorldBounds.addBlockOffset(pZ, -j); ; i1 = WorldBounds.addBlockOffset(i1, 1L)) {
+            Int1088 maxX = WorldBounds.addBlockOffset(pX, j);
+            Int1088 maxZ = WorldBounds.addBlockOffset(pZ, j);
+            for (Int1088 l = WorldBounds.addBlockOffset(pX, -j); flag; l = WorldBounds.addBlockOffset(l, 1L)) {
+                for (Int1088 i1 = WorldBounds.addBlockOffset(pZ, -j); ; i1 = WorldBounds.addBlockOffset(i1, 1L)) {
                     if (!pLevel.getBlockState(new BlockPos(l, k, i1)).is(BlockTags.BEACON_BASE_BLOCKS)) {
                         flag = false;
                         break;

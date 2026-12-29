@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer;
 
+import java.util.EnumSet;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.data.BuiltinRegistries;
@@ -23,7 +24,7 @@ public final class HeightmapHotspotProbe {
             chunk.setBlockState(new BlockPos(p & 15, height(p), p >>> 4), Blocks.STONE.defaultBlockState(), false);
         }
         Heightmap map = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE);
-        Heightmap.primeHeightmaps(chunk, java.util.EnumSet.of(Heightmap.Types.WORLD_SURFACE));
+        Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.WORLD_SURFACE));
         verify(map);
         for (boolean scattered : new boolean[] {false, true}) {
             long actual =
@@ -39,7 +40,8 @@ public final class HeightmapHotspotProbe {
                             });
             long expected = 0;
             for (int i = 0; i < COUNT; ++i) expected += height((scattered ? i * 73 : i) & 255) + 1;
-            if (actual != expected) throw new AssertionError("Height lookup mismatch");
+            if (actual != expected)
+                throw new AssertionError("Height lookup mismatch");
         }
         long rejected =
                 HotspotMeasurement.measure(
@@ -48,11 +50,13 @@ public final class HeightmapHotspotProbe {
                             long sum = 0;
                             for (int i = 0; i < COUNT; ++i) {
                                 int p = (i * 73) & 255;
-                                if (map.update(p & 15, height(p) - 2, p >>> 4, Blocks.STONE.defaultBlockState())) ++sum;
+                                if (map.update(p & 15, height(p) - 2, p >>> 4, Blocks.STONE.defaultBlockState()))
+                                    ++sum;
                             }
                             return sum;
                         });
-        if (rejected != 0) throw new AssertionError("Below-surface update changed height");
+        if (rejected != 0)
+            throw new AssertionError("Below-surface update changed height");
         // One operation is a raise/remove pair. Removal scans back to the real chunk surface;
         // restoring every column makes each warmup/sample start with the same fixture.
         long changed =
@@ -63,15 +67,18 @@ public final class HeightmapHotspotProbe {
                             for (int i = 0; i < COUNT; ++i) {
                                 int p = (i * 73) & 255;
                                 int x = p & 15, z = p >>> 4, y = height(p) + 8;
-                                if (map.update(x, y, z, Blocks.STONE.defaultBlockState())) ++sum;
-                                if (map.update(x, y, z, Blocks.AIR.defaultBlockState())) ++sum;
+                                if (map.update(x, y, z, Blocks.STONE.defaultBlockState()))
+                                    ++sum;
+                                if (map.update(x, y, z, Blocks.AIR.defaultBlockState()))
+                                    ++sum;
                                 sum += map.getFirstAvailable(x, z);
                             }
                             return sum;
                         });
         long expected = 2L * COUNT;
         for (int i = 0; i < COUNT; ++i) expected += height((i * 73) & 255) + 1;
-        if (changed != expected) throw new AssertionError("Height update mismatch");
+        if (changed != expected)
+            throw new AssertionError("Height update mismatch");
         verify(map);
     }
 
@@ -81,7 +88,8 @@ public final class HeightmapHotspotProbe {
 
     private static void verify(Heightmap map) {
         for (int p = 0; p < 256; ++p) {
-            if (map.getHighestTaken(p & 15, p >>> 4) != height(p)) throw new AssertionError("Wrong column " + p);
+            if (map.getHighestTaken(p & 15, p >>> 4) != height(p))
+                throw new AssertionError("Wrong column " + p);
         }
     }
 }

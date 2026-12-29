@@ -3,7 +3,6 @@ package net.minecraft.client.renderer.entity.layers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Vector3f;
-
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -15,6 +14,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -31,7 +31,7 @@ public class CapeLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
             if (!itemstack.is(Items.ELYTRA)) {
                 pMatrixStack.pushPose();
                 pMatrixStack.translate(0.0D, 0.0D, 0.125D);
-                net.minecraft.world.phys.Vec3 cloakOffset = pLivingEntity.getExactCloakOffset(pPartialTicks);
+                Vec3 cloakOffset = pLivingEntity.getExactCloakOffset(pPartialTicks);
                 double d0 = cloakOffset.x;
                 double d1 = cloakOffset.y;
                 double d2 = cloakOffset.z;

@@ -3,9 +3,6 @@ package net.minecraft.core;
 import static org.junit.jupiter.api.Assertions.*;
 
 import it.unimi.dsi.fastutil.HashCommon;
-
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.RoundingMode;
@@ -14,6 +11,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
+import org.junit.jupiter.api.Test;
 
 class Int1088Test {
     static final BigInteger MIN = BigInteger.ONE.shiftLeft(1087).negate();
@@ -50,18 +48,22 @@ class Int1088Test {
     static void exact(BigInteger expected, Int1088 actual) {
         assertEquals(expected, integer(actual));
         assertTrue(actual.limbCount() >= 1 && actual.limbCount() <= 17);
-        if (actual.limbCount() > 1) assertNotEquals(actual.limb(actual.limbCount() - 2) >> 63, actual.limb(actual.limbCount() - 1));
+        if (actual.limbCount() > 1)
+            assertNotEquals(actual.limb(actual.limbCount() - 2) >> 63, actual.limb(actual.limbCount() - 1));
     }
 
     static List<BigInteger> boundaries() {
         List<BigInteger> values = new ArrayList<>(List.of(BigInteger.ZERO, BigInteger.ONE, BigInteger.ONE.negate(), MIN, MAX));
         for (int bit = 0; bit < 1088; ++bit) {
-            if (bit % 64 > 1 && bit % 64 < 62 && bit != 53 && bit != 1024) continue;
+            if (bit % 64 > 1 && bit % 64 < 62 && bit != 53 && bit != 1024)
+                continue;
             BigInteger power = BigInteger.ONE.shiftLeft(bit);
             for (int offset = -1; offset <= 1; ++offset) {
                 BigInteger n = power.add(BigInteger.valueOf(offset));
-                if (n.compareTo(MAX) <= 0) values.add(n);
-                if (n.negate().compareTo(MIN) >= 0) values.add(n.negate());
+                if (n.compareTo(MAX) <= 0)
+                    values.add(n);
+                if (n.negate().compareTo(MIN) >= 0)
+                    values.add(n.negate());
             }
         }
         return values;
@@ -139,9 +141,12 @@ class Int1088Test {
             exact(BigInteger.ZERO, v.subtractSaturated(v));
             for (int shift : shifts) {
                 exact(a.shiftRight(shift), v.shiftRight(shift));
-                BigInteger left = shift >= 1088 ? a.signum() == 0 ? BigInteger.ZERO : a.signum() < 0 ? MIN : MAX : clamp(a.shiftLeft(shift));
+                BigInteger left = shift >= 1088 ? a.signum() == 0 ? BigInteger.ZERO : a.signum() < 0 ? MIN
+                                                                                                     : MAX
+                                                : clamp(a.shiftLeft(shift));
                 exact(left, v.shiftLeftSaturated(shift));
-                if (shift != 0) exact(a.and(MASK).shiftRight(shift), v.shiftRightUnsigned(shift));
+                if (shift != 0)
+                    exact(a.and(MASK).shiftRight(shift), v.shiftRightUnsigned(shift));
             }
             for (long factor : factors) exact(clamp(a.multiply(BigInteger.valueOf(factor))), v.multiplySaturated(factor));
             exact(clamp(a.multiply(BigInteger.valueOf(13))), v.multiplySaturated(13));
@@ -167,11 +172,14 @@ class Int1088Test {
             assertEquals(v, Int1088.parseHex(hex.toUpperCase(Locale.ROOT)));
         }
         assertEquals(Int1088.ZERO, Int1088.parseDecimal("-0"));
-        assertEquals(Int1088.ONE, Int1088.parseDecimal("+" + "0".repeat(2000) + "1"));
+        assertEquals(Int1088.ONE, Int1088.parseDecimal("+"
+                                          + "0".repeat(2000) + "1"));
         for (String invalid : new String[] {null, "", "+", "-", " 1", "1 ", "1.0", "1e2", "1_0", "1-2", "--1", "１２", MAX.add(BigInteger.ONE).toString(), MIN.subtract(BigInteger.ONE).toString(), "9".repeat(5000)}) {
             assertThrows(NumberFormatException.class, () -> Int1088.parseDecimal(invalid));
         }
-        for (String invalid : new String[] {null, "", "0".repeat(271), "0".repeat(273), "g" + "0".repeat(271), "０".repeat(272)}) {
+        for (String invalid : new String[] {null, "", "0".repeat(271), "0".repeat(273), "g"
+                             + "0".repeat(271),
+                     "０".repeat(272)}) {
             assertThrows(NumberFormatException.class, () -> Int1088.parseHex(invalid));
         }
     }
@@ -184,7 +192,8 @@ class Int1088Test {
         Int1088 previous = null;
         for (BigInteger n : sorted) {
             Int1088 v = value(n);
-            if (previous != null) assertTrue(previous.compareTo(v) < 0);
+            if (previous != null)
+                assertTrue(previous.compareTo(v) < 0);
             previous = v;
             long h = 0xcbf29ce484222325L;
             for (int i = 0; i < 17; ++i) {
@@ -245,7 +254,8 @@ class Int1088Test {
         System.out.println("Int1088 double seed: 0x1088d0b1");
         for (int i = 0; i < 10000; ++i) {
             double d = Double.longBitsToDouble(random.nextLong());
-            if (Double.isFinite(d)) values.add(d);
+            if (Double.isFinite(d))
+                values.add(d);
         }
         for (double d : values) {
             BigInteger n = new BigDecimal(d).setScale(0, RoundingMode.FLOOR).toBigIntegerExact();
@@ -301,13 +311,15 @@ class Int1088Test {
             int shift = random.nextInt(1200);
             exact(x.shiftRight(shift), a.shiftRight(shift));
             exact(clamp(x.shiftLeft(shift)), a.shiftLeftSaturated(shift));
-            if (shift != 0) exact(x.and(MASK).shiftRight(shift), a.shiftRightUnsigned(shift));
+            if (shift != 0)
+                exact(x.and(MASK).shiftRight(shift), a.shiftRightUnsigned(shift));
             long factor = random.nextLong();
             exact(clamp(x.multiply(BigInteger.valueOf(factor))), a.multiplySaturated(factor));
             int divisor = 1 + random.nextInt(Integer.MAX_VALUE);
             exact(floor(x, BigInteger.valueOf(divisor)), a.floorDivideSaturated(divisor));
             assertEquals(x.remainder(BigInteger.valueOf(divisor)).intValue(), a.remainder(divisor));
-            if (y.signum() != 0) exact(clamp(floor(x, y)), a.floorDivideSaturated(b));
+            if (y.signum() != 0)
+                exact(clamp(floor(x, y)), a.floorDivideSaturated(b));
             assertEquals(Integer.signum(x.compareTo(y)), Integer.signum(a.compareTo(b)));
             assertEquals(x.toString(), a.toDecimalString());
             assertEquals(a, Int1088.parseDecimal(x.toString()));

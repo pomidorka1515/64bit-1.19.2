@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.vehicle;
 
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EntitySelector;
@@ -15,8 +16,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.Hopper;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-
-import java.util.List;
+import net.minecraft.world.phys.SectorVec3;
 
 public class MinecartHopper extends AbstractMinecartContainer implements Hopper {
     public static final int MOVE_ITEM_SPEED = 4;
@@ -63,7 +63,7 @@ public class MinecartHopper extends AbstractMinecartContainer implements Hopper 
         this.enabled = pEnabled;
     }
 
-    public net.minecraft.world.phys.SectorVec3 getExactHopperPosition() {
+    public SectorVec3 getExactHopperPosition() {
         return this.sectorPosition().add(0.0D, 0.5D, 0.0D);
     }
 

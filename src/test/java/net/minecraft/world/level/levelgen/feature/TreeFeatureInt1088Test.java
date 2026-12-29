@@ -2,6 +2,13 @@ package net.minecraft.world.level.levelgen.feature;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Predicate;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderSet;
@@ -21,16 +28,8 @@ import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvi
 import net.minecraft.world.level.levelgen.feature.trunkplacers.*;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.shapes.DiscreteVoxelShape;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import java.lang.reflect.Method;
-import java.lang.reflect.Proxy;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 class TreeFeatureInt1088Test {
     @BeforeAll
@@ -52,15 +51,14 @@ class TreeFeatureInt1088Test {
                             Proxy.newProxyInstance(
                                     LevelAccessor.class.getClassLoader(),
                                     new Class<?>[] {LevelAccessor.class},
-                                    (proxy, method, args) ->
-                                            switch (method.getName()) {
-                                                case "getBlockState" -> states.getOrDefault(args[0], Blocks.AIR.defaultBlockState());
-                                                case "setBlock" -> {
-                                                    states.put(((BlockPos) args[0]).immutable(), (BlockState) args[1]);
-                                                    yield true;
-                                                }
-                                                default -> throw new AssertionError(method.getName());
-                                            });
+                                    (proxy, method, args) -> switch (method.getName()) {
+                                        case "getBlockState" -> states.getOrDefault(args[0], Blocks.AIR.defaultBlockState());
+                                        case "setBlock" -> {
+                                            states.put(((BlockPos) args[0]).immutable(), (BlockState) args[1]);
+                                            yield true;
+                                        }
+                                        default -> throw new AssertionError(method.getName());
+                                    });
             BoundingBox box = new BoundingBox(root.getX(), 70, root.getZ(), root.getX().add(Int1088.fromLong(2L)), 70, root.getZ());
             DiscreteVoxelShape shape = updateLeaves(level, box, Set.of(root), Set.of(), Set.of(leaf));
             assertNotNull(shape);
@@ -89,7 +87,7 @@ class TreeFeatureInt1088Test {
     private static Map<BlockPos, BlockState> placeTrunk(TrunkPlacer placer, BlockPos origin) {
         TreeConfiguration config =
                 new TreeConfiguration.TreeConfigurationBuilder(
-                                BlockStateProvider.simple(Blocks.OAK_LOG), placer, BlockStateProvider.simple(Blocks.OAK_LEAVES), new FancyFoliagePlacer(ConstantInt.of(2), ConstantInt.of(4), 4), new TwoLayersFeatureSize(0, 0, 0))
+                                             BlockStateProvider.simple(Blocks.OAK_LOG), placer, BlockStateProvider.simple(Blocks.OAK_LEAVES), new FancyFoliagePlacer(ConstantInt.of(2), ConstantInt.of(4), 4), new TwoLayersFeatureSize(0, 0, 0))
                         .ignoreVines()
                         .build();
         LevelSimulatedReader level =
@@ -97,11 +95,10 @@ class TreeFeatureInt1088Test {
                         Proxy.newProxyInstance(
                                 LevelSimulatedReader.class.getClassLoader(),
                                 new Class<?>[] {LevelSimulatedReader.class},
-                                (proxy, method, args) ->
-                                        switch (method.getName()) {
-                                            case "isStateAtPosition" -> ((java.util.function.Predicate<BlockState>) args[1]).test(Blocks.AIR.defaultBlockState());
-                                            default -> throw new AssertionError(method.getName());
-                                        });
+                                (proxy, method, args) -> switch (method.getName()) {
+                                    case "isStateAtPosition" -> ((Predicate<BlockState>) args[1]).test(Blocks.AIR.defaultBlockState());
+                                    default -> throw new AssertionError(method.getName());
+                                });
         Map<BlockPos, BlockState> local = new HashMap<>();
         placer.placeTrunk(level, (pos, state) -> local.put(pos.subtract(origin), state), RandomSource.create(42L), 8, origin, config);
         assertFalse(local.isEmpty());

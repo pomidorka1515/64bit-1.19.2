@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.animal;
 
+import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -58,9 +59,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CarrotBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
-import javax.annotation.Nullable;
 
 public class Rabbit extends Animal {
     public static final double STROLL_SPEED_MOD = 0.6D;
@@ -111,7 +111,7 @@ public class Rabbit extends Animal {
         if (!this.horizontalCollision && (!this.moveControl.hasWanted() || !(this.moveControl.getWantedY() > this.getY() + 0.5D))) {
             Path path = this.navigation.getPath();
             if (path != null && !path.isDone()) {
-                net.minecraft.world.phys.SectorVec3 vec3 = path.getNextExactEntityPos(this);
+                SectorVec3 vec3 = path.getNextExactEntityPos(this);
                 if (vec3.y() > this.getY() + 0.5D) {
                     return 0.5F;
                 }
@@ -468,10 +468,10 @@ public class Rabbit extends Animal {
         }
 
         public void setWantedPosition(double pX, double pY, double pZ, double pSpeed) {
-            this.setWantedPosition(net.minecraft.world.phys.SectorVec3.fromApproximate(pX, pY, pZ), pSpeed);
+            this.setWantedPosition(SectorVec3.fromApproximate(pX, pY, pZ), pSpeed);
         }
 
-        public void setWantedPosition(net.minecraft.world.phys.SectorVec3 position, double pSpeed) {
+        public void setWantedPosition(SectorVec3 position, double pSpeed) {
             if (this.rabbit.isInWater()) {
                 pSpeed = 1.5D;
             }
@@ -529,7 +529,7 @@ public class Rabbit extends Animal {
             super.tick();
             this.rabbit
                     .getLookControl()
-                    .setLookAtExact(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(this.blockPos.getX(), 0.5D, (double) (this.blockPos.getY() + 1), this.blockPos.getZ(), 0.5D), 10.0F, (float) this.rabbit.getMaxHeadXRot());
+                    .setLookAtExact(SectorVec3.fromBlockAndFraction(this.blockPos.getX(), 0.5D, (double) (this.blockPos.getY() + 1), this.blockPos.getZ(), 0.5D), 10.0F, (float) this.rabbit.getMaxHeadXRot());
             if (this.isReachedTarget()) {
                 Level level = this.rabbit.level;
                 BlockPos blockpos = this.blockPos.above();

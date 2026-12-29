@@ -2,7 +2,6 @@ package net.minecraft.world.level.lighting;
 
 import java.util.Objects;
 import java.util.function.Supplier;
-
 import net.minecraft.core.BlockPos;
 
 /** Thread-confined level map and FIFO priority queues sharing pooled entries.
@@ -58,7 +57,8 @@ final class LightUpdateQueue<T> {
     Entry<T> get(T key) {
         int hash = this.hash(key);
         for (Entry<T> entry = this.buckets[hash & (this.buckets.length - 1)]; entry != null; entry = entry.bucketNext) {
-            if (entry.hash == hash && Objects.equals(key, entry.key)) return entry;
+            if (entry.hash == hash && Objects.equals(key, entry.key))
+                return entry;
         }
         return null;
     }
@@ -90,32 +90,43 @@ final class LightUpdateQueue<T> {
     }
 
     void enqueue(Entry<T> entry, int queue) {
-        if (entry.queue == queue) return; // Updating a pending level must not change FIFO order.
-        if (entry.queue >= 0) this.unlink(entry);
+        if (entry.queue == queue)
+            return; // Updating a pending level must not change FIFO order.
+        if (entry.queue >= 0)
+            this.unlink(entry);
         entry.queue = queue;
         entry.previous = this.last[queue];
-        if (entry.previous == null) this.first[queue] = entry;
-        else entry.previous.next = entry;
+        if (entry.previous == null)
+            this.first[queue] = entry;
+        else
+            entry.previous.next = entry;
         this.last[queue] = entry;
     }
 
     void unlink(Entry<T> entry) {
         int queue = entry.queue;
-        if (entry.previous == null) this.first[queue] = entry.next;
-        else entry.previous.next = entry.next;
-        if (entry.next == null) this.last[queue] = entry.previous;
-        else entry.next.previous = entry.previous;
+        if (entry.previous == null)
+            this.first[queue] = entry.next;
+        else
+            entry.previous.next = entry.next;
+        if (entry.next == null)
+            this.last[queue] = entry.previous;
+        else
+            entry.next.previous = entry.previous;
         entry.previous = entry.next = null;
         entry.queue = -1;
     }
 
     void remove(Entry<T> entry) {
-        if (entry.queue >= 0) this.unlink(entry);
+        if (entry.queue >= 0)
+            this.unlink(entry);
         int bucket = entry.hash & (this.buckets.length - 1);
         Entry<T> previous = null;
         for (Entry<T> current = this.buckets[bucket]; current != entry; current = current.bucketNext) previous = current;
-        if (previous == null) this.buckets[bucket] = entry.bucketNext;
-        else previous.bucketNext = entry.bucketNext;
+        if (previous == null)
+            this.buckets[bucket] = entry.bucketNext;
+        else
+            previous.bucketNext = entry.bucketNext;
         entry.bucketNext = null;
         --this.size;
     }

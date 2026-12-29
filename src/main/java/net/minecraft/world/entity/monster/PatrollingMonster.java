@@ -1,5 +1,8 @@
 package net.minecraft.world.entity.monster;
 
+import java.util.EnumSet;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -17,12 +20,8 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.EnumSet;
-import java.util.List;
-
-import javax.annotation.Nullable;
 
 public abstract class PatrollingMonster extends Monster {
     @Nullable private BlockPos patrolTarget;
@@ -166,7 +165,7 @@ public abstract class PatrollingMonster extends Monster {
                     this.mob.findPatrolTarget();
                 } else {
                     BlockPos target = this.mob.getPatrolTarget();
-                    Vec3 vec3 = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(target.getX(), 0.5D, (double) target.getY(), target.getZ(), 0.5D).relativeTo(this.mob.sectorPosition());
+                    Vec3 vec3 = SectorVec3.fromBlockAndFraction(target.getX(), 0.5D, (double) target.getY(), target.getZ(), 0.5D).relativeTo(this.mob.sectorPosition());
                     Vec3 vec32 = vec3.scale(-1.0D);
                     vec3 = vec32.yRot(90.0F).scale(0.4D).add(vec3);
                     Vec3 vec33 = vec3.normalize().scale(10.0D);

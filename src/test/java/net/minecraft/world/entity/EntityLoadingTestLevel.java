@@ -1,6 +1,8 @@
 package net.minecraft.world.entity;
 
+import java.lang.reflect.Field;
 import net.minecraft.server.level.ServerLevel;
+import sun.misc.Unsafe;
 
 /** Minimal server-side flag for NBT-only tests; no world/chunk operations are supported. */
 public final class EntityLoadingTestLevel {
@@ -8,9 +10,9 @@ public final class EntityLoadingTestLevel {
 
     public static ServerLevel create() {
         try {
-            java.lang.reflect.Field field = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+            Field field = Unsafe.class.getDeclaredField("theUnsafe");
             field.setAccessible(true);
-            return (ServerLevel) ((sun.misc.Unsafe) field.get(null)).allocateInstance(ServerLevel.class);
+            return (ServerLevel) ((Unsafe) field.get(null)).allocateInstance(ServerLevel.class);
         } catch (ReflectiveOperationException exception) {
             throw new AssertionError(exception);
         }

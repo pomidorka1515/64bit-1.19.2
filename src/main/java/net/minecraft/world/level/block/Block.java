@@ -5,15 +5,18 @@ import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.logging.LogUtils;
-
 import it.unimi.dsi.fastutil.longs.Long2ByteLinkedOpenHashMap;
-
+import java.util.List;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.IdMapper;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
@@ -26,6 +29,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
@@ -56,18 +60,15 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.SectorAABB;
+import net.minecraft.world.phys.SectorPhysicsOrigin;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
 import org.slf4j.Logger;
-
-import java.util.List;
-import java.util.function.Function;
-import java.util.function.Supplier;
-
-import javax.annotation.Nullable;
 
 public class Block extends BlockBehaviour implements ItemLike {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -152,11 +153,11 @@ public class Block extends BlockBehaviour implements ItemLike {
         } else {
             // Keep the new collision volume in the block's local frame. Absolute
             // doubles can lose entire blocks here, including the teleport's X/Z.
-            net.minecraft.world.phys.SectorPhysicsOrigin origin = new net.minecraft.world.phys.SectorPhysicsOrigin(pPos.getX(), pPos.getY(), pPos.getZ());
-            net.minecraft.world.phys.AABB bounds = voxelshape.bounds();
-            net.minecraft.world.phys.SectorAABB exactBounds =
-                    new net.minecraft.world.phys.SectorAABB(pPos.getX(), bounds.minX, (double) pPos.getY() + bounds.minY, pPos.getZ(), bounds.minZ, pPos.getX(), bounds.maxX, (double) pPos.getY() + bounds.maxY, pPos.getZ(), bounds.maxZ);
-            for (Entity entity : pLevel.getSectorEntities(null, exactBounds, bounds, origin, net.minecraft.world.entity.EntitySelector.NO_SPECTATORS)) {
+            SectorPhysicsOrigin origin = new SectorPhysicsOrigin(pPos.getX(), pPos.getY(), pPos.getZ());
+            AABB bounds = voxelshape.bounds();
+            SectorAABB exactBounds =
+                    new SectorAABB(pPos.getX(), bounds.minX, (double) pPos.getY() + bounds.minY, pPos.getZ(), bounds.minZ, pPos.getX(), bounds.maxX, (double) pPos.getY() + bounds.maxY, pPos.getZ(), bounds.maxZ);
+            for (Entity entity : pLevel.getSectorEntities(null, exactBounds, bounds, origin, EntitySelector.NO_SPECTATORS)) {
                 double d0 = Shapes.collide(Direction.Axis.Y, entity.getSectorBoundingBox().toLocalAABB(origin).move(0.0D, 1.0D, 0.0D), List.of(voxelshape), -1.0D);
                 entity.teleportTo(entity.sectorPosition().add(0.0D, 1.0D + d0, 0.0D));
             }
@@ -273,7 +274,7 @@ public class Block extends BlockBehaviour implements ItemLike {
         for (int i = 1; i < 16; ++i) {
             if ((x ? pos.xLimb(i) : pos.zLimb(i)) != (minimum ? 0L : -1L)) return false;
         }
-        return (x ? pos.xLimb(16) : pos.zLimb(16)) == (minimum ? net.minecraft.core.Int1088.MIN.limb(16) : net.minecraft.core.Int1088.MAX.limb(16));
+        return (x ? pos.xLimb(16) : pos.zLimb(16)) == (minimum ? Int1088.MIN.limb(16) : Int1088.MAX.limb(16));
     }
 
     public static boolean canSupportRigidBlock(BlockGetter pLevel, BlockPos pPos) {
@@ -365,8 +366,8 @@ public class Block extends BlockBehaviour implements ItemLike {
 
     public static void popResource(Level pLevel, BlockPos pPos, ItemStack pStack) {
         float f = EntityType.ITEM.getHeight() / 2.0F;
-        net.minecraft.world.phys.SectorVec3 position =
-                net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(
+        SectorVec3 position =
+                SectorVec3.fromBlockAndFraction(
                         pPos.getX(),
                         0.5D + Mth.nextDouble(pLevel.random, -0.25D, 0.25D),
                         (double) pPos.getY() + 0.5D + Mth.nextDouble(pLevel.random, -0.25D, 0.25D) - (double) f,
@@ -387,7 +388,7 @@ public class Block extends BlockBehaviour implements ItemLike {
         double d3 = i == 0 ? Mth.nextDouble(pLevel.random, -0.1D, 0.1D) : (double) i * 0.1D;
         double d4 = j == 0 ? Mth.nextDouble(pLevel.random, 0.0D, 0.1D) : (double) j * 0.1D + 0.1D;
         double d5 = k == 0 ? Mth.nextDouble(pLevel.random, -0.1D, 0.1D) : (double) k * 0.1D;
-        net.minecraft.world.phys.SectorVec3 position = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), offsetX, (double) pPos.getY() + offsetY, pPos.getZ(), offsetZ);
+        SectorVec3 position = SectorVec3.fromBlockAndFraction(pPos.getX(), offsetX, (double) pPos.getY() + offsetY, pPos.getZ(), offsetZ);
         popResource(pLevel, () -> new ItemEntity(pLevel, position, pStack, d3, d4, d5), pStack);
     }
 

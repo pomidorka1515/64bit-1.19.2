@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.ChunkPos;
-
 import org.junit.jupiter.api.Test;
 
 class ClientChunkIdentityTest {

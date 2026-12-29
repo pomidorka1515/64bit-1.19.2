@@ -2,9 +2,13 @@ package net.minecraft.world.level.levelgen;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
-
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import javax.annotation.Nullable;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Int1088Math;
+import net.minecraft.core.Int1088Scratch;
 import net.minecraft.core.QuartPos;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.util.Mth;
@@ -16,12 +20,6 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.material.MaterialRuleList;
 import net.minecraft.world.level.levelgen.synth.FarlandsMode;
-
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import javax.annotation.Nullable;
 
 public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunction.FunctionContext {
     private final NoiseSettings noiseSettings;
@@ -779,7 +777,7 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
                 // Both block coordinates fit long: their quart difference fits in 63 bits.
                 return quart - first.limb(0);
             }
-            try (net.minecraft.core.Int1088Scratch scratch = net.minecraft.core.Int1088Scratch.acquire()) {
+            try (Int1088Scratch scratch = Int1088Scratch.acquire()) {
                 int length = x ? context.blockXLimbCount() : context.blockZLimbCount();
                 long[] limbs = scratch.limbs();
                 for (int i = 0; i < length; ++i) limbs[i] = x ? context.blockXLimb(i) : context.blockZLimb(i);

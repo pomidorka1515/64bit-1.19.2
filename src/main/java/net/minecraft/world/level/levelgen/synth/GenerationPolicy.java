@@ -5,7 +5,6 @@ import net.minecraft.world.level.WorldBounds;
 
 /** Sampling policies read only the captured world-owned configuration. */
 public class GenerationPolicy {
-
     protected GenerationPolicy() {}
 
     /** Returns whether the original 32-bit Far Lands arithmetic is active globally. */

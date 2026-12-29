@@ -3,9 +3,21 @@ package net.minecraft.gametest.framework;
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
-
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.commands.arguments.blocks.BlockInput;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
 import net.minecraft.core.Vec3i;
 import net.minecraft.data.CachedOutput;
@@ -33,23 +45,8 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-
 import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
-
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.Reader;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
-
-import javax.annotation.Nullable;
 
 public class StructureUtils {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -147,7 +144,7 @@ public class StructureUtils {
         if (p_127886_ == Rotation.NONE) {
             blockpos = p_127885_;
         } else if (p_127886_ == Rotation.CLOCKWISE_90) {
-            blockpos = p_127885_.offset(vec3i.getZ().subtractSaturated(net.minecraft.core.Int1088.ONE), 0, net.minecraft.core.Int1088.ZERO);
+            blockpos = p_127885_.offset(vec3i.getZ().subtractSaturated(Int1088.ONE), 0, Int1088.ZERO);
         } else if (p_127886_ == Rotation.CLOCKWISE_180) {
             blockpos = p_127885_.offset(WorldBounds.subtractBlockOffset(vec3i.getX(), 1), 0, WorldBounds.subtractBlockOffset(vec3i.getZ(), 1));
         } else {
@@ -155,7 +152,7 @@ public class StructureUtils {
                 throw new IllegalArgumentException("Invalid rotation: " + p_127886_);
             }
 
-            blockpos = p_127885_.offset(net.minecraft.core.Int1088.ZERO, 0, vec3i.getX().subtractSaturated(net.minecraft.core.Int1088.ONE));
+            blockpos = p_127885_.offset(Int1088.ZERO, 0, vec3i.getX().subtractSaturated(Int1088.ONE));
         }
 
         forceLoadChunks(p_127885_, p_127888_);
@@ -171,8 +168,8 @@ public class StructureUtils {
 
         for (int i = -1; i < 4; ++i) {
             for (int j = -1; j < 4; ++j) {
-                net.minecraft.core.Int1088 k = WorldBounds.addBlockOffset(chunkpos.x(), i);
-                net.minecraft.core.Int1088 l = WorldBounds.addBlockOffset(chunkpos.z(), j);
+                Int1088 k = WorldBounds.addBlockOffset(chunkpos.x(), i);
+                Int1088 l = WorldBounds.addBlockOffset(chunkpos.z(), j);
                 pServerLevel.setChunkForced(k, l, true);
             }
         }
@@ -208,8 +205,8 @@ public class StructureUtils {
         BlockPos blockpos = pPos.offset(pOffset).offset(-1, -1, -1);
         BlockPos blockpos1 = StructureTemplate.transform(blockpos, Mirror.NONE, pRotation, pPos);
         BoundingBox boundingbox = BoundingBox.fromCorners(pPos, blockpos1);
-        net.minecraft.core.Int1088 i = boundingbox.minX();
-        net.minecraft.core.Int1088 j = boundingbox.minZ();
+        Int1088 i = boundingbox.minX();
+        Int1088 j = boundingbox.minZ();
         return boundingbox.move(pPos.getX().subtractSaturated(i), 0, pPos.getZ().subtractSaturated(j));
     }
 

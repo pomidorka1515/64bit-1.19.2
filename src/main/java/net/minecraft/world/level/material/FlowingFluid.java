@@ -2,14 +2,14 @@ package net.minecraft.world.level.material;
 
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Pair;
-
 import it.unimi.dsi.fastutil.objects.Object2ByteLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.shorts.Short2BooleanMap;
 import it.unimi.dsi.fastutil.shorts.Short2BooleanOpenHashMap;
 import it.unimi.dsi.fastutil.shorts.Short2ObjectMap;
 import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
-
+import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.BlockGetter;
@@ -29,8 +29,6 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
-import java.util.Map;
 
 public abstract class FlowingFluid extends Fluid {
     public static final BooleanProperty FALLING = BlockStateProperties.FALLING;
@@ -157,7 +155,7 @@ public abstract class FlowingFluid extends Fluid {
     }
 
     protected void spread(LevelAccessor pLevel, BlockPos pPos, FluidState pState) {
-        try (net.minecraft.core.BlockPosScratch scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
             this.spread(pLevel, pPos, pState, scratch.pos());
         }
     }
@@ -180,7 +178,7 @@ public abstract class FlowingFluid extends Fluid {
     }
 
     private void spreadToSides(LevelAccessor pLevel, BlockPos pPos, FluidState pFluidState, BlockState pBlockState) {
-        try (net.minecraft.core.BlockPosScratch scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
             this.spreadToSides(pLevel, pPos, pFluidState, pBlockState, scratch.pos());
         }
     }
@@ -320,7 +318,7 @@ public abstract class FlowingFluid extends Fluid {
 
     protected int getSlopeDistance(LevelReader p_76027_, BlockPos p_76028_, int p_76029_, Direction p_76030_, BlockState p_76031_, BlockPos p_76032_, Short2ObjectMap<Pair<BlockState, FluidState>> p_76033_, Short2BooleanMap p_76034_) {
         // Each recursive level owns distinct cursors; the parent position stays stable.
-        try (net.minecraft.core.BlockPosScratch neighbor = net.minecraft.core.BlockPosScratch.acquire(); net.minecraft.core.BlockPosScratch below = net.minecraft.core.BlockPosScratch.acquire()) {
+        try (BlockPosScratch neighbor = BlockPosScratch.acquire(); BlockPosScratch below = BlockPosScratch.acquire()) {
             return this.getSlopeDistance(p_76027_, p_76028_, p_76029_, p_76030_, p_76031_, p_76032_, p_76033_, p_76034_, neighbor.pos(), below.pos());
         }
     }
@@ -386,7 +384,7 @@ public abstract class FlowingFluid extends Fluid {
     protected abstract int getSlopeFindDistance(LevelReader pLevel);
 
     private int sourceNeighborCount(LevelReader pLevel, BlockPos pPos) {
-        try (net.minecraft.core.BlockPosScratch scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
             int i = 0;
 
             for (Direction direction : Direction.Plane.HORIZONTAL) {
@@ -402,7 +400,7 @@ public abstract class FlowingFluid extends Fluid {
     }
 
     protected Map<Direction, FluidState> getSpread(LevelReader pLevel, BlockPos pPos, BlockState pState) {
-        try (net.minecraft.core.BlockPosScratch neighbor = net.minecraft.core.BlockPosScratch.acquire(); net.minecraft.core.BlockPosScratch below = net.minecraft.core.BlockPosScratch.acquire()) {
+        try (BlockPosScratch neighbor = BlockPosScratch.acquire(); BlockPosScratch below = BlockPosScratch.acquire()) {
             return this.getSpread(pLevel, pPos, pState, neighbor.pos(), below.pos());
         }
     }

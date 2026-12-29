@@ -16,7 +16,8 @@ public final class NoiseVertexPerformanceProbe {
                 }
                 long old = ClientHotspotPerformanceProbe.measure("vertices bits=" + bits + " independent", () -> hash(splits, false));
                 long next = ClientHotspotPerformanceProbe.measure("vertices bits=" + bits + " paired", () -> hash(splits, true));
-                if (old != next) throw new AssertionError("Vertex checksum mismatch");
+                if (old != next)
+                    throw new AssertionError("Vertex checksum mismatch");
             }
         }
     }

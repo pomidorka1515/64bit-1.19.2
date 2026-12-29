@@ -8,7 +8,6 @@ import net.minecraft.world.level.levelgen.synth.GenerationContext;
 import net.minecraft.world.level.levelgen.synth.GenerationPolicy;
 import net.minecraft.world.level.levelgen.synth.GeneratorConfig;
 import net.minecraft.world.level.levelgen.synth.GeneratorMode;
-
 import org.junit.jupiter.api.Test;
 
 class ContextCoordinatesTest {
@@ -36,7 +35,8 @@ class ContextCoordinatesTest {
                 try (GenerationContext ignored = GenerationContext.open(new GeneratorConfig(mode, precision))) {
                     assertEquals(ContextCoordinates.toDouble(value), ContextCoordinates.toDouble(words, 1, 17));
                     assertEquals(ContextCoordinates.scaled(value, .125, .25), ContextCoordinates.scaled(words, 1, 17, .125, .25));
-                    if (precision == CoordinatePrecision.PRECISE) assertEquals(ContextCoordinates.toDouble(value) * .125 + .25, ContextCoordinates.scaled(value, .125, .25));
+                    if (precision == CoordinatePrecision.PRECISE)
+                        assertEquals(ContextCoordinates.toDouble(value) * .125 + .25, ContextCoordinates.scaled(value, .125, .25));
                 }
             }
         Int1088 copied = ContextCoordinates.copy(words, 1, 17);

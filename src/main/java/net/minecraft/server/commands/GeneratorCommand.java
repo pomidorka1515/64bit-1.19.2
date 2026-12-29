@@ -1,7 +1,10 @@
 package net.minecraft.server.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
-
+import com.mojang.logging.LogUtils;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -9,10 +12,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.levelgen.synth.CoordinatePrecision;
 import net.minecraft.world.level.levelgen.synth.GeneratorConfig;
 import net.minecraft.world.level.levelgen.synth.GeneratorMode;
-
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 public final class GeneratorCommand {
     private static final Map<Requester, Change> PENDING = new ConcurrentHashMap<>();
@@ -31,11 +30,11 @@ public final class GeneratorCommand {
                                     .sendSuccess(
                                             Component.literal(
                                                     "Generator modes:\n"
-                                                        + "32bit: original 32-bit arithmetic with Far Lands; terrain stops at ~16.8 billion blocks.\n"
-                                                        + "32bit-stable-shifts: 32-bit Far Lands with exact shift_x/z sampling in both stacks; other noise limits remain.\n"
-                                                        + "64bit: 64-bit arithmetic with Far Lands; terrain stops at ~16.8 billion × 2^32 blocks.\n"
-                                                        + "64bit-stable-shifts: 64-bit Far Lands with only shift_x/z overflow patched in both stacks; other noise limits remain.\n"
-                                                        + "64bit-patched: patched arithmetic without Far Lands."),
+                                                    + "32bit: original 32-bit arithmetic with Far Lands; terrain stops at ~16.8 billion blocks.\n"
+                                                    + "32bit-stable-shifts: 32-bit Far Lands with exact shift_x/z sampling in both stacks; other noise limits remain.\n"
+                                                    + "64bit: 64-bit arithmetic with Far Lands; terrain stops at ~16.8 billion × 2^32 blocks.\n"
+                                                    + "64bit-stable-shifts: 64-bit Far Lands with only shift_x/z overflow patched in both stacks; other noise limits remain.\n"
+                                                    + "64bit-patched: patched arithmetic without Far Lands."),
                                             false);
                             return 1;
                         }));
@@ -74,7 +73,7 @@ public final class GeneratorCommand {
             source.getServer().saveWorldData();
         } catch (RuntimeException exception) {
             data.setGeneratorConfig(previous);
-            com.mojang.logging.LogUtils.getLogger().error("Could not save generator settings", exception);
+            LogUtils.getLogger().error("Could not save generator settings", exception);
             source.sendFailure(Component.literal("Could not save generator settings."));
             return 0;
         }

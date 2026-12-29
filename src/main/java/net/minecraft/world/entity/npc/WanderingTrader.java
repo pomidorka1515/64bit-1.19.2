@@ -1,5 +1,7 @@
 package net.minecraft.world.entity.npc;
 
+import java.util.EnumSet;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -40,11 +42,8 @@ import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.EnumSet;
-
-import javax.annotation.Nullable;
 
 public class WanderingTrader extends AbstractVillager {
     private static final int NUMBER_OF_TRADE_OFFERS = 5;
@@ -250,7 +249,7 @@ public class WanderingTrader extends AbstractVillager {
             BlockPos blockpos = this.trader.getWanderTarget();
             if (blockpos != null && WanderingTrader.this.navigation.isDone()) {
                 if (this.isTooFarAway(blockpos, 10.0D)) {
-                    Vec3 vec3 = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.0D, (double) blockpos.getY(), blockpos.getZ(), 0.0D).relativeTo(this.trader.sectorPosition()).normalize().scale(10.0D);
+                    Vec3 vec3 = SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.0D, (double) blockpos.getY(), blockpos.getZ(), 0.0D).relativeTo(this.trader.sectorPosition()).normalize().scale(10.0D);
                     WanderingTrader.this.navigation.moveTo(this.trader.sectorPosition().add(vec3.x, vec3.y, vec3.z), this.speedModifier);
                 } else {
                     WanderingTrader.this.navigation.moveTo(blockpos, this.speedModifier);

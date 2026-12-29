@@ -1,7 +1,8 @@
 package net.minecraft.world.level.block.entity;
 
 import com.mojang.logging.LogUtils;
-
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,13 +29,9 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.EndGatewayConfiguration;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
 import org.slf4j.Logger;
-
-import java.util.List;
-
-import javax.annotation.Nullable;
 
 public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -182,7 +179,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
                 }
 
                 entity.setPortalCooldown();
-                entity.teleportToWithTicket(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos1.getX(), 0.5D, blockpos1.getY(), blockpos1.getZ(), 0.5D));
+                entity.teleportToWithTicket(SectorVec3.fromBlockAndFraction(blockpos1.getX(), 0.5D, blockpos1.getY(), blockpos1.getZ(), 0.5D));
             }
 
             triggerCooldown(pLevel, pPos, pState, pBlockEntity);
@@ -196,7 +193,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
     }
 
     private static BlockPos findOrCreateValidTeleportPos(ServerLevel pLevel, BlockPos pPos) {
-        net.minecraft.world.phys.SectorVec3 vec3 = findExitPortalXZPosTentative(pLevel, pPos);
+        SectorVec3 vec3 = findExitPortalXZPosTentative(pLevel, pPos);
         LevelChunk levelchunk = getChunk(pLevel, vec3);
         BlockPos blockpos = findValidSpawnInChunk(levelchunk);
         if (blockpos == null) {
@@ -210,11 +207,11 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
         return findTallestBlock(pLevel, blockpos, 16, true);
     }
 
-    private static net.minecraft.world.phys.SectorVec3 findExitPortalXZPosTentative(ServerLevel pLevel, BlockPos pPos) {
+    private static SectorVec3 findExitPortalXZPosTentative(ServerLevel pLevel, BlockPos pPos) {
         // Only a direction toward the origin is needed; the destination remains local to spawn.
         Vec3 vec3 = exitSearchDirection(pPos);
         int i = 1024;
-        net.minecraft.world.phys.SectorVec3 vec31 = net.minecraft.world.phys.SectorVec3.fromApproximate(vec3.scale(1024.0D));
+        SectorVec3 vec31 = SectorVec3.fromApproximate(vec3.scale(1024.0D));
 
         for (int j = 16; !isChunkEmpty(pLevel, vec31) && j-- > 0; vec31 = vec31.add(vec3.x * -16.0D, 0.0D, vec3.z * -16.0D)) {
             LOGGER.debug("Skipping backwards past nonempty chunk at {}", (Object) vec31);
@@ -235,7 +232,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
         return new Vec3(x.shiftRight(shift).toDoubleRounded(), 0.0D, z.shiftRight(shift).toDoubleRounded()).normalize();
     }
 
-    private static boolean isChunkEmpty(ServerLevel pLevel, net.minecraft.world.phys.SectorVec3 pPos) {
+    private static boolean isChunkEmpty(ServerLevel pLevel, SectorVec3 pPos) {
         return getChunk(pLevel, pPos).getHighestSectionPosition() <= pLevel.getMinBuildHeight();
     }
 
@@ -260,7 +257,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
         return blockpos == null ? pPos : blockpos;
     }
 
-    private static LevelChunk getChunk(Level pLevel, net.minecraft.world.phys.SectorVec3 pPos) {
+    private static LevelChunk getChunk(Level pLevel, SectorVec3 pPos) {
         return pLevel.getChunk(pPos.blockX().shiftRight(4), pPos.blockZ().shiftRight(4));
     }
 

@@ -1,6 +1,8 @@
 package net.minecraft.world.level.chunk;
 
+import java.util.function.Predicate;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
@@ -12,8 +14,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
-
-import java.util.function.Predicate;
 
 public class LevelChunkSection {
     public static final int SECTION_WIDTH = 16;
@@ -184,11 +184,11 @@ public class LevelChunkSection {
         return this.biomes.get(pX, pY, pZ);
     }
 
-    public void fillBiomesFromNoise(BiomeResolver pResolver, Climate.Sampler pSampler, net.minecraft.core.Int1088 pX, net.minecraft.core.Int1088 pZ) {
+    public void fillBiomesFromNoise(BiomeResolver pResolver, Climate.Sampler pSampler, Int1088 pX, Int1088 pZ) {
         PalettedContainer<Holder<Biome>> palettedcontainer = this.biomes.recreate();
         int i = QuartPos.fromBlock(this.bottomBlockY());
-        net.minecraft.core.Int1088[] xs = new net.minecraft.core.Int1088[4];
-        net.minecraft.core.Int1088[] zs = new net.minecraft.core.Int1088[4];
+        Int1088[] xs = new Int1088[4];
+        Int1088[] zs = new Int1088[4];
         for (int offset = 0; offset < 4; ++offset) {
             xs[offset] = pX.addSaturated(offset);
             zs[offset] = pZ.addSaturated(offset);

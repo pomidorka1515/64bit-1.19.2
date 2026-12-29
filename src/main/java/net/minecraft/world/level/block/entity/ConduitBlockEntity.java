@@ -1,7 +1,9 @@
 package net.minecraft.world.level.block.entity;
 
 import com.google.common.collect.Lists;
-
+import java.util.List;
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -19,17 +21,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.List;
-import java.util.UUID;
-
-import javax.annotation.Nullable;
 
 public class ConduitBlockEntity extends BlockEntity {
     private static final int BLOCK_REFRESH_RATE = 2;
@@ -247,9 +245,9 @@ public class ConduitBlockEntity extends BlockEntity {
         for (BlockPos blockpos : pPositions) {
             if (randomsource.nextInt(50) == 0) {
                 BlockPos blockpos1 = blockpos.subtract(pPos);
-                float f = -0.5F + randomsource.nextFloat() + (float) net.minecraft.world.level.WorldBounds.signedDifference(blockpos.getX(), pPos.getX());
+                float f = -0.5F + randomsource.nextFloat() + (float) WorldBounds.signedDifference(blockpos.getX(), pPos.getX());
                 float f1 = -2.0F + randomsource.nextFloat() + (float) blockpos1.getY();
-                float f2 = -0.5F + randomsource.nextFloat() + (float) net.minecraft.world.level.WorldBounds.signedDifference(blockpos.getZ(), pPos.getZ());
+                float f2 = -0.5F + randomsource.nextFloat() + (float) WorldBounds.signedDifference(blockpos.getZ(), pPos.getZ());
                 pLevel.addParticle(ParticleTypes.NAUTILUS, particleOrigin, (double) f, (double) f1, (double) f2);
             }
         }

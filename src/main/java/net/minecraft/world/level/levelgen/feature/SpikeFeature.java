@@ -6,11 +6,13 @@ import com.google.common.cache.LoadingCache;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
 import it.unimi.dsi.fastutil.ints.IntArrayList;
-
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.IntStream;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -24,10 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.feature.configurations.SpikeConfiguration;
 import net.minecraft.world.phys.AABB;
-
-import java.util.List;
-import java.util.concurrent.TimeUnit;
-import java.util.stream.IntStream;
+import net.minecraft.world.phys.SectorVec3;
 
 public class SpikeFeature extends Feature<SpikeConfiguration> {
     public static final int NUMBER_OF_SPIKES = 10;
@@ -107,7 +106,7 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
         endcrystal.setBeamTarget(pConfig.getCrystalBeamTarget());
         endcrystal.setInvulnerable(pConfig.isCrystalInvulnerable());
         endcrystal.moveTo(
-                net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(net.minecraft.core.Int1088.fromLong(pSpike.getCenterX()), 0.5D, (double) (pSpike.getHeight() + 1), net.minecraft.core.Int1088.fromLong(pSpike.getCenterZ()), 0.5D),
+                SectorVec3.fromBlockAndFraction(Int1088.fromLong(pSpike.getCenterX()), 0.5D, (double) (pSpike.getHeight() + 1), Int1088.fromLong(pSpike.getCenterZ()), 0.5D),
                 pRandom.nextFloat() * 360.0F,
                 0.0F);
         pLevel.addFreshEntity(endcrystal);
@@ -167,8 +166,8 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
         }
 
         public boolean isCenterWithinChunk(BlockPos pPos) {
-            return SectionPos.blockToSectionCoord(pPos.getX()).equals(net.minecraft.core.Int1088.fromLong(SectionPos.blockToSectionCoord(this.centerX)))
-                    && SectionPos.blockToSectionCoord(pPos.getZ()).equals(net.minecraft.core.Int1088.fromLong(SectionPos.blockToSectionCoord(this.centerZ)));
+            return SectionPos.blockToSectionCoord(pPos.getX()).equals(Int1088.fromLong(SectionPos.blockToSectionCoord(this.centerX)))
+                    && SectionPos.blockToSectionCoord(pPos.getZ()).equals(Int1088.fromLong(SectionPos.blockToSectionCoord(this.centerZ)));
         }
 
         public int getCenterX() {

@@ -1,8 +1,13 @@
 package net.minecraft.world.entity.monster;
 
+import java.util.Comparator;
+import java.util.EnumSet;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -36,12 +41,6 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.Comparator;
-import java.util.EnumSet;
-import java.util.List;
-
-import javax.annotation.Nullable;
 
 public class Phantom extends FlyingMob implements Enemy {
     public static final float FLAP_DEGREES_PER_TICK = 7.448451F;
@@ -150,7 +149,7 @@ public class Phantom extends FlyingMob implements Enemy {
     public void readAdditionalSaveData(CompoundTag pCompound) {
         super.readAdditionalSaveData(pCompound);
         if (pCompound.contains("AX") || pCompound.contains("AY") || pCompound.contains("AZ")) {
-            this.anchorPoint = new BlockPos(net.minecraft.nbt.NbtUtils.readInt1088(pCompound, "AX"), pCompound.getInt("AY"), net.minecraft.nbt.NbtUtils.readInt1088(pCompound, "AZ"));
+            this.anchorPoint = new BlockPos(NbtUtils.readInt1088(pCompound, "AX"), pCompound.getInt("AY"), NbtUtils.readInt1088(pCompound, "AZ"));
         }
 
         this.setPhantomSize(pCompound.getInt("Size"));
@@ -158,9 +157,9 @@ public class Phantom extends FlyingMob implements Enemy {
 
     public void addAdditionalSaveData(CompoundTag pCompound) {
         super.addAdditionalSaveData(pCompound);
-        net.minecraft.nbt.NbtUtils.writeInt1088(pCompound, "AX", this.anchorPoint.getX());
+        NbtUtils.writeInt1088(pCompound, "AX", this.anchorPoint.getX());
         pCompound.putInt("AY", this.anchorPoint.getY());
-        net.minecraft.nbt.NbtUtils.writeInt1088(pCompound, "AZ", this.anchorPoint.getZ());
+        NbtUtils.writeInt1088(pCompound, "AZ", this.anchorPoint.getZ());
         pCompound.putInt("Size", this.getPhantomSize());
     }
 

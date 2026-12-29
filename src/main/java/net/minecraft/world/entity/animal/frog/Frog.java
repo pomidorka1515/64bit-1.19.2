@@ -2,10 +2,14 @@ package net.minecraft.world.entity.animal.frog;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Dynamic;
-
+import java.util.Objects;
+import java.util.Optional;
+import java.util.OptionalInt;
+import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.DebugPackets;
@@ -66,12 +70,6 @@ import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.phys.SectorAABB;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.Objects;
-import java.util.Optional;
-import java.util.OptionalInt;
-
-import javax.annotation.Nullable;
 
 public class Frog extends Animal {
     public static final Ingredient TEMPTATION_ITEM = Ingredient.of(Items.SLIME_BALL);
@@ -395,7 +393,7 @@ public class Frog extends Animal {
             return this.getStartNode(new BlockPos(box.minBlockXForRange(), Mth.floor(this.mob.exactBoundingBox().minY), box.minBlockZForRange()));
         }
 
-        public BlockPathTypes getBlockPathType(BlockGetter p_218551_, net.minecraft.core.Int1088 p_218552_, int p_218553_, net.minecraft.core.Int1088 p_218554_) {
+        public BlockPathTypes getBlockPathType(BlockGetter p_218551_, Int1088 p_218552_, int p_218553_, Int1088 p_218554_) {
             this.belowPos.set(p_218552_, p_218553_ - 1, p_218554_);
             BlockState blockstate = p_218551_.getBlockState(this.belowPos);
             return blockstate.is(BlockTags.FROG_PREFER_JUMP_TO) ? BlockPathTypes.OPEN : super.getBlockPathType(p_218551_, p_218552_, p_218553_, p_218554_);

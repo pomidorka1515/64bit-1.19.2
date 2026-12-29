@@ -1,7 +1,6 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
-
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -9,6 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.SectorVec3;
 
 public class ItemInteractWithBlockTrigger extends SimpleCriterionTrigger<ItemInteractWithBlockTrigger.TriggerInstance> {
     final ResourceLocation id;
@@ -55,7 +55,7 @@ public class ItemInteractWithBlockTrigger extends SimpleCriterionTrigger<ItemInt
         }
 
         public boolean matches(BlockState pState, ServerLevel pLevel, BlockPos pPos, ItemStack pStack) {
-            return !this.location.matches(pLevel, net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, pPos.getY() + 0.5D, pPos.getZ(), 0.5D)) ? false : this.item.matches(pStack);
+            return !this.location.matches(pLevel, SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, pPos.getY() + 0.5D, pPos.getZ(), 0.5D)) ? false : this.item.matches(pStack);
         }
 
         public JsonObject serializeToJson(SerializationContext pConditions) {

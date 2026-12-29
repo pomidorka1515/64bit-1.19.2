@@ -25,8 +25,10 @@ public final class GenerationContext implements AutoCloseable {
     /** Allocation-free scope for hot paths. Restore the returned raw value in finally; null represents an absent binding, not an explicitly installed default. */
     public static GeneratorConfig swap(GeneratorConfig config) {
         GeneratorConfig previous = CURRENT.get();
-        if (config == null) CURRENT.remove();
-        else CURRENT.set(config);
+        if (config == null)
+            CURRENT.remove();
+        else
+            CURRENT.set(config);
         return previous;
     }
 
@@ -46,17 +48,18 @@ public final class GenerationContext implements AutoCloseable {
 
     public static Executor capture(Executor executor) {
         GeneratorConfig config = current();
-        return task ->
-                executor.execute(() -> {
-                    try (GenerationContext ignored = open(config)) {
-                        task.run();
-                    }
-                });
+        return task -> executor.execute(() -> {
+            try (GenerationContext ignored = open(config)) {
+                task.run();
+            }
+        });
     }
 
     @Override
     public void close() {
-        if (this.previous == null) CURRENT.remove();
-        else CURRENT.set(this.previous);
+        if (this.previous == null)
+            CURRENT.remove();
+        else
+            CURRENT.set(this.previous);
     }
 }

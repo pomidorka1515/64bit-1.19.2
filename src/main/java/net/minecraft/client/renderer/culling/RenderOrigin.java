@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.culling;
 
+import java.lang.ref.WeakReference;
+import java.util.WeakHashMap;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.phys.SectorVec3;
@@ -14,7 +16,7 @@ public final class RenderOrigin {
     private final Int1088 z;
     // View-ring slots retain live tiles. Old tiles must not accumulate as the
     // camera travels; the weak key is kept alive only by the tile itself.
-    private final java.util.WeakHashMap<TileKey, java.lang.ref.WeakReference<Tile>> tiles = new java.util.WeakHashMap<>();
+    private final WeakHashMap<TileKey, WeakReference<Tile>> tiles = new WeakHashMap<>();
 
     private record TileKey(int x, int y, int z) {}
 
@@ -37,16 +39,17 @@ public final class RenderOrigin {
     Tile tile(long x, int y, long z) {
         // Only cache nearby sections. Distant/overflowed bounds use exact culling.
         long span = WorldBounds.MAX_SAFE_LOCAL_SPAN;
-        if (x < -span || x > span || z < -span || z > span) return null;
+        if (x < -span || x > span || z < -span || z > span)
+            return null;
         int tx = (int) x & -128;
         int ty = y & -128;
         int tz = (int) z & -128;
         TileKey key = new TileKey(tx, ty, tz);
-        java.lang.ref.WeakReference<Tile> reference = this.tiles.get(key);
+        WeakReference<Tile> reference = this.tiles.get(key);
         Tile tile = reference == null ? null : reference.get();
         if (tile == null) {
             tile = new Tile(key);
-            this.tiles.put(key, new java.lang.ref.WeakReference<>(tile));
+            this.tiles.put(key, new WeakReference<>(tile));
         }
         return tile;
     }

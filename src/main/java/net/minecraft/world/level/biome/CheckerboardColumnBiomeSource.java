@@ -2,9 +2,9 @@ package net.minecraft.world.level.biome;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.Int1088;
 
 public class CheckerboardColumnBiomeSource extends BiomeSource {
     public static final Codec<CheckerboardColumnBiomeSource> CODEC =
@@ -42,9 +42,9 @@ public class CheckerboardColumnBiomeSource extends BiomeSource {
         return this.allowedBiomes.get(Math.floorMod((pX >> this.bitShift) + (pZ >> this.bitShift), this.allowedBiomes.size()));
     }
 
-    public Holder<Biome> getNoiseBiome(net.minecraft.core.Int1088 x, int y, net.minecraft.core.Int1088 z, Climate.Sampler sampler) {
+    public Holder<Biome> getNoiseBiome(Int1088 x, int y, Int1088 z, Climate.Sampler sampler) {
         if (x.fitsLong() && z.fitsLong()) return getNoiseBiome(x.lowLimb(), y, z.lowLimb(), sampler);
-        net.minecraft.core.Int1088 a = x.shiftRight(this.bitShift), b = z.shiftRight(this.bitShift);
+        Int1088 a = x.shiftRight(this.bitShift), b = z.shiftRight(this.bitShift);
         int size = this.allowedBiomes.size();
         long sum = (long) a.remainder(size) + b.remainder(size);
         return this.allowedBiomes.get((int) Math.floorMod(sum, (long) size));

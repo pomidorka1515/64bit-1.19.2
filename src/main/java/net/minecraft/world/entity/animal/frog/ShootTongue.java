@@ -1,7 +1,10 @@
 package net.minecraft.world.entity.animal.frog;
 
 import com.google.common.collect.ImmutableMap;
-
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -15,11 +18,7 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.pathfinder.Path;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import net.minecraft.world.phys.SectorVec3;
 
 public class ShootTongue extends Behavior<Frog> {
     public static final int TIME_OUT_DURATION = 100;
@@ -33,7 +32,7 @@ public class ShootTongue extends Behavior<Frog> {
     private int calculatePathCounter;
     private final SoundEvent tongueSound;
     private final SoundEvent eatSound;
-    private net.minecraft.world.phys.SectorVec3 itemSpawnPos;
+    private SectorVec3 itemSpawnPos;
     private ShootTongue.State state = ShootTongue.State.DONE;
 
     public ShootTongue(SoundEvent pTongueSound, SoundEvent pEatSound) {

@@ -4,16 +4,19 @@ import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
-
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundAddExperienceOrbPacket;
 import net.minecraft.network.protocol.game.ClientboundAddPlayerPacket;
@@ -120,6 +123,7 @@ import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateTagsPacket;
+import net.minecraft.network.protocol.game.ServerGamePacketListener;
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
 import net.minecraft.network.protocol.game.ServerboundBlockEntityTagQuery;
 import net.minecraft.network.protocol.game.ServerboundChangeDifficultyPacket;
@@ -169,37 +173,35 @@ import net.minecraft.network.protocol.game.ServerboundTeleportToEntityPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
 import net.minecraft.network.protocol.handshake.ClientIntentionPacket;
+import net.minecraft.network.protocol.handshake.ServerHandshakePacketListener;
+import net.minecraft.network.protocol.login.ClientLoginPacketListener;
 import net.minecraft.network.protocol.login.ClientboundCustomQueryPacket;
 import net.minecraft.network.protocol.login.ClientboundGameProfilePacket;
 import net.minecraft.network.protocol.login.ClientboundHelloPacket;
 import net.minecraft.network.protocol.login.ClientboundLoginCompressionPacket;
 import net.minecraft.network.protocol.login.ClientboundLoginDisconnectPacket;
+import net.minecraft.network.protocol.login.ServerLoginPacketListener;
 import net.minecraft.network.protocol.login.ServerboundCustomQueryPacket;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
 import net.minecraft.network.protocol.login.ServerboundKeyPacket;
+import net.minecraft.network.protocol.status.ClientStatusPacketListener;
 import net.minecraft.network.protocol.status.ClientboundPongResponsePacket;
 import net.minecraft.network.protocol.status.ClientboundStatusResponsePacket;
+import net.minecraft.network.protocol.status.ServerStatusPacketListener;
 import net.minecraft.network.protocol.status.ServerboundPingRequestPacket;
 import net.minecraft.network.protocol.status.ServerboundStatusRequestPacket;
 import net.minecraft.util.VisibleForDebug;
-
 import org.slf4j.Logger;
-
-import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
-
-import javax.annotation.Nullable;
 
 public enum ConnectionProtocol {
     HANDSHAKING(
-            -1, protocol().addFlow(PacketFlow.SERVERBOUND, (new ConnectionProtocol.PacketSet<net.minecraft.network.protocol.handshake.ServerHandshakePacketListener>()).addPacket(ClientIntentionPacket.class, ClientIntentionPacket::new))),
+            -1, protocol().addFlow(PacketFlow.SERVERBOUND, (new ConnectionProtocol.PacketSet<ServerHandshakePacketListener>()).addPacket(ClientIntentionPacket.class, ClientIntentionPacket::new))),
     PLAY(
             0,
             protocol()
                     .addFlow(
                             PacketFlow.CLIENTBOUND,
-                            (new ConnectionProtocol.PacketSet<net.minecraft.network.protocol.game.ClientGamePacketListener>())
+                            (new ConnectionProtocol.PacketSet<ClientGamePacketListener>())
                                     .addPacket(ClientboundAddEntityPacket.class, ClientboundAddEntityPacket::new)
                                     .addPacket(ClientboundAddExperienceOrbPacket.class, ClientboundAddExperienceOrbPacket::new)
                                     .addPacket(ClientboundAddPlayerPacket.class, ClientboundAddPlayerPacket::new)
@@ -310,7 +312,7 @@ public enum ConnectionProtocol {
                                     .addPacket(ClientboundUpdateTagsPacket.class, ClientboundUpdateTagsPacket::new))
                     .addFlow(
                             PacketFlow.SERVERBOUND,
-                            (new ConnectionProtocol.PacketSet<net.minecraft.network.protocol.game.ServerGamePacketListener>())
+                            (new ConnectionProtocol.PacketSet<ServerGamePacketListener>())
                                     .addPacket(ServerboundAcceptTeleportationPacket.class, ServerboundAcceptTeleportationPacket::new)
                                     .addPacket(ServerboundBlockEntityTagQuery.class, ServerboundBlockEntityTagQuery::new)
                                     .addPacket(ServerboundChangeDifficultyPacket.class, ServerboundChangeDifficultyPacket::new)
@@ -367,12 +369,12 @@ public enum ConnectionProtocol {
             protocol()
                     .addFlow(
                             PacketFlow.SERVERBOUND,
-                            (new ConnectionProtocol.PacketSet<net.minecraft.network.protocol.status.ServerStatusPacketListener>())
+                            (new ConnectionProtocol.PacketSet<ServerStatusPacketListener>())
                                     .addPacket(ServerboundStatusRequestPacket.class, ServerboundStatusRequestPacket::new)
                                     .addPacket(ServerboundPingRequestPacket.class, ServerboundPingRequestPacket::new))
                     .addFlow(
                             PacketFlow.CLIENTBOUND,
-                            (new ConnectionProtocol.PacketSet<net.minecraft.network.protocol.status.ClientStatusPacketListener>())
+                            (new ConnectionProtocol.PacketSet<ClientStatusPacketListener>())
                                     .addPacket(ClientboundStatusResponsePacket.class, ClientboundStatusResponsePacket::new)
                                     .addPacket(ClientboundPongResponsePacket.class, ClientboundPongResponsePacket::new))),
     LOGIN(
@@ -380,7 +382,7 @@ public enum ConnectionProtocol {
             protocol()
                     .addFlow(
                             PacketFlow.CLIENTBOUND,
-                            (new ConnectionProtocol.PacketSet<net.minecraft.network.protocol.login.ClientLoginPacketListener>())
+                            (new ConnectionProtocol.PacketSet<ClientLoginPacketListener>())
                                     .addPacket(ClientboundLoginDisconnectPacket.class, ClientboundLoginDisconnectPacket::new)
                                     .addPacket(ClientboundHelloPacket.class, ClientboundHelloPacket::new)
                                     .addPacket(ClientboundGameProfilePacket.class, ClientboundGameProfilePacket::new)
@@ -388,7 +390,7 @@ public enum ConnectionProtocol {
                                     .addPacket(ClientboundCustomQueryPacket.class, ClientboundCustomQueryPacket::new))
                     .addFlow(
                             PacketFlow.SERVERBOUND,
-                            (new ConnectionProtocol.PacketSet<net.minecraft.network.protocol.login.ServerLoginPacketListener>())
+                            (new ConnectionProtocol.PacketSet<ServerLoginPacketListener>())
                                     .addPacket(ServerboundHelloPacket.class, ServerboundHelloPacket::new)
                                     .addPacket(ServerboundKeyPacket.class, ServerboundKeyPacket::new)
                                     .addPacket(ServerboundCustomQueryPacket.class, ServerboundCustomQueryPacket::new)));

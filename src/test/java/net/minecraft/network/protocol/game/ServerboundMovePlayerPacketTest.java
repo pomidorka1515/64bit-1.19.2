@@ -3,11 +3,9 @@ package net.minecraft.network.protocol.game;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.netty.buffer.Unpooled;
-
 import net.minecraft.core.Int1088;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.phys.SectorVec3;
-
 import org.junit.jupiter.api.Test;
 
 class ServerboundMovePlayerPacketTest {
@@ -118,8 +116,10 @@ class ServerboundMovePlayerPacketTest {
                     assertThrows(
                             RuntimeException.class,
                             () -> {
-                                if (rotated) ServerboundMovePlayerPacket.PosRot.read(bytes);
-                                else ServerboundMovePlayerPacket.Pos.read(bytes);
+                                if (rotated)
+                                    ServerboundMovePlayerPacket.PosRot.read(bytes);
+                                else
+                                    ServerboundMovePlayerPacket.Pos.read(bytes);
                             });
                 }
             }

@@ -1,6 +1,19 @@
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.math.BigInteger;
+import java.util.Locale;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
+import net.minecraft.data.BuiltinRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.Bootstrap;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.levelgen.DensityFunction;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.Noises;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
+import net.minecraft.world.level.levelgen.synth.BlendedNoise;
 import net.minecraft.world.level.levelgen.synth.CoordinatePrecision;
 import net.minecraft.world.level.levelgen.synth.GenerationContext;
 import net.minecraft.world.level.levelgen.synth.GeneratorConfig;
@@ -11,11 +24,6 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import net.minecraft.world.level.levelgen.synth.PerlinNoise;
 import net.minecraft.world.level.levelgen.synth.PreciseNoiseCoordinate;
 import net.minecraft.world.level.levelgen.synth.WorldgenCoordinate;
-
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
-import java.math.BigInteger;
-import java.util.Locale;
 
 /** Run against compiled project classes and the standalone server's dependencies. */
 public final class FarLandsBoundaryProbe {
@@ -61,14 +69,18 @@ public final class FarLandsBoundaryProbe {
 
     private static long boundary(int sign, double scale, double factor, double octave, double offset) {
         long lo = 0, hi = 1L << 55;
-        if (!broken(sign * hi, scale, factor, octave, offset)) throw new AssertionError("Search upper bound is healthy");
+        if (!broken(sign * hi, scale, factor, octave, offset))
+            throw new AssertionError("Search upper bound is healthy");
         while (hi - lo > 1) {
             long mid = lo + (hi - lo) / 2;
-            if (broken(sign * mid, scale, factor, octave, offset)) hi = mid;
-            else lo = mid;
+            if (broken(sign * mid, scale, factor, octave, offset))
+                hi = mid;
+            else
+                lo = mid;
         }
         long result = sign * hi;
-        if (!broken(result, scale, factor, octave, offset) || broken(result - sign, scale, factor, octave, offset)) throw new AssertionError();
+        if (!broken(result, scale, factor, octave, offset) || broken(result - sign, scale, factor, octave, offset))
+            throw new AssertionError();
         return result;
     }
 
@@ -97,28 +109,32 @@ public final class FarLandsBoundaryProbe {
     private static BigInteger boundary64(int sign, double scale, double factor, double octave, double offset) {
         BigInteger lo = BigInteger.ZERO, hi = BigInteger.ONE.shiftLeft(110);
         BigInteger direction = BigInteger.valueOf(sign);
-        if (!broken64(hi.multiply(direction), scale, factor, octave, offset)) throw new AssertionError("Search upper bound is healthy");
+        if (!broken64(hi.multiply(direction), scale, factor, octave, offset))
+            throw new AssertionError("Search upper bound is healthy");
         while (hi.subtract(lo).compareTo(BigInteger.ONE) > 0) {
             BigInteger mid = lo.add(hi).shiftRight(1);
-            if (broken64(mid.multiply(direction), scale, factor, octave, offset)) hi = mid;
-            else lo = mid;
+            if (broken64(mid.multiply(direction), scale, factor, octave, offset))
+                hi = mid;
+            else
+                lo = mid;
         }
         BigInteger result = hi.multiply(direction);
-        if (!broken64(result, scale, factor, octave, offset) || broken64(result.subtract(direction), scale, factor, octave, offset)) throw new AssertionError();
+        if (!broken64(result, scale, factor, octave, offset) || broken64(result.subtract(direction), scale, factor, octave, offset))
+            throw new AssertionError();
         return result;
     }
 
     private static void densityCheck() {
         var state =
-                net.minecraft.world.level.levelgen.RandomState.create(
-                        net.minecraft.data.BuiltinRegistries.NOISE_GENERATOR_SETTINGS.getOrThrow(net.minecraft.world.level.levelgen.NoiseGeneratorSettings.OVERWORLD), net.minecraft.data.BuiltinRegistries.NOISE, 0L);
+                RandomState.create(
+                        BuiltinRegistries.NOISE_GENERATOR_SETTINGS.getOrThrow(NoiseGeneratorSettings.OVERWORLD), BuiltinRegistries.NOISE, 0L);
         BigInteger edge = new BigInteger("18118315395839352631");
-        NormalNoise cheese = state.getOrCreateNoise(net.minecraft.world.level.levelgen.Noises.CAVE_CHEESE);
+        NormalNoise cheese = state.getOrCreateNoise(Noises.CAVE_CHEESE);
         for (long z : new long[] {0, 218, 4820284}) {
             for (int y : new int[] {64, 232, 240, 248}) {
                 for (int dx = -7; dx <= 5; ++dx) {
                     BigInteger x = edge.add(BigInteger.valueOf(dx));
-                    var context = new net.minecraft.world.level.levelgen.DensityFunction.SinglePointContext(Int1088.parseDecimal(x.toString()), y, Int1088.fromLong(z));
+                    var context = new DensityFunction.SinglePointContext(Int1088.parseDecimal(x.toString()), y, Int1088.fromLong(z));
                     double raw = cheese.getValueScaled(context.blockX(), 1.0, y, 2.0 / 3.0, context.blockZ());
                     System.out.printf("density x=%s y=%d z=%d cheese=%.9g final=%.9g%n", x, y, z, raw, state.router().finalDensity().compute(context));
                 }
@@ -131,7 +147,8 @@ public final class FarLandsBoundaryProbe {
         for (double offset : new double[] {noise.xo, noise.zo}) {
             for (int sign : new int[] {1, -1}) {
                 BigInteger value = boundary64(sign, scale, factor, Math.scalb(1.0, octave), offset).abs();
-                if (expected != null && !expected.equals(value)) throw new AssertionError("Signed axes differ; cannot compress table");
+                if (expected != null && !expected.equals(value))
+                    throw new AssertionError("Signed axes differ; cannot compress table");
                 expected = value;
             }
         }
@@ -156,66 +173,65 @@ public final class FarLandsBoundaryProbe {
 
     private static void catalog() throws Exception {
         String[] specs = {
-            "temperature:0.25",
-            "vegetation:0.25",
-            "continentalness:0.25",
-            "erosion:0.25",
-            "ridge:0.25",
-            "temperature_large:0.25",
-            "vegetation_large:0.25",
-            "continentalness_large:0.25",
-            "erosion_large:0.25",
-            "offset:0.25",
-            "shift_x:0.25",
-            "shift_z:0.25",
-            "aquifer_barrier:1",
-            "aquifer_fluid_level_floodedness:1",
-            "aquifer_fluid_level_spread:1",
-            "aquifer_lava:1",
-            "cave_cheese:1",
-            "pillar:25",
-            "pillar_rareness:1",
-            "pillar_thickness:1",
-            "spaghetti_2d_elevation:1",
-            "spaghetti_3d_thickness:1",
-            "spaghetti_roughness:1",
-            "spaghetti_roughness_modulator:1",
-            "cave_layer:1",
-            "noodle:1",
-            "noodle_thickness:1",
-            "spaghetti_2d_modulator:2",
-            "spaghetti_2d_thickness:2",
-            "spaghetti_3d_rarity:2",
-            "cave_entrance:0.75",
-            "ore_veininess:1.5",
-            "ore_vein_a:4",
-            "ore_vein_b:4",
-            "ore_gap:1",
-            "noodle_ridge_a:2.6666666666666665",
-            "noodle_ridge_b:2.6666666666666665",
-            "jagged:1500",
-            "surface:1",
-            "surface_secondary:1",
-            "clay_bands_offset:1",
-            "badlands_pillar:0.2",
-            "badlands_pillar_roof:0.75",
-            "badlands_surface:1",
-            "iceberg_surface:1",
-            "iceberg_pillar:1.28",
-            "iceberg_pillar_roof:1.17",
-            "surface_swamp:1",
-            "calcite:1",
-            "gravel:1",
-            "packed_ice:1",
-            "powder_snow:1",
-            "nether_state_selector:1",
-            "ice:1",
-            "soul_sand_layer:1",
-            "gravel_layer:1",
-            "patch:1",
-            "netherrack:1",
-            "nether_wart:1"
-        };
+                "temperature:0.25",
+                "vegetation:0.25",
+                "continentalness:0.25",
+                "erosion:0.25",
+                "ridge:0.25",
+                "temperature_large:0.25",
+                "vegetation_large:0.25",
+                "continentalness_large:0.25",
+                "erosion_large:0.25",
+                "offset:0.25",
+                "shift_x:0.25",
+                "shift_z:0.25",
+                "aquifer_barrier:1",
+                "aquifer_fluid_level_floodedness:1",
+                "aquifer_fluid_level_spread:1",
+                "aquifer_lava:1",
+                "cave_cheese:1",
+                "pillar:25",
+                "pillar_rareness:1",
+                "pillar_thickness:1",
+                "spaghetti_2d_elevation:1",
+                "spaghetti_3d_thickness:1",
+                "spaghetti_roughness:1",
+                "spaghetti_roughness_modulator:1",
+                "cave_layer:1",
+                "noodle:1",
+                "noodle_thickness:1",
+                "spaghetti_2d_modulator:2",
+                "spaghetti_2d_thickness:2",
+                "spaghetti_3d_rarity:2",
+                "cave_entrance:0.75",
+                "ore_veininess:1.5",
+                "ore_vein_a:4",
+                "ore_vein_b:4",
+                "ore_gap:1",
+                "noodle_ridge_a:2.6666666666666665",
+                "noodle_ridge_b:2.6666666666666665",
+                "jagged:1500",
+                "surface:1",
+                "surface_secondary:1",
+                "clay_bands_offset:1",
+                "badlands_pillar:0.2",
+                "badlands_pillar_roof:0.75",
+                "badlands_surface:1",
+                "iceberg_surface:1",
+                "iceberg_pillar:1.28",
+                "iceberg_pillar_roof:1.17",
+                "surface_swamp:1",
+                "calcite:1",
+                "gravel:1",
+                "packed_ice:1",
+                "powder_snow:1",
+                "nether_state_selector:1",
+                "ice:1",
+                "soul_sand_layer:1",
+                "gravel_layer:1",
+                "patch:1",
+                "netherrack:1",
+                "nether_wart:1"};
         boolean bit32 = GenerationContext.current().mode().uses32BitArithmetic();
         System.out.println(bit32 ? "| Input / stack | horizontal scale | +X | +Z | −Z | −X |" : "| Input | horizontal scale | second stack N | first stack N |");
         System.out.println(bit32 ? "| --- | ---: | ---: | ---: | ---: | ---: |" : "| --- | ---: | ---: | ---: |");
@@ -226,19 +242,22 @@ public final class FarLandsBoundaryProbe {
         for (String name : new String[] {"spaghetti_2d", "spaghetti_3d_1", "spaghetti_3d_2"}) {
             for (double rarity : name.equals("spaghetti_2d") ? new double[] {.5, .75, 1, 2, 3} : new double[] {.75, 1, 1.5, 2}) catalogRow(name, 1.0 / rarity);
         }
-        var terrain = new net.minecraft.world.level.levelgen.synth.BlendedNoise(new XoroshiroRandomSource(0L).forkPositional().fromHashOf("minecraft:terrain"), .25, .125, 80, 160, 8);
+        var terrain = new BlendedNoise(new XoroshiroRandomSource(0L).forkPositional().fromHashOf("minecraft:terrain"), .25, .125, 80, 160, 8);
         for (String stack : new String[] {"minLimitNoise", "maxLimitNoise", "mainNoise"}) {
             var perlin = (PerlinNoise) field(terrain, stack);
             double scale = 684.412 * .25 / (stack.equals("mainNoise") ? 80 : 1);
-            if (bit32) System.out.printf("| blended / %s | %s%s |%n", stack, scale, signedWalls(perlin.getOctaveNoise(0), scale, 1, 0));
-            else System.out.printf("| blended / %s | %s | %,d | — |%n", stack, scale, checkedWall(perlin.getOctaveNoise(0), scale, 1, 0));
+            if (bit32)
+                System.out.printf("| blended / %s | %s%s |%n", stack, scale, signedWalls(perlin.getOctaveNoise(0), scale, 1, 0));
+            else
+                System.out.printf("| blended / %s | %s | %,d | — |%n", stack, scale, checkedWall(perlin.getOctaveNoise(0), scale, 1, 0));
         }
     }
 
     private static void catalogRow(String name, double scale) throws Exception {
         String noiseName = name.startsWith("shift_") ? "offset" : name;
-        var parameters = net.minecraft.data.BuiltinRegistries.NOISE.get(new net.minecraft.resources.ResourceLocation(noiseName));
-        if (parameters == null) throw new IllegalArgumentException(name);
+        var parameters = BuiltinRegistries.NOISE.get(new ResourceLocation(noiseName));
+        if (parameters == null)
+            throw new IllegalArgumentException(name);
         var normal = NormalNoise.create(new XoroshiroRandomSource(0L).forkPositional().fromHashOf("minecraft:" + noiseName), parameters);
         BigInteger[] walls = new BigInteger[2];
         int column = 0;
@@ -257,16 +276,19 @@ public final class FarLandsBoundaryProbe {
                     int sign = d < 2 ? 1 : -1;
                     BigInteger wall =
                             GenerationContext.current().mode().uses32BitArithmetic() && !precise
-                                    ? BigInteger.valueOf(boundary(sign, scale, factor, Math.scalb(1.0, parameters.firstOctave() + index), offset))
-                                    : boundary64(sign, scale, factor, Math.scalb(1.0, parameters.firstOctave() + index), offset);
+                            ? BigInteger.valueOf(boundary(sign, scale, factor, Math.scalb(1.0, parameters.firstOctave() + index), offset))
+                            : boundary64(sign, scale, factor, Math.scalb(1.0, parameters.firstOctave() + index), offset);
                     directions.append(String.format(Locale.ROOT, " | %,d", wall));
                     if (!GenerationContext.current().mode().uses32BitArithmetic()) {
-                        if (common != null && !common.equals(wall.abs())) throw new AssertionError("ShiftB axes differ");
+                        if (common != null && !common.equals(wall.abs()))
+                            throw new AssertionError("ShiftB axes differ");
                         common = wall.abs();
                     }
                 }
-                if (GenerationContext.current().mode().uses32BitArithmetic()) System.out.printf("| %s / %s | %s%s |%n", name, stack, scale, directions);
-                else walls[column++] = common;
+                if (GenerationContext.current().mode().uses32BitArithmetic())
+                    System.out.printf("| %s / %s | %s%s |%n", name, stack, scale, directions);
+                else
+                    walls[column++] = common;
                 continue;
             }
             if (GenerationContext.current().mode().uses32BitArithmetic()) {
@@ -275,17 +297,19 @@ public final class FarLandsBoundaryProbe {
             }
             walls[column++] = checkedWall(levels[index], scale, stack.equals("second") ? 1.0181268882175227 : 1, parameters.firstOctave() + index);
         }
-        if (!GenerationContext.current().mode().uses32BitArithmetic()) System.out.printf("| %s | %s | %,d | %,d |%n", name, scale, walls[0], walls[1]);
+        if (!GenerationContext.current().mode().uses32BitArithmetic())
+            System.out.printf("| %s | %s | %,d | %,d |%n", name, scale, walls[0], walls[1]);
     }
 
     public static void main(String[] args) throws Exception {
         Locale.setDefault(Locale.ROOT);
-        net.minecraft.SharedConstants.tryDetectVersion();
-        net.minecraft.server.Bootstrap.bootStrap();
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
         boolean bit64 = args.length > 0 && args[0].equals("64");
         precise = args.length > 1 && args[1].equals("precise");
         extrapolation = args.length > 2 && args[2].equals("extrapolation");
-        if (args.length > 2 && args[2].equals("catalog")) extrapolation = true;
+        if (args.length > 2 && args[2].equals("catalog"))
+            extrapolation = true;
         try (GenerationContext ignored = GenerationContext.open(new GeneratorConfig(bit64 ? GeneratorMode.BIT_64 : GeneratorMode.BIT_32, precise ? CoordinatePrecision.PRECISE : CoordinatePrecision.LOSSY))) {
             if (args.length > 2 && args[2].equals("catalog")) {
                 catalog();
@@ -296,8 +320,12 @@ public final class FarLandsBoundaryProbe {
                 return;
             }
             for (String name : new String[] {"cave_cheese", "aquifer_lava", "pillar", "ice"}) {
-                int first = name.equals("cave_cheese") ? -8 : name.equals("pillar") ? -7 : name.equals("ice") ? -4 : -1;
-                double[] amplitudes = name.equals("cave_cheese") ? new double[] {.5, 1, 2, 1, 2, 1, 0, 2, 0} : name.equals("pillar") ? new double[] {1, 1} : name.equals("ice") ? new double[] {1, 1, 1, 1} : new double[] {1};
+                int first = name.equals("cave_cheese") ? -8 : name.equals("pillar") ? -7
+                        : name.equals("ice")                                        ? -4
+                                                                                    : -1;
+                double[] amplitudes = name.equals("cave_cheese") ? new double[] {.5, 1, 2, 1, 2, 1, 0, 2, 0} : name.equals("pillar") ? new double[] {1, 1}
+                        : name.equals("ice")                                                                                         ? new double[] {1, 1, 1, 1}
+                                                                                                                                     : new double[] {1};
                 var root = new XoroshiroRandomSource(0L).forkPositional();
                 NormalNoise normal = NormalNoise.create(root.fromHashOf("minecraft:" + name), first, amplitudes);
                 double scale = name.equals("pillar") ? 25.0 : 1.0;
@@ -331,7 +359,9 @@ public final class FarLandsBoundaryProbe {
                                     BigInteger z = axis == 1 ? at : BigInteger.ZERO;
                                     System.out.printf(
                                             "    distance=16384 y=64 raw=%.9g%n",
-                                            normal.getValueScaled(Int1088.parseDecimal(x.toString()), scale, 64, name.equals("pillar") ? .3 : name.equals("cave_cheese") ? 2.0 / 3.0 : 1.0, Int1088.parseDecimal(z.toString())));
+                                            normal.getValueScaled(Int1088.parseDecimal(x.toString()), scale, 64, name.equals("pillar") ? .3 : name.equals("cave_cheese") ? 2.0 / 3.0
+                                                                                                                                                                         : 1.0,
+                                                    Int1088.parseDecimal(z.toString())));
                                     continue;
                                 }
                                 double point = sample64(b, scale, factor, octave, offset);

@@ -17,29 +17,34 @@ public final class BlockPosScratch implements AutoCloseable {
 
     public static BlockPosScratch acquire() {
         BlockPosScratch scratch = POOL.get().pollFirst();
-        if (scratch == null) scratch = new BlockPosScratch();
+        if (scratch == null)
+            scratch = new BlockPosScratch();
         scratch.borrowed = true;
         return scratch;
     }
 
     public BlockPos.MutableBlockPos pos() {
         this.checkOwner();
-        if (!this.borrowed) throw new IllegalStateException("Scratch is closed");
+        if (!this.borrowed)
+            throw new IllegalStateException("Scratch is closed");
         return this.pos;
     }
 
     private void checkOwner() {
-        if (Thread.currentThread() != this.owner) throw new IllegalStateException("Scratch belongs to another thread");
+        if (Thread.currentThread() != this.owner)
+            throw new IllegalStateException("Scratch belongs to another thread");
     }
 
     @Override
     public void close() {
         this.checkOwner();
-        if (!this.borrowed) return;
+        if (!this.borrowed)
+            return;
         this.borrowed = false;
         // Drop cached immutable coordinate/section/chunk objects between uses.
         this.pos.set(0L, 0, 0L);
         ArrayDeque<BlockPosScratch> pool = POOL.get();
-        if (pool.size() < RETAINED_LIMIT) pool.push(this);
+        if (pool.size() < RETAINED_LIMIT)
+            pool.push(this);
     }
 }

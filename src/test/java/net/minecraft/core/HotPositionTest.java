@@ -2,11 +2,9 @@ package net.minecraft.core;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import net.minecraft.world.level.ChunkPos;
-
-import org.junit.jupiter.api.Test;
-
 import java.util.Random;
+import net.minecraft.world.level.ChunkPos;
+import org.junit.jupiter.api.Test;
 
 class HotPositionTest {
     @Test

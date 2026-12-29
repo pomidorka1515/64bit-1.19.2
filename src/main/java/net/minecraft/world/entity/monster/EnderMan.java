@@ -1,5 +1,11 @@
 package net.minecraft.world.entity.monster;
 
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -49,6 +55,7 @@ import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.SectorClipper;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -56,16 +63,9 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.SectorAABB;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.function.Predicate;
-
-import javax.annotation.Nullable;
 
 public class EnderMan extends Monster implements NeutralMob {
     private static final UUID SPEED_MODIFIER_ATTACKING_UUID = UUID.fromString("020E0DFB-87AE-4653-9556-831010E291A0");
@@ -451,7 +451,7 @@ public class EnderMan extends Monster implements NeutralMob {
                     && !pBelowDestinationState.is(Blocks.BEDROCK)
                     && pBelowDestinationState.isCollisionShapeFullBlock(pLevel, pBelowDestinationPos)
                     && pCarriedState.canSurvive(pLevel, pDestinationPos)
-                    && pLevel.getEntities(this.enderman, AABB.fromSectorBounds(net.minecraft.world.phys.SectorAABB.around(center, 1.0D, 1.0D))).isEmpty();
+                    && pLevel.getEntities(this.enderman, AABB.fromSectorBounds(SectorAABB.around(center, 1.0D, 1.0D))).isEmpty();
         }
     }
 
@@ -556,7 +556,7 @@ public class EnderMan extends Monster implements NeutralMob {
             BlockState blockstate = level.getBlockState(blockpos);
             SectorVec3 vec3 = SectorVec3.fromBlockAndFraction(this.enderman.getBlockX(), 0.5D, (double) blockpos.getY() + 0.5D, this.enderman.getBlockZ(), 0.5D);
             SectorVec3 vec31 = SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.5D, (double) blockpos.getY() + 0.5D, blockpos.getZ(), 0.5D);
-            BlockHitResult blockhitresult = net.minecraft.world.level.SectorClipper.clip(level, vec3, vec31, this.enderman, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE);
+            BlockHitResult blockhitresult = SectorClipper.clip(level, vec3, vec31, this.enderman, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE);
             boolean flag = blockhitresult.getBlockPos().equals(blockpos);
             if (blockstate.is(BlockTags.ENDERMAN_HOLDABLE) && flag) {
                 level.removeBlock(blockpos, false);

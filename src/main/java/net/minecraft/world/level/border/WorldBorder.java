@@ -74,7 +74,7 @@ public class WorldBorder {
         return Double.POSITIVE_INFINITY;
     }
 
-    public double getDistanceToBorder(net.minecraft.world.phys.SectorVec3 position) {
+    public double getDistanceToBorder(SectorVec3 position) {
         return Double.POSITIVE_INFINITY;
     }
 

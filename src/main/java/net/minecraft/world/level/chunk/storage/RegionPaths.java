@@ -1,11 +1,10 @@
 package net.minecraft.world.level.chunk.storage;
 
+import java.nio.file.Path;
+import java.util.Optional;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldBounds;
-
-import java.nio.file.Path;
-import java.util.Optional;
 
 /** Nested Anvil paths relative to an explicit, independent storage root. */
 public final class RegionPaths {

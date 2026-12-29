@@ -2,7 +2,6 @@ package net.minecraft.world.level;
 
 import it.unimi.dsi.fastutil.HashCommon;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 
@@ -40,7 +39,8 @@ public class ChunkPosMap<V> extends Object2ObjectOpenHashMap<ChunkPos, V> {
         Object[] keys = this.key;
         ChunkPos current;
         while ((current = (ChunkPos) keys[slot]) != null) {
-            if (current.equals(x, z)) return this.value[slot];
+            if (current.equals(x, z))
+                return this.value[slot];
             slot = (slot + 1) & this.mask;
         }
         return this.defRetValue;
@@ -48,7 +48,8 @@ public class ChunkPosMap<V> extends Object2ObjectOpenHashMap<ChunkPos, V> {
 
     /** Looks up the chunk containing a block, including negative and full-width positions. */
     public V getContaining(BlockPos pos) {
-        if (pos.xFitsLong() && pos.zFitsLong()) return this.get(pos.xLow() >> 4, pos.zLow() >> 4);
+        if (pos.xFitsLong() && pos.zFitsLong())
+            return this.get(pos.xLow() >> 4, pos.zLow() >> 4);
         return this.get(pos.chunkPosition());
     }
 

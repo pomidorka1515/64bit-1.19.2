@@ -4,15 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.math.BigInteger;
+import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.WorldBounds;
-
 import org.junit.jupiter.api.Test;
-
-import java.math.BigInteger;
-import java.util.Random;
 
 class RenderRegionInt1088Test {
     @Test

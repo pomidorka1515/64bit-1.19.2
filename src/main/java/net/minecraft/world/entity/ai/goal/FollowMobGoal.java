@@ -1,17 +1,16 @@
 package net.minecraft.world.entity.ai.goal;
 
+import java.util.EnumSet;
+import java.util.List;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
-
-import java.util.EnumSet;
-import java.util.List;
-import java.util.function.Predicate;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.phys.Vec3;
 
 public class FollowMobGoal extends Goal {
     private final Mob mob;
@@ -75,7 +74,7 @@ public class FollowMobGoal extends Goal {
             this.mob.getLookControl().setLookAt(this.followingMob, 10.0F, (float) this.mob.getMaxHeadXRot());
             if (--this.timeToRecalcPath <= 0) {
                 this.timeToRecalcPath = this.adjustedTickDelay(10);
-                net.minecraft.world.phys.Vec3 separation = this.mob.sectorPosition().relativeTo(this.followingMob.sectorPosition());
+                Vec3 separation = this.mob.sectorPosition().relativeTo(this.followingMob.sectorPosition());
                 double d3 = separation.lengthSqr();
                 if (!(d3 <= (double) (this.stopDistance * this.stopDistance))) {
                     this.navigation.moveTo(this.followingMob, this.speedModifier);
@@ -83,7 +82,7 @@ public class FollowMobGoal extends Goal {
                     this.navigation.stop();
                     LookControl lookcontrol = this.followingMob.getLookControl();
                     if (d3 <= (double) this.stopDistance || lookcontrol.getExactWantedPosition().equals(this.mob.sectorPosition())) {
-                        net.minecraft.world.phys.Vec3 towardLeader = this.followingMob.sectorPosition().relativeTo(this.mob.sectorPosition());
+                        Vec3 towardLeader = this.followingMob.sectorPosition().relativeTo(this.mob.sectorPosition());
                         this.navigation.moveTo(this.mob.sectorPosition().add(-towardLeader.x, 0.0D, -towardLeader.z), this.speedModifier);
                     }
                 }

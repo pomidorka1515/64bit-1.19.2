@@ -1,5 +1,6 @@
 package net.minecraft.world.item.context;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -7,8 +8,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.phys.SectorVec3;
 
 public class BlockPlaceContext extends UseOnContext {
     private final BlockPos relativePos;
@@ -35,7 +35,7 @@ public class BlockPlaceContext extends UseOnContext {
                 pContext.getHand(),
                 pContext.getItemInHand(),
                 new BlockHitResult(
-                        net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D + pDirection.getStepX() * 0.5D, pPos.getY() + 0.5D + pDirection.getStepY() * 0.5D, pPos.getZ(), 0.5D + pDirection.getStepZ() * 0.5D),
+                        SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D + pDirection.getStepX() * 0.5D, pPos.getY() + 0.5D + pDirection.getStepY() * 0.5D, pPos.getZ(), 0.5D + pDirection.getStepZ() * 0.5D),
                         pDirection,
                         pPos,
                         false));

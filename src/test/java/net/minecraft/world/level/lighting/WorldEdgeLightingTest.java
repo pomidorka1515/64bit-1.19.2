@@ -10,7 +10,6 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LightChunkGetter;
-
 import org.junit.jupiter.api.Test;
 
 class WorldEdgeLightingTest {

@@ -2,31 +2,35 @@ package net.minecraft.world.level.material;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.Int1088;
-import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
-
-import org.junit.jupiter.api.Test;
-
 import java.lang.reflect.Proxy;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Int1088;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import org.junit.jupiter.api.Test;
 
 class FluidNeighborPositionTest {
     @Test
     void recursiveSlopeSearchKeepsParentPositionsStableAndFindsNearestHole() {
-        net.minecraft.SharedConstants.tryDetectVersion();
-        net.minecraft.server.Bootstrap.bootStrap();
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
         FlowingFluid water = (FlowingFluid) Fluids.WATER;
         for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.fromLong(Long.MAX_VALUE), Int1088.ONE.shiftLeftSaturated(1024)}) {
             BlockPos center = new BlockPos(base, 64, base);
             BlockPos hole = center.east(3).below();
             boolean[] nested = {false};
             LevelReader reader = (LevelReader) Proxy.newProxyInstance(LevelReader.class.getClassLoader(), new Class<?>[] {LevelReader.class}, (proxy, method, args) -> {
-                if (!method.getName().equals("getBlockState") && !method.getName().equals("getFluidState")) throw new AssertionError(method.getName());
+                if (!method.getName().equals("getBlockState") && !method.getName().equals("getFluidState"))
+                    throw new AssertionError(method.getName());
                 BlockPos pos = (BlockPos) args[0];
                 BlockPos before = pos.immutable();
                 if (!nested[0]) {
@@ -41,16 +45,16 @@ class FluidNeighborPositionTest {
                 BlockState state = pos.getY() < 64 && !pos.equals(hole) ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState();
                 return method.getName().equals("getFluidState") ? state.getFluidState() : state;
             });
-            assertEquals(java.util.Set.of(Direction.EAST), water.getSpread(reader, center, Blocks.WATER.defaultBlockState()).keySet());
+            assertEquals(Set.of(Direction.EAST), water.getSpread(reader, center, Blocks.WATER.defaultBlockState()).keySet());
         }
     }
 
     @Test
     void scalarFlowMatchesFrozenVectorNormalization() {
-        net.minecraft.SharedConstants.tryDetectVersion();
-        net.minecraft.server.Bootstrap.bootStrap();
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
         FlowingFluid water = (FlowingFluid) Fluids.WATER;
-        java.util.Random random = new java.util.Random(74123);
+        Random random = new Random(74123);
         Direction[] directions = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
         BlockPos center = new BlockPos(Int1088.ONE.shiftLeftSaturated(160), 64, Int1088.ZERO);
         Map<BlockPos, BlockState> blocks = new HashMap<>();
@@ -61,8 +65,10 @@ class FluidNeighborPositionTest {
                                 new Class<?>[] {LevelReader.class},
                                 (proxy, method, args) -> {
                                     BlockState state = blocks.getOrDefault(args[0], Blocks.AIR.defaultBlockState());
-                                    if (method.getName().equals("getFluidState")) return state.getFluidState();
-                                    if (method.getName().equals("getBlockState")) return state;
+                                    if (method.getName().equals("getFluidState"))
+                                        return state.getFluidState();
+                                    if (method.getName().equals("getBlockState"))
+                                        return state;
                                     throw new AssertionError(method.getName());
                                 });
         for (int run = 0; run < 500; ++run) {
@@ -79,7 +85,7 @@ class FluidNeighborPositionTest {
                     z += (double) ((float) direction.getStepZ() * difference);
                 }
             }
-            net.minecraft.world.phys.Vec3 expected = x == 0 && z == 0 ? net.minecraft.world.phys.Vec3.ZERO : new net.minecraft.world.phys.Vec3(x, 0, z);
+            Vec3 expected = x == 0 && z == 0 ? Vec3.ZERO : new Vec3(x, 0, z);
             if (current.getValue(FlowingFluid.FALLING)) {
                 for (Direction direction : directions) {
                     BlockPos neighbor = center.relative(direction);
@@ -99,8 +105,8 @@ class FluidNeighborPositionTest {
 
     @Test
     void liquidNeighborsPreserveSourcesFallingFlowAndReentrantQueries() {
-        net.minecraft.SharedConstants.tryDetectVersion();
-        net.minecraft.server.Bootstrap.bootStrap();
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
         FlowingFluid water = (FlowingFluid) Fluids.WATER;
         for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.fromLong(Long.MAX_VALUE), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX}) {
             BlockPos center = new BlockPos(base, 64, base);

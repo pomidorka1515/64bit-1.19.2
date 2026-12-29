@@ -2,10 +2,13 @@ package net.minecraft.world.level.levelgen.carver;
 
 import com.google.common.collect.ImmutableSet;
 import com.mojang.serialization.Codec;
-
+import java.util.Set;
+import java.util.function.Function;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -22,13 +25,7 @@ import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-
 import org.apache.commons.lang3.mutable.MutableBoolean;
-
-import java.util.Set;
-import java.util.function.Function;
-
-import javax.annotation.Nullable;
 
 public abstract class WorldCarver<C extends CarverConfiguration> {
     public static final WorldCarver<CaveCarverConfiguration> CAVE = register("cave", new CaveWorldCarver(CaveCarverConfiguration.CODEC));
@@ -67,13 +64,13 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
         return needsLocalAxis(pos.getMinBlockX()) || needsLocalAxis(pos.getMinBlockZ());
     }
 
-    private static boolean needsLocalAxis(net.minecraft.core.Int1088 coordinate) {
+    private static boolean needsLocalAxis(Int1088 coordinate) {
         return !coordinate.fitsLong() || coordinate.lowLimb() < Long.MIN_VALUE + 144L || coordinate.lowLimb() > Long.MAX_VALUE - 144L;
     }
 
     protected static double startCoordinate(ChunkPos source, ChunkPos target, int offset, boolean x) {
         if (!usesLocalFrame(target)) return (double) (x ? source.getBlockX(offset).lowLimb() : source.getBlockZ(offset).lowLimb());
-        return (x ? net.minecraft.world.level.WorldBounds.signedDifference(source.x(), target.x()) : net.minecraft.world.level.WorldBounds.signedDifference(source.z(), target.z())) * 16.0D + offset;
+        return (x ? WorldBounds.signedDifference(source.x(), target.x()) : WorldBounds.signedDifference(source.z(), target.z())) * 16.0D + offset;
     }
 
     protected boolean carveEllipsoid(

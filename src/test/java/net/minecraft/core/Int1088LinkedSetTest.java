@@ -3,13 +3,11 @@ package net.minecraft.core;
 import static org.junit.jupiter.api.Assertions.*;
 
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
-
-import org.junit.jupiter.api.Test;
-
 import java.math.BigInteger;
 import java.util.ConcurrentModificationException;
 import java.util.NoSuchElementException;
 import java.util.Random;
+import org.junit.jupiter.api.Test;
 
 class Int1088LinkedSetTest {
     @Test
@@ -41,7 +39,8 @@ class Int1088LinkedSetTest {
                 case 3 -> assertEquals(expected.contains(key), actual.contains(value));
                 case 4 -> {
                     boolean present = expected.contains(key);
-                    if (present) expected.addAndMoveToFirst(key);
+                    if (present)
+                        expected.addAndMoveToFirst(key);
                     assertEquals(present, actual.containsAndMoveToFirst(value));
                 }
                 case 5 -> {
@@ -58,7 +57,8 @@ class Int1088LinkedSetTest {
                 }
             }
             assertEquals(expected.size(), actual.size());
-            if (i % 100 == 0) assertOrder(expected, actual);
+            if (i % 100 == 0)
+                assertOrder(expected, actual);
         }
         assertOrder(expected, actual);
         actual.clear();

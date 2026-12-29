@@ -1,8 +1,9 @@
 package net.minecraft.world.level.levelgen;
 
-import net.minecraft.util.RandomSource;
-
 import java.util.function.LongFunction;
+import net.minecraft.core.Int1088;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.levelgen.synth.WorldgenCoordinate;
 
 public class WorldgenRandom extends LegacyRandomSource {
     private final RandomSource randomSource;
@@ -55,16 +56,16 @@ public class WorldgenRandom extends LegacyRandomSource {
         this.setSeed(i);
     }
 
-    public long setDecorationSeed(long seed, net.minecraft.core.Int1088 x, net.minecraft.core.Int1088 z) {
-        return setDecorationSeed(seed, net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(x), net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(z));
+    public long setDecorationSeed(long seed, Int1088 x, Int1088 z) {
+        return setDecorationSeed(seed, WorldgenCoordinate.seedCoordinate(x), WorldgenCoordinate.seedCoordinate(z));
     }
 
-    public void setLargeFeatureSeed(long seed, net.minecraft.core.Int1088 x, net.minecraft.core.Int1088 z) {
-        setLargeFeatureSeed(seed, net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(x), net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(z));
+    public void setLargeFeatureSeed(long seed, Int1088 x, Int1088 z) {
+        setLargeFeatureSeed(seed, WorldgenCoordinate.seedCoordinate(x), WorldgenCoordinate.seedCoordinate(z));
     }
 
-    public void setLargeFeatureWithSalt(long seed, net.minecraft.core.Int1088 x, net.minecraft.core.Int1088 z, long salt) {
-        setLargeFeatureWithSalt(seed, net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(x), net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(z), salt);
+    public void setLargeFeatureWithSalt(long seed, Int1088 x, Int1088 z, long salt) {
+        setLargeFeatureWithSalt(seed, WorldgenCoordinate.seedCoordinate(x), WorldgenCoordinate.seedCoordinate(z), salt);
     }
 
     public void setLargeFeatureSeed(long pBaseSeed, long pChunkX, long pChunkZ) {

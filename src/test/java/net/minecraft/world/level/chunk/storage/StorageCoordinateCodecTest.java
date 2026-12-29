@@ -2,17 +2,15 @@ package net.minecraft.world.level.chunk.storage;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldBounds;
-
 import org.junit.jupiter.api.Test;
-
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 
 class StorageCoordinateCodecTest {
     @Test
@@ -66,8 +64,7 @@ class StorageCoordinateCodecTest {
         long[] wide = new long[Int1088.LIMBS];
         wide[16] = 1;
         return new ChunkPos[] {
-            ChunkPos.ZERO, new ChunkPos(WorldBounds.MIN_CHUNK, WorldBounds.MAX_CHUNK), new ChunkPos(WorldBounds.MAX_CHUNK, WorldBounds.MIN_CHUNK), new ChunkPos(Int1088.of(0, Long.MIN_VALUE, 0), Int1088.fromFixedLimbs(wide))
-        };
+                ChunkPos.ZERO, new ChunkPos(WorldBounds.MIN_CHUNK, WorldBounds.MAX_CHUNK), new ChunkPos(WorldBounds.MAX_CHUNK, WorldBounds.MIN_CHUNK), new ChunkPos(Int1088.of(0, Long.MIN_VALUE, 0), Int1088.fromFixedLimbs(wide))};
     }
 
     private static void assertRejected(Method method, Object... arguments) {

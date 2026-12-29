@@ -2,6 +2,7 @@ package net.minecraft.world.entity;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.List;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPosScratch;
@@ -10,15 +11,14 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.SectorVec3;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.*;
-
-import java.util.List;
+import sun.misc.Unsafe;
 
 class EntityOnPosTest {
     @BeforeAll
@@ -35,7 +35,7 @@ class EntityOnPosTest {
             for (double y : new double[] {-0.01D, 0.0D, 64.0D, 64.1D, 64.75D}) {
                 entity.moveTo(SectorVec3.fromBlockAndFraction(coordinate, 0.75D, y, coordinate, 0.25D), 0, 0);
                 for (float offset : new float[] {0.2F, 1.0E-5F}) {
-                    int baseY = net.minecraft.util.Mth.floor(y - (double) offset);
+                    int baseY = Mth.floor(y - (double) offset);
                     level.base = new BlockPos(coordinate, baseY, coordinate);
                     for (BlockState base : new BlockState[] {Blocks.AIR.defaultBlockState(), Blocks.STONE.defaultBlockState()}) {
                         level.baseState = base;
@@ -54,7 +54,7 @@ class EntityOnPosTest {
                     }
                 }
                 BlockPos movement = entity.getBlockPosBelowThatAffectsMyMovement();
-                assertEquals(new BlockPos(coordinate, net.minecraft.util.Mth.floor(y - 0.5000001D), coordinate), movement);
+                assertEquals(new BlockPos(coordinate, Mth.floor(y - 0.5000001D), coordinate), movement);
                 assertSame(level.getBlockState(movement), entity.getBlockStateBelowThatAffectsMyMovement());
                 assertEquals(level.getBlockState(movement).getBlock().getSpeedFactor(), entity.getBlockSpeedFactor());
                 assertEquals(level.getBlockState(movement).getBlock().getJumpFactor(), entity.getBlockJumpFactor());
@@ -72,7 +72,8 @@ class EntityOnPosTest {
                                 @Override
                                 public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
                                     if (!List.of("getOnPosState", "getBlockStateOn", "getBlockStateOnLegacy", "getBlockStateBelowThatAffectsMyMovement", "setBlockPosBelowThatAffectsMyMovement", "getBlockSpeedFactor", "getBlockJumpFactor")
-                                            .contains(name)) return null;
+                                                    .contains(name))
+                                        return null;
                                     return new MethodVisitor(Opcodes.ASM9) {
                                         @Override
                                         public void visitTypeInsn(int opcode, String type) {
@@ -91,9 +92,9 @@ class EntityOnPosTest {
     }
 
     private static TestLevel level() throws Exception {
-        var field = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+        var field = Unsafe.class.getDeclaredField("theUnsafe");
         field.setAccessible(true);
-        return (TestLevel) ((sun.misc.Unsafe) field.get(null)).allocateInstance(TestLevel.class);
+        return (TestLevel) ((Unsafe) field.get(null)).allocateInstance(TestLevel.class);
     }
 
     private static class TestEntity extends Entity {
@@ -123,8 +124,10 @@ class EntityOnPosTest {
 
         @Override
         public BlockState getBlockState(BlockPos pos) {
-            if (pos.equals(base)) return baseState;
-            if (base != null && pos.getX().equals(base.getX()) && pos.getZ().equals(base.getZ()) && pos.getY() == base.getY() - 1) return belowState;
+            if (pos.equals(base))
+                return baseState;
+            if (base != null && pos.getX().equals(base.getX()) && pos.getZ().equals(base.getZ()) && pos.getY() == base.getY() - 1)
+                return belowState;
             return Blocks.AIR.defaultBlockState();
         }
     }

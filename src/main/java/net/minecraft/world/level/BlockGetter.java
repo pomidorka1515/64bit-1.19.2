@@ -1,5 +1,11 @@
 package net.minecraft.world.level;
 
+import java.util.Optional;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Direction;
@@ -10,16 +16,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.ExactVec3;
+import net.minecraft.world.phys.SectorPhysicsOrigin;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
-import java.util.Optional;
-import java.util.function.BiFunction;
-import java.util.function.Function;
-import java.util.function.Supplier;
-import java.util.stream.Stream;
-
-import javax.annotation.Nullable;
 
 public interface BlockGetter extends LevelHeightAccessor {
     /** Prevents an unbounded DDA from monopolizing the server tick thread. */
@@ -50,10 +51,10 @@ public interface BlockGetter extends LevelHeightAccessor {
     }
 
     default BlockHitResult isBlockInLine(ClipBlockStateContext pContext) {
-        if (pContext.getFrom() instanceof net.minecraft.world.phys.ExactVec3 || pContext.getTo() instanceof net.minecraft.world.phys.ExactVec3) {
-            var from = net.minecraft.world.phys.SectorVec3.fromApproximate(pContext.getFrom());
-            var to = net.minecraft.world.phys.SectorVec3.fromApproximate(pContext.getTo());
-            var origin = net.minecraft.world.phys.SectorPhysicsOrigin.from(from);
+        if (pContext.getFrom() instanceof ExactVec3 || pContext.getTo() instanceof ExactVec3) {
+            var from = SectorVec3.fromApproximate(pContext.getFrom());
+            var to = SectorVec3.fromApproximate(pContext.getTo());
+            var origin = SectorPhysicsOrigin.from(from);
             Vec3 localFrom = origin.toLocal(from);
             Vec3 localTo = origin.toLocal(to);
             if (!from.isLocalTo(to)) throw new IllegalArgumentException("Ray exceeds safe local physics span");

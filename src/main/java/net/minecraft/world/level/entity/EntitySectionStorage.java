@@ -8,22 +8,20 @@ import it.unimi.dsi.fastutil.objects.ObjectBidirectionalIterator;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
 import it.unimi.dsi.fastutil.objects.ObjectSortedSet;
-
+import java.util.Comparator;
+import java.util.Objects;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
+import net.minecraft.util.Mth;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ChunkPosMap;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.SectorAABB;
-
-import java.util.Comparator;
-import java.util.Objects;
-import java.util.function.Consumer;
-import java.util.stream.Stream;
-
-import javax.annotation.Nullable;
 
 public class EntitySectionStorage<T extends EntityAccess> {
     private final Class<T> entityClass;
@@ -56,18 +54,18 @@ public class EntitySectionStorage<T extends EntityAccess> {
             this.forEachAccessibleNonEmptySection(
                     SectionPos.blockToSectionCoord(WorldBounds.addBlockOffset(exact.minBlockXForRange(), -2)),
                     SectionPos.blockToSectionCoord(WorldBounds.addBlockOffset(exact.maxBlockX(), 2)),
-                    net.minecraft.util.Mth.floor((exact.minY() - 4.0D) / 16.0D),
-                    net.minecraft.util.Mth.floor(exact.maxY() / 16.0D),
+                    Mth.floor((exact.minY() - 4.0D) / 16.0D),
+                    Mth.floor(exact.maxY() / 16.0D),
                     SectionPos.blockToSectionCoord(WorldBounds.addBlockOffset(exact.minBlockZForRange(), -2)),
                     SectionPos.blockToSectionCoord(WorldBounds.addBlockOffset(exact.maxBlockZ(), 2)),
                     pConsumer);
             return;
         }
         Int1088 minSectionX = Int1088.fromDoubleFloorSaturated(pBoundingBox.minX - 2.0D).shiftRight(4);
-        int minSectionY = net.minecraft.util.Mth.floor((pBoundingBox.minY - 4.0D) / 16.0D);
+        int minSectionY = Mth.floor((pBoundingBox.minY - 4.0D) / 16.0D);
         Int1088 minSectionZ = Int1088.fromDoubleFloorSaturated(pBoundingBox.minZ - 2.0D).shiftRight(4);
         Int1088 maxSectionX = Int1088.fromDoubleFloorSaturated(pBoundingBox.maxX + 2.0D).shiftRight(4);
-        int maxSectionY = net.minecraft.util.Mth.floor(pBoundingBox.maxY / 16.0D);
+        int maxSectionY = Mth.floor(pBoundingBox.maxY / 16.0D);
         Int1088 maxSectionZ = Int1088.fromDoubleFloorSaturated(pBoundingBox.maxZ + 2.0D).shiftRight(4);
         this.forEachAccessibleNonEmptySection(minSectionX, maxSectionX, minSectionY, maxSectionY, minSectionZ, maxSectionZ, pConsumer);
     }

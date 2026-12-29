@@ -1,5 +1,7 @@
 package net.minecraft.world.entity.monster;
 
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -34,11 +36,8 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
-import java.util.List;
-
-import javax.annotation.Nullable;
 
 public class Evoker extends SpellcasterIllager {
     @Nullable private Sheep wololoTarget;
@@ -166,7 +165,7 @@ public class Evoker extends SpellcasterIllager {
         }
 
         private void createSpellEntity(double pX, double pZ, double pMinY, double pMaxY, float pYRot, int pWarmupDelay) {
-            net.minecraft.world.phys.SectorVec3 target = Evoker.this.sectorPosition().add(pX, 0.0D, pZ).withY(pMaxY);
+            SectorVec3 target = Evoker.this.sectorPosition().add(pX, 0.0D, pZ).withY(pMaxY);
             BlockPos blockpos = target.blockPosition();
             boolean flag = false;
             double d0 = 0.0D;

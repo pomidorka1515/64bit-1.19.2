@@ -2,12 +2,10 @@ package net.minecraft.world.level.levelgen.synth;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.Random;
 import net.minecraft.core.Int1088;
 import net.minecraft.util.RandomSource;
-
 import org.junit.jupiter.api.Test;
-
-import java.util.Random;
 
 class NoiseAxisCacheTest {
     @Test

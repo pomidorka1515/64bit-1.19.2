@@ -7,7 +7,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
-
+import java.util.Optional;
 import net.minecraft.ResourceLocationException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -25,6 +25,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.StructureBlockEntity;
@@ -39,8 +40,6 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.BlockRotProce
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
-
-import java.util.Optional;
 
 public class PlaceCommand {
     private static final SimpleCommandExceptionType ERROR_FEATURE_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.place.feature.failed"));
@@ -196,8 +195,8 @@ public class PlaceCommand {
         ChunkPos chunkpos = new ChunkPos(pPos);
         checkLoaded(
                 serverlevel,
-                new ChunkPos(net.minecraft.world.level.WorldBounds.addChunkOffset(chunkpos.x(), -1), net.minecraft.world.level.WorldBounds.addChunkOffset(chunkpos.z(), -1)),
-                new ChunkPos(net.minecraft.world.level.WorldBounds.addChunkOffset(chunkpos.x(), 1), net.minecraft.world.level.WorldBounds.addChunkOffset(chunkpos.z(), 1)));
+                new ChunkPos(WorldBounds.addChunkOffset(chunkpos.x(), -1), WorldBounds.addChunkOffset(chunkpos.z(), -1)),
+                new ChunkPos(WorldBounds.addChunkOffset(chunkpos.x(), 1), WorldBounds.addChunkOffset(chunkpos.z(), 1)));
         if (!configuredfeature.place(serverlevel, serverlevel.getChunkSource().getGenerator(), serverlevel.getRandom(), pPos)) {
             throw ERROR_FEATURE_FAILED.create();
         } else {

@@ -6,7 +6,12 @@ import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;
-
+import java.lang.reflect.InvocationTargetException;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
@@ -44,19 +49,13 @@ import net.minecraft.world.level.storage.LevelVersion;
 import net.minecraft.world.level.storage.PrimaryLevelData;
 import net.minecraft.world.ticks.SavedTick;
 import net.minecraft.world.ticks.TickPriority;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Consumer;
-
 class SavedDataTest {
-    @TempDir Path directory;
+    @TempDir
+    Path directory;
 
     @BeforeAll
     static void bootstrap() {
@@ -207,7 +206,7 @@ class SavedDataTest {
                     malformed.getList("Records", Tag.TAG_COMPOUND).getCompound(0).getCompound("pos").putLongArray(axis, new long[16]);
                     assertTrue(sectionCodec.parse(ops, malformed).error().isPresent());
                     sections.put("0", malformed);
-                    var error = assertThrows(java.lang.reflect.InvocationTargetException.class, () -> readColumn.invoke(storage, new ChunkPos(pos), ops, column));
+                    var error = assertThrows(InvocationTargetException.class, () -> readColumn.invoke(storage, new ChunkPos(pos), ops, column));
                     assertInstanceOf(RuntimeException.class, error.getCause());
                     assertTrue(error.getCause().getMessage().contains("LongArray[17]"));
                 }
@@ -251,14 +250,14 @@ class SavedDataTest {
             assertEquals(Tag.TAG_INT, tag.getTagType("SpawnY"));
             Consumer<CompoundTag> read =
                     encoded -> {
-                        Dynamic<Tag> dynamic = new Dynamic<>(NbtOps.INSTANCE, encoded);
-                        PrimaryLevelData loaded = PrimaryLevelData.parse(dynamic, null, settings, LevelVersion.parse(dynamic), worldgen, Lifecycle.stable());
-                        CompoundTag saved = loaded.createTag(registries, null);
-                        assertEquals(coordinate, NbtUtils.readInt1088(saved, "SpawnX"));
-                        assertEquals(coordinate.not(), NbtUtils.readInt1088(saved, "SpawnZ"));
-                        assertEquals(100, saved.getInt("SpawnY"));
-                        assertEquals(45, saved.getFloat("SpawnAngle"));
-                    };
+                Dynamic<Tag> dynamic = new Dynamic<>(NbtOps.INSTANCE, encoded);
+                PrimaryLevelData loaded = PrimaryLevelData.parse(dynamic, null, settings, LevelVersion.parse(dynamic), worldgen, Lifecycle.stable());
+                CompoundTag saved = loaded.createTag(registries, null);
+                assertEquals(coordinate, NbtUtils.readInt1088(saved, "SpawnX"));
+                assertEquals(coordinate.not(), NbtUtils.readInt1088(saved, "SpawnZ"));
+                assertEquals(100, saved.getInt("SpawnY"));
+                assertEquals(45, saved.getFloat("SpawnAngle"));
+            };
             read.accept(tag);
             rejectAxes(tag, "SpawnX", "SpawnZ", read);
         }

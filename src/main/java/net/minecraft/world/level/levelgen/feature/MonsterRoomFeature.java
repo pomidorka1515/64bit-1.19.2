@@ -2,10 +2,11 @@ package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
-
+import java.util.function.Predicate;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Int1088;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
@@ -20,10 +21,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.material.Material;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
-
 import org.slf4j.Logger;
-
-import java.util.function.Predicate;
 
 public class MonsterRoomFeature extends Feature<NoneFeatureConfiguration> {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -96,9 +94,9 @@ public class MonsterRoomFeature extends Feature<NoneFeatureConfiguration> {
 
             for (int l3 = 0; l3 < 2; ++l3) {
                 for (int j4 = 0; j4 < 3; ++j4) {
-                    net.minecraft.core.Int1088 l4 = WorldBounds.addBlockOffset(blockpos.getX(), randomsource.nextInt(j * 2 + 1) - j);
+                    Int1088 l4 = WorldBounds.addBlockOffset(blockpos.getX(), randomsource.nextInt(j * 2 + 1) - j);
                     int i5 = blockpos.getY();
-                    net.minecraft.core.Int1088 j5 = WorldBounds.addBlockOffset(blockpos.getZ(), randomsource.nextInt(k1 * 2 + 1) - k1);
+                    Int1088 j5 = WorldBounds.addBlockOffset(blockpos.getZ(), randomsource.nextInt(k1 * 2 + 1) - k1);
                     BlockPos blockpos3 = new BlockPos(l4, i5, j5);
                     if (worldgenlevel.isEmptyBlock(blockpos3)) {
                         int j3 = 0;

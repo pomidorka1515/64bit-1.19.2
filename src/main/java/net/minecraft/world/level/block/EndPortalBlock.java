@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.entity.TheEndPortalBlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.phys.SectorPhysicsOrigin;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -40,7 +41,7 @@ public class EndPortalBlock extends BaseEntityBlock {
                 && !pEntity.isPassenger()
                 && !pEntity.isVehicle()
                 && pEntity.canChangeDimensions()
-                && Shapes.joinIsNotEmpty(Shapes.create(pEntity.getSectorBoundingBox().toLocalAABB(new net.minecraft.world.phys.SectorPhysicsOrigin(pPos.getX(), pPos.getY(), pPos.getZ()))), pState.getShape(pLevel, pPos), BooleanOp.AND)) {
+                && Shapes.joinIsNotEmpty(Shapes.create(pEntity.getSectorBoundingBox().toLocalAABB(new SectorPhysicsOrigin(pPos.getX(), pPos.getY(), pPos.getZ()))), pState.getShape(pLevel, pPos), BooleanOp.AND)) {
             ResourceKey<Level> resourcekey = pLevel.dimension() == Level.END ? Level.OVERWORLD : Level.END;
             ServerLevel serverlevel = ((ServerLevel) pLevel).getServer().getLevel(resourcekey);
             if (serverlevel == null) {

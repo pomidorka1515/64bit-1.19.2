@@ -2,15 +2,13 @@ package net.minecraft.world.level.levelgen;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import net.minecraft.core.Int1088;
-import net.minecraft.world.level.levelgen.synth.WorldgenCoordinate;
-
-import org.junit.jupiter.api.Test;
-
 import java.math.BigInteger;
 import java.util.HashSet;
 import java.util.Random;
 import java.util.Set;
+import net.minecraft.core.Int1088;
+import net.minecraft.world.level.levelgen.synth.WorldgenCoordinate;
+import org.junit.jupiter.api.Test;
 
 class WorldgenCoordinateInt1088Test {
     @Test
@@ -32,7 +30,8 @@ class WorldgenCoordinateInt1088Test {
             for (int sign : new int[] {-1, 1}) {
                 for (int delta = -1; delta <= 1; delta++) {
                     BigInteger n = BigInteger.ONE.shiftLeft(bit).multiply(BigInteger.valueOf(sign)).add(BigInteger.valueOf(delta));
-                    if (n.compareTo(MIN) >= 0 && n.compareTo(MAX) <= 0) check(n);
+                    if (n.compareTo(MIN) >= 0 && n.compareTo(MAX) <= 0)
+                        check(n);
                 }
             }
         }

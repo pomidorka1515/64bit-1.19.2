@@ -3,14 +3,17 @@ package net.minecraft.world.level.levelgen.synth;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import net.minecraft.SharedConstants;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class NoiseDebugFormattingTest {
     @BeforeAll
     static void bootstrap() {
-        net.minecraft.SharedConstants.tryDetectVersion();
-        net.minecraft.server.Bootstrap.bootStrap();
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
     }
 
     @Test
@@ -30,7 +33,7 @@ class NoiseDebugFormattingTest {
 
     @Test
     void improvedNoiseCaptureRetainsExactGridAndSplitSample() {
-        var noise = new ImprovedNoise(new net.minecraft.world.level.levelgen.LegacyRandomSource(1234L));
+        var noise = new ImprovedNoise(new LegacyRandomSource(1234L));
         var x = new PreciseNoiseCoordinate.Split();
         var yz = new PreciseNoiseCoordinate.Split();
         x.lattice = Long.MAX_VALUE;
@@ -65,7 +68,7 @@ class NoiseDebugFormattingTest {
 
     @Test
     void improvedNoiseFieldsUseSharedBoundsAndRetainOrdinaryFormatting() {
-        var noise = new ImprovedNoise(new net.minecraft.world.level.levelgen.LegacyRandomSource(1234L));
+        var noise = new ImprovedNoise(new LegacyRandomSource(1234L));
         ImprovedNoise.beginDebugCapture();
         try {
             noise.noise(0.0D, 0.0D, 0.0D);

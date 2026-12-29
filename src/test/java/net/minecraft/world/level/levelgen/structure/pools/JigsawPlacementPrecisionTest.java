@@ -4,7 +4,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Lifecycle;
-
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,6 +22,7 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.JigsawBlock;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -30,14 +32,10 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.level.levelgen.synth.FarlandsMode;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
-
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import java.util.ArrayList;
-import java.util.List;
 
 class JigsawPlacementPrecisionTest {
     private static final ResourceLocation POOL = new ResourceLocation("test:rooms");
@@ -112,7 +110,7 @@ class JigsawPlacementPrecisionTest {
                 nbt.putString("target", "test:door");
                 result.add(
                         new StructureTemplate.StructureBlockInfo(
-                                StructureTemplate.transform(local, net.minecraft.world.level.block.Mirror.NONE, rotation, BlockPos.ZERO).offset(pos),
+                                StructureTemplate.transform(local, Mirror.NONE, rotation, BlockPos.ZERO).offset(pos),
                                 Blocks.JIGSAW.defaultBlockState().setValue(JigsawBlock.ORIENTATION, FrontAndTop.fromFrontAndTop(rotation.rotate(direction), Direction.UP)),
                                 nbt));
             }
@@ -120,7 +118,7 @@ class JigsawPlacementPrecisionTest {
         }
 
         public BoundingBox getBoundingBox(StructureTemplateManager manager, BlockPos pos, Rotation rotation) {
-            return BoundingBox.fromCorners(pos, StructureTemplate.transform(new BlockPos(6, 6, 6), net.minecraft.world.level.block.Mirror.NONE, rotation, BlockPos.ZERO).offset(pos));
+            return BoundingBox.fromCorners(pos, StructureTemplate.transform(new BlockPos(6, 6, 6), Mirror.NONE, rotation, BlockPos.ZERO).offset(pos));
         }
 
         public boolean place(

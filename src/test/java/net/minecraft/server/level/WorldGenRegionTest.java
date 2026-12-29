@@ -3,15 +3,15 @@ package net.minecraft.server.level;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldBounds;
-
 import org.junit.jupiter.api.Test;
-
-import java.util.ArrayList;
-import java.util.List;
 
 class WorldGenRegionTest {
     private static volatile long lookupChecksum;
@@ -24,7 +24,8 @@ class WorldGenRegionTest {
             var lookup = new WorldGenRegion.BlockLookup(center, new ChunkPos(center.x().addSaturated(-1), center.z().addSaturated(-1)), new ChunkPos(center.x().addSaturated(1), center.z().addSaturated(1)), 3);
             for (long delta = -32; delta <= 32; ++delta) {
                 Int1088 value = origin.addSaturated(delta);
-                if (!value.fitsLong()) continue;
+                if (!value.fitsLong())
+                    continue;
                 BlockPos primitive = new BlockPos(value.lowLimb(), 0, value.lowLimb());
                 BlockPos boxed = new BlockPos(value, 0, value);
                 assertEquals(lookup.index(boxed), lookup.index(primitive));
@@ -39,7 +40,7 @@ class WorldGenRegionTest {
         BlockPos[] positions = new BlockPos[4096];
         for (int i = 0; i < positions.length; ++i) positions[i] = new BlockPos(center.getBlockX((i & 255) - 128), i & 255, center.getBlockZ((i >>> 4 & 255) - 128));
         for (int repeat = 0; repeat < 100; ++repeat) lookupChecksum = sumLookup(lookup, positions);
-        var memory = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+        var memory = (ThreadMXBean) ManagementFactory.getThreadMXBean();
         long thread = Thread.currentThread().getId();
         // Initialize management/JIT paths before measuring.
         memory.getThreadAllocatedBytes(thread);
@@ -79,14 +80,13 @@ class WorldGenRegionTest {
     @Test
     void clampedWindowsKeepCorrectIndicesAtEveryEdgeAndCorner() {
         Int1088[] coordinates = {
-            WorldBounds.MIN_CHUNK,
-            WorldBounds.addChunkOffset(WorldBounds.MIN_CHUNK, 1L),
-            WorldBounds.addChunkOffset(WorldBounds.MIN_CHUNK, 7L),
-            Int1088.ZERO,
-            WorldBounds.addChunkOffset(WorldBounds.MAX_CHUNK, -7L),
-            WorldBounds.addChunkOffset(WorldBounds.MAX_CHUNK, -1L),
-            WorldBounds.MAX_CHUNK
-        };
+                WorldBounds.MIN_CHUNK,
+                WorldBounds.addChunkOffset(WorldBounds.MIN_CHUNK, 1L),
+                WorldBounds.addChunkOffset(WorldBounds.MIN_CHUNK, 7L),
+                Int1088.ZERO,
+                WorldBounds.addChunkOffset(WorldBounds.MAX_CHUNK, -7L),
+                WorldBounds.addChunkOffset(WorldBounds.MAX_CHUNK, -1L),
+                WorldBounds.MAX_CHUNK};
         for (Int1088 x : coordinates) {
             for (Int1088 z : coordinates) {
                 assertCacheLookups(new ChunkPos(x, z), 8);
@@ -126,8 +126,10 @@ class WorldGenRegionTest {
                 }
         }
         ChunkPos first = cache.get(0), last = cache.get(cache.size() - 1);
-        if (!first.x().equals(WorldBounds.MIN_CHUNK)) assertEquals(-1, lookup.index(new BlockPos(first.getMinBlockX().addSaturated(-1), 0, center.getMinBlockZ())));
-        if (!last.z().equals(WorldBounds.MAX_CHUNK)) assertEquals(-1, lookup.index(new BlockPos(center.getMinBlockX(), 0, last.getMaxBlockZ().addSaturated(1))));
+        if (!first.x().equals(WorldBounds.MIN_CHUNK))
+            assertEquals(-1, lookup.index(new BlockPos(first.getMinBlockX().addSaturated(-1), 0, center.getMinBlockZ())));
+        if (!last.z().equals(WorldBounds.MAX_CHUNK))
+            assertEquals(-1, lookup.index(new BlockPos(center.getMinBlockX(), 0, last.getMaxBlockZ().addSaturated(1))));
         // Same low word, different high limbs must not alias a region entry.
         Int1088 alias = center.getMinBlockX().xor(Int1088.ONE.shiftLeftSaturated(512));
         assertEquals(-1, lookup.index(new BlockPos(alias, 0, center.getMinBlockZ())));

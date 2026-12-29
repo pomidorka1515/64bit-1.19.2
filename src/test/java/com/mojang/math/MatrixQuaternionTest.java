@@ -3,15 +3,13 @@ package com.mojang.math;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import org.junit.jupiter.api.Test;
-
 import java.nio.FloatBuffer;
 import java.util.Random;
+import org.junit.jupiter.api.Test;
 
 class MatrixQuaternionTest {
     private static final float[] SPECIAL = {
-        0.0F, -0.0F, 1.0F, -1.0F, Float.MIN_VALUE, -Float.MIN_VALUE, Float.MIN_NORMAL, -Float.MIN_NORMAL, Float.MAX_VALUE, -Float.MAX_VALUE, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY, Float.NaN, Float.intBitsToFloat(0xffc12345)
-    };
+            0.0F, -0.0F, 1.0F, -1.0F, Float.MIN_VALUE, -Float.MIN_VALUE, Float.MIN_NORMAL, -Float.MIN_NORMAL, Float.MAX_VALUE, -Float.MAX_VALUE, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY, Float.NaN, Float.intBitsToFloat(0xffc12345)};
 
     // Frozen constructor coefficients, followed by an independent row-major product.
     private static float[] rotation(Quaternion q, int order) {
@@ -29,7 +27,8 @@ class MatrixQuaternionTest {
         result[2] = 2.0F * (zx + yw);
         result[2 * order + 1] = 2.0F * (yz + xw);
         result[order + 2] = 2.0F * (yz - xw);
-        if (order == 4) result[15] = 1.0F;
+        if (order == 4)
+            result[15] = 1.0F;
         return result;
     }
 
@@ -126,15 +125,14 @@ class MatrixQuaternionTest {
     void unitAndZeroQuaternionsDoNotAssumeAffineMatrices() {
         float halfRoot = (float) Math.sqrt(0.5D);
         Quaternion[] rotations = {
-            Quaternion.ONE,
-            new Quaternion(0, 0, 0, 0),
-            new Quaternion(1, 0, 0, 0),
-            new Quaternion(0, -1, 0, 0),
-            new Quaternion(0, 0, 1, 0),
-            new Quaternion(halfRoot, 0, 0, halfRoot),
-            new Quaternion(0, halfRoot, 0, -halfRoot),
-            new Quaternion(0.5F, -0.5F, 0.5F, -0.5F)
-        };
+                Quaternion.ONE,
+                new Quaternion(0, 0, 0, 0),
+                new Quaternion(1, 0, 0, 0),
+                new Quaternion(0, -1, 0, 0),
+                new Quaternion(0, 0, 1, 0),
+                new Quaternion(halfRoot, 0, 0, halfRoot),
+                new Quaternion(0, halfRoot, 0, -halfRoot),
+                new Quaternion(0.5F, -0.5F, 0.5F, -0.5F)};
         for (int order : new int[] {3, 4}) {
             float[] input = new float[order * order];
             for (int i = 0; i < input.length; ++i) input[i] = (i - 7) * 0.375F;

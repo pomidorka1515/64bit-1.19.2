@@ -15,14 +15,16 @@ public final class SectorPhysicsOrigin {
     }
 
     public SectorPhysicsOrigin(Int1088 originBlockX, int originBlockY, Int1088 originBlockZ) {
-        if (originBlockX == null || originBlockZ == null) throw new NullPointerException("origin blocks");
+        if (originBlockX == null || originBlockZ == null)
+            throw new NullPointerException("origin blocks");
         this.originBlockX = originBlockX;
         this.originBlockY = originBlockY;
         this.originBlockZ = originBlockZ;
     }
 
     public static SectorPhysicsOrigin from(SectorVec3 position) {
-        if (position == null) throw new NullPointerException("position");
+        if (position == null)
+            throw new NullPointerException("position");
         return position.physicsOrigin();
     }
 
@@ -53,13 +55,16 @@ public final class SectorPhysicsOrigin {
     }
 
     private void requireSafe(Int1088 blockX, Int1088 blockZ) {
-        if (!this.isSafe(blockX, blockZ)) throw new IllegalArgumentException("Position exceeds safe local physics span");
+        if (!this.isSafe(blockX, blockZ))
+            throw new IllegalArgumentException("Position exceeds safe local physics span");
     }
 
     @Override
     public boolean equals(Object object) {
-        if (this == object) return true;
-        if (!(object instanceof SectorPhysicsOrigin)) return false;
+        if (this == object)
+            return true;
+        if (!(object instanceof SectorPhysicsOrigin))
+            return false;
         SectorPhysicsOrigin other = (SectorPhysicsOrigin) object;
         return this.originBlockX.equals(other.originBlockX) && this.originBlockY == other.originBlockY && this.originBlockZ.equals(other.originBlockZ);
     }

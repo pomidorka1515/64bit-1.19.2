@@ -38,7 +38,8 @@ public final class Int1088Scratch implements AutoCloseable {
         Int1088Scratch scratch = pool.pollFirst();
         if (scratch == null) {
             boolean retain = pool.allocated < RETAINED_LIMIT;
-            if (retain) ++pool.allocated;
+            if (retain)
+                ++pool.allocated;
             scratch = new Int1088Scratch(retain ? pool : null);
         }
         scratch.borrowed = true;
@@ -53,7 +54,8 @@ public final class Int1088Scratch implements AutoCloseable {
 
     private void checkBorrowed() {
         this.checkOwner();
-        if (!this.borrowed) throw new IllegalStateException("Scratch is closed");
+        if (!this.borrowed)
+            throw new IllegalStateException("Scratch is closed");
     }
 
     public long[] limbs() {
@@ -110,9 +112,11 @@ public final class Int1088Scratch implements AutoCloseable {
     @Override
     public void close() {
         this.checkOwner();
-        if (!this.borrowed) return;
+        if (!this.borrowed)
+            return;
         this.clear();
         this.borrowed = false;
-        if (this.pool != null) this.pool.push(this);
+        if (this.pool != null)
+            this.pool.push(this);
     }
 }

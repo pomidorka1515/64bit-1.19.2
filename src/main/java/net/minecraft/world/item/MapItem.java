@@ -4,7 +4,8 @@ import com.google.common.collect.Iterables;
 import com.google.common.collect.LinkedHashMultiset;
 import com.google.common.collect.Multiset;
 import com.google.common.collect.Multisets;
-
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,6 +25,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -32,10 +34,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.MaterialColor;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
-
-import java.util.List;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.phys.SectorVec3;
 
 public class MapItem extends ComplexItem {
     public static final int IMAGE_WIDTH = 128;
@@ -99,9 +98,9 @@ public class MapItem extends ComplexItem {
             int i = 1 << pData.scale;
             Int1088 j = pData.x;
             Int1088 k = pData.z;
-            net.minecraft.world.phys.SectorVec3 viewer = pViewer.sectorPosition();
-            double dx = net.minecraft.world.level.WorldBounds.signedDifference(viewer.blockX(), j) + viewer.subX();
-            double dz = net.minecraft.world.level.WorldBounds.signedDifference(viewer.blockZ(), k) + viewer.subZ();
+            SectorVec3 viewer = pViewer.sectorPosition();
+            double dx = WorldBounds.signedDifference(viewer.blockX(), j) + viewer.subX();
+            double dz = WorldBounds.signedDifference(viewer.blockZ(), k) + viewer.subZ();
             if (Math.abs(dx) > 256 * i || Math.abs(dz) > 256 * i) {
                 return;
             }

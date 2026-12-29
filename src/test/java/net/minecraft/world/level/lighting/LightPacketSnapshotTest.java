@@ -3,7 +3,7 @@ package net.minecraft.world.level.lighting;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.netty.buffer.Unpooled;
-
+import java.util.BitSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
@@ -15,10 +15,7 @@ import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LightChunkGetter;
-
 import org.junit.jupiter.api.Test;
-
-import java.util.BitSet;
 
 class LightPacketSnapshotTest {
     @Test

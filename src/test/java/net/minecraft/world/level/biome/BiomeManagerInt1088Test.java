@@ -4,19 +4,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Int1088;
 import net.minecraft.util.LinearCongruentialGenerator;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.levelgen.synth.WorldgenCoordinate;
-
 import org.junit.jupiter.api.Test;
 
 class BiomeManagerInt1088Test {
     @Test
     void zoomCacheMatchesOriginalAcrossSeedsCollisionsAndAllCellFractions() {
-        java.util.Random random = new java.util.Random(89123);
+        Random random = new Random(89123);
         BlockPos[] sampled = new BlockPos[1];
         BiomeManager[] managers = new BiomeManager[4];
         long[] seeds = {0, -1, Long.MIN_VALUE, Long.MAX_VALUE};
@@ -30,12 +30,14 @@ class BiomeManagerInt1088Test {
             Int1088 x = cell % 2 == 0 ? Int1088.fromLong(random.nextLong()) : Int1088.of(random.nextLong(), random.nextLong());
             Int1088 z = cell % 2 == 0 ? Int1088.fromLong(random.nextLong()) : Int1088.of(random.nextLong(), random.nextLong());
             int y = random.nextInt();
-            for (int dx = 0; dx < 4; ++dx) for (int dy = 0; dy < 4; ++dy) for (int dz = 0; dz < 4; ++dz) {
-                BlockPos pos = new BlockPos(x.addSaturated(dx), y + dy, z.addSaturated(dz));
-                int id = (dx + dy + dz) & 3;
-                managers[id].getBiome(pos);
-                assertEquals(originalSelection(pos, seeds[id]), sampled[0]);
-            }
+            for (int dx = 0; dx < 4; ++dx)
+                for (int dy = 0; dy < 4; ++dy)
+                    for (int dz = 0; dz < 4; ++dz) {
+                        BlockPos pos = new BlockPos(x.addSaturated(dx), y + dy, z.addSaturated(dz));
+                        int id = (dx + dy + dz) & 3;
+                        managers[id].getBiome(pos);
+                        assertEquals(originalSelection(pos, seeds[id]), sampled[0]);
+                    }
         }
     }
 
@@ -53,8 +55,7 @@ class BiomeManagerInt1088Test {
             BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
             for (Int1088 anchor :
                     new Int1088[] {
-                        Int1088.ZERO, Int1088.of(-1, 7), Int1088.of(0, -7), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX, Int1088.of(Long.MAX_VALUE, 7).shiftLeftSaturated(2), Int1088.of(-1L, 7).shiftLeftSaturated(2)
-                    }) {
+                            Int1088.ZERO, Int1088.of(-1, 7), Int1088.of(0, -7), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX, Int1088.of(Long.MAX_VALUE, 7).shiftLeftSaturated(2), Int1088.of(-1L, 7).shiftLeftSaturated(2)}) {
                 for (int offset = -8; offset <= 8; ++offset) {
                     BlockPos pos = new BlockPos(anchor.addSaturated(offset), offset - 64, anchor.addSaturated(-offset));
                     BlockPos expected = originalSelection(pos, seed);
@@ -141,10 +142,10 @@ class BiomeManagerInt1088Test {
     void defaultSamplingProviderReceivesFullQuartCoordinates() {
         BiomeManager.NoiseBiomeSource source =
                 (x, y, z) -> {
-                    assertEquals(Int1088.of(17L, 42L), x);
-                    assertEquals(Int1088.of(-19L, -42L), z);
-                    throw new Sampled();
-                };
+            assertEquals(Int1088.of(17L, 42L), x);
+            assertEquals(Int1088.of(-19L, -42L), z);
+            throw new Sampled();
+        };
         assertThrows(Sampled.class, () -> source.getNoiseBiome(Int1088.of(17L, 42L), 5, Int1088.of(-19L, -42L)));
     }
 

@@ -4,9 +4,9 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
 import it.unimi.dsi.fastutil.objects.Object2FloatLinkedOpenHashMap;
-
+import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -28,12 +28,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.synth.PerlinSimplexNoise;
+import net.minecraft.world.level.levelgen.synth.WorldgenCoordinate;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-
-import java.util.Optional;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.phys.Vec3;
 
 public final class Biome {
     public static final Codec<Biome> DIRECT_CODEC =
@@ -90,8 +88,8 @@ public final class Biome {
     private final BiomeGenerationSettings generationSettings;
     private final MobSpawnSettings mobSettings;
     private final BiomeSpecialEffects specialEffects;
-    private final net.minecraft.world.phys.Vec3 skyColorVector;
-    private final net.minecraft.world.phys.Vec3 fogColorVector;
+    private final Vec3 skyColorVector;
+    private final Vec3 fogColorVector;
     private final ThreadLocal<Object2FloatLinkedOpenHashMap<BlockPos>> temperatureCache =
             ThreadLocal.withInitial(() -> {
                 return Util.make(() -> {
@@ -111,8 +109,8 @@ public final class Biome {
         this.generationSettings = p_220532_;
         this.mobSettings = p_220533_;
         this.specialEffects = p_220531_;
-        this.skyColorVector = net.minecraft.world.phys.Vec3.fromRGB24(p_220531_.getSkyColor());
-        this.fogColorVector = net.minecraft.world.phys.Vec3.fromRGB24(p_220531_.getFogColor());
+        this.skyColorVector = Vec3.fromRGB24(p_220531_.getSkyColor());
+        this.fogColorVector = Vec3.fromRGB24(p_220531_.getFogColor());
     }
 
     public int getSkyColor() {
@@ -120,11 +118,11 @@ public final class Biome {
     }
 
     /** Immutable biome colors, shared by the per-frame cubic samplers. */
-    public net.minecraft.world.phys.Vec3 getSkyColorVector() {
+    public Vec3 getSkyColorVector() {
         return this.skyColorVector;
     }
 
-    public net.minecraft.world.phys.Vec3 getFogColorVector() {
+    public Vec3 getFogColorVector() {
         return this.fogColorVector;
     }
 
@@ -147,8 +145,8 @@ public final class Biome {
             float f1 =
                     (float)
                             (TEMPERATURE_NOISE.getValue(
-                                            (double) (net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.toFloat(pPos.getX()) / 8.0F),
-                                            (double) (net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.toFloat(pPos.getZ()) / 8.0F),
+                                            (double) (WorldgenCoordinate.toFloat(pPos.getX()) / 8.0F),
+                                            (double) (WorldgenCoordinate.toFloat(pPos.getZ()) / 8.0F),
                                             false)
                                     * 8.0D);
             return f - (f1 + (float) pPos.getY() - 80.0F) * 0.05F / 40.0F;
@@ -433,8 +431,8 @@ public final class Biome {
         FROZEN("frozen") {
             public float modifyTemperature(BlockPos p_47774_, float p_47775_) {
                 // Only generated temperature content projects; the cache key remains exact.
-                double x = net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.toDouble(p_47774_.getX());
-                double z = net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.toDouble(p_47774_.getZ());
+                double x = WorldgenCoordinate.toDouble(p_47774_.getX());
+                double z = WorldgenCoordinate.toDouble(p_47774_.getZ());
                 double d0 = Biome.FROZEN_TEMPERATURE_NOISE.getValue(x * 0.05D, z * 0.05D, false) * 7.0D;
                 double d1 = Biome.BIOME_INFO_NOISE.getValue(x * 0.2D, z * 0.2D, false);
                 double d2 = d0 + d1;

@@ -1,6 +1,11 @@
 package net.minecraft.client.renderer;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
+import net.minecraft.core.SectionPos;
+import net.minecraft.world.phys.SectorAABB;
+import net.minecraft.world.phys.SectorPhysicsOrigin;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 
@@ -8,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
 public final class SectorPositionHotspotProbe {
     public static void main(String[] args) {
         int count = ClientHotspotPerformanceProbe.OPERATIONS;
-        com.mojang.blaze3d.vertex.PoseStack poses = new com.mojang.blaze3d.vertex.PoseStack();
+        PoseStack poses = new PoseStack();
         ClientHotspotPerformanceProbe.measure(
                 "pose push/pop depth=8",
                 () -> {
@@ -30,7 +35,7 @@ public final class SectorPositionHotspotProbe {
                 SectorVec3[] positions = new SectorVec3[1024];
                 for (int i = 0; i < positions.length; ++i) positions[i] = SectorVec3.fromBlockAndFraction(base.addSaturated((i & 31) - 16), 0.75, 64 + (i & 15), base.negate().addSaturated((i >>> 5) - 16), 0.25);
                 String label = "sector bits=" + bits + " sign=" + sign;
-                net.minecraft.core.BlockPos.MutableBlockPos cursor = new net.minecraft.core.BlockPos.MutableBlockPos();
+                BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
                 ClientHotspotPerformanceProbe.measure(
                         label + " moving section+snapshot",
                         () -> {
@@ -39,7 +44,7 @@ public final class SectorPositionHotspotProbe {
                                 SectorVec3 p = positions[i & 1023];
                                 cursor.set(p.blockX(), (int) p.y(), p.blockZ());
                                 sum += cursor.immutable().hashCode();
-                                sum += net.minecraft.core.SectionPos.getZeroNode(net.minecraft.core.SectionPos.of(cursor)).hashCode();
+                                sum += SectionPos.getZeroNode(SectionPos.of(cursor)).hashCode();
                             }
                             return sum;
                         });
@@ -48,7 +53,7 @@ public final class SectorPositionHotspotProbe {
                         () -> {
                             double sum = 0;
                             for (int i = 0; i < count; ++i) {
-                                net.minecraft.world.phys.SectorAABB box = net.minecraft.world.phys.SectorAABB.around(positions[i & 1023], 0.6, 1.8);
+                                SectorAABB box = SectorAABB.around(positions[i & 1023], 0.6, 1.8);
                                 sum += box.getXsize() + box.getZsize();
                             }
                             return Double.doubleToLongBits(sum);
@@ -65,7 +70,7 @@ public final class SectorPositionHotspotProbe {
                         label + " physics origin",
                         () -> {
                             long sum = 0;
-                            for (int i = 0; i < count; ++i) sum += net.minecraft.world.phys.SectorPhysicsOrigin.from(positions[i & 1023]).originBlockY();
+                            for (int i = 0; i < count; ++i) sum += SectorPhysicsOrigin.from(positions[i & 1023]).originBlockY();
                             return sum;
                         });
                 ClientHotspotPerformanceProbe.measure(
@@ -73,7 +78,8 @@ public final class SectorPositionHotspotProbe {
                         () -> {
                             long sum = 0;
                             for (int i = 0; i < count; ++i) {
-                                if (ordinary.closerThan(new Vec3(i & 31, 64, -(i & 15)), 20)) ++sum;
+                                if (ordinary.closerThan(new Vec3(i & 31, 64, -(i & 15)), 20))
+                                    ++sum;
                             }
                             return sum;
                         });
@@ -111,7 +117,8 @@ public final class SectorPositionHotspotProbe {
                                     }
                                     return Double.doubleToLongBits(sum);
                                 });
-                if (worldInterpolation != localInterpolation) throw new AssertionError("Interpolation checksum mismatch");
+                if (worldInterpolation != localInterpolation)
+                    throw new AssertionError("Interpolation checksum mismatch");
                 for (double step : new double[] {0.125, 17.25}) {
                     ClientHotspotPerformanceProbe.measure(
                             label + " add step=" + step,

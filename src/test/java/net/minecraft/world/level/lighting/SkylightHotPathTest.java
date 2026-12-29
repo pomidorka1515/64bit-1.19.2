@@ -2,10 +2,14 @@ package net.minecraft.world.level.lighting;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
+import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -14,11 +18,7 @@ import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LightChunkGetter;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-
 import org.junit.jupiter.api.Test;
-
-import java.util.HashMap;
-import java.util.Map;
 
 class SkylightHotPathTest {
     @Test
@@ -132,8 +132,8 @@ class SkylightHotPathTest {
     }
 
     private static void bootstrap() {
-        net.minecraft.SharedConstants.tryDetectVersion();
-        net.minecraft.server.Bootstrap.bootStrap();
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
     }
 
     @Test
@@ -170,21 +170,26 @@ class SkylightHotPathTest {
             while (!engine.storage.storingLightForSection(section.offset(0, -empty - 1, 0)) && engine.storage.hasSectionsBelow(section.y() - empty - 1)) ++empty;
         }
         BlockPos below = block.below(1 + empty * 16);
-        if (!below.equals(block) && (section.contains(below) || engine.storage.storingLightForSection(SectionPos.of(below)))) engine.checkNeighbor(block, below, 0, true);
+        if (!below.equals(block) && (section.contains(below) || engine.storage.storingLightForSection(SectionPos.of(below))))
+            engine.checkNeighbor(block, below, 0, true);
         BlockPos above = block.above();
-        if (!above.equals(block) && (section.contains(above) || engine.storage.storingLightForSection(SectionPos.of(above)))) engine.checkNeighbor(block, above, 0, true);
+        if (!above.equals(block) && (section.contains(above) || engine.storage.storingLightForSection(SectionPos.of(above))))
+            engine.checkNeighbor(block, above, 0, true);
         for (Direction direction : new Direction[] {Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST}) {
-            for (int distance = 0; ; ++distance) {
+            for (int distance = 0;; ++distance) {
                 BlockPos neighbor = block.offset(direction.getStepX(), -distance, direction.getStepZ());
                 if (section.contains(neighbor)) {
-                    if (!neighbor.equals(block)) engine.checkNeighbor(block, neighbor, 0, true);
+                    if (!neighbor.equals(block))
+                        engine.checkNeighbor(block, neighbor, 0, true);
                     break;
                 }
                 if (engine.storage.storingLightForSection(SectionPos.of(neighbor))) {
                     BlockPos from = block.below(distance);
-                    if (!neighbor.equals(from)) engine.checkNeighbor(from, neighbor, 0, true);
+                    if (!neighbor.equals(from))
+                        engine.checkNeighbor(from, neighbor, 0, true);
                 }
-                if (distance > empty * 16) break;
+                if (distance > empty * 16)
+                    break;
             }
         }
     }
@@ -211,7 +216,8 @@ class SkylightHotPathTest {
         int targetReads;
 
         public BlockState getBlockState(BlockPos pos) {
-            if (pos.equals(this.counted)) ++this.targetReads;
+            if (pos.equals(this.counted))
+                ++this.targetReads;
             return (this.roof && pos.getY() == 10 && !pos.equals(this.hole) ? Blocks.STONE : Blocks.AIR).defaultBlockState();
         }
 

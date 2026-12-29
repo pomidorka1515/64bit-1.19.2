@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.animal;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -44,10 +45,9 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.ExactVec3;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
-import javax.annotation.Nullable;
 
 public class Pig extends Animal implements ItemSteerable, Saddleable {
     private static final EntityDataAccessor<Boolean> DATA_SADDLE_ID = SynchedEntityData.defineId(Pig.class, EntityDataSerializers.BOOLEAN);
@@ -171,7 +171,7 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
     }
 
     public Vec3 getDismountLocationForPassenger(LivingEntity pLivingEntity) {
-        return new net.minecraft.world.phys.ExactVec3(this.getExactDismountLocationForPassenger(pLivingEntity));
+        return new ExactVec3(this.getExactDismountLocationForPassenger(pLivingEntity));
     }
 
     /** Exact split-coordinate pig dismount target from long block offsets only. */

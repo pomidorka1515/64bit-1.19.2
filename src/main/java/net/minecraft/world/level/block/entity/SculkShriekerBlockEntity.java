@@ -2,12 +2,13 @@ package net.minecraft.world.level.block.entity;
 
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
-
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-
+import java.util.OptionalInt;
+import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerLevel;
@@ -29,18 +30,15 @@ import net.minecraft.world.entity.monster.warden.WardenSpawnTracker;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.SculkShriekerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.BlockPositionSource;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.gameevent.vibrations.VibrationListener;
-
+import net.minecraft.world.phys.SectorVec3;
 import org.slf4j.Logger;
-
-import java.util.OptionalInt;
-
-import javax.annotation.Nullable;
 
 public class SculkShriekerBlockEntity extends BlockEntity implements VibrationListener.VibrationListenerConfig {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -181,7 +179,7 @@ public class SculkShriekerBlockEntity extends BlockEntity implements VibrationLi
             }
 
             BlockPos pos = this.getBlockPos();
-            Warden.applyDarknessAround(pLevel, net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pos.getX(), 0.5D, pos.getY() + 0.5D, pos.getZ(), 0.5D), (Entity) null, 40);
+            Warden.applyDarknessAround(pLevel, SectorVec3.fromBlockAndFraction(pos.getX(), 0.5D, pos.getY() + 0.5D, pos.getZ(), 0.5D), (Entity) null, 40);
         }
     }
 
@@ -189,10 +187,10 @@ public class SculkShriekerBlockEntity extends BlockEntity implements VibrationLi
         SoundEvent soundevent = SOUND_BY_LEVEL.get(this.warningLevel);
         if (soundevent != null) {
             BlockPos blockpos = this.getBlockPos();
-            net.minecraft.core.Int1088 i = net.minecraft.world.level.WorldBounds.addBlockOffset(blockpos.getX(), Mth.randomBetweenInclusive(this.level.random, -10, 10));
+            Int1088 i = WorldBounds.addBlockOffset(blockpos.getX(), Mth.randomBetweenInclusive(this.level.random, -10, 10));
             int j = blockpos.getY() + Mth.randomBetweenInclusive(this.level.random, -10, 10);
-            net.minecraft.core.Int1088 k = net.minecraft.world.level.WorldBounds.addBlockOffset(blockpos.getZ(), Mth.randomBetweenInclusive(this.level.random, -10, 10));
-            this.level.playSound((Player) null, net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(i, 0.0D, j, k, 0.0D), soundevent, SoundSource.HOSTILE, 5.0F, 1.0F);
+            Int1088 k = WorldBounds.addBlockOffset(blockpos.getZ(), Mth.randomBetweenInclusive(this.level.random, -10, 10));
+            this.level.playSound((Player) null, SectorVec3.fromBlockAndFraction(i, 0.0D, j, k, 0.0D), soundevent, SoundSource.HOSTILE, 5.0F, 1.0F);
         }
     }
 

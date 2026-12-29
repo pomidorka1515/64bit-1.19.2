@@ -2,18 +2,19 @@ package net.minecraft.world.level.levelgen.blockpredicates;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.WorldgenPlacementCodecs;
 
 public class WouldSurvivePredicate implements BlockPredicate {
     public static final Codec<WouldSurvivePredicate> CODEC =
             RecordCodecBuilder.create(p_190577_ -> {
                 return p_190577_
                         .group(
-                                net.minecraft.world.level.levelgen.WorldgenPlacementCodecs.optionalField(Vec3i.offsetCodec(16), "offset", Vec3i.ZERO)
+                                WorldgenPlacementCodecs.optionalField(Vec3i.offsetCodec(16), "offset", Vec3i.ZERO)
                                         .forGetter(p_190581_ -> {
                                             return p_190581_.offset;
                                         }),
@@ -33,7 +34,7 @@ public class WouldSurvivePredicate implements BlockPredicate {
     }
 
     public boolean test(WorldGenLevel p_190574_, BlockPos p_190575_) {
-        try (net.minecraft.core.BlockPosScratch scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
             return this.state.canSurvive(p_190574_, scratch.pos().setWithOffset(p_190575_, this.offset));
         }
     }

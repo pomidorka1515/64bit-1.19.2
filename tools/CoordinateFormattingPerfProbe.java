@@ -1,5 +1,6 @@
 package net.minecraft.core;
 
+import com.sun.management.ThreadMXBean;
 import java.lang.management.ManagementFactory;
 
 /** Decimal formatting allocation probe; no running client required. */
@@ -7,7 +8,7 @@ public final class CoordinateFormattingPerfProbe {
     private static volatile String sink;
 
     public static void main(String[] args) {
-        var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
         bean.setThreadAllocatedMemoryEnabled(true);
         long thread = Thread.currentThread().getId();
         for (int bits : new int[] {32, 160, 512, 1024}) {

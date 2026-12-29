@@ -2,18 +2,19 @@ package net.minecraft.world.entity;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.SectorVec3;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class EntitySpawnNbtTest {
-    private static net.minecraft.world.level.Level level;
+    private static Level level;
 
     @BeforeAll
     static void bootstrap() {
@@ -85,7 +86,7 @@ class EntitySpawnNbtTest {
     void savedEntityDecoderStillRejectsMissingExactPosition() {
         CompoundTag tag = new CompoundTag();
         tag.putString("id", "minecraft:lightning_bolt");
-        assertThrows(net.minecraft.ReportedException.class, () -> EntityType.create(tag, level));
+        assertThrows(ReportedException.class, () -> EntityType.create(tag, level));
     }
 
     @Test

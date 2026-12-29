@@ -3,18 +3,19 @@ package net.minecraft.world.level.levelgen;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.common.collect.ImmutableList;
-
-import net.minecraft.core.Int1088;
-import net.minecraft.core.Holder;
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Int1088;
+import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
-
-import java.lang.management.ManagementFactory;
+import org.junit.jupiter.api.Test;
 
 class SurfaceRuleAllocationTest {
     private static volatile BlockState sink;
@@ -22,8 +23,8 @@ class SurfaceRuleAllocationTest {
 
     @BeforeAll
     static void bootstrap() {
-        net.minecraft.SharedConstants.tryDetectVersion();
-        net.minecraft.server.Bootstrap.bootStrap();
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
     }
 
     @Test
@@ -57,8 +58,8 @@ class SurfaceRuleAllocationTest {
     void updatingSurfaceYDoesNotAllocate() {
         Holder<Biome> biome = Holder.direct(null);
         var context = new SurfaceRules.Context(null, null, null, null, pos -> biome, null, null);
-        var memory = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(memory.isThreadAllocatedMemorySupported());
+        var memory = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(memory.isThreadAllocatedMemorySupported());
         memory.setThreadAllocatedMemoryEnabled(true);
         for (int i = 0; i < 100000; ++i) {
             context.updateY(1, 1, Integer.MIN_VALUE, Int1088.MIN, i, Int1088.MAX);
@@ -81,13 +82,13 @@ class SurfaceRuleAllocationTest {
         SurfaceRules.SurfaceRule hit = (x, y, z) -> stone;
         SurfaceRules.SurfaceRule unreachable =
                 (x, y, z) -> {
-                    throw new AssertionError("sequence did not short circuit");
-                };
+            throw new AssertionError("sequence did not short circuit");
+        };
         var sequence = new SurfaceRules.SequenceRule(ImmutableList.of(miss, miss, hit, unreachable));
         assertSame(stone, sequence.tryApply(Int1088.MIN, 64, Int1088.MAX));
         assertNull(new SurfaceRules.SequenceRule(ImmutableList.of(miss)).tryApply(Int1088.ZERO, 0, Int1088.ZERO));
-        var memory = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(memory.isThreadAllocatedMemorySupported());
+        var memory = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(memory.isThreadAllocatedMemorySupported());
         memory.setThreadAllocatedMemoryEnabled(true);
         for (int i = 0; i < 100000; ++i) sink = sequence.tryApply(Int1088.MIN, i, Int1088.MAX);
         long thread = Thread.currentThread().getId();

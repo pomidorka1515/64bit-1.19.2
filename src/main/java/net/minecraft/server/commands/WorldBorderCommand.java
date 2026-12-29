@@ -6,16 +6,15 @@ import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-
+import java.util.Locale;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.Vec2Argument;
+import net.minecraft.core.Int1088;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.SectorVec3;
-
-import java.util.Locale;
 
 public class WorldBorderCommand {
     private static final SimpleCommandExceptionType ERROR_SAME_CENTER = new SimpleCommandExceptionType(Component.translatable("commands.worldborder.center.failed"));
@@ -166,15 +165,15 @@ public class WorldBorderCommand {
         return 0;
     }
 
-    private static String formatCenter(net.minecraft.core.Int1088 block, double fraction) {
+    private static String formatCenter(Int1088 block, double fraction) {
         boolean negative = block.signum() < 0;
         int cents = negative ? (int) Math.ceil(fraction * 100.0D - 0.5D) : (int) Math.floor(fraction * 100.0D + 0.5D);
         if (cents == 100) {
-            block = block.addSaturated(net.minecraft.core.Int1088.ONE);
+            block = block.addSaturated(Int1088.ONE);
             cents = 0;
         }
         if (negative && cents != 0) {
-            block = block.addSaturated(net.minecraft.core.Int1088.ONE);
+            block = block.addSaturated(Int1088.ONE);
             cents = 100 - cents;
         }
         String integer = block.toString();

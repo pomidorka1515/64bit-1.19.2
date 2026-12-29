@@ -15,7 +15,14 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
-
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.OptionalInt;
+import java.util.Set;
+import java.util.function.BiPredicate;
+import java.util.function.BinaryOperator;
+import java.util.function.IntFunction;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -35,6 +42,8 @@ import net.minecraft.commands.arguments.coordinates.RotationArgument;
 import net.minecraft.commands.arguments.coordinates.SwizzleArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Int1088;
 import net.minecraft.nbt.ByteTag;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
@@ -60,17 +69,10 @@ import net.minecraft.world.level.storage.loot.PredicateManager;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.Score;
 import net.minecraft.world.scores.Scoreboard;
-
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
-import java.util.OptionalInt;
-import java.util.function.BiPredicate;
-import java.util.function.BinaryOperator;
-import java.util.function.IntFunction;
 
 public class ExecuteCommand {
     private static final int MAX_TEST_AREA = 32768;
@@ -632,11 +634,11 @@ public class ExecuteCommand {
                 };
     }
 
-    private static net.minecraft.world.phys.SectorVec3 alignExact(net.minecraft.world.phys.SectorVec3 position, java.util.Set<net.minecraft.core.Direction.Axis> axes) {
-        net.minecraft.world.phys.SectorVec3 result = position;
-        if (axes.contains(net.minecraft.core.Direction.Axis.X)) result = result.withX(result.blockX(), 0.0D);
-        if (axes.contains(net.minecraft.core.Direction.Axis.Y)) result = result.withY(Math.floor(result.y()));
-        if (axes.contains(net.minecraft.core.Direction.Axis.Z)) result = result.withZ(result.blockZ(), 0.0D);
+    private static SectorVec3 alignExact(SectorVec3 position, Set<Direction.Axis> axes) {
+        SectorVec3 result = position;
+        if (axes.contains(Direction.Axis.X)) result = result.withX(result.blockX(), 0.0D);
+        if (axes.contains(Direction.Axis.Y)) result = result.withY(Math.floor(result.y()));
+        if (axes.contains(Direction.Axis.Z)) result = result.withZ(result.blockZ(), 0.0D);
         return result;
     }
 
@@ -746,9 +748,9 @@ public class ExecuteCommand {
         } else {
             int j = 0;
 
-            for (net.minecraft.core.Int1088 k = boundingbox.minZ(); ; k = WorldBounds.addBlockOffset(k, 1L)) {
+            for (Int1088 k = boundingbox.minZ(); ; k = WorldBounds.addBlockOffset(k, 1L)) {
                 for (int l = boundingbox.minY(); l <= boundingbox.maxY(); ++l) {
-                    for (net.minecraft.core.Int1088 i1 = boundingbox.minX(); ; i1 = WorldBounds.addBlockOffset(i1, 1L)) {
+                    for (Int1088 i1 = boundingbox.minX(); ; i1 = WorldBounds.addBlockOffset(i1, 1L)) {
                         BlockPos blockpos1 = new BlockPos(i1, l, k);
                         BlockPos blockpos2 =
                                 new BlockPos(

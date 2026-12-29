@@ -2,17 +2,15 @@ package net.minecraft.world.level.levelgen;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.math.BigInteger;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.synth.*;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import java.math.BigInteger;
 
 class LossyDoubleOverflowTest {
     @BeforeAll
@@ -33,7 +31,8 @@ class LossyDoubleOverflowTest {
                         var integer = magnitude.multiply(BigInteger.valueOf(sign));
                         var coordinate = Int1088.parseDecimal(integer.toString());
                         double expected = integer.doubleValue();
-                        if (precision == CoordinatePrecision.PRECISE && !Double.isFinite(expected)) expected = sign * Double.MAX_VALUE;
+                        if (precision == CoordinatePrecision.PRECISE && !Double.isFinite(expected))
+                            expected = sign * Double.MAX_VALUE;
                         assertEquals(expected, WorldgenCoordinate.toDouble(coordinate));
                         long[] limbs = new long[Int1088.LIMBS + 2];
                         coordinate.copyFixed(limbs, 1);
@@ -52,7 +51,8 @@ class LossyDoubleOverflowTest {
             for (int power : new int[] {64, 177, 1023}) {
                 for (int sign : new int[] {-1, 1}) {
                     var coordinate = Int1088.ONE.shiftLeftSaturated(power);
-                    if (sign < 0) coordinate = coordinate.negate();
+                    if (sign < 0)
+                        coordinate = coordinate.negate();
                     for (double scale : new double[] {0.25D, 684.412D, Double.MAX_VALUE}) {
                         double scaled = ContextCoordinates.scaled(coordinate, scale, 0.25D);
                         assertTrue(Double.isFinite(scaled));
@@ -74,7 +74,8 @@ class LossyDoubleOverflowTest {
                 var surface = state.getOrCreateNoise(Noises.BADLANDS_SURFACE);
                 for (int sign : new int[] {-1, 1}) {
                     var coordinate = Int1088.ONE.shiftLeftSaturated(1024);
-                    if (sign < 0) coordinate = coordinate.negate();
+                    if (sign < 0)
+                        coordinate = coordinate.negate();
                     for (boolean xAxis : new boolean[] {true, false}) {
                         var x = xAxis ? coordinate : Int1088.ZERO;
                         var z = xAxis ? Int1088.ZERO : coordinate;

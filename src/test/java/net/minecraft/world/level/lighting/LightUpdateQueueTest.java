@@ -2,14 +2,14 @@ package net.minecraft.world.level.lighting;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
-
-import org.junit.jupiter.api.Test;
-
+import com.sun.management.ThreadMXBean;
 import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
 
 class LightUpdateQueueTest {
     @Test
@@ -40,7 +40,8 @@ class LightUpdateQueueTest {
             for (int sign : new int[] {-1, 1}) {
                 var entry = queue.acquire();
                 Int1088 coordinate = Int1088.ONE.shiftLeftSaturated(bits);
-                if (sign < 0) coordinate = coordinate.negate();
+                if (sign < 0)
+                    coordinate = coordinate.negate();
                 entry.key = ((BlockPos.MutableBlockPos) entry.reusableKey).set(coordinate, 7, coordinate);
                 queue.insert(entry);
                 queue.enqueue(entry, 0);
@@ -106,9 +107,9 @@ class LightUpdateQueueTest {
     @Test
     void newTerrainCoordinatesAndQueueOscillationAllocateNothingAfterConstruction() {
         var bean = ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean instanceof com.sun.management.ThreadMXBean);
-        var allocations = (com.sun.management.ThreadMXBean) bean;
-        org.junit.jupiter.api.Assumptions.assumeTrue(allocations.isThreadAllocatedMemorySupported());
+        Assumptions.assumeTrue(bean instanceof ThreadMXBean);
+        var allocations = (ThreadMXBean) bean;
+        Assumptions.assumeTrue(allocations.isThreadAllocatedMemorySupported());
         allocations.setThreadAllocatedMemoryEnabled(true);
         PooledGraph graph = new PooledGraph();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
@@ -135,18 +136,36 @@ class LightUpdateQueueTest {
     private static class PooledGraph extends DynamicGraphMinFixedPoint<BlockPos> {
         int updates;
 
-        PooledGraph() { super(16, 256, 8192); }
-        PooledGraph(int capacity) { super(16, capacity, capacity); }
-        protected BlockPos createQueuedKey() { return new BlockPos.MutableBlockPos(); }
-        protected boolean reuseQueuedKeys() { return true; }
+        PooledGraph() {
+            super(16, 256, 8192);
+        }
+        PooledGraph(int capacity) {
+            super(16, capacity, capacity);
+        }
+        protected BlockPos createQueuedKey() {
+            return new BlockPos.MutableBlockPos();
+        }
+        protected boolean reuseQueuedKeys() {
+            return true;
+        }
         protected BlockPos queuedKey(BlockPos pos, BlockPos reusable) {
             return ((BlockPos.MutableBlockPos) reusable).set(pos);
         }
-        protected boolean isSource(BlockPos pos) { return pos == null; }
-        protected int getComputedLevel(BlockPos pos, BlockPos excluded, int level) { return level; }
+        protected boolean isSource(BlockPos pos) {
+            return pos == null;
+        }
+        protected int getComputedLevel(BlockPos pos, BlockPos excluded, int level) {
+            return level;
+        }
         protected void checkNeighborsAfterUpdate(BlockPos pos, int level, boolean decreasing) {}
-        protected int getLevel(BlockPos pos) { return 15; }
-        protected void setLevel(BlockPos pos, int level) { ++this.updates; }
-        protected int computeLevelFromNeighbor(BlockPos from, BlockPos to, int level) { return level; }
+        protected int getLevel(BlockPos pos) {
+            return 15;
+        }
+        protected void setLevel(BlockPos pos, int level) {
+            ++this.updates;
+        }
+        protected int computeLevelFromNeighbor(BlockPos from, BlockPos to, int level) {
+            return level;
+        }
     }
 }

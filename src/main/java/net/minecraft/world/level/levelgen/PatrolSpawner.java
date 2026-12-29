@@ -17,6 +17,7 @@ import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.SectorVec3;
 
 public class PatrolSpawner implements CustomSpawner {
     private int nextTick;
@@ -109,7 +110,7 @@ public class PatrolSpawner implements CustomSpawner {
                     patrollingmonster.findPatrolTarget();
                 }
 
-                patrollingmonster.moveTo(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), 0.0D, pPos.getY(), pPos.getZ(), 0.0D), patrollingmonster.getYRot(), patrollingmonster.getXRot());
+                patrollingmonster.moveTo(SectorVec3.fromBlockAndFraction(pPos.getX(), 0.0D, pPos.getY(), pPos.getZ(), 0.0D), patrollingmonster.getYRot(), patrollingmonster.getXRot());
                 patrollingmonster.finalizeSpawn(pLevel, pLevel.getCurrentDifficultyAt(pPos), MobSpawnType.PATROL, (SpawnGroupData) null, (CompoundTag) null);
                 pLevel.addFreshEntityWithPassengers(patrollingmonster);
                 return true;

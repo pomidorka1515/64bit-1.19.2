@@ -3,7 +3,9 @@ package net.minecraft.world.entity.monster.piglin;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
-
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -20,6 +22,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.BackUpIfTooClose;
+import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.ai.behavior.CopyMemoryWithExpiry;
 import net.minecraft.world.entity.ai.behavior.CrossbowAttack;
@@ -65,10 +68,7 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
+import net.minecraft.world.phys.SectorVec3;
 
 public class PiglinAi {
     public static final int REPELLENT_DETECTION_RANGE_HORIZONTAL = 8;
@@ -162,7 +162,7 @@ public class PiglinAi {
         pBrain.addActivityAndRemoveMemoryWhenStopped(
                 Activity.FIGHT,
                 10,
-                ImmutableList.<net.minecraft.world.entity.ai.behavior.Behavior<? super Piglin>>of(
+                ImmutableList.<Behavior<? super Piglin>>of(
                         new StopAttackingIfTargetInvalid<Piglin>(p_34981_ -> {
                             return !isNearestValidAttackTarget(pPiglin, p_34981_);
                         }),
@@ -381,7 +381,7 @@ public class PiglinAi {
         throwItemsTowardPos(pPiglin, pStacks, pPlayer.sectorPosition());
     }
 
-    private static void throwItemsTowardPos(Piglin pPiglin, List<ItemStack> pStacks, net.minecraft.world.phys.SectorVec3 pPos) {
+    private static void throwItemsTowardPos(Piglin pPiglin, List<ItemStack> pStacks, SectorVec3 pPos) {
         if (!pStacks.isEmpty()) {
             pPiglin.swing(InteractionHand.OFF_HAND);
 
@@ -767,8 +767,8 @@ public class PiglinAi {
         pPiglin.getBrain().setMemoryWithExpiry(MemoryModuleType.ATE_RECENTLY, true, 200L);
     }
 
-    private static net.minecraft.world.phys.SectorVec3 getRandomNearbyPos(Piglin pPiglin) {
-        net.minecraft.world.phys.SectorVec3 vec3 = LandRandomPos.getSectorPos(pPiglin, 4, 2);
+    private static SectorVec3 getRandomNearbyPos(Piglin pPiglin) {
+        SectorVec3 vec3 = LandRandomPos.getSectorPos(pPiglin, 4, 2);
         return vec3 == null ? pPiglin.sectorPosition() : vec3;
     }
 

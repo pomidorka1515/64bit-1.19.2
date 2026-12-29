@@ -1,14 +1,16 @@
 package net.minecraft.world.phys;
 
+import net.minecraft.world.level.WorldBounds;
+
 /** Compatibility vector retaining its split-coordinate world position. */
 public final class ExactVec3 extends Vec3 {
     private final SectorVec3 exact;
 
     public ExactVec3(SectorVec3 exact) {
         super(
-                net.minecraft.world.level.WorldBounds.clampAbsoluteDouble(exact.blockX().toDoubleSaturated() + exact.subX()),
+                WorldBounds.clampAbsoluteDouble(exact.blockX().toDoubleSaturated() + exact.subX()),
                 exact.y(),
-                net.minecraft.world.level.WorldBounds.clampAbsoluteDouble(exact.blockZ().toDoubleSaturated() + exact.subZ()));
+                WorldBounds.clampAbsoluteDouble(exact.blockZ().toDoubleSaturated() + exact.subZ()));
         this.exact = exact;
     }
 

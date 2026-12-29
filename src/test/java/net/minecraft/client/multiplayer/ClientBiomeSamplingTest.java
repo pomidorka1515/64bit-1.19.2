@@ -2,15 +2,13 @@ package net.minecraft.client.multiplayer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.core.Int1088;
 import net.minecraft.util.CubicSampler;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
 import org.junit.jupiter.api.Test;
-
-import java.util.concurrent.atomic.AtomicInteger;
 
 class ClientBiomeSamplingTest {
     @Test

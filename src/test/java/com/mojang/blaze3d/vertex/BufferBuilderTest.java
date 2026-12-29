@@ -5,15 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
 import com.mojang.math.Vector4f;
-
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
-
-import org.junit.jupiter.api.Test;
-import org.lwjgl.system.MemoryStack;
-import org.lwjgl.system.MemoryUtil;
-
+import com.sun.management.ThreadMXBean;
 import java.lang.management.ManagementFactory;
 import java.lang.reflect.Field;
 import java.nio.ByteBuffer;
@@ -21,6 +13,12 @@ import java.nio.ByteOrder;
 import java.nio.IntBuffer;
 import java.util.Arrays;
 import java.util.Random;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
+import org.junit.jupiter.api.Test;
+import org.lwjgl.system.MemoryStack;
+import org.lwjgl.system.MemoryUtil;
 
 class BufferBuilderTest {
     private static final Field BUFFER = field("buffer");
@@ -44,7 +42,8 @@ class BufferBuilderTest {
                     expected.putFloat(i + 1.0F).putFloat(2.0F).putFloat(3.0F);
                     expected.put((byte) 127).put((byte) 63).put((byte) 255).put((byte) 255);
                     expected.putFloat(0.125F).putFloat(0.75F);
-                    if (format == DefaultVertexFormat.NEW_ENTITY) expected.putShort((short) 0x5678).putShort((short) 0x1234);
+                    if (format == DefaultVertexFormat.NEW_ENTITY)
+                        expected.putShort((short) 0x5678).putShort((short) 0x1234);
                     expected.putShort((short) 0xcdef).putShort((short) 0x89ab);
                     expected.put((byte) 0).put((byte) 127).put((byte) 0).put((byte) 0x5a);
                 }
@@ -171,7 +170,7 @@ class BufferBuilderTest {
                 actual[i].release();
                 reference[i].release();
             }
-            assertThrows(IllegalStateException.class, actual[0]::release);
+            assertThrows(IllegalStateException.class, actual[0] ::release);
             assertThrows(IllegalStateException.class, pair.actual::end);
             pair.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
             assertThrows(IllegalStateException.class, () -> pair.actual.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK));
@@ -496,8 +495,9 @@ class BufferBuilderTest {
 
     // Local headless diagnostic, not a timing assertion in the JUnit suite.
     public static void main(String[] args) {
-        com.sun.management.ThreadMXBean bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
-        if (!bean.isThreadAllocatedMemorySupported()) throw new IllegalStateException("Allocation counters unavailable");
+        ThreadMXBean bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        if (!bean.isThreadAllocatedMemorySupported())
+            throw new IllegalStateException("Allocation counters unavailable");
         bean.setThreadAllocatedMemoryEnabled(true);
         try (Pair pair = new Pair(65536)) {
             BakedQuad quad = quad(new Random(2101), 32, Direction.WEST);
@@ -522,8 +522,10 @@ class BufferBuilderTest {
                             long elapsed = System.nanoTime() - start;
                             long allocated = bean.getThreadAllocatedBytes(Thread.currentThread().getId()) - beforeBytes;
                             checksum = result;
-                            if (turn == 0) previousResult = result;
-                            else if (result != previousResult) throw new AssertionError("Probe checksums differ");
+                            if (turn == 0)
+                                previousResult = result;
+                            else if (result != previousResult)
+                                throw new AssertionError("Probe checksums differ");
                             if (optimized) {
                                 actualTimes[trial] = elapsed;
                                 actualBytes += allocated;
@@ -559,8 +561,10 @@ class BufferBuilderTest {
         for (int batch = 0; batch < count / 100; batch++) {
             builder.begin(VertexFormat.Mode.QUADS, format);
             for (int i = 0; i < 100; i++) {
-                if (simple) builder.putBulkData(pose, quad, 0.3F, 0.7F, 0.9F, lights[0], -1);
-                else builder.putBulkData(pose, quad, brightness, 0.3F, 0.7F, 0.9F, lights, -1, true);
+                if (simple)
+                    builder.putBulkData(pose, quad, 0.3F, 0.7F, 0.9F, lights[0], -1);
+                else
+                    builder.putBulkData(pose, quad, brightness, 0.3F, 0.7F, 0.9F, lights, -1, true);
             }
             BufferBuilder.RenderedBuffer rendered = builder.end();
             ByteBuffer data = rendered.vertexBuffer();

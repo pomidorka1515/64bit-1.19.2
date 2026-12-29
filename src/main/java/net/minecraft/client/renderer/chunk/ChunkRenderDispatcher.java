@@ -10,41 +10,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
-
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
 import it.unimi.dsi.fastutil.objects.ReferenceArraySet;
-
-import net.minecraft.CrashReport;
-import net.minecraft.Util;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.CameraRelativePosition;
-import net.minecraft.client.renderer.ChunkBufferBuilderPack;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.renderer.block.ModelBlockRenderer;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
-import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.SectionPos;
-import net.minecraft.util.RandomSource;
-import net.minecraft.util.thread.ProcessorMailbox;
-import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkStatus;
-import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.SectorVec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-
-import org.slf4j.Logger;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -60,8 +28,37 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
-
 import javax.annotation.Nullable;
+import net.minecraft.CrashReport;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.CameraRelativePosition;
+import net.minecraft.client.renderer.ChunkBufferBuilderPack;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.block.ModelBlockRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Int1088;
+import net.minecraft.core.SectionPos;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.thread.ProcessorMailbox;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.SectorAABB;
+import net.minecraft.world.phys.SectorVec3;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import org.slf4j.Logger;
 
 @OnlyIn(Dist.CLIENT)
 public class ChunkRenderDispatcher {
@@ -359,10 +356,10 @@ public class ChunkRenderDispatcher {
         private boolean playerChanged;
 
         public RenderChunk(int p_202436_, long p_202437_, int p_202438_, long p_202439_) {
-            this(p_202436_, net.minecraft.core.Int1088.fromLong(p_202437_), p_202438_, net.minecraft.core.Int1088.fromLong(p_202439_));
+            this(p_202436_, Int1088.fromLong(p_202437_), p_202438_, Int1088.fromLong(p_202439_));
         }
 
-        public RenderChunk(int p_202436_, net.minecraft.core.Int1088 p_202437_, int p_202438_, net.minecraft.core.Int1088 p_202439_) {
+        public RenderChunk(int p_202436_, Int1088 p_202437_, int p_202438_, Int1088 p_202439_) {
             this.index = p_202436_;
             this.setOrigin(p_202437_, p_202438_, p_202439_);
         }
@@ -397,14 +394,14 @@ public class ChunkRenderDispatcher {
         }
 
         public void setOrigin(long pX, int pY, long pZ) {
-            this.setOrigin(net.minecraft.core.Int1088.fromLong(pX), pY, net.minecraft.core.Int1088.fromLong(pZ));
+            this.setOrigin(Int1088.fromLong(pX), pY, Int1088.fromLong(pZ));
         }
 
-        public void setOrigin(net.minecraft.core.Int1088 pX, int pY, net.minecraft.core.Int1088 pZ) {
+        public void setOrigin(Int1088 pX, int pY, Int1088 pZ) {
             this.reset();
             this.origin = new BlockPos(pX, pY, pZ);
             this.frustumBounds = null;
-            this.bb = AABB.fromSectorBounds(new net.minecraft.world.phys.SectorAABB(pX, 0.0D, pY, pZ, 0.0D, pX, 0.0D, (double) pY + 16.0D, pZ, 0.0D).expandTowards(16.0D, 0.0D, 16.0D));
+            this.bb = AABB.fromSectorBounds(new SectorAABB(pX, 0.0D, pY, pZ, 0.0D, pX, 0.0D, (double) pY + 16.0D, pZ, 0.0D).expandTowards(16.0D, 0.0D, 16.0D));
 
             for (Direction direction : Direction.values()) {
                 this.relativeOrigins[direction.ordinal()].set(this.origin).move(direction, 16);

@@ -1,5 +1,10 @@
 package net.minecraft.world.level.block.entity;
 
+import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -23,15 +28,11 @@ import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.SectorAABB;
+import net.minecraft.world.phys.SectorPhysicsOrigin;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
-
-import java.util.List;
-import java.util.function.BooleanSupplier;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
-
-import javax.annotation.Nullable;
 
 public class HopperBlockEntity extends RandomizableContainerBlockEntity implements Hopper {
     public static final int MOVE_ITEM_SPEED = 8;
@@ -316,14 +317,14 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     public static List<ItemEntity> getItemsAtAndAbove(Level pLevel, Hopper pHopper) {
         return pHopper.getSuckShape().toAabbs().stream()
                 .flatMap(p_155558_ -> {
-                    net.minecraft.world.phys.SectorVec3 origin = pHopper.getExactHopperPosition().add(-0.5D, -0.5D, -0.5D);
-                    net.minecraft.world.phys.SectorVec3 min = origin.add(p_155558_.minX, p_155558_.minY, p_155558_.minZ);
-                    net.minecraft.world.phys.SectorVec3 max = origin.add(p_155558_.maxX, p_155558_.maxY, p_155558_.maxZ);
+                    SectorVec3 origin = pHopper.getExactHopperPosition().add(-0.5D, -0.5D, -0.5D);
+                    SectorVec3 min = origin.add(p_155558_.minX, p_155558_.minY, p_155558_.minZ);
+                    SectorVec3 max = origin.add(p_155558_.maxX, p_155558_.maxY, p_155558_.maxZ);
                     return pLevel
                             .getEntitiesOfClass(
                                     ItemEntity.class,
-                                    net.minecraft.world.phys.AABB.fromSectorBounds(
-                                            new net.minecraft.world.phys.SectorAABB(min.blockX(), min.subX(), min.y(), min.blockZ(), min.subZ(), max.blockX(), max.subX(), max.y(), max.blockZ(), max.subZ())),
+                                    AABB.fromSectorBounds(
+                                            new SectorAABB(min.blockX(), min.subX(), min.y(), min.blockZ(), min.subZ(), max.blockX(), max.subX(), max.y(), max.blockZ(), max.subZ())),
                                     EntitySelector.ENTITY_STILL_ALIVE)
                             .stream();
                 })
@@ -332,16 +333,16 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
 
     @Nullable
     public static Container getContainerAt(Level pLevel, BlockPos pPos) {
-        return getContainerAt(pLevel, net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, pPos.getY() + 0.5D, pPos.getZ(), 0.5D));
+        return getContainerAt(pLevel, SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, pPos.getY() + 0.5D, pPos.getZ(), 0.5D));
     }
 
     @Nullable
     private static Container getContainerAt(Level pLevel, double pX, double pY, double pZ) {
-        return getContainerAt(pLevel, net.minecraft.world.phys.SectorVec3.fromApproximate(pX, pY, pZ));
+        return getContainerAt(pLevel, SectorVec3.fromApproximate(pX, pY, pZ));
     }
 
     @Nullable
-    private static Container getContainerAt(Level pLevel, net.minecraft.world.phys.SectorVec3 position) {
+    private static Container getContainerAt(Level pLevel, SectorVec3 position) {
         Container container = null;
         BlockPos blockpos = position.blockPosition();
         BlockState blockstate = pLevel.getBlockState(blockpos);
@@ -359,7 +360,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
         }
 
         if (container == null) {
-            List<Entity> list = pLevel.getEntities((Entity) null, AABB.fromSectorBounds(net.minecraft.world.phys.SectorAABB.around(position.add(0.0D, -0.5D, 0.0D), 1.0D, 1.0D)), EntitySelector.CONTAINER_ENTITY_SELECTOR);
+            List<Entity> list = pLevel.getEntities((Entity) null, AABB.fromSectorBounds(SectorAABB.around(position.add(0.0D, -0.5D, 0.0D), 1.0D, 1.0D)), EntitySelector.CONTAINER_ENTITY_SELECTOR);
             if (!list.isEmpty()) {
                 container = (Container) list.get(pLevel.random.nextInt(list.size()));
             }
@@ -380,8 +381,8 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
         }
     }
 
-    public net.minecraft.world.phys.SectorVec3 getExactHopperPosition() {
-        return net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(this.worldPosition.getX(), 0.5D, this.getLevelY(), this.worldPosition.getZ(), 0.5D);
+    public SectorVec3 getExactHopperPosition() {
+        return SectorVec3.fromBlockAndFraction(this.worldPosition.getX(), 0.5D, this.getLevelY(), this.worldPosition.getZ(), 0.5D);
     }
 
     public double getLevelY() {
@@ -410,7 +411,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
 
     public static void entityInside(Level pLevel, BlockPos pPos, BlockState pState, Entity pEntity, HopperBlockEntity pBlockEntity) {
         if (pEntity instanceof ItemEntity
-                && Shapes.joinIsNotEmpty(Shapes.create(pEntity.getSectorBoundingBox().toLocalAABB(new net.minecraft.world.phys.SectorPhysicsOrigin(pPos.getX(), pPos.getY(), pPos.getZ()))), pBlockEntity.getSuckShape(), BooleanOp.AND)) {
+                && Shapes.joinIsNotEmpty(Shapes.create(pEntity.getSectorBoundingBox().toLocalAABB(new SectorPhysicsOrigin(pPos.getX(), pPos.getY(), pPos.getZ()))), pBlockEntity.getSuckShape(), BooleanOp.AND)) {
             tryMoveItems(
                     pLevel,
                     pPos,

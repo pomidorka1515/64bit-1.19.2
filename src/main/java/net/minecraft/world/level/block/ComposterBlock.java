@@ -254,7 +254,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
             double d0 = (double) (pLevel.random.nextFloat() * 0.7F) + (double) 0.15F;
             double d1 = (double) (pLevel.random.nextFloat() * 0.7F) + (double) 0.060000002F + 0.6D;
             double d2 = (double) (pLevel.random.nextFloat() * 0.7F) + (double) 0.15F;
-            ItemEntity itementity = new ItemEntity(pLevel, net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), d0, (double) pPos.getY() + d1, pPos.getZ(), d2), new ItemStack(Items.BONE_MEAL));
+            ItemEntity itementity = new ItemEntity(pLevel, SectorVec3.fromBlockAndFraction(pPos.getX(), d0, (double) pPos.getY() + d1, pPos.getZ(), d2), new ItemStack(Items.BONE_MEAL));
             itementity.setDefaultPickUpDelay();
             pLevel.addFreshEntity(itementity);
         }

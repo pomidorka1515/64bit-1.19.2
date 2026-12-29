@@ -6,9 +6,19 @@ import com.google.common.collect.Sets;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
-
 import io.netty.buffer.Unpooled;
-
+import java.io.File;
+import java.net.SocketAddress;
+import java.nio.file.Path;
+import java.text.SimpleDateFormat;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.FileUtil;
 import net.minecraft.commands.CommandSourceStack;
@@ -55,6 +65,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.ServerScoreboard;
+import net.minecraft.server.commands.GeneratorCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -86,22 +97,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Team;
-
 import org.slf4j.Logger;
-
-import java.io.File;
-import java.net.SocketAddress;
-import java.nio.file.Path;
-import java.text.SimpleDateFormat;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
-import java.util.function.Function;
-import java.util.function.Predicate;
-
-import javax.annotation.Nullable;
 
 public abstract class PlayerList {
     public static final File USERBANLIST_FILE = new File("banned-players.json");
@@ -302,7 +298,7 @@ public abstract class PlayerList {
                                 PlayerList.this.broadcastAll(new ClientboundSetBorderLerpSizePacket(p_11328_));
                             }
 
-                            public void onBorderCenterSet(WorldBorder p_11324_, net.minecraft.world.phys.SectorVec3 center) {
+                            public void onBorderCenterSet(WorldBorder p_11324_, SectorVec3 center) {
                                 PlayerList.this.broadcastAll(new ClientboundSetBorderCenterPacket(p_11324_));
                             }
 
@@ -349,7 +345,7 @@ public abstract class PlayerList {
     }
 
     public void remove(ServerPlayer pPlayer) {
-        net.minecraft.server.commands.GeneratorCommand.clear(this.server, pPlayer.getUUID());
+        GeneratorCommand.clear(this.server, pPlayer.getUUID());
         ServerLevel serverlevel = pPlayer.getLevel();
         pPlayer.awardStat(Stats.LEAVE_GAME);
         this.save(pPlayer);

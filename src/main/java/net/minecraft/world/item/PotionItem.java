@@ -1,5 +1,7 @@
 package net.minecraft.world.item;
 
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,10 +30,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
-
-import java.util.List;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.phys.SectorVec3;
 
 public class PotionItem extends Item {
     private static final int DRINK_DURATION = 32;
@@ -97,7 +96,7 @@ public class PotionItem extends Item {
                 for (int i = 0; i < 5; ++i) {
                     serverlevel.sendParticles(
                             ParticleTypes.SPLASH,
-                            net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos.getX(), level.random.nextDouble(), blockpos.getY() + 1, blockpos.getZ(), level.random.nextDouble()),
+                            SectorVec3.fromBlockAndFraction(blockpos.getX(), level.random.nextDouble(), blockpos.getY() + 1, blockpos.getZ(), level.random.nextDouble()),
                             1,
                             0.0D,
                             0.0D,

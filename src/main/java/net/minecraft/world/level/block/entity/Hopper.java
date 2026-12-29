@@ -2,6 +2,7 @@ package net.minecraft.world.level.block.entity;
 
 import net.minecraft.world.Container;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -16,5 +17,5 @@ public interface Hopper extends Container {
 
     double getLevelY();
 
-    net.minecraft.world.phys.SectorVec3 getExactHopperPosition();
+    SectorVec3 getExactHopperPosition();
 }

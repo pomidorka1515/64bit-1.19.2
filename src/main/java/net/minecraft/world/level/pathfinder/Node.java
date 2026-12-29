@@ -1,10 +1,10 @@
 package net.minecraft.world.level.pathfinder;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.network.FriendlyByteBuf;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.level.WorldBounds;
 
 public class Node {
     public final Int1088 x;
@@ -61,50 +61,50 @@ public class Node {
     }
 
     public float distanceTo(Node pPathpoint) {
-        double dx = net.minecraft.world.level.WorldBounds.signedDifference(pPathpoint.x, this.x);
+        double dx = WorldBounds.signedDifference(pPathpoint.x, this.x);
         double dy = (double) pPathpoint.y - this.y;
-        double dz = net.minecraft.world.level.WorldBounds.signedDifference(pPathpoint.z, this.z);
+        double dz = WorldBounds.signedDifference(pPathpoint.z, this.z);
         return saturatedCost(Math.sqrt(dx * dx + dy * dy + dz * dz));
     }
 
     public float distanceToXZ(Node p_230614_) {
-        double dx = net.minecraft.world.level.WorldBounds.signedDifference(p_230614_.x, this.x);
-        double dz = net.minecraft.world.level.WorldBounds.signedDifference(p_230614_.z, this.z);
+        double dx = WorldBounds.signedDifference(p_230614_.x, this.x);
+        double dz = WorldBounds.signedDifference(p_230614_.z, this.z);
         return saturatedCost(Math.hypot(dx, dz));
     }
 
     public float distanceTo(BlockPos pPos) {
-        double dx = net.minecraft.world.level.WorldBounds.signedDifference(pPos.getX(), this.x);
+        double dx = WorldBounds.signedDifference(pPos.getX(), this.x);
         double dy = (double) pPos.getY() - this.y;
-        double dz = net.minecraft.world.level.WorldBounds.signedDifference(pPos.getZ(), this.z);
+        double dz = WorldBounds.signedDifference(pPos.getZ(), this.z);
         return saturatedCost(Math.sqrt(dx * dx + dy * dy + dz * dz));
     }
 
     public float distanceToSqr(Node pPathpoint) {
-        double dx = net.minecraft.world.level.WorldBounds.signedDifference(pPathpoint.x, this.x);
+        double dx = WorldBounds.signedDifference(pPathpoint.x, this.x);
         double dy = (double) pPathpoint.y - this.y;
-        double dz = net.minecraft.world.level.WorldBounds.signedDifference(pPathpoint.z, this.z);
+        double dz = WorldBounds.signedDifference(pPathpoint.z, this.z);
         return saturatedCost(dx * dx + dy * dy + dz * dz);
     }
 
     public float distanceToSqr(BlockPos pPos) {
-        double dx = net.minecraft.world.level.WorldBounds.signedDifference(pPos.getX(), this.x);
+        double dx = WorldBounds.signedDifference(pPos.getX(), this.x);
         double dy = (double) pPos.getY() - this.y;
-        double dz = net.minecraft.world.level.WorldBounds.signedDifference(pPos.getZ(), this.z);
+        double dz = WorldBounds.signedDifference(pPos.getZ(), this.z);
         return saturatedCost(dx * dx + dy * dy + dz * dz);
     }
 
     public float distanceManhattan(Node pPathpoint) {
-        double dx = net.minecraft.world.level.WorldBounds.distance(pPathpoint.x, this.x);
+        double dx = WorldBounds.distance(pPathpoint.x, this.x);
         double dy = Math.abs((double) pPathpoint.y - this.y);
-        double dz = net.minecraft.world.level.WorldBounds.distance(pPathpoint.z, this.z);
+        double dz = WorldBounds.distance(pPathpoint.z, this.z);
         return saturatedCost(dx + dy + dz);
     }
 
     public float distanceManhattan(BlockPos pPos) {
-        double dx = net.minecraft.world.level.WorldBounds.distance(pPos.getX(), this.x);
+        double dx = WorldBounds.distance(pPos.getX(), this.x);
         double dy = Math.abs((double) pPos.getY() - this.y);
-        double dz = net.minecraft.world.level.WorldBounds.distance(pPos.getZ(), this.z);
+        double dz = WorldBounds.distance(pPos.getZ(), this.z);
         return saturatedCost(dx + dy + dz);
     }
 

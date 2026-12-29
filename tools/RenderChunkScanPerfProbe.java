@@ -12,9 +12,11 @@ public final class RenderChunkScanPerfProbe {
         long checksum = 0;
         for (int repeat = 0; repeat < REPEATS; ++repeat) {
             for (int i = 0; i < positions.length; ++i) {
-                if (optimized && !dirty[i]) continue;
+                if (optimized && !dirty[i])
+                    continue;
                 ChunkPos pos = new ChunkPos(positions[i]);
-                if (dirty[i]) checksum += pos.hashCode();
+                if (dirty[i])
+                    checksum += pos.hashCode();
             }
         }
         return checksum;
@@ -36,7 +38,8 @@ public final class RenderChunkScanPerfProbe {
                     long middle = System.nanoTime();
                     long after = scan(positions, dirty, true);
                     long end = System.nanoTime();
-                    if (before != after) throw new AssertionError("checksum mismatch");
+                    if (before != after)
+                        throw new AssertionError("checksum mismatch");
                     sink = after;
                     System.out.printf(
                             "bit %d dirty stride %d round %d: before %.1f after %.1f ns/section, checksum %d%n", bit, stride, round, (middle - start) / (double) (SECTIONS * REPEATS), (end - middle) / (double) (SECTIONS * REPEATS), after);

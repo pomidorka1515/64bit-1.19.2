@@ -1,7 +1,6 @@
 package net.minecraft.world.level.biome;
 
 import com.google.common.hash.Hashing;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Int1088;
@@ -10,6 +9,8 @@ import net.minecraft.core.Int1088Scratch;
 import net.minecraft.core.QuartPos;
 import net.minecraft.util.LinearCongruentialGenerator;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.levelgen.RandomSupport;
+import net.minecraft.world.level.levelgen.synth.WorldgenCoordinate;
 
 public class BiomeManager {
     public static final int CHUNK_CENTER_QUART = QuartPos.fromBlock(8);
@@ -62,9 +63,9 @@ public class BiomeManager {
         // In particular, do not re-hash every upper limb four times per corner.
         int nxl = Int1088Math.addSaturated(x, 0, xl, PLUS_ONE, 0, 1, nx, 0);
         int nzl = Int1088Math.addSaturated(z, 0, zl, PLUS_ONE, 0, 1, nz, 0);
-        long seedX = net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(x, 0, xl);
+        long seedX = WorldgenCoordinate.seedCoordinate(x, 0, xl);
         long seedNextX = adjacentSeed(x, nx, nxl, seedX);
-        long seedZ = net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(z, 0, zl);
+        long seedZ = WorldgenCoordinate.seedCoordinate(z, 0, zl);
         long seedNextZ = adjacentSeed(z, nz, nzl, seedZ);
         return chooseBiome(j, x, xl, z, zl, nx, nxl, nz, nzl, d0, d2, seedX, seedNextX, seedZ, seedNextZ);
     }
@@ -123,7 +124,7 @@ public class BiomeManager {
         private final double[] fiddles = new double[64 * 24];
 
         int prepare(long seed, long x, long nx, int y, long z, long nz) {
-            int slot = (int) net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(x * 31L + z * 17L + y) & MASK;
+            int slot = (int) RandomSupport.mixStafford13(x * 31L + z * 17L + y) & MASK;
             int offset = slot * 24;
             if (valid[slot] && seeds[slot] == seed && xs[slot] == x && nextXs[slot] == nx
                     && ys[slot] == y && zs[slot] == z && nextZs[slot] == nz) return offset;
@@ -168,7 +169,7 @@ public class BiomeManager {
         // correction: only the unhashed low word differs between these corners.
         long low = coordinate[0];
         if (low != -1L && low != Long.MAX_VALUE) return seed ^ low ^ next[0];
-        return net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(next, 0, length);
+        return WorldgenCoordinate.seedCoordinate(next, 0, length);
     }
 
     /** Exact horizontal transforms repeat for all heights and blocks in a column. */
@@ -178,7 +179,7 @@ public class BiomeManager {
         AxisEntry prepare(BlockPos pos, boolean xAxis) {
             int count = xAxis ? pos.xLimbCount() : pos.zLimbCount();
             long low = xAxis ? pos.xLimb(0) : pos.zLimb(0);
-            int slot = (int) net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(low) & 63;
+            int slot = (int) RandomSupport.mixStafford13(low) & 63;
             AxisEntry entry = entries[slot];
             if (entry == null) entries[slot] = entry = new AxisEntry();
             boolean hit = entry.inputLength == count;
@@ -190,7 +191,7 @@ public class BiomeManager {
             entry.fraction = (entry.quart[0] & 3) / 4.0D;
             entry.length = Int1088Math.shiftRight(entry.quart, 0, length, 2, entry.quart, 0);
             entry.nextLength = Int1088Math.addSaturated(entry.quart, 0, entry.length, PLUS_ONE, 0, 1, entry.next, 0);
-            entry.seed = net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(entry.quart, 0, entry.length);
+            entry.seed = WorldgenCoordinate.seedCoordinate(entry.quart, 0, entry.length);
             entry.nextSeed = adjacentSeed(entry.quart, entry.next, entry.nextLength, entry.seed);
             return entry;
         }

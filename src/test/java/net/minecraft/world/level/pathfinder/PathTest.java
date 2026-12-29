@@ -3,7 +3,10 @@ package net.minecraft.world.level.pathfinder;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.netty.buffer.Unpooled;
-
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
@@ -23,14 +26,9 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
+import sun.misc.Unsafe;
 
 class PathTest {
     @BeforeAll
@@ -201,8 +199,10 @@ class PathTest {
 
     private static Int1088 snapshotOrigin(Int1088 value) {
         // Leave room for the two-chunk fixture and its outside probes at either world edge.
-        if (value.equals(WorldBounds.MAX_CHUNK)) return WorldBounds.addChunkOffset(value, -2);
-        if (value.equals(WorldBounds.MIN_CHUNK)) return WorldBounds.addChunkOffset(value, 2);
+        if (value.equals(WorldBounds.MAX_CHUNK))
+            return WorldBounds.addChunkOffset(value, -2);
+        if (value.equals(WorldBounds.MIN_CHUNK))
+            return WorldBounds.addChunkOffset(value, 2);
         return value;
     }
 
@@ -214,9 +214,9 @@ class PathTest {
     }
 
     static <T> T allocate(Class<T> type) throws Exception {
-        var field = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+        var field = Unsafe.class.getDeclaredField("theUnsafe");
         field.setAccessible(true);
-        return type.cast(((sun.misc.Unsafe) field.get(null)).allocateInstance(type));
+        return type.cast(((Unsafe) field.get(null)).allocateInstance(type));
     }
 
     private static void set(Class<?> owner, Object target, String name, Object value) throws Exception {

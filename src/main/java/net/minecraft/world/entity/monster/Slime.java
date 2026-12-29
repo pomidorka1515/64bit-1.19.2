@@ -1,7 +1,8 @@
 package net.minecraft.world.entity.monster;
 
 import com.google.common.annotations.VisibleForTesting;
-
+import java.util.EnumSet;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -39,11 +40,8 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.EnumSet;
-
-import javax.annotation.Nullable;
 
 public class Slime extends Mob implements Enemy {
     private static final EntityDataAccessor<Integer> ID_SIZE = SynchedEntityData.defineId(Slime.class, EntityDataSerializers.INT);
@@ -161,7 +159,7 @@ public class Slime extends Mob implements Enemy {
     }
 
     public void refreshDimensions() {
-        net.minecraft.world.phys.SectorVec3 position = this.sectorPosition();
+        SectorVec3 position = this.sectorPosition();
         super.refreshDimensions();
         this.setSectorPosition(position);
         this.reapplyPosition();

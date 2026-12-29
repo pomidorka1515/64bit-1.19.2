@@ -1,9 +1,17 @@
 package net.minecraft.client.multiplayer;
 
 import com.mojang.logging.LogUtils;
-
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.atomic.AtomicReferenceArray;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Int1088;
+import net.minecraft.core.Int1088Math;
+import net.minecraft.core.Int1088Scratch;
 import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
@@ -21,17 +29,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-
 import org.slf4j.Logger;
-
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.concurrent.atomic.AtomicReferenceArray;
-import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
-
-import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class ClientChunkCache extends ChunkSource {
@@ -56,7 +54,7 @@ public class ClientChunkCache extends ChunkSource {
         return pChunk != null && pChunk.getPos().equals(pX, pZ);
     }
 
-    private static boolean isValidChunk(@Nullable LevelChunk pChunk, net.minecraft.core.Int1088 pX, net.minecraft.core.Int1088 pZ) {
+    private static boolean isValidChunk(@Nullable LevelChunk pChunk, Int1088 pX, Int1088 pZ) {
         if (pChunk == null) {
             return false;
         } else {
@@ -66,18 +64,18 @@ public class ClientChunkCache extends ChunkSource {
     }
 
     public boolean isInViewRange(long chunkX, long chunkZ) {
-        return this.isInViewRange(net.minecraft.core.Int1088.fromLong(chunkX), net.minecraft.core.Int1088.fromLong(chunkZ));
+        return this.isInViewRange(Int1088.fromLong(chunkX), Int1088.fromLong(chunkZ));
     }
 
-    public boolean isInViewRange(net.minecraft.core.Int1088 chunkX, net.minecraft.core.Int1088 chunkZ) {
+    public boolean isInViewRange(Int1088 chunkX, Int1088 chunkZ) {
         return this.storage.inRange(chunkX, chunkZ);
     }
 
     public void drop(long i2, long j) {
-        this.drop(net.minecraft.core.Int1088.fromLong(i2), net.minecraft.core.Int1088.fromLong(j));
+        this.drop(Int1088.fromLong(i2), Int1088.fromLong(j));
     }
 
-    public void drop(net.minecraft.core.Int1088 i2, net.minecraft.core.Int1088 j) {
+    public void drop(Int1088 i2, Int1088 j) {
         if (this.storage.inRange(i2, j)) {
             int i = this.storage.getIndex(i2, j);
             LevelChunk levelchunk = this.storage.getChunk(i);
@@ -89,11 +87,11 @@ public class ClientChunkCache extends ChunkSource {
 
     @Nullable
     public LevelChunk getChunk(long pChunkX, long pChunkZ, ChunkStatus pRequiredStatus, boolean pLoad) {
-        return this.getChunk(net.minecraft.core.Int1088.fromLong(pChunkX), net.minecraft.core.Int1088.fromLong(pChunkZ), pRequiredStatus, pLoad);
+        return this.getChunk(Int1088.fromLong(pChunkX), Int1088.fromLong(pChunkZ), pRequiredStatus, pLoad);
     }
 
     @Nullable
-    public LevelChunk getChunk(net.minecraft.core.Int1088 pChunkX, net.minecraft.core.Int1088 pChunkZ, ChunkStatus pRequiredStatus, boolean pLoad) {
+    public LevelChunk getChunk(Int1088 pChunkX, Int1088 pChunkZ, ChunkStatus pRequiredStatus, boolean pLoad) {
         if (this.storage.inRange(pChunkX, pChunkZ)) {
             LevelChunk levelchunk = this.storage.getChunk(this.storage.getIndex(pChunkX, pChunkZ));
             if (isValidChunk(levelchunk, pChunkX, pChunkZ)) {
@@ -111,15 +109,15 @@ public class ClientChunkCache extends ChunkSource {
     @Nullable
     public LevelChunk getChunk(long[] x, int xl, long[] z, int zl, ChunkStatus status, boolean load) {
         Storage current = this.storage;
-        int ix = Math.floorMod(net.minecraft.core.Int1088Math.remainder(x, 0, xl, current.viewRange), current.viewRange);
-        int iz = Math.floorMod(net.minecraft.core.Int1088Math.remainder(z, 0, zl, current.viewRange), current.viewRange);
+        int ix = Math.floorMod(Int1088Math.remainder(x, 0, xl, current.viewRange), current.viewRange);
+        int iz = Math.floorMod(Int1088Math.remainder(z, 0, zl, current.viewRange), current.viewRange);
         LevelChunk chunk = current.getChunk(iz * current.viewRange + ix);
         if (chunk != null && chunk.getPos().equals(x, xl, z, zl)) {
-            try (net.minecraft.core.Int1088Scratch center = net.minecraft.core.Int1088Scratch.acquire()) {
+            try (Int1088Scratch center = Int1088Scratch.acquire()) {
                 center.copyFrom(current.viewCenterX);
-                long dx = net.minecraft.core.Int1088Math.signedDifferenceAsLong(x, 0, xl, center.limbs(), 0, center.length());
+                long dx = Int1088Math.signedDifferenceAsLong(x, 0, xl, center.limbs(), 0, center.length());
                 center.copyFrom(current.viewCenterZ);
-                long dz = net.minecraft.core.Int1088Math.signedDifferenceAsLong(z, 0, zl, center.limbs(), 0, center.length());
+                long dz = Int1088Math.signedDifferenceAsLong(z, 0, zl, center.limbs(), 0, center.length());
                 if (dx >= -current.chunkRadius && dx <= current.chunkRadius && dz >= -current.chunkRadius && dz <= current.chunkRadius) return chunk;
             }
         }
@@ -128,11 +126,11 @@ public class ClientChunkCache extends ChunkSource {
 
     @Nullable
     public LevelChunk replaceWithPacketData(long pX, long pZ, FriendlyByteBuf pBuffer, CompoundTag pTag, Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> pConsumer) {
-        return this.replaceWithPacketData(net.minecraft.core.Int1088.fromLong(pX), net.minecraft.core.Int1088.fromLong(pZ), pBuffer, pTag, pConsumer);
+        return this.replaceWithPacketData(Int1088.fromLong(pX), Int1088.fromLong(pZ), pBuffer, pTag, pConsumer);
     }
 
     @Nullable
-    public LevelChunk replaceWithPacketData(net.minecraft.core.Int1088 pX, net.minecraft.core.Int1088 pZ, FriendlyByteBuf pBuffer, CompoundTag pTag, Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> pConsumer) {
+    public LevelChunk replaceWithPacketData(Int1088 pX, Int1088 pZ, FriendlyByteBuf pBuffer, CompoundTag pTag, Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> pConsumer) {
         if (!this.storage.inRange(pX, pZ)) {
             LOGGER.warn("Ignoring chunk since it's not in the view range: {}, {}", pX, pZ);
             return null;
@@ -156,10 +154,10 @@ public class ClientChunkCache extends ChunkSource {
     public void tick(BooleanSupplier pHasTimeLeft, boolean pTickChunks) {}
 
     public void updateViewCenter(long pX, long pZ) {
-        this.updateViewCenter(net.minecraft.core.Int1088.fromLong(pX), net.minecraft.core.Int1088.fromLong(pZ));
+        this.updateViewCenter(Int1088.fromLong(pX), Int1088.fromLong(pZ));
     }
 
-    public void updateViewCenter(net.minecraft.core.Int1088 pX, net.minecraft.core.Int1088 pZ) {
+    public void updateViewCenter(Int1088 pX, Int1088 pZ) {
         this.storage.updateIndexOrigin(pX, pZ);
         this.storage.viewCenterX = pX;
         this.storage.viewCenterZ = pZ;
@@ -220,8 +218,8 @@ public class ClientChunkCache extends ChunkSource {
     static int anchoredStorageModulo(Int1088 value, Int1088 origin, int originModulo, int range) {
         // A few hardware divisions beat validating a local difference at small widths.
         if (value.limbCount() <= 3) return storageModulo(value, range);
-        long delta = net.minecraft.core.Int1088Math.signedDifferenceAsLong(value, origin);
-        if (delta >= -net.minecraft.core.Int1088Math.MAX_SAFE_LOCAL_SPAN && delta <= net.minecraft.core.Int1088Math.MAX_SAFE_LOCAL_SPAN) {
+        long delta = Int1088Math.signedDifferenceAsLong(value, origin);
+        if (delta >= -Int1088Math.MAX_SAFE_LOCAL_SPAN && delta <= Int1088Math.MAX_SAFE_LOCAL_SPAN) {
             return (int) Math.floorMod(delta + originModulo, (long) range);
         }
         return storageModulo(value, range);
@@ -236,8 +234,8 @@ public class ClientChunkCache extends ChunkSource {
         private final int viewRange;
         // Publish coordinates and their residues together for concurrent chunk readers.
         private volatile IndexOrigin indexOrigin = new IndexOrigin(Int1088.ZERO, Int1088.ZERO, 0, 0);
-        volatile net.minecraft.core.Int1088 viewCenterX = net.minecraft.core.Int1088.ZERO;
-        volatile net.minecraft.core.Int1088 viewCenterZ = net.minecraft.core.Int1088.ZERO;
+        volatile Int1088 viewCenterX = Int1088.ZERO;
+        volatile Int1088 viewCenterZ = Int1088.ZERO;
         int chunkCount;
 
         Storage(int p_104474_) {
@@ -247,10 +245,10 @@ public class ClientChunkCache extends ChunkSource {
         }
 
         int getIndex(long pX, long pZ) {
-            return this.getIndex(net.minecraft.core.Int1088.fromLong(pX), net.minecraft.core.Int1088.fromLong(pZ));
+            return this.getIndex(Int1088.fromLong(pX), Int1088.fromLong(pZ));
         }
 
-        int getIndex(net.minecraft.core.Int1088 pX, net.minecraft.core.Int1088 pZ) {
+        int getIndex(Int1088 pX, Int1088 pZ) {
             IndexOrigin origin = this.indexOrigin;
             int x = anchoredStorageModulo(pX, origin.x(), origin.xModulo(), this.viewRange);
             int z = anchoredStorageModulo(pZ, origin.z(), origin.zModulo(), this.viewRange);
@@ -289,10 +287,10 @@ public class ClientChunkCache extends ChunkSource {
         }
 
         boolean inRange(long pX, long pZ) {
-            return this.inRange(net.minecraft.core.Int1088.fromLong(pX), net.minecraft.core.Int1088.fromLong(pZ));
+            return this.inRange(Int1088.fromLong(pX), Int1088.fromLong(pZ));
         }
 
-        boolean inRange(net.minecraft.core.Int1088 pX, net.minecraft.core.Int1088 pZ) {
+        boolean inRange(Int1088 pX, Int1088 pZ) {
             return inTrackingRange(pX, pZ, this.viewCenterX, this.viewCenterZ, this.chunkRadius);
         }
 

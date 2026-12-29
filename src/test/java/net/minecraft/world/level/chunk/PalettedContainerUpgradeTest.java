@@ -2,10 +2,9 @@ package net.minecraft.world.level.chunk;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.jupiter.api.Test;
-
 import java.util.Arrays;
 import java.util.Random;
+import org.junit.jupiter.api.Test;
 
 class PalettedContainerUpgradeTest {
     @Test

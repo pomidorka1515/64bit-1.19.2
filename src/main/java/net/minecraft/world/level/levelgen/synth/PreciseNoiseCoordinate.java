@@ -1,5 +1,7 @@
 package net.minecraft.world.level.levelgen.synth;
 
+import net.minecraft.world.level.levelgen.RandomSupport;
+
 /** Primitive split-coordinate arithmetic used by the precise generator mode. */
 public final class PreciseNoiseCoordinate {
     private static final long MASK_32 = 0xffffffffL;
@@ -119,14 +121,16 @@ public final class PreciseNoiseCoordinate {
 
     /** Multiplies a split coordinate by 2^power, carrying between parts. */
     public static long powerOfTwoLattice(long lattice, double fraction, int power) {
-        if (power >= 0) return (lattice << power) + (long) Math.floor(Math.scalb(fraction, power));
+        if (power >= 0)
+            return (lattice << power) + (long) Math.floor(Math.scalb(fraction, power));
         int shift = -power;
         long divisor = 1L << shift;
         return (lattice >> shift) + (long) Math.floor(((double) (lattice & (divisor - 1L)) + fraction) / (double) divisor);
     }
 
     public static double powerOfTwoFraction(long lattice, double fraction, int power) {
-        if (power >= 0) return normalize(Math.scalb(fraction, power));
+        if (power >= 0)
+            return normalize(Math.scalb(fraction, power));
         int shift = -power;
         long divisor = 1L << shift;
         return normalize(((double) (lattice & (divisor - 1L)) + fraction) / (double) divisor);
@@ -176,9 +180,11 @@ public final class PreciseNoiseCoordinate {
     }
 
     public static double normalize(double fraction) {
-        if (Double.isNaN(fraction)) return 0.0D;
+        if (Double.isNaN(fraction))
+            return 0.0D;
         fraction -= Math.floor(fraction);
-        if (fraction < 0.0D) return 0.0D;
+        if (fraction < 0.0D)
+            return 0.0D;
         return fraction >= 1.0D ? Math.nextDown(1.0D) : fraction;
     }
 
@@ -200,7 +206,8 @@ public final class PreciseNoiseCoordinate {
 
         /** Compute adjoining vertices together; their upper words usually match. */
         void computeVertices() {
-            if (verticesReady) return;
+            if (verticesReady)
+                return;
             if (extendedLength == 0) {
                 vertex0 = lattice;
                 vertex1 = lattice + 1;
@@ -221,16 +228,17 @@ public final class PreciseNoiseCoordinate {
                 long extra = word ^ (previous >> 63);
                 if (extra != 0) {
                     wide = true;
-                    upperHash ^= net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(extra + i * 0x9e3779b97f4a7c15L);
+                    upperHash ^= RandomSupport.mixStafford13(extra + i * 0x9e3779b97f4a7c15L);
                 }
                 previous = word;
             }
-            vertex0 = wide ? net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(lattice ^ upperHash) : lattice;
-            vertex1 = wide ? net.minecraft.world.level.levelgen.RandomSupport.mixStafford13((lattice + 1) ^ upperHash) : lattice + 1;
+            vertex0 = wide ? RandomSupport.mixStafford13(lattice ^ upperHash) : lattice;
+            vertex1 = wide ? RandomSupport.mixStafford13((lattice + 1) ^ upperHash) : lattice + 1;
         }
 
         void addExtended(long offset) {
-            if (extendedLength == 0 || offset == 0) return;
+            if (extendedLength == 0 || offset == 0)
+                return;
             long old = extendedLattice[0];
             long sum = old + offset;
             extendedLattice[0] = sum;
@@ -247,7 +255,8 @@ public final class PreciseNoiseCoordinate {
         /** Hash each vertex, not each sample region, so adjoining cells share gradients. */
         long vertexIndex(int step) {
             long low = lattice + step;
-            if (extendedLength == 0) return low;
+            if (extendedLength == 0)
+                return low;
             long hash = low;
             long previous = low;
             long carry = step != 0 && low == 0 ? 1 : 0;
@@ -258,13 +267,13 @@ public final class PreciseNoiseCoordinate {
                 long extra = word ^ (previous >> 63);
                 if (extra != 0) {
                     wide = true;
-                    hash ^= net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(extra + i * 0x9e3779b97f4a7c15L);
+                    hash ^= RandomSupport.mixStafford13(extra + i * 0x9e3779b97f4a7c15L);
                 }
                 previous = word;
             }
             // Keep the established signed-long domain, but do not introduce a
             // new 256-cell period within each distant high-word region.
-            return wide ? net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(hash) : low;
+            return wide ? RandomSupport.mixStafford13(hash) : low;
         }
     }
 }

@@ -25,7 +25,8 @@ public final class SectorAABB {
     }
 
     public SectorAABB(Int1088 minBlockX, double minSubX, double minY, Int1088 minBlockZ, double minSubZ, Int1088 maxBlockX, double maxSubX, double maxY, Int1088 maxBlockZ, double maxSubZ) {
-        if (!Double.isFinite(minY) || !Double.isFinite(maxY)) throw new IllegalArgumentException("Y endpoints must be finite");
+        if (!Double.isFinite(minY) || !Double.isFinite(maxY))
+            throw new IllegalArgumentException("Y endpoints must be finite");
         Int1088 x0 = normalizedBlock(minBlockX, minSubX);
         Int1088 x1 = normalizedBlock(maxBlockX, maxSubX);
         Int1088 z0 = normalizedBlock(minBlockZ, minSubZ);
@@ -49,8 +50,10 @@ public final class SectorAABB {
     }
 
     private static Int1088 normalizedBlock(Int1088 block, double fraction) {
-        if (fraction >= 0.0D && fraction < 1.0D) return block;
-        if (!Double.isFinite(fraction)) return block;
+        if (fraction >= 0.0D && fraction < 1.0D)
+            return block;
+        if (!Double.isFinite(fraction))
+            return block;
         double floor = Math.floor(fraction);
         return floor >= -0x1.0p63 && floor < 0x1.0p63
                 ? block.addSaturated((long) floor)
@@ -58,14 +61,19 @@ public final class SectorAABB {
     }
 
     private static double normalizedFraction(Int1088 block, Int1088 result, double fraction) {
-        if (fraction >= 0.0D && fraction < 1.0D) return fraction == 0.0D ? 0.0D : fraction;
-        if (!Double.isFinite(fraction)) return 0.0D;
+        if (fraction >= 0.0D && fraction < 1.0D)
+            return fraction == 0.0D ? 0.0D : fraction;
+        if (!Double.isFinite(fraction))
+            return 0.0D;
         double floor = Math.floor(fraction);
-        if (floor >= -0x1.0p63 && floor < 0x1.0p63) return SectorVec3.carriedFraction(block, result, (long) floor, fraction - floor);
+        if (floor >= -0x1.0p63 && floor < 0x1.0p63)
+            return SectorVec3.carriedFraction(block, result, (long) floor, fraction - floor);
         // Only exceptionally large offsets require full-width overflow thresholds.
         Int1088 carry = Int1088.fromDoubleFloorSaturated(floor);
-        if (carry.signum() > 0 && result.equals(Int1088.MAX) && block.compareTo(Int1088.MAX.subtract(carry)) > 0) return Math.nextDown(1.0D);
-        if (carry.signum() < 0 && result.equals(Int1088.MIN) && block.compareTo(Int1088.MIN.subtract(carry)) < 0) return 0.0D;
+        if (carry.signum() > 0 && result.equals(Int1088.MAX) && block.compareTo(Int1088.MAX.subtract(carry)) > 0)
+            return Math.nextDown(1.0D);
+        if (carry.signum() < 0 && result.equals(Int1088.MIN) && block.compareTo(Int1088.MIN.subtract(carry)) < 0)
+            return 0.0D;
         double local = fraction - floor;
         return local == 0.0D ? 0.0D : local;
     }
@@ -76,10 +84,13 @@ public final class SectorAABB {
     }
 
     public static SectorAABB around(SectorVec3 position, double width, double height) {
-        if (position == null) throw new NullPointerException("position");
-        if (!Double.isFinite(width) || !Double.isFinite(height) || width < 0.0D || height < 0.0D) throw new IllegalArgumentException("Width and height must be finite and non-negative");
+        if (position == null)
+            throw new NullPointerException("position");
+        if (!Double.isFinite(width) || !Double.isFinite(height) || width < 0.0D || height < 0.0D)
+            throw new IllegalArgumentException("Width and height must be finite and non-negative");
         double halfWidth = width * 0.5D;
-        if (!position.isInsideWorld()) position = SectorVec3.fromBlockAndFraction(position.blockX(), position.subX(), position.y(), position.blockZ(), position.subZ());
+        if (!position.isInsideWorld())
+            position = SectorVec3.fromBlockAndFraction(position.blockX(), position.subX(), position.y(), position.blockZ(), position.subZ());
         return new SectorAABB(position.blockX(), position.subX() - halfWidth, position.y(), position.blockZ(), position.subZ() - halfWidth,
                 position.blockX(), position.subX() + halfWidth, position.y() + height, position.blockZ(), position.subZ() + halfWidth);
     }
@@ -104,7 +115,7 @@ public final class SectorAABB {
 
     public boolean intersects(SectorAABB other) {
         return compare(this.minBlockX, this.minSubX, other.maxBlockX, other.maxSubX) < 0 && compare(this.maxBlockX, this.maxSubX, other.minBlockX, other.minSubX) > 0
-                && this.minY < other.maxY && this.maxY > other.minY
+                && this.minY<other.maxY&& this.maxY> other.minY
                 && compare(this.minBlockZ, this.minSubZ, other.maxBlockZ, other.maxSubZ) < 0 && compare(this.maxBlockZ, this.maxSubZ, other.minBlockZ, other.minSubZ) > 0;
     }
 
@@ -147,16 +158,36 @@ public final class SectorAABB {
         return a.and(b).addSaturated(a.xor(b).shiftRight(1));
     }
 
-    public Int1088 minBlockX() { return this.minBlockX; }
-    public double minSubX() { return this.minSubX; }
-    public double minY() { return this.minY; }
-    public Int1088 minBlockZ() { return this.minBlockZ; }
-    public double minSubZ() { return this.minSubZ; }
-    public Int1088 maxBlockX() { return this.maxBlockX; }
-    public double maxSubX() { return this.maxSubX; }
-    public double maxY() { return this.maxY; }
-    public Int1088 maxBlockZ() { return this.maxBlockZ; }
-    public double maxSubZ() { return this.maxSubZ; }
+    public Int1088 minBlockX() {
+        return this.minBlockX;
+    }
+    public double minSubX() {
+        return this.minSubX;
+    }
+    public double minY() {
+        return this.minY;
+    }
+    public Int1088 minBlockZ() {
+        return this.minBlockZ;
+    }
+    public double minSubZ() {
+        return this.minSubZ;
+    }
+    public Int1088 maxBlockX() {
+        return this.maxBlockX;
+    }
+    public double maxSubX() {
+        return this.maxSubX;
+    }
+    public double maxY() {
+        return this.maxY;
+    }
+    public Int1088 maxBlockZ() {
+        return this.maxBlockZ;
+    }
+    public double maxSubZ() {
+        return this.maxSubZ;
+    }
 
     /** Block range with the same one-block safety margin used by BlockCollisions. */
     public Int1088 minBlockXForCollision() {
@@ -167,8 +198,12 @@ public final class SectorAABB {
         return this.maxBlockX.addSaturated(this.maxSubX >= 1.0D - EPSILON ? 2L : 1L);
     }
 
-    public int minBlockYForCollision() { return WorldBounds.addSaturated(floorMinusEpsilon(this.minY), -1); }
-    public int maxBlockYForCollision() { return WorldBounds.addSaturated(floorPlusEpsilon(this.maxY), 1); }
+    public int minBlockYForCollision() {
+        return WorldBounds.addSaturated(floorMinusEpsilon(this.minY), -1);
+    }
+    public int maxBlockYForCollision() {
+        return WorldBounds.addSaturated(floorPlusEpsilon(this.maxY), 1);
+    }
 
     public Int1088 minBlockZForCollision() {
         return this.minBlockZ.addSaturated(this.minSubZ == 0.0D ? -2L : -1L);
@@ -179,22 +214,46 @@ public final class SectorAABB {
     }
 
     /** Exact equivalent of floor(minX), used by fluid and inside-block scans. */
-    public Int1088 minBlockXForRange() { return this.minBlockX; }
+    public Int1088 minBlockXForRange() {
+        return this.minBlockX;
+    }
     /** Exact exclusive equivalent of ceil(maxX), used by fluid and inside-block scans. */
-    public Int1088 maxBlockXExclusive() { return this.maxSubX == 0.0D ? this.maxBlockX : this.maxBlockX.addSaturated(1L); }
+    public Int1088 maxBlockXExclusive() {
+        return this.maxSubX == 0.0D ? this.maxBlockX : this.maxBlockX.addSaturated(1L);
+    }
     /** Inclusive upper bound for scans; unlike an exclusive bound it is defined at the world edge. */
-    public Int1088 maxBlockXForRangeInclusive() { return this.maxSubX != 0.0D ? this.maxBlockX : this.maxBlockX.addSaturated(-1L); }
-    public Int1088 minBlockZForRange() { return this.minBlockZ; }
-    public Int1088 maxBlockZExclusive() { return this.maxSubZ == 0.0D ? this.maxBlockZ : this.maxBlockZ.addSaturated(1L); }
-    public Int1088 maxBlockZForRangeInclusive() { return this.maxSubZ != 0.0D ? this.maxBlockZ : this.maxBlockZ.addSaturated(-1L); }
-    public int minBlockYForRange() { return floorToInt(this.minY); }
-    public int maxBlockYExclusive() { return ceilToInt(this.maxY); }
+    public Int1088 maxBlockXForRangeInclusive() {
+        return this.maxSubX != 0.0D ? this.maxBlockX : this.maxBlockX.addSaturated(-1L);
+    }
+    public Int1088 minBlockZForRange() {
+        return this.minBlockZ;
+    }
+    public Int1088 maxBlockZExclusive() {
+        return this.maxSubZ == 0.0D ? this.maxBlockZ : this.maxBlockZ.addSaturated(1L);
+    }
+    public Int1088 maxBlockZForRangeInclusive() {
+        return this.maxSubZ != 0.0D ? this.maxBlockZ : this.maxBlockZ.addSaturated(-1L);
+    }
+    public int minBlockYForRange() {
+        return floorToInt(this.minY);
+    }
+    public int maxBlockYExclusive() {
+        return ceilToInt(this.maxY);
+    }
 
     /** Range of {@code inflate(-inset, -inset, -inset)} without constructing a box or endpoints. Insets are local (at most one block); inverted endpoints of very small boxes are reordered just as they are by {@link #inflate}. */
-    public Int1088 minBlockXForRange(double inset) { return insetRangeEndpoint(this.minBlockX, this.minSubX, this.maxBlockX, this.maxSubX, inset, false); }
-    public Int1088 maxBlockXForRangeInclusive(double inset) { return insetRangeEndpoint(this.minBlockX, this.minSubX, this.maxBlockX, this.maxSubX, inset, true); }
-    public Int1088 minBlockZForRange(double inset) { return insetRangeEndpoint(this.minBlockZ, this.minSubZ, this.maxBlockZ, this.maxSubZ, inset, false); }
-    public Int1088 maxBlockZForRangeInclusive(double inset) { return insetRangeEndpoint(this.minBlockZ, this.minSubZ, this.maxBlockZ, this.maxSubZ, inset, true); }
+    public Int1088 minBlockXForRange(double inset) {
+        return insetRangeEndpoint(this.minBlockX, this.minSubX, this.maxBlockX, this.maxSubX, inset, false);
+    }
+    public Int1088 maxBlockXForRangeInclusive(double inset) {
+        return insetRangeEndpoint(this.minBlockX, this.minSubX, this.maxBlockX, this.maxSubX, inset, true);
+    }
+    public Int1088 minBlockZForRange(double inset) {
+        return insetRangeEndpoint(this.minBlockZ, this.minSubZ, this.maxBlockZ, this.maxSubZ, inset, false);
+    }
+    public Int1088 maxBlockZForRangeInclusive(double inset) {
+        return insetRangeEndpoint(this.minBlockZ, this.minSubZ, this.maxBlockZ, this.maxSubZ, inset, true);
+    }
 
     public int minBlockYForRange(double inset) {
         checkLocalInset(inset);
@@ -207,7 +266,8 @@ public final class SectorAABB {
     }
 
     private static void checkLocalInset(double inset) {
-        if (!(inset >= 0.0D && inset <= 1.0D)) throw new IllegalArgumentException("Inset must be finite and between zero and one");
+        if (!(inset >= 0.0D && inset <= 1.0D))
+            throw new IllegalArgumentException("Inset must be finite and between zero and one");
     }
 
     private static Int1088 insetRangeEndpoint(Int1088 min, double minFraction, Int1088 max, double maxFraction, double inset, boolean upper) {
@@ -226,12 +286,14 @@ public final class SectorAABB {
     }
 
     private static int floorToInt(double value) {
-        if (value < Integer.MIN_VALUE || value >= (double) Integer.MAX_VALUE + 1.0D) throw new ArithmeticException("Y range overflow: " + value);
+        if (value < Integer.MIN_VALUE || value >= (double) Integer.MAX_VALUE + 1.0D)
+            throw new ArithmeticException("Y range overflow: " + value);
         return (int) Math.floor(value);
     }
 
     private static int ceilToInt(double value) {
-        if (value < (double) Integer.MIN_VALUE || value > (double) Integer.MAX_VALUE) throw new ArithmeticException("Y range overflow: " + value);
+        if (value < (double) Integer.MIN_VALUE || value > (double) Integer.MAX_VALUE)
+            throw new ArithmeticException("Y range overflow: " + value);
         return (int) Math.ceil(value);
     }
 
@@ -243,7 +305,8 @@ public final class SectorAABB {
 
     public SectorAABB contract(double dx, double dy, double dz) {
         // As with AABB, NaN contraction/expansion components are ignored.
-        if (Double.isInfinite(dx) || Double.isInfinite(dz)) throw new IllegalArgumentException("Endpoint delta must be finite");
+        if (Double.isInfinite(dx) || Double.isInfinite(dz))
+            throw new IllegalArgumentException("Endpoint delta must be finite");
         return this.withBounds(this.minBlockX, dx < 0.0D ? shifted(this.minSubX, -dx) : this.minSubX, dy < 0.0D ? this.minY - dy : this.minY,
                 this.minBlockZ, dz < 0.0D ? shifted(this.minSubZ, -dz) : this.minSubZ,
                 this.maxBlockX, dx > 0.0D ? shifted(this.maxSubX, -dx) : this.maxSubX, dy > 0.0D ? this.maxY - dy : this.maxY,
@@ -251,7 +314,8 @@ public final class SectorAABB {
     }
 
     public SectorAABB expandTowards(double dx, double dy, double dz) {
-        if (Double.isInfinite(dx) || Double.isInfinite(dz)) throw new IllegalArgumentException("Endpoint delta must be finite");
+        if (Double.isInfinite(dx) || Double.isInfinite(dz))
+            throw new IllegalArgumentException("Endpoint delta must be finite");
         return this.withBounds(this.minBlockX, dx < 0.0D ? shifted(this.minSubX, dx) : this.minSubX, dy < 0.0D ? this.minY + dy : this.minY,
                 this.minBlockZ, dz < 0.0D ? shifted(this.minSubZ, dz) : this.minSubZ,
                 this.maxBlockX, dx > 0.0D ? shifted(this.maxSubX, dx) : this.maxSubX, dy > 0.0D ? this.maxY + dy : this.maxY,
@@ -265,7 +329,8 @@ public final class SectorAABB {
     }
 
     private static void requireFiniteHorizontal(double x, double z) {
-        if (!Double.isFinite(x) || !Double.isFinite(z)) throw new IllegalArgumentException("Endpoint delta must be finite");
+        if (!Double.isFinite(x) || !Double.isFinite(z))
+            throw new IllegalArgumentException("Endpoint delta must be finite");
     }
 
     private static double shifted(double fraction, double delta) {
@@ -278,7 +343,8 @@ public final class SectorAABB {
         // result, or thread-local mutable scratch object.
         if (same(this.minBlockX, this.minSubX, x0, fx0) && same(this.maxBlockX, this.maxSubX, x1, fx1)
                 && same(this.minBlockZ, this.minSubZ, z0, fz0) && same(this.maxBlockZ, this.maxSubZ, z1, fz1)
-                && Double.doubleToLongBits(this.minY) == Double.doubleToLongBits(y0) && Double.doubleToLongBits(this.maxY) == Double.doubleToLongBits(y1)) return this;
+                && Double.doubleToLongBits(this.minY) == Double.doubleToLongBits(y0) && Double.doubleToLongBits(this.maxY) == Double.doubleToLongBits(y1))
+            return this;
         return new SectorAABB(x0, fx0, y0, z0, fz0, x1, fx1, y1, z1, fz1);
     }
 
@@ -288,7 +354,8 @@ public final class SectorAABB {
 
     /** Converts this exact box into the small local coordinate frame for one physics operation. */
     public AABB toLocalAABB(SectorPhysicsOrigin origin) {
-        if (origin == null) throw new NullPointerException("origin");
+        if (origin == null)
+            throw new NullPointerException("origin");
         this.requireSafeLocalSpan();
         Int1088 x = origin.originBlockX(), z = origin.originBlockZ();
         return new AABB(relativeTo(this.minBlockX, this.minSubX, x, 0.0D), this.minY - origin.originBlockY(), relativeTo(this.minBlockZ, this.minSubZ, z, 0.0D),
@@ -297,7 +364,8 @@ public final class SectorAABB {
 
     /** Converts this exact box into coordinates relative to an exact entity or camera position, preserving sub-block extent beyond the precision range of an absolute double. */
     public AABB toLocalAABB(SectorVec3 origin) {
-        if (origin == null) throw new NullPointerException("origin");
+        if (origin == null)
+            throw new NullPointerException("origin");
         this.requireSafeLocalSpan();
         return new AABB(relativeTo(this.minBlockX, this.minSubX, origin.blockX(), origin.subX()), this.minY - origin.y(), relativeTo(this.minBlockZ, this.minSubZ, origin.blockZ(), origin.subZ()),
                 relativeTo(this.maxBlockX, this.maxSubX, origin.blockX(), origin.subX()), this.maxY - origin.y(), relativeTo(this.maxBlockZ, this.maxSubZ, origin.blockZ(), origin.subZ()));
@@ -305,19 +373,23 @@ public final class SectorAABB {
 
     private static double relativeTo(Int1088 block, double fraction, Int1088 originBlock, double originFraction) {
         double difference = WorldBounds.signedDifferenceExact(block, originBlock);
-        if (Double.isNaN(difference)) throw new IllegalArgumentException("Box endpoint exceeds safe local physics span");
+        if (Double.isNaN(difference))
+            throw new IllegalArgumentException("Box endpoint exceeds safe local physics span");
         return difference + (fraction - originFraction);
     }
 
     private void requireSafeLocalSpan() {
-        if (WorldBounds.localSpanExceeds(this.minBlockX, this.maxBlockX) || WorldBounds.localSpanExceeds(this.minBlockZ, this.maxBlockZ)) throw new IllegalArgumentException("Box exceeds safe local physics span");
+        if (WorldBounds.localSpanExceeds(this.minBlockX, this.maxBlockX) || WorldBounds.localSpanExceeds(this.minBlockZ, this.maxBlockZ))
+            throw new IllegalArgumentException("Box exceeds safe local physics span");
     }
 
     /** Immutable structural keys for pathfinding's per-search collision cache. */
     @Override
     public boolean equals(Object object) {
-        if (this == object) return true;
-        if (!(object instanceof SectorAABB)) return false;
+        if (this == object)
+            return true;
+        if (!(object instanceof SectorAABB))
+            return false;
         SectorAABB other = (SectorAABB) object;
         return same(this.minBlockX, this.minSubX, other.minBlockX, other.minSubX) && Double.compare(this.minY, other.minY) == 0
                 && same(this.minBlockZ, this.minSubZ, other.minBlockZ, other.minSubZ) && same(this.maxBlockX, this.maxSubX, other.maxBlockX, other.maxSubX)
@@ -337,13 +409,15 @@ public final class SectorAABB {
 
     private static int floorMinusEpsilon(double value) {
         double adjusted = value - EPSILON;
-        if (adjusted < Integer.MIN_VALUE || adjusted > Integer.MAX_VALUE) throw new ArithmeticException("Y collision range overflow: " + value);
+        if (adjusted < Integer.MIN_VALUE || adjusted > Integer.MAX_VALUE)
+            throw new ArithmeticException("Y collision range overflow: " + value);
         return (int) Math.floor(adjusted);
     }
 
     private static int floorPlusEpsilon(double value) {
         double adjusted = value + EPSILON;
-        if (adjusted < Integer.MIN_VALUE || adjusted > Integer.MAX_VALUE) throw new ArithmeticException("Y collision range overflow: " + value);
+        if (adjusted < Integer.MIN_VALUE || adjusted > Integer.MAX_VALUE)
+            throw new ArithmeticException("Y collision range overflow: " + value);
         return (int) Math.floor(adjusted);
     }
 }

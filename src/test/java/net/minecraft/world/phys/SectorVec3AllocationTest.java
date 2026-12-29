@@ -2,10 +2,9 @@ package net.minecraft.world.phys;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.sun.management.ThreadMXBean;
 import java.lang.management.ManagementFactory;
-
 import net.minecraft.core.Int1088;
-
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
@@ -15,8 +14,8 @@ class SectorVec3AllocationTest {
     @Test
     void recurringFactoryCallsAllocateNoResultsAfterWarmup() {
         var bean = ManagementFactory.getThreadMXBean();
-        Assumptions.assumeTrue(bean instanceof com.sun.management.ThreadMXBean);
-        var allocation = (com.sun.management.ThreadMXBean) bean;
+        Assumptions.assumeTrue(bean instanceof ThreadMXBean);
+        var allocation = (ThreadMXBean) bean;
         Assumptions.assumeTrue(allocation.isThreadAllocatedMemorySupported());
         allocation.setThreadAllocatedMemoryEnabled(true);
         Int1088 wide = Int1088.ONE.shiftLeftSaturated(1024);

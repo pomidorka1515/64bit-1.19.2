@@ -1,8 +1,8 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
-
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
@@ -17,7 +17,6 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
-
 import org.apache.commons.lang3.mutable.MutableInt;
 
 public class FossilFeature extends Feature<FossilFeatureConfiguration> {
@@ -46,8 +45,8 @@ public class FossilFeature extends Feature<FossilFeatureConfiguration> {
                         WorldBounds.addBlockOffset(chunkpos.getMaxBlockZ(), 16L));
         StructurePlaceSettings structureplacesettings = (new StructurePlaceSettings()).setRotation(rotation).setBoundingBox(boundingbox).setRandom(randomsource);
         Vec3i vec3i = structuretemplate.getSize(rotation);
-        int sizeX = Math.toIntExact(WorldBounds.signedDifferenceAsLong(vec3i.getX(), net.minecraft.core.Int1088.ZERO));
-        int sizeZ = Math.toIntExact(WorldBounds.signedDifferenceAsLong(vec3i.getZ(), net.minecraft.core.Int1088.ZERO));
+        int sizeX = Math.toIntExact(WorldBounds.signedDifferenceAsLong(vec3i.getX(), Int1088.ZERO));
+        int sizeZ = Math.toIntExact(WorldBounds.signedDifferenceAsLong(vec3i.getZ(), Int1088.ZERO));
         BlockPos blockpos1 = blockpos.offset(-sizeX / 2, 0, -sizeZ / 2);
         int j = blockpos.getY();
 

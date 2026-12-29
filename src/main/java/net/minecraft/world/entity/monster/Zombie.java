@@ -1,5 +1,11 @@
 package net.minecraft.world.entity.monster;
 
+import java.time.LocalDate;
+import java.time.temporal.ChronoField;
+import java.util.List;
+import java.util.UUID;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -56,16 +62,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-
-import java.time.LocalDate;
-import java.time.temporal.ChronoField;
-import java.util.List;
-import java.util.UUID;
-import java.util.function.Predicate;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.phys.SectorVec3;
 
 public class Zombie extends Monster {
     private static final UUID SPEED_MODIFIER_BABY_UUID = UUID.fromString("B9766B59-9566-4402-BC1F-2EE2A276D836");
@@ -282,14 +282,14 @@ public class Zombie extends Monster {
                 Zombie zombie = new Zombie(this.level);
 
                 for (int l = 0; l < 50; ++l) {
-                    var i1 = net.minecraft.world.level.WorldBounds.addBlockOffset(i, Mth.nextInt(this.random, 7, 40) * Mth.nextInt(this.random, -1, 1));
+                    var i1 = WorldBounds.addBlockOffset(i, Mth.nextInt(this.random, 7, 40) * Mth.nextInt(this.random, -1, 1));
                     int j1 = j + Mth.nextInt(this.random, 7, 40) * Mth.nextInt(this.random, -1, 1);
-                    var k1 = net.minecraft.world.level.WorldBounds.addBlockOffset(k, Mth.nextInt(this.random, 7, 40) * Mth.nextInt(this.random, -1, 1));
+                    var k1 = WorldBounds.addBlockOffset(k, Mth.nextInt(this.random, 7, 40) * Mth.nextInt(this.random, -1, 1));
                     BlockPos blockpos = new BlockPos(i1, j1, k1);
                     EntityType<?> entitytype = zombie.getType();
                     SpawnPlacements.Type spawnplacements$type = SpawnPlacements.getPlacementType(entitytype);
                     if (NaturalSpawner.isSpawnPositionOk(spawnplacements$type, this.level, blockpos, entitytype) && SpawnPlacements.checkSpawnRules(entitytype, serverlevel, MobSpawnType.REINFORCEMENT, blockpos, this.level.random)) {
-                        zombie.applyExactPosition(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(i1, 0.0D, (double) j1, k1, 0.0D));
+                        zombie.applyExactPosition(SectorVec3.fromBlockAndFraction(i1, 0.0D, (double) j1, k1, 0.0D));
                         if (!this.level.hasNearbyAlivePlayer(zombie.sectorPosition(), 7.0D) && this.level.isUnobstructed(zombie) && this.level.noCollision(zombie) && !this.level.containsAnyLiquid(zombie.exactBoundingBox())) {
                             zombie.setTarget(livingentity);
                             zombie.finalizeSpawn(serverlevel, this.level.getCurrentDifficultyAt(zombie.blockPosition()), MobSpawnType.REINFORCEMENT, (SpawnGroupData) null, (CompoundTag) null);

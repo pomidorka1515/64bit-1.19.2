@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -22,8 +23,7 @@ import net.minecraft.world.level.block.state.pattern.BlockPatternBuilder;
 import net.minecraft.world.level.block.state.predicate.BlockMaterialPredicate;
 import net.minecraft.world.level.block.state.predicate.BlockStatePredicate;
 import net.minecraft.world.level.material.Material;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.phys.SectorVec3;
 
 public class WitherSkullBlock extends SkullBlock {
     @Nullable private static BlockPattern witherPatternFull;
@@ -60,7 +60,7 @@ public class WitherSkullBlock extends SkullBlock {
                     WitherBoss witherboss = EntityType.WITHER.create(pLevel);
                     BlockPos blockpos = blockpattern$blockpatternmatch.getBlock(1, 2, 0).getPos();
                     witherboss.moveTo(
-                            net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.5D, blockpos.getY() + 0.55D, blockpos.getZ(), 0.5D),
+                            SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.5D, blockpos.getY() + 0.55D, blockpos.getZ(), 0.5D),
                             blockpattern$blockpatternmatch.getForwards().getAxis() == Direction.Axis.X ? 0.0F : 90.0F,
                             0.0F);
                     witherboss.yBodyRot = blockpattern$blockpatternmatch.getForwards().getAxis() == Direction.Axis.X ? 0.0F : 90.0F;

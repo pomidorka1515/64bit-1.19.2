@@ -1,6 +1,7 @@
 package net.minecraft.world.level.block;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.BlockGetter;
@@ -24,7 +25,7 @@ public class BushBlock extends Block {
     }
 
     public boolean canSurvive(BlockState pState, LevelReader pLevel, BlockPos pPos) {
-        try (net.minecraft.core.BlockPosScratch scratch = net.minecraft.core.BlockPosScratch.acquire()) {
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
             BlockPos blockpos = scratch.pos().setWithOffset(pPos, Direction.DOWN);
             return this.mayPlaceOn(pLevel.getBlockState(blockpos), pLevel, blockpos);
         }

@@ -260,7 +260,7 @@ public class BeehiveBlock extends BaseEntityBlock {
                     CompoundTag compoundtag1 = new CompoundTag();
                     compoundtag1.putInt("honey_level", i);
                     itemstack.addTagElement("BlockStateTag", compoundtag1);
-                    ItemEntity itementity = new ItemEntity(pLevel, net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), 0.0D, (double) pPos.getY(), pPos.getZ(), 0.0D), itemstack);
+                    ItemEntity itementity = new ItemEntity(pLevel, SectorVec3.fromBlockAndFraction(pPos.getX(), 0.0D, (double) pPos.getY(), pPos.getZ(), 0.0D), itemstack);
                     itementity.setDefaultPickUpDelay();
                     pLevel.addFreshEntity(itementity);
                 }

@@ -2,13 +2,11 @@ package net.minecraft.client.gui.components;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.List;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.FormattedCharSequence;
-
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
 
 class DebugTextRendererTest {
     @Test

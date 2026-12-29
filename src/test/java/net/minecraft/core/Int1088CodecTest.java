@@ -4,20 +4,20 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.gson.JsonArray;
 import com.mojang.serialization.JsonOps;
-
+import java.util.Arrays;
+import java.util.Random;
 import net.minecraft.nbt.LongArrayTag;
 import net.minecraft.nbt.NbtOps;
-
 import org.junit.jupiter.api.Test;
-
-import java.util.Random;
 
 class Int1088CodecTest {
     @Test
     void encodesFixedLittleEndianLimbsAndRoundTrips() {
         Random random = new Random(0x1088c0decL);
         for (int i = 0; i < 1000; ++i) {
-            Int1088 value = i == 0 ? Int1088.ZERO : i == 1 ? Int1088.MIN : i == 2 ? Int1088.MAX : Int1088Test.random(random);
+            Int1088 value = i == 0 ? Int1088.ZERO : i == 1 ? Int1088.MIN
+                    : i == 2                               ? Int1088.MAX
+                                                           : Int1088Test.random(random);
             LongArrayTag encoded = (LongArrayTag) Int1088.CODEC.encodeStart(NbtOps.INSTANCE, value).result().orElseThrow();
             long[] words = encoded.getAsLongArray();
             assertEquals(Int1088.LIMBS, words.length);
@@ -45,7 +45,7 @@ class Int1088CodecTest {
     void canonicalizesFixedSignExtension() {
         for (long number : new long[] {0, 1, -1, Long.MIN_VALUE, Long.MAX_VALUE}) {
             long[] words = new long[Int1088.LIMBS];
-            java.util.Arrays.fill(words, number < 0 ? -1L : 0L);
+            Arrays.fill(words, number < 0 ? -1L : 0L);
             words[0] = number;
             Int1088 decoded = Int1088.CODEC.parse(NbtOps.INSTANCE, new LongArrayTag(words)).result().orElseThrow();
             assertEquals(Int1088.fromLong(number), decoded);

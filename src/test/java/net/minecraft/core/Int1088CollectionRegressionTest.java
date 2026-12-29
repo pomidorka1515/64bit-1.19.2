@@ -2,15 +2,15 @@ package net.minecraft.core;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.jupiter.api.Test;
-
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Random;
+import org.junit.jupiter.api.Test;
 
 /** Behavioral replacements for the removed pair-key collection tests. */
 class Int1088CollectionRegressionTest {
@@ -113,7 +113,8 @@ class Int1088CollectionRegressionTest {
             Integer value = i % 7 == 0 ? null : random.nextInt();
             switch (random.nextInt(7)) {
                 case 0 -> {
-                    if (!expected.containsKey(key)) order.add(key);
+                    if (!expected.containsKey(key))
+                        order.add(key);
                     assertEquals(expected.put(key, value), actual.put(key, value));
                 }
                 case 1 -> {
@@ -133,10 +134,12 @@ class Int1088CollectionRegressionTest {
                     assertEquals(expected.get(key), actual.getAndMoveToFirst(key));
                 }
                 case 4 -> {
-                    if (!order.isEmpty()) assertEquals(expected.remove(order.remove(0)), actual.removeFirst());
+                    if (!order.isEmpty())
+                        assertEquals(expected.remove(order.remove(0)), actual.removeFirst());
                 }
                 case 5 -> {
-                    if (!order.isEmpty()) assertEquals(expected.remove(order.remove(order.size() - 1)), actual.removeLast());
+                    if (!order.isEmpty())
+                        assertEquals(expected.remove(order.remove(order.size() - 1)), actual.removeLast());
                 }
                 default -> {
                     assertEquals(expected.containsKey(key), actual.containsKey(key));
@@ -179,8 +182,10 @@ class Int1088CollectionRegressionTest {
                 model.put(group, previous | bit);
             } else if (operation == 1) {
                 assertEquals((previous & bit) != 0, actual.rem(x, y, z));
-                if ((previous & ~bit) == 0) model.remove(group);
-                else model.put(group, previous & ~bit);
+                if ((previous & ~bit) == 0)
+                    model.remove(group);
+                else
+                    model.put(group, previous & ~bit);
             } else if (!model.isEmpty()) {
                 removeFirst(model, actual, out);
             }
@@ -188,7 +193,7 @@ class Int1088CollectionRegressionTest {
         }
         while (!model.isEmpty()) removeFirst(model, actual, out);
         assertTrue(actual.isEmpty());
-        assertThrows(java.util.NoSuchElementException.class, () -> actual.removeFirstLong(out));
+        assertThrows(NoSuchElementException.class, () -> actual.removeFirstLong(out));
     }
 
     private static void removeFirst(LinkedHashMap<Group, Long> model, Int1088SpatialSet actual, Int1088SpatialSet.Position out) {
@@ -200,7 +205,9 @@ class Int1088CollectionRegressionTest {
         assertEquals(group.z.or(BigInteger.valueOf(index >>> 2 & 3)), big(Int1088.fromLimbs(out.z, 0, out.zLength)));
         assertEquals(group.y | index & 3, out.y);
         long remaining = entry.getValue() & ~(1L << index);
-        if (remaining == 0) model.remove(group);
-        else model.put(group, remaining);
+        if (remaining == 0)
+            model.remove(group);
+        else
+            model.put(group, remaining);
     }
 }

@@ -11,9 +11,15 @@ class ScalarTransformTest {
         Random random = new Random(0x321abc);
         for (int n = 0; n < 20000; n++) {
             Matrix3f m = new Matrix3f();
-            m.m00 = value(random); m.m01 = value(random); m.m02 = value(random);
-            m.m10 = value(random); m.m11 = value(random); m.m12 = value(random);
-            m.m20 = value(random); m.m21 = value(random); m.m22 = value(random);
+            m.m00 = value(random);
+            m.m01 = value(random);
+            m.m02 = value(random);
+            m.m10 = value(random);
+            m.m11 = value(random);
+            m.m12 = value(random);
+            m.m20 = value(random);
+            m.m21 = value(random);
+            m.m22 = value(random);
             float x = value(random), y = value(random), z = value(random);
             bits(m.m00 * x + m.m01 * y + m.m02 * z, m.transformX(x, y, z));
             bits(m.m10 * x + m.m11 * y + m.m12 * z, m.transformY(x, y, z));

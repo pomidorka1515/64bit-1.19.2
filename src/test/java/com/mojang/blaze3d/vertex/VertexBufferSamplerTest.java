@@ -2,17 +2,18 @@ package com.mojang.blaze3d.vertex;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.jupiter.api.Test;
-import org.objectweb.asm.*;
-
+import com.sun.management.ThreadMXBean;
 import java.io.InputStream;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.lang.management.ManagementFactory;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.objectweb.asm.*;
 
 public class VertexBufferSamplerTest {
     private static final String OWNER = "com/mojang/blaze3d/vertex/VertexBuffer";
@@ -28,9 +29,9 @@ public class VertexBufferSamplerTest {
         assertNotNull(CACHED_NAMES);
         assertEquals(12, CACHED_NAMES.length);
         var field = VertexBuffer.class.getDeclaredField("SAMPLER_NAMES");
-        assertTrue(java.lang.reflect.Modifier.isPrivate(field.getModifiers()));
-        assertTrue(java.lang.reflect.Modifier.isStatic(field.getModifiers()));
-        assertTrue(java.lang.reflect.Modifier.isFinal(field.getModifiers()));
+        assertTrue(Modifier.isPrivate(field.getModifiers()));
+        assertTrue(Modifier.isStatic(field.getModifiers()));
+        assertTrue(Modifier.isFinal(field.getModifiers()));
         for (int i = 0; i < 12; i++) {
             assertEquals("Sampler" + i, CACHED_NAMES[i]);
             assertSame(CACHED_NAMES[i], names()[i]);
@@ -239,7 +240,7 @@ public class VertexBufferSamplerTest {
 
     /** Local diagnostic only: not a GPU benchmark or a JUnit timing assertion. */
     public static void main(String[] args) throws Throwable {
-        var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
         assertTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         Recorder recorder = new Recorder(false);

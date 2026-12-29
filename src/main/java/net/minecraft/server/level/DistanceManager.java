@@ -448,7 +448,7 @@ public abstract class DistanceManager {
                 FileOutputStream fileoutputstream = new FileOutputStream(new File(pFilename));
 
                 try {
-                    for (it.unimi.dsi.fastutil.objects.Object2ByteMap.Entry<ChunkPos> entry : this.chunks.object2ByteEntrySet()) {
+                    for (Object2ByteMap.Entry<ChunkPos> entry : this.chunks.object2ByteEntrySet()) {
                         ChunkPos chunkpos = entry.getKey();
                         String s = Byte.toString(entry.getByteValue());
                         fileoutputstream.write((chunkpos.x() + "\t" + chunkpos.z() + "\t" + s + "\n").getBytes(StandardCharsets.UTF_8));
@@ -486,7 +486,7 @@ public abstract class DistanceManager {
         }
 
         public void updateViewDistance(int pViewDistance) {
-            for (it.unimi.dsi.fastutil.objects.Object2ByteMap.Entry<ChunkPos> entry : this.chunks.object2ByteEntrySet()) {
+            for (Object2ByteMap.Entry<ChunkPos> entry : this.chunks.object2ByteEntrySet()) {
                 byte b0 = entry.getByteValue();
                 ChunkPos i = entry.getKey();
                 this.onLevelChange(i, b0, this.haveTicketFor(b0), b0 <= pViewDistance - 2);

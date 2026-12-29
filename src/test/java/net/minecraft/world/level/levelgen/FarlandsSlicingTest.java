@@ -11,7 +11,6 @@ import net.minecraft.world.level.levelgen.synth.CoordinatePrecision;
 import net.minecraft.world.level.levelgen.synth.GenerationContext;
 import net.minecraft.world.level.levelgen.synth.GeneratorConfig;
 import net.minecraft.world.level.levelgen.synth.GeneratorMode;
-
 import org.junit.jupiter.api.Test;
 
 /** Documents intentional distant-terrain arithmetic, not a request to patch it. */
@@ -26,10 +25,7 @@ class FarlandsSlicingTest {
             NoiseRouter noContinents =
                     router.mapAll(function -> function instanceof DensityFunctions.ShiftedNoise noise && noise.noise().noiseData().unwrapKey().orElseThrow().equals(Noises.CONTINENTALNESS) ? DensityFunctions.zero() : function);
             NoiseRouter noShifts =
-                    router.mapAll(function ->
-                            function instanceof DensityFunctions.ShiftedNoise noise
-                                    ? new DensityFunctions.ShiftedNoise(DensityFunctions.zero(), noise.shiftY(), DensityFunctions.zero(), noise.xzScale(), noise.yScale(), noise.noise())
-                                    : function);
+                    router.mapAll(function -> function instanceof DensityFunctions.ShiftedNoise noise ? new DensityFunctions.ShiftedNoise(DensityFunctions.zero(), noise.shiftY(), DensityFunctions.zero(), noise.xzScale(), noise.yScale(), noise.noise()) : function);
             Int1088 z = Int1088.parseDecimal("156797324626531188726");
             var cut = new DensityFunction.SinglePointContext(Int1088.fromLong(-24), 80, z);
             var survivor = new DensityFunction.SinglePointContext(Int1088.ZERO, 80, z);

@@ -19,7 +19,14 @@ import com.mojang.logging.LogUtils;
 import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
-
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.Consumer;
+import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -59,21 +66,11 @@ import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-
 import org.slf4j.Logger;
-
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.function.Consumer;
-
-import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class GameRenderer implements ResourceManagerReloadListener, AutoCloseable {
@@ -757,7 +754,7 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
                 this.minecraft.crosshairPickEntity = null;
                 double d0 = (double) this.minecraft.gameMode.getPickRange();
                 this.minecraft.hitResult = entity.pick(d0, pPartialTicks, false);
-                net.minecraft.world.phys.SectorVec3 exactEye = entity.interpolatedExactPosition(pPartialTicks).add(0.0D, entity.getEyeHeight(), 0.0D);
+                SectorVec3 exactEye = entity.interpolatedExactPosition(pPartialTicks).add(0.0D, entity.getEyeHeight(), 0.0D);
                 Vec3 vec3 = exactEye.toExactVec3();
                 boolean flag = false;
                 int i = 3;
@@ -775,7 +772,7 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
 
                 d1 *= d1;
                 if (this.minecraft.hitResult != null) {
-                    net.minecraft.world.phys.SectorVec3 exactHit = this.minecraft.hitResult.getExactLocation();
+                    SectorVec3 exactHit = this.minecraft.hitResult.getExactLocation();
                     d1 = exactHit == null ? this.minecraft.hitResult.getLocation().distanceToSqr(vec3) : exactHit.relativeTo(exactEye).lengthSqr();
                 }
 
@@ -795,7 +792,7 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
                 if (entityhitresult != null) {
                     Entity entity1 = entityhitresult.getEntity();
                     Vec3 vec33 = entityhitresult.getLocation();
-                    net.minecraft.world.phys.SectorVec3 exactEntityHit = entityhitresult.getExactLocation();
+                    SectorVec3 exactEntityHit = entityhitresult.getExactLocation();
                     double d2 = exactEntityHit == null ? vec3.distanceToSqr(vec33) : exactEntityHit.relativeTo(exactEye).lengthSqr();
                     if (flag && d2 > 9.0D) {
                         this.minecraft.hitResult =

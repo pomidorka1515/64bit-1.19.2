@@ -2,17 +2,15 @@ package net.minecraft.client.multiplayer;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.math.BigInteger;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.WorldBounds;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import java.math.BigInteger;
 
 class ClientChunkCoordinatesTest {
     @BeforeAll

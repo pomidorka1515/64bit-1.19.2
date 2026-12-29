@@ -3,7 +3,8 @@ package net.minecraft.world.entity.monster.hoglin;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
-
+import java.util.List;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -16,6 +17,7 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.AnimalMakeLove;
 import net.minecraft.world.entity.ai.behavior.BabyFollowAdult;
 import net.minecraft.world.entity.ai.behavior.BecomePassiveIfMemoryPresent;
+import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.ai.behavior.DoNothing;
 import net.minecraft.world.entity.ai.behavior.EraseMemoryIf;
@@ -35,9 +37,6 @@ import net.minecraft.world.entity.ai.behavior.StopAttackingIfTargetInvalid;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.schedule.Activity;
-
-import java.util.List;
-import java.util.Optional;
 
 public class HoglinAi {
     public static final int REPELLENT_DETECTION_RANGE_HORIZONTAL = 8;
@@ -75,7 +74,7 @@ public class HoglinAi {
         pBrain.addActivity(
                 Activity.IDLE,
                 10,
-                ImmutableList.<net.minecraft.world.entity.ai.behavior.Behavior<? super Hoglin>>of(
+                ImmutableList.<Behavior<? super Hoglin>>of(
                         new BecomePassiveIfMemoryPresent(MemoryModuleType.NEAREST_REPELLENT, 200),
                         new AnimalMakeLove(EntityType.HOGLIN, 0.6F),
                         SetWalkTargetAwayFrom.pos(MemoryModuleType.NEAREST_REPELLENT, 1.0F, 8, true),
@@ -90,7 +89,7 @@ public class HoglinAi {
         pBrain.addActivityAndRemoveMemoryWhenStopped(
                 Activity.FIGHT,
                 10,
-                ImmutableList.<net.minecraft.world.entity.ai.behavior.Behavior<? super Hoglin>>of(
+                ImmutableList.<Behavior<? super Hoglin>>of(
                         new BecomePassiveIfMemoryPresent(MemoryModuleType.NEAREST_REPELLENT, 200),
                         new AnimalMakeLove(EntityType.HOGLIN, 0.6F),
                         new SetWalkTargetFromAttackTargetIfTargetOutOfReach(1.0F),

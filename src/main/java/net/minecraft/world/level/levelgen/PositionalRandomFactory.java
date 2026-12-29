@@ -1,10 +1,11 @@
 package net.minecraft.world.level.levelgen;
 
 import com.google.common.annotations.VisibleForTesting;
-
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.levelgen.synth.WorldgenCoordinate;
 
 public interface PositionalRandomFactory {
     default RandomSource at(BlockPos pPos) {
@@ -20,8 +21,8 @@ public interface PositionalRandomFactory {
     /** Narrow coordinate entry point; wide callers fold every limb before seeding. */
     RandomSource at(long pX, int pY, long pZ);
 
-    default RandomSource at(net.minecraft.core.Int1088 x, int y, net.minecraft.core.Int1088 z) {
-        return at(net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(x), y, net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(z));
+    default RandomSource at(Int1088 x, int y, Int1088 z) {
+        return at(WorldgenCoordinate.seedCoordinate(x), y, WorldgenCoordinate.seedCoordinate(z));
     }
 
     /**
@@ -35,7 +36,7 @@ public interface PositionalRandomFactory {
                 return PositionalRandomFactory.this.at(x, y, z);
             }
 
-            public RandomSource at(net.minecraft.core.Int1088 x, int y, net.minecraft.core.Int1088 z) {
+            public RandomSource at(Int1088 x, int y, Int1088 z) {
                 return PositionalRandomFactory.this.at(x, y, z);
             }
         };
@@ -45,8 +46,8 @@ public interface PositionalRandomFactory {
     interface At {
         RandomSource at(long x, int y, long z);
 
-        default RandomSource at(net.minecraft.core.Int1088 x, int y, net.minecraft.core.Int1088 z) {
-            return at(net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(x), y, net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(z));
+        default RandomSource at(Int1088 x, int y, Int1088 z) {
+            return at(WorldgenCoordinate.seedCoordinate(x), y, WorldgenCoordinate.seedCoordinate(z));
         }
     }
 

@@ -6,18 +6,16 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix4f;
-
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 /** Retains only the lines used by the current F3 frame, not an unbounded text history. */
 final class DebugTextRenderer implements AutoCloseable {
@@ -48,7 +46,8 @@ final class DebugTextRenderer implements AutoCloseable {
         this.texts
                 .values()
                 .removeIf(text -> {
-                    if (text.frame == this.frame) return false;
+                    if (text.frame == this.frame)
+                        return false;
                     text.close();
                     return true;
                 });
@@ -74,11 +73,14 @@ final class DebugTextRenderer implements AutoCloseable {
         Text text = this.text(line);
         // Obfuscated styles must choose fresh glyphs every frame.
         if (text.dynamic) {
-            if (line instanceof String string) this.font.draw(pose, string, x, y, COLOR);
-            else this.font.draw(pose, (FormattedCharSequence) line, x, y, COLOR);
+            if (line instanceof String string)
+                this.font.draw(pose, string, x, y, COLOR);
+            else
+                this.font.draw(pose, (FormattedCharSequence) line, x, y, COLOR);
             return;
         }
-        if (text.batches == null) this.build(line, text);
+        if (text.batches == null)
+            this.build(line, text);
         pose.pushPose();
         pose.translate(x, y, 0);
         Matrix4f modelView = RenderSystem.getModelViewMatrix().copy();
@@ -157,7 +159,8 @@ final class DebugTextRenderer implements AutoCloseable {
         }
 
         void flush() {
-            if (this.type == null) return;
+            if (this.type == null)
+                return;
             VertexBuffer buffer = new VertexBuffer();
             this.batches.add(new Batch(this.type, buffer));
             try {
@@ -197,7 +200,8 @@ final class DebugTextRenderer implements AutoCloseable {
         }
 
         public void close() {
-            if (this.batches != null) this.batches.forEach(batch -> batch.buffer.close());
+            if (this.batches != null)
+                this.batches.forEach(batch -> batch.buffer.close());
         }
     }
 }

@@ -1,11 +1,11 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
-
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.ExactVec3;
 import net.minecraft.world.phys.Vec3;
 
 public class DistanceTrigger extends SimpleCriterionTrigger<DistanceTrigger.TriggerInstance> {
@@ -64,7 +64,7 @@ public class DistanceTrigger extends SimpleCriterionTrigger<DistanceTrigger.Trig
         }
 
         public boolean matches(ServerLevel pLevel, Vec3 pStartPosition, Vec3 pCurrentPosition) {
-            if (!this.startPosition.matches(pLevel, net.minecraft.world.phys.ExactVec3.position(pStartPosition))) {
+            if (!this.startPosition.matches(pLevel, ExactVec3.position(pStartPosition))) {
                 return false;
             } else {
                 Vec3 delta = pCurrentPosition.subtract(pStartPosition);

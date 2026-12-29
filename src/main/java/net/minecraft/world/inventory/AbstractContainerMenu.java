@@ -6,13 +6,18 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.google.common.collect.Table;
 import com.mojang.logging.LogUtils;
-
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
-
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.Set;
+import java.util.function.Supplier;
+import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,16 +30,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.SectorVec3;
-
 import org.slf4j.Logger;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.OptionalInt;
-import java.util.Set;
-import java.util.function.Supplier;
-
-import javax.annotation.Nullable;
 
 public abstract class AbstractContainerMenu {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -77,7 +73,7 @@ public abstract class AbstractContainerMenu {
     }
 
     /** Tests menu range without reconstructing a long X/Z block position as an absolute double. */
-    protected static boolean isWithinUsableDistance(Player p_38893_, net.minecraft.core.BlockPos pListener) {
+    protected static boolean isWithinUsableDistance(Player p_38893_, BlockPos pListener) {
         SectorVec3 center = SectorVec3.fromBlockAndFraction(pListener.getX(), 0.5D, (double) pListener.getY() + 0.5D, pListener.getZ(), 0.5D);
         return p_38893_.sectorPosition().relativeTo(center).lengthSqr() <= 64.0D;
     }

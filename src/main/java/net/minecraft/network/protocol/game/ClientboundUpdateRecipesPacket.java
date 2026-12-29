@@ -1,15 +1,14 @@
 package net.minecraft.network.protocol.game;
 
 import com.google.common.collect.Lists;
-
+import java.util.Collection;
+import java.util.List;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Recipe;
-
-import java.util.Collection;
-import java.util.List;
+import net.minecraft.world.item.crafting.RecipeSerializer;
 
 public class ClientboundUpdateRecipesPacket implements Packet<ClientGamePacketListener> {
     private final List<Recipe<?>> recipes;
@@ -48,6 +47,6 @@ public class ClientboundUpdateRecipesPacket implements Packet<ClientGamePacketLi
     public static <T extends Recipe<?>> void toNetwork(FriendlyByteBuf p_179470_, T p_179471_) {
         p_179470_.writeResourceLocation(Registry.RECIPE_SERIALIZER.getKey(p_179471_.getSerializer()));
         p_179470_.writeResourceLocation(p_179471_.getId());
-        ((net.minecraft.world.item.crafting.RecipeSerializer<T>) p_179471_.getSerializer()).toNetwork(p_179470_, p_179471_);
+        ((RecipeSerializer<T>) p_179471_.getSerializer()).toNetwork(p_179470_, p_179471_);
     }
 }

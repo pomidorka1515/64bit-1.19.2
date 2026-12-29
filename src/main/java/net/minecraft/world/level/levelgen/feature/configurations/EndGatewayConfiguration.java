@@ -2,16 +2,15 @@ package net.minecraft.world.level.levelgen.feature.configurations;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
-import net.minecraft.core.BlockPos;
-
 import java.util.Optional;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.levelgen.WorldgenPlacementCodecs;
 
 public class EndGatewayConfiguration implements FeatureConfiguration {
     public static final Codec<EndGatewayConfiguration> CODEC =
             RecordCodecBuilder.create(p_67649_ -> {
                 return p_67649_.group(
-                                net.minecraft.world.level.levelgen.WorldgenPlacementCodecs.optionalField(BlockPos.CODEC, "exit")
+                                WorldgenPlacementCodecs.optionalField(BlockPos.CODEC, "exit")
                                         .forGetter(p_160810_ -> {
                                             return p_160810_.exit;
                                         }),

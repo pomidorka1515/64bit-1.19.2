@@ -1,7 +1,6 @@
 package net.minecraft.core;
 
 import it.unimi.dsi.fastutil.HashCommon;
-
 import java.util.Arrays;
 import java.util.ConcurrentModificationException;
 import java.util.NoSuchElementException;
@@ -18,7 +17,8 @@ public final class Int1088Map<V> {
     }
 
     public Int1088Map(int expected) {
-        if (expected < 0) throw new IllegalArgumentException("Negative expected size: " + expected);
+        if (expected < 0)
+            throw new IllegalArgumentException("Negative expected size: " + expected);
         int capacity = HashCommon.arraySize(expected, 0.75F);
         keys = new Int1088[capacity];
         values = new Object[capacity];
@@ -37,7 +37,8 @@ public final class Int1088Map<V> {
         Objects.requireNonNull(key, "key");
         int mask = keys.length - 1, slot = (int) key.hash() & mask;
         while (keys[slot] != null) {
-            if (keys[slot].equals(key)) return slot;
+            if (keys[slot].equals(key))
+                return slot;
             slot = (slot + 1) & mask;
         }
         return -slot - 1;
@@ -46,7 +47,8 @@ public final class Int1088Map<V> {
     private int find(long key) {
         int mask = keys.length - 1, slot = (int) narrowHash(key) & mask;
         while (keys[slot] != null) {
-            if (keys[slot].fitsLong() && keys[slot].lowLimb() == key) return slot;
+            if (keys[slot].fitsLong() && keys[slot].lowLimb() == key)
+                return slot;
             slot = (slot + 1) & mask;
         }
         return -slot - 1;
@@ -121,14 +123,16 @@ public final class Int1088Map<V> {
     }
 
     private V removeSlot(int hole) {
-        if (hole < 0) return null;
+        if (hole < 0)
+            return null;
         V old = value(hole);
         int mask = keys.length - 1;
-        for (; ; ) {
+        for (;;) {
             int slot = (hole + 1) & mask;
             while (keys[slot] != null) {
                 int home = (int) keys[slot].hash() & mask;
-                if (hole <= slot ? hole >= home || home > slot : hole >= home && home > slot) break;
+                if (hole <= slot ? hole >= home || home > slot : hole >= home && home > slot)
+                    break;
                 slot = (slot + 1) & mask;
             }
             if (keys[slot] == null) {
@@ -149,7 +153,8 @@ public final class Int1088Map<V> {
         Int1088[] nextKeys = new Int1088[capacity];
         Object[] nextValues = new Object[capacity];
         for (int i = 0; i < keys.length; i++) {
-            if (keys[i] == null) continue;
+            if (keys[i] == null)
+                continue;
             int slot = (int) keys[i].hash() & (capacity - 1);
             while (nextKeys[slot] != null) slot = (slot + 1) & (capacity - 1);
             nextKeys[slot] = keys[i];
@@ -160,7 +165,8 @@ public final class Int1088Map<V> {
     }
 
     public void clear() {
-        if (size == 0) return;
+        if (size == 0)
+            return;
         Arrays.fill(keys, null);
         Arrays.fill(values, null);
         size = 0;
@@ -176,7 +182,8 @@ public final class Int1088Map<V> {
         private int next, current = -1;
 
         private void check() {
-            if (version != expectedVersion) throw new ConcurrentModificationException();
+            if (version != expectedVersion)
+                throw new ConcurrentModificationException();
         }
 
         public boolean advance() {
@@ -188,7 +195,8 @@ public final class Int1088Map<V> {
 
         private int slot() {
             check();
-            if (current < 0) throw new NoSuchElementException();
+            if (current < 0)
+                throw new NoSuchElementException();
             return current;
         }
 

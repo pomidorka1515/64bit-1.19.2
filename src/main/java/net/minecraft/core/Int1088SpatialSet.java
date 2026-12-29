@@ -1,8 +1,8 @@
 package net.minecraft.core;
 
 import it.unimi.dsi.fastutil.HashCommon;
-
 import java.util.NoSuchElementException;
+import java.util.Objects;
 
 /** Insertion-ordered 4x4x4 spatial groups with full-width horizontal identity. */
 public final class Int1088SpatialSet {
@@ -22,8 +22,10 @@ public final class Int1088SpatialSet {
     }
 
     public Int1088SpatialSet(int expected, float loadFactor) {
-        if (expected < 0) throw new IllegalArgumentException("Negative expected size: " + expected);
-        if (!(loadFactor > 0 && loadFactor < 1)) throw new IllegalArgumentException("Invalid load factor");
+        if (expected < 0)
+            throw new IllegalArgumentException("Negative expected size: " + expected);
+        if (!(loadFactor > 0 && loadFactor < 1))
+            throw new IllegalArgumentException("Invalid load factor");
         this.loadFactor = loadFactor;
         n = minSize = HashCommon.arraySize(expected / 64, loadFactor);
         allocate(n);
@@ -43,7 +45,9 @@ public final class Int1088SpatialSet {
     }
 
     private static boolean matches(Int1088 value, long[] words) {
-        for (int i = 0; i < Int1088.LIMBS; i++) if (value.limb(i) != words[i]) return false;
+        for (int i = 0; i < Int1088.LIMBS; i++)
+            if (value.limb(i) != words[i])
+                return false;
         return true;
     }
 
@@ -51,7 +55,8 @@ public final class Int1088SpatialSet {
         int mask = n - 1;
         int slot = hash & mask;
         while (bits[slot] != 0) {
-            if (y[slot] == yy && matches(x[slot], xx) && matches(z[slot], zz)) return slot;
+            if (y[slot] == yy && matches(x[slot], xx) && matches(z[slot], zz))
+                return slot;
             slot = (slot + 1) & mask;
         }
         return slot;
@@ -88,7 +93,8 @@ public final class Int1088SpatialSet {
     }
 
     private boolean changeViews(long[] xx, int xo, int xl, int yy, long[] zz, int zo, int zl, boolean add) {
-        if (xl < 1 || xl > 17 || zl < 1 || zl > 17) throw new IllegalArgumentException("Invalid limb count");
+        if (xl < 1 || xl > 17 || zl < 1 || zl > 17)
+            throw new IllegalArgumentException("Invalid limb count");
         try (Int1088Scratch xs = Int1088Scratch.acquire();
                 Int1088Scratch zs = Int1088Scratch.acquire()) {
             xs.copyFrom(xx, xo, xl);
@@ -106,9 +112,11 @@ public final class Int1088SpatialSet {
         int hash = (int) hash(Int1088Math.hash(xx, 0, xl), yy, Int1088Math.hash(zz, 0, zl));
         int slot = find(xx, yy, zz, hash);
         if (!add) {
-            if ((bits[slot] & mask) == 0) return false;
+            if ((bits[slot] & mask) == 0)
+                return false;
             bits[slot] &= ~mask;
-            if (bits[slot] == 0) removeGroup(slot);
+            if (bits[slot] == 0)
+                removeGroup(slot);
             return true;
         }
         if (bits[slot] != 0) {
@@ -126,8 +134,10 @@ public final class Int1088SpatialSet {
         bits[slot] = mask;
         prev[slot] = last;
         next[slot] = -1;
-        if (last == -1) first = slot;
-        else next[last] = slot;
+        if (last == -1)
+            first = slot;
+        else
+            next[last] = slot;
         last = slot;
         size++;
         return false;
@@ -143,8 +153,9 @@ public final class Int1088SpatialSet {
     }
 
     public void removeFirstLong(Position out) {
-        if (isEmpty()) throw new NoSuchElementException();
-        java.util.Objects.requireNonNull(out, "out");
+        if (isEmpty())
+            throw new NoSuchElementException();
+        Objects.requireNonNull(out, "out");
         int slot = first, index = Long.numberOfTrailingZeros(bits[slot]);
         x[slot].copyFixed(out.x, 0);
         z[slot].copyFixed(out.z, 0);
@@ -154,27 +165,34 @@ public final class Int1088SpatialSet {
         out.zLength = Int1088Math.canonicalLength(out.z, 0, 17);
         out.y = y[slot] | (index & 3);
         bits[slot] &= ~(1L << index);
-        if (bits[slot] == 0) removeGroup(slot);
+        if (bits[slot] == 0)
+            removeGroup(slot);
     }
 
     private void removeGroup(int slot) {
         int p = prev[slot], q = next[slot];
-        if (p == -1) first = q;
-        else next[p] = q;
-        if (q == -1) last = p;
-        else prev[q] = p;
+        if (p == -1)
+            first = q;
+        else
+            next[p] = q;
+        if (q == -1)
+            last = p;
+        else
+            prev[q] = p;
         shiftKeys(slot);
         size--;
-        if (n > minSize && size < HashCommon.maxFill(n, loadFactor) / 4) rehash(Math.max(minSize, n / 2));
+        if (n > minSize && size < HashCommon.maxFill(n, loadFactor) / 4)
+            rehash(Math.max(minSize, n / 2));
     }
 
     private void shiftKeys(int hole) {
         int mask = n - 1;
-        for (; ; ) {
+        for (;;) {
             int slot = (hole + 1) & mask;
             while (bits[slot] != 0) {
                 int home = (int) hash(x[slot].hash(), y[slot], z[slot].hash()) & mask;
-                if (hole <= slot ? hole >= home || home > slot : hole >= home && home > slot) break;
+                if (hole <= slot ? hole >= home || home > slot : hole >= home && home > slot)
+                    break;
                 slot = (slot + 1) & mask;
             }
             if (bits[slot] == 0) {
@@ -187,10 +205,14 @@ public final class Int1088SpatialSet {
             y[hole] = y[slot];
             bits[hole] = bits[slot];
             int p = prev[slot], q = next[slot];
-            if (p == -1) first = hole;
-            else next[p] = hole;
-            if (q == -1) last = hole;
-            else prev[q] = hole;
+            if (p == -1)
+                first = hole;
+            else
+                next[p] = hole;
+            if (q == -1)
+                last = hole;
+            else
+                prev[q] = hole;
             prev[hole] = p;
             next[hole] = q;
             hole = slot;
@@ -214,8 +236,10 @@ public final class Int1088SpatialSet {
             bits[slot] = oldBits[old];
             prev[slot] = last;
             next[slot] = -1;
-            if (last == -1) first = slot;
-            else next[last] = slot;
+            if (last == -1)
+                first = slot;
+            else
+                next[last] = slot;
             last = slot;
         }
     }

@@ -1,18 +1,17 @@
 package net.minecraft.util;
 
 import it.unimi.dsi.fastutil.HashCommon;
-
-import net.minecraft.Util;
-import net.minecraft.core.Vec3i;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
-
-import org.apache.commons.lang3.math.NumberUtils;
-
 import java.util.Locale;
 import java.util.UUID;
 import java.util.function.IntPredicate;
 import java.util.stream.IntStream;
+import net.minecraft.Util;
+import net.minecraft.core.Int1088;
+import net.minecraft.core.Vec3i;
+import net.minecraft.world.level.WorldBounds;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.apache.commons.lang3.math.NumberUtils;
 
 public class Mth {
     private static final int BIG_ENOUGH_INT = 1024;
@@ -394,10 +393,10 @@ public class Mth {
     }
 
     /** Folds a coordinate into a seed word, preserving sign-extended 64-bit values. */
-    public static long mixCoordinate(net.minecraft.core.Int1088 coordinate) {
+    public static long mixCoordinate(Int1088 coordinate) {
         long seed = coordinate.lowLimb();
         long previous = seed >> 63;
-        for (int i = 1; i < net.minecraft.core.Int1088.LIMBS; ++i) {
+        for (int i = 1; i < Int1088.LIMBS; ++i) {
             long word = coordinate.limb(i);
             long extra = word ^ previous;
             if (extra != 0L) seed ^= HashCommon.mix(extra + i * 0x9e3779b97f4a7c15L);
@@ -406,7 +405,7 @@ public class Mth {
         return seed;
     }
 
-    public static long getSeed(net.minecraft.core.Int1088 x, int y, net.minecraft.core.Int1088 z) {
+    public static long getSeed(Int1088 x, int y, Int1088 z) {
         return getSeed(mixCoordinate(x), y, mixCoordinate(z));
     }
 
@@ -789,7 +788,7 @@ public class Mth {
     }
 
     public static long square(long pValue) {
-        return net.minecraft.world.level.WorldBounds.multiplySaturated(pValue, pValue);
+        return WorldBounds.multiplySaturated(pValue, pValue);
     }
 
     public static float cube(float p_216300_) {

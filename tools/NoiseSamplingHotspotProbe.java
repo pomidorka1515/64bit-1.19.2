@@ -28,7 +28,8 @@ public final class NoiseSamplingHotspotProbe {
                             () -> {
                                 double sum = 0;
                                 for (int i = 0; i < count; ++i) sum += noise.getValueScaled(x[i & 1023], 0.25, (i & 127) - 64, 0.125, z[i & 1023]);
-                                if (!Double.isFinite(sum)) throw new AssertionError("Non-finite noise");
+                                if (!Double.isFinite(sum))
+                                    throw new AssertionError("Non-finite noise");
                                 return Double.doubleToLongBits(sum);
                             });
                     ClientHotspotPerformanceProbe.measure(
@@ -37,7 +38,8 @@ public final class NoiseSamplingHotspotProbe {
                             () -> {
                                 double sum = 0;
                                 for (int i = 0; i < count; ++i) sum += noise.getValueScaledShifted(x[i & 1023], 0.25, 0.375, (i & 127) - 64, z[i & 1023], -0.625);
-                                if (!Double.isFinite(sum)) throw new AssertionError("Non-finite noise");
+                                if (!Double.isFinite(sum))
+                                    throw new AssertionError("Non-finite noise");
                                 return Double.doubleToLongBits(sum);
                             });
                 }

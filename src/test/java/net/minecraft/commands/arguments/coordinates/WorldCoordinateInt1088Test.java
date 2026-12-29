@@ -4,15 +4,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-
-import net.minecraft.core.Int1088;
-
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.RoundingMode;
 import java.util.Random;
+import net.minecraft.core.Int1088;
+import org.junit.jupiter.api.Test;
 
 class WorldCoordinateInt1088Test {
     @Test
@@ -44,19 +41,23 @@ class WorldCoordinateInt1088Test {
         WorldCoordinate negativeCarry = WorldCoordinate.absoluteDecimal("-99.99999999999999999", false);
         assertEquals(Int1088.fromLong(-100), negativeCarry.getAbsoluteBlock());
         assertEquals(1.0E-17, negativeCarry.getAbsoluteFraction());
-        WorldCoordinate tinyNegative = WorldCoordinate.absoluteDecimal("-0." + "0".repeat(400) + "1", false);
+        WorldCoordinate tinyNegative = WorldCoordinate.absoluteDecimal("-0."
+                        + "0".repeat(400) + "1",
+                false);
         assertEquals(Int1088.fromLong(-1), tinyNegative.getAbsoluteBlock());
         assertEquals(Math.nextDown(1.0), tinyNegative.getAbsoluteFraction());
     }
 
     @Test
     void invalidCoordinatesFailDuringParsing() throws CommandSyntaxException {
-        for (String value : new String[] {java.math.BigInteger.ONE.shiftLeft(1087).toString(), java.math.BigInteger.ONE.shiftLeft(1087).negate().subtract(java.math.BigInteger.ONE).toString(), "~NaN", "~Infinity"}) {
+        for (String value : new String[] {BigInteger.ONE.shiftLeft(1087).toString(), BigInteger.ONE.shiftLeft(1087).negate().subtract(BigInteger.ONE).toString(), "~NaN", "~Infinity"}) {
             assertThrows(CommandSyntaxException.class, () -> WorldCoordinate.parseInt(new StringReader(value)));
             assertThrows(CommandSyntaxException.class, () -> WorldCoordinate.parseDouble(new StringReader(value), false));
         }
         assertThrows(CommandSyntaxException.class, () -> WorldCoordinate.parseDouble(new StringReader(Int1088.MIN + ".0000000000000000000000001"), false));
-        assertThrows(CommandSyntaxException.class, () -> WorldCoordinate.parseDouble(new StringReader(Int1088.MIN + "." + "0".repeat(400) + "1"), false));
+        assertThrows(CommandSyntaxException.class, () -> WorldCoordinate.parseDouble(new StringReader(Int1088.MIN + "."
+                                                                                             + "0".repeat(400) + "1"),
+                                                              false));
         assertEquals(Int1088.MIN, WorldCoordinate.absoluteDecimal(Int1088.MIN + ".0", false).getAbsoluteBlock());
         assertEquals(Int1088.MAX, WorldCoordinate.absoluteDecimal(Int1088.MAX + ".99999999999999999", false).getAbsoluteBlock());
         assertEquals(Int1088.parseDecimal("170141183460469231731687303715884105728"), WorldCoordinate.parseInt(new StringReader("170141183460469231731687303715884105728")).getAbsoluteBlock());
@@ -88,7 +89,10 @@ class WorldCoordinateInt1088Test {
     @Test
     void fractionsRoundIndependentlyWithTiesStickyDigitsAndSubnormals() throws Exception {
         String halfway = new BigDecimal(0.5D).add(new BigDecimal(Math.ulp(0.5D)).divide(BigDecimal.valueOf(2))).toPlainString();
-        for (String fraction : new String[] {".0", ".00000000000000001", ".99999999999999999", halfway.substring(1), halfway.substring(1) + "00001", "." + "0".repeat(323) + "5", "." + "0".repeat(400) + "1"}) {
+        for (String fraction : new String[] {".0", ".00000000000000001", ".99999999999999999", halfway.substring(1), halfway.substring(1) + "00001", "."
+                             + "0".repeat(323) + "5",
+                     "."
+                             + "0".repeat(400) + "1"}) {
             assertSplit("99" + fraction, false);
             assertSplit("-99" + fraction, false);
         }
@@ -128,11 +132,13 @@ class WorldCoordinateInt1088Test {
 
     private static void assertSplit(String text, boolean center) throws Exception {
         BigDecimal expected = new BigDecimal(text);
-        if (center && !text.contains(".")) expected = expected.add(new BigDecimal("0.5"));
+        if (center && !text.contains("."))
+            expected = expected.add(new BigDecimal("0.5"));
         BigInteger block = expected.setScale(0, RoundingMode.FLOOR).toBigIntegerExact();
         double fraction = expected.subtract(new BigDecimal(block)).doubleValue();
         if (fraction == 1.0D) {
-            if (expected.signum() < 0 || block.equals(new BigInteger(Int1088.MAX.toDecimalString()))) fraction = Math.nextDown(1.0D);
+            if (expected.signum() < 0 || block.equals(new BigInteger(Int1088.MAX.toDecimalString())))
+                fraction = Math.nextDown(1.0D);
             else {
                 block = block.add(BigInteger.ONE);
                 fraction = 0.0D;

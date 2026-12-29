@@ -2,13 +2,13 @@ package net.minecraft.world.level.levelgen;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.List;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Int1088;
 import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.levelgen.synth.*;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -67,8 +67,7 @@ class StableShiftsTest {
         var holder = new DensityFunction.NoiseHolder(Holder.direct(parameters), NormalNoise.create(new LegacyRandomSource(0L), parameters));
         var shifts = new DensityFunction[] {new DensityFunctions.ShiftA(holder), new DensityFunctions.ShiftB(holder)};
         Int1088[] coordinates = {
-            Int1088.ZERO, Int1088.of(37L, 17L), Int1088.of(41L, -19L), Int1088.parseDecimal("72473261583357418568"), Int1088.parseDecimal("73786976294838222848"), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX
-        };
+                Int1088.ZERO, Int1088.of(37L, 17L), Int1088.of(41L, -19L), Int1088.parseDecimal("72473261583357418568"), Int1088.parseDecimal("73786976294838222848"), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX};
         for (var precision : CoordinatePrecision.values()) {
             for (var shift : shifts) {
                 for (var coordinate : coordinates) {
@@ -99,18 +98,17 @@ class StableShiftsTest {
         var shifts = new DensityFunction[] {new DensityFunctions.Shift(holder), new DensityFunctions.ShiftA(holder), new DensityFunctions.ShiftB(holder)};
         Int1088 boundary = Int1088.ONE.shiftLeftSaturated(65);
         Int1088[] coordinates = {
-            Int1088.ZERO,
-            Int1088.fromLong(30_000_000L),
-            Int1088.fromLong(Long.MAX_VALUE),
-            Int1088.fromLong(Long.MIN_VALUE),
-            boundary.subtract(Int1088.ONE),
-            boundary,
-            boundary.add(Int1088.ONE),
-            Int1088.ZERO.subtract(boundary),
-            Int1088.ONE.shiftLeftSaturated(1024),
-            Int1088.MIN,
-            Int1088.MAX
-        };
+                Int1088.ZERO,
+                Int1088.fromLong(30_000_000L),
+                Int1088.fromLong(Long.MAX_VALUE),
+                Int1088.fromLong(Long.MIN_VALUE),
+                boundary.subtract(Int1088.ONE),
+                boundary,
+                boundary.add(Int1088.ONE),
+                Int1088.ZERO.subtract(boundary),
+                Int1088.ONE.shiftLeftSaturated(1024),
+                Int1088.MIN,
+                Int1088.MAX};
         for (var shift : shifts) {
             for (var coordinate : coordinates) {
                 for (boolean xAxis : new boolean[] {true, false}) {
@@ -150,7 +148,7 @@ class StableShiftsTest {
             assertTrue(Double.isFinite(state.router().finalDensity().compute(point)));
             assertTrue(Double.isNaN(sample(state.router().finalDensity(), point, GeneratorMode.BIT_64, CoordinatePrecision.PRECISE)));
             for (var precision : CoordinatePrecision.values()) {
-                for (var key : java.util.List.of(Noises.CAVE_CHEESE, Noises.PILLAR, Noises.SHIFT)) {
+                for (var key : List.of(Noises.CAVE_CHEESE, Noises.PILLAR, Noises.SHIFT)) {
                     var function = new DensityFunctions.Noise(new DensityFunction.NoiseHolder(BuiltinRegistries.NOISE.getHolderOrThrow(key), state.getOrCreateNoise(key)), 25.0D, 1.0D);
                     assertEquals(sample(function, point, GeneratorMode.BIT_64, precision), sample(function, point, GeneratorMode.BIT_64_STABLE_SHIFTS, precision));
                 }

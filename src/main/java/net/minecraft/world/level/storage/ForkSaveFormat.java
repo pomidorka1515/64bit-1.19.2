@@ -1,8 +1,7 @@
 package net.minecraft.world.level.storage;
 
-import net.minecraft.nbt.CompoundTag;
-
 import java.io.IOException;
+import net.minecraft.nbt.CompoundTag;
 
 public final class ForkSaveFormat {
     // Deliberately outside vanilla's Anvil/McRegion storage-version IDs.

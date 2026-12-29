@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
+import net.minecraft.world.phys.SectorVec3;
 
 public class ChestBlockEntity extends RandomizableContainerBlockEntity implements LidBlockEntity {
     private static final int EVENT_SET_OPEN_COUNT = 1;
@@ -98,7 +99,7 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
                 d2 += (double) direction.getStepZ() * 0.5D;
             }
 
-            pLevel.playSound((Player) null, net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), d0, d1, pPos.getZ(), d2), pSound, SoundSource.BLOCKS, 0.5F, pLevel.random.nextFloat() * 0.1F + 0.9F);
+            pLevel.playSound((Player) null, SectorVec3.fromBlockAndFraction(pPos.getX(), d0, d1, pPos.getZ(), d2), pSound, SoundSource.BLOCKS, 0.5F, pLevel.random.nextFloat() * 0.1F + 0.9F);
         }
     }
 

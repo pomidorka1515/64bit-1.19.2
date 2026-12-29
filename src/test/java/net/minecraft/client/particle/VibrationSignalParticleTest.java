@@ -2,16 +2,14 @@ package net.minecraft.client.particle;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.Optional;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.level.gameevent.PositionSourceType;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
 import org.junit.jupiter.api.Test;
-
-import java.util.Optional;
 
 class VibrationSignalParticleTest {
     @Test

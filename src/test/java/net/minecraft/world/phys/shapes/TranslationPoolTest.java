@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
-
 import org.junit.jupiter.api.Test;
 
 class TranslationPoolTest {
@@ -16,7 +15,8 @@ class TranslationPoolTest {
         VoxelShape previous = null;
         for (VoxelShape source : new VoxelShape[] {Shapes.block(), Shapes.box(0.125, 0.25, 0.375, 0.875, 0.75, 1), Shapes.or(Shapes.box(0, 0, 0, 1, 0.25, 1), Shapes.box(0, 0, 0, 0.25, 1, 1))}) {
             VoxelShape actual = pool.move(source, 0, 0, 0);
-            if (previous != null) assertSame(previous, actual);
+            if (previous != null)
+                assertSame(previous, actual);
             VoxelShape expected = source.move(0, 0, 0);
             assertEquals(expected.toAabbs(), actual.toAabbs());
             for (Direction direction : Direction.values()) {

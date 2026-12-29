@@ -3,7 +3,8 @@ package net.minecraft.client.gui.components;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-
+import java.util.Iterator;
+import java.util.List;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
@@ -12,12 +13,10 @@ import net.minecraft.client.sounds.SoundEventListener;
 import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-
-import java.util.Iterator;
-import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
 public class SubtitleOverlay extends GuiComponent implements SoundEventListener {
@@ -42,7 +41,7 @@ public class SubtitleOverlay extends GuiComponent implements SoundEventListener 
         if (this.isListening && !this.subtitles.isEmpty()) {
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
-            net.minecraft.world.phys.SectorVec3 eye = this.minecraft.player.exactEyePosition();
+            SectorVec3 eye = this.minecraft.player.exactEyePosition();
             Vec3 vec31 = (new Vec3(0.0D, 0.0D, -1.0D)).xRot(-this.minecraft.player.getXRot() * ((float) Math.PI / 180F)).yRot(-this.minecraft.player.getYRot() * ((float) Math.PI / 180F));
             Vec3 vec32 = (new Vec3(0.0D, 1.0D, 0.0D)).xRot(-this.minecraft.player.getXRot() * ((float) Math.PI / 180F)).yRot(-this.minecraft.player.getYRot() * ((float) Math.PI / 180F));
             Vec3 vec33 = vec31.cross(vec32);

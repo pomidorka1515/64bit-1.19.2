@@ -2,10 +2,10 @@ package net.minecraft.world.phys;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.jupiter.api.Test;
-
 import java.lang.reflect.Method;
 import java.util.List;
+import net.minecraft.world.entity.Entity;
+import org.junit.jupiter.api.Test;
 
 class LegacyAbsoluteCoordinateApiTest {
     @Test
@@ -13,10 +13,11 @@ class LegacyAbsoluteCoordinateApiTest {
         for (String owner : List.of("world.level.Level", "world.level.LevelAccessor", "server.level.ServerLevel", "client.multiplayer.ClientLevel", "client.particle.ParticleEngine", "client.renderer.LevelRenderer")) {
             Class<?> type = Class.forName("net.minecraft." + owner, false, getClass().getClassLoader());
             for (Method method : type.getDeclaredMethods()) {
-                if (!List.of("playSound", "playSeededSound", "playLocalSound", "addParticle", "addAlwaysVisibleParticle", "explode", "sendParticles", "createParticle").contains(method.getName())) continue;
+                if (!List.of("playSound", "playSeededSound", "playLocalSound", "addParticle", "addAlwaysVisibleParticle", "explode", "sendParticles", "createParticle").contains(method.getName()))
+                    continue;
                 Class<?>[] parameters = method.getParameterTypes();
                 for (int i = 0; i + 2 < parameters.length; i++) {
-                    if (parameters[i] == double.class && parameters[i + 1] == double.class && parameters[i + 2] == double.class) {
+                    if (parameters[i] == double.class&& parameters[i + 1] == double.class&& parameters[i + 2] == double.class) {
                         // Exact overloads also take triples of local particle velocities/spreads.
                         assertTrue(List.of(parameters).contains(SectorVec3.class), method.toString());
                     }
@@ -73,7 +74,7 @@ class LegacyAbsoluteCoordinateApiTest {
 
     @Test
     void absolutePositionAndOldEntityMirrorsAreRemoved() throws Exception {
-        Class<?> entity = net.minecraft.world.entity.Entity.class;
+        Class<?> entity = Entity.class;
         for (String name : List.of("xo", "yo", "zo", "xOld", "yOld", "zOld")) {
             assertThrows(NoSuchFieldException.class, () -> entity.getDeclaredField(name));
         }

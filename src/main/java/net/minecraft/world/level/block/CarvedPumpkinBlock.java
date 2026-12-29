@@ -1,5 +1,7 @@
 package net.minecraft.world.level.block;
 
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,10 +23,7 @@ import net.minecraft.world.level.block.state.predicate.BlockMaterialPredicate;
 import net.minecraft.world.level.block.state.predicate.BlockStatePredicate;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.Material;
-
-import java.util.function.Predicate;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.phys.SectorVec3;
 
 public class CarvedPumpkinBlock extends HorizontalDirectionalBlock implements Wearable {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
@@ -63,7 +62,7 @@ public class CarvedPumpkinBlock extends HorizontalDirectionalBlock implements We
 
             SnowGolem snowgolem = EntityType.SNOW_GOLEM.create(pLevel);
             BlockPos blockpos1 = blockpattern$blockpatternmatch.getBlock(0, 2, 0).getPos();
-            snowgolem.moveTo(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos1.getX(), 0.5D, blockpos1.getY() + 0.05D, blockpos1.getZ(), 0.5D), 0.0F, 0.0F);
+            snowgolem.moveTo(SectorVec3.fromBlockAndFraction(blockpos1.getX(), 0.5D, blockpos1.getY() + 0.05D, blockpos1.getZ(), 0.5D), 0.0F, 0.0F);
             pLevel.addFreshEntity(snowgolem);
 
             for (ServerPlayer serverplayer : pLevel.getEntitiesOfClass(ServerPlayer.class, snowgolem.exactBoundingBox().inflate(5.0D))) {
@@ -88,7 +87,7 @@ public class CarvedPumpkinBlock extends HorizontalDirectionalBlock implements We
                 BlockPos blockpos = blockpattern$blockpatternmatch.getBlock(1, 2, 0).getPos();
                 IronGolem irongolem = EntityType.IRON_GOLEM.create(pLevel);
                 irongolem.setPlayerCreated(true);
-                irongolem.moveTo(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.5D, blockpos.getY() + 0.05D, blockpos.getZ(), 0.5D), 0.0F, 0.0F);
+                irongolem.moveTo(SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.5D, blockpos.getY() + 0.05D, blockpos.getZ(), 0.5D), 0.0F, 0.0F);
                 pLevel.addFreshEntity(irongolem);
 
                 for (ServerPlayer serverplayer1 : pLevel.getEntitiesOfClass(ServerPlayer.class, irongolem.exactBoundingBox().inflate(5.0D))) {

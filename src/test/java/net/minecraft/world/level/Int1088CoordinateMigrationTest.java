@@ -2,13 +2,11 @@ package net.minecraft.world.level;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
-
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
 
 class Int1088CoordinateMigrationTest {
     private static final Int1088 WIDE = Int1088.ONE.shiftLeftSaturated(1024);

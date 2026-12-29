@@ -3,8 +3,8 @@ package net.minecraft.world.level.biome;
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
 import net.minecraft.core.Holder;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
@@ -50,11 +50,11 @@ public class TheEndBiomeSource extends BiomeSource {
         return CODEC;
     }
 
-    public Holder<Biome> getNoiseBiome(net.minecraft.core.Int1088 x, int y, net.minecraft.core.Int1088 z, Climate.Sampler sampler) {
+    public Holder<Biome> getNoiseBiome(Int1088 x, int y, Int1088 z, Climate.Sampler sampler) {
         if (x.fitsLong() && z.fitsLong() && x.lowLimb() >= Long.MIN_VALUE / 4 && x.lowLimb() <= Long.MAX_VALUE / 4 && z.lowLimb() >= Long.MIN_VALUE / 4 && z.lowLimb() <= Long.MAX_VALUE / 4)
             return getNoiseBiome(x.lowLimb(), y, z.lowLimb(), sampler);
-        net.minecraft.core.Int1088 bx = x.shiftRight(2).shiftLeftSaturated(4).addSaturated(net.minecraft.core.Int1088.fromLong(8L));
-        net.minecraft.core.Int1088 bz = z.shiftRight(2).shiftLeftSaturated(4).addSaturated(net.minecraft.core.Int1088.fromLong(8L));
+        Int1088 bx = x.shiftRight(2).shiftLeftSaturated(4).addSaturated(Int1088.fromLong(8L));
+        Int1088 bz = z.shiftRight(2).shiftLeftSaturated(4).addSaturated(Int1088.fromLong(8L));
         double density = sampler.erosion().compute(new DensityFunction.SinglePointContext(bx, QuartPos.toBlock(y), bz));
         return density > 0.25D ? this.highlands : density >= -0.0625D ? this.midlands : density < -0.21875D ? this.islands : this.barrens;
     }

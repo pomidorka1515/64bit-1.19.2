@@ -6,7 +6,6 @@ import net.minecraft.SharedConstants;
 import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.levelgen.synth.*;
-
 import org.junit.jupiter.api.Test;
 
 class StableShiftContinentalnessTest {

@@ -3,7 +3,9 @@ package net.minecraft;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.netty.buffer.Unpooled;
-
+import java.math.BigInteger;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
@@ -14,16 +16,12 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ChunkPosMap;
 import net.minecraft.world.level.chunk.storage.RegionPaths;
 import net.minecraft.world.level.chunk.storage.RegionPos;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.math.BigInteger;
-import java.nio.file.Files;
-import java.nio.file.Path;
-
 class CoordinateTypeFlipIntegrationTest {
-    @TempDir Path root;
+    @TempDir
+    Path root;
 
     @Test
     void everyUpperLimbSurvivesNbtWireChunkKeysAndPaths() {

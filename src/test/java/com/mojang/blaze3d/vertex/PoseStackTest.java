@@ -5,12 +5,10 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Quaternion;
-
-import org.junit.jupiter.api.Test;
-
 import java.nio.FloatBuffer;
 import java.util.NoSuchElementException;
 import java.util.Random;
+import org.junit.jupiter.api.Test;
 
 class PoseStackTest {
     private static void assertBits(Matrix4f expected, Matrix4f actual) {

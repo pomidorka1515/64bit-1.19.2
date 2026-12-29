@@ -3,11 +3,9 @@ package net.minecraft.core;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import it.unimi.dsi.fastutil.HashCommon;
-
-import org.junit.jupiter.api.Test;
-
 import java.util.Arrays;
 import java.util.Random;
+import org.junit.jupiter.api.Test;
 
 class Int1088HashTest {
     // Independent original algorithm: also locks down every unrolled suffix constant.
@@ -35,8 +33,10 @@ class Int1088HashTest {
                 assertEquals(expected, value.hash());
                 Arrays.fill(words, 2 + length, 19, words[1 + length] >> 63);
                 assertEquals(expected, Int1088Math.hash(words, 2, 17));
-                if (length == 1) assertEquals(expected, Int1088Math.hash(words[2]));
-                if (length <= 2) assertEquals(expected, Int1088Math.hash(words[2], words[3]));
+                if (length == 1)
+                    assertEquals(expected, Int1088Math.hash(words[2]));
+                if (length <= 2)
+                    assertEquals(expected, Int1088Math.hash(words[2], words[3]));
             }
         }
     }

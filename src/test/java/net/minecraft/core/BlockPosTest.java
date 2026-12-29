@@ -2,17 +2,16 @@ package net.minecraft.core;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Spliterator;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-
 import org.junit.jupiter.api.Test;
-
-import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Spliterator;
 
 class BlockPosTest {
     @Test
@@ -33,7 +32,7 @@ class BlockPosTest {
             assertEquals(expected, BlockPos.betweenClosedStream(box).map(BlockPos::immutable).toList());
             List<BlockPos> corners = new ArrayList<>();
             box.forAllCorners(pos -> corners.add(pos.immutable()));
-            assertEquals(8, new java.util.HashSet<>(corners).size());
+            assertEquals(8, new HashSet<>(corners).size());
             assertTrue(corners.stream().allMatch(box::isInside));
         }
     }
@@ -42,19 +41,19 @@ class BlockPosTest {
     void randomTraversalReusesCursorAndSamplesUnsignedWidthsWithoutAliasing() {
         for (Int1088[] bounds :
                 new Int1088[][] {
-                    {Int1088.MIN, Int1088.MAX},
-                    {Int1088.MAX, Int1088.MAX},
-                    {Int1088.MIN, Int1088.MIN.addSaturated(Int1088.fromLong(15))},
-                    {Int1088.MAX.subtractSaturated(Int1088.fromLong(15)), Int1088.MAX},
-                    {Int1088.ONE.shiftLeftSaturated(1024).subtractSaturated(Int1088.ONE), Int1088.ONE.shiftLeftSaturated(1024).addSaturated(Int1088.ONE)}
-                }) {
+                        {Int1088.MIN, Int1088.MAX},
+                        {Int1088.MAX, Int1088.MAX},
+                        {Int1088.MIN, Int1088.MIN.addSaturated(Int1088.fromLong(15))},
+                        {Int1088.MAX.subtractSaturated(Int1088.fromLong(15)), Int1088.MAX},
+                        {Int1088.ONE.shiftLeftSaturated(1024).subtractSaturated(Int1088.ONE), Int1088.ONE.shiftLeftSaturated(1024).addSaturated(Int1088.ONE)}}) {
             var positions = BlockPos.randomBetweenClosed(RandomSource.create(0x108843), 1000, bounds[0], Integer.MIN_VALUE, bounds[0], bounds[1], Integer.MAX_VALUE, bounds[1]);
             BlockPos previous = null;
             RandomSource oracleRandom = RandomSource.create(0x108843);
             int count = 0;
             BigInteger min = new BigInteger(bounds[0].toString()), max = new BigInteger(bounds[1].toString());
             for (BlockPos pos : positions) {
-                if (previous != null) assertSame(previous, pos);
+                if (previous != null)
+                    assertSame(previous, pos);
                 BigInteger x = new BigInteger(pos.getX().toString()), z = new BigInteger(pos.getZ().toString());
                 assertEquals(randomCoordinate(oracleRandom, min, max), x);
                 assertEquals(randomCoordinate(oracleRandom, BigInteger.valueOf(Integer.MIN_VALUE), BigInteger.valueOf(Integer.MAX_VALUE)).intValueExact(), pos.getY());
@@ -94,9 +93,11 @@ class BlockPosTest {
             sample = BigInteger.ZERO;
             for (int i = 0; i <= top; ++i) {
                 long word = random.nextLong();
-                if (i == top && bits < 64) word = bits == 0 ? 0 : word >>> (64 - bits);
+                if (i == top && bits < 64)
+                    word = bits == 0 ? 0 : word >>> (64 - bits);
                 BigInteger unsigned = BigInteger.valueOf(word & Long.MAX_VALUE);
-                if (word < 0) unsigned = unsigned.setBit(63);
+                if (word < 0)
+                    unsigned = unsigned.setBit(63);
                 sample = sample.or(unsigned.shiftLeft(i * 64));
             }
         } while (sample.compareTo(width) > 0);

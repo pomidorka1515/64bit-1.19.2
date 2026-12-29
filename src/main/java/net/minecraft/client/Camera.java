@@ -2,7 +2,8 @@ package net.minecraft.client;
 
 import com.mojang.math.Quaternion;
 import com.mojang.math.Vector3f;
-
+import java.util.Arrays;
+import javax.annotation.Nullable;
 import net.minecraft.client.renderer.culling.RenderOrigin;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,16 +16,13 @@ import net.minecraft.world.level.SectorClipper;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.ExactVec3;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-
-import java.util.Arrays;
-
-import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class Camera {
@@ -209,7 +207,7 @@ public class Camera {
         } else {
             BlockPos cameraBlock = this.blockPosition;
             boolean inside = this.exactPosition.isInsideWorld();
-            FluidState fluidstate = inside ? this.level.getFluidState(cameraBlock) : net.minecraft.world.level.material.Fluids.EMPTY.defaultFluidState();
+            FluidState fluidstate = inside ? this.level.getFluidState(cameraBlock) : Fluids.EMPTY.defaultFluidState();
             if (fluidstate.is(FluidTags.WATER) && this.exactPosition.y() < (double) cameraBlock.getY() + fluidstate.getHeight(this.level, cameraBlock)) {
                 return FogType.WATER;
             } else {

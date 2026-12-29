@@ -2,23 +2,22 @@ package net.minecraft.world.level.levelgen.feature;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import net.minecraft.SharedConstants;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
-import net.minecraft.server.Bootstrap;
-import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.levelgen.LegacyRandomSource;
-import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
-import net.minecraft.world.level.levelgen.synth.FarlandsMode;
-
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
-
 import java.lang.reflect.Proxy;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
+import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.WorldBounds;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.levelgen.LegacyRandomSource;
+import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
+import net.minecraft.world.level.levelgen.synth.FarlandsMode;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 
 class FullWidthOreFeatureTest {
     @BeforeAll
@@ -50,8 +49,8 @@ class FullWidthOreFeatureTest {
                                                 case "isOutsideBuildHeight" -> false;
                                                 case "ensureCanWrite" -> {
                                                     BlockPos pos = (BlockPos) args[0];
-                                                    assertTrue(Math.abs(net.minecraft.world.level.WorldBounds.signedDifferenceAsLong(pos.getX(), origin.getX())) < 32);
-                                                    assertTrue(Math.abs(net.minecraft.world.level.WorldBounds.signedDifferenceAsLong(pos.getZ(), origin.getZ())) < 32);
+                                                    assertTrue(Math.abs(WorldBounds.signedDifferenceAsLong(pos.getX(), origin.getX())) < 32);
+                                                    assertTrue(Math.abs(WorldBounds.signedDifferenceAsLong(pos.getZ(), origin.getZ())) < 32);
                                                     candidates.incrementAndGet();
                                                     yield false;
                                                 }

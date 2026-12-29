@@ -4,20 +4,18 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.common.primitives.Floats;
 import com.mojang.math.Vector3f;
-
+import com.sun.management.ThreadMXBean;
 import it.unimi.dsi.fastutil.ints.IntArrays;
 import it.unimi.dsi.fastutil.ints.IntConsumer;
-
-import org.apache.commons.lang3.mutable.MutableInt;
-import org.junit.jupiter.api.Test;
-import org.lwjgl.system.MemoryUtil;
-
 import java.lang.management.ManagementFactory;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.Random;
+import org.apache.commons.lang3.mutable.MutableInt;
+import org.junit.jupiter.api.Test;
+import org.lwjgl.system.MemoryUtil;
 
 class BufferBuilderSortTest {
     private static final Field BUFFER = field("buffer");
@@ -99,7 +97,8 @@ class BufferBuilderSortTest {
             for (VertexFormat.Mode mode : new VertexFormat.Mode[] {VertexFormat.Mode.QUADS, VertexFormat.Mode.TRIANGLES}) {
                 owner.builder.begin(mode, DefaultVertexFormat.POSITION);
                 owner.builder.vertex(1, 2, 3).endVertex();
-                if (mode != VertexFormat.Mode.QUADS) owner.builder.setQuadSortOrigin(0, 0, 0);
+                if (mode != VertexFormat.Mode.QUADS)
+                    owner.builder.setQuadSortOrigin(0, 0, 0);
                 BufferBuilder.RenderedBuffer batch = owner.builder.end();
                 assertTrue(batch.drawState().sequentialIndex());
                 batch.release();
@@ -222,7 +221,7 @@ class BufferBuilderSortTest {
 
     // Local-only init script runs this diagnostic; it is not a desktop acceptance test.
     public static void main(String[] args) throws Exception {
-        com.sun.management.ThreadMXBean bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
+        ThreadMXBean bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
         bean.setThreadAllocatedMemoryEnabled(true);
         long thread = Thread.currentThread().getId();
         for (int count : new int[] {16, 255, 1024, 10923, 16385}) {
@@ -265,8 +264,10 @@ class BufferBuilderSortTest {
                         long start = System.nanoTime();
                         long sum = 0;
                         for (int i = 0; i < iterations; i++) {
-                            if (path == 0) referenceWrite(reference, referenceOrder(points, origin), type);
-                            else SORT.invoke(owner.builder, type);
+                            if (path == 0)
+                                referenceWrite(reference, referenceOrder(points, origin), type);
+                            else
+                                SORT.invoke(owner.builder, type);
                             ByteBuffer result = path == 0 ? reference : actual;
                             for (int b = 0; b < count * 6 * type.bytes; b++) sum = sum * 31 + result.get(b);
                         }
@@ -275,7 +276,8 @@ class BufferBuilderSortTest {
                         sums[path] = sum;
                         checksum = sum;
                     }
-                    if (sums[0] != sums[1]) throw new AssertionError("probe checksum mismatch");
+                    if (sums[0] != sums[1])
+                        throw new AssertionError("probe checksum mismatch");
                     System.out.printf("trial=%d reference_ns=%d optimized_ns=%d reference_bytes=%d optimized_bytes=%d checksum=%d%n", trial, nanos[0], nanos[1], allocated[0], allocated[1], checksum);
                 }
             }

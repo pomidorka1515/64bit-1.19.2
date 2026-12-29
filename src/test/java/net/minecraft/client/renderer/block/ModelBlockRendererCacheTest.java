@@ -2,9 +2,12 @@ package net.minecraft.client.renderer.block;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
-
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
 class ModelBlockRendererCacheTest {
@@ -12,8 +15,8 @@ class ModelBlockRendererCacheTest {
 
     @Test
     void cacheClearsReuseKeysWithoutAllocatingPerRebuild() {
-        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         ModelBlockRenderer.Cache cache = ModelBlockRenderer.CACHE.get();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
@@ -23,7 +26,7 @@ class ModelBlockRendererCacheTest {
             long before = bean.getThreadAllocatedBytes(thread);
             allocationSink = rebuildCaches(cache, cursor);
             long bytes = bean.getThreadAllocatedBytes(thread) - before;
-            org.junit.jupiter.api.Assertions.assertTrue(bytes < 1024, "cache rebuilds allocated " + bytes + " bytes");
+            Assertions.assertTrue(bytes < 1024, "cache rebuilds allocated " + bytes + " bytes");
         } finally {
             cache.disable();
         }
@@ -55,7 +58,8 @@ class ModelBlockRendererCacheTest {
             for (int i = 0; i < 2000; ++i) {
                 cursor.set(base.addSaturated(i), 64, base.negate());
                 cache.cacheLightColor(cursor, i);
-                if (i % 7 == 0) cache.cacheLightColor(cursor, -i);
+                if (i % 7 == 0)
+                    cache.cacheLightColor(cursor, -i);
                 assertEquals(i % 7 == 0 ? -i : i, cache.getCachedLightColor(cursor));
                 for (int j = Math.max(0, i - 50); j < i; ++j) {
                     cursor.set(base.addSaturated(j), 64, base.negate());
@@ -74,12 +78,11 @@ class ModelBlockRendererCacheTest {
         cache.disable();
         try {
             BlockPos[] positions = {
-                new BlockPos(Int1088.ZERO, 64, Int1088.ZERO),
-                new BlockPos(Int1088.of(0, 1), 64, Int1088.ZERO),
-                new BlockPos(Int1088.ZERO, 64, Int1088.of(0, -1)),
-                new BlockPos(Int1088.MIN, 64, Int1088.MAX),
-                new BlockPos(Int1088.MAX, 64, Int1088.MIN)
-            };
+                    new BlockPos(Int1088.ZERO, 64, Int1088.ZERO),
+                    new BlockPos(Int1088.of(0, 1), 64, Int1088.ZERO),
+                    new BlockPos(Int1088.ZERO, 64, Int1088.of(0, -1)),
+                    new BlockPos(Int1088.MIN, 64, Int1088.MAX),
+                    new BlockPos(Int1088.MAX, 64, Int1088.MIN)};
             BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
             for (int i = 0; i < positions.length; ++i) {
                 cursor.set(positions[i]);

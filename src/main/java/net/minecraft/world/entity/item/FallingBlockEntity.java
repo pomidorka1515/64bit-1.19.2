@@ -1,7 +1,8 @@
 package net.minecraft.world.entity.item;
 
 import com.mojang.logging.LogUtils;
-
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,6 +28,7 @@ import net.minecraft.world.item.context.DirectionalPlaceContext;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.SectorClipper;
 import net.minecraft.world.level.block.AnvilBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -41,12 +43,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
 import org.slf4j.Logger;
-
-import java.util.function.Predicate;
-
-import javax.annotation.Nullable;
 
 public class FallingBlockEntity extends Entity {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -77,7 +74,7 @@ public class FallingBlockEntity extends Entity {
     public static FallingBlockEntity fall(Level pLevel, BlockPos pPos, BlockState pBlockState) {
         FallingBlockEntity fallingblockentity =
                 new FallingBlockEntity(pLevel, 0.5D, (double) pPos.getY(), 0.5D, pBlockState.hasProperty(BlockStateProperties.WATERLOGGED) ? pBlockState.setValue(BlockStateProperties.WATERLOGGED, Boolean.valueOf(false)) : pBlockState);
-        fallingblockentity.applyExactPosition(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY(), pPos.getZ(), 0.5D));
+        fallingblockentity.applyExactPosition(SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D, (double) pPos.getY(), pPos.getZ(), 0.5D));
         fallingblockentity.setOldPosAndRot();
         fallingblockentity.setStartPos(pPos);
         pLevel.setBlock(pPos, pBlockState.getFluidState().createLegacyBlock(), 3);
@@ -126,7 +123,7 @@ public class FallingBlockEntity extends Entity {
                 boolean flag1 = flag && this.level.getFluidState(blockpos).is(FluidTags.WATER);
                 double d0 = this.getDeltaMovement().lengthSqr();
                 if (flag && d0 > 1.0D) {
-                    BlockHitResult blockhitresult = net.minecraft.world.level.SectorClipper.clip(this.level, this.oldExactPosition(), this.sectorPosition(), this, ClipContext.Block.COLLIDER, ClipContext.Fluid.SOURCE_ONLY);
+                    BlockHitResult blockhitresult = SectorClipper.clip(this.level, this.oldExactPosition(), this.sectorPosition(), this, ClipContext.Block.COLLIDER, ClipContext.Fluid.SOURCE_ONLY);
                     if (blockhitresult.getType() != HitResult.Type.MISS && this.level.getFluidState(blockhitresult.getBlockPos()).is(FluidTags.WATER)) {
                         blockpos = blockhitresult.getBlockPos();
                         flag1 = true;

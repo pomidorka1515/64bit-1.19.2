@@ -2,6 +2,7 @@ package net.minecraft.world.level.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -9,6 +10,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.SectorVec3;
@@ -34,15 +36,15 @@ public class SporeBlossomBlock extends Block {
     }
 
     public void animateTick(BlockState p_222503_, Level p_222504_, BlockPos p_222505_, RandomSource p_222506_) {
-        net.minecraft.core.Int1088 i = p_222505_.getX();
+        Int1088 i = p_222505_.getX();
         int j = p_222505_.getY();
-        net.minecraft.core.Int1088 k = p_222505_.getZ();
+        Int1088 k = p_222505_.getZ();
         p_222504_.addParticle(ParticleTypes.FALLING_SPORE_BLOSSOM, SectorVec3.fromBlockAndFraction(i, p_222506_.nextDouble(), (double) j + 0.7D, k, p_222506_.nextDouble()), 0.0D, 0.0D, 0.0D);
         BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
 
         for (int l = 0; l < 14; ++l) {
             blockpos$mutableblockpos.set(
-                    net.minecraft.world.level.WorldBounds.addBlockOffset(i, Mth.nextInt(p_222506_, -10, 10)), j - p_222506_.nextInt(10), net.minecraft.world.level.WorldBounds.addBlockOffset(k, Mth.nextInt(p_222506_, -10, 10)));
+                    WorldBounds.addBlockOffset(i, Mth.nextInt(p_222506_, -10, 10)), j - p_222506_.nextInt(10), WorldBounds.addBlockOffset(k, Mth.nextInt(p_222506_, -10, 10)));
             BlockState blockstate = p_222504_.getBlockState(blockpos$mutableblockpos);
             if (!blockstate.isCollisionShapeFullBlock(p_222504_, blockpos$mutableblockpos)) {
                 p_222504_.addParticle(

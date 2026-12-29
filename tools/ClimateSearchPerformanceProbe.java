@@ -4,13 +4,15 @@ import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.renderer.HotspotMeasurement;
+import net.minecraft.server.Bootstrap;
 
 /** Real overworld parameter tree, with preallocated targets to isolate search cost. */
 public final class ClimateSearchPerformanceProbe {
     public static void main(String[] args) {
-        net.minecraft.SharedConstants.tryDetectVersion();
-        net.minecraft.server.Bootstrap.bootStrap();
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
         List<Pair<Climate.ParameterPoint, Integer>> entries = new ArrayList<>();
         new OverworldBiomeBuilder().addBiomes(pair -> entries.add(Pair.of(pair.getFirst(), entries.size())));
         Climate.ParameterList<Integer> parameters = new Climate.ParameterList<>(entries);

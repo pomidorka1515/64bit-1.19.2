@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -25,10 +26,9 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
-import javax.annotation.Nullable;
 
 public class TurtleEggBlock extends Block {
     public static final int MAX_HATCH_LEVEL = 2;
@@ -95,7 +95,7 @@ public class TurtleEggBlock extends Block {
                     Turtle turtle = EntityType.TURTLE.create(pLevel);
                     turtle.setAge(-24000);
                     turtle.setHomePos(pPos);
-                    turtle.moveTo(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), 0.3D + (double) j * 0.2D, pPos.getY(), pPos.getZ(), 0.3D), 0.0F, 0.0F);
+                    turtle.moveTo(SectorVec3.fromBlockAndFraction(pPos.getX(), 0.3D + (double) j * 0.2D, pPos.getY(), pPos.getZ(), 0.3D), 0.0F, 0.0F);
                     pLevel.addFreshEntity(turtle);
                 }
             }

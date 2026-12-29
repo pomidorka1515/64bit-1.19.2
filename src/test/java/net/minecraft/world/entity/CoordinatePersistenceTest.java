@@ -3,7 +3,7 @@ package net.minecraft.world.entity;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.netty.buffer.Unpooled;
-
+import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
@@ -13,9 +13,10 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.SectorVec3;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -78,38 +79,38 @@ class CoordinatePersistenceTest {
             for (int length : new int[] {0, 2, 16, 18}) {
                 CompoundTag invalid = valid.copy();
                 invalid.getCompound("ExactPos").putLongArray(axis, new long[length]);
-                assertThrows(net.minecraft.ReportedException.class, () -> EntityType.create(invalid, level));
+                assertThrows(ReportedException.class, () -> EntityType.create(invalid, level));
             }
             CompoundTag invalid = valid.copy();
             invalid.getCompound("ExactPos").putLong(axis, 7L);
-            assertThrows(net.minecraft.ReportedException.class, () -> EntityType.create(invalid, level));
+            assertThrows(ReportedException.class, () -> EntityType.create(invalid, level));
             invalid.getCompound("ExactPos").remove(axis);
-            assertThrows(net.minecraft.ReportedException.class, () -> EntityType.create(invalid, level));
+            assertThrows(ReportedException.class, () -> EntityType.create(invalid, level));
         }
         for (String key : new String[] {"SubX", "SubZ", "Y"}) {
             for (double number : new double[] {Double.NaN, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY}) {
                 CompoundTag invalid = valid.copy();
                 invalid.getCompound("ExactPos").putDouble(key, number);
-                assertThrows(net.minecraft.ReportedException.class, () -> EntityType.create(invalid, level));
+                assertThrows(ReportedException.class, () -> EntityType.create(invalid, level));
             }
         }
         for (String key : new String[] {"SubX", "SubZ"}) {
             for (double number : new double[] {-0.125D, 1.0D}) {
                 CompoundTag invalid = valid.copy();
                 invalid.getCompound("ExactPos").putDouble(key, number);
-                assertThrows(net.minecraft.ReportedException.class, () -> EntityType.create(invalid, level));
+                assertThrows(ReportedException.class, () -> EntityType.create(invalid, level));
             }
         }
         CompoundTag missing = valid.copy();
         missing.remove("ExactPos");
-        assertThrows(net.minecraft.ReportedException.class, () -> EntityType.create(missing, level));
+        assertThrows(ReportedException.class, () -> EntityType.create(missing, level));
     }
 
     private static Entity spawn(String id, SectorVec3 position) {
         CompoundTag template = new CompoundTag();
         template.putString("id", id);
         if (id.equals("minecraft:item")) {
-            template.put("Item", new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE).save(new CompoundTag()));
+            template.put("Item", new ItemStack(Items.STONE).save(new CompoundTag()));
         }
         Entity entity = EntityType.loadEntityRecursive(template, level, position, loaded -> loaded);
         assertNotNull(entity, id);

@@ -4,7 +4,17 @@ import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Sets;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
@@ -27,6 +37,7 @@ import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.CarvingMask;
@@ -39,20 +50,10 @@ import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.carver.CarvingContext;
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
+import net.minecraft.world.level.levelgen.synth.BlendedNoise;
+import net.minecraft.world.level.levelgen.synth.GenerationContext;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
-
 import org.apache.commons.lang3.mutable.MutableObject;
-
-import java.text.DecimalFormat;
-import java.util.List;
-import java.util.Optional;
-import java.util.OptionalInt;
-import java.util.Set;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
-import java.util.function.Predicate;
-
-import javax.annotation.Nullable;
 
 public final class NoiseBasedChunkGenerator extends ChunkGenerator {
     public static final Codec<NoiseBasedChunkGenerator> CODEC =
@@ -106,7 +107,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
                             this.doCreateBiomes(pBlender, pRandom, pStructureManager, pChunk);
                             return pChunk;
                         }),
-                net.minecraft.world.level.levelgen.synth.GenerationContext.capture(Util.backgroundExecutor()));
+                GenerationContext.capture(Util.backgroundExecutor()));
     }
 
     private void doCreateBiomes(Blender pBlender, RandomState pRandom, StructureManager pStructureManager, ChunkAccess pChunk) {
@@ -115,7 +116,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
                     return this.createNoiseChunk(p_224340_, pStructureManager, pBlender, pRandom);
                 });
         BiomeResolver biomeresolver = BelowZeroRetrogen.getBiomeResolver(pBlender.getBiomeResolver(this.biomeSource), pChunk);
-        net.minecraft.world.level.biome.Climate.Sampler sampler = noisechunk.cachedClimateSampler(pRandom.router(), this.settings.value().spawnTarget());
+        Climate.Sampler sampler = noisechunk.cachedClimateSampler(pRandom.router(), this.settings.value().spawnTarget());
         pChunk.fillBiomesFromNoise(biomeresolver, sampler);
     }
 
@@ -168,7 +169,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
     }
 
     public void addDebugScreenInfo(List<String> pInfo, RandomState pRandom, BlockPos pPos) {
-        DecimalFormat decimalformat = new DecimalFormat("0.00", java.text.DecimalFormatSymbols.getInstance(java.util.Locale.ROOT));
+        DecimalFormat decimalformat = new DecimalFormat("0.00", DecimalFormatSymbols.getInstance(Locale.ROOT));
         NoiseRouter noiserouter = pRandom.router();
         DensityFunction.SinglePointContext densityfunction$singlepointcontext = new DensityFunction.SinglePointContext(pPos.getX(), pPos.getY(), pPos.getZ());
         if (this.stable(NoiseGeneratorSettings.END)) {
@@ -262,7 +263,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         if (Double.isFinite(value) && value >= min && value <= max) {
             return format.format(value);
         }
-        return ChatFormatting.RED + net.minecraft.world.level.levelgen.synth.BlendedNoise.formatScientific(value) + ChatFormatting.RESET;
+        return ChatFormatting.RED + BlendedNoise.formatScientific(value) + ChatFormatting.RESET;
     }
 
     private OptionalInt iterateNoiseColumn(LevelHeightAccessor pLevel, RandomState pRandom, long pX, long pZ, @Nullable MutableObject<NoiseColumn> pColumn, @Nullable Predicate<BlockState> pStoppingState) {
@@ -422,7 +423,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
                                     () -> {
                                         return this.doFill(pBlender, pStructureManager, pRandom, pChunk, j, k);
                                     }),
-                            net.minecraft.world.level.levelgen.synth.GenerationContext.capture(Util.backgroundExecutor()))
+                            GenerationContext.capture(Util.backgroundExecutor()))
                     .whenCompleteAsync(
                             (p_224309_, p_224310_) -> {
                                 for (LevelChunkSection levelchunksection1 : set) {

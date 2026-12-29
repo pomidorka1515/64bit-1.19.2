@@ -48,14 +48,18 @@ public final class ChunkStorageHotspotProbe {
                             "proto block bits=" + bits + " sign=" + sign + " mutable=" + mutable,
                             () -> {
                                 long sum = 0;
-                                for (int i = 0; i < COUNT; ++i) if (chunk.getBlockState(queries[(i * 73) & 4095]) == stone) ++sum;
+                                for (int i = 0; i < COUNT; ++i)
+                                    if (chunk.getBlockState(queries[(i * 73) & 4095]) == stone)
+                                        ++sum;
                                 return sum;
                             });
                     ClientHotspotPerformanceProbe.measure(
                             "proto fluid bits=" + bits + " sign=" + sign + " mutable=" + mutable,
                             () -> {
                                 long sum = 0;
-                                for (int i = 0; i < COUNT; ++i) if (!chunk.getFluidState(queries[(i * 73) & 4095]).isEmpty()) ++sum;
+                                for (int i = 0; i < COUNT; ++i)
+                                    if (!chunk.getFluidState(queries[(i * 73) & 4095]).isEmpty())
+                                        ++sum;
                                 return sum;
                             });
                 }
@@ -64,23 +68,26 @@ public final class ChunkStorageHotspotProbe {
 
     private static void sections() {
         BlockState[] common = {
-            Blocks.AIR.defaultBlockState(),
-            Blocks.STONE.defaultBlockState(),
-            Blocks.WATER.defaultBlockState(),
-            Blocks.DIRT.defaultBlockState(),
-            Blocks.GRASS_BLOCK.defaultBlockState(),
-            Blocks.SAND.defaultBlockState(),
-            Blocks.GRAVEL.defaultBlockState(),
-            Blocks.OAK_LOG.defaultBlockState()
-        };
+                Blocks.AIR.defaultBlockState(),
+                Blocks.STONE.defaultBlockState(),
+                Blocks.WATER.defaultBlockState(),
+                Blocks.DIRT.defaultBlockState(),
+                Blocks.GRASS_BLOCK.defaultBlockState(),
+                Blocks.SAND.defaultBlockState(),
+                Blocks.GRAVEL.defaultBlockState(),
+                Blocks.OAK_LOG.defaultBlockState()};
         BlockState[] palette = new BlockState[300];
         System.arraycopy(common, 0, palette, 0, common.length);
         int next = common.length;
         for (BlockState state : Block.BLOCK_STATE_REGISTRY) {
             boolean present = false;
-            for (BlockState entry : common) if (entry == state) present = true;
-            if (!present) palette[next++] = state;
-            if (next == palette.length) break;
+            for (BlockState entry : common)
+                if (entry == state)
+                    present = true;
+            if (!present)
+                palette[next++] = state;
+            if (next == palette.length)
+                break;
         }
         for (int size : new int[] {1, 2, 8, 17, 64, 256, 300}) {
             LevelChunkSection section = new LevelChunkSection(4, BuiltinRegistries.BIOME);
@@ -92,7 +99,8 @@ public final class ChunkStorageHotspotProbe {
                             long sum = 0;
                             for (int i = 0; i < COUNT; ++i) {
                                 int p = (scattered ? i * 73 : i) & 4095;
-                                if (!section.getBlockState(p & 15, p >>> 8, (p >>> 4) & 15).isAir()) ++sum;
+                                if (!section.getBlockState(p & 15, p >>> 8, (p >>> 4) & 15).isAir())
+                                    ++sum;
                             }
                             return sum;
                         });
@@ -103,7 +111,8 @@ public final class ChunkStorageHotspotProbe {
                         long sum = 0;
                         for (int i = 0; i < COUNT; ++i) {
                             int p = (i * 73) & 4095;
-                            if (!section.getFluidState(p & 15, p >>> 8, (p >>> 4) & 15).isEmpty()) ++sum;
+                            if (!section.getFluidState(p & 15, p >>> 8, (p >>> 4) & 15).isEmpty())
+                                ++sum;
                         }
                         return sum;
                     });
@@ -137,7 +146,8 @@ public final class ChunkStorageHotspotProbe {
         }
         for (boolean empty : new boolean[] {true, false}) {
             DataLayer layer = new DataLayer();
-            if (!empty) for (int i = 0; i < 4096; ++i) layer.set(i & 15, i >>> 8, (i >>> 4) & 15, i & 15);
+            if (!empty)
+                for (int i = 0; i < 4096; ++i) layer.set(i & 15, i >>> 8, (i >>> 4) & 15, i & 15);
             ClientHotspotPerformanceProbe.measure(
                     "light nibble read empty=" + empty,
                     () -> {

@@ -2,9 +2,15 @@ package net.minecraft.client.multiplayer;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
+import java.lang.reflect.Field;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Int1088;
+import net.minecraft.data.BuiltinRegistries;
+import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -14,19 +20,17 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
-
 import org.junit.jupiter.api.Test;
-
-import java.lang.management.ManagementFactory;
-import java.lang.reflect.Field;
+import sun.misc.Unsafe;
 
 class BiomeLookupAllocationTest {
     private static volatile long sink;
 
     @Test
     void loadedClientBiomePathDoesNotAllocateAtAnyWidth() throws Exception {
-        var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
-        if (!bean.isThreadAllocatedMemoryEnabled()) bean.setThreadAllocatedMemoryEnabled(true);
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        if (!bean.isThreadAllocatedMemoryEnabled())
+            bean.setThreadAllocatedMemoryEnabled(true);
         for (Int1088 anchor : new Int1088[] {Int1088.fromLong(-12345), Int1088.fromLong(12345), Int1088.ONE.shiftLeftSaturated(160), Int1088.ONE.shiftLeftSaturated(1024).negate()}) {
             Fixture fixture = fixture(anchor);
             Int1088 block = anchor.shiftLeftSaturated(4).addSaturated(8);
@@ -84,17 +88,17 @@ class BiomeLookupAllocationTest {
     }
 
     private static Fixture fixture(Int1088 anchor) throws Exception {
-        net.minecraft.SharedConstants.tryDetectVersion();
-        net.minecraft.server.Bootstrap.bootStrap();
-        Field field = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+        Field field = Unsafe.class.getDeclaredField("theUnsafe");
         field.setAccessible(true);
-        var unsafe = (sun.misc.Unsafe) field.get(null);
+        var unsafe = (Unsafe) field.get(null);
         ClientLevel level = (ClientLevel) unsafe.allocateInstance(ClientLevel.class);
         ClientChunkCache cache = (ClientChunkCache) unsafe.allocateInstance(ClientChunkCache.class);
         SampleChunk chunk = (SampleChunk) unsafe.allocateInstance(SampleChunk.class);
         set(ChunkAccess.class, chunk, "chunkPos", new ChunkPos(anchor, anchor));
         set(ChunkAccess.class, chunk, "levelHeightAccessor", LevelHeightAccessor.create(64, 16));
-        set(ChunkAccess.class, chunk, "sections", new LevelChunkSection[] {new LevelChunkSection(4, net.minecraft.data.BuiltinRegistries.BIOME)});
+        set(ChunkAccess.class, chunk, "sections", new LevelChunkSection[] {new LevelChunkSection(4, BuiltinRegistries.BIOME)});
         cache.storage = cache.new Storage(5);
         cache.updateViewCenter(anchor, anchor);
         cache.storage.chunks.set(cache.storage.getIndex(anchor, anchor), chunk);

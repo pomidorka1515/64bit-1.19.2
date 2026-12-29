@@ -1,10 +1,10 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.WorldBounds;
 
 public class UsedEnderEyeTrigger extends SimpleCriterionTrigger<UsedEnderEyeTrigger.TriggerInstance> {
     static final ResourceLocation ID = new ResourceLocation("used_ender_eye");
@@ -19,8 +19,8 @@ public class UsedEnderEyeTrigger extends SimpleCriterionTrigger<UsedEnderEyeTrig
     }
 
     public void trigger(ServerPlayer pPlayer, BlockPos pPos) {
-        double d0 = net.minecraft.world.level.WorldBounds.signedDifference(pPlayer.sectorPosition().blockX(), pPos.getX()) + pPlayer.sectorPosition().subX();
-        double d1 = net.minecraft.world.level.WorldBounds.signedDifference(pPlayer.sectorPosition().blockZ(), pPos.getZ()) + pPlayer.sectorPosition().subZ();
+        double d0 = WorldBounds.signedDifference(pPlayer.sectorPosition().blockX(), pPos.getX()) + pPlayer.sectorPosition().subX();
+        double d1 = WorldBounds.signedDifference(pPlayer.sectorPosition().blockZ(), pPos.getZ()) + pPlayer.sectorPosition().subZ();
         double d2 = d0 * d0 + d1 * d1;
         this.trigger(
                 pPlayer,

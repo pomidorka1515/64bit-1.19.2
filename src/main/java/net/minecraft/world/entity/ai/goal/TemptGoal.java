@@ -1,21 +1,20 @@
 package net.minecraft.world.entity.ai.goal;
 
+import java.util.EnumSet;
+import javax.annotation.Nullable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.crafting.Ingredient;
-
-import java.util.EnumSet;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.phys.SectorVec3;
 
 public class TemptGoal extends Goal {
     private static final TargetingConditions TEMP_TARGETING = TargetingConditions.forNonCombat().range(10.0D).ignoreLineOfSight();
     private final TargetingConditions targetingConditions;
     protected final PathfinderMob mob;
     private final double speedModifier;
-    private net.minecraft.world.phys.SectorVec3 previousPlayerPosition;
+    private SectorVec3 previousPlayerPosition;
     private double pRotX;
     private double pRotY;
     @Nullable protected Player player;

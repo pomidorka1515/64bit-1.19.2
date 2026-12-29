@@ -3,20 +3,20 @@ package net.minecraft.world.level.levelgen.synth;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.math.MathContext;
+import java.math.RoundingMode;
+import java.util.Random;
+import java.util.stream.Stream;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
-
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-
-import java.math.BigDecimal;
-import java.math.BigInteger;
-import java.math.MathContext;
-import java.util.Random;
-import java.util.stream.Stream;
 
 class PreciseNoiseCoordinateTest {
     private static final MathContext MC = new MathContext(80);
@@ -31,7 +31,8 @@ class PreciseNoiseCoordinateTest {
                 for (int i = 0; i < length; ++i) split.extendedLattice[i] = trial % 3 == 0 ? -1L : random.nextLong();
                 for (long low : new long[] {random.nextLong(), -1, 0, Long.MIN_VALUE, Long.MAX_VALUE}) {
                     split.lattice = low;
-                    if (length > 0) split.extendedLattice[0] = low;
+                    if (length > 0)
+                        split.extendedLattice[0] = low;
                     long first = split.vertexIndex(0);
                     long next = split.vertexIndex(1);
                     split.computeVertices();
@@ -42,7 +43,7 @@ class PreciseNoiseCoordinateTest {
         }
     }
 
-    @org.junit.jupiter.api.BeforeAll
+    @BeforeAll
     static void bootstrapMinecraft() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
@@ -52,7 +53,7 @@ class PreciseNoiseCoordinateTest {
     @MethodSource("coordinates")
     void splitMatchesHighPrecisionProduct(long coordinate, double scale) {
         BigDecimal product = BigDecimal.valueOf(coordinate).multiply(exactDouble(scale), MC);
-        BigInteger floor = product.setScale(0, java.math.RoundingMode.FLOOR).toBigIntegerExact();
+        BigInteger floor = product.setScale(0, RoundingMode.FLOOR).toBigIntegerExact();
         BigDecimal fraction = product.subtract(new BigDecimal(floor), MC);
         long expectedLattice = floor.mod(BigInteger.ONE.shiftLeft(64)).longValue();
         assertEquals(expectedLattice, PreciseNoiseCoordinate.scaledLattice(coordinate, scale));
@@ -106,7 +107,7 @@ class PreciseNoiseCoordinateTest {
         assertTrue(Double.doubleToRawLongBits(first) != Double.doubleToRawLongBits(adjacent));
     }
 
-    @org.junit.jupiter.api.Test
+    @Test
     void preciseSmallCoordinatesUseLegacyDoubleParityPath() {
         NormalNoise noise = NormalNoise.create(new LegacyRandomSource(5678L), -2, 1.0D, 0.5D, 0.25D);
         long coordinate = 1L << 52;
@@ -141,7 +142,8 @@ class PreciseNoiseCoordinateTest {
         long mantissa = bits & 0x000fffffffffffffL;
         int encodedExponent = (int) ((bits >>> 52) & 2047L);
         int shift = encodedExponent == 0 ? 1074 : 1075 - encodedExponent;
-        if (encodedExponent != 0) mantissa |= 0x0010000000000000L;
+        if (encodedExponent != 0)
+            mantissa |= 0x0010000000000000L;
         BigInteger numerator = BigInteger.valueOf(coordinate).multiply(BigInteger.valueOf(mantissa));
         BigInteger denominator = BigInteger.ONE.shiftLeft(shift);
         BigInteger[] division = numerator.divideAndRemainder(denominator);
@@ -151,7 +153,7 @@ class PreciseNoiseCoordinateTest {
             floor = floor.subtract(BigInteger.ONE);
             remainder = remainder.add(denominator);
         }
-        double expectedFraction = new BigDecimal(remainder).divide(new BigDecimal(denominator), 200, java.math.RoundingMode.HALF_EVEN).doubleValue();
+        double expectedFraction = new BigDecimal(remainder).divide(new BigDecimal(denominator), 200, RoundingMode.HALF_EVEN).doubleValue();
         assertEquals(floor.longValue(), PreciseNoiseCoordinate.scaledLattice(coordinate, scale));
         double actualFraction = PreciseNoiseCoordinate.scaledFraction(coordinate, scale);
         assertTrue(

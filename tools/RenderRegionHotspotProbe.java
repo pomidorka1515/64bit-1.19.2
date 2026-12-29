@@ -41,7 +41,8 @@ public final class RenderRegionHotspotProbe {
                                             }
                                             return sum;
                                         });
-                        if (reference != direct) throw new AssertionError("Region checksum mismatch");
+                        if (reference != direct)
+                            throw new AssertionError("Region checksum mismatch");
                         long bounded =
                                 ClientHotspotPerformanceProbe.measure(
                                         label + " bounded",
@@ -52,7 +53,8 @@ public final class RenderRegionHotspotProbe {
                                             }
                                             return sum;
                                         });
-                        if (reference != bounded) throw new AssertionError("Bounded region checksum mismatch");
+                        if (reference != bounded)
+                            throw new AssertionError("Bounded region checksum mismatch");
                     }
             }
     }

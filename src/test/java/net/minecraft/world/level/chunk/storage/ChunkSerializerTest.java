@@ -2,9 +2,22 @@ package net.minecraft.world.level.chunk.storage;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.mojang.serialization.Lifecycle;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
-
+import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.TreeMap;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
@@ -16,17 +29,26 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.LongArrayTag;
 import net.minecraft.nbt.LongTag;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ThreadedLevelLightEngine;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.DataPackConfig;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.LightChunkGetter;
@@ -34,27 +56,32 @@ import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.structures.MineshaftPieces;
 import net.minecraft.world.level.levelgen.structure.structures.MineshaftStructure;
+import net.minecraft.world.level.storage.ForkSaveFormat;
 import net.minecraft.world.level.storage.LevelData;
+import net.minecraft.world.level.storage.LevelStorageSource;
+import net.minecraft.world.level.storage.PrimaryLevelData;
 import net.minecraft.world.ticks.ScheduledTick;
 import net.minecraft.world.ticks.TickPriority;
-
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.core.LogEvent;
+import org.apache.logging.log4j.core.Logger;
+import org.apache.logging.log4j.core.appender.AbstractAppender;
+import org.apache.logging.log4j.core.config.Property;
+import org.apache.logging.log4j.core.layout.PatternLayout;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.List;
+import sun.misc.Unsafe;
 
 class ChunkSerializerTest {
-    @TempDir Path directory;
+    @TempDir
+    Path directory;
 
     @BeforeAll
     static void bootstrap() {
@@ -161,15 +188,15 @@ class ChunkSerializerTest {
     void newWorldsReloadExactBlockAnchorsThroughNestedAnvilAndExternalChunks() throws Exception {
         var registries = RegistryAccess.builtinCopy();
         var settings =
-                new net.minecraft.world.level.LevelSettings(
-                        "storage-reload", net.minecraft.world.level.GameType.SURVIVAL, false, net.minecraft.world.Difficulty.NORMAL, true, new net.minecraft.world.level.GameRules(), net.minecraft.world.level.DataPackConfig.DEFAULT);
-        var worldgen = net.minecraft.world.level.levelgen.presets.WorldPresets.createNormalWorldFromPreset(registries, 1088, true, false);
-        var source = new net.minecraft.world.level.storage.LevelStorageSource(directory, directory.resolve("backups"));
+                new LevelSettings(
+                        "storage-reload", GameType.SURVIVAL, false, Difficulty.NORMAL, true, new GameRules(), DataPackConfig.DEFAULT);
+        var worldgen = WorldPresets.createNormalWorldFromPreset(registries, 1088, true, false);
+        var source = new LevelStorageSource(directory, directory.resolve("backups"));
         Int1088 power127 = Int1088.ONE.shiftLeftSaturated(127);
         Int1088 power1024 = Int1088.ONE.shiftLeftSaturated(1024);
         Int1088[] anchors = {Int1088.ZERO, power127, power127.negate(), power1024, power1024.negate(), Int1088.MAX, Int1088.MIN};
         byte[] payload = new byte[1_100_000];
-        new java.util.Random(0x1088).nextBytes(payload);
+        new Random(0x1088).nextBytes(payload);
         TestLevel level = TestLevel.create();
         level.height = 128;
         for (int i = 0; i < anchors.length; ++i) {
@@ -179,10 +206,10 @@ class ChunkSerializerTest {
             CompoundTag written;
             Path root;
             try (var access = source.createAccess(name)) {
-                var data = new net.minecraft.world.level.storage.PrimaryLevelData(settings, worldgen, com.mojang.serialization.Lifecycle.stable());
+                var data = new PrimaryLevelData(settings, worldgen, Lifecycle.stable());
                 data.setSpawn(block, 0);
                 access.saveDataTag(registries, data);
-                root = access.getDimensionPath(net.minecraft.world.level.Level.OVERWORLD);
+                root = access.getDimensionPath(Level.OVERWORLD);
                 ProtoChunk chunk = new ProtoChunk(pos, UpgradeData.EMPTY, level, level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), null);
                 chunk.setBlockState(block, Blocks.STONE.defaultBlockState(), false);
                 CompoundTag entity = new CompoundTag();
@@ -206,10 +233,10 @@ class ChunkSerializerTest {
             assertEquals(new RegionPos(pos.getRegionX(), pos.getRegionZ()), RegionPaths.parseRegionFile(root, region).orElseThrow());
             assertEquals(pos, RegionPaths.parseExternalChunkFile(root, external).orElseThrow());
             // Recreate all file-owning services: no region cache or open world lock survives.
-            var reopened = new net.minecraft.world.level.storage.LevelStorageSource(directory, directory.resolve("backups"));
+            var reopened = new LevelStorageSource(directory, directory.resolve("backups"));
             try (var access = reopened.createAccess(name);
-                    RegionFileStorage storage = new RegionFileStorage(access.getDimensionPath(net.minecraft.world.level.Level.OVERWORLD), true)) {
-                var data = access.getDataTag(net.minecraft.resources.RegistryOps.create(net.minecraft.nbt.NbtOps.INSTANCE, registries), net.minecraft.world.level.DataPackConfig.DEFAULT, com.mojang.serialization.Lifecycle.stable());
+                    RegionFileStorage storage = new RegionFileStorage(access.getDimensionPath(Level.OVERWORLD), true)) {
+                var data = access.getDataTag(RegistryOps.create(NbtOps.INSTANCE, registries), DataPackConfig.DEFAULT, Lifecycle.stable());
                 assertNotNull(data);
                 assertEquals(block.getX(), data.overworldData().getXSpawn());
                 assertEquals(100, data.overworldData().getYSpawn());
@@ -239,8 +266,10 @@ class ChunkSerializerTest {
             CompoundTag version = new CompoundTag();
             version.putString("Series", series[i]);
             data.put("Version", version);
-            if (i == 2 || i == 3) data.putString("ForkFormat", i == 2 ? "long-coordinates-v1" : "int128-coordinates-v1");
-            if (i == 5) data.putInt("ForkFormat", 1);
+            if (i == 2 || i == 3)
+                data.putString("ForkFormat", i == 2 ? "long-coordinates-v1" : "int128-coordinates-v1");
+            if (i == 5)
+                data.putInt("ForkFormat", 1);
             CompoundTag tag = new CompoundTag();
             tag.put("Data", data);
             NbtIo.writeCompressed(tag, world.resolve("level.dat").toFile());
@@ -251,20 +280,20 @@ class ChunkSerializerTest {
                 Files.write(folder.resolve("c.0.0.mcc"), new byte[] {4, 5, 6});
             }
             var before = snapshot(world);
-            var source = new net.minecraft.world.level.storage.LevelStorageSource(directory, directory.resolve("backups"));
-            var error = assertThrows(java.io.IOException.class, () -> source.createAccess(name));
-            assertTrue(error.getMessage().contains(net.minecraft.world.level.storage.ForkSaveFormat.FORMAT_MARKER));
+            var source = new LevelStorageSource(directory, directory.resolve("backups"));
+            var error = assertThrows(IOException.class, () -> source.createAccess(name));
+            assertTrue(error.getMessage().contains(ForkSaveFormat.FORMAT_MARKER));
             assertFalse(Files.exists(world.resolve("session.lock")));
             assertEquals(before, snapshot(world));
         }
     }
 
-    private static java.util.Map<String, String> snapshot(Path root) throws Exception {
-        var result = new java.util.TreeMap<String, String>();
-        var digest = java.security.MessageDigest.getInstance("SHA-256");
+    private static Map<String, String> snapshot(Path root) throws Exception {
+        var result = new TreeMap<String, String>();
+        var digest = MessageDigest.getInstance("SHA-256");
         try (var paths = Files.walk(root)) {
             for (Path path : paths.toList()) {
-                result.put(root.relativize(path).toString(), Files.isDirectory(path) ? "directory" : java.util.HexFormat.of().formatHex(digest.digest(Files.readAllBytes(path))));
+                result.put(root.relativize(path).toString(), Files.isDirectory(path) ? "directory" : HexFormat.of().formatHex(digest.digest(Files.readAllBytes(path))));
             }
         }
         return result;
@@ -278,13 +307,13 @@ class ChunkSerializerTest {
         ProtoChunk chunk = new ProtoChunk(stored, UpgradeData.EMPTY, level, level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), null);
         CompoundTag tag = ChunkSerializer.write(level, chunk);
         CompoundTag before = tag.copy();
-        List<String> messages = new java.util.ArrayList<>();
-        var logger = (org.apache.logging.log4j.core.Logger) org.apache.logging.log4j.LogManager.getLogger(ChunkSerializer.class);
+        List<String> messages = new ArrayList<>();
+        var logger = (Logger) LogManager.getLogger(ChunkSerializer.class);
         var appender =
-                new org.apache.logging.log4j.core.appender.AbstractAppender(
-                        "chunk-location-test", null, org.apache.logging.log4j.core.layout.PatternLayout.createDefaultLayout(), false, org.apache.logging.log4j.core.config.Property.EMPTY_ARRAY) {
+                new AbstractAppender(
+                        "chunk-location-test", null, PatternLayout.createDefaultLayout(), false, Property.EMPTY_ARRAY) {
                     @Override
-                    public void append(org.apache.logging.log4j.core.LogEvent event) {
+                    public void append(LogEvent event) {
                         messages.add(event.getMessage().getFormattedMessage());
                     }
                 };
@@ -303,9 +332,9 @@ class ChunkSerializerTest {
     // Constructor-free doubles isolate the serializer from server threads and disk
     // services. Chunks, palettes, registries, ticks and the light reader are real.
     private static <T> T allocate(Class<T> type) throws Exception {
-        var field = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+        var field = Unsafe.class.getDeclaredField("theUnsafe");
         field.setAccessible(true);
-        return type.cast(((sun.misc.Unsafe) field.get(null)).allocateInstance(type));
+        return type.cast(((Unsafe) field.get(null)).allocateInstance(type));
     }
 
     private static class TestLevel extends ServerLevel {
@@ -343,11 +372,12 @@ class ChunkSerializerTest {
                             null);
             level.data =
                     (LevelData)
-                            java.lang.reflect.Proxy.newProxyInstance(
+                            Proxy.newProxyInstance(
                                     LevelData.class.getClassLoader(),
                                     new Class<?>[] {LevelData.class},
                                     (proxy, method, args) -> {
-                                        if (method.getName().equals("getGameTime")) return 0L;
+                                        if (method.getName().equals("getGameTime"))
+                                            return 0L;
                                         throw new AssertionError("Unexpected level-data call: " + method);
                                     });
             return level;
@@ -412,7 +442,7 @@ class ChunkSerializerTest {
         }
 
         @Override
-        public net.minecraft.server.packs.resources.ResourceManager getResourceManager() {
+        public ResourceManager getResourceManager() {
             return null;
         }
     }
@@ -444,7 +474,7 @@ class ChunkSerializerTest {
     }
 
     private static Int1088[] coordinates() {
-        java.util.List<Int1088> result = new java.util.ArrayList<>();
+        List<Int1088> result = new ArrayList<>();
         result.add(Int1088.ZERO);
         result.add(ChunkPos.MIN_CHUNK_COORDINATE);
         result.add(ChunkPos.MAX_CHUNK_COORDINATE);
@@ -455,7 +485,7 @@ class ChunkSerializerTest {
             result.add(value);
             result.add(value.negate());
         }
-        return result.toArray(Int1088[]::new);
+        return result.toArray(Int1088[] ::new);
     }
 
     private static CompoundTag position(Int1088 value, String x, String z) {

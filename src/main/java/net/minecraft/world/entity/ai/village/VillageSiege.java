@@ -1,7 +1,7 @@
 package net.minecraft.world.entity.ai.village;
 
 import com.mojang.logging.LogUtils;
-
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
@@ -15,11 +15,10 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.CustomSpawner;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.levelgen.Heightmap;
-
+import net.minecraft.world.phys.SectorVec3;
 import org.slf4j.Logger;
-
-import javax.annotation.Nullable;
 
 public class VillageSiege implements CustomSpawner {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -78,9 +77,9 @@ public class VillageSiege implements CustomSpawner {
                 if (pLevel.isVillage(blockpos) && !pLevel.getBiome(blockpos).is(BiomeTags.WITHOUT_ZOMBIE_SIEGES)) {
                     for (int i = 0; i < 10; ++i) {
                         float f = pLevel.random.nextFloat() * ((float) Math.PI * 2F);
-                        this.spawnX = net.minecraft.world.level.WorldBounds.addBlockOffset(blockpos.getX(), Mth.floor(Mth.cos(f) * 32.0F));
+                        this.spawnX = WorldBounds.addBlockOffset(blockpos.getX(), Mth.floor(Mth.cos(f) * 32.0F));
                         this.spawnY = blockpos.getY();
-                        this.spawnZ = net.minecraft.world.level.WorldBounds.addBlockOffset(blockpos.getZ(), Mth.floor(Mth.sin(f) * 32.0F));
+                        this.spawnZ = WorldBounds.addBlockOffset(blockpos.getZ(), Mth.floor(Mth.sin(f) * 32.0F));
                         if (this.findRandomSpawnPos(pLevel, new BlockPos(this.spawnX, this.spawnY, this.spawnZ)) != null) {
                             this.nextSpawnTime = 0;
                             this.zombiesToSpawn = 20;
@@ -97,7 +96,7 @@ public class VillageSiege implements CustomSpawner {
     }
 
     private void trySpawn(ServerLevel pLevel) {
-        net.minecraft.world.phys.SectorVec3 vec3 = this.findRandomSpawnPos(pLevel, new BlockPos(this.spawnX, this.spawnY, this.spawnZ));
+        SectorVec3 vec3 = this.findRandomSpawnPos(pLevel, new BlockPos(this.spawnX, this.spawnY, this.spawnZ));
         if (vec3 != null) {
             Zombie zombie;
             try {
@@ -114,14 +113,14 @@ public class VillageSiege implements CustomSpawner {
     }
 
     @Nullable
-    private net.minecraft.world.phys.SectorVec3 findRandomSpawnPos(ServerLevel pLevel, BlockPos pPos) {
+    private SectorVec3 findRandomSpawnPos(ServerLevel pLevel, BlockPos pPos) {
         for (int i = 0; i < 10; ++i) {
-            Int1088 j = net.minecraft.world.level.WorldBounds.addBlockOffset(pPos.getX(), pLevel.random.nextInt(16) - 8);
-            Int1088 k = net.minecraft.world.level.WorldBounds.addBlockOffset(pPos.getZ(), pLevel.random.nextInt(16) - 8);
+            Int1088 j = WorldBounds.addBlockOffset(pPos.getX(), pLevel.random.nextInt(16) - 8);
+            Int1088 k = WorldBounds.addBlockOffset(pPos.getZ(), pLevel.random.nextInt(16) - 8);
             int l = pLevel.getHeight(Heightmap.Types.WORLD_SURFACE, j, k);
             BlockPos blockpos = new BlockPos(j, l, k);
             if (pLevel.isVillage(blockpos) && Monster.checkMonsterSpawnRules(EntityType.ZOMBIE, pLevel, MobSpawnType.EVENT, blockpos, pLevel.random)) {
-                return net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.5D, (double) blockpos.getY(), blockpos.getZ(), 0.5D);
+                return SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.5D, (double) blockpos.getY(), blockpos.getZ(), 0.5D);
             }
         }
 

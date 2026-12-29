@@ -2,6 +2,7 @@ package net.minecraft.world.entity.ai.control;
 
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.phys.Vec3;
 
 public class BodyRotationControl implements Control {
     private final Mob mob;
@@ -57,7 +58,7 @@ public class BodyRotationControl implements Control {
     }
 
     private boolean isMoving() {
-        net.minecraft.world.phys.Vec3 delta = this.mob.sectorPositionDelta();
+        Vec3 delta = this.mob.sectorPositionDelta();
         return delta.x * delta.x + delta.z * delta.z > (double) 2.5000003E-7F;
     }
 }

@@ -6,14 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.WorldBounds;
-
 import org.junit.jupiter.api.Test;
-
-import java.util.HashMap;
-import java.util.Map;
 
 class SectorPhysicsOriginTest {
     @Test
@@ -21,7 +19,8 @@ class SectorPhysicsOriginTest {
         for (int bit = 64; bit <= 1024; bit += 64) {
             for (int sign : new int[] {-1, 1}) {
                 Int1088 seam = Int1088.ONE.shiftLeftSaturated(bit);
-                if (sign < 0) seam = seam.negate();
+                if (sign < 0)
+                    seam = seam.negate();
                 SectorVec3 position = SectorVec3.fromBlockAndFraction(seam.subtract(Int1088.ONE), 0.75D, -10.25D, seam, 0.25D);
                 SectorPhysicsOrigin origin = SectorPhysicsOrigin.from(position);
                 assertEquals(-11, origin.originBlockY());
@@ -75,7 +74,8 @@ class SectorPhysicsOriginTest {
         for (int bit = 64; bit <= 1024; bit += 64) {
             for (int sign : new int[] {-1, 1}) {
                 Int1088 coordinate = Int1088.ONE.shiftLeftSaturated(bit);
-                if (sign < 0) coordinate = coordinate.negate();
+                if (sign < 0)
+                    coordinate = coordinate.negate();
                 origins.put(new SectorPhysicsOrigin(coordinate, 64, Int1088.ZERO), index++);
                 origins.put(new SectorPhysicsOrigin(Int1088.ZERO, 64, coordinate), index++);
             }

@@ -4,15 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
-import net.minecraft.world.level.WorldBounds;
-
-import org.junit.jupiter.api.Test;
-
 import java.math.BigInteger;
 import java.util.HashSet;
 import java.util.Set;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
+import net.minecraft.world.level.WorldBounds;
+import org.junit.jupiter.api.Test;
 
 class ViewAreaTest {
     @Test
@@ -54,7 +52,8 @@ class ViewAreaTest {
                 }
                 Int1088 middle = axis.blocks[size / 2];
                 Int1088 alias = middle.add(Int1088.ONE.shiftLeftSaturated(128));
-                if (!alias.equals(middle)) assertEquals(-1, axis.blockOffset(new BlockPos(alias, 0, alias), true));
+                if (!alias.equals(middle))
+                    assertEquals(-1, axis.blockOffset(new BlockPos(alias, 0, alias), true));
                 assertEquals(ViewArea.floorMod(alias, size), axis.sectionSlot(alias));
                 if (!first.equals(WorldBounds.MIN_CHUNK)) {
                     Int1088 before = WorldBounds.chunkToBlock(first.subtract(Int1088.ONE));
@@ -103,8 +102,8 @@ class ViewAreaTest {
     void largeInvalidationsFallBackBeforeVisitingAnySections() {
         ViewArea.DirtySectionConsumer unexpected =
                 (x, y, z) -> {
-                    throw new AssertionError("Oversized range must use the bounded scan");
-                };
+            throw new AssertionError("Oversized range must use the bounded scan");
+        };
         assertFalse(ViewArea.forEachDirtySection(WorldBounds.MIN_CHUNK, -4, WorldBounds.MIN_CHUNK, WorldBounds.MAX_CHUNK, 19, WorldBounds.MAX_CHUNK, 15000, unexpected));
         assertFalse(ViewArea.forEachDirtySection(Int1088.ZERO, 0, Int1088.ZERO, Int1088.fromLong(99), 0, Int1088.fromLong(99), 9999, unexpected));
         assertTrue(ViewArea.forEachDirtySection(Int1088.ZERO, 1, Int1088.ZERO, Int1088.ZERO, 0, Int1088.ZERO, 0, unexpected));

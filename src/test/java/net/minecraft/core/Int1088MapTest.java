@@ -2,11 +2,10 @@ package net.minecraft.core;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.jupiter.api.Test;
-
 import java.util.ConcurrentModificationException;
 import java.util.HashMap;
 import java.util.Random;
+import org.junit.jupiter.api.Test;
 
 class Int1088MapTest {
     @Test
@@ -49,7 +48,8 @@ class Int1088MapTest {
         Random random = new Random(seed);
         Int1088[] keys = new Int1088[512];
         for (int i = 0; i < keys.length; i++) {
-            if (i < 256) keys[i] = Int1088.fromLong(i - 128);
+            if (i < 256)
+                keys[i] = Int1088.fromLong(i - 128);
             else {
                 long[] limbs = new long[17];
                 limbs[0] = i % 4;

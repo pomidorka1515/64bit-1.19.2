@@ -1,7 +1,10 @@
 package net.minecraft.world.level.block.entity;
 
 import com.google.common.collect.Lists;
-
+import java.util.Arrays;
+import java.util.Iterator;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -23,12 +26,7 @@ import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
-
-import java.util.Arrays;
-import java.util.Iterator;
-import java.util.List;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.phys.SectorVec3;
 
 public class BeehiveBlockEntity extends BlockEntity {
     public static final String TAG_FLOWER_POS = "FlowerPos";
@@ -171,7 +169,7 @@ public class BeehiveBlockEntity extends BlockEntity {
                 }
 
                 BlockPos blockpos = this.getBlockPos();
-                this.level.playSound((Player) null, net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.0D, blockpos.getY(), blockpos.getZ(), 0.0D), SoundEvents.BEEHIVE_ENTER, SoundSource.BLOCKS, 1.0F, 1.0F);
+                this.level.playSound((Player) null, SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.0D, blockpos.getY(), blockpos.getZ(), 0.0D), SoundEvents.BEEHIVE_ENTER, SoundSource.BLOCKS, 1.0F, 1.0F);
                 this.level.gameEvent(GameEvent.BLOCK_CHANGE, blockpos, GameEvent.Context.of(pOccupant, this.getBlockState()));
             }
 
@@ -246,7 +244,7 @@ public class BeehiveBlockEntity extends BlockEntity {
                             double d0 = 0.5D + d3 * (double) direction.getStepX();
                             double d1 = (double) pPos.getY() + 0.5D - (double) (entity.getBbHeight() / 2.0F);
                             double d2 = 0.5D + d3 * (double) direction.getStepZ();
-                            entity.moveTo(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), d0, d1, pPos.getZ(), d2), entity.getYRot(), entity.getXRot());
+                            entity.moveTo(SectorVec3.fromBlockAndFraction(pPos.getX(), d0, d1, pPos.getZ(), d2), entity.getYRot(), entity.getXRot());
                         }
 
                         pLevel.playSound((Player) null, pPos, SoundEvents.BEEHIVE_EXIT, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -321,7 +319,7 @@ public class BeehiveBlockEntity extends BlockEntity {
             double d0 = 0.5D;
             double d1 = (double) pPos.getY();
             double d2 = 0.5D;
-            pLevel.playSound((Player) null, net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), d0, d1, pPos.getZ(), d2), SoundEvents.BEEHIVE_WORK, SoundSource.BLOCKS, 1.0F, 1.0F);
+            pLevel.playSound((Player) null, SectorVec3.fromBlockAndFraction(pPos.getX(), d0, d1, pPos.getZ(), d2), SoundEvents.BEEHIVE_WORK, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
 
         DebugPackets.sendHiveInfo(pLevel, pPos, pState, pBeehive);

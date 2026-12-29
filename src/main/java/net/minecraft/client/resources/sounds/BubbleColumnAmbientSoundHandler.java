@@ -6,6 +6,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BubbleColumnBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -22,7 +23,7 @@ public class BubbleColumnAmbientSoundHandler implements AmbientSoundHandler {
     public void tick() {
         Level level = this.player.level;
         BlockState blockstate =
-                level.getBlockStatesIfLoaded(net.minecraft.world.phys.AABB.fromSectorBounds(this.player.getSectorBoundingBox().inflate(0.0D, (double) -0.4F, 0.0D).inflate(-1.0E-6D, -1.0E-6D, -1.0E-6D)))
+                level.getBlockStatesIfLoaded(AABB.fromSectorBounds(this.player.getSectorBoundingBox().inflate(0.0D, (double) -0.4F, 0.0D).inflate(-1.0E-6D, -1.0E-6D, -1.0E-6D)))
                         .filter(p_119669_ -> {
                             return p_119669_.is(Blocks.BUBBLE_COLUMN);
                         })

@@ -2,6 +2,9 @@ package net.minecraft.network.protocol.game;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
@@ -21,12 +24,8 @@ import net.minecraft.world.level.levelgen.synth.GeneratorConfig;
 import net.minecraft.world.level.levelgen.synth.GeneratorMode;
 import net.minecraft.world.level.levelgen.synth.ImprovedNoise;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import java.util.ArrayList;
-import java.util.List;
 
 class WorldgenDebugTest {
     @BeforeAll
@@ -39,7 +38,7 @@ class WorldgenDebugTest {
     void payloadRetainsFullWidthGeneratorSamplesForEveryPolicyAndRestoresContext() {
         var settings = BuiltinRegistries.NOISE_GENERATOR_SETTINGS.getHolderOrThrow(NoiseGeneratorSettings.OVERWORLD);
         var generator = new NoiseBasedChunkGenerator(BuiltinRegistries.STRUCTURE_SETS, BuiltinRegistries.NOISE, new FixedBiomeSource(BuiltinRegistries.BIOME.getHolderOrThrow(Biomes.PLAINS)), settings);
-        var high = java.math.BigInteger.ONE.shiftLeft(1024).add(java.math.BigInteger.valueOf(4747));
+        var high = BigInteger.ONE.shiftLeft(1024).add(BigInteger.valueOf(4747));
         for (var mode : GeneratorMode.values()) {
             for (var precision : CoordinatePrecision.values()) {
                 var config = new GeneratorConfig(mode, precision);
@@ -113,8 +112,8 @@ class WorldgenDebugTest {
         var generator = new NoiseBasedChunkGenerator(BuiltinRegistries.STRUCTURE_SETS, BuiltinRegistries.NOISE, new FixedBiomeSource(BuiltinRegistries.BIOME.getHolderOrThrow(Biomes.PLAINS)), settings);
         var config = new GeneratorConfig(GeneratorMode.BIT_64_STABLE_SHIFTS, CoordinatePrecision.PRECISE);
         var random = RandomState.create(settings.value(), BuiltinRegistries.NOISE, 1234L);
-        var original = new java.math.BigInteger("1855315496539495033392");
-        for (var coordinate : List.of(original, java.math.BigInteger.ONE.shiftLeft(1024).add(original))) {
+        var original = new BigInteger("1855315496539495033392");
+        for (var coordinate : List.of(original, BigInteger.ONE.shiftLeft(1024).add(original))) {
             var x = Int1088.parseDecimal(coordinate.toString());
             String expected = null;
             for (int y : new int[] {255, 256, 257, 320, 1000}) {
@@ -125,11 +124,14 @@ class WorldgenDebugTest {
                     String offsets = null;
                     for (int i = 0; i < count; ++i) {
                         String line = data.readUtf();
-                        if (line.startsWith("Grid Sample point:")) offsets = line;
+                        if (line.startsWith("Grid Sample point:"))
+                            offsets = line;
                     }
                     assertNotNull(offsets);
-                    if (y == 255) expected = offsets;
-                    else assertEquals(expected, offsets, "Y=" + y);
+                    if (y == 255)
+                        expected = offsets;
+                    else
+                        assertEquals(expected, offsets, "Y=" + y);
                 } finally {
                     data.release();
                 }

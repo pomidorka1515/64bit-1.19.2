@@ -3,7 +3,11 @@ package net.minecraft.server.level;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.mojang.datafixers.util.Either;
-
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
+import java.lang.reflect.Field;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.server.Bootstrap;
@@ -12,14 +16,9 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ChunkPosLinkedMap;
 import net.minecraft.world.level.chunk.*;
-
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
-
-import java.lang.management.ManagementFactory;
-import java.lang.reflect.Field;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.atomic.AtomicReference;
+import sun.misc.Unsafe;
 
 class ChunkLookupAllocationTest {
     private static volatile ChunkAccess sink;
@@ -28,9 +27,9 @@ class ChunkLookupAllocationTest {
     void loadedUnloadedAndCacheMissQueriesDoNotAllocate() throws Exception {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        Field field = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+        Field field = Unsafe.class.getDeclaredField("theUnsafe");
         field.setAccessible(true);
-        var unsafe = (sun.misc.Unsafe) field.get(null);
+        var unsafe = (Unsafe) field.get(null);
         ServerChunkCache cache = (ServerChunkCache) unsafe.allocateInstance(ServerChunkCache.class);
         ServerLevel level = (ServerLevel) unsafe.allocateInstance(TestLevel.class);
         ChunkMap map = (ChunkMap) unsafe.allocateInstance(ChunkMap.class);
@@ -42,7 +41,7 @@ class ChunkLookupAllocationTest {
         set(cache, ServerChunkCache.class, "lastChunkStatus", new ChunkStatus[4]);
         set(cache, ServerChunkCache.class, "lastChunk", new ChunkAccess[4]);
         set(map, ChunkMap.class, "visibleChunkMap", visible);
-        var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
         Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(160), Int1088.ONE.shiftLeftSaturated(1024).negate()}) {
@@ -80,7 +79,8 @@ class ChunkLookupAllocationTest {
             set(cache, ServerChunkCache.class, "mainThread", lookupThread);
             lookupThread.start();
             lookupThread.join();
-            if (failure.get() != null) throw new AssertionError("lookup measurement failed", failure.get());
+            if (failure.get() != null)
+                throw new AssertionError("lookup measurement failed", failure.get());
             long bytes = measuredBytes[0];
             set(cache, ServerChunkCache.class, "mainThread", Thread.currentThread());
             System.out.printf("chunk now hits + misses limbs=%d: %.2f B/iteration%n", base.limbCount(), bytes / 100000.0);
@@ -92,7 +92,7 @@ class ChunkLookupAllocationTest {
         }
     }
 
-    private static long measureLookups(com.sun.management.ThreadMXBean bean, ServerChunkCache cache, Int1088[] xs, long[][] limbs, long[] z, Int1088 missing, Int1088 base) {
+    private static long measureLookups(ThreadMXBean bean, ServerChunkCache cache, Int1088[] xs, long[][] limbs, long[] z, Int1088 missing, Int1088 base) {
         // Class loading elsewhere in the suite can deoptimize these polymorphic
         // calls. Require consecutive steady-state samples after bounded warmup;
         // persistent per-lookup allocation still fails the original budget.
@@ -114,10 +114,12 @@ class ChunkLookupAllocationTest {
             int n = i & 15;
             sink = cache.getChunkNow(xs[n], base, ChunkStatus.FULL);
             sink = cache.getChunk(xs[n], base, ChunkStatus.FULL, true);
-            if (base.fitsLong()) sink = cache.getChunk(xs[n].lowLimb(), base.lowLimb(), ChunkStatus.FULL, true);
+            if (base.fitsLong())
+                sink = cache.getChunk(xs[n].lowLimb(), base.lowLimb(), ChunkStatus.FULL, true);
             sink = cache.getChunkNow(limbs[n], xs[n].limbCount(), z, base.limbCount(), ChunkStatus.FULL);
             sink = cache.getChunkNow(missing, base, ChunkStatus.FULL);
-            if (base.fitsLong()) sink = cache.getChunkNow(xs[n].lowLimb(), base.lowLimb());
+            if (base.fitsLong())
+                sink = cache.getChunkNow(xs[n].lowLimb(), base.lowLimb());
         }
     }
 

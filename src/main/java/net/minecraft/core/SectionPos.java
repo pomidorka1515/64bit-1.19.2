@@ -1,18 +1,17 @@
 package net.minecraft.core;
 
 import com.mojang.serialization.Codec;
-
+import java.util.Set;
+import java.util.Spliterator;
+import java.util.Spliterators;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.entity.EntityAccess;
-
-import java.util.Set;
-import java.util.Spliterators;
-import java.util.function.Consumer;
-import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
 
 public class SectionPos extends Vec3i {
     public static final Codec<SectionPos> CODEC = Vec3i.CODEC.xmap(value -> of(value.getX(), value.getY(), value.getZ()), value -> value);
@@ -388,7 +387,7 @@ public class SectionPos extends Vec3i {
         long size = empty ? 0L : WorldBounds.multiplySaturated(WorldBounds.multiplySaturated(spanX.fitsLong() ? spanX.lowLimb() : Long.MAX_VALUE, (long) pY2 - pY1 + 1L), spanZ.fitsLong() ? spanZ.lowLimb() : Long.MAX_VALUE);
         Cursor3D cursor = new Cursor3D(minX, pY1, minZ, maxX, pY2, maxZ);
         // A saturated size is only a hint, not an exact SIZED contract.
-        int characteristics = java.util.Spliterator.ORDERED | (size == Long.MAX_VALUE ? 0 : java.util.Spliterator.SIZED);
+        int characteristics = Spliterator.ORDERED | (size == Long.MAX_VALUE ? 0 : Spliterator.SIZED);
         return StreamSupport.stream(
                 new Spliterators.AbstractSpliterator<SectionPos>(size, characteristics) {
                     public boolean tryAdvance(Consumer<? super SectionPos> pConsumer) {

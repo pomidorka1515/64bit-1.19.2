@@ -2,11 +2,12 @@ package net.minecraft.client.renderer.culling;
 
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector4f;
-
+import java.util.IdentityHashMap;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.CameraRelativePosition;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
+import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.phys.AABB;
@@ -14,8 +15,6 @@ import net.minecraft.world.phys.SectorAABB;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-
-import java.util.IdentityHashMap;
 
 @OnlyIn(Dist.CLIENT)
 public class Frustum {
@@ -261,8 +260,8 @@ public class Frustum {
     }
 
     public boolean isChunkVisible(Int1088 chunkX, int originBlockY, Int1088 chunkZ) {
-        Int1088 blockMinX = net.minecraft.core.SectionPos.sectionToBlockCoord(chunkX);
-        Int1088 blockMinZ = net.minecraft.core.SectionPos.sectionToBlockCoord(chunkZ);
+        Int1088 blockMinX = SectionPos.sectionToBlockCoord(chunkX);
+        Int1088 blockMinZ = SectionPos.sectionToBlockCoord(chunkZ);
         return this.isRenderSectionVisible(blockMinX, originBlockY, blockMinZ);
     }
 

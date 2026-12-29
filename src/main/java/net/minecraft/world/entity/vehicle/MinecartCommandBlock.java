@@ -19,6 +19,7 @@ import net.minecraft.world.level.BaseCommandBlock;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.ExactVec3;
 import net.minecraft.world.phys.Vec3;
 
 public class MinecartCommandBlock extends AbstractMinecart {
@@ -108,7 +109,7 @@ public class MinecartCommandBlock extends AbstractMinecart {
         }
 
         public Vec3 getPosition() {
-            return new net.minecraft.world.phys.ExactVec3(MinecartCommandBlock.this.sectorPosition());
+            return new ExactVec3(MinecartCommandBlock.this.sectorPosition());
         }
 
         public MinecartCommandBlock getMinecart() {

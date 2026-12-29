@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -30,11 +31,10 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
-import javax.annotation.Nullable;
 
 public class LecternBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
@@ -189,7 +189,7 @@ public class LecternBlock extends BaseEntityBlock {
             ItemStack itemstack = lecternblockentity.getBook().copy();
             float f = 0.25F * (float) direction.getStepX();
             float f1 = 0.25F * (float) direction.getStepZ();
-            ItemEntity itementity = new ItemEntity(pLevel, net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D + (double) f, (double) (pPos.getY() + 1), pPos.getZ(), 0.5D + (double) f1), itemstack);
+            ItemEntity itementity = new ItemEntity(pLevel, SectorVec3.fromBlockAndFraction(pPos.getX(), 0.5D + (double) f, (double) (pPos.getY() + 1), pPos.getZ(), 0.5D + (double) f1), itemstack);
             itementity.setDefaultPickUpDelay();
             pLevel.addFreshEntity(itementity);
             lecternblockentity.clearContent();

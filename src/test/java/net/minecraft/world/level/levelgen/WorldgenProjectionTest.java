@@ -3,20 +3,23 @@ package net.minecraft.world.level.levelgen;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
+import java.math.BigInteger;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
+import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
-
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class WorldgenProjectionTest {
-    @org.junit.jupiter.api.BeforeAll
+    @BeforeAll
     static void bootstrap() {
-        net.minecraft.SharedConstants.tryDetectVersion();
-        net.minecraft.server.Bootstrap.bootStrap();
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
     }
 
     @Test
@@ -27,7 +30,7 @@ class WorldgenProjectionTest {
         for (long low : lows) {
             for (long high : highs) {
                 Int1088 coordinate = Int1088.of(low, high);
-                double magnitude = new java.math.BigInteger(coordinate.toString()).doubleValue();
+                double magnitude = new BigInteger(coordinate.toString()).doubleValue();
                 assertEquals(bits(magnitude), bits(WorldBounds.noiseCoordinate(coordinate)));
                 for (double scale : scales) {
                     double product = magnitude * scale;

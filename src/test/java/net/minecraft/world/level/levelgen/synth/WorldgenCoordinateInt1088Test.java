@@ -2,14 +2,16 @@ package net.minecraft.world.level.levelgen.synth;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import net.minecraft.core.Int1088;
-
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.RoundingMode;
+import java.util.ArrayList;
 import java.util.Random;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
+import net.minecraft.core.Int1088;
+import net.minecraft.world.level.levelgen.RandomSupport;
+import org.junit.jupiter.api.Test;
 
 class WorldgenCoordinateInt1088Test {
     private static long vertexHash(BigInteger value) {
@@ -20,11 +22,11 @@ class WorldgenCoordinateInt1088Test {
             long extra = word ^ (previous >> 63);
             if (extra != 0) {
                 wide = true;
-                hash ^= net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(extra + i * 0x9e3779b97f4a7c15L);
+                hash ^= RandomSupport.mixStafford13(extra + i * 0x9e3779b97f4a7c15L);
             }
             previous = word;
         }
-        return wide ? net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(hash) : low;
+        return wide ? RandomSupport.mixStafford13(hash) : low;
     }
 
     @Test
@@ -34,12 +36,14 @@ class WorldgenCoordinateInt1088Test {
         try (GenerationContext ignored = GenerationContext.open(new GeneratorConfig(GeneratorMode.PATCHED, CoordinatePrecision.PRECISE))) {
             for (int i = 0; i < 500; ++i) {
                 BigInteger n = i < 100 ? BigInteger.ONE.shiftLeft(new int[] {63, 64, 127, 128, 1024, 1030, 1036, 1086}[i % 8]).add(BigInteger.valueOf(i % 3 - 1)) : new BigInteger(1087, random);
-                if ((i & 1) != 0) n = n.negate();
+                if ((i & 1) != 0)
+                    n = n.negate();
                 double scale = new double[] {1, .25, -.1, 684.412, Double.MIN_VALUE, Double.MAX_VALUE}[i % 6];
                 int octave = -i % 20;
                 BigDecimal exact = new BigDecimal(n).multiply(new BigDecimal(scale)).divide(new BigDecimal(BigInteger.ONE.shiftLeft(-octave)));
                 BigInteger floor = exact.setScale(0, RoundingMode.FLOOR).toBigIntegerExact();
-                if (exact.subtract(new BigDecimal(floor)).doubleValue() == 1) floor = floor.add(BigInteger.ONE);
+                if (exact.subtract(new BigDecimal(floor)).doubleValue() == 1)
+                    floor = floor.add(BigInteger.ONE);
                 Int1088 coordinate = Int1088.parseDecimal(n.toString());
                 WorldgenCoordinate.scale(coordinate, scale, octave, out);
                 assertEquals(vertexHash(floor), out.vertexIndex(0), "base " + i);
@@ -99,7 +103,8 @@ class WorldgenCoordinateInt1088Test {
         Int1088 coordinate = Int1088.ONE.shiftLeftSaturated(1030).add(Int1088.fromLong(7));
         var out = new PreciseNoiseCoordinate.Split();
         for (GeneratorMode mode : GeneratorMode.values()) {
-            if (mode == GeneratorMode.PATCHED) continue;
+            if (mode == GeneratorMode.PATCHED)
+                continue;
             try (GenerationContext ignored = GenerationContext.open(new GeneratorConfig(GeneratorMode.PATCHED, CoordinatePrecision.PRECISE))) {
                 WorldgenCoordinate.scale(coordinate, .25, -3, out);
                 assertTrue(out.extendedLength > 0);
@@ -125,7 +130,8 @@ class WorldgenCoordinateInt1088Test {
         Random random = new Random(1088);
         for (int i = 0; i < 1000; ++i) {
             BigInteger n = new BigInteger(1087, random);
-            if (random.nextBoolean()) n = n.negate();
+            if (random.nextBoolean())
+                n = n.negate();
             Int1088 value = Int1088.parseDecimal(n.toString());
             int shift = random.nextInt(1200);
             int divisor = random.nextInt(100000) + 1;
@@ -162,9 +168,11 @@ class WorldgenCoordinateInt1088Test {
         Random random = new Random(2108);
         for (int i = 0; i < 500; ++i) {
             BigInteger n = new BigInteger(1087, random);
-            if (random.nextBoolean()) n = n.negate();
+            if (random.nextBoolean())
+                n = n.negate();
             double scale = Math.scalb(0.5 + random.nextDouble(), -random.nextInt(1100));
-            if (random.nextBoolean()) scale = -scale;
+            if (random.nextBoolean())
+                scale = -scale;
             BigDecimal exact = new BigDecimal(n).multiply(new BigDecimal(scale));
             BigInteger floor = exact.setScale(0, RoundingMode.FLOOR).toBigIntegerExact();
             double fraction = exact.subtract(new BigDecimal(floor)).doubleValue();
@@ -181,9 +189,9 @@ class WorldgenCoordinateInt1088Test {
 
     @Test
     void reusedScalingBuffersDoNotLeakHighWordsBetweenWidthsOrSigns() throws Exception {
-        var executor = java.util.concurrent.Executors.newFixedThreadPool(4);
+        var executor = Executors.newFixedThreadPool(4);
         try {
-            var tasks = new java.util.ArrayList<java.util.concurrent.Callable<Void>>();
+            var tasks = new ArrayList<Callable<Void>>();
             for (int thread = 0; thread < 4; ++thread) {
                 tasks.add(() -> {
                     for (int bit : new int[] {1086, 64, 512, 127, 1024, 80, 65}) {
@@ -214,7 +222,8 @@ class WorldgenCoordinateInt1088Test {
                             long seed = coordinate.limb(0);
                             for (int i = 1; i < Int1088.LIMBS; ++i) {
                                 long extra = coordinate.limb(i) ^ (coordinate.limb(i - 1) >> 63);
-                                if (extra != 0) seed ^= net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(extra + i * 0x9e3779b97f4a7c15L);
+                                if (extra != 0)
+                                    seed ^= RandomSupport.mixStafford13(extra + i * 0x9e3779b97f4a7c15L);
                             }
                             assertEquals(seed, WorldgenCoordinate.seedCoordinate(coordinate));
                         }

@@ -2,25 +2,28 @@ package net.minecraft.world.level.levelgen;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.mojang.serialization.JsonOps;
+import java.io.IOException;
+import java.util.Random;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.data.worldgen.TerrainProvider;
+import net.minecraft.server.Bootstrap;
 import net.minecraft.util.CubicSpline;
 import net.minecraft.util.Mth;
-
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
+import org.objectweb.asm.Handle;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
-import java.io.IOException;
-import java.util.Random;
-
 class SplineEvaluationTest {
-    @org.junit.jupiter.api.BeforeAll
+    @BeforeAll
     static void bootstrap() {
-        net.minecraft.SharedConstants.tryDetectVersion();
-        net.minecraft.server.Bootstrap.bootStrap();
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
     }
 
     @Test
@@ -46,8 +49,8 @@ class SplineEvaluationTest {
     void codecAndVisitorPreserveEvaluation() {
         var spline = TerrainProvider.<DensityFunctions.Spline.Point, DensityFunctions.Spline.Coordinate>overworldOffset(coordinate(-64, 64), coordinate(-128, 128), coordinate(-256, 256), false);
         var codec = CubicSpline.<DensityFunctions.Spline.Point, DensityFunctions.Spline.Coordinate>codec(DensityFunctions.Spline.Coordinate.CODEC);
-        var json = codec.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, spline).result().orElseThrow();
-        var decoded = codec.parse(com.mojang.serialization.JsonOps.INSTANCE, json).result().orElseThrow();
+        var json = codec.encodeStart(JsonOps.INSTANCE, spline).result().orElseThrow();
+        var decoded = codec.parse(JsonOps.INSTANCE, json).result().orElseThrow();
         var mapped = new DensityFunctions.Spline(decoded).mapAll(function -> function);
         for (int y = -512; y <= 512; y++) {
             var context = new DensityFunction.SinglePointContext(0L, y, 0L);
@@ -106,7 +109,8 @@ class SplineEvaluationTest {
                             new ClassVisitor(Opcodes.ASM9) {
                                 @Override
                                 public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
-                                    if (!name.equals("compute")) return null;
+                                    if (!name.equals("compute"))
+                                        return null;
                                     return new MethodVisitor(Opcodes.ASM9) {
                                         @Override
                                         public void visitTypeInsn(int opcode, String type) {
@@ -114,7 +118,7 @@ class SplineEvaluationTest {
                                         }
 
                                         @Override
-                                        public void visitInvokeDynamicInsn(String name, String descriptor, org.objectweb.asm.Handle bootstrap, Object... arguments) {
+                                        public void visitInvokeDynamicInsn(String name, String descriptor, Handle bootstrap, Object... arguments) {
                                             fail("compute must reuse its static evaluator");
                                         }
                                     };

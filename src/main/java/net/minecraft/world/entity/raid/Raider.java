@@ -1,7 +1,12 @@
 package net.minecraft.world.entity.raid;
 
 import com.google.common.collect.Lists;
-
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -35,14 +40,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
-
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.function.Predicate;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.phys.SectorVec3;
 
 public abstract class Raider extends PatrollingMonster {
     protected static final EntityDataAccessor<Boolean> IS_CELEBRATING = SynchedEntityData.defineId(Raider.class, EntityDataSerializers.BOOLEAN);
@@ -474,8 +472,8 @@ public abstract class Raider extends PatrollingMonster {
 
         public void tick() {
             if (this.raider.getNavigation().isDone()) {
-                net.minecraft.world.phys.SectorVec3 vec3 = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(this.poiPos.getX(), 0.5D, (double) this.poiPos.getY(), this.poiPos.getZ(), 0.5D);
-                net.minecraft.world.phys.SectorVec3 vec31 = DefaultRandomPos.getSectorPosTowards(this.raider, 16, 7, vec3, (double) ((float) Math.PI / 10F));
+                SectorVec3 vec3 = SectorVec3.fromBlockAndFraction(this.poiPos.getX(), 0.5D, (double) this.poiPos.getY(), this.poiPos.getZ(), 0.5D);
+                SectorVec3 vec31 = DefaultRandomPos.getSectorPosTowards(this.raider, 16, 7, vec3, (double) ((float) Math.PI / 10F));
                 if (vec31 == null) {
                     vec31 = DefaultRandomPos.getSectorPosTowards(this.raider, 8, 7, vec3, (double) ((float) Math.PI / 2F));
                 }

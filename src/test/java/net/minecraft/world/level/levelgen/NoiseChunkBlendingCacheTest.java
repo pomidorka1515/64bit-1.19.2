@@ -2,23 +2,22 @@ package net.minecraft.world.level.levelgen;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.lang.reflect.Field;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.levelgen.blending.Blender;
-
 import org.junit.jupiter.api.Test;
-
-import java.lang.reflect.Field;
+import sun.misc.Unsafe;
 
 class NoiseChunkBlendingCacheTest {
     @Test
     void blendingCacheHandlesFirstUseHitsAndFullWidthMisses() throws Exception {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        Field field = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+        Field field = Unsafe.class.getDeclaredField("theUnsafe");
         field.setAccessible(true);
-        var unsafe = (sun.misc.Unsafe) field.get(null);
+        var unsafe = (Unsafe) field.get(null);
         NoiseChunk chunk = (NoiseChunk) unsafe.allocateInstance(NoiseChunk.class);
         Field blender = NoiseChunk.class.getDeclaredField("blender");
         blender.setAccessible(true);

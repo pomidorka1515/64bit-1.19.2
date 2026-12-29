@@ -3,13 +3,16 @@ package net.minecraft.client.renderer.debug;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientChunkCache;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerChunkCache;
@@ -17,14 +20,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldBounds;
+import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-
-import java.util.Map;
-import java.util.concurrent.CompletableFuture;
-
-import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -69,7 +68,7 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
                 int i = 0;
 
                 for (String s1 : astring) {
-                    DebugRenderer.renderFloatingText(s1, new net.minecraft.core.BlockPos(chunkpos.getBlockX(8), 0, chunkpos.getBlockZ(8)), 0, d1 + i, 0, -1, 0.15F, true, 0, false);
+                    DebugRenderer.renderFloatingText(s1, new BlockPos(chunkpos.getBlockX(8), 0, chunkpos.getBlockZ(8)), 0, d1 + i, 0, -1, 0.15F, true, 0, false);
                     i -= 2;
                 }
             }
@@ -101,7 +100,7 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
                 for (Int1088 l = minZ; ; l = WorldBounds.addChunkOffset(l, 1L)) {
                     ChunkPos chunkpos = new ChunkPos(k, l);
                     String s = "";
-                    LevelChunk levelchunk = clientchunkcache.getChunk(k, l, net.minecraft.world.level.chunk.ChunkStatus.FULL, false);
+                    LevelChunk levelchunk = clientchunkcache.getChunk(k, l, ChunkStatus.FULL, false);
                     s = s + "Client: ";
                     if (levelchunk == null) {
                         s = s + "0n/a\n";

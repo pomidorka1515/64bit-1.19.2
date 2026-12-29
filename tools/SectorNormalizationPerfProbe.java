@@ -1,14 +1,14 @@
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.phys.SectorVec3;
-
-import java.lang.management.ManagementFactory;
 
 /** Isolated split-position normalization, not a frame-time benchmark. */
 public final class SectorNormalizationPerfProbe {
     private static volatile long sink;
 
     public static void main(String[] args) {
-        var allocation = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
+        var allocation = (ThreadMXBean) ManagementFactory.getThreadMXBean();
         long thread = Thread.currentThread().getId();
         Int1088 block = Int1088.ONE.shiftLeftSaturated(127);
         double[] fractions = {0.25, 0.75, -0.25, 1.25};

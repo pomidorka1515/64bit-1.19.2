@@ -1,5 +1,6 @@
 package net.minecraft.world.item.context;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -7,9 +8,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
-import javax.annotation.Nullable;
 
 public class UseOnContext {
     @Nullable private final Player player;
@@ -46,7 +46,7 @@ public class UseOnContext {
         return this.hitResult.getLocation();
     }
 
-    public net.minecraft.world.phys.SectorVec3 getExactClickLocation() {
+    public SectorVec3 getExactClickLocation() {
         return this.hitResult.getExactLocation();
     }
 

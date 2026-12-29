@@ -36,14 +36,14 @@ public class LeashFenceKnotEntity extends HangingEntity {
 
     public LeashFenceKnotEntity(Level pLevel, BlockPos pPos) {
         super(EntityType.LEASH_KNOT, pLevel, pPos);
-        this.applyExactPosition(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(pPos.getX(), 0.0D, (double) pPos.getY(), pPos.getZ(), 0.0D));
+        this.applyExactPosition(SectorVec3.fromBlockAndFraction(pPos.getX(), 0.0D, (double) pPos.getY(), pPos.getZ(), 0.0D));
     }
 
     protected void recalculateBoundingBox() {
         this.applyExactPosition(SectorVec3.fromBlockAndFraction(this.pos.getX(), 0.5D, (double) this.pos.getY() + 0.375D, this.pos.getZ(), 0.5D));
         double d0 = (double) this.getType().getWidth() / 2.0D;
         double d1 = (double) this.getType().getHeight();
-        this.setBoundingBox(AABB.fromSectorBounds(net.minecraft.world.phys.SectorAABB.around(this.sectorPosition(), d0 * 2.0D, d1)));
+        this.setBoundingBox(AABB.fromSectorBounds(SectorAABB.around(this.sectorPosition(), d0 * 2.0D, d1)));
     }
 
     public void setDirection(Direction pFacingDirection) {}
@@ -115,7 +115,7 @@ public class LeashFenceKnotEntity extends HangingEntity {
         var k = pPos.getZ();
 
         for (LeashFenceKnotEntity leashfenceknotentity :
-                pLevel.getEntitiesOfClass(LeashFenceKnotEntity.class, AABB.fromSectorBounds(net.minecraft.world.phys.SectorAABB.around(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(i, 0.0D, j - 1.0D, k, 0.0D), 2.0D, 2.0D)))) {
+                pLevel.getEntitiesOfClass(LeashFenceKnotEntity.class, AABB.fromSectorBounds(SectorAABB.around(SectorVec3.fromBlockAndFraction(i, 0.0D, j - 1.0D, k, 0.0D), 2.0D, 2.0D)))) {
             if (leashfenceknotentity.getPos().equals(pPos)) {
                 return leashfenceknotentity;
             }

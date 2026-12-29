@@ -3,7 +3,16 @@ package net.minecraft.core;
 import com.google.common.collect.AbstractIterator;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
-
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.NoSuchElementException;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
+import javax.annotation.concurrent.Immutable;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
@@ -11,17 +20,11 @@ import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.ExactVec3;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
-
-import java.util.Optional;
-import java.util.function.Predicate;
-import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
-
-import javax.annotation.concurrent.Immutable;
 
 @Immutable
 public class BlockPos extends Vec3i {
@@ -78,9 +81,9 @@ public class BlockPos extends Vec3i {
 
     public BlockPos(Vec3 pVector) {
         this(
-                pVector instanceof net.minecraft.world.phys.ExactVec3 ? pVector.exactPosition().blockX() : finiteBlock(pVector.x),
+                pVector instanceof ExactVec3 ? pVector.exactPosition().blockX() : finiteBlock(pVector.x),
                 checkedBlockY(pVector.y),
-                pVector instanceof net.minecraft.world.phys.ExactVec3 ? pVector.exactPosition().blockZ() : finiteBlock(pVector.z));
+                pVector instanceof ExactVec3 ? pVector.exactPosition().blockZ() : finiteBlock(pVector.z));
     }
 
     private static Int1088 finiteBlock(double coordinate) {
@@ -88,7 +91,7 @@ public class BlockPos extends Vec3i {
         return Int1088.fromDoubleFloorSaturated(coordinate);
     }
 
-    public BlockPos(net.minecraft.world.phys.SectorVec3 position) {
+    public BlockPos(SectorVec3 position) {
         this(position.blockX(), checkedBlockY(position.y()), position.blockZ());
     }
 
@@ -299,7 +302,7 @@ public class BlockPos extends Vec3i {
         }
 
         long[] sample(RandomSource random) {
-            java.util.Arrays.fill(this.sample, this.top + 1, Int1088.LIMBS, 0);
+            Arrays.fill(this.sample, this.top + 1, Int1088.LIMBS, 0);
             boolean greater;
             do {
                 for (int i = 0; i <= this.top; ++i) this.sample[i] = random.nextLong();
@@ -452,12 +455,12 @@ public class BlockPos extends Vec3i {
 
     public static Iterable<BlockPos> betweenClosed(Int1088 pX1, int pY1, Int1088 pZ1, Int1088 pX2, int pY2, Int1088 pZ2) {
         if (pX1.compareTo(pX2) > 0 || pY1 > pY2 || pZ1.compareTo(pZ2) > 0) {
-            return java.util.Collections::emptyIterator;
+            return Collections::emptyIterator;
         }
 
         if (pX1.fitsLong() && pX2.fitsLong() && pZ1.fitsLong() && pZ2.fitsLong()) {
             return () ->
-                    new java.util.Iterator<BlockPos>() {
+                    new Iterator<BlockPos>() {
                         private final MutableBlockPos cursor = new MutableBlockPos(pX1, pY1, pZ1);
                         private long x = pX1.lowLimb(), z = pZ1.lowLimb();
                         private int y = pY1;
@@ -475,7 +478,7 @@ public class BlockPos extends Vec3i {
                         }
 
                         public BlockPos next() {
-                            if (!this.hasNext()) throw new java.util.NoSuchElementException();
+                            if (!this.hasNext()) throw new NoSuchElementException();
                             this.ready = false;
                             if (this.x != pX2.lowLimb()) {
                                 ++this.x;
@@ -644,13 +647,13 @@ public class BlockPos extends Vec3i {
         @Override
         public long xLimb(int index) {
             if (this.mutableX == null) return super.xLimb(index);
-            return this.mutableX[java.util.Objects.checkIndex(index, Int1088.LIMBS)];
+            return this.mutableX[Objects.checkIndex(index, Int1088.LIMBS)];
         }
 
         @Override
         public long zLimb(int index) {
             if (this.mutableZ == null) return super.zLimb(index);
-            return this.mutableZ[java.util.Objects.checkIndex(index, Int1088.LIMBS)];
+            return this.mutableZ[Objects.checkIndex(index, Int1088.LIMBS)];
         }
 
         @Override
@@ -951,7 +954,7 @@ public class BlockPos extends Vec3i {
                 propagate = offset < 0 ? previous == 0L : result == 0L;
             }
             if (i == Int1088.LIMBS && ((originalTop ^ result) & (offset ^ result)) < 0L) {
-                java.util.Arrays.fill(out, offset < 0 ? 0L : -1L);
+                Arrays.fill(out, offset < 0 ? 0L : -1L);
                 out[i - 1] = offset < 0 ? Long.MIN_VALUE : Long.MAX_VALUE;
             } else {
                 System.arraycopy(source, i, out, i, Int1088.LIMBS - i);
@@ -991,7 +994,7 @@ public class BlockPos extends Vec3i {
             if (this.mutableX == null) { super.setX(pX); return this; }
             if (this.mutableXLength == 1 && this.mutableX[0] == pX) return this;
             this.mutableX[0] = pX;
-            java.util.Arrays.fill(this.mutableX, 1, Int1088.LIMBS, pX >> 63);
+            Arrays.fill(this.mutableX, 1, Int1088.LIMBS, pX >> 63);
             this.mutableXLength = 1;
             this.xValue = null;
             this.xHashValid = false;
@@ -1017,7 +1020,7 @@ public class BlockPos extends Vec3i {
             if (this.mutableZ == null) { super.setZ(pZ); return this; }
             if (this.mutableZLength == 1 && this.mutableZ[0] == pZ) return this;
             this.mutableZ[0] = pZ;
-            java.util.Arrays.fill(this.mutableZ, 1, Int1088.LIMBS, pZ >> 63);
+            Arrays.fill(this.mutableZ, 1, Int1088.LIMBS, pZ >> 63);
             this.mutableZLength = 1;
             this.zValue = null;
             this.zHashValid = false;

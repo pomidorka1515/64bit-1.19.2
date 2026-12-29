@@ -2,10 +2,9 @@ package net.minecraft.core;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.jupiter.api.Test;
-
 import java.math.BigInteger;
 import java.util.Random;
+import org.junit.jupiter.api.Test;
 
 class Int1088WorldgenArithmeticTest {
     private static final BigInteger MIN = BigInteger.ONE.shiftLeft(1087).negate();
@@ -16,7 +15,8 @@ class Int1088WorldgenArithmeticTest {
         Random random = new Random(1088512);
         for (int width = 65; width <= 1088; ++width) {
             BigInteger value = new BigInteger(width - 1, random).setBit(width - 2);
-            if (random.nextBoolean()) value = value.negate();
+            if (random.nextBoolean())
+                value = value.negate();
             Int1088 coordinate = Int1088.parseDecimal(value.toString());
             for (int divisor : new int[] {1, 13, 37, Integer.MAX_VALUE}) {
                 assertEquals(value.remainder(BigInteger.valueOf(divisor)).intValue(), coordinate.remainder(divisor));

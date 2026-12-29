@@ -1,39 +1,48 @@
 package net.minecraft.world.level.biome;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import com.mojang.datafixers.util.Pair;
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Int1088;
+import net.minecraft.server.Bootstrap;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
 class ClimateSearchTest {
     private static volatile long sink;
     static {
-        net.minecraft.SharedConstants.tryDetectVersion();
-        net.minecraft.server.Bootstrap.bootStrap();
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
     }
 
     @Test
     void warmedSearchAndZoomAllocateZeroBytesIncludingCacheMisses() {
-        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         List<Pair<Climate.ParameterPoint, Integer>> entries = new ArrayList<>();
         new OverworldBiomeBuilder().addBiomes(pair -> entries.add(Pair.of(pair.getFirst(), entries.size())));
         Climate.ParameterList<Integer> parameters = new Climate.ParameterList<>(entries);
         Climate.TargetPoint[] targets = new Climate.TargetPoint[256];
-        net.minecraft.core.BlockPos[] positions = new net.minecraft.core.BlockPos[256];
+        BlockPos[] positions = new BlockPos[256];
         Random random = new Random(67);
         for (int i = 0; i < targets.length; ++i) {
             targets[i] = Climate.target(random.nextFloat(), random.nextFloat(), random.nextFloat(), random.nextFloat(), random.nextFloat(), random.nextFloat());
-            positions[i] = new net.minecraft.core.BlockPos(net.minecraft.core.Int1088.of(random.nextLong(), 123), i, net.minecraft.core.Int1088.of(random.nextLong(), -456));
+            positions[i] = new BlockPos(Int1088.of(random.nextLong(), 123), i, Int1088.of(random.nextLong(), -456));
         }
         BiomeManager manager = new BiomeManager(new BiomeManager.NoiseBiomeSource() {
-            public net.minecraft.core.Holder<Biome> getNoiseBiome(net.minecraft.core.Int1088 x, int y, net.minecraft.core.Int1088 z) {
+            public Holder<Biome> getNoiseBiome(Int1088 x, int y, Int1088 z) {
                 throw new AssertionError("materialized coordinates");
             }
-            public net.minecraft.core.Holder<Biome> getNoiseBiome(long[] x, int xl, int y, long[] z, int zl) {
+            public Holder<Biome> getNoiseBiome(long[] x, int xl, int y, long[] z, int zl) {
                 sink = x[0] ^ z[0] ^ y;
                 return null;
             }
@@ -63,7 +72,8 @@ class ClimateSearchTest {
             long[] values = new long[6];
             for (int axis = 0; axis < 6; ++axis) {
                 values[axis] = i % 3 == 0 ? random.nextLong()
-                        : i % 3 == 1 ? extremes[random.nextInt(extremes.length)] : random.nextInt(40001) - 20000;
+                        : i % 3 == 1      ? extremes[random.nextInt(extremes.length)]
+                                          : random.nextInt(40001) - 20000;
             }
             Climate.TargetPoint target = new Climate.TargetPoint(values[0], values[1], values[2], values[3], values[4], values[5]);
             assertEquals(recursive.findValueIndex(target, Climate.RTree.Node::distance), flat.findValue(target), "query " + i);

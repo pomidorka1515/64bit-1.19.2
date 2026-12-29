@@ -2,18 +2,18 @@ package net.minecraft.world.level.levelgen.synth;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.Arrays;
+import java.util.List;
 import net.minecraft.core.Int1088;
+import net.minecraft.server.Bootstrap;
 import net.minecraft.util.RandomSource;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
 
 class WideNoiseEntryPointTest {
     @BeforeAll
     static void bootstrap() {
-        net.minecraft.server.Bootstrap.bootStrap();
+        Bootstrap.bootStrap();
     }
 
     @Test
@@ -29,7 +29,7 @@ class WideNoiseEntryPointTest {
                         first[i] = noise.getValueScaled(zAxis ? Int1088.ZERO : a, .25, 64, .25, zAxis ? a : Int1088.ZERO);
                         second[i] = noise.getValueScaled(zAxis ? Int1088.ZERO : b, .25, 64, .25, zAxis ? b : Int1088.ZERO);
                     }
-                    assertFalse(java.util.Arrays.equals(first, second), "Repeated unshifted terrain: sign=" + sign + ", Z=" + zAxis);
+                    assertFalse(Arrays.equals(first, second), "Repeated unshifted terrain: sign=" + sign + ", Z=" + zAxis);
                 }
             }
         }

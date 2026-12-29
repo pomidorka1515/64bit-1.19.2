@@ -5,22 +5,21 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
-
+import java.lang.reflect.Method;
+import java.util.Optional;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ForcedChunksSavedData;
 import net.minecraft.world.level.chunk.storage.ChunkSerializer;
 import net.minecraft.world.ticks.SavedTick;
 import net.minecraft.world.ticks.TickPriority;
-
 import org.junit.jupiter.api.Test;
-
-import java.lang.reflect.Method;
-import java.util.Optional;
 
 class CoordinatePersistenceTest {
     @Test
@@ -76,8 +75,8 @@ class CoordinatePersistenceTest {
 
     @Test
     void structureReferenceSerializersIncludeEveryChunk() throws Exception {
-        net.minecraft.SharedConstants.tryDetectVersion();
-        net.minecraft.server.Bootstrap.bootStrap();
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
         ChunkPos pos = new ChunkPos(Int1088.of(17, 123), Int1088.of(29, -123));
         ObjectSet<ChunkPos> chunks = new ObjectOpenHashSet<>();
         chunks.add(pos);

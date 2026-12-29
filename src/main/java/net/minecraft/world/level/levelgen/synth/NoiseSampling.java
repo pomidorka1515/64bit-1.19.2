@@ -1,6 +1,10 @@
 package net.minecraft.world.level.levelgen.synth;
 
+import java.util.function.DoubleSupplier;
 import net.minecraft.core.Int1088;
+import net.minecraft.core.Int1088Math;
+import net.minecraft.world.level.levelgen.DensityFunction;
+import net.minecraft.world.level.levelgen.RandomSupport;
 
 /** Shared exact-position routing boundary, followed by intentional arithmetic. */
 public final class NoiseSampling {
@@ -10,12 +14,12 @@ public final class NoiseSampling {
     private NoiseSampling() {}
 
     /** Observes the actual interpolation fractions without changing the sampled value. */
-    public static boolean hasExtrapolation(java.util.function.DoubleSupplier sample) {
+    public static boolean hasExtrapolation(DoubleSupplier sample) {
         return sampleWithExtrapolation(sample).extrapolated();
     }
 
     /** Returns the sampled value and its provenance from the same evaluation. */
-    public static Sample sampleWithExtrapolation(java.util.function.DoubleSupplier sample) {
+    public static Sample sampleWithExtrapolation(DoubleSupplier sample) {
         ExtrapolationCapture previous = EXTRAPOLATION_CAPTURE.get();
         ExtrapolationCapture capture = new ExtrapolationCapture();
         EXTRAPOLATION_CAPTURE.set(capture);
@@ -23,7 +27,8 @@ public final class NoiseSampling {
             double value = sample.getAsDouble();
             return new Sample(value, capture.extrapolated);
         } finally {
-            if (previous == null) EXTRAPOLATION_CAPTURE.remove();
+            if (previous == null)
+                EXTRAPOLATION_CAPTURE.remove();
             else {
                 previous.extrapolated |= capture.extrapolated;
                 EXTRAPOLATION_CAPTURE.set(previous);
@@ -48,15 +53,17 @@ public final class NoiseSampling {
             return this.extrapolated;
         }
 
-        public double sample(net.minecraft.world.level.levelgen.DensityFunction function, net.minecraft.world.level.levelgen.DensityFunction.FunctionContext context) {
+        public double sample(DensityFunction function, DensityFunction.FunctionContext context) {
             ExtrapolationCapture previous = EXTRAPOLATION_CAPTURE.get();
-            if (previous == this) throw new IllegalStateException("Recursive capture reuse");
+            if (previous == this)
+                throw new IllegalStateException("Recursive capture reuse");
             this.extrapolated = false;
             EXTRAPOLATION_CAPTURE.set(this);
             try {
                 return function.compute(context);
             } finally {
-                if (previous != null) previous.extrapolated |= this.extrapolated;
+                if (previous != null)
+                    previous.extrapolated |= this.extrapolated;
                 // Keep the ThreadLocal entry: remove/set would allocate it on every sample.
                 EXTRAPOLATION_CAPTURE.set(previous);
             }
@@ -76,7 +83,8 @@ public final class NoiseSampling {
     }
 
     public static double sample(ImprovedNoise noise, Int1088 x, double xScale, double shiftX, Int1088 y, double yScale, double shiftY, Int1088 z, double zScale, double shiftZ, int octave, double smear, double smearOffset) {
-        if (x.fitsLong() && y.fitsLong() && z.fitsLong()) return sample(noise, x.lowLimb(), xScale, shiftX, y.lowLimb(), yScale, shiftY, z.lowLimb(), zScale, shiftZ, octave, smear, smearOffset);
+        if (x.fitsLong() && y.fitsLong() && z.fitsLong())
+            return sample(noise, x.lowLimb(), xScale, shiftX, y.lowLimb(), yScale, shiftY, z.lowLimb(), zScale, shiftZ, octave, smear, smearOffset);
         Axes axes = SCRATCH.get();
         axes.prepareCaches();
         GeneratorConfig config = GenerationContext.current();
@@ -163,7 +171,7 @@ public final class NoiseSampling {
 
         private int slot(long low, double scale, int octave, double shift) {
             long hash = low * 0x9e3779b97f4a7c15L ^ Double.doubleToRawLongBits(scale) ^ Long.rotateLeft(Double.doubleToRawLongBits(shift), 23) ^ octave * 0x632be59bd9b4e019L;
-            return (int) net.minecraft.world.level.levelgen.RandomSupport.mixStafford13(hash) & (SIZE - 1);
+            return (int) RandomSupport.mixStafford13(hash) & (SIZE - 1);
         }
 
         private boolean matches(int slot, int length, double scale, int octave, double shift, GeneratorConfig config) {
@@ -195,7 +203,7 @@ public final class NoiseSampling {
         }
 
         void sample(long[] value, int offset, int length, double scale, int octave, double shift, PreciseNoiseCoordinate.Split out, GeneratorConfig config) {
-            length = net.minecraft.core.Int1088Math.canonicalLength(value, offset, length);
+            length = Int1088Math.canonicalLength(value, offset, length);
             int slot = slot(value[offset], scale, octave, shift);
             boolean hit = matches(slot, length, scale, octave, shift, config);
             for (int i = 0; hit && i < length; ++i) hit = keys[slot * Int1088.LIMBS + i] == value[offset + i];

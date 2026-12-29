@@ -2,7 +2,6 @@ package net.minecraft.core;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-
 import java.util.stream.LongStream;
 
 /** Fixed-width, little-endian representation of an Int1088. */

@@ -2,14 +2,13 @@ package net.minecraft.world.level;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
-
-import org.junit.jupiter.api.Assumptions;
-import org.junit.jupiter.api.Test;
-
+import com.sun.management.ThreadMXBean;
 import java.lang.management.ManagementFactory;
 import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
 
 class ChunkPosContainsTest {
     private static volatile boolean sink;
@@ -31,7 +30,7 @@ class ChunkPosContainsTest {
 
     @Test
     void membershipDoesNotAllocateEvenForWideMutablePositions() {
-        var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
         Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         for (Int1088 axis : List.of(Int1088.fromLong(1000000), Int1088.of(-1, 123), Int1088.MIN, Int1088.MAX)) {

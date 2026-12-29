@@ -3,7 +3,12 @@ package net.minecraft.world.entity;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.netty.buffer.Unpooled;
-
+import java.lang.reflect.Method;
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.math.RoundingMode;
+import java.nio.file.Path;
+import java.util.List;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
@@ -16,6 +21,7 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -25,21 +31,15 @@ import net.minecraft.world.phys.SectorPhysicsOrigin;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.lang.reflect.Method;
-import java.math.BigDecimal;
-import java.math.BigInteger;
-import java.math.RoundingMode;
-import java.nio.file.Path;
-import java.util.List;
+import sun.misc.Unsafe;
 
 /** Automated local-world gate, not a substitute for live client/server acceptance. */
 class WidePhysicsMatrixTest {
-    @TempDir Path directory;
+    @TempDir
+    Path directory;
 
     @BeforeAll
     static void bootstrap() {
@@ -110,7 +110,8 @@ class WidePhysicsMatrixTest {
                 assertTrue(Double.isFinite(local.getXsize()));
                 assertTrue(local.getXsize() <= size[0] + 1.0E-12);
                 assertTrue(local.getZsize() <= size[0] + 1.0E-12);
-                if (size[0] == 0) continue; // A point has no collision volume.
+                if (size[0] == 0)
+                    continue; // A point has no collision volume.
                 Vec3 movement = new Vec3(0.5, -0.5, -0.5);
                 Vec3 resolved = Entity.collideSectorBoundingBox(null, movement, box, local, level, List.of(), origin);
                 assertEquals(new Vec3(0.5, 0, -0.5), resolved);
@@ -155,14 +156,15 @@ class WidePhysicsMatrixTest {
         BigInteger min = BigInteger.ONE.shiftLeft(1087).negate();
         BigInteger max = BigInteger.ONE.shiftLeft(1087).subtract(BigInteger.ONE);
         assertEquals(Int1088.parseDecimal(floor.max(min).min(max).toString()), actualBlock);
-        double sub = floor.compareTo(min) < 0 ? 0 : floor.compareTo(max) > 0 ? Math.nextDown(1.0) : expected.subtract(new BigDecimal(floor)).doubleValue();
+        double sub = floor.compareTo(min) < 0 ? 0 : floor.compareTo(max) > 0 ? Math.nextDown(1.0)
+                                                                             : expected.subtract(new BigDecimal(floor)).doubleValue();
         assertEquals(sub, actualFraction);
     }
 
     private static TestLevel level() throws Exception {
-        var field = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+        var field = Unsafe.class.getDeclaredField("theUnsafe");
         field.setAccessible(true);
-        sun.misc.Unsafe unsafe = (sun.misc.Unsafe) field.get(null);
+        Unsafe unsafe = (Unsafe) field.get(null);
         TestLevel level = (TestLevel) unsafe.allocateInstance(TestLevel.class);
         level.source = (TestChunkSource) unsafe.allocateInstance(TestChunkSource.class);
         level.source.chunk = (TestChunk) unsafe.allocateInstance(TestChunk.class);
@@ -223,7 +225,8 @@ class WidePhysicsMatrixTest {
 
         @Override
         public BlockState getBlockState(BlockPos pos) {
-            if (pos.equals(obstacle)) return state;
+            if (pos.equals(obstacle))
+                return state;
             return pos.getY() == 63 ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState();
         }
 
@@ -250,7 +253,7 @@ class WidePhysicsMatrixTest {
         private TestLevel fixture;
 
         private TestChunk() {
-            super(null, (net.minecraft.world.level.ChunkPos) null);
+            super(null, (ChunkPos) null);
         }
 
         @Override

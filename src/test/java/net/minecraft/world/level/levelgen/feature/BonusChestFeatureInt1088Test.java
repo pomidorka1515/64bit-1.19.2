@@ -4,6 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.lang.reflect.Proxy;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.BiFunction;
+import java.util.stream.LongStream;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -14,15 +20,8 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import java.lang.reflect.Proxy;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.LongStream;
 
 class BonusChestFeatureInt1088Test {
     @BeforeAll
@@ -48,17 +47,16 @@ class BonusChestFeatureInt1088Test {
             }
             List<BlockPos> visited = new ArrayList<>();
             WorldGenLevel level =
-                    level((method, args) ->
-                            switch (method) {
-                                case "getHeightmapPos" -> {
-                                    BlockPos pos = ((BlockPos) args[1]).immutable();
-                                    visited.add(pos);
-                                    yield pos;
-                                }
-                                case "isEmptyBlock" -> false;
-                                case "getBlockState" -> Blocks.STONE.defaultBlockState();
-                                default -> throw new AssertionError(method);
-                            });
+                    level((method, args) -> switch (method) {
+                        case "getHeightmapPos" -> {
+                            BlockPos pos = ((BlockPos) args[1]).immutable();
+                            visited.add(pos);
+                            yield pos;
+                        }
+                        case "isEmptyBlock" -> false;
+                        case "getBlockState" -> Blocks.STONE.defaultBlockState();
+                        default -> throw new AssertionError(method);
+                    });
             assertFalse(place(level, random, origin));
             assertEquals(expected, visited);
             assertEquals(256, visited.stream().distinct().count());
@@ -71,22 +69,21 @@ class BonusChestFeatureInt1088Test {
         BlockPos origin = new BlockPos(Int1088.of(-1L, 123L), 70, Int1088.of(0L, -98L));
         List<BlockPos> sampled = new ArrayList<>();
         WorldGenLevel level =
-                level((method, args) ->
-                        switch (method) {
-                            case "getHeightmapPos" -> {
-                                BlockPos pos = ((BlockPos) args[1]).atY(75);
-                                sampled.add(pos);
-                                yield pos;
-                            }
-                            case "isEmptyBlock" -> true;
-                            case "setBlock" -> {
-                                assertEquals(sampled.get(0), args[0]);
-                                assertEquals(Blocks.CHEST.defaultBlockState(), args[1]);
-                                assertEquals(new ChunkPos(origin), new ChunkPos((BlockPos) args[0]));
-                                throw new Placed();
-                            }
-                            default -> throw new AssertionError(method);
-                        });
+                level((method, args) -> switch (method) {
+                    case "getHeightmapPos" -> {
+                        BlockPos pos = ((BlockPos) args[1]).atY(75);
+                        sampled.add(pos);
+                        yield pos;
+                    }
+                    case "isEmptyBlock" -> true;
+                    case "setBlock" -> {
+                        assertEquals(sampled.get(0), args[0]);
+                        assertEquals(Blocks.CHEST.defaultBlockState(), args[1]);
+                        assertEquals(new ChunkPos(origin), new ChunkPos((BlockPos) args[0]));
+                        throw new Placed();
+                    }
+                    default -> throw new AssertionError(method);
+                });
         assertThrows(Placed.class, () -> place(level, RandomSource.create(42L), origin));
         assertEquals(1, sampled.size());
     }
@@ -95,7 +92,7 @@ class BonusChestFeatureInt1088Test {
         return Feature.BONUS_CHEST.place(new FeaturePlaceContext<>(Optional.empty(), level, null, random, origin, NoneFeatureConfiguration.INSTANCE));
     }
 
-    private static WorldGenLevel level(java.util.function.BiFunction<String, Object[], Object> handler) {
+    private static WorldGenLevel level(BiFunction<String, Object[], Object> handler) {
         return (WorldGenLevel) Proxy.newProxyInstance(WorldGenLevel.class.getClassLoader(), new Class<?>[] {WorldGenLevel.class}, (proxy, method, args) -> handler.apply(method.getName(), args));
     }
 

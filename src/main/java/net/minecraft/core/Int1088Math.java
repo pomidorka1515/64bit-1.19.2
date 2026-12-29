@@ -29,21 +29,26 @@ public final class Int1088Math {
     }
 
     public static int canonicalLength(long[] a, int off, int len) {
-        if (len < 1 || len > CAPACITY) throw new IllegalArgumentException("Invalid limb count: " + len);
+        if (len < 1 || len > CAPACITY)
+            throw new IllegalArgumentException("Invalid limb count: " + len);
         // Keep this check local.  These views are overwhelmingly fixed-size, caller-owned
         // buffers; avoiding Objects.checkFromIndexSize also avoids its range-mismatch helper
         // (ArraysSupport) in the coordinate hot path.
-        if (off < 0 || off > a.length - len) throw new IndexOutOfBoundsException();
-        if (len == 1) return 1;
+        if (off < 0 || off > a.length - len)
+            throw new IndexOutOfBoundsException();
+        if (len == 1)
+            return 1;
         int top = off + len - 1;
         long high = a[top];
         long sign = high >> 63;
-        if (high != sign) return len;
+        if (high != sign)
+            return len;
         // Redundant high words must all equal the original sign extension. Scan
         // with one load per word; only the first different word needs a sign test.
         while (top > off) {
             long next = a[--top];
-            if (next != sign) return top - off + 1 + (int) ((next ^ sign) >>> 63);
+            if (next != sign)
+                return top - off + 1 + (int) ((next ^ sign) >>> 63);
         }
         return 1;
     }
@@ -53,7 +58,8 @@ public final class Int1088Math {
     }
 
     public static int compare(long[] a, int ao, int alen, long[] b, int bo, int blen) {
-        if (alen == 1 && blen == 1) return Long.compare(a[ao], b[bo]);
+        if (alen == 1 && blen == 1)
+            return Long.compare(a[ao], b[bo]);
         int c = Long.compare(word(a, ao, alen, N - 1), word(b, bo, blen, N - 1));
         for (int i = N - 2; c == 0 && i >= 0; --i) {
             c = Long.compareUnsigned(word(a, ao, alen, i), word(b, bo, blen, i));
@@ -63,7 +69,8 @@ public final class Int1088Math {
 
     /** Exact subtraction followed by signed-long saturation, without allocating a result. */
     public static long signedDifferenceAsLong(Int1088 value, Int1088 origin) {
-        if (value == origin) return 0L;
+        if (value == origin)
+            return 0L;
         if (value.fitsLong() && origin.fitsLong()) {
             return longDifference(value.lowLimb(), origin.lowLimb());
         }
@@ -71,7 +78,8 @@ public final class Int1088Math {
         long originLow = origin.lowLimb();
         long low = valueLow - originLow;
         long borrow = Long.compareUnsigned(valueLow, originLow) < 0 ? 1 : 0;
-        if (value.hasLocalDifference(origin, low, borrow)) return low;
+        if (value.hasLocalDifference(origin, low, borrow))
+            return low;
         // hasLocalDifference checks the virtual sign word too: failure proves
         // that the exact difference cannot fit in a long. Ordering supplies
         // the saturation direction without a second multiword subtraction.
@@ -82,8 +90,10 @@ public final class Int1088Math {
     public static long signedDifferenceAsLong(long[] a, int ao, int alen, long[] b, int bo, int blen) {
         alen = canonicalLength(a, ao, alen);
         blen = canonicalLength(b, bo, blen);
-        if (alen > N || blen > N) throw new IllegalArgumentException("Coordinate exceeds 1088 bits");
-        if (alen == 1 && blen == 1) return longDifference(a[ao], b[bo]);
+        if (alen > N || blen > N)
+            throw new IllegalArgumentException("Coordinate exceeds 1088 bits");
+        if (alen == 1 && blen == 1)
+            return longDifference(a[ao], b[bo]);
         long low = a[ao] - b[bo];
         long borrow = Long.compareUnsigned(a[ao], b[bo]) < 0 ? 1 : 0;
         long extension = low >> 63;
@@ -98,8 +108,10 @@ public final class Int1088Math {
             fits &= top == extension;
         }
         long at = word(a, ao, alen, N - 1), bt = word(b, bo, blen, N - 1);
-        if (((at ^ bt) & (at ^ top)) < 0) return at < 0 ? Long.MIN_VALUE : Long.MAX_VALUE;
-        return fits ? low : top < 0 ? Long.MIN_VALUE : Long.MAX_VALUE;
+        if (((at ^ bt) & (at ^ top)) < 0)
+            return at < 0 ? Long.MIN_VALUE : Long.MAX_VALUE;
+        return fits ? low : top < 0 ? Long.MIN_VALUE
+                                    : Long.MAX_VALUE;
     }
 
     private static long longDifference(long value, long origin) {
@@ -116,7 +128,8 @@ public final class Int1088Math {
         long difference = signedDifferenceAsLong(value, origin);
         boolean exact = difference >= -MAX_SAFE_LOCAL_SPAN && difference <= MAX_SAFE_LOCAL_SPAN;
         exactOut[0] = exact;
-        return exact ? (double) difference : difference < 0 ? (double) Long.MIN_VALUE : (double) Long.MAX_VALUE;
+        return exact ? (double) difference : difference < 0 ? (double) Long.MIN_VALUE
+                                                            : (double) Long.MAX_VALUE;
     }
 
     /** Nonnegative distance, saturated to a signed long. */
@@ -131,7 +144,8 @@ public final class Int1088Math {
 
     /** Nonnegative span product, saturated rather than wrapped. */
     public static long safeProduct(long first, long second) {
-        if (first < 0 || second < 0) throw new IllegalArgumentException("Negative span");
+        if (first < 0 || second < 0)
+            throw new IllegalArgumentException("Negative span");
         return second != 0 && first > Long.MAX_VALUE / second ? Long.MAX_VALUE : first * second;
     }
 
@@ -159,7 +173,8 @@ public final class Int1088Math {
         for (int i = 0; i < length; ++i) {
             long x = word(a, ao, alen, i);
             long y = word(b, bo, blen, i);
-            if (subtract) y = ~y;
+            if (subtract)
+                y = ~y;
             long s = x + y;
             long r = s + carry;
             carry = Long.compareUnsigned(s, x) < 0 || Long.compareUnsigned(r, s) < 0 ? 1L : 0L;
@@ -229,11 +244,13 @@ public final class Int1088Math {
     }
 
     private static void checkShift(int bits) {
-        if (bits < 0) throw new IllegalArgumentException("Negative shift count: " + bits);
+        if (bits < 0)
+            throw new IllegalArgumentException("Negative shift count: " + bits);
     }
 
     private static long rightWord(long[] a, int ao, int alen, int i, int bits, boolean unsigned) {
-        if (bits >= Int1088.BITS) return unsigned ? 0 : word(a, ao, alen, N - 1) >> 63;
+        if (bits >= Int1088.BITS)
+            return unsigned ? 0 : word(a, ao, alen, N - 1) >> 63;
         int index = i + (bits >>> 6);
         int shift = bits & 63;
         long extension = unsigned ? 0 : word(a, ao, alen, N - 1) >> 63;
@@ -269,7 +286,8 @@ public final class Int1088Math {
         boolean negative = a[ao + alen - 1] < 0;
         boolean zero = canonicalLength(a, ao, alen) == 1 && a[ao] == 0;
         if (bits >= Int1088.BITS) {
-            if (!zero) return limit(negative, out, oo);
+            if (!zero)
+                return limit(negative, out, oo);
             out[oo] = 0;
             return 1;
         }
@@ -293,7 +311,8 @@ public final class Int1088Math {
     /** Word of the unsigned absolute magnitude, including MIN without saturation. */
     static long magnitudeWord(long[] a, int ao, int alen, int index) {
         long x = word(a, ao, alen, index);
-        if (a[ao + alen - 1] >= 0) return x;
+        if (a[ao + alen - 1] >= 0)
+            return x;
         boolean carry = true;
         for (int i = 0; i < index && carry; ++i) carry = word(a, ao, alen, i) == 0;
         return ~x + (carry ? 1L : 0L);
@@ -340,13 +359,15 @@ public final class Int1088Math {
             long r = low + carry;
             carry = unsignedHigh(x, f) + (Long.compareUnsigned(r, low) < 0 ? 1L : 0L);
             out[oo + i] = r;
-            if (i < N - 1) lowerZero &= r == 0;
+            if (i < N - 1)
+                lowerZero &= r == 0;
         }
         long top = out[oo + N - 1];
         if (carry != 0 || top < 0 && !(negative && top == Long.MIN_VALUE && lowerZero)) {
             return limit(negative, out, oo);
         }
-        if (negative) negateFixed(out, oo);
+        if (negative)
+            negateFixed(out, oo);
         return canonicalLength(out, oo, N);
     }
 
@@ -355,13 +376,16 @@ public final class Int1088Math {
         for (int i = 0; i < N; ++i) {
             long r = ~out[oo + i] + carry;
             out[oo + i] = r;
-            if (r != 0) carry = 0;
+            if (r != 0)
+                carry = 0;
         }
     }
 
     public static int fromDoubleFloor(double value, long[] out, int oo) {
-        if (Double.isInfinite(value)) return limit(value < 0, out, oo);
-        if (Double.isNaN(value)) value = 0;
+        if (Double.isInfinite(value))
+            return limit(value < 0, out, oo);
+        if (Double.isNaN(value))
+            value = 0;
         if (value >= -0x1p63 && value < 0x1p63) {
             long truncated = (long) value;
             out[oo] = value < truncated ? truncated - 1 : truncated;
@@ -374,8 +398,10 @@ public final class Int1088Math {
         int index = shift >>> 6;
         int bits = shift & 63;
         out[oo + index] = significand << bits;
-        if (bits != 0) out[oo + index + 1] = significand >>> (64 - bits);
-        if (raw < 0) negateFixed(out, oo);
+        if (bits != 0)
+            out[oo + index + 1] = significand >>> (64 - bits);
+        if (raw < 0)
+            negateFixed(out, oo);
         return canonicalLength(out, oo, N);
     }
 
@@ -386,7 +412,8 @@ public final class Int1088Math {
         }
         for (int i = N - 1; i >= 0; --i) {
             long w = magnitudeWord(a, ao, alen, i);
-            if (w != 0) return i * 64 + 64 - Long.numberOfLeadingZeros(w);
+            if (w != 0)
+                return i * 64 + 64 - Long.numberOfLeadingZeros(w);
         }
         return 0;
     }
@@ -396,9 +423,11 @@ public final class Int1088Math {
     }
 
     private static double rounded(long[] a, int ao, int alen, int precision, int maxExponent, boolean saturate) {
-        if (alen == 1 && precision == 53) return (double) a[ao];
+        if (alen == 1 && precision == 53)
+            return (double) a[ao];
         int length = magnitudeBits(a, ao, alen);
-        if (length == 0) return 0;
+        if (length == 0)
+            return 0;
         int discard = Math.max(0, length - precision);
         // The retained significand spans at most two words. Extract it in bulk;
         // bit-at-a-time magnitudeWord calls repeatedly scan negative carries.
@@ -420,11 +449,13 @@ public final class Int1088Math {
                     sticky = magnitudeWord(a, ao, alen, i) != 0;
                 }
             }
-            if (guard && (sticky || (significant & 1) != 0)) ++significant;
+            if (guard && (sticky || (significant & 1) != 0))
+                ++significant;
         }
         double magnitude = Math.scalb((double) significant, discard);
         double maximum = maxExponent == 1023 ? Double.MAX_VALUE : Float.MAX_VALUE;
-        if (saturate) magnitude = Math.min(magnitude, maximum);
+        if (saturate)
+            magnitude = Math.min(magnitude, maximum);
         return a[ao + alen - 1] < 0 ? -magnitude : magnitude;
     }
 
@@ -461,7 +492,8 @@ public final class Int1088Math {
     }
 
     public static int floorDivide(long[] a, int ao, int alen, int divisor, long[] out, int oo) {
-        if (divisor <= 0) throw new IllegalArgumentException("Divisor must be positive");
+        if (divisor <= 0)
+            throw new IllegalArgumentException("Divisor must be positive");
         if (alen == 1) {
             out[oo] = Math.floorDiv(a[ao], (long) divisor);
             return 1;
@@ -471,7 +503,9 @@ public final class Int1088Math {
         int rem = divideMagnitude(out, oo, divisor);
         if (negative) {
             if (rem != 0) {
-                for (int i = 0; i < N; ++i) if (++out[oo + i] != 0) break;
+                for (int i = 0; i < N; ++i)
+                    if (++out[oo + i] != 0)
+                        break;
             }
             negateFixed(out, oo);
         }
@@ -479,8 +513,10 @@ public final class Int1088Math {
     }
 
     public static int remainder(long[] a, int ao, int alen, int divisor) {
-        if (divisor <= 0) throw new IllegalArgumentException("Divisor must be positive");
-        if (alen == 1) return (int) (a[ao] % divisor);
+        if (divisor <= 0)
+            throw new IllegalArgumentException("Divisor must be positive");
+        if (alen == 1)
+            return (int) (a[ao] % divisor);
         long rem = 0;
         for (int i = N - 1; i >= 0; --i) {
             long w = magnitudeWord(a, ao, alen, i);
@@ -494,8 +530,10 @@ public final class Int1088Math {
         // Scratch views are often padded to seventeen words. Strip redundant
         // sign words before avalanching; the suffix below restores the exact fold.
         while (alen > 1 && a[ao + alen - 1] == (a[ao + alen - 2] >> 63)) --alen;
-        if (alen == 1) return hash(a[ao]);
-        if (alen == 2) return hash(a[ao], a[ao + 1]);
+        if (alen == 1)
+            return hash(a[ao]);
+        if (alen == 2)
+            return hash(a[ao], a[ao + 1]);
         long h = 0xcbf29ce484222325L;
         // Avalanche each word before folding: raw FNV folding preserves structured
         // high-bit differences, which can also disappear when folded to 32 bits.

@@ -4,7 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.datafixers.util.Pair;
-
+import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -12,6 +12,7 @@ import net.minecraft.commands.arguments.ResourceOrTagLocationArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -20,10 +21,9 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.structure.Structure;
-
-import java.util.Optional;
 
 public class LocateCommand {
     private static final DynamicCommandExceptionType ERROR_STRUCTURE_NOT_FOUND =
@@ -174,9 +174,9 @@ public class LocateCommand {
         return (int) i;
     }
 
-    private static double dist(net.minecraft.core.Int1088 x0, net.minecraft.core.Int1088 z0, net.minecraft.core.Int1088 x1, net.minecraft.core.Int1088 z1) {
-        double dx = net.minecraft.world.level.WorldBounds.signedDifference(x1, x0);
-        double dz = net.minecraft.world.level.WorldBounds.signedDifference(z1, z0);
+    private static double dist(Int1088 x0, Int1088 z0, Int1088 x1, Int1088 z1) {
+        double dx = WorldBounds.signedDifference(x1, x0);
+        double dz = WorldBounds.signedDifference(z1, z0);
         return Math.hypot(dx, dz);
     }
 }

@@ -6,31 +6,31 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.JsonOps;
-
+import java.util.List;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.levelgen.blockpredicates.InsideWorldBoundsPredicate;
 import net.minecraft.world.level.levelgen.feature.configurations.EndGatewayConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SpikeConfiguration;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
 import net.minecraft.world.level.levelgen.structure.pools.JigsawJunction;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
 
 class WorldgenPlacementCodecsTest {
     @BeforeAll
     static void bootstrap() {
-        net.minecraft.SharedConstants.tryDetectVersion();
-        net.minecraft.server.Bootstrap.bootStrap();
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
     }
 
     @Test
@@ -81,7 +81,7 @@ class WorldgenPlacementCodecsTest {
 
     @Test
     void predicatePlacementOffsetsRejectLegacyDataInsteadOfDefaulting() {
-        var codec = net.minecraft.world.level.levelgen.blockpredicates.InsideWorldBoundsPredicate.CODEC;
+        var codec = InsideWorldBoundsPredicate.CODEC;
         assertTrue(codec.parse(JsonOps.INSTANCE, json("{}")).result().isPresent());
         JsonObject valid = json("{}");
         valid.add("offset", Vec3i.CODEC.encodeStart(JsonOps.INSTANCE, new Vec3i(1, 2, 3)).result().orElseThrow());

@@ -1,5 +1,7 @@
 package net.minecraft.world.entity.animal;
 
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
@@ -65,10 +67,8 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
-
-import java.util.function.Predicate;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.phys.ExactVec3;
+import net.minecraft.world.phys.SectorVec3;
 
 public class Cat extends TamableAnimal {
     public static final double TEMPT_SPEED_MOD = 0.6D;
@@ -541,7 +541,7 @@ public class Cat extends TamableAnimal {
             BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
             blockpos$mutableblockpos.set(this.cat.blockPosition());
             this.cat.randomTeleport(
-                    net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(
+                    SectorVec3.fromBlockAndFraction(
                             blockpos$mutableblockpos.getX(),
                             (double) (randomsource.nextInt(11) - 5),
                             (double) (blockpos$mutableblockpos.getY() + randomsource.nextInt(5) - 2),
@@ -552,7 +552,7 @@ public class Cat extends TamableAnimal {
             LootTable loottable = this.cat.level.getServer().getLootTables().get(BuiltInLootTables.CAT_MORNING_GIFT);
             LootContext.Builder lootcontext$builder =
                     (new LootContext.Builder((ServerLevel) this.cat.level))
-                            .withParameter(LootContextParams.ORIGIN, new net.minecraft.world.phys.ExactVec3(this.cat.sectorPosition()))
+                            .withParameter(LootContextParams.ORIGIN, new ExactVec3(this.cat.sectorPosition()))
                             .withParameter(LootContextParams.THIS_ENTITY, this.cat)
                             .withRandom(randomsource);
 
@@ -560,7 +560,7 @@ public class Cat extends TamableAnimal {
                 this.cat.level.addFreshEntity(
                         new ItemEntity(
                                 this.cat.level,
-                                net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(
+                                SectorVec3.fromBlockAndFraction(
                                         blockpos$mutableblockpos.getX(),
                                         -(double) Mth.sin(this.cat.yBodyRot * ((float) Math.PI / 180F)),
                                         (double) blockpos$mutableblockpos.getY(),

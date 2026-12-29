@@ -1,10 +1,9 @@
 package net.minecraft.util;
 
-import org.apache.commons.lang3.Validate;
-
 import java.util.function.IntConsumer;
-
 import javax.annotation.Nullable;
+import net.minecraft.network.FriendlyByteBuf;
+import org.apache.commons.lang3.Validate;
 
 public class SimpleBitStorage implements BitStorage {
     private static final int[] MAGIC =
@@ -341,7 +340,7 @@ public class SimpleBitStorage implements BitStorage {
     }
 
     /** Fill in place without permanently exposing the array and disabling snapshot sharing. */
-    public void readRaw(net.minecraft.network.FriendlyByteBuf buffer) {
+    public void readRaw(FriendlyByteBuf buffer) {
         this.ensureWritable();
         buffer.readLongArray(this.data);
     }
@@ -354,7 +353,7 @@ public class SimpleBitStorage implements BitStorage {
     }
 
     /** Read-only wire access, without exposing the backing array to callers. */
-    public void writeRaw(net.minecraft.network.FriendlyByteBuf buffer) {
+    public void writeRaw(FriendlyByteBuf buffer) {
         buffer.writeLongArray(this.data);
     }
 

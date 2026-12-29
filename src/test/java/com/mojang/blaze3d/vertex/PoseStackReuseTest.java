@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
-
 import org.junit.jupiter.api.Test;
 
 class PoseStackReuseTest {

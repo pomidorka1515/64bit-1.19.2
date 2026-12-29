@@ -3,22 +3,24 @@ package net.minecraft.world.level.levelgen.structure.placement;
 import com.mojang.datafixers.Products;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.WorldgenPlacementCodecs;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
-
-import java.util.Optional;
+import net.minecraft.world.level.levelgen.synth.WorldgenCoordinate;
 
 public abstract class StructurePlacement {
     public static final Codec<StructurePlacement> CODEC = Registry.STRUCTURE_PLACEMENT_TYPE.byNameCodec().dispatch(StructurePlacement::type, StructurePlacementType::codec);
@@ -32,7 +34,7 @@ public abstract class StructurePlacement {
     protected static <S extends StructurePlacement> Products.P5<RecordCodecBuilder.Mu<S>, Vec3i, StructurePlacement.FrequencyReductionMethod, Float, Integer, Optional<StructurePlacement.ExclusionZone>> placementCodec(
             RecordCodecBuilder.Instance<S> p_227042_) {
         return p_227042_.group(
-                net.minecraft.world.level.levelgen.WorldgenPlacementCodecs.optionalField(Vec3i.offsetCodec(16), "locate_offset", Vec3i.ZERO).forGetter(StructurePlacement::locateOffset),
+                WorldgenPlacementCodecs.optionalField(Vec3i.offsetCodec(16), "locate_offset", Vec3i.ZERO).forGetter(StructurePlacement::locateOffset),
                 StructurePlacement.FrequencyReductionMethod.CODEC.optionalFieldOf("frequency_reduction_method", StructurePlacement.FrequencyReductionMethod.DEFAULT).forGetter(StructurePlacement::frequencyReductionMethod),
                 Codec.floatRange(0.0F, 1.0F).optionalFieldOf("frequency", 1.0F).forGetter(StructurePlacement::frequency),
                 ExtraCodecs.NON_NEGATIVE_INT.fieldOf("salt").forGetter(StructurePlacement::salt),
@@ -69,26 +71,26 @@ public abstract class StructurePlacement {
 
     /** Signed-long adapter; exclusion probes may cross into full-width coordinates. */
     public boolean isStructureChunk(ChunkGenerator pGenerator, RandomState pRandomState, long pSeed, long pX, long pZ) {
-        return isStructureChunk(pGenerator, pRandomState, pSeed, net.minecraft.core.Int1088.fromLong(pX), net.minecraft.core.Int1088.fromLong(pZ));
+        return isStructureChunk(pGenerator, pRandomState, pSeed, Int1088.fromLong(pX), Int1088.fromLong(pZ));
     }
 
     protected abstract boolean isPlacementChunk(ChunkGenerator pGenerator, RandomState pRandomState, long pSeed, long pX, long pZ);
 
-    public boolean isStructureChunk(ChunkGenerator generator, RandomState random, long seed, net.minecraft.core.Int1088 x, net.minecraft.core.Int1088 z) {
+    public boolean isStructureChunk(ChunkGenerator generator, RandomState random, long seed, Int1088 x, Int1088 z) {
         if (!isPlacementChunk(generator, random, seed, x, z)) return false;
-        long sx = net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(x);
-        long sz = net.minecraft.world.level.levelgen.synth.WorldgenCoordinate.seedCoordinate(z);
+        long sx = WorldgenCoordinate.seedCoordinate(x);
+        long sz = WorldgenCoordinate.seedCoordinate(z);
         if (this.frequency < 1.0F && !this.frequencyReductionMethod.shouldGenerate(seed, this.salt, sx, sz, this.frequency)) return false;
         if (this.exclusionZone.isPresent()) {
             ExclusionZone zone = this.exclusionZone.get();
             for (int dx = -zone.chunkCount(); dx <= zone.chunkCount(); ++dx)
                 for (int dz = -zone.chunkCount(); dz <= zone.chunkCount(); ++dz)
-                    if (zone.otherSet().value().placement().isStructureChunk(generator, random, seed, net.minecraft.world.level.WorldBounds.addChunkOffset(x, dx), net.minecraft.world.level.WorldBounds.addChunkOffset(z, dz))) return false;
+                    if (zone.otherSet().value().placement().isStructureChunk(generator, random, seed, WorldBounds.addChunkOffset(x, dx), WorldBounds.addChunkOffset(z, dz))) return false;
         }
         return true;
     }
 
-    protected boolean isPlacementChunk(ChunkGenerator generator, RandomState random, long seed, net.minecraft.core.Int1088 x, net.minecraft.core.Int1088 z) {
+    protected boolean isPlacementChunk(ChunkGenerator generator, RandomState random, long seed, Int1088 x, Int1088 z) {
         // Concentric rings are finite and remain centered at the original origin.
         return x.fitsLong() && z.fitsLong() && isPlacementChunk(generator, random, seed, x.lowLimb(), z.lowLimb());
     }

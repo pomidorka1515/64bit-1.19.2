@@ -1,20 +1,22 @@
 package net.minecraft.core;
 
 import static net.minecraft.core.Int1088Test.*;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.jupiter.api.Test;
-
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
 import java.math.BigInteger;
+import java.util.Arrays;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
 
 class Int1088HotPathTest {
     private static volatile Int1088 sink;
 
     @Test
     void warmedTwoLimbArithmeticDoesNotAllocatePerOperation() {
-        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
-        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
         bean.setThreadAllocatedMemoryEnabled(true);
         Int1088 base = Int1088.ONE.shiftLeftSaturated(90);
         for (int i = 0; i < 100_000; ++i) pairOperations(base);
@@ -101,7 +103,7 @@ class Int1088HotPathTest {
                 long[] words = new long[Int1088.LIMBS + 2];
                 added.copyFixed(words, 2);
                 assertSame(added, Int1088.fromLimbs(words, 2, Int1088.LIMBS));
-                java.util.Arrays.fill(words, 0L);
+                Arrays.fill(words, 0L);
                 exact(BigInteger.ONE.shiftLeft(bits).multiply(BigInteger.valueOf(sign)).add(BigInteger.valueOf(37)), added);
             }
         }

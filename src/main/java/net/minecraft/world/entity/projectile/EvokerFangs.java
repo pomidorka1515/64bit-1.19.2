@@ -1,5 +1,7 @@
 package net.minecraft.world.entity.projectile;
 
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -11,10 +13,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-
-import java.util.UUID;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.phys.SectorVec3;
 
 public class EvokerFangs extends Entity {
     public static final int ATTACK_DURATION = 20;
@@ -36,7 +35,7 @@ public class EvokerFangs extends Entity {
         this.warmupDelayTicks = pWarmupDelay;
         this.setOwner(pOwner);
         this.setYRot(pYRot * (180F / (float) Math.PI));
-        this.applyExactPosition(net.minecraft.world.phys.SectorVec3.fromApproximate(pX, pY, pZ));
+        this.applyExactPosition(SectorVec3.fromApproximate(pX, pY, pZ));
     }
 
     protected void defineSynchedData() {}

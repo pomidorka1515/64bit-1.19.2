@@ -6,13 +6,17 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Range;
 import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
-
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Int1088;
 import net.minecraft.data.worldgen.features.EndFeatures;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
@@ -51,15 +55,8 @@ import net.minecraft.world.level.levelgen.feature.EndPodiumFeature;
 import net.minecraft.world.level.levelgen.feature.SpikeFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.phys.AABB;
-
+import net.minecraft.world.phys.SectorVec3;
 import org.slf4j.Logger;
-
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
-import java.util.function.Predicate;
-
-import javax.annotation.Nullable;
 
 public class EndDragonFight {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -407,7 +404,7 @@ public class EndDragonFight {
         this.level.getChunkAt(new BlockPos(0, 128, 0));
         EnderDragon enderdragon = EntityType.ENDER_DRAGON.create(this.level);
         enderdragon.getPhaseManager().setPhase(EnderDragonPhase.HOLDING_PATTERN);
-        enderdragon.moveTo(net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(net.minecraft.core.Int1088.ZERO, 0.0D, 128.0D, net.minecraft.core.Int1088.ZERO, 0.0D), this.level.random.nextFloat() * 360.0F, 0.0F);
+        enderdragon.moveTo(SectorVec3.fromBlockAndFraction(Int1088.ZERO, 0.0D, 128.0D, Int1088.ZERO, 0.0D), this.level.random.nextFloat() * 360.0F, 0.0F);
         this.level.addFreshEntity(enderdragon);
         this.dragonUUID = enderdragon.getUUID();
         return enderdragon;

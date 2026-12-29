@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.boss.enderdragon.phases;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
@@ -12,14 +13,13 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.EndPodiumFeature;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
-import javax.annotation.Nullable;
 
 public class DragonHoldingPatternPhase extends AbstractDragonPhaseInstance {
     private static final TargetingConditions NEW_TARGET_TARGETING = TargetingConditions.forCombat().ignoreLineOfSight();
     @Nullable private Path currentPath;
-    @Nullable private net.minecraft.world.phys.SectorVec3 targetLocation;
+    @Nullable private SectorVec3 targetLocation;
     private boolean clockwise;
 
     public DragonHoldingPatternPhase(EnderDragon pDragon) {
@@ -47,7 +47,7 @@ public class DragonHoldingPatternPhase extends AbstractDragonPhaseInstance {
         return this.targetLocation == null ? null : this.targetLocation.toExactVec3();
     }
 
-    public net.minecraft.world.phys.SectorVec3 getExactFlyTargetLocation() {
+    public SectorVec3 getExactFlyTargetLocation() {
         return this.targetLocation;
     }
 
@@ -61,7 +61,7 @@ public class DragonHoldingPatternPhase extends AbstractDragonPhaseInstance {
             }
 
             double d0 = 64.0D;
-            Player player = this.dragon.level.getNearestPlayer(NEW_TARGET_TARGETING, this.dragon, net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.0D, blockpos.getY(), blockpos.getZ(), 0.0D));
+            Player player = this.dragon.level.getNearestPlayer(NEW_TARGET_TARGETING, this.dragon, SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.0D, blockpos.getY(), blockpos.getZ(), 0.0D));
             if (player != null) {
                 d0 = blockpos.distToCenterSqr(player.sectorPosition()) / 512.0D;
             }
@@ -121,7 +121,7 @@ public class DragonHoldingPatternPhase extends AbstractDragonPhaseInstance {
                 d2 = (double) ((float) vec3i.getY() + this.dragon.getRandom().nextFloat() * 20.0F);
             } while (d2 < (double) vec3i.getY());
 
-            this.targetLocation = net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(vec3i.getX(), 0.0D, d2, vec3i.getZ(), 0.0D);
+            this.targetLocation = SectorVec3.fromBlockAndFraction(vec3i.getX(), 0.0D, d2, vec3i.getZ(), 0.0D);
         }
     }
 

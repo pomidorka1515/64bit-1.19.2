@@ -1,8 +1,7 @@
 package net.minecraft.world.level.levelgen;
 
-import net.minecraft.core.Int1088;
-
 import java.util.Arrays;
+import net.minecraft.core.Int1088;
 
 /** Chunk-owned, append-only cache. Probes borrow limb storage; entries own their keys. */
 final class PreliminarySurfaceLevelCache {
@@ -19,7 +18,8 @@ final class PreliminarySurfaceLevelCache {
     }
 
     void put(Column column, int value) {
-        if ((this.size + 1) * 4 >= this.keys.length * 3) grow();
+        if ((this.size + 1) * 4 >= this.keys.length * 3)
+            grow();
         int slot = find(column);
         if (this.keys[slot] == null) {
             long[] key = Arrays.copyOf(column.x, column.xLength + column.zLength);
@@ -38,7 +38,8 @@ final class PreliminarySurfaceLevelCache {
             if (this.xLengths[slot] == column.xLength
                     && key.length == column.xLength + column.zLength
                     && Arrays.equals(key, 0, column.xLength, column.x, 0, column.xLength)
-                    && Arrays.equals(key, column.xLength, key.length, column.z, 0, column.zLength)) return slot;
+                    && Arrays.equals(key, column.xLength, key.length, column.z, 0, column.zLength))
+                return slot;
             slot = (slot + 1) & (this.keys.length - 1);
         }
         return slot;
@@ -62,7 +63,8 @@ final class PreliminarySurfaceLevelCache {
         this.xLengths = new byte[this.keys.length];
         for (int i = 0; i < oldKeys.length; ++i) {
             long[] key = oldKeys[i];
-            if (key == null) continue;
+            if (key == null)
+                continue;
             int xl = oldLengths[i];
             int slot = hash(key, xl, key, xl, key.length - xl) & (this.keys.length - 1);
             while (this.keys[slot] != null) slot = (slot + 1) & (this.keys.length - 1);

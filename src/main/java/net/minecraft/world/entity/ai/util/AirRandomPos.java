@@ -1,20 +1,20 @@
 package net.minecraft.world.entity.ai.util;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
-import javax.annotation.Nullable;
 
 public class AirRandomPos {
     @Nullable
     public static Vec3 getPosTowards(PathfinderMob pMob, int pRadius, int pYRange, int pY, Vec3 pVectorPosition, double pAmplifier) {
-        net.minecraft.world.phys.SectorVec3 result = getSectorPosTowards(pMob, pRadius, pYRange, pY, net.minecraft.world.phys.SectorVec3.fromApproximate(pVectorPosition), pAmplifier);
+        SectorVec3 result = getSectorPosTowards(pMob, pRadius, pYRange, pY, SectorVec3.fromApproximate(pVectorPosition), pAmplifier);
         return result == null ? null : result.toExactVec3();
     }
 
     @Nullable
-    public static net.minecraft.world.phys.SectorVec3 getSectorPosTowards(PathfinderMob pMob, int pRadius, int pYRange, int pY, net.minecraft.world.phys.SectorVec3 target, double pAmplifier) {
+    public static SectorVec3 getSectorPosTowards(PathfinderMob pMob, int pRadius, int pYRange, int pY, SectorVec3 target, double pAmplifier) {
         Vec3 vec3 = target.relativeTo(pMob.sectorPosition());
         boolean flag = GoalUtils.mobRestricted(pMob, pRadius);
         return RandomPos.generateRandomSectorPos(

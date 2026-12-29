@@ -14,6 +14,7 @@ import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -68,8 +69,8 @@ public class HoneyBlock extends HalfTransparentBlock {
         } else if (pEntity.getDeltaMovement().y >= -0.08D) {
             return false;
         } else {
-            double d0 = Math.abs(net.minecraft.world.level.WorldBounds.signedDifference(pPos.getX(), pEntity.sectorPosition().blockX()) + 0.5D - pEntity.sectorPosition().subX());
-            double d1 = Math.abs(net.minecraft.world.level.WorldBounds.signedDifference(pPos.getZ(), pEntity.sectorPosition().blockZ()) + 0.5D - pEntity.sectorPosition().subZ());
+            double d0 = Math.abs(WorldBounds.signedDifference(pPos.getX(), pEntity.sectorPosition().blockX()) + 0.5D - pEntity.sectorPosition().subX());
+            double d1 = Math.abs(WorldBounds.signedDifference(pPos.getZ(), pEntity.sectorPosition().blockZ()) + 0.5D - pEntity.sectorPosition().subZ());
             double d2 = 0.4375D + (double) (pEntity.getBbWidth() / 2.0F);
             return d0 + 1.0E-7D > d2 || d1 + 1.0E-7D > d2;
         }

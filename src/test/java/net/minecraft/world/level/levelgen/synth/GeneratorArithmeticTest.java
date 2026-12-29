@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
-
 import org.junit.jupiter.api.Test;
 
 class GeneratorArithmeticTest {

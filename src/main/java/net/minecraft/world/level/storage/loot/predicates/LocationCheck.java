@@ -3,12 +3,14 @@ package net.minecraft.world.level.storage.loot.predicates;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
-
 import net.minecraft.advancements.critereon.LocationPredicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.ExactVec3;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 
 public class LocationCheck implements LootItemCondition {
@@ -29,9 +31,9 @@ public class LocationCheck implements LootItemCondition {
         if (vec3 == null) {
             return false;
         }
-        var origin = net.minecraft.world.phys.ExactVec3.position(vec3);
+        var origin = ExactVec3.position(vec3);
         var position =
-                net.minecraft.world.phys.SectorVec3.fromBlockAndFraction(origin.blockX().addSaturated(this.offset.getX()), origin.subX(), origin.y() + this.offset.getY(), origin.blockZ().addSaturated(this.offset.getZ()), origin.subZ());
+                SectorVec3.fromBlockAndFraction(origin.blockX().addSaturated(this.offset.getX()), origin.subX(), origin.y() + this.offset.getY(), origin.blockZ().addSaturated(this.offset.getZ()), origin.subZ());
         return this.predicate.matches(p_81731_.getLevel(), position);
     }
 
@@ -50,7 +52,7 @@ public class LocationCheck implements LootItemCondition {
     public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<LocationCheck> {
         public void serialize(JsonObject p_81749_, LocationCheck p_81750_, JsonSerializationContext p_81751_) {
             p_81749_.add("predicate", p_81750_.predicate.serializeToJson());
-            if (!p_81750_.offset.getX().equals(net.minecraft.core.Int1088.ZERO)) {
+            if (!p_81750_.offset.getX().equals(Int1088.ZERO)) {
                 p_81749_.addProperty("offsetX", localOffset(p_81750_.offset.getX()));
             }
 
@@ -58,15 +60,15 @@ public class LocationCheck implements LootItemCondition {
                 p_81749_.addProperty("offsetY", p_81750_.offset.getY());
             }
 
-            if (!p_81750_.offset.getZ().equals(net.minecraft.core.Int1088.ZERO)) {
+            if (!p_81750_.offset.getZ().equals(Int1088.ZERO)) {
                 p_81749_.addProperty("offsetZ", localOffset(p_81750_.offset.getZ()));
             }
         }
 
-        private static int localOffset(net.minecraft.core.Int1088 value) {
+        private static int localOffset(Int1088 value) {
             if (!value.fitsLong()) throw new ArithmeticException("Offset does not fit int");
             int local = Math.toIntExact(value.lowLimb());
-            if (!value.equals(net.minecraft.core.Int1088.fromLong(local))) {
+            if (!value.equals(Int1088.fromLong(local))) {
                 throw new IllegalArgumentException("Loot location offset exceeds signed int range");
             }
             return local;

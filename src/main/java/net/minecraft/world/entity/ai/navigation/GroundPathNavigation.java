@@ -12,6 +12,7 @@ import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
+import net.minecraft.world.phys.SectorVec3;
 
 public class GroundPathNavigation extends PathNavigation {
     private boolean avoidSun;
@@ -31,7 +32,7 @@ public class GroundPathNavigation extends PathNavigation {
     }
 
     @Override
-    protected net.minecraft.world.phys.SectorVec3 getTempMobSectorPos() {
+    protected SectorVec3 getTempMobSectorPos() {
         return this.mob.sectorPosition().withY((double) this.getSurfaceY());
     }
 

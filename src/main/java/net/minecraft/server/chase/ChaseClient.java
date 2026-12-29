@@ -2,22 +2,6 @@ package net.minecraft.server.chase;
 
 import com.google.common.base.Charsets;
 import com.mojang.logging.LogUtils;
-
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.commands.ChaseCommand;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec2;
-import net.minecraft.world.phys.Vec3;
-
-import org.apache.commons.io.IOUtils;
-import org.slf4j.Logger;
-
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -28,8 +12,21 @@ import java.util.Locale;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.Scanner;
-
 import javax.annotation.Nullable;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.commands.ChaseCommand;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.SectorVec3;
+import net.minecraft.world.phys.Vec2;
+import net.minecraft.world.phys.Vec3;
+import org.apache.commons.io.IOUtils;
+import org.slf4j.Logger;
 
 public class ChaseClient {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -160,7 +157,7 @@ public class ChaseClient {
             String z = p_196004_.next();
             float f3 = p_196004_.nextFloat();
             float f4 = p_196004_.nextFloat();
-            return Optional.of(new ChaseClient.TeleportTarget(resourcekey, net.minecraft.world.phys.SectorVec3.fromDecimal(x, y, z).toExactVec3(), new Vec2(f4, f3)));
+            return Optional.of(new ChaseClient.TeleportTarget(resourcekey, SectorVec3.fromDecimal(x, y, z).toExactVec3(), new Vec2(f4, f3)));
         }
     }
 

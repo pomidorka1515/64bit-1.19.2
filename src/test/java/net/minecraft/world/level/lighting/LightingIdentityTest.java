@@ -2,17 +2,15 @@ package net.minecraft.world.level.lighting;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Int1088;
-import net.minecraft.core.SectionPos;
-import net.minecraft.world.level.chunk.DataLayer;
-
-import org.junit.jupiter.api.Test;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
+import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.chunk.DataLayer;
+import org.junit.jupiter.api.Test;
 
 class LightingIdentityTest {
     private static List<BlockPos> positions() {
@@ -41,8 +39,10 @@ class LightingIdentityTest {
         assertEquals(positions.size(), graph.getQueueSize());
         List<BlockPos> expected = new ArrayList<>();
         for (int i = 0; i < positions.size(); ++i) {
-            if (i % 3 == 0) graph.removeFromQueue(positions.get(i));
-            else expected.add(positions.get(i));
+            if (i % 3 == 0)
+                graph.removeFromQueue(positions.get(i));
+            else
+                expected.add(positions.get(i));
         }
         for (int i = 0; i < positions.size(); i += 3) {
             graph.enqueue(positions.get(i));

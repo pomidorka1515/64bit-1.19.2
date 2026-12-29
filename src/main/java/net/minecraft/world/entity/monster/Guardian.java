@@ -1,5 +1,8 @@
 package net.minecraft.world.entity.monster;
 
+import java.util.EnumSet;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -39,12 +42,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.EnumSet;
-import java.util.function.Predicate;
-
-import javax.annotation.Nullable;
 
 public class Guardian extends Monster {
     protected static final int ATTACK_TIME = 80;
@@ -456,8 +455,8 @@ public class Guardian extends Monster {
                 double d7 = Math.sin((double) (this.guardian.tickCount + this.guardian.getId()) * 0.75D) * 0.05D;
                 this.guardian.setDeltaMovement(this.guardian.getDeltaMovement().add(d4 * d5, d7 * (d6 + d5) * 0.25D + (double) f2 * d2 * 0.1D, d4 * d6));
                 LookControl lookcontrol = this.guardian.getLookControl();
-                net.minecraft.world.phys.SectorVec3 target = this.guardian.sectorPosition().withY(this.guardian.getEyeY()).add(d1 * 2.0D, d2 / d0, d3 * 2.0D);
-                net.minecraft.world.phys.SectorVec3 previous = lookcontrol.isLookingAtTarget() ? lookcontrol.getExactWantedPosition() : target;
+                SectorVec3 target = this.guardian.sectorPosition().withY(this.guardian.getEyeY()).add(d1 * 2.0D, d2 / d0, d3 * 2.0D);
+                SectorVec3 previous = lookcontrol.isLookingAtTarget() ? lookcontrol.getExactWantedPosition() : target;
                 lookcontrol.setLookAtExact(previous.lerpTo(target, 0.125D), 10.0F, 40.0F);
                 this.guardian.setMoving(true);
             } else {

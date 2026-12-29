@@ -5,13 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 import com.mojang.math.Matrix4f;
-
+import com.mojang.math.Vector3f;
+import java.util.Random;
 import net.minecraft.client.Camera;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.phys.SectorVec3;
-
 import org.junit.jupiter.api.Test;
 
 class RenderSectionBoundsTest {
@@ -41,7 +41,7 @@ class RenderSectionBoundsTest {
             Frustum first = prepare(camera);
             BlockPos[] positions = new BlockPos[257];
             Frustum.SectionBounds[] bounds = new Frustum.SectionBounds[positions.length];
-            java.util.Random random = new java.util.Random(1234);
+            Random random = new Random(1234);
             for (int i = 0; i < bounds.length; ++i) {
                 positions[i] = new BlockPos(base.addSaturated(Int1088.fromLong(random.nextInt(16384) - 8192)), random.nextInt(2048) - 1024, base.addSaturated(Int1088.fromLong(random.nextInt(16384) - 8192)));
                 bounds[i] = first.createSectionBounds(positions[i]);
@@ -55,8 +55,10 @@ class RenderSectionBoundsTest {
                     assertEquals(next.isRenderSectionVisible(positions[i]), next.isRenderSectionVisible(bounds[i]), "movement=" + movement + " section=" + i);
                     assertEquals(next.isRenderSectionVisible(positions[i]), copy.isRenderSectionVisible(bounds[i]));
                 }
-                if (movement == 1) assertSame(origin, camera.getFrustumOrigin(camera.position));
-                if (movement == 4097) assertNotSame(origin, camera.getFrustumOrigin(camera.position));
+                if (movement == 1)
+                    assertSame(origin, camera.getFrustumOrigin(camera.position));
+                if (movement == 4097)
+                    assertNotSame(origin, camera.getFrustumOrigin(camera.position));
             }
         }
     }
@@ -69,7 +71,7 @@ class RenderSectionBoundsTest {
         Frustum initial = prepare(camera);
         BlockPos[] positions = new BlockPos[8192];
         Frustum.SectionBounds[] bounds = new Frustum.SectionBounds[positions.length];
-        java.util.Random random = new java.util.Random(89743);
+        Random random = new Random(89743);
         for (int i = 0; i < bounds.length; ++i) {
             positions[i] = new BlockPos(base.add(Int1088.fromLong(random.nextInt(2048) - 1024)), random.nextInt(1024) - 512, base.add(Int1088.fromLong(random.nextInt(2048) - 1024)));
             bounds[i] = initial.createSectionBounds(positions[i]);
@@ -77,8 +79,8 @@ class RenderSectionBoundsTest {
         for (int frame = 0; frame < 32; ++frame) {
             Matrix4f view = new Matrix4f();
             view.setIdentity();
-            view.multiply(com.mojang.math.Vector3f.YP.rotationDegrees(frame * 13));
-            view.multiply(com.mojang.math.Vector3f.XP.rotationDegrees(frame * 7));
+            view.multiply(Vector3f.YP.rotationDegrees(frame * 13));
+            view.multiply(Vector3f.XP.rotationDegrees(frame * 7));
             Frustum frustum = new Frustum(view, Matrix4f.createScaleMatrix(0.002F, 0.003F, 0.004F));
             camera.position = SectorVec3.fromBlockAndFraction(base.add(Int1088.fromLong(frame * 17)), frame / 32.0, 128.5, base, 0.75);
             frustum.prepare(camera);

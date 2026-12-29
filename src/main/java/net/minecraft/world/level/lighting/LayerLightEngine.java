@@ -1,5 +1,7 @@
 package net.minecraft.world.level.lighting;
 
+import java.util.Arrays;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
@@ -14,10 +16,7 @@ import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LightChunkGetter;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
 import org.apache.commons.lang3.mutable.MutableInt;
-
-import javax.annotation.Nullable;
 
 public abstract class LayerLightEngine<M extends DataLayerStorageMap<M>, S extends LayerLightSectionStorage<M>> extends DynamicGraphMinFixedPoint<BlockPos> implements LayerLightEventListener {
     private static final Direction[] DIRECTIONS = Direction.values();
@@ -183,9 +182,9 @@ public abstract class LayerLightEngine<M extends DataLayerStorageMap<M>, S exten
             this.cacheChunks = false;
             this.state0 = null;
             this.state1 = null;
-            java.util.Arrays.fill(this.chunks, null);
-            java.util.Arrays.fill(this.chunkX, null);
-            java.util.Arrays.fill(this.chunkZ, null);
+            Arrays.fill(this.chunks, null);
+            Arrays.fill(this.chunkX, null);
+            Arrays.fill(this.chunkZ, null);
         }
     }
 

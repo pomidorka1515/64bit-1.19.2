@@ -1,11 +1,11 @@
 package net.minecraft.client.multiplayer;
 
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Int1088Math;
 import net.minecraft.core.SectionPos;
-
-import java.lang.management.ManagementFactory;
 
 /** CPU/allocation probe, not an FPS benchmark. Run on Java 17 with the main runtime classpath. */
 public final class ChunkArrivalPerfProbe {
@@ -13,7 +13,7 @@ public final class ChunkArrivalPerfProbe {
     private static final int COUNT = 200000;
 
     public static void main(String[] args) {
-        var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
         long thread = Thread.currentThread().getId();
         for (int bit : new int[] {0, 127, 512, 1024}) {
             Int1088 base = bit == 0 ? Int1088.ZERO : Int1088.ONE.shiftLeftSaturated(bit);
@@ -30,7 +30,8 @@ public final class ChunkArrivalPerfProbe {
             int residue = ClientChunkCache.storageModulo(base, 65);
             for (int round = 0; round < 6; ++round) {
                 for (String task : new String[] {"contains-old", "contains-new", "modulo-old", "modulo-new", "copy", "sum"}) {
-                    if (args.length > 0 && args[0].equals("--baseline") && task.equals("modulo-new")) continue;
+                    if (args.length > 0 && args[0].equals("--baseline") && task.equals("modulo-new"))
+                        continue;
                     long checksum = 0;
                     long[] a = new long[Int1088.LIMBS], b = new long[Int1088.LIMBS], out = new long[Int1088.LIMBS];
                     base.copyFixed(a, 0);

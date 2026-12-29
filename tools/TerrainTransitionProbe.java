@@ -1,25 +1,29 @@
 package net.minecraft.world.level.levelgen;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.math.BigInteger;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.BitSet;
+import java.util.Locale;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
 import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.synth.*;
-
-import java.math.BigInteger;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.Locale;
 
 /** Read-only seed-zero density probe; all horizontal inputs remain exact integers. */
 public final class TerrainTransitionProbe {
     private static boolean endDimension;
 
     /** Reuse one NoiseChunk for a full 16-column scan strip. */
-    private static java.util.BitSet[] solidStrip(RandomState state, long origin, long other, boolean alongX) {
+    private static BitSet[] solidStrip(RandomState state, long origin, long other, boolean alongX) {
         var settings = BuiltinRegistries.NOISE_GENERATOR_SETTINGS.getOrThrow(endDimension ? NoiseGeneratorSettings.END : NoiseGeneratorSettings.OVERWORLD);
         int w = settings.noiseSettings().getCellWidth(), h = settings.noiseSettings().getCellHeight();
         int min = settings.noiseSettings().minY(), countY = settings.noiseSettings().height() / h;
@@ -35,13 +39,11 @@ public final class TerrainTransitionProbe {
                         settings.noiseSettings(),
                         DensityFunctions.BeardifierMarker.INSTANCE,
                         settings,
-                        (px, py, pz) ->
-                                endDimension
-                                        ? new Aquifer.FluidStatus(settings.seaLevel(), settings.defaultFluid())
-                                        : py < -54 ? new Aquifer.FluidStatus(-54, Blocks.LAVA.defaultBlockState()) : new Aquifer.FluidStatus(63, Blocks.WATER.defaultBlockState()),
+                        (px, py, pz) -> endDimension ? new Aquifer.FluidStatus(settings.seaLevel(), settings.defaultFluid()) : py < -54 ? new Aquifer.FluidStatus(-54, Blocks.LAVA.defaultBlockState())
+                                                                                                                                        : new Aquifer.FluidStatus(63, Blocks.WATER.defaultBlockState()),
                         Blender.empty());
-        var result = new java.util.BitSet[16];
-        for (int i = 0; i < 16; i++) result[i] = new java.util.BitSet(384);
+        var result = new BitSet[16];
+        for (int i = 0; i < 16; i++) result[i] = new BitSet(384);
         chunk.initializeForFirstCellX();
         int lastX = alongX ? 16 / w - 1 : fixed / w;
         for (int cx = 0; cx <= lastX; cx++) {
@@ -58,15 +60,18 @@ public final class TerrainTransitionProbe {
                                 for (int dz = alongX ? fixed % w : 0; dz <= (alongX ? fixed % w : w - 1); dz++) {
                                     chunk.updateForZ(oz + cz * w + dz, dz / (double) w);
                                     var block = chunk.getInterpolatedState();
-                                    if (block == null) block = settings.defaultBlock();
-                                    if (!block.isAir() && block.getFluidState().isEmpty()) result[alongX ? cx * w + dx : cz * w + dz].set(y + 64);
+                                    if (block == null)
+                                        block = settings.defaultBlock();
+                                    if (!block.isAir() && block.getFluidState().isEmpty())
+                                        result[alongX ? cx * w + dx : cz * w + dz].set(y + 64);
                                 }
                             }
                         }
                     }
                 }
             }
-            if (cx < lastX) chunk.swapSlices();
+            if (cx < lastX)
+                chunk.swapSlices();
         }
         chunk.stopInterpolation();
         return result;
@@ -85,7 +90,7 @@ public final class TerrainTransitionProbe {
         return solidColumn(state, x, z).length() - 65;
     }
 
-    private static java.util.BitSet solidColumn(RandomState state, BigInteger x, BigInteger z) {
+    private static BitSet solidColumn(RandomState state, BigInteger x, BigInteger z) {
         var settings = BuiltinRegistries.NOISE_GENERATOR_SETTINGS.getOrThrow(endDimension ? NoiseGeneratorSettings.END : NoiseGeneratorSettings.OVERWORLD);
         int width = settings.noiseSettings().getCellWidth();
         int height = settings.noiseSettings().getCellHeight();
@@ -101,26 +106,27 @@ public final class TerrainTransitionProbe {
                         settings.noiseSettings(),
                         DensityFunctions.BeardifierMarker.INSTANCE,
                         settings,
-                        (px, py, pz) ->
-                                endDimension
-                                        ? new Aquifer.FluidStatus(settings.seaLevel(), settings.defaultFluid())
-                                        : py < -54 ? new Aquifer.FluidStatus(-54, Blocks.LAVA.defaultBlockState()) : new Aquifer.FluidStatus(63, Blocks.WATER.defaultBlockState()),
+                        (px, py, pz) -> endDimension ? new Aquifer.FluidStatus(settings.seaLevel(), settings.defaultFluid()) : py < -54 ? new Aquifer.FluidStatus(-54, Blocks.LAVA.defaultBlockState())
+                                                                                                                                        : new Aquifer.FluidStatus(63, Blocks.WATER.defaultBlockState()),
                         Blender.empty());
         int lx = x.subtract(ox).intValueExact(), lz = z.subtract(oz).intValueExact();
         chunk.initializeForFirstCellX();
         for (int cell = 0; cell <= lx / width; cell++) {
             chunk.advanceCellX(cell);
-            if (cell < lx / width) chunk.swapSlices();
+            if (cell < lx / width)
+                chunk.swapSlices();
         }
-        var solids = new java.util.BitSet(384);
+        var solids = new BitSet(384);
         for (int y = maxY; y >= minY; y--) {
             chunk.selectCellYZ((y - minY) / height, lz / width);
             chunk.updateForY(y, Math.floorMod(y, height) / (double) height);
             chunk.updateForX(Int1088.parseDecimal(x.toString()), (lx % width) / (double) width);
             chunk.updateForZ(Int1088.parseDecimal(z.toString()), (lz % width) / (double) width);
             var block = chunk.getInterpolatedState();
-            if (block == null) block = settings.defaultBlock();
-            if (!block.isAir() && block.getFluidState().isEmpty()) solids.set(y + 64);
+            if (block == null)
+                block = settings.defaultBlock();
+            if (!block.isAir() && block.getFluidState().isEmpty())
+                solids.set(y + 64);
         }
         chunk.stopInterpolation();
         return solids;
@@ -128,8 +134,8 @@ public final class TerrainTransitionProbe {
 
     public static void main(String[] args) {
         Locale.setDefault(Locale.ROOT);
-        net.minecraft.SharedConstants.tryDetectVersion();
-        net.minecraft.server.Bootstrap.bootStrap();
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
         GeneratorMode mode =
                 switch (args.length > 0 ? args[0] : "64bit-stable-shifts") {
                     case "ordinary", "64bit" -> GeneratorMode.BIT_64;
@@ -147,7 +153,8 @@ public final class TerrainTransitionProbe {
                     for (boolean axis : new boolean[] {true, false}) {
                         var strip = solidStrip(state, Math.floorDiv(x, 16) * 16, 64, axis)[Math.floorMod(x, 16)];
                         var column = solidColumn(state, BigInteger.valueOf(axis ? x : 64), BigInteger.valueOf(axis ? 64 : x));
-                        if (!strip.equals(column)) throw new AssertionError("Strip/column mismatch x=" + x + " axis=" + axis);
+                        if (!strip.equals(column))
+                            throw new AssertionError("Strip/column mismatch x=" + x + " axis=" + axis);
                     }
                 }
                 System.out.println("Strip/independent-column checks passed");
@@ -159,10 +166,13 @@ public final class TerrainTransitionProbe {
                     System.out.println("| --- | ---: | --- | ---: | ---: | ---: | --- | ---: | --- |");
                     for (String line : Files.readAllLines(Path.of(args[2]))) {
                         line = line.replaceAll("\\u001B\\[[0-9;]*m", "");
-                        if (line.contains("[STDOUT]: |")) line = line.substring(line.indexOf("|"));
-                        if (!line.startsWith("| ") || line.contains("---")) continue;
+                        if (line.contains("[STDOUT]: |"))
+                            line = line.substring(line.indexOf("|"));
+                        if (!line.startsWith("| ") || line.contains("---"))
+                            continue;
                         String[] cols = line.split("\\|");
-                        if (cols.length != 7 || !cols[3].trim().matches("[0-9,]+")) continue;
+                        if (cols.length != 7 || !cols[3].trim().matches("[0-9,]+"))
+                            continue;
                         String name = cols[1].trim();
                         for (int axis = 0; axis < 2; axis++)
                             for (int sign : new int[] {1, -1}) {
@@ -170,11 +180,11 @@ public final class TerrainTransitionProbe {
                                 long magnitude = Math.abs(reference);
                                 long start = magnitude - 32, end = magnitude + 256;
                                 long other = 64;
-                                java.util.BitSet previous = null;
+                                BitSet previous = null;
                                 int previousTop = -65, bestChanged = -1, bestScore = -1, bestBefore = 0, bestAfter = 0;
                                 long bestAt = 0;
                                 long cachedOrigin = Long.MIN_VALUE;
-                                java.util.BitSet[] strip = null;
+                                BitSet[] strip = null;
                                 for (long n = start; n <= end; n++) {
                                     long along = sign * n, origin = Math.floorDiv(along, 16) * 16;
                                     if (origin != cachedOrigin) {
@@ -184,7 +194,7 @@ public final class TerrainTransitionProbe {
                                     var solid = strip[Math.floorMod(along, 16)];
                                     int top = solid.length() - 65;
                                     if (previous != null) {
-                                        var difference = (java.util.BitSet) solid.clone();
+                                        var difference = (BitSet) solid.clone();
                                         difference.xor(previous);
                                         int changed = difference.cardinality();
                                         int score = Math.max(changed, Math.abs(top - previousTop));
@@ -215,8 +225,8 @@ public final class TerrainTransitionProbe {
                                 System.out.flush();
                             }
                     }
-                } catch (java.io.IOException e) {
-                    throw new java.io.UncheckedIOException(e);
+                } catch (IOException e) {
+                    throw new UncheckedIOException(e);
                 }
                 return;
             }
@@ -225,10 +235,12 @@ public final class TerrainTransitionProbe {
                 BigInteger start = new BigInteger(args[1]), end = new BigInteger(args[5]);
                 int cutoff = Integer.parseInt(args[4]);
                 int direction = end.compareTo(start);
-                if (direction == 0) throw new IllegalArgumentException("Empty scan");
+                if (direction == 0)
+                    throw new IllegalArgumentException("Empty scan");
                 BigInteger step = BigInteger.valueOf(direction);
                 int previous = highestSolid(state, start, z);
-                if (previous < cutoff) throw new IllegalArgumentException("Start already below cutoff: " + previous);
+                if (previous < cutoff)
+                    throw new IllegalArgumentException("Start already below cutoff: " + previous);
                 for (BigInteger x = start.add(step); x.compareTo(end) * direction <= 0; x = x.add(step)) {
                     int top = highestSolid(state, x, z);
                     if (top < cutoff) {
@@ -246,8 +258,10 @@ public final class TerrainTransitionProbe {
                 DensityFunction rough = state.debugFunction(key("caves/spaghetti_roughness_function"));
                 while (hi.subtract(lo).compareTo(BigInteger.ONE) > 0) {
                     BigInteger mid = lo.add(hi).shiftRight(1);
-                    if (rough.compute(point(mid, y, z)) < 0) hi = mid;
-                    else lo = mid;
+                    if (rough.compute(point(mid, y, z)) < 0)
+                        hi = mid;
+                    else
+                        lo = mid;
                 }
                 System.out.printf("ROUGH_EDGE z=%s y=%d beforeX=%s before=%g afterX=%s after=%g%n", z, y, lo, rough.compute(point(lo, y, z)), hi, rough.compute(point(hi, y, z)));
                 return;
@@ -288,7 +302,8 @@ public final class TerrainTransitionProbe {
                     for (int offset = 0; offset <= 1024; offset++) {
                         int top = highestSolid(state, x, z.add(BigInteger.valueOf(offset)));
                         if (top != previous) {
-                            if (offset > 0) System.out.printf("TOP x=%s z=%s..%s y=%d%n", x, z.add(BigInteger.valueOf(start)), z.add(BigInteger.valueOf(offset - 1)), previous);
+                            if (offset > 0)
+                                System.out.printf("TOP x=%s z=%s..%s y=%d%n", x, z.add(BigInteger.valueOf(start)), z.add(BigInteger.valueOf(offset - 1)), previous);
                             start = offset;
                             previous = top;
                         }
@@ -307,14 +322,20 @@ public final class TerrainTransitionProbe {
                             int top = highestSolid(state, x.add(BigInteger.valueOf(dx)), z.add(BigInteger.valueOf(dz)));
                             histogram[top + 65]++;
                             count++;
-                            if (top >= 200) tall++;
-                            else if (top >= 100) middle++;
-                            else if (top >= -64) low++;
-                            else empty++;
+                            if (top >= 200)
+                                tall++;
+                            else if (top >= 100)
+                                middle++;
+                            else if (top >= -64)
+                                low++;
+                            else
+                                empty++;
                         }
                     }
                     System.out.printf("REGION x=%s centerZ=%s n=%d tall=%d middle=%d low=%d empty=%d tops=", x, z, count, tall, middle, low, empty);
-                    for (int i = 0; i < histogram.length; i++) if (histogram[i] > 0) System.out.printf("%d:%d,", i - 65, histogram[i]);
+                    for (int i = 0; i < histogram.length; i++)
+                        if (histogram[i] > 0)
+                            System.out.printf("%d:%d,", i - 65, histogram[i]);
                     System.out.println();
                 }
                 return;
@@ -323,11 +344,14 @@ public final class TerrainTransitionProbe {
                 BigInteger lo = new BigInteger(args[1]), hi = new BigInteger(args[5]);
                 int cutoff = Integer.parseInt(args[4]);
                 int lowTop = highestSolid(state, lo, z), highTop = highestSolid(state, hi, z);
-                if (lowTop < cutoff || highTop >= cutoff) throw new IllegalArgumentException("Height predicate is not bracketed: " + lowTop + " -> " + highTop);
+                if (lowTop < cutoff || highTop >= cutoff)
+                    throw new IllegalArgumentException("Height predicate is not bracketed: " + lowTop + " -> " + highTop);
                 while (hi.subtract(lo).compareTo(BigInteger.ONE) > 0) {
                     BigInteger mid = lo.add(hi).shiftRight(1);
-                    if (highestSolid(state, mid, z) < cutoff) hi = mid;
-                    else lo = mid;
+                    if (highestSolid(state, mid, z) < cutoff)
+                        hi = mid;
+                    else
+                        lo = mid;
                 }
                 System.out.printf("HEIGHT_EDGE z=%s cutoff=%d beforeX=%s beforeTop=%d afterX=%s afterTop=%d%n", z, cutoff, lo, highestSolid(state, lo, z), hi, highestSolid(state, hi, z));
                 return;
@@ -340,14 +364,18 @@ public final class TerrainTransitionProbe {
                     for (int power = 0; power <= 13; power++) {
                         hi = base.add(BigInteger.TEN.pow(power));
                         double v = pillars.compute(point(hi, y, z));
-                        if (!Double.isFinite(v)) break;
+                        if (!Double.isFinite(v))
+                            break;
                         lo = hi;
                     }
-                    if (Double.isFinite(pillars.compute(point(hi, y, z)))) continue;
+                    if (Double.isFinite(pillars.compute(point(hi, y, z))))
+                        continue;
                     while (hi.subtract(lo).compareTo(BigInteger.ONE) > 0) {
                         BigInteger mid = lo.add(hi).shiftRight(1);
-                        if (!Double.isFinite(pillars.compute(point(mid, y, z)))) hi = mid;
-                        else lo = mid;
+                        if (!Double.isFinite(pillars.compute(point(mid, y, z))))
+                            hi = mid;
+                        else
+                            lo = mid;
                     }
                     System.out.printf("LOCAL_INFINITY y=%d z=%s x=%s before=%g after=%g%n", y, z, hi, pillars.compute(point(hi.subtract(BigInteger.ONE), y, z)), pillars.compute(point(hi, y, z)));
                 }
@@ -387,14 +415,14 @@ public final class TerrainTransitionProbe {
                                 settings.noiseSettings(),
                                 DensityFunctions.BeardifierMarker.INSTANCE,
                                 settings,
-                                (px, py, pz) -> py < -54 ? new Aquifer.FluidStatus(-54, Blocks.LAVA.defaultBlockState()) : new Aquifer.FluidStatus(63, Blocks.WATER.defaultBlockState()),
-                                Blender.empty());
+                                (px, py, pz) -> py < -54 ? new Aquifer.FluidStatus(-54, Blocks.LAVA.defaultBlockState()) : new Aquifer.FluidStatus(63, Blocks.WATER.defaultBlockState()), Blender.empty());
                 DensityFunction interpolated = state.router().finalDensity().mapAll(chunk::wrap);
                 chunk.initializeForFirstCellX();
                 int localX = x.subtract(originX).intValueExact(), localZ = z.subtract(originZ).intValueExact();
                 for (int cell = 0; cell <= localX / 4; cell++) {
                     chunk.advanceCellX(cell);
-                    if (cell < localX / 4) chunk.swapSlices();
+                    if (cell < localX / 4)
+                        chunk.swapSlices();
                 }
                 int lastKind = -1, start = -64;
                 String lastBlock = null;
@@ -406,24 +434,32 @@ public final class TerrainTransitionProbe {
                     double density = interpolated.compute(chunk);
                     if (blocks) {
                         var material = chunk.getInterpolatedState();
-                        if (material == null) material = settings.defaultBlock();
+                        if (material == null)
+                            material = settings.defaultBlock();
                         String name = material.toString();
                         if (!name.equals(lastBlock)) {
-                            if (lastBlock != null) System.out.printf("BLOCK y=%d..%d %s%n", start, y - 1, lastBlock);
+                            if (lastBlock != null)
+                                System.out.printf("BLOCK y=%d..%d %s%n", start, y - 1, lastBlock);
                             start = y;
                             lastBlock = name;
                         }
                         continue;
                     }
-                    int kind = Double.isNaN(density) ? 2 : density > 0 ? 1 : 0;
+                    int kind = Double.isNaN(density) ? 2 : density > 0 ? 1
+                                                                       : 0;
                     if (column) {
-                        if (kind != lastKind && lastKind != -1) System.out.printf("BAND y=%d..%d %s%n", start, y - 1, new String[] {"empty", "solid", "NaN"}[lastKind]);
-                        if (kind != lastKind) start = y;
+                        if (kind != lastKind && lastKind != -1)
+                            System.out.printf("BAND y=%d..%d %s%n", start, y - 1, new String[] {"empty", "solid", "NaN"}[lastKind]);
+                        if (kind != lastKind)
+                            start = y;
                         lastKind = kind;
-                    } else System.out.printf("INTERPOLATED y=%d density=%g%n", y, density);
+                    } else
+                        System.out.printf("INTERPOLATED y=%d density=%g%n", y, density);
                 }
-                if (blocks) System.out.printf("BLOCK y=%d..319 %s%n", start, lastBlock);
-                else if (column) System.out.printf("BAND y=%d..319 %s%n", start, new String[] {"empty", "solid", "NaN"}[lastKind]);
+                if (blocks)
+                    System.out.printf("BLOCK y=%d..319 %s%n", start, lastBlock);
+                else if (column)
+                    System.out.printf("BAND y=%d..319 %s%n", start, new String[] {"empty", "solid", "NaN"}[lastKind]);
                 chunk.stopInterpolation();
             }
         }

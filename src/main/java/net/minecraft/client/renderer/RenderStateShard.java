@@ -303,7 +303,7 @@ public abstract class RenderStateShard {
         float f1 = (float) (i % 30000L) / 30000.0F;
         Matrix4f matrix4f = Matrix4f.createTranslateMatrix(-f, f1, 0.0F);
         matrix4f.multiply(Vector3f.ZP.rotationDegrees(10.0F));
-        matrix4f.multiply(Matrix4f.createScaleMatrix(pScale, pScale, pScale));
+        matrix4f.multiplyWithScale(pScale, pScale, pScale);
         RenderSystem.setTextureMatrix(matrix4f);
     }
 

@@ -938,15 +938,15 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
     }
 
     public Matrix4f getProjectionMatrix(double pFov) {
-        PoseStack posestack = new PoseStack();
-        posestack.last().pose().setIdentity();
+        Matrix4f matrix = new Matrix4f();
+        matrix.setIdentity();
         if (this.zoom != 1.0F) {
-            posestack.translate((double) this.zoomX, (double) (-this.zoomY), 0.0D);
-            posestack.scale(this.zoom, this.zoom, 1.0F);
+            matrix.multiplyWithTranslation(this.zoomX, -this.zoomY, 0.0F);
+            matrix.multiplyWithScale(this.zoom, this.zoom, 1.0F);
         }
 
-        posestack.last().pose().multiply(Matrix4f.perspective(pFov, (float) this.minecraft.getWindow().getWidth() / (float) this.minecraft.getWindow().getHeight(), 0.05F, this.getDepthFar()));
-        return posestack.last().pose();
+        matrix.multiplyWithPerspective(pFov, (float) this.minecraft.getWindow().getWidth() / (float) this.minecraft.getWindow().getHeight(), 0.05F, this.getDepthFar());
+        return matrix;
     }
 
     public float getDepthFar() {

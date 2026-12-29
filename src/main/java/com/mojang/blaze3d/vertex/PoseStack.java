@@ -34,7 +34,7 @@ public class PoseStack {
 
     public void scale(float pX, float pY, float pZ) {
         PoseStack.Pose posestack$pose = this.poseStack.getLast();
-        posestack$pose.pose.multiply(Matrix4f.createScaleMatrix(pX, pY, pZ));
+        posestack$pose.pose.multiplyWithScale(pX, pY, pZ);
         if (pX == pY && pY == pZ) {
             if (pX > 0.0F) {
                 return;

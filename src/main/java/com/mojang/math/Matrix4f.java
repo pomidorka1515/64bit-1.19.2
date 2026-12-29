@@ -69,22 +69,15 @@ public final class Matrix4f {
     }
 
     public boolean isInteger() {
-        Matrix4f matrix4f = new Matrix4f();
-        matrix4f.m30 = 1.0F;
-        matrix4f.m31 = 1.0F;
-        matrix4f.m32 = 1.0F;
-        matrix4f.m33 = 0.0F;
-        Matrix4f matrix4f1 = this.copy();
-        matrix4f1.multiply(matrix4f);
-        return isInteger(matrix4f1.m00 / matrix4f1.m03)
-                && isInteger(matrix4f1.m10 / matrix4f1.m13)
-                && isInteger(matrix4f1.m20 / matrix4f1.m23)
-                && isInteger(matrix4f1.m01 / matrix4f1.m03)
-                && isInteger(matrix4f1.m11 / matrix4f1.m13)
-                && isInteger(matrix4f1.m21 / matrix4f1.m23)
-                && isInteger(matrix4f1.m02 / matrix4f1.m03)
-                && isInteger(matrix4f1.m12 / matrix4f1.m13)
-                && isInteger(matrix4f1.m22 / matrix4f1.m23);
+        // Each of the first three product columns is identical. Keep the zero
+        // products: non-finite inputs must behave like the original matrix product.
+        float x = this.m00 * 0.0F + this.m01 * 0.0F + this.m02 * 0.0F + this.m03 * 1.0F;
+        float y = this.m10 * 0.0F + this.m11 * 0.0F + this.m12 * 0.0F + this.m13 * 1.0F;
+        float z = this.m20 * 0.0F + this.m21 * 0.0F + this.m22 * 0.0F + this.m23 * 1.0F;
+        float wX = this.m00 * 0.0F + this.m01 * 0.0F + this.m02 * 0.0F + this.m03 * 0.0F;
+        float wY = this.m10 * 0.0F + this.m11 * 0.0F + this.m12 * 0.0F + this.m13 * 0.0F;
+        float wZ = this.m20 * 0.0F + this.m21 * 0.0F + this.m22 * 0.0F + this.m23 * 0.0F;
+        return isInteger(x / wX) && isInteger(y / wY) && isInteger(z / wZ);
     }
 
     private static boolean isInteger(float pValue) {
@@ -404,22 +397,34 @@ public final class Matrix4f {
     }
 
     public void multiply(Matrix4f pOther) {
-        float f = this.m00 * pOther.m00 + this.m01 * pOther.m10 + this.m02 * pOther.m20 + this.m03 * pOther.m30;
-        float f1 = this.m00 * pOther.m01 + this.m01 * pOther.m11 + this.m02 * pOther.m21 + this.m03 * pOther.m31;
-        float f2 = this.m00 * pOther.m02 + this.m01 * pOther.m12 + this.m02 * pOther.m22 + this.m03 * pOther.m32;
-        float f3 = this.m00 * pOther.m03 + this.m01 * pOther.m13 + this.m02 * pOther.m23 + this.m03 * pOther.m33;
-        float f4 = this.m10 * pOther.m00 + this.m11 * pOther.m10 + this.m12 * pOther.m20 + this.m13 * pOther.m30;
-        float f5 = this.m10 * pOther.m01 + this.m11 * pOther.m11 + this.m12 * pOther.m21 + this.m13 * pOther.m31;
-        float f6 = this.m10 * pOther.m02 + this.m11 * pOther.m12 + this.m12 * pOther.m22 + this.m13 * pOther.m32;
-        float f7 = this.m10 * pOther.m03 + this.m11 * pOther.m13 + this.m12 * pOther.m23 + this.m13 * pOther.m33;
-        float f8 = this.m20 * pOther.m00 + this.m21 * pOther.m10 + this.m22 * pOther.m20 + this.m23 * pOther.m30;
-        float f9 = this.m20 * pOther.m01 + this.m21 * pOther.m11 + this.m22 * pOther.m21 + this.m23 * pOther.m31;
-        float f10 = this.m20 * pOther.m02 + this.m21 * pOther.m12 + this.m22 * pOther.m22 + this.m23 * pOther.m32;
-        float f11 = this.m20 * pOther.m03 + this.m21 * pOther.m13 + this.m22 * pOther.m23 + this.m23 * pOther.m33;
-        float f12 = this.m30 * pOther.m00 + this.m31 * pOther.m10 + this.m32 * pOther.m20 + this.m33 * pOther.m30;
-        float f13 = this.m30 * pOther.m01 + this.m31 * pOther.m11 + this.m32 * pOther.m21 + this.m33 * pOther.m31;
-        float f14 = this.m30 * pOther.m02 + this.m31 * pOther.m12 + this.m32 * pOther.m22 + this.m33 * pOther.m32;
-        float f15 = this.m30 * pOther.m03 + this.m31 * pOther.m13 + this.m32 * pOther.m23 + this.m33 * pOther.m33;
+        this.multiply(
+                pOther.m00, pOther.m01, pOther.m02, pOther.m03,
+                pOther.m10, pOther.m11, pOther.m12, pOther.m13,
+                pOther.m20, pOther.m21, pOther.m22, pOther.m23,
+                pOther.m30, pOther.m31, pOther.m32, pOther.m33);
+    }
+
+    private void multiply(
+            float r00, float r01, float r02, float r03,
+            float r10, float r11, float r12, float r13,
+            float r20, float r21, float r22, float r23,
+            float r30, float r31, float r32, float r33) {
+        float f = this.m00 * r00 + this.m01 * r10 + this.m02 * r20 + this.m03 * r30;
+        float f1 = this.m00 * r01 + this.m01 * r11 + this.m02 * r21 + this.m03 * r31;
+        float f2 = this.m00 * r02 + this.m01 * r12 + this.m02 * r22 + this.m03 * r32;
+        float f3 = this.m00 * r03 + this.m01 * r13 + this.m02 * r23 + this.m03 * r33;
+        float f4 = this.m10 * r00 + this.m11 * r10 + this.m12 * r20 + this.m13 * r30;
+        float f5 = this.m10 * r01 + this.m11 * r11 + this.m12 * r21 + this.m13 * r31;
+        float f6 = this.m10 * r02 + this.m11 * r12 + this.m12 * r22 + this.m13 * r32;
+        float f7 = this.m10 * r03 + this.m11 * r13 + this.m12 * r23 + this.m13 * r33;
+        float f8 = this.m20 * r00 + this.m21 * r10 + this.m22 * r20 + this.m23 * r30;
+        float f9 = this.m20 * r01 + this.m21 * r11 + this.m22 * r21 + this.m23 * r31;
+        float f10 = this.m20 * r02 + this.m21 * r12 + this.m22 * r22 + this.m23 * r32;
+        float f11 = this.m20 * r03 + this.m21 * r13 + this.m22 * r23 + this.m23 * r33;
+        float f12 = this.m30 * r00 + this.m31 * r10 + this.m32 * r20 + this.m33 * r30;
+        float f13 = this.m30 * r01 + this.m31 * r11 + this.m32 * r21 + this.m33 * r31;
+        float f14 = this.m30 * r02 + this.m31 * r12 + this.m32 * r22 + this.m33 * r32;
+        float f15 = this.m30 * r03 + this.m31 * r13 + this.m32 * r23 + this.m33 * r33;
         this.m00 = f;
         this.m01 = f1;
         this.m02 = f2;
@@ -436,6 +441,35 @@ public final class Matrix4f {
         this.m31 = f13;
         this.m32 = f14;
         this.m33 = f15;
+    }
+
+    /** Post-multiplies by a scale without allocating a temporary matrix. */
+    public void multiplyWithScale(float x, float y, float z) {
+        // Keep all terms and their order, including zeros, for IEEE-754 equivalence.
+        this.multiply(
+                x, 0.0F, 0.0F, 0.0F,
+                0.0F, y, 0.0F, 0.0F,
+                0.0F, 0.0F, z, 0.0F,
+                0.0F, 0.0F, 0.0F, 1.0F);
+    }
+
+    /** Exact equivalent of multiplying by createTranslateMatrix, not the affine shortcut. */
+    public void multiplyWithTranslationMatrix(float x, float y, float z) {
+        this.multiply(
+                1.0F, 0.0F, 0.0F, x,
+                0.0F, 1.0F, 0.0F, y,
+                0.0F, 0.0F, 1.0F, z,
+                0.0F, 0.0F, 0.0F, 1.0F);
+    }
+
+    /** Post-multiplies by the same coefficients as perspective without a temporary. */
+    public void multiplyWithPerspective(double fov, float aspectRatio, float nearPlane, float farPlane) {
+        float f = (float) (1.0D / Math.tan(fov * (double) ((float) Math.PI / 180F) / 2.0D));
+        this.multiply(
+                f / aspectRatio, 0.0F, 0.0F, 0.0F,
+                0.0F, f, 0.0F, 0.0F,
+                0.0F, 0.0F, (farPlane + nearPlane) / (nearPlane - farPlane), 2.0F * farPlane * nearPlane / (nearPlane - farPlane),
+                0.0F, 0.0F, -1.0F, 0.0F);
     }
 
     public void multiply(Quaternion pQuaternion) {

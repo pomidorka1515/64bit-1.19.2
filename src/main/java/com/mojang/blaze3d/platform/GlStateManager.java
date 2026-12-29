@@ -451,7 +451,7 @@ public class GlStateManager {
         RenderSystem.assertOnRenderThread();
         Matrix4f matrix4f = new Matrix4f();
         matrix4f.setIdentity();
-        matrix4f.multiply(Matrix4f.createScaleMatrix(1.0F, -1.0F, 1.0F));
+        matrix4f.multiplyWithScale(1.0F, -1.0F, 1.0F);
         matrix4f.multiply(Vector3f.YP.rotationDegrees(-22.5F));
         matrix4f.multiply(Vector3f.XP.rotationDegrees(135.0F));
         setupLevelDiffuseLighting(pLighting1, pLighting2, matrix4f);

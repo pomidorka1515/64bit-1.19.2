@@ -79,15 +79,15 @@ public final class Transformation {
         Matrix4f matrix4f = new Matrix4f();
         matrix4f.setIdentity();
         if (pLeftRotation != null) {
-            matrix4f.multiply(new Matrix4f(pLeftRotation));
+            matrix4f.multiply(pLeftRotation);
         }
 
         if (pScale != null) {
-            matrix4f.multiply(Matrix4f.createScaleMatrix(pScale.x(), pScale.y(), pScale.z()));
+            matrix4f.multiplyWithScale(pScale.x(), pScale.y(), pScale.z());
         }
 
         if (pRightRotation != null) {
-            matrix4f.multiply(new Matrix4f(pRightRotation));
+            matrix4f.multiply(pRightRotation);
         }
 
         if (pTranslation != null) {

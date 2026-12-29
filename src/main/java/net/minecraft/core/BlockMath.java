@@ -39,14 +39,14 @@ public class BlockMath {
     public static Transformation blockCenterToCorner(Transformation pTransformation) {
         Matrix4f matrix4f = Matrix4f.createTranslateMatrix(0.5F, 0.5F, 0.5F);
         matrix4f.multiply(pTransformation.getMatrix());
-        matrix4f.multiply(Matrix4f.createTranslateMatrix(-0.5F, -0.5F, -0.5F));
+        matrix4f.multiplyWithTranslationMatrix(-0.5F, -0.5F, -0.5F);
         return new Transformation(matrix4f);
     }
 
     public static Transformation blockCornerToCenter(Transformation pTransformation) {
         Matrix4f matrix4f = Matrix4f.createTranslateMatrix(-0.5F, -0.5F, -0.5F);
         matrix4f.multiply(pTransformation.getMatrix());
-        matrix4f.multiply(Matrix4f.createTranslateMatrix(0.5F, 0.5F, 0.5F));
+        matrix4f.multiplyWithTranslationMatrix(0.5F, 0.5F, 0.5F);
         return new Transformation(matrix4f);
     }
 

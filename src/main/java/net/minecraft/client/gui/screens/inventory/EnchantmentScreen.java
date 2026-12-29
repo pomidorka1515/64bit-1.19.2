@@ -87,7 +87,7 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
         int k = (int) this.minecraft.getWindow().getGuiScale();
         RenderSystem.viewport((this.width - 320) / 2 * k, (this.height - 240) / 2 * k, 320 * k, 240 * k);
         Matrix4f matrix4f = Matrix4f.createTranslateMatrix(-0.34F, 0.23F, 0.0F);
-        matrix4f.multiply(Matrix4f.perspective(90.0D, 1.3333334F, 9.0F, 80.0F));
+        matrix4f.multiplyWithPerspective(90.0D, 1.3333334F, 9.0F, 80.0F);
         RenderSystem.backupProjectionMatrix();
         RenderSystem.setProjectionMatrix(matrix4f);
         pPoseStack.pushPose();

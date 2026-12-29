@@ -84,6 +84,8 @@ public class DebugScreenOverlay extends GuiComponent {
     private final RegionDisplayCache regionDisplay = new RegionDisplayCache();
     private final PositionDisplayCache positionDisplay = new PositionDisplayCache();
     private final MemoryDisplayCache memoryDisplay = new MemoryDisplayCache();
+    private final TargetPositionCache blockPositionDisplay = new TargetPositionCache();
+    private final TargetPositionCache fluidPositionDisplay = new TargetPositionCache();
     private int precisionBits = Integer.MIN_VALUE;
     private String precisionLine;
     private String chunkXLine;
@@ -151,7 +153,7 @@ public class DebugScreenOverlay extends GuiComponent {
         int divider = informationDivider(window.getWidth());
         if (!right) {
             int widestLine = 0;
-            for (String line : lines) widestLine = Math.max(widestLine, this.textRenderer.width(line));
+            for (int i = 0; i < lines.size(); ++i) widestLine = Math.max(widestLine, this.textRenderer.width(lines.get(i)));
             float pixelScale = DebugInformationLayout.singleColumnScale(widestLine, lines.size(), divider, window.getHeight(), window.getGuiScale());
             float scale = (float) (pixelScale / window.getGuiScale());
             pPoseStack.pushPose();
@@ -619,7 +621,7 @@ public class DebugScreenOverlay extends GuiComponent {
                 BlockState blockstate = this.minecraft.level.getBlockState(blockpos);
                 list.add("");
                 list.add(ChatFormatting.UNDERLINE + "Targeted Block");
-                addTargetPositionLines(list, blockpos);
+                this.blockPositionDisplay.addLines(list, blockpos);
                 list.add(String.valueOf((Object) Registry.BLOCK.getKey(blockstate.getBlock())));
 
                 for (Map.Entry<Property<?>, Comparable<?>> entry : blockstate.getValues().entrySet()) {
@@ -640,7 +642,7 @@ public class DebugScreenOverlay extends GuiComponent {
                 if (!fluidstate.isEmpty()) {
                     list.add("");
                     list.add(ChatFormatting.UNDERLINE + "Targeted Fluid");
-                    addTargetPositionLines(list, blockpos1);
+                    this.fluidPositionDisplay.addLines(list, blockpos1);
                     list.add(String.valueOf((Object) Registry.FLUID.getKey(fluidstate.getType())));
 
                     for (Map.Entry<Property<?>, Comparable<?>> entry1 : fluidstate.getValues().entrySet()) {
@@ -671,6 +673,30 @@ public class DebugScreenOverlay extends GuiComponent {
         lines.add("X: " + CoordinateFormat.overlayInteger(position.getX()));
         lines.add("Y: " + position.getY());
         lines.add("Z: " + CoordinateFormat.overlayInteger(position.getZ()));
+    }
+
+    static final class TargetPositionCache {
+        private Int1088 x, z;
+        private int y;
+        private String xLine, yLine, zLine;
+
+        void addLines(List<String> lines, BlockPos position) {
+            if (!position.getX().equals(this.x)) {
+                this.x = position.getX();
+                this.xLine = "X: " + CoordinateFormat.overlayInteger(this.x);
+            }
+            if (this.yLine == null || position.getY() != this.y) {
+                this.y = position.getY();
+                this.yLine = "Y: " + this.y;
+            }
+            if (!position.getZ().equals(this.z)) {
+                this.z = position.getZ();
+                this.zLine = "Z: " + CoordinateFormat.overlayInteger(this.z);
+            }
+            lines.add(this.xLine);
+            lines.add(this.yLine);
+            lines.add(this.zLine);
+        }
     }
 
     private String getPropertyValueString(Map.Entry<Property<?>, Comparable<?>> pEntry) {

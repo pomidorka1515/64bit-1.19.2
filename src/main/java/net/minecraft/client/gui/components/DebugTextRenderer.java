@@ -22,8 +22,10 @@ final class DebugTextRenderer implements AutoCloseable {
     private static final int COLOR = 14737632;
     private final Font font;
     private final BufferBuilder builder = new BufferBuilder(4096);
+    private final Matrix4f modelView = new Matrix4f();
     private final Map<Object, Text> texts = new HashMap<>();
     private final Map<WrapKey, Wrapped> wrapped = new HashMap<>();
+    private final WrapKey wrapLookup = new WrapKey(null, 0);
     private long frame;
     // The initially null language already invalidates the cache on the first frame.
     private long resourceVersion;
@@ -55,11 +57,13 @@ final class DebugTextRenderer implements AutoCloseable {
     }
 
     List<FormattedCharSequence> wrap(String line, int width) {
-        WrapKey key = new WrapKey(line, width);
+        WrapKey key = this.wrapLookup;
+        key.line = line;
+        key.width = width;
         Wrapped value = this.wrapped.get(key);
         if (value == null) {
             value = new Wrapped(line.isEmpty() ? List.of(FormattedCharSequence.EMPTY) : this.font.split(Component.literal(line), width));
-            this.wrapped.put(key, value);
+            this.wrapped.put(new WrapKey(line, width), value);
         }
         value.frame = this.frame;
         return value.lines;
@@ -83,10 +87,12 @@ final class DebugTextRenderer implements AutoCloseable {
             this.build(line, text);
         pose.pushPose();
         pose.translate(x, y, 0);
-        Matrix4f modelView = RenderSystem.getModelViewMatrix().copy();
+        Matrix4f modelView = this.modelView;
+        modelView.load(RenderSystem.getModelViewMatrix());
         modelView.multiply(pose.last().pose());
         try {
-            for (Batch batch : text.batches) {
+            for (int i = 0; i < text.batches.size(); ++i) {
+                Batch batch = text.batches.get(i);
                 batch.type.setupRenderState();
                 try {
                     batch.buffer.bind();
@@ -177,7 +183,26 @@ final class DebugTextRenderer implements AutoCloseable {
 
     private record Batch(RenderType type, VertexBuffer buffer) {}
 
-    private record WrapKey(String line, int width) {}
+    // Only wrapLookup is mutable. Keys retained in the map are never modified.
+    private static final class WrapKey {
+        String line;
+        int width;
+
+        WrapKey(String line, int width) {
+            this.line = line;
+            this.width = width;
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * this.line.hashCode() + this.width;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof WrapKey key && this.width == key.width && this.line.equals(key.line);
+        }
+    }
 
     private static final class Wrapped {
         final List<FormattedCharSequence> lines;

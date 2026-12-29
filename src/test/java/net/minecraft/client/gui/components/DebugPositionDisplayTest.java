@@ -12,6 +12,22 @@ import org.junit.jupiter.api.Test;
 
 class DebugPositionDisplayTest {
     @Test
+    void targetPositionCacheReusesUnchangedAxesAndCopiesMutablePositions() {
+        DebugScreenOverlay.TargetPositionCache cache = new DebugScreenOverlay.TargetPositionCache();
+        BlockPos.MutableBlockPos position = new BlockPos.MutableBlockPos();
+        List<String> first = new ArrayList<>();
+        cache.addLines(first, position);
+        List<String> second = new ArrayList<>();
+        cache.addLines(second, new BlockPos(0, 0, 0));
+        for (int i = 0; i < 3; ++i) assertSame(first.get(i), second.get(i));
+        position.set(0, 12, 5);
+        second.clear();
+        cache.addLines(second, position);
+        assertSame(first.get(0), second.get(0));
+        assertEquals(List.of("X: 0", "Y: 12", "Z: 5"), second);
+    }
+
+    @Test
     void targetPositionsUseSameStrictCutoffForBothAxes() {
         Int1088 limit = Int1088.ONE.shiftLeftSaturated(127);
         List<String> lines = new ArrayList<>();

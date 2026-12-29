@@ -317,11 +317,11 @@ public class EntitySelector {
             var maxX = boxEndpoint(x, this.exactDeltaX, true);
             var minZ = boxEndpoint(z, this.exactDeltaZ, false);
             var maxZ = boxEndpoint(z, this.exactDeltaZ, true);
-            return new SectorAABB(minX.block(), minX.fraction(), origin.y() + this.aabb.minY, minZ.block(), minZ.fraction(), maxX.block(), maxX.fraction(), origin.y() + this.aabb.maxY, maxZ.block(), maxZ.fraction());
+            return SectorAABB.of(minX.block(), minX.fraction(), origin.y() + this.aabb.minY, minZ.block(), minZ.fraction(), maxX.block(), maxX.fraction(), origin.y() + this.aabb.maxY, maxZ.block(), maxZ.fraction());
         }
         SectorVec3 min = origin.add(this.aabb.minX, this.aabb.minY, this.aabb.minZ);
         SectorVec3 max = origin.add(this.aabb.maxX, this.aabb.maxY, this.aabb.maxZ);
-        return new SectorAABB(min.blockX(), min.subX(), min.y(), min.blockZ(), min.subZ(), max.blockX(), max.subX(), max.y(), max.blockZ(), max.subZ());
+        return SectorAABB.of(min.blockX(), min.subX(), min.y(), min.blockZ(), min.subZ(), max.blockX(), max.subX(), max.y(), max.blockZ(), max.subZ());
     }
 
     private static CoordinateExpression.Split boxEndpoint(CoordinateExpression.Value exactAxis, @Nullable CoordinateExpression.Value delta, boolean max) {

@@ -324,7 +324,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
                             .getEntitiesOfClass(
                                     ItemEntity.class,
                                     AABB.fromSectorBounds(
-                                            new SectorAABB(min.blockX(), min.subX(), min.y(), min.blockZ(), min.subZ(), max.blockX(), max.subX(), max.y(), max.blockZ(), max.subZ())),
+                                            SectorAABB.of(min.blockX(), min.subX(), min.y(), min.blockZ(), min.subZ(), max.blockX(), max.subX(), max.y(), max.blockZ(), max.subZ())),
                                     EntitySelector.ENTITY_STILL_ALIVE)
                             .stream();
                 })

@@ -65,11 +65,11 @@ public class AABB {
     }
 
     public AABB(BlockPos pPos) {
-        this(new SectorAABB(pPos.getX(), 0.0D, pPos.getY(), pPos.getZ(), 0.0D, pPos.getX(), 0.0D, pPos.getY() + 1.0D, pPos.getZ(), 0.0D).expandTowards(1.0D, 0.0D, 1.0D));
+        this(SectorAABB.of(pPos.getX(), 0.0D, pPos.getY(), pPos.getZ(), 0.0D, pPos.getX(), 1.0D, pPos.getY() + 1.0D, pPos.getZ(), 1.0D));
     }
 
     public AABB(BlockPos pStart, BlockPos pEnd) {
-        this(new SectorAABB(pStart.getX(), 0.0D, pStart.getY(), pStart.getZ(), 0.0D, pEnd.getX(), 0.0D, pEnd.getY(), pEnd.getZ(), 0.0D));
+        this(SectorAABB.of(pStart.getX(), 0.0D, pStart.getY(), pStart.getZ(), 0.0D, pEnd.getX(), 0.0D, pEnd.getY(), pEnd.getZ(), 0.0D));
     }
 
     public AABB(Vec3 pStart, Vec3 pEnd) {
@@ -77,13 +77,13 @@ public class AABB {
     }
 
     public static AABB of(BoundingBox pMutableBox) {
-        return fromSectorBounds(new SectorAABB(pMutableBox.minX(), 0.0D, pMutableBox.minY(), pMutableBox.minZ(), 0.0D, pMutableBox.maxX(), 0.0D, pMutableBox.maxY() + 1.0D, pMutableBox.maxZ(), 0.0D).expandTowards(1.0D, 0.0D, 1.0D));
+        return fromSectorBounds(SectorAABB.of(pMutableBox.minX(), 0.0D, pMutableBox.minY(), pMutableBox.minZ(), 0.0D, pMutableBox.maxX(), 1.0D, pMutableBox.maxY() + 1.0D, pMutableBox.maxZ(), 1.0D));
     }
 
     public static AABB unitCubeFromLowerCorner(Vec3 pVector) {
         if (pVector instanceof ExactVec3) {
             SectorVec3 p = pVector.exactPosition();
-            return fromSectorBounds(new SectorAABB(p.blockX(), p.subX(), p.y(), p.blockZ(), p.subZ(), p.blockX(), p.subX(), p.y() + 1.0D, p.blockZ(), p.subZ()).expandTowards(1.0D, 0.0D, 1.0D));
+            return fromSectorBounds(SectorAABB.of(p.blockX(), p.subX(), p.y(), p.blockZ(), p.subZ(), p.blockX(), p.subX() + 1.0D, p.y() + 1.0D, p.blockZ(), p.subZ() + 1.0D));
         }
         return new AABB(pVector.x, pVector.y, pVector.z, pVector.x + 1.0D, pVector.y + 1.0D, pVector.z + 1.0D);
     }
@@ -132,7 +132,7 @@ public class AABB {
         if (value == previous) return this;
         SectorVec3 replacement = SectorVec3.fromApproximate(endpoint == 0 || endpoint == 3 ? value : 0.0D, endpoint == 1 || endpoint == 4 ? value : 0.0D, endpoint == 2 || endpoint == 5 ? value : 0.0D);
         return fromSectorBounds(
-                new SectorAABB(
+                SectorAABB.of(
                         endpoint == 0 ? replacement.blockX() : b.minBlockX(),
                         endpoint == 0 ? replacement.subX() : b.minSubX(),
                         endpoint == 1 ? value : b.minY(),
@@ -298,7 +298,7 @@ public class AABB {
         if (this.sectorBounds != null) return this.sectorBounds;
         SectorVec3 min = SectorVec3.fromApproximate(this.minX, this.minY, this.minZ);
         SectorVec3 max = SectorVec3.fromApproximate(this.maxX, this.maxY, this.maxZ);
-        return new SectorAABB(min.blockX(), min.subX(), min.y(), min.blockZ(), min.subZ(), max.blockX(), max.subX(), max.y(), max.blockZ(), max.subZ());
+        return SectorAABB.of(min.blockX(), min.subX(), min.y(), min.blockZ(), min.subZ(), max.blockX(), max.subX(), max.y(), max.blockZ(), max.subZ());
     }
 
     public AABB move(double pX, double pY, double pZ) {
@@ -309,7 +309,7 @@ public class AABB {
     public AABB move(BlockPos pPos) {
         SectorAABB b = this.exactBounds();
         return fromSectorBounds(
-                new SectorAABB(
+                SectorAABB.of(
                         WorldBounds.addBlockOffset(b.minBlockX(), pPos.getX()),
                         b.minSubX(),
                         b.minY() + pPos.getY(),

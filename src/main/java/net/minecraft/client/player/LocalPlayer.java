@@ -506,7 +506,7 @@ public class LocalPlayer extends AbstractClientPlayer {
 
     private boolean suffocatesAtSector(BlockPos blockPos) {
         double minY = this.sectorPosition().y();
-        SectorAABB column = new SectorAABB(blockPos.getX(), 0.0D, minY, blockPos.getZ(), 0.0D, blockPos.getX(), 1.0D, minY + this.getBbHeight(), blockPos.getZ(), 1.0D).inflate(-1.0E-7D, -1.0E-7D, -1.0E-7D);
+        SectorAABB column = SectorAABB.of(blockPos.getX(), 0.0D, minY, blockPos.getZ(), 0.0D, blockPos.getX(), 1.0D, minY + this.getBbHeight(), blockPos.getZ(), 1.0D).inflate(-1.0E-7D, -1.0E-7D, -1.0E-7D);
         return this.sectorCollidesWithSuffocatingBlock(column);
     }
 
@@ -986,7 +986,7 @@ public class LocalPlayer extends AbstractClientPlayer {
                             SectorVec3 start = this.sectorPosition();
                             SectorVec3 end = start.add((double) pMovementX, 0.0D, (double) pMovementZ).add(vec312.x * (double) f8, 0.0D, vec312.z * (double) f8);
                             SectorAABB exactSweep =
-                                    new SectorAABB(start.blockX(), start.subX(), start.y(), start.blockZ(), start.subZ(), end.blockX(), end.subX(), end.y() + (double) f10, end.blockZ(), end.subZ()).inflate((double) f9, 0.0D, (double) f9);
+                                    SectorAABB.of(start.blockX(), start.subX(), start.y(), start.blockZ(), start.subZ(), end.blockX(), end.subX(), end.y() + (double) f10, end.blockZ(), end.subZ()).inflate((double) f9, 0.0D, (double) f9);
                             iterable = this.getSectorBlockCollisions(exactSweep, autoJumpOrigin);
                         } else {
                             iterable = this.level.getCollisions(this, aabb);

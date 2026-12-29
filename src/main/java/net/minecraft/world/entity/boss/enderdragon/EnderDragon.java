@@ -413,7 +413,7 @@ public class EnderDragon extends Mob implements Enemy {
         }
         SectorVec3 min = SectorVec3.fromApproximate(pArea.minX, pArea.minY, pArea.minZ);
         SectorVec3 max = SectorVec3.fromApproximate(pArea.maxX, pArea.maxY, pArea.maxZ);
-        return this.checkWalls(AABB.fromSectorBounds(new SectorAABB(min.blockX(), min.subX(), min.y(), min.blockZ(), min.subZ(), max.blockX(), max.subX(), max.y(), max.blockZ(), max.subZ())));
+        return this.checkWalls(AABB.fromSectorBounds(SectorAABB.of(min.blockX(), min.subX(), min.y(), min.blockZ(), min.subZ(), max.blockX(), max.subX(), max.y(), max.blockZ(), max.subZ())));
     }
 
     public boolean hurt(EnderDragonPart pPart, DamageSource pSource, float pDamage) {

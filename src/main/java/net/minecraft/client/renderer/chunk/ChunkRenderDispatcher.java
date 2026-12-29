@@ -401,7 +401,7 @@ public class ChunkRenderDispatcher {
             this.reset();
             this.origin = new BlockPos(pX, pY, pZ);
             this.frustumBounds = null;
-            this.bb = AABB.fromSectorBounds(new SectorAABB(pX, 0.0D, pY, pZ, 0.0D, pX, 0.0D, (double) pY + 16.0D, pZ, 0.0D).expandTowards(16.0D, 0.0D, 16.0D));
+            this.bb = AABB.fromSectorBounds(SectorAABB.of(pX, 0.0D, pY, pZ, 0.0D, pX, 16.0D, (double) pY + 16.0D, pZ, 16.0D));
 
             for (Direction direction : Direction.values()) {
                 this.relativeOrigins[direction.ordinal()].set(this.origin).move(direction, 16);

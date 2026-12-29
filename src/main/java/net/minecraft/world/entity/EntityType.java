@@ -398,7 +398,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
         Int1088 probeMaxX = WorldBounds.addBlockOffset(position.getX(), 1L);
         Int1088 probeMaxZ = WorldBounds.addBlockOffset(position.getZ(), 1L);
         SectorAABB exactProbe =
-                new SectorAABB(
+                SectorAABB.of(
                         position.getX(),
                         0.0D,
                         (double) position.getY(),

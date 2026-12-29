@@ -31,7 +31,7 @@ public class BlockCollisions extends AbstractIterator<VoxelShape> {
         if (exactBox == null) {
             SectorVec3 min = SectorVec3.fromApproximate(pBox.minX, pBox.minY, pBox.minZ);
             SectorVec3 max = SectorVec3.fromApproximate(pBox.maxX, pBox.maxY, pBox.maxZ);
-            exactBox = new SectorAABB(min.blockX(), min.subX(), min.y(), min.blockZ(), min.subZ(), max.blockX(), max.subX(), max.y(), max.blockZ(), max.subZ());
+            exactBox = SectorAABB.of(min.blockX(), min.subX(), min.y(), min.blockZ(), min.subZ(), max.blockX(), max.subX(), max.y(), max.blockZ(), max.subZ());
         }
         SectorPhysicsOrigin origin = new SectorPhysicsOrigin(0L, 0, 0L);
         // Reject unsafe global frames before making any approximate shape.

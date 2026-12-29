@@ -52,7 +52,7 @@ public class ShulkerRenderer extends MobRenderer<Shulker, ShulkerModel<Shulker>>
                             SectorVec3 current = pLivingEntity.sectorPosition();
                             SectorVec3 previous = current.add(p_174374_.x, p_174374_.y, p_174374_.z);
                             return pCamera.isVisible(
-                                    new SectorAABB(previous.blockX(), previous.subX(), previous.y() + f, previous.blockZ(), previous.subZ(), current.blockX(), current.subX(), current.y() + f, current.blockZ(), current.subZ())
+                                    SectorAABB.of(previous.blockX(), previous.subX(), previous.y() + f, previous.blockZ(), previous.subZ(), current.blockX(), current.subX(), current.y() + f, current.blockZ(), current.subZ())
                                             .inflate(f1, f, f1));
                         })
                         .isPresent();

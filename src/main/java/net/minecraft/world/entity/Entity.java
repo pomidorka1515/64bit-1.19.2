@@ -282,7 +282,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         if (box.getSectorBounds() != null) return box.getSectorBounds();
         SectorVec3 min = SectorVec3.fromApproximate(box.minX, box.minY, box.minZ);
         SectorVec3 max = SectorVec3.fromApproximate(box.maxX, box.maxY, box.maxZ);
-        return new SectorAABB(min.blockX(), min.subX(), min.y(), min.blockZ(), min.subZ(), max.blockX(), max.subX(), max.y(), max.blockZ(), max.subZ());
+        return SectorAABB.of(min.blockX(), min.subX(), min.y(), min.blockZ(), min.subZ(), max.blockX(), max.subX(), max.y(), max.blockZ(), max.subZ());
     }
 
     public int getTeamColor() {
@@ -768,7 +768,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
             return AABB.fromSectorBounds(SectorAABB.around(position.add(0.5D, 0.0D, 0.5D), 1.0D, 1.0D));
         }
         return AABB.fromSectorBounds(
-                new SectorAABB(position.blockX(), position.subX(), position.y(), position.blockZ(), position.subZ(), position.blockX(), position.subX() + 1.0D, position.y() + 1.0D, position.blockZ(), position.subZ() + 1.0D));
+                SectorAABB.of(position.blockX(), position.subX(), position.y(), position.blockZ(), position.subZ(), position.blockX(), position.subX() + 1.0D, position.y() + 1.0D, position.blockZ(), position.subZ() + 1.0D));
     }
 
     /** Local physics box. Values are small; the exact world position is never converted to a double here. */

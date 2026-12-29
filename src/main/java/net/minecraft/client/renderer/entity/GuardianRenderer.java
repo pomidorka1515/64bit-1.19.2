@@ -46,7 +46,7 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianModel> {
                 if (livingentity != null) {
                     SectorVec3 target = this.getPosition(livingentity, (double) livingentity.getBbHeight() * 0.5D, 1.0F);
                     SectorVec3 source = this.getPosition(pLivingEntity, (double) pLivingEntity.getEyeHeight(), 1.0F);
-                    return pCamera.isVisible(new SectorAABB(source.blockX(), source.subX(), source.y(), source.blockZ(), source.subZ(), target.blockX(), target.subX(), target.y(), target.blockZ(), target.subZ()));
+                    return pCamera.isVisible(SectorAABB.of(source.blockX(), source.subX(), source.y(), source.blockZ(), source.subZ(), target.blockX(), target.subX(), target.y(), target.blockZ(), target.subZ()));
                 }
             }
 

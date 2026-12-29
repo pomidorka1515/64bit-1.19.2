@@ -245,7 +245,7 @@ public abstract class AbstractArrow extends Projectile {
         return this.inGround
                 && this.level.noCollision(
                         AABB.fromSectorBounds(
-                                new SectorAABB(
+                                SectorAABB.of(
                                                 position.blockX(), position.subX(), position.y(), position.blockZ(), position.subZ(), position.blockX(), position.subX(), position.y(), position.blockZ(), position.subZ())
                                         .inflate(0.06D, 0.06D, 0.06D)));
     }

@@ -6,6 +6,36 @@ import net.minecraft.world.level.WorldBounds;
 /** An X/Z exact world-space axis-aligned box. X and Z endpoints are stored as block coordinate plus a normalized local fraction; Y remains an ordinary double. This type deliberately does not replace {@link AABB}. */
 public final class SectorAABB {
     private static final double EPSILON = 1.0E-7D;
+    private static final ThreadLocal<BoundsCache> BOUNDS_CACHE = ThreadLocal.withInitial(BoundsCache::new);
+
+    /** Bounded per-thread immutable reuse. No temporary keys or escaping mutable boxes. */
+    private static final class BoundsCache {
+        private static final int SET_MASK = 2047;
+        private static final int WAYS = 4;
+        private final SectorAABB[] values = new SectorAABB[(SET_MASK + 1) * WAYS];
+
+        SectorAABB get(Int1088 x0, double fx0, double y0, Int1088 z0, double fz0, Int1088 x1, double fx1, double y1, Int1088 z1, double fz1) {
+            int hash = boundsHash(x0, fx0, y0, z0, fz0, x1, fx1, y1, z1, fz1);
+            hash ^= hash >>> 16;
+            int slot = (hash & SET_MASK) * WAYS;
+            for (int way = 0; way < WAYS; ++way) {
+                SectorAABB value = this.values[slot + way];
+                if (value != null && same(value.minBlockX, value.minSubX, x0, fx0) && same(value.maxBlockX, value.maxSubX, x1, fx1)
+                        && same(value.minBlockZ, value.minSubZ, z0, fz0) && same(value.maxBlockZ, value.maxSubZ, z1, fz1)
+                        && Double.compare(value.minY, y0) == 0 && Double.compare(value.maxY, y1) == 0) {
+                    for (int i = way; i > 0; --i)
+                        this.values[slot + i] = this.values[slot + i - 1];
+                    this.values[slot] = value;
+                    return value;
+                }
+            }
+            SectorAABB result = new SectorAABB(x0, fx0, y0, z0, fz0, x1, fx1, y1, z1, fz1);
+            for (int i = WAYS - 1; i > 0; --i)
+                this.values[slot + i] = this.values[slot + i - 1];
+            this.values[slot] = result;
+            return result;
+        }
+    }
 
     // Keep the endpoint components in the box itself. A box must not require four
     // separately allocated coordinate carriers, including during normalization.
@@ -47,6 +77,28 @@ public final class SectorAABB {
         this.maxSubZ = zOrdered ? fz1 : fz0;
         this.minY = Math.min(minY, maxY);
         this.maxY = Math.max(minY, maxY);
+    }
+
+    /** Reuses equal normalized bounds, including boxes constructed by unrelated query paths. */
+    public static SectorAABB of(Int1088 minBlockX, double minSubX, double minY, Int1088 minBlockZ, double minSubZ, Int1088 maxBlockX, double maxSubX, double maxY, Int1088 maxBlockZ, double maxSubZ) {
+        if (!Double.isFinite(minY) || !Double.isFinite(maxY))
+            throw new IllegalArgumentException("Y endpoints must be finite");
+        Int1088 x0 = normalizedBlock(minBlockX, minSubX);
+        Int1088 x1 = normalizedBlock(maxBlockX, maxSubX);
+        Int1088 z0 = normalizedBlock(minBlockZ, minSubZ);
+        Int1088 z1 = normalizedBlock(maxBlockZ, maxSubZ);
+        double fx0 = normalizedFraction(minBlockX, x0, minSubX);
+        double fx1 = normalizedFraction(maxBlockX, x1, maxSubX);
+        double fz0 = normalizedFraction(minBlockZ, z0, minSubZ);
+        double fz1 = normalizedFraction(maxBlockZ, z1, maxSubZ);
+        boolean xOrdered = compare(x0, fx0, x1, fx1) <= 0;
+        boolean zOrdered = compare(z0, fz0, z1, fz1) <= 0;
+        return BOUNDS_CACHE.get().get(xOrdered ? x0 : x1, xOrdered ? fx0 : fx1, Math.min(minY, maxY), zOrdered ? z0 : z1, zOrdered ? fz0 : fz1,
+                xOrdered ? x1 : x0, xOrdered ? fx1 : fx0, Math.max(minY, maxY), zOrdered ? z1 : z0, zOrdered ? fz1 : fz0);
+    }
+
+    public static SectorAABB of(long minBlockX, double minSubX, double minY, long minBlockZ, double minSubZ, long maxBlockX, double maxSubX, double maxY, long maxBlockZ, double maxSubZ) {
+        return of(Int1088.fromLong(minBlockX), minSubX, minY, Int1088.fromLong(minBlockZ), minSubZ, Int1088.fromLong(maxBlockX), maxSubX, maxY, Int1088.fromLong(maxBlockZ), maxSubZ);
     }
 
     private static Int1088 normalizedBlock(Int1088 block, double fraction) {
@@ -91,7 +143,7 @@ public final class SectorAABB {
         double halfWidth = width * 0.5D;
         if (!position.isInsideWorld())
             position = SectorVec3.fromBlockAndFraction(position.blockX(), position.subX(), position.y(), position.blockZ(), position.subZ());
-        return new SectorAABB(position.blockX(), position.subX() - halfWidth, position.y(), position.blockZ(), position.subZ() - halfWidth,
+        return of(position.blockX(), position.subX() - halfWidth, position.y(), position.blockZ(), position.subZ() - halfWidth,
                 position.blockX(), position.subX() + halfWidth, position.y() + height, position.blockZ(), position.subZ() + halfWidth);
     }
 
@@ -345,7 +397,7 @@ public final class SectorAABB {
                 && same(this.minBlockZ, this.minSubZ, z0, fz0) && same(this.maxBlockZ, this.maxSubZ, z1, fz1)
                 && Double.doubleToLongBits(this.minY) == Double.doubleToLongBits(y0) && Double.doubleToLongBits(this.maxY) == Double.doubleToLongBits(y1))
             return this;
-        return new SectorAABB(x0, fx0, y0, z0, fz0, x1, fx1, y1, z1, fz1);
+        return of(x0, fx0, y0, z0, fz0, x1, fx1, y1, z1, fz1);
     }
 
     private static boolean same(Int1088 a, double fa, Int1088 b, double fb) {
@@ -398,13 +450,17 @@ public final class SectorAABB {
 
     @Override
     public int hashCode() {
+        return boundsHash(this.minBlockX, this.minSubX, this.minY, this.minBlockZ, this.minSubZ, this.maxBlockX, this.maxSubX, this.maxY, this.maxBlockZ, this.maxSubZ);
+    }
+
+    private static int boundsHash(Int1088 x0, double fx0, double y0, Int1088 z0, double fz0, Int1088 x1, double fx1, double y1, Int1088 z1, double fz1) {
         // Preserve the old endpoint-based hash without creating endpoint objects.
-        int result = 31 * this.minBlockX.hashCode() + Double.hashCode(this.minSubX);
-        result = 31 * result + Double.hashCode(this.minY);
-        result = 31 * result + (31 * this.minBlockZ.hashCode() + Double.hashCode(this.minSubZ));
-        result = 31 * result + (31 * this.maxBlockX.hashCode() + Double.hashCode(this.maxSubX));
-        result = 31 * result + Double.hashCode(this.maxY);
-        return 31 * result + (31 * this.maxBlockZ.hashCode() + Double.hashCode(this.maxSubZ));
+        int result = 31 * x0.hashCode() + Double.hashCode(fx0);
+        result = 31 * result + Double.hashCode(y0);
+        result = 31 * result + (31 * z0.hashCode() + Double.hashCode(fz0));
+        result = 31 * result + (31 * x1.hashCode() + Double.hashCode(fx1));
+        result = 31 * result + Double.hashCode(y1);
+        return 31 * result + (31 * z1.hashCode() + Double.hashCode(fz1));
     }
 
     private static int floorMinusEpsilon(double value) {

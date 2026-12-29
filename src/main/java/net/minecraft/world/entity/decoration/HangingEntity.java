@@ -88,7 +88,7 @@ public abstract class HangingEntity extends Entity {
             d8 /= 32.0D;
             SectorVec3 center = this.sectorPosition();
             this.setBoundingBox(
-                    AABB.fromSectorBounds(new SectorAABB(center.blockX(), center.subX(), d1, center.blockZ(), center.subZ(), center.blockX(), center.subX(), d1, center.blockZ(), center.subZ()).inflate(d6, d7, d8)));
+                    AABB.fromSectorBounds(SectorAABB.of(center.blockX(), center.subX(), d1, center.blockZ(), center.subZ(), center.blockX(), center.subX(), d1, center.blockZ(), center.subZ()).inflate(d6, d7, d8)));
         }
     }
 

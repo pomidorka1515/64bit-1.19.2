@@ -113,7 +113,7 @@ public class ItemFrame extends HangingEntity {
             d6 /= 32.0D;
             SectorVec3 center = this.sectorPosition();
             this.setBoundingBox(
-                    AABB.fromSectorBounds(new SectorAABB(center.blockX(), center.subX(), d2, center.blockZ(), center.subZ(), center.blockX(), center.subX(), d2, center.blockZ(), center.subZ()).inflate(d4, d5, d6)));
+                    AABB.fromSectorBounds(SectorAABB.of(center.blockX(), center.subX(), d2, center.blockZ(), center.subZ(), center.blockX(), center.subX(), d2, center.blockZ(), center.subZ()).inflate(d4, d5, d6)));
         }
     }
 

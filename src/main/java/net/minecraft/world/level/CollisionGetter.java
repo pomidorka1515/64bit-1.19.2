@@ -55,7 +55,7 @@ public interface CollisionGetter extends BlockGetter {
         SectorPhysicsOrigin origin = new SectorPhysicsOrigin(pPos.getX(), pPos.getY(), pPos.getZ());
         AABB bounds = voxelshape.bounds();
         try {
-            SectorAABB exactBox = new SectorAABB(pPos.getX(), bounds.minX, bounds.minY + pPos.getY(), pPos.getZ(), bounds.minZ, pPos.getX(), bounds.maxX, bounds.maxY + pPos.getY(), pPos.getZ(), bounds.maxZ);
+            SectorAABB exactBox = SectorAABB.of(pPos.getX(), bounds.minX, bounds.minY + pPos.getY(), pPos.getZ(), bounds.minZ, pPos.getX(), bounds.maxX, bounds.maxY + pPos.getY(), pPos.getZ(), bounds.maxZ);
             AABB localBox = exactBox.toLocalAABB(origin);
             for (Entity candidate : getter.getSectorEntities(entity, exactBox, localBox, origin, other -> !other.isRemoved() && other.blocksBuilding && (entity == null || !other.isPassengerOfSameVehicle(entity)))) {
                 SectorAABB candidateBox = candidate.getSectorBoundingBoxForCulling();

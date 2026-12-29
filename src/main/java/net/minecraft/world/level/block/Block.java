@@ -156,7 +156,7 @@ public class Block extends BlockBehaviour implements ItemLike {
             SectorPhysicsOrigin origin = new SectorPhysicsOrigin(pPos.getX(), pPos.getY(), pPos.getZ());
             AABB bounds = voxelshape.bounds();
             SectorAABB exactBounds =
-                    new SectorAABB(pPos.getX(), bounds.minX, (double) pPos.getY() + bounds.minY, pPos.getZ(), bounds.minZ, pPos.getX(), bounds.maxX, (double) pPos.getY() + bounds.maxY, pPos.getZ(), bounds.maxZ);
+                    SectorAABB.of(pPos.getX(), bounds.minX, (double) pPos.getY() + bounds.minY, pPos.getZ(), bounds.minZ, pPos.getX(), bounds.maxX, (double) pPos.getY() + bounds.maxY, pPos.getZ(), bounds.maxZ);
             for (Entity entity : pLevel.getSectorEntities(null, exactBounds, bounds, origin, EntitySelector.NO_SPECTATORS)) {
                 double d0 = Shapes.collide(Direction.Axis.Y, entity.getSectorBoundingBox().toLocalAABB(origin).move(0.0D, 1.0D, 0.0D), List.of(voxelshape), -1.0D);
                 entity.teleportTo(entity.sectorPosition().add(0.0D, 1.0D + d0, 0.0D));

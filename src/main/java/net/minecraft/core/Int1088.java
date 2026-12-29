@@ -33,6 +33,9 @@ public final class Int1088 implements Comparable<Int1088> {
     }
 
     private final byte length;
+    // Fits beside length in the object's existing alignment padding. Avoids a
+    // dependent array load every time a caller requests a virtual high word.
+    private final byte sign;
     private final long l0;
     private final long l1;
     // Wide values retain a canonical primitive view for the arithmetic layer.
@@ -117,6 +120,7 @@ public final class Int1088 implements Comparable<Int1088> {
 
     private Int1088(long[] ownedCanonicalLimbs) {
         this.length = (byte) ownedCanonicalLimbs.length;
+        this.sign = (byte) (ownedCanonicalLimbs[this.length - 1] >> 63);
         this.l0 = ownedCanonicalLimbs[0];
         this.l1 = this.length > 1 ? ownedCanonicalLimbs[1] : this.l0 >> 63;
         this.rest = this.length > 2 ? ownedCanonicalLimbs : null;
@@ -124,6 +128,7 @@ public final class Int1088 implements Comparable<Int1088> {
 
     private Int1088(long value) {
         this.length = 1;
+        this.sign = (byte) (value >> 63);
         this.l0 = value;
         this.l1 = value >> 63;
         this.rest = null;
@@ -131,6 +136,7 @@ public final class Int1088 implements Comparable<Int1088> {
 
     private Int1088(long l0, long l1) {
         this.length = 2;
+        this.sign = (byte) (l1 >> 63);
         this.l0 = l0;
         this.l1 = l1;
         this.rest = null;
@@ -194,8 +200,8 @@ public final class Int1088 implements Comparable<Int1088> {
     long limbUnchecked(int index) {
         if (index == 0) return this.l0;
         if (index == 1) return this.l1;
-        long[] tail = this.rest;
-        return tail != null ? index < this.length ? tail[index] : tail[this.length - 1] >> 63 : this.l1 >> 63;
+        long[] words = this.rest;
+        return words != null && index < this.length ? words[index] : this.sign;
     }
 
     public boolean fitsLong() {
@@ -227,8 +233,7 @@ public final class Int1088 implements Comparable<Int1088> {
     }
 
     public int signum() {
-        long top = this.length > 2 ? this.rest[this.length - 1] : this.l1;
-        return top < 0 ? -1 : this.fitsLong() && this.l0 == 0 ? 0 : 1;
+        return this.sign < 0 ? -1 : this.length == 1 && this.l0 == 0 ? 0 : 1;
     }
 
     /** Low word only; never use this as the identity of a wide coordinate. */
@@ -283,7 +288,7 @@ public final class Int1088 implements Comparable<Int1088> {
     /** Tests a signed-long subtraction result, including a carry/borrow across the low word. */
     boolean hasLocalDifference(Int1088 origin, long low, long borrow) {
         long step = borrow + (low >> 63);
-        if (step == 0) return this.sameUpperLimbs(origin);
+        if (step == 0) return this.sameBitsAboveLowWord(origin);
         if (this.length == origin.length && this.rest != null) {
             // Wide local positions usually differ only by a carry through a
             // run of zero/all-one words. Access canonical arrays directly:
@@ -332,8 +337,44 @@ public final class Int1088 implements Comparable<Int1088> {
             dst[offset] = this.l0;
             if (this.length == 2) dst[offset + 1] = this.l1;
         }
-        long sign = this.length > 2 ? this.rest[this.length - 1] >> 63 : this.l1 >> 63;
-        Arrays.fill(dst, offset + this.length, offset + LIMBS, sign);
+        Arrays.fill(dst, offset + this.length, offset + LIMBS, this.sign);
+    }
+
+    /** Shared object arithmetic with direct access to immutable storage. */
+    int sum(Int1088 other, long[] out, boolean subtract, boolean saturate) {
+        long x = this.l0, y = subtract ? ~other.l0 : other.l0;
+        long s = x + y;
+        long r = s + (subtract ? 1L : 0L);
+        out[0] = r;
+        if (this.length == 1 && other.length == 1) {
+            boolean overflow = subtract ? ((x ^ other.l0) & (x ^ r)) < 0 : ((x ^ r) & (other.l0 ^ r)) < 0;
+            if (!overflow) return 1;
+        }
+        long carry = Long.compareUnsigned(s, x) < 0 || Long.compareUnsigned(r, s) < 0 ? 1L : 0L;
+        x = this.l1;
+        y = subtract ? ~other.l1 : other.l1;
+        s = x + y;
+        r = s + carry;
+        carry = Long.compareUnsigned(s, x) < 0 || Long.compareUnsigned(r, s) < 0 ? 1L : 0L;
+        out[1] = r;
+        int length = Math.min(LIMBS, Math.max(this.length, other.length) + 1);
+        long[] a = this.rest, b = other.rest;
+        for (int i = 2; i < length; ++i) {
+            x = i < this.length ? a[i] : this.sign;
+            y = i < other.length ? b[i] : other.sign;
+            if (subtract) y = ~y;
+            s = x + y;
+            r = s + carry;
+            carry = Long.compareUnsigned(s, x) < 0 || Long.compareUnsigned(r, s) < 0 ? 1L : 0L;
+            out[i] = r;
+        }
+        long top = out[length - 1];
+        boolean overflow = subtract ? ((this.sign ^ other.sign) & (this.sign ^ top)) < 0 : ((this.sign ^ top) & (other.sign ^ top)) < 0;
+        if (saturate && overflow) {
+            (this.sign < 0 ? MIN : MAX).copyFixed(out, 0);
+            return LIMBS;
+        }
+        return Int1088Math.canonicalLength(out, 0, length);
     }
 
     /** Internal wrapping arithmetic modulo 2^1088; use addSaturated for coordinates. */
@@ -387,7 +428,7 @@ public final class Int1088 implements Comparable<Int1088> {
             out[i] = previous + step;
             propagate = offset < 0 ? previous == 0L : out[i] == 0L;
         }
-        long top = this.limbUnchecked(this.length - 1);
+        long top = this.rest != null ? this.rest[this.length - 1] : this.l1;
         if (((top ^ out[length - 1]) & (offset ^ out[length - 1])) < 0L) {
             if (this.length == LIMBS) return offset < 0 ? MIN : MAX;
             out[length++] = top >> 63;
@@ -443,17 +484,45 @@ public final class Int1088 implements Comparable<Int1088> {
         if (length == 2) return fromPair(this.rightShiftWord(words, shift), this.rightShiftWord(words + 1, shift));
         LimbCache cache = LIMB_CACHE.get();
         long[] out = cache.arithmetic;
-        for (int i = 0; i < length; ++i) {
-            out[i] = this.rightShiftWord(i + words, shift);
+        long[] source = this.rest;
+        if (shift == 0) {
+            System.arraycopy(source, words, out, 0, length);
+        } else {
+            int paired = Math.min(length, this.length - words - 1);
+            for (int i = 0; i < paired; ++i) {
+                out[i] = (source[i + words] >>> shift) | (source[i + words + 1] << (64 - shift));
+            }
+            if (paired < length) out[paired] = source[this.length - 1] >> shift;
         }
         return cache.get(out, 0, Int1088Math.canonicalLength(out, 0, length));
     }
 
     private long rightShiftWord(int index, int shift) {
-        long lo = this.limbUnchecked(index);
+        // Only called with significant indices. Wide storage already includes
+        // the two inline words, so no representation dispatch is needed per word.
+        long lo = this.rest != null ? this.rest[index] : index == 0 ? this.l0 : this.l1;
         if (shift == 0) return lo;
-        long hi = index + 1 < this.length ? this.limbUnchecked(index + 1) : lo >> 63;
+        long hi = index + 1 < this.length ? (this.rest != null ? this.rest[index + 1] : this.l1) : this.sign;
         return (lo >>> shift) | (hi << (64 - shift));
+    }
+
+    /** Tests this == (other >> bits) without allocating a shifted coordinate. */
+    public boolean equalsShiftedRight(Int1088 other, int bits) {
+        if (bits <= 0 || bits >= 64) throw new IllegalArgumentException("Expected shift in 1..63");
+        if (this.sign != other.sign) return false;
+        if (other.length == 1) return this.length == 1 && this.l0 == (other.l0 >> bits);
+        int length = other.length;
+        long top = other.rest == null ? other.l1 : other.rest[length - 1];
+        if ((top >> bits) == (other.rightShiftWord(length - 2, bits) >> 63)) --length;
+        if (this.length != length || this.l0 != other.rightShiftWord(0, bits)) return false;
+        if (length == 1) return true;
+        if (this.l1 != other.rightShiftWord(1, bits)) return false;
+        long[] source = other.rest;
+        for (int i = 2; i < length; ++i) {
+            long high = i + 1 < other.length ? source[i + 1] : other.sign;
+            if (this.rest[i] != ((source[i] >>> bits) | (high << (64 - bits)))) return false;
+        }
+        return true;
     }
 
     public Int1088 shiftLeftSaturated(int bits) {
@@ -500,8 +569,12 @@ public final class Int1088 implements Comparable<Int1088> {
         // arithmetic buffer is safe here and avoids a per-operation limb array.
         LimbCache cache = LIMB_CACHE.get();
         long[] out = cache.arithmetic;
-        for (int i = 0; i < length; ++i) {
-            long a = this.limbUnchecked(i), b = other.limbUnchecked(i);
+        out[0] = low;
+        out[1] = high;
+        long[] aWords = this.rest, bWords = other.rest;
+        for (int i = 2; i < length; ++i) {
+            long a = i < this.length ? aWords[i] : this.sign;
+            long b = i < other.length ? bWords[i] : other.sign;
             out[i] = operation == 0 ? a & b : operation == 1 ? a | b : a ^ b;
         }
         return cache.get(out, 0, Int1088Math.canonicalLength(out, 0, length));
@@ -524,7 +597,7 @@ public final class Int1088 implements Comparable<Int1088> {
         if (this.length == 2) return fromPair(~this.l0, ~this.l1);
         try (Int1088Scratch scratch = Int1088Scratch.acquire()) {
             long[] out = scratch.limbs();
-            for (int i = 0; i < this.length; ++i) out[i] = ~this.limbUnchecked(i);
+            for (int i = 0; i < this.length; ++i) out[i] = ~this.rest[i];
             return fromLimbs(out, 0, Int1088Math.canonicalLength(out, 0, this.length));
         }
     }
@@ -769,11 +842,14 @@ public final class Int1088 implements Comparable<Int1088> {
         int sign = Integer.compare(this.signum(), other.signum());
         if (sign != 0) return sign;
         if (this.length != other.length) return this.signum() * Integer.compare(this.length, other.length);
-        for (int i = this.length - 1; i >= 0; --i) {
-            int comparison = Long.compareUnsigned(this.limbUnchecked(i), other.limbUnchecked(i));
-            if (comparison != 0) return comparison;
+        if (this.length > 2) {
+            for (int i = this.length - 1; i >= 2; --i) {
+                int comparison = Long.compareUnsigned(this.rest[i], other.rest[i]);
+                if (comparison != 0) return comparison;
+            }
         }
-        return 0;
+        int high = Long.compareUnsigned(this.l1, other.l1);
+        return high != 0 ? high : Long.compareUnsigned(this.l0, other.l0);
     }
 
     @Override

@@ -445,11 +445,7 @@ public class DebugScreenOverlay extends GuiComponent {
     }
 
     private static boolean sameChunkCoordinate(Int1088 block, Int1088 chunk) {
-        for (int i = 0; i < Int1088.LIMBS; ++i) {
-            long shifted = i == Int1088.LIMBS - 1 ? block.limb(i) >> 4 : (block.limb(i) >>> 4) | (block.limb(i + 1) << 60);
-            if (shifted != chunk.limb(i)) return false;
-        }
-        return true;
+        return chunk.equalsShiftedRight(block, 4);
     }
 
     private static final class NumberFormats {

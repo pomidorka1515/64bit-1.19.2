@@ -166,15 +166,7 @@ public class SectionPos extends Vec3i {
     }
 
     private static boolean matchesBlockCoordinate(Int1088 section, Int1088 block) {
-        if (block.fitsLong()) return section.fitsLong() && section.lowLimb() == (block.lowLimb() >> SECTION_BITS);
-        int length = Math.max(section.limbCount(), block.limbCount());
-        long low = block.lowLimb();
-        for (int i = 0; i < length; ++i) {
-            long high = i + 1 < Int1088.LIMBS ? block.limb(i + 1) : low >> 63;
-            if (section.limb(i) != ((low >>> SECTION_BITS) | (high << (64 - SECTION_BITS)))) return false;
-            low = high;
-        }
-        return true;
+        return section.equalsShiftedRight(block, SECTION_BITS);
     }
 
     public static SectionPos of(ChunkPos pChunkPos, int pY) {

@@ -72,20 +72,10 @@ public final class Int1088Math {
         long low = valueLow - originLow;
         long borrow = Long.compareUnsigned(valueLow, originLow) < 0 ? 1 : 0;
         if (value.hasLocalDifference(origin, low, borrow)) return low;
-        long extension = low >> 63;
-        boolean fits = true;
-        long top = low;
-        int length = Math.min(N, Math.max(value.limbCount(), origin.limbCount()) + 1);
-        for (int i = 1; i < length; ++i) {
-            long a = value.limbUnchecked(i), b = origin.limbUnchecked(i);
-            long difference = a - b;
-            top = difference - borrow;
-            borrow = Long.compareUnsigned(a, b) < 0 || Long.compareUnsigned(difference, borrow) < 0 ? 1 : 0;
-            fits &= top == extension;
-        }
-        long a = value.limbUnchecked(N - 1), b = origin.limbUnchecked(N - 1);
-        if (((a ^ b) & (a ^ top)) < 0) return a < 0 ? Long.MIN_VALUE : Long.MAX_VALUE;
-        return fits ? low : top < 0 ? Long.MIN_VALUE : Long.MAX_VALUE;
+        // hasLocalDifference checks the virtual sign word too: failure proves
+        // that the exact difference cannot fit in a long. Ordering supplies
+        // the saturation direction without a second multiword subtraction.
+        return value.compareTo(origin) < 0 ? Long.MIN_VALUE : Long.MAX_VALUE;
     }
 
     /** Limb-view form for hot callers retaining their own coordinate buffers. */
@@ -198,31 +188,7 @@ public final class Int1088Math {
 
     /** Object form of the arithmetic API: does not materialize either inline limb view. */
     private static int sum(Int1088 a, Int1088 b, long[] out, boolean subtract, boolean saturate) {
-        if (a.fitsLong() && b.fitsLong()) {
-            long x = a.lowLimb(), y = b.lowLimb(), r = subtract ? x - y : x + y;
-            boolean overflow = subtract ? ((x ^ y) & (x ^ r)) < 0 : ((x ^ r) & (y ^ r)) < 0;
-            if (!overflow) {
-                out[0] = r;
-                return 1;
-            }
-        }
-        long carry = subtract ? 1L : 0L;
-        long at = a.limbUnchecked(a.limbCount() - 1);
-        long bt = b.limbUnchecked(b.limbCount() - 1);
-        int length = Math.min(N, Math.max(a.limbCount(), b.limbCount()) + 1);
-        for (int i = 0; i < length; ++i) {
-            long x = a.limbUnchecked(i);
-            long y = b.limbUnchecked(i);
-            if (subtract) y = ~y;
-            long s = x + y;
-            long r = s + carry;
-            carry = Long.compareUnsigned(s, x) < 0 || Long.compareUnsigned(r, s) < 0 ? 1L : 0L;
-            out[i] = r;
-        }
-        long top = out[length - 1];
-        boolean overflow = subtract ? ((at ^ bt) & (at ^ top)) < 0 : ((at ^ top) & (bt ^ top)) < 0;
-        if (saturate && overflow) return limit(at < 0, out, 0);
-        return canonicalLength(out, 0, length);
+        return a.sum(b, out, subtract, saturate);
     }
 
     public static int add(Int1088 a, Int1088 b, long[] out) {

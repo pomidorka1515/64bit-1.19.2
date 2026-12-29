@@ -56,12 +56,7 @@ public class BlockTintCache {
 
     private static boolean sameSection(Int1088 block, @Nullable Int1088 section) {
         if (section == null) return false;
-        if (block.fitsLong() && section.fitsLong()) return (block.lowLimb() >> 4) == section.lowLimb();
-        for (int i = 0; i < Int1088.LIMBS; ++i) {
-            long shifted = i == Int1088.LIMBS - 1 ? block.limb(i) >> 4 : (block.limb(i) >>> 4) | (block.limb(i + 1) << 60);
-            if (shifted != section.limb(i)) return false;
-        }
-        return true;
+        return section.equalsShiftedRight(block, 4);
     }
 
     public void invalidateForChunk(long pChunkX, long pChunkZ) {

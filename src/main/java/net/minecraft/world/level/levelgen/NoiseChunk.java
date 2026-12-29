@@ -396,11 +396,16 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
     }
 
     public void updateForX(Int1088 x, double p_209232_) {
-        this.inCellX = WorldBounds.signedDifferenceAsLong(x, this.cellStartBlockX);
+        this.updateForLocalX(x, WorldBounds.signedDifferenceAsLong(x, this.cellStartBlockX), p_209232_);
+    }
+
+    /** Caller supplies the exact cell-local offset already known by the fill loop. */
+    void updateForLocalX(Int1088 x, long offset, double fraction) {
+        this.inCellX = offset;
         this.interpolatedX = x;
         this.interpolatedCellX = this.cellStartBlockX;
         this.interpolatedOffsetX = this.inCellX;
-        for (int i = 0; i < this.interpolators.size(); ++i) this.interpolators.get(i).updateForX(p_209232_);
+        for (int i = 0; i < this.interpolators.size(); ++i) this.interpolators.get(i).updateForX(fraction);
     }
 
     public void updateForZ(long p_209242_, double p_209243_) {
@@ -408,12 +413,17 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
     }
 
     public void updateForZ(Int1088 z, double p_209243_) {
-        this.inCellZ = WorldBounds.signedDifferenceAsLong(z, this.cellStartBlockZ);
+        this.updateForLocalZ(z, WorldBounds.signedDifferenceAsLong(z, this.cellStartBlockZ), p_209243_);
+    }
+
+    /** Caller supplies the exact cell-local offset already known by the fill loop. */
+    void updateForLocalZ(Int1088 z, long offset, double fraction) {
+        this.inCellZ = offset;
         this.interpolatedZ = z;
         this.interpolatedCellZ = this.cellStartBlockZ;
         this.interpolatedOffsetZ = this.inCellZ;
         ++this.interpolationCounter;
-        for (int i = 0; i < this.interpolators.size(); ++i) this.interpolators.get(i).updateForZ(p_209243_);
+        for (int i = 0; i < this.interpolators.size(); ++i) this.interpolators.get(i).updateForZ(fraction);
     }
 
     // These are the exact positions supplied by the block-fill loop, not a

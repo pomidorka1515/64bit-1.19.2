@@ -484,13 +484,13 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
                             Int1088 k3 = blockX[k1 * k + j3];
                             int l3 = (int) (k3.limb(0) & 15);
                             double d1 = (double) j3 / (double) k;
-                            noisechunk.updateForX(k3, d1);
+                            noisechunk.updateForLocalX(k3, j3, d1);
 
                             for (int i4 = 0; i4 < k; ++i4) {
                                 Int1088 j4 = blockZ[l1 * k + i4];
                                 int k4 = (int) (j4.limb(0) & 15);
                                 double d2 = (double) i4 / (double) k;
-                                noisechunk.updateForZ(j4, d2);
+                                noisechunk.updateForLocalZ(j4, i4, d2);
                                 BlockState blockstate = noisechunk.getInterpolatedState();
                                 if (blockstate == null) {
                                     blockstate = this.defaultBlock;

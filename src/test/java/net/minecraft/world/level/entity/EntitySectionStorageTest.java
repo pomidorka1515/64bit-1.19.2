@@ -19,6 +19,59 @@ import java.util.stream.Stream;
 
 class EntitySectionStorageTest {
     @Test
+    void directVisitationAllocatesLessThanPerSectionStreams() {
+        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        bean.setThreadAllocatedMemoryEnabled(true);
+        long thread = Thread.currentThread().getId();
+        EntitySection<EntityAccess> section = new EntitySection<>(EntityAccess.class, Visibility.TICKING);
+        TestEntity entity = new TestEntity(new BlockPos(16L, 64, 16L));
+        section.add(entity);
+        long[] visits = {0};
+        java.util.function.Consumer<EntityAccess> consumer = ignored -> ++visits[0];
+        for (int i = 0; i < 10000; ++i) {
+            section.getEntities().forEach(consumer);
+            section.forEachEntity(consumer);
+        }
+        long start = bean.getThreadAllocatedBytes(thread);
+        for (int i = 0; i < 10000; ++i) section.getEntities().forEach(consumer);
+        long streamed = bean.getThreadAllocatedBytes(thread) - start;
+        start = bean.getThreadAllocatedBytes(thread);
+        for (int i = 0; i < 10000; ++i) section.forEachEntity(consumer);
+        long direct = bean.getThreadAllocatedBytes(thread) - start;
+        assertEquals(40000, visits[0]);
+        System.out.printf("Entity section visitation: streamed %.1f B/section, direct %.1f B/section%n", streamed / 10000.0, direct / 10000.0);
+        assertTrue(direct < streamed, "Direct visits should avoid stream plumbing");
+    }
+
+    @Test
+    void directSectionVisitationMatchesStreamAndSupportsNestedQueries() {
+        EntitySectionStorage<EntityAccess> storage = new EntitySectionStorage<>(EntityAccess.class, chunk -> Visibility.TICKING);
+        Int1088 x = Int1088.ONE.shiftLeftSaturated(1000);
+        SectionPos pos = SectionPos.of(x, 4, x);
+        EntitySection<EntityAccess> section = storage.getOrCreateSection(pos);
+        TestEntity first = new TestEntity(new BlockPos(pos.chunk().getMinBlockX(), 64, pos.chunk().getMinBlockZ()));
+        TestEntity second = new TestEntity(first.blockPosition().above());
+        section.add(first);
+        section.add(second);
+        List<EntityAccess> direct = new ArrayList<>();
+        section.forEachEntity(direct::add);
+        assertEquals(section.getEntities().toList(), direct);
+        List<EntityAccess> outer = new ArrayList<>();
+        storage.getEntitiesInSections(x, x, 4, 4, x, x, entity -> {
+            outer.add(entity);
+            List<EntityAccess> inner = new ArrayList<>();
+            storage.getEntitiesInSections(x, x, 4, 4, x, x, inner::add);
+            assertEquals(direct, inner);
+        });
+        assertEquals(direct, outer);
+        section.remove(first);
+        direct.clear();
+        section.forEachEntity(direct::add);
+        assertEquals(List.of(second), direct);
+    }
+
+    @Test
     void everyLimbRemainsDistinctInSectionTreeChunkIndexAndRemoval() {
         EntitySectionStorage<EntityAccess> storage = new EntitySectionStorage<>(EntityAccess.class, chunk -> Visibility.TICKING);
         List<SectionPos> sections = new ArrayList<>();

@@ -15,6 +15,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.PathNavigationRegion;
+import net.minecraft.world.level.SectorBlockCollisions;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.Block;
@@ -387,8 +388,13 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                 || WorldBounds.localSpanExceeds(box.maxBlockXForRangeInclusive(), origin.originBlockX())
                 || WorldBounds.localSpanExceeds(box.minBlockZForRange(), origin.originBlockZ())
                 || WorldBounds.localSpanExceeds(box.maxBlockZForRangeInclusive(), origin.originBlockZ())) return true;
-        for (VoxelShape shape : this.level.getSectorBlockCollisions(this.mob, box, box.toLocalAABB(origin), origin)) {
-            if (!shape.isEmpty()) return true;
+        // Clearance checks only consume shapes inside this scope. Reuse the
+        // iterator's coordinate arrays and translation scratch, including when
+        // the first obstacle ends the scan early.
+        try (SectorBlockCollisions collisions = SectorBlockCollisions.acquire(this.level, this.mob, box, box.toLocalAABB(origin), origin, false)) {
+            while (collisions.hasNext()) {
+                if (!collisions.next().isEmpty()) return true;
+            }
         }
         // PathNavigationRegion deliberately excludes entities, matching vanilla's
         // path-search world snapshot. Dynamic entity avoidance remains a runtime

@@ -58,6 +58,13 @@ public class EntitySection<T extends EntityAccess> {
         return this.storage.stream();
     }
 
+    /** Direct visitation for hot spatial queries, without a stream per section. */
+    public void forEachEntity(Consumer<T> consumer) {
+        for (T entity : this.storage) {
+            consumer.accept(entity);
+        }
+    }
+
     public Visibility getStatus() {
         return this.chunkStatus;
     }

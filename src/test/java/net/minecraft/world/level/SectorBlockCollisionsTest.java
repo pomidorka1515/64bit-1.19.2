@@ -33,6 +33,39 @@ import javax.annotation.Nullable;
 
 class SectorBlockCollisionsTest {
     @Test
+    void scopedClearanceScansAllocateLessThanOrdinaryIterators() {
+        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        bean.setThreadAllocatedMemoryEnabled(true);
+        long thread = Thread.currentThread().getId();
+        Int1088 x = Int1088.ONE.shiftLeftSaturated(1024);
+        SingleBlockCollisionGetter level = new SingleBlockCollisionGetter(new BlockPos(x, 64, x));
+        SectorPhysicsOrigin origin = new SectorPhysicsOrigin(x, 64, x);
+        SectorAABB box = SectorAABB.around(SectorVec3.fromBlockAndFraction(x, 0.5, 64, x, 0.5), 0.6, 1.8);
+        AABB local = box.toLocalAABB(origin);
+        for (int i = 0; i < 5000; ++i) {
+            try (var collisions = SectorBlockCollisions.acquire(level, null, box, local, origin, false)) {
+                assertTrue(collisions.hasNext());
+            }
+            assertTrue(new SectorBlockCollisions(level, null, box, local, origin).hasNext());
+        }
+        long start = bean.getThreadAllocatedBytes(thread);
+        for (int i = 0; i < 5000; ++i) {
+            assertTrue(new SectorBlockCollisions(level, null, box, local, origin).hasNext());
+        }
+        long ordinary = bean.getThreadAllocatedBytes(thread) - start;
+        start = bean.getThreadAllocatedBytes(thread);
+        for (int i = 0; i < 5000; ++i) {
+            try (var collisions = SectorBlockCollisions.acquire(level, null, box, local, origin, false)) {
+                assertTrue(collisions.hasNext());
+            }
+        }
+        long scoped = bean.getThreadAllocatedBytes(thread) - start;
+        System.out.printf("Wide clearance iterator: ordinary %.1f B/query, scoped %.1f B/query%n", ordinary / 5000.0, scoped / 5000.0);
+        assertTrue(scoped < ordinary, "Scoped scans should reuse iterator scratch storage");
+    }
+
+    @Test
     void reconstructedRangesReuseCoordinatesAndVerticalChangesKeepHorizontalAddresses() throws Exception {
         Int1088 x = Int1088.ONE.shiftLeftSaturated(1024).subtractSaturated(Int1088.ONE);
         SingleBlockCollisionGetter level = new SingleBlockCollisionGetter(new BlockPos(x, 64, x));

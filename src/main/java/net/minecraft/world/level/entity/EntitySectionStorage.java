@@ -151,7 +151,7 @@ public class EntitySectionStorage<T extends EntityAccess> {
 
     /** Visits accessible sections using exact full-width X/Z section coordinates. */
     public void getEntitiesInSections(Int1088 minSectionX, Int1088 maxSectionX, int minSectionY, int maxSectionY, Int1088 minSectionZ, Int1088 maxSectionZ, Consumer<T> consumer) {
-        this.forEachAccessibleNonEmptySection(minSectionX, maxSectionX, minSectionY, maxSectionY, minSectionZ, maxSectionZ, section -> section.getEntities().forEach(consumer));
+        this.forEachAccessibleNonEmptySection(minSectionX, maxSectionX, minSectionY, maxSectionY, minSectionZ, maxSectionZ, section -> section.forEachEntity(consumer));
     }
 
     public void getEntities(AABB pBounds, Consumer<T> pConsumer) {

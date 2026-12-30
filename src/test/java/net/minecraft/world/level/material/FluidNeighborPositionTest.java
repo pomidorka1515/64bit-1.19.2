@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -19,6 +20,26 @@ import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 class FluidNeighborPositionTest {
+    @Test
+    void directHolesTieAndTickLocalCacheDoesNotRetainChangedBlocks() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+        FlowingFluid water = (FlowingFluid) Fluids.WATER;
+        BlockPos center = new BlockPos(Int1088.fromLong(Long.MAX_VALUE), 64, Int1088.ONE.shiftLeftSaturated(1024));
+        BlockPos east = center.east().below(), west = center.west().below();
+        AtomicReference<Set<BlockPos>> holes = new AtomicReference<>(Set.of(east, west));
+        LevelReader reader = (LevelReader) Proxy.newProxyInstance(LevelReader.class.getClassLoader(), new Class<?>[] {LevelReader.class}, (proxy, method, args) -> {
+            BlockPos pos = (BlockPos) args[0];
+            BlockState state = (pos.getY() < 64 && !holes.get().contains(pos) ? Blocks.STONE : Blocks.AIR).defaultBlockState();
+            return method.getName().equals("getFluidState") ? state.getFluidState() : state;
+        });
+        assertEquals(Set.of(Direction.EAST, Direction.WEST), water.getSpread(reader, center, Blocks.WATER.defaultBlockState()).keySet());
+        holes.set(Set.of(east));
+        assertEquals(Set.of(Direction.EAST), water.getSpread(reader, center, Blocks.WATER.defaultBlockState()).keySet());
+        holes.set(Set.of(west));
+        assertEquals(Set.of(Direction.WEST), water.getSpread(reader, center, Blocks.WATER.defaultBlockState()).keySet());
+    }
+
     @Test
     void recursiveSlopeSearchKeepsParentPositionsStableAndFindsNearestHole() {
         SharedConstants.tryDetectVersion();

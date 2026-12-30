@@ -2,7 +2,6 @@ package net.minecraft.world.level.chunk;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.LevelAccessor;
@@ -44,26 +43,20 @@ public class BulkSectionAccess implements AutoCloseable {
 
     @Nullable
     public LevelChunkSection getSection(BlockPos pPos) {
-        int i = this.level.getSectionIndex(pPos.getY());
-        if (i >= 0 && i < this.level.getSectionsCount()) {
-            SectionPos j = SectionPos.of(pPos);
-            if (this.lastSection == null || Util.safeCompare(j, lastSectionKey)) {
-                this.lastSection =
-                        this.acquiredSections.computeIfAbsent(
-                                j,
-                                p_156109_ -> {
-                                    ChunkAccess chunkaccess = this.level.getChunk(SectionPos.blockToSectionCoord(pPos.getX()), SectionPos.blockToSectionCoord(pPos.getZ()));
-                                    LevelChunkSection levelchunksection = chunkaccess.getSection(i);
-                                    levelchunksection.acquire();
-                                    return levelchunksection;
-                                });
-                this.lastSectionKey = j;
-            }
+        int index = this.level.getSectionIndex(pPos.getY());
+        if (index < 0 || index >= this.level.getSectionsCount()) return null;
+        if (this.lastSection != null && this.lastSectionKey.contains(pPos)) return this.lastSection;
 
-            return this.lastSection;
-        } else {
-            return null;
+        SectionPos key = SectionPos.of(pPos);
+        LevelChunkSection section = this.acquiredSections.get(key);
+        if (section == null) {
+            section = this.level.getChunk(key.getX(), key.getZ()).getSection(index);
+            section.acquire();
+            this.acquiredSections.put(key, section);
         }
+        this.lastSectionKey = key;
+        this.lastSection = section;
+        return section;
     }
 
     public BlockState getBlockState(BlockPos pPos) {

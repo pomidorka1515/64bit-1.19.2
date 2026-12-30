@@ -45,6 +45,8 @@ class BulkSectionAccessTest {
             }
             assertSame(second.getSection(0), outer.getSection(secondPos));
             assertSame(first.getSection(0), outer.getSection(firstPos));
+            assertSame(first.getSection(1), outer.getSection(upperPos));
+            assertSame(first.getSection(0), outer.getSection(firstPos));
         }
 
         ProtoChunk replacement = chunk(chunkX, height);

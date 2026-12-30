@@ -174,6 +174,32 @@ class AquiferOverflowTest {
     }
 
     @Test
+    void nanDensityKeepsFluidAndUpdateDecisionsWithoutPressure() {
+        var settings = BuiltinRegistries.NOISE_GENERATOR_SETTINGS.getOrThrow(NoiseGeneratorSettings.OVERWORLD);
+        var random = RandomState.create(settings, BuiltinRegistries.NOISE, 42L);
+        var water = new Aquifer.FluidStatus(63, Blocks.WATER.defaultBlockState());
+        var lava = new Aquifer.FluidStatus(-54, Blocks.LAVA.defaultBlockState());
+        Aquifer.FluidPicker picker = (x, y, z) -> y < -54 ? lava : water;
+        try (var ignored = GenerationContext.open(new GeneratorConfig(GeneratorMode.BIT_64_STABLE_SHIFTS, CoordinatePrecision.PRECISE))) {
+            for (Int1088 origin : new Int1088[] {Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(160)}) {
+                var chunk = new NoiseChunk(4, random, origin, Int1088.ZERO, settings.noiseSettings(), DensityFunctions.BeardifierMarker.INSTANCE, settings, picker, Blender.empty());
+                var aquifer = chunk.aquifer();
+                for (int y = -60; y <= 70; ++y) {
+                    for (int x = 0; x < 16; ++x) {
+                        var point = new DensityFunction.SinglePointContext(origin.addSaturated(x), y, Int1088.fromLong(15 - x));
+                        // Negative infinity still takes the ordinary pressure path,
+                        // but no pressure value can make it greater than zero.
+                        var expected = aquifer.computeSubstance(point, Double.NEGATIVE_INFINITY);
+                        boolean update = aquifer.shouldScheduleFluidUpdate();
+                        assertSame(expected, aquifer.computeSubstance(point, Double.NaN));
+                        assertEquals(update, aquifer.shouldScheduleFluidUpdate());
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
     void localCoordinateIdentityCacheRejectsMatchingLowWordAliases() throws Exception {
         var settings = BuiltinRegistries.NOISE_GENERATOR_SETTINGS.getHolderOrThrow(NoiseGeneratorSettings.OVERWORLD).value();
         var random = RandomState.create(settings, BuiltinRegistries.NOISE, 0L);

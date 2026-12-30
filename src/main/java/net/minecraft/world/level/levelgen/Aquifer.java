@@ -79,16 +79,6 @@ public interface Aquifer {
     }
 
     public static class NoiseBasedAquifer implements Aquifer {
-        private static final int X_RANGE = 10;
-        private static final int Y_RANGE = 9;
-        private static final int Z_RANGE = 10;
-        private static final int X_SEPARATION = 6;
-        private static final int Y_SEPARATION = 3;
-        private static final int Z_SEPARATION = 6;
-        private static final int X_SPACING = 16;
-        private static final int Y_SPACING = 12;
-        private static final int Z_SPACING = 16;
-        private static final int MAX_REASONABLE_DISTANCE_TO_AQUIFER_CENTER = 11;
         private static final double FLOWING_UPDATE_SIMULARITY = similarity(Mth.square(10), Mth.square(12));
         private final NoiseChunk noiseChunk;
         private final DensityFunction barrierNoise;
@@ -113,9 +103,6 @@ public interface Aquifer {
         private int candidateGridY = Integer.MIN_VALUE;
         private long candidateGridZ = Long.MIN_VALUE;
         private final int[] candidates = new int[12];
-        private final double[] candidateHorizontalDistance = new double[12];
-        private long distanceX = Long.MIN_VALUE;
-        private long distanceZ = Long.MIN_VALUE;
         private final Aquifer.FluidPicker globalFluidPicker;
         private final DensityFunction erosion;
         private final DensityFunction depth;
@@ -219,9 +206,9 @@ public interface Aquifer {
                     long l = this.gridX(i - 5L);
                     int i1 = Math.floorDiv(j + 1, 12);
                     long j1 = this.gridZ(k - 5L);
-                    double k1 = Double.POSITIVE_INFINITY;
-                    double l1 = Double.POSITIVE_INFINITY;
-                    double i2 = Double.POSITIVE_INFINITY;
+                    int k1 = Integer.MAX_VALUE;
+                    int l1 = Integer.MAX_VALUE;
+                    int i2 = Integer.MAX_VALUE;
                     int j2 = -1;
                     int k2 = -1;
                     int l2 = -1;
@@ -229,21 +216,14 @@ public interface Aquifer {
                     if (l != this.candidateGridX || i1 != this.candidateGridY || j1 != this.candidateGridZ) {
                         this.updateCandidates(l, i1, j1);
                     }
-                    if (i != this.distanceX || k != this.distanceZ) {
-                        for (int candidate = 0; candidate < 12; ++candidate) {
-                            int index = this.candidates[candidate];
-                            double dx = this.centerX[index] - i;
-                            double dz = this.centerZ[index] - k;
-                            this.candidateHorizontalDistance[candidate] = dx * dx + dz * dz;
-                        }
-                        this.distanceX = i;
-                        this.distanceZ = k;
-                    }
-                    for (int candidate = 0; candidate < 12; ++candidate) {
+                    // Each center is in the current or an adjacent grid cell.
+                    // Its distance from the sample fits in an int, even at world edges.
+                    for (int candidate = 0; candidate < this.candidates.length; ++candidate) {
                         int index = this.candidates[candidate];
+                        int dx = this.centerX[index] - (int) i;
                         int dy = this.centerY[index] - j;
-                        // Local squared distances are exact integers in double precision.
-                        double distance = this.candidateHorizontalDistance[candidate] + (double) dy * dy;
+                        int dz = this.centerZ[index] - (int) k;
+                        int distance = dx * dx + dy * dy + dz * dz;
                         if (k1 >= distance) {
                             l2 = k2;
                             k2 = j2;
@@ -272,6 +252,12 @@ public interface Aquifer {
                         this.shouldScheduleFluidUpdate = true;
                         return this.filterWaterOutput(aquifer$fluidstatus1, blockstate);
                     } else {
+                        // No pressure can make NaN density solid. Still select the same
+                        // nearest fluid and preserve the ordinary update/filter decisions.
+                        if (Double.isNaN(pSubstance)) {
+                            this.shouldScheduleFluidUpdate = true;
+                            return this.filterWaterOutput(aquifer$fluidstatus1, blockstate);
+                        }
                         return this.computePressureSubstance(pContext, pSubstance, aquifer$fluidstatus1, blockstate, k2, l2, d1, k1, l1, i2);
                     }
                 }
@@ -279,6 +265,8 @@ public interface Aquifer {
         }
 
         private void updateCandidates(long gridX, int gridY, long gridZ) {
+            int xIndex = (int) (gridX - this.minGridX);
+            int zIndex = (int) (gridZ - this.minGridZ);
             int next = 0;
             // Keep the original X/Y/Z ordering: equal distances select the later center.
             for (int dx = 0; dx <= 1; ++dx)
@@ -287,7 +275,7 @@ public interface Aquifer {
                     for (int dz = 0; dz <= 1; ++dz) {
                         int index = base + dz * this.gridSizeX;
                         if (this.centerY[index] == Integer.MIN_VALUE) {
-                            RandomSource random = this.positionalRandom.at(this.seedX[(int) (gridX + dx - this.minGridX)], gridY + dy, this.seedZ[(int) (gridZ + dz - this.minGridZ)]);
+                            RandomSource random = this.positionalRandom.at(this.seedX[xIndex + dx], gridY + dy, this.seedZ[zIndex + dz]);
                             this.centerX[index] = (int) ((gridX + dx) * 16 + random.nextInt(10));
                             this.centerY[index] = (gridY + dy) * 12 + random.nextInt(9);
                             this.centerZ[index] = (int) ((gridZ + dz) * 16 + random.nextInt(10));
@@ -298,8 +286,6 @@ public interface Aquifer {
             this.candidateGridX = gridX;
             this.candidateGridY = gridY;
             this.candidateGridZ = gridZ;
-            this.distanceX = Long.MIN_VALUE;
-            this.distanceZ = Long.MIN_VALUE;
         }
 
         @Nullable
@@ -316,8 +302,7 @@ public interface Aquifer {
                 double thirdDistance) {
             this.pressureNoise = Double.NaN;
             Aquifer.FluidStatus second = this.getAquiferStatus(secondIndex);
-            double pressure = firstSecondSimilarity * this.calculatePressure(context, first, second);
-            if (substance + pressure > 0.0D) {
+            if (first != second && substance + firstSecondSimilarity * this.calculatePressure(context, first, second) > 0.0D) {
                 this.shouldScheduleFluidUpdate = false;
                 return null;
             }
@@ -328,19 +313,15 @@ public interface Aquifer {
                 return this.filterWaterOutput(first, state);
             }
             Aquifer.FluidStatus third = this.getAquiferStatus(thirdIndex);
-            if (firstThirdSimilarity > 0.0D) {
-                pressure = firstSecondSimilarity * firstThirdSimilarity * this.calculatePressure(context, first, third);
-                if (substance + pressure > 0.0D) {
-                    this.shouldScheduleFluidUpdate = false;
-                    return null;
-                }
+            if (first != third && firstThirdSimilarity > 0.0D
+                    && substance + firstSecondSimilarity * firstThirdSimilarity * this.calculatePressure(context, first, third) > 0.0D) {
+                this.shouldScheduleFluidUpdate = false;
+                return null;
             }
-            if (secondThirdSimilarity > 0.0D) {
-                pressure = firstSecondSimilarity * secondThirdSimilarity * this.calculatePressure(context, second, third);
-                if (substance + pressure > 0.0D) {
-                    this.shouldScheduleFluidUpdate = false;
-                    return null;
-                }
+            if (second != third && secondThirdSimilarity > 0.0D
+                    && substance + firstSecondSimilarity * secondThirdSimilarity * this.calculatePressure(context, second, third) > 0.0D) {
+                this.shouldScheduleFluidUpdate = false;
+                return null;
             }
             this.shouldScheduleFluidUpdate = true;
             return this.filterWaterOutput(first, state);
@@ -391,63 +372,30 @@ public interface Aquifer {
             return 1.0D - Math.abs(l1 - k1) / 25.0D;
         }
 
-        private double calculatePressure(DensityFunction.FunctionContext pContext, Aquifer.FluidStatus pFirstFluid, Aquifer.FluidStatus pSecondFluid) {
-            if (pFirstFluid == pSecondFluid) return 0.0D;
-            int i = pContext.blockY();
-            BlockState blockstate = pFirstFluid.at(i);
-            BlockState blockstate1 = pSecondFluid.at(i);
-            if ((!blockstate.is(Blocks.LAVA) || !blockstate1.is(Blocks.WATER)) && (!blockstate.is(Blocks.WATER) || !blockstate1.is(Blocks.LAVA))) {
-                int j = Math.abs(pFirstFluid.fluidLevel - pSecondFluid.fluidLevel);
-                if (j == 0) {
-                    return 0.0D;
-                } else {
-                    double d0 = 0.5D * (double) (pFirstFluid.fluidLevel + pSecondFluid.fluidLevel);
-                    double d1 = (double) i + 0.5D - d0;
-                    double d2 = (double) j / 2.0D;
-                    double d3 = 0.0D;
-                    double d4 = 2.5D;
-                    double d5 = 1.5D;
-                    double d6 = 3.0D;
-                    double d7 = 10.0D;
-                    double d8 = 3.0D;
-                    double d9 = d2 - Math.abs(d1);
-                    double d10;
-                    if (d1 > 0.0D) {
-                        double d11 = 0.0D + d9;
-                        if (d11 > 0.0D) {
-                            d10 = d11 / 1.5D;
-                        } else {
-                            d10 = d11 / 2.5D;
-                        }
-                    } else {
-                        double d15 = 3.0D + d9;
-                        if (d15 > 0.0D) {
-                            d10 = d15 / 3.0D;
-                        } else {
-                            d10 = d15 / 10.0D;
-                        }
-                    }
+        private double calculatePressure(DensityFunction.FunctionContext context, FluidStatus first, FluidStatus second) {
+            int y = context.blockY();
+            if (first.fluidType != second.fluidType && y <= first.fluidLevel && y <= second.fluidLevel
+                    && (first.fluidType.is(Blocks.LAVA) && second.fluidType.is(Blocks.WATER)
+                    || first.fluidType.is(Blocks.WATER) && second.fluidType.is(Blocks.LAVA))) return 2.0D;
 
-                    double d16 = 2.0D;
-                    double d12;
-                    if (!(d10 < -2.0D) && !(d10 > 2.0D)) {
-                        double d13 = this.pressureNoise;
-                        if (Double.isNaN(d13)) {
-                            double d14 = this.barrierNoise.compute(pContext);
-                            this.pressureNoise = d14;
-                            d12 = d14;
-                        } else {
-                            d12 = d13;
-                        }
-                    } else {
-                        d12 = 0.0D;
-                    }
-
-                    return 2.0D * (d12 + d10);
-                }
+            int gap = Math.abs(first.fluidLevel - second.fluidLevel);
+            if (gap == 0) return 0.0D;
+            double midpoint = 0.5D * (first.fluidLevel + second.fluidLevel);
+            double relativeY = y + 0.5D - midpoint;
+            double distance = gap / 2.0D - Math.abs(relativeY);
+            double pressure;
+            if (relativeY > 0.0D) {
+                pressure = (0.0D + distance) / (distance > 0.0D ? 1.5D : 2.5D);
             } else {
-                return 2.0D;
+                double bias = 3.0D + distance;
+                pressure = bias / (bias > 0.0D ? 3.0D : 10.0D);
             }
+            double noise = 0.0D;
+            if (pressure >= -2.0D && pressure <= 2.0D) {
+                if (Double.isNaN(this.pressureNoise)) this.pressureNoise = this.barrierNoise.compute(context);
+                noise = this.pressureNoise;
+            }
+            return 2.0D * (noise + pressure);
         }
 
         private long gridX(long pX) {

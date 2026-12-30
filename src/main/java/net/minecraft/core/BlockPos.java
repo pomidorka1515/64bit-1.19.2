@@ -75,6 +75,12 @@ public class BlockPos extends Vec3i {
         super(pX, pY, pZ);
     }
 
+    private BlockPos(long x, Int1088 wideX, int y, long z, Int1088 wideZ) {
+        super(x, y, z);
+        this.xValue = wideX;
+        this.zValue = wideZ;
+    }
+
     public BlockPos(double pX, double pY, double pZ) {
         super(pX, pY, pZ);
     }
@@ -116,15 +122,27 @@ public class BlockPos extends Vec3i {
 
     public BlockPos offset(long dx, int dy, long dz) {
         if (dx == 0 && dy == 0 && dz == 0) return this;
+        int oldY = this.getY();
+        int y = WorldBounds.addSaturated(oldY, dy);
+        if (dx == 0 && dz == 0 && y == oldY) return this;
         if (this.xFitsLong() && this.zFitsLong()) {
             long x = this.xLow(), z = this.zLow();
             long nextX = x + dx, nextZ = z + dz;
             // Long overflow promotes to full-width arithmetic; it must never wrap.
             if (((x ^ nextX) & (dx ^ nextX)) >= 0 && ((z ^ nextZ) & (dz ^ nextZ)) >= 0) {
-                return new BlockPos(nextX, WorldBounds.addSaturated(getY(), dy), nextZ);
+                return new BlockPos(nextX, y, nextZ);
             }
         }
-        return new BlockPos(getX().addSaturated(dx), WorldBounds.addSaturated(getY(), dy), getZ().addSaturated(dz));
+        return this.offsetWide(dx, y, dz);
+    }
+
+    private BlockPos offsetWide(long dx, int y, long dz) {
+        long x = this.xLow(), z = this.zLow();
+        long nextX = x + dx, nextZ = z + dz;
+        Int1088 wideX = this.xFitsLong() && ((x ^ nextX) & (dx ^ nextX)) >= 0 ? null : this.getX().addSaturated(dx);
+        Int1088 wideZ = this.zFitsLong() && ((z ^ nextZ) & (dz ^ nextZ)) >= 0 ? null : this.getZ().addSaturated(dz);
+        // A wide or overflowing axis doesn't require boxing the other axis.
+        return new BlockPos(nextX, wideX, y, nextZ, wideZ);
     }
 
     public BlockPos offset(Vec3i other) {
@@ -133,7 +151,8 @@ public class BlockPos extends Vec3i {
     }
 
     public BlockPos offset(Int1088 dx, int dy, Int1088 dz) {
-        return dx.signum() == 0 && dy == 0 && dz.signum() == 0 ? this : new BlockPos(getX().addSaturated(dx), WorldBounds.addSaturated(getY(), dy), getZ().addSaturated(dz));
+        if (dx.fitsLong() && dz.fitsLong()) return this.offset(dx.lowLimb(), dy, dz.lowLimb());
+        return new BlockPos(getX().addSaturated(dx), WorldBounds.addSaturated(getY(), dy), getZ().addSaturated(dz));
     }
 
     public BlockPos subtract(Vec3i other) {
@@ -986,7 +1005,7 @@ public class BlockPos extends Vec3i {
         }
 
         public BlockPos.MutableBlockPos move(Direction direction) {
-            return move(direction, 1);
+            return setWithOffset(this, direction);
         }
 
         public BlockPos.MutableBlockPos move(Direction direction, int distance) {

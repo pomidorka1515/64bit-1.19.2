@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import java.util.function.Predicate;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
 import net.minecraft.tags.BlockTags;
@@ -33,6 +34,12 @@ public class MonsterRoomFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> pContext) {
+        try (BlockPosScratch cell = BlockPosScratch.acquire(); BlockPosScratch neighbor = BlockPosScratch.acquire()) {
+            return this.place(pContext, cell.pos(), neighbor.pos());
+        }
+    }
+
+    private boolean place(FeaturePlaceContext<NoneFeatureConfiguration> pContext, BlockPos.MutableBlockPos cell, BlockPos.MutableBlockPos neighbor) {
         Predicate<BlockState> predicate = Feature.isReplaceable(BlockTags.FEATURES_CANNOT_REPLACE);
         BlockPos blockpos = pContext.origin();
         RandomSource randomsource = pContext.random();
@@ -51,7 +58,7 @@ public class MonsterRoomFeature extends Feature<NoneFeatureConfiguration> {
         for (int k2 = k; k2 <= l; ++k2) {
             for (int l2 = -1; l2 <= 4; ++l2) {
                 for (int i3 = l1; i3 <= i2; ++i3) {
-                    BlockPos blockpos1 = blockpos.offset(k2, l2, i3);
+                    BlockPos blockpos1 = cell.setWithOffset(blockpos, k2, l2, i3);
                     Material material = worldgenlevel.getBlockState(blockpos1).getMaterial();
                     boolean flag = material.isSolid();
                     if (l2 == -1 && !flag) {
@@ -62,7 +69,7 @@ public class MonsterRoomFeature extends Feature<NoneFeatureConfiguration> {
                         return false;
                     }
 
-                    if ((k2 == k || k2 == l || i3 == l1 || i3 == i2) && l2 == 0 && worldgenlevel.isEmptyBlock(blockpos1) && worldgenlevel.isEmptyBlock(blockpos1.above())) {
+                    if ((k2 == k || k2 == l || i3 == l1 || i3 == i2) && l2 == 0 && worldgenlevel.isEmptyBlock(blockpos1) && worldgenlevel.isEmptyBlock(neighbor.setWithOffset(blockpos1, Direction.UP))) {
                         ++j2;
                     }
                 }
@@ -73,20 +80,17 @@ public class MonsterRoomFeature extends Feature<NoneFeatureConfiguration> {
             for (int k3 = k; k3 <= l; ++k3) {
                 for (int i4 = 3; i4 >= -1; --i4) {
                     for (int k4 = l1; k4 <= i2; ++k4) {
-                        BlockPos blockpos2 = blockpos.offset(k3, i4, k4);
+                        BlockPos blockpos2 = cell.setWithOffset(blockpos, k3, i4, k4);
                         BlockState blockstate = worldgenlevel.getBlockState(blockpos2);
                         if (k3 != k && i4 != -1 && k4 != l1 && k3 != l && i4 != 4 && k4 != i2) {
                             if (!blockstate.is(Blocks.CHEST) && !blockstate.is(Blocks.SPAWNER)) {
-                                this.safeSetBlock(worldgenlevel, blockpos2, AIR, predicate);
+                                this.safeSetBlock(worldgenlevel, cell.immutable(), AIR, predicate);
                             }
-                        } else if (blockpos2.getY() >= worldgenlevel.getMinBuildHeight() && !worldgenlevel.getBlockState(blockpos2.below()).getMaterial().isSolid()) {
-                            worldgenlevel.setBlock(blockpos2, AIR, 2);
+                        } else if (blockpos2.getY() >= worldgenlevel.getMinBuildHeight() && !worldgenlevel.getBlockState(neighbor.setWithOffset(blockpos2, Direction.DOWN)).getMaterial().isSolid()) {
+                            worldgenlevel.setBlock(cell.immutable(), AIR, 2);
                         } else if (blockstate.getMaterial().isSolid() && !blockstate.is(Blocks.CHEST)) {
-                            if (i4 == -1 && randomsource.nextInt(4) != 0) {
-                                this.safeSetBlock(worldgenlevel, blockpos2, Blocks.MOSSY_COBBLESTONE.defaultBlockState(), predicate);
-                            } else {
-                                this.safeSetBlock(worldgenlevel, blockpos2, Blocks.COBBLESTONE.defaultBlockState(), predicate);
-                            }
+                            BlockState replacement = i4 == -1 && randomsource.nextInt(4) != 0 ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : Blocks.COBBLESTONE.defaultBlockState();
+                            this.safeSetBlock(worldgenlevel, cell.immutable(), replacement, predicate);
                         }
                     }
                 }
@@ -102,7 +106,7 @@ public class MonsterRoomFeature extends Feature<NoneFeatureConfiguration> {
                         int j3 = 0;
 
                         for (Direction direction : Direction.Plane.HORIZONTAL) {
-                            if (worldgenlevel.getBlockState(blockpos3.relative(direction)).getMaterial().isSolid()) {
+                            if (worldgenlevel.getBlockState(neighbor.setWithOffset(blockpos3, direction)).getMaterial().isSolid()) {
                                 ++j3;
                             }
                         }

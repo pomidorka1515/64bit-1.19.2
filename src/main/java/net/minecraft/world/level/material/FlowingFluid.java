@@ -697,7 +697,9 @@ public abstract class FlowingFluid extends Fluid {
     }
 
     private static boolean hasSameAbove(FluidState pFluidState, BlockGetter pLevel, BlockPos pPos) {
-        return pFluidState.getType().isSame(pLevel.getFluidState(pPos.above()).getType());
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+            return pFluidState.getType().isSame(pLevel.getFluidState(scratch.pos().setWithOffset(pPos, Direction.UP)).getType());
+        }
     }
 
     public float getHeight(FluidState pState, BlockGetter pLevel, BlockPos pPos) {

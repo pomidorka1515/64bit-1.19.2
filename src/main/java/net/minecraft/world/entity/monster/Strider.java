@@ -3,6 +3,7 @@ package net.minecraft.world.entity.monster;
 import com.google.common.collect.Sets;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -351,11 +352,16 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
     private void floatStrider() {
         if (this.isInLava()) {
             CollisionContext collisioncontext = CollisionContext.of(this);
-            if (collisioncontext.isAbove(LiquidBlock.STABLE_SHAPE, this.blockPosition(), true) && !this.level.getFluidState(this.blockPosition().above()).is(FluidTags.LAVA)) {
-                this.onGround = true;
-            } else {
-                this.setDeltaMovement(this.getDeltaMovement().scale(0.5D).add(0.0D, 0.05D, 0.0D));
+            BlockPos pos = this.blockPosition();
+            if (collisioncontext.isAbove(LiquidBlock.STABLE_SHAPE, pos, true)) {
+                try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+                    if (!this.level.getFluidState(scratch.pos().setWithOffset(pos, Direction.UP)).is(FluidTags.LAVA)) {
+                        this.onGround = true;
+                        return;
+                    }
+                }
             }
+            this.setDeltaMovement(this.getDeltaMovement().scale(0.5D).add(0.0D, 0.05D, 0.0D));
         }
     }
 

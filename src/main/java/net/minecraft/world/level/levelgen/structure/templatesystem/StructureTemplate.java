@@ -15,6 +15,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Direction;
 import net.minecraft.core.IdMapper;
 import net.minecraft.core.Int1088;
@@ -364,21 +365,26 @@ public class StructureTemplate {
     }
 
     public static void updateShapeAtEdge(LevelAccessor p_74511_, int p_74512_, DiscreteVoxelShape p_74513_, Int1088 p_74514_, int p_74515_, Int1088 p_74516_) {
-        p_74513_.forAllFaces((p_74494_, p_74495_, p_74496_, p_74497_) -> {
-            BlockPos blockpos = new BlockPos(WorldBounds.addBlockOffset(p_74514_, p_74495_), p_74515_ + p_74496_, WorldBounds.addBlockOffset(p_74516_, p_74497_));
-            BlockPos blockpos1 = blockpos.relative(p_74494_);
-            BlockState blockstate = p_74511_.getBlockState(blockpos);
-            BlockState blockstate1 = p_74511_.getBlockState(blockpos1);
-            BlockState blockstate2 = blockstate.updateShape(p_74494_, blockstate1, p_74511_, blockpos, blockpos1);
-            if (blockstate != blockstate2) {
-                p_74511_.setBlock(blockpos, blockstate2, p_74512_ & -2);
-            }
+        try (BlockPosScratch origin = BlockPosScratch.acquire(); BlockPosScratch face = BlockPosScratch.acquire(); BlockPosScratch adjacent = BlockPosScratch.acquire()) {
+            BlockPos base = origin.pos().set(p_74514_, 0, p_74516_);
+            BlockPos.MutableBlockPos facePos = face.pos();
+            BlockPos.MutableBlockPos adjacentPos = adjacent.pos();
+            p_74513_.forAllFaces((direction, x, y, z) -> {
+                facePos.setWithOffset(base, x, 0, z).setY(p_74515_ + y);
+                adjacentPos.setWithOffset(facePos, direction);
+                BlockState faceState = p_74511_.getBlockState(facePos);
+                BlockState adjacentState = p_74511_.getBlockState(adjacentPos);
+                BlockState updatedFace = faceState.updateShape(direction, adjacentState, p_74511_, facePos, adjacentPos);
+                if (faceState != updatedFace) {
+                    p_74511_.setBlock(facePos.immutable(), updatedFace, p_74512_ & -2);
+                }
 
-            BlockState blockstate3 = blockstate1.updateShape(p_74494_.getOpposite(), blockstate2, p_74511_, blockpos1, blockpos);
-            if (blockstate1 != blockstate3) {
-                p_74511_.setBlock(blockpos1, blockstate3, p_74512_ & -2);
-            }
-        });
+                BlockState updatedAdjacent = adjacentState.updateShape(direction.getOpposite(), updatedFace, p_74511_, adjacentPos, facePos);
+                if (adjacentState != updatedAdjacent) {
+                    p_74511_.setBlock(adjacentPos.immutable(), updatedAdjacent, p_74512_ & -2);
+                }
+            });
+        }
     }
 
     public static List<StructureTemplate.StructureBlockInfo> processBlockInfos(LevelAccessor p_74518_, BlockPos p_74519_, BlockPos p_74520_, StructurePlaceSettings p_74521_, List<StructureTemplate.StructureBlockInfo> p_74522_) {

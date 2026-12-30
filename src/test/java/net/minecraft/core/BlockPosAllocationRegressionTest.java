@@ -15,6 +15,23 @@ class BlockPosAllocationRegressionTest {
     private static volatile long checksumSink;
 
     @Test
+    void relativeDoesNotBoxTheNarrowAxisOfAMixedWidthPosition() {
+        Int1088 wide = Int1088.ONE.shiftLeftSaturated(1024);
+        BlockPos source = new BlockPos(wide, Integer.MAX_VALUE, Int1088.fromLong(-987654)).mutable().immutable();
+        assertNull(source.zValue);
+        BlockPos moved = source.offset(1L, 1, -1L);
+        assertNull(source.zValue);
+        assertNull(moved.zValue);
+        assertEquals(new BlockPos(wide.addSaturated(1), Integer.MAX_VALUE, Int1088.fromLong(-987655)), moved);
+        assertSame(source, source.above());
+        BlockPos overflow = new BlockPos(Long.MAX_VALUE, 64, -987654);
+        BlockPos east = overflow.east();
+        assertNull(overflow.zValue);
+        assertNull(east.zValue);
+        assertEquals(new BlockPos(Int1088.of(Long.MIN_VALUE, 0), 64, Int1088.fromLong(-987654)), east);
+    }
+
+    @Test
     void rawHashAndComparisonPreserveFullWidthSemantics() {
         Random random = new Random(0xB10C128L);
         for (int i = 0; i < 10000; ++i) {

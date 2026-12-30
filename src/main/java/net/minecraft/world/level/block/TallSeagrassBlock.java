@@ -1,6 +1,7 @@
 package net.minecraft.world.level.block;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.item.ItemStack;
@@ -56,8 +57,10 @@ public class TallSeagrassBlock extends DoublePlantBlock implements LiquidBlockCo
 
     public boolean canSurvive(BlockState p_154768_, LevelReader p_154769_, BlockPos p_154770_) {
         if (p_154768_.getValue(HALF) == DoubleBlockHalf.UPPER) {
-            BlockState blockstate = p_154769_.getBlockState(p_154770_.below());
-            return blockstate.is(this) && blockstate.getValue(HALF) == DoubleBlockHalf.LOWER;
+            try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+                BlockState blockstate = p_154769_.getBlockState(scratch.pos().setWithOffset(p_154770_, Direction.DOWN));
+                return blockstate.is(this) && blockstate.getValue(HALF) == DoubleBlockHalf.LOWER;
+            }
         } else {
             FluidState fluidstate = p_154769_.getFluidState(p_154770_);
             return super.canSurvive(p_154768_, p_154769_, p_154770_) && fluidstate.is(FluidTags.WATER) && fluidstate.getAmount() == 8;

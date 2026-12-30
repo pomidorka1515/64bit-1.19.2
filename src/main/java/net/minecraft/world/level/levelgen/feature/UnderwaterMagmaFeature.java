@@ -3,6 +3,7 @@ package net.minecraft.world.level.levelgen.feature;
 import com.mojang.serialization.Codec;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.RandomSource;
@@ -65,16 +66,17 @@ public class UnderwaterMagmaFeature extends Feature<UnderwaterMagmaConfiguration
     }
 
     private boolean isValidPlacement(WorldGenLevel pLevel, BlockPos pPos) {
-        if (!this.isWaterOrAir(pLevel, pPos) && !this.isWaterOrAir(pLevel, pPos.below())) {
+        if (this.isWaterOrAir(pLevel, pPos)) return false;
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+            BlockPos.MutableBlockPos neighbor = scratch.pos();
+            if (this.isWaterOrAir(pLevel, neighbor.setWithOffset(pPos, Direction.DOWN))) return false;
             for (Direction direction : Direction.Plane.HORIZONTAL) {
-                if (this.isWaterOrAir(pLevel, pPos.relative(direction))) {
+                if (this.isWaterOrAir(pLevel, neighbor.setWithOffset(pPos, direction))) {
                     return false;
                 }
             }
 
             return true;
-        } else {
-            return false;
         }
     }
 

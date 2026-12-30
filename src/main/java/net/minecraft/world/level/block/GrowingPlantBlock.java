@@ -1,6 +1,7 @@
 package net.minecraft.world.level.block;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -38,12 +39,10 @@ public abstract class GrowingPlantBlock extends Block {
     }
 
     public boolean canSurvive(BlockState pState, LevelReader pLevel, BlockPos pPos) {
-        BlockPos blockpos = pPos.relative(this.growthDirection.getOpposite());
-        BlockState blockstate = pLevel.getBlockState(blockpos);
-        if (!this.canAttachTo(blockstate)) {
-            return false;
-        } else {
-            return blockstate.is(this.getHeadBlock()) || blockstate.is(this.getBodyBlock()) || blockstate.isFaceSturdy(pLevel, blockpos, this.growthDirection);
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+            BlockPos support = scratch.pos().setWithOffset(pPos, this.growthDirection.getOpposite());
+            BlockState state = pLevel.getBlockState(support);
+            return this.canAttachTo(state) && (state.is(this.getHeadBlock()) || state.is(this.getBodyBlock()) || state.isFaceSturdy(pLevel, support, this.growthDirection));
         }
     }
 

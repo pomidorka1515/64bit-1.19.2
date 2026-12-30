@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -52,7 +53,11 @@ public class LiquidBlock extends Block implements BucketPickup {
     }
 
     public VoxelShape getCollisionShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
-        return pContext.isAbove(STABLE_SHAPE, pPos, true) && pState.getValue(LEVEL) == 0 && pContext.canStandOnFluid(pLevel.getFluidState(pPos.above()), pState.getFluidState()) ? STABLE_SHAPE : Shapes.empty();
+        if (!pContext.isAbove(STABLE_SHAPE, pPos, true) || pState.getValue(LEVEL) != 0) return Shapes.empty();
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+            FluidState above = pLevel.getFluidState(scratch.pos().setWithOffset(pPos, Direction.UP));
+            return pContext.canStandOnFluid(above, pState.getFluidState()) ? STABLE_SHAPE : Shapes.empty();
+        }
     }
 
     public boolean isRandomlyTicking(BlockState pState) {

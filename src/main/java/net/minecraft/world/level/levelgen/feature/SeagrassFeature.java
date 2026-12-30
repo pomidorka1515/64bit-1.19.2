@@ -3,6 +3,8 @@ package net.minecraft.world.level.levelgen.feature;
 import com.mojang.serialization.Codec;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldBounds;
@@ -37,10 +39,12 @@ public class SeagrassFeature extends Feature<ProbabilityFeatureConfiguration> {
             if (blockstate.canSurvive(worldgenlevel, blockpos1)) {
                 if (flag1) {
                     BlockState blockstate1 = blockstate.setValue(TallSeagrassBlock.HALF, DoubleBlockHalf.UPPER);
-                    BlockPos blockpos2 = blockpos1.above();
-                    if (worldgenlevel.getBlockState(blockpos2).is(Blocks.WATER)) {
-                        worldgenlevel.setBlock(blockpos1, blockstate, 2);
-                        worldgenlevel.setBlock(blockpos2, blockstate1, 2);
+                    try (BlockPosScratch neighbor = BlockPosScratch.acquire()) {
+                        BlockPos upper = neighbor.pos().setWithOffset(blockpos1, Direction.UP);
+                        if (worldgenlevel.getBlockState(upper).is(Blocks.WATER)) {
+                            worldgenlevel.setBlock(blockpos1, blockstate, 2);
+                            worldgenlevel.setBlock(upper.immutable(), blockstate1, 2);
+                        }
                     }
                 } else {
                     worldgenlevel.setBlock(blockpos1, blockstate, 2);

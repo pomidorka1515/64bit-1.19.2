@@ -2,17 +2,49 @@ package net.minecraft.world.level.levelgen.structure.templatesystem;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.lang.reflect.Proxy;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.LongTag;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.phys.shapes.BitSetDiscreteVoxelShape;
 import org.junit.jupiter.api.Test;
 
 class StructureTemplateInt1088Test {
+    @Test
+    void shapeUpdatesKeepFacePositionsExactAtTheWorldLimit() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+        Int1088 x = Int1088.MAX.addSaturated(-1), z = Int1088.MIN;
+        BitSetDiscreteVoxelShape shape = new BitSetDiscreteVoxelShape(2, 1, 1);
+        shape.fill(0, 0, 0);
+        shape.fill(1, 0, 0);
+        List<BlockPos> expected = new ArrayList<>();
+        shape.forAllFaces((direction, dx, dy, dz) -> {
+            BlockPos face = new BlockPos(x.addSaturated(dx), 64 + dy, z.addSaturated(dz));
+            expected.add(face);
+            expected.add(face.relative(direction));
+        });
+        List<BlockPos> reads = new ArrayList<>();
+        LevelAccessor level = (LevelAccessor) Proxy.newProxyInstance(LevelAccessor.class.getClassLoader(), new Class<?>[] {LevelAccessor.class}, (proxy, method, args) -> {
+            if (!method.getName().equals("getBlockState")) throw new AssertionError(method);
+            reads.add(new BlockPos((BlockPos) args[0]));
+            return Blocks.STONE.defaultBlockState();
+        });
+        StructureTemplate.updateShapeAtEdge(level, 2, shape, x, 64, z);
+        assertEquals(expected, reads);
+    }
+
     @Test
     void transformsKeepFullWidthCoordinates() {
         Int1088 x = Int1088.of(Long.MAX_VALUE, 42L);

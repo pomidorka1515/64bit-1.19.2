@@ -1,6 +1,7 @@
 package net.minecraft.world.level.block;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -64,18 +65,17 @@ public class SugarCaneBlock extends Block {
     }
 
     public boolean canSurvive(BlockState pState, LevelReader pLevel, BlockPos pPos) {
-        BlockState blockstate = pLevel.getBlockState(pPos.below());
-        if (blockstate.is(this)) {
-            return true;
-        } else {
+        try (BlockPosScratch support = BlockPosScratch.acquire()) {
+            BlockPos below = support.pos().setWithOffset(pPos, Direction.DOWN);
+            BlockState blockstate = pLevel.getBlockState(below);
+            if (blockstate.is(this)) return true;
             if (blockstate.is(BlockTags.DIRT) || blockstate.is(Blocks.SAND) || blockstate.is(Blocks.RED_SAND)) {
-                BlockPos blockpos = pPos.below();
-
-                for (Direction direction : Direction.Plane.HORIZONTAL) {
-                    BlockState blockstate1 = pLevel.getBlockState(blockpos.relative(direction));
-                    FluidState fluidstate = pLevel.getFluidState(blockpos.relative(direction));
-                    if (fluidstate.is(FluidTags.WATER) || blockstate1.is(Blocks.FROSTED_ICE)) {
-                        return true;
+                try (BlockPosScratch neighbor = BlockPosScratch.acquire()) {
+                    for (Direction direction : Direction.Plane.HORIZONTAL) {
+                        BlockPos adjacent = neighbor.pos().setWithOffset(below, direction);
+                        BlockState state = pLevel.getBlockState(adjacent);
+                        FluidState fluid = pLevel.getFluidState(adjacent);
+                        if (fluid.is(FluidTags.WATER) || state.is(Blocks.FROSTED_ICE)) return true;
                     }
                 }
             }

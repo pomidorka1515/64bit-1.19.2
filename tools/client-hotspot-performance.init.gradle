@@ -16,7 +16,8 @@ allprojects {
                         'tools/LiveClientHotspotProbe.java', 'tools/Int1088HashPerformanceProbe.java',
                         'tools/LightPropagationPerfProbe.java', 'tools/ChunkPosEqualsPerformanceProbe.java',
                         'tools/Int1088LimbPerformanceProbe.java', 'tools/CoordinateFormattingPerfProbe.java',
-                        'tools/ClientChunkCachePerformanceProbe.java')
+                        'tools/ClientChunkCachePerformanceProbe.java', 'tools/FluidSpreadPerformanceProbe.java',
+                        'tools/FluidGenerationPerformanceProbe.java')
                 classpath = sourceSets.main.runtimeClasspath
                 destinationDirectory = layout.buildDirectory.dir('classes/java/clientHotspotPerformance')
                 javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(17) }
@@ -27,7 +28,9 @@ allprojects {
                 chunkPosEqualsPerformanceProbe: 'net.minecraft.world.level.ChunkPosEqualsPerformanceProbe',
               int1088HashPerformanceProbe: 'net.minecraft.core.Int1088HashPerformanceProbe',
               int1088LimbPerformanceProbe: 'net.minecraft.core.Int1088LimbPerformanceProbe',
-              lightPropagationPerformanceProbe: 'net.minecraft.world.level.lighting.LightPropagationPerfProbe',
+               lightPropagationPerformanceProbe: 'net.minecraft.world.level.lighting.LightPropagationPerfProbe',
+                fluidSpreadPerformanceProbe: 'net.minecraft.world.level.material.FluidSpreadPerformanceProbe',
+                fluidGenerationPerformanceProbe: 'net.minecraft.world.level.material.FluidGenerationPerformanceProbe',
               liveClientHotspotProbe: 'net.minecraft.client.renderer.LiveClientHotspotProbe',
               clientHotspotPerformanceProbe: 'net.minecraft.client.renderer.ClientHotspotPerformanceProbe',
               mutableCoordinatePerformanceProbe: 'net.minecraft.core.MutableCoordinateHotspotProbe',

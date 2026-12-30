@@ -186,8 +186,10 @@ class FullWidthWorldgenTest {
         var bits = new ArrayList<Long>();
         for (int[] offset : new int[][] {{0, 0, 0}, {7, 73, 11}, {15, 127, 15}}) {
             var point = new DensityFunction.SinglePointContext(chunk.getPos().getMinBlockX().addSaturated(Int1088.fromLong(offset[0])), offset[1], chunk.getPos().getMinBlockZ().addSaturated(Int1088.fromLong(offset[2])));
+            // JIT compilation can change the sign/payload of a propagated NaN.
+            // Keep all non-NaN bits exact without treating that as a reload difference.
             for (var density : List.of(state.router().temperature(), state.router().vegetation(), state.router().continents(), state.router().initialDensityWithoutJaggedness(), state.router().finalDensity()))
-                bits.add(Double.doubleToRawLongBits(density.compute(point)));
+                bits.add(Double.doubleToLongBits(density.compute(point)));
         }
         return new ChunkSnapshot(chunk.getStatus(), nonAir, blocks, biomes, bits);
     }

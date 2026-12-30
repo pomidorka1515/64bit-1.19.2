@@ -1,0 +1,179 @@
+package net.minecraft.world.level.levelgen;
+
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.levelgen.blending.Blender;
+import net.minecraft.world.level.levelgen.synth.BlendedNoise;
+import net.minecraft.world.level.levelgen.synth.CoordinatePrecision;
+import net.minecraft.world.level.levelgen.synth.GenerationContext;
+
+/** Two X faces, one cell of squeezed density. No vertical or horizontal world coordinate is stored in a local index. */
+final class TerrainSlices {
+    private final TerrainKernel kernel;
+    private final TerrainKernel.Columns columns;
+    private final Field terrain, toggle, thickness, ridgeA, ridgeB, vein, veinA, veinB;
+    private final Field[] fields;
+    private final int width, height, stride;
+    private final double[] cell;
+    private final boolean column;
+    private double oreX, oreY, oreZ;
+    private BlendedNoise.Column preciseColumn;
+
+    TerrainSlices(NoiseChunk chunk, TerrainKernel kernel, TerrainKernel.Columns columns) {
+        this.kernel = kernel;
+        this.columns = columns;
+        width = chunk.cellWidth;
+        height = chunk.cellHeight;
+        stride = chunk.cellCountY + 1;
+        column = chunk.cellCountXZ == 1;
+        cell = column ? null : new double[width * width * height];
+        int size = (chunk.cellCountXZ + 1) * stride;
+        terrain = new Field(size);
+        if (kernel.caves != null) {
+            toggle = new Field(size);
+            thickness = new Field(size);
+            ridgeA = new Field(size);
+            ridgeB = new Field(size);
+            vein = new Field(size);
+            veinA = new Field(size);
+            veinB = new Field(size);
+            fields = new Field[]{terrain, toggle, thickness, ridgeA, ridgeB, vein, veinA, veinB};
+        } else {
+            toggle = thickness = ridgeA = ridgeB = vein = veinA = veinB = null;
+            fields = new Field[]{terrain};
+        }
+    }
+
+    void fill(NoiseChunk c, boolean left, int z) {
+        CaveFields caves = kernel.caves;
+        Blender blender = c.getBlender();
+        c.inCellY = 0;
+        c.cellStartBlockY = 0;
+        double offset = caves == null ? 0 : columns.offset.compute(c);
+        double factor = caves == null ? 0 : columns.factor.compute(c);
+        double jagged = caves == null ? 0 : columns.jaggedTerm(c);
+        double island = kernel.islands == null ? 0 : kernel.islands.compute(c);
+        var config = GenerationContext.current();
+        boolean precise = config.precision() == CoordinatePrecision.PRECISE;
+        if (precise) {
+            if (preciseColumn == null) preciseColumn = kernel.base.new Column();
+            preciseColumn.prepare(c.latticeX(), c.latticeZ(), config);
+        }
+        for (int i = 0; i < stride; ++i) {
+            int y = (c.cellNoiseMinY + i) * height;
+            c.cellStartBlockY = y;
+            int index = z * stride + i;
+            double bottom = kernel.bottom(y), top = kernel.top(y);
+            double value = 0;
+            if (bottom != 0 && top != 0) {
+                double base = precise ? preciseColumn.sample(y) : kernel.base.compute(c);
+                if (caves != null) {
+                    double d = TerrainKernel.gradient(y) + offset + jagged;
+                    double slope = TerrainKernel.scale(d == 0 ? 0 : d * factor) + base;
+                    value = caves.select(c, slope);
+                } else {
+                    value = base;
+                    if (kernel.islands != null) value = island + value;
+                }
+            }
+            terrain.set(left, index, blender.blendDensity(c, kernel.slide(value, bottom, top)));
+            if (caves != null) fillSecondary(caves, c, left, index, TerrainKernel.rangeY(y));
+        }
+    }
+
+    private void fillSecondary(CaveFields caves, NoiseChunk c, boolean left, int index, double y) {
+        boolean noodle = y >= -60 && y < 321;
+        toggle.set(left, index, noodle ? caves.noodle.compute(c) : -1);
+        thickness.set(left, index, noodle ? CaveFields.thickness(caves.noodleThickness.compute(c)) : 0);
+        ridgeA.set(left, index, noodle ? caves.noodleA.compute(c) : 0);
+        ridgeB.set(left, index, noodle ? caves.noodleB.compute(c) : 0);
+        boolean ore = y >= -60 && y < 51;
+        vein.set(left, index, ore ? caves.vein.compute(c) : 0);
+        veinA.set(left, index, ore ? caves.veinA.compute(c) : 0);
+        veinB.set(left, index, ore ? caves.veinB.compute(c) : 0);
+    }
+
+    void swap() {
+        for (Field field : fields) {
+            double[] old = field.left;
+            field.left = field.right;
+            field.right = old;
+        }
+    }
+
+    void select(int y, int z) {
+        for (Field field : fields) field.load(z * stride + y, stride);
+        if (column) return;
+        int index = 0;
+        for (int dy = height - 1; dy >= 0; --dy) {
+            double fy = (double) dy / height;
+            for (int dx = 0; dx < width; ++dx) {
+                double fx = (double) dx / width;
+                double front = terrain.front(fx, fy), back = terrain.back(fx, fy);
+                for (int dz = 0; dz < width; ++dz) {
+                    cell[index++] = TerrainKernel.squeeze(Field.interpolate((double) dz / width, front, back));
+                }
+            }
+        }
+        if (toggle != null) {
+            index = 0;
+            for (int dy = height - 1; dy >= 0; --dy) {
+                for (int dx = 0; dx < width; ++dx) {
+                    for (int dz = 0; dz < width; ++dz) {
+                        if (!(cell[index] < kernel.caves.minNoodle)) cell[index] = carve(cell[index], (double) dx / width, (double) dy / height, (double) dz / width);
+                        ++index;
+                    }
+                }
+            }
+        }
+    }
+
+    private double carve(double density, double x, double y, double z) {
+        double t = toggle.xyz(x, y, z);
+        if (t >= -1000000 && t < 0) return Math.min(density, 64);
+        double size = thickness.xyz(x, y, z);
+        double a = Math.abs(ridgeA.xyz(x, y, z));
+        double ridge = a > kernel.caves.noodleB.maxValue() ? a : Math.max(a, Math.abs(ridgeB.xyz(x, y, z)));
+        return Math.min(density, size + ridge * 1.5);
+    }
+
+    double density(int x, int y, int z) {
+        if (!column) return cell[((height - 1 - y) * width + x) * width + z];
+        double fx = (double) x / width, fy = (double) y / height, fz = (double) z / width;
+        double d = TerrainKernel.squeeze(terrain.xyz(fx, fy, fz));
+        return toggle == null || d < kernel.caves.minNoodle ? d : carve(d, fx, fy, fz);
+    }
+
+    void oreX(double x) { oreX = x; }
+    void oreY(double y) { oreY = y; }
+    void oreZ(double z) { oreZ = z; }
+    double vein() { return vein.yxz(oreX, oreY, oreZ); }
+    double ridges() {
+        double a = Math.abs(veinA.yxz(oreX, oreY, oreZ));
+        return (a > kernel.caves.veinB.maxValue() ? a : Math.max(a, Math.abs(veinB.yxz(oreX, oreY, oreZ)))) + (double) -0.08F;
+    }
+
+    private static final class Field {
+        double[] left, right;
+        double a, b, c, d, e, f, g, h;
+
+        Field(int size) {
+            left = new double[size];
+            right = new double[size];
+        }
+
+        void set(boolean first, int i, double value) { (first ? left : right)[i] = value; }
+
+        void load(int i, int stride) {
+            a = left[i]; b = right[i]; c = left[i + 1]; d = right[i + 1];
+            i += stride;
+            e = left[i]; f = right[i]; g = left[i + 1]; h = right[i + 1];
+        }
+
+        // The cell cache used X-Y-Z, whereas ore was sampled from the live Y-X-Z cursor.
+        double front(double x, double y) { return Mth.lerp2(x, y, a, b, c, d); }
+        double back(double x, double y) { return Mth.lerp2(x, y, e, f, g, h); }
+        static double interpolate(double z, double front, double back) { return Mth.lerp(z, front, back); }
+        double xyz(double x, double y, double z) { return interpolate(z, front(x, y), back(x, y)); }
+        double yxz(double x, double y, double z) { return interpolate(z, Mth.lerp2(y, x, a, c, b, d), Mth.lerp2(y, x, e, g, f, h)); }
+    }
+}

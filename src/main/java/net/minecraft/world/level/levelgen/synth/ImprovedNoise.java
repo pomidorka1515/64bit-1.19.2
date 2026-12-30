@@ -113,6 +113,23 @@ public final class ImprovedNoise {
         return sampleAndLerp(x.vertex0, x.vertex1, y.vertex0, y.vertex1, z.vertex0, z.vertex1, x.fraction, y.fraction - smear, z.fraction, y.fraction);
     }
 
+    double sampleRouted(long latticeX, long x, long nextX, double fx, PreciseNoiseCoordinate.Split y, long z, long nextZ, double fz, double smearScale, double smearOffset) {
+        double smear = 0.0D;
+        if (smearScale != 0.0D) {
+            double input = smearOffset >= 0.0D && smearOffset < y.fraction ? smearOffset : y.fraction;
+            smear = (double) Mth.floor(input / smearScale + (double) SHIFT_UP_EPSILON) * smearScale;
+        }
+        if (Thread.currentThread() == debugCaptureThread) {
+            debugSamplePoint = fx;
+            debugSplitSample = true;
+            debugGridIndex = latticeX;
+            debugCellOffset = fx;
+            debugSmoothedOffset = Mth.smoothstep(fx);
+        }
+        y.computeVertices();
+        return sampleAndLerp(x, nextX, y.vertex0, y.vertex1, z, nextZ, fx, y.fraction - smear, fz, y.fraction);
+    }
+
     /** Precise split-coordinate variant retaining the legacy vertical smear operation. */
     public double noise(long cellX, double fracX, long cellY, double fracY, long cellZ, double fracZ, double smearScale, double smearOffset) {
         double x = fracX + this.xo;

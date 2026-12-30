@@ -94,6 +94,11 @@ public class LevelStorageSource {
         Dynamic<T> dynamic = pNbt.get("WorldGenSettings").orElseEmptyMap();
 
         DataResult<WorldGenSettings> dataresult = WorldGenSettings.CODEC.parse(dynamic);
+        dataresult.error().ifPresent(error -> {
+            if (error.message().contains("Unsupported world-generation") || error.message().contains("Unsupported terrain settings")) {
+                throw new IllegalStateException(error.message());
+            }
+        });
         return Pair.of(
                 dataresult
                         .resultOrPartial(Util.prefix("WorldGenSettings: ", LOGGER::error))

@@ -748,6 +748,7 @@ public class SurfaceRules {
             final int i = this.trueAtAndBelow().resolveY(p_189841_.context);
             final int j = this.falseAtAndAbove().resolveY(p_189841_.context);
             final PositionalRandomFactory positionalrandomfactory = p_189841_.randomState.getOrCreateRandomFactory(this.randomName());
+            final PositionalRandomFactory.At random = positionalrandomfactory.reusableAt();
 
             class VerticalGradientCondition extends SurfaceRules.LazyYCondition {
                 VerticalGradientCondition() {
@@ -762,7 +763,7 @@ public class SurfaceRules {
                         return false;
                     } else {
                         double d0 = Mth.map((double) k, (double) i, (double) j, 1.0D, 0.0D);
-                        RandomSource randomsource = positionalrandomfactory.at(this.context.blockX, k, this.context.blockZ);
+                         RandomSource randomsource = random.at(this.context.blockX, k, this.context.blockZ);
                         return (double) randomsource.nextFloat() < d0;
                     }
                 }

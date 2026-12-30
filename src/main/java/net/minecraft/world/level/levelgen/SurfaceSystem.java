@@ -69,7 +69,7 @@ public class SurfaceSystem {
     }
 
     public void buildSurface(
-            RandomState p_224649_, BiomeManager p_224650_, Registry<Biome> p_224651_, boolean p_224652_, WorldGenerationContext p_224653_, final ChunkAccess p_224654_, NoiseChunk p_224655_, SurfaceRules.RuleSource p_224656_) {
+            RandomState p_224649_, BiomeManager p_224650_, Registry<Biome> p_224651_, boolean p_224652_, WorldGenerationContext p_224653_, final ChunkAccess p_224654_, NoiseChunk p_224655_) {
         final BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
         final ChunkPos chunkpos = p_224654_.getPos();
         LevelHeightAccessor heightAccessor = p_224654_.getHeightAccessorForGeneration();
@@ -96,16 +96,23 @@ public class SurfaceSystem {
                     }
                 };
         SurfaceRules.Context surfacerules$context = new SurfaceRules.Context(this, p_224649_, p_224654_, p_224655_, p_224650_::getBiome, p_224651_, p_224653_);
-        SurfaceRules.SurfaceRule surfacerules$surfacerule = p_224656_.apply(surfacerules$context);
+        SurfaceProgram.Cursor rule = p_224649_.surface.bind(surfacerules$context);
         BlockPos.MutableBlockPos blockpos$mutableblockpos1 = new BlockPos.MutableBlockPos();
+
+        Int1088[] xs = new Int1088[16];
+        Int1088[] zs = new Int1088[16];
+        for (int i = 0; i < 16; ++i) {
+            xs[i] = chunkpos.getBlockX(i);
+            zs[i] = chunkpos.getBlockZ(i);
+        }
 
         for (int k = 0; k < 16; ++k) {
             for (int l = 0; l < 16; ++l) {
-                Int1088 i1 = chunkpos.getBlockX(k);
-                Int1088 j1 = chunkpos.getBlockZ(l);
+                Int1088 i1 = xs[k];
+                Int1088 j1 = zs[l];
                 int k1 = clampSurfaceHeight(WorldBounds.addSaturated(p_224654_.getHeight(Heightmap.Types.WORLD_SURFACE_WG, k, l), 1), minBuildHeight, maxBuildHeight);
-                blockpos$mutableblockpos.setX(chunkpos.getBlockX(k)).setZ(chunkpos.getBlockZ(l));
-                Holder<Biome> holder = p_224650_.getBiome(blockpos$mutableblockpos1.set(chunkpos.getBlockX(k), p_224652_ ? 0 : k1, chunkpos.getBlockZ(l)));
+                blockpos$mutableblockpos.setX(i1).setZ(j1);
+                Holder<Biome> holder = p_224650_.getBiome(blockpos$mutableblockpos1.set(i1, p_224652_ ? 0 : k1, j1));
                 if (holder.is(Biomes.ERODED_BADLANDS)) {
                     this.erodedBadlandsExtension(blockcolumn, i1, j1, k1, p_224654_);
                 }
@@ -150,9 +157,9 @@ public class SurfaceSystem {
 
                         ++i2;
                         int k3 = Math.max(0, i3 - k2 + 1);
-                        surfacerules$context.updateY(i2, k3, j2, i1, i3, j1);
                         if (blockstate == this.defaultBlock) {
-                            BlockState blockstate2 = surfacerules$surfacerule.tryApply(i1, i3, j1);
+                            surfacerules$context.updateY(i2, k3, j2, i1, i3, j1);
+                            BlockState blockstate2 = rule.sample();
                             if (blockstate2 != null) {
                                 blockcolumn.setBlock(i3, blockstate2);
                             }
@@ -198,16 +205,27 @@ public class SurfaceSystem {
      * @deprecated
      */
     @Deprecated
-    public Optional<BlockState> topMaterial(SurfaceRules.RuleSource p_189972_, CarvingContext p_189973_, Function<BlockPos, Holder<Biome>> p_189974_, ChunkAccess p_189975_, NoiseChunk p_189976_, BlockPos p_189977_, boolean p_189978_) {
-        SurfaceRules.Context surfacerules$context = new SurfaceRules.Context(this, p_189973_.randomState(), p_189975_, p_189976_, p_189974_, p_189973_.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), p_189973_);
-        SurfaceRules.SurfaceRule surfacerules$surfacerule = p_189972_.apply(surfacerules$context);
-        Int1088 i = p_189977_.getX();
-        int j = p_189977_.getY();
-        Int1088 k = p_189977_.getZ();
-        surfacerules$context.updateXZ(i, k);
-        surfacerules$context.updateY(1, 1, p_189978_ ? WorldBounds.addSaturated(j, 1) : Integer.MIN_VALUE, i, j, k);
-        BlockState blockstate = surfacerules$surfacerule.tryApply(i, j, k);
-        return Optional.ofNullable(blockstate);
+    public TopMaterial bindTopMaterial(CarvingContext carving, Function<BlockPos, Holder<Biome>> biomes, ChunkAccess chunk, NoiseChunk noise) {
+        SurfaceRules.Context context = new SurfaceRules.Context(this, carving.randomState(), chunk, noise, biomes, carving.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), carving);
+        return new TopMaterial(context, carving.randomState().surface.bind(context));
+    }
+
+    public static final class TopMaterial {
+        private final SurfaceRules.Context context;
+        private final SurfaceProgram.Cursor rule;
+
+        private TopMaterial(SurfaceRules.Context context, SurfaceProgram.Cursor rule) {
+            this.context = context;
+            this.rule = rule;
+        }
+
+        public Optional<BlockState> sample(BlockPos pos, boolean hasFluid) {
+            Int1088 x = pos.getX(), z = pos.getZ();
+            int y = pos.getY();
+            context.updateXZ(x, z);
+            context.updateY(1, 1, hasFluid ? WorldBounds.addSaturated(y, 1) : Integer.MIN_VALUE, x, y, z);
+            return Optional.ofNullable(rule.sample());
+        }
     }
 
     private void erodedBadlandsExtension(BlockColumn p_189955_, Int1088 p_189956_, Int1088 p_189957_, int p_189958_, LevelHeightAccessor p_189959_) {

@@ -12,8 +12,12 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.WritableRegistry;
+import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.FixedBiomeSource;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
+import net.minecraft.world.level.biome.TheEndBiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -54,6 +58,31 @@ public class WorldGenSettings {
     private final Optional<String> legacyCustomOptions;
 
     private DataResult<WorldGenSettings> guardExperimental() {
+        for (var entry : this.dimensions.entrySet()) {
+            var key = entry.getKey();
+            var stem = entry.getValue();
+            var generator = stem.generator();
+            if (key == LevelStem.OVERWORLD) {
+                boolean type = stem.typeHolder().is(BuiltinDimensionTypes.OVERWORLD) || stem.typeHolder().is(BuiltinDimensionTypes.OVERWORLD_CAVES);
+                boolean noise = generator instanceof NoiseBasedChunkGenerator g
+                        && g.hasBuiltInBiomes()
+                        && (g.stable(NoiseGeneratorSettings.OVERWORLD) || g.stable(NoiseGeneratorSettings.LARGE_BIOMES) || g.stable(NoiseGeneratorSettings.AMPLIFIED))
+                        && (g.getBiomeSource() instanceof FixedBiomeSource
+                            || g.getBiomeSource() instanceof MultiNoiseBiomeSource source && source.stable(MultiNoiseBiomeSource.Preset.OVERWORLD));
+                boolean flat = generator instanceof FlatLevelSource g
+                        && g.settings().getBiome().unwrapKey().filter(BuiltinRegistries.BIOME::containsKey).isPresent()
+                        && g.settings().structureOverrides().stream().flatMap(set -> set.stream())
+                                .allMatch(set -> set.unwrapKey().filter(BuiltinRegistries.STRUCTURE_SETS::containsKey).isPresent());
+                if (type && (noise || flat || generator instanceof DebugLevelSource)) continue;
+            } else if (key == LevelStem.NETHER) {
+                if (stem.typeHolder().is(BuiltinDimensionTypes.NETHER) && generator instanceof NoiseBasedChunkGenerator g && g.stable(NoiseGeneratorSettings.NETHER)
+                        && g.getBiomeSource() instanceof MultiNoiseBiomeSource source && source.stable(MultiNoiseBiomeSource.Preset.NETHER)) continue;
+            } else if (key == LevelStem.END) {
+                if (stem.typeHolder().is(BuiltinDimensionTypes.END) && generator instanceof NoiseBasedChunkGenerator g && g.stable(NoiseGeneratorSettings.END)
+                        && g.getBiomeSource() instanceof TheEndBiomeSource) continue;
+            }
+            return DataResult.error("Unsupported world-generation dimension or generator: " + key.location());
+        }
         LevelStem levelstem = this.dimensions.get(LevelStem.OVERWORLD);
         if (levelstem == null) {
             return DataResult.error("Overworld settings missing");

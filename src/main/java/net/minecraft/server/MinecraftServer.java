@@ -1273,6 +1273,12 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                                 this)
                         .thenCompose(p_212913_ -> {
                             CloseableResourceManager closeableresourcemanager = new MultiPackResourceManager(PackType.SERVER_DATA, p_212913_);
+                            try {
+                                net.minecraft.resources.RegistryResourceAccess.validateGenerationResources(closeableresourcemanager);
+                            } catch (RuntimeException failure) {
+                                closeableresourcemanager.close();
+                                return CompletableFuture.failedFuture(failure);
+                            }
                             return ReloadableServerResources.loadResources(
                                             closeableresourcemanager,
                                             registryaccess$frozen,

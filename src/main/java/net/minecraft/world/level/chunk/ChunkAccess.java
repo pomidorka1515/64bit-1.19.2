@@ -356,13 +356,17 @@ public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiom
 
     public NoiseChunk getOrCreateNoiseChunk(Function<ChunkAccess, NoiseChunk> pNoiseChunkCreator) {
         var config = GenerationContext.current();
-        if (this.noiseChunk == null || !config.equals(this.noiseConfig)) {
+        boolean rings = net.minecraft.world.level.levelgen.EndRingsMode.isEnabled();
+        if (this.noiseChunk == null || !config.equals(this.noiseConfig) || this.noiseEndRings != rings) {
             this.noiseChunk = pNoiseChunkCreator.apply(this);
             this.noiseConfig = config;
+            this.noiseEndRings = rings;
         }
 
         return this.noiseChunk;
     }
+
+    private boolean noiseEndRings;
 
     /**
      * @deprecated

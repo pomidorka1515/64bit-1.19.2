@@ -4,6 +4,7 @@ import com.mojang.datafixers.util.Pair;
 
 import net.minecraft.commands.Commands;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.resources.RegistryResourceAccess;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.PackRepository;
@@ -21,7 +22,14 @@ public class WorldLoader {
         try {
             Pair<DataPackConfig, CloseableResourceManager> pair = p_214363_.packConfig.createResourceManager();
             CloseableResourceManager closeableresourcemanager = pair.getSecond();
-            Pair<D, RegistryAccess.Frozen> pair1 = p_214364_.get(closeableresourcemanager, pair.getFirst());
+            Pair<D, RegistryAccess.Frozen> pair1;
+            try {
+                RegistryResourceAccess.validateGenerationResources(closeableresourcemanager);
+                pair1 = p_214364_.get(closeableresourcemanager, pair.getFirst());
+            } catch (Exception failure) {
+                closeableresourcemanager.close();
+                throw failure;
+            }
             D d = pair1.getFirst();
             RegistryAccess.Frozen registryaccess$frozen = pair1.getSecond();
             return ReloadableServerResources.loadResources(closeableresourcemanager, registryaccess$frozen, p_214363_.commandSelection(), p_214363_.functionCompilationLevel(), p_214366_, p_214367_)

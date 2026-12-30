@@ -1,6 +1,5 @@
 package net.minecraft.world.level.levelgen;
 
-import net.minecraft.core.Int1088;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
@@ -20,11 +19,16 @@ public final class OreVeinifier {
     private OreVeinifier() {}
 
     protected static NoiseChunk.BlockStateFiller create(DensityFunction p_209668_, DensityFunction p_209669_, DensityFunction p_209670_, PositionalRandomFactory p_209671_) {
+        return create(null, p_209668_, p_209669_, p_209670_, p_209671_);
+    }
+
+    static NoiseChunk.BlockStateFiller create(NoiseChunk chunk, DensityFunction p_209668_, DensityFunction p_209669_, DensityFunction p_209670_, PositionalRandomFactory p_209671_) {
         BlockState blockstate = null;
         // The filler and its density caches belong to a single NoiseChunk worker.
         PositionalRandomFactory.At positionalRandom = p_209671_.reusableAt();
         return p_209666_ -> {
-            double d0 = p_209668_.compute(p_209666_);
+            TerrainSlices slices = chunk == null ? null : chunk.terrainSlices();
+            double d0 = slices == null ? p_209668_.compute(p_209666_) : slices.vein();
             int i = p_209666_.blockY();
             OreVeinifier.VeinType oreveinifier$veintype = d0 > 0.0D ? OreVeinifier.VeinType.COPPER : OreVeinifier.VeinType.IRON;
             double d1 = Math.abs(d0);
@@ -39,7 +43,7 @@ public final class OreVeinifier {
                     RandomSource randomsource = positionalRandom.at(seedCoordinate(p_209666_, true), i, seedCoordinate(p_209666_, false));
                     if (randomsource.nextFloat() > 0.7F) {
                         return blockstate;
-                    } else if (p_209669_.compute(p_209666_) >= 0.0D) {
+                    } else if ((slices == null ? p_209669_.compute(p_209666_) : slices.ridges()) >= 0.0D) {
                         return blockstate;
                     } else {
                         double d3 = Mth.clampedMap(d1, (double) 0.4F, (double) 0.6F, (double) 0.1F, (double) 0.3F);
@@ -59,7 +63,8 @@ public final class OreVeinifier {
     private static long seedCoordinate(DensityFunction.FunctionContext context, boolean x) {
         long previous = x ? context.blockXLimb(0) : context.blockZLimb(0);
         long seed = previous;
-        for (int index = 1; index < Int1088.LIMBS; ++index) {
+        int length = x ? context.blockXLimbCount() : context.blockZLimbCount();
+        for (int index = 1; index < length; ++index) {
             long limb = x ? context.blockXLimb(index) : context.blockZLimb(index);
             long extra = limb ^ (previous >> 63);
             if (extra != 0L) seed ^= RandomSupport.mixStafford13(extra + index * 0x9e3779b97f4a7c15L);

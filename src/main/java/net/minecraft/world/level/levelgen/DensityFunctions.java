@@ -1137,6 +1137,10 @@ public final class DensityFunctions {
         public double compute(DensityFunction.FunctionContext pContext) {
             double shiftX = this.shiftX.compute(pContext);
             double shiftZ = this.shiftZ.compute(pContext);
+            return this.sampleWithShifts(pContext, shiftX, shiftZ);
+        }
+
+        double sampleWithShifts(DensityFunction.FunctionContext pContext, double shiftX, double shiftZ) {
             double d1 = (double) pContext.blockY() * this.yScale + this.shiftY.compute(pContext);
             if (FarlandsMode.usesPreciseCoordinates() && needsPrecise(pContext)) {
                 try (Int1088Scratch x = axis(pContext, true);

@@ -50,6 +50,7 @@ public class BiomeGenerationSettings {
                         .apply(p_186655_, BiomeGenerationSettings::new);
             });
     private final Map<GenerationStep.Carving, HolderSet<ConfiguredWorldCarver<?>>> carvers;
+    private static final HolderSet<ConfiguredWorldCarver<?>> NO_CARVERS = HolderSet.direct();
     private final List<HolderSet<PlacedFeature>> features;
     private final Supplier<List<ConfiguredFeature<?, ?>>> flowerFeatures;
     private final Supplier<Set<PlacedFeature>> featureSet;
@@ -76,6 +77,10 @@ public class BiomeGenerationSettings {
 
     public Iterable<Holder<ConfiguredWorldCarver<?>>> getCarvers(GenerationStep.Carving pStep) {
         return Objects.requireNonNullElseGet(this.carvers.get(pStep), List::of);
+    }
+
+    public HolderSet<ConfiguredWorldCarver<?>> carverSchedule(GenerationStep.Carving step) {
+        return this.carvers.getOrDefault(step, NO_CARVERS);
     }
 
     public List<ConfiguredFeature<?, ?>> getFlowerFeatures() {

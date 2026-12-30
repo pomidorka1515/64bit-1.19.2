@@ -30,7 +30,10 @@ public final class WorldgenDebug {
     public static ClientboundCustomPayloadPacket sample(ServerPlayer player) {
         BlockPos pos = player.blockPosition();
         ServerChunkCache chunks = player.getLevel().getChunkSource();
-        return sample(player.getLevel().dimension().location(), chunks.getGenerator(), chunks.randomState(), pos, player.getServer().getWorldData().generatorConfig());
+        var data = player.getServer().getWorldData();
+        try (var ignored = EndRingsMode.open(data.endRings())) {
+            return sample(player.getLevel().dimension().location(), chunks.getGenerator(), chunks.randomState(), pos, data.generatorConfig());
+        }
     }
 
     static ClientboundCustomPayloadPacket sample(ResourceLocation dimension, ChunkGenerator generator, RandomState randomState, BlockPos pos, GeneratorConfig config) {

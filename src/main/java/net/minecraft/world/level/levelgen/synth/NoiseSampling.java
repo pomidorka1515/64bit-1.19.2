@@ -125,7 +125,7 @@ public final class NoiseSampling {
         return noise.sampleRouted(axes.x, axes.y, axes.z, smear, smearOffset);
     }
 
-    private static void route(PreciseNoiseCoordinate.Split axis, double shift, GeneratorConfig config) {
+    static void route(PreciseNoiseCoordinate.Split axis, double shift, GeneratorConfig config) {
         double local = axis.fraction + shift;
         long carry = (long) Math.floor(local);
         GeneratorMode mode = config.mode();

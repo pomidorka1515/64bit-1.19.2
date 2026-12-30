@@ -2,6 +2,7 @@ package net.minecraft.world.level.levelgen.synth;
 
 import java.util.concurrent.Executor;
 import java.util.function.Supplier;
+import net.minecraft.world.level.levelgen.EndRingsMode;
 
 /** Lexically scoped policy; asynchronous generation must explicitly capture it. */
 public final class GenerationContext implements AutoCloseable {
@@ -39,8 +40,9 @@ public final class GenerationContext implements AutoCloseable {
 
     public static <T> Supplier<T> capture(Supplier<T> task) {
         GeneratorConfig config = current();
+        boolean rings = EndRingsMode.isEnabled();
         return () -> {
-            try (GenerationContext ignored = open(config)) {
+            try (GenerationContext ignored = open(config); var endRings = EndRingsMode.open(rings)) {
                 return task.get();
             }
         };
@@ -48,8 +50,9 @@ public final class GenerationContext implements AutoCloseable {
 
     public static Executor capture(Executor executor) {
         GeneratorConfig config = current();
+        boolean rings = EndRingsMode.isEnabled();
         return task -> executor.execute(() -> {
-            try (GenerationContext ignored = open(config)) {
+            try (GenerationContext ignored = open(config); var endRings = EndRingsMode.open(rings)) {
                 task.run();
             }
         });

@@ -47,6 +47,11 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     protected static final String WORLD_GEN_SETTINGS = "WorldGenSettings";
     private LevelSettings settings;
     private volatile GeneratorConfig generatorConfig = GeneratorConfig.DEFAULT;
+    private volatile boolean endRings = true;
+
+    public boolean endRings() { return this.endRings; }
+
+    public void setEndRings(boolean enabled) { this.endRings = enabled; }
 
     public GeneratorConfig generatorConfig() {
         return this.generatorConfig;
@@ -58,6 +63,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
 
     private PrimaryLevelData withGeneratorConfig(CompoundTag tag) {
         this.setGeneratorConfig(GeneratorConfig.read(tag));
+        this.endRings = !tag.contains(EndRingsMode.LEVEL_DATA_KEY) || tag.getBoolean(EndRingsMode.LEVEL_DATA_KEY);
         return this;
     }
 
@@ -190,7 +196,6 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
                                 .orElseGet(() -> {
                                     return pDynamic.get("DimensionData").get("1").get("DragonFight").orElseEmptyMap().getValue();
                                 });
-        EndRingsMode.setEnabled(pDynamic.get(EndRingsMode.LEVEL_DATA_KEY).asBoolean(true));
         if (!(pDynamic.getValue() instanceof CompoundTag levelTag)) {
             throw new IllegalArgumentException("Level data must be a compound");
         }
@@ -246,7 +251,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         pNbt.put("ServerBrands", listtag);
         pNbt.putBoolean("WasModded", this.wasModded);
         this.generatorConfig.write(pNbt);
-        pNbt.putBoolean(EndRingsMode.LEVEL_DATA_KEY, EndRingsMode.isEnabled());
+        pNbt.putBoolean(EndRingsMode.LEVEL_DATA_KEY, this.endRings());
         CompoundTag compoundtag = new CompoundTag();
         compoundtag.putString("Name", SharedConstants.getCurrentVersion().getName());
         compoundtag.putInt("Id", SharedConstants.getCurrentVersion().getDataVersion().getVersion());

@@ -23,7 +23,9 @@ public final class RandomState {
     private final Registry<NormalNoise.NoiseParameters> noises;
     private final NoiseRouter router;
     private final Climate.Sampler sampler;
+    final TerrainKernel terrain;
     private final SurfaceSystem surfaceSystem;
+    final SurfaceProgram surface;
     private final PositionalRandomFactory aquiferRandom;
     private final PositionalRandomFactory oreRandom;
     private final Map<ResourceKey<NormalNoise.NoiseParameters>, NormalNoise> noiseIntances;
@@ -49,10 +51,14 @@ public final class RandomState {
         this.noiseIntances = new ConcurrentHashMap<>();
         this.positionalRandoms = new ConcurrentHashMap<>();
         this.surfaceSystem = new SurfaceSystem(this, pNoiseGeneratorSettings.defaultBlock(), pNoiseGeneratorSettings.seaLevel(), this.random);
+        this.surface = new SurfaceProgram(pNoiseGeneratorSettings.surfaceRule());
         final boolean flag = pNoiseGeneratorSettings.useLegacyRandomSource();
 
         class NoiseWiringHelper implements DensityFunction.Visitor {
             private final Map<DensityFunction, DensityFunction> wrapped = new HashMap<>();
+
+            private BlendedNoise base;
+            private DensityFunctions.EndIslandDensityFunction islands;
 
             private RandomSource newLegacyInstance(long p_224592_) {
                 return new LegacyRandomSource(pLegacyLevelSeed + p_224592_);
@@ -84,9 +90,10 @@ public final class RandomState {
             private DensityFunction wrapNew(DensityFunction p_224596_) {
                 if (p_224596_ instanceof BlendedNoise blendednoise) {
                     RandomSource randomsource = flag ? this.newLegacyInstance(0L) : RandomState.this.random.fromHashOf(new ResourceLocation("terrain"));
-                    return blendednoise.withNewRandom(randomsource);
+                    return this.base = blendednoise.withNewRandom(randomsource);
                 } else {
-                    return (DensityFunction) (p_224596_ instanceof DensityFunctions.EndIslandDensityFunction ? new DensityFunctions.EndIslandDensityFunction(pLegacyLevelSeed) : p_224596_);
+                    if (p_224596_ instanceof DensityFunctions.EndIslandDensityFunction) return this.islands = new DensityFunctions.EndIslandDensityFunction(pLegacyLevelSeed);
+                    return p_224596_;
                 }
             }
 
@@ -95,10 +102,17 @@ public final class RandomState {
             }
         }
 
-        this.router = pNoiseGeneratorSettings.noiseRouter().mapAll(new NoiseWiringHelper());
+        NoiseWiringHelper wiring = new NoiseWiringHelper();
+        NoiseRouter wired = pNoiseGeneratorSettings.noiseRouter().mapAll(wiring);
+        this.terrain = new TerrainKernel(this, pNoiseGeneratorSettings, wired, wiring.base, wiring.islands);
+        this.router = wired;
         // Separate, lazy wiring: debug-only probes must never replace the generation router.
         this.debugWiring = new NoiseWiringHelper();
-        this.sampler = new Climate.Sampler(this.router.temperature(), this.router.vegetation(), this.router.continents(), this.router.erosion(), this.router.depth(), this.router.ridges(), pNoiseGeneratorSettings.spawnTarget());
+        this.sampler = this.terrain.points.sampler(pNoiseGeneratorSettings.spawnTarget());
+    }
+
+    DensityFunction.NoiseHolder noiseHolder(ResourceKey<NormalNoise.NoiseParameters> key) {
+        return new DensityFunction.NoiseHolder(this.noises.getHolderOrThrow(key), this.getOrCreateNoise(key));
     }
 
     public NormalNoise getOrCreateNoise(ResourceKey<NormalNoise.NoiseParameters> pResourceKey) {

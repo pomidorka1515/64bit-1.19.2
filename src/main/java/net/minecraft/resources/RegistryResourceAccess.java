@@ -3,6 +3,7 @@ package net.minecraft.resources;
 import com.google.common.collect.Maps;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonIOException;
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.logging.LogUtils;
@@ -27,6 +28,13 @@ import java.util.OptionalInt;
 import java.util.stream.Collectors;
 
 public interface RegistryResourceAccess {
+    static void validateGenerationResources(ResourceManager resources) {
+        for (String directory : new String[]{"worldgen", "dimension", "dimension_type"}) {
+            resources.listResources(directory, id -> id.getPath().endsWith(".json")).forEach((id, resource) -> {
+                throw new JsonParseException("Unsupported datapack world generation: " + id + " from " + resource.sourcePackId());
+            });
+        }
+    }
     <E> Map<ResourceKey<E>, RegistryResourceAccess.EntryThunk<E>> listResources(ResourceKey<? extends Registry<E>> p_214235_);
 
     <E> Optional<RegistryResourceAccess.EntryThunk<E>> getResource(ResourceKey<E> p_214236_);

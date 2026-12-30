@@ -10,9 +10,8 @@ import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.level.WorldBounds;
 
-import java.util.stream.Stream;
 
-public class RandomOffsetPlacement extends PlacementModifier {
+public class RandomOffsetPlacement extends SinglePlacement {
     public static final Codec<RandomOffsetPlacement> CODEC =
             RecordCodecBuilder.create(p_191883_ -> {
                 return p_191883_
@@ -49,11 +48,11 @@ public class RandomOffsetPlacement extends PlacementModifier {
         this.ySpread = p_191876_;
     }
 
-    public Stream<BlockPos> getPositions(PlacementContext pContext, RandomSource pRandom, BlockPos pPos) {
+    BlockPos position(PlacementContext pContext, RandomSource pRandom, BlockPos pPos) {
         Int1088 i = WorldBounds.addBlockOffset(pPos.getX(), this.xzSpread.sample(pRandom));
         int j = pPos.getY() + this.ySpread.sample(pRandom);
         Int1088 k = WorldBounds.addBlockOffset(pPos.getZ(), this.xzSpread.sample(pRandom));
-        return Stream.of(new BlockPos(i, j, k));
+        return new BlockPos(i, j, k);
     }
 
     public PlacementModifierType<?> type() {

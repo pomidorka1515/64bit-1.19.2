@@ -8,9 +8,8 @@ import net.minecraft.core.Int1088;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.Heightmap;
 
-import java.util.stream.Stream;
 
-public class HeightmapPlacement extends PlacementModifier {
+public class HeightmapPlacement extends SinglePlacement {
     public static final Codec<HeightmapPlacement> CODEC =
             RecordCodecBuilder.create(p_191701_ -> {
                 return p_191701_
@@ -32,11 +31,11 @@ public class HeightmapPlacement extends PlacementModifier {
         return new HeightmapPlacement(pHeightmap);
     }
 
-    public Stream<BlockPos> getPositions(PlacementContext pContext, RandomSource pRandom, BlockPos pPos) {
+    BlockPos position(PlacementContext pContext, RandomSource pRandom, BlockPos pPos) {
         Int1088 i = pPos.getX();
         Int1088 j = pPos.getZ();
         int k = pContext.getHeight(this.heightmap, i, j);
-        return k > pContext.getMinBuildHeight() ? Stream.of(new BlockPos(i, k, j)) : Stream.of();
+        return k > pContext.getMinBuildHeight() ? new BlockPos(i, k, j) : null;
     }
 
     public PlacementModifierType<?> type() {

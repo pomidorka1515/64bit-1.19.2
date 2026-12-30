@@ -9,9 +9,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 
-import java.util.stream.Stream;
 
-public class EnvironmentScanPlacement extends PlacementModifier {
+public class EnvironmentScanPlacement extends SinglePlacement {
     private final Direction directionOfSearch;
     private final BlockPredicate targetCondition;
     private final BlockPredicate allowedSearchCondition;
@@ -58,23 +57,23 @@ public class EnvironmentScanPlacement extends PlacementModifier {
         return scanningFor(pDirectionOfSearch, pTargetCondition, BlockPredicate.alwaysTrue(), pMaxSteps);
     }
 
-    public Stream<BlockPos> getPositions(PlacementContext pContext, RandomSource pRandom, BlockPos pPos) {
+    BlockPos position(PlacementContext pContext, RandomSource pRandom, BlockPos pPos) {
         BlockPos.MutableBlockPos blockpos$mutableblockpos = pPos.mutable();
         WorldGenLevel worldgenlevel = pContext.getLevel();
         if (!this.allowedSearchCondition.test(worldgenlevel, blockpos$mutableblockpos)) {
-            return Stream.of();
+            return null;
         } else {
             int i = 0;
 
             while (true) {
                 if (i < this.maxSteps) {
                     if (this.targetCondition.test(worldgenlevel, blockpos$mutableblockpos)) {
-                        return Stream.of(blockpos$mutableblockpos);
+                        return blockpos$mutableblockpos;
                     }
 
                     blockpos$mutableblockpos.move(this.directionOfSearch);
                     if (worldgenlevel.isOutsideBuildHeight(blockpos$mutableblockpos.getY())) {
-                        return Stream.of();
+                        return null;
                     }
 
                     if (this.allowedSearchCondition.test(worldgenlevel, blockpos$mutableblockpos)) {
@@ -84,10 +83,10 @@ public class EnvironmentScanPlacement extends PlacementModifier {
                 }
 
                 if (this.targetCondition.test(worldgenlevel, blockpos$mutableblockpos)) {
-                    return Stream.of(blockpos$mutableblockpos);
+                    return blockpos$mutableblockpos;
                 }
 
-                return Stream.of();
+                return null;
             }
         }
     }

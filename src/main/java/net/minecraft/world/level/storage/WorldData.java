@@ -20,6 +20,10 @@ public interface WorldData {
 
     void setGeneratorConfig(GeneratorConfig config);
 
+    boolean endRings();
+
+    void setEndRings(boolean enabled);
+
     int ANVIL_VERSION_ID = 19133;
     int MCREGION_VERSION_ID = 19132;
 

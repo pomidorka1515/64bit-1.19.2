@@ -549,8 +549,17 @@ public class Climate {
         }
     }
 
-    public static record Sampler(DensityFunction temperature, DensityFunction humidity, DensityFunction continentalness, DensityFunction erosion, DensityFunction depth, DensityFunction weirdness, List<Climate.ParameterPoint> spawnTarget) {
+    @FunctionalInterface
+    public interface SampleFields {
+        void sample(DensityFunction.FunctionContext context, long[] target, double[] horizontal);
+    }
+
+    public static record Sampler(DensityFunction temperature, DensityFunction humidity, DensityFunction continentalness, DensityFunction erosion, DensityFunction depth, DensityFunction weirdness, List<Climate.ParameterPoint> spawnTarget, @Nullable SampleFields fields) {
         private static final ThreadLocal<SampleScratch> SCRATCH = ThreadLocal.withInitial(SampleScratch::new);
+
+        public Sampler(DensityFunction temperature, DensityFunction humidity, DensityFunction continentalness, DensityFunction erosion, DensityFunction depth, DensityFunction weirdness, List<Climate.ParameterPoint> spawnTarget) {
+            this(temperature, humidity, continentalness, erosion, depth, weirdness, spawnTarget, null);
+        }
 
         public Climate.TargetPoint sample(Int1088 pX, int pY, Int1088 pZ) {
             SampleScratch scratch = SCRATCH.get().acquire();
@@ -597,6 +606,11 @@ public class Climate {
         }
 
         private void sampleInto(SampleScratch scratch) {
+            if (this.fields != null) {
+                this.fields.sample(scratch, scratch.parameters, scratch.horizontal);
+                scratch.parameters[6] = 0L;
+                return;
+            }
             scratch.parameters[0] = quantizeCoord((float) this.temperature.compute(scratch));
             scratch.parameters[1] = quantizeCoord((float) this.humidity.compute(scratch));
             scratch.parameters[2] = quantizeCoord((float) this.continentalness.compute(scratch));
@@ -617,6 +631,7 @@ public class Climate {
         private final long[] x = new long[Int1088.LIMBS];
         private final long[] z = new long[Int1088.LIMBS];
         private final long[] parameters = new long[PARAMETER_COUNT];
+        private final double[] horizontal = new double[4];
         private int xLength;
         private int zLength;
         private int y;

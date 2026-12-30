@@ -21,6 +21,10 @@ public interface Aquifer {
         return new Aquifer.NoiseBasedAquifer(pChunk, pChunkPos, pNoiseRouter, pPositionalRandomFactory, pMinY, pHeight, pGlobalFluidPicker);
     }
 
+    static Aquifer create(NoiseChunk chunk, ChunkPos pos, NoiseRouter router, TerrainKernel.Columns columns, PositionalRandomFactory random, int minY, int height, Aquifer.FluidPicker picker) {
+        return new NoiseBasedAquifer(chunk, pos, router, columns.erosion, columns.depth, random, minY, height, picker);
+    }
+
     static Aquifer createDisabled(final Aquifer.FluidPicker pDefaultFluid) {
         return new Aquifer() {
             @Nullable
@@ -134,13 +138,18 @@ public interface Aquifer {
         private static final int[][] SURFACE_SAMPLING_OFFSETS_IN_CHUNKS = new int[][] {{-2, -1}, {-1, -1}, {0, -1}, {1, -1}, {-3, 0}, {-2, 0}, {-1, 0}, {0, 0}, {1, 0}, {-2, 1}, {-1, 1}, {0, 1}, {1, 1}};
 
         NoiseBasedAquifer(NoiseChunk pNoiseChunk, ChunkPos pChunkPos, NoiseRouter pNoiseRouter, PositionalRandomFactory pPositionalRandomFactory, int pMinY, int pHeight, Aquifer.FluidPicker pGlobalFluidPicker) {
+            this(pNoiseChunk, pChunkPos, pNoiseRouter, pNoiseRouter.erosion(), pNoiseRouter.depth(), pPositionalRandomFactory, pMinY, pHeight, pGlobalFluidPicker);
+        }
+
+        private NoiseBasedAquifer(NoiseChunk pNoiseChunk, ChunkPos pChunkPos, NoiseRouter pNoiseRouter, DensityFunction erosion, DensityFunction depth,
+                PositionalRandomFactory pPositionalRandomFactory, int pMinY, int pHeight, Aquifer.FluidPicker pGlobalFluidPicker) {
             this.noiseChunk = pNoiseChunk;
             this.barrierNoise = pNoiseRouter.barrierNoise();
             this.fluidLevelFloodednessNoise = pNoiseRouter.fluidLevelFloodednessNoise();
             this.fluidLevelSpreadNoise = pNoiseRouter.fluidLevelSpreadNoise();
             this.lavaNoise = pNoiseRouter.lavaNoise();
-            this.erosion = pNoiseRouter.erosion();
-            this.depth = pNoiseRouter.depth();
+            this.erosion = erosion;
+            this.depth = depth;
             this.positionalRandom = pPositionalRandomFactory.reusableAt();
             this.originX = pChunkPos.getMinBlockX();
             this.originZ = pChunkPos.getMinBlockZ();

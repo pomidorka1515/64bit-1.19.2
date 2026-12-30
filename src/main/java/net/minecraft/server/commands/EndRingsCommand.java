@@ -10,7 +10,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.levelgen.EndRingsMode;
 
 public final class EndRingsCommand {
     private static final Set<Requester> PENDING_DISABLES = ConcurrentHashMap.newKeySet();
@@ -42,7 +41,7 @@ public final class EndRingsCommand {
 
     private static int enable(CommandSourceStack source) {
         PENDING_DISABLES.remove(Requester.of(source));
-        EndRingsMode.setEnabled(true);
+        source.getServer().getWorldData().setEndRings(true);
         source.getServer().saveEverything(false, false, true);
         source.sendSuccess(Component.literal("End rings are enabled."), true);
         return 1;
@@ -60,7 +59,7 @@ public final class EndRingsCommand {
             return 0;
         }
 
-        EndRingsMode.setEnabled(false);
+        source.getServer().getWorldData().setEndRings(false);
         source.getServer().saveEverything(false, false, true);
         source.sendSuccess(Component.literal("End rings are disabled."), true);
         return 1;

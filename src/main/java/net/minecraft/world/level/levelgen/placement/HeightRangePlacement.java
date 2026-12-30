@@ -10,9 +10,8 @@ import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 import net.minecraft.world.level.levelgen.heightproviders.TrapezoidHeight;
 import net.minecraft.world.level.levelgen.heightproviders.UniformHeight;
 
-import java.util.stream.Stream;
 
-public class HeightRangePlacement extends PlacementModifier {
+public class HeightRangePlacement extends SinglePlacement {
     public static final Codec<HeightRangePlacement> CODEC =
             RecordCodecBuilder.create(p_191679_ -> {
                 return p_191679_
@@ -42,8 +41,8 @@ public class HeightRangePlacement extends PlacementModifier {
         return of(TrapezoidHeight.of(pMinInclusive, pMaxInclusive));
     }
 
-    public Stream<BlockPos> getPositions(PlacementContext pContext, RandomSource pRandom, BlockPos pPos) {
-        return Stream.of(pPos.atY(this.height.sample(pRandom, pContext)));
+    BlockPos position(PlacementContext pContext, RandomSource pRandom, BlockPos pPos) {
+        return pPos.atY(this.height.sample(pRandom, pContext));
     }
 
     public PlacementModifierType<?> type() {

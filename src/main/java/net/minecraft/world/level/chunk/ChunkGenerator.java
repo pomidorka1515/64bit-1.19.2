@@ -8,8 +8,6 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
-import it.unimi.dsi.fastutil.ints.IntArraySet;
-import it.unimi.dsi.fastutil.ints.IntSet;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
@@ -72,8 +70,7 @@ import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
+import java.util.BitSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -85,7 +82,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import javax.annotation.Nullable;
@@ -95,7 +91,8 @@ public abstract class ChunkGenerator {
     public static final Codec<ChunkGenerator> CODEC = Registry.CHUNK_GENERATOR.byNameCodec().dispatchStable(ChunkGenerator::codec, Function.identity());
     protected final Registry<StructureSet> structureSets;
     protected final BiomeSource biomeSource;
-    private final Supplier<List<FeatureSorter.StepFeatureData>> featuresPerStep;
+    private final Supplier<DecorationSchedule> decoration;
+    @Nullable private volatile StructureDecoration structuresForDecoration;
     protected final Optional<HolderSet<StructureSet>> structureOverrides;
     private final Function<Holder<Biome>, BiomeGenerationSettings> generationSettingsGetter;
     private final Map<Structure, List<StructurePlacement>> placementsForStructure = new Object2ObjectOpenHashMap<>();
@@ -126,15 +123,44 @@ public abstract class ChunkGenerator {
         this.biomeSource = pBiomeSource;
         this.generationSettingsGetter = pGenerationSettingsGetter;
         this.structureOverrides = pStructureOverrides;
-        this.featuresPerStep =
+        this.decoration =
                 Suppliers.memoize(() -> {
-                    return FeatureSorter.buildFeaturesPerStep(
+                    List<FeatureSorter.StepFeatureData> steps = FeatureSorter.buildFeaturesPerStep(
                             List.copyOf(pBiomeSource.possibleBiomes()),
                             p_223216_ -> {
                                 return pGenerationSettingsGetter.apply(p_223216_).features();
                             },
                             true);
+                    Map<Holder<Biome>, int[][]> biomeFeatures = new Object2ObjectOpenHashMap<>();
+                    for (Holder<Biome> biome : pBiomeSource.possibleBiomes()) {
+                        var features = pGenerationSettingsGetter.apply(biome).features();
+                        int[][] indices = new int[Math.min(features.size(), steps.size())][];
+                        for (int step = 0; step < indices.length; ++step) {
+                            var set = features.get(step);
+                            int[] ids = new int[set.size()];
+                            var lookup = steps.get(step).indexMapping();
+                            for (int i = 0; i < ids.length; ++i) ids[i] = lookup.applyAsInt(set.get(i).value());
+                            indices[step] = ids;
+                        }
+                        biomeFeatures.put(biome, indices);
+                    }
+                    return new DecorationSchedule(steps, Map.copyOf(biomeFeatures));
                 });
+    }
+
+    private record DecorationSchedule(List<FeatureSorter.StepFeatureData> steps, Map<Holder<Biome>, int[][]> byBiome) {}
+
+    private record StructureDecoration(Registry<Structure> registry, List<List<Structure>> steps) {}
+
+    private List<List<Structure>> structureDecoration(Registry<Structure> registry) {
+        StructureDecoration cached = this.structuresForDecoration;
+        if (cached != null && cached.registry == registry) return cached.steps;
+        List<List<Structure>> steps = new ArrayList<>(GenerationStep.Decoration.values().length);
+        for (var ignored : GenerationStep.Decoration.values()) steps.add(new ArrayList<>());
+        for (Structure structure : registry) steps.get(structure.step().ordinal()).add(structure);
+        var prepared = steps.stream().map(List::copyOf).toList();
+        this.structuresForDecoration = new StructureDecoration(registry, prepared);
+        return prepared;
     }
 
     public Stream<Holder<StructureSet>> possibleStructureSets() {
@@ -406,13 +432,10 @@ public abstract class ChunkGenerator {
             SectionPos sectionpos = SectionPos.of(chunkpos, pLevel.getMinSection());
             BlockPos blockpos = sectionpos.origin();
             Registry<Structure> registry = pLevel.registryAccess().registryOrThrow(Registry.STRUCTURE_REGISTRY);
-            Map<Integer, List<Structure>> map =
-                    registry.stream()
-                            .collect(
-                                    Collectors.groupingBy(p_223103_ -> {
-                                        return p_223103_.step().ordinal();
-                                    }));
-            List<FeatureSorter.StepFeatureData> list = this.featuresPerStep.get();
+            boolean structures = pStructureManager.shouldGenerateStructures();
+            List<List<Structure>> structureSteps = structures ? this.structureDecoration(registry) : List.of();
+            DecorationSchedule schedule = this.decoration.get();
+            List<FeatureSorter.StepFeatureData> list = schedule.steps;
             WorldgenRandom worldgenrandom = new WorldgenRandom(new XoroshiroRandomSource(RandomSupport.generateUniqueSeed()));
             long i = worldgenrandom.setDecorationSeed(pLevel.getSeed(), blockpos.getX(), blockpos.getZ());
             Set<Holder<Biome>> set = new ObjectArraySet<>();
@@ -424,17 +447,22 @@ public abstract class ChunkGenerator {
                             levelchunksection.getBiomes().getAll(set::add);
                         }
                     });
-            set.retainAll(this.biomeSource.possibleBiomes());
+            List<int[][]> biomeFeatures = new ArrayList<>(set.size());
+            for (Holder<Biome> biome : set) {
+                int[][] features = schedule.byBiome.get(biome);
+                if (features != null) biomeFeatures.add(features);
+            }
             int j = list.size();
 
             try {
                 Registry<PlacedFeature> registry1 = pLevel.registryAccess().registryOrThrow(Registry.PLACED_FEATURE_REGISTRY);
                 int i1 = Math.max(GenerationStep.Decoration.values().length, j);
+                BitSet active = new BitSet();
 
                 for (int k = 0; k < i1; ++k) {
                     int l = 0;
-                    if (pStructureManager.shouldGenerateStructures()) {
-                        for (Structure structure : map.getOrDefault(k, Collections.emptyList())) {
+                    if (k < structureSteps.size()) {
+                        for (Structure structure : structureSteps.get(k)) {
                             worldgenrandom.setFeatureSeed(i, l, k);
                             Supplier<String> supplier =
                                     () -> {
@@ -459,28 +487,13 @@ public abstract class ChunkGenerator {
                     }
 
                     if (k < j) {
-                        IntSet intset = new IntArraySet();
-
-                        for (Holder<Biome> holder : set) {
-                            List<HolderSet<PlacedFeature>> list1 = this.generationSettingsGetter.apply(holder).features();
-                            if (k < list1.size()) {
-                                HolderSet<PlacedFeature> holderset = list1.get(k);
-                                FeatureSorter.StepFeatureData featuresorter$stepfeaturedata1 = list.get(k);
-                                holderset.stream()
-                                        .map(Holder::value)
-                                        .forEach(p_223174_ -> {
-                                            intset.add(featuresorter$stepfeaturedata1.indexMapping().applyAsInt(p_223174_));
-                                        });
-                            }
+                        active.clear();
+                        for (int[][] features : biomeFeatures) {
+                            if (k < features.length) for (int id : features[k]) active.set(id);
                         }
-
-                        int j1 = intset.size();
-                        int[] aint = intset.toIntArray();
-                        Arrays.sort(aint);
                         FeatureSorter.StepFeatureData featuresorter$stepfeaturedata = list.get(k);
 
-                        for (int k1 = 0; k1 < j1; ++k1) {
-                            int l1 = aint[k1];
+                        for (int l1 = active.nextSetBit(0); l1 >= 0; l1 = active.nextSetBit(l1 + 1)) {
                             PlacedFeature placedfeature = featuresorter$stepfeaturedata.features().get(l1);
                             Supplier<String> supplier1 =
                                     () -> {

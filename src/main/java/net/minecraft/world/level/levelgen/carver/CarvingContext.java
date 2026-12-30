@@ -10,7 +10,7 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseChunk;
 import net.minecraft.world.level.levelgen.RandomState;
-import net.minecraft.world.level.levelgen.SurfaceRules;
+import net.minecraft.world.level.levelgen.SurfaceSystem;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
 
 import java.util.Optional;
@@ -20,14 +20,16 @@ public class CarvingContext extends WorldGenerationContext {
     private final RegistryAccess registryAccess;
     private final NoiseChunk noiseChunk;
     private final RandomState randomState;
-    private final SurfaceRules.RuleSource surfaceRule;
+    private SurfaceSystem.TopMaterial topMaterial;
+    private Function<BlockPos, Holder<Biome>> biomeMapper;
+    private ChunkAccess surfaceChunk;
+    private boolean samplingSurface;
 
-    public CarvingContext(NoiseBasedChunkGenerator pGenerator, RegistryAccess pRegistryAccess, LevelHeightAccessor pLevel, NoiseChunk pNoiseChunk, RandomState pRandomState, SurfaceRules.RuleSource pSurfaceRule) {
+    public CarvingContext(NoiseBasedChunkGenerator pGenerator, RegistryAccess pRegistryAccess, LevelHeightAccessor pLevel, NoiseChunk pNoiseChunk, RandomState pRandomState) {
         super(pGenerator, pLevel);
         this.registryAccess = pRegistryAccess;
         this.noiseChunk = pNoiseChunk;
         this.randomState = pRandomState;
-        this.surfaceRule = pSurfaceRule;
     }
 
     /**
@@ -35,7 +37,18 @@ public class CarvingContext extends WorldGenerationContext {
      */
     @Deprecated
     public Optional<BlockState> topMaterial(Function<BlockPos, Holder<Biome>> pBiomeMapper, ChunkAccess pAccess, BlockPos pPos, boolean pHasFluid) {
-        return this.randomState.surfaceSystem().topMaterial(this.surfaceRule, this, pBiomeMapper, pAccess, this.noiseChunk, pPos, pHasFluid);
+        if (this.samplingSurface) return this.randomState.surfaceSystem().bindTopMaterial(this, pBiomeMapper, pAccess, this.noiseChunk).sample(pPos, pHasFluid);
+        if (this.topMaterial == null || this.biomeMapper != pBiomeMapper || this.surfaceChunk != pAccess) {
+            this.topMaterial = this.randomState.surfaceSystem().bindTopMaterial(this, pBiomeMapper, pAccess, this.noiseChunk);
+            this.biomeMapper = pBiomeMapper;
+            this.surfaceChunk = pAccess;
+        }
+        this.samplingSurface = true;
+        try {
+            return this.topMaterial.sample(pPos, pHasFluid);
+        } finally {
+            this.samplingSurface = false;
+        }
     }
 
     /**

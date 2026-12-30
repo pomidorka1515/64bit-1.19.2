@@ -14,13 +14,20 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 
-import org.apache.commons.lang3.mutable.MutableBoolean;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
 public record PlacedFeature(Holder<ConfiguredFeature<?, ?>> feature, List<PlacementModifier> placement) {
+    public PlacedFeature {
+        placement = List.copyOf(placement);
+        for (PlacementModifier modifier : placement) {
+            if (!(modifier instanceof PlacementFilter || modifier instanceof SinglePlacement || modifier instanceof RepeatingPlacement
+                    || modifier instanceof CarvingMaskPlacement || modifier instanceof CountOnEveryLayerPlacement)) {
+                throw new IllegalArgumentException("Unsupported placement modifier: " + modifier.getClass().getName());
+            }
+        }
+    }
     public static final Codec<PlacedFeature> DIRECT_CODEC =
             RecordCodecBuilder.create(p_191788_ -> {
                 return p_191788_
@@ -51,24 +58,38 @@ public record PlacedFeature(Holder<ConfiguredFeature<?, ?>> feature, List<Placem
     }
 
     private boolean placeWithContext(PlacementContext pContext, RandomSource pSource, BlockPos pPos) {
-        Stream<BlockPos> stream = Stream.of(pPos);
+        return this.placeFrom(0, pContext, pSource, pPos, this.feature.value());
+    }
 
-        for (int i = 0, size = this.placement.size(); i < size; ++i) {
-            PlacementModifier placementmodifier = this.placement.get(i);
-            stream =
-                    stream.flatMap(p_226376_ -> {
-                        return placementmodifier.getPositions(pContext, pSource, p_226376_);
-                    });
-        }
-
-        ConfiguredFeature<?, ?> configuredfeature = this.feature.value();
-        MutableBoolean mutableboolean = new MutableBoolean();
-        stream.forEach(p_226367_ -> {
-            if (configuredfeature.place(pContext.getLevel(), pContext.generator(), pSource, p_226367_)) {
-                mutableboolean.setTrue();
+    private boolean placeFrom(int index, PlacementContext context, RandomSource random, BlockPos pos, ConfiguredFeature<?, ?> configured) {
+        // Single-position steps stay in this frame. A fan-out drains all of each
+        // child's descendants before visiting the next, just like nested flatMap.
+        while (index < placement.size()) {
+            PlacementModifier modifier = placement.get(index++);
+            if (modifier instanceof PlacementFilter filter) {
+                if (!filter.shouldPlace(context, random, pos)) return false;
+            } else if (modifier instanceof SinglePlacement single) {
+                pos = single.position(context, random, pos);
+                if (pos == null) return false;
+            } else if (modifier instanceof RepeatingPlacement repeating) {
+                int count = repeating.count(random, pos);
+                if (count <= 0) return false;
+                if (count == 1) continue;
+                boolean placed = false;
+                for (int i = 0; i < count; ++i) placed |= placeFrom(index, context, random, pos, configured);
+                return placed;
+            } else {
+                // The mask iterator is lazy, whereas count-on-every-layer builds
+                // its positions eagerly. Keep each leaf's existing visibility.
+                try (Stream<BlockPos> positions = modifier.getPositions(context, random, pos)) {
+                    var iterator = positions.iterator();
+                    boolean placed = false;
+                    while (iterator.hasNext()) placed |= placeFrom(index, context, random, iterator.next(), configured);
+                    return placed;
+                }
             }
-        });
-        return mutableboolean.isTrue();
+        }
+        return configured.place(context.getLevel(), context.generator(), random, pos);
     }
 
     public Stream<ConfiguredFeature<?, ?>> getFeatures() {

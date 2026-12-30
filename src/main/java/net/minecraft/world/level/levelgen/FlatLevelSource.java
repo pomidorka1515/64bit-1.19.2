@@ -87,16 +87,13 @@ public class FlatLevelSource extends ChunkGenerator {
     }
 
     public NoiseColumn getBaseColumn(Int1088 pX, Int1088 pZ, LevelHeightAccessor pHeight, RandomState pRandom) {
-        return new NoiseColumn(
-                pHeight.getMinBuildHeight(),
-                this.settings.getLayers().stream()
-                        .limit((long) pHeight.getHeight())
-                        .map(p_204549_ -> {
-                            return p_204549_ == null ? Blocks.AIR.defaultBlockState() : p_204549_;
-                        })
-                        .toArray(p_204543_ -> {
-                            return new BlockState[p_204543_];
-                        }));
+        List<BlockState> layers = this.settings.getLayers();
+        BlockState[] states = new BlockState[Math.min(pHeight.getHeight(), layers.size())];
+        for (int i = 0; i < states.length; ++i) {
+            BlockState state = layers.get(i);
+            states[i] = state == null ? Blocks.AIR.defaultBlockState() : state;
+        }
+        return new NoiseColumn(pHeight.getMinBuildHeight(), states);
     }
 
     public void addDebugScreenInfo(List<String> pInfo, RandomState pRandom, BlockPos pPos) {}

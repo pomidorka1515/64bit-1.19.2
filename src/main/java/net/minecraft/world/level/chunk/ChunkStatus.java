@@ -360,7 +360,8 @@ public class ChunkStatus {
         ChunkAccess chunkaccess = p_223286_.get(p_223286_.size() / 2);
         ProfiledDuration profiledduration = JvmProfiler.INSTANCE.onChunkGenerate(chunkaccess.getPos(), p_223281_.dimension(), this.name);
         CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completablefuture;
-        try (var ignored = GenerationContext.open(p_223281_.getServer().getWorldData().generatorConfig())) {
+        var data = p_223281_.getServer().getWorldData();
+        try (var ignored = GenerationContext.open(data.generatorConfig()); var endRings = net.minecraft.world.level.levelgen.EndRingsMode.open(data.endRings())) {
             completablefuture = this.generationTask.doWork(this, GenerationContext.capture(p_223280_), p_223281_, p_223282_, p_223283_, p_223284_, p_223285_, p_223286_, chunkaccess, p_223287_);
         }
         return profiledduration != null

@@ -270,7 +270,9 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     public Holder<Biome> getUncachedNoiseBiome(Int1088 pX, int pY, Int1088 pZ) {
-        return this.getChunkSource().getGenerator().getBiomeSource().getNoiseBiome(pX, pY, pZ, this.getChunkSource().randomState().sampler());
+        try (var ignored = net.minecraft.world.level.levelgen.EndRingsMode.openIfAbsent(this.server.getWorldData().endRings())) {
+            return this.getChunkSource().getGenerator().getBiomeSource().getNoiseBiome(pX, pY, pZ, this.getChunkSource().randomState().sampler());
+        }
     }
 
     public StructureManager structureManager() {
@@ -1156,7 +1158,9 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
     @Nullable
     public Pair<BlockPos, Holder<Biome>> findClosestBiome3d(Predicate<Holder<Biome>> p_215070_, BlockPos p_215071_, int p_215072_, int p_215073_, int p_215074_) {
-        return this.getChunkSource().getGenerator().getBiomeSource().findClosestBiome3d(p_215071_, p_215072_, p_215073_, p_215074_, p_215070_, this.getChunkSource().randomState().sampler(), this);
+        try (var ignored = net.minecraft.world.level.levelgen.EndRingsMode.openIfAbsent(this.server.getWorldData().endRings())) {
+            return this.getChunkSource().getGenerator().getBiomeSource().findClosestBiome3d(p_215071_, p_215072_, p_215073_, p_215074_, p_215070_, this.getChunkSource().randomState().sampler(), this);
+        }
     }
 
     public RecipeManager getRecipeManager() {

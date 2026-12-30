@@ -6,6 +6,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Locale;
 import java.util.stream.IntStream;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.Int1088Scratch;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.util.Mth;
@@ -250,6 +251,90 @@ public class BlendedNoise implements DensityFunction.SimpleFunction {
             debugBlendedDensity = density;
         }
         return density;
+    }
+
+    /** A terrain lattice column. Horizontal octave vertices are independent of height. */
+    public final class Column {
+        private final Octave[] octaves = new Octave[40];
+        private final PreciseNoiseCoordinate.Split horizontal = new PreciseNoiseCoordinate.Split();
+        private final PreciseNoiseCoordinate.Split vertical = new PreciseNoiseCoordinate.Split();
+        private GeneratorConfig config;
+
+        public Column() {
+            for (int i = 0; i < 8; ++i) octaves[i] = new Octave(mainNoise.getOctaveNoise(i), i);
+            for (int i = 0; i < 16; ++i) {
+                octaves[8 + i] = new Octave(minLimitNoise.getOctaveNoise(i), i);
+                octaves[24 + i] = new Octave(maxLimitNoise.getOctaveNoise(i), i);
+            }
+        }
+
+        public void prepare(Int1088 x, Int1088 z, GeneratorConfig config) {
+            this.config = config;
+            for (int i = 0; i < octaves.length; ++i) {
+                Octave o = octaves[i];
+                if (o.noise == null) continue;
+                double scale = i < 8 ? xzMultiplier / xzFactor : xzMultiplier;
+                WorldgenCoordinate.scale(x, scale, -o.index, horizontal);
+                NoiseSampling.route(horizontal, o.noise.xo, config);
+                horizontal.computeVertices();
+                o.xLattice = horizontal.lattice;
+                o.x0 = horizontal.vertex0;
+                o.x1 = horizontal.vertex1;
+                o.fx = horizontal.fraction;
+                WorldgenCoordinate.scale(z, scale, -o.index, horizontal);
+                NoiseSampling.route(horizontal, o.noise.zo, config);
+                horizontal.computeVertices();
+                o.z0 = horizontal.vertex0;
+                o.z1 = horizontal.vertex1;
+                o.fz = horizontal.fraction;
+            }
+        }
+
+        private double sample(Octave o, double y, double smear) {
+            // The blended-noise sampler routes vertical position as a shift of the zero lattice.
+            vertical.lattice = 0;
+            vertical.fraction = 0.0;
+            vertical.failureMagnitude = Double.NaN;
+            vertical.extendedLength = 0;
+            vertical.verticesReady = false;
+            NoiseSampling.route(vertical, Math.scalb(y, -o.index) + o.noise.yo, config);
+            return o.noise.sampleRouted(o.xLattice, o.x0, o.x1, o.fx, vertical, o.z0, o.z1, o.fz, smear * o.frequency, y * o.frequency) / o.frequency;
+        }
+
+        public double sample(int blockY) {
+            double y = (double) blockY * yMultiplier;
+            double mainY = y / yFactor;
+            double smear = yMultiplier * smearScaleMultiplier;
+            double mainSmear = smear / yFactor;
+            double selector = 0.0;
+            for (int i = 0; i < 8; ++i) {
+                Octave o = octaves[i];
+                if (o.noise != null) selector += sample(o, mainY, mainSmear);
+            }
+            double blend = (selector / 10.0 + 1.0) / 2.0;
+            boolean high = blend >= 1.0, low = blend <= 0.0;
+            double min = 0.0, max = 0.0;
+            for (int i = 0; i < 16; ++i) {
+                Octave a = octaves[i + 8], b = octaves[i + 24];
+                if (!high && a.noise != null) min += sample(a, y, smear);
+                if (!low && b.noise != null) max += sample(b, y, smear);
+            }
+            return Mth.clampedLerp(min / 512.0, max / 512.0, blend) / 128.0;
+        }
+
+        private static final class Octave {
+            final ImprovedNoise noise;
+            final int index;
+            final double frequency;
+            long xLattice, x0, x1, z0, z1;
+            double fx, fz;
+
+            Octave(ImprovedNoise noise, int index) {
+                this.noise = noise;
+                this.index = index;
+                this.frequency = Math.scalb(1.0, -index);
+            }
+        }
     }
 
     public static void beginDebugCapture() {

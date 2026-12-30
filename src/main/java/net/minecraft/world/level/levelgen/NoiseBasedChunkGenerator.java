@@ -3,6 +3,7 @@ package net.minecraft.world.level.levelgen;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Sets;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -13,6 +14,7 @@ import java.util.OptionalInt;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
@@ -22,6 +24,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
+import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.WorldGenRegion;
@@ -38,6 +41,7 @@ import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.CarvingMask;
@@ -57,7 +61,7 @@ import org.apache.commons.lang3.mutable.MutableObject;
 
 public final class NoiseBasedChunkGenerator extends ChunkGenerator {
     public static final Codec<NoiseBasedChunkGenerator> CODEC =
-            RecordCodecBuilder.create(p_224323_ -> {
+            RecordCodecBuilder.<NoiseBasedChunkGenerator>create(p_224323_ -> {
                 return commonCodec(p_224323_)
                         .and(
                                 p_224323_.group(
@@ -76,12 +80,25 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
                                                     return p_224278_.settings;
                                                 })))
                         .apply(p_224323_, p_224323_.stable(NoiseBasedChunkGenerator::new));
-            });
+            }).comapFlatMap(NoiseBasedChunkGenerator::validateSettings, Function.identity());
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
     protected final BlockState defaultBlock;
     private final Registry<NormalNoise.NoiseParameters> noises;
     protected final Holder<NoiseGeneratorSettings> settings;
     private final Aquifer.FluidPicker globalFluidPicker;
+
+    private DataResult<NoiseBasedChunkGenerator> validateSettings() {
+        if (!(stable(NoiseGeneratorSettings.OVERWORLD) || stable(NoiseGeneratorSettings.LARGE_BIOMES) || stable(NoiseGeneratorSettings.AMPLIFIED)
+                || stable(NoiseGeneratorSettings.NETHER) || stable(NoiseGeneratorSettings.END))) {
+            return DataResult.error("Unsupported terrain settings: " + settings.unwrapKey());
+        }
+        return DataResult.success(this);
+    }
+
+    boolean hasBuiltInBiomes() {
+        return this.biomeSource.possibleBiomes().stream()
+                .allMatch(biome -> biome.unwrapKey().filter(BuiltinRegistries.BIOME::containsKey).isPresent());
+    }
 
     public NoiseBasedChunkGenerator(Registry<StructureSet> p_224206_, Registry<NormalNoise.NoiseParameters> p_224207_, BiomeSource p_224208_, Holder<NoiseGeneratorSettings> p_224209_) {
         super(p_224206_, Optional.empty(), p_224208_);
@@ -111,11 +128,12 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
     }
 
     private void doCreateBiomes(Blender pBlender, RandomState pRandom, StructureManager pStructureManager, ChunkAccess pChunk) {
-        NoiseChunk noisechunk =
-                pChunk.getOrCreateNoiseChunk(p_224340_ -> {
-                    return this.createNoiseChunk(p_224340_, pStructureManager, pBlender, pRandom);
-                });
         BiomeResolver biomeresolver = BelowZeroRetrogen.getBiomeResolver(pBlender.getBiomeResolver(this.biomeSource), pChunk);
+        if (this.biomeSource instanceof FixedBiomeSource) {
+            pChunk.fillBiomesFromNoise(biomeresolver, pRandom.sampler());
+            return;
+        }
+        NoiseChunk noisechunk = pChunk.getOrCreateNoiseChunk(c -> this.createNoiseChunk(c, pStructureManager, pBlender, pRandom));
         Climate.Sampler sampler = noisechunk.cachedClimateSampler(pRandom.router(), this.settings.value().spawnTarget());
         pChunk.fillBiomesFromNoise(biomeresolver, sampler);
     }
@@ -305,33 +323,31 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
                             this.globalFluidPicker,
                             Blender.empty());
             noisechunk.initializeForFirstCellX();
-            noisechunk.advanceCellX(0);
+            try {
+                noisechunk.advanceCellX(0);
 
-            for (int l2 = l - 1; l2 >= 0; --l2) {
-                noisechunk.selectCellYZ(l2, 0);
+                for (int l2 = l - 1; l2 >= 0; --l2) {
+                    noisechunk.selectCellYZ(l2, 0);
 
-                for (int i3 = i - 1; i3 >= 0; --i3) {
-                    int j3 = (k + l2) * i + i3;
-                    double d2 = (double) i3 / (double) i;
-                    noisechunk.updateForY(j3, d2);
-                    noisechunk.updateForX(x, d0);
-                    noisechunk.updateForZ(z, d1);
-                    BlockState blockstate = noisechunk.getInterpolatedState();
-                    BlockState blockstate1 = blockstate == null ? this.defaultBlock : blockstate;
-                    if (ablockstate != null) {
-                        int k3 = l2 * i + i3;
-                        ablockstate[k3] = blockstate1;
-                    }
+                    for (int i3 = i - 1; i3 >= 0; --i3) {
+                        int j3 = (k + l2) * i + i3;
+                        double d2 = (double) i3 / (double) i;
+                        noisechunk.updateForY(j3, d2);
+                        noisechunk.updateForLocalX(x, l1, d0);
+                        noisechunk.updateForLocalZ(z, i2, d1);
+                        BlockState blockstate = noisechunk.getInterpolatedState();
+                        BlockState blockstate1 = blockstate == null ? this.defaultBlock : blockstate;
+                        if (ablockstate != null) {
+                            ablockstate[l2 * i + i3] = blockstate1;
+                        }
 
-                    if (pStoppingState != null && pStoppingState.test(blockstate1)) {
-                        noisechunk.stopInterpolation();
-                        return OptionalInt.of(j3 + 1);
+                        if (pStoppingState != null && pStoppingState.test(blockstate1)) return OptionalInt.of(j3 + 1);
                     }
                 }
+                return OptionalInt.empty();
+            } finally {
+                noisechunk.stopInterpolation();
             }
-
-            noisechunk.stopInterpolation();
-            return OptionalInt.empty();
         }
     }
 
@@ -349,7 +365,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
                     return this.createNoiseChunk(p_224321_, pStructureManager, pBlender, pRandom);
                 });
         NoiseGeneratorSettings noisegeneratorsettings = this.settings.value();
-        pRandom.surfaceSystem().buildSurface(pRandom, pBiomeManager, pBiomes, noisegeneratorsettings.useLegacyRandomSource(), pContext, pChunk, noisechunk, noisegeneratorsettings.surfaceRule());
+        pRandom.surfaceSystem().buildSurface(pRandom, pBiomeManager, pBiomes, noisegeneratorsettings.useLegacyRandomSource(), pContext, pChunk, noisechunk);
     }
 
     public void applyCarvers(WorldGenRegion pLevel, long pSeed, RandomState pRandom, BiomeManager pBiomeManager, StructureManager pStructureManager, ChunkAccess pChunk, GenerationStep.Carving pStep) {
@@ -365,35 +381,36 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
                             }
                         });
         WorldgenRandom worldgenrandom = new WorldgenRandom(new LegacyRandomSource(RandomSupport.generateUniqueSeed()));
-        int i = 8;
         ChunkPos chunkpos = pChunk.getPos();
         NoiseChunk noisechunk =
                 pChunk.getOrCreateNoiseChunk(p_224250_ -> {
                     return this.createNoiseChunk(p_224250_, pStructureManager, Blender.of(pLevel), pRandom);
                 });
         Aquifer aquifer = noisechunk.aquifer();
-        CarvingContext carvingcontext = new CarvingContext(this, pLevel.registryAccess(), pChunk.getHeightAccessorForGeneration(), noisechunk, pRandom, this.settings.value().surfaceRule());
+        CarvingContext carvingcontext = new CarvingContext(this, pLevel.registryAccess(), pChunk.getHeightAccessorForGeneration(), noisechunk, pRandom);
         CarvingMask carvingmask = ((ProtoChunk) pChunk).getOrCreateCarvingMask(pStep);
+        Function<BlockPos, Holder<Biome>> biomeGetter = biomemanager::getBiome;
+        Int1088[] zs = new Int1088[17];
+        for (int dz = -8; dz <= 8; ++dz) zs[dz + 8] = WorldBounds.addChunkOffset(chunkpos.z(), dz);
 
         for (int j = -8; j <= 8; ++j) {
+            Int1088 x = WorldBounds.addChunkOffset(chunkpos.x(), j);
             for (int k = -8; k <= 8; ++k) {
-                ChunkPos chunkpos1 = new ChunkPos(WorldBounds.addChunkOffset(chunkpos.x(), j), WorldBounds.addChunkOffset(chunkpos.z(), k));
-                ChunkAccess chunkaccess = pLevel.getChunk(chunkpos1.x(), chunkpos1.z());
+                Int1088 z = zs[k + 8];
+                ChunkAccess chunkaccess = pLevel.getChunk(x, z);
                 BiomeGenerationSettings biomegenerationsettings =
                         chunkaccess.carverBiome(() -> {
-                            return this.getBiomeGenerationSettings(this.biomeSource.getNoiseBiome(chunkpos1.getMinBlockX().shiftRight(2), 0, chunkpos1.getMinBlockZ().shiftRight(2), pRandom.sampler()));
+                            return this.getBiomeGenerationSettings(this.biomeSource.getNoiseBiome(WorldBounds.chunkToBlock(x).shiftRight(2), 0, WorldBounds.chunkToBlock(z).shiftRight(2), pRandom.sampler()));
                         });
-                Iterable<Holder<ConfiguredWorldCarver<?>>> iterable = biomegenerationsettings.getCarvers(pStep);
-                int l = 0;
-
-                for (Holder<ConfiguredWorldCarver<?>> holder : iterable) {
-                    ConfiguredWorldCarver<?> configuredworldcarver = holder.value();
-                    worldgenrandom.setLargeFeatureSeed(pSeed + (long) l, chunkpos1.x(), chunkpos1.z());
+                var schedule = biomegenerationsettings.carverSchedule(pStep);
+                ChunkPos source = null;
+                for (int l = 0, size = schedule.size(); l < size; ++l) {
+                    ConfiguredWorldCarver<?> configuredworldcarver = schedule.get(l).value();
+                    worldgenrandom.setLargeFeatureSeed(pSeed + (long) l, x, z);
                     if (configuredworldcarver.isStartChunk(worldgenrandom)) {
-                        configuredworldcarver.carve(carvingcontext, pChunk, biomemanager::getBiome, worldgenrandom, aquifer, chunkpos1, carvingmask);
+                        if (source == null) source = new ChunkPos(x, z);
+                        configuredworldcarver.carve(carvingcontext, pChunk, biomeGetter, worldgenrandom, aquifer, source, carvingmask);
                     }
-
-                    ++l;
                 }
             }
         }
@@ -413,8 +430,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
 
             for (int j1 = l; j1 >= i1; --j1) {
                 LevelChunkSection levelchunksection = pChunk.getSection(j1);
-                levelchunksection.acquire();
-                set.add(levelchunksection);
+                if (set.add(levelchunksection)) levelchunksection.acquire();
             }
 
             return CompletableFuture.supplyAsync(
@@ -435,93 +451,70 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
     }
 
     private ChunkAccess doFill(Blender pBlender, StructureManager pStructureManager, RandomState pRandom, ChunkAccess pChunk, int pMinCellY, int pCellCountY) {
-        NoiseChunk noisechunk =
-                pChunk.getOrCreateNoiseChunk(p_224255_ -> {
-                    return this.createNoiseChunk(p_224255_, pStructureManager, pBlender, pRandom);
-                });
-        Heightmap heightmap = pChunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
-        Heightmap heightmap1 = pChunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
-        ChunkPos chunkpos = pChunk.getPos();
-        Int1088 i = chunkpos.getMinBlockX();
-        Int1088 j = chunkpos.getMinBlockZ();
-        boolean voidTerrain = SharedConstants.debugVoidTerrain(chunkpos);
-        Aquifer aquifer = noisechunk.aquifer();
-        noisechunk.initializeForFirstCellX();
-        BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
-        int k = noisechunk.cellWidth();
-        int l = noisechunk.cellHeight();
-        int i1 = 16 / k;
-        int j1 = 16 / k;
+        NoiseChunk noise = pChunk.getOrCreateNoiseChunk(c -> this.createNoiseChunk(c, pStructureManager, pBlender, pRandom));
+        Heightmap floor = pChunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
+        Heightmap surface = pChunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
+        ChunkPos pos = pChunk.getPos();
+        Int1088 originX = pos.getMinBlockX();
+        Int1088 originZ = pos.getMinBlockZ();
+        boolean voidTerrain = SharedConstants.debugVoidTerrain(pos);
+        Aquifer aquifer = noise.aquifer();
+        BlockPos.MutableBlockPos fluidPos = new BlockPos.MutableBlockPos();
+        int width = noise.cellWidth();
+        int height = noise.cellHeight();
+        int columns = 16 / width;
         // Absolute values are API boundaries; reuse the chunk's 16 columns at every Y.
         Int1088[] blockX = new Int1088[16];
         Int1088[] blockZ = new Int1088[16];
         for (int offset = 0; offset < 16; ++offset) {
-            blockX[offset] = WorldBounds.addBlockOffset(i, offset);
-            blockZ[offset] = WorldBounds.addBlockOffset(j, offset);
+            blockX[offset] = WorldBounds.addBlockOffset(originX, offset);
+            blockZ[offset] = WorldBounds.addBlockOffset(originZ, offset);
         }
 
-        for (int k1 = 0; k1 < i1; ++k1) {
-            noisechunk.advanceCellX(k1);
-
-            for (int l1 = 0; l1 < j1; ++l1) {
-                LevelChunkSection levelchunksection = pChunk.getSection(pChunk.getSectionsCount() - 1);
-
-                for (int i2 = pCellCountY - 1; i2 >= 0; --i2) {
-                    noisechunk.selectCellYZ(i2, l1);
-
-                    for (int j2 = l - 1; j2 >= 0; --j2) {
-                        int k2 = (pMinCellY + i2) * l + j2;
-                        int l2 = k2 & 15;
-                        int i3 = pChunk.getSectionIndex(k2);
-                        if (pChunk.getSectionIndex(levelchunksection.bottomBlockY()) != i3) {
-                            levelchunksection = pChunk.getSection(i3);
-                        }
-
-                        double d0 = (double) j2 / (double) l;
-                        noisechunk.updateForY(k2, d0);
-
-                        for (int j3 = 0; j3 < k; ++j3) {
-                            Int1088 k3 = blockX[k1 * k + j3];
-                            int l3 = (int) (k3.limb(0) & 15);
-                            double d1 = (double) j3 / (double) k;
-                            noisechunk.updateForLocalX(k3, j3, d1);
-
-                            for (int i4 = 0; i4 < k; ++i4) {
-                                Int1088 j4 = blockZ[l1 * k + i4];
-                                int k4 = (int) (j4.limb(0) & 15);
-                                double d2 = (double) i4 / (double) k;
-                                noisechunk.updateForLocalZ(j4, i4, d2);
-                                BlockState blockstate = noisechunk.getInterpolatedState();
-                                if (blockstate == null) {
-                                    blockstate = this.defaultBlock;
-                                }
-
-                                blockstate = this.debugPreliminarySurfaceLevel(noisechunk, k3, k2, j4, blockstate);
-                                if (blockstate != AIR && !voidTerrain) {
-                                    if (blockstate.getLightEmission() != 0 && pChunk instanceof ProtoChunk) {
-                                        // Retain the already immutable column coordinates; a mutable
-                                        // position would reconstruct both limb values on immutable().
-                                        ((ProtoChunk) pChunk).addLight(new BlockPos(k3, k2, j4));
+        noise.initializeForFirstCellX();
+        try {
+            for (int cellX = 0; cellX < columns; ++cellX) {
+                noise.advanceCellX(cellX);
+                for (int cellZ = 0; cellZ < columns; ++cellZ) {
+                    LevelChunkSection section = pChunk.getSection(pChunk.getSectionsCount() - 1);
+                    for (int cellY = pCellCountY - 1; cellY >= 0; --cellY) {
+                        noise.selectCellYZ(cellY, cellZ);
+                        for (int dy = height - 1; dy >= 0; --dy) {
+                            int y = (pMinCellY + cellY) * height + dy;
+                            int sectionIndex = pChunk.getSectionIndex(y);
+                            if (pChunk.getSectionIndex(section.bottomBlockY()) != sectionIndex) section = pChunk.getSection(sectionIndex);
+                            noise.updateForY(y, (double) dy / height);
+                            for (int dx = 0; dx < width; ++dx) {
+                                Int1088 x = blockX[cellX * width + dx];
+                                int localX = (int) (x.limb(0) & 15);
+                                noise.updateForLocalX(x, dx, (double) dx / width);
+                                for (int dz = 0; dz < width; ++dz) {
+                                    Int1088 z = blockZ[cellZ * width + dz];
+                                    int localZ = (int) (z.limb(0) & 15);
+                                    noise.updateForLocalZ(z, dz, (double) dz / width);
+                                    BlockState state = noise.getInterpolatedState();
+                                    if (state == null) state = this.defaultBlock;
+                                    state = this.debugPreliminarySurfaceLevel(noise, x, y, z, state);
+                                    if (state == AIR || voidTerrain) continue;
+                                    if (state.getLightEmission() != 0 && pChunk instanceof ProtoChunk proto) {
+                                        proto.addLight(new BlockPos(x, y, z));
                                     }
-
-                                    levelchunksection.setBlockState(l3, l2, k4, blockstate, false);
-                                    heightmap.update(l3, k2, k4, blockstate);
-                                    heightmap1.update(l3, k2, k4, blockstate);
-                                    if (aquifer.shouldScheduleFluidUpdate() && !blockstate.getFluidState().isEmpty()) {
-                                        blockpos$mutableblockpos.set(k3, k2, j4);
-                                        pChunk.markPosForPostprocessing(blockpos$mutableblockpos);
+                                    section.setBlockState(localX, y & 15, localZ, state, false);
+                                    floor.update(localX, y, localZ, state);
+                                    surface.update(localX, y, localZ, state);
+                                    if (aquifer.shouldScheduleFluidUpdate() && !state.getFluidState().isEmpty()) {
+                                        pChunk.markPosForPostprocessing(fluidPos.set(x, y, z));
                                     }
                                 }
                             }
                         }
                     }
                 }
+                noise.swapSlices();
             }
-
-            noisechunk.swapSlices();
+        } finally {
+            noise.stopInterpolation();
         }
-
-        noisechunk.stopInterpolation();
         return pChunk;
     }
 

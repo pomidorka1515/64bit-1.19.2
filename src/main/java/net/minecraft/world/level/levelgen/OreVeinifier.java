@@ -28,8 +28,9 @@ public final class OreVeinifier {
         PositionalRandomFactory.At positionalRandom = p_209671_.reusableAt();
         return p_209666_ -> {
             TerrainSlices slices = chunk == null ? null : chunk.terrainSlices();
-            double d0 = slices == null ? p_209668_.compute(p_209666_) : slices.vein();
             int i = p_209666_.blockY();
+            if (i < -60 || i > 50 || i > -8 && i < 0) return null;
+            double d0 = slices == null ? p_209668_.compute(p_209666_) : slices.vein();
             OreVeinifier.VeinType oreveinifier$veintype = d0 > 0.0D ? OreVeinifier.VeinType.COPPER : OreVeinifier.VeinType.IRON;
             double d1 = Math.abs(d0);
             int j = oreveinifier$veintype.maxY - i;

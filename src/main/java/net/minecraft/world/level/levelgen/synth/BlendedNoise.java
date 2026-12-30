@@ -298,6 +298,7 @@ public class BlendedNoise implements DensityFunction.SimpleFunction {
     }
 
     public static String formatScientific(double value) {
+        if (Double.isInfinite(value)) return value < 0.0D ? "-∞" : "∞";
         return String.format(Locale.ROOT, "%.2e", value).replace("e+", "e").replaceAll("e(-?)0+(\\d+)", "e$1$2");
     }
 

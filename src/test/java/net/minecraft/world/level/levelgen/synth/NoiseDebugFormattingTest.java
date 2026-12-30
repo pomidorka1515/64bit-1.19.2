@@ -28,7 +28,8 @@ class NoiseDebugFormattingTest {
         assertEquals("-1.00e9", BlendedNoise.formatSplitDebugValue(-1_000_000_001L, Math.nextDown(1.0D), 2));
         assertEquals("-1000000000.00", BlendedNoise.formatSplitDebugValue(-1_000_000_001L, 1.0D, 2));
         assertEquals("1.23e12", BlendedNoise.formatDebugCoordinate(1.23456e12D, 0));
-        assertEquals("\247cInfinity\247r", BlendedNoise.formatDebugCoordinate(Double.POSITIVE_INFINITY, 2));
+        assertEquals("\247c∞\247r", BlendedNoise.formatDebugCoordinate(Double.POSITIVE_INFINITY, 2));
+        assertEquals("\247c-∞\247r", BlendedNoise.formatDebugCoordinate(Double.NEGATIVE_INFINITY, 2));
     }
 
     @Test
@@ -62,8 +63,15 @@ class NoiseDebugFormattingTest {
         assertEquals("\247c-1.23e12\247r", BlendedNoise.formatDebugValue(-1.23456e12D));
         assertEquals("1.50e0", BlendedNoise.formatScientific(1.501D));
         assertEquals("1.23e-4", BlendedNoise.formatScientific(0.000123D));
-        assertEquals("\247cInfinity\247r", BlendedNoise.formatDebugValue(Double.POSITIVE_INFINITY));
         assertEquals("\247cNaN\247r", BlendedNoise.formatDebugValue(Double.NaN));
+    }
+
+    @Test
+    void infinitiesUseSymbolsAndRetainWarningColor() {
+        assertEquals("∞", BlendedNoise.formatScientific(Double.POSITIVE_INFINITY));
+        assertEquals("-∞", BlendedNoise.formatScientific(Double.NEGATIVE_INFINITY));
+        assertEquals("\247c∞\247r", BlendedNoise.formatDebugValue(Double.POSITIVE_INFINITY));
+        assertEquals("\247c-∞\247r", BlendedNoise.formatDebugValue(Double.NEGATIVE_INFINITY));
     }
 
     @Test

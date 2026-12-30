@@ -63,11 +63,6 @@ final class LightUpdateQueue<T> {
         return null;
     }
 
-    int level(T key) {
-        Entry<T> entry = this.get(key);
-        return entry == null ? 255 : entry.level;
-    }
-
     Entry<T> acquire() {
         Entry<T> entry = this.free;
         if (entry == null) {

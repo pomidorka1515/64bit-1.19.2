@@ -7,7 +7,6 @@ import java.util.function.Predicate;
 import net.minecraft.util.Mth;
 
 public abstract class DynamicGraphMinFixedPoint<T> {
-    private static final int NO_COMPUTED_LEVEL = 255;
     private final int levelCount;
     private final LightUpdateQueue<T> pending;
     private int firstQueuedLevel;
@@ -49,11 +48,11 @@ public abstract class DynamicGraphMinFixedPoint<T> {
     }
 
     protected void removeFromQueue(T p_75601_) {
-        int i = this.pending.level(p_75601_);
-        if (i != 255) {
+        var entry = this.pending.get(p_75601_);
+        if (entry != null) {
             int j = this.getLevel(p_75601_);
-            int k = this.getKey(j, i);
-            this.dequeue(p_75601_, k, this.levelCount, true);
+            int k = this.getKey(j, entry.level);
+            this.dequeue(entry, k, this.levelCount, true);
             this.hasWork = this.firstQueuedLevel < this.levelCount;
         }
     }
@@ -68,15 +67,12 @@ public abstract class DynamicGraphMinFixedPoint<T> {
         longlist.forEach((Consumer<T>) this::removeFromQueue);
     }
 
-    private void dequeue(T pPos, int pLevel, int pMaxLevel, boolean pRemoveAll) {
-        LightUpdateQueue.Entry<T> entry = this.pending.get(pPos);
-        if (entry != null) {
-            if (pRemoveAll) {
-                this.pending.remove(entry);
-                this.pending.release(entry);
-            } else {
-                this.pending.unlink(entry);
-            }
+    private void dequeue(LightUpdateQueue.Entry<T> entry, int pLevel, int pMaxLevel, boolean pRemoveAll) {
+        if (pRemoveAll) {
+            this.pending.remove(entry);
+            this.pending.release(entry);
+        } else {
+            this.pending.unlink(entry);
         }
         if (this.pending.isEmpty(pLevel) && this.firstQueuedLevel == pLevel) {
             this.checkFirstQueuedLevel(pMaxLevel);
@@ -102,8 +98,7 @@ public abstract class DynamicGraphMinFixedPoint<T> {
         return null;
     }
 
-    private void enqueue(T pPos, int pLevelToSet, int pUpdateLevel) {
-        LightUpdateQueue.Entry<T> entry = this.pending.get(pPos);
+    private void enqueue(T pPos, LightUpdateQueue.Entry<T> entry, int pLevelToSet, int pUpdateLevel) {
         if (entry == null) {
             entry = this.pending.acquire();
             entry.key = this.queuedKey(pPos, entry.reusableKey);
@@ -122,21 +117,15 @@ public abstract class DynamicGraphMinFixedPoint<T> {
     }
 
     protected void checkEdge(T pFromPos, T pToPos, int pNewLevel, boolean pIsDecreasing) {
-        this.checkEdge(pFromPos, pToPos, pNewLevel, this.getLevel(pToPos), this.pending.level(pToPos), pIsDecreasing);
+        this.checkEdge(pFromPos, pToPos, pNewLevel, this.getLevel(pToPos), this.pending.get(pToPos), pIsDecreasing);
         this.hasWork = this.firstQueuedLevel < this.levelCount;
     }
 
-    private void checkEdge(T pFromPos, T pToPos, int pNewLevel, int pPreviousLevel, int pPropagationLevel, boolean pIsDecreasing) {
+    private void checkEdge(T pFromPos, T pToPos, int pNewLevel, int pPreviousLevel, LightUpdateQueue.Entry<T> entry, boolean pIsDecreasing) {
         if (!this.isSource(pToPos)) {
             pNewLevel = Mth.clamp(pNewLevel, 0, this.levelCount - 1);
             pPreviousLevel = Mth.clamp(pPreviousLevel, 0, this.levelCount - 1);
-            boolean flag;
-            if (pPropagationLevel == 255) {
-                flag = true;
-                pPropagationLevel = pPreviousLevel;
-            } else {
-                flag = false;
-            }
+            int pPropagationLevel = entry == null ? pPreviousLevel : entry.level;
 
             int i;
             if (pIsDecreasing) {
@@ -148,13 +137,13 @@ public abstract class DynamicGraphMinFixedPoint<T> {
             int j = this.getKey(pPreviousLevel, pPropagationLevel);
             if (pPreviousLevel != i) {
                 int k = this.getKey(pPreviousLevel, i);
-                if (j != k && !flag) {
-                    this.dequeue(pToPos, j, k, false);
+                if (j != k && entry != null) {
+                    this.dequeue(entry, j, k, false);
                 }
 
-                this.enqueue(pToPos, i, k);
-            } else if (!flag) {
-                this.dequeue(pToPos, j, this.levelCount, true);
+                this.enqueue(pToPos, entry, i, k);
+            } else if (entry != null) {
+                this.dequeue(entry, j, this.levelCount, true);
             }
         }
     }
@@ -165,29 +154,21 @@ public abstract class DynamicGraphMinFixedPoint<T> {
             // Reject redundant edges before loading block states or shapes.
             int minimum = this.minimumLevelFromNeighbor(pFromPos, pToPos, pSourceLevel);
             if (minimum >= this.levelCount - 1) return;
-            int pending = this.pending.level(pToPos);
-            if (pending != NO_COMPUTED_LEVEL && minimum >= pending) return;
+            var entry = this.pending.get(pToPos);
+            if (entry != null && minimum >= entry.level) return;
             int current = this.getLevel(pToPos);
-            if (minimum >= current && pending == NO_COMPUTED_LEVEL) return;
+            if (minimum >= current && entry == null) return;
             int proposed = Mth.clamp(this.computeLevelFromNeighbor(pFromPos, pToPos, pSourceLevel), 0, this.levelCount - 1);
-            if (proposed >= this.levelCount - 1 || pending != NO_COMPUTED_LEVEL && proposed >= pending) return;
-            this.checkEdge(pFromPos, pToPos, proposed, current, pending, true);
+            if (proposed >= this.levelCount - 1 || entry != null && proposed >= entry.level) return;
+            this.checkEdge(pFromPos, pToPos, proposed, current, entry, true);
             return;
         }
         int j = Mth.clamp(this.computeLevelFromNeighbor(pFromPos, pToPos, pSourceLevel), 0, this.levelCount - 1);
-        int i = this.pending.level(pToPos);
-        int k;
-        boolean flag;
-        if (i == 255) {
-            flag = true;
-            k = Mth.clamp(this.getLevel(pToPos), 0, this.levelCount - 1);
-        } else {
-            k = i;
-            flag = false;
-        }
+        var entry = this.pending.get(pToPos);
+        int k = entry == null ? Mth.clamp(this.getLevel(pToPos), 0, this.levelCount - 1) : entry.level;
 
         if (j == k) {
-            this.checkEdge(pFromPos, pToPos, this.levelCount - 1, flag ? k : this.getLevel(pToPos), i, false);
+            this.checkEdge(pFromPos, pToPos, this.levelCount - 1, entry == null ? k : this.getLevel(pToPos), entry, false);
         }
     }
 
@@ -217,7 +198,7 @@ public abstract class DynamicGraphMinFixedPoint<T> {
                         this.setLevel(i, k);
                         this.checkNeighborsAfterUpdate(i, k, true);
                     } else if (k > j) {
-                        this.enqueue(i, k, this.getKey(this.levelCount - 1, k));
+                        this.enqueue(i, null, k, this.getKey(this.levelCount - 1, k));
                         this.setLevel(i, this.levelCount - 1);
                         this.checkNeighborsAfterUpdate(i, j, false);
                     }

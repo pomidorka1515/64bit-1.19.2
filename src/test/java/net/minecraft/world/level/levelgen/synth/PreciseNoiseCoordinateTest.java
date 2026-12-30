@@ -3,6 +3,8 @@ package net.minecraft.world.level.levelgen.synth;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.MathContext;
@@ -12,6 +14,7 @@ import java.util.stream.Stream;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -20,19 +23,34 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 class PreciseNoiseCoordinateTest {
     private static final MathContext MC = new MathContext(80);
+    private static volatile PreciseNoiseCoordinate.Split splitSink;
+
+    @Test
+    void ordinarySplitsDoNotAllocateExtendedLatticeBuffers() {
+        ThreadMXBean bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        bean.setThreadAllocatedMemoryEnabled(true);
+        for (int i = 0; i < 10_000; ++i) splitSink = new PreciseNoiseCoordinate.Split();
+        long thread = Thread.currentThread().getId();
+        long before = bean.getThreadAllocatedBytes(thread);
+        for (int i = 0; i < 10_000; ++i) splitSink = new PreciseNoiseCoordinate.Split();
+        long allocated = bean.getThreadAllocatedBytes(thread) - before;
+        assertTrue(allocated < 1_000_000L, "split instances allocated " + allocated + " bytes");
+    }
 
     @Test
     void pairedVerticesMatchIndependentHashesIncludingCarriesAndSignSeams() {
         Random random = new Random(0xaddcafe);
         PreciseNoiseCoordinate.Split split = new PreciseNoiseCoordinate.Split();
-        for (int length = 0; length <= split.extendedLattice.length; ++length) {
+        long[] words = split.extendedStorage(35);
+        for (int length = 0; length <= words.length; ++length) {
             split.extendedLength = length;
             for (int trial = 0; trial < 100; ++trial) {
-                for (int i = 0; i < length; ++i) split.extendedLattice[i] = trial % 3 == 0 ? -1L : random.nextLong();
+                for (int i = 0; i < length; ++i) words[i] = trial % 3 == 0 ? -1L : random.nextLong();
                 for (long low : new long[] {random.nextLong(), -1, 0, Long.MIN_VALUE, Long.MAX_VALUE}) {
                     split.lattice = low;
                     if (length > 0)
-                        split.extendedLattice[0] = low;
+                        words[0] = low;
                     long first = split.vertexIndex(0);
                     long next = split.vertexIndex(1);
                     split.computeVertices();

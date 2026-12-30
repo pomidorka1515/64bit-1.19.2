@@ -100,7 +100,8 @@ class BlockPosAllocationRegressionTest {
             long before = bean.getThreadAllocatedBytes(thread);
             checksumSink = traverse(iterable);
             long bytes = bean.getThreadAllocatedBytes(thread) - before;
-            assertTrue(bytes < 4096, "random traversal allocated " + bytes + " bytes");
+            long budget = bounds[0].fitsLong() ? 512 : 4096;
+            assertTrue(bytes < budget, "random traversal allocated " + bytes + " bytes");
         }
     }
 

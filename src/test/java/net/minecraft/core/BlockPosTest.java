@@ -41,6 +41,10 @@ class BlockPosTest {
     void randomTraversalReusesCursorAndSamplesUnsignedWidthsWithoutAliasing() {
         for (Int1088[] bounds :
                 new Int1088[][] {
+                        {Int1088.fromLong(-8), Int1088.fromLong(7)},
+                        {Int1088.fromLong(Long.MIN_VALUE), Int1088.fromLong(Long.MAX_VALUE)},
+                        {Int1088.fromLong(Long.MIN_VALUE), Int1088.fromLong(7)},
+                        {Int1088.ZERO, Int1088.ZERO},
                         {Int1088.MIN, Int1088.MAX},
                         {Int1088.MAX, Int1088.MAX},
                         {Int1088.MIN, Int1088.MIN.addSaturated(Int1088.fromLong(15))},
@@ -65,6 +69,11 @@ class BlockPosTest {
             }
             assertEquals(1000, count);
         }
+        RandomSource random = RandomSource.create(42), reference = RandomSource.create(42);
+        BlockPos point = BlockPos.randomBetweenClosed(random, 1, 7L, 8, 9L, 7L, 8, 9L).iterator().next();
+        assertEquals(new BlockPos(7L, 8, 9L), point);
+        for (int i = 0; i < 3; ++i) reference.nextLong();
+        assertEquals(reference.nextLong(), random.nextLong());
         assertFalse(BlockPos.randomBetweenClosed(RandomSource.create(1), 1, 1, 0, 0, 0, 0, 0).iterator().hasNext());
         assertFalse(BlockPos.randomBetweenClosed(RandomSource.create(1), 0, 0, 0, 0, 0, 0, 0).iterator().hasNext());
     }

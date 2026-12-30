@@ -263,6 +263,57 @@ class NoiseChunkExactCacheTest {
     }
 
     @Test
+    void preliminarySurfaceCacheKeepsMixedWidthKeysAndUpdatesDistinct() {
+        PreliminarySurfaceLevelCache cache = new PreliminarySurfaceLevelCache();
+        PreliminarySurfaceLevelCache.Column column = new PreliminarySurfaceLevelCache.Column();
+        Int1088[] axes = {Int1088.ZERO, Int1088.of(0L, 1L), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN};
+        for (int i = 0; i < 64; ++i) {
+            for (int x = 0; x < axes.length; ++x) {
+                for (int z = 0; z < axes.length; ++z) {
+                    column.setQuart(axes[x].addSaturated(4L * i), axes[z]);
+                    assertEquals(PreliminarySurfaceLevelCache.MISS, cache.get(column));
+                    cache.put(column, i * 16 + x * 4 + z);
+                }
+            }
+        }
+        for (int i = 63; i >= 0; --i) {
+            for (int x = 0; x < axes.length; ++x) {
+                for (int z = 0; z < axes.length; ++z) {
+                    column.setQuart(axes[x].addSaturated(4L * i + 3L), axes[z].addSaturated(3L));
+                    int expected = i * 16 + x * 4 + z;
+                    assertEquals(expected, cache.get(column));
+                    cache.put(column, -expected);
+                    assertEquals(-expected, cache.get(column));
+                }
+            }
+        }
+    }
+
+    @Test
+    void preliminarySurfaceInsertionsShareLimbStorage() {
+        ThreadMXBean bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        bean.setThreadAllocatedMemoryEnabled(true);
+        PreliminarySurfaceLevelCache cache = new PreliminarySurfaceLevelCache();
+        PreliminarySurfaceLevelCache.Column column = new PreliminarySurfaceLevelCache.Column();
+        // Grow the slot table before measuring key storage, and keep the input coordinates primitive.
+        for (int i = 0; i < 4500; ++i) {
+            column.set(i * 4L, 0L);
+            cache.put(column, i);
+        }
+        long thread = Thread.currentThread().getId();
+        long before = bean.getThreadAllocatedBytes(thread);
+        for (int i = 4500; i < 5500; ++i) {
+            column.set(i * 4L, 0L);
+            cache.put(column, i);
+        }
+        long allocated = bean.getThreadAllocatedBytes(thread) - before;
+        Assertions.assertTrue(allocated < 24_000L, "1000 column keys allocated " + allocated + " bytes");
+        column.set(5499 * 4L, 0L);
+        assertEquals(5499, cache.get(column));
+    }
+
+    @Test
     void fullWidthChunkTransportCarriesAcrossLimbsAndSaturatesAtWorldEdge() {
         Int1088[] origins = {
                 Int1088.of(-16L, 5L),
@@ -324,6 +375,23 @@ class NoiseChunkExactCacheTest {
             cache.compute(new DensityFunction.SinglePointContext(Int1088.of(17L, 6L), 80, Int1088.of(19L, 7L)));
             cache.compute(new DensityFunction.SinglePointContext(Int1088.of(17L, 6L), 80, Int1088.of(19L, 8L)));
             assertEquals(3, density.calls.get(), mode.toString());
+        }
+    }
+
+    @Test
+    void exact2DCacheCanSwitchBetweenInlineAndWideKeysWithTheSameLowWords() {
+        FarlandsMode.setMode(FarlandsMode.Mode.BIT_64_PRECISE);
+        ColumnDensity density = new ColumnDensity();
+        NoiseChunk.Cache2D cache = new NoiseChunk.Cache2D(density);
+        var narrow = new DensityFunction.SinglePointContext(0L, 80, 0L);
+        var wideX = new DensityFunction.SinglePointContext(Int1088.MIN, 80, Int1088.ZERO);
+        var wideZ = new DensityFunction.SinglePointContext(Int1088.ZERO, 80, Int1088.MIN);
+        int calls = 0;
+        for (var point : List.of(narrow, wideX, narrow, wideZ, wideX, narrow)) {
+            cache.compute(point);
+            assertEquals(++calls, density.calls.get());
+            cache.compute(point);
+            assertEquals(calls, density.calls.get());
         }
     }
 

@@ -219,7 +219,7 @@ class NoiseChunkTest {
 
     @Test
     void flatCacheUsesFullQuartAddressAndFallsBackOutsideItsWindow() {
-        for (Int1088 origin : new Int1088[] {Int1088.ZERO, Int1088.fromLong(-16), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX.subtractSaturated(Int1088.fromLong(15))}) {
+        for (Int1088 origin : new Int1088[] {Int1088.ZERO, Int1088.fromLong(-16), Int1088.fromLong(Long.MAX_VALUE - 15), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX.subtractSaturated(Int1088.fromLong(15))}) {
             NoiseChunk chunk = chunk(origin, origin);
             NoiseChunk.FlatCache flat = chunk.new FlatCache(DensityFunctions.constant(-1), false);
             for (int x = 0; x < flat.values.length; ++x) {
@@ -240,6 +240,19 @@ class NoiseChunkTest {
             Int1088 other = origin.equals(Int1088.MIN) ? Int1088.ZERO : Int1088.MIN;
             assertEquals(-1, flat.compute(new DensityFunction.SinglePointContext(other, 0, origin)));
         }
+    }
+
+    @Test
+    void saturatedFlatCacheWindowDoesNotWrapItsLowWord() {
+        Int1088 origin = Int1088.MAX.addSaturated(-15L);
+        long[] limbs = new long[Int1088.LIMBS];
+        origin.copyFixed(limbs, 0);
+        limbs[0] = 0;
+        Int1088 alias = Int1088.fromFixedLimbs(limbs);
+        NoiseChunk chunk = chunk(origin, Int1088.ZERO);
+        NoiseChunk.FlatCache flat = chunk.new FlatCache(DensityFunctions.constant(-1), false);
+        assertEquals(-1, flat.compute(new DensityFunction.SinglePointContext(alias, 0, Int1088.ZERO)));
+        assertEquals(0, flat.compute(new DensityFunction.SinglePointContext(Int1088.MAX, 0, Int1088.ZERO)));
     }
 
     private static Int1088 value(BigInteger value) {

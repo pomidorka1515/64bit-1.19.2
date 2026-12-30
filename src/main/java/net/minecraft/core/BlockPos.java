@@ -262,26 +262,50 @@ public class BlockPos extends Vec3i {
     }
 
     public static Iterable<BlockPos> randomBetweenClosed(RandomSource pRandom, int pAmount, Int1088 pMinX, int pMinY, Int1088 pMinZ, Int1088 pMaxX, int pMaxY, Int1088 pMaxZ) {
-        boolean valid = pMinX.compareTo(pMaxX) <= 0 && pMinY <= pMaxY && pMinZ.compareTo(pMaxZ) <= 0;
-        return () -> {
-            return new AbstractIterator<BlockPos>() {
-                final BlockPos.MutableBlockPos nextPos = new BlockPos.MutableBlockPos();
-                final RandomCoordinate x = valid ? new RandomCoordinate(pMinX, pMaxX) : null;
-                final RandomCoordinate y = valid ? new RandomCoordinate(Int1088.fromLong(pMinY), Int1088.fromLong(pMaxY)) : null;
-                final RandomCoordinate z = valid ? new RandomCoordinate(pMinZ, pMaxZ) : null;
+        if (pAmount <= 0 || pMinX.compareTo(pMaxX) > 0 || pMinY > pMaxY || pMinZ.compareTo(pMaxZ) > 0)
+            return Collections::emptyIterator;
+
+        long yWidth = (long) pMaxY - pMinY;
+        int yBits = 64 - Long.numberOfLeadingZeros(yWidth);
+        if (pMinX.fitsLong() && pMaxX.fitsLong() && pMinZ.fitsLong() && pMaxZ.fitsLong()) {
+            long x = pMinX.lowLimb(), z = pMinZ.lowLimb();
+            // Signed endpoints can still have an unsigned 64-bit span.
+            long xWidth = pMaxX.lowLimb() - x, zWidth = pMaxZ.lowLimb() - z;
+            int xBits = 64 - Long.numberOfLeadingZeros(xWidth), zBits = 64 - Long.numberOfLeadingZeros(zWidth);
+            return () -> new AbstractIterator<BlockPos>() {
+                final MutableBlockPos nextPos = new MutableBlockPos();
                 int counter = pAmount;
 
                 protected BlockPos computeNext() {
-                    if (this.counter <= 0 || !valid) {
-                        return this.endOfData();
-                    } else {
-                        BlockPos blockpos = this.nextPos.setLimbs(this.x.sample(pRandom), (int) this.y.sample(pRandom)[0], this.z.sample(pRandom));
-                        --this.counter;
-                        return blockpos;
-                    }
+                    if (this.counter <= 0) return this.endOfData();
+                    --this.counter;
+                    return this.nextPos.set(x + sampleOffset(pRandom, xWidth, xBits), pMinY + (int) sampleOffset(pRandom, yWidth, yBits), z + sampleOffset(pRandom, zWidth, zBits));
                 }
             };
+        }
+
+        return () -> new AbstractIterator<BlockPos>() {
+            final MutableBlockPos nextPos = new MutableBlockPos();
+            final RandomCoordinate x = new RandomCoordinate(pMinX, pMaxX);
+            final RandomCoordinate z = new RandomCoordinate(pMinZ, pMaxZ);
+            int counter = pAmount;
+
+            protected BlockPos computeNext() {
+                if (this.counter <= 0) return this.endOfData();
+                --this.counter;
+                return this.nextPos.setLimbs(this.x.sample(pRandom), pMinY + (int) sampleOffset(pRandom, yWidth, yBits), this.z.sample(pRandom));
+            }
         };
+    }
+
+    private static long sampleOffset(RandomSource random, long width, int bits) {
+        long sample;
+        do {
+            // A zero-width axis still consumes one draw, as in the wide sampler.
+            long word = random.nextLong();
+            sample = bits == 0 ? 0 : word >>> (64 - bits);
+        } while (Long.compareUnsigned(sample, width) > 0);
+        return sample;
     }
 
     private static final class RandomCoordinate {

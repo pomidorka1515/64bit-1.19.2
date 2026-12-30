@@ -239,8 +239,7 @@ public final class WorldgenCoordinate {
             return;
         // Include a sign word and room for the noise offset/corner carry.
         int count = Math.toIntExact((productBits + power + 64) / 64 + 1);
-        if (count > out.extendedLattice.length)
-            out.extendedLattice = new long[count];
+        long[] words = out.extendedStorage(count);
         out.extendedLength = count;
         boolean remainder = false;
         if (power < 0) {
@@ -261,7 +260,7 @@ public final class WorldgenCoordinate {
                 word = ~word + carry;
                 carry = carry != 0 && word == 0 ? 1 : 0;
             }
-            out.extendedLattice[i] = word;
+            words[i] = word;
         }
     }
 

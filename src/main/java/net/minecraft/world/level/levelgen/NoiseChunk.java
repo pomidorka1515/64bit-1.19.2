@@ -4,7 +4,6 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Int1088Math;
-import net.minecraft.core.Int1088Scratch;
 import net.minecraft.core.QuartPos;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.util.Mth;
@@ -514,22 +513,21 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         return ContextCoordinates.copy(context, x);
     }
 
-    private static boolean matchesCoordinate(long[] value, int valueLength, DensityFunction.FunctionContext context, boolean x) {
-        int length = x ? context.blockXLimbCount() : context.blockZLimbCount();
-        if (valueLength != length) return false;
-        for (int i = 0; i < length; i++) {
-            if (value[i] != (x ? context.blockXLimb(i) : context.blockZLimb(i))) return false;
+    private static boolean matchesUpperLimbs(long[] upper, int offset, int length, DensityFunction.FunctionContext context, boolean x) {
+        for (int i = 1; i < length; ++i) {
+            if (upper[offset + i - 1] != (x ? context.blockXLimb(i) : context.blockZLimb(i))) return false;
         }
         return true;
     }
 
     static class Cache2D implements DensityFunctions.MarkerOrMarked, NoiseChunk.NoiseChunkDensityFunction {
+        private static final int UPPER_LIMBS = Int1088.LIMBS - 1;
         private final DensityFunction function;
         private long lastX, lastZ;
-        private final long[] lastExactX = new long[Int1088.LIMBS];
-        private final long[] lastExactZ = new long[Int1088.LIMBS];
+        private long lastExactX, lastExactZ;
+        private long[] lastExactUpper;
         private int lastExactXLength, lastExactZLength;
-        private boolean hasLastPos2D, hasLastExactPos2D;
+        private boolean hasLastPos2D;
         private double lastExactValue;
         private double lastValue;
 
@@ -541,12 +539,19 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
             long i = pContext.blockXLow();
             long j = pContext.blockZLow();
             if (FarlandsMode.usesPreciseCoordinates() || !pContext.blockXFitsLong() || !pContext.blockZFitsLong()) {
-                if (!this.hasLastExactPos2D || !matchesCoordinate(this.lastExactX, this.lastExactXLength, pContext, true) || !matchesCoordinate(this.lastExactZ, this.lastExactZLength, pContext, false)) {
-                    this.hasLastExactPos2D = true;
-                    this.lastExactXLength = pContext.blockXLimbCount();
-                    this.lastExactZLength = pContext.blockZLimbCount();
-                    for (int limb = 0; limb < this.lastExactXLength; ++limb) this.lastExactX[limb] = pContext.blockXLimb(limb);
-                    for (int limb = 0; limb < this.lastExactZLength; ++limb) this.lastExactZ[limb] = pContext.blockZLimb(limb);
+                int xl = pContext.blockXLimbCount(), zl = pContext.blockZLimbCount();
+                long[] upper = this.lastExactUpper;
+                if (i != this.lastExactX || j != this.lastExactZ || xl != this.lastExactXLength || zl != this.lastExactZLength
+                        || !matchesUpperLimbs(upper, 0, xl, pContext, true) || !matchesUpperLimbs(upper, UPPER_LIMBS, zl, pContext, false)) {
+                    this.lastExactX = i;
+                    this.lastExactZ = j;
+                    this.lastExactXLength = xl;
+                    this.lastExactZLength = zl;
+                    if (xl > 1 || zl > 1) {
+                        if (upper == null) this.lastExactUpper = upper = new long[2 * UPPER_LIMBS];
+                        for (int limb = 1; limb < xl; ++limb) upper[limb - 1] = pContext.blockXLimb(limb);
+                        for (int limb = 1; limb < zl; ++limb) upper[UPPER_LIMBS + limb - 1] = pContext.blockZLimb(limb);
+                    }
                     this.lastExactValue = this.function.compute(pContext);
                 }
                 return this.lastExactValue;
@@ -581,13 +586,9 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
     class FlatCache implements DensityFunctions.MarkerOrMarked, NoiseChunk.NoiseChunkDensityFunction {
         private final DensityFunction noiseFiller;
         final double[][] values;
-        private final long[] firstX = new long[Int1088.LIMBS];
-        private final long[] firstZ = new long[Int1088.LIMBS];
 
         FlatCache(DensityFunction p_209330_, boolean p_209331_) {
             this.noiseFiller = p_209330_;
-            NoiseChunk.this.firstNoiseX.copyFixed(this.firstX, 0);
-            NoiseChunk.this.firstNoiseZ.copyFixed(this.firstZ, 0);
             this.values = new double[NoiseChunk.this.noiseSizeXZ + 1][NoiseChunk.this.noiseSizeXZ + 1];
             if (p_209331_) {
                 for (int i = 0; i <= NoiseChunk.this.noiseSizeXZ; ++i) {
@@ -615,13 +616,30 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
                 // Both block coordinates fit long: their quart difference fits in 63 bits.
                 return quart - first.limb(0);
             }
-            try (Int1088Scratch scratch = Int1088Scratch.acquire()) {
-                int length = x ? context.blockXLimbCount() : context.blockZLimbCount();
-                long[] limbs = scratch.limbs();
-                for (int i = 0; i < length; ++i) limbs[i] = x ? context.blockXLimb(i) : context.blockZLimb(i);
-                length = Int1088Math.shiftRight(limbs, 0, length, 2, limbs, 0);
-                return Int1088Math.signedDifferenceAsLong(limbs, 0, length, x ? this.firstX : this.firstZ, 0, first.limbCount());
+            return wideQuartOffset(context, x);
+        }
+
+        private long wideQuartOffset(DensityFunction.FunctionContext context, boolean x) {
+            Int1088[] blocks = x ? NoiseChunk.this.noiseBlocksX : NoiseChunk.this.noiseBlocksZ;
+            long start = blocks[0].lowLimb();
+            long low = (x ? context.blockXLow() : context.blockZLow()) & ~3L;
+            long offset = (low - start) >>> 2;
+            if (offset >= blocks.length) return -1;
+
+            // The low word selects a candidate, not a hit. Verify the exact
+            // address, including grids that carry or saturate at MAX.
+            Int1088 expected = blocks[(int) offset];
+            if ((expected.lowLimb() & ~3L) != low) return -1;
+            int length = x ? context.blockXLimbCount() : context.blockZLimbCount();
+            int end = Math.max(length, expected.limbCount());
+            long sign = 0L;
+            for (int i = 1; i < end; ++i) {
+                long word = i < length ? (x ? context.blockXLimb(i) : context.blockZLimb(i))
+                        : (length == 1 ? low >> 63 : sign);
+                if (word != expected.limb(i)) return -1;
+                sign = word >> 63;
             }
+            return offset;
         }
 
         public void fillArray(double[] p_209335_, DensityFunction.ContextProvider p_209336_) {

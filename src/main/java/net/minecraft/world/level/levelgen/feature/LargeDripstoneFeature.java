@@ -143,6 +143,7 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneConfiguration> 
         }
 
         void placeBlocks(WorldGenLevel pLevel, RandomSource pRandom, LargeDripstoneFeature.WindOffsetter pWindOffsetter) {
+            BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
             for (int i = -this.radius; i <= this.radius; ++i) {
                 for (int j = -this.radius; j <= this.radius; ++j) {
                     float f = Mth.sqrt((float) (i * i + j * j));
@@ -153,12 +154,12 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneConfiguration> 
                                 k = (int) ((float) k * Mth.randomBetween(pRandom, 0.8F, 1.0F));
                             }
 
-                            BlockPos.MutableBlockPos blockpos$mutableblockpos = this.root.offset(i, 0, j).mutable();
+                            cursor.setWithOffset(this.root, i, 0, j);
                             boolean flag = false;
-                            int l = this.pointingUp ? pLevel.getHeight(Heightmap.Types.WORLD_SURFACE_WG, blockpos$mutableblockpos.getX(), blockpos$mutableblockpos.getZ()) : Integer.MAX_VALUE;
+                            int l = this.pointingUp ? pLevel.getHeight(Heightmap.Types.WORLD_SURFACE_WG, cursor.getX(), cursor.getZ()) : Integer.MAX_VALUE;
 
-                            for (int i1 = 0; i1 < k && blockpos$mutableblockpos.getY() < l; ++i1) {
-                                BlockPos blockpos = pWindOffsetter.offset(blockpos$mutableblockpos);
+                            for (int i1 = 0; i1 < k && cursor.getY() < l; ++i1) {
+                                BlockPos blockpos = pWindOffsetter.offset(cursor);
                                 if (DripstoneUtils.isEmptyOrWaterOrLava(pLevel, blockpos)) {
                                     flag = true;
                                     Block block = Blocks.DRIPSTONE_BLOCK;
@@ -167,7 +168,7 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneConfiguration> 
                                     break;
                                 }
 
-                                blockpos$mutableblockpos.move(this.pointingUp ? Direction.UP : Direction.DOWN);
+                                cursor.move(this.pointingUp ? Direction.UP : Direction.DOWN);
                             }
                         }
                     }

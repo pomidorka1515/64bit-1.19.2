@@ -196,13 +196,21 @@ public final class PreciseNoiseCoordinate {
         /** Only populated after exact arithmetic classifies a signed-long overflow. */
         public double failureMagnitude = Double.NaN;
 
-        // Enough for an Int1088 times any finite double at ordinary noise octaves.
-        // Retained separately so the public modulo-2^64 arithmetic stays unchanged.
-        long[] extendedLattice = new long[35];
+        // Only the patched sampler needs storage for vertices outside signed long.
+        private long[] extendedLattice;
         int extendedLength;
         long vertex0;
         long vertex1;
         boolean verticesReady;
+
+        long[] extendedStorage(int length) {
+            long[] words = this.extendedLattice;
+            if (words == null || words.length < length) {
+                // Enough for an Int1088 times any finite double at ordinary octaves.
+                this.extendedLattice = words = new long[Math.max(35, length)];
+            }
+            return words;
+        }
 
         /** Compute adjoining vertices together; their upper words usually match. */
         void computeVertices() {

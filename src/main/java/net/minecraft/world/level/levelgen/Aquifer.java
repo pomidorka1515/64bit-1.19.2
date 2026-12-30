@@ -79,7 +79,8 @@ public interface Aquifer {
     }
 
     public static class NoiseBasedAquifer implements Aquifer {
-        private static final double FLOWING_UPDATE_SIMULARITY = similarity(Mth.square(10), Mth.square(12));
+        private static final int PRESSURE_DISTANCE_GAP = 25;
+        private static final int FLOWING_UPDATE_DISTANCE_GAP = 12 * 12 - 10 * 10;
         private final NoiseChunk noiseChunk;
         private final DensityFunction barrierNoise;
         private final DensityFunction fluidLevelFloodednessNoise;
@@ -243,10 +244,10 @@ public interface Aquifer {
                     }
 
                     Aquifer.FluidStatus aquifer$fluidstatus1 = this.getAquiferStatus(j2);
-                    double d1 = similarity(k1, l1);
+                    int distanceGap = l1 - k1;
                     BlockState blockstate = aquifer$fluidstatus1.at(j);
-                    if (d1 <= 0.0D) {
-                        this.shouldScheduleFluidUpdate = d1 >= FLOWING_UPDATE_SIMULARITY;
+                    if (distanceGap >= PRESSURE_DISTANCE_GAP) {
+                        this.shouldScheduleFluidUpdate = distanceGap <= FLOWING_UPDATE_DISTANCE_GAP;
                         return this.filterWaterOutput(aquifer$fluidstatus1, blockstate);
                     } else if (blockstate.is(Blocks.WATER) && this.globalFluidPicker.computeFluid(globalX, j - 1, globalZ).at(j - 1).is(Blocks.LAVA)) {
                         this.shouldScheduleFluidUpdate = true;
@@ -258,7 +259,7 @@ public interface Aquifer {
                             this.shouldScheduleFluidUpdate = true;
                             return this.filterWaterOutput(aquifer$fluidstatus1, blockstate);
                         }
-                        return this.computePressureSubstance(pContext, pSubstance, aquifer$fluidstatus1, blockstate, k2, l2, d1, k1, l1, i2);
+                        return this.computePressureSubstance(pContext, pSubstance, aquifer$fluidstatus1, blockstate, k2, l2, distanceGap, i2 - l1);
                     }
                 }
             }
@@ -296,30 +297,30 @@ public interface Aquifer {
                 BlockState state,
                 int secondIndex,
                 int thirdIndex,
-                double firstSecondSimilarity,
-                double firstDistance,
-                double secondDistance,
-                double thirdDistance) {
+                int firstSecondGap,
+                int secondThirdGap) {
             this.pressureNoise = Double.NaN;
             Aquifer.FluidStatus second = this.getAquiferStatus(secondIndex);
+            double firstSecondSimilarity = similarity(firstSecondGap);
             if (first != second && substance + firstSecondSimilarity * this.calculatePressure(context, first, second) > 0.0D) {
                 this.shouldScheduleFluidUpdate = false;
                 return null;
             }
-            double firstThirdSimilarity = similarity(firstDistance, thirdDistance);
-            double secondThirdSimilarity = similarity(secondDistance, thirdDistance);
-            if (firstThirdSimilarity <= 0.0D && secondThirdSimilarity <= 0.0D) {
+            // Distances are sorted, so the third center cannot interact with
+            // either of the others if it is already too far from the second.
+            if (secondThirdGap >= PRESSURE_DISTANCE_GAP) {
                 this.shouldScheduleFluidUpdate = true;
                 return this.filterWaterOutput(first, state);
             }
             Aquifer.FluidStatus third = this.getAquiferStatus(thirdIndex);
-            if (first != third && firstThirdSimilarity > 0.0D
-                    && substance + firstSecondSimilarity * firstThirdSimilarity * this.calculatePressure(context, first, third) > 0.0D) {
+            int firstThirdGap = firstSecondGap + secondThirdGap;
+            if (first != third && firstThirdGap < PRESSURE_DISTANCE_GAP
+                    && substance + firstSecondSimilarity * similarity(firstThirdGap) * this.calculatePressure(context, first, third) > 0.0D) {
                 this.shouldScheduleFluidUpdate = false;
                 return null;
             }
-            if (second != third && secondThirdSimilarity > 0.0D
-                    && substance + firstSecondSimilarity * secondThirdSimilarity * this.calculatePressure(context, second, third) > 0.0D) {
+            if (second != third
+                    && substance + firstSecondSimilarity * similarity(secondThirdGap) * this.calculatePressure(context, second, third) > 0.0D) {
                 this.shouldScheduleFluidUpdate = false;
                 return null;
             }
@@ -368,8 +369,8 @@ public interface Aquifer {
             return state;
         }
 
-        private static double similarity(double k1, double l1) {
-            return 1.0D - Math.abs(l1 - k1) / 25.0D;
+        private static double similarity(int distanceGap) {
+            return 1.0D - (double) distanceGap / PRESSURE_DISTANCE_GAP;
         }
 
         private double calculatePressure(DensityFunction.FunctionContext context, FluidStatus first, FluidStatus second) {

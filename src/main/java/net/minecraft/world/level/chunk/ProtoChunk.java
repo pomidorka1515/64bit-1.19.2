@@ -2,6 +2,7 @@ package net.minecraft.world.level.chunk;
 
 import com.google.common.collect.Lists;
 
+import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import it.unimi.dsi.fastutil.shorts.ShortList;
 
@@ -48,7 +49,9 @@ public class ProtoChunk extends ChunkAccess {
     @Nullable private volatile LevelLightEngine lightEngine;
     private volatile ChunkStatus status = ChunkStatus.EMPTY;
     private final List<CompoundTag> entities = Lists.newArrayList();
-    private final List<BlockPos> lights = Lists.newArrayList();
+    // The low 12 bits hold the local block offset; the rest identify its section.
+    // Keep insertion order without storing a full world position for every lava block.
+    private final IntArrayList lights = new IntArrayList();
     private final Map<GenerationStep.Carving, CarvingMask> carvingMasks = new Object2ObjectArrayMap<>();
     @Nullable private BelowZeroRetrogen belowZeroRetrogen;
     private final ProtoChunkTicks<Block> blockTicks;
@@ -105,25 +108,33 @@ public class ProtoChunk extends ChunkAccess {
     }
 
     public Stream<BlockPos> getLights() {
-        return this.lights.stream();
+        if (this.lights.isEmpty()) return Stream.empty();
+        Int1088[] xs = new Int1088[16], zs = new Int1088[16];
+        for (int i = 0; i < 16; ++i) {
+            xs[i] = this.chunkPos.getBlockX(i);
+            zs[i] = this.chunkPos.getBlockZ(i);
+        }
+        return this.lights.intStream().mapToObj(light -> new BlockPos(xs[light & 15],
+                SectionPos.sectionToBlockCoord(this.getSectionYFromSectionIndex(light >> 12), light >>> 4 & 15), zs[light >>> 8 & 15]));
     }
 
     public ShortList[] getPackedLights() {
         ShortList[] ashortlist = new ShortList[this.getSectionsCount()];
 
-        for (BlockPos blockpos : this.lights) {
-            ChunkAccess.getOrCreateOffsetList(ashortlist, this.getSectionIndex(blockpos.getY())).add(packOffsetCoordinates(blockpos));
+        for (int i = 0; i < this.lights.size(); ++i) {
+            int light = this.lights.getInt(i);
+            ChunkAccess.getOrCreateOffsetList(ashortlist, light >> 12).add((short) (light & 4095));
         }
 
         return ashortlist;
     }
 
-    public void addLight(short pPackedPosition, int pLightValue) {
-        this.addLight(unpackOffsetCoordinates(pPackedPosition, this.getSectionYFromSectionIndex(pLightValue), this.chunkPos));
+    public void addLight(short packedPosition, int sectionIndex) {
+        this.lights.add(sectionIndex << 12 | packedPosition & 4095);
     }
 
     public void addLight(BlockPos pLightPos) {
-        this.lights.add(pLightPos.immutable());
+        this.addLight(packOffsetCoordinates(pLightPos), this.getSectionIndex(pLightPos.getY()));
     }
 
     @Nullable
@@ -137,7 +148,7 @@ public class ProtoChunk extends ChunkAccess {
                 return pState;
             } else {
                 if (pState.getLightEmission() > 0) {
-                    this.lights.add(this.getPos().getBlockAt((int) i & 15, j, (int) k & 15));
+                    this.addLight(packOffsetCoordinates((int) i, j, (int) k), l);
                 }
 
                 LevelChunkSection levelchunksection = this.getSection(l);
@@ -257,13 +268,11 @@ public class ProtoChunk extends ChunkAccess {
     }
 
     public static short packOffsetCoordinates(BlockPos pPos) {
-        long i = pPos.getX().lowLimb();
-        int j = pPos.getY();
-        long k = pPos.getZ().lowLimb();
-        int l = (int) (i & 15);
-        int i1 = j & 15;
-        int j1 = (int) (k & 15);
-        return (short) (l | i1 << 4 | j1 << 8);
+        return packOffsetCoordinates((int) pPos.xLow(), pPos.getY(), (int) pPos.zLow());
+    }
+
+    public static short packOffsetCoordinates(int x, int y, int z) {
+        return (short) ((x & 15) | (y & 15) << 4 | (z & 15) << 8);
     }
 
     public static BlockPos unpackOffsetCoordinates(short pPackedPos, int pYOffset, ChunkPos pChunkPos) {

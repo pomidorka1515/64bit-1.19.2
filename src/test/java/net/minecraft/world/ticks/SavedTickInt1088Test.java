@@ -79,6 +79,21 @@ class SavedTickInt1088Test {
     }
 
     @Test
+    void protoTicksCreateDeduplicationStateOnFirstSchedule() {
+        ProtoChunkTicks<Object> ticks = new ProtoChunkTicks<>();
+        BlockPos pos = new BlockPos(Int1088.ONE.shiftLeftSaturated(1024), 64, Int1088.MIN);
+        Object first = new Object();
+        Object second = new Object();
+        assertFalse(ticks.hasScheduledTick(pos, first));
+        ticks.schedule(new ScheduledTick<>(first, pos, 10L, TickPriority.HIGH, 0L));
+        ticks.schedule(new ScheduledTick<>(first, pos, 20L, TickPriority.LOW, 1L));
+        ticks.schedule(new ScheduledTick<>(second, pos, 30L, TickPriority.NORMAL, 2L));
+        assertTrue(ticks.hasScheduledTick(pos, first));
+        assertTrue(ticks.hasScheduledTick(pos, second));
+        assertEquals(List.of(new SavedTick<>(first, pos, 0, TickPriority.HIGH), new SavedTick<>(second, pos, 0, TickPriority.NORMAL)), ticks.scheduledTicks());
+    }
+
+    @Test
     void persistedTickAndBlockEntityReadersPreserveFullCoordinates() {
         Object type = new Object();
         BlockPos pos = new BlockPos(Int1088.ONE.shiftLeftSaturated(1024), 64, Int1088.MIN);

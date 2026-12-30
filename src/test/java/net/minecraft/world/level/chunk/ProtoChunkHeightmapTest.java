@@ -65,6 +65,33 @@ class ProtoChunkHeightmapTest {
     }
 
     @Test
+    void primingResolvesEachHeightmapIndependentlyInEachColumn() {
+        ProtoChunk chunk = new ProtoChunk(new ChunkPos(0, 0), UpgradeData.EMPTY, LevelHeightAccessor.create(-64, 384), BuiltinRegistries.BIOME, null);
+        chunk.getSection(chunk.getSectionIndex(0)).setBlockState(0, 3, 0, Blocks.WATER.defaultBlockState());
+        chunk.getSection(chunk.getSectionIndex(0)).setBlockState(0, 1, 0, Blocks.STONE.defaultBlockState());
+        chunk.getSection(chunk.getSectionIndex(0)).setBlockState(0, 5, 2, Blocks.OAK_LEAVES.defaultBlockState());
+        chunk.getSection(chunk.getSectionIndex(0)).setBlockState(0, 2, 2, Blocks.STONE.defaultBlockState());
+        chunk.getSection(chunk.getSectionIndex(0)).setBlockState(0, 8, 3, Blocks.WATER.defaultBlockState());
+
+        Heightmap.primeHeightmaps(chunk, EnumSet.allOf(Heightmap.Types.class));
+
+        for (Heightmap.Types type : Heightmap.Types.values()) {
+            Heightmap map = chunk.getOrCreateHeightmapUnprimed(type);
+            assertEquals(-64, map.getFirstAvailable(0, 1), type.toString());
+            for (int z : new int[] {0, 2, 3}) {
+                int height = -64;
+                for (int y = 15; y >= 0; --y) {
+                    if (type.isOpaque().test(chunk.getBlockState(new BlockPos(0, y, z)))) {
+                        height = y + 1;
+                        break;
+                    }
+                }
+                assertEquals(height, map.getFirstAvailable(0, z), type + " at z=" + z);
+            }
+        }
+    }
+
+    @Test
     void setBlockStateDoesNotAllocateEnumIteratorsOrValuesArrays() throws Exception {
         try (InputStream stream = ProtoChunk.class.getResourceAsStream("ProtoChunk.class")) {
             new ClassReader(stream).accept(new ClassVisitor(Opcodes.ASM9) {

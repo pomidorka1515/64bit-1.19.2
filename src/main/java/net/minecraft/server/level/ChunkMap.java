@@ -313,16 +313,20 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         }
     }
 
-    private CompletableFuture<Either<List<ChunkAccess>, ChunkHolder.ChunkLoadingFailure>> getChunkRangeFuture(ChunkPos p_140211_, int p_140212_, IntFunction<ChunkStatus> p_140213_) {
-        List<CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>> list = new ArrayList<>();
-        List<ChunkHolder> list1 = new ArrayList<>();
-        Int1088 i = p_140211_.x();
-        Int1088 j = p_140211_.z();
+    private CompletableFuture<Either<List<ChunkAccess>, ChunkHolder.ChunkLoadingFailure>> getChunkRangeFuture(ChunkPos center, int radius, IntFunction<ChunkStatus> statusAtDistance) {
+        int diameter = radius < 0 ? 0 : radius * 2 + 1;
+        int count = diameter * diameter;
+        @SuppressWarnings("unchecked")
+        CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>[] futures = (CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>[]) new CompletableFuture<?>[count];
+        ChunkHolder[] holders = new ChunkHolder[count];
+        int index = 0;
+        Int1088 centerX = center.x();
+        Int1088 centerZ = center.z();
 
-        for (int k = -p_140212_; k <= p_140212_; ++k) {
-            for (int l = -p_140212_; l <= p_140212_; ++l) {
-                int i1 = Math.max(Math.abs(l), Math.abs(k));
-                final ChunkPos chunkpos = new ChunkPos(WorldBounds.addChunkOffset(i, l), WorldBounds.addChunkOffset(j, k));
+        for (int dz = -radius; dz <= radius; ++dz) {
+            for (int dx = -radius; dx <= radius; ++dx) {
+                int distance = Math.max(Math.abs(dx), Math.abs(dz));
+                final ChunkPos chunkpos = new ChunkPos(WorldBounds.addChunkOffset(centerX, dx), WorldBounds.addChunkOffset(centerZ, dz));
                 ChunkHolder chunkholder = this.getUpdatingChunkIfPresent(chunkpos);
                 if (chunkholder == null) {
                     return CompletableFuture.completedFuture(
@@ -334,49 +338,48 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
                                     }));
                 }
 
-                ChunkStatus chunkstatus = p_140213_.apply(i1);
-                CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completablefuture = chunkholder.getOrScheduleFuture(chunkstatus, this);
-                list1.add(chunkholder);
-                list.add(completablefuture);
+                ChunkStatus chunkstatus = statusAtDistance.apply(distance);
+                futures[index] = chunkholder.getOrScheduleFuture(chunkstatus, this);
+                holders[index++] = chunkholder;
             }
         }
 
-        CompletableFuture<List<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>> completablefuture1 = Util.sequence(list);
-        CompletableFuture<Either<List<ChunkAccess>, ChunkHolder.ChunkLoadingFailure>> completablefuture2 =
-                completablefuture1.thenApply(p_183730_ -> {
-                    List<ChunkAccess> list2 = Lists.newArrayList();
-                    int k1 = 0;
-
-                    for (final Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure> either : p_183730_) {
+        // Wait for the whole range before inspecting results, in the same order they were scheduled.
+        CompletableFuture<?> ready = count == 1 ? futures[0] : CompletableFuture.allOf(futures);
+        CompletableFuture<Either<List<ChunkAccess>, ChunkHolder.ChunkLoadingFailure>> rangeFuture =
+                ready.thenApply(ignored -> {
+                    List<ChunkAccess> chunks = new ArrayList<>(count);
+                    for (int slot = 0; slot < count; ++slot) {
+                        Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure> either = futures[slot].join();
                         if (either == null) {
+                            // The old singleton sequence used List.of, which rejects null.
+                            if (count == 1) throw new NullPointerException();
                             throw this.debugFuturesAndCreateReportedException(new IllegalStateException("At least one of the chunk futures were null"), "n/a");
                         }
 
                         Optional<ChunkAccess> optional = either.left();
                         if (!optional.isPresent()) {
-                            final int l1 = k1;
+                            final int failedSlot = slot;
                             return Either.right(
                                     new ChunkHolder.ChunkLoadingFailure() {
                                         public String toString() {
-                                            long diameter = (long) p_140212_ * 2L + 1L;
-                                            return "Unloaded " + new ChunkPos(WorldBounds.addChunkOffset(i, l1 % diameter - p_140212_), WorldBounds.addChunkOffset(j, l1 / diameter - p_140212_)) + " " + either.right().get();
+                                            return "Unloaded " + new ChunkPos(WorldBounds.addChunkOffset(centerX, failedSlot % diameter - radius), WorldBounds.addChunkOffset(centerZ, failedSlot / diameter - radius)) + " " + either.right().get();
                                         }
                                     });
                         }
 
-                        list2.add(optional.get());
-                        ++k1;
+                        chunks.add(optional.get());
                     }
 
-                    return Either.left(list2);
+                    return Either.left(chunks);
                 });
 
-        Supplier<String> debugSource = () -> "getChunkRangeFuture " + p_140211_ + " " + p_140212_;
-        for (ChunkHolder chunkholder1 : list1) {
-            chunkholder1.addSaveDependency(debugSource, completablefuture2);
+        Supplier<String> debugSource = () -> "getChunkRangeFuture " + center + " " + radius;
+        for (ChunkHolder holder : holders) {
+            holder.addSaveDependency(debugSource, rangeFuture);
         }
 
-        return completablefuture2;
+        return rangeFuture;
     }
 
     public ReportedException debugFuturesAndCreateReportedException(IllegalStateException p_203752_, String p_203753_) {

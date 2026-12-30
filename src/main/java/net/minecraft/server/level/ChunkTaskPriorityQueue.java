@@ -48,14 +48,13 @@ public class ChunkTaskPriorityQueue<T> {
             }
 
             if (list != null && !list.isEmpty()) {
-                this.taskQueue
-                        .get(p_140524_)
-                        .computeIfAbsent(
-                                p_140523_,
-                                p_140547_ -> {
-                                    return Lists.newArrayList();
-                                })
-                        .addAll(list);
+                List<Optional<T>> previous = this.taskQueue.get(p_140524_).putIfAbsent(p_140523_, list);
+                if (previous != null) {
+                    // Keep tasks already at the destination ahead of the moved group.
+                    for (Optional<T> task : list) {
+                        previous.add(task);
+                    }
+                }
                 this.firstQueue = Math.min(this.firstQueue, p_140524_);
             }
         }

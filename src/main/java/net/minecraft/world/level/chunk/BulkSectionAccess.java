@@ -1,6 +1,5 @@
 package net.minecraft.world.level.chunk;
 
-import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 
 import net.minecraft.Util;
@@ -13,13 +12,34 @@ import net.minecraft.world.level.block.state.BlockState;
 import javax.annotation.Nullable;
 
 public class BulkSectionAccess implements AutoCloseable {
+    private static final int REUSABLE_SECTION_LIMIT = 16;
+    private static final ThreadLocal<Object2ObjectOpenHashMap<SectionPos, LevelChunkSection>> SECTION_CACHE = new ThreadLocal<>();
     private final LevelAccessor level;
-    private final Object2ObjectMap<SectionPos, LevelChunkSection> acquiredSections = new Object2ObjectOpenHashMap<>();
+    private final boolean reuseCache;
+    private Object2ObjectOpenHashMap<SectionPos, LevelChunkSection> acquiredSections;
     @Nullable private LevelChunkSection lastSection;
     private SectionPos lastSectionKey;
 
     public BulkSectionAccess(LevelAccessor pLevel) {
+        this(pLevel, new Object2ObjectOpenHashMap<>(), false);
+    }
+
+    private BulkSectionAccess(LevelAccessor pLevel, Object2ObjectOpenHashMap<SectionPos, LevelChunkSection> sections, boolean reuseCache) {
         this.level = pLevel;
+        this.acquiredSections = sections;
+        this.reuseCache = reuseCache;
+    }
+
+    /** Opens a scoped access that returns its scratch map on close. */
+    public static BulkSectionAccess open(LevelAccessor level) {
+        Object2ObjectOpenHashMap<SectionPos, LevelChunkSection> sections = SECTION_CACHE.get();
+        if (sections == null) {
+            sections = new Object2ObjectOpenHashMap<>(REUSABLE_SECTION_LIMIT);
+        } else {
+            // Detach it while in use so nested accesses cannot share acquired sections.
+            SECTION_CACHE.set(null);
+        }
+        return new BulkSectionAccess(level, sections, true);
     }
 
     @Nullable
@@ -59,8 +79,18 @@ public class BulkSectionAccess implements AutoCloseable {
     }
 
     public void close() {
+        if (this.acquiredSections == null) return;
         for (LevelChunkSection levelchunksection : this.acquiredSections.values()) {
             levelchunksection.release();
+        }
+        if (this.reuseCache) {
+            if (this.acquiredSections.size() <= REUSABLE_SECTION_LIMIT) {
+                this.acquiredSections.clear();
+                SECTION_CACHE.set(this.acquiredSections);
+            }
+            this.acquiredSections = null;
+            this.lastSection = null;
+            this.lastSectionKey = null;
         }
     }
 }

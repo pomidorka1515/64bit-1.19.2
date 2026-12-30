@@ -11,12 +11,12 @@ import net.minecraft.world.level.ChunkPos;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.Function;
+import javax.annotation.Nullable;
 
 public class ProtoChunkTicks<T> implements SerializableTickContainer<T>, TickContainerAccess<T> {
     private final List<SavedTick<T>> ticks = Lists.newArrayList();
-    private final Set<SavedTick<?>> ticksPerPosition = new ObjectOpenCustomHashSet<>(SavedTick.UNIQUE_TICK_HASH);
+    @Nullable private ObjectOpenCustomHashSet<SavedTick<?>> ticksPerPosition;
 
     public void schedule(ScheduledTick<T> p_193298_) {
         SavedTick<T> savedtick = new SavedTick<>(p_193298_.type(), p_193298_.pos(), 0, p_193298_.priority());
@@ -24,13 +24,16 @@ public class ProtoChunkTicks<T> implements SerializableTickContainer<T>, TickCon
     }
 
     private void schedule(SavedTick<T> p_193296_) {
+        if (this.ticksPerPosition == null) {
+            this.ticksPerPosition = new ObjectOpenCustomHashSet<>(SavedTick.UNIQUE_TICK_HASH);
+        }
         if (this.ticksPerPosition.add(p_193296_)) {
             this.ticks.add(p_193296_);
         }
     }
 
     public boolean hasScheduledTick(BlockPos p_193300_, T p_193301_) {
-        return this.ticksPerPosition.contains(SavedTick.probe(p_193301_, p_193300_));
+        return this.ticksPerPosition != null && this.ticksPerPosition.contains(SavedTick.probe(p_193301_, p_193300_));
     }
 
     public int count() {

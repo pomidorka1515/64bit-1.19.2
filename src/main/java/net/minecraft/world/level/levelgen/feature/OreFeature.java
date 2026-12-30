@@ -174,7 +174,7 @@ public class OreFeature extends Feature<OreConfiguration> {
             }
         }
 
-        BulkSectionAccess bulksectionaccess = new BulkSectionAccess(pLevel);
+        BulkSectionAccess bulksectionaccess = BulkSectionAccess.open(pLevel);
 
         try {
             for (int j4 = 0; j4 < j; ++j4) {

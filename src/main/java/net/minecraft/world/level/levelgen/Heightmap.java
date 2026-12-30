@@ -3,10 +3,6 @@ package net.minecraft.world.level.levelgen;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import it.unimi.dsi.fastutil.objects.ObjectList;
-import it.unimi.dsi.fastutil.objects.ObjectListIterator;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.BitStorage;
 import net.minecraft.util.Mth;
@@ -45,35 +41,32 @@ public class Heightmap {
     }
 
     public static void primeHeightmaps(ChunkAccess pChunk, Set<Heightmap.Types> pTypes) {
-        int i = pTypes.size();
-        int j = pChunk.getHighestSectionPosition() + 16;
-        BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
+        int top = pChunk.getHighestSectionPosition() + 16;
+        Heightmap[] heightmaps = new Heightmap[pTypes.size()];
+        int index = 0;
+        for (Heightmap.Types type : pTypes) {
+            heightmaps[index++] = pChunk.getOrCreateHeightmapUnprimed(type);
+        }
+        int allPending = (1 << index) - 1;
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
-        for (int k = 0; k < 16; ++k) {
-            for (int l = 0; l < 16; ++l) {
-                // The unresolved heightmaps belong to this column only.  Keeping
-                // the list outside this loop makes an unresolved entry from every
-                // previous column accumulate and turns a normal prime into a very
-                // expensive scan (especially when a heightmap type is missing).
-                ObjectList<Heightmap> objectlist = new ObjectArrayList<>(i);
-                for (Heightmap.Types heightmap$types : pTypes) {
-                    objectlist.add(pChunk.getOrCreateHeightmapUnprimed(heightmap$types));
-                }
-
-                for (int i1 = j - 1; i1 >= pChunk.getMinBuildHeight(); --i1) {
-                    blockpos$mutableblockpos.set(k, i1, l);
-                    BlockState blockstate = pChunk.getBlockState(blockpos$mutableblockpos);
+        for (int x = 0; x < 16; ++x) {
+            for (int z = 0; z < 16; ++z) {
+                // A type that finds no match in this column must not affect the next one.
+                int pending = allPending;
+                for (int y = top - 1; y >= pChunk.getMinBuildHeight(); --y) {
+                    BlockState blockstate = pChunk.getBlockState(pos.set(x, y, z));
                     if (!blockstate.is(Blocks.AIR)) {
-                        ObjectListIterator<Heightmap> objectlistiterator = objectlist.iterator();
-                        while (objectlistiterator.hasNext()) {
-                            Heightmap heightmap = objectlistiterator.next();
+                        for (int remaining = pending; remaining != 0; remaining &= remaining - 1) {
+                            int slot = Integer.numberOfTrailingZeros(remaining);
+                            Heightmap heightmap = heightmaps[slot];
                             if (heightmap.isOpaque.test(blockstate)) {
-                                heightmap.setHeight(k, l, i1 + 1);
-                                objectlistiterator.remove();
+                                heightmap.setHeight(x, z, y + 1);
+                                pending &= ~(1 << slot);
                             }
                         }
 
-                        if (objectlist.isEmpty()) {
+                        if (pending == 0) {
                             break;
                         }
                     }

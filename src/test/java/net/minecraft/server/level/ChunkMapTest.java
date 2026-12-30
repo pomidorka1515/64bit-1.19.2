@@ -332,6 +332,21 @@ class ChunkMapTest {
     }
 
     @Test
+    void resortingAppendsToTheExistingGroupWithoutChangingQueueOrder() {
+        ChunkTaskPriorityQueue<Integer> queue = new ChunkTaskPriorityQueue<>("merge", Integer.MAX_VALUE);
+        ChunkPos first = new ChunkPos(1, 0);
+        ChunkPos second = new ChunkPos(2, 0);
+        queue.submit(Optional.of(1), first, 5);
+        queue.submit(Optional.of(4), second, 5);
+        queue.submit(Optional.of(2), first, 10);
+        queue.submit(Optional.of(3), first, 10);
+        queue.resortChunkTasks(10, first, 5);
+        assertEquals(List.of(1, 2, 3), queue.pop().map(task -> task.left().orElseThrow()).toList());
+        assertEquals(List.of(4), queue.pop().map(task -> task.left().orElseThrow()).toList());
+        assertNull(queue.pop());
+    }
+
+    @Test
     void taskAcquisitionAndPartialReleaseDoNotAliasUpperLimbs() {
         List<ChunkPos> positions = ticketPositions();
         ChunkTaskPriorityQueue<Integer> queue = new ChunkTaskPriorityQueue<>("wide-throttled", positions.size());

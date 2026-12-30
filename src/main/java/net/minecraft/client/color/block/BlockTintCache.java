@@ -32,17 +32,26 @@ public class BlockTintCache {
 
     public int getColor(BlockPos pPos) {
         BlockTintCache.LatestCacheInfo blocktintcache$latestcacheinfo = this.latestChunkOnThread.get();
-        if (!sameSection(pPos.getX(), blocktintcache$latestcacheinfo.x) || !sameSection(pPos.getZ(), blocktintcache$latestcacheinfo.z) || blocktintcache$latestcacheinfo.cache == null || blocktintcache$latestcacheinfo.cache.invalid) {
+        if (blocktintcache$latestcacheinfo.cache == null || blocktintcache$latestcacheinfo.cache.invalid
+                || !SectionPos.matchesBlockCoordinate(blocktintcache$latestcacheinfo.x, pPos, true)
+                || !SectionPos.matchesBlockCoordinate(blocktintcache$latestcacheinfo.z, pPos, false)) {
             Int1088 i = SectionPos.blockToSectionCoord(pPos.getX());
             Int1088 j = SectionPos.blockToSectionCoord(pPos.getZ());
             blocktintcache$latestcacheinfo.x = i;
             blocktintcache$latestcacheinfo.z = j;
             blocktintcache$latestcacheinfo.cache = this.findOrCreateChunkCache(i, j);
+            blocktintcache$latestcacheinfo.layer = null;
         }
 
-        int[] aint = blocktintcache$latestcacheinfo.cache.getLayer(pPos.getY());
-        int k = (int) (pPos.getX().lowLimb() & 15);
-        int l = (int) (pPos.getZ().lowLimb() & 15);
+        int y = pPos.getY();
+        int[] aint = blocktintcache$latestcacheinfo.layer;
+        if (aint == null || blocktintcache$latestcacheinfo.y != y) {
+            aint = blocktintcache$latestcacheinfo.cache.getLayer(y);
+            blocktintcache$latestcacheinfo.y = y;
+            blocktintcache$latestcacheinfo.layer = aint;
+        }
+        int k = (int) (pPos.xLow() & 15);
+        int l = (int) (pPos.zLow() & 15);
         int i1 = l << 4 | k;
         int j1 = aint[i1];
         if (j1 != -1) {
@@ -52,11 +61,6 @@ public class BlockTintCache {
             aint[i1] = k1;
             return k1;
         }
-    }
-
-    private static boolean sameSection(Int1088 block, @Nullable Int1088 section) {
-        if (section == null) return false;
-        return section.equalsShiftedRight(block, 4);
     }
 
     public void invalidateForChunk(long pChunkX, long pChunkZ) {
@@ -174,6 +178,8 @@ public class BlockTintCache {
     static class LatestCacheInfo {
         public Int1088 x;
         public Int1088 z;
+        int y;
+        int[] layer;
         @Nullable BlockTintCache.CacheData cache;
 
         private LatestCacheInfo() {}

@@ -125,6 +125,9 @@ final class CaveFields {
     }
 
     double select(FunctionContext c, double slope) {
+        // The slope enters a clamp, then the underground path uses only
+        // NaN-propagating arithmetic, Math.min and Math.max on that result.
+        if (Double.isNaN(slope)) return slope;
         return slope >= -1000000 && slope < 1.5625 ? candidate(c, slope, true) : underground(c, slope);
     }
 }

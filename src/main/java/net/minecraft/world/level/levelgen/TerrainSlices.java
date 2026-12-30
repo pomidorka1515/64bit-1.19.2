@@ -1,5 +1,6 @@
 package net.minecraft.world.level.levelgen;
 
+import java.util.Arrays;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.synth.BlendedNoise;
@@ -94,19 +95,25 @@ final class TerrainSlices {
             double bottom = kernel.bottom(y), top = kernel.top(y);
             double value = 0;
             if (bottom != 0 && top != 0) {
-                double base = precise ? preciseColumn.sample(y) : kernel.base.compute(c);
                 if (caves != null) {
                     double d = TerrainKernel.gradient(y) + offset + jagged;
-                    double slope = TerrainKernel.scale(d == 0 ? 0 : d * factor) + base;
-                    value = caves.select(c, slope);
+                    double slope = TerrainKernel.scale(d == 0 ? 0 : d * factor);
+                    value = Double.isNaN(slope) ? slope : caves.select(c, slope + base(c, y, precise));
                 } else {
-                    value = base;
+                    value = base(c, y, precise);
                     if (kernel.islands != null) value = island + value;
                 }
             }
-            terrain.set(left, index, blender.blendDensity(c, kernel.slide(value, bottom, top)));
-            if (caves != null) fillSecondary(caves, c, left, index, TerrainKernel.rangeY(y));
+            double density = blender.blendDensity(c, kernel.slide(value, bottom, top));
+            terrain.set(left, index, density);
+            // Every cell using this corner interpolates to NaN and can only
+            // emit air/fluid. Neither noodle nor ore fields can affect it.
+            if (caves != null && !Double.isNaN(density)) fillSecondary(caves, c, left, index, TerrainKernel.rangeY(y));
         }
+    }
+
+    private double base(NoiseChunk context, int y, boolean precise) {
+        return precise ? preciseColumn.sample(y) : kernel.base.compute(context);
     }
 
     private void fillSecondary(CaveFields caves, NoiseChunk c, boolean left, int index, double y) {
@@ -130,8 +137,20 @@ final class TerrainSlices {
     }
 
     void select(int y, int z) {
-        for (Field field : fields) field.load(z * stride + y, stride);
+        int sliceIndex = z * stride + y;
+        terrain.load(sliceIndex, stride);
+        if (terrain.hasNaN()) {
+            // Even a zero interpolation weight multiplies its difference by
+            // NaN, so one bad corner contaminates the entire cell.
+            Arrays.fill(cell, Double.NaN);
+            return;
+        }
+        for (int field = 1; field < fields.length; ++field) fields[field].load(sliceIndex, stride);
         if (column) return;
+        // With all corners safely in the disabled range, every interior toggle
+        // is negative too. Keep the margin so rounding cannot cross a boundary.
+        boolean carve = toggle != null && !toggle.allBetween(-999999, -1.0E-12);
+        double minNoodle = carve ? kernel.caves.minNoodle : 0;
         int index = 0;
         for (int dy = height - 1; dy >= 0; --dy) {
             double fy = (double) dy / height;
@@ -139,18 +158,9 @@ final class TerrainSlices {
                 double fx = (double) dx / width;
                 double front = terrain.front(fx, fy), back = terrain.back(fx, fy);
                 for (int dz = 0; dz < width; ++dz) {
-                    cell[index++] = TerrainKernel.squeeze(Field.interpolate((double) dz / width, front, back));
-                }
-            }
-        }
-        if (toggle != null) {
-            index = 0;
-            for (int dy = height - 1; dy >= 0; --dy) {
-                for (int dx = 0; dx < width; ++dx) {
-                    for (int dz = 0; dz < width; ++dz) {
-                        if (!(cell[index] < kernel.caves.minNoodle)) cell[index] = carve(cell[index], (double) dx / width, (double) dy / height, (double) dz / width);
-                        ++index;
-                    }
+                    double fz = (double) dz / width;
+                    double density = TerrainKernel.squeeze(Field.interpolate(fz, front, back));
+                    cell[index++] = carve && !(density < minNoodle) ? carve(density, fx, fy, fz) : density;
                 }
             }
         }
@@ -169,7 +179,7 @@ final class TerrainSlices {
         if (!column) return cell[((height - 1 - y) * width + x) * width + z];
         double fx = (double) x / width, fy = (double) y / height, fz = (double) z / width;
         double d = TerrainKernel.squeeze(terrain.xyz(fx, fy, fz));
-        return toggle == null || d < kernel.caves.minNoodle ? d : carve(d, fx, fy, fz);
+        return toggle == null || Double.isNaN(d) || d < kernel.caves.minNoodle ? d : carve(d, fx, fy, fz);
     }
 
     void oreX(double x) { oreX = x; }
@@ -196,6 +206,16 @@ final class TerrainSlices {
             a = left[i]; b = right[i]; c = left[i + 1]; d = right[i + 1];
             i += stride;
             e = left[i]; f = right[i]; g = left[i + 1]; h = right[i + 1];
+        }
+
+        boolean allBetween(double min, double max) {
+            return a >= min && a <= max && b >= min && b <= max && c >= min && c <= max && d >= min && d <= max
+                    && e >= min && e <= max && f >= min && f <= max && g >= min && g <= max && h >= min && h <= max;
+        }
+
+        boolean hasNaN() {
+            return Double.isNaN(a) || Double.isNaN(b) || Double.isNaN(c) || Double.isNaN(d)
+                    || Double.isNaN(e) || Double.isNaN(f) || Double.isNaN(g) || Double.isNaN(h);
         }
 
         // The cell cache used X-Y-Z, whereas ore was sampled from the live Y-X-Z cursor.

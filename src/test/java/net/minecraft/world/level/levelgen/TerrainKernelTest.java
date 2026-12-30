@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.Lifecycle;
 import java.util.List;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
@@ -95,6 +96,7 @@ class TerrainKernelTest {
             var encoded = WorldGenSettings.CODEC.encodeStart(ops, settings).getOrThrow(false, s -> { throw new AssertionError(s); });
             var parsed = WorldGenSettings.CODEC.parse(readOps, encoded);
             assertTrue(parsed.result().isPresent(), () -> key + ": " + parsed);
+            assertEquals(Lifecycle.stable(), parsed.lifecycle(), () -> key + " should load without the experimental-world warning");
             assertEquals(encoded, WorldGenSettings.CODEC.encodeStart(readOps, parsed.result().orElseThrow()).result().orElseThrow());
         }
     }

@@ -4,6 +4,7 @@ import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Sets;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -92,7 +93,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
                 || stable(NoiseGeneratorSettings.NETHER) || stable(NoiseGeneratorSettings.END))) {
             return DataResult.error("Unsupported terrain settings: " + settings.unwrapKey());
         }
-        return DataResult.success(this);
+        return DataResult.success(this, Lifecycle.stable());
     }
 
     boolean hasBuiltInBiomes() {

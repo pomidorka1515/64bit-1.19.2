@@ -87,6 +87,7 @@ public final class ImprovedNoise {
             d6 = 0.0D;
         }
 
+        NoiseSampling.observeFractions(d3, d4, d5);
         return this.sampleAndLerp(i, j, k, d3, d4 - d6, d5, d4);
     }
 
@@ -113,12 +114,13 @@ public final class ImprovedNoise {
         return sampleAndLerp(x.vertex0, x.vertex1, y.vertex0, y.vertex1, z.vertex0, z.vertex1, x.fraction, y.fraction - smear, z.fraction, y.fraction);
     }
 
-    double sampleRouted(long latticeX, long x, long nextX, double fx, PreciseNoiseCoordinate.Split y, long z, long nextZ, double fz, double smearScale, double smearOffset) {
-        double smear = 0.0D;
-        if (smearScale != 0.0D) {
-            double input = smearOffset >= 0.0D && smearOffset < y.fraction ? smearOffset : y.fraction;
-            smear = (double) Mth.floor(input / smearScale + (double) SHIFT_UP_EPSILON) * smearScale;
-        }
+    static double smearedY(double fraction, double scale, double offset) {
+        if (scale == 0.0D) return fraction - 0.0D;
+        double input = offset >= 0.0D && offset < fraction ? offset : fraction;
+        return fraction - (double) Mth.floor(input / scale + (double) SHIFT_UP_EPSILON) * scale;
+    }
+
+    double sampleColumn(long latticeX, long x, long nextX, double fx, long y, double fy, double gradientY, long z, long nextZ, double fz) {
         if (Thread.currentThread() == debugCaptureThread) {
             debugSamplePoint = fx;
             debugSplitSample = true;
@@ -126,8 +128,7 @@ public final class ImprovedNoise {
             debugCellOffset = fx;
             debugSmoothedOffset = Mth.smoothstep(fx);
         }
-        y.computeVertices();
-        return sampleAndLerp(x, nextX, y.vertex0, y.vertex1, z, nextZ, fx, y.fraction - smear, fz, y.fraction);
+        return sampleAndLerp(x, nextX, y, y + 1, z, nextZ, fx, gradientY, fz, fy);
     }
 
     /** Precise split-coordinate variant retaining the legacy vertical smear operation. */
@@ -153,6 +154,7 @@ public final class ImprovedNoise {
             double smearInput = smearOffset >= 0.0D && smearOffset < fy ? smearOffset : fy;
             smear = (double) Mth.floor(smearInput / smearScale + (double) 1.0E-7F) * smearScale;
         }
+        NoiseSampling.observeFractions(fx, fy, fz);
         return this.sampleAndLerp(xCell, yCell, zCell, fx, fy - smear, fz, fy);
     }
 
@@ -179,7 +181,7 @@ public final class ImprovedNoise {
      * Direct double callers (including lossy cave and surface samplers) must not saturate the long floor and turn the local fraction into extrapolation. The permutation repeats every 256 cells. Reduce only outside the floor's range, after
      * adding the origin, to retain ordinary lossy double rounding. Lossy absolute-double overflow deliberately remains non-finite.
      */
-    private static double patchedCoordinate(double value) {
+    static double patchedCoordinate(double value) {
         if (!Double.isFinite(value)) return FarlandsMode.usesPreciseCoordinates() ? 0.0D : value;
         return value < -0x1p63 || value >= 0x1p63 ? value % 256.0D : value;
     }
@@ -195,6 +197,10 @@ public final class ImprovedNoise {
 
     public static void endDebugCapture() {
         debugCaptureThread = null;
+    }
+
+    static boolean isCapturingDebug() {
+        return Thread.currentThread() == debugCaptureThread;
     }
 
     private static boolean debugSplitSample;
@@ -223,7 +229,6 @@ public final class ImprovedNoise {
     }
 
     private double sampleAndLerp(long pGridX, long nextX, long pGridY, long nextY, long pGridZ, long nextZ, double pDeltaX, double pWeirdDeltaY, double pDeltaZ, double pDeltaY) {
-        NoiseSampling.observeFractions(pDeltaX, pDeltaY, pDeltaZ);
         int i = this.p(pGridX);
         int j = this.p(nextX);
         int k = this.p(i + pGridY);

@@ -4,8 +4,8 @@ import java.util.Arrays;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.synth.BlendedNoise;
-import net.minecraft.world.level.levelgen.synth.CoordinatePrecision;
 import net.minecraft.world.level.levelgen.synth.GenerationContext;
+import net.minecraft.world.level.levelgen.synth.GeneratorConfig;
 
 /** Two X faces, one cell of squeezed density. No vertical or horizontal world coordinate is stored in a local index. */
 final class TerrainSlices {
@@ -22,7 +22,9 @@ final class TerrainSlices {
     private final Buffers buffers;
     private final int bufferSlot;
     private double oreX, oreY, oreZ;
-    private BlendedNoise.Column preciseColumn;
+    private BlendedNoise.Column baseColumn;
+    private BlendedNoise.VerticalSamples verticalSamples;
+    private GeneratorConfig verticalConfig;
 
     TerrainSlices(NoiseChunk chunk, TerrainKernel kernel, TerrainKernel.Columns columns) {
         this.kernel = kernel;
@@ -83,10 +85,14 @@ final class TerrainSlices {
         double jagged = caves == null ? 0 : columns.jaggedTerm(c);
         double island = kernel.islands == null ? 0 : kernel.islands.compute(c);
         var config = GenerationContext.current();
-        boolean precise = config.precision() == CoordinatePrecision.PRECISE;
-        if (precise) {
-            if (preciseColumn == null) preciseColumn = kernel.base.new Column();
-            preciseColumn.prepare(c.latticeX(), c.latticeZ(), config);
+        boolean prepared = BlendedNoise.usePreparedColumn(config);
+        if (prepared) {
+            if (baseColumn == null) baseColumn = kernel.base.new Column();
+            if (verticalConfig != config) {
+                verticalSamples = kernel.verticalSamples(config, c.cellNoiseMinY * height, height, stride);
+                verticalConfig = config;
+            }
+            baseColumn.prepare(c.latticeX(), c.latticeZ(), config);
         }
         for (int i = 0; i < stride; ++i) {
             int y = (c.cellNoiseMinY + i) * height;
@@ -98,9 +104,9 @@ final class TerrainSlices {
                 if (caves != null) {
                     double d = TerrainKernel.gradient(y) + offset + jagged;
                     double slope = TerrainKernel.scale(d == 0 ? 0 : d * factor);
-                    value = Double.isNaN(slope) ? slope : caves.select(c, slope + base(c, y, precise));
+                    value = Double.isNaN(slope) ? slope : caves.select(c, slope + base(c, i, prepared));
                 } else {
-                    value = base(c, y, precise);
+                    value = base(c, i, prepared);
                     if (kernel.islands != null) value = island + value;
                 }
             }
@@ -112,8 +118,8 @@ final class TerrainSlices {
         }
     }
 
-    private double base(NoiseChunk context, int y, boolean precise) {
-        return precise ? preciseColumn.sample(y) : kernel.base.compute(context);
+    private double base(NoiseChunk context, int layer, boolean prepared) {
+        return prepared ? baseColumn.sample(verticalSamples, layer) : kernel.base.compute(context);
     }
 
     private void fillSecondary(CaveFields caves, NoiseChunk c, boolean left, int index, double y) {

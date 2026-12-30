@@ -22,6 +22,7 @@ import net.minecraft.world.level.levelgen.synth.CoordinatePrecision;
 import net.minecraft.world.level.levelgen.synth.GenerationContext;
 import net.minecraft.world.level.levelgen.synth.GeneratorConfig;
 import net.minecraft.world.level.levelgen.synth.GeneratorMode;
+import net.minecraft.world.level.levelgen.synth.NoiseSampling;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -36,18 +37,26 @@ class TerrainKernelTest {
     void preparedOctavesRetainTheRawSample() {
         for (var dimension : List.of(NoiseGeneratorSettings.OVERWORLD, NoiseGeneratorSettings.NETHER, NoiseGeneratorSettings.END)) {
             var settings = BuiltinRegistries.NOISE_GENERATOR_SETTINGS.getOrThrow(dimension);
-            var base = RandomState.create(settings, BuiltinRegistries.NOISE, 42).terrain.base;
+            var terrain = RandomState.create(settings, BuiltinRegistries.NOISE, 42).terrain;
+            var base = terrain.base;
             var column = base.new Column();
-            for (var mode : GeneratorMode.values()) {
-                var config = new GeneratorConfig(mode, CoordinatePrecision.PRECISE);
+            for (var mode : GeneratorMode.values()) for (var precision : CoordinatePrecision.values()) {
+                var config = new GeneratorConfig(mode, precision);
                 try (var ignored = GenerationContext.open(config)) {
-                    for (Int1088 x : List.of(Int1088.fromLong(-103), Int1088.fromLong(Long.MAX_VALUE), Int1088.of(37L, 1L), Int1088.MIN, Int1088.MAX)) {
+                    int step = settings.noiseSettings().getCellHeight();
+                    int count = 384 / step + 1;
+                    var heights = terrain.verticalSamples(config, -64, step, count);
+                    assertTrue(heights == terrain.verticalSamples(config, -64, step, count));
+                    for (Int1088 x : List.of(Int1088.fromLong(-103), Int1088.fromLong(12_550_821), Int1088.fromLong(Long.MAX_VALUE), Int1088.of(37L, 1L), Int1088.MIN, Int1088.MAX)) {
                         Int1088 z = x.shiftRight(1).addSaturated(73);
                         column.prepare(x, z, config);
-                        for (int y = -64; y <= 320; y += 8) {
+                        for (int layer = 0; layer < count; ++layer) {
+                            int y = -64 + layer * step;
                             double expected = base.compute(new DensityFunction.SinglePointContext(x, y, z));
-                            assertEquals(Double.doubleToRawLongBits(expected), Double.doubleToRawLongBits(column.sample(y)), dimension + " " + config + " " + x + " y=" + y);
+                            assertEquals(Double.doubleToRawLongBits(expected), Double.doubleToRawLongBits(column.sample(heights, layer)), dimension + " " + config + " " + x + " y=" + y);
                         }
+                        var point = new DensityFunction.SinglePointContext(x, -64, z);
+                        assertEquals(NoiseSampling.hasExtrapolation(() -> base.compute(point)), NoiseSampling.hasExtrapolation(() -> column.sample(heights, 0)));
                     }
                 }
             }

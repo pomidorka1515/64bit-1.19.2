@@ -9,7 +9,6 @@ import net.minecraft.world.level.levelgen.RandomSupport;
 /** Shared exact-position routing boundary, followed by intentional arithmetic. */
 public final class NoiseSampling {
     private static final ThreadLocal<Axes> SCRATCH = ThreadLocal.withInitial(Axes::new);
-    private static final ThreadLocal<ExtrapolationCapture> EXTRAPOLATION_CAPTURE = new ThreadLocal<>();
 
     private NoiseSampling() {}
 
@@ -20,19 +19,15 @@ public final class NoiseSampling {
 
     /** Returns the sampled value and its provenance from the same evaluation. */
     public static Sample sampleWithExtrapolation(DoubleSupplier sample) {
-        ExtrapolationCapture previous = EXTRAPOLATION_CAPTURE.get();
+        Axes axes = SCRATCH.get();
+        ExtrapolationCapture previous = axes.capture;
         ExtrapolationCapture capture = new ExtrapolationCapture();
-        EXTRAPOLATION_CAPTURE.set(capture);
+        axes.capture = capture;
         try {
             double value = sample.getAsDouble();
             return new Sample(value, capture.extrapolated);
         } finally {
-            if (previous == null)
-                EXTRAPOLATION_CAPTURE.remove();
-            else {
-                previous.extrapolated |= capture.extrapolated;
-                EXTRAPOLATION_CAPTURE.set(previous);
-            }
+            axes.restoreCapture(previous, capture);
         }
     }
 
@@ -40,9 +35,13 @@ public final class NoiseSampling {
 
     static void observeFractions(double x, double y, double z) {
         if (!(x >= 0.0D && x < 1.0D && y >= 0.0D && y < 1.0D && z >= 0.0D && z < 1.0D)) {
-            ExtrapolationCapture capture = EXTRAPOLATION_CAPTURE.get();
+            ExtrapolationCapture capture = activeCapture();
             if (capture != null) capture.extrapolated = true;
         }
+    }
+
+    static ExtrapolationCapture activeCapture() {
+        return SCRATCH.get().capture;
     }
 
     /** Reusable, caller-owned capture for chunk-thread-confined sampling paths. */
@@ -53,19 +52,21 @@ public final class NoiseSampling {
             return this.extrapolated;
         }
 
+        void observe(double x, double y, double z) {
+            this.extrapolated |= !(x >= 0.0D && x < 1.0D && y >= 0.0D && y < 1.0D && z >= 0.0D && z < 1.0D);
+        }
+
         public double sample(DensityFunction function, DensityFunction.FunctionContext context) {
-            ExtrapolationCapture previous = EXTRAPOLATION_CAPTURE.get();
+            Axes axes = SCRATCH.get();
+            ExtrapolationCapture previous = axes.capture;
             if (previous == this)
                 throw new IllegalStateException("Recursive capture reuse");
             this.extrapolated = false;
-            EXTRAPOLATION_CAPTURE.set(this);
+            axes.capture = this;
             try {
                 return function.compute(context);
             } finally {
-                if (previous != null)
-                    previous.extrapolated |= this.extrapolated;
-                // Keep the ThreadLocal entry: remove/set would allocate it on every sample.
-                EXTRAPOLATION_CAPTURE.set(previous);
+                axes.restoreCapture(previous, this);
             }
         }
     }
@@ -79,7 +80,7 @@ public final class NoiseSampling {
         route(axes.x, Math.scalb(shiftX, octave) + noise.xo, config);
         route(axes.y, Math.scalb(shiftY, octave) + noise.yo, config);
         route(axes.z, Math.scalb(shiftZ, octave) + noise.zo, config);
-        return noise.sampleRouted(axes.x, axes.y, axes.z, smear, smearOffset);
+        return axes.sample(noise, smear, smearOffset);
     }
 
     public static double sample(ImprovedNoise noise, Int1088 x, double xScale, double shiftX, Int1088 y, double yScale, double shiftY, Int1088 z, double zScale, double shiftZ, int octave, double smear, double smearOffset) {
@@ -91,7 +92,7 @@ public final class NoiseSampling {
         axes.cx.sample(x, xScale, octave, Math.scalb(shiftX, octave) + noise.xo, axes.x, config);
         axes.cy.sample(y, yScale, octave, Math.scalb(shiftY, octave) + noise.yo, axes.y, config);
         axes.cz.sample(z, zScale, octave, Math.scalb(shiftZ, octave) + noise.zo, axes.z, config);
-        return noise.sampleRouted(axes.x, axes.y, axes.z, smear, smearOffset);
+        return axes.sample(noise, smear, smearOffset);
     }
 
     public static double sample(
@@ -122,7 +123,7 @@ public final class NoiseSampling {
         axes.cx.sample(x, xo, xl, xScale, octave, Math.scalb(shiftX, octave) + noise.xo, axes.x, config);
         axes.cy.sample(y, yo, yl, yScale, octave, Math.scalb(shiftY, octave) + noise.yo, axes.y, config);
         axes.cz.sample(z, zo, zl, zScale, octave, Math.scalb(shiftZ, octave) + noise.zo, axes.z, config);
-        return noise.sampleRouted(axes.x, axes.y, axes.z, smear, smearOffset);
+        return axes.sample(noise, smear, smearOffset);
     }
 
     static void route(PreciseNoiseCoordinate.Split axis, double shift, GeneratorConfig config) {
@@ -146,6 +147,18 @@ public final class NoiseSampling {
 
     private static final class Axes {
         AxisCache cx, cy, cz;
+        ExtrapolationCapture capture;
+
+        void restoreCapture(ExtrapolationCapture previous, ExtrapolationCapture current) {
+            if (previous != null) previous.extrapolated |= current.extrapolated;
+            this.capture = previous;
+        }
+
+        double sample(ImprovedNoise noise, double smear, double smearOffset) {
+            ExtrapolationCapture active = this.capture;
+            if (active != null && !active.extrapolated) active.observe(x.fraction, y.fraction, z.fraction);
+            return noise.sampleRouted(x, y, z, smear, smearOffset);
+        }
 
         void prepareCaches() {
             if (cx == null) {

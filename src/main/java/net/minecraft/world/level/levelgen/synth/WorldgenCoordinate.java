@@ -325,7 +325,7 @@ public final class WorldgenCoordinate {
         out.verticesReady = false;
         out.failureMagnitude = Double.NaN;
         out.extendedLength = 0;
-        if (!Double.isFinite(scale) || scale == 0.0D) {
+        if (coordinate == 0 || !Double.isFinite(scale) || scale == 0.0D) {
             out.lattice = 0L;
             out.fraction = 0.0D;
             return;

@@ -11,8 +11,9 @@ import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.levelgen.DensityFunction.FunctionContext;
 import net.minecraft.world.level.levelgen.DensityFunctions.ShiftedNoise;
 import net.minecraft.world.level.levelgen.synth.BlendedNoise;
+import net.minecraft.world.level.levelgen.synth.GeneratorConfig;
 
-/** Immutable seed bindings. Mutable grids and interpolation belong to a single NoiseChunk. */
+/** Seed bindings and shared immutable Y samples. Mutable interpolation belongs to a single NoiseChunk. */
 final class TerrainKernel {
     final BlendedNoise base;
     final DensityFunctions.EndIslandDensityFunction islands;
@@ -21,6 +22,9 @@ final class TerrainKernel {
     final NoiseRouter definition;
     final Columns points;
     private final Splines splines;
+    private volatile VerticalTable verticalTable;
+
+    private record VerticalTable(GeneratorConfig config, int firstY, int step, int count, BlendedNoise.VerticalSamples samples) {}
 
     TerrainKernel(RandomState state, NoiseGeneratorSettings settings, NoiseRouter wired, BlendedNoise base, DensityFunctions.EndIslandDensityFunction islands) {
         this.base = base;
@@ -40,6 +44,16 @@ final class TerrainKernel {
         bottomTo = min + (endLike ? 32 : 24);
         bottomTarget = overworld ? (amplified ? 0.4 : 0.1171875) : endLike ? -0.234375 : 2.5;
         points = new Columns(null);
+    }
+
+    BlendedNoise.VerticalSamples verticalSamples(GeneratorConfig config, int firstY, int step, int count) {
+        VerticalTable table = this.verticalTable;
+        if (table == null || table.firstY() != firstY || table.step() != step || table.count() != count || !table.config().equals(config)) {
+            table = new VerticalTable(config, firstY, step, count, this.base.new VerticalSamples(firstY, step, count, config));
+            // A racing worker can use its own table; neither one mutates the samples.
+            this.verticalTable = table;
+        }
+        return table.samples();
     }
 
     private static DensityFunction unbox(DensityFunction d) {

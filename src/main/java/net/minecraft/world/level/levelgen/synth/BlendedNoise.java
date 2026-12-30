@@ -61,6 +61,9 @@ public class BlendedNoise implements DensityFunction.SimpleFunction {
     private final double maxValue;
     private final double xzScale;
     private final double yScale;
+    private static final int MAIN_OCTAVES = 8;
+    private static final int LIMIT_OCTAVES = 16;
+    private static final int COLUMN_OCTAVES = MAIN_OCTAVES + 2 * LIMIT_OCTAVES;
     private static volatile Thread debugCaptureThread;
     private static double debugScaledX;
     private static String debugScaledXSplit;
@@ -253,71 +256,141 @@ public class BlendedNoise implements DensityFunction.SimpleFunction {
         return density;
     }
 
+    private ImprovedNoise columnNoise(int index) {
+        if (index < MAIN_OCTAVES) return mainNoise.getOctaveNoise(index);
+        index -= MAIN_OCTAVES;
+        return index < LIMIT_OCTAVES ? minLimitNoise.getOctaveNoise(index) : maxLimitNoise.getOctaveNoise(index - LIMIT_OCTAVES);
+    }
+
+    private static int octaveIndex(int index) {
+        return index < MAIN_OCTAVES ? index : (index - MAIN_OCTAVES) % LIMIT_OCTAVES;
+    }
+
+    private static void routeVertical(PreciseNoiseCoordinate.Split axis, double shift, GeneratorConfig config) {
+        // The blended-noise sampler routes vertical position as a shift of the zero lattice.
+        axis.lattice = 0;
+        axis.fraction = 0.0;
+        axis.failureMagnitude = Double.NaN;
+        axis.extendedLength = 0;
+        NoiseSampling.route(axis, shift, config);
+    }
+
+    private static void routeLossy(PreciseNoiseCoordinate.Split axis, double coordinate, GeneratorMode mode) {
+        if (mode == GeneratorMode.PATCHED) coordinate = ImprovedNoise.patchedCoordinate(coordinate);
+        axis.lattice = FarlandsMode.floor(coordinate, mode.uses32BitArithmetic());
+        axis.fraction = coordinate - (double) axis.lattice;
+    }
+
+    public static boolean usePreparedColumn(GeneratorConfig config) {
+        // The raw lossy path also reports its un-split intermediate values.
+        return config.precision() == CoordinatePrecision.PRECISE || (Thread.currentThread() != debugCaptureThread && !ImprovedNoise.isCapturingDebug());
+    }
+
+    /** Immutable, seed-bound Y samples shared by all horizontal lattice columns. */
+    public final class VerticalSamples {
+        private final long[] lattice;
+        private final double[] fraction, gradient;
+
+        public VerticalSamples(int firstY, int step, int count, GeneratorConfig config) {
+            this.lattice = new long[count * COLUMN_OCTAVES];
+            this.fraction = new double[lattice.length];
+            this.gradient = new double[lattice.length];
+            var axis = new PreciseNoiseCoordinate.Split();
+            double smear = yMultiplier * smearScaleMultiplier;
+            double mainSmear = smear / yFactor;
+            boolean precise = config.precision() == CoordinatePrecision.PRECISE;
+            for (int row = 0; row < count; ++row) {
+                double y = (double) (firstY + row * step) * yMultiplier;
+                double mainY = y / yFactor;
+                for (int i = 0; i < COLUMN_OCTAVES; ++i) {
+                    ImprovedNoise noise = columnNoise(i);
+                    if (noise == null) continue;
+                    int octave = octaveIndex(i);
+                    boolean main = i < MAIN_OCTAVES;
+                    double scaledY = Math.scalb(main ? mainY : y, -octave);
+                    double scale = Math.scalb(main ? mainSmear : smear, -octave);
+                    if (precise) routeVertical(axis, scaledY + noise.yo, config);
+                    else routeLossy(axis, scaledY + noise.yo, config.mode());
+                    int index = row * COLUMN_OCTAVES + i;
+                    lattice[index] = axis.lattice;
+                    fraction[index] = axis.fraction;
+                    gradient[index] = ImprovedNoise.smearedY(axis.fraction, scale, scaledY);
+                }
+            }
+        }
+    }
+
     /** A terrain lattice column. Horizontal octave vertices are independent of height. */
     public final class Column {
-        private final Octave[] octaves = new Octave[40];
+        private final Octave[] octaves = new Octave[COLUMN_OCTAVES];
         private final PreciseNoiseCoordinate.Split horizontal = new PreciseNoiseCoordinate.Split();
-        private final PreciseNoiseCoordinate.Split vertical = new PreciseNoiseCoordinate.Split();
-        private GeneratorConfig config;
 
         public Column() {
-            for (int i = 0; i < 8; ++i) octaves[i] = new Octave(mainNoise.getOctaveNoise(i), i);
-            for (int i = 0; i < 16; ++i) {
-                octaves[8 + i] = new Octave(minLimitNoise.getOctaveNoise(i), i);
-                octaves[24 + i] = new Octave(maxLimitNoise.getOctaveNoise(i), i);
-            }
+            for (int i = 0; i < octaves.length; ++i) octaves[i] = new Octave(columnNoise(i), octaveIndex(i));
         }
 
         public void prepare(Int1088 x, Int1088 z, GeneratorConfig config) {
-            this.config = config;
+            boolean precise = config.precision() == CoordinatePrecision.PRECISE;
+            double lossyX = precise ? 0.0 : scaledLossyColumn(x);
+            double lossyZ = precise ? 0.0 : scaledLossyColumn(z);
+            double selectorX = lossyX / xzFactor;
+            double selectorZ = lossyZ / xzFactor;
+            double selectorScale = xzMultiplier / xzFactor;
             for (int i = 0; i < octaves.length; ++i) {
                 Octave o = octaves[i];
                 if (o.noise == null) continue;
-                double scale = i < 8 ? xzMultiplier / xzFactor : xzMultiplier;
-                WorldgenCoordinate.scale(x, scale, -o.index, horizontal);
-                NoiseSampling.route(horizontal, o.noise.xo, config);
-                horizontal.computeVertices();
+                boolean main = i < MAIN_OCTAVES;
+                double scale = main ? selectorScale : xzMultiplier;
+                prepareAxis(x, scale, main ? selectorX : lossyX, o, o.noise.xo, config, precise);
                 o.xLattice = horizontal.lattice;
                 o.x0 = horizontal.vertex0;
                 o.x1 = horizontal.vertex1;
                 o.fx = horizontal.fraction;
-                WorldgenCoordinate.scale(z, scale, -o.index, horizontal);
-                NoiseSampling.route(horizontal, o.noise.zo, config);
-                horizontal.computeVertices();
+                prepareAxis(z, scale, main ? selectorZ : lossyZ, o, o.noise.zo, config, precise);
                 o.z0 = horizontal.vertex0;
                 o.z1 = horizontal.vertex1;
                 o.fz = horizontal.fraction;
             }
         }
 
-        private double sample(Octave o, double y, double smear) {
-            // The blended-noise sampler routes vertical position as a shift of the zero lattice.
-            vertical.lattice = 0;
-            vertical.fraction = 0.0;
-            vertical.failureMagnitude = Double.NaN;
-            vertical.extendedLength = 0;
-            vertical.verticesReady = false;
-            NoiseSampling.route(vertical, Math.scalb(y, -o.index) + o.noise.yo, config);
-            return o.noise.sampleRouted(o.xLattice, o.x0, o.x1, o.fx, vertical, o.z0, o.z1, o.fz, smear * o.frequency, y * o.frequency) / o.frequency;
+        private double scaledLossyColumn(Int1088 coordinate) {
+            return coordinate.fitsLong() ? FarlandsMode.scaledNoiseCoordinate(coordinate.lowLimb(), xzMultiplier) : ContextCoordinates.scaled(coordinate, xzMultiplier, 0.0);
         }
 
-        public double sample(int blockY) {
-            double y = (double) blockY * yMultiplier;
-            double mainY = y / yFactor;
-            double smear = yMultiplier * smearScaleMultiplier;
-            double mainSmear = smear / yFactor;
+        private void prepareAxis(Int1088 coordinate, double scale, double lossy, Octave octave, double offset, GeneratorConfig config, boolean precise) {
+            if (precise) {
+                WorldgenCoordinate.scale(coordinate, scale, -octave.index, horizontal);
+                NoiseSampling.route(horizontal, offset, config);
+                horizontal.computeVertices();
+            } else {
+                routeLossy(horizontal, lossy * octave.frequency + offset, config.mode());
+                horizontal.vertex0 = horizontal.lattice;
+                horizontal.vertex1 = horizontal.lattice + 1;
+            }
+        }
+
+        private double sample(int octave, VerticalSamples heights, int row, NoiseSampling.ExtrapolationCapture capture) {
+            Octave o = octaves[octave];
+            int index = row + octave;
+            double fy = heights.fraction[index];
+            if (capture != null && !capture.extrapolated()) capture.observe(o.fx, fy, o.fz);
+            return o.noise.sampleColumn(o.xLattice, o.x0, o.x1, o.fx, heights.lattice[index], fy, heights.gradient[index], o.z0, o.z1, o.fz) / o.frequency;
+        }
+
+        public double sample(VerticalSamples heights, int layer) {
+            int row = layer * COLUMN_OCTAVES;
+            var capture = NoiseSampling.activeCapture();
             double selector = 0.0;
-            for (int i = 0; i < 8; ++i) {
-                Octave o = octaves[i];
-                if (o.noise != null) selector += sample(o, mainY, mainSmear);
+            for (int i = 0; i < MAIN_OCTAVES; ++i) {
+                if (octaves[i].noise != null) selector += sample(i, heights, row, capture);
             }
             double blend = (selector / 10.0 + 1.0) / 2.0;
             boolean high = blend >= 1.0, low = blend <= 0.0;
             double min = 0.0, max = 0.0;
-            for (int i = 0; i < 16; ++i) {
-                Octave a = octaves[i + 8], b = octaves[i + 24];
-                if (!high && a.noise != null) min += sample(a, y, smear);
-                if (!low && b.noise != null) max += sample(b, y, smear);
+            for (int i = MAIN_OCTAVES; i < MAIN_OCTAVES + LIMIT_OCTAVES; ++i) {
+                int j = i + LIMIT_OCTAVES;
+                if (!high && octaves[i].noise != null) min += sample(i, heights, row, capture);
+                if (!low && octaves[j].noise != null) max += sample(j, heights, row, capture);
             }
             return Mth.clampedLerp(min / 512.0, max / 512.0, blend) / 128.0;
         }

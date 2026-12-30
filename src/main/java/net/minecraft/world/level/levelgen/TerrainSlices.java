@@ -8,6 +8,9 @@ import net.minecraft.world.level.levelgen.synth.GenerationContext;
 
 /** Two X faces, one cell of squeezed density. No vertical or horizontal world coordinate is stored in a local index. */
 final class TerrainSlices {
+    // Only primitive storage survives a job. One parked buffer per geometry;
+    // nested synchronous queries borrow another, never the active job's arrays.
+    private static final ThreadLocal<Buffers[]> FREE = ThreadLocal.withInitial(() -> new Buffers[6]);
     private final TerrainKernel kernel;
     private final TerrainKernel.Columns columns;
     private final Field terrain, toggle, thickness, ridgeA, ridgeB, vein, veinA, veinB;
@@ -15,6 +18,8 @@ final class TerrainSlices {
     private final int width, height, stride;
     private final double[] cell;
     private final boolean column;
+    private final Buffers buffers;
+    private final int bufferSlot;
     private double oreX, oreY, oreZ;
     private BlendedNoise.Column preciseColumn;
 
@@ -25,21 +30,45 @@ final class TerrainSlices {
         height = chunk.cellHeight;
         stride = chunk.cellCountY + 1;
         column = chunk.cellCountXZ == 1;
-        cell = column ? null : new double[width * width * height];
         int size = (chunk.cellCountXZ + 1) * stride;
-        terrain = new Field(size);
+        int fieldCount = kernel.caves == null ? 1 : 8;
+        int cellSize = column ? 0 : width * width * height;
+        bufferSlot = (column ? 3 : 0) + (kernel.caves != null ? 0 : width == 4 ? 1 : 2);
+        Buffers[] free = FREE.get();
+        Buffers parked = free[bufferSlot];
+        free[bufferSlot] = null;
+        buffers = parked != null && parked.sliceSize == size && parked.cell.length == cellSize
+                ? parked : new Buffers(fieldCount, size, cellSize);
+        cell = buffers.cell;
+        terrain = new Field(buffers, 0);
         if (kernel.caves != null) {
-            toggle = new Field(size);
-            thickness = new Field(size);
-            ridgeA = new Field(size);
-            ridgeB = new Field(size);
-            vein = new Field(size);
-            veinA = new Field(size);
-            veinB = new Field(size);
+            toggle = new Field(buffers, 1);
+            thickness = new Field(buffers, 2);
+            ridgeA = new Field(buffers, 3);
+            ridgeB = new Field(buffers, 4);
+            vein = new Field(buffers, 5);
+            veinA = new Field(buffers, 6);
+            veinB = new Field(buffers, 7);
             fields = new Field[]{terrain, toggle, thickness, ridgeA, ridgeB, vein, veinA, veinB};
         } else {
             toggle = thickness = ridgeA = ridgeB = vein = veinA = veinB = null;
             fields = new Field[]{terrain};
+        }
+    }
+
+    void recycle() {
+        FREE.get()[bufferSlot] = buffers;
+    }
+
+    private static final class Buffers {
+        final double[][] slices;
+        final double[] cell;
+        final int sliceSize;
+
+        Buffers(int fieldCount, int sliceSize, int cellSize) {
+            this.sliceSize = sliceSize;
+            this.slices = new double[fieldCount * 2][sliceSize];
+            this.cell = new double[cellSize];
         }
     }
 
@@ -156,9 +185,9 @@ final class TerrainSlices {
         double[] left, right;
         double a, b, c, d, e, f, g, h;
 
-        Field(int size) {
-            left = new double[size];
-            right = new double[size];
+        Field(Buffers buffers, int field) {
+            left = buffers.slices[2 * field];
+            right = buffers.slices[2 * field + 1];
         }
 
         void set(boolean first, int i, double value) { (first ? left : right)[i] = value; }

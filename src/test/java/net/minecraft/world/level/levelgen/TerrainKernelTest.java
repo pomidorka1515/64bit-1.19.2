@@ -14,6 +14,8 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.levelgen.synth.CoordinatePrecision;
 import net.minecraft.world.level.levelgen.synth.GenerationContext;
@@ -108,5 +110,30 @@ class TerrainKernelTest {
         dimensions.add("example:custom", dimensions.get("minecraft:overworld").deepCopy());
         var result = WorldGenSettings.CODEC.parse(ops, json);
         assertTrue(result.error().orElseThrow().message().contains("Unsupported world-generation dimension or generator: example:custom"));
+    }
+
+    @Test
+    void nestedFillsCannotBorrowAnActiveJobsSlices() {
+        var settings = BuiltinRegistries.NOISE_GENERATOR_SETTINGS.getOrThrow(NoiseGeneratorSettings.OVERWORLD);
+        var fluid = new Aquifer.FluidStatus(63, Blocks.WATER.defaultBlockState());
+        var a = new NoiseChunk(4, RandomState.create(settings, BuiltinRegistries.NOISE, 42), 0, 0, settings.noiseSettings(), DensityFunctions.BeardifierMarker.INSTANCE, settings, (x, y, z) -> fluid, Blender.empty());
+        var b = new NoiseChunk(4, RandomState.create(settings, BuiltinRegistries.NOISE, -1), 16, 16, settings.noiseSettings(), DensityFunctions.BeardifierMarker.INSTANCE, settings, (x, y, z) -> fluid, Blender.empty());
+        a.initializeForFirstCellX();
+        try {
+            a.advanceCellX(0);
+            a.selectCellYZ(24, 0);
+            long first = Double.doubleToRawLongBits(a.terrainSlices().density(0, 0, 0));
+            b.initializeForFirstCellX();
+            try {
+                b.advanceCellX(0);
+                b.selectCellYZ(24, 0);
+            } finally {
+                b.stopInterpolation();
+            }
+            a.selectCellYZ(24, 0);
+            assertEquals(first, Double.doubleToRawLongBits(a.terrainSlices().density(0, 0, 0)));
+        } finally {
+            a.stopInterpolation();
+        }
     }
 }

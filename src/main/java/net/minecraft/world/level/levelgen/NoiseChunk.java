@@ -380,6 +380,7 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
             throw new IllegalStateException("Stopping inactive interpolation");
         } else {
             this.interpolating = false;
+            if (this.slices != null) this.slices.recycle();
             this.slices = null;
         }
     }

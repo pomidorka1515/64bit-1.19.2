@@ -427,11 +427,10 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         } else {
             int l = pChunk.getSectionIndex(k * noisesettings.getCellHeight() - 1 + i);
             int i1 = pChunk.getSectionIndex(i);
-            Set<LevelChunkSection> set = Sets.newHashSet();
-
+            Set<LevelChunkSection> locked = Sets.newHashSet();
             for (int j1 = l; j1 >= i1; --j1) {
-                LevelChunkSection levelchunksection = pChunk.getSection(j1);
-                if (set.add(levelchunksection)) levelchunksection.acquire();
+                LevelChunkSection section = pChunk.getSection(j1);
+                if (locked.add(section)) section.acquire();
             }
 
             return CompletableFuture.supplyAsync(
@@ -443,8 +442,8 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
                             GenerationContext.capture(Util.backgroundExecutor()))
                     .whenCompleteAsync(
                             (p_224309_, p_224310_) -> {
-                                for (LevelChunkSection levelchunksection1 : set) {
-                                    levelchunksection1.release();
+                                for (LevelChunkSection section : locked) {
+                                    section.release();
                                 }
                             },
                             pExecutor);
@@ -459,6 +458,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         Int1088 originX = pos.getMinBlockX();
         Int1088 originZ = pos.getMinBlockZ();
         boolean voidTerrain = SharedConstants.debugVoidTerrain(pos);
+        ProtoChunk proto = pChunk.getClass() == ProtoChunk.class ? (ProtoChunk) pChunk : null;
         Aquifer aquifer = noise.aquifer();
         BlockPos.MutableBlockPos fluidPos = new BlockPos.MutableBlockPos();
         int width = noise.cellWidth();
@@ -477,34 +477,46 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
             for (int cellX = 0; cellX < columns; ++cellX) {
                 noise.advanceCellX(cellX);
                 for (int cellZ = 0; cellZ < columns; ++cellZ) {
-                    LevelChunkSection section = pChunk.getSection(pChunk.getSectionsCount() - 1);
+                    int sectionIndex = -1;
+                    LevelChunkSection section = null;
                     for (int cellY = pCellCountY - 1; cellY >= 0; --cellY) {
                         noise.selectCellYZ(cellY, cellZ);
                         for (int dy = height - 1; dy >= 0; --dy) {
                             int y = (pMinCellY + cellY) * height + dy;
-                            int sectionIndex = pChunk.getSectionIndex(y);
-                            if (pChunk.getSectionIndex(section.bottomBlockY()) != sectionIndex) section = pChunk.getSection(sectionIndex);
+                            int index = pChunk.getSectionIndex(y);
+                            if (index != sectionIndex) {
+                                sectionIndex = index;
+                                section = pChunk.getSection(index);
+                            }
+                            int localY = y & 15;
                             noise.updateForY(y, (double) dy / height);
                             for (int dx = 0; dx < width; ++dx) {
                                 Int1088 x = blockX[cellX * width + dx];
-                                int localX = (int) (x.limb(0) & 15);
+                                int localX = cellX * width + dx;
                                 noise.updateForLocalX(x, dx, (double) dx / width);
                                 for (int dz = 0; dz < width; ++dz) {
                                     Int1088 z = blockZ[cellZ * width + dz];
-                                    int localZ = (int) (z.limb(0) & 15);
+                                    int localZ = cellZ * width + dz;
                                     noise.updateForLocalZ(z, dz, (double) dz / width);
-                                    BlockState state = noise.getInterpolatedState();
+                                    BlockState state = noise.sampleBlock(aquifer);
                                     if (state == null) state = this.defaultBlock;
-                                    state = this.debugPreliminarySurfaceLevel(noise, x, y, z, state);
                                     if (state == AIR || voidTerrain) continue;
-                                    if (state.getLightEmission() != 0 && pChunk instanceof ProtoChunk proto) {
-                                        proto.addLight(new BlockPos(x, y, z));
+                                    if (state.getLightEmission() != 0) {
+                                        if (proto != null) {
+                                            proto.addLight(ProtoChunk.packOffsetCoordinates(localX, localY, localZ), sectionIndex);
+                                        } else if (pChunk instanceof ProtoChunk other) {
+                                            other.addLight(new BlockPos(x, y, z));
+                                        }
                                     }
-                                    section.setBlockState(localX, y & 15, localZ, state, false);
+                                    section.setBlockState(localX, localY, localZ, state, false);
                                     floor.update(localX, y, localZ, state);
                                     surface.update(localX, y, localZ, state);
                                     if (aquifer.shouldScheduleFluidUpdate() && !state.getFluidState().isEmpty()) {
-                                        pChunk.markPosForPostprocessing(fluidPos.set(x, y, z));
+                                        if (proto != null) {
+                                            proto.addPackedPostProcess(ProtoChunk.packOffsetCoordinates(localX, localY, localZ), sectionIndex);
+                                        } else {
+                                            pChunk.markPosForPostprocessing(fluidPos.set(x, y, z));
+                                        }
                                     }
                                 }
                             }
@@ -517,10 +529,6 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
             noise.stopInterpolation();
         }
         return pChunk;
-    }
-
-    private BlockState debugPreliminarySurfaceLevel(NoiseChunk pChunk, Int1088 pX, int pY, Int1088 pZ, BlockState pState) {
-        return pState;
     }
 
     public int getGenDepth() {

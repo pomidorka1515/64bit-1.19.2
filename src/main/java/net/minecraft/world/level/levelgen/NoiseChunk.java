@@ -136,8 +136,13 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
     @Nullable
     protected BlockState getInterpolatedState() {
         if (!this.interpolating) throw new IllegalStateException("Sampling outside interpolation loop");
+        return this.sampleBlock(this.aquifer());
+    }
+
+    @Nullable
+    BlockState sampleBlock(Aquifer aquifer) {
         double density = slices == null ? 0 : slices.density((int) inCellX, inCellY, (int) inCellZ);
-        BlockState state = aquifer().computeSubstance(this, density + beardifier.compute(this));
+        BlockState state = aquifer.computeSubstance(this, density + beardifier.compute(this));
         return state == null && ore != null ? ore.calculate(this) : state;
     }
 
@@ -173,21 +178,29 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
     }
 
     public int blockXLimbCount() {
+        Int1088 x = this.interpolatedBlockX();
+        if (x != null) return x.limbCount();
         updateAbsoluteX();
         return this.absoluteXLength;
     }
 
     public long blockXLimb(int index) {
+        Int1088 x = this.interpolatedBlockX();
+        if (x != null) return index < x.limbCount() ? x.limb(index) : x.limb(x.limbCount() - 1) >> 63;
         updateAbsoluteX();
         return index < this.absoluteXLength ? this.absoluteX[index] : this.absoluteX[this.absoluteXLength - 1] >> 63;
     }
 
     public int blockZLimbCount() {
+        Int1088 z = this.interpolatedBlockZ();
+        if (z != null) return z.limbCount();
         updateAbsoluteZ();
         return this.absoluteZLength;
     }
 
     public long blockZLimb(int index) {
+        Int1088 z = this.interpolatedBlockZ();
+        if (z != null) return index < z.limbCount() ? z.limb(index) : z.limb(z.limbCount() - 1) >> 63;
         updateAbsoluteZ();
         return index < this.absoluteZLength ? this.absoluteZ[index] : this.absoluteZ[this.absoluteZLength - 1] >> 63;
     }

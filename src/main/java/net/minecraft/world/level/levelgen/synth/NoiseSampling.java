@@ -39,9 +39,9 @@ public final class NoiseSampling {
     public record Sample(double value, boolean extrapolated) {}
 
     static void observeFractions(double x, double y, double z) {
-        ExtrapolationCapture capture = EXTRAPOLATION_CAPTURE.get();
-        if (capture != null && (!(x >= 0.0D && x < 1.0D) || !(y >= 0.0D && y < 1.0D) || !(z >= 0.0D && z < 1.0D))) {
-            capture.extrapolated = true;
+        if (!(x >= 0.0D && x < 1.0D && y >= 0.0D && y < 1.0D && z >= 0.0D && z < 1.0D)) {
+            ExtrapolationCapture capture = EXTRAPOLATION_CAPTURE.get();
+            if (capture != null) capture.extrapolated = true;
         }
     }
 
@@ -127,7 +127,8 @@ public final class NoiseSampling {
 
     static void route(PreciseNoiseCoordinate.Split axis, double shift, GeneratorConfig config) {
         double local = axis.fraction + shift;
-        long carry = (long) Math.floor(local);
+        double floorLocal = Math.floor(local);
+        long carry = (long) floorLocal;
         GeneratorMode mode = config.mode();
         long cell = axis.lattice + carry;
         boolean overflow = ((axis.lattice ^ cell) & (carry ^ cell)) < 0L;
@@ -139,7 +140,7 @@ public final class NoiseSampling {
         } else {
             axis.addExtended(carry);
             axis.lattice = cell;
-            axis.fraction = local - Math.floor(local);
+            axis.fraction = local - floorLocal;
         }
     }
 

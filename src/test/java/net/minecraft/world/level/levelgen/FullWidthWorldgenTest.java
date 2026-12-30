@@ -134,6 +134,26 @@ class FullWidthWorldgenTest {
         chunk.setStatus(ChunkStatus.NOISE);
     }
 
+    @Test
+    void topDownHeightmapsMatchTheExistingMapUpdatePath() {
+        var types = List.of(Heightmap.Types.OCEAN_FLOOR_WG, Heightmap.Types.WORLD_SURFACE_WG);
+        for (var dimension : List.of(NoiseGeneratorSettings.OVERWORLD, NoiseGeneratorSettings.NETHER, NoiseGeneratorSettings.END)) {
+            var settings = BuiltinRegistries.NOISE_GENERATOR_SETTINGS.getOrThrow(dimension);
+            var height = LevelHeightAccessor.create(settings.noiseSettings().minY(), settings.noiseSettings().height());
+            var generator = matrixGenerator(dimension);
+            var state = RandomState.create(settings, BuiltinRegistries.NOISE, 42L);
+            var pos = new ChunkPos(-7, 3);
+            var fresh = new ProtoChunk(pos, UpgradeData.EMPTY, height, BuiltinRegistries.BIOME, null);
+            var existing = new ProtoChunk(pos, UpgradeData.EMPTY, height, BuiltinRegistries.BIOME, null);
+            for (var type : types) existing.getOrCreateHeightmapUnprimed(type);
+            generateNoise(generator, settings, state, fresh);
+            generateNoise(generator, settings, state, existing);
+            for (var type : types) {
+                assertArrayEquals(existing.getOrCreateHeightmapUnprimed(type).getRawData(), fresh.getOrCreateHeightmapUnprimed(type).getRawData(), dimension + " " + type);
+            }
+        }
+    }
+
     private record ChunkSnapshot(
             ChunkStatus status,
             int nonAir,

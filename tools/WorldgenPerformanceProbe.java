@@ -3,6 +3,7 @@ package net.minecraft.world.level.levelgen;
 import com.sun.management.ThreadMXBean;
 import java.lang.management.ManagementFactory;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.Objects;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
@@ -107,6 +108,8 @@ public final class WorldgenPerformanceProbe {
         }
         for (var positions : chunk.getPostProcessing()) checksum = checksum * 31 + (positions == null ? 0 : positions.hashCode());
         for (var positions : chunk.getPackedLights()) checksum = checksum * 31 + (positions == null ? 0 : positions.hashCode());
+        checksum = checksum * 31 + Arrays.hashCode(chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG).getRawData());
+        checksum = checksum * 31 + Arrays.hashCode(chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG).getRawData());
         return checksum;
     }
 }

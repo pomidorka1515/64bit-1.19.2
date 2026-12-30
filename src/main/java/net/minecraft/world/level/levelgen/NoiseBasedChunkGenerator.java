@@ -452,6 +452,8 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
 
     private ChunkAccess doFill(Blender pBlender, StructureManager pStructureManager, RandomState pRandom, ChunkAccess pChunk, int pMinCellY, int pCellCountY) {
         NoiseChunk noise = pChunk.getOrCreateNoiseChunk(c -> this.createNoiseChunk(c, pStructureManager, pBlender, pRandom));
+        boolean newFloor = !pChunk.hasPrimedHeightmap(Heightmap.Types.OCEAN_FLOOR_WG);
+        boolean newSurface = !pChunk.hasPrimedHeightmap(Heightmap.Types.WORLD_SURFACE_WG);
         Heightmap floor = pChunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
         Heightmap surface = pChunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
         ChunkPos pos = pChunk.getPos();
@@ -464,6 +466,8 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         int width = noise.cellWidth();
         int height = noise.cellHeight();
         int columns = 16 / width;
+        boolean trackFloor = proto != null && newFloor && width <= 8;
+        boolean trackSurface = proto != null && newSurface && width <= 8;
         // Absolute values are API boundaries; reuse the chunk's 16 columns at every Y.
         Int1088[] blockX = new Int1088[16];
         Int1088[] blockZ = new Int1088[16];
@@ -477,6 +481,9 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
             for (int cellX = 0; cellX < columns; ++cellX) {
                 noise.advanceCellX(cellX);
                 for (int cellZ = 0; cellZ < columns; ++cellZ) {
+                    // Each cell column is filled top-down. For new heightmaps,
+                    // only the first matching block of each local column matters.
+                    long floorFound = 0, surfaceFound = 0;
                     int sectionIndex = -1;
                     LevelChunkSection section = null;
                     for (int cellY = pCellCountY - 1; cellY >= 0; --cellY) {
@@ -509,8 +516,15 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
                                         }
                                     }
                                     section.setBlockState(localX, localY, localZ, state, false);
-                                    floor.update(localX, y, localZ, state);
-                                    surface.update(localX, y, localZ, state);
+                                    long columnBit = 1L << (dx * width + dz);
+                                    if (!trackFloor || ((floorFound & columnBit) == 0 && state.getMaterial().blocksMotion())) {
+                                        floor.update(localX, y, localZ, state);
+                                        floorFound |= columnBit;
+                                    }
+                                    if (!trackSurface || ((surfaceFound & columnBit) == 0 && !state.isAir())) {
+                                        surface.update(localX, y, localZ, state);
+                                        surfaceFound |= columnBit;
+                                    }
                                     if (aquifer.shouldScheduleFluidUpdate() && !state.getFluidState().isEmpty()) {
                                         if (proto != null) {
                                             proto.addPackedPostProcess(ProtoChunk.packOffsetCoordinates(localX, localY, localZ), sectionIndex);

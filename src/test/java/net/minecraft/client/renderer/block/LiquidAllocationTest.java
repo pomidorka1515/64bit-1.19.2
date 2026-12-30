@@ -25,6 +25,27 @@ import sun.misc.Unsafe;
 
 class LiquidAllocationTest {
     @Test
+    void submergedBlocksEmitNothingWithoutSamplingBiomeTint() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+        World world = new World() {
+            @Override
+            public BlockState getBlockState(BlockPos pos) {
+                return this.water;
+            }
+
+            @Override
+            public int getBlockTint(BlockPos pos, ColorResolver resolver) {
+                throw new AssertionError("Invisible water should not sample biome tint");
+            }
+        };
+        Int1088 origin = Int1088.ONE.shiftLeftSaturated(1024);
+        Vertices vertices = new Vertices();
+        new LiquidBlockRenderer().tesselate(world, new BlockPos(origin, 64, origin.negate()), vertices, world.water, world.water.getFluidState());
+        assertEquals(0, vertices.count);
+    }
+
+    @Test
     void waterMeshesStayLocalAndAllocationFreeAfterWarmup() throws Exception {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();

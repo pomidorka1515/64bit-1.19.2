@@ -97,12 +97,6 @@ public class LiquidBlockRenderer {
     }
 
     private void tesselate(BlockAndTintGetter pLevel, BlockPos pPos, VertexConsumer pVertexConsumer, BlockState pBlockState, FluidState pFluidState, Scratch scratch) {
-        boolean flag = pFluidState.is(FluidTags.LAVA);
-        TextureAtlasSprite[] atextureatlassprite = flag ? this.lavaIcons : this.waterIcons;
-        int i = flag ? 16777215 : BiomeColors.getAverageWaterColor(pLevel, pPos);
-        float f = (float) (i >> 16 & 255) / 255.0F;
-        float f1 = (float) (i >> 8 & 255) / 255.0F;
-        float f2 = (float) (i & 255) / 255.0F;
         BlockState blockstate = pLevel.getBlockState(scratch.neighbor.setWithOffset(pPos, Direction.DOWN));
         FluidState fluidstate = blockstate.getFluidState();
         BlockState blockstate1 = pLevel.getBlockState(scratch.neighbor.setWithOffset(pPos, Direction.UP));
@@ -122,12 +116,20 @@ public class LiquidBlockRenderer {
         boolean flag5 = shouldRenderFace(pLevel, pPos, pFluidState, pBlockState, Direction.WEST, fluidstate4);
         boolean flag6 = shouldRenderFace(pLevel, pPos, pFluidState, pBlockState, Direction.EAST, fluidstate5);
         if (flag1 || flag2 || flag6 || flag5 || flag3 || flag4) {
+            // Most blocks inside a water column have no visible face. Don't
+            // sample and blend their biome colors just to throw the result away.
+            boolean flag = pFluidState.is(FluidTags.LAVA);
+            TextureAtlasSprite[] atextureatlassprite = flag ? this.lavaIcons : this.waterIcons;
+            int i = flag ? 16777215 : BiomeColors.getAverageWaterColor(pLevel, pPos);
+            float f = (float) (i >> 16 & 255) / 255.0F;
+            float f1 = (float) (i >> 8 & 255) / 255.0F;
+            float f2 = (float) (i & 255) / 255.0F;
             float f3 = pLevel.getShade(Direction.DOWN, true);
             float f4 = pLevel.getShade(Direction.UP, true);
             float f5 = pLevel.getShade(Direction.NORTH, true);
             float f6 = pLevel.getShade(Direction.WEST, true);
             Fluid fluid = pFluidState.getType();
-            float f11 = this.getHeight(pLevel, fluid, pPos, pBlockState, pFluidState, scratch);
+            float f11 = fluid.isSame(fluidstate1.getType()) ? 1.0F : pFluidState.getOwnHeight();
             float f7;
             float f8;
             float f9;

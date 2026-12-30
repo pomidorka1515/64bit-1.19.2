@@ -11,6 +11,7 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
 import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
@@ -18,6 +19,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
@@ -488,12 +490,32 @@ public class LevelChunk extends ChunkAccess {
 
     public void postProcessGeneration() {
         ChunkPos chunkpos = this.getPos();
+        boolean directSections = this.getClass() == LevelChunk.class && !this.level.isDebug();
+        Int1088[] xs = null, zs = null;
 
         for (int i = 0; i < this.postProcessing.length; ++i) {
-            if (this.postProcessing[i] != null) {
-                for (Short oshort : this.postProcessing[i]) {
-                    BlockPos blockpos = ProtoChunk.unpackOffsetCoordinates(oshort, this.getSectionYFromSectionIndex(i), chunkpos);
-                    BlockState blockstate = this.getBlockState(blockpos);
+            var positions = this.postProcessing[i];
+            if (positions != null && !positions.isEmpty()) {
+                if (xs == null) {
+                    xs = new Int1088[16];
+                    zs = new Int1088[16];
+                }
+                int sectionY = this.getSectionYFromSectionIndex(i);
+                LevelChunkSection section = this.sections[i];
+                for (var iterator = positions.iterator(); iterator.hasNext();) {
+                    short packed = iterator.nextShort();
+                    int x = packed & 15, y = packed >>> 4 & 15, z = packed >>> 8 & 15;
+                    BlockState blockstate = directSections ? section.getBlockState(x, y, z) : null;
+                    // An interior source with liquid below and sources on all
+                    // four sides provably cannot spread. Check live section
+                    // storage before allocating an absolute (possibly 1088-bit)
+                    // position and running a full fluid tick. Edges and partial/
+                    // waterlogged blocks deliberately take the normal path.
+                    if (directSections && isEnclosedFluidSource(section, blockstate, x, y, z)) continue;
+                    if (xs[x] == null) xs[x] = chunkpos.getBlockX(x);
+                    if (zs[z] == null) zs[z] = chunkpos.getBlockZ(z);
+                    BlockPos blockpos = new BlockPos(xs[x], SectionPos.sectionToBlockCoord(sectionY, y), zs[z]);
+                    if (!directSections) blockstate = this.getBlockState(blockpos);
                     FluidState fluidstate = blockstate.getFluidState();
                     if (!fluidstate.isEmpty()) {
                         fluidstate.tick(this.level, blockpos);
@@ -505,7 +527,7 @@ public class LevelChunk extends ChunkAccess {
                     }
                 }
 
-                this.postProcessing[i].clear();
+                positions.clear();
             }
         }
 
@@ -515,6 +537,22 @@ public class LevelChunk extends ChunkAccess {
 
         this.pendingBlockEntities.clear();
         this.upgradeData.upgrade(this);
+    }
+
+    static boolean isEnclosedFluidSource(LevelChunkSection section, BlockState state, int x, int y, int z) {
+        if ((state != Blocks.WATER.defaultBlockState() && state != Blocks.LAVA.defaultBlockState())
+                || x == 0 || x == 15 || z == 0 || z == 15 || y == 0) return false;
+        // Respect data-driven replacement rules, including before tags are bound.
+        if (state.is(Blocks.WATER)) {
+            if (!Fluids.WATER.is(FluidTags.WATER) || !Fluids.FLOWING_WATER.is(FluidTags.WATER)) return false;
+        } else if (Fluids.LAVA.is(FluidTags.WATER) || Fluids.FLOWING_LAVA.is(FluidTags.WATER)) {
+            return false;
+        }
+        return section.getBlockState(x, y - 1, z).is(state.getBlock())
+                && section.getBlockState(x - 1, y, z) == state
+                && section.getBlockState(x + 1, y, z) == state
+                && section.getBlockState(x, y, z - 1) == state
+                && section.getBlockState(x, y, z + 1) == state;
     }
 
     @Nullable

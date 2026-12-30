@@ -236,12 +236,21 @@ public class Climate {
 
     protected static final class RTree<T> {
         private static final int CHILDREN_PER_NODE = 10;
+        // Two coordinates in this range differ by at most 1e9. Even the sum
+        // of all seven squared distances then fits in a signed long.
+        private static final long SAFE_COORDINATE_LIMIT = 500_000_000L;
         private final Climate.RTree.Node<T> root;
         private final long[] bounds;
         private final int[] next;
         private final Climate.RTree.Leaf<T>[] leaves;
-        private final ThreadLocal<Climate.RTree.Leaf<T>> lastResult = new ThreadLocal<>();
+        private final boolean bounded;
+        private final ThreadLocal<SearchState<T>> lastResult = ThreadLocal.withInitial(SearchState::new);
         private final ThreadLocal<SampleScratch> searchScratch = ThreadLocal.withInitial(SampleScratch::new);
+
+        private static final class SearchState<T> {
+            Climate.RTree.Leaf<T> leaf;
+            int index = -1;
+        }
 
         private RTree(Climate.RTree.Node<T> pRoot) {
             this.root = pRoot;
@@ -250,6 +259,14 @@ public class Climate {
             this.next = new int[size];
             this.leaves = new Climate.RTree.Leaf[size];
             this.flatten(pRoot, 0);
+            boolean bounded = true;
+            for (long bound : this.bounds) {
+                if (!safeCoordinate(bound)) {
+                    bounded = false;
+                    break;
+                }
+            }
+            this.bounded = bounded;
         }
 
         private static int countNodes(Climate.RTree.Node<?> node) {
@@ -287,29 +304,44 @@ public class Climate {
 
         private T search(long[] values) {
             if (this.leaves[0] != null) return this.leaves[0].value;
-            Climate.RTree.Leaf<T> best = this.lastResult.get();
-            long distance = best == null ? Long.MAX_VALUE : best.distance(values);
-            // Preorder and strict comparisons deliberately match the recursive search.
-            // Do not stop on a zero distance or prune partial sums: distant climate
-            // values can overflow signed longs, and that behavior is observable.
+            SearchState<T> state = this.lastResult.get();
+            Climate.RTree.Leaf<T> best = state.leaf;
+            int bestIndex = state.index;
+            boolean safe = this.isBoundedQuery(values);
+            long distance = best == null ? Long.MAX_VALUE : bestIndex < 0 ? best.distance(values) : this.distance(bestIndex * 14, values, safe);
+            if (safe && distance == 0) return best.value;
+            // Preorder and strict comparisons preserve ties. Distant queries
+            // can still overflow, so only a proven nonnegative metric can stop at zero.
             for (int index = 1; index < this.next.length;) {
-                long candidate = this.distance(index * 14, values);
+                long candidate = this.distance(index * 14, values, safe);
                 if (candidate < distance) {
                     Climate.RTree.Leaf<T> leaf = this.leaves[index];
                     if (leaf != null) {
                         best = leaf;
+                        bestIndex = index;
                         distance = candidate;
+                        if (safe && distance == 0) break;
                     }
                     ++index;
                 } else {
                     index = this.next[index];
                 }
             }
-            this.lastResult.set(best);
+            state.leaf = best;
+            state.index = bestIndex;
             return best.value;
         }
 
-        private long distance(int offset, long[] values) {
+        private static boolean safeCoordinate(long value) {
+            return value >= -SAFE_COORDINATE_LIMIT && value <= SAFE_COORDINATE_LIMIT;
+        }
+
+        private boolean isBoundedQuery(long[] values) {
+            return this.bounded && safeCoordinate(values[0]) && safeCoordinate(values[1]) && safeCoordinate(values[2])
+                    && safeCoordinate(values[3]) && safeCoordinate(values[4]) && safeCoordinate(values[5]) && safeCoordinate(values[6]);
+        }
+
+        private long distance(int offset, long[] values, boolean safe) {
             long[] b = this.bounds;
             long d0 = intervalDistance(values[0], b[offset], b[offset + 1]);
             long d1 = intervalDistance(values[1], b[offset + 2], b[offset + 3]);
@@ -318,6 +350,7 @@ public class Climate {
             long d4 = intervalDistance(values[4], b[offset + 8], b[offset + 9]);
             long d5 = intervalDistance(values[5], b[offset + 10], b[offset + 11]);
             long d6 = intervalDistance(values[6], b[offset + 12], b[offset + 13]);
+            if (safe) return d0 * d0 + d1 * d1 + d2 * d2 + d3 * d3 + d4 * d4 + d5 * d5 + d6 * d6;
             return Mth.square(d0) + Mth.square(d1) + Mth.square(d2) + Mth.square(d3) + Mth.square(d4) + Mth.square(d5) + Mth.square(d6);
         }
 
@@ -474,8 +507,10 @@ public class Climate {
         }
 
         private T search(long[] parameters, Climate.DistanceMetric<T> pDistanceMetric) {
-            Climate.RTree.Leaf<T> leaf = this.root.search(parameters, this.lastResult.get(), pDistanceMetric);
-            this.lastResult.set(leaf);
+            SearchState<T> state = this.lastResult.get();
+            Climate.RTree.Leaf<T> leaf = this.root.search(parameters, state.leaf, pDistanceMetric);
+            state.leaf = leaf;
+            state.index = -1;
             return leaf.value;
         }
 

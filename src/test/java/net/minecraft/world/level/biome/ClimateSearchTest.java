@@ -79,4 +79,27 @@ class ClimateSearchTest {
             assertEquals(recursive.findValueIndex(target, Climate.RTree.Node::distance), flat.findValue(target), "query " + i);
         }
     }
+
+    @Test
+    void zeroDistanceKeepsTheCachedLeafOnATie() {
+        var zero = Climate.Parameter.point(0.0F);
+        var left = new Climate.ParameterPoint(Climate.Parameter.span(-1.0F, 0.0F), zero, zero, zero, zero, zero, 0);
+        var right = new Climate.ParameterPoint(Climate.Parameter.span(0.0F, 1.0F), zero, zero, zero, zero, zero, 0);
+        var entries = new Climate.ParameterList<>(List.of(Pair.of(left, "left"), Pair.of(right, "right")));
+        assertEquals("left", entries.findValue(Climate.target(-1, 0, 0, 0, 0, 0)));
+        assertEquals("left", entries.findValue(Climate.target(0, 0, 0, 0, 0, 0)));
+        assertEquals("right", entries.findValue(Climate.target(1, 0, 0, 0, 0, 0)));
+        assertEquals("right", entries.findValue(Climate.target(0, 0, 0, 0, 0, 0)));
+    }
+
+    @Test
+    void wrappedDistanceCanBeatAnExactMatchInAnUnboundedTree() {
+        var zero = Climate.Parameter.point(0.0F);
+        var exact = new Climate.ParameterPoint(zero, zero, zero, zero, zero, zero, 0);
+        var distant = new Climate.Parameter(3_037_000_500L, 3_037_000_500L);
+        var wrapped = new Climate.ParameterPoint(distant, distant, zero, zero, zero, zero, 0);
+        var entries = new Climate.ParameterList<>(List.of(Pair.of(exact, "exact"), Pair.of(wrapped, "wrapped")));
+        assertEquals("exact", entries.findValue(new Climate.TargetPoint(1_000_000_000L, 1_000_000_000L, 0, 0, 0, 0)));
+        assertEquals("wrapped", entries.findValue(Climate.target(0, 0, 0, 0, 0, 0)));
+    }
 }

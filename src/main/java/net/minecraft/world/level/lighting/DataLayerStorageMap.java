@@ -34,11 +34,25 @@ public abstract class DataLayerStorageMap<M extends DataLayerStorageMap<M>> {
     /** Reuse cached immutable keys for the overwhelmingly section-local propagation path. */
     public SectionPos sectionForBlock(BlockPos pos) {
         if (this.cacheEnabled) {
-            int slot = (int) ((pos.xLimb(0) >>> 4) + 3 * (pos.zLimb(0) >>> 4) + 5 * (pos.getY() >> 4)) & (CACHE_SIZE - 1);
+            int slot = cacheSlot(pos);
             SectionPos key = this.lastSectionKeys[slot];
             if (key != null && key.contains(pos)) return key;
         }
         return SectionPos.of(pos);
+    }
+
+    @Nullable
+    DataLayer getLayerAtBlock(BlockPos pos) {
+        if (this.cacheEnabled) {
+            int slot = cacheSlot(pos);
+            SectionPos key = this.lastSectionKeys[slot];
+            if (key != null && key.contains(pos)) return this.lastSections[slot];
+        }
+        return this.getLayer(SectionPos.of(pos));
+    }
+
+    private static int cacheSlot(BlockPos block) {
+        return (int) ((block.xLow() >>> 4) + 3 * (block.zLow() >>> 4) + 5 * (block.getY() >> 4)) & (CACHE_SIZE - 1);
     }
 
     @Nullable

@@ -75,11 +75,10 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
     protected abstract int getLightValue(BlockPos pLevelPos);
 
     protected int getStoredLevel(BlockPos pLevelPos) {
-        SectionPos i = this.updatingSectionData.sectionForBlock(pLevelPos);
-        DataLayer datalayer = this.getDataLayer(i, true);
+        DataLayer datalayer = this.updatingSectionData.getLayerAtBlock(pLevelPos);
         // Unloaded edge sections legitimately have no data layer.  Treat them as
         // unlit rather than allowing a render/light query to throw an NPE.
-        return datalayer == null ? 0 : datalayer.get(SectionPos.sectionRelative(pLevelPos.xLimb(0)), SectionPos.sectionRelative(pLevelPos.getY()), SectionPos.sectionRelative(pLevelPos.zLimb(0)));
+        return datalayer == null ? 0 : datalayer.get((int) pLevelPos.xLow() & 15, pLevelPos.getY() & 15, (int) pLevelPos.zLow() & 15);
     }
 
     protected void setStoredLevel(BlockPos pLevelPos, int pLightLevel) {
@@ -89,8 +88,13 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
         }
 
         DataLayer datalayer = this.getDataLayer(i, true);
-        datalayer.set(SectionPos.sectionRelative(pLevelPos.xLimb(0)), SectionPos.sectionRelative(pLevelPos.getY()), SectionPos.sectionRelative(pLevelPos.zLimb(0)), pLightLevel);
-        SectionPos.aroundAndAtBlockPos(pLevelPos, this.sectionsAffectedByLightUpdates);
+        int x = (int) pLevelPos.xLow() & 15, y = pLevelPos.getY() & 15, z = (int) pLevelPos.zLow() & 15;
+        datalayer.set(x, y, z, pLightLevel);
+        if (x > 0 && x < 15 && y > 0 && y < 15 && z > 0 && z < 15) {
+            this.sectionsAffectedByLightUpdates.add(i);
+        } else {
+            SectionPos.aroundAndAtBlockPos(pLevelPos, this.sectionsAffectedByLightUpdates);
+        }
     }
 
     protected int getLevel(SectionPos pSectionPos) {

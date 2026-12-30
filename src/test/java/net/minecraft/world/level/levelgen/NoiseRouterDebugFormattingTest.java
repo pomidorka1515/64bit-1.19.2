@@ -60,8 +60,8 @@ class NoiseRouterDebugFormattingTest {
         assertEquals("\247c1.23e115\247r", format(1.23456e115D));
         assertEquals("\247c-1.23e115\247r", format(-1.23456e115D));
         assertEquals("\247cNaN\247r", format(Double.NaN));
-        assertEquals("\247cInfinity\247r", format(Double.POSITIVE_INFINITY));
-        assertEquals("\247c-Infinity\247r", format(Double.NEGATIVE_INFINITY));
+        assertEquals("\247c∞\247r", format(Double.POSITIVE_INFINITY));
+        assertEquals("\247c-∞\247r", format(Double.NEGATIVE_INFINITY));
     }
 
     private String format(double value) {

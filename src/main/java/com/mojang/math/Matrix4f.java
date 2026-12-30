@@ -23,6 +23,18 @@ public final class Matrix4f {
 
     public Matrix4f() {}
 
+    public float transformPositionX(float x, float y, float z) {
+        return this.m00 * x + this.m01 * y + this.m02 * z + this.m03;
+    }
+
+    public float transformPositionY(float x, float y, float z) {
+        return this.m10 * x + this.m11 * y + this.m12 * z + this.m13;
+    }
+
+    public float transformPositionZ(float x, float y, float z) {
+        return this.m20 * x + this.m21 * y + this.m22 * z + this.m23;
+    }
+
     public Matrix4f(Matrix4f pOther) {
         this.m00 = pOther.m00;
         this.m01 = pOther.m01;

@@ -2,7 +2,6 @@ package com.mojang.blaze3d.vertex;
 
 import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
-import com.mojang.math.Vector4f;
 
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.core.Vec3i;
@@ -119,16 +118,13 @@ public interface VertexConsumer {
 
             float f9 = Float.intBitsToFloat(aint1[offset + 4]);
             float f10 = Float.intBitsToFloat(aint1[offset + 5]);
-            Vector4f vector4f = new Vector4f(f, f1, f2, 1.0F);
-            vector4f.transform(matrix4f);
-            this.vertex(vector4f.x(), vector4f.y(), vector4f.z(), f3, f4, f5, 1.0F, f9, f10, pCombinedOverlay, light, normalX, normalY, normalZ);
+            this.vertex(matrix4f.transformPositionX(f, f1, f2), matrix4f.transformPositionY(f, f1, f2), matrix4f.transformPositionZ(f, f1, f2),
+                    f3, f4, f5, 1.0F, f9, f10, pCombinedOverlay, light, normalX, normalY, normalZ);
         }
     }
 
     default VertexConsumer vertex(Matrix4f pMatrix, float pX, float pY, float pZ) {
-        Vector4f vector4f = new Vector4f(pX, pY, pZ, 1.0F);
-        vector4f.transform(pMatrix);
-        return this.vertex((double) vector4f.x(), (double) vector4f.y(), (double) vector4f.z());
+        return this.vertex(pMatrix.transformPositionX(pX, pY, pZ), pMatrix.transformPositionY(pX, pY, pZ), pMatrix.transformPositionZ(pX, pY, pZ));
     }
 
     default VertexConsumer normal(Matrix3f pMatrix, float pX, float pY, float pZ) {

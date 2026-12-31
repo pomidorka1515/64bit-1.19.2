@@ -47,7 +47,7 @@ public class PoseStack {
         float f1 = 1.0F / pY;
         float f2 = 1.0F / pZ;
         float f3 = Mth.fastInvCubeRoot(f * f1 * f2);
-        posestack$pose.normal.mul(Matrix3f.createScaleMatrix(f3 * f, f3 * f1, f3 * f2));
+        posestack$pose.normal.mulScale(f3 * f, f3 * f1, f3 * f2);
     }
 
     public void mulPose(Quaternion pQuaternion) {

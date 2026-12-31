@@ -561,7 +561,59 @@ public final class Matrix3f {
     }
 
     public void mul(Quaternion pQuaternion) {
-        this.mul(new Matrix3f(pQuaternion));
+        float x = pQuaternion.i();
+        float y = pQuaternion.j();
+        float z = pQuaternion.k();
+        float w = pQuaternion.r();
+        float xx = 2.0F * x * x;
+        float yy = 2.0F * y * y;
+        float zz = 2.0F * z * z;
+        float xy = x * y;
+        float yz = y * z;
+        float zx = z * x;
+        float xw = x * w;
+        float yw = y * w;
+        float zw = z * w;
+        float r00 = 1.0F - yy - zz;
+        float r11 = 1.0F - zz - xx;
+        float r22 = 1.0F - xx - yy;
+        float r10 = 2.0F * (xy + zw);
+        float r01 = 2.0F * (xy - zw);
+        float r20 = 2.0F * (zx - yw);
+        float r02 = 2.0F * (zx + yw);
+        float r21 = 2.0F * (yz + xw);
+        float r12 = 2.0F * (yz - xw);
+
+        float f = this.m00 * r00 + this.m01 * r10 + this.m02 * r20;
+        float f1 = this.m00 * r01 + this.m01 * r11 + this.m02 * r21;
+        float f2 = this.m00 * r02 + this.m01 * r12 + this.m02 * r22;
+        float f3 = this.m10 * r00 + this.m11 * r10 + this.m12 * r20;
+        float f4 = this.m10 * r01 + this.m11 * r11 + this.m12 * r21;
+        float f5 = this.m10 * r02 + this.m11 * r12 + this.m12 * r22;
+        float f6 = this.m20 * r00 + this.m21 * r10 + this.m22 * r20;
+        float f7 = this.m20 * r01 + this.m21 * r11 + this.m22 * r21;
+        float f8 = this.m20 * r02 + this.m21 * r12 + this.m22 * r22;
+        this.m00 = f;
+        this.m01 = f1;
+        this.m02 = f2;
+        this.m10 = f3;
+        this.m11 = f4;
+        this.m12 = f5;
+        this.m20 = f6;
+        this.m21 = f7;
+        this.m22 = f8;
+    }
+
+    public void mulScale(float pX, float pY, float pZ) {
+        this.m00 *= pX;
+        this.m10 *= pX;
+        this.m20 *= pX;
+        this.m01 *= pY;
+        this.m11 *= pY;
+        this.m21 *= pY;
+        this.m02 *= pZ;
+        this.m12 *= pZ;
+        this.m22 *= pZ;
     }
 
     public void mul(float pMultiplier) {

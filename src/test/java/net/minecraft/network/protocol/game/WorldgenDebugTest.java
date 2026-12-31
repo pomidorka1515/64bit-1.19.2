@@ -186,6 +186,49 @@ class WorldgenDebugTest {
     }
 
     @Test
+    void netherBlendedNoiseAbove127MatchesThePayloadAt127() {
+        var settings = BuiltinRegistries.NOISE_GENERATOR_SETTINGS.getHolderOrThrow(NoiseGeneratorSettings.NETHER);
+        var generator = new NoiseBasedChunkGenerator(BuiltinRegistries.STRUCTURE_SETS, BuiltinRegistries.NOISE, new FixedBiomeSource(BuiltinRegistries.BIOME.getHolderOrThrow(Biomes.NETHER_WASTES)), settings);
+        var high = Int1088.parseDecimal(BigInteger.ONE.shiftLeft(1024).add(BigInteger.valueOf(123)).toString());
+        for (var mode : GeneratorMode.values()) {
+            for (var precision : CoordinatePrecision.values()) {
+                var config = new GeneratorConfig(mode, precision);
+                try (var ignored = GenerationContext.open(config)) {
+                    var random = RandomState.create(settings.value(), BuiltinRegistries.NOISE, 1234L);
+                    for (var x : List.of(Int1088.fromLong(123), high, high.negate())) {
+                        List<String> expected = null;
+                        for (int y : new int[] {127, 128, 129, 255, 256, 320, 1000}) {
+                            var pos = new BlockPos(x, y, x.not());
+                            List<String> routerLines = new ArrayList<>();
+                            generator.addDebugScreenInfo(routerLines, random, pos);
+                            var data = WorldgenDebug.sample(NoiseGeneratorSettings.NETHER.location(), generator, random, pos, config).getData();
+                            try {
+                                data.readResourceLocation();
+                                int count = data.readVarInt();
+                                List<String> received = new ArrayList<>();
+                                for (int i = 0; i < count; ++i) received.add(data.readUtf());
+                                assertEquals(routerLines, received.subList(1, 1 + routerLines.size()));
+                                List<String> blended = received.subList(1 + routerLines.size(), 3 + routerLines.size());
+                                if (y == 127) {
+                                    expected = List.copyOf(blended);
+                                    assertTrue(expected.get(0).startsWith("BlendedNoise min:"));
+                                    assertTrue(expected.get(1).startsWith("Scaled X:"));
+                                    if (x.fitsLong())
+                                        assertTrue(expected.stream().noneMatch(line -> line.contains("NaN")));
+                                } else {
+                                    assertEquals(expected, blended, mode + "/" + precision + " at Y=" + y + ", X=" + x);
+                                }
+                            } finally {
+                                data.release();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
     void serverPayloadIncludesEveryGeneratorDiagnosticInEveryDimension() {
         for (var dimension : List.of(NoiseGeneratorSettings.OVERWORLD, NoiseGeneratorSettings.NETHER, NoiseGeneratorSettings.END)) {
             var settings = BuiltinRegistries.NOISE_GENERATOR_SETTINGS.getHolderOrThrow(dimension);

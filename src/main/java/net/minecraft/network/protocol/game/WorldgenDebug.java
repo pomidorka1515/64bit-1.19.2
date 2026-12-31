@@ -44,10 +44,11 @@ public final class WorldgenDebug {
             // Include all generator F3 diagnostics in the same payload as the noise captures.
             lines.add(config.debugLine(EndRingsMode.isEnabled()));
             generator.addDebugScreenInfo(lines, randomState, pos);
-            if (pos.getY() >= 256) {
+            int blendedSampleY = generator instanceof NoiseBasedChunkGenerator noiseGenerator && noiseGenerator.stable(NoiseGeneratorSettings.NETHER) ? 127 : 255;
+            if (pos.getY() > blendedSampleY) {
                 // The density router can skip blended noise at the upper slide boundary too.
                 // Sample it directly for display only, retaining the player's full X/Z.
-                var context = new DensityFunction.SinglePointContext(pos.getX(), 255, pos.getZ());
+                var context = new DensityFunction.SinglePointContext(pos.getX(), blendedSampleY, pos.getZ());
                 randomState
                         .router()
                         .finalDensity()

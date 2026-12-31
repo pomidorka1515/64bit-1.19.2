@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.BlockColumn;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.carver.CarvingContext;
 import net.minecraft.world.level.levelgen.synth.FarlandsMode;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
@@ -75,26 +76,44 @@ public class SurfaceSystem {
         LevelHeightAccessor heightAccessor = p_224654_.getHeightAccessorForGeneration();
         int minBuildHeight = heightAccessor.getMinBuildHeight();
         int maxBuildHeight = heightAccessor.getMaxBuildHeight();
-        BlockColumn blockcolumn =
-                new BlockColumn() {
-                    public BlockState getBlock(int p_190006_) {
-                        return p_224654_.getBlockState(blockpos$mutableblockpos.setY(p_190006_));
-                    }
+        int minReadHeight = p_224654_.getMinBuildHeight();
+        int maxReadHeight = p_224654_.getMaxBuildHeight();
+        class SurfaceColumn implements BlockColumn {
+            private int x;
+            private int z;
+            private int sectionY = Integer.MIN_VALUE;
+            private LevelChunkSection section;
 
-                    public void setBlock(int p_190008_, BlockState p_190009_) {
-                        LevelHeightAccessor levelheightaccessor = p_224654_.getHeightAccessorForGeneration();
-                        if (p_190008_ >= levelheightaccessor.getMinBuildHeight() && p_190008_ < levelheightaccessor.getMaxBuildHeight()) {
-                            p_224654_.setBlockState(blockpos$mutableblockpos.setY(p_190008_), p_190009_, false);
-                            if (!p_190009_.getFluidState().isEmpty()) {
-                                p_224654_.markPosForPostprocessing(blockpos$mutableblockpos);
-                            }
-                        }
-                    }
+            void updateXZ(int x, int z) {
+                this.x = x;
+                this.z = z;
+            }
 
-                    public String toString() {
-                        return "ChunkBlockColumn " + chunkpos;
+            public BlockState getBlock(int p_190006_) {
+                if (p_190006_ < minReadHeight || p_190006_ >= maxReadHeight) return Blocks.VOID_AIR.defaultBlockState();
+                int sectionY = p_190006_ >> 4;
+                if (this.sectionY != sectionY) {
+                    this.section = p_224654_.getSection(p_224654_.getSectionIndex(p_190006_));
+                    this.sectionY = sectionY;
+                }
+                return this.section.hasOnlyAir() ? Blocks.AIR.defaultBlockState() : this.section.getBlockState(this.x, p_190006_ & 15, this.z);
+            }
+
+            public void setBlock(int p_190008_, BlockState p_190009_) {
+                LevelHeightAccessor levelheightaccessor = p_224654_.getHeightAccessorForGeneration();
+                if (p_190008_ >= levelheightaccessor.getMinBuildHeight() && p_190008_ < levelheightaccessor.getMaxBuildHeight()) {
+                    p_224654_.setBlockState(blockpos$mutableblockpos.setY(p_190008_), p_190009_, false);
+                    if (!p_190009_.getFluidState().isEmpty()) {
+                        p_224654_.markPosForPostprocessing(blockpos$mutableblockpos);
                     }
-                };
+                }
+            }
+
+            public String toString() {
+                return "ChunkBlockColumn " + chunkpos;
+            }
+        }
+        SurfaceColumn blockcolumn = new SurfaceColumn();
         SurfaceRules.Context surfacerules$context = new SurfaceRules.Context(this, p_224649_, p_224654_, p_224655_, p_224650_::getBiome, p_224651_, p_224653_);
         SurfaceProgram.Cursor rule = p_224649_.surface.bind(surfacerules$context);
         BlockPos.MutableBlockPos blockpos$mutableblockpos1 = new BlockPos.MutableBlockPos();
@@ -112,6 +131,7 @@ public class SurfaceSystem {
                 Int1088 j1 = zs[l];
                 int k1 = clampSurfaceHeight(WorldBounds.addSaturated(p_224654_.getHeight(Heightmap.Types.WORLD_SURFACE_WG, k, l), 1), minBuildHeight, maxBuildHeight);
                 blockpos$mutableblockpos.setX(i1).setZ(j1);
+                blockcolumn.updateXZ((int) (i1.limb(0) & 15), (int) (j1.limb(0) & 15));
                 Holder<Biome> holder = p_224650_.getBiome(blockpos$mutableblockpos1.set(i1, p_224652_ ? 0 : k1, j1));
                 if (holder.is(Biomes.ERODED_BADLANDS)) {
                     this.erodedBadlandsExtension(blockcolumn, i1, j1, k1, p_224654_);
@@ -123,12 +143,26 @@ public class SurfaceSystem {
                 int j2 = Integer.MIN_VALUE;
                 int k2 = Integer.MAX_VALUE;
                 int l2 = minBuildHeight;
+                int skipStart = rule.skipStart();
+                int skipEnd = rule.skipEnd();
+                boolean skipMiddle = skipStart < skipEnd && skipStart <= l1 && skipEnd > l2;
+                int stoneScanMin = skipMiddle ? rule.stoneDepthScanMin(skipEnd, l2) : l2;
 
                 // Surface generation must only inspect the finite chunk column.  In
                 // particular, never let a corrupt heightmap value become the start
                 // of a descending int loop: Integer.MAX_VALUE would otherwise make
                 // this worker scan billions of block positions.
                 for (int i3 = l1; i3 >= l2; --i3) {
+                    if (skipMiddle && i3 >= skipStart && i3 < skipEnd) {
+                        if (skipStart <= l2) break;
+                        i3 = skipStart - 1;
+                        // Below the gap only simple low-Y gradients can match, so
+                        // neither stone depth nor water height affects their output.
+                        i2 = 0;
+                        j2 = Integer.MIN_VALUE;
+                        k2 = l2;
+                        stoneScanMin = l2;
+                    }
                     BlockState blockstate = blockcolumn.getBlock(i3);
                     if (blockstate.isAir()) {
                         i2 = 0;
@@ -139,19 +173,20 @@ public class SurfaceSystem {
                         }
                     } else {
                         if (k2 >= i3) {
-                            k2 = l2;
+                            int scanMin = Math.min(i3, stoneScanMin);
+                            k2 = scanMin;
 
                             // Do not probe the block below the generation range.  The
                             // old l2 - 1 sentinel was harmless with vanilla heights,
                             // but it also made an invalid height start much harder to
                             // contain at the long-coordinate edge.
-                            for (int j3 = i3 - 1; j3 >= l2; --j3) {
+                            for (int j3 = i3 - 1; j3 >= scanMin; --j3) {
                                 BlockState blockstate1 = blockcolumn.getBlock(j3);
                                 if (!this.isStone(blockstate1)) {
                                     k2 = WorldBounds.addSaturated(j3, 1);
                                     break;
                                 }
-                                if (j3 == l2) break;
+                                if (j3 == scanMin) break;
                             }
                         }
 

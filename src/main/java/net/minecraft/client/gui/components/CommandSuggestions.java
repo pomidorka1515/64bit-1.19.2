@@ -28,6 +28,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.coordinates.CoordinateExpression;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.Style;
@@ -217,6 +218,14 @@ public class CommandSuggestions {
     }
 
     private void updateUsageInfo() {
+        if (this.currentParse != null && this.input.getValue().startsWith("/calc ")) {
+            String expression = this.input.getValue().substring(6);
+            try {
+                CoordinateExpression.parseUnbounded(expression);
+            } catch (RuntimeException exception) {
+                this.commandUsage.add(FormattedCharSequence.forward("Invalid expression: " + exception.getMessage(), Style.EMPTY.withColor(ChatFormatting.RED)));
+            }
+        }
         if (this.input.getCursorPosition() == this.input.getValue().length()) {
             if (this.pendingSuggestions.join().isEmpty() && !this.currentParse.getExceptions().isEmpty()) {
                 int i = 0;
@@ -282,6 +291,15 @@ public class CommandSuggestions {
     }
 
     private static FormattedCharSequence formatText(ParseResults<SharedSuggestionProvider> pProvider, String pCommand, int pMaxLength) {
+        if (pCommand.startsWith("/calc ")) {
+            try {
+                CoordinateExpression.parseUnbounded(pCommand.substring(6));
+            } catch (RuntimeException exception) {
+                return FormattedCharSequence.composite(
+                        FormattedCharSequence.forward(pCommand.substring(0, 6), LITERAL_STYLE),
+                        FormattedCharSequence.forward(pCommand.substring(6), UNPARSED_STYLE));
+            }
+        }
         List<FormattedCharSequence> list = Lists.newArrayList();
         int i = 0;
         int j = -1;

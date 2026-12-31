@@ -39,6 +39,8 @@ class CoordinateExpressionTest {
         result("-4", "-2^2");
         result("4", "(-2)^2");
         result("512", "2^3^2");
+        result("512", "2**3**2");
+        result("8", "2**3");
         result("0.125", "2^-3");
         result("-3", "-5//2");
         result("-3", "5//-2");
@@ -59,6 +61,20 @@ class CoordinateExpressionTest {
     }
 
     @Test
+    void rootsAcceptIrrationalResultsAtHighPrecision() {
+        result("2", "sqrt(4)");
+        result("-2", "cbrt(-8)");
+        result("2", "root(3,8)");
+        result("-2", "root(3,-8)");
+        result("3", "sqrt(4)+cbrt(1)");
+
+        var sqrtTwo = CoordinateExpression.parse("sqrt(2)");
+        assertTrue(sqrtTwo.toDecimalString().startsWith("1.414213562373095048801688724209698078569671875376948073176679737990732478462107038850387534327641"), sqrtTwo.toDecimalString());
+        assertTrue(sqrtTwo.denominator().bitLength() > 200, "Irrational roots should retain precision beyond double");
+        assertEquals(sqrtTwo, CoordinateExpression.parse("root(2,2)"));
+    }
+
+    @Test
     void scientificNotationIsAnExactStandaloneLiteral() throws Exception {
         for (String text : new String[] {"5.123456e+306", "-223.293e302", "1E3", "+1e+3", "1e-3", "-.125E2"}) {
             var decimal = new BigDecimal(text);
@@ -71,7 +87,7 @@ class CoordinateExpressionTest {
 
     @Test
     void malformedAndUnsupportedExpressionsReject() {
-        for (String text : new String[] {"", "1(10)", "(1)(2)", "1e3+2", "(1e3)", "2*1E3", "1 e3", "1+ 2", "2^", "2^^", "()", "(1", "1)", "1..2", "1/0", "1//0", "0^-1", "2^0.5", "2^^-1", "2^^1.5", "NaN", "Infinity", "0x1p2"})
+        for (String text : new String[] {"", "1(10)", "(1)(2)", "1e3+2", "(1e3)", "2*1E3", "1 e3", "1+ 2", "2^", "2**", "2^^", "()", "(1", "1)", "1..2", "1/0", "1//0", "0^-1", "2^0.5", "2^^-1", "2^^1.5", "sqrt()", "sqrt(1", "cbrt(1,2)", "root(2)", "root(0,4)", "root(-3,8)", "root(2,-4)", "NaN", "Infinity", "0x1p2"})
             assertThrows(NumberFormatException.class, () -> CoordinateExpression.parse(text), text);
     }
 

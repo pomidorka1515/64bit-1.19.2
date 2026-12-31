@@ -40,6 +40,7 @@ import net.minecraft.server.commands.BanIpCommands;
 import net.minecraft.server.commands.BanListCommands;
 import net.minecraft.server.commands.BanPlayerCommands;
 import net.minecraft.server.commands.BossBarCommands;
+import net.minecraft.server.commands.CalcCommand;
 import net.minecraft.server.commands.ClearInventoryCommands;
 import net.minecraft.server.commands.CloneCommands;
 import net.minecraft.server.commands.CoordsCommand;
@@ -127,6 +128,7 @@ public class Commands {
         AttributeCommand.register(this.dispatcher);
         ExecuteCommand.register(this.dispatcher, pContext);
         BossBarCommands.register(this.dispatcher);
+        CalcCommand.register(this.dispatcher);
         ClearInventoryCommands.register(this.dispatcher, pContext);
         CoordsCommand.register(this.dispatcher);
         CloneCommands.register(this.dispatcher, pContext);

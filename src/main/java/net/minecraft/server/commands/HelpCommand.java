@@ -22,17 +22,21 @@ public class HelpCommand {
                         .executes(p_137794_ -> {
                             Map<CommandNode<CommandSourceStack>, String> map = pDispatcher.getSmartUsage(pDispatcher.getRoot(), p_137794_.getSource());
 
-                            for (String s : map.values()) {
+                            for (Map.Entry<CommandNode<CommandSourceStack>, String> entry : map.entrySet()) {
+                                if (entry.getKey().getName().equals("calc")) continue;
+                                String s = entry.getValue();
                                 p_137794_.getSource().sendSuccess(Component.literal("/" + s), false);
                             }
 
-                            return map.size();
+                            return (int) map.keySet().stream().filter(node -> !node.getName().equals("calc")).count();
                         })
                         .then(
                                 Commands.argument("command", StringArgumentType.greedyString())
                                         .executes(p_137791_ -> {
                                             ParseResults<CommandSourceStack> parseresults = pDispatcher.parse(StringArgumentType.getString(p_137791_, "command"), p_137791_.getSource());
                                             if (parseresults.getContext().getNodes().isEmpty()) {
+                                                throw ERROR_FAILED.create();
+                                            } else if (parseresults.getContext().getNodes().stream().anyMatch(node -> node.getNode().getName().equals("calc"))) {
                                                 throw ERROR_FAILED.create();
                                             } else {
                                                 Map<CommandNode<CommandSourceStack>, String> map = pDispatcher.getSmartUsage(Iterables.getLast(parseresults.getContext().getNodes()).getNode(), p_137791_.getSource());

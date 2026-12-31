@@ -2,6 +2,8 @@ package net.minecraft.commands.arguments.coordinates;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.math.MathContext;
+import java.math.RoundingMode;
 import java.util.regex.Pattern;
 import net.minecraft.core.Int1088;
 
@@ -11,6 +13,8 @@ public final class CoordinateExpression {
     private static final int MAX_BITS = 16384;
     private static final int MAX_DEPTH = 64;
     private static final int MAX_OPERATIONS = 1024;
+    private static final MathContext ROOT_CONTEXT = new MathContext(100, RoundingMode.HALF_EVEN);
+    private static final BigDecimal ROOT_EPSILON = BigDecimal.ONE.scaleByPowerOfTen(-ROOT_CONTEXT.getPrecision() - 8);
     private static final Pattern SCIENTIFIC = Pattern.compile("[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)[eE][+-]?[0-9]+");
     private static final BigInteger MIN = BigInteger.ONE.shiftLeft(1087).negate();
     private static final BigInteger LIMIT = MIN.negate();
@@ -20,21 +24,33 @@ public final class CoordinateExpression {
     private CoordinateExpression() {}
 
     public static Value parse(String text) {
-        if (text.isEmpty() || text.length() > MAX_LENGTH)
+        return parse(text, false);
+    }
+
+    /** Evaluates without the coordinate parser's defensive length, depth, operation, or size caps. */
+    public static Value parseUnbounded(String text) {
+        return parse(text, true);
+    }
+
+    private static Value parse(String text, boolean unbounded) {
+        if (unbounded) {
+            text = text.strip().replaceAll("\\s*([()+*/^,-])\\s*", "$1");
+            if (text.chars().anyMatch(Character::isWhitespace))
+                throw invalid("Unexpected whitespace inside coordinate expression");
+        }
+        if (text.isEmpty() || !unbounded && text.length() > MAX_LENGTH)
             throw invalid("Coordinate expression is empty or too long");
         for (int i = 0; i < text.length(); i++)
             if (Character.isWhitespace(text.charAt(i)))
                 throw invalid("Whitespace inside coordinate");
-        if (text.indexOf('e') >= 0 || text.indexOf('E') >= 0) {
-            if (!SCIENTIFIC.matcher(text).matches())
-                throw invalid("Scientific notation cannot be combined with arithmetic");
+        if (SCIENTIFIC.matcher(text).matches()) {
             try {
-                return decimal(new BigDecimal(text));
+                return decimal(new BigDecimal(text), unbounded);
             } catch (ArithmeticException exception) {
                 throw invalid("Scientific exponent is too large");
             }
         }
-        Parser parser = new Parser(text);
+        Parser parser = new Parser(text, unbounded);
         Value result = parser.expression();
         if (parser.cursor != text.length())
             throw invalid("Unexpected character at " + parser.cursor);
@@ -42,12 +58,18 @@ public final class CoordinateExpression {
     }
 
     private static Value decimal(BigDecimal decimal) {
+        return decimal(decimal, false);
+    }
+
+    private static Value decimal(BigDecimal decimal, boolean unbounded) {
         if (decimal.signum() == 0)
-            return ZERO;
+            return unbounded ? new Value(BigInteger.ZERO, BigInteger.ONE, true) : ZERO;
         int scale = decimal.scale();
-        if (Math.abs((long) scale) * 4 > MAX_BITS)
+        if (!unbounded && Math.abs((long) scale) * 4 > MAX_BITS)
             throw invalid("Coordinate expression is too complex");
-        return scale >= 0 ? new Value(decimal.unscaledValue(), BigInteger.TEN.pow(scale)) : new Value(decimal.unscaledValue().multiply(BigInteger.TEN.pow(-scale)), BigInteger.ONE);
+        return scale >= 0
+                ? new Value(decimal.unscaledValue(), BigInteger.TEN.pow(scale), unbounded)
+                : new Value(decimal.unscaledValue().multiply(BigInteger.TEN.pow(-scale)), BigInteger.ONE, unbounded);
     }
 
     private static NumberFormatException invalid(String message) {
@@ -55,35 +77,61 @@ public final class CoordinateExpression {
     }
 
     /** Reduced rational; rounding is deferred until the final block/fraction conversion. */
-    public record Value(BigInteger numerator, BigInteger denominator) {
-        public Value {
+    public static final class Value {
+        private static final BigDecimal LN_TEN = logMantissa(BigDecimal.TEN);
+        private final BigInteger numerator;
+        private final BigInteger denominator;
+        private final boolean unbounded;
+
+        public Value(BigInteger numerator, BigInteger denominator) {
+            this(numerator, denominator, false);
+        }
+
+        private Value(BigInteger numerator, BigInteger denominator, boolean unbounded) {
             if (denominator.signum() == 0)
                 throw invalid("Division by zero");
-            if (numerator.abs().bitLength() > MAX_BITS || denominator.abs().bitLength() > MAX_BITS)
+            if (!unbounded && (numerator.abs().bitLength() > MAX_BITS || denominator.abs().bitLength() > MAX_BITS))
                 throw invalid("Coordinate expression is too complex");
             if (denominator.signum() < 0) {
                 numerator = numerator.negate();
                 denominator = denominator.negate();
             }
             BigInteger gcd = numerator.gcd(denominator);
-            numerator = numerator.divide(gcd);
-            denominator = denominator.divide(gcd);
+            this.numerator = numerator.divide(gcd);
+            this.denominator = denominator.divide(gcd);
+            this.unbounded = unbounded;
+        }
+
+        public BigInteger numerator() {
+            return numerator;
+        }
+
+        public BigInteger denominator() {
+            return denominator;
         }
 
         public Value add(Value other) {
-            return new Value(numerator.multiply(other.denominator).add(other.numerator.multiply(denominator)), denominator.multiply(other.denominator));
+            return new Value(numerator.multiply(other.denominator).add(other.numerator.multiply(denominator)), denominator.multiply(other.denominator), unbounded || other.unbounded);
         }
 
         public Value negate() {
-            return new Value(numerator.negate(), denominator);
+            return new Value(numerator.negate(), denominator, unbounded);
         }
 
         private Value multiply(Value other) {
-            return new Value(numerator.multiply(other.numerator), denominator.multiply(other.denominator));
+            return new Value(numerator.multiply(other.numerator), denominator.multiply(other.denominator), unbounded || other.unbounded);
         }
 
         private Value divide(Value other) {
-            return new Value(numerator.multiply(other.denominator), denominator.multiply(other.numerator));
+            return new Value(numerator.multiply(other.denominator), denominator.multiply(other.numerator), unbounded || other.unbounded);
+        }
+
+        public String toDisplayString() {
+            try {
+                return new BigDecimal(numerator).divide(new BigDecimal(denominator)).stripTrailingZeros().toPlainString();
+            } catch (ArithmeticException exception) {
+                return numerator + "/" + denominator;
+            }
         }
 
         public BigInteger floor() {
@@ -167,37 +215,174 @@ public final class CoordinateExpression {
                 throw invalid("Exponent must be an integer");
             BigInteger e = exponent.numerator;
             if (e.signum() == 0)
-                return ONE;
+                return new Value(BigInteger.ONE, BigInteger.ONE, unbounded);
             if (numerator.signum() == 0) {
                 if (e.signum() < 0)
                     throw invalid("Division by zero");
-                return ZERO;
+                return new Value(BigInteger.ZERO, BigInteger.ONE, unbounded);
             }
             if (numerator.abs().equals(BigInteger.ONE) && denominator.equals(BigInteger.ONE))
-                return numerator.signum() < 0 && e.testBit(0) ? ONE.negate() : ONE;
-            if (e.abs().compareTo(BigInteger.valueOf(MAX_BITS)) > 0)
+                return new Value(numerator.signum() < 0 && e.testBit(0) ? BigInteger.ONE.negate() : BigInteger.ONE, BigInteger.ONE, unbounded);
+            if (!unbounded && e.abs().compareTo(BigInteger.valueOf(MAX_BITS)) > 0)
                 throw invalid("Coordinate expression is too complex");
-            int count = e.abs().intValue();
-            if ((long) Math.max(numerator.abs().bitLength(), denominator.bitLength()) * count > MAX_BITS)
+            if (!unbounded && (long) Math.max(numerator.abs().bitLength(), denominator.bitLength()) * e.abs().intValue() > MAX_BITS)
                 throw invalid("Coordinate expression is too complex");
-            BigInteger n = numerator.pow(count), d = denominator.pow(count);
-            return e.signum() < 0 ? new Value(d, n) : new Value(n, d);
+            BigInteger n = unbounded ? pow(numerator, e.abs()) : numerator.pow(e.abs().intValue());
+            BigInteger d = unbounded ? pow(denominator, e.abs()) : denominator.pow(e.abs().intValue());
+            return e.signum() < 0 ? new Value(d, n, unbounded) : new Value(n, d, unbounded);
+        }
+
+        private static BigInteger pow(BigInteger base, BigInteger exponent) {
+            BigInteger result = BigInteger.ONE;
+            while (exponent.signum() != 0) {
+                if (exponent.testBit(0))
+                    result = result.multiply(base);
+                exponent = exponent.shiftRight(1);
+                if (exponent.signum() != 0)
+                    base = base.multiply(base);
+            }
+            return result;
+        }
+
+        private Value squareRoot() {
+            return root(BigInteger.TWO);
+        }
+
+        private Value cubeRoot() {
+            return root(BigInteger.valueOf(3));
+        }
+
+        private Value root(Value degree) {
+            if (!degree.isInteger() || degree.numerator.signum() <= 0 || !unbounded && degree.numerator.compareTo(BigInteger.valueOf(MAX_BITS)) > 0)
+                throw invalid("Root degree must be a positive integer");
+            return root(degree.numerator);
+        }
+
+        private Value root(BigInteger degree) {
+            if (degree.signum() <= 0 || !unbounded && degree.compareTo(BigInteger.valueOf(MAX_BITS)) > 0)
+                throw invalid("Root degree must be a positive integer");
+            if (degree.equals(BigInteger.ONE))
+                return new Value(numerator, denominator, unbounded);
+
+            boolean negative = numerator.signum() < 0;
+            if (negative && !degree.testBit(0))
+                throw invalid("Even root of a negative value");
+
+            if (numerator.signum() == 0)
+                return ZERO;
+
+            if (degree.bitLength() < 31) {
+                BigInteger numeratorRoot = exactIntegerRoot(numerator.abs(), degree.intValue());
+                BigInteger denominatorRoot = exactIntegerRoot(denominator, degree.intValue());
+                if (numeratorRoot != null && denominatorRoot != null)
+                    return new Value(negative ? numeratorRoot.negate() : numeratorRoot, denominatorRoot, unbounded);
+            }
+
+            BigDecimal value = new BigDecimal(numerator.abs()).divide(new BigDecimal(denominator), ROOT_CONTEXT);
+            BigDecimal result = exp(naturalLog(value).divide(new BigDecimal(degree), ROOT_CONTEXT));
+            return decimal(negative ? result.negate() : result, unbounded);
+        }
+
+        private static BigInteger exactIntegerRoot(BigInteger value, int degree) {
+            if (degree == 1 || value.equals(BigInteger.ONE))
+                return value;
+            if (degree > value.bitLength())
+                return null;
+            if (degree == 2) {
+                BigInteger[] root = value.sqrtAndRemainder();
+                return root[1].signum() == 0 ? root[0] : null;
+            }
+
+            BigInteger degreeValue = BigInteger.valueOf(degree);
+            BigInteger degreeMinusOne = degreeValue.subtract(BigInteger.ONE);
+            BigInteger result = BigInteger.ONE.shiftLeft((value.bitLength() + degree - 1) / degree);
+            while (true) {
+                BigInteger power = result.pow(degree - 1);
+                BigInteger next = result.multiply(degreeMinusOne).add(value.divide(power)).divide(degreeValue);
+                if (next.compareTo(result) >= 0)
+                    break;
+                result = next;
+            }
+            return result.pow(degree).equals(value) ? result : null;
+        }
+
+        private static BigDecimal naturalLog(BigDecimal value) {
+            int exponent = value.precision() - value.scale() - 1;
+            BigDecimal mantissa = value.scaleByPowerOfTen(-exponent);
+            return LN_TEN.multiply(BigDecimal.valueOf(exponent), ROOT_CONTEXT).add(logMantissa(mantissa), ROOT_CONTEXT);
+        }
+
+        private static BigDecimal logMantissa(BigDecimal value) {
+            BigDecimal z = value.subtract(BigDecimal.ONE).divide(value.add(BigDecimal.ONE), ROOT_CONTEXT);
+            if (z.signum() == 0)
+                return BigDecimal.ZERO;
+
+            BigDecimal zSquared = z.multiply(z, ROOT_CONTEXT);
+            BigDecimal term = z;
+            BigDecimal sum = z;
+            for (int index = 1; term.abs().compareTo(ROOT_EPSILON) >= 0; index++) {
+                term = term.multiply(zSquared, ROOT_CONTEXT);
+                sum = sum.add(term.divide(BigDecimal.valueOf(2L * index + 1L), ROOT_CONTEXT), ROOT_CONTEXT);
+            }
+            return sum.multiply(BigDecimal.valueOf(2), ROOT_CONTEXT);
+        }
+
+        private static BigDecimal exp(BigDecimal value) {
+            int reductions = 0;
+            BigDecimal reduced = value;
+            while (reduced.abs().compareTo(new BigDecimal("0.1")) > 0) {
+                reduced = reduced.divide(BigDecimal.valueOf(2), ROOT_CONTEXT);
+                reductions++;
+            }
+
+            BigDecimal sum = BigDecimal.ONE;
+            BigDecimal term = BigDecimal.ONE;
+            for (int index = 1; term.abs().compareTo(ROOT_EPSILON) >= 0; index++) {
+                term = term.multiply(reduced, ROOT_CONTEXT).divide(BigDecimal.valueOf(index), ROOT_CONTEXT);
+                sum = sum.add(term, ROOT_CONTEXT);
+            }
+            for (int i = 0; i < reductions; i++)
+                sum = sum.multiply(sum, ROOT_CONTEXT);
+            return sum;
         }
 
         private Value tetrate(Value height) {
             if (!height.isInteger() || height.numerator.signum() < 0)
                 throw invalid("Tetration height must be a nonnegative integer");
             if (height.numerator.signum() == 0)
-                return ONE;
+                return new Value(BigInteger.ONE, BigInteger.ONE, unbounded);
             if (equals(ONE))
-                return ONE;
+                return new Value(BigInteger.ONE, BigInteger.ONE, unbounded);
             if (equals(ZERO))
-                return height.numerator.testBit(0) ? ZERO : ONE;
-            if (height.numerator.compareTo(BigInteger.valueOf(MAX_DEPTH)) > 0)
+                return new Value(height.numerator.testBit(0) ? BigInteger.ZERO : BigInteger.ONE, BigInteger.ONE, unbounded);
+            if (!unbounded && height.numerator.compareTo(BigInteger.valueOf(MAX_DEPTH)) > 0)
                 throw invalid("Coordinate expression is too complex");
-            Value result = ONE;
-            for (int i = 0; i < height.numerator.intValue(); i++) result = power(result);
+            Value result = new Value(BigInteger.ONE, BigInteger.ONE, unbounded);
+            if (unbounded) {
+                BigInteger remaining = height.numerator;
+                while (remaining.signum() > 0) {
+                    result = power(result);
+                    remaining = remaining.subtract(BigInteger.ONE);
+                }
+            } else {
+                for (int i = 0; i < height.numerator.intValue(); i++) result = power(result);
+            }
             return result;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return this == other || other instanceof Value value && numerator.equals(value.numerator) && denominator.equals(value.denominator);
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * numerator.hashCode() + denominator.hashCode();
+        }
+
+        @Override
+        public String toString() {
+            return "Value[numerator=" + numerator + ", denominator=" + denominator + "]";
         }
     }
 
@@ -208,22 +393,24 @@ public final class CoordinateExpression {
         private int cursor;
         private int depth;
         private int operations;
+        private final boolean unbounded;
 
-        Parser(String text) {
+        Parser(String text, boolean unbounded) {
             this.text = text;
+            this.unbounded = unbounded;
         }
 
         private boolean take(String token) {
             if (!text.startsWith(token, cursor))
                 return false;
             cursor += token.length();
-            if (++operations > MAX_OPERATIONS)
+            if (!unbounded && ++operations > MAX_OPERATIONS)
                 throw invalid("Coordinate expression is too complex");
             return true;
         }
 
         private void enter() {
-            if (++depth > MAX_DEPTH)
+            if (++depth > MAX_DEPTH && !unbounded)
                 throw invalid("Coordinate expression is nested too deeply");
         }
 
@@ -242,10 +429,12 @@ public final class CoordinateExpression {
         private Value product() {
             Value value = unary();
             while (true) {
-                if (take("*"))
+                if (text.startsWith("**", cursor))
+                    return value;
+                else if (take("*"))
                     value = value.multiply(unary());
                 else if (take("//"))
-                    value = new Value(value.divide(unary()).floor(), BigInteger.ONE);
+                    value = new Value(value.divide(unary()).floor(), BigInteger.ONE, unbounded);
                 else if (take("/"))
                     value = value.divide(unary());
                 else
@@ -268,7 +457,9 @@ public final class CoordinateExpression {
 
         private Value power() {
             Value value = tower();
-            return take("^") ? value.power(unary()) : value;
+            if (take("**") || take("^"))
+                return value.power(unary());
+            return value;
         }
 
         private Value tower() {
@@ -295,6 +486,12 @@ public final class CoordinateExpression {
         }
 
         private Value atom() {
+            if (take("sqrt"))
+                return singleArgumentFunction("sqrt");
+            if (take("cbrt"))
+                return singleArgumentFunction("cbrt");
+            if (take("root"))
+                return rootFunction();
             if (take("(")) {
                 Value value = expression();
                 if (!take(")"))
@@ -309,7 +506,38 @@ public final class CoordinateExpression {
             }
             if (start == cursor || text.substring(start, cursor).equals("."))
                 throw invalid("Expected number at " + start);
-            return decimal(new BigDecimal(text.substring(start, cursor)));
+            return decimal(new BigDecimal(text.substring(start, cursor)), unbounded);
+        }
+
+        private Value singleArgumentFunction(String name) {
+            enter();
+            try {
+                if (!take("("))
+                    throw invalid("Expected opening parenthesis after " + name);
+                Value argument = expression();
+                if (!take(")"))
+                    throw invalid("Expected closing parenthesis after " + name);
+                return name.equals("sqrt") ? argument.squareRoot() : argument.cubeRoot();
+            } finally {
+                depth--;
+            }
+        }
+
+        private Value rootFunction() {
+            enter();
+            try {
+                if (!take("("))
+                    throw invalid("Expected opening parenthesis after root");
+                Value degree = expression();
+                if (!take(","))
+                    throw invalid("Expected comma between root arguments");
+                Value radicand = expression();
+                if (!take(")"))
+                    throw invalid("Expected closing parenthesis after root");
+                return radicand.root(degree);
+            } finally {
+                depth--;
+            }
         }
 
         private static boolean digit(char c) {

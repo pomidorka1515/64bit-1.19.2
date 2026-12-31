@@ -321,6 +321,11 @@ public class GlStateManager {
         GL15.glBufferData(pTarget, pData, pUsage);
     }
 
+    public static void _glBufferData(int pTarget, long pSize, long pAddress, int pUsage) {
+        RenderSystem.assertOnRenderThreadOrInit();
+        GL15.nglBufferData(pTarget, pSize, pAddress, pUsage);
+    }
+
     public static void _glBufferData(int pTarget, long pSize, int pUsage) {
         RenderSystem.assertOnRenderThreadOrInit();
         GL15.glBufferData(pTarget, pSize, pUsage);

@@ -610,6 +610,11 @@ public class RenderSystem {
         GlStateManager._glBufferData(pTarget, pData, pUsage);
     }
 
+    public static void glBufferData(int pTarget, long pSize, long pAddress, int pUsage) {
+        assertOnRenderThreadOrInit();
+        GlStateManager._glBufferData(pTarget, pSize, pAddress, pUsage);
+    }
+
     public static void glDeleteBuffers(int pBuffer) {
         assertOnRenderThread();
         GlStateManager._glDeleteBuffers(pBuffer);

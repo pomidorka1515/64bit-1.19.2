@@ -10,8 +10,6 @@ import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
-import java.nio.ByteBuffer;
-
 import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
@@ -41,51 +39,51 @@ public class VertexBuffer implements AutoCloseable {
             RenderSystem.assertOnRenderThread();
 
             try {
-                BufferBuilder.DrawState bufferbuilder$drawstate = pBuffer.drawState();
-                this.format = this.uploadVertexBuffer(bufferbuilder$drawstate, pBuffer.vertexBuffer());
-                this.sequentialIndices = this.uploadIndexBuffer(bufferbuilder$drawstate, pBuffer.indexBuffer());
-                this.indexCount = bufferbuilder$drawstate.indexCount();
-                this.indexType = bufferbuilder$drawstate.indexType();
-                this.mode = bufferbuilder$drawstate.mode();
+                this.format = this.uploadVertexBuffer(pBuffer);
+                this.sequentialIndices = this.uploadIndexBuffer(pBuffer);
+                this.indexCount = pBuffer.indexCount();
+                this.indexType = pBuffer.indexType();
+                this.mode = pBuffer.mode();
             } finally {
                 pBuffer.release();
             }
         }
     }
 
-    private VertexFormat uploadVertexBuffer(BufferBuilder.DrawState pDrawState, ByteBuffer pBuffer) {
+    private VertexFormat uploadVertexBuffer(BufferBuilder.RenderedBuffer pBuffer) {
+        VertexFormat format = pBuffer.format();
         boolean flag = false;
-        if (!pDrawState.format().equals(this.format)) {
+        if (!format.equals(this.format)) {
             if (this.format != null) {
                 this.format.clearBufferState();
             }
 
             GlStateManager._glBindBuffer(34962, this.vertexBufferId);
-            pDrawState.format().setupBufferState();
+            format.setupBufferState();
             flag = true;
         }
 
-        if (!pDrawState.indexOnly()) {
+        if (!pBuffer.indexOnly()) {
             if (!flag) {
                 GlStateManager._glBindBuffer(34962, this.vertexBufferId);
             }
 
-            RenderSystem.glBufferData(34962, pBuffer, 35044);
+            RenderSystem.glBufferData(34962, (long) pBuffer.vertexBufferSize(), pBuffer.vertexBufferAddress(), 35044);
         }
 
-        return pDrawState.format();
+        return format;
     }
 
     @Nullable
-    private RenderSystem.AutoStorageIndexBuffer uploadIndexBuffer(BufferBuilder.DrawState pDrawState, ByteBuffer pBuffer) {
-        if (!pDrawState.sequentialIndex()) {
+    private RenderSystem.AutoStorageIndexBuffer uploadIndexBuffer(BufferBuilder.RenderedBuffer pBuffer) {
+        if (!pBuffer.sequentialIndex()) {
             GlStateManager._glBindBuffer(34963, this.indexBufferId);
-            RenderSystem.glBufferData(34963, pBuffer, 35044);
+            RenderSystem.glBufferData(34963, (long) pBuffer.indexBufferSize(), pBuffer.indexBufferAddress(), 35044);
             return null;
         } else {
-            RenderSystem.AutoStorageIndexBuffer rendersystem$autostorageindexbuffer = RenderSystem.getSequentialBuffer(pDrawState.mode());
-            if (rendersystem$autostorageindexbuffer != this.sequentialIndices || !rendersystem$autostorageindexbuffer.hasStorage(pDrawState.indexCount())) {
-                rendersystem$autostorageindexbuffer.bind(pDrawState.indexCount());
+            RenderSystem.AutoStorageIndexBuffer rendersystem$autostorageindexbuffer = RenderSystem.getSequentialBuffer(pBuffer.mode());
+            if (rendersystem$autostorageindexbuffer != this.sequentialIndices || !rendersystem$autostorageindexbuffer.hasStorage(pBuffer.indexCount())) {
+                rendersystem$autostorageindexbuffer.bind(pBuffer.indexCount());
             }
 
             return rendersystem$autostorageindexbuffer;

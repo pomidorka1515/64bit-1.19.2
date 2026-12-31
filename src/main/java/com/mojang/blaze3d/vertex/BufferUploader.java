@@ -53,7 +53,7 @@ public class BufferUploader {
             pBuffer.release();
             return null;
         } else {
-            VertexBuffer vertexbuffer = bindImmediateBuffer(pBuffer.drawState().format());
+            VertexBuffer vertexbuffer = bindImmediateBuffer(pBuffer.format());
             vertexbuffer.upload(pBuffer);
             return vertexbuffer;
         }

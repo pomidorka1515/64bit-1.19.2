@@ -1,7 +1,6 @@
 package com.mojang.blaze3d.vertex;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.primitives.Floats;
 import com.mojang.blaze3d.platform.MemoryTracker;
 import com.mojang.logging.LogUtils;
 import com.mojang.math.Matrix4f;
@@ -9,7 +8,7 @@ import com.mojang.math.Matrix3f;
 import com.mojang.math.Vector4f;
 
 import it.unimi.dsi.fastutil.ints.IntArrays;
-import it.unimi.dsi.fastutil.ints.IntConsumer;
+import it.unimi.dsi.fastutil.ints.IntComparator;
 
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.core.Vec3i;
@@ -17,13 +16,12 @@ import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
-import org.apache.commons.lang3.mutable.MutableInt;
 import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
-import java.nio.FloatBuffer;
+import java.util.Objects;
 
 import javax.annotation.Nullable;
 
@@ -44,10 +42,13 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
     private boolean fastFormat;
     private boolean fullFormat;
     private boolean building;
+    private boolean sortingEnabled;
+    private int sortingPointCount;
     @Nullable private float[] sortingPoints;
     @Nullable private float[] sortingDistances;
     @Nullable private int[] sortingIndices;
     @Nullable private int[] sortingSupport;
+    @Nullable private IntComparator sortingComparator;
     private float sortX = Float.NaN;
     private float sortY = Float.NaN;
     private float sortZ = Float.NaN;
@@ -92,14 +93,22 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
                 this.sortX = pSortX;
                 this.sortY = pSortY;
                 this.sortZ = pSortZ;
-                if (this.sortingPoints == null) {
-                    this.sortingPoints = this.makeQuadSortingPoints();
+                if (!this.sortingEnabled) {
+                    // Sorting has always captured the quads present at the first
+                    // sort-origin call, even if more vertices are appended later.
+                    this.sortingPointCount = this.vertices / this.mode.primitiveStride;
+                    this.sortingEnabled = true;
                 }
             }
         }
     }
 
     public BufferBuilder.SortState getSortState() {
+        if (this.sortingEnabled && this.sortingPoints == null) {
+            // Only persistent sort snapshots need centers on the Java heap.
+            // Immediate batches read the same centers from the vertex bytes.
+            this.sortingPoints = this.makeQuadSortingPoints();
+        }
         return new BufferBuilder.SortState(this.mode, this.vertices, this.sortingPoints, this.sortX, this.sortY, this.sortZ);
     }
 
@@ -112,6 +121,8 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
         this.sortX = pSortState.sortX;
         this.sortY = pSortState.sortY;
         this.sortZ = pSortState.sortZ;
+        this.sortingEnabled = pSortState.sortingPoints != null;
+        this.sortingPointCount = pSortState.sortingPoints == null ? 0 : pSortState.sortingPoints.length / 3;
         this.indexOnly = true;
     }
 
@@ -138,67 +149,41 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
         }
     }
 
-    private IntConsumer intConsumer(int p_231159_, VertexFormat.IndexType p_231160_) {
-        MutableInt mutableint = new MutableInt(p_231159_);
-        IntConsumer intconsumer;
-        switch (p_231160_) {
-            case BYTE:
-                intconsumer =
-                        p_231174_ -> {
-                            this.buffer.put(mutableint.getAndIncrement(), (byte) p_231174_);
-                        };
-                break;
-            case SHORT:
-                intconsumer =
-                        p_231167_ -> {
-                            this.buffer.putShort(mutableint.getAndAdd(2), (short) p_231167_);
-                        };
-                break;
-            case INT:
-                intconsumer =
-                        p_231163_ -> {
-                            this.buffer.putInt(mutableint.getAndAdd(4), p_231163_);
-                        };
-                break;
-            default:
-                throw new IncompatibleClassChangeError();
-        }
-
-        return intconsumer;
-    }
-
     private float[] makeQuadSortingPoints() {
-        FloatBuffer floatbuffer = this.buffer.asFloatBuffer();
-        int i = this.renderedBufferPointer / 4;
-        int j = this.format.getIntegerSize();
-        int k = j * this.mode.primitiveStride;
-        int l = this.vertices / this.mode.primitiveStride;
-        // Owned by the SortState snapshot; never reuse this as builder scratch.
-        float[] avector3f = new float[l * 3];
+        int start = this.renderedBufferPointer / Float.BYTES * Float.BYTES;
+        int vertexSize = this.format.getIntegerSize() * Float.BYTES;
+        int stride = vertexSize * this.mode.primitiveStride;
+        int secondVertex = vertexSize * 2;
+        int count = this.sortingPointCount;
+        int size = count * 3;
+        // SortState snapshots own these centers, so this array cannot be reused.
+        float[] points = new float[size];
 
-        for (int i1 = 0; i1 < l; ++i1) {
-            float f = floatbuffer.get(i + i1 * k + 0);
-            float f1 = floatbuffer.get(i + i1 * k + 1);
-            float f2 = floatbuffer.get(i + i1 * k + 2);
-            float f3 = floatbuffer.get(i + i1 * k + j * 2 + 0);
-            float f4 = floatbuffer.get(i + i1 * k + j * 2 + 1);
-            float f5 = floatbuffer.get(i + i1 * k + j * 2 + 2);
+        for (int i = 0; i < count; ++i) {
+            int offset = start + i * stride;
+            float f = this.buffer.getFloat(offset);
+            float f1 = this.buffer.getFloat(offset + 4);
+            float f2 = this.buffer.getFloat(offset + 8);
+            float f3 = this.buffer.getFloat(offset + secondVertex);
+            float f4 = this.buffer.getFloat(offset + secondVertex + 4);
+            float f5 = this.buffer.getFloat(offset + secondVertex + 8);
             float f6 = (f + f3) / 2.0F;
             float f7 = (f1 + f4) / 2.0F;
             float f8 = (f2 + f5) / 2.0F;
-            avector3f[i1 * 3] = f6;
-            avector3f[i1 * 3 + 1] = f7;
-            avector3f[i1 * 3 + 2] = f8;
+            points[i * 3] = f6;
+            points[i * 3 + 1] = f7;
+            points[i * 3 + 2] = f8;
         }
 
-        return avector3f;
+        return points;
     }
 
     private void putSortedQuadIndices(VertexFormat.IndexType pIndexType) {
-        int count = this.sortingPoints.length / 3;
-        float[] afloat;
-        int[] aint;
-        int[] support;
+        int count = this.sortingPoints == null ? this.sortingPointCount : this.sortingPoints.length / 3;
+        if (count == 0) {
+            return;
+        }
+
         if (count <= MAX_SORT_SCRATCH_QUADS) {
             if (this.sortingDistances == null || this.sortingDistances.length < count) {
                 int capacity = Integer.highestOneBit(Math.max(1, count) - 1) << 1;
@@ -207,45 +192,137 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
                 this.sortingIndices = new int[capacity];
                 this.sortingSupport = new int[capacity];
             }
-            afloat = this.sortingDistances;
-            aint = this.sortingIndices;
-            support = this.sortingSupport;
+            if (this.sortingComparator == null) {
+                // Capture the builder, not the current array: scratch may grow.
+                this.sortingComparator = (first, second) -> Float.compare(this.sortingDistances[second], this.sortingDistances[first]);
+            }
+            float[] distances = this.sortingDistances;
+            int[] indices = this.sortingIndices;
+            int[] support = this.sortingSupport;
+            for (int i = 0; i < count; i++) {
+                distances[i] = this.quadDistance(i);
+                indices[i] = i;
+                support[i] = i;
+            }
+
+            IntArrays.mergeSort(indices, 0, count, this.sortingComparator, support);
+            this.writeSortedQuadIndices(indices, count, pIndexType);
         } else {
-            // Unusually large batches must not permanently enlarge every builder.
-            afloat = new float[count];
-            aint = new int[count];
-            support = new int[count];
+            // Sort in the reserved index output area instead of allocating large
+            // per-builder scratch arrays for an unusually large translucent batch.
+            this.sortQuadIndicesInBuffer(count, pIndexType);
+        }
+    }
+
+    private float quadDistance(int pQuad) {
+        float x;
+        float y;
+        float z;
+        if (this.sortingPoints != null) {
+            x = this.sortingPoints[pQuad * 3] - this.sortX;
+            y = this.sortingPoints[pQuad * 3 + 1] - this.sortY;
+            z = this.sortingPoints[pQuad * 3 + 2] - this.sortZ;
+        } else {
+            int vertexSize = this.format.getIntegerSize() * Float.BYTES;
+            int offset = this.renderedBufferPointer / Float.BYTES * Float.BYTES + pQuad * vertexSize * this.mode.primitiveStride;
+            int opposite = offset + vertexSize * 2;
+            x = (this.buffer.getFloat(offset) + this.buffer.getFloat(opposite)) / 2.0F - this.sortX;
+            y = (this.buffer.getFloat(offset + 4) + this.buffer.getFloat(opposite + 4)) / 2.0F - this.sortY;
+            z = (this.buffer.getFloat(offset + 8) + this.buffer.getFloat(opposite + 8)) / 2.0F - this.sortZ;
+        }
+        return x * x + y * y + z * z;
+    }
+
+    private void writeSortedQuadIndices(int[] pIndices, int pCount, VertexFormat.IndexType pIndexType) {
+        int offset = this.nextElementByte;
+        int stride = this.mode.primitiveStride;
+        for (int i = 0; i < pCount; i++) {
+            int vertex = pIndices[i] * stride;
+            offset = this.putIndex(offset, vertex, pIndexType);
+            offset = this.putIndex(offset, vertex + 1, pIndexType);
+            offset = this.putIndex(offset, vertex + 2, pIndexType);
+            offset = this.putIndex(offset, vertex + 2, pIndexType);
+            offset = this.putIndex(offset, vertex + 3, pIndexType);
+            offset = this.putIndex(offset, vertex, pIndexType);
+        }
+    }
+
+    private void sortQuadIndicesInBuffer(int pCount, VertexFormat.IndexType pIndexType) {
+        int bytes = pIndexType.bytes;
+        int start = this.nextElementByte;
+        int source = start + pCount * Float.BYTES;
+        int destination = source + pCount * bytes;
+        for (int i = 0; i < pCount; i++) {
+            this.buffer.putFloat(start + i * Float.BYTES, this.quadDistance(i));
+            this.putIndex(source + i * bytes, i, pIndexType);
         }
 
-        for (int i = 0; i < count; i++) {
-            float f = this.sortingPoints[i * 3] - this.sortX;
-            float f1 = this.sortingPoints[i * 3 + 1] - this.sortY;
-            float f2 = this.sortingPoints[i * 3 + 2] - this.sortZ;
-            afloat[i] = f * f + f1 * f1 + f2 * f2;
-            // Merge sort alternates source/destination; both need fresh indices.
-            aint[i] = i;
-            support[i] = i;
+        // Distances plus two compact index arrays fit in the reserved triangle
+        // output: (4 + 2 * bytes) <= 6 * bytes. Cache each distance just once.
+        for (int width = 1; width < pCount; width *= 2) {
+            for (int from = 0; from < pCount; from += width * 2) {
+                int middle = Math.min(from + width, pCount);
+                int end = Math.min(from + width * 2, pCount);
+                int left = from;
+                int right = middle;
+                int output = from;
+                while (left < middle && right < end) {
+                    int leftIndex = this.getIndex(source + left * bytes, pIndexType);
+                    int rightIndex = this.getIndex(source + right * bytes, pIndexType);
+                    if (Float.compare(this.buffer.getFloat(start + leftIndex * Float.BYTES), this.buffer.getFloat(start + rightIndex * Float.BYTES)) >= 0) {
+                        this.putIndex(destination + output++ * bytes, leftIndex, pIndexType);
+                        left++;
+                    } else {
+                        this.putIndex(destination + output++ * bytes, rightIndex, pIndexType);
+                        right++;
+                    }
+                }
+                while (left < middle) {
+                    this.putIndex(destination + output++ * bytes, this.getIndex(source + left++ * bytes, pIndexType), pIndexType);
+                }
+                while (right < end) {
+                    this.putIndex(destination + output++ * bytes, this.getIndex(source + right++ * bytes, pIndexType), pIndexType);
+                }
+            }
+            int swap = source;
+            source = destination;
+            destination = swap;
         }
 
-        IntArrays.mergeSort(
-                aint,
-                0,
-                count,
-                (p_166784_, p_166785_) -> {
-                    return Floats.compare(afloat[p_166785_], afloat[p_166784_]);
-                },
-                support);
-        IntConsumer intconsumer = this.intConsumer(this.nextElementByte, pIndexType);
-
-        for (int index = 0; index < count; index++) {
-            int j = aint[index];
-            intconsumer.accept(j * this.mode.primitiveStride + 0);
-            intconsumer.accept(j * this.mode.primitiveStride + 1);
-            intconsumer.accept(j * this.mode.primitiveStride + 2);
-            intconsumer.accept(j * this.mode.primitiveStride + 2);
-            intconsumer.accept(j * this.mode.primitiveStride + 3);
-            intconsumer.accept(j * this.mode.primitiveStride + 0);
+        // Copy backwards to the start of the reserved output area, then expand
+        // backwards. This avoids a temporary array and keeps all unread indices.
+        for (int quad = pCount - 1; quad >= 0; quad--) {
+            this.putIndex(start + quad * bytes, this.getIndex(source + quad * bytes, pIndexType), pIndexType);
         }
+        int stride = this.mode.primitiveStride;
+        for (int quad = pCount - 1; quad >= 0; quad--) {
+            int vertex = this.getIndex(start + quad * bytes, pIndexType) * stride;
+            int output = start + quad * 6 * bytes;
+            this.putIndex(output + 5 * bytes, vertex, pIndexType);
+            this.putIndex(output + 4 * bytes, vertex + 3, pIndexType);
+            this.putIndex(output + 3 * bytes, vertex + 2, pIndexType);
+            this.putIndex(output + 2 * bytes, vertex + 2, pIndexType);
+            this.putIndex(output + bytes, vertex + 1, pIndexType);
+            this.putIndex(output, vertex, pIndexType);
+        }
+    }
+
+    private int getIndex(int pOffset, VertexFormat.IndexType pIndexType) {
+        return switch (pIndexType) {
+            case BYTE -> this.buffer.get(pOffset) & 255;
+            case SHORT -> this.buffer.getShort(pOffset) & 65535;
+            case INT -> this.buffer.getInt(pOffset);
+        };
+    }
+
+    private int putIndex(int pOffset, int pIndex, VertexFormat.IndexType pIndexType) {
+        switch (pIndexType) {
+            case BYTE -> this.buffer.put(pOffset, (byte) pIndex);
+            case SHORT -> this.buffer.putShort(pOffset, (short) pIndex);
+            case INT -> this.buffer.putInt(pOffset, pIndex);
+        }
+
+        return pOffset + pIndexType.bytes;
     }
 
     public boolean isCurrentBatchEmpty() {
@@ -284,7 +361,7 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
         VertexFormat.IndexType vertexformat$indextype = VertexFormat.IndexType.least(i);
         boolean flag;
         int k;
-        if (this.sortingPoints != null) {
+        if (this.sortingEnabled) {
             int l = Mth.roundToward(i * vertexformat$indextype.bytes, 4);
             this.ensureCapacity(l);
             this.putSortedQuadIndices(vertexformat$indextype);
@@ -299,8 +376,7 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
         int i1 = this.renderedBufferPointer;
         this.renderedBufferPointer += k;
         ++this.renderedBufferCount;
-        BufferBuilder.DrawState bufferbuilder$drawstate = new BufferBuilder.DrawState(this.format, this.vertices, i, this.mode, vertexformat$indextype, this.indexOnly, flag);
-        return new BufferBuilder.RenderedBuffer(i1, bufferbuilder$drawstate);
+        return new BufferBuilder.RenderedBuffer(i1, this.format, this.vertices, i, this.mode, vertexformat$indextype, this.indexOnly, flag);
     }
 
     private void reset() {
@@ -309,6 +385,8 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
         this.currentElement = null;
         this.elementIndex = 0;
         this.sortingPoints = null;
+        this.sortingEnabled = false;
+        this.sortingPointCount = 0;
         this.sortX = Float.NaN;
         this.sortY = Float.NaN;
         this.sortZ = Float.NaN;
@@ -574,32 +652,108 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
     @OnlyIn(Dist.CLIENT)
     public class RenderedBuffer {
         private final int pointer;
-        private final BufferBuilder.DrawState drawState;
+        private final VertexFormat format;
+        private final int vertexCount;
+        private final int indexCount;
+        private final VertexFormat.Mode mode;
+        private final VertexFormat.IndexType indexType;
+        private final boolean indexOnly;
+        private final boolean sequentialIndex;
+        @Nullable private BufferBuilder.DrawState drawState;
         private boolean released;
 
-        RenderedBuffer(int p_231194_, BufferBuilder.DrawState p_231195_) {
-            this.pointer = p_231194_;
-            this.drawState = p_231195_;
+        RenderedBuffer(int pPointer, VertexFormat pFormat, int pVertexCount, int pIndexCount, VertexFormat.Mode pMode, VertexFormat.IndexType pIndexType, boolean pIndexOnly, boolean pSequentialIndex) {
+            this.pointer = pPointer;
+            this.format = pFormat;
+            this.vertexCount = pVertexCount;
+            this.indexCount = pIndexCount;
+            this.mode = pMode;
+            this.indexType = pIndexType;
+            this.indexOnly = pIndexOnly;
+            this.sequentialIndex = pSequentialIndex;
+        }
+
+        RenderedBuffer(int pPointer, BufferBuilder.DrawState pDrawState) {
+            this(pPointer, pDrawState.format, pDrawState.vertexCount, pDrawState.indexCount, pDrawState.mode, pDrawState.indexType, pDrawState.indexOnly, pDrawState.sequentialIndex);
+            this.drawState = pDrawState;
+        }
+
+        int vertexBufferSize() {
+            return this.vertexCount * this.format.getVertexSize();
+        }
+
+        long vertexBufferAddress() {
+            // Resolve the backing address at upload time: another retained batch
+            // may have caused the builder's native buffer to be reallocated.
+            Objects.checkFromIndexSize(this.pointer, this.vertexBufferSize(), BufferBuilder.this.buffer.limit());
+            return MemoryUtil.memAddress0(BufferBuilder.this.buffer) + this.pointer;
+        }
+
+        long indexBufferAddress() {
+            int offset = this.pointer + this.indexBufferStart();
+            Objects.checkFromIndexSize(offset, this.indexBufferSize(), BufferBuilder.this.buffer.limit());
+            return MemoryUtil.memAddress0(BufferBuilder.this.buffer) + offset;
+        }
+
+        private int indexBufferStart() {
+            return this.indexOnly ? 0 : this.vertexBufferSize();
+        }
+
+        int indexBufferSize() {
+            return this.sequentialIndex ? 0 : this.indexCount * this.indexType.bytes;
+        }
+
+        private int indexBufferEnd() {
+            return this.indexBufferStart() + this.indexBufferSize();
         }
 
         public ByteBuffer vertexBuffer() {
-            int i = this.pointer + this.drawState.vertexBufferStart();
-            int j = this.pointer + this.drawState.vertexBufferEnd();
+            int i = this.pointer;
+            int j = this.pointer + this.vertexBufferSize();
             return BufferBuilder.this.bufferSlice(i, j);
         }
 
         public ByteBuffer indexBuffer() {
-            int i = this.pointer + this.drawState.indexBufferStart();
-            int j = this.pointer + this.drawState.indexBufferEnd();
+            int i = this.pointer + this.indexBufferStart();
+            int j = this.pointer + this.indexBufferEnd();
             return BufferBuilder.this.bufferSlice(i, j);
         }
 
         public BufferBuilder.DrawState drawState() {
+            if (this.drawState == null) {
+                // Preserve the public immutable snapshot without constructing it
+                // for normal uploads, which read this handle's metadata directly.
+                this.drawState = new BufferBuilder.DrawState(this.format, this.vertexCount, this.indexCount, this.mode, this.indexType, this.indexOnly, this.sequentialIndex);
+            }
             return this.drawState;
         }
 
+        VertexFormat format() {
+            return this.format;
+        }
+
+        int indexCount() {
+            return this.indexCount;
+        }
+
+        VertexFormat.Mode mode() {
+            return this.mode;
+        }
+
+        VertexFormat.IndexType indexType() {
+            return this.indexType;
+        }
+
+        boolean indexOnly() {
+            return this.indexOnly;
+        }
+
+        boolean sequentialIndex() {
+            return this.sequentialIndex;
+        }
+
         public boolean isEmpty() {
-            return this.drawState.vertexCount == 0;
+            return this.vertexCount == 0;
         }
 
         public void release() {

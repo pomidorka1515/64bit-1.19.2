@@ -111,6 +111,52 @@ class BufferBuilderSortTest {
     }
 
     @Test
+    void sortingWithoutSortStateDoesNotMaterializeQuadCenters() throws Exception {
+        try (Builder owner = new Builder()) {
+            for (int count : new int[] {0, 1, 3, 7, 8, 15, 16, 42, 43, 255, 1024, 10922, 10923, 16384, 16385, 32769, 3}) {
+                float[][] vertices = vertices(count, 18);
+                emit(owner.builder, vertices);
+                owner.builder.setQuadSortOrigin(3, -2, 1);
+                assertNull(field("sortingPoints").get(owner.builder));
+
+                BufferBuilder.RenderedBuffer batch = owner.builder.end();
+                assertArrayEquals(referenceIndices(centers(vertices), new float[] {3, -2, 1}, batch.drawState().indexType()), bytes(batch.indexBuffer()), "quad count " + count);
+                batch.release();
+            }
+        }
+    }
+
+    @Test
+    void largeInBufferSortRetainsStableTiesAndNonfiniteOrdering() {
+        float[] values = {0, -0.0F, 1, -1, Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY, Float.MAX_VALUE};
+        try (Builder owner = new Builder()) {
+            float[][] vertices = vertices(16385, 0);
+            for (int i = 0; i < vertices.length; i++) {
+                vertices[i][0] = values[i / 4 % values.length];
+                vertices[i][1] = values[i / 32 % values.length];
+            }
+            emit(owner.builder, vertices);
+            owner.builder.setQuadSortOrigin(0, 0, 0);
+            BufferBuilder.RenderedBuffer batch = owner.builder.end();
+            assertArrayEquals(referenceIndices(centers(vertices), new float[] {0, 0, 0}, batch.drawState().indexType()), bytes(batch.indexBuffer()));
+            batch.release();
+        }
+    }
+
+    @Test
+    void earlySortOriginRetainsCapturedQuadCount() {
+        try (Builder owner = new Builder()) {
+            emit(owner.builder, vertices(1, 0));
+            owner.builder.setQuadSortOrigin(0, 0, 0);
+            for (float[] vertex : vertices(1, 1)) owner.builder.vertex(vertex[0], vertex[1], vertex[2]).endVertex();
+            owner.builder.setQuadSortOrigin(1, 2, 3);
+            BufferBuilder.SortState state = owner.builder.getSortState();
+            assertEquals(3, state.sortingPoints.length);
+            owner.builder.end().release();
+        }
+    }
+
+    @Test
     void scratchIsBoundedAndNeverOwnedBySortState() throws Exception {
         try (Builder owner = new Builder();
                 Builder other = new Builder()) {

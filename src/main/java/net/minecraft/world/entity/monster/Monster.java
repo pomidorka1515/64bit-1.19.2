@@ -24,6 +24,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.Level;
 
 import java.util.function.Predicate;
 
@@ -79,10 +80,10 @@ public abstract class Monster extends PathfinderMob implements Enemy {
     }
 
     public static boolean isDarkEnoughToSpawn(ServerLevelAccessor pLevel, BlockPos pPos, RandomSource pRandom) {
-        if (pLevel.getBrightness(LightLayer.SKY, pPos) > pRandom.nextInt(32)) {
+        DimensionType dimensiontype = pLevel.dimensionType();
+        if (dimensiontype.hasSkyLight() && pLevel.getBrightness(LightLayer.SKY, pPos) > pRandom.nextInt(32)) {
             return false;
         } else {
-            DimensionType dimensiontype = pLevel.dimensionType();
             int i = dimensiontype.monsterSpawnBlockLightLimit();
             if (i < 15 && pLevel.getBrightness(LightLayer.BLOCK, pPos) > i) {
                 return false;
@@ -94,7 +95,10 @@ public abstract class Monster extends PathfinderMob implements Enemy {
     }
 
     public static boolean checkMonsterSpawnRules(EntityType<? extends Monster> pType, ServerLevelAccessor pLevel, MobSpawnType pSpawnType, BlockPos pPos, RandomSource pRandom) {
-        return pLevel.getDifficulty() != Difficulty.PEACEFUL && isDarkEnoughToSpawn(pLevel, pPos, pRandom) && checkMobSpawnRules(pType, pLevel, pSpawnType, pPos, pRandom);
+        return pLevel.getDifficulty() != Difficulty.PEACEFUL
+                && (!pLevel.getLevel().dimension().equals(Level.END) || pType == EntityType.ENDERMAN)
+                && isDarkEnoughToSpawn(pLevel, pPos, pRandom)
+                && checkMobSpawnRules(pType, pLevel, pSpawnType, pPos, pRandom);
     }
 
     public static boolean checkAnyLightMonsterSpawnRules(EntityType<? extends Monster> pType, LevelAccessor pLevel, MobSpawnType pSpawnType, BlockPos pPos, RandomSource pRandom) {

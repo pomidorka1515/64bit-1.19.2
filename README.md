@@ -132,10 +132,22 @@ vanilla's `int` positions and `double` physics couldn't be patched in one spot. 
 
 ## source
 
+the build uses Gradle **9.9.4** and ForgeGradle **7.0.42**. install JDK **17**
+for compiling/running Minecraft and JDK **25** for ForgeGradle's Mavenizer tool.
+Gradle itself can run on JDK 17 or newer. if either JDK is outside Gradle's usual
+search locations, list both installation directories in
+`org.gradle.java.installations.paths` in `~/.gradle/gradle.properties`.
+
+the checked-in Java sources are compiled directly. there is no MCP patcher,
+decompilation, vanilla source regeneration or reobfuscation step. ForgeGradle
+generates dependency-only metadata and a resource-only client archive; vanilla
+classes are not used as a fallback. first-time builds need internet access for
+the tool and dependencies.
+
 ### termux
-use native OpenJDK 17 (no root or proot needed, doesnt require glibc):
+use native OpenJDK 17 and 25 (no root or proot needed, doesnt require glibc).
+with both installed, point Gradle at both installations, then:
 ```sh
-pkg update && pkg install openjdk-17
 ln -s "$PREFIX/lib/jvm/java-17-openjdk" "$HOME/jdk17"
 ./gradlew compileJava test
 ```
@@ -145,18 +157,25 @@ it also disables gradle's incompatible linux native services and file watching,
 and limits gradle to two workers and a 1536 MiB heap.
 an explicit `JAVA_HOME` still takes precedence. 
 compilation and tests do not require client assets or the `setup` / `runclient` tasks.
+the Mavenizer tool still requires a discoverable JDK 25.
+
+for development client runs, use `./gradlew setup -PassetsDir=/path/to/launcher/assets`
+to copy assets from an installed vanilla 1.19.2 instance, then `./gradlew runclient`.
+`setup` never rewrites sources. if `run/assets` is already populated, the assets
+argument can be omitted. the optional `applyParchmentNames` task now takes
+`-PmappingsArchive=/path/to/mappings.zip` (an existing Librarian ZIP with `params.csv`).
 
 `./gradlew test` runs the default suite. the slow full-height worldgen generation/reload matrix is separate: `./gradlew worldgenMatrixTest`. final automated acceptance requires both tasks and `bash tools/check_1088bit_invariants.sh --strict`; passing them does not replace live client/server acceptance.
 
 ### building the client and dedicated server
 
-with java 17 installed:
+with JDK 17 and 25 installed as described above (the resulting jars run on Java 17):
 
 ```bash
 ./gradlew jar
 ```
 
-both artifacts come out of `src/main/`:
+both artifacts come out of `build/libs/`:
 
 - `build/libs/dev.jar` — the client jar for the launcher steps above
 - `build/libs/dev-server.jar` — a standalone dedicated server, runtime libraries and vanilla data resources included

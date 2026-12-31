@@ -1,4 +1,8 @@
-rootProject.name = 'mcp-reborn'
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        maven { url = 'https://maven.minecraftforge.net' }
+    }
+}
 
-include ':mcp'
-project(":mcp").projectDir = file("projects/mcp")
+rootProject.name = 'mcp-reborn'

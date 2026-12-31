@@ -15,6 +15,7 @@ import net.minecraft.core.Int1088Scratch;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.levelgen.ContextCoordinates;
 
 import java.util.List;
 
@@ -74,6 +75,69 @@ public class NormalNoise {
 
     public double maxValue() {
         return this.maxValue;
+    }
+
+    public static boolean usePreparedColumn() {
+        // Debug capture also displays the original unsplit lossy intermediates.
+        return !ImprovedNoise.isCapturingDebug();
+    }
+
+    /** Seed-bound vertical routing; the lossy path retains the two successive multiplications. */
+    public final class VerticalSamples {
+        private final PerlinNoise.VerticalSamples firstSamples, secondSamples;
+
+        public VerticalSamples(int firstY, int step, int count, double yScale, boolean precise, GeneratorConfig config) {
+            this(firstY, step, count, yScale, 0.0D, precise, config);
+        }
+
+        public VerticalSamples(int firstY, int step, int count, double yScale, double divisor, boolean precise, GeneratorConfig config) {
+            double[] y = new double[count];
+            double[] secondY = new double[count];
+            for (int i = 0; i < count; ++i) {
+                y[i] = divisor == 0.0D ? (double) (firstY + i * step) * yScale : (double) (firstY + i * step) / divisor;
+                secondY[i] = y[i] * INPUT_FACTOR;
+            }
+            firstSamples = first.new VerticalSamples(firstY, step, count, yScale, y, precise, config);
+            secondSamples = second.new VerticalSamples(firstY, step, count, yScale * INPUT_FACTOR, secondY, precise, config);
+        }
+    }
+
+    /** Horizontal octave routing is reused at every Y in this column. */
+    public final class Column {
+        private final PerlinNoise.Column firstColumn = first.new Column();
+        private final PerlinNoise.Column secondColumn = second.new Column();
+
+        public void prepare(Int1088 x, Int1088 z, double xzScale, boolean precise, GeneratorConfig config) {
+            double lossyX = precise ? 0.0D : scaledLossy(x, xzScale);
+            double lossyZ = precise ? 0.0D : scaledLossy(z, xzScale);
+            prepare(x, z, xzScale, lossyX, lossyZ, precise, config);
+        }
+
+        /** Weird-scaled samplers divide the absolute double instead of multiplying by its reciprocal. */
+        public void prepareDivided(Int1088 x, Int1088 z, double divisor, boolean precise, GeneratorConfig config) {
+            prepare(x, z, 1.0D / divisor, precise ? 0.0D : WorldgenCoordinate.toDouble(x) / divisor,
+                    precise ? 0.0D : WorldgenCoordinate.toDouble(z) / divisor, precise, config);
+        }
+
+        private void prepare(Int1088 x, Int1088 z, double scale, double lossyX, double lossyZ, boolean precise, GeneratorConfig config) {
+            firstColumn.prepare(x, z, scale, lossyX, lossyZ, precise, config);
+            secondColumn.prepare(x, z, scale * INPUT_FACTOR, lossyX * INPUT_FACTOR, lossyZ * INPUT_FACTOR, precise, config);
+        }
+
+        public double sample(VerticalSamples heights, int layer) {
+            NoiseSampling.ExtrapolationCapture capture = NoiseSampling.activeCapture();
+            return (firstColumn.sample(heights.firstSamples, layer, capture) + secondColumn.sample(heights.secondSamples, layer, capture)) * valueFactor;
+        }
+
+        public void observe(VerticalSamples heights, int layer) {
+            NoiseSampling.ExtrapolationCapture capture = NoiseSampling.activeCapture();
+            firstColumn.observe(heights.firstSamples, layer, capture);
+            secondColumn.observe(heights.secondSamples, layer, capture);
+        }
+    }
+
+    private static double scaledLossy(Int1088 coordinate, double scale) {
+        return coordinate.fitsLong() ? FarlandsMode.scaledNoiseCoordinate(coordinate.lowLimb(), scale) : ContextCoordinates.scaled(coordinate, scale, 0.0D);
     }
 
     private static double expectedDeviation(int pOctaves) {

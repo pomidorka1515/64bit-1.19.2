@@ -266,6 +266,130 @@ public class PerlinNoise {
         return this.noiseLevels[this.noiseLevels.length - 1 - pOctave];
     }
 
+    /** A seed-bound horizontal column sampler for a fixed set of vertical samples. */
+    final class Column {
+        private final Octave[] octaves = new Octave[noiseLevels.length];
+        private final PreciseNoiseCoordinate.Split horizontal = new PreciseNoiseCoordinate.Split();
+
+        Column() {
+            for (int i = 0; i < octaves.length; ++i) {
+                ImprovedNoise noise = noiseLevels[i];
+                octaves[i] = new Octave(noise, firstOctave + i, amplitudes.getDouble(i), lowestFreqValueFactor / Math.scalb(1.0D, i));
+            }
+        }
+
+        void prepare(Int1088 x, Int1088 z, double scale, double lossyX, double lossyZ, boolean precise, GeneratorConfig config) {
+            for (Octave octave : octaves) {
+                if (octave.noise == null || octave.amplitude == 0.0D) continue;
+                prepareAxis(x, scale, lossyX, octave, octave.noise.xo, config, precise);
+                octave.xLattice = horizontal.lattice;
+                octave.x0 = horizontal.vertex0;
+                octave.x1 = horizontal.vertex1;
+                octave.fx = horizontal.fraction;
+                prepareAxis(z, scale, lossyZ, octave, octave.noise.zo, config, precise);
+                octave.z0 = horizontal.vertex0;
+                octave.z1 = horizontal.vertex1;
+                octave.fz = horizontal.fraction;
+            }
+        }
+
+        private void prepareAxis(Int1088 coordinate, double scale, double lossy, Octave octave, double offset, GeneratorConfig config, boolean precise) {
+            if (precise) {
+                WorldgenCoordinate.scale(coordinate, scale, octave.octave, horizontal);
+                NoiseSampling.route(horizontal, offset, config);
+                horizontal.computeVertices();
+            } else {
+                double value = lossy * Math.scalb(1.0D, octave.octave) + offset;
+                if (config.mode() == GeneratorMode.PATCHED) value = ImprovedNoise.patchedCoordinate(value);
+                horizontal.lattice = FarlandsMode.floor(value, config.mode().uses32BitArithmetic());
+                horizontal.fraction = value - (double) horizontal.lattice;
+                horizontal.vertex0 = horizontal.lattice;
+                horizontal.vertex1 = horizontal.lattice + 1;
+            }
+        }
+
+        double sample(VerticalSamples heights, int layer, NoiseSampling.ExtrapolationCapture capture) {
+            int row = layer * octaves.length;
+            double result = 0.0D;
+            for (int i = 0; i < octaves.length; ++i) {
+                Octave octave = octaves[i];
+                if (octave.noise == null || octave.amplitude == 0.0D) continue;
+                int index = row + i;
+                double fy = heights.fraction[index];
+                if (capture != null && !capture.extrapolated()) capture.observe(octave.fx, fy, octave.fz);
+                result += octave.amplitude * octave.noise.sampleColumn(
+                                octave.xLattice,
+                                octave.x0,
+                                octave.x1,
+                                octave.fx,
+                                heights.lattice[index],
+                                fy,
+                                fy - 0.0D,
+                                octave.z0,
+                                octave.z1,
+                                octave.fz)
+                        * octave.valueFactor;
+            }
+            return result;
+        }
+
+        void observe(VerticalSamples heights, int layer, NoiseSampling.ExtrapolationCapture capture) {
+            if (capture == null || capture.extrapolated()) return;
+            int row = layer * octaves.length;
+            for (int i = 0; i < octaves.length; ++i) {
+                Octave octave = octaves[i];
+                if (octave.noise != null) capture.observe(octave.fx, heights.fraction[row + i], octave.fz);
+            }
+        }
+
+        private static final class Octave {
+            final ImprovedNoise noise;
+            final int octave;
+            final double amplitude, valueFactor;
+            long xLattice, x0, x1, z0, z1;
+            double fx, fz;
+
+            Octave(ImprovedNoise noise, int octave, double amplitude, double valueFactor) {
+                this.noise = noise;
+                this.octave = octave;
+                this.amplitude = amplitude;
+                this.valueFactor = valueFactor;
+            }
+        }
+    }
+
+    /** Immutable routed vertical positions for NormalNoise's unsmeared octaves. */
+    final class VerticalSamples {
+        private final long[] lattice;
+        private final double[] fraction;
+
+        VerticalSamples(int firstY, int step, int count, double yScale, double[] lossyY, boolean precise, GeneratorConfig config) {
+            this.lattice = new long[count * noiseLevels.length];
+            this.fraction = new double[lattice.length];
+            PreciseNoiseCoordinate.Split axis = new PreciseNoiseCoordinate.Split();
+            for (int row = 0; row < count; ++row) {
+                int y = firstY + row * step;
+                for (int i = 0; i < noiseLevels.length; ++i) {
+                    ImprovedNoise noise = noiseLevels[i];
+                    if (noise == null || amplitudes.getDouble(i) == 0.0D) continue;
+                    int octave = firstOctave + i;
+                    if (precise) {
+                        WorldgenCoordinate.scale((long) y, yScale, octave, axis);
+                        NoiseSampling.route(axis, noise.yo, config);
+                    } else {
+                        double value = lossyY[row] * Math.scalb(1.0D, octave) + noise.yo;
+                        if (config.mode() == GeneratorMode.PATCHED) value = ImprovedNoise.patchedCoordinate(value);
+                        axis.lattice = FarlandsMode.floor(value, config.mode().uses32BitArithmetic());
+                        axis.fraction = value - (double) axis.lattice;
+                    }
+                    int index = row * noiseLevels.length + i;
+                    lattice[index] = axis.lattice;
+                    fraction[index] = axis.fraction;
+                }
+            }
+        }
+    }
+
     public static double wrap(double pValue) {
         return pValue;
     }

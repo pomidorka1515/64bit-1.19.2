@@ -242,6 +242,7 @@ tasks.register('worldgenMatrixTest', Test) {
     description = 'Runs the slow full-width worldgen generation/reload matrix'
     testClassesDirs = sourceSets.test.output.classesDirs
     classpath = sourceSets.test.runtimeClasspath
+    maxParallelForks = 1
     useJUnitPlatform {
         includeTags 'worldgen-matrix'
     }

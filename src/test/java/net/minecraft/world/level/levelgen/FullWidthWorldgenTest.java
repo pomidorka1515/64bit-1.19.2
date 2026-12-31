@@ -45,12 +45,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 import org.junit.jupiter.api.io.TempDir;
 
+@Tag("worldgen-matrix")
 class FullWidthWorldgenTest {
     @TempDir
     Path directory;
 
     @TestFactory
-    @Tag("worldgen-matrix")
     Stream<DynamicTest> generatedChunksReloadAndRegenerateAcrossTheFullMatrix() {
         List<BigInteger[]> addresses = new ArrayList<>();
         addresses.add(new BigInteger[] {BigInteger.ZERO, BigInteger.ZERO});

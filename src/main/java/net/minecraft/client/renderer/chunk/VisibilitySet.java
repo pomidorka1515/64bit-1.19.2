@@ -49,6 +49,10 @@ public class VisibilitySet {
         return (this.data & 1L << (pFace.ordinal() + pOtherFace.ordinal() * FACINGS)) != 0;
     }
 
+    boolean visibleFromAny(int pFaceMask, Direction pOtherFace) {
+        return ((this.data >>> (pOtherFace.ordinal() * FACINGS)) & pFaceMask) != 0;
+    }
+
     public String toString() {
         StringBuilder stringbuilder = new StringBuilder();
         stringbuilder.append(' ');

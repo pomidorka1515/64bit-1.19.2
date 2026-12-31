@@ -10,9 +10,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
-import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
-import it.unimi.dsi.fastutil.objects.ReferenceArraySet;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -26,8 +24,6 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.PriorityBlockingQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.Util;
@@ -298,17 +294,41 @@ public class ChunkRenderDispatcher {
                         return false;
                     }
                 };
-        final Set<RenderType> hasBlocks = new ObjectArraySet<>(RenderType.chunkBufferLayers().size());
-        final List<BlockEntity> renderableBlockEntities = Lists.newArrayList();
-        VisibilitySet visibilitySet = new VisibilitySet();
+        private final int renderLayerMask;
+        final List<BlockEntity> renderableBlockEntities;
+        final VisibilitySet visibilitySet;
         @Nullable BufferBuilder.SortState transparencyState;
 
+        public CompiledChunk() {
+            this(new VisibilitySet(), Lists.newArrayList(), null, 0);
+        }
+
+        private CompiledChunk(VisibilitySet pVisibilitySet, List<BlockEntity> pRenderableBlockEntities, @Nullable BufferBuilder.SortState pTransparencyState, int pRenderLayerMask) {
+            this.visibilitySet = pVisibilitySet;
+            this.renderableBlockEntities = pRenderableBlockEntities;
+            this.transparencyState = pTransparencyState;
+            this.renderLayerMask = pRenderLayerMask;
+        }
+
         public boolean hasNoRenderableLayers() {
-            return this.hasBlocks.isEmpty();
+            return this.renderLayerMask == 0;
         }
 
         public boolean isEmpty(RenderType pRenderType) {
-            return !this.hasBlocks.contains(pRenderType);
+            return !this.hasRenderLayer(layerBit(pRenderType));
+        }
+
+        public boolean hasRenderLayer(int pLayerBit) {
+            return pLayerBit != 0 && (this.renderLayerMask & pLayerBit) != 0;
+        }
+
+        public static int layerBit(RenderType pRenderType) {
+            if (pRenderType == RenderType.solid()) return 1;
+            if (pRenderType == RenderType.cutoutMipped()) return 2;
+            if (pRenderType == RenderType.cutout()) return 4;
+            if (pRenderType == RenderType.translucent()) return 8;
+            if (pRenderType == RenderType.tripwire()) return 16;
+            return 0;
         }
 
         public List<BlockEntity> getRenderableBlockEntities() {
@@ -318,27 +338,22 @@ public class ChunkRenderDispatcher {
         public boolean facesCanSeeEachother(Direction pFace, Direction pOtherFace) {
             return this.visibilitySet.visibilityBetween(pFace, pOtherFace);
         }
+
+        public boolean facesCanSeeAny(int pFaceMask, Direction pOtherFace) {
+            return this.visibilitySet.visibleFromAny(pFaceMask, pOtherFace);
+        }
     }
 
     @OnlyIn(Dist.CLIENT)
     public class RenderChunk {
         public static final int SIZE = 16;
         public final int index;
-        public final AtomicReference<ChunkRenderDispatcher.CompiledChunk> compiled = new AtomicReference<>(ChunkRenderDispatcher.CompiledChunk.UNCOMPILED);
+        public volatile ChunkRenderDispatcher.CompiledChunk compiled = ChunkRenderDispatcher.CompiledChunk.UNCOMPILED;
         final AtomicInteger initialCompilationCancelCount = new AtomicInteger(0);
         @Nullable private ChunkRenderDispatcher.RenderChunk.RebuildTask lastRebuildTask;
         @Nullable private ChunkRenderDispatcher.RenderChunk.ResortTransparencyTask lastResortTransparencyTask;
         private final Set<BlockEntity> globalBlockEntities = Sets.newHashSet();
-        private final Map<RenderType, VertexBuffer> buffers =
-                RenderType.chunkBufferLayers().stream()
-                        .collect(
-                                Collectors.toMap(
-                                        p_112837_ -> {
-                                            return p_112837_;
-                                        },
-                                        p_112834_ -> {
-                                            return new VertexBuffer();
-                                        }));
+        private final VertexBuffer[] buffers = new VertexBuffer[RenderType.chunkBufferLayers().size()];
         private AABB bb;
         private boolean dirty = true;
         // Origins change only when the view ring is repositioned. Keep a stable
@@ -361,6 +376,9 @@ public class ChunkRenderDispatcher {
 
         public RenderChunk(int p_202436_, Int1088 p_202437_, int p_202438_, Int1088 p_202439_) {
             this.index = p_202436_;
+            for (int i = 0; i < this.buffers.length; ++i) {
+                this.buffers[i] = new VertexBuffer();
+            }
             this.setOrigin(p_202437_, p_202438_, p_202439_);
         }
 
@@ -390,7 +408,8 @@ public class ChunkRenderDispatcher {
         }
 
         public VertexBuffer getBuffer(RenderType pRenderType) {
-            return this.buffers.get(pRenderType);
+            int layerBit = ChunkRenderDispatcher.CompiledChunk.layerBit(pRenderType);
+            return layerBit == 0 ? null : this.buffers[Integer.numberOfTrailingZeros(layerBit)];
         }
 
         public void setOrigin(long pX, int pY, long pZ) {
@@ -421,18 +440,20 @@ public class ChunkRenderDispatcher {
         }
 
         public ChunkRenderDispatcher.CompiledChunk getCompiledChunk() {
-            return this.compiled.get();
+            return this.compiled;
         }
 
         private void reset() {
             this.cancelTasks();
-            this.compiled.set(ChunkRenderDispatcher.CompiledChunk.UNCOMPILED);
+            this.compiled = ChunkRenderDispatcher.CompiledChunk.UNCOMPILED;
             this.dirty = true;
         }
 
         public void releaseBuffers() {
             this.reset();
-            this.buffers.values().forEach(VertexBuffer::close);
+            for (VertexBuffer buffer : this.buffers) {
+                buffer.close();
+            }
         }
 
         public BlockPos getOrigin() {
@@ -468,7 +489,7 @@ public class ChunkRenderDispatcher {
                 this.lastResortTransparencyTask.cancel();
             }
 
-            if (!chunkrenderdispatcher$compiledchunk.hasBlocks.contains(pType)) {
+            if (chunkrenderdispatcher$compiledchunk.isEmpty(pType)) {
                 return false;
             } else {
                 this.lastResortTransparencyTask = new ChunkRenderDispatcher.RenderChunk.ResortTransparencyTask(this.getDistToPlayerSqr(), chunkrenderdispatcher$compiledchunk);
@@ -498,7 +519,7 @@ public class ChunkRenderDispatcher {
             BlockPos blockpos = this.origin.immutable();
             int i = 1;
             RenderChunkRegion renderchunkregion = p_200438_.createRegion(ChunkRenderDispatcher.this.level, blockpos.offset(-1, -1, -1), blockpos.offset(16, 16, 16), 1);
-            boolean flag1 = this.compiled.get() == ChunkRenderDispatcher.CompiledChunk.UNCOMPILED;
+            boolean flag1 = this.compiled == ChunkRenderDispatcher.CompiledChunk.UNCOMPILED;
             if (flag1 && flag) {
                 this.initialCompilationCancelCount.incrementAndGet();
             }
@@ -584,15 +605,18 @@ public class ChunkRenderDispatcher {
                         chunkrenderdispatcher$renderchunk$rebuildtask$compileresults.renderedLayers.values().forEach(BufferBuilder.RenderedBuffer::release);
                         return CompletableFuture.completedFuture(ChunkRenderDispatcher.ChunkTaskResult.CANCELLED);
                     } else {
-                        ChunkRenderDispatcher.CompiledChunk chunkrenderdispatcher$compiledchunk = new ChunkRenderDispatcher.CompiledChunk();
-                        chunkrenderdispatcher$compiledchunk.visibilitySet = chunkrenderdispatcher$renderchunk$rebuildtask$compileresults.visibilitySet;
-                        chunkrenderdispatcher$compiledchunk.renderableBlockEntities.addAll(chunkrenderdispatcher$renderchunk$rebuildtask$compileresults.blockEntities);
-                        chunkrenderdispatcher$compiledchunk.transparencyState = chunkrenderdispatcher$renderchunk$rebuildtask$compileresults.transparencyState;
-                        List<CompletableFuture<Void>> list = Lists.newArrayList();
-                        chunkrenderdispatcher$renderchunk$rebuildtask$compileresults.renderedLayers.forEach((p_234482_, p_234483_) -> {
-                            list.add(ChunkRenderDispatcher.this.uploadChunkLayer(p_234483_, RenderChunk.this.getBuffer(p_234482_)));
-                            chunkrenderdispatcher$compiledchunk.hasBlocks.add(p_234482_);
-                        });
+                        List<CompletableFuture<Void>> list = Lists.newArrayListWithExpectedSize(chunkrenderdispatcher$renderchunk$rebuildtask$compileresults.renderedLayers.size());
+                        int renderLayerMask = 0;
+                        for (Map.Entry<RenderType, BufferBuilder.RenderedBuffer> entry : chunkrenderdispatcher$renderchunk$rebuildtask$compileresults.renderedLayers.entrySet()) {
+                            RenderType renderType = entry.getKey();
+                            list.add(ChunkRenderDispatcher.this.uploadChunkLayer(entry.getValue(), RenderChunk.this.getBuffer(renderType)));
+                            renderLayerMask |= ChunkRenderDispatcher.CompiledChunk.layerBit(renderType);
+                        }
+                        ChunkRenderDispatcher.CompiledChunk chunkrenderdispatcher$compiledchunk = new ChunkRenderDispatcher.CompiledChunk(
+                                chunkrenderdispatcher$renderchunk$rebuildtask$compileresults.visibilitySet,
+                                chunkrenderdispatcher$renderchunk$rebuildtask$compileresults.blockEntities,
+                                chunkrenderdispatcher$renderchunk$rebuildtask$compileresults.transparencyState,
+                                renderLayerMask);
                         return Util.sequenceFailFast(list)
                                 .handle((p_234474_, p_234475_) -> {
                                     if (p_234475_ != null && !(p_234475_ instanceof CancellationException) && !(p_234475_ instanceof InterruptedException)) {
@@ -602,7 +626,7 @@ public class ChunkRenderDispatcher {
                                     if (this.isCancelled.get()) {
                                         return ChunkRenderDispatcher.ChunkTaskResult.CANCELLED;
                                     } else {
-                                        RenderChunk.this.compiled.set(chunkrenderdispatcher$compiledchunk);
+                                        RenderChunk.this.compiled = chunkrenderdispatcher$compiledchunk;
                                         RenderChunk.this.initialCompilationCancelCount.set(0);
                                         ChunkRenderDispatcher.this.renderer.addRecentlyCompiledChunk(RenderChunk.this);
                                         return ChunkRenderDispatcher.ChunkTaskResult.SUCCESSFUL;
@@ -623,7 +647,7 @@ public class ChunkRenderDispatcher {
                 PoseStack posestack = new PoseStack();
                 if (renderchunkregion != null) {
                     ModelBlockRenderer.enableCaching();
-                    Set<RenderType> set = new ReferenceArraySet<>(RenderType.chunkBufferLayers().size());
+                    int startedLayerMask = 0;
                     RandomSource randomsource = RandomSource.create();
                     BlockRenderDispatcher blockrenderdispatcher = Minecraft.getInstance().getBlockRenderer();
 
@@ -649,7 +673,9 @@ public class ChunkRenderDispatcher {
                         if (!fluidstate.isEmpty()) {
                             RenderType rendertype = ItemBlockRenderTypes.getRenderLayer(fluidstate);
                             BufferBuilder bufferbuilder = p_234471_.builder(rendertype);
-                            if (set.add(rendertype)) {
+                            int layerBit = ChunkRenderDispatcher.CompiledChunk.layerBit(rendertype);
+                            if ((startedLayerMask & layerBit) == 0) {
+                                startedLayerMask |= layerBit;
                                 RenderChunk.this.beginLayer(bufferbuilder);
                             }
 
@@ -659,7 +685,9 @@ public class ChunkRenderDispatcher {
                         if (blockstate.getRenderShape() != RenderShape.INVISIBLE) {
                             RenderType rendertype2 = ItemBlockRenderTypes.getChunkRenderType(blockstate);
                             BufferBuilder bufferbuilder2 = p_234471_.builder(rendertype2);
-                            if (set.add(rendertype2)) {
+                            int layerBit = ChunkRenderDispatcher.CompiledChunk.layerBit(rendertype2);
+                            if ((startedLayerMask & layerBit) == 0) {
+                                startedLayerMask |= layerBit;
                                 RenderChunk.this.beginLayer(bufferbuilder2);
                             }
 
@@ -670,7 +698,7 @@ public class ChunkRenderDispatcher {
                         }
                     }
 
-                    if (set.contains(RenderType.translucent())) {
+                    if ((startedLayerMask & ChunkRenderDispatcher.CompiledChunk.layerBit(RenderType.translucent())) != 0) {
                         BufferBuilder bufferbuilder1 = p_234471_.builder(RenderType.translucent());
                         if (!bufferbuilder1.isCurrentBatchEmpty()) {
                             bufferbuilder1.setQuadSortOrigin((float) p_234469_.cameraRelativeToX(blockpos.getX()), (float) p_234469_.cameraRelativeToY(blockpos.getY()), (float) p_234469_.cameraRelativeToZ(blockpos.getZ()));
@@ -679,7 +707,10 @@ public class ChunkRenderDispatcher {
                         }
                     }
 
-                    for (RenderType rendertype1 : set) {
+                    List<RenderType> chunkBufferLayers = RenderType.chunkBufferLayers();
+                    for (int layerIndex = 0; layerIndex < chunkBufferLayers.size(); ++layerIndex) {
+                        RenderType rendertype1 = chunkBufferLayers.get(layerIndex);
+                        if ((startedLayerMask & ChunkRenderDispatcher.CompiledChunk.layerBit(rendertype1)) == 0) continue;
                         BufferBuilder.RenderedBuffer bufferbuilder$renderedbuffer = p_234471_.builder(rendertype1).endOrDiscardIfEmpty();
                         if (bufferbuilder$renderedbuffer != null) {
                             chunkrenderdispatcher$renderchunk$rebuildtask$compileresults.renderedLayers.put(rendertype1, bufferbuilder$renderedbuffer);
@@ -715,7 +746,7 @@ public class ChunkRenderDispatcher {
                 public final List<BlockEntity> globalBlockEntities = new ArrayList<>();
                 public final List<BlockEntity> blockEntities = new ArrayList<>();
                 public final Map<RenderType, BufferBuilder.RenderedBuffer> renderedLayers = new Reference2ObjectArrayMap<>();
-                public VisibilitySet visibilitySet = new VisibilitySet();
+                public VisibilitySet visibilitySet;
                 @Nullable public BufferBuilder.SortState transparencyState;
             }
         }

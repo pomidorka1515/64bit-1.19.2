@@ -751,7 +751,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         int i = 0;
 
         for (LevelRenderer.RenderChunkInfo levelrenderer$renderchunkinfo : this.renderChunksInFrustum) {
-            if (!levelrenderer$renderchunkinfo.chunk.getCompiledChunk().hasNoRenderableLayers()) {
+            ChunkRenderDispatcher.CompiledChunk compiledChunk = levelrenderer$renderchunkinfo.chunk.getCompiledChunk();
+            if (!compiledChunk.hasNoRenderableLayers()) {
                 ++i;
             }
         }
@@ -983,26 +984,21 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             LevelRenderer.RenderChunkInfo levelrenderer$renderchunkinfo = pInfoQueue.poll();
             ChunkRenderDispatcher.RenderChunk chunkrenderdispatcher$renderchunk = levelrenderer$renderchunkinfo.chunk;
             pChunkInfos.add(levelrenderer$renderchunkinfo);
+            ChunkRenderDispatcher.CompiledChunk compiledChunk = pShouldCull && levelrenderer$renderchunkinfo.hasSourceDirections()
+                    ? chunkrenderdispatcher$renderchunk.getCompiledChunk()
+                    : null;
+            int sourceFaceMask = compiledChunk != null ? levelrenderer$renderchunkinfo.getOppositeSourceDirections() : 0;
+            BlockPos chunkOrigin = chunkrenderdispatcher$renderchunk.getOrigin();
             boolean flag =
-                    WorldBounds.distance(chunkrenderdispatcher$renderchunk.getOrigin().getX(), blockpos.getX()) > 60.0D
-                            || Math.abs(chunkrenderdispatcher$renderchunk.getOrigin().getY() - blockpos.getY()) > 60
-                            || WorldBounds.distance(chunkrenderdispatcher$renderchunk.getOrigin().getZ(), blockpos.getZ()) > 60.0D;
+                    WorldBounds.distance(chunkOrigin.getX(), blockpos.getX()) > 60.0D
+                            || Math.abs(chunkOrigin.getY() - blockpos.getY()) > 60
+                            || WorldBounds.distance(chunkOrigin.getZ(), blockpos.getZ()) > 60.0D;
 
             for (Direction direction : DIRECTIONS) {
                 ChunkRenderDispatcher.RenderChunk chunkrenderdispatcher$renderchunk1 = this.getRelativeFrom(blockpos, chunkrenderdispatcher$renderchunk, direction);
                 if (chunkrenderdispatcher$renderchunk1 != null && (!pShouldCull || !levelrenderer$renderchunkinfo.hasDirection(direction.getOpposite()))) {
-                    if (pShouldCull && levelrenderer$renderchunkinfo.hasSourceDirections()) {
-                        ChunkRenderDispatcher.CompiledChunk chunkrenderdispatcher$compiledchunk = chunkrenderdispatcher$renderchunk.getCompiledChunk();
-                        boolean flag1 = false;
-
-                        for (int j = 0; j < DIRECTIONS.length; ++j) {
-                            if (levelrenderer$renderchunkinfo.hasSourceDirection(j) && chunkrenderdispatcher$compiledchunk.facesCanSeeEachother(DIRECTIONS[j].getOpposite(), direction)) {
-                                flag1 = true;
-                                break;
-                            }
-                        }
-
-                        if (!flag1) {
+                    if (compiledChunk != null) {
+                        if (!compiledChunk.facesCanSeeAny(sourceFaceMask, direction)) {
                             continue;
                         }
                     }
@@ -1306,7 +1302,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         profilerfiller.popPush("blockentities");
 
         for (LevelRenderer.RenderChunkInfo levelrenderer$renderchunkinfo : this.renderChunksInFrustum) {
-            List<BlockEntity> list = levelrenderer$renderchunkinfo.chunk.getCompiledChunk().getRenderableBlockEntities();
+            ChunkRenderDispatcher.CompiledChunk compiledChunk = levelrenderer$renderchunkinfo.chunk.getCompiledChunk();
+            List<BlockEntity> list = compiledChunk.getRenderableBlockEntities();
             if (!list.isEmpty()) {
                 for (BlockEntity blockentity1 : list) {
                     BlockPos blockpos4 = blockentity1.getBlockPos();
@@ -1611,6 +1608,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         RenderSystem.setupShaderLights(shaderinstance);
         shaderinstance.apply();
         Uniform uniform = shaderinstance.CHUNK_OFFSET;
+        int renderLayerBit = ChunkRenderDispatcher.CompiledChunk.layerBit(pRenderType);
 
         while (true) {
             if (flag) {
@@ -1623,7 +1621,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
             LevelRenderer.RenderChunkInfo levelrenderer$renderchunkinfo1 = flag ? objectlistiterator.next() : objectlistiterator.previous();
             ChunkRenderDispatcher.RenderChunk chunkrenderdispatcher$renderchunk = levelrenderer$renderchunkinfo1.chunk;
-            if (!chunkrenderdispatcher$renderchunk.getCompiledChunk().isEmpty(pRenderType)) {
+            ChunkRenderDispatcher.CompiledChunk compiledChunk = chunkrenderdispatcher$renderchunk.getCompiledChunk();
+            if (compiledChunk.hasRenderLayer(renderLayerBit)) {
                 VertexBuffer vertexbuffer = chunkrenderdispatcher$renderchunk.getBuffer(pRenderType);
                 BlockPos blockpos = chunkrenderdispatcher$renderchunk.getOrigin();
                 if (uniform != null) {
@@ -1662,6 +1661,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
             for (LevelRenderer.RenderChunkInfo levelrenderer$renderchunkinfo : this.renderChunksInFrustum) {
                 ChunkRenderDispatcher.RenderChunk chunkrenderdispatcher$renderchunk = levelrenderer$renderchunkinfo.chunk;
+                ChunkRenderDispatcher.CompiledChunk compiledChunk = chunkrenderdispatcher$renderchunk.getCompiledChunk();
                 BlockPos blockpos = chunkrenderdispatcher$renderchunk.getOrigin();
                 PoseStack posestack = RenderSystem.getModelViewStack();
                 posestack.pushPose();
@@ -1692,7 +1692,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     RenderSystem.lineWidth(1.0F);
                 }
 
-                if (this.minecraft.chunkVisibility && !chunkrenderdispatcher$renderchunk.getCompiledChunk().hasNoRenderableLayers()) {
+                if (this.minecraft.chunkVisibility && !compiledChunk.hasNoRenderableLayers()) {
                     bufferbuilder.begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL);
                     RenderSystem.setShader(GameRenderer::getRendertypeLinesShader);
                     RenderSystem.lineWidth(5.0F);
@@ -1700,7 +1700,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
                     for (Direction direction2 : DIRECTIONS) {
                         for (Direction direction1 : DIRECTIONS) {
-                            boolean flag = chunkrenderdispatcher$renderchunk.getCompiledChunk().facesCanSeeEachother(direction2, direction1);
+                            boolean flag = compiledChunk.facesCanSeeEachother(direction2, direction1);
                             if (!flag) {
                                 ++j1;
                                 bufferbuilder
@@ -3271,7 +3271,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
     public boolean isChunkCompiled(BlockPos pPos) {
         ChunkRenderDispatcher.RenderChunk chunkrenderdispatcher$renderchunk = this.viewArea.getRenderChunkAt(pPos);
-        return chunkrenderdispatcher$renderchunk != null && chunkrenderdispatcher$renderchunk.compiled.get() != ChunkRenderDispatcher.CompiledChunk.UNCOMPILED;
+        return chunkrenderdispatcher$renderchunk != null && chunkrenderdispatcher$renderchunk.compiled != ChunkRenderDispatcher.CompiledChunk.UNCOMPILED;
     }
 
     @Nullable
@@ -3308,6 +3308,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     static class RenderChunkInfo {
         final ChunkRenderDispatcher.RenderChunk chunk;
         private byte sourceDirections;
+        private byte oppositeSourceDirections;
         byte directions;
         final int step;
 
@@ -3329,7 +3330,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         }
 
         public void addSourceDirection(Direction pDirection) {
-            this.sourceDirections = (byte) (this.sourceDirections | this.sourceDirections | 1 << pDirection.ordinal());
+            this.sourceDirections = (byte) (this.sourceDirections | 1 << pDirection.ordinal());
+            this.oppositeSourceDirections = (byte) (this.oppositeSourceDirections | 1 << pDirection.getOpposite().ordinal());
         }
 
         public boolean hasSourceDirection(int pDirectionIndex) {
@@ -3338,6 +3340,10 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
         public boolean hasSourceDirections() {
             return this.sourceDirections != 0;
+        }
+
+        int getOppositeSourceDirections() {
+            return this.oppositeSourceDirections;
         }
 
         public int hashCode() {

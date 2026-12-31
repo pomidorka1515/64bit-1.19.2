@@ -99,6 +99,46 @@ public class LevelChunkSection {
         return blockstate;
     }
 
+    /** Replaces the entire section using a single-value palette. */
+    public void fill(BlockState state) {
+        this.states.acquire();
+        try {
+            this.fillUnchecked(state);
+        } finally {
+            this.states.release();
+        }
+    }
+
+    /** The caller must already hold this section's lock. */
+    public void fillUnchecked(BlockState state) {
+        this.states.fill(state);
+        this.nonEmptyBlockCount = (short) (state.isAir() ? 0 : SECTION_SIZE);
+        this.tickingBlockCount = (short) (state.isRandomlyTicking() ? SECTION_SIZE : 0);
+        this.tickingFluidCount = (short) (state.getFluidState().isEmpty() ? 0 : SECTION_SIZE);
+    }
+
+    public void fillBox(int x, int y, int z, int width, int height, int depth, BlockState state) {
+        this.states.acquire();
+        try {
+            this.fillBoxUnchecked(x, y, z, width, height, depth, state);
+        } finally {
+            this.states.release();
+        }
+    }
+
+    /** The caller must already hold this section's lock. */
+    public void fillBoxUnchecked(int x, int y, int z, int width, int height, int depth, BlockState state) {
+        if (x == 0 && y == 0 && z == 0 && width == SECTION_WIDTH && height == SECTION_HEIGHT && depth == SECTION_WIDTH) {
+            this.fillUnchecked(state);
+            return;
+        }
+        int count = width * height * depth;
+        long old = this.states.fillBox(x, y, z, width, height, depth, state, this.hasOnlyAir());
+        this.nonEmptyBlockCount += (short) ((state.isAir() ? 0 : count) - (int) (old & 8191L));
+        this.tickingBlockCount += (short) ((state.isRandomlyTicking() ? count : 0) - (int) ((old >>> 13) & 8191L));
+        this.tickingFluidCount += (short) ((!state.getFluidState().isEmpty() ? count : 0) - (int) ((old >>> 26) & 8191L));
+    }
+
     public boolean hasOnlyAir() {
         return this.nonEmptyBlockCount == 0;
     }

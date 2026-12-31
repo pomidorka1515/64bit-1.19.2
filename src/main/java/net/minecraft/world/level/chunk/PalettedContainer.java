@@ -17,6 +17,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.SimpleBitStorage;
 import net.minecraft.util.ThreadingDetector;
 import net.minecraft.util.ZeroBitStorage;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -135,6 +136,54 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
 
     public T getAndSetUnchecked(long pX, int pY, long pZ, T pState) {
         return this.getAndSet(this.strategy.getIndex(pX, pY, pZ), pState);
+    }
+
+    /** Replaces all entries in O(1). The caller must hold this container's lock. */
+    void fill(T value) {
+        Data<T> data = this.createOrReuseData(null, 0);
+        data.palette.idFor(value);
+        this.data = data;
+    }
+
+    /** Fills a local box while counting the old state categories for section bookkeeping. */
+    long fillBox(int x, int y, int z, int width, int height, int depth, T value) {
+        return this.fillBox(x, y, z, width, height, depth, value, false);
+    }
+
+    /** The caller holds the lock and may prove that all replaced states are air. */
+    long fillBox(int x, int y, int z, int width, int height, int depth, T value, boolean hasOnlyAir) {
+        int id = this.data.palette.idFor(value);
+        // idFor may resize and replace data, including on the air-only path.
+        Data<T> data = this.data;
+        if (hasOnlyAir) {
+            for (int dy = 0; dy < height; ++dy) {
+                for (int dz = 0; dz < depth; ++dz) {
+                    int index = this.strategy.getIndex(x, y + dy, z + dz);
+                    for (int dx = 0; dx < width; ++dx) {
+                        data.storage.set(index + dx, id);
+                    }
+                }
+            }
+            return 0;
+        }
+        Palette<T> palette = data.palette;
+        int oldNonEmpty = 0, oldTicking = 0, oldFluid = 0;
+        for (int dy = 0; dy < height; ++dy) {
+            for (int dz = 0; dz < depth; ++dz) {
+                int index = this.strategy.getIndex(x, y + dy, z + dz);
+                for (int dx = 0; dx < width; ++dx) {
+                    int oldId = data.storage.get(index + dx);
+                    BlockState old = (BlockState) palette.valueFor(oldId);
+                    if (!old.isAir()) {
+                        ++oldNonEmpty;
+                        if (old.isRandomlyTicking()) ++oldTicking;
+                    }
+                    if (!old.getFluidState().isEmpty()) ++oldFluid;
+                    data.storage.set(index + dx, id);
+                }
+            }
+        }
+        return (long) oldNonEmpty | (long) oldTicking << 13 | (long) oldFluid << 26;
     }
 
     private T getAndSet(int pIndex, T pState) {
@@ -391,6 +440,17 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
 
     static record Data<T>(PalettedContainer.Configuration<T> configuration, BitStorage storage, Palette<T> palette) {
         public void copyFrom(Palette<T> pPalette, BitStorage pBitStorage) {
+            if (pBitStorage instanceof ZeroBitStorage) {
+                // A fresh palette assigns its first value ID zero. Fresh storage
+                // is already zeroed, so expanding uniform air needs no voxel reads.
+                int id = this.palette.idFor(pPalette.valueFor(0));
+                if (id != 0) {
+                    for (int i = 0, size = pBitStorage.getSize(); i < size; ++i) {
+                        this.storage.set(i, id);
+                    }
+                }
+                return;
+            }
             if (!(pPalette instanceof GlobalPalette)) {
                 // Translate each used palette entry once, not once per voxel. Lazily
                 // assign IDs to retain first-use order (and therefore wire layout).

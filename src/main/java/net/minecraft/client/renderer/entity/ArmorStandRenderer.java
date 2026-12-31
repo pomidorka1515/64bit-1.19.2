@@ -36,10 +36,10 @@ public class ArmorStandRenderer extends LivingEntityRenderer<ArmorStand, ArmorSt
     }
 
     protected void setupRotations(ArmorStand pEntityLiving, PoseStack pMatrixStack, float pAgeInTicks, float pRotationYaw, float pPartialTicks) {
-        pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F - pRotationYaw));
+        pMatrixStack.mulPoseDegrees(Vector3f.YP, 180.0F - pRotationYaw);
         float f = (float) (pEntityLiving.level.getGameTime() - pEntityLiving.lastHit) + pPartialTicks;
         if (f < 5.0F) {
-            pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(Mth.sin(f / 1.5F * (float) Math.PI) * 3.0F));
+            pMatrixStack.mulPoseDegrees(Vector3f.YP, Mth.sin(f / 1.5F * (float) Math.PI) * 3.0F);
         }
     }
 

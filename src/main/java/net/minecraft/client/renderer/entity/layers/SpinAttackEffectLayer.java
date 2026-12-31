@@ -48,7 +48,7 @@ public class SpinAttackEffectLayer<T extends LivingEntity> extends RenderLayer<T
             for (int i = 0; i < 3; ++i) {
                 pMatrixStack.pushPose();
                 float f = pAgeInTicks * (float) (-(45 + i * 5));
-                pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(f));
+                pMatrixStack.mulPoseDegrees(Vector3f.YP, f);
                 float f1 = 0.75F * (float) i;
                 pMatrixStack.scale(f1, f1, f1);
                 pMatrixStack.translate(0.0D, (double) (-0.2F + 0.6F * (float) i), 0.0D);

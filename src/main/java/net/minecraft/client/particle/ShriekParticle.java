@@ -12,14 +12,13 @@ import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
-import java.util.function.Consumer;
-
 @OnlyIn(Dist.CLIENT)
 public class ShriekParticle extends TextureSheetParticle {
     private static final Vector3f ROTATION_VECTOR = Util.make(new Vector3f(0.5F, 0.5F, 0.5F), Vector3f::normalize);
     private static final Vector3f TRANSFORM_VECTOR = new Vector3f(-1.0F, -1.0F, 0.0F);
     private static final float MAGICAL_X_ROT = 1.0472F;
     private int delay;
+    private final Quaternion renderRotation = new Quaternion(0.0F, 0.0F, 0.0F, 1.0F);
 
     ShriekParticle(ClientLevel pLevel, double pX, double pY, double pZ, int pDelay) {
         super(pLevel, pX, pY, pZ, 0.0D, 0.0D, 0.0D);
@@ -39,32 +38,20 @@ public class ShriekParticle extends TextureSheetParticle {
     public void render(VertexConsumer pBuffer, Camera pRenderInfo, float pPartialTicks) {
         if (this.delay <= 0) {
             this.alpha = 1.0F - Mth.clamp(((float) this.age + pPartialTicks) / (float) this.lifetime, 0.0F, 1.0F);
-            this.renderRotatedParticle(
-                    pBuffer,
-                    pRenderInfo,
-                    pPartialTicks,
-                    p_234005_ -> {
-                        p_234005_.mul(Vector3f.YP.rotation(0.0F));
-                        p_234005_.mul(Vector3f.XP.rotation(-1.0472F));
-                    });
-            this.renderRotatedParticle(
-                    pBuffer,
-                    pRenderInfo,
-                    pPartialTicks,
-                    p_234000_ -> {
-                        p_234000_.mul(Vector3f.YP.rotation(-(float) Math.PI));
-                        p_234000_.mul(Vector3f.XP.rotation(1.0472F));
-                    });
+            this.renderRotatedParticle(pBuffer, pRenderInfo, pPartialTicks, 0.0F, -1.0472F);
+            this.renderRotatedParticle(pBuffer, pRenderInfo, pPartialTicks, -(float) Math.PI, 1.0472F);
         }
     }
 
-    private void renderRotatedParticle(VertexConsumer p_233989_, Camera p_233990_, float p_233991_, Consumer<Quaternion> p_233992_) {
+    private void renderRotatedParticle(VertexConsumer p_233989_, Camera p_233990_, float p_233991_, float yaw, float pitch) {
         Vector3f relative = this.cameraRelativeRenderPosition(p_233990_, p_233991_);
         float f = relative.x();
         float f1 = relative.y();
         float f2 = relative.z();
-        Quaternion quaternion = new Quaternion(ROTATION_VECTOR, 0.0F, true);
-        p_233992_.accept(quaternion);
+        Quaternion quaternion = this.renderRotation;
+        quaternion.set(ROTATION_VECTOR.x() * 0.0F, ROTATION_VECTOR.y() * 0.0F, ROTATION_VECTOR.z() * 0.0F, 1.0F);
+        quaternion.mul(Vector3f.YP, yaw);
+        quaternion.mul(Vector3f.XP, pitch);
         TRANSFORM_VECTOR.transform(quaternion);
         Vector3f[] avector3f = new Vector3f[] {new Vector3f(-1.0F, -1.0F, 0.0F), new Vector3f(-1.0F, 1.0F, 0.0F), new Vector3f(1.0F, 1.0F, 0.0F), new Vector3f(1.0F, -1.0F, 0.0F)};
         float f3 = this.getQuadSize(p_233991_);

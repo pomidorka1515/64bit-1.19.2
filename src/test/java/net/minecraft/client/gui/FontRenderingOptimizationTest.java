@@ -64,6 +64,33 @@ class FontRenderingOptimizationTest {
         assertEquals(before, pose);
     }
 
+    @Test
+    void nestedShadowRenderingUsesIndependentMatricesAndReusesThemAfterwards() {
+        RecordingGlyph glyph = new RecordingGlyph();
+        FontSet set = fontSet(glyph);
+        Font font = new Font(location -> set, false);
+        Matrix4f outer = Matrix4f.createTranslateMatrix(10, 20, 30);
+        Matrix4f inner = Matrix4f.createTranslateMatrix(-4, -5, -6);
+        Matrix4f foreground = outer.copy();
+        foreground.translate(new Vector3f(0, 0, 0.03F));
+        AtomicInteger passes = new AtomicInteger();
+        List<Matrix4f> snapshots = new ArrayList<>();
+        FormattedCharSequence sequence = sink -> {
+            font.drawInBatch("nested", 0, 0, 0xffffff, true, inner, type -> null, false, 0, 15728880, false);
+            boolean accepted = sink.accept(0, Style.EMPTY, 'a');
+            snapshots.add(glyph.poses.get(glyph.poses.size() - 1).copy());
+            passes.incrementAndGet();
+            return accepted;
+        };
+        font.drawInBatch(sequence, 0, 0, 0xffffff, true, outer, type -> null, false, 0, 15728880);
+        assertEquals(2, passes.get());
+        assertEquals(List.of(outer, foreground), snapshots);
+        Matrix4f usedForeground = glyph.poses.get(glyph.poses.size() - 1);
+        font.drawInBatch("again", 0, 0, 0xffffff, true, outer, type -> null, false, 0, 15728880, false);
+        assertSame(usedForeground, glyph.poses.get(glyph.poses.size() - 1));
+        assertEquals(foreground, usedForeground);
+    }
+
     private static FontSet fontSet(BakedGlyph glyph) {
         return new FontSet(null, Style.DEFAULT_FONT) {
             public GlyphInfo getGlyphInfo(int character, boolean filter) {

@@ -32,7 +32,7 @@ public class IronGolemRenderer extends MobRenderer<IronGolem, IronGolemModel<Iro
             float f = 13.0F;
             float f1 = pEntityLiving.animationPosition - pEntityLiving.animationSpeed * (1.0F - pPartialTicks) + 6.0F;
             float f2 = (Math.abs(f1 % 13.0F - 6.5F) - 3.25F) / 3.25F;
-            pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees(6.5F * f2));
+            pMatrixStack.mulPoseDegrees(Vector3f.ZP, 6.5F * f2);
         }
     }
 }

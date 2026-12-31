@@ -38,7 +38,7 @@ public class CubeMap {
         PoseStack posestack = RenderSystem.getModelViewStack();
         posestack.pushPose();
         posestack.setIdentity();
-        posestack.mulPose(Vector3f.XP.rotationDegrees(180.0F));
+        posestack.mulPoseDegrees(Vector3f.XP, 180.0F);
         RenderSystem.applyModelViewMatrix();
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -54,8 +54,8 @@ public class CubeMap {
             float f1 = ((float) (j / 2) / 2.0F - 0.5F) / 256.0F;
             float f2 = 0.0F;
             posestack.translate((double) f, (double) f1, 0.0D);
-            posestack.mulPose(Vector3f.XP.rotationDegrees(pPitch));
-            posestack.mulPose(Vector3f.YP.rotationDegrees(pYaw));
+            posestack.mulPoseDegrees(Vector3f.XP, pPitch);
+            posestack.mulPoseDegrees(Vector3f.YP, pYaw);
             RenderSystem.applyModelViewMatrix();
 
             for (int k = 0; k < 6; ++k) {

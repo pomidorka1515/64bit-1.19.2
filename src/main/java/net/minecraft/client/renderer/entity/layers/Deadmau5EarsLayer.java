@@ -30,12 +30,12 @@ public class Deadmau5EarsLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                 float f = Mth.lerp(pPartialTicks, pLivingEntity.yRotO, pLivingEntity.getYRot()) - Mth.lerp(pPartialTicks, pLivingEntity.yBodyRotO, pLivingEntity.yBodyRot);
                 float f1 = Mth.lerp(pPartialTicks, pLivingEntity.xRotO, pLivingEntity.getXRot());
                 pMatrixStack.pushPose();
-                pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(f));
-                pMatrixStack.mulPose(Vector3f.XP.rotationDegrees(f1));
+                pMatrixStack.mulPoseDegrees(Vector3f.YP, f);
+                pMatrixStack.mulPoseDegrees(Vector3f.XP, f1);
                 pMatrixStack.translate((double) (0.375F * (float) (j * 2 - 1)), 0.0D, 0.0D);
                 pMatrixStack.translate(0.0D, -0.375D, 0.0D);
-                pMatrixStack.mulPose(Vector3f.XP.rotationDegrees(-f1));
-                pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(-f));
+                pMatrixStack.mulPoseDegrees(Vector3f.XP, -f1);
+                pMatrixStack.mulPoseDegrees(Vector3f.YP, -f);
                 float f2 = 1.3333334F;
                 pMatrixStack.scale(1.3333334F, 1.3333334F, 1.3333334F);
                 this.getParentModel().renderEars(pMatrixStack, vertexconsumer, pPackedLight, i);

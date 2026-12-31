@@ -120,12 +120,7 @@ public class Vector4f {
     }
 
     public void transform(Quaternion pQuaternion) {
-        Quaternion quaternion = new Quaternion(pQuaternion);
-        quaternion.mul(new Quaternion(this.x(), this.y(), this.z(), 0.0F));
-        Quaternion quaternion1 = new Quaternion(pQuaternion);
-        quaternion1.conj();
-        quaternion.mul(quaternion1);
-        this.set(quaternion.i(), quaternion.j(), quaternion.k(), this.w());
+        this.set(pQuaternion.transformX(this.x, this.y, this.z), pQuaternion.transformY(this.x, this.y, this.z), pQuaternion.transformZ(this.x, this.y, this.z), this.w);
     }
 
     public void perspectiveDivide() {

@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Quaternion;
 import com.mojang.math.Vector3f;
 import java.util.Optional;
-import java.util.function.Consumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.VibrationParticleOption;
@@ -20,6 +19,7 @@ public class VibrationSignalParticle extends TextureSheetParticle {
     private final PositionSource target;
     private float yRot;
     private float yRotO;
+    private final Quaternion renderRotation = new Quaternion(0.0F, 0.0F, 0.0F, 1.0F);
 
     VibrationSignalParticle(ClientLevel pLevel, double pX, double pY, double pZ, PositionSource pTarget, int pLifetime) {
         super(pLevel, pX, pY, pZ, 0.0D, 0.0D, 0.0D);
@@ -31,36 +31,20 @@ public class VibrationSignalParticle extends TextureSheetParticle {
     public void render(VertexConsumer pBuffer, Camera pRenderInfo, float pPartialTicks) {
         float f = Mth.sin(((float) this.age + pPartialTicks - ((float) Math.PI * 2F)) * 0.05F) * 2.0F;
         float f1 = Mth.lerp(pPartialTicks, this.yRotO, this.yRot);
-        float f2 = 1.0472F;
-        this.renderSignal(
-                pBuffer,
-                pRenderInfo,
-                pPartialTicks,
-                p_172487_ -> {
-                    p_172487_.mul(Vector3f.YP.rotation(f1));
-                    p_172487_.mul(Vector3f.XP.rotation(-1.0472F));
-                    p_172487_.mul(Vector3f.YP.rotation(f));
-                });
-        this.renderSignal(
-                pBuffer,
-                pRenderInfo,
-                pPartialTicks,
-                p_172473_ -> {
-                    p_172473_.mul(Vector3f.YP.rotation(-(float) Math.PI + f1));
-                    p_172473_.mul(Vector3f.XP.rotation(1.0472F));
-                    p_172473_.mul(Vector3f.YP.rotation(f));
-                });
+        this.renderSignal(pBuffer, pRenderInfo, pPartialTicks, f1, -1.0472F, f);
+        this.renderSignal(pBuffer, pRenderInfo, pPartialTicks, -(float) Math.PI + f1, 1.0472F, f);
     }
 
-    private void renderSignal(VertexConsumer pBuffer, Camera pRenderInfo, float pPartialTicks, Consumer<Quaternion> pQuaternionConsumer) {
+    private void renderSignal(VertexConsumer pBuffer, Camera pRenderInfo, float pPartialTicks, float yaw, float pitch, float rotation) {
         Vector3f relative = this.cameraRelativeRenderPosition(pRenderInfo, pPartialTicks);
         float f = relative.x();
         float f1 = relative.y();
         float f2 = relative.z();
-        Vector3f vector3f = new Vector3f(0.5F, 0.5F, 0.5F);
-        vector3f.normalize();
-        Quaternion quaternion = new Quaternion(vector3f, 0.0F, true);
-        pQuaternionConsumer.accept(quaternion);
+        Quaternion quaternion = this.renderRotation;
+        quaternion.set(0.0F, 0.0F, 0.0F, 1.0F);
+        quaternion.mul(Vector3f.YP, yaw);
+        quaternion.mul(Vector3f.XP, pitch);
+        quaternion.mul(Vector3f.YP, rotation);
         Vector3f vector3f1 = new Vector3f(-1.0F, -1.0F, 0.0F);
         vector3f1.transform(quaternion);
         Vector3f[] avector3f = new Vector3f[] {new Vector3f(-1.0F, -1.0F, 0.0F), new Vector3f(-1.0F, 1.0F, 0.0F), new Vector3f(1.0F, 1.0F, 0.0F), new Vector3f(1.0F, -1.0F, 0.0F)};

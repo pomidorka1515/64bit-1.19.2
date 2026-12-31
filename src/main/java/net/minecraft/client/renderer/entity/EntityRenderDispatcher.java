@@ -223,7 +223,7 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
         float f2 = 0.0F;
         float f3 = pEntity.getBbHeight() / f;
         float f4 = 0.0F;
-        pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(-this.camera.getYRot()));
+        pMatrixStack.mulPoseDegrees(Vector3f.YP, -this.camera.getYRot());
         pMatrixStack.translate(0.0D, 0.0D, (double) (-0.3F + (float) ((int) f3) * 0.02F));
         float f5 = 0.0F;
         int i = 0;

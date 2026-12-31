@@ -121,8 +121,8 @@ public class Camera {
         this.xRot = pXRot;
         this.yRot = pYRot;
         this.rotation.set(0.0F, 0.0F, 0.0F, 1.0F);
-        this.rotation.mul(Vector3f.YP.rotationDegrees(-pYRot));
-        this.rotation.mul(Vector3f.XP.rotationDegrees(pXRot));
+        this.rotation.mulDegrees(Vector3f.YP, -pYRot);
+        this.rotation.mulDegrees(Vector3f.XP, pXRot);
         this.forwards.set(0.0F, 0.0F, 1.0F);
         this.forwards.transform(this.rotation);
         this.up.set(0.0F, 1.0F, 0.0F);

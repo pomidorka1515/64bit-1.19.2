@@ -85,9 +85,9 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
     private void renderPiece(PoseStack pPoseStack, MultiBufferSource pBufferSource, ModelPart pModelPart, Direction pDirection, Material pMaterial, int pPackedLight, int pPackedOverlay, boolean pFoot) {
         pPoseStack.pushPose();
         pPoseStack.translate(0.0D, 0.5625D, pFoot ? -1.0D : 0.0D);
-        pPoseStack.mulPose(Vector3f.XP.rotationDegrees(90.0F));
+        pPoseStack.mulPoseDegrees(Vector3f.XP, 90.0F);
         pPoseStack.translate(0.5D, 0.5D, 0.5D);
-        pPoseStack.mulPose(Vector3f.ZP.rotationDegrees(180.0F + pDirection.toYRot()));
+        pPoseStack.mulPoseDegrees(Vector3f.ZP, 180.0F + pDirection.toYRot());
         pPoseStack.translate(-0.5D, -0.5D, -0.5D);
         VertexConsumer vertexconsumer = pMaterial.buffer(pBufferSource, RenderType::entitySolid);
         pModelPart.render(pPoseStack, vertexconsumer, pPackedLight, pPackedOverlay);

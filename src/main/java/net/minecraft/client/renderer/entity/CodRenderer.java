@@ -26,10 +26,10 @@ public class CodRenderer extends MobRenderer<Cod, CodModel<Cod>> {
     protected void setupRotations(Cod pEntityLiving, PoseStack pMatrixStack, float pAgeInTicks, float pRotationYaw, float pPartialTicks) {
         super.setupRotations(pEntityLiving, pMatrixStack, pAgeInTicks, pRotationYaw, pPartialTicks);
         float f = 4.3F * Mth.sin(0.6F * pAgeInTicks);
-        pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(f));
+        pMatrixStack.mulPoseDegrees(Vector3f.YP, f);
         if (!pEntityLiving.isInWater()) {
             pMatrixStack.translate((double) 0.1F, (double) 0.1F, (double) -0.1F);
-            pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees(90.0F));
+            pMatrixStack.mulPoseDegrees(Vector3f.ZP, 90.0F);
         }
     }
 }

@@ -35,8 +35,8 @@ public class CampfireRenderer implements BlockEntityRenderer<CampfireBlockEntity
                 pPoseStack.translate(0.5D, 0.44921875D, 0.5D);
                 Direction direction1 = Direction.from2DDataValue((j + direction.get2DDataValue()) % 4);
                 float f = -direction1.toYRot();
-                pPoseStack.mulPose(Vector3f.YP.rotationDegrees(f));
-                pPoseStack.mulPose(Vector3f.XP.rotationDegrees(90.0F));
+                pPoseStack.mulPoseDegrees(Vector3f.YP, f);
+                pPoseStack.mulPoseDegrees(Vector3f.XP, 90.0F);
                 pPoseStack.translate(-0.3125D, -0.3125D, 0.0D);
                 pPoseStack.scale(0.375F, 0.375F, 0.375F);
                 this.itemRenderer.renderStatic(itemstack, ItemTransforms.TransformType.FIXED, pPackedLight, pPackedOverlay, pPoseStack, pBufferSource, i + j);

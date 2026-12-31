@@ -1888,23 +1888,23 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         for (int i = 0; i < 6; ++i) {
             pPoseStack.pushPose();
             if (i == 1) {
-                pPoseStack.mulPose(Vector3f.XP.rotationDegrees(90.0F));
+                pPoseStack.mulPoseDegrees(Vector3f.XP, 90.0F);
             }
 
             if (i == 2) {
-                pPoseStack.mulPose(Vector3f.XP.rotationDegrees(-90.0F));
+                pPoseStack.mulPoseDegrees(Vector3f.XP, -90.0F);
             }
 
             if (i == 3) {
-                pPoseStack.mulPose(Vector3f.XP.rotationDegrees(180.0F));
+                pPoseStack.mulPoseDegrees(Vector3f.XP, 180.0F);
             }
 
             if (i == 4) {
-                pPoseStack.mulPose(Vector3f.ZP.rotationDegrees(90.0F));
+                pPoseStack.mulPoseDegrees(Vector3f.ZP, 90.0F);
             }
 
             if (i == 5) {
-                pPoseStack.mulPose(Vector3f.ZP.rotationDegrees(-90.0F));
+                pPoseStack.mulPoseDegrees(Vector3f.ZP, -90.0F);
             }
 
             Matrix4f matrix4f = pPoseStack.last().pose();
@@ -1954,10 +1954,10 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                         RenderSystem.disableTexture();
                         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                         p_202424_.pushPose();
-                        p_202424_.mulPose(Vector3f.XP.rotationDegrees(90.0F));
+                        p_202424_.mulPoseDegrees(Vector3f.XP, 90.0F);
                         float f3 = Mth.sin(this.level.getSunAngle(p_202426_)) < 0.0F ? 180.0F : 0.0F;
-                        p_202424_.mulPose(Vector3f.ZP.rotationDegrees(f3));
-                        p_202424_.mulPose(Vector3f.ZP.rotationDegrees(90.0F));
+                        p_202424_.mulPoseDegrees(Vector3f.ZP, f3);
+                        p_202424_.mulPoseDegrees(Vector3f.ZP, 90.0F);
                         float f4 = afloat[0];
                         float f5 = afloat[1];
                         float f6 = afloat[2];
@@ -1981,8 +1981,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     p_202424_.pushPose();
                     float f11 = 1.0F - this.level.getRainLevel(p_202426_);
                     RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, f11);
-                    p_202424_.mulPose(Vector3f.YP.rotationDegrees(-90.0F));
-                    p_202424_.mulPose(Vector3f.XP.rotationDegrees(this.level.getTimeOfDay(p_202426_) * 360.0F));
+                    p_202424_.mulPoseDegrees(Vector3f.YP, -90.0F);
+                    p_202424_.mulPoseDegrees(Vector3f.XP, this.level.getTimeOfDay(p_202426_) * 360.0F);
                     Matrix4f matrix4f1 = p_202424_.last().pose();
                     float f12 = 30.0F;
                     RenderSystem.setShader(GameRenderer::getPositionTexShader);

@@ -2,8 +2,8 @@ package com.mojang.blaze3d.vertex;
 
 import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
+import com.mojang.math.Quaternion;
 import com.mojang.math.Vector3f;
-import com.mojang.math.Vector4f;
 
 import net.minecraft.core.Direction;
 import net.minecraftforge.api.distmarker.Dist;
@@ -11,6 +11,9 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 public class SheetedDecalTextureGenerator extends DefaultedVertexConsumer {
+    private static final Quaternion Y_ROTATION = Vector3f.YP.rotationDegrees(180.0F);
+    private static final Quaternion X_ROTATION = Vector3f.XP.rotationDegrees(-90.0F);
+    private static final Quaternion[] DIRECTION_ROTATIONS = createDirectionRotations();
     private final VertexConsumer delegate;
     private final Matrix4f cameraInversePose;
     private final Matrix3f normalInversePose;
@@ -47,15 +50,29 @@ public class SheetedDecalTextureGenerator extends DefaultedVertexConsumer {
 
     public void endVertex() {
         Direction direction = Direction.getNearest(this.normalInversePose.transformX(this.nx, this.ny, this.nz), this.normalInversePose.transformY(this.nx, this.ny, this.nz), this.normalInversePose.transformZ(this.nx, this.ny, this.nz));
-        Vector4f vector4f = new Vector4f(this.x, this.y, this.z, 1.0F);
-        vector4f.transform(this.cameraInversePose);
-        vector4f.transform(Vector3f.YP.rotationDegrees(180.0F));
-        vector4f.transform(Vector3f.XP.rotationDegrees(-90.0F));
-        vector4f.transform(direction.getRotation());
-        float f = -vector4f.x();
-        float f1 = -vector4f.y();
+        float x = this.cameraInversePose.transformPositionX(this.x, this.y, this.z);
+        float y = this.cameraInversePose.transformPositionY(this.x, this.y, this.z);
+        float z = this.cameraInversePose.transformPositionZ(this.x, this.y, this.z);
+        float rx = Y_ROTATION.transformX(x, y, z);
+        float ry = Y_ROTATION.transformY(x, y, z);
+        float rz = Y_ROTATION.transformZ(x, y, z);
+        x = X_ROTATION.transformX(rx, ry, rz);
+        y = X_ROTATION.transformY(rx, ry, rz);
+        z = X_ROTATION.transformZ(rx, ry, rz);
+        Quaternion rotation = DIRECTION_ROTATIONS[direction.ordinal()];
+        float f = -rotation.transformX(x, y, z);
+        float f1 = -rotation.transformY(x, y, z);
         this.delegate.vertex((double) this.x, (double) this.y, (double) this.z).color(1.0F, 1.0F, 1.0F, 1.0F).uv(f, f1).overlayCoords(this.overlayU, this.overlayV).uv2(this.lightCoords).normal(this.nx, this.ny, this.nz).endVertex();
         this.resetState();
+    }
+
+    private static Quaternion[] createDirectionRotations() {
+        Direction[] directions = Direction.values();
+        Quaternion[] rotations = new Quaternion[directions.length];
+        for (Direction direction : directions) {
+            rotations[direction.ordinal()] = direction.getRotation();
+        }
+        return rotations;
     }
 
     public VertexConsumer vertex(double pX, double pY, double pZ) {

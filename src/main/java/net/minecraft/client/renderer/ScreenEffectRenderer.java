@@ -172,7 +172,7 @@ public class ScreenEffectRenderer {
             float f15 = 0.5F;
             float f16 = -0.5F;
             pPoseStack.translate((double) ((float) (-(i * 2 - 1)) * 0.24F), (double) -0.3F, 0.0D);
-            pPoseStack.mulPose(Vector3f.YP.rotationDegrees((float) (i * 2 - 1) * 10.0F));
+            pPoseStack.mulPoseDegrees(Vector3f.YP, (float) (i * 2 - 1) * 10.0F);
             Matrix4f matrix4f = pPoseStack.last().pose();
             bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX);
             bufferbuilder.vertex(matrix4f, -0.5F, -0.5F, -0.5F).color(1.0F, 1.0F, 1.0F, 0.9F).uv(f8, f10).endVertex();

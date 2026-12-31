@@ -152,15 +152,15 @@ public final class ModelPart {
     public void translateAndRotate(PoseStack pPoseStack) {
         pPoseStack.translate((double) (this.x / 16.0F), (double) (this.y / 16.0F), (double) (this.z / 16.0F));
         if (this.zRot != 0.0F) {
-            pPoseStack.mulPose(Vector3f.ZP.rotation(this.zRot));
+            pPoseStack.mulPose(Vector3f.ZP, this.zRot);
         }
 
         if (this.yRot != 0.0F) {
-            pPoseStack.mulPose(Vector3f.YP.rotation(this.yRot));
+            pPoseStack.mulPose(Vector3f.YP, this.yRot);
         }
 
         if (this.xRot != 0.0F) {
-            pPoseStack.mulPose(Vector3f.XP.rotation(this.xRot));
+            pPoseStack.mulPose(Vector3f.XP, this.xRot);
         }
 
         if (this.xScale != 1.0F || this.yScale != 1.0F || this.zScale != 1.0F) {

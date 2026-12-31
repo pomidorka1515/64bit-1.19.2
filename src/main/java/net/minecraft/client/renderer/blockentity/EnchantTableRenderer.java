@@ -39,8 +39,8 @@ public class EnchantTableRenderer implements BlockEntityRenderer<EnchantmentTabl
         }
 
         float f2 = pBlockEntity.oRot + f1 * pPartialTick;
-        pPoseStack.mulPose(Vector3f.YP.rotation(-f2));
-        pPoseStack.mulPose(Vector3f.ZP.rotationDegrees(80.0F));
+        pPoseStack.mulPose(Vector3f.YP, -f2);
+        pPoseStack.mulPoseDegrees(Vector3f.ZP, 80.0F);
         float f3 = Mth.lerp(pPartialTick, pBlockEntity.oFlip, pBlockEntity.flip);
         float f4 = Mth.frac(f3 + 0.25F) * 1.6F - 0.3F;
         float f5 = Mth.frac(f3 + 0.75F) * 1.6F - 0.3F;

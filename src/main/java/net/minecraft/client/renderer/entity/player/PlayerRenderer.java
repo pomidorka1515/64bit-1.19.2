@@ -192,7 +192,7 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
             float f1 = (float) pEntityLiving.getFallFlyingTicks() + pPartialTicks;
             float f2 = Mth.clamp(f1 * f1 / 100.0F, 0.0F, 1.0F);
             if (!pEntityLiving.isAutoSpinAttack()) {
-                pMatrixStack.mulPose(Vector3f.XP.rotationDegrees(f2 * (-90.0F - pEntityLiving.getXRot())));
+                pMatrixStack.mulPoseDegrees(Vector3f.XP, f2 * (-90.0F - pEntityLiving.getXRot()));
             }
 
             Vec3 vec3 = pEntityLiving.getViewVector(pPartialTicks);
@@ -202,13 +202,13 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
             if (d0 > 0.0D && d1 > 0.0D) {
                 double d2 = (vec31.x * vec3.x + vec31.z * vec3.z) / Math.sqrt(d0 * d1);
                 double d3 = vec31.x * vec3.z - vec31.z * vec3.x;
-                pMatrixStack.mulPose(Vector3f.YP.rotation((float) (Math.signum(d3) * Math.acos(d2))));
+                pMatrixStack.mulPose(Vector3f.YP, (float) (Math.signum(d3) * Math.acos(d2)));
             }
         } else if (f > 0.0F) {
             super.setupRotations(pEntityLiving, pMatrixStack, pAgeInTicks, pRotationYaw, pPartialTicks);
             float f3 = pEntityLiving.isInWater() ? -90.0F - pEntityLiving.getXRot() : -90.0F;
             float f4 = Mth.lerp(f, 0.0F, f3);
-            pMatrixStack.mulPose(Vector3f.XP.rotationDegrees(f4));
+            pMatrixStack.mulPoseDegrees(Vector3f.XP, f4);
             if (pEntityLiving.isVisuallySwimming()) {
                 pMatrixStack.translate(0.0D, -1.0D, (double) 0.3F);
             }

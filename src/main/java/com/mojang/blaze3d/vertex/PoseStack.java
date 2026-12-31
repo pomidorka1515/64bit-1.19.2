@@ -4,6 +4,7 @@ import com.google.common.collect.Queues;
 import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Quaternion;
+import com.mojang.math.Vector3f;
 
 import net.minecraft.Util;
 import net.minecraft.util.Mth;
@@ -51,9 +52,46 @@ public class PoseStack {
     }
 
     public void mulPose(Quaternion pQuaternion) {
+        this.mulPose(pQuaternion.i(), pQuaternion.j(), pQuaternion.k(), pQuaternion.r());
+    }
+
+    public void mulPose(float x, float y, float z, float w) {
         PoseStack.Pose posestack$pose = this.poseStack.getLast();
-        posestack$pose.pose.multiply(pQuaternion);
-        posestack$pose.normal.mul(pQuaternion);
+        posestack$pose.pose.multiply(x, y, z, w);
+        posestack$pose.normal.mul(x, y, z, w);
+    }
+
+    /** Same axis-angle coefficients as Vector3f.rotation, including non-unit axes. */
+    public void mulPose(Vector3f axis, float angle) {
+        this.mulPose(axis.x(), axis.y(), axis.z(), angle, false);
+    }
+
+    public void mulPoseDegrees(Vector3f axis, float angle) {
+        this.mulPose(axis.x(), axis.y(), axis.z(), angle, true);
+    }
+
+    public void mulPose(float axisX, float axisY, float axisZ, float angle, boolean degrees) {
+        if (degrees) {
+            angle *= ((float) Math.PI / 180F);
+        }
+        float sin = (float) Math.sin((double) (angle / 2.0F));
+        float cos = (float) Math.cos((double) (angle / 2.0F));
+        this.mulPose(axisX * sin, axisY * sin, axisZ * sin, cos);
+    }
+
+    /** Matches the XYZ Euler quaternion constructor, not three separate matrix products. */
+    public void mulPoseDegrees(float x, float y, float z) {
+        x *= ((float) Math.PI / 180F);
+        y *= ((float) Math.PI / 180F);
+        z *= ((float) Math.PI / 180F);
+        float sx = (float) Math.sin((double) (0.5F * x));
+        float cx = (float) Math.cos((double) (0.5F * x));
+        float sy = (float) Math.sin((double) (0.5F * y));
+        float cy = (float) Math.cos((double) (0.5F * y));
+        float sz = (float) Math.sin((double) (0.5F * z));
+        float cz = (float) Math.cos((double) (0.5F * z));
+        this.mulPose(sx * cy * cz + cx * sy * sz, cx * sy * cz - sx * cy * sz,
+                sx * sy * cz + cx * cy * sz, cx * cy * cz - sx * sy * sz);
     }
 
     public void pushPose() {

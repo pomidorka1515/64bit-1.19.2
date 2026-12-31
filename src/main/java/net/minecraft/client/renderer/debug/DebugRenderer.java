@@ -195,7 +195,7 @@ public class DebugRenderer {
             PoseStack posestack = RenderSystem.getModelViewStack();
             posestack.pushPose();
             posestack.translate((float) local.x, (float) local.y + 0.07F, (float) local.z);
-            posestack.mulPoseMatrix(new Matrix4f(camera.rotation()));
+            posestack.last().pose().multiply(camera.rotation());
             posestack.scale(pScale, -pScale, pScale);
             RenderSystem.enableTexture();
             if (pTransparent) {

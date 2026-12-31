@@ -32,7 +32,7 @@ public class IronGolemFlowerLayer extends RenderLayer<IronGolem, IronGolemModel<
             pMatrixStack.translate(0.5D, 0.5D, 0.5D);
             float f = 0.5F;
             pMatrixStack.scale(0.5F, 0.5F, 0.5F);
-            pMatrixStack.mulPose(Vector3f.XP.rotationDegrees(-90.0F));
+            pMatrixStack.mulPoseDegrees(Vector3f.XP, -90.0F);
             pMatrixStack.translate(-0.5D, -0.5D, -0.5D);
             this.blockRenderer.renderSingleBlock(Blocks.POPPY.defaultBlockState(), pMatrixStack, pBuffer, pPackedLight, OverlayTexture.NO_OVERLAY);
             pMatrixStack.popPose();

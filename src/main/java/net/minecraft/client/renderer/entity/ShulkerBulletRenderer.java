@@ -37,9 +37,9 @@ public class ShulkerBulletRenderer extends EntityRenderer<ShulkerBullet> {
         float f1 = Mth.lerp(pPartialTicks, pEntity.xRotO, pEntity.getXRot());
         float f2 = (float) pEntity.tickCount + pPartialTicks;
         pMatrixStack.translate(0.0D, (double) 0.15F, 0.0D);
-        pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(Mth.sin(f2 * 0.1F) * 180.0F));
-        pMatrixStack.mulPose(Vector3f.XP.rotationDegrees(Mth.cos(f2 * 0.1F) * 180.0F));
-        pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees(Mth.sin(f2 * 0.15F) * 360.0F));
+        pMatrixStack.mulPoseDegrees(Vector3f.YP, Mth.sin(f2 * 0.1F) * 180.0F);
+        pMatrixStack.mulPoseDegrees(Vector3f.XP, Mth.cos(f2 * 0.1F) * 180.0F);
+        pMatrixStack.mulPoseDegrees(Vector3f.ZP, Mth.sin(f2 * 0.15F) * 360.0F);
         pMatrixStack.scale(-0.5F, -0.5F, 0.5F);
         this.model.setupAnim(pEntity, 0.0F, 0.0F, 0.0F, f, f1);
         VertexConsumer vertexconsumer = pBuffer.getBuffer(this.model.renderType(TEXTURE_LOCATION));

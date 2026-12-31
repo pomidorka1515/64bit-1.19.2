@@ -80,7 +80,7 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity> 
             VertexConsumer vertexconsumer1 = SHELL_TEXTURE.buffer(pBufferSource, RenderType::entitySolid);
             pPoseStack.pushPose();
             pPoseStack.translate(0.5D, 0.5D, 0.5D);
-            pPoseStack.mulPose(Vector3f.YP.rotationDegrees(f5));
+            pPoseStack.mulPoseDegrees(Vector3f.YP, f5);
             this.shell.render(pPoseStack, vertexconsumer1, pPackedLight, pPackedOverlay);
             pPoseStack.popPose();
         } else {
@@ -91,16 +91,16 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity> 
             pPoseStack.translate(0.5D, (double) (0.3F + f2 * 0.2F), 0.5D);
             Vector3f vector3f = new Vector3f(0.5F, 1.0F, 0.5F);
             vector3f.normalize();
-            pPoseStack.mulPose(vector3f.rotationDegrees(f1));
+            pPoseStack.mulPoseDegrees(vector3f, f1);
             this.cage.render(pPoseStack, ACTIVE_SHELL_TEXTURE.buffer(pBufferSource, RenderType::entityCutoutNoCull), pPackedLight, pPackedOverlay);
             pPoseStack.popPose();
             int i = pBlockEntity.tickCount / 66 % 3;
             pPoseStack.pushPose();
             pPoseStack.translate(0.5D, 0.5D, 0.5D);
             if (i == 1) {
-                pPoseStack.mulPose(Vector3f.XP.rotationDegrees(90.0F));
+                pPoseStack.mulPoseDegrees(Vector3f.XP, 90.0F);
             } else if (i == 2) {
-                pPoseStack.mulPose(Vector3f.ZP.rotationDegrees(90.0F));
+                pPoseStack.mulPoseDegrees(Vector3f.ZP, 90.0F);
             }
 
             VertexConsumer vertexconsumer = (i == 1 ? VERTICAL_WIND_TEXTURE : WIND_TEXTURE).buffer(pBufferSource, RenderType::entityCutoutNoCull);
@@ -109,8 +109,8 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity> 
             pPoseStack.pushPose();
             pPoseStack.translate(0.5D, 0.5D, 0.5D);
             pPoseStack.scale(0.875F, 0.875F, 0.875F);
-            pPoseStack.mulPose(Vector3f.XP.rotationDegrees(180.0F));
-            pPoseStack.mulPose(Vector3f.ZP.rotationDegrees(180.0F));
+            pPoseStack.mulPoseDegrees(Vector3f.XP, 180.0F);
+            pPoseStack.mulPoseDegrees(Vector3f.ZP, 180.0F);
             this.wind.render(pPoseStack, vertexconsumer, pPackedLight, pPackedOverlay);
             pPoseStack.popPose();
             Camera camera = this.renderer.camera;
@@ -118,9 +118,9 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity> 
             pPoseStack.translate(0.5D, (double) (0.3F + f2 * 0.2F), 0.5D);
             pPoseStack.scale(0.5F, 0.5F, 0.5F);
             float f3 = -camera.getYRot();
-            pPoseStack.mulPose(Vector3f.YP.rotationDegrees(f3));
-            pPoseStack.mulPose(Vector3f.XP.rotationDegrees(camera.getXRot()));
-            pPoseStack.mulPose(Vector3f.ZP.rotationDegrees(180.0F));
+            pPoseStack.mulPoseDegrees(Vector3f.YP, f3);
+            pPoseStack.mulPoseDegrees(Vector3f.XP, camera.getXRot());
+            pPoseStack.mulPoseDegrees(Vector3f.ZP, 180.0F);
             float f4 = 1.3333334F;
             pPoseStack.scale(1.3333334F, 1.3333334F, 1.3333334F);
             this.eye.render(pPoseStack, (pBlockEntity.isHunting() ? OPEN_EYE_TEXTURE : CLOSED_EYE_TEXTURE).buffer(pBufferSource, RenderType::entityCutoutNoCull), pPackedLight, pPackedOverlay);

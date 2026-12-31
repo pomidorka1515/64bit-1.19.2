@@ -36,9 +36,9 @@ public class TntRenderer extends EntityRenderer<PrimedTnt> {
             pMatrixStack.scale(f1, f1, f1);
         }
 
-        pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(-90.0F));
+        pMatrixStack.mulPoseDegrees(Vector3f.YP, -90.0F);
         pMatrixStack.translate(-0.5D, -0.5D, 0.5D);
-        pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(90.0F));
+        pMatrixStack.mulPoseDegrees(Vector3f.YP, 90.0F);
         TntMinecartRenderer.renderWhiteSolidBlock(this.blockRenderer, Blocks.TNT.defaultBlockState(), pMatrixStack, pBuffer, pPackedLight, i / 5 % 2 == 0);
         pMatrixStack.popPose();
         super.render(pEntity, pEntityYaw, pPartialTicks, pMatrixStack, pBuffer, pPackedLight);

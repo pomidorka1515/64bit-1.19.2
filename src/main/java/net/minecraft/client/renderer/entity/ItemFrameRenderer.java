@@ -58,8 +58,8 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T> {
         pMatrixStack.translate(-vec3.x(), -vec3.y(), -vec3.z());
         double d0 = 0.46875D;
         pMatrixStack.translate((double) direction.getStepX() * 0.46875D, (double) direction.getStepY() * 0.46875D, (double) direction.getStepZ() * 0.46875D);
-        pMatrixStack.mulPose(Vector3f.XP.rotationDegrees(pEntity.getXRot()));
-        pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F - pEntity.getYRot()));
+        pMatrixStack.mulPoseDegrees(Vector3f.XP, pEntity.getXRot());
+        pMatrixStack.mulPoseDegrees(Vector3f.YP, 180.0F - pEntity.getYRot());
         boolean flag = pEntity.isInvisible();
         ItemStack itemstack = pEntity.getItem();
         if (!flag) {
@@ -82,9 +82,9 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T> {
             }
 
             int j = optionalint.isPresent() ? pEntity.getRotation() % 4 * 2 : pEntity.getRotation();
-            pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees((float) j * 360.0F / 8.0F));
+            pMatrixStack.mulPoseDegrees(Vector3f.ZP, (float) j * 360.0F / 8.0F);
             if (optionalint.isPresent()) {
-                pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees(180.0F));
+                pMatrixStack.mulPoseDegrees(Vector3f.ZP, 180.0F);
                 float f = 0.0078125F;
                 pMatrixStack.scale(0.0078125F, 0.0078125F, 0.0078125F);
                 pMatrixStack.translate(-64.0D, -64.0D, 0.0D);

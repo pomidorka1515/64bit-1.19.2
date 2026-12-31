@@ -32,7 +32,7 @@ public class DragonFireballRenderer extends EntityRenderer<DragonFireball> {
         pMatrixStack.pushPose();
         pMatrixStack.scale(2.0F, 2.0F, 2.0F);
         pMatrixStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-        pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F));
+        pMatrixStack.mulPoseDegrees(Vector3f.YP, 180.0F);
         PoseStack.Pose posestack$pose = pMatrixStack.last();
         Matrix4f matrix4f = posestack$pose.pose();
         Matrix3f matrix3f = posestack$pose.normal();

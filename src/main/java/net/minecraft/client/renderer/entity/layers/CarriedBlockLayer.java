@@ -27,12 +27,12 @@ public class CarriedBlockLayer extends RenderLayer<EnderMan, EndermanModel<Ender
         if (blockstate != null) {
             pMatrixStack.pushPose();
             pMatrixStack.translate(0.0D, 0.6875D, -0.75D);
-            pMatrixStack.mulPose(Vector3f.XP.rotationDegrees(20.0F));
-            pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(45.0F));
+            pMatrixStack.mulPoseDegrees(Vector3f.XP, 20.0F);
+            pMatrixStack.mulPoseDegrees(Vector3f.YP, 45.0F);
             pMatrixStack.translate(0.25D, 0.1875D, 0.25D);
             float f = 0.5F;
             pMatrixStack.scale(-0.5F, -0.5F, 0.5F);
-            pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(90.0F));
+            pMatrixStack.mulPoseDegrees(Vector3f.YP, 90.0F);
             this.blockRenderer.renderSingleBlock(blockstate, pMatrixStack, pBuffer, pPackedLight, OverlayTexture.NO_OVERLAY);
             pMatrixStack.popPose();
         }

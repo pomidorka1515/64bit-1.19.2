@@ -124,7 +124,7 @@ public class MapRenderer implements AutoCloseable {
                 if (!pActive || mapdecoration.renderOnFrame()) {
                     pPoseStack.pushPose();
                     pPoseStack.translate((double) (0.0F + (float) mapdecoration.getX() / 2.0F + 64.0F), (double) (0.0F + (float) mapdecoration.getY() / 2.0F + 64.0F), (double) -0.02F);
-                    pPoseStack.mulPose(Vector3f.ZP.rotationDegrees((float) (mapdecoration.getRot() * 360) / 16.0F));
+                    pPoseStack.mulPoseDegrees(Vector3f.ZP, (float) (mapdecoration.getRot() * 360) / 16.0F);
                     pPoseStack.scale(4.0F, 4.0F, 3.0F);
                     pPoseStack.translate(-0.125D, 0.125D, 0.0D);
                     byte b0 = mapdecoration.getImage();

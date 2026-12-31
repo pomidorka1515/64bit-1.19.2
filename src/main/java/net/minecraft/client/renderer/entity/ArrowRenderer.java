@@ -22,8 +22,8 @@ public abstract class ArrowRenderer<T extends AbstractArrow> extends EntityRende
 
     public void render(T pEntity, float pEntityYaw, float pPartialTicks, PoseStack pMatrixStack, MultiBufferSource pBuffer, int pPackedLight) {
         pMatrixStack.pushPose();
-        pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(Mth.lerp(pPartialTicks, pEntity.yRotO, pEntity.getYRot()) - 90.0F));
-        pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees(Mth.lerp(pPartialTicks, pEntity.xRotO, pEntity.getXRot())));
+        pMatrixStack.mulPoseDegrees(Vector3f.YP, Mth.lerp(pPartialTicks, pEntity.yRotO, pEntity.getYRot()) - 90.0F);
+        pMatrixStack.mulPoseDegrees(Vector3f.ZP, Mth.lerp(pPartialTicks, pEntity.xRotO, pEntity.getXRot()));
         int i = 0;
         float f = 0.0F;
         float f1 = 0.5F;
@@ -37,10 +37,10 @@ public abstract class ArrowRenderer<T extends AbstractArrow> extends EntityRende
         float f9 = (float) pEntity.shakeTime - pPartialTicks;
         if (f9 > 0.0F) {
             float f10 = -Mth.sin(f9 * 3.0F) * f9;
-            pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees(f10));
+            pMatrixStack.mulPoseDegrees(Vector3f.ZP, f10);
         }
 
-        pMatrixStack.mulPose(Vector3f.XP.rotationDegrees(45.0F));
+        pMatrixStack.mulPoseDegrees(Vector3f.XP, 45.0F);
         pMatrixStack.scale(0.05625F, 0.05625F, 0.05625F);
         pMatrixStack.translate(-4.0D, 0.0D, 0.0D);
         VertexConsumer vertexconsumer = pBuffer.getBuffer(RenderType.entityCutout(this.getTextureLocation(pEntity)));
@@ -57,7 +57,7 @@ public abstract class ArrowRenderer<T extends AbstractArrow> extends EntityRende
         this.vertex(matrix4f, matrix3f, vertexconsumer, -7, -2, -2, 0.0F, 0.3125F, 1, 0, 0, pPackedLight);
 
         for (int j = 0; j < 4; ++j) {
-            pMatrixStack.mulPose(Vector3f.XP.rotationDegrees(90.0F));
+            pMatrixStack.mulPoseDegrees(Vector3f.XP, 90.0F);
             this.vertex(matrix4f, matrix3f, vertexconsumer, -8, -2, 0, 0.0F, 0.0F, 0, 1, 0, pPackedLight);
             this.vertex(matrix4f, matrix3f, vertexconsumer, 8, -2, 0, 0.5F, 0.0F, 0, 1, 0, pPackedLight);
             this.vertex(matrix4f, matrix3f, vertexconsumer, 8, 2, 0, 0.5F, 0.15625F, 0, 1, 0, pPackedLight);

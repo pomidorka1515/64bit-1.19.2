@@ -485,10 +485,11 @@ public final class Matrix4f {
     }
 
     public void multiply(Quaternion pQuaternion) {
-        float x = pQuaternion.i();
-        float y = pQuaternion.j();
-        float z = pQuaternion.k();
-        float w = pQuaternion.r();
+        this.multiply(pQuaternion.i(), pQuaternion.j(), pQuaternion.k(), pQuaternion.r());
+    }
+
+    /** Post-multiplies by quaternion components without creating a quaternion or matrix. */
+    public void multiply(float x, float y, float z, float w) {
         float xx = 2.0F * x * x;
         float yy = 2.0F * y * y;
         float zz = 2.0F * z * z;
@@ -647,6 +648,13 @@ public final class Matrix4f {
         this.m03 += pVector.x();
         this.m13 += pVector.y();
         this.m23 += pVector.z();
+    }
+
+    public void setTranslation(float x, float y, float z) {
+        this.setIdentity();
+        this.m03 = x;
+        this.m13 = y;
+        this.m23 = z;
     }
 
     public Matrix4f copy() {

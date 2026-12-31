@@ -41,7 +41,7 @@ public class ThrownItemRenderer<T extends Entity & ItemSupplier> extends EntityR
             pMatrixStack.pushPose();
             pMatrixStack.scale(this.scale, this.scale, this.scale);
             pMatrixStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-            pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F));
+            pMatrixStack.mulPoseDegrees(Vector3f.YP, 180.0F);
             this.itemRenderer.renderStatic(pEntity.getItem(), ItemTransforms.TransformType.GROUND, pPackedLight, OverlayTexture.NO_OVERLAY, pMatrixStack, pBuffer, pEntity.getId());
             pMatrixStack.popPose();
             super.render(pEntity, pEntityYaw, pPartialTicks, pMatrixStack, pBuffer, pPackedLight);

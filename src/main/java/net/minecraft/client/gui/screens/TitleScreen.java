@@ -411,7 +411,7 @@ public class TitleScreen extends Screen {
             if (this.splash != null) {
                 pPoseStack.pushPose();
                 pPoseStack.translate((double) (this.width / 2 + 90), 70.0D, 0.0D);
-                pPoseStack.mulPose(Vector3f.ZP.rotationDegrees(-20.0F));
+                pPoseStack.mulPoseDegrees(Vector3f.ZP, -20.0F);
                 float f2 = 1.8F - Mth.abs(Mth.sin((float) (Util.getMillis() % 1000L) / 1000.0F * ((float) Math.PI * 2F)) * 0.1F);
                 f2 = f2 * 100.0F / (float) (this.font.width(this.splash) + 32);
                 pPoseStack.scale(f2, f2, f2);

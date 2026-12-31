@@ -24,11 +24,11 @@ public class FireworkEntityRenderer extends EntityRenderer<FireworkRocketEntity>
     public void render(FireworkRocketEntity pEntity, float pEntityYaw, float pPartialTicks, PoseStack pMatrixStack, MultiBufferSource pBuffer, int pPackedLight) {
         pMatrixStack.pushPose();
         pMatrixStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-        pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F));
+        pMatrixStack.mulPoseDegrees(Vector3f.YP, 180.0F);
         if (pEntity.isShotAtAngle()) {
-            pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees(180.0F));
-            pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F));
-            pMatrixStack.mulPose(Vector3f.XP.rotationDegrees(90.0F));
+            pMatrixStack.mulPoseDegrees(Vector3f.ZP, 180.0F);
+            pMatrixStack.mulPoseDegrees(Vector3f.YP, 180.0F);
+            pMatrixStack.mulPoseDegrees(Vector3f.XP, 90.0F);
         }
 
         this.itemRenderer.renderStatic(pEntity.getItem(), ItemTransforms.TransformType.GROUND, pPackedLight, OverlayTexture.NO_OVERLAY, pMatrixStack, pBuffer, pEntity.getId());

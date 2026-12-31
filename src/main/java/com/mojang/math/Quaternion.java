@@ -56,9 +56,9 @@ public final class Quaternion {
 
     public static Quaternion fromYXZ(float pY, float pX, float pZ) {
         Quaternion quaternion = ONE.copy();
-        quaternion.mul(new Quaternion(0.0F, (float) Math.sin((double) (pY / 2.0F)), 0.0F, (float) Math.cos((double) (pY / 2.0F))));
-        quaternion.mul(new Quaternion((float) Math.sin((double) (pX / 2.0F)), 0.0F, 0.0F, (float) Math.cos((double) (pX / 2.0F))));
-        quaternion.mul(new Quaternion(0.0F, 0.0F, (float) Math.sin((double) (pZ / 2.0F)), (float) Math.cos((double) (pZ / 2.0F))));
+        quaternion.mul(0.0F, (float) Math.sin((double) (pY / 2.0F)), 0.0F, (float) Math.cos((double) (pY / 2.0F)));
+        quaternion.mul((float) Math.sin((double) (pX / 2.0F)), 0.0F, 0.0F, (float) Math.cos((double) (pX / 2.0F)));
+        quaternion.mul(0.0F, 0.0F, (float) Math.sin((double) (pZ / 2.0F)), (float) Math.cos((double) (pZ / 2.0F)));
         return quaternion;
     }
 
@@ -72,9 +72,9 @@ public final class Quaternion {
 
     public static Quaternion fromXYZ(float pX, float pY, float pZ) {
         Quaternion quaternion = ONE.copy();
-        quaternion.mul(new Quaternion((float) Math.sin((double) (pX / 2.0F)), 0.0F, 0.0F, (float) Math.cos((double) (pX / 2.0F))));
-        quaternion.mul(new Quaternion(0.0F, (float) Math.sin((double) (pY / 2.0F)), 0.0F, (float) Math.cos((double) (pY / 2.0F))));
-        quaternion.mul(new Quaternion(0.0F, 0.0F, (float) Math.sin((double) (pZ / 2.0F)), (float) Math.cos((double) (pZ / 2.0F))));
+        quaternion.mul((float) Math.sin((double) (pX / 2.0F)), 0.0F, 0.0F, (float) Math.cos((double) (pX / 2.0F)));
+        quaternion.mul(0.0F, (float) Math.sin((double) (pY / 2.0F)), 0.0F, (float) Math.cos((double) (pY / 2.0F)));
+        quaternion.mul(0.0F, 0.0F, (float) Math.sin((double) (pZ / 2.0F)), (float) Math.cos((double) (pZ / 2.0F)));
         return quaternion;
     }
 
@@ -172,18 +172,27 @@ public final class Quaternion {
     }
 
     public void mul(Quaternion pOther) {
+        this.mul(pOther.i(), pOther.j(), pOther.k(), pOther.r());
+    }
+
+    public void mul(float x, float y, float z, float w) {
         float f = this.i();
         float f1 = this.j();
         float f2 = this.k();
         float f3 = this.r();
-        float f4 = pOther.i();
-        float f5 = pOther.j();
-        float f6 = pOther.k();
-        float f7 = pOther.r();
-        this.i = f3 * f4 + f * f7 + f1 * f6 - f2 * f5;
-        this.j = f3 * f5 - f * f6 + f1 * f7 + f2 * f4;
-        this.k = f3 * f6 + f * f5 - f1 * f4 + f2 * f7;
-        this.r = f3 * f7 - f * f4 - f1 * f5 - f2 * f6;
+        this.i = f3 * x + f * w + f1 * z - f2 * y;
+        this.j = f3 * y - f * z + f1 * w + f2 * x;
+        this.k = f3 * z + f * y - f1 * x + f2 * w;
+        this.r = f3 * w - f * x - f1 * y - f2 * z;
+    }
+
+    public void mul(Vector3f axis, float angle) {
+        float sin = sin(angle / 2.0F);
+        this.mul(axis.x() * sin, axis.y() * sin, axis.z() * sin, cos(angle / 2.0F));
+    }
+
+    public void mulDegrees(Vector3f axis, float angle) {
+        this.mul(axis, angle * ((float) Math.PI / 180F));
     }
 
     public void mul(float pMultiplier) {
@@ -196,27 +205,39 @@ public final class Quaternion {
     // q * (x,y,z,0) * conjugate(q), not a unit-quaternion shortcut.
     // Keep both Hamilton products in their original float evaluation order.
     public float transformX(float x, float y, float z) {
-        float qi = this.r * x + this.i * 0.0F + this.j * z - this.k * y;
-        float qj = this.r * y - this.i * z + this.j * 0.0F + this.k * x;
-        float qk = this.r * z + this.i * y - this.j * x + this.k * 0.0F;
-        float qr = this.r * 0.0F - this.i * x - this.j * y - this.k * z;
-        return qr * -this.i + qi * this.r + qj * -this.k - qk * -this.j;
+        return transformX(this.i, this.j, this.k, this.r, x, y, z);
+    }
+
+    public static float transformX(float i, float j, float k, float r, float x, float y, float z) {
+        float qi = r * x + i * 0.0F + j * z - k * y;
+        float qj = r * y - i * z + j * 0.0F + k * x;
+        float qk = r * z + i * y - j * x + k * 0.0F;
+        float qr = r * 0.0F - i * x - j * y - k * z;
+        return qr * -i + qi * r + qj * -k - qk * -j;
     }
 
     public float transformY(float x, float y, float z) {
-        float qi = this.r * x + this.i * 0.0F + this.j * z - this.k * y;
-        float qj = this.r * y - this.i * z + this.j * 0.0F + this.k * x;
-        float qk = this.r * z + this.i * y - this.j * x + this.k * 0.0F;
-        float qr = this.r * 0.0F - this.i * x - this.j * y - this.k * z;
-        return qr * -this.j - qi * -this.k + qj * this.r + qk * -this.i;
+        return transformY(this.i, this.j, this.k, this.r, x, y, z);
+    }
+
+    public static float transformY(float i, float j, float k, float r, float x, float y, float z) {
+        float qi = r * x + i * 0.0F + j * z - k * y;
+        float qj = r * y - i * z + j * 0.0F + k * x;
+        float qk = r * z + i * y - j * x + k * 0.0F;
+        float qr = r * 0.0F - i * x - j * y - k * z;
+        return qr * -j - qi * -k + qj * r + qk * -i;
     }
 
     public float transformZ(float x, float y, float z) {
-        float qi = this.r * x + this.i * 0.0F + this.j * z - this.k * y;
-        float qj = this.r * y - this.i * z + this.j * 0.0F + this.k * x;
-        float qk = this.r * z + this.i * y - this.j * x + this.k * 0.0F;
-        float qr = this.r * 0.0F - this.i * x - this.j * y - this.k * z;
-        return qr * -this.k + qi * -this.j - qj * -this.i + qk * this.r;
+        return transformZ(this.i, this.j, this.k, this.r, x, y, z);
+    }
+
+    public static float transformZ(float i, float j, float k, float r, float x, float y, float z) {
+        float qi = r * x + i * 0.0F + j * z - k * y;
+        float qj = r * y - i * z + j * 0.0F + k * x;
+        float qk = r * z + i * y - j * x + k * 0.0F;
+        float qr = r * 0.0F - i * x - j * y - k * z;
+        return qr * -k + qi * -j - qj * -i + qk * r;
     }
 
     public void conj() {

@@ -28,8 +28,8 @@ public class LecternRenderer implements BlockEntityRenderer<LecternBlockEntity> 
             pPoseStack.pushPose();
             pPoseStack.translate(0.5D, 1.0625D, 0.5D);
             float f = blockstate.getValue(LecternBlock.FACING).getClockWise().toYRot();
-            pPoseStack.mulPose(Vector3f.YP.rotationDegrees(-f));
-            pPoseStack.mulPose(Vector3f.ZP.rotationDegrees(67.5F));
+            pPoseStack.mulPoseDegrees(Vector3f.YP, -f);
+            pPoseStack.mulPoseDegrees(Vector3f.ZP, 67.5F);
             pPoseStack.translate(0.0D, -0.125D, 0.0D);
             this.bookModel.setupAnim(0.0F, 0.1F, 0.9F, 1.2F);
             VertexConsumer vertexconsumer = EnchantTableRenderer.BOOK_LOCATION.buffer(pBufferSource, RenderType::entitySolid);

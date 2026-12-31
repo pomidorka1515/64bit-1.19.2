@@ -30,7 +30,7 @@ public class DrownedRenderer extends AbstractZombieRenderer<Drowned, DrownedMode
         super.setupRotations(pEntityLiving, pMatrixStack, pAgeInTicks, pRotationYaw, pPartialTicks);
         float f = pEntityLiving.getSwimAmount(pPartialTicks);
         if (f > 0.0F) {
-            pMatrixStack.mulPose(Vector3f.XP.rotationDegrees(Mth.lerp(f, pEntityLiving.getXRot(), -10.0F - pEntityLiving.getXRot())));
+            pMatrixStack.mulPoseDegrees(Vector3f.XP, Mth.lerp(f, pEntityLiving.getXRot(), -10.0F - pEntityLiving.getXRot()));
         }
     }
 }

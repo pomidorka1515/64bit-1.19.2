@@ -31,7 +31,7 @@ public class PaintingRenderer extends EntityRenderer<Painting> {
 
     public void render(Painting pEntity, float pEntityYaw, float pPartialTicks, PoseStack pMatrixStack, MultiBufferSource pBuffer, int pPackedLight) {
         pMatrixStack.pushPose();
-        pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F - pEntityYaw));
+        pMatrixStack.mulPoseDegrees(Vector3f.YP, 180.0F - pEntityYaw);
         PaintingVariant paintingvariant = pEntity.getVariant().value();
         float f = 0.0625F;
         pMatrixStack.scale(0.0625F, 0.0625F, 0.0625F);

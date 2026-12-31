@@ -77,6 +77,8 @@ public class ItemRenderer implements ResourceManagerReloadListener {
     private final TextureManager textureManager;
     private final ItemColors itemColors;
     private final BlockEntityWithoutLevelRenderer blockEntityRenderer;
+    private final PoseStack guiPoseStack = new PoseStack();
+    private final PoseStack decorationPoseStack = new PoseStack();
 
     public ItemRenderer(TextureManager pTextureManager, ModelManager pModelManager, ItemColors pItemColors, BlockEntityWithoutLevelRenderer pBlockEntityRenderer) {
         this.textureManager = pTextureManager;
@@ -261,15 +263,21 @@ public class ItemRenderer implements ResourceManagerReloadListener {
         posestack.scale(1.0F, -1.0F, 1.0F);
         posestack.scale(16.0F, 16.0F, 16.0F);
         RenderSystem.applyModelViewMatrix();
-        PoseStack posestack1 = new PoseStack();
+        PoseStack posestack1 = this.guiPoseStack;
         MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().bufferSource();
         boolean flag = !pBakedModel.usesBlockLight();
         if (flag) {
             Lighting.setupForFlatItems();
         }
 
-        this.render(pStack, ItemTransforms.TransformType.GUI, false, posestack1, multibuffersource$buffersource, 15728880, OverlayTexture.NO_OVERLAY, pBakedModel);
-        multibuffersource$buffersource.endBatch();
+        posestack1.pushPose();
+        posestack1.setIdentity();
+        try {
+            this.render(pStack, ItemTransforms.TransformType.GUI, false, posestack1, multibuffersource$buffersource, 15728880, OverlayTexture.NO_OVERLAY, pBakedModel);
+            multibuffersource$buffersource.endBatch();
+        } finally {
+            posestack1.popPose();
+        }
         RenderSystem.enableDepthTest();
         if (flag) {
             Lighting.setupFor3DItems();
@@ -346,13 +354,19 @@ public class ItemRenderer implements ResourceManagerReloadListener {
 
     public void renderGuiItemDecorations(Font pFont, ItemStack pStack, int pXPosition, int pYPosition, @Nullable String pText) {
         if (!pStack.isEmpty()) {
-            PoseStack posestack = new PoseStack();
             if (pStack.getCount() != 1 || pText != null) {
+                PoseStack posestack = this.decorationPoseStack;
+                posestack.pushPose();
+                posestack.setIdentity();
                 String s = pText == null ? String.valueOf(pStack.getCount()) : pText;
                 posestack.translate(0.0D, 0.0D, (double) (this.blitOffset + 200.0F));
                 MultiBufferSource.BufferSource multibuffersource$buffersource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
-                pFont.drawInBatch(s, (float) (pXPosition + 19 - 2 - pFont.width(s)), (float) (pYPosition + 6 + 3), 16777215, true, posestack.last().pose(), multibuffersource$buffersource, false, 0, 15728880);
-                multibuffersource$buffersource.endBatch();
+                try {
+                    pFont.drawInBatch(s, (float) (pXPosition + 19 - 2 - pFont.width(s)), (float) (pYPosition + 6 + 3), 16777215, true, posestack.last().pose(), multibuffersource$buffersource, false, 0, 15728880);
+                    multibuffersource$buffersource.endBatch();
+                } finally {
+                    posestack.popPose();
+                }
             }
 
             if (pStack.isBarVisible()) {

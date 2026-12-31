@@ -54,9 +54,9 @@ public class CapeLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
                     f1 += 25.0F;
                 }
 
-                pMatrixStack.mulPose(Vector3f.XP.rotationDegrees(6.0F + f2 / 2.0F + f1));
-                pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees(f3 / 2.0F));
-                pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F - f3 / 2.0F));
+                pMatrixStack.mulPoseDegrees(Vector3f.XP, 6.0F + f2 / 2.0F + f1);
+                pMatrixStack.mulPoseDegrees(Vector3f.ZP, f3 / 2.0F);
+                pMatrixStack.mulPoseDegrees(Vector3f.YP, 180.0F - f3 / 2.0F);
                 VertexConsumer vertexconsumer = pBuffer.getBuffer(RenderType.entitySolid(pLivingEntity.getCloakTextureLocation()));
                 this.getParentModel().renderCloak(pMatrixStack, vertexconsumer, pPackedLight, OverlayTexture.NO_OVERLAY);
                 pMatrixStack.popPose();

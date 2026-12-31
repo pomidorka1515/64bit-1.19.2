@@ -26,9 +26,9 @@ public class SquidRenderer<T extends Squid> extends MobRenderer<T, SquidModel<T>
         float f = Mth.lerp(pPartialTicks, pEntityLiving.xBodyRotO, pEntityLiving.xBodyRot);
         float f1 = Mth.lerp(pPartialTicks, pEntityLiving.zBodyRotO, pEntityLiving.zBodyRot);
         pMatrixStack.translate(0.0D, 0.5D, 0.0D);
-        pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F - pRotationYaw));
-        pMatrixStack.mulPose(Vector3f.XP.rotationDegrees(f));
-        pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(f1));
+        pMatrixStack.mulPoseDegrees(Vector3f.YP, 180.0F - pRotationYaw);
+        pMatrixStack.mulPoseDegrees(Vector3f.XP, f);
+        pMatrixStack.mulPoseDegrees(Vector3f.YP, f1);
         pMatrixStack.translate(0.0D, (double) -1.2F, 0.0D);
     }
 

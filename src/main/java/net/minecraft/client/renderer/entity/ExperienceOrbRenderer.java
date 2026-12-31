@@ -48,7 +48,7 @@ public class ExperienceOrbRenderer extends EntityRenderer<ExperienceOrb> {
         int l = (int) ((Mth.sin(f8 + 4.1887903F) + 1.0F) * 0.1F * 255.0F);
         pMatrixStack.translate(0.0D, (double) 0.1F, 0.0D);
         pMatrixStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-        pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F));
+        pMatrixStack.mulPoseDegrees(Vector3f.YP, 180.0F);
         float f9 = 0.3F;
         pMatrixStack.scale(0.3F, 0.3F, 0.3F);
         VertexConsumer vertexconsumer = pBuffer.getBuffer(RENDER_TYPE);

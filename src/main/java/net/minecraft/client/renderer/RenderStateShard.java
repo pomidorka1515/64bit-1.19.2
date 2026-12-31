@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Matrix4f;
+import com.mojang.math.Quaternion;
 import com.mojang.math.Vector3f;
 
 import net.minecraft.Util;
@@ -301,11 +302,15 @@ public abstract class RenderStateShard {
         long i = Util.getMillis() * 8L;
         float f = (float) (i % 110000L) / 110000.0F;
         float f1 = (float) (i % 30000L) / 30000.0F;
-        Matrix4f matrix4f = Matrix4f.createTranslateMatrix(-f, f1, 0.0F);
-        matrix4f.multiply(Vector3f.ZP.rotationDegrees(10.0F));
+        Matrix4f matrix4f = GLINT_TEXTURE_MATRIX.get();
+        matrix4f.setTranslation(-f, f1, 0.0F);
+        matrix4f.multiply(GLINT_ROTATION);
         matrix4f.multiplyWithScale(pScale, pScale, pScale);
         RenderSystem.setTextureMatrix(matrix4f);
     }
+
+    private static final ThreadLocal<Matrix4f> GLINT_TEXTURE_MATRIX = ThreadLocal.withInitial(Matrix4f::new);
+    private static final Quaternion GLINT_ROTATION = Vector3f.ZP.rotationDegrees(10.0F);
 
     @OnlyIn(Dist.CLIENT)
     static class BooleanStateShard extends RenderStateShard {
@@ -485,7 +490,7 @@ public abstract class RenderStateShard {
             super(
                     "offset_texturing",
                     () -> {
-                        RenderSystem.setTextureMatrix(Matrix4f.createTranslateMatrix(pU, pV, 0.0F));
+                        RenderSystem.setTextureMatrixTranslation(pU, pV, 0.0F);
                     },
                     () -> {
                         RenderSystem.resetTextureMatrix();

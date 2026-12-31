@@ -40,7 +40,7 @@ public class MobAppearanceParticle extends Particle {
         float f1 = 0.05F + 0.5F * Mth.sin(f * (float) Math.PI);
         PoseStack posestack = new PoseStack();
         posestack.mulPose(pRenderInfo.rotation());
-        posestack.mulPose(Vector3f.XP.rotationDegrees(150.0F * f - 60.0F));
+        posestack.mulPoseDegrees(Vector3f.XP, 150.0F * f - 60.0F);
         posestack.scale(-1.0F, -1.0F, 1.0F);
         posestack.translate(0.0D, (double) -1.101F, 1.5D);
         MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().bufferSource();

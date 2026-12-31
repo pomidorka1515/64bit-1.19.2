@@ -860,7 +860,7 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
             float f = (float) livingentity.hurtTime - pPartialTicks;
             if (livingentity.isDeadOrDying()) {
                 float f1 = Math.min((float) livingentity.deathTime + pPartialTicks, 20.0F);
-                pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees(40.0F - 8000.0F / (f1 + 200.0F)));
+                pMatrixStack.mulPoseDegrees(Vector3f.ZP, 40.0F - 8000.0F / (f1 + 200.0F));
             }
 
             if (f < 0.0F) {
@@ -870,9 +870,9 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
             f /= (float) livingentity.hurtDuration;
             f = Mth.sin(f * f * f * f * (float) Math.PI);
             float f2 = livingentity.hurtDir;
-            pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(-f2));
-            pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees(-f * 14.0F));
-            pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(f2));
+            pMatrixStack.mulPoseDegrees(Vector3f.YP, -f2);
+            pMatrixStack.mulPoseDegrees(Vector3f.ZP, -f * 14.0F);
+            pMatrixStack.mulPoseDegrees(Vector3f.YP, f2);
         }
     }
 
@@ -883,8 +883,8 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
             float f1 = -(player.walkDist + f * pPartialTicks);
             float f2 = Mth.lerp(pPartialTicks, player.oBob, player.bob);
             pMatrixStack.translate((double) (Mth.sin(f1 * (float) Math.PI) * f2 * 0.5F), (double) (-Math.abs(Mth.cos(f1 * (float) Math.PI) * f2)), 0.0D);
-            pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees(Mth.sin(f1 * (float) Math.PI) * f2 * 3.0F));
-            pMatrixStack.mulPose(Vector3f.XP.rotationDegrees(Math.abs(Mth.cos(f1 * (float) Math.PI - 0.2F) * f2) * 5.0F));
+            pMatrixStack.mulPoseDegrees(Vector3f.ZP, Mth.sin(f1 * (float) Math.PI) * f2 * 3.0F);
+            pMatrixStack.mulPoseDegrees(Vector3f.XP, Math.abs(Mth.cos(f1 * (float) Math.PI - 0.2F) * f2) * 5.0F);
         }
     }
 
@@ -1192,10 +1192,10 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
             float f2 = 5.0F / (f1 * f1 + 5.0F) - f1 * 0.04F;
             f2 *= f2;
             Vector3f vector3f = new Vector3f(0.0F, Mth.SQRT_OF_TWO / 2.0F, Mth.SQRT_OF_TWO / 2.0F);
-            posestack.mulPose(vector3f.rotationDegrees(((float) this.tick + pPartialTicks) * (float) i));
+            posestack.mulPoseDegrees(vector3f, ((float) this.tick + pPartialTicks) * (float) i);
             posestack.scale(1.0F / f2, 1.0F, 1.0F);
             float f3 = -((float) this.tick + pPartialTicks) * (float) i;
-            posestack.mulPose(vector3f.rotationDegrees(f3));
+            posestack.mulPoseDegrees(vector3f, f3);
         }
 
         Matrix4f matrix4f = posestack.last().pose();
@@ -1206,8 +1206,8 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
                 !this.minecraft.options.getCameraType().isFirstPerson(),
                 this.minecraft.options.getCameraType().isMirrored(),
                 pPartialTicks);
-        pMatrixStack.mulPose(Vector3f.XP.rotationDegrees(camera.getXRot()));
-        pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(camera.getYRot() + 180.0F));
+        pMatrixStack.mulPoseDegrees(Vector3f.XP, camera.getXRot());
+        pMatrixStack.mulPoseDegrees(Vector3f.YP, camera.getYRot() + 180.0F);
         Matrix3f matrix3f = pMatrixStack.last().normal().copy();
         if (matrix3f.invert()) {
             RenderSystem.setInverseViewRotationMatrix(matrix3f);
@@ -1259,9 +1259,9 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
             posestack.translate((double) ((float) (pWidthsp / 2) + f5 * Mth.abs(Mth.sin(f4 * 2.0F))), (double) ((float) (pHeightScaled / 2) + f6 * Mth.abs(Mth.sin(f4 * 2.0F))), -50.0D);
             float f7 = 50.0F + 175.0F * Mth.sin(f4);
             posestack.scale(f7, -f7, f7);
-            posestack.mulPose(Vector3f.YP.rotationDegrees(900.0F * Mth.abs(Mth.sin(f4))));
-            posestack.mulPose(Vector3f.XP.rotationDegrees(6.0F * Mth.cos(f * 8.0F)));
-            posestack.mulPose(Vector3f.ZP.rotationDegrees(6.0F * Mth.cos(f * 8.0F)));
+            posestack.mulPoseDegrees(Vector3f.YP, 900.0F * Mth.abs(Mth.sin(f4)));
+            posestack.mulPoseDegrees(Vector3f.XP, 6.0F * Mth.cos(f * 8.0F));
+            posestack.mulPoseDegrees(Vector3f.ZP, 6.0F * Mth.cos(f * 8.0F));
             MultiBufferSource.BufferSource multibuffersource$buffersource = this.renderBuffers.bufferSource();
             this.minecraft.getItemRenderer().renderStatic(this.itemActivationItem, ItemTransforms.TransformType.FIXED, 15728880, OverlayTexture.NO_OVERLAY, posestack, multibuffersource$buffersource, 0);
             posestack.popPose();

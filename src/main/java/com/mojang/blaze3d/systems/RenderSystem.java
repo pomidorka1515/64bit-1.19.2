@@ -80,12 +80,12 @@ public class RenderSystem {
                         p_157401_.accept(p_157402_ + 2);
                         p_157401_.accept(p_157402_ + 1);
                     });
-    private static Matrix3f inverseViewRotationMatrix = new Matrix3f();
-    private static Matrix4f projectionMatrix = new Matrix4f();
-    private static Matrix4f savedProjectionMatrix = new Matrix4f();
+    private static final Matrix3f inverseViewRotationMatrix = new Matrix3f();
+    private static final Matrix4f projectionMatrix = new Matrix4f();
+    private static final Matrix4f savedProjectionMatrix = new Matrix4f();
     private static PoseStack modelViewStack = new PoseStack();
-    private static Matrix4f modelViewMatrix = new Matrix4f();
-    private static Matrix4f textureMatrix = new Matrix4f();
+    private static final Matrix4f modelViewMatrix = new Matrix4f();
+    private static final Matrix4f textureMatrix = new Matrix4f();
     private static final int[] shaderTextures = new int[12];
     private static final float[] shaderColor = new float[] {1.0F, 1.0F, 1.0F, 1.0F};
     private static float shaderFogStart;
@@ -832,35 +832,35 @@ public class RenderSystem {
     }
 
     public static void setProjectionMatrix(Matrix4f pProjectionMatrix) {
-        Matrix4f matrix4f = pProjectionMatrix.copy();
         if (!isOnRenderThread()) {
+            Matrix4f matrix4f = pProjectionMatrix.copy();
             recordRenderCall(() -> {
-                projectionMatrix = matrix4f;
+                projectionMatrix.load(matrix4f);
             });
         } else {
-            projectionMatrix = matrix4f;
+            projectionMatrix.load(pProjectionMatrix);
         }
     }
 
     public static void setInverseViewRotationMatrix(Matrix3f pRotationMatrix) {
-        Matrix3f matrix3f = pRotationMatrix.copy();
         if (!isOnRenderThread()) {
+            Matrix3f matrix3f = pRotationMatrix.copy();
             recordRenderCall(() -> {
-                inverseViewRotationMatrix = matrix3f;
+                inverseViewRotationMatrix.load(matrix3f);
             });
         } else {
-            inverseViewRotationMatrix = matrix3f;
+            inverseViewRotationMatrix.load(pRotationMatrix);
         }
     }
 
     public static void setTextureMatrix(Matrix4f pTextureMatrix) {
-        Matrix4f matrix4f = pTextureMatrix.copy();
         if (!isOnRenderThread()) {
+            Matrix4f matrix4f = pTextureMatrix.copy();
             recordRenderCall(() -> {
-                textureMatrix = matrix4f;
+                textureMatrix.load(matrix4f);
             });
         } else {
-            textureMatrix = matrix4f;
+            textureMatrix.load(pTextureMatrix);
         }
     }
 
@@ -874,14 +874,22 @@ public class RenderSystem {
         }
     }
 
-    public static void applyModelViewMatrix() {
-        Matrix4f matrix4f = modelViewStack.last().pose().copy();
+    public static void setTextureMatrixTranslation(float x, float y, float z) {
         if (!isOnRenderThread()) {
+            recordRenderCall(() -> textureMatrix.setTranslation(x, y, z));
+        } else {
+            textureMatrix.setTranslation(x, y, z);
+        }
+    }
+
+    public static void applyModelViewMatrix() {
+        if (!isOnRenderThread()) {
+            Matrix4f matrix4f = modelViewStack.last().pose().copy();
             recordRenderCall(() -> {
-                modelViewMatrix = matrix4f;
+                modelViewMatrix.load(matrix4f);
             });
         } else {
-            modelViewMatrix = matrix4f;
+            modelViewMatrix.load(modelViewStack.last().pose());
         }
     }
 
@@ -896,7 +904,8 @@ public class RenderSystem {
     }
 
     private static void _backupProjectionMatrix() {
-        savedProjectionMatrix = projectionMatrix;
+        // A value snapshot is required now that the active matrix is updated in place.
+        savedProjectionMatrix.load(projectionMatrix);
     }
 
     public static void restoreProjectionMatrix() {
@@ -910,7 +919,7 @@ public class RenderSystem {
     }
 
     private static void _restoreProjectionMatrix() {
-        projectionMatrix = savedProjectionMatrix;
+        projectionMatrix.load(savedProjectionMatrix);
     }
 
     public static Matrix4f getProjectionMatrix() {

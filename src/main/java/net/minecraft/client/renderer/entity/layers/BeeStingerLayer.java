@@ -35,20 +35,20 @@ public class BeeStingerLayer<T extends LivingEntity, M extends PlayerModel<T>> e
         float f1 = (float) (Math.atan2((double) p_116588_, (double) p_116590_) * (double) (180F / (float) Math.PI));
         float f2 = (float) (Math.atan2((double) p_116589_, (double) f) * (double) (180F / (float) Math.PI));
         p_116584_.translate(0.0D, 0.0D, 0.0D);
-        p_116584_.mulPose(Vector3f.YP.rotationDegrees(f1 - 90.0F));
-        p_116584_.mulPose(Vector3f.ZP.rotationDegrees(f2));
+        p_116584_.mulPoseDegrees(Vector3f.YP, f1 - 90.0F);
+        p_116584_.mulPoseDegrees(Vector3f.ZP, f2);
         float f3 = 0.0F;
         float f4 = 0.125F;
         float f5 = 0.0F;
         float f6 = 0.0625F;
         float f7 = 0.03125F;
-        p_116584_.mulPose(Vector3f.XP.rotationDegrees(45.0F));
+        p_116584_.mulPoseDegrees(Vector3f.XP, 45.0F);
         p_116584_.scale(0.03125F, 0.03125F, 0.03125F);
         p_116584_.translate(2.5D, 0.0D, 0.0D);
         VertexConsumer vertexconsumer = p_116585_.getBuffer(RenderType.entityCutoutNoCull(BEE_STINGER_LOCATION));
 
         for (int i = 0; i < 4; ++i) {
-            p_116584_.mulPose(Vector3f.XP.rotationDegrees(90.0F));
+            p_116584_.mulPoseDegrees(Vector3f.XP, 90.0F);
             PoseStack.Pose posestack$pose = p_116584_.last();
             Matrix4f matrix4f = posestack$pose.pose();
             Matrix3f matrix3f = posestack$pose.normal();

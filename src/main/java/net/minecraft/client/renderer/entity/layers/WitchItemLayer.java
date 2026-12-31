@@ -26,9 +26,9 @@ public class WitchItemLayer<T extends LivingEntity> extends CrossedArmsItemLayer
             this.getParentModel().getHead().translateAndRotate(pMatrixStack);
             this.getParentModel().getNose().translateAndRotate(pMatrixStack);
             pMatrixStack.translate(0.0625D, 0.25D, 0.0D);
-            pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees(180.0F));
-            pMatrixStack.mulPose(Vector3f.XP.rotationDegrees(140.0F));
-            pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees(10.0F));
+            pMatrixStack.mulPoseDegrees(Vector3f.ZP, 180.0F);
+            pMatrixStack.mulPoseDegrees(Vector3f.XP, 140.0F);
+            pMatrixStack.mulPoseDegrees(Vector3f.ZP, 10.0F);
             pMatrixStack.translate(0.0D, (double) -0.4F, (double) 0.4F);
         }
 

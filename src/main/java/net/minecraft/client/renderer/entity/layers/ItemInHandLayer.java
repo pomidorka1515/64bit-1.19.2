@@ -46,8 +46,8 @@ public class ItemInHandLayer<T extends LivingEntity, M extends EntityModel<T> & 
         if (!pItemStack.isEmpty()) {
             pPoseStack.pushPose();
             this.getParentModel().translateToHand(pArm, pPoseStack);
-            pPoseStack.mulPose(Vector3f.XP.rotationDegrees(-90.0F));
-            pPoseStack.mulPose(Vector3f.YP.rotationDegrees(180.0F));
+            pPoseStack.mulPoseDegrees(Vector3f.XP, -90.0F);
+            pPoseStack.mulPoseDegrees(Vector3f.YP, 180.0F);
             boolean flag = pArm == HumanoidArm.LEFT;
             pPoseStack.translate((double) ((float) (flag ? -1 : 1) / 16.0F), 0.125D, -0.625D);
             this.itemInHandRenderer.renderItem(pLivingEntity, pItemStack, pTransformType, flag, pPoseStack, pBuffer, pPackedLight);

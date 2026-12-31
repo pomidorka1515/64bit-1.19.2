@@ -101,7 +101,7 @@ public class CustomHeadLayer<T extends LivingEntity, M extends EntityModel<T> & 
     public static void translateToHead(PoseStack p_174484_, boolean p_174485_) {
         float f = 0.625F;
         p_174484_.translate(0.0D, -0.25D, 0.0D);
-        p_174484_.mulPose(Vector3f.YP.rotationDegrees(180.0F));
+        p_174484_.mulPoseDegrees(Vector3f.YP, 180.0F);
         p_174484_.scale(0.625F, -0.625F, -0.625F);
         if (p_174485_) {
             p_174484_.translate(0.0D, 0.1875D, 0.0D);

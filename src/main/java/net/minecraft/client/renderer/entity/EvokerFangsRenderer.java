@@ -32,7 +32,7 @@ public class EvokerFangsRenderer extends EntityRenderer<EvokerFangs> {
             }
 
             pMatrixStack.pushPose();
-            pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(90.0F - pEntity.getYRot()));
+            pMatrixStack.mulPoseDegrees(Vector3f.YP, 90.0F - pEntity.getYRot());
             pMatrixStack.scale(-f1, -f1, f1);
             float f2 = 0.03125F;
             pMatrixStack.translate(0.0D, -0.626D, 0.0D);

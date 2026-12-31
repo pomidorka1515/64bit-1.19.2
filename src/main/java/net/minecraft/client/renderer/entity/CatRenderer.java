@@ -36,7 +36,7 @@ public class CatRenderer extends MobRenderer<Cat, CatModel<Cat>> {
         float f = pEntityLiving.getLieDownAmount(pPartialTicks);
         if (f > 0.0F) {
             pMatrixStack.translate((double) (0.4F * f), (double) (0.15F * f), (double) (0.1F * f));
-            pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees(Mth.rotLerp(f, 0.0F, 90.0F)));
+            pMatrixStack.mulPoseDegrees(Vector3f.ZP, Mth.rotLerp(f, 0.0F, 90.0F));
             BlockPos blockpos = pEntityLiving.blockPosition();
 
             for (Player player : pEntityLiving.level.getEntitiesOfClass(Player.class, (new AABB(blockpos)).inflate(2.0D, 2.0D, 2.0D))) {

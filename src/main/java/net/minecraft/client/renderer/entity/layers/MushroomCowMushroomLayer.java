@@ -36,16 +36,16 @@ public class MushroomCowMushroomLayer<T extends MushroomCow> extends RenderLayer
                 BakedModel bakedmodel = this.blockRenderer.getBlockModel(blockstate);
                 pMatrixStack.pushPose();
                 pMatrixStack.translate((double) 0.2F, (double) -0.35F, 0.5D);
-                pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(-48.0F));
+                pMatrixStack.mulPoseDegrees(Vector3f.YP, -48.0F);
                 pMatrixStack.scale(-1.0F, -1.0F, 1.0F);
                 pMatrixStack.translate(-0.5D, -0.5D, -0.5D);
                 this.renderMushroomBlock(pMatrixStack, pBuffer, pPackedLight, flag, blockstate, i, bakedmodel);
                 pMatrixStack.popPose();
                 pMatrixStack.pushPose();
                 pMatrixStack.translate((double) 0.2F, (double) -0.35F, 0.5D);
-                pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(42.0F));
+                pMatrixStack.mulPoseDegrees(Vector3f.YP, 42.0F);
                 pMatrixStack.translate((double) 0.1F, 0.0D, (double) -0.6F);
-                pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(-48.0F));
+                pMatrixStack.mulPoseDegrees(Vector3f.YP, -48.0F);
                 pMatrixStack.scale(-1.0F, -1.0F, 1.0F);
                 pMatrixStack.translate(-0.5D, -0.5D, -0.5D);
                 this.renderMushroomBlock(pMatrixStack, pBuffer, pPackedLight, flag, blockstate, i, bakedmodel);
@@ -53,7 +53,7 @@ public class MushroomCowMushroomLayer<T extends MushroomCow> extends RenderLayer
                 pMatrixStack.pushPose();
                 this.getParentModel().getHead().translateAndRotate(pMatrixStack);
                 pMatrixStack.translate(0.0D, (double) -0.7F, (double) -0.2F);
-                pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(-78.0F));
+                pMatrixStack.mulPoseDegrees(Vector3f.YP, -78.0F);
                 pMatrixStack.scale(-1.0F, -1.0F, 1.0F);
                 pMatrixStack.translate(-0.5D, -0.5D, -0.5D);
                 this.renderMushroomBlock(pMatrixStack, pBuffer, pPackedLight, flag, blockstate, i, bakedmodel);

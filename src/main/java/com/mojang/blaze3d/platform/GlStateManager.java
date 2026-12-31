@@ -53,6 +53,8 @@ public class GlStateManager {
                         return new GlStateManager.TextureState[p_157122_];
                     });
     private static final GlStateManager.ColorMask COLOR_MASK = new GlStateManager.ColorMask();
+    private static final Matrix4f GUI_FLAT_LIGHTING = createGuiLighting(false);
+    private static final Matrix4f GUI_3D_LIGHTING = createGuiLighting(true);
 
     public static void _disableScissorTest() {
         RenderSystem.assertOnRenderThreadOrInit();
@@ -454,23 +456,26 @@ public class GlStateManager {
 
     public static void setupGuiFlatDiffuseLighting(Vector3f pLighting1, Vector3f pLighting2) {
         RenderSystem.assertOnRenderThread();
-        Matrix4f matrix4f = new Matrix4f();
-        matrix4f.setIdentity();
-        matrix4f.multiplyWithScale(1.0F, -1.0F, 1.0F);
-        matrix4f.multiply(Vector3f.YP.rotationDegrees(-22.5F));
-        matrix4f.multiply(Vector3f.XP.rotationDegrees(135.0F));
-        setupLevelDiffuseLighting(pLighting1, pLighting2, matrix4f);
+        setupLevelDiffuseLighting(pLighting1, pLighting2, GUI_FLAT_LIGHTING);
     }
 
     public static void setupGui3DDiffuseLighting(Vector3f pLightingVector1, Vector3f pLightingVector2) {
         RenderSystem.assertOnRenderThread();
+        setupLevelDiffuseLighting(pLightingVector1, pLightingVector2, GUI_3D_LIGHTING);
+    }
+
+    private static Matrix4f createGuiLighting(boolean threeDimensional) {
         Matrix4f matrix4f = new Matrix4f();
         matrix4f.setIdentity();
-        matrix4f.multiply(Vector3f.YP.rotationDegrees(62.0F));
-        matrix4f.multiply(Vector3f.XP.rotationDegrees(185.5F));
+        if (threeDimensional) {
+            matrix4f.multiply(Vector3f.YP.rotationDegrees(62.0F));
+            matrix4f.multiply(Vector3f.XP.rotationDegrees(185.5F));
+        } else {
+            matrix4f.multiplyWithScale(1.0F, -1.0F, 1.0F);
+        }
         matrix4f.multiply(Vector3f.YP.rotationDegrees(-22.5F));
         matrix4f.multiply(Vector3f.XP.rotationDegrees(135.0F));
-        setupLevelDiffuseLighting(pLightingVector1, pLightingVector2, matrix4f);
+        return matrix4f;
     }
 
     public static void _enableCull() {

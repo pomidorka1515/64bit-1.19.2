@@ -54,6 +54,12 @@ class ScalarTransformTest {
         bits(expected.i(), vector.x());
         bits(expected.j(), vector.y());
         bits(expected.k(), vector.z());
+        Vector4f vector4 = new Vector4f(x, y, z, -0.0F);
+        vector4.transform(q);
+        bits(expected.i(), vector4.x());
+        bits(expected.j(), vector4.y());
+        bits(expected.k(), vector4.z());
+        bits(-0.0F, vector4.w());
     }
 
     private static float value(Random random) {

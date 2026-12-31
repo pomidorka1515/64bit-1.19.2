@@ -28,7 +28,7 @@ public class FoxRenderer extends MobRenderer<Fox, FoxModel<Fox>> {
         super.setupRotations(pEntityLiving, pMatrixStack, pAgeInTicks, pRotationYaw, pPartialTicks);
         if (pEntityLiving.isPouncing() || pEntityLiving.isFaceplanted()) {
             float f = -Mth.lerp(pPartialTicks, pEntityLiving.xRotO, pEntityLiving.getXRot());
-            pMatrixStack.mulPose(Vector3f.XP.rotationDegrees(f));
+            pMatrixStack.mulPoseDegrees(Vector3f.XP, f);
         }
     }
 

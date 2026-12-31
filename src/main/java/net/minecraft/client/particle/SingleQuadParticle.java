@@ -27,28 +27,37 @@ public abstract class SingleQuadParticle extends Particle {
         float f = relative.x();
         float f1 = relative.y();
         float f2 = relative.z();
-        Quaternion quaternion;
-        if (this.roll == 0.0F) {
-            quaternion = pRenderInfo.rotation();
-        } else {
-            quaternion = new Quaternion(pRenderInfo.rotation());
+        Quaternion quaternion = pRenderInfo.rotation();
+        float qi = quaternion.i();
+        float qj = quaternion.j();
+        float qk = quaternion.k();
+        float qr = quaternion.r();
+        if (this.roll != 0.0F) {
             float f3 = Mth.lerp(pPartialTicks, this.oRoll, this.roll);
-            quaternion.mul(Vector3f.ZP.rotation(f3));
+            float sin = (float) Math.sin((double) (f3 / 2.0F));
+            float x = Vector3f.ZP.x() * sin;
+            float y = Vector3f.ZP.y() * sin;
+            float z = Vector3f.ZP.z() * sin;
+            float w = (float) Math.cos((double) (f3 / 2.0F));
+            qi = quaternion.r() * x + quaternion.i() * w + quaternion.j() * z - quaternion.k() * y;
+            qj = quaternion.r() * y - quaternion.i() * z + quaternion.j() * w + quaternion.k() * x;
+            qk = quaternion.r() * z + quaternion.i() * y - quaternion.j() * x + quaternion.k() * w;
+            qr = quaternion.r() * w - quaternion.i() * x - quaternion.j() * y - quaternion.k() * z;
         }
 
         float f4 = this.getQuadSize(pPartialTicks);
-        float x0 = quaternion.transformX(-1.0F, -1.0F, 0.0F) * f4 + f;
-        float y0 = quaternion.transformY(-1.0F, -1.0F, 0.0F) * f4 + f1;
-        float z0 = quaternion.transformZ(-1.0F, -1.0F, 0.0F) * f4 + f2;
-        float x1 = quaternion.transformX(-1.0F, 1.0F, 0.0F) * f4 + f;
-        float y1 = quaternion.transformY(-1.0F, 1.0F, 0.0F) * f4 + f1;
-        float z1 = quaternion.transformZ(-1.0F, 1.0F, 0.0F) * f4 + f2;
-        float x2 = quaternion.transformX(1.0F, 1.0F, 0.0F) * f4 + f;
-        float y2 = quaternion.transformY(1.0F, 1.0F, 0.0F) * f4 + f1;
-        float z2 = quaternion.transformZ(1.0F, 1.0F, 0.0F) * f4 + f2;
-        float x3 = quaternion.transformX(1.0F, -1.0F, 0.0F) * f4 + f;
-        float y3 = quaternion.transformY(1.0F, -1.0F, 0.0F) * f4 + f1;
-        float z3 = quaternion.transformZ(1.0F, -1.0F, 0.0F) * f4 + f2;
+        float x0 = Quaternion.transformX(qi, qj, qk, qr, -1.0F, -1.0F, 0.0F) * f4 + f;
+        float y0 = Quaternion.transformY(qi, qj, qk, qr, -1.0F, -1.0F, 0.0F) * f4 + f1;
+        float z0 = Quaternion.transformZ(qi, qj, qk, qr, -1.0F, -1.0F, 0.0F) * f4 + f2;
+        float x1 = Quaternion.transformX(qi, qj, qk, qr, -1.0F, 1.0F, 0.0F) * f4 + f;
+        float y1 = Quaternion.transformY(qi, qj, qk, qr, -1.0F, 1.0F, 0.0F) * f4 + f1;
+        float z1 = Quaternion.transformZ(qi, qj, qk, qr, -1.0F, 1.0F, 0.0F) * f4 + f2;
+        float x2 = Quaternion.transformX(qi, qj, qk, qr, 1.0F, 1.0F, 0.0F) * f4 + f;
+        float y2 = Quaternion.transformY(qi, qj, qk, qr, 1.0F, 1.0F, 0.0F) * f4 + f1;
+        float z2 = Quaternion.transformZ(qi, qj, qk, qr, 1.0F, 1.0F, 0.0F) * f4 + f2;
+        float x3 = Quaternion.transformX(qi, qj, qk, qr, 1.0F, -1.0F, 0.0F) * f4 + f;
+        float y3 = Quaternion.transformY(qi, qj, qk, qr, 1.0F, -1.0F, 0.0F) * f4 + f1;
+        float z3 = Quaternion.transformZ(qi, qj, qk, qr, 1.0F, -1.0F, 0.0F) * f4 + f2;
 
         float f7 = this.getU0();
         float f8 = this.getU1();

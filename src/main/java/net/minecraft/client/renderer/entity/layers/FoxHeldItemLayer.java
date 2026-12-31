@@ -35,9 +35,9 @@ public class FoxHeldItemLayer extends RenderLayer<Fox, FoxModel<Fox>> {
 
         pMatrixStack.translate((double) ((this.getParentModel()).head.x / 16.0F), (double) ((this.getParentModel()).head.y / 16.0F), (double) ((this.getParentModel()).head.z / 16.0F));
         float f1 = pLivingEntity.getHeadRollAngle(pPartialTicks);
-        pMatrixStack.mulPose(Vector3f.ZP.rotation(f1));
-        pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(pNetHeadYaw));
-        pMatrixStack.mulPose(Vector3f.XP.rotationDegrees(pHeadPitch));
+        pMatrixStack.mulPose(Vector3f.ZP, f1);
+        pMatrixStack.mulPoseDegrees(Vector3f.YP, pNetHeadYaw);
+        pMatrixStack.mulPoseDegrees(Vector3f.XP, pHeadPitch);
         if (pLivingEntity.isBaby()) {
             if (flag) {
                 pMatrixStack.translate((double) 0.4F, (double) 0.26F, (double) 0.15F);
@@ -50,9 +50,9 @@ public class FoxHeldItemLayer extends RenderLayer<Fox, FoxModel<Fox>> {
             pMatrixStack.translate((double) 0.06F, (double) 0.27F, -0.5D);
         }
 
-        pMatrixStack.mulPose(Vector3f.XP.rotationDegrees(90.0F));
+        pMatrixStack.mulPoseDegrees(Vector3f.XP, 90.0F);
         if (flag) {
-            pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees(90.0F));
+            pMatrixStack.mulPoseDegrees(Vector3f.ZP, 90.0F);
         }
 
         ItemStack itemstack = pLivingEntity.getItemBySlot(EquipmentSlot.MAINHAND);

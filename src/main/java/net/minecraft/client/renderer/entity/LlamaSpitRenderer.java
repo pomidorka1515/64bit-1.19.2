@@ -27,8 +27,8 @@ public class LlamaSpitRenderer extends EntityRenderer<LlamaSpit> {
     public void render(LlamaSpit pEntity, float pEntityYaw, float pPartialTicks, PoseStack pMatrixStack, MultiBufferSource pBuffer, int pPackedLight) {
         pMatrixStack.pushPose();
         pMatrixStack.translate(0.0D, (double) 0.15F, 0.0D);
-        pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(Mth.lerp(pPartialTicks, pEntity.yRotO, pEntity.getYRot()) - 90.0F));
-        pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees(Mth.lerp(pPartialTicks, pEntity.xRotO, pEntity.getXRot())));
+        pMatrixStack.mulPoseDegrees(Vector3f.YP, Mth.lerp(pPartialTicks, pEntity.yRotO, pEntity.getYRot()) - 90.0F);
+        pMatrixStack.mulPoseDegrees(Vector3f.ZP, Mth.lerp(pPartialTicks, pEntity.xRotO, pEntity.getXRot()));
         this.model.setupAnim(pEntity, pPartialTicks, 0.0F, -0.1F, 0.0F, 0.0F);
         VertexConsumer vertexconsumer = pBuffer.getBuffer(this.model.renderType(LLAMA_SPIT_LOCATION));
         this.model.renderToBuffer(pMatrixStack, vertexconsumer, pPackedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);

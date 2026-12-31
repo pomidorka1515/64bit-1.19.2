@@ -2,7 +2,6 @@ package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Quaternion;
 import com.mojang.math.Vector3f;
 
 import net.minecraft.client.model.geom.ModelLayers;
@@ -67,18 +66,18 @@ public class EndCrystalRenderer extends EntityRenderer<EndCrystal> {
             this.base.render(pMatrixStack, vertexconsumer, pPackedLight, i);
         }
 
-        pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(f1));
+        pMatrixStack.mulPoseDegrees(Vector3f.YP, f1);
         pMatrixStack.translate(0.0D, (double) (1.5F + f / 2.0F), 0.0D);
-        pMatrixStack.mulPose(new Quaternion(new Vector3f(SIN_45, 0.0F, SIN_45), 60.0F, true));
+        pMatrixStack.mulPose(SIN_45, 0.0F, SIN_45, 60.0F, true);
         this.glass.render(pMatrixStack, vertexconsumer, pPackedLight, i);
         float f2 = 0.875F;
         pMatrixStack.scale(0.875F, 0.875F, 0.875F);
-        pMatrixStack.mulPose(new Quaternion(new Vector3f(SIN_45, 0.0F, SIN_45), 60.0F, true));
-        pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(f1));
+        pMatrixStack.mulPose(SIN_45, 0.0F, SIN_45, 60.0F, true);
+        pMatrixStack.mulPoseDegrees(Vector3f.YP, f1);
         this.glass.render(pMatrixStack, vertexconsumer, pPackedLight, i);
         pMatrixStack.scale(0.875F, 0.875F, 0.875F);
-        pMatrixStack.mulPose(new Quaternion(new Vector3f(SIN_45, 0.0F, SIN_45), 60.0F, true));
-        pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(f1));
+        pMatrixStack.mulPose(SIN_45, 0.0F, SIN_45, 60.0F, true);
+        pMatrixStack.mulPoseDegrees(Vector3f.YP, f1);
         this.cube.render(pMatrixStack, vertexconsumer, pPackedLight, i);
         pMatrixStack.popPose();
         pMatrixStack.popPose();

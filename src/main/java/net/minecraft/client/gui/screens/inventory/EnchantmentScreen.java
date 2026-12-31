@@ -97,13 +97,13 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
         pPoseStack.translate(0.0D, (double) 3.3F, 1984.0D);
         float f = 5.0F;
         pPoseStack.scale(5.0F, 5.0F, 5.0F);
-        pPoseStack.mulPose(Vector3f.ZP.rotationDegrees(180.0F));
-        pPoseStack.mulPose(Vector3f.XP.rotationDegrees(20.0F));
+        pPoseStack.mulPoseDegrees(Vector3f.ZP, 180.0F);
+        pPoseStack.mulPoseDegrees(Vector3f.XP, 20.0F);
         float f1 = Mth.lerp(pPartialTick, this.oOpen, this.open);
         pPoseStack.translate((double) ((1.0F - f1) * 0.2F), (double) ((1.0F - f1) * 0.1F), (double) ((1.0F - f1) * 0.25F));
         float f2 = -(1.0F - f1) * 90.0F - 90.0F;
-        pPoseStack.mulPose(Vector3f.YP.rotationDegrees(f2));
-        pPoseStack.mulPose(Vector3f.XP.rotationDegrees(180.0F));
+        pPoseStack.mulPoseDegrees(Vector3f.YP, f2);
+        pPoseStack.mulPoseDegrees(Vector3f.XP, 180.0F);
         float f3 = Mth.lerp(pPartialTick, this.oFlip, this.flip) + 0.25F;
         float f4 = Mth.lerp(pPartialTick, this.oFlip, this.flip) + 0.75F;
         f3 = (f3 - (float) Mth.fastFloor((double) f3)) * 1.6F - 0.3F;

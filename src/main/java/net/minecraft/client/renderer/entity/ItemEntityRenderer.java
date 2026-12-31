@@ -66,7 +66,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
         float f2 = bakedmodel.getTransforms().getTransform(ItemTransforms.TransformType.GROUND).scale.y();
         pMatrixStack.translate(0.0D, (double) (f1 + 0.25F * f2), 0.0D);
         float f3 = pEntity.getSpin(pPartialTicks);
-        pMatrixStack.mulPose(Vector3f.YP.rotation(f3));
+        pMatrixStack.mulPose(Vector3f.YP, f3);
         float f4 = bakedmodel.getTransforms().ground.scale.x();
         float f5 = bakedmodel.getTransforms().ground.scale.y();
         float f6 = bakedmodel.getTransforms().ground.scale.z();

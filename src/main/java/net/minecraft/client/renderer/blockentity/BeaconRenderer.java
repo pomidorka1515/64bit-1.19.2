@@ -54,7 +54,7 @@ public class BeaconRenderer implements BlockEntityRenderer<BeaconBlockEntity> {
         float f4 = pColors[1];
         float f5 = pColors[2];
         pPoseStack.pushPose();
-        pPoseStack.mulPose(Vector3f.YP.rotationDegrees(f * 2.25F - 45.0F));
+        pPoseStack.mulPoseDegrees(Vector3f.YP, f * 2.25F - 45.0F);
         float f6 = 0.0F;
         float f8 = 0.0F;
         float f9 = -pBeamRadius;

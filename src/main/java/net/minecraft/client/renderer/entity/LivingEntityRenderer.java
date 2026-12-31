@@ -182,7 +182,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         }
 
         if (!pEntityLiving.hasPose(Pose.SLEEPING)) {
-            pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F - pRotationYaw));
+            pMatrixStack.mulPoseDegrees(Vector3f.YP, 180.0F - pRotationYaw);
         }
 
         if (pEntityLiving.deathTime > 0) {
@@ -192,19 +192,19 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
                 f = 1.0F;
             }
 
-            pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees(f * this.getFlipDegrees(pEntityLiving)));
+            pMatrixStack.mulPoseDegrees(Vector3f.ZP, f * this.getFlipDegrees(pEntityLiving));
         } else if (pEntityLiving.isAutoSpinAttack()) {
-            pMatrixStack.mulPose(Vector3f.XP.rotationDegrees(-90.0F - pEntityLiving.getXRot()));
-            pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(((float) pEntityLiving.tickCount + pPartialTicks) * -75.0F));
+            pMatrixStack.mulPoseDegrees(Vector3f.XP, -90.0F - pEntityLiving.getXRot());
+            pMatrixStack.mulPoseDegrees(Vector3f.YP, ((float) pEntityLiving.tickCount + pPartialTicks) * -75.0F);
         } else if (pEntityLiving.hasPose(Pose.SLEEPING)) {
             Direction direction = pEntityLiving.getBedOrientation();
             float f1 = direction != null ? sleepDirectionToRotation(direction) : pRotationYaw;
-            pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(f1));
-            pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees(this.getFlipDegrees(pEntityLiving)));
-            pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(270.0F));
+            pMatrixStack.mulPoseDegrees(Vector3f.YP, f1);
+            pMatrixStack.mulPoseDegrees(Vector3f.ZP, this.getFlipDegrees(pEntityLiving));
+            pMatrixStack.mulPoseDegrees(Vector3f.YP, 270.0F);
         } else if (isEntityUpsideDown(pEntityLiving)) {
             pMatrixStack.translate(0.0D, (double) (pEntityLiving.getBbHeight() + 0.1F), 0.0D);
-            pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees(180.0F));
+            pMatrixStack.mulPoseDegrees(Vector3f.ZP, 180.0F);
         }
     }
 

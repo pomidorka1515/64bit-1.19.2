@@ -561,10 +561,11 @@ public final class Matrix3f {
     }
 
     public void mul(Quaternion pQuaternion) {
-        float x = pQuaternion.i();
-        float y = pQuaternion.j();
-        float z = pQuaternion.k();
-        float w = pQuaternion.r();
+        this.mul(pQuaternion.i(), pQuaternion.j(), pQuaternion.k(), pQuaternion.r());
+    }
+
+    /** Post-multiplies by quaternion components without creating a quaternion or matrix. */
+    public void mul(float x, float y, float z, float w) {
         float xx = 2.0F * x * x;
         float yy = 2.0F * y * y;
         float zz = 2.0F * z * z;

@@ -375,8 +375,8 @@ public class Gui extends GuiComponent {
                     PoseStack posestack = RenderSystem.getModelViewStack();
                     posestack.pushPose();
                     posestack.translate((double) (this.screenWidth / 2), (double) (this.screenHeight / 2), (double) this.getBlitOffset());
-                    posestack.mulPose(Vector3f.XN.rotationDegrees(camera.getXRot()));
-                    posestack.mulPose(Vector3f.YP.rotationDegrees(camera.getYRot()));
+                    posestack.mulPoseDegrees(Vector3f.XN, camera.getXRot());
+                    posestack.mulPoseDegrees(Vector3f.YP, camera.getYRot());
                     posestack.scale(-1.0F, -1.0F, -1.0F);
                     RenderSystem.applyModelViewMatrix();
                     RenderSystem.renderCrosshair(10);

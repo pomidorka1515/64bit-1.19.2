@@ -31,6 +31,8 @@ import net.minecraft.util.StringDecomposer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.LongSupplier;
@@ -48,6 +50,7 @@ public class Font {
     final boolean filterFishyGlyphs;
     private final StringSplitter splitter;
     private final LongSupplier resourceVersion;
+    private final ThreadLocal<Deque<Matrix4f>> shadowMatrices = ThreadLocal.withInitial(ArrayDeque::new);
 
     public Font(Function<ResourceLocation, FontSet> pFonts, boolean pFilterFishyGlyphs) {
         this(pFonts, pFilterFishyGlyphs, () -> 0L);
@@ -182,28 +185,46 @@ public class Font {
         }
 
         pColor = adjustColor(pColor);
-        Matrix4f matrix4f = pMatrix;
         if (pDropShadow) {
-            matrix4f = pMatrix.copy();
-            this.renderText(pText, pX, pY, pColor, true, pMatrix, pBuffer, pTransparent, pColorBackground, pPackedLight);
-            matrix4f.translate(SHADOW_OFFSET);
+            Matrix4f matrix4f = this.acquireShadowMatrix(pMatrix);
+            try {
+                this.renderText(pText, pX, pY, pColor, true, pMatrix, pBuffer, pTransparent, pColorBackground, pPackedLight);
+                matrix4f.translate(SHADOW_OFFSET);
+                pX = this.renderText(pText, pX, pY, pColor, false, matrix4f, pBuffer, pTransparent, pColorBackground, pPackedLight);
+            } finally {
+                this.shadowMatrices.get().addLast(matrix4f);
+            }
+        } else {
+            pX = this.renderText(pText, pX, pY, pColor, false, pMatrix, pBuffer, pTransparent, pColorBackground, pPackedLight);
         }
-
-        pX = this.renderText(pText, pX, pY, pColor, false, matrix4f, pBuffer, pTransparent, pColorBackground, pPackedLight);
         return (int) pX + (pDropShadow ? 1 : 0);
     }
 
     private int drawInternal(FormattedCharSequence pProcessor, float pX, float pY, int pColor, boolean pDrawShadow, Matrix4f pMatrix, MultiBufferSource pBuffer, boolean pTransparent, int pColorBackground, int pPackedLight) {
         pColor = adjustColor(pColor);
-        Matrix4f matrix4f = pMatrix;
         if (pDrawShadow) {
-            matrix4f = pMatrix.copy();
-            this.renderText(pProcessor, pX, pY, pColor, true, pMatrix, pBuffer, pTransparent, pColorBackground, pPackedLight);
-            matrix4f.translate(SHADOW_OFFSET);
+            Matrix4f matrix4f = this.acquireShadowMatrix(pMatrix);
+            try {
+                this.renderText(pProcessor, pX, pY, pColor, true, pMatrix, pBuffer, pTransparent, pColorBackground, pPackedLight);
+                matrix4f.translate(SHADOW_OFFSET);
+                pX = this.renderText(pProcessor, pX, pY, pColor, false, matrix4f, pBuffer, pTransparent, pColorBackground, pPackedLight);
+            } finally {
+                this.shadowMatrices.get().addLast(matrix4f);
+            }
+        } else {
+            pX = this.renderText(pProcessor, pX, pY, pColor, false, pMatrix, pBuffer, pTransparent, pColorBackground, pPackedLight);
         }
-
-        pX = this.renderText(pProcessor, pX, pY, pColor, false, matrix4f, pBuffer, pTransparent, pColorBackground, pPackedLight);
         return (int) pX + (pDrawShadow ? 1 : 0);
+    }
+
+    private Matrix4f acquireShadowMatrix(Matrix4f pose) {
+        // Per thread and per nesting depth: glyph callbacks may render text recursively.
+        Matrix4f matrix = this.shadowMatrices.get().pollLast();
+        if (matrix == null) {
+            matrix = new Matrix4f();
+        }
+        matrix.load(pose);
+        return matrix;
     }
 
     private float renderText(String pText, float pX, float pY, int pColor, boolean pDropShadow, Matrix4f pPose, MultiBufferSource pBufferSource, boolean pSeeThrough, int pBackgroundColor, int pPackedLightCoords) {

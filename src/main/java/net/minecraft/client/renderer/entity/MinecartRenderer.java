@@ -67,8 +67,8 @@ public class MinecartRenderer<T extends AbstractMinecart> extends EntityRenderer
         }
 
         pMatrixStack.translate(0.0D, 0.375D, 0.0D);
-        pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F - pEntityYaw));
-        pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees(-f3));
+        pMatrixStack.mulPoseDegrees(Vector3f.YP, 180.0F - pEntityYaw);
+        pMatrixStack.mulPoseDegrees(Vector3f.ZP, -f3);
         float f5 = (float) pEntity.getHurtTime() - pPartialTicks;
         float f6 = pEntity.getDamage() - pPartialTicks;
         if (f6 < 0.0F) {
@@ -76,7 +76,7 @@ public class MinecartRenderer<T extends AbstractMinecart> extends EntityRenderer
         }
 
         if (f5 > 0.0F) {
-            pMatrixStack.mulPose(Vector3f.XP.rotationDegrees(Mth.sin(f5) * f5 * f6 / 10.0F * (float) pEntity.getHurtDir()));
+            pMatrixStack.mulPoseDegrees(Vector3f.XP, Mth.sin(f5) * f5 * f6 / 10.0F * (float) pEntity.getHurtDir());
         }
 
         int j = pEntity.getDisplayOffset();
@@ -86,7 +86,7 @@ public class MinecartRenderer<T extends AbstractMinecart> extends EntityRenderer
             float f4 = 0.75F;
             pMatrixStack.scale(0.75F, 0.75F, 0.75F);
             pMatrixStack.translate(-0.5D, (double) ((float) (j - 8) / 16.0F), 0.5D);
-            pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(90.0F));
+            pMatrixStack.mulPoseDegrees(Vector3f.YP, 90.0F);
             this.renderMinecartContents(pEntity, pPartialTicks, blockstate, pMatrixStack, pBuffer, pPackedLight);
             pMatrixStack.popPose();
         }

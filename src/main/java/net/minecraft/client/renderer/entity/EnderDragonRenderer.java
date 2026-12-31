@@ -50,8 +50,8 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
         pMatrixStack.pushPose();
         float f = (float) pEntity.getLatencyPos(7, pPartialTicks)[0];
         float f1 = (float) (pEntity.getLatencyPos(5, pPartialTicks)[1] - pEntity.getLatencyPos(10, pPartialTicks)[1]);
-        pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(-f));
-        pMatrixStack.mulPose(Vector3f.XP.rotationDegrees(f1 * 10.0F));
+        pMatrixStack.mulPoseDegrees(Vector3f.YP, -f);
+        pMatrixStack.mulPoseDegrees(Vector3f.XP, f1 * 10.0F);
         pMatrixStack.translate(0.0D, 0.0D, 1.0D);
         pMatrixStack.scale(-1.0F, -1.0F, 1.0F);
         pMatrixStack.translate(0.0D, (double) -1.501F, 0.0D);
@@ -79,12 +79,12 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
             pMatrixStack.translate(0.0D, -1.0D, -2.0D);
 
             for (int i = 0; (float) i < (f5 + f5 * f5) / 2.0F * 60.0F; ++i) {
-                pMatrixStack.mulPose(Vector3f.XP.rotationDegrees(randomsource.nextFloat() * 360.0F));
-                pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(randomsource.nextFloat() * 360.0F));
-                pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees(randomsource.nextFloat() * 360.0F));
-                pMatrixStack.mulPose(Vector3f.XP.rotationDegrees(randomsource.nextFloat() * 360.0F));
-                pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(randomsource.nextFloat() * 360.0F));
-                pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees(randomsource.nextFloat() * 360.0F + f5 * 90.0F));
+                pMatrixStack.mulPoseDegrees(Vector3f.XP, randomsource.nextFloat() * 360.0F);
+                pMatrixStack.mulPoseDegrees(Vector3f.YP, randomsource.nextFloat() * 360.0F);
+                pMatrixStack.mulPoseDegrees(Vector3f.ZP, randomsource.nextFloat() * 360.0F);
+                pMatrixStack.mulPoseDegrees(Vector3f.XP, randomsource.nextFloat() * 360.0F);
+                pMatrixStack.mulPoseDegrees(Vector3f.YP, randomsource.nextFloat() * 360.0F);
+                pMatrixStack.mulPoseDegrees(Vector3f.ZP, randomsource.nextFloat() * 360.0F + f5 * 90.0F);
                 float f3 = randomsource.nextFloat() * 20.0F + 5.0F + f7 * 10.0F;
                 float f4 = randomsource.nextFloat() * 2.0F + 1.0F + f7 * 2.0F;
                 Matrix4f matrix4f = pMatrixStack.last().pose();
@@ -138,8 +138,8 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
         float f1 = Mth.sqrt(p_114188_ * p_114188_ + p_114189_ * p_114189_ + p_114190_ * p_114190_);
         p_114193_.pushPose();
         p_114193_.translate(0.0D, 2.0D, 0.0D);
-        p_114193_.mulPose(Vector3f.YP.rotation((float) (-Math.atan2((double) p_114190_, (double) p_114188_)) - ((float) Math.PI / 2F)));
-        p_114193_.mulPose(Vector3f.XP.rotation((float) (-Math.atan2((double) f, (double) p_114189_)) - ((float) Math.PI / 2F)));
+        p_114193_.mulPose(Vector3f.YP, (float) (-Math.atan2((double) p_114190_, (double) p_114188_)) - ((float) Math.PI / 2F));
+        p_114193_.mulPose(Vector3f.XP, (float) (-Math.atan2((double) f, (double) p_114189_)) - ((float) Math.PI / 2F));
         VertexConsumer vertexconsumer = p_114194_.getBuffer(BEAM);
         float f2 = 0.0F - ((float) p_114192_ + p_114191_) * 0.01F;
         float f3 = Mth.sqrt(p_114188_ * p_114188_ + p_114189_ * p_114189_ + p_114190_ * p_114190_) / 32.0F - ((float) p_114192_ + p_114191_) * 0.01F;
@@ -281,7 +281,7 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
             float f1 = (float) (Math.sin((double) (f * ((float) Math.PI * 2F) - 1.0F)) + 1.0D);
             f1 = (f1 * f1 + f1 * 2.0F) * 0.05F;
             pMatrixStack.translate(0.0D, (double) (f1 - 2.0F), -3.0D);
-            pMatrixStack.mulPose(Vector3f.XP.rotationDegrees(f1 * 2.0F));
+            pMatrixStack.mulPoseDegrees(Vector3f.XP, f1 * 2.0F);
             float f2 = 0.0F;
             float f3 = 20.0F;
             float f4 = -12.0F;
@@ -316,7 +316,7 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
             this.head.render(pMatrixStack, pBuffer, pPackedLight, pPackedOverlay, 1.0F, 1.0F, 1.0F, pAlpha);
             pMatrixStack.pushPose();
             pMatrixStack.translate(0.0D, 1.0D, 0.0D);
-            pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees(-f6 * 1.5F));
+            pMatrixStack.mulPoseDegrees(Vector3f.ZP, -f6 * 1.5F);
             pMatrixStack.translate(0.0D, -1.0D, 0.0D);
             this.body.zRot = 0.0F;
             this.body.render(pMatrixStack, pBuffer, pPackedLight, pPackedOverlay, 1.0F, 1.0F, 1.0F, pAlpha);

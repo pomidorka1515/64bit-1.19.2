@@ -109,7 +109,7 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements Bl
             pPoseStack.pushPose();
             float f = blockstate.getValue(ChestBlock.FACING).toYRot();
             pPoseStack.translate(0.5D, 0.5D, 0.5D);
-            pPoseStack.mulPose(Vector3f.YP.rotationDegrees(-f));
+            pPoseStack.mulPoseDegrees(Vector3f.YP, -f);
             pPoseStack.translate(-0.5D, -0.5D, -0.5D);
             DoubleBlockCombiner.NeighborCombineResult<? extends ChestBlockEntity> neighborcombineresult;
             if (flag) {

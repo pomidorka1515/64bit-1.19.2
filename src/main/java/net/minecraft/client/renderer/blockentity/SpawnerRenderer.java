@@ -33,9 +33,9 @@ public class SpawnerRenderer implements BlockEntityRenderer<SpawnerBlockEntity> 
             }
 
             pPoseStack.translate(0.0D, (double) 0.4F, 0.0D);
-            pPoseStack.mulPose(Vector3f.YP.rotationDegrees((float) Mth.lerp((double) pPartialTick, basespawner.getoSpin(), basespawner.getSpin()) * 10.0F));
+            pPoseStack.mulPoseDegrees(Vector3f.YP, (float) Mth.lerp((double) pPartialTick, basespawner.getoSpin(), basespawner.getSpin()) * 10.0F);
             pPoseStack.translate(0.0D, (double) -0.2F, 0.0D);
-            pPoseStack.mulPose(Vector3f.XP.rotationDegrees(-30.0F));
+            pPoseStack.mulPoseDegrees(Vector3f.XP, -30.0F);
             pPoseStack.scale(f, f, f);
             this.entityRenderer.render(entity, 0.0D, 0.0D, 0.0D, 0.0F, pPartialTick, pPoseStack, pBufferSource, pPackedLight);
         }

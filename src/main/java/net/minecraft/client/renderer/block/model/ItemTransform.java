@@ -7,7 +7,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Quaternion;
 import com.mojang.math.Vector3f;
 
 import net.minecraft.util.GsonHelper;
@@ -41,7 +40,7 @@ public class ItemTransform {
 
             int i = pLeftHand ? -1 : 1;
             pPoseStack.translate((double) ((float) i * this.translation.x()), (double) this.translation.y(), (double) this.translation.z());
-            pPoseStack.mulPose(new Quaternion(f, f1, f2, true));
+            pPoseStack.mulPoseDegrees(f, f1, f2);
             pPoseStack.scale(this.scale.x(), this.scale.y(), this.scale.z());
         }
     }

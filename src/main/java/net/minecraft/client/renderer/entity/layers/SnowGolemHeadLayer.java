@@ -40,7 +40,7 @@ public class SnowGolemHeadLayer extends RenderLayer<SnowGolem, SnowGolemModel<Sn
                 this.getParentModel().getHead().translateAndRotate(pMatrixStack);
                 float f = 0.625F;
                 pMatrixStack.translate(0.0D, -0.34375D, 0.0D);
-                pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F));
+                pMatrixStack.mulPoseDegrees(Vector3f.YP, 180.0F);
                 pMatrixStack.scale(0.625F, -0.625F, -0.625F);
                 ItemStack itemstack = new ItemStack(Blocks.CARVED_PUMPKIN);
                 if (flag) {

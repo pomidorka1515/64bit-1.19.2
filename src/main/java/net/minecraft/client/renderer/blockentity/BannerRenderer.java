@@ -75,12 +75,12 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
             if (blockstate.getBlock() instanceof BannerBlock) {
                 pPoseStack.translate(0.5D, 0.5D, 0.5D);
                 float f1 = (float) (-blockstate.getValue(BannerBlock.ROTATION) * 360) / 16.0F;
-                pPoseStack.mulPose(Vector3f.YP.rotationDegrees(f1));
+                pPoseStack.mulPoseDegrees(Vector3f.YP, f1);
                 this.pole.visible = true;
             } else {
                 pPoseStack.translate(0.5D, (double) -0.16666667F, 0.5D);
                 float f3 = -blockstate.getValue(WallBannerBlock.FACING).toYRot();
-                pPoseStack.mulPose(Vector3f.YP.rotationDegrees(f3));
+                pPoseStack.mulPoseDegrees(Vector3f.YP, f3);
                 pPoseStack.translate(0.0D, -0.3125D, -0.4375D);
                 this.pole.visible = false;
             }

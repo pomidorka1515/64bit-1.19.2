@@ -326,10 +326,16 @@ public class DebugScreenOverlay extends GuiComponent {
                 list.add("Shader: " + postchain.getName());
             }
 
-            list.add("");
-            List<String> diagnostics = this.minecraft.getConnection().getWorldgenDebugLines();
-            if (diagnostics.isEmpty()) list.add("Worldgen debug: awaiting server data");
-            else list.addAll(diagnostics);
+            if (this.minecraft.getConnection().hasWorldgenDebugData()) {
+                List<String> diagnostics = this.minecraft.getConnection().getWorldgenDebugLines();
+                if (!diagnostics.isEmpty()) {
+                    list.add("");
+                    list.addAll(diagnostics);
+                }
+            } else {
+                list.add("");
+                list.add("Worldgen debug: awaiting server data");
+            }
             return list;
         }
     }

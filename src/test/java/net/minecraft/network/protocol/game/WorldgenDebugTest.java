@@ -14,6 +14,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.levelgen.DensityFunction;
+import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -24,6 +25,7 @@ import net.minecraft.world.level.levelgen.synth.GeneratorConfig;
 import net.minecraft.world.level.levelgen.synth.GeneratorMode;
 import net.minecraft.world.level.levelgen.synth.ImprovedNoise;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;
+import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -277,6 +279,24 @@ class WorldgenDebugTest {
                     data.release();
                 }
             }
+        }
+    }
+
+    @Test
+    void superflatPayloadContainsNoWorldgenDebugLines() {
+        var generator = new FlatLevelSource(
+                BuiltinRegistries.STRUCTURE_SETS,
+                FlatLevelGeneratorSettings.getDefault(BuiltinRegistries.BIOME, BuiltinRegistries.STRUCTURE_SETS));
+        var settings = BuiltinRegistries.NOISE_GENERATOR_SETTINGS.getHolderOrThrow(NoiseGeneratorSettings.OVERWORLD);
+        var random = RandomState.create(settings.value(), BuiltinRegistries.NOISE, 1234L);
+        var packet = WorldgenDebug.sample(NoiseGeneratorSettings.OVERWORLD.location(), generator, random, new BlockPos(123, 64, -456), GeneratorConfig.DEFAULT);
+        var data = packet.getData();
+        try {
+            assertEquals(NoiseGeneratorSettings.OVERWORLD.location(), data.readResourceLocation());
+            assertEquals(0, data.readVarInt());
+            assertFalse(data.isReadable());
+        } finally {
+            data.release();
         }
     }
 

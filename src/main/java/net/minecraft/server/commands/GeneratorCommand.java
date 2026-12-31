@@ -26,7 +26,9 @@ public final class GeneratorCommand {
         mode.then(
                 Commands.literal("help")
                         .executes(context -> {
-                            context.getSource()
+                            CommandSourceStack source = context.getSource();
+                            if (!ensureSupported(source)) return 0;
+                            source
                                     .sendSuccess(
                                             Component.literal(
                                                     "Generator modes:\n"
@@ -45,22 +47,36 @@ public final class GeneratorCommand {
         precision.then(
                 Commands.literal("help")
                         .executes(context -> {
-                            context.getSource()
+                            CommandSourceStack source = context.getSource();
+                            if (!ensureSupported(source)) return 0;
+                            source
                                     .sendSuccess(
                                             Component.literal("Coordinate precision:\nprecise: no terrain quantization/insane stretching at large distances.\nlossy: absolute-double coordinates with their rounding and precision loss."),
                                             false);
                             return 1;
                         }));
-        dispatcher.register(Commands.literal("generator").requires(source -> source.hasPermission(3)).then(mode).then(precision).then(Commands.literal("confirm").executes(context -> confirm(context.getSource()))));
+        dispatcher.register(Commands.literal("generator")
+                .requires(source -> source.hasPermission(3))
+                .executes(context -> {
+                    CommandSourceStack source = context.getSource();
+                    if (!ensureSupported(source)) return 0;
+                    source.sendFailure(Component.literal("Usage: /generator mode <mode>, /generator precision <precision>, or /generator confirm."));
+                    return 0;
+                })
+                .then(mode)
+                .then(precision)
+                .then(Commands.literal("confirm").executes(context -> confirm(context.getSource()))));
     }
 
     private static int request(CommandSourceStack source, Change change) {
+        if (!ensureSupported(source)) return 0;
         PENDING.put(Requester.of(source), change);
         source.sendSuccess(Component.literal(change.label() + " change to " + change.value() + " requested. Run /generator confirm."), false);
         return 1;
     }
 
     private static int confirm(CommandSourceStack source) {
+        if (!ensureSupported(source)) return 0;
         Change change = PENDING.remove(Requester.of(source));
         if (change == null) {
             source.sendFailure(Component.literal("No generator change is awaiting confirmation."));
@@ -79,6 +95,14 @@ public final class GeneratorCommand {
         }
         source.sendSuccess(Component.literal(change.label() + " changed to " + change.value() + " and saved."), true);
         return 1;
+    }
+
+    private static boolean ensureSupported(CommandSourceStack source) {
+        if (source.getServer().getWorldData().worldGenSettings().isFlatWorld()) {
+            source.sendFailure(Component.literal("Not supported in superflat"));
+            return false;
+        }
+        return true;
     }
 
     public static void clear(MinecraftServer server) {

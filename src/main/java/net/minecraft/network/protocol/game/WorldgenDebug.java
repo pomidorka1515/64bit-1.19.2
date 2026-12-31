@@ -12,6 +12,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.EndRingsMode;
+import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -38,6 +39,10 @@ public final class WorldgenDebug {
 
     static ClientboundCustomPayloadPacket sample(ResourceLocation dimension, ChunkGenerator generator, RandomState randomState, BlockPos pos, GeneratorConfig config) {
         List<String> lines = new ArrayList<>();
+        if (generator instanceof FlatLevelSource) {
+            return createPacket(dimension, lines);
+        }
+
         BlendedNoise.beginDebugCapture();
         ImprovedNoise.beginDebugCapture();
         try (var ignored = GenerationContext.open(config)) {
@@ -85,6 +90,10 @@ public final class WorldgenDebug {
                 SimplexNoise.endDebugCapture();
             }
         }
+        return createPacket(dimension, lines);
+    }
+
+    private static ClientboundCustomPayloadPacket createPacket(ResourceLocation dimension, List<String> lines) {
         FriendlyByteBuf data = new FriendlyByteBuf(Unpooled.buffer());
         data.writeResourceLocation(dimension);
         data.writeVarInt(lines.size());

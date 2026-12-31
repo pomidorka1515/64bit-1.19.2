@@ -1643,6 +1643,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
     public void updateWorldgenDebugSubscription(boolean enabled) {
         if (enabled != this.worldgenDebugSubscribed) {
             this.worldgenDebugSubscribed = enabled;
+            this.worldgenDebugDimension = null;
             this.worldgenDebugLines = List.of();
             FriendlyByteBuf data = new FriendlyByteBuf(Unpooled.buffer());
             data.writeBoolean(enabled);
@@ -1652,6 +1653,10 @@ public class ClientPacketListener implements ClientGamePacketListener {
 
     public List<String> getWorldgenDebugLines() {
         return this.minecraft.level != null && this.minecraft.level.dimension().location().equals(this.worldgenDebugDimension) ? this.worldgenDebugLines : List.of();
+    }
+
+    public boolean hasWorldgenDebugData() {
+        return this.minecraft.level != null && this.minecraft.level.dimension().location().equals(this.worldgenDebugDimension);
     }
 
     public void handleCustomPayload(ClientboundCustomPayloadPacket pPacket) {

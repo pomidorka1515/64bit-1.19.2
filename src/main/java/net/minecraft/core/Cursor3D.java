@@ -14,10 +14,10 @@ public class Cursor3D {
     private Int1088 endX;
     private int endY;
     private Int1088 endZ;
-    private final long[] x = new long[Int1088.LIMBS];
+    private long narrowX, narrowZ;
+    private long[] x;
     private int y;
-    private final long[] z = new long[Int1088.LIMBS];
-    private final long[] spanScratch = new long[Int1088.LIMBS];
+    private long[] z;
     private boolean started;
     private boolean done;
     private long spanX, spanZ;
@@ -34,16 +34,27 @@ public class Cursor3D {
 
     public void reset(Int1088 pOriginX, int pOriginY, Int1088 pOriginZ, Int1088 pEndX, int pEndY, Int1088 pEndZ) {
         this.originX = pOriginX;
-        pOriginX.copyFixed(this.x, 0);
         this.originY = this.y = pOriginY;
         this.originZ = pOriginZ;
-        pOriginZ.copyFixed(this.z, 0);
         this.endX = pEndX;
         this.endY = pEndY;
         this.endZ = pEndZ;
         this.narrow = pOriginX.fitsLong() && pEndX.fitsLong() && pOriginZ.fitsLong() && pEndZ.fitsLong();
-        this.spanX = localSpan(this.x, pEndX);
-        this.spanZ = localSpan(this.z, pEndZ);
+        if (this.narrow) {
+            this.narrowX = pOriginX.lowLimb();
+            this.narrowZ = pOriginZ.lowLimb();
+        } else {
+            // Reuse storage across resets; ordinary-coordinate cursors need no
+            // limb arrays, and span checks never need a subtraction buffer.
+            if (this.x == null) {
+                this.x = new long[Int1088.LIMBS];
+                this.z = new long[Int1088.LIMBS];
+            }
+            pOriginX.copyFixed(this.x, 0);
+            pOriginZ.copyFixed(this.z, 0);
+            this.spanX = localSpan(pOriginX, pEndX);
+            this.spanZ = localSpan(pOriginZ, pEndZ);
+        }
         this.offsetX = this.offsetZ = 0;
         this.started = false;
         this.done = pEndX.compareTo(pOriginX) < 0 || pEndY < pOriginY || pEndZ.compareTo(pOriginZ) < 0;
@@ -83,17 +94,17 @@ public class Cursor3D {
         if (this.done) return false;
         if (!this.started) {
             this.started = true;
-        } else if (this.x[0] != this.endX.lowLimb()) {
-            ++this.x[0];
+        } else if (this.narrowX != this.endX.lowLimb()) {
+            ++this.narrowX;
         } else if (this.y < this.endY) {
-            this.x[0] = this.originX.lowLimb();
+            this.narrowX = this.originX.lowLimb();
             this.offsetX = 0;
             ++this.y;
-        } else if (this.z[0] != this.endZ.lowLimb()) {
-            this.x[0] = this.originX.lowLimb();
+        } else if (this.narrowZ != this.endZ.lowLimb()) {
+            this.narrowX = this.originX.lowLimb();
             this.offsetX = 0;
             this.y = this.originY;
-            ++this.z[0];
+            ++this.narrowZ;
         } else {
             this.done = true;
             return false;
@@ -102,12 +113,12 @@ public class Cursor3D {
     }
 
     public Int1088 nextX() {
-        return this.narrow ? Int1088.fromLong(this.x[0]) : Int1088.fromFixedLimbs(this.x);
+        return this.narrow ? Int1088.fromLong(this.narrowX) : Int1088.fromFixedLimbs(this.x);
     }
 
     public long nextXLimb(int index) {
         Objects.checkIndex(index, Int1088.LIMBS);
-        return this.narrow && index > 0 ? this.x[0] >> 63 : this.x[index];
+        return this.narrow ? (index == 0 ? this.narrowX : this.narrowX >> 63) : this.x[index];
     }
 
     public int nextY() {
@@ -115,21 +126,21 @@ public class Cursor3D {
     }
 
     public Int1088 nextZ() {
-        return this.narrow ? Int1088.fromLong(this.z[0]) : Int1088.fromFixedLimbs(this.z);
+        return this.narrow ? Int1088.fromLong(this.narrowZ) : Int1088.fromFixedLimbs(this.z);
     }
 
     public long nextZLimb(int index) {
         Objects.checkIndex(index, Int1088.LIMBS);
-        return this.narrow && index > 0 ? this.z[0] >> 63 : this.z[index];
+        return this.narrow ? (index == 0 ? this.narrowZ : this.narrowZ >> 63) : this.z[index];
     }
 
     /** Copies the full address into a reusable block iterator cursor. */
     void copyPosition(long[] x, long[] z) {
         if (this.narrow) {
-            Arrays.fill(x, this.x[0] >> 63);
-            Arrays.fill(z, this.z[0] >> 63);
-            x[0] = this.x[0];
-            z[0] = this.z[0];
+            Arrays.fill(x, this.narrowX >> 63);
+            Arrays.fill(z, this.narrowZ >> 63);
+            x[0] = this.narrowX;
+            z[0] = this.narrowZ;
         } else {
             System.arraycopy(this.x, 0, x, 0, Int1088.LIMBS);
             System.arraycopy(this.z, 0, z, 0, Int1088.LIMBS);
@@ -138,10 +149,11 @@ public class Cursor3D {
 
     // A negative sentinel selects endpoint-checked limb carry for spans larger
     // than a signed long. Bounded offsets never overflow, even at Long.MAX_VALUE.
-    private long localSpan(long[] origin, Int1088 end) {
-        end.copyFixed(this.spanScratch, 0);
-        int length = Int1088Math.subtractSaturated(this.spanScratch, 0, Int1088.LIMBS, origin, 0, Int1088.LIMBS, this.spanScratch, 0);
-        return length == 1 && this.spanScratch[0] >= 0 ? this.spanScratch[0] : -1;
+    private static long localSpan(Int1088 origin, Int1088 end) {
+        long low = end.lowLimb() - origin.lowLimb();
+        if (low < 0) return -1;
+        long borrow = Long.compareUnsigned(end.lowLimb(), origin.lowLimb()) < 0 ? 1L : 0L;
+        return end.hasLocalDifference(origin, low, borrow) ? low : -1;
     }
 
     private boolean atEndX() {
@@ -164,9 +176,9 @@ public class Cursor3D {
     public int getNextType() {
         int type = 0;
         if (this.narrow) {
-            if (this.x[0] == this.originX.lowLimb() || this.x[0] == this.endX.lowLimb()) ++type;
+            if (this.narrowX == this.originX.lowLimb() || this.narrowX == this.endX.lowLimb()) ++type;
             if (this.y == this.originY || this.y == this.endY) ++type;
-            if (this.z[0] == this.originZ.lowLimb() || this.z[0] == this.endZ.lowLimb()) ++type;
+            if (this.narrowZ == this.originZ.lowLimb() || this.narrowZ == this.endZ.lowLimb()) ++type;
             return type;
         }
         if ((this.spanX >= 0 ? this.offsetX == 0 : equals(this.x, this.originX)) || atEndX()) ++type;

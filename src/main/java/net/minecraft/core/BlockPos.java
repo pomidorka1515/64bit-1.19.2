@@ -371,6 +371,9 @@ public class BlockPos extends Vec3i {
         Int1088 j = pPos.getX();
         int k = pPos.getY();
         Int1088 l = pPos.getZ();
+        // Snapshot the center once. Each iterator owns its cursor, and offsets
+        // write directly into that cursor instead of materializing wide values.
+        BlockPos center = new BlockPos(j, k, l);
         return () -> {
             return new AbstractIterator<BlockPos>() {
                 private final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
@@ -386,7 +389,7 @@ public class BlockPos extends Vec3i {
                     if (this.zMirror) {
                         this.zMirror = false;
                         if (canOffset(l, -this.mirrorOffset)) {
-                            this.cursor.setZ(WorldBounds.addBlockOffset(l, -this.mirrorOffset));
+                            this.cursor.setZ(l).move(0, 0, -this.mirrorOffset);
                             return this.cursor;
                         }
                     }
@@ -416,9 +419,9 @@ public class BlockPos extends Vec3i {
                                 if (canOffset(l, k1)) {
                                     this.zMirror = k1 != 0;
                                     this.mirrorOffset = k1;
-                                    blockpos = this.cursor.set(WorldBounds.addBlockOffset(j, i1), k + j1, WorldBounds.addBlockOffset(l, k1));
+                                    blockpos = this.cursor.setWithOffset(center, i1, j1, k1);
                                 } else if (k1 != 0 && canOffset(l, -k1)) {
-                                    blockpos = this.cursor.set(WorldBounds.addBlockOffset(j, i1), k + j1, WorldBounds.addBlockOffset(l, -k1));
+                                    blockpos = this.cursor.setWithOffset(center, i1, j1, -k1);
                                 }
                             }
                         }
@@ -493,7 +496,23 @@ public class BlockPos extends Vec3i {
     }
 
     private static boolean canOffset(Int1088 coordinate, long offset) {
-        return offset == 0 || (offset > 0 ? WorldBounds.canAdvanceBlock(coordinate, Int1088.MAX.subtract(Int1088.fromLong(offset - 1))) : WorldBounds.canAdvanceBlock(Int1088.MIN.subtract(Int1088.fromLong(offset + 1)), coordinate));
+        if (offset == 0 || coordinate.limbCount() < Int1088.LIMBS)
+            return true;
+        // A signed-long step can exceed the domain only in the final unsigned
+        // low-word interval at MIN/MAX. Inspect those limbs without constructing
+        // a full-width threshold for every candidate in a position search.
+        if (offset > 0) {
+            if (Long.compareUnsigned(coordinate.lowLimb(), -1L - offset) <= 0)
+                return true;
+            for (int i = 1; i < Int1088.LIMBS - 1; ++i)
+                if (coordinate.limb(i) != -1L) return true;
+            return coordinate.limb(Int1088.LIMBS - 1) != Int1088.MAX.limb(Int1088.LIMBS - 1);
+        }
+        if (Long.compareUnsigned(coordinate.lowLimb(), -offset) >= 0)
+            return true;
+        for (int i = 1; i < Int1088.LIMBS - 1; ++i)
+            if (coordinate.limb(i) != 0L) return true;
+        return coordinate.limb(Int1088.LIMBS - 1) != Int1088.MIN.limb(Int1088.LIMBS - 1);
     }
 
     public static Iterable<BlockPos> betweenClosed(Int1088 pX1, int pY1, Int1088 pZ1, Int1088 pX2, int pY2, Int1088 pZ2) {

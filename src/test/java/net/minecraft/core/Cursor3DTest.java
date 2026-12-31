@@ -7,6 +7,41 @@ import org.junit.jupiter.api.Test;
 
 class Cursor3DTest {
     @Test
+    void narrowConstructionAndResetsNeedNoArraysAndWideResetsReuseStorage() throws Exception {
+        var xField = Cursor3D.class.getDeclaredField("x");
+        var zField = Cursor3D.class.getDeclaredField("z");
+        xField.setAccessible(true);
+        zField.setAccessible(true);
+        Cursor3D cursor = new Cursor3D(-1, 0, -1, 1, 0, 1);
+        assertNull(xField.get(cursor));
+        assertNull(zField.get(cursor));
+        long[] x = new long[Int1088.LIMBS], z = new long[Int1088.LIMBS];
+        while (cursor.advance()) {
+            cursor.copyPosition(x, z);
+            assertEquals(cursor.nextX(), Int1088.fromFixedLimbs(x));
+            assertEquals(cursor.nextZ(), Int1088.fromFixedLimbs(z));
+        }
+        cursor.reset(Int1088.MIN, 0, Int1088.MAX, Int1088.MIN.addSaturated(1), 0, Int1088.MAX);
+        Object wideX = xField.get(cursor), wideZ = zField.get(cursor);
+        assertNotNull(wideX);
+        assertNotNull(wideZ);
+        cursor.reset(Int1088.fromLong(-1), 0, Int1088.ONE, Int1088.ONE, 0, Int1088.ONE);
+        while (cursor.advance()) {
+            cursor.copyPosition(x, z);
+            assertEquals(cursor.nextX(), Int1088.fromFixedLimbs(x));
+            assertEquals(cursor.nextZ(), Int1088.fromFixedLimbs(z));
+        }
+        cursor.reset(Int1088.MAX, 0, Int1088.MIN, Int1088.MAX, 0, Int1088.MIN.addSaturated(1));
+        assertSame(wideX, xField.get(cursor));
+        assertSame(wideZ, zField.get(cursor));
+        while (cursor.advance()) {
+            cursor.copyPosition(x, z);
+            assertEquals(cursor.nextX(), Int1088.fromFixedLimbs(x));
+            assertEquals(cursor.nextZ(), Int1088.fromFixedLimbs(z));
+        }
+    }
+
+    @Test
     void narrowSignCrossingsAndResetFromWideRetainEveryLimb() {
         Cursor3D cursor = new Cursor3D(Int1088.MIN, 0, Int1088.MAX, Int1088.MIN, 0, Int1088.MAX);
         cursor.reset(Int1088.fromLong(-1), -1, Int1088.fromLong(-1), Int1088.ONE, 1, Int1088.ONE);

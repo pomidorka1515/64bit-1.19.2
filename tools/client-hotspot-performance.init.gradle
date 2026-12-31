@@ -17,12 +17,13 @@ allprojects {
                         'tools/LightPropagationPerfProbe.java', 'tools/ChunkPosEqualsPerformanceProbe.java',
                         'tools/Int1088LimbPerformanceProbe.java', 'tools/CoordinateFormattingPerfProbe.java',
                         'tools/ClientChunkCachePerformanceProbe.java', 'tools/FluidSpreadPerformanceProbe.java',
-                        'tools/FluidGenerationPerformanceProbe.java')
+                        'tools/FluidGenerationPerformanceProbe.java', 'tools/LongArrayAllocationProbe.java')
                 classpath = sourceSets.main.runtimeClasspath
                 destinationDirectory = layout.buildDirectory.dir('classes/java/clientHotspotPerformance')
                 javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(17) }
             }
-              def entries = [clientChunkCachePerformanceProbe: 'net.minecraft.client.multiplayer.ClientChunkCachePerformanceProbe',
+              def entries = [longArrayAllocationProbe: 'net.minecraft.core.LongArrayAllocationProbe',
+                  clientChunkCachePerformanceProbe: 'net.minecraft.client.multiplayer.ClientChunkCachePerformanceProbe',
                   coordinateFormattingPerformanceProbe: 'net.minecraft.core.CoordinateFormattingPerfProbe',
                  climateSearchPerformanceProbe: 'net.minecraft.world.level.biome.ClimateSearchPerformanceProbe',
                 chunkPosEqualsPerformanceProbe: 'net.minecraft.world.level.ChunkPosEqualsPerformanceProbe',

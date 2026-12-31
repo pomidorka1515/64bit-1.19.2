@@ -28,6 +28,10 @@ public class Frustum {
     private int edgeAxisCount;
     private long allAxes = FACE_MASK | BOX_MASK;
     private final Matrix4f matrix = new Matrix4f();
+    private final Matrix4f lastView = new Matrix4f();
+    private final Matrix4f lastProjection = new Matrix4f();
+    private boolean matricesInitialized;
+    private SectorVec3 preparedPosition;
     private final Vector4f vector = new Vector4f();
     private float frustumMinX, frustumMinY, frustumMinZ;
     private float frustumMaxX, frustumMaxY, frustumMaxZ;
@@ -80,12 +84,17 @@ public class Frustum {
 
     /** Reuses the plane/corner scratch storage instead of rebuilding a frustum every frame. */
     public void update(Matrix4f view, Matrix4f projection) {
+        if (this.matricesInitialized && this.lastView.equals(view) && this.lastProjection.equals(projection)) return;
+        this.lastView.load(view);
+        this.lastProjection.load(projection);
+        this.matricesInitialized = true;
         this.calculateFrustum(view, projection);
         this.resetOriginOffsets();
     }
 
     public void prepare(double pCamX, double pCamY, double pCamZ) {
         SectorVec3 position = SectorVec3.fromApproximate(pCamX, pCamY, pCamZ);
+        if (position.equals(this.preparedPosition)) return;
         this.preparePosition(position);
         if (!this.renderOrigin.contains(position)) this.renderOrigin = new RenderOrigin(position);
         this.resetOriginOffsets();
@@ -96,8 +105,10 @@ public class Frustum {
         if (camera == null) throw new NullPointerException("camera");
         SectorVec3 position = camera.getExactPosition();
         if (position != null) {
+            RenderOrigin origin = camera.getFrustumOrigin(position);
+            if (position.equals(this.preparedPosition) && this.renderOrigin == origin) return;
             this.preparePosition(position);
-            this.renderOrigin = camera.getFrustumOrigin(position);
+            this.renderOrigin = origin;
             this.resetOriginOffsets();
         } else {
             this.prepare(camera.getPosition().x, camera.getPosition().y, camera.getPosition().z);
@@ -105,6 +116,7 @@ public class Frustum {
     }
 
     private void preparePosition(SectorVec3 position) {
+        this.preparedPosition = position;
         double blockY = Math.floor(position.y());
         if (blockY < Integer.MIN_VALUE || blockY > Integer.MAX_VALUE) throw new IllegalStateException("Y coordinate is outside BlockPos's integer range: " + position.y());
         this.baseX = position.blockX();
@@ -122,6 +134,11 @@ public class Frustum {
         if (this.originOffsets.size() > 64) this.originOffsets.clear();
         this.lastOrigin = null;
         this.lastOffset = null;
+    }
+
+    /** Changes only when the camera position or view/projection matrices change. */
+    public long version() {
+        return this.classificationVersion;
     }
 
     /** Immutable primitive bounds. Rebuild only when a view-ring slot changes origin. */
@@ -145,6 +162,19 @@ public class Frustum {
 
     public SectionBounds createSectionBounds(BlockPos position) {
         return new SectionBounds(this.renderOrigin, position, WorldBounds.signedDifferenceAsLong(position.getX(), this.renderOrigin.x()), position.getY(), WorldBounds.signedDifferenceAsLong(position.getZ(), this.renderOrigin.z()));
+    }
+
+    /** Shares the frustum's cached exact-origin subtraction with depth culling. */
+    public void writeRelativeOrigin(SectionBounds bounds, float[] target, int index) {
+        OriginOffset offset = this.originOffset(bounds.origin);
+        if (bounds.tile != null && offset.safe) {
+            target[index] = (float) ((double) (bounds.x + offset.x) - this.fractionX);
+            target[index + 2] = (float) ((double) (bounds.z + offset.z) - this.fractionZ);
+        } else {
+            target[index] = (float) this.relativeX(bounds.position.getX(), 0);
+            target[index + 2] = (float) this.relativeZ(bounds.position.getZ(), 0);
+        }
+        target[index + 1] = (float) this.relativeY(bounds.y);
     }
 
     private static final class OriginOffset {

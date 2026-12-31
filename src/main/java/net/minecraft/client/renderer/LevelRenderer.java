@@ -32,6 +32,7 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.Iterator;
@@ -47,7 +48,6 @@ import java.util.SortedSet;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.Future;
 import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
@@ -68,7 +68,9 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
 import net.minecraft.client.renderer.chunk.RenderRegionCache;
+import net.minecraft.client.renderer.culling.DepthOcclusionCuller;
 import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.culling.OcclusionMesh;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.ModelBakery;
@@ -174,6 +176,19 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     private final BlockingQueue<ChunkRenderDispatcher.RenderChunk> recentlyCompiledChunks = new LinkedBlockingQueue<>();
     private final AtomicReference<LevelRenderer.RenderChunkStorage> renderChunkStorage = new AtomicReference<>();
     private final ObjectArrayList<LevelRenderer.RenderChunkInfo> renderChunksInFrustum = new ObjectArrayList<>(10000);
+    private final DepthOcclusionCuller depthCuller = new DepthOcclusionCuller();
+    private final ObjectArrayList<LevelRenderer.RenderChunkInfo> visibleRenderChunks = new ObjectArrayList<>(10000);
+    private final Matrix4f lastDepthView = new Matrix4f();
+    private final Matrix4f lastDepthProjection = new Matrix4f();
+    private final ChunkRenderDispatcher.RenderChunk[] depthCandidates = new ChunkRenderDispatcher.RenderChunk[64];
+    private final OcclusionMesh[] depthMeshes = new OcclusionMesh[64];
+    private int depthCandidateCount;
+    private boolean depthCullingValid;
+    @Nullable private Frustum lastDepthFrustum;
+    private long lastDepthFrustumVersion;
+    @Nullable private RenderChunkStorage lastFrustumStorage;
+    @Nullable private Frustum lastAppliedFrustum;
+    private long lastAppliedFrustumVersion = -1;
     private final Set<BlockEntity> globalBlockEntities = Sets.newHashSet();
     @Nullable private Future<?> lastFullRenderChunkUpdate;
     @Nullable private ViewArea viewArea;
@@ -201,8 +216,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     private Int1088 prevCamX;
     private int prevCamY = Integer.MIN_VALUE;
     private Int1088 prevCamZ;
-    private double prevCamRotX = Double.MIN_VALUE;
-    private double prevCamRotY = Double.MIN_VALUE;
     private int prevCloudX = Integer.MIN_VALUE;
     private int prevCloudY = Integer.MIN_VALUE;
     private int prevCloudZ = Integer.MIN_VALUE;
@@ -220,7 +233,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     private SectorVec3 transparentCameraOld;
     private boolean needsFullRenderChunkUpdate = true;
     private final AtomicLong nextFullUpdateMillis = new AtomicLong(0L);
-    private final AtomicBoolean needsFrustumUpdate = new AtomicBoolean(false);
     private int rainSoundTime;
     private final float[] rainSizeX = new float[1024];
     private final float[] rainSizeZ = new float[1024];
@@ -664,6 +676,10 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             this.globalBlockEntities.clear();
             this.renderChunkStorage.set((LevelRenderer.RenderChunkStorage) null);
             this.renderChunksInFrustum.clear();
+            this.visibleRenderChunks.clear();
+            this.clearDepthCullingCache();
+            this.lastFrustumStorage = null;
+            this.lastAppliedFrustum = null;
         }
     }
 
@@ -711,6 +727,10 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
             this.renderChunkStorage.set(new LevelRenderer.RenderChunkStorage(this.viewArea.chunks.length));
             this.renderChunksInFrustum.clear();
+            this.visibleRenderChunks.clear();
+            this.clearDepthCullingCache();
+            this.lastFrustumStorage = null;
+            this.lastAppliedFrustum = null;
             Entity entity = this.minecraft.getCameraEntity();
             if (entity != null) {
                 this.viewArea.repositionCamera(entity.exactPosition());
@@ -750,7 +770,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     public int countRenderedChunks() {
         int i = 0;
 
-        for (LevelRenderer.RenderChunkInfo levelrenderer$renderchunkinfo : this.renderChunksInFrustum) {
+        for (LevelRenderer.RenderChunkInfo levelrenderer$renderchunkinfo : this.visibleRenderChunks) {
             ChunkRenderDispatcher.CompiledChunk compiledChunk = levelrenderer$renderchunkinfo.chunk.getCompiledChunk();
             if (!compiledChunk.hasNoRenderableLayers()) {
                 ++i;
@@ -844,12 +864,12 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                                     LevelRenderer.RenderChunkStorage levelrenderer$renderchunkstorage1 = new LevelRenderer.RenderChunkStorage(this.viewArea.chunks.length);
                                     this.updateRenderChunks(levelrenderer$renderchunkstorage1.renderChunks, levelrenderer$renderchunkstorage1.renderInfoMap, camExact, vec3, queue1, flag1);
                                     this.renderChunkStorage.set(levelrenderer$renderchunkstorage1);
-                                    this.needsFrustumUpdate.set(true);
                                 });
                 this.minecraft.getProfiler().pop();
             }
 
             LevelRenderer.RenderChunkStorage levelrenderer$renderchunkstorage = this.renderChunkStorage.get();
+            boolean chunksChanged = false;
             if (!this.recentlyCompiledChunks.isEmpty()) {
                 this.minecraft.getProfiler().push("partial_update");
                 Queue<LevelRenderer.RenderChunkInfo> queue = Queues.newArrayDeque();
@@ -863,30 +883,31 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 }
 
                 this.updateRenderChunks(levelrenderer$renderchunkstorage.renderChunks, levelrenderer$renderchunkstorage.renderInfoMap, camExact, vec3, queue, flag);
-                this.needsFrustumUpdate.set(true);
+                chunksChanged = true;
                 this.minecraft.getProfiler().pop();
             }
 
-            double d6 = Math.floor((double) (pCamera.getXRot() / 2.0F));
-            double d7 = Math.floor((double) (pCamera.getYRot() / 2.0F));
-            if (this.needsFrustumUpdate.compareAndSet(true, false) || d6 != this.prevCamRotX || d7 != this.prevCamRotY) {
-                this.applyFrustum(pFrustum);
-                this.prevCamRotX = d6;
-                this.prevCamRotY = d7;
+            if (chunksChanged || levelrenderer$renderchunkstorage != this.lastFrustumStorage || pFrustum != this.lastAppliedFrustum
+                    || pFrustum.version() != this.lastAppliedFrustumVersion) {
+                this.applyFrustum(pFrustum, levelrenderer$renderchunkstorage);
+                this.lastFrustumStorage = levelrenderer$renderchunkstorage;
+                this.lastAppliedFrustum = pFrustum;
+                this.lastAppliedFrustumVersion = pFrustum.version();
             }
         }
 
         this.minecraft.getProfiler().pop();
     }
 
-    private void applyFrustum(Frustum pFrustum) {
+    private void applyFrustum(Frustum pFrustum, RenderChunkStorage storage) {
         if (!Minecraft.getInstance().isSameThread()) {
             throw new IllegalStateException("applyFrustum called from wrong thread: " + Thread.currentThread().getName());
         } else {
             this.minecraft.getProfiler().push("apply_frustum");
             this.renderChunksInFrustum.clear();
+            this.depthCullingValid = false;
 
-            for (LevelRenderer.RenderChunkInfo levelrenderer$renderchunkinfo : (this.renderChunkStorage.get()).renderChunks) {
+            for (LevelRenderer.RenderChunkInfo levelrenderer$renderchunkinfo : storage.renderChunks) {
                 ChunkRenderDispatcher.RenderChunk chunkrenderdispatcher$renderchunk = levelrenderer$renderchunkinfo.chunk;
                 boolean flag = chunkrenderdispatcher$renderchunk.isVisible(pFrustum);
                 if (flag) {
@@ -896,6 +917,88 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
             this.minecraft.getProfiler().pop();
         }
+    }
+
+    private void clearDepthCullingCache() {
+        this.depthCullingValid = false;
+        this.depthCandidateCount = 0;
+        this.lastDepthFrustum = null;
+        Arrays.fill(this.depthCandidates, null);
+        Arrays.fill(this.depthMeshes, null);
+    }
+
+    private void applyDepthCulling(Frustum frustum, Matrix4f view, Matrix4f projection, boolean captured) {
+        this.minecraft.getProfiler().push("depth_culling");
+        if (!captured && this.minecraft.smartCull && this.depthCullingValid
+                && frustum == this.lastDepthFrustum && frustum.version() == this.lastDepthFrustumVersion
+                && this.lastDepthView.equals(view) && this.lastDepthProjection.equals(projection)) {
+            int candidate = 0;
+            // Only extracted candidates can contribute depth. Empty candidates
+            // also matter: a newly finished mesh must invalidate an open frame.
+            while (candidate < this.depthCandidateCount
+                    && this.depthCandidates[candidate].getOcclusionMesh() == this.depthMeshes[candidate]) ++candidate;
+            if (candidate == this.depthCandidateCount) {
+                this.minecraft.getProfiler().pop();
+                return;
+            }
+        }
+        this.depthCullingValid = false;
+        this.depthCandidateCount = 0;
+        this.visibleRenderChunks.clear();
+        // Captured frusta are a debugging snapshot. The live depth buffer cannot
+        // reject that snapshot's sections from a different camera position.
+        if (captured || !this.minecraft.smartCull) {
+            this.visibleRenderChunks.addAll(this.renderChunksInFrustum);
+            this.minecraft.getProfiler().pop();
+            return;
+        }
+        int count = this.renderChunksInFrustum.size();
+        if (count == 0) {
+            this.minecraft.getProfiler().pop();
+            return;
+        }
+        this.depthCuller.begin(view, projection, count);
+        float[] origins = this.depthCuller.sectionOrigins();
+        for (int i = 0; i < count; ++i) {
+            ChunkRenderDispatcher.RenderChunk chunk = this.renderChunksInFrustum.get(i).chunk;
+            chunk.writeRelativeOrigin(frustum, origins, i * 4);
+        }
+        this.depthCuller.sortSections();
+        // Heapify once, then extract only a small nearby occluder set. Sorting
+        // every section costs O(n log n) even when almost nothing can be hidden.
+        for (int candidate = 0; candidate < 64 && this.depthCuller.hasRasterizationBudget(); ++candidate) {
+            int index = this.depthCuller.nextSection();
+            if (index < 0) break;
+            LevelRenderer.RenderChunkInfo info = this.renderChunksInFrustum.get(index);
+            OcclusionMesh mesh = info.chunk.getOcclusionMesh();
+            this.depthCandidates[this.depthCandidateCount] = info.chunk;
+            this.depthMeshes[this.depthCandidateCount++] = mesh;
+            if (mesh == OcclusionMesh.EMPTY) continue;
+            int offset = index * 4;
+            float x = origins[offset], y = origins[offset + 1], z = origins[offset + 2];
+            if (this.depthCuller.isSectionVisible(x, y, z)) {
+                // Dirty meshes may still be drawn while their replacement builds,
+                // but must not hide a newly opened doorway or a broken wall.
+                this.depthCuller.rasterize(mesh, x, y, z);
+            }
+        }
+        this.lastDepthFrustum = frustum;
+        this.lastDepthFrustumVersion = frustum.version();
+        this.lastDepthView.load(view);
+        this.lastDepthProjection.load(projection);
+        this.depthCullingValid = true;
+        if (!this.depthCuller.hasDepth()) {
+            this.visibleRenderChunks.addAll(this.renderChunksInFrustum);
+            this.minecraft.getProfiler().pop();
+            return;
+        }
+        // Preserve the connectivity walk's order for translucent back-to-front drawing.
+        for (int i = 0; i < count; ++i) {
+            LevelRenderer.RenderChunkInfo info = this.renderChunksInFrustum.get(i);
+            int offset = i * 4;
+            if (this.depthCuller.isSectionVisible(origins[offset], origins[offset + 1], origins[offset + 2])) this.visibleRenderChunks.add(info);
+        }
+        this.minecraft.getProfiler().pop();
     }
 
     private void initializeQueueForFullUpdate(Camera pCamera, Queue<LevelRenderer.RenderChunkInfo> pInfoQueue) {
@@ -1236,6 +1339,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         this.setupRender(pCamera, frustum, flag1, this.minecraft.player.isSpectator());
         profilerfiller.popPush("compilechunks");
         this.compileChunks(pCamera);
+        this.applyDepthCulling(frustum, matrix4f, pProjectionMatrix, flag1);
         profilerfiller.popPush("terrain");
         this.renderChunkLayer(RenderType.solid(), pPoseStack, d0, d1, d2, pProjectionMatrix);
         this.renderChunkLayer(RenderType.cutoutMipped(), pPoseStack, d0, d1, d2, pProjectionMatrix);
@@ -1543,7 +1647,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 this.transparentCameraOld = camera;
                 int j = 0;
 
-                for (LevelRenderer.RenderChunkInfo levelrenderer$renderchunkinfo : this.renderChunksInFrustum) {
+                for (LevelRenderer.RenderChunkInfo levelrenderer$renderchunkinfo : this.visibleRenderChunks) {
                     if (j < 15 && levelrenderer$renderchunkinfo.chunk.resortTransparency(pRenderType, this.chunkRenderDispatcher)) {
                         ++j;
                     }
@@ -1560,7 +1664,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     return "render_" + pRenderType;
                 });
         boolean flag = pRenderType != RenderType.translucent();
-        ObjectListIterator<LevelRenderer.RenderChunkInfo> objectlistiterator = this.renderChunksInFrustum.listIterator(flag ? 0 : this.renderChunksInFrustum.size());
+        ObjectListIterator<LevelRenderer.RenderChunkInfo> objectlistiterator = this.visibleRenderChunks.listIterator(flag ? 0 : this.visibleRenderChunks.size());
         ShaderInstance shaderinstance = RenderSystem.getShader();
 
         for (int i = 0; i < 12; ++i) {

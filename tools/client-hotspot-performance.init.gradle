@@ -5,7 +5,7 @@ allprojects {
             def probe = tasks.register('compileClientHotspotPerformanceProbe', JavaCompile) {
                 dependsOn classes
                 source = project.files('tools/ClientHotspotPerformanceProbe.java', 'tools/HotspotMeasurement.java',
-                        'tools/NoiseVertexPerformanceProbe.java', 'tools/RenderPerformanceProbe.java',
+                        'tools/NoiseVertexPerformanceProbe.java', 'tools/RenderPerformanceProbe.java', 'tools/DepthCullingPerformanceProbe.java',
                         'tools/BiomeLookupPerformanceProbe.java', 'tools/ClimateSearchPerformanceProbe.java', 'tools/BeardifierHotspotProbe.java',
                         'tools/BlockCoordinateHotspotProbe.java', 'tools/SectorPositionHotspotProbe.java',
                         'tools/MutableCoordinateHotspotProbe.java',
@@ -38,7 +38,8 @@ allprojects {
              noiseVertexPerformanceProbe: 'net.minecraft.world.level.levelgen.synth.NoiseVertexPerformanceProbe',
              biomeLookupPerformanceProbe: 'net.minecraft.client.renderer.BiomeLookupPerformanceProbe',
              beardifierPerformanceProbe: 'net.minecraft.world.level.levelgen.BeardifierHotspotProbe',
-             frustumPerformanceProbe: 'net.minecraft.client.renderer.RenderPerformanceProbe',
+              frustumPerformanceProbe: 'net.minecraft.client.renderer.RenderPerformanceProbe',
+              depthCullingPerformanceProbe: 'net.minecraft.client.renderer.culling.DepthCullingPerformanceProbe',
              blockNeighborPerformanceProbe: 'net.minecraft.client.renderer.BlockCoordinateHotspotProbe',
              sectionCoordinatePerformanceProbe: 'net.minecraft.client.renderer.BlockCoordinateHotspotProbe',
              chunkMapPerformanceProbe: 'net.minecraft.client.renderer.BlockCoordinateHotspotProbe',
@@ -77,6 +78,7 @@ allprojects {
                     if (modes.containsKey(name)) args modes[name]
                     systemProperty 'hotspot.warmup', findProperty('hotspotWarmup') ?: '10'
                     systemProperty 'hotspot.samples', findProperty('hotspotSamples') ?: '7'
+                    if (name == 'depthCullingPerformanceProbe') systemProperty 'depthCulling.legacy', findProperty('depthCullingLegacy') ?: 'false'
                     // Serialize microbenchmarks even when Gradle parallel execution is enabled.
                     if (predecessor != null) mustRunAfter predecessor
                 }

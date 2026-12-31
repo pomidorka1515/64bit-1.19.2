@@ -1,0 +1,152 @@
+package net.minecraft.client.renderer.culling;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.mojang.math.Matrix4f;
+import com.mojang.math.Vector3f;
+import java.lang.reflect.Field;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.util.Random;
+import org.junit.jupiter.api.Test;
+
+/** Golden results captured from the pre-optimization depth culler, not regenerated from this implementation. */
+class DepthOcclusionParityTest {
+    private static final long[] ORIGINAL_RESULTS = {0x3b26671105cad93fL, 0x94d53202388179cL, 0xca77f2c9c2f875a4L, 0xcf671b7788e2f8caL};
+    private static final Field DEPTH = field("depth");
+    private static final Field RECTANGLES = field("rectanglesRemaining");
+    private static final Field TEXELS = field("texelsRemaining");
+    private static final Field UNCOVERED = field("uncoveredTexels");
+    private static final Field BOUNDARIES = field("boundarySize");
+
+    private static Field field(String name) {
+        try {
+            Field field = DepthOcclusionCuller.class.getDeclaredField(name);
+            field.setAccessible(true);
+            return field;
+        } catch (ReflectiveOperationException exception) {
+            throw new AssertionError(exception);
+        }
+    }
+
+    private static Matrix4f identity() {
+        Matrix4f matrix = new Matrix4f();
+        matrix.setIdentity();
+        return matrix;
+    }
+
+    private static void face(ByteBuffer vertices, int axis, int side, float plane, float u0, float v0, float u1, float v1) {
+        for (int vertex = 0; vertex < 4; ++vertex) {
+            int corner = side == 1 ? vertex : 3 - vertex;
+            float u = corner == 1 || corner == 2 ? u1 : u0;
+            float v = corner >= 2 ? v1 : v0;
+            vertices.putFloat(axis == 0 ? plane : axis == 1 ? v : u);
+            vertices.putFloat(axis == 0 ? u : axis == 1 ? plane : v);
+            vertices.putFloat(axis == 0 ? v : axis == 1 ? u : plane);
+        }
+    }
+
+    private static OcclusionMesh mesh(int scene) {
+        ByteBuffer vertices = ByteBuffer.allocate(6 * 16 * 16 * 48).order(ByteOrder.nativeOrder());
+        if (scene < 2) {
+            face(vertices, 2, 1, 16, 0, 0, scene == 0 ? 16 : 7, 16);
+            if (scene == 1) face(vertices, 2, 1, 16, 8, 0, 16, 16);
+        } else if (scene == 2) {
+            for (int x = 0; x < 16; ++x)
+                for (int z = 0; z < 16; ++z) face(vertices, 1, 1, 4 + (x * 3 + z * 5) % 8, z, x, z + 1, x + 1);
+        } else {
+            // Inward faces of the one-by-two cell exercise exact edge/vertex unions.
+            for (int axis = 0; axis < 3; ++axis)
+                for (int side = 0; side < 2; ++side)
+                    face(vertices, axis, 1 - side, side * (axis == 1 ? 2 : 1), 0, 0, axis == 0 ? 2 : 1, axis == 2 ? 2 : 1);
+        }
+        return OcclusionMesh.build(vertices, vertices.position() / 12, 12);
+    }
+
+    private static final class Digest {
+        private long value = 0xcbf29ce484222325L;
+
+        void add(int value) {
+            this.value = (this.value ^ Integer.toUnsignedLong(value)) * 0x100000001b3L;
+        }
+
+        void capture(DepthOcclusionCuller culler) throws IllegalAccessException {
+            for (float value : (float[]) DEPTH.get(culler)) this.add(Float.floatToIntBits(value));
+            this.add(RECTANGLES.getInt(culler));
+            this.add(TEXELS.getInt(culler));
+            this.add(UNCOVERED.getInt(culler));
+            this.add(BOUNDARIES.getInt(culler));
+        }
+    }
+
+    @Test
+    void matchesOriginalDepthAndPerSectionVisibility() throws Exception {
+        for (int scene = 0; scene < 4; ++scene) {
+            Digest digest = new Digest();
+            Random random = new Random(0xc0111de + scene);
+            OcclusionMesh mesh = mesh(scene);
+            DepthOcclusionCuller culler = new DepthOcclusionCuller();
+            for (int frame = 0; frame < 48; ++frame) {
+                Matrix4f view = identity();
+                view.multiply(Vector3f.XP.rotationDegrees(frame % 3 == 0 ? 0 : random.nextFloat() * 150 - 75));
+                view.multiply(Vector3f.YP.rotationDegrees(frame % 3 == 0 ? 0 : random.nextFloat() * 360));
+                view.multiply(Vector3f.ZP.rotationDegrees(frame % 4 == 0 ? random.nextFloat() * 360 : 0));
+                Matrix4f projection = Matrix4f.perspective(50 + frame % 5 * 15, 1.6F, 0.05F, 1024);
+                int sections = 384;
+                culler.begin(view, projection, sections);
+                float[] origins = culler.sectionOrigins();
+                origins[0] = scene == 3 ? -0.5F : -8 + (frame % 7 - 3) * 0.125F;
+                origins[1] = scene == 3 ? -1.5F : -8;
+                origins[2] = scene == 3 ? -0.5F : -16.01F - frame % 9 * 4;
+                for (int i = 1; i < sections; ++i) {
+                    origins[i * 4] = random.nextInt(32) * 16 - 256.125F;
+                    origins[i * 4 + 1] = random.nextInt(16) * 16 - 128.25F;
+                    origins[i * 4 + 2] = random.nextInt(32) * 16 - 256.5F;
+                }
+                culler.sortSections();
+                for (int candidate = 0; candidate < 64 && culler.hasRasterizationBudget(); ++candidate) {
+                    int index = culler.nextSection(), offset = index * 4;
+                    digest.add(index);
+                    boolean visible = culler.isSectionVisible(origins[offset], origins[offset + 1], origins[offset + 2]);
+                    digest.add(visible ? 1 : 0);
+                    if (visible) culler.rasterize(mesh, origins[offset], origins[offset + 1], origins[offset + 2]);
+                    digest.capture(culler);
+                }
+                for (int i = 0; i < sections; ++i) {
+                    int offset = i * 4;
+                    digest.add(culler.isSectionVisible(origins[offset], origins[offset + 1], origins[offset + 2]) ? 1 : 0);
+                }
+                digest.capture(culler);
+            }
+            assertEquals(ORIGINAL_RESULTS[scene], digest.value, "depth, budget or section visibility changed in scene " + scene);
+        }
+    }
+
+    @Test
+    void exhaustingTexelsMidSpanKeepsOriginalDepthAndVisibility() throws Exception {
+        ByteBuffer vertices = ByteBuffer.allocate(17 * 48).order(ByteOrder.nativeOrder());
+        for (int plane = 0; plane <= 16; ++plane) face(vertices, 2, 1, plane, 0, 0, 16, 16);
+        OcclusionMesh mesh = OcclusionMesh.build(vertices, 17 * 4, 12);
+        Digest digest = new Digest();
+        DepthOcclusionCuller culler = new DepthOcclusionCuller();
+        for (int frame = 0; frame < 24; ++frame) {
+            Matrix4f view = identity();
+            view.multiply(Vector3f.ZP.rotationDegrees(frame * 15));
+            culler.begin(view, Matrix4f.perspective(70, 1.6F, 0.05F, 1024), 0);
+            culler.rasterize(mesh, -8.125F, -8.25F, -18);
+            assertTrue(TEXELS.getInt(culler) <= 0, "must exhaust texels rather than rectangles");
+            assertTrue(RECTANGLES.getInt(culler) > 0);
+            assertFalse(culler.hasRasterizationBudget());
+            digest.capture(culler);
+            // An exhausted frame cannot gain depth from a later submission.
+            culler.rasterize(mesh, -8, -8, -17);
+            digest.capture(culler);
+            for (int z = -16; z >= -256; z -= 16)
+                for (int y = -32; y <= 32; y += 16)
+                    for (int x = -64; x <= 64; x += 16) digest.add(culler.isSectionVisible(x, y, z) ? 1 : 0);
+        }
+        assertEquals(0xbb37b31e3da024dcL, digest.value, "mid-span exhaustion must preserve the original frame");
+    }
+}

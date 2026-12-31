@@ -35,6 +35,10 @@ public final class Matrix4f {
         return this.m20 * x + this.m21 * y + this.m22 * z + this.m23;
     }
 
+    public float transformPositionW(float x, float y, float z) {
+        return this.m30 * x + this.m31 * y + this.m32 * z + this.m33;
+    }
+
     public Matrix4f(Matrix4f pOther) {
         this.m00 = pOther.m00;
         this.m01 = pOther.m01;

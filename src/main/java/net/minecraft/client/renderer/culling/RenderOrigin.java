@@ -11,6 +11,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 /** Shared, immutable coordinate frame for primitive render-section bounds. */
 @OnlyIn(Dist.CLIENT)
 public final class RenderOrigin {
+    static final int TILE_SIZE = 64;
     private static final long REBASE_DISTANCE = 4096;
     private final Int1088 x;
     private final Int1088 z;
@@ -25,8 +26,9 @@ public final class RenderOrigin {
         final int x;
         final int y;
         final int z;
-        Object classificationToken;
-        int classification;
+        Object classificationOwner;
+        long classificationVersion;
+        long classification;
 
         Tile(TileKey key) {
             this.key = key;
@@ -41,9 +43,9 @@ public final class RenderOrigin {
         long span = WorldBounds.MAX_SAFE_LOCAL_SPAN;
         if (x < -span || x > span || z < -span || z > span)
             return null;
-        int tx = (int) x & -128;
-        int ty = y & -128;
-        int tz = (int) z & -128;
+        int tx = (int) x & -TILE_SIZE;
+        int ty = y & -TILE_SIZE;
+        int tz = (int) z & -TILE_SIZE;
         TileKey key = new TileKey(tx, ty, tz);
         WeakReference<Tile> reference = this.tiles.get(key);
         Tile tile = reference == null ? null : reference.get();

@@ -63,6 +63,75 @@ class FrustumInt1088Test {
     }
 
     @Test
+    void chunkAndBoxEntryPointsDoNotAllocateTemporaryCoordinateCarriers() {
+        var memory = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(memory.isThreadAllocatedMemorySupported());
+        memory.setThreadAllocatedMemoryEnabled(true);
+        Matrix4f identity = new Matrix4f();
+        identity.setIdentity();
+        Matrix4f projection = Matrix4f.createScaleMatrix(0.001F, 0.001F, 0.001F);
+        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX}) {
+            SectorVec3 position = SectorVec3.fromBlockAndFraction(base, 0.5, 0.5, base, 0.5);
+            Camera camera = new Camera() {
+                @Override
+                public SectorVec3 getExactPosition() {
+                    return position;
+                }
+            };
+            Frustum frustum = new Frustum(identity, projection);
+            frustum.prepare(camera);
+            Int1088[] chunks = new Int1088[256];
+            AABB[] boxes = new AABB[256];
+            for (int i = 0; i < chunks.length; ++i) {
+                chunks[i] = base.shiftRight(4).addSaturated(i - 128);
+                boxes[i] = new AABB(i * 16, 0, -16, i * 16 + 16, 16, 0);
+            }
+            for (int i = 0; i < 100; ++i) visibleCount = cullChunksAndBoxes(frustum, chunks, boxes);
+            long before = memory.getThreadAllocatedBytes(Thread.currentThread().getId());
+            visibleCount = cullChunksAndBoxes(frustum, chunks, boxes);
+            long bytes = memory.getThreadAllocatedBytes(Thread.currentThread().getId()) - before;
+            assertTrue(bytes < 1024, "chunk/box culling allocated " + bytes + " bytes");
+        }
+    }
+
+    private static int cullChunksAndBoxes(Frustum frustum, Int1088[] chunks, AABB[] boxes) {
+        int count = 0;
+        for (int pass = 0; pass < 100; ++pass) {
+            for (int i = 0; i < chunks.length; ++i) {
+                if (frustum.isChunkVisible(chunks[i], 0, chunks[chunks.length - i - 1])) ++count;
+                if (frustum.isVisible(boxes[i])) ++count;
+            }
+        }
+        return count;
+    }
+
+    @Test
+    void chunkCullingMatchesBlockOriginsWithUnalignedCamerasAndClampedWorldEdges() {
+        Matrix4f identity = new Matrix4f();
+        identity.setIdentity();
+        Matrix4f projection = Matrix4f.createScaleMatrix(0.001F, 0.001F, 0.001F);
+        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.fromLong(-17), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX}) {
+            for (int step = 0; step < 16; ++step) {
+                Int1088 block = base.addSaturated(step);
+                SectorVec3 position = SectorVec3.fromBlockAndFraction(block, step / 16.0, 0.5, block, 0.75);
+                Camera camera = new Camera() {
+                    @Override
+                    public SectorVec3 getExactPosition() {
+                        return position;
+                    }
+                };
+                Frustum frustum = new Frustum(identity, projection);
+                frustum.prepare(camera);
+                for (int offset : new int[] {-65537, -65536, -64, -1, 0, 1, 64, 65536, 65537}) {
+                    Int1088 chunk = block.shiftRight(4).addSaturated(offset);
+                    Int1088 origin = WorldBounds.chunkToBlock(chunk);
+                    assertEquals(frustum.isRenderSectionVisible(new BlockPos(origin, 0, origin)), frustum.isChunkVisible(chunk, 0, chunk));
+                }
+            }
+        }
+    }
+
+    @Test
     void chunkCullingRejectsUnsafeSpansEvenInsideAnEnormousFrustum() {
         Matrix4f identity = new Matrix4f();
         identity.setIdentity();

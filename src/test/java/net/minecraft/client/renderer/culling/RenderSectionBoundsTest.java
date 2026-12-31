@@ -3,18 +3,24 @@ package net.minecraft.client.renderer.culling;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
 import java.util.Random;
 import net.minecraft.client.Camera;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.phys.SectorVec3;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
 class RenderSectionBoundsTest {
+    private static volatile int visibleCount;
+
     private static final class MovingCamera extends Camera {
         private SectorVec3 position;
 
@@ -105,5 +111,80 @@ class RenderSectionBoundsTest {
         Frustum next = prepare(camera);
         assertEquals(true, next.isRenderSectionVisible(bounds));
         assertEquals(next.isRenderSectionVisible(position), next.isRenderSectionVisible(bounds));
+    }
+
+    @Test
+    void cachedTilesRespectSafeSpanEvenWhenAnEntireTileIsInsideTheFrustum() {
+        MovingCamera camera = new MovingCamera();
+        camera.position = SectorVec3.fromApproximate(0, 0, 0);
+        Matrix4f identity = new Matrix4f();
+        identity.setIdentity();
+        Frustum frustum = new Frustum(identity, Matrix4f.createScaleMatrix(0x1.0p-60F, 0x1.0p-60F, 0x1.0p-60F));
+        frustum.prepare(camera);
+        for (long x : new long[] {-WorldBounds.MAX_SAFE_LOCAL_SPAN - 1, -WorldBounds.MAX_SAFE_LOCAL_SPAN, WorldBounds.MAX_SAFE_LOCAL_SPAN, WorldBounds.MAX_SAFE_LOCAL_SPAN + 1}) {
+            BlockPos position = new BlockPos(x, 0, 0);
+            Frustum.SectionBounds bounds = frustum.createSectionBounds(position);
+            assertEquals(frustum.isRenderSectionVisible(position), frustum.isRenderSectionVisible(bounds));
+        }
+    }
+
+    @Test
+    void updateInvalidatesTilesAndLeavesCopiedFrustumFrozen() {
+        MovingCamera camera = new MovingCamera();
+        camera.position = SectorVec3.fromApproximate(0, 0, 0);
+        Frustum frustum = prepare(camera);
+        BlockPos position = new BlockPos(128, 128, 0);
+        Frustum.SectionBounds bounds = frustum.createSectionBounds(position);
+        assertEquals(true, frustum.isRenderSectionVisible(bounds));
+        Frustum copy = new Frustum(frustum);
+        Matrix4f identity = new Matrix4f();
+        identity.setIdentity();
+        frustum.update(identity, identity);
+        for (int pass = 0; pass < 3; ++pass) {
+            assertEquals(false, frustum.isRenderSectionVisible(bounds));
+            assertEquals(true, copy.isRenderSectionVisible(bounds));
+        }
+    }
+
+    @Test
+    void movingCameraAndFullFrustumUpdatesDoNotAllocateAfterWarmup() {
+        var memory = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(memory.isThreadAllocatedMemorySupported());
+        memory.setThreadAllocatedMemoryEnabled(true);
+        Matrix4f[] views = new Matrix4f[8];
+        SectorVec3[] positions = new SectorVec3[8];
+        Int1088 base = Int1088.ONE.shiftLeftSaturated(1024);
+        for (int frame = 0; frame < 8; ++frame) {
+            views[frame] = new Matrix4f();
+            views[frame].setIdentity();
+            views[frame].multiply(Vector3f.YP.rotationDegrees(frame * 13));
+            positions[frame] = SectorVec3.fromBlockAndFraction(base.addSaturated(frame), frame / 8.0, 128.5, base, 0.75);
+        }
+        Matrix4f projection = Matrix4f.perspective(73, 1.7F, 0.05F, 256);
+        MovingCamera camera = new MovingCamera();
+        camera.position = positions[0];
+        Frustum frustum = prepare(camera);
+        Frustum.SectionBounds[] bounds = new Frustum.SectionBounds[1024];
+        for (int i = 0; i < bounds.length; ++i) {
+            bounds[i] = frustum.createSectionBounds(new BlockPos(base.addSaturated(((i & 31) - 16) * 16), 128, base.addSaturated(((i >> 5) - 16) * 16)));
+        }
+        runFrames(frustum, camera, positions, views, projection, bounds, 3000);
+        long thread = Thread.currentThread().getId();
+        long before = memory.getThreadAllocatedBytes(thread);
+        runFrames(frustum, camera, positions, views, projection, bounds, 1000);
+        long bytes = memory.getThreadAllocatedBytes(thread) - before;
+        assertTrue(bytes < 1024, "1000 full frustum frames allocated " + bytes + " bytes");
+    }
+
+    private static void runFrames(Frustum frustum, MovingCamera camera, SectorVec3[] positions, Matrix4f[] views, Matrix4f projection, Frustum.SectionBounds[] bounds, int frames) {
+        int count = 0;
+        for (int frame = 0; frame < frames; ++frame) {
+            camera.position = positions[frame & 7];
+            frustum.update(views[frame & 7], projection);
+            frustum.prepare(camera);
+            for (Frustum.SectionBounds section : bounds)
+                if (frustum.isRenderSectionVisible(section)) ++count;
+        }
+        visibleCount = count;
     }
 }

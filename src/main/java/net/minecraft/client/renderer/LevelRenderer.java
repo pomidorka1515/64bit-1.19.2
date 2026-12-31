@@ -870,7 +870,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             double d6 = Math.floor((double) (pCamera.getXRot() / 2.0F));
             double d7 = Math.floor((double) (pCamera.getYRot() / 2.0F));
             if (this.needsFrustumUpdate.compareAndSet(true, false) || d6 != this.prevCamRotX || d7 != this.prevCamRotY) {
-                this.applyFrustum((new Frustum(pFrustum)).offsetToFullyIncludeCameraCube(8));
+                this.applyFrustum(pFrustum);
                 this.prevCamRotX = d6;
                 this.prevCamRotY = d7;
             }
@@ -1166,7 +1166,12 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         double d0 = pCameraPos.x();
         double d1 = pCameraPos.y();
         double d2 = pCameraPos.z();
-        this.cullingFrustum = new Frustum(matrix4f, pProjectionMatrix);
+        // A captured frustum is a frozen snapshot; only reuse the live one.
+        if (this.cullingFrustum == null || this.cullingFrustum == this.capturedFrustum) {
+            this.cullingFrustum = new Frustum(matrix4f, pProjectionMatrix);
+        } else {
+            this.cullingFrustum.update(matrix4f, pProjectionMatrix);
+        }
         Camera camera = this.minecraft.gameRenderer.getMainCamera();
         if (camera.getExactPosition() != null) {
             this.cullingFrustum.prepare(camera);

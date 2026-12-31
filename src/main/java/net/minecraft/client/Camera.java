@@ -32,7 +32,7 @@ public class Camera {
     @Nullable private SectorVec3 exactPosition;
     private RenderOrigin frustumOrigin;
 
-    /** Keep the section coordinate frame alive across the per-frame Frustum instances. */
+    /** Keep the section coordinate frame stable across frustum updates and snapshots. */
     public RenderOrigin getFrustumOrigin(SectorVec3 position) {
         if (this.frustumOrigin == null || !this.frustumOrigin.contains(position)) {
             this.frustumOrigin = new RenderOrigin(position);

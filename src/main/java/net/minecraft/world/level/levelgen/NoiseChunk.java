@@ -125,6 +125,21 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
 
     TerrainSlices terrainSlices() { return this.slices; }
 
+    boolean hasNoBeardifier() {
+        return this.beardifier == DensityFunctions.BeardifierMarker.INSTANCE
+                || this.beardifier instanceof Beardifier beardifier && beardifier.isEmpty();
+    }
+
+    boolean hasNoBlending() { return this.blender == Blender.empty(); }
+
+    boolean hasOreVeins() { return this.ore != null; }
+
+    int fluidCeiling() {
+        return this.enableAquifer ? ((Aquifer.NoiseBasedAquifer) this.aquifer()).fluidCeiling(this.kernel.seaLevel) : this.kernel.seaLevel;
+    }
+
+    int terrainCellKind() { return this.slices == null ? TerrainSlices.CELL_NONE : this.slices.cellKind(); }
+
     DensityFunction alpha() { return blendAlpha == null ? DensityFunctions.blendAlpha() : blendAlpha; }
     DensityFunction offset() { return blendOffset == null ? DensityFunctions.blendOffset() : blendOffset; }
 

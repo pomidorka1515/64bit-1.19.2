@@ -123,6 +123,7 @@ public interface Aquifer {
         private final long minGridZ;
         private final int gridSizeX;
         private final int gridSizeZ;
+        private int fluidCeiling = Integer.MIN_VALUE;
         private static final int[][] SURFACE_SAMPLING_OFFSETS_IN_CHUNKS = new int[][] {{-2, -1}, {-1, -1}, {0, -1}, {1, -1}, {-3, 0}, {-2, 0}, {-1, 0}, {0, 0}, {1, 0}, {-2, 1}, {-1, 1}, {0, 1}, {1, 1}};
 
         NoiseBasedAquifer(NoiseChunk pNoiseChunk, ChunkPos pChunkPos, NoiseRouter pNoiseRouter, PositionalRandomFactory pPositionalRandomFactory, int pMinY, int pHeight, Aquifer.FluidPicker pGlobalFluidPicker) {
@@ -185,6 +186,36 @@ public interface Aquifer {
             int j = pGridY - this.minGridY;
             long k = pGridZ - this.minGridZ;
             return (int) ((j * this.gridSizeZ + k) * this.gridSizeX + i);
+        }
+
+        /** Conservative chunk-wide ceiling for the built-in global fluid picker, including pressure. */
+        int fluidCeiling(int seaLevel) {
+            if (this.fluidCeiling != Integer.MIN_VALUE) return this.fluidCeiling;
+            // Surface early returns can pick either global status (including
+            // lava in Amplified's lowest columns). Five blocks above both
+            // levels, differing statuses have pressure < -2 and never sample
+            // even an extrapolating barrier noise.
+            int ceiling = (int) Math.min(Integer.MAX_VALUE, (long) Math.max(seaLevel, -54) + 4);
+            // For blocks 0..15, candidate centers occupy grids -1..1 with
+            // offsets 0..9. preliminarySurfaceLevel rounds those to 0, 4, 8.
+            for (int gx = -1; gx <= 1; ++gx) for (int gz = -1; gz <= 1; ++gz) {
+                for (int dx = 0; dx <= 8; dx += 4) for (int dz = 0; dz <= 8; dz += 4) {
+                    int surface = this.noiseChunk.preliminarySurfaceLevel(
+                            this.sampleCoordinate(gx * 16 + dx, true, 0), this.sampleCoordinate(gz * 16 + dz, false, 0));
+                    // No-surface is a sentinel, not a height; adding the
+                    // margin in int arithmetic would incorrectly wrap it.
+                    if (surface == Integer.MAX_VALUE) return this.fluidCeiling = Integer.MAX_VALUE;
+                    // computeFluid's central (0,0) surface probe returns the
+                    // global picker above surface + 8 + 12, regardless of the
+                    // other SURFACE_SAMPLING_OFFSETS_IN_CHUNKS. Earlier surface
+                    // returns also use that picker. Allow two further 12-block
+                    // layers for the lowest candidate center. Then every
+                    // candidate uses a global status, with no local fluid
+                    // surface or positive pressure able to make a solid.
+                    ceiling = (int) Math.min(Integer.MAX_VALUE, Math.max((long) ceiling, (long) surface + 8 + 12 + 24));
+                }
+            }
+            return this.fluidCeiling = ceiling;
         }
 
         @Nullable

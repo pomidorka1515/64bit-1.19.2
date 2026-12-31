@@ -466,6 +466,12 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         int width = noise.cellWidth();
         int height = noise.cellHeight();
         int columns = 16 / width;
+        boolean bulkStone = this.defaultBlock.getMaterial().blocksMotion() && !this.defaultBlock.isAir()
+                && this.defaultBlock.getLightEmission() == 0 && this.defaultBlock.getFluidState().isEmpty();
+        // Defer disjoint, proven-stone cells until all X slices have been visited.
+        // A full mask can then replace the section without allocating bit storage.
+        long[] stoneCells = bulkStone && 16 % width == 0 && 16 % height == 0
+                ? new long[pChunk.getSections().length] : null;
         boolean trackFloor = proto != null && newFloor && width <= 8;
         boolean trackSurface = proto != null && newSurface && width <= 8;
         // Absolute values are API boundaries; reuse the chunk's 16 columns at every Y.
@@ -488,6 +494,41 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
                     LevelChunkSection section = null;
                     for (int cellY = pCellCountY - 1; cellY >= 0; --cellY) {
                         noise.selectCellYZ(cellY, cellZ);
+                        int terrainCellKind = noise.terrainCellKind();
+                        if (terrainCellKind == TerrainSlices.CELL_AIR || terrainCellKind == TerrainSlices.CELL_STONE && voidTerrain) continue;
+                        if (terrainCellKind == TerrainSlices.CELL_STONE && bulkStone) {
+                            int cellBottom = (pMinCellY + cellY) * height;
+                            int remaining = height;
+                            while (remaining > 0) {
+                                int y = cellBottom + height - remaining;
+                                int localY = y & 15;
+                                int filledHeight = Math.min(remaining, 16 - localY);
+                                int filledSectionIndex = pChunk.getSectionIndex(y);
+                                if (stoneCells != null && localY % height == 0 && filledHeight == height) {
+                                    stoneCells[filledSectionIndex] |= 1L << ((localY / height * columns + cellX) * columns + cellZ);
+                                } else {
+                                    pChunk.getSection(filledSectionIndex).fillBoxUnchecked(cellX * width, localY, cellZ * width, width, filledHeight, width, this.defaultBlock);
+                                }
+                                remaining -= filledHeight;
+                            }
+                            int topY = cellBottom + height - 1;
+                            for (int dx = 0; dx < width; ++dx) {
+                                int localX = cellX * width + dx;
+                                for (int dz = 0; dz < width; ++dz) {
+                                    int localZ = cellZ * width + dz;
+                                    long columnBit = 1L << (dx * width + dz);
+                                    if (!trackFloor || (floorFound & columnBit) == 0) {
+                                        floor.update(localX, topY, localZ, this.defaultBlock);
+                                        floorFound |= columnBit;
+                                    }
+                                    if (!trackSurface || (surfaceFound & columnBit) == 0) {
+                                        surface.update(localX, topY, localZ, this.defaultBlock);
+                                        surfaceFound |= columnBit;
+                                    }
+                                }
+                            }
+                            continue;
+                        }
                         for (int dy = height - 1; dy >= 0; --dy) {
                             int y = (pMinCellY + cellY) * height + dy;
                             int index = pChunk.getSectionIndex(y);
@@ -539,10 +580,39 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
                 }
                 noise.swapSlices();
             }
+            if (stoneCells != null) this.fillStoneSections(pChunk, stoneCells, width, height, columns);
         } finally {
             noise.stopInterpolation();
         }
         return pChunk;
+    }
+
+    private void fillStoneSections(ChunkAccess chunk, long[] stoneCells, int width, int height, int columns) {
+        int cellsPerLayer = columns * columns;
+        long layerMask = (1L << cellsPerLayer) - 1;
+        long sectionMask = -1L >>> (64 - cellsPerLayer * (16 / height));
+        for (int sectionIndex = 0; sectionIndex < stoneCells.length; ++sectionIndex) {
+            long cells = stoneCells[sectionIndex];
+            if (cells == 0) continue;
+            LevelChunkSection section = chunk.getSection(sectionIndex);
+            if (cells == sectionMask) {
+                section.fillUnchecked(this.defaultBlock);
+                continue;
+            }
+            for (int y = 0; y < 16; y += height, cells >>>= cellsPerLayer) {
+                long layer = cells & layerMask;
+                if (layer == layerMask) {
+                    // A uniform half/slab must not overwrite the rest of the section.
+                    section.fillBoxUnchecked(0, y, 0, 16, height, 16, this.defaultBlock);
+                } else {
+                    while (layer != 0) {
+                        int cell = Long.numberOfTrailingZeros(layer);
+                        section.fillBoxUnchecked(cell / columns * width, y, cell % columns * width, width, height, width, this.defaultBlock);
+                        layer &= layer - 1;
+                    }
+                }
+            }
+        }
     }
 
     public int getGenDepth() {

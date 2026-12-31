@@ -18,6 +18,7 @@ final class TerrainKernel {
     final BlendedNoise base;
     final DensityFunctions.EndIslandDensityFunction islands;
     final CaveFields caves;
+    final int seaLevel;
     final double topFrom, topTo, topTarget, bottomFrom, bottomTo, bottomTarget;
     final NoiseRouter definition;
     final Columns points;
@@ -30,6 +31,7 @@ final class TerrainKernel {
         this.base = base;
         this.islands = islands;
         this.definition = wired;
+        this.seaLevel = settings.seaLevel();
         NoiseSettings layout = settings.noiseSettings();
         boolean overworld = base != null && layout.equals(NoiseSettings.OVERWORLD_NOISE_SETTINGS);
         boolean amplified = overworld && unbox(wired.initialDensityWithoutJaggedness()) instanceof DensityFunctions.MulOrAdd bottom && bottom.argument() == 0.4;

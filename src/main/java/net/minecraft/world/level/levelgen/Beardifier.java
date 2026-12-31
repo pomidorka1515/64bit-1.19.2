@@ -161,6 +161,10 @@ public class Beardifier implements DensityFunctions.BeardifierOrMarker {
         return d0;
     }
 
+    boolean isEmpty() {
+        return this.pieces.length == 0 && this.junctions.length == 0;
+    }
+
     private void updateHorizontal(DensityFunction.FunctionContext context, boolean x) {
         long[] words = x ? this.lastX : this.lastZ;
         int length = x ? context.blockXLimbCount() : context.blockZLimbCount();
